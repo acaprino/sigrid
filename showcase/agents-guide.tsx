@@ -36,6 +36,7 @@ function Terms({ items }: { items: readonly (readonly [string, React.ReactNode])
   )
 }
 
+// design-check-ignore-next-line color-value: CLI command example showing seed colour flag
 const NEW_APP = `npx --yes --package ${TARBALL} sigrid-new my-app --name "My app" --color '#00857a'
 cd my-app
 npm install
@@ -79,11 +80,14 @@ const CHECKS = `npx --no sigrid-audit     # unified audit: tokens, OKLCH theme c
 npm run check             # sigrid-check: the sources against DESIGN.md
 npm run look              # sigrid-look: starts the app, opens each page at 390px and 1440px, in light and in dark`
 
-const LOOKUP = `npx --no sigrid-catalog Button            # a component: its entry, its props, its comment
-npx --no sigrid-catalog applyKeptScheme   # a function or a hook: how it is called
-npx --no sigrid-catalog --icons           # every name Icon draws
-npx --no sigrid-catalog --search-icons "prova di pagamento"  # search icons by meaning
-npx --no sigrid-colors '#00857a'          # what a colour gives as the app's colour`
+const LOOKUP = [
+  'npx --no sigrid-catalog Button            # a component: its entry, its props, its comment',
+  'npx --no sigrid-catalog applyKeptScheme   # a function or a hook: how it is called',
+  'npx --no sigrid-catalog --icons           # every name Icon draws',
+  'npx --no sigrid-catalog --search-icons "prova di pagamento"  # search icons by meaning',
+  // design-check-ignore-next-line color-value: CLI command example showing seed colour flag
+  "npx --no sigrid-colors '#00857a'          # what a colour gives as the app's colour",
+].join('\n')
 
 const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['AGENTS.md', 'How to start an app, how to set its look, how to build a screen, the rules broken most often, the two checks. Written for the version installed.'],
@@ -249,7 +253,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
                   <Column gap="md">
                     <Snippet label="After every change" text={CHECKS} />
                     <Text as="p" variant="soft">
-                      Still verify by eye: states, continuity across views, hierarchy, and the five flows in <See view="adhd-flows">ADHD in practice</See>, <See view="foundations" id="colors-generator">Colors generator</See>, and <See view="guidelines">Guidelines</See>.
+                      Still verify by eye: states, continuity across views, hierarchy, and the five flows in <See view="adhd-flows">ADHD in practice</See>, <See view="foundations" id="colors-generator">Themes &amp; Colors</See>, and <See view="guidelines">Rules R1–R14</See>.
                     </Text>
                   </Column>
                 </div>
@@ -269,7 +273,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
               </Section>
               <Section id="agents-look" icon="appearance" title="The look is set by functions" note="An app writes no class, no style, and no stylesheet. Its theme, type, density, motion, and sound come from one `src/look.ts` file.">
                 <Terms items={LOOK} />
-                <Text as="p" variant="soft">Explore the live controls in <See view="foundations">Foundations</See>.</Text>
+                <Text as="p" variant="soft">Explore the live controls in <See view="foundations">Color</See>.</Text>
               </Section>
             </>
           ) : null}

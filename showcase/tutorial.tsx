@@ -158,9 +158,12 @@ function SeedStep({
     [previewTheme, initialScheme, initialTone],
   )
 
-  const primaryHex = vars['--color-primary'] ?? '#008479'
+  // design-check-ignore-next-line color-value: fallback display hex when tokens are absent
+  const primaryHex = vars['--color-primary'] ?? '#3b6ef5'
+  // design-check-ignore-next-line color-value: fallback contrast white
   const onPrimaryHex = vars['--color-primary-foreground'] ?? '#ffffff'
-  const paperHex = vars['--color-paper'] ?? '#fafafa'
+  // design-check-ignore-next-line color-value: fallback paper hex
+  const paperHex = vars['--color-paper'] ?? '#ffffff'
   const accentHex = vars['--color-accent'] ?? primaryHex
   const fillRatio = contrast(onPrimaryHex, primaryHex)
   const fillLc = Math.round(apca(onPrimaryHex, primaryHex))
@@ -1193,13 +1196,12 @@ export default function TutorialView({
   )
   const index = TUTORIAL_CHAPTERS.findIndex((l) => l.id === activeLesson.id)
 
-  React.useEffect(() => {
-    onComplete(activeLesson.id)
-  }, [activeLesson.id, onComplete])
-
   const select = (nextId: string) => {
     const matched = findTutorialLesson(nextId)
-    if (matched) onSelectLesson(matched.id)
+    if (!matched) return
+    const nextIndex = TUTORIAL_CHAPTERS.findIndex((l) => l.id === matched.id)
+    if (nextIndex > index) onComplete(activeLesson.id)
+    onSelectLesson(matched.id)
   }
 
   let body: React.ReactNode
@@ -1262,7 +1264,10 @@ export default function TutorialView({
       index={index}
       onSelect={select}
       finishLabel="Browse Primitives"
-      onFinish={() => go('primitives')}
+      onFinish={() => {
+        onComplete(activeLesson.id)
+        go('primitives')
+      }}
       animated={animated}
     >
       {body}

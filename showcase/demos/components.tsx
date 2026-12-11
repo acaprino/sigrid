@@ -12,11 +12,11 @@ import {
 import {
   Calendar, ChipsInput, Combobox, ConfirmDialog, CopyButton, DateField, DateRangeField,
   DateTimeField, DescriptionList, Dialog, Disclosure, DurationField, Empty, FieldDefaults,
-  FieldGroup, FieldRow, FormField, FrameSurface, InlineMarkdown, InputGroup, InputGroupButton,
+  FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, FormField, FrameSurface, InlineMarkdown, InputGroup, InputGroupButton,
   InputGroupPills, InputGroupText, ItemList, ItemRow, MarkdownBlocks, Note, OverflowList,
-  PermissionRequest, SearchField, SearchableSelect, SettingRow, Steps, Swatches, Toasts,
+  PermissionRequest, SearchField, SearchableSelect, SettingRow, Steps, Swatches, SwipeRow, Toasts,
   calendarWords, dayPicks, rangePicks,
-  type DateRange, type FrameSize, type FrameSurfaceHandle, type StepItem, type ToastItem,
+  type DateRange, type FileDropRefusal, type FilterField, type FilterRule, type FrameSize, type FrameSurfaceHandle, type StepItem, type ToastItem,
 } from '../../src/components'
 import { Cell, Code, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
@@ -518,13 +518,35 @@ export function DescriptionRows({ animated }: { animated: boolean }) {
 
 export function ItemRows({ animated }: { animated: boolean }) {
   const { rows } = useSampleTaskRows(animated, true)
+  const [swipeNote, setSwipeNote] = React.useState('Swipe a row left or right, or use the action button.')
   return (
-    <Section id="item-rows" title="ItemRow and ItemList" note="A row can be opened or checked off. These actions have separate tab stops, and the facts under each title wrap on narrow screens.">
+    <Section id="item-rows" title="ItemRow, ItemList and SwipeRow" note="A row can be opened or checked off. These actions have separate tab stops, and the facts under each title wrap on narrow screens. Use SwipeRow to add the same swipe physics to a custom row.">
       <Row label="rows with checkboxes">
         <div data-sample="item-row-control" className="w-full max-w-md">{rows}</div>
       </Row>
       <Row label="Restore a row while it leaves">
         <SwipeRowsDemo animated={animated} />
+      </Row>
+      <Row label="SwipeRow around a custom row">
+        <div className="flex w-full max-w-md flex-col gap-2">
+          <div className="overflow-hidden rounded-lg border border-line bg-raised">
+            <SwipeRow
+              start={{ label: 'Done', icon: 'check', tone: 'accent', onAction: () => setSwipeNote('Marked done via start swipe.') }}
+              end={{ label: 'Archive', icon: 'archive', tone: 'destructive', onAction: () => setSwipeNote('Archived via end swipe.') }}
+            >
+              <div className="flex items-center justify-between gap-3 bg-raised px-3.5 py-3">
+                <Column gap="xs">
+                  <Text variant="strong">Send signed NDA to partner</Text>
+                  <Text variant="caption">Swipe right for Done, left to Archive</Text>
+                </Column>
+                <Button size="xs" variant="outline" onClick={() => setSwipeNote('Marked done via button.')}>
+                  Done
+                </Button>
+              </div>
+            </SwipeRow>
+          </div>
+          <Text variant="note" role="status">{swipeNote}</Text>
+        </div>
       </Row>
       <See view="layouts" id="composition-panes">See the list in a split layout</See>
     </Section>
@@ -537,22 +559,22 @@ export function ItemRows({ animated }: { animated: boolean }) {
 /** A frame for the sample: the box's size and where the person pressed, drawn with the page's own colours (`--color-*`). */
 async function sampleFrame(size: FrameSize, mark: { x: number; y: number } | null): Promise<ImageBitmap> {
   const style = getComputedStyle(document.documentElement)
-  const color = (name: string) => style.getPropertyValue(name).trim() || 'CanvasText'
+  const cssToken = (name: string) => style.getPropertyValue(name).trim() || 'CanvasText'
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(size.width * size.dpr))
   canvas.height = Math.max(1, Math.round(size.height * size.dpr))
   const context = canvas.getContext('2d')!
   context.scale(size.dpr, size.dpr)
-  context.fillStyle = color('--color-paper')
+  context.fillStyle = cssToken('--color-paper')
   context.fillRect(0, 0, size.width, size.height)
-  context.strokeStyle = color('--color-border')
+  context.strokeStyle = cssToken('--color-border')
   for (let x = 0; x <= size.width; x += 40) { context.beginPath(); context.moveTo(x, 0); context.lineTo(x, size.height); context.stroke() }
   for (let y = 0; y <= size.height; y += 40) { context.beginPath(); context.moveTo(0, y); context.lineTo(size.width, y); context.stroke() }
-  context.fillStyle = color('--color-ink')
-  context.font = `14px ${color('--font-sans')}`
+  context.fillStyle = cssToken('--color-ink')
+  context.font = `14px ${cssToken('--font-sans')}`
   context.fillText(`${Math.round(size.width)} × ${Math.round(size.height)} px`, 12, 24)
   if (mark) {
-    context.fillStyle = color('--color-accent')
+    context.fillStyle = cssToken('--color-accent')
     context.beginPath()
     context.arc(mark.x, mark.y, 6, 0, Math.PI * 2)
     context.fill()
@@ -1132,6 +1154,176 @@ export function Dialogs() {
         <See view="primitives" id="sheet">See Sheet</See>
         <See view="assemblies" id="attachment-viewer">See AttachmentViewer</See>
       </Cluster>
+    </Section>
+  )
+}
+
+const FILTER_FIELDS: readonly FilterField[] = [
+  { id: 'owner', label: 'Owner', kind: 'text' },
+  {
+    id: 'status',
+    label: 'Status',
+    kind: 'select',
+    options: [
+      { value: 'open', label: 'Open' },
+      { value: 'review', label: 'In review' },
+      { value: 'done', label: 'Done' },
+    ],
+  },
+  { id: 'amount', label: 'Amount (€)', kind: 'number' },
+]
+
+const FILTER_SAMPLE_ROWS = [
+  { id: 'f1', title: 'Studio lighting invoice', owner: 'Marta Rossi', status: 'open', amount: 420 },
+  { id: 'f2', title: 'Typeface desktop license', owner: 'Luca Conti', status: 'review', amount: 190 },
+  { id: 'f3', title: 'Server backup renewal', owner: 'Ada Moretti', status: 'done', amount: 85 },
+  { id: 'f4', title: 'Prototype hardware kit', owner: 'Marta Rossi', status: 'open', amount: 640 },
+] as const
+
+export function FilterBars({ animated }: { animated: boolean }) {
+  const [query, setQuery] = React.useState('')
+  const [status, setStatus] = React.useState('all')
+  const [rules, setRules] = React.useState<readonly FilterRule[]>([
+    { id: 'r1', field: 'amount', operator: 'gt', value: '100' },
+  ])
+  const filtered = FILTER_SAMPLE_ROWS.filter((row) => {
+    if (query && !`${row.title} ${row.owner}`.toLowerCase().includes(query.toLowerCase())) return false
+    if (status !== 'all' && row.status !== status) return false
+    for (const rule of rules) {
+      if (rule.field === 'owner' && rule.value) {
+        const match = row.owner.toLowerCase().includes(rule.value.toLowerCase())
+        if (rule.operator === 'isNot' ? match : !match) return false
+      }
+      if (rule.field === 'status' && rule.value) {
+        const match = row.status === rule.value
+        if (rule.operator === 'isNot' ? match : !match) return false
+      }
+      if (rule.field === 'amount' && rule.value) {
+        const target = Number(rule.value)
+        if (!Number.isNaN(target)) {
+          if (rule.operator === 'gt' && row.amount <= target) return false
+          if (rule.operator === 'lt' && row.amount >= target) return false
+          if (rule.operator === 'is' && row.amount !== target) return false
+          if (rule.operator === 'between') {
+            const end = Number(rule.valueEnd)
+            if (row.amount < target || (!Number.isNaN(end) && row.amount > end)) return false
+          }
+        }
+      }
+    }
+    return true
+  })
+  const appliedCount = rules.length + (status !== 'all' ? 1 : 0)
+  return (
+    <Section
+      id="filter-bar"
+      title="FilterBar and FilterPopover"
+      note="Combine a search field, quick controls, structured compound FilterPopover rules, and a single Clear filters reset."
+    >
+      <Row label="live filter bar">
+        <div className="flex w-full max-w-3xl flex-col gap-3">
+          <FilterBar
+            search={{ value: query, onChange: setQuery, placeholder: 'Filter invoices…', label: 'Filter invoices' }}
+            quick={
+              <Select
+                aria-label="Status"
+                size="sm"
+                value={status}
+                onValueChange={setStatus}
+                options={[
+                  { value: 'all', label: 'All statuses' },
+                  { value: 'open', label: 'Open' },
+                  { value: 'review', label: 'In review' },
+                  { value: 'done', label: 'Done' },
+                ]}
+              />
+            }
+            filters={
+              <FilterPopover
+                fields={FILTER_FIELDS}
+                rules={rules}
+                onApply={setRules}
+                animated={animated}
+              />
+            }
+            appliedCount={appliedCount}
+            onClearAll={() => {
+              setQuery('')
+              setStatus('all')
+              setRules([])
+            }}
+            actions={<Badge variant="secondary">{`${filtered.length} shown`}</Badge>}
+          />
+          {filtered.length > 0 ? (
+            <ItemList aria-label="Filtered invoices" divided>
+              {filtered.map((row) => (
+                <ItemRow
+                  key={row.id}
+                  plain
+                  title={row.title}
+                  description={row.owner}
+                  meta={`€${row.amount}`}
+                  end={<Badge variant="outline">{row.status}</Badge>}
+                />
+              ))}
+            </ItemList>
+          ) : (
+            <Empty
+              title="No matching invoices"
+              description="Adjust or clear the active filter rules."
+              action={<Button variant="outline" size="sm" onClick={() => { setQuery(''); setStatus('all'); setRules([]) }}>Clear filters</Button>}
+            />
+          )}
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+export function FileDrops() {
+  const [files, setFiles] = React.useState<readonly string[]>(['q4-statement.csv'])
+  const [error, setError] = React.useState<string | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  const handleRefuse = (refused: FileDropRefusal[]) => {
+    const first = refused[0]
+    if (!first) return
+    const name = first.file?.name ?? 'File'
+    setError(first.reason === 'size' ? `${name} exceeds the 5 MB limit.` : `${name} is not a CSV or PDF file.`)
+  }
+  return (
+    <Section
+      id="file-drop"
+      title="FileDrop"
+      note="Drop or browse for files with client-side MIME, extension, and size validation plus announced error and busy states."
+    >
+      <Row label="interactive drop zone">
+        <div className="flex w-full max-w-md flex-col gap-3">
+          <FileDrop
+            label="Drop statements here, or choose files"
+            dropLabel="Drop files to import"
+            hint="CSV or PDF, up to 5 MB"
+            accept={{ 'text/csv': ['.csv'], 'application/pdf': ['.pdf'] }}
+            maxFileBytes={5 * 1024 * 1024}
+            multiple
+            busy={busy ? 'Importing statements…' : null}
+            error={error}
+            onFiles={(accepted) => {
+              setError(null)
+              setFiles((prev) => [...prev, ...accepted.map((file) => file.name)])
+            }}
+            onRefuse={handleRefuse}
+          />
+          <Cluster gap="xs" wrap>
+            <Switch checked={busy} onCheckedChange={setBusy}>Simulate busy state</Switch>
+            <Button size="xs" variant="ghost" onClick={() => setError(error ? null : 'invoice.zip is not a CSV or PDF file.')}>
+              {error ? 'Clear error' : 'Preview error'}
+            </Button>
+          </Cluster>
+          {files.length > 0 ? (
+            <Text variant="caption">{`Ready (${files.length}): ${files.join(', ')}`}</Text>
+          ) : null}
+        </div>
+      </Row>
     </Section>
   )
 }

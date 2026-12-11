@@ -360,6 +360,8 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
   const [wizardStep, setWizardStep] = React.useState(0)
   const [workspaceName, setWorkspaceName] = React.useState('Studio Venti · Milano')
   const [workspacePlan, setWorkspacePlan] = React.useState('team')
+  const [workspaceQuery, setWorkspaceQuery] = React.useState('')
+  const [searchOpen, setSearchOpen] = React.useState(false)
   const palette = useCommandPalette()
 
   const notify = React.useCallback((text: string) => {
@@ -378,6 +380,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
     { id: 'settings', label: 'Impostazioni', icon: 'settings' },
   ]
 
+  useCommand({ id: 'clean.search', label: 'Cerca nel workspace', group: 'Strumenti', keys: 'Ctrl+K', icon: <Icon name="search" />, run: () => setSearchOpen(true) })
   useCommand({ id: 'clean.overview', label: 'Vai a Panoramica', group: 'Viste', icon: <Icon name="stats" />, run: () => setPlace('overview') })
   useCommand({ id: 'clean.mail', label: 'Vai a Posta', group: 'Viste', icon: <Icon name="mail" />, run: () => setPlace('mail') })
   useCommand({ id: 'clean.records', label: 'Vai a Oggi', group: 'Viste', icon: <Icon name="check" />, run: () => setPlace('records') })
@@ -394,8 +397,14 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
     })
   }, [messages, mailFilter, mailQuery])
 
+  const visibleTasks = React.useMemo(() => {
+    const q = workspaceQuery.trim().toLowerCase()
+    if (!q) return tasks
+    return tasks.filter((t) => t.title.toLowerCase().includes(q) || t.project.toLowerCase().includes(q) || t.notes.toLowerCase().includes(q))
+  }, [tasks, workspaceQuery])
+
   const activeMail = visibleMail.find((m) => m.id === activeMailId) ?? visibleMail[0] ?? null
-  const activeTask = tasks.find((t) => t.id === selectedTaskId) ?? null
+  const activeTask = visibleTasks.find((t) => t.id === selectedTaskId) ?? null
 
   const addQuickTask = () => {
     const label = quickTask.trim()
@@ -464,26 +473,29 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
         brand="Venti Workspace"
         menus={menus}
         menusLabel="Menu dell'applicazione"
+        search={{
+          label: 'Cerca nel workspace',
+          placeholder: searchOpen || workspaceQuery !== '' ? 'Cerca pratiche, posta…' : 'Cerca…',
+          shortcut: formatKeys('Ctrl+K'),
+          value: workspaceQuery,
+          onValueChange: (q) => {
+            setWorkspaceQuery(q)
+            setMailQuery(q)
+          },
+          open: searchOpen,
+          onOpenChange: setSearchOpen,
+        }}
         places={places}
         place={place}
         onPlaceChange={(id) => setPlace(id as PlaceId)}
         pageHead={{ collapse: true }}
         tools={
-          <>
-            <ToolbarButton
-              label="Comandi"
-              icon={<Icon name="search" />}
-              shortcut={formatKeys('Ctrl+K')}
-              variant="quiet"
-              onClick={() => palette.setOpen(true)}
-            />
-            <ToolbarButton
-              label={scheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
-              icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
-              variant="quiet"
-              onClick={onToggleScheme}
-            />
-          </>
+          <ToolbarButton
+            label={scheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
+            icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
+            variant="quiet"
+            onClick={onToggleScheme}
+          />
         }
         sidebarExtra={
           <SidebarGroup label="Aree" icon={<Icon name="folder" />}>
@@ -582,14 +594,14 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
       >
         {place === 'overview' ? (
           <Page>
-            <Column gap="lg">
+            <div className="@container/venti flex min-w-0 flex-col gap-4">
               {desktop ? (
                 <Split>
                   <Column gap="xs">
                     <Heading size="page" level={1}>Panoramica studio</Heading>
                     <Text variant="note">Giovedì 10 dicembre · Trimestre Q4</Text>
                   </Column>
-                  <Cluster gap="sm">
+                  <Cluster gap="sm" wrap>
                     <Button variant="outline" size="sm" onClick={() => notify('Report CSV esportato.')}>Esporta</Button>
                     <Button size="sm" onClick={() => setPlace('records')}>
                       <Icon name="plus" />
@@ -599,48 +611,44 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
                 </Split>
               ) : null}
 
-              {/* Bento row 1: 4 KPI tiles on desktop, 2x2 compact grid on mobile */}
-              <div className={desktop ? 'grid grid-cols-4 gap-3' : 'grid grid-cols-2 gap-2.5'}>
+              {/* Bento row 1: container-responsive 4 KPI tiles on wide viewports, 2x2 on narrow phones */}
+              <div className="grid grid-cols-2 gap-2.5 @2xl/venti:grid-cols-4 @2xl/venti:gap-3">
                 <Card pad="md" gap="xs">
                   <Text variant="note">Pratiche aperte</Text>
-                  <Cluster wrap={false} align="center" gap="xs">
-                    <Heading size={desktop ? 'page' : 'section'} level={2}>18</Heading>
-                    <Spacer />
+                  <Cluster wrap align="center" justify="between" gap="xs">
+                    <Heading size="section" level={2}>18</Heading>
                     <Badge tone="success">+12%</Badge>
                   </Cluster>
                   <Sparkline values={REVENUE_SERIES} label="Trend pratiche" tone="accent" height={28} />
                 </Card>
                 <Card pad="md" gap="xs">
                   <Text variant="note">Tempo risposta</Text>
-                  <Cluster wrap={false} align="center" gap="xs">
-                    <Heading size={desktop ? 'page' : 'section'} level={2}>1,4 h</Heading>
-                    <Spacer />
+                  <Cluster wrap align="center" justify="between" gap="xs">
+                    <Heading size="section" level={2}>1,4 h</Heading>
                     <Badge tone="success">-18%</Badge>
                   </Cluster>
                   <Sparkline values={RESPONSE_SERIES} label="Tempo risposta" tone="neutral" height={28} />
                 </Card>
                 <Card pad="md" gap="xs">
                   <Text variant="note">Posta da leggere</Text>
-                  <Cluster wrap={false} align="center" gap="xs">
-                    <Heading size={desktop ? 'page' : 'section'} level={2}>{unreadCount}</Heading>
-                    <Spacer />
+                  <Cluster wrap align="center" justify="between" gap="xs">
+                    <Heading size="section" level={2}>{unreadCount}</Heading>
                     <Badge variant="secondary">{unreadCount} nuove</Badge>
                   </Cluster>
                   <Text variant="caption">Ultima: Elena · 10:42</Text>
                 </Card>
                 <Card pad="md" gap="xs">
                   <Text variant="note">SLA rispettato</Text>
-                  <Cluster wrap={false} align="center" gap="xs">
-                    <Heading size={desktop ? 'page' : 'section'} level={2}>98,4%</Heading>
-                    <Spacer />
+                  <Cluster wrap align="center" justify="between" gap="xs">
+                    <Heading size="section" level={2}>98,4%</Heading>
                     <Badge tone="success">+0,6%</Badge>
                   </Cluster>
                   <Sparkline values={SLA_SERIES} label="SLA" tone="success" height={28} />
                 </Card>
               </div>
 
-              {/* Bento row 2: 2:1 asymmetric grid on desktop (weekly chart + today queue), stacked on mobile */}
-              <div className={desktop ? 'grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3' : 'flex flex-col gap-3'}>
+              {/* Bento row 2: 2:1 asymmetric grid on wide frames, stacked on narrow phones */}
+              <div className="grid grid-cols-1 gap-3 @2xl/venti:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Card title="Pratiche chiuse · settimana" description="Totale 168 attività completate" end={<Badge variant="secondary">7–13 dic</Badge>}>
                   <BarChart
                     aria-label="Pratiche chiuse per giorno"
@@ -654,7 +662,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
 
                 <Card title="In scadenza oggi" end={<Button variant="ghost" size="xs" onClick={() => setPlace('records')}>Tutte</Button>} gap="sm">
                   <ItemList aria-label="Scadenze di oggi" divided flush>
-                    {tasks.filter((t) => t.group === 'today').map((t) => (
+                    {visibleTasks.filter((t) => t.group === 'today').map((t) => (
                       <ItemRow
                         key={t.id}
                         title={t.title}
@@ -668,8 +676,8 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
                 </Card>
               </div>
 
-              {/* Bento row 3: 1:1 desktop grid (Team table + Recent mail), stacked on mobile */}
-              <div className={desktop ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}>
+              {/* Bento row 3: 1:1 grid on wide frames, stacked on narrow phones */}
+              <div className="grid grid-cols-1 gap-3 @2xl/venti:grid-cols-2">
                 <Card title="Team attivo" end={<Badge variant="secondary">3 online</Badge>}>
                   <Table>
                     <TableHeader>
@@ -693,7 +701,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
 
                 <Card title="Posta recente" end={<Button variant="ghost" size="xs" onClick={() => setPlace('mail')}>Apri posta</Button>} gap="sm">
                   <ItemList aria-label="Messaggi recenti" divided flush>
-                    {messages.slice(0, 3).map((m) => (
+                    {visibleMail.slice(0, 3).map((m) => (
                       <ItemRow
                         key={m.id}
                         leading={<Avatar name={m.from} size="sm" />}
@@ -707,7 +715,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
                   </ItemList>
                 </Card>
               </div>
-            </Column>
+            </div>
           </Page>
         ) : place === 'mail' ? (
           <ContentSplit
@@ -860,7 +868,7 @@ function CleanDemoInner({ scheme, onToggleScheme, direction = 'clean', useDirect
                   { id: 'week', label: 'Prossimi 7 giorni' },
                 ] as const
               ).map((grp) => {
-                const list = tasks.filter((t) => t.group === grp.id)
+                const list = visibleTasks.filter((t) => t.group === grp.id)
                 if (list.length === 0) return null
                 return (
                   <Column key={grp.id} gap="xs">

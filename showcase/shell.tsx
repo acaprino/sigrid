@@ -6,11 +6,11 @@ import {
   DEFAULT_FONT,
   DEFAULT_MOTION_FEEL,
   DEFAULT_MOTION_SETTINGS,
-  DEFAULT_SHAPE,
   ARCHETYPES,
   DREAMDIVER_ICONS,
   IconProvider,
   InteractionSound,
+  WritingDirectionProvider,
   applyDensity,
   applyArchetype,
   applyFont,
@@ -20,6 +20,7 @@ import {
   isArchetypeId,
   presetTone,
   themeVariables,
+  tonePresetOf,
   type ColorHarmony,
   type DensityId,
   type ArchetypeId,
@@ -48,7 +49,10 @@ import {
 } from '../src/layout'
 import { CommandPalette, useCommandPalette, useKeptSound, type KeptMotion } from '../src/assemblies'
 import {
+  CLEAN_SURFACES,
+  DEFAULT_SHOWCASE_GLASS,
   DEFAULT_SHOWCASE_SEED,
+  DEFAULT_SHOWCASE_SHAPE,
   DEFAULT_SHOWCASE_THEME,
   INITIAL_LOOK,
   PRESET_META,
@@ -66,6 +70,7 @@ import {
 } from './look-state'
 import {
   VIEWS,
+  demoCount,
   directionViewOf,
   findAdhdFlow,
   findDemo,
@@ -138,6 +143,7 @@ import {
   MotionSurfaces,
   Strip,
   ThemeHooks,
+  LookSettingsDemo,
   Tokens,
 } from './demos/foundations'
 import {
@@ -169,6 +175,8 @@ import {
   DescriptionRows,
   Dialogs,
   Empties,
+  FileDrops,
+  FilterBars,
   FormFields,
   FrameSurfaces,
   ItemRows,
@@ -198,8 +206,9 @@ import {
   Wizards,
 } from './demos/assemblies'
 import {
-  AmbientShellSample,
+  ArchetypeShellSample,
   CompositionPanes,
+  CoverLayouts,
   DocumentTabsSample,
   Navigation,
   Shells,
@@ -342,6 +351,7 @@ export function ShowcaseShell({
   const [ground, setGround] = React.useState<string | null>(INITIAL_LOOK.ground)
   const [scheme, setScheme] = React.useState<ThemeScheme>(INITIAL_LOOK.scheme)
   const [density, setDensity] = React.useState<DensityId>(INITIAL_LOOK.density)
+  const [densityCustom, setDensityCustom] = React.useState(INITIAL_LOOK.density !== 'normal')
   const [shape, setShape] = React.useState<ThemeShape>(INITIAL_LOOK.shape)
   const [radii, setRadii] = React.useState<ThemeRadii | null>(INITIAL_LOOK.radii)
   const [boxedKeys, setBoxedKeys] = React.useState(INITIAL_LOOK.boxedKeys)
@@ -351,6 +361,7 @@ export function ShowcaseShell({
   const [systemFont, setSystemFont] = React.useState(INITIAL_LOOK.systemFont)
   const [glass, setGlass] = React.useState(INITIAL_LOOK.glass)
   const [tone, setTone] = React.useState<ThemeTone | null>(INITIAL_LOOK.tone)
+  const [writingDir, setWritingDir] = React.useState<'ltr' | 'rtl'>('ltr')
   const [sound, setSound] = useKeptSound('sigrid.showcase.sound.global')
   const soundSamples = useLocalSoundSamples()
 
@@ -412,7 +423,7 @@ export function ShowcaseShell({
     direction, theme, scheme, tone, harmony, sidebar, ground, shape, radii, density,
     animated, boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass, color, spot, language,
   }
-  const canResetLook = isLookCustomized({ ...lookSnapshot, ease, pace, motionSettings })
+  const canResetLook = isLookCustomized({ ...lookSnapshot, ease, pace, motionSettings }) || writingDir !== 'ltr'
 
   const resetLook = React.useCallback(() => {
     setDirection(null)
@@ -425,7 +436,8 @@ export function ShowcaseShell({
     setSidebar(null)
     setGround(null)
     setDensity('normal')
-    setShape(DEFAULT_SHAPE)
+    setDensityCustom(false)
+    setShape(DEFAULT_SHOWCASE_SHAPE)
     setRadii(null)
     setAnimated(true)
     setEase(DEFAULT_MOTION_FEEL.ease)
@@ -436,12 +448,34 @@ export function ShowcaseShell({
     setBoldTabs(false)
     setTallStrip(false)
     setSystemFont(false)
-    setGlass(true)
+    setGlass(DEFAULT_SHOWCASE_GLASS)
+    setWritingDir('ltr')
     onLanguage('en')
   }, [setAnimated, setEase, setPace, setMotionSettings, onLanguage])
 
+  React.useLayoutEffect(() => {
+    document.documentElement.dir = writingDir
+  }, [writingDir])
+
   const yoursTheme = React.useMemo(
-    () => colorTheme({ id: YOURS, label: 'Your colours', color, harmony, spot, sidebar: sidebar ?? undefined, ground: ground ?? undefined }),
+    () =>
+      colorTheme({
+        id: YOURS,
+        label: 'Your colours',
+        color,
+        harmony,
+        spot,
+        sidebar: sidebar ?? undefined,
+        ground: ground ?? undefined,
+        ...(ground === null
+          ? {
+              elevation: 'hairline' as const,
+              room: 'airy' as const,
+              chrome: 'quiet' as const,
+              surfaces: CLEAN_SURFACES,
+            }
+          : {}),
+      }),
     [color, harmony, spot, sidebar, ground],
   )
 
@@ -451,6 +485,8 @@ export function ShowcaseShell({
         scheme,
         color: yours ? color : undefined,
         spot: yours ? spot : undefined,
+        profile: tonePresetOf(tone),
+        density: densityCustom ? density : undefined,
       })
       return
     }
@@ -474,7 +510,7 @@ export function ShowcaseShell({
     )
     applyFont(document.documentElement, systemFont ? 'system' : DEFAULT_FONT)
     applyDensity(document.documentElement, density)
-  }, [rootDirection, theme, scheme, tone, yours, yoursTheme, color, spot, harmony, sidebar, ground, shape, radii, boxedKeys, strongControls, boldTabs, tallStrip, glass, systemFont, density])
+  }, [rootDirection, theme, scheme, tone, yours, yoursTheme, color, spot, harmony, sidebar, ground, shape, radii, boxedKeys, strongControls, boldTabs, tallStrip, glass, systemFont, density, densityCustom])
 
   const lookSearch = buildLookSearch(lookSnapshot)
   const demoOpen = new URLSearchParams(lookSearch).get('open') ?? ''
@@ -522,8 +558,9 @@ export function ShowcaseShell({
       return merged
     })
   }, [view, demo, activeLesson, activeFlow, activeDirectionChapter, chapter.label, chapter.icon])
+  const singleDemoChapter = Boolean(demo && demoCount(view) === 1)
   const breadcrumb: readonly string[] | undefined = demo
-    ? [chapter.label, demo.title]
+    ? (singleDemoChapter ? [chapter.label] : [chapter.label, demo.title])
     : activeLesson
       ? ['Guided tour', activeLesson.shortLabel]
       : activeFlow
@@ -533,16 +570,22 @@ export function ShowcaseShell({
           : undefined
 
   const activeColor = React.useMemo(
-    () => (yours ? color : (themeVariables({ theme: themeById(theme), scheme })['--color-primary'] ?? color)),
-    [yours, color, theme, scheme],
+    () =>
+      rootDirection
+        ? (yours ? color : archetypeById(rootDirection).color)
+        : (yours ? color : (themeVariables({ theme: themeById(theme), scheme })['--color-primary'] ?? color)),
+    [rootDirection, yours, color, theme, scheme],
   )
   const activeSeedColor = React.useMemo(
-    () => (yours ? color : theme === DEFAULT_SHOWCASE_THEME ? DEFAULT_SHOWCASE_SEED : (PRESET_META.get(theme)?.seed ?? activeColor)),
-    [yours, color, theme, activeColor],
+    () =>
+      rootDirection
+        ? (yours ? color : archetypeById(rootDirection).color)
+        : (yours ? color : theme === DEFAULT_SHOWCASE_THEME ? DEFAULT_SHOWCASE_SEED : (PRESET_META.get(theme)?.seed ?? activeColor)),
+    [rootDirection, yours, color, theme, activeColor],
   )
   const configSnippet = React.useMemo(
-    () => lookConfigSnippet({ direction, theme, color: direction ? archetypeById(direction).color : activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass }),
-    [direction, theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass],
+    () => lookConfigSnippet({ direction: rootDirection, theme, color: activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass }),
+    [rootDirection, theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass],
   )
 
   // Only the active demo mounts so heavy assemblies stay off the initial render path.
@@ -564,14 +607,29 @@ export function ShowcaseShell({
           glass={glass}
           animated={animated}
           shareUrl={shareUrl}
-          onTheme={setTheme}
+          onTheme={(next) => {
+            if (rootDirection && next !== YOURS) setDirection(null)
+            setTheme(next)
+          }}
           onColor={setColor}
-          onHarmony={setHarmony}
+          onHarmony={(next) => {
+            if (rootDirection) setDirection(null)
+            setHarmony(next)
+          }}
           onSpot={setSpot}
-          onSidebar={setSidebar}
-          onGround={setGround}
+          onSidebar={(next) => {
+            if (rootDirection) setDirection(null)
+            setSidebar(next)
+          }}
+          onGround={(next) => {
+            if (rootDirection) setDirection(null)
+            setGround(next)
+          }}
           onTone={setTone}
-          onGlass={setGlass}
+          onGlass={(next) => {
+            if (rootDirection) setDirection(null)
+            setGlass(next)
+          }}
         />
       )
       case 'palettes': return <Strip theme={theme} scheme={scheme} tone={tone} onTone={setTone} />
@@ -579,6 +637,7 @@ export function ShowcaseShell({
       case 'typography': return <Typography />
       case 'hue-scales': return <HueScales scheme={scheme} animated={animated} />
       case 'theme-hooks': return <ThemeHooks scheme={scheme} animated={animated} />
+      case 'look-settings': return <LookSettingsDemo scheme={scheme} />
       case 'layout': return <LayoutParts />
       case 'button': return <Buttons animated={animated} />
       case 'toggle-group': return <Toggles animated={animated} />
@@ -613,6 +672,8 @@ export function ShowcaseShell({
       case 'form-field': return <FormFields />
       case 'pickers': return <Pickers />
       case 'searchable-select': return <SearchableSelectExample animated={animated} />
+      case 'filter-bar': return <FilterBars animated={animated} />
+      case 'file-drop': return <FileDrops />
       case 'hover-card': return <HoverCardExample animated={animated} />
       case 'date': return <Dates animated={animated} />
       case 'fields': return <OtherFields />
@@ -624,7 +685,8 @@ export function ShowcaseShell({
       case 'overflow-list': return <OverflowLists />
       case 'markdown': return <Content />
       case 'hub-grid': return <HubGridSample />
-      case 'ambient-shell': return <AmbientShellSample animated={animated} scheme={scheme} />
+      case 'archetype-shell': return <ArchetypeShellSample animated={animated} scheme={scheme} />
+      case 'cover-layout': return <CoverLayouts animated={animated} />
       case 'nav-list': return <Navigation />
       case 'document-tabs': return <DocumentTabsSample animated={animated} />
       case 'sidebar': return <SidebarSample animated={animated} />
@@ -705,7 +767,7 @@ export function ShowcaseShell({
     const preview = (demoSound: React.ReactNode) => (
       <SectionTools.Provider value={{
         id: demo.id,
-        chapter: <See back view={view}>{chapter.label}</See>,
+        chapter: singleDemoChapter ? null : <See back view={view}>{chapter.label}</See>,
         switcher: <DemoSiblingSelect demo={demo} animated={animated} onSelect={(nextId) => go(demo.view, nextId)} />,
         href: shareUrl,
         importSnippet: demo.importSnippet,
@@ -819,6 +881,7 @@ export function ShowcaseShell({
         content = activeDirectionChapter ? (
           <React.Suspense fallback={<Column pad="xl"><Text role="status">Loading archetype…</Text></Column>}>
             <DirectionPage
+              key={activeDirectionChapter.direction}
               direction={activeDirectionChapter.direction}
               scheme={scheme}
               animated={animated}
@@ -835,6 +898,7 @@ export function ShowcaseShell({
   const directionBarValue = activeDirectionChapter ? activeDirectionChapter.direction : (direction ?? 'base')
   const handleDirectionBarChange = (raw: string) => {
     const next: ArchetypeId | null = isArchetypeId(raw) ? raw : null
+    setDensityCustom(false)
     if (activeDirectionChapter) {
       if (next) {
         go(directionViewOf(next))
@@ -850,6 +914,7 @@ export function ShowcaseShell({
   const activeIconPack = rootDirection ? (AMBIENT_PACKS[archetypeById(rootDirection).iconPack] ?? DREAMDIVER_ICONS) : DREAMDIVER_ICONS
 
   return (
+    <WritingDirectionProvider dir={writingDir}>
     <IconProvider pack={activeIconPack}>
     <Go.Provider value={go}>
       <LookSearch.Provider value={lookSearch}>
@@ -877,7 +942,7 @@ export function ShowcaseShell({
           onOpenEditor={openEditor}
         />
         <AppShell
-          frame="sheet"
+          frame="line"
           className="text-ink"
           contentLabel={demo?.title ?? activeLesson?.title ?? activeFlow?.title ?? chapter.label}
           steps={{ rail: APP_SHELL_STEPS.sidebar }}
@@ -887,22 +952,24 @@ export function ShowcaseShell({
                 <DrawerButton label="Open navigation" onOpen={() => setMenu(true)} />
                 <ToolbarBrand name="Sigrid" page={breadcrumb} />
                 <ToolbarSpacer />
-                <Select
-                  size="sm"
-                  variant="quiet"
-                  aria-label="Archetype"
-                  options={DIRECTION_BAR_OPTIONS}
-                  value={directionBarValue}
-                  animated={animated}
-                  onValueChange={handleDirectionBarChange}
-                  renderMark={(opt) => (
-                    <span
-                      aria-hidden="true"
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ background: opt.swatch }}
-                    />
-                  )}
-                />
+                <div className="hidden sm:block">
+                  <Select
+                    size="sm"
+                    variant="quiet"
+                    aria-label="Archetype"
+                    options={DIRECTION_BAR_OPTIONS}
+                    value={directionBarValue}
+                    animated={animated}
+                    onValueChange={handleDirectionBarChange}
+                    renderMark={(opt) => (
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
+                        style={{ background: opt.swatch }}
+                      />
+                    )}
+                  />
+                </div>
                 <ToolbarButton
                   variant="quiet"
                   label="Search showcase"
@@ -916,7 +983,6 @@ export function ShowcaseShell({
                 <ToolbarButton
                   label={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                   icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
-                  pressed={scheme === 'dark'}
                   onClick={() => setScheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
                   animated={animated}
                 />
@@ -962,12 +1028,18 @@ export function ShowcaseShell({
               }
             >
               <LookPanel
+                direction={rootDirection}
+                onDirection={(next) => {
+                  setDensityCustom(false)
+                  setDirection(next)
+                }}
                 themes={THEMES}
                 yoursId={YOURS}
                 yoursTheme={yoursTheme}
                 theme={theme}
                 onTheme={(v) => {
                   if (v === YOURS || isThemeId(v)) {
+                    if (v !== YOURS && rootDirection) setDirection(null)
                     setTheme(v)
                     if (v !== YOURS) setSidebar(null)
                   }
@@ -981,17 +1053,35 @@ export function ShowcaseShell({
                 tone={tone}
                 onTone={setTone}
                 harmony={harmony}
-                onHarmony={setHarmony}
+                onHarmony={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setHarmony(next)
+                }}
                 sidebar={sidebar}
-                onSidebar={setSidebar}
+                onSidebar={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setSidebar(next)
+                }}
                 ground={ground}
-                onGround={setGround}
+                onGround={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setGround(next)
+                }}
                 density={density}
-                onDensity={setDensity}
+                onDensity={(next) => {
+                  setDensityCustom(true)
+                  setDensity(next)
+                }}
                 shape={shape}
-                onShape={setShape}
+                onShape={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setShape(next)
+                }}
                 radii={radii}
-                onRadii={setRadii}
+                onRadii={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setRadii(next)
+                }}
                 animated={animated}
                 onAnimated={setAnimated}
                 ease={ease}
@@ -1004,19 +1094,39 @@ export function ShowcaseShell({
                 onSound={setSound}
                 soundSamples={soundSamples}
                 boxedKeys={boxedKeys}
-                onBoxedKeys={setBoxedKeys}
+                onBoxedKeys={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setBoxedKeys(next)
+                }}
                 strongControls={strongControls}
-                onStrongControls={setStrongControls}
+                onStrongControls={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setStrongControls(next)
+                }}
                 boldTabs={boldTabs}
-                onBoldTabs={setBoldTabs}
+                onBoldTabs={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setBoldTabs(next)
+                }}
                 tallStrip={tallStrip}
-                onTallStrip={setTallStrip}
+                onTallStrip={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setTallStrip(next)
+                }}
                 systemFont={systemFont}
-                onSystemFont={setSystemFont}
+                onSystemFont={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setSystemFont(next)
+                }}
                 glass={glass}
-                onGlass={setGlass}
+                onGlass={(next) => {
+                  if (rootDirection) setDirection(null)
+                  setGlass(next)
+                }}
                 language={language}
                 onLanguage={onLanguage}
+                writingDir={writingDir}
+                onWritingDir={setWritingDir}
               />
             </Inspector>
           }
@@ -1036,5 +1146,6 @@ export function ShowcaseShell({
       </LookSearch.Provider>
     </Go.Provider>
     </IconProvider>
+    </WritingDirectionProvider>
   )
 }

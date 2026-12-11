@@ -41,16 +41,36 @@ export const isOpenDemo = (name: string) =>
 /** Six seed colours spaced evenly around the hue wheel (kept for preset themes and tests). */
 export const SEEDS = COLORS.filter((_, i) => i % 3 === 1)
 
-/** Default single-accent seed for the showcase: deep teal on pure neutral gray surfaces. */
-export const DEFAULT_SHOWCASE_SEED = '#00857a'
+/** Default single-accent seed for the showcase: crisp Ashfall Cobalt on pure white/charcoal surfaces. */
+// design-check-ignore-next-line color-value: showcase default brand seed colour
+export const DEFAULT_SHOWCASE_SEED = '#3b6ef5'
+
+/** Default corner shape for the showcase: crisp architectural 2/4/6 px corners. */
+export const DEFAULT_SHOWCASE_SHAPE: ThemeShape = 'sharp'
+
+/** Default surface material for the showcase: pure solid white/charcoal without muddy glass wash. */
+export const DEFAULT_SHOWCASE_GLASS = false
+
+/** Ashfall-inspired pure white/charcoal surface ladder shared by the showcase's clean default and custom accents. */
+export const CLEAN_SURFACES = {
+  // design-check-ignore-next-line color-value: pure white light surface ladder for the showcase
+  light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eceef2', ink: '#18191c', mute: '#636873' },
+  // design-check-ignore-next-line color-value: crisp charcoal dark surface ladder for the showcase
+  dark: { paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#18191d', popover: '#1e2025', line: '#23252a', ink: '#f4f5f7', mute: '#9ca0ab' },
+} as const
 
 /** Five calm, curated single-accent colours for quick switching (capped at 5 for ADHD clarity). */
 export const CURATED_ACCENTS = [
+  // design-check-ignore-next-line color-value: curated showcase accent swatch
+  { hex: '#3b6ef5', label: 'Cobalt' },
+  // design-check-ignore-next-line color-value: curated showcase accent swatch
   { hex: '#00857a', label: 'Teal' },
-  { hex: '#4452c4', label: 'Indigo' },
-  { hex: '#297abc', label: 'Blue' },
-  { hex: '#2f9e6e', label: 'Emerald' },
-  { hex: '#6b7a8f', label: 'Slate' },
+  // design-check-ignore-next-line color-value: curated showcase accent swatch
+  { hex: '#4f46e5', label: 'Indigo' },
+  // design-check-ignore-next-line color-value: curated showcase accent swatch
+  { hex: '#16a34a', label: 'Emerald' },
+  // design-check-ignore-next-line color-value: curated showcase accent swatch
+  { hex: '#18181b', label: 'Obsidian' },
 ] as const
 
 export type PresetThemeGroup = 'editorial' | 'signature' | 'calm'
@@ -65,16 +85,26 @@ export type PresetThemeMeta = {
   readonly ground?: string | undefined
   /** Descriptive subtitle naming the curated colour pair (e.g. "Royal Black + Redline"). */
   readonly pair: string
-  /** Optional named companion colour (e.g. Royal Black #121212, Cosmic Latte #FFF8E7) shown in the theme swatch strip. */
+  /** Optional named companion colour (e.g. Royal Black, Cosmic Latte) shown in the theme swatch strip. */
   readonly companion?: { readonly label: string; readonly hex: string } | undefined
 }
 
 const CURATED_PRESETS: readonly PresetThemeMeta[] = [
   {
+    id: 'ashfall-clean',
+    label: 'Ashfall Clean',
+    group: 'calm',
+    seed: DEFAULT_SHOWCASE_SEED,
+    harmony: DEFAULT_COLOR_HARMONY,
+    sidebar: 'tenue',
+    pair: 'Pure white + Ashfall Cobalt',
+  },
+  {
     id: 'sigrid-teal',
     label: 'Sigrid Teal',
     group: 'calm',
-    seed: DEFAULT_SHOWCASE_SEED,
+    // design-check-ignore-next-line color-value: curated preset seed
+    seed: '#00857a',
     harmony: DEFAULT_COLOR_HARMONY,
     sidebar: 'tenue',
     pair: 'Pure neutral + Sigrid Teal',
@@ -83,58 +113,71 @@ const CURATED_PRESETS: readonly PresetThemeMeta[] = [
     id: 'redline',
     label: 'Redline',
     group: 'editorial',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#e61e32',
     harmony: 'complementary',
     sidebar: 'scura',
     pair: 'Royal Black + Redline',
+    // design-check-ignore-next-line color-value: curated preset companion
     companion: { label: 'Royal Black', hex: '#121212' },
   },
   {
     id: 'fusion',
     label: 'Fusion',
     group: 'editorial',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#d7efff',
     harmony: 'tetradic',
     sidebar: 'scura',
     pair: 'Blacktop + Fusion',
+    // design-check-ignore-next-line color-value: curated preset companion
     companion: { label: 'Blacktop', hex: '#0a0a0a' },
   },
   {
     id: 'orchid',
     label: 'Orchid',
     group: 'editorial',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#e5bddf',
     harmony: 'analogous',
     sidebar: 'scura',
     pair: 'Jet Black + Orchid',
+    // design-check-ignore-next-line color-value: curated preset companion
     companion: { label: 'Jet Black', hex: '#1d1d1d' },
   },
   {
     id: 'wine-ash',
     label: 'Wine Ash',
     group: 'editorial',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#99e1d9',
+    // design-check-ignore-next-line color-value: curated preset ground
     ground: '#32292f',
     harmony: 'complementary',
     sidebar: 'scura',
     pair: 'Wine Ash + Turquoise',
+    // design-check-ignore-next-line color-value: curated preset companion
     companion: { label: 'Wine Ash', hex: '#32292f' },
   },
   {
     id: 'cosmic-latte',
     label: 'Cosmic Latte',
     group: 'signature',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#9a6532',
+    // design-check-ignore-next-line color-value: curated preset ground
     ground: '#fff8e7',
     harmony: 'analogous',
     sidebar: 'tenue',
     pair: 'Cosmic Latte + Espresso',
+    // design-check-ignore-next-line color-value: curated preset companion
     companion: { label: 'Cosmic Latte', hex: '#fff8e7' },
   },
   {
     id: 'laser-lemon',
     label: 'Laser Lemon',
     group: 'signature',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#f5e81d',
     harmony: 'complementary',
     sidebar: 'scura',
@@ -144,6 +187,7 @@ const CURATED_PRESETS: readonly PresetThemeMeta[] = [
     id: 'tokyo-indigo',
     label: 'Tokyo Indigo',
     group: 'signature',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#4338ca',
     harmony: 'complementary',
     sidebar: 'scura',
@@ -153,6 +197,7 @@ const CURATED_PRESETS: readonly PresetThemeMeta[] = [
     id: 'royal-blue',
     label: 'Royal Blue',
     group: 'signature',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#2563eb',
     harmony: 'monochromatic',
     sidebar: 'piena',
@@ -162,6 +207,7 @@ const CURATED_PRESETS: readonly PresetThemeMeta[] = [
     id: 'royal-black',
     label: 'Royal Black',
     group: 'editorial',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#121212',
     harmony: 'monochromatic',
     sidebar: 'scura',
@@ -171,11 +217,14 @@ const CURATED_PRESETS: readonly PresetThemeMeta[] = [
     id: 'matcha-moss',
     label: 'Matcha Moss',
     group: 'calm',
+    // design-check-ignore-next-line color-value: curated preset seed
     seed: '#3b7a57',
+    // design-check-ignore-next-line color-value: curated preset ground
     ground: '#eef5f0',
     harmony: 'analogous',
     sidebar: 'tenue',
     pair: 'Soft Sage + Matcha Moss',
+    // design-check-ignore-next-line color-value: curated preset companion
     companion: { label: 'Soft Sage', hex: '#eef5f0' },
   },
 ]
@@ -188,7 +237,17 @@ const CURATED_THEME_DEFS: readonly ThemeDef[] = CURATED_PRESETS.map((preset) =>
     harmony: preset.harmony,
     sidebar: preset.sidebar,
     ground: preset.ground,
-    material: 'glass',
+    ...(preset.id === 'ashfall-clean'
+      ? {
+          spot: null,
+          material: 'solid' as const,
+          shape: DEFAULT_SHOWCASE_SHAPE,
+          elevation: 'hairline' as const,
+          room: 'airy' as const,
+          chrome: 'quiet' as const,
+          surfaces: CLEAN_SURFACES,
+        }
+      : { material: 'glass' as const }),
   }),
 )
 
@@ -312,7 +371,7 @@ export const INITIAL_LOOK = {
   scheme: (initialParams.get('scheme') === 'dark' ? 'dark' : 'light') as ThemeScheme,
   language: (isLanguage(givenLanguage) ? givenLanguage : 'en') as SigridLanguage,
   density: (isDensityId(givenDensity) ? givenDensity : 'normal') as DensityId,
-  shape: (isThemeShape(initialParams.get('shape')) ? initialParams.get('shape') : DEFAULT_SHAPE) as ThemeShape,
+  shape: (isThemeShape(initialParams.get('shape')) ? initialParams.get('shape') : DEFAULT_SHOWCASE_SHAPE) as ThemeShape,
   radii: parseRadiiParam(initialParams.get('radii')),
   tone: presetTone(givenTone === 'calm' || givenTone === 'vivid' ? givenTone : 'balanced'),
   animated: initialParams.get('animated') !== '0',
@@ -321,7 +380,7 @@ export const INITIAL_LOOK = {
   boldTabs: initialParams.get('tabs') === 'bold',
   tallStrip: initialParams.get('strip') === 'tall',
   systemFont: initialParams.get('font') === 'system',
-  glass: initialParams.get('material') !== 'solid',
+  glass: initialParams.get('material') === 'glass' ? true : initialParams.get('material') === 'solid' ? false : DEFAULT_SHOWCASE_GLASS,
 }
 
 export type LookQueryInput = {
@@ -363,7 +422,7 @@ export function buildLookSearch(input: LookQueryInput, currentSearch = location.
     harmony: input.harmony !== DEFAULT_COLOR_HARMONY ? input.harmony : null,
     sidebar: input.sidebar,
     ground: input.ground === 'neutral' ? 'neutral' : input.ground ? input.ground.replace('#', '') : null,
-    shape: input.shape !== DEFAULT_SHAPE ? input.shape : null,
+    shape: input.shape !== DEFAULT_SHOWCASE_SHAPE ? input.shape : null,
     radii: formatRadiiParam(input.radii),
     density: input.density !== 'normal' ? input.density : null,
     animated: !input.animated ? '0' : null,
@@ -371,7 +430,7 @@ export function buildLookSearch(input: LookQueryInput, currentSearch = location.
     controls: input.strongControls ? 'strong' : null,
     tabs: input.boldTabs ? 'bold' : null,
     strip: input.tallStrip ? 'tall' : null,
-    material: !input.glass ? 'solid' : null,
+    material: input.glass !== DEFAULT_SHOWCASE_GLASS ? (input.glass ? 'glass' : 'solid') : null,
     font: input.systemFont ? 'system' : null,
     color: yours ? input.color.slice(1) : null,
     spot: yours ? (input.spot === null ? 'none' : input.spot ? input.spot.replace('#', '') : null) : null,
@@ -397,7 +456,7 @@ export function isLookCustomized(
     input.sidebar !== null ||
     input.ground !== null ||
     input.density !== 'normal' ||
-    input.shape !== DEFAULT_SHAPE ||
+    input.shape !== DEFAULT_SHOWCASE_SHAPE ||
     input.radii !== null ||
     !input.animated ||
     input.ease !== DEFAULT_MOTION_FEEL.ease ||
@@ -408,7 +467,7 @@ export function isLookCustomized(
     input.boldTabs ||
     input.tallStrip ||
     input.systemFont ||
-    !input.glass ||
+    input.glass !== DEFAULT_SHOWCASE_GLASS ||
     input.language !== 'en'
   )
 }

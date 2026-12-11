@@ -821,7 +821,8 @@ function KineticDemoInner({
           {profileSection === 'account' ? (
             <AvatarPicker defaultValue={{ displayName: 'Marco' }} onComplete={setAvatarChoice} />
           ) : (
-            <div className={desktop ? 'grid grid-cols-2 items-start gap-8' : 'flex flex-col gap-4'}>
+            <div className="@container/profile">
+              <div className="grid grid-cols-1 items-start gap-6 @2xl/profile:grid-cols-2 @2xl/profile:gap-8">
               <Column gap="lg">
                 <Column gap="sm">
                   <Split>
@@ -886,6 +887,7 @@ function KineticDemoInner({
                   }
                 />
               </Column>
+            </div>
             </div>
           )}
         </Page>

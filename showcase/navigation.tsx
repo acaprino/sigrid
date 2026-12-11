@@ -124,14 +124,17 @@ export function DemoSiblingSelect({
   )
   if (options.length <= 1) return null
   return (
-    <Select
-      size="sm"
-      aria-label={`Jump within ${VIEWS.find((v) => v.id === demo.view)?.label ?? 'chapter'}`}
-      value={demo.id}
-      options={options}
-      animated={animated}
-      onValueChange={(value) => { if (value && value !== demo.id) onSelect(value) }}
-    />
+    <div className="min-w-0 max-w-full">
+      <Select
+        size="sm"
+        aria-label={`Jump within ${VIEWS.find((v) => v.id === demo.view)?.label ?? 'chapter'}`}
+        value={demo.id}
+        options={options}
+        animated={animated}
+        onValueChange={(value) => { if (value && value !== demo.id) onSelect(value) }}
+        className="max-w-full"
+      />
+    </div>
   )
 }
 
@@ -187,6 +190,13 @@ export function ShowcaseIndex({
   const { view } = route
   const link = useShowcaseLinks()
 
+  // Keep the active destination visible inside the sidebar scroll pane when navigated via URL or Overview.
+  React.useEffect(() => {
+    const navEl = document.querySelector('nav[aria-label="Showcase navigation"]')
+    const active = navEl?.querySelector<HTMLElement>('[aria-current="page"]')
+    active?.scrollIntoView({ block: 'nearest' })
+  }, [view])
+
   const nav = (entry: (typeof VIEWS)[number], end?: React.ReactNode) => (
     <NavItem
       key={entry.id}
@@ -217,26 +227,12 @@ export function ShowcaseIndex({
       onOpenChange={onOpenChange}
       animated={animated}
       footer={
-        <div className="flex w-full flex-col gap-0.5">
-          <Button variant="ghost" size="sm" asChild className="w-full justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
-            <a href="builder.html" target="_blank" rel="noopener noreferrer">
-              <Icon name="external" />
-              App editor
-            </a>
-          </Button>
-          <Button variant="ghost" size="sm" asChild className="w-full justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
-            <a href="chrome-lab.html" target="_blank" rel="noopener noreferrer">
-              <Icon name="layout" />
-              Chrome lab
-            </a>
-          </Button>
-          <Button variant="ghost" size="sm" asChild className="w-full justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
-            <a href="progress-study.html" target="_blank" rel="noopener noreferrer">
-              <Icon name="stats" />
-              Progress study
-            </a>
-          </Button>
-        </div>
+        <Button variant="ghost" size="sm" asChild className="min-w-0 flex-1 justify-start text-sidebar-ink hover:bg-sidebar-ink/10 hover:text-sidebar-ink">
+          <a href="builder.html" target="_blank" rel="noopener noreferrer">
+            <Icon name="external" />
+            App editor
+          </a>
+        </Button>
       }
     >
       <SidebarGroup label="Base · Rules" icon={<Icon name="tasks" />}>

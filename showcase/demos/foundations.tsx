@@ -1,9 +1,9 @@
 // Live foundation demos: tokens, palettes, hue scales, theme hooks, and motion examples.
 import * as React from 'react'
 import {
-  COLORS, COLOR_NAMES, HUE_NAMES, MOTION_EASE_NAMES, TONE_PRESETS,
+  COLORS, COLOR_NAMES, DENSITIES, HUE_NAMES, MOTION_EASE_NAMES, TONE_PRESETS,
   applyTheme, contrast, grayScale, hueScale, isMotionEase, markHueAttrs, tokensFor, useMotion,
-  type MotionEase, type ThemeDef, type ThemeScheme, type ThemeTone, type TonePreset,
+  type ColorHarmony, type DensityId, type MotionEase, type PalettePick, type SidebarKind, type ThemeDef, type ThemeScheme, type ThemeTone, type TonePreset,
 } from '../../src/index'
 import {
   Badge, Button, Card as SampleCard, Checkbox, Column, DropdownMenu,
@@ -14,9 +14,9 @@ import {
 } from '../../src/primitives'
 import { Combobox, DateField, Dialog, Disclosure, FormField, ItemList, ItemRow, Reasoning, ToolCall } from '../../src/components'
 import { NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../../src/layout'
-import { TonePresetChoice, Tree } from '../../src/assemblies'
+import { BaseColorChoice, ColorMatch, DensityChoice, LOOK_TEXT_BY_LANGUAGE, ThemeCatalogChoice, TonePresetChoice, Tree } from '../../src/assemblies'
 import { Cell, Row, Section } from '../parts'
-import { AS_CHOSEN, STRIP, THEMES, themeById, type ThemeId } from '../look-state'
+import { AS_CHOSEN, CURATED_ACCENTS, DEFAULT_SHOWCASE_SEED, STRIP, THEMES, themeById, type ThemeId } from '../look-state'
 import { PEOPLE, SwipeRowsDemo, TONE_SAMPLES } from './shared'
 import { TREE_OUTLINE } from './assemblies'
 
@@ -291,7 +291,9 @@ function samplePalette(stated: boolean): ThemeDef {
   return {
     id: stated ? 'sample-stated' : 'sample-derived', label: stated ? 'Stated' : 'Derived', hue: 255, chroma: 0.012, accent: [0.07, 230], sidebar: 'tenue', palette: 'soft',
     surfaces: {
+      // design-check-ignore-next-line color-value: Nord sample palette for control-border demo
       light: { paper: '#f2f4f8', sidebar: '#e9ecf2', raised: '#ffffff', line: '#d8dee9', ink: '#2e3440', accent: '#5e81ac', fill: '#5e81ac', ...(stated ? { input: '#7b8494' } : {}) },
+      // design-check-ignore-next-line color-value: Nord sample palette for control-border demo
       dark: { paper: '#2e3440', sidebar: '#272c36', raised: '#373e4c', line: '#434c5e', ink: '#eceff4', accent: '#88c0d0', fill: '#88c0d0', ...(stated ? { input: '#9aa3b5' } : {}) },
     },
   }
@@ -587,9 +589,7 @@ export function MotionChoices({ animated }: { animated: boolean }) {
       </Row>
       <Row label="a press, a check, a switch">
         <Button animated={animated}>Press me</Button>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox animated={animated} /> Stamped when checked
-        </label>
+        <Checkbox animated={animated} label="Stamped when checked" />
         <Switch animated={animated}>It slides</Switch>
       </Row>
       <Row label="one of a few">
@@ -682,6 +682,92 @@ export function Strip({ theme, scheme, tone, onTone }: { theme: ThemeId; scheme:
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(['light', 'dark'] as const).flatMap((scheme) => STRIP.map((theme) => <ThemePanel key={`${theme}-${scheme}`} theme={theme} scheme={scheme} tone={tone} />))}
       </div>
+    </Section>
+  )
+}
+
+export function LookSettingsDemo({ scheme }: { scheme: ThemeScheme }) {
+  const [seedColor, setSeedColor] = React.useState<string>(DEFAULT_SHOWCASE_SEED)
+  const [harmony, setHarmony] = React.useState<ColorHarmony>('monochromatic')
+  const [spot, setSpot] = React.useState<string | null | undefined>(null)
+  const [sidebar, setSidebar] = React.useState<SidebarKind>('tenue')
+  const [ground, setGround] = React.useState<string | null | undefined>('neutral')
+  const [tone, setTone] = React.useState<ThemeTone | null>(null)
+  const [densityId, setDensityId] = React.useState<DensityId>('normal')
+  const [chosenTheme, setChosenTheme] = React.useState<string | null>(THEMES[0]!.id)
+  const [palette, setPalette] = React.useState<PalettePick | null>(null)
+  const lookText = LOOK_TEXT_BY_LANGUAGE.en
+  return (
+    <Section
+      id="look-settings"
+      title="ColorMatch and LookSettings"
+      unframed
+      note="Drop-in settings controls from @acaprino/sigrid/assemblies for seed colour, harmony, theme catalog, base colour palettes, and UI density — localized via LOOK_TEXT_BY_LANGUAGE."
+    >
+      <Row label="ColorMatch (seed colour, harmony, spot, sidebar, ground & tone)">
+        <div className="w-full max-w-2xl">
+          <ColorMatch
+            colors={CURATED_ACCENTS.map((item) => ({ color: item.hex, label: item.label }))}
+            color={seedColor}
+            harmony={harmony}
+            spot={spot}
+            sidebar={sidebar}
+            ground={ground}
+            tone={tone}
+            scheme={scheme}
+            onColor={setSeedColor}
+            onHarmony={setHarmony}
+            onSpot={setSpot}
+            onSidebar={setSidebar}
+            onGround={setGround}
+            onTone={setTone}
+            text={{
+              color: 'Brand colour',
+              harmony: 'Harmony',
+              spot: 'Spot colour',
+              auto: 'Auto',
+              own: 'Custom',
+              none: 'None',
+              sidebar: 'Sidebar',
+              ground: 'Ground',
+              neutral: 'Neutral',
+              tone: 'Tone',
+              sample: { action: 'Save', chosen: 'Today', row: 'Inbox', due: 'Due', running: 'Syncing' },
+            }}
+          />
+        </div>
+      </Row>
+      <Row label="DensityChoice">
+        <div className="w-full max-w-2xl">
+          <DensityChoice
+            densities={DENSITIES}
+            chosen={densityId}
+            onDensity={(next) => setDensityId(next.id)}
+            text={lookText.density}
+          />
+        </div>
+      </Row>
+      <Row label="ThemeCatalogChoice and BaseColorChoice">
+        <div className="flex w-full max-w-2xl flex-col gap-6">
+          <ThemeCatalogChoice
+            themes={THEMES.slice(0, 6)}
+            chosen={palette ? null : chosenTheme}
+            scheme={scheme}
+            tone={tone}
+            onTheme={(id) => {
+              setPalette(null)
+              setChosenTheme(id)
+            }}
+            text={lookText.themeCatalog}
+          />
+          <BaseColorChoice
+            palette={palette}
+            seed={seedColor}
+            onPalette={setPalette}
+            text={lookText.baseColor}
+          />
+        </div>
+      </Row>
     </Section>
   )
 }

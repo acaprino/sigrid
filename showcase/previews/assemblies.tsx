@@ -1,7 +1,7 @@
 // Compact visual examples for the assemblies in the showcase catalog.
 import { WidgetGridExample } from '../widget-grid'
 import type { ReactNode } from 'react'
-import { AgentHandoff, AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ContactForm, LinesComposer, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, TraceWaterfall, Tree } from '../../src/assemblies'
+import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ContactForm, LinesComposer, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, TraceWaterfall, Tree } from '../../src/assemblies'
 import { Heatmap } from '../../src/assemblies/Heatmap'
 import { Treemap } from '../../src/assemblies/Treemap'
 import { LineChart } from '../../src/chart'
@@ -79,26 +79,22 @@ export const assemblyPreviews = {
     </Column>
   ),
   'agent-handoff': (
-    <AgentHandoff
-      animated={false}
-      agents={[
-        { id: 'a1', name: 'Claude Code', model: 'Opus' },
-        { id: 'a2', name: 'Codex', model: 'GPT-5' },
-      ]}
-      handoffs={[
-        {
-          id: 'p-h1',
-          from: 'a1',
-          to: 'a2',
-          task: 'Session #42',
-          items: [
-            { id: 'i1', label: 'receipt.ts', kind: 'file' },
-            { id: 'i2', label: '3 logs', kind: 'note', lost: true, why: 'Trimmed for budget' },
-          ],
-        },
-      ]}
-      tasks={[{ id: 'p-t1', title: 'Session #42', status: 'working', agent: 'a2' }]}
-    />
+    <Column gap="sm">
+      <Split>
+        <Cluster gap="xs" wrap={false}>
+          <Icon name="ai" className="size-3.5 text-accent" />
+          <Text variant="strong">Claude Code</Text>
+          <Icon name="moveRight" className="size-3 text-ink-mute" />
+          <Text variant="strong">Codex</Text>
+        </Cluster>
+        <Badge variant="secondary" tone="spot">Working</Badge>
+      </Split>
+      <Cluster gap="xs" wrap>
+        <Badge variant="outline">receipt.ts</Badge>
+        <Badge variant="secondary" tone="warning">1 left behind</Badge>
+      </Cluster>
+      <Text variant="note">Session #42 · 3 logs trimmed for budget</Text>
+    </Column>
   ),
   'trace-waterfall': (
     <TraceWaterfall
@@ -140,14 +136,14 @@ export const assemblyPreviews = {
     </Column>
   ),
   'command-palette': (
-    <Card pad="sm" gap="xs">
+    <Column gap="xs">
       <SearchField aria-label="Search commands" placeholder="Type a command" value="" onValueChange={noAction} />
       <ItemList aria-label="Matching commands" animated={false}>
         <ItemRow title="Open workspace" leading={<Icon name="folderOpen" />} end={<Kbd>↵</Kbd>} current />
         <ItemRow title="Move to…" leading={<Icon name="folder" />} end={<Icon name="chevronRight" />} plain />
         <ItemRow title="Documentation" leading={<Icon name="journal" />} end={<Icon name="external" />} plain />
       </ItemList>
-    </Card>
+    </Column>
   ),
   wizard: (
     <Column gap="sm">
@@ -301,7 +297,7 @@ export const assemblyPreviews = {
     </Column>
   ),
   'attachment-viewer': (
-    <Card pad="sm" gap="xs">
+    <Column gap="xs">
       <Split>
         <Text variant="strong">Brief.pdf</Text>
         <Badge variant="outline">100%</Badge>
@@ -312,17 +308,17 @@ export const assemblyPreviews = {
         <Text variant="caption">Scope, dates and next steps</Text>
       </Column>
       <ToolbarPager position={1} total={4} direction="horizontal" onPrevious={noAction} onNext={noAction} />
-    </Card>
+    </Column>
   ),
   lightbox: (
-    <Card pad="sm" gap="xs">
+    <Column gap="xs">
       <Split>
         <Text variant="strong">Site photos</Text>
         <Icon name="close" />
       </Split>
       <Cluster justify="center"><Thumbnail kind="file" size="sheet" src={hill} label={null} /></Cluster>
       <ToolbarPager position={2} total={3} direction="horizontal" onPrevious={noAction} onNext={noAction} />
-    </Card>
+    </Column>
   ),
   'card-carousel': (
     <CardCarousel
@@ -344,7 +340,7 @@ export const assemblyPreviews = {
     </CardCarousel>
   ),
   'rich-text': (
-    <Card pad="sm" gap="sm">
+    <Column gap="sm">
       <Cluster gap="xs">
         <Button variant="ghost" size="icon-sm" aria-label="Bold" aria-pressed="true"><Icon name="bold" /></Button>
         <Button variant="ghost" size="icon-sm" aria-label="Italic"><Icon name="italic" /></Button>
@@ -354,10 +350,10 @@ export const assemblyPreviews = {
       <Separator />
       <Heading size="small">Meeting notes</Heading>
       <Text variant="soft">Review the first draft on Friday.</Text>
-    </Card>
+    </Column>
   ),
   'rich-text-editor': (
-    <Card pad="sm" gap="sm">
+    <Column gap="sm">
       <Cluster gap="xs">
         <Button variant="ghost" size="icon-sm" aria-label="Bold" aria-pressed="true"><Icon name="bold" /></Button>
         <Button variant="ghost" size="icon-sm" aria-label="Table"><Icon name="layout" /></Button>
@@ -368,10 +364,10 @@ export const assemblyPreviews = {
       <Separator />
       <Heading size="small">Product brief</Heading>
       <Text variant="soft">WYSIWYG HTML &amp; Markdown with tables, figures, and live split view.</Text>
-    </Card>
+    </Column>
   ),
   dock: (
-    <Card pad="sm" gap="sm">
+    <Column gap="sm">
       <ToggleGroup aria-label="Open documents" value="brief" onValueChange={noAction} animated={false}>
         <ToggleGroupItem value="brief">Brief</ToggleGroupItem>
         <ToggleGroupItem value="notes">Notes</ToggleGroupItem>
@@ -387,19 +383,19 @@ export const assemblyPreviews = {
           <Text variant="caption">Updated today</Text>
         </Column>
       </Split>
-    </Card>
+    </Column>
   ),
   terminal: (
-    <Card pad="sm" gap="sm">
+    <Column gap="sm">
       <Heading size="label" icon={<Icon name="terminal" />}>Shell</Heading>
       <Text as="div" variant="caption" mono pre>{'$ npm run build\nBuilding production bundle…\n✓ Build complete'}</Text>
-    </Card>
+    </Column>
   ),
   code: (
-    <Card pad="sm" gap="sm">
+    <Column gap="sm">
       <Heading size="label" icon={<Icon name="code" />}>format.ts</Heading>
       <Text as="div" variant="caption" mono pre>{'1  export function title(name) {\n2    return name.trim()\n3  }'}</Text>
-    </Card>
+    </Column>
   ),
   'code-box': (
     <Card pad="sm" gap="sm">

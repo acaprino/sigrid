@@ -2,6 +2,7 @@
 // and keeps harmonies, presets, motion/sound, and surface tweaks inside closed Disclosure folds.
 import * as React from 'react'
 import {
+  ARCHETYPES,
   BASE_THEME,
   COLOR_HARMONIES,
   COLORS,
@@ -13,8 +14,10 @@ import {
   SIDEBAR_KINDS,
   THEME_SHAPES,
   TONE_PRESETS,
+  archetypeById,
   effectPlays,
   isAccentColor,
+  isArchetypeId,
   isDensityId,
   isMotionPreset,
   isSidebarKind,
@@ -26,6 +29,7 @@ import {
   toneHasEffect,
   tonePresetOf,
   useWords,
+  type ArchetypeId,
   type ColorHarmony,
   type DensityId,
   type InteractionSoundSamples,
@@ -221,6 +225,8 @@ function RadiusRow({
 }
 
 export type LookPanelProps = {
+  direction?: ArchetypeId | null
+  onDirection?: (direction: ArchetypeId | null) => void
   themes: readonly ThemeDef[]
   yoursId: string
   yoursTheme?: ThemeDef
@@ -271,10 +277,14 @@ export type LookPanelProps = {
   onGlass: (next: boolean) => void
   language: SigridLanguage
   onLanguage: (language: SigridLanguage) => void
+  writingDir?: 'ltr' | 'rtl'
+  onWritingDir?: (dir: 'ltr' | 'rtl') => void
 }
 
 export function LookPanel(props: LookPanelProps) {
   const {
+    direction = null,
+    onDirection,
     themes,
     yoursId,
     yoursTheme,
@@ -325,6 +335,8 @@ export function LookPanel(props: LookPanelProps) {
     onGlass,
     language,
     onLanguage,
+    writingDir = 'ltr',
+    onWritingDir,
   } = props
 
   const words = useWords()
@@ -346,22 +358,33 @@ export function LookPanel(props: LookPanelProps) {
     () => toneHasEffect({ theme: activeDef, scheme }),
     [activeDef, scheme],
   )
+  const activeDirectionDef = direction ? archetypeById(direction) : null
   const displayedBaseColor =
     theme === yoursId
       ? color
-      : theme === DEFAULT_SHOWCASE_THEME
-        ? DEFAULT_SHOWCASE_SEED
-        : (activeVars['--color-primary'] ?? color)
+      : activeDirectionDef
+        ? activeDirectionDef.color
+        : theme === DEFAULT_SHOWCASE_THEME
+          ? DEFAULT_SHOWCASE_SEED
+          : (activeVars['--color-primary'] ?? color)
   const displayedSpotColor =
     theme === yoursId
       ? (ownSpot ? spot : (autoSpot ?? color))
       : (activeVars['--color-spot'] ?? autoSpot ?? color)
 
   const effectiveSidebar: SidebarKind = sidebar ?? activeDef.sidebar
-  const currentRadii = effectiveRadii(shape, radii)
+  const effectiveShape: ThemeShape = activeDirectionDef?.look.shape ?? shape
+  const currentRadii = effectiveRadii(effectiveShape, radii)
+  const archetypeOptions = React.useMemo(
+    () => [
+      { value: 'base', label: 'Base (clean)', description: 'All Look dials active', swatch: DEFAULT_SHOWCASE_SEED },
+      ...ARCHETYPES.map((a) => ({ value: a.id, label: a.label, description: a.description, swatch: a.color })),
+    ],
+    [],
+  )
   const pillButtons = currentRadii.button === 9999
   const pillChips = currentRadii.chip === 9999
-  const tweaksCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, !glass, radii !== null].filter(Boolean).length
+  const tweaksCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass, radii !== null].filter(Boolean).length
 
   const activeMotionLevel: 'off' | MotionPresetName = animated ? motionSettings.preset : 'off'
   const activePresetName = words.motionChoice.presets[motionSettings.preset]?.name ?? MOTION_PRESETS[motionSettings.preset].label
@@ -451,7 +474,32 @@ export function LookPanel(props: LookPanelProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Essentials (4 calm choices, zero nested card noise) */}
+      {/* Essentials (5 calm choices, zero nested card noise; R13) */}
+      {onDirection ? (
+        <LookField label="Archetype">
+          <Select
+            size="sm"
+            aria-label="Look archetype"
+            options={archetypeOptions}
+            value={direction ?? 'base'}
+            animated={animated}
+            onValueChange={(raw) => onDirection(isArchetypeId(raw) ? raw : null)}
+            renderMark={(opt) => (
+              <span
+                aria-hidden="true"
+                className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
+                style={{ background: opt.swatch }}
+              />
+            )}
+          />
+          {activeDirectionDef ? (
+            <span className="text-2xs text-ink-mute">
+              {activeDirectionDef.label} sets corners, font &amp; icons. Editing corners or presets returns to Base.
+            </span>
+          ) : null}
+        </LookField>
+      ) : null}
+
       <LookField label="Appearance">
         <ToggleGroup
           aria-label="Appearance"
@@ -476,8 +524,11 @@ export function LookPanel(props: LookPanelProps) {
           <div className="flex flex-wrap items-center gap-2">
             {CURATED_ACCENTS.map((accent) => {
               const active =
-                (theme === DEFAULT_SHOWCASE_THEME && accent.hex === DEFAULT_SHOWCASE_SEED) ||
-                (theme === yoursId && color.toLowerCase() === accent.hex.toLowerCase())
+                !activeDirectionDef && theme === DEFAULT_SHOWCASE_THEME && accent.hex === DEFAULT_SHOWCASE_SEED
+                  ? true
+                  : activeDirectionDef && theme !== yoursId
+                    ? activeDirectionDef.color.toLowerCase() === accent.hex.toLowerCase()
+                    : theme === yoursId && color.toLowerCase() === accent.hex.toLowerCase()
               return (
                 <button
                   key={accent.hex}
@@ -487,10 +538,10 @@ export function LookPanel(props: LookPanelProps) {
                   title={accent.label}
                   onClick={() => {
                     onColor(accent.hex)
-                    onTheme(accent.hex === DEFAULT_SHOWCASE_SEED ? DEFAULT_SHOWCASE_THEME : yoursId)
+                    onTheme(!activeDirectionDef && accent.hex === DEFAULT_SHOWCASE_SEED ? DEFAULT_SHOWCASE_THEME : yoursId)
                   }}
                   className={`inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full touch-area outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
-                    active ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'hover:scale-105'
+                    active ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'ring-1 ring-line hover:scale-105'
                   }`}
                   style={{ backgroundColor: accent.hex }}
                 />
@@ -542,7 +593,7 @@ export function LookPanel(props: LookPanelProps) {
       <LookField label="Corners">
         <div role="radiogroup" aria-label="Corners" onKeyDown={radioArrows} className="grid grid-cols-2 gap-1.5">
           {THEME_SHAPES.map((name) => {
-            const selected = shape === name
+            const selected = effectiveShape === name
             return (
               <button
                 key={name}
@@ -800,6 +851,21 @@ export function LookPanel(props: LookPanelProps) {
               ))}
             </ToggleGroup>
           </LookField>
+
+          {onWritingDir ? (
+            <LookField label="Writing direction">
+              <ToggleGroup
+                aria-label="Writing direction"
+                value={writingDir}
+                onValueChange={(next) => (next === 'ltr' || next === 'rtl') && onWritingDir(next)}
+                animated={animated}
+                className="flex w-full *:min-w-0 *:flex-1"
+              >
+                <ToggleGroupItem value="ltr">LTR</ToggleGroupItem>
+                <ToggleGroupItem value="rtl">RTL</ToggleGroupItem>
+              </ToggleGroup>
+            </LookField>
+          ) : null}
         </div>
       </Disclosure>
 

@@ -141,7 +141,23 @@ function QuotesPanel(_: IDockviewPanelProps<DockTabParams>) {
   return <DataTable aria-label="Watchlist" columns={QUOTE_COLUMNS} rows={QUOTES} rowId={(q) => q.symbol} current={current} onRowPress={(q) => setCurrent(q.symbol)} defaultSort={{ column: 'symbol', descending: false }} fill />
 }
 
-function ChartPanel(_: IDockviewPanelProps<DockTabParams>) {
+function useDockPanelVisible(api: IDockviewPanelProps<DockTabParams>['api']) {
+  const [visible, setVisible] = React.useState(() => api.isVisible && api.width > 0 && api.height > 0)
+  React.useEffect(() => {
+    const sync = () => setVisible(api.isVisible && api.width > 0 && api.height > 0)
+    sync()
+    const d1 = api.onDidVisibilityChange(sync)
+    const d2 = api.onDidDimensionsChange(sync)
+    return () => {
+      d1.dispose()
+      d2.dispose()
+    }
+  }, [api])
+  return visible
+}
+
+function ChartPanel({ api }: IDockviewPanelProps<DockTabParams>) {
+  const visible = useDockPanelVisible(api)
   return (
     <Column pad="sm" gap="sm" fill>
       <Cluster gap="md">
@@ -153,39 +169,44 @@ function ChartPanel(_: IDockviewPanelProps<DockTabParams>) {
         <Spacer />
         <Text variant="soft">15m · London</Text>
       </Cluster>
-      <LineChart
-        aria-label="EURUSD price today"
-        data={PRICE}
-        xKey="t"
-        height={300}
-        area
-        yDomain={[1.079, 1.085]}
-        xTickCount={6}
-        series={[{ key: 'price', label: 'Price' }]}
-        formatAxis={(v) => v.toFixed(4)}
-        formatValue={(v) => v.toFixed(4)}
-        referenceLines={[{ value: 1.0811, label: 'Entry 1.0811' }]}
-        showLegend={false}
-      />
+      {visible ? (
+        <LineChart
+          aria-label="EURUSD price today"
+          data={PRICE}
+          xKey="t"
+          height={300}
+          area
+          yDomain={[1.079, 1.085]}
+          xTickCount={6}
+          series={[{ key: 'price', label: 'Price' }]}
+          formatAxis={(v) => v.toFixed(4)}
+          formatValue={(v) => v.toFixed(4)}
+          referenceLines={[{ value: 1.0811, label: 'Entry 1.0811' }]}
+          showLegend={false}
+        />
+      ) : null}
     </Column>
   )
 }
 
-function DepthPanel(_: IDockviewPanelProps<DockTabParams>) {
+function DepthPanel({ api }: IDockviewPanelProps<DockTabParams>) {
+  const visible = useDockPanelVisible(api)
   return (
     <Column pad="sm" fill>
-      <BarChart
-        aria-label="EURUSD order book depth"
-        data={DEPTH}
-        xKey="level"
-        horizontal
-        stacked
-        height={260}
-        series={[
-          { key: 'bid', label: 'Bid', hue: 'green' },
-          { key: 'ask', label: 'Ask', hue: 'red' },
-        ]}
-      />
+      {visible ? (
+        <BarChart
+          aria-label="EURUSD order book depth"
+          data={DEPTH}
+          xKey="level"
+          horizontal
+          stacked
+          height={260}
+          series={[
+            { key: 'bid', label: 'Bid', hue: 'green' },
+            { key: 'ask', label: 'Ask', hue: 'red' },
+          ]}
+        />
+      ) : null}
     </Column>
   )
 }

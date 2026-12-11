@@ -192,9 +192,9 @@ export const DIRECTION_CHAPTERS: readonly DirectionChapter[] = [
     direction: 'neotokyo',
     label: 'Neo-Tokyo',
     appName: 'Relay HUD',
-    origin: 'Technical DevOps & multi-agent AI engineering HUD',
+    origin: 'Section 9 technical DevOps & multi-agent AI engineering HUD',
     icon: 'threads',
-    description: 'Industrial AI & DevOps HUD: matte obsidian/ceramic surfaces, 2px machined edges, IBM Plex + JetBrains Mono, agent steering, traces & terminal.',
+    description: 'Section 9 industrial AI & DevOps HUD: abyssal obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + Exo 2 + JetBrains Mono, agent steering, traces & terminal.',
   },
   {
     id: 'direction-desk',
@@ -221,7 +221,7 @@ export const DIRECTION_CHAPTERS: readonly DirectionChapter[] = [
     appName: 'Venti Workspace',
     origin: 'Qamille & Ethel professional back-office tools',
     icon: 'mail',
-    description: 'Pure white/charcoal office workspace with a low menu bar: 3-column mail, filtered case tables, team schedule & guided onboarding.',
+    description: 'Pure white/charcoal office workspace with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & guided onboarding.',
   },
 ] as const
 
@@ -372,7 +372,7 @@ const GROUPS = {
       { id: 'popover', title: 'Popover and Tooltip', description: 'Anchored floating content and delayed keyboard/hover hints', importSnippet: "import { Popover, PopoverTrigger, PopoverContent, Tooltip } from '@acaprino/sigrid/primitives'", keywords: 'hint floating overlay' },
       { id: 'sheet', title: 'Sheet', description: 'Draggable side or bottom panels with spring settle', importSnippet: "import { Sheet, SheetTrigger, SheetContent } from '@acaprino/sigrid/primitives'", keywords: 'SheetContent side panel overlay drawer' },
       { id: 'badge', title: 'Badge', description: 'Compact semantic status, neutral, and spot pills', importSnippet: "import { Badge } from '@acaprino/sigrid/primitives'", keywords: 'pill status label tag' },
-      { id: 'kbd', title: 'Kbd and Shortcut', description: 'Plain or boxed keyboard hints hidden on touch phones', importSnippet: "import { Kbd, Shortcut } from '@acaprino/sigrid/primitives'", keywords: 'keyboard keycap keys hint' },
+      { id: 'kbd', title: 'Kbd, Shortcut and KeyHints', description: 'Plain or boxed keyboard hints and live footer KeyHints hidden on touch phones', importSnippet: "import { Kbd, Shortcut } from '@acaprino/sigrid/primitives'", keywords: 'keyboard keycap keys hint KeyHints footer shortcuts' },
       { id: 'progress', title: 'Progress', description: 'Linear bars, rings, and segmented completion tracks', importSnippet: "import { Progress, ProgressRing, ProgressSegments } from '@acaprino/sigrid/primitives'", keywords: 'ProgressRing ProgressSegments bar' },
       { id: 'skeleton', title: 'Skeleton and Loading', description: 'Calm placeholders that hold geometry while loading', importSnippet: "import { Skeleton, Loading } from '@acaprino/sigrid/primitives'", keywords: 'placeholder loading wait busy' },
       { id: 'composition', title: 'Cards, headings and separators', description: 'Raised Card surfaces, Heading sizes, Dot, Picture, and Separator', importSnippet: "import { Card, Heading, Separator, Dot, Picture } from '@acaprino/sigrid/primitives'", keywords: 'Card Heading Dot Separator Picture media photo image feed pressed' },
@@ -389,6 +389,8 @@ const GROUPS = {
       { id: 'form-field', title: 'FormField and FieldGroup', description: 'Labelled inputs, validation errors, soft stacks, and inset groups', importSnippet: "import { FormField, FieldGroup, FieldRow, FieldDefaults } from '@acaprino/sigrid/components'", keywords: 'label error validation help FieldGroup FieldRow quiet mobile inset form' },
       { id: 'pickers', title: 'Pickers and search', description: 'SearchField, Combobox, InputGroup, CopyButton, and Disclosure', importSnippet: "import { SearchField, Combobox, InputGroup, CopyButton, Disclosure } from '@acaprino/sigrid/components'", keywords: 'SearchField InputGroup InputGroupPills pills CopyButton Disclosure Combobox' },
       { id: 'searchable-select', title: 'SearchableSelect', description: 'Filterable dropdown picker for long option lists', importSnippet: "import { SearchableSelect } from '@acaprino/sigrid/components'", keywords: 'filter options dropdown value form' },
+      { id: 'filter-bar', title: 'FilterBar and FilterPopover', description: 'Wrapping search, quick filters, compound filter rules, and clear-all', importSnippet: "import { FilterBar, FilterPopover } from '@acaprino/sigrid/components'", keywords: 'filter bar popover search rules query compound table' },
+      { id: 'file-drop', title: 'FileDrop', description: 'Accessible drag-and-drop and click file picker with MIME, size, and error states', importSnippet: "import { FileDrop } from '@acaprino/sigrid/components'", keywords: 'file drop upload drag zone picker accept bytes' },
       { id: 'swatches', title: 'Swatches', description: 'Accessible radio swatch grid for choosing a colour', importSnippet: "import { Swatches } from '@acaprino/sigrid/components'", keywords: 'color colour picker palette' },
       { id: 'date', title: 'Calendar and dates', description: 'Locale-aware Calendar, DateField, DateTimeField, and DateRangeField', importSnippet: "import { Calendar, DateField, DateTimeField, DateRangeField } from '@acaprino/sigrid/components'", keywords: 'Calendar DateField DateTimeField DateRangeField' },
       { id: 'fields', title: 'Chips and duration', description: 'Multi-value ChipsInput and structured DurationField', importSnippet: "import { ChipsInput, DurationField } from '@acaprino/sigrid/components'", keywords: 'ChipsInput DurationField tags' },
@@ -410,7 +412,7 @@ const GROUPS = {
       { id: 'response-stream', title: 'ResponseStream', description: 'Streamed agent answer across writing, stopped, failed, and done states with steer/queued chips', importSnippet: "import { ResponseStream } from '@acaprino/sigrid/components'", keywords: 'response stream agent ai streaming stop continue retry dismiss steer queued bend code' },
     ] },
     { label: 'Content and navigation', icon: 'structure', items: [
-      { id: 'item-rows', title: 'ItemRow and ItemList', description: 'Grouped scannable rows with facts, badges, and touch swipe', importSnippet: "import { ItemList, ItemRow, ItemGroup } from '@acaprino/sigrid/components'", keywords: 'rows grouped sections list swipe' },
+      { id: 'item-rows', title: 'ItemRow, ItemList and SwipeRow', description: 'Grouped scannable rows with facts, badges, and touch swipe', importSnippet: "import { ItemList, ItemRow, ItemGroup, SwipeRow } from '@acaprino/sigrid/components'", keywords: 'rows grouped sections list swipe SwipeRow' },
       { id: 'hover-card', title: 'HoverCard', description: 'Preview popovers for people, links, or records on hover/focus', importSnippet: "import { HoverCard } from '@acaprino/sigrid/components'", keywords: 'interactive preview contact popover hover focus touch' },
       { id: 'description-rows', title: 'DescriptionList and SettingRow', description: 'Key-value metadata rows and aligned preference rows', importSnippet: "import { DescriptionList, SettingRow } from '@acaprino/sigrid/components'", keywords: 'description settings preference details' },
       { id: 'overflow-list', title: 'OverflowList', description: 'Auto-measuring chip and tag lists with +N overflow count', importSnippet: "import { OverflowList } from '@acaprino/sigrid/components'", keywords: 'truncate count chips metadata' },
@@ -428,7 +430,7 @@ const GROUPS = {
       { id: 'agent-handoff', title: 'AgentHandoff', description: 'Multi-agent relay showing transferred items, lost context, resume commands and forward assignment', importSnippet: "import { AgentHandoff } from '@acaprino/sigrid/assemblies'", keywords: 'agent handoff relay transfer subagent lost context resume command' },
       { id: 'trace-waterfall', title: 'TraceWaterfall', description: 'Hierarchical span timeline with cost/token roll-ups, slowest call tagging and span inspector', importSnippet: "import { TraceWaterfall } from '@acaprino/sigrid/assemblies'", keywords: 'trace waterfall span timeline latency cost tokens llm tool' },
       { id: 'lines-composer', title: 'LinesComposer', description: 'Fast multi-line inbox capture with inline commands and marks', importSnippet: "import { LinesComposer } from '@acaprino/sigrid/assemblies'", keywords: 'capture box lines dump inbox write many items Ctrl Enter commands marks' },
-      { id: 'voice', title: 'Voice and audio', description: 'VoiceRecorder, AudioPlayer, TurntablePlayer, synced Transcript, Waveform, and Dictation', importSnippet: "import { VoiceRecorder, useVoiceRecorder, AudioPlayer, TurntablePlayer, Transcript, Dictation, useDictation } from '@acaprino/sigrid/assemblies'", keywords: 'VoiceRecorder useVoiceRecorder ai voice capture review AudioPlayer TurntablePlayer NowPlaying vinyl turntable Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
+      { id: 'voice', title: 'Voice and audio', description: 'VoiceRecorder, AudioPlayer, TurntablePlayer, synced Transcript, Waveform, LevelMeter, and Dictation', importSnippet: "import { VoiceRecorder, useVoiceRecorder, AudioPlayer, TurntablePlayer, Transcript, Dictation, useDictation } from '@acaprino/sigrid/assemblies'", keywords: 'VoiceRecorder useVoiceRecorder ai voice capture review AudioPlayer TurntablePlayer NowPlaying vinyl turntable Dictation Transcript Waveform LevelMeter useDictation microphone speech recording player speaker timestamp' },
       { id: 'command-palette', title: 'CommandPalette', description: 'Keyboard-first Ctrl+K launcher with fuzzy matching, nested pages, recents and async row status', importSnippet: "import { CommandPalette, CommandsProvider, useCommand } from '@acaprino/sigrid/assemblies'", keywords: 'Ctrl K search jump commands fuzzy nested pages recent async keyboard navigation' },
       { id: 'wizard', title: 'Wizard', description: 'Multi-step guided flows with ChoiceCards and focus management', importSnippet: "import { Wizard, ChoiceCards } from '@acaprino/sigrid/assemblies'", keywords: 'onboarding flow steps ChoiceCards' },
       { id: 'auth-form', title: 'AuthForm', description: 'Sign in, sign up, and magic link forms ready to wire', importSnippet: "import { AuthForm } from '@acaprino/sigrid/assemblies'", keywords: 'login sign in sign up magic link' },
@@ -464,7 +466,8 @@ const GROUPS = {
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
-      { id: 'ambient-shell', title: 'AmbientShell', description: 'Ambient-driven shell that adapts frame, navigation, status strip, ground, and measure', importSnippet: "import { AmbientShell } from '@acaprino/sigrid/layout'", keywords: 'ambient frame hud workstation workspace feed focus reading scoreboard responsive AppShell' },
+      { id: 'archetype-shell', title: 'ArchetypeShell', description: 'Archetype-driven shell that adapts frame, navigation, status strip, ground, and measure', importSnippet: "import { ArchetypeShell } from '@acaprino/sigrid/layout'", keywords: 'archetype ambient frame hud workstation workspace feed focus reading scoreboard responsive AppShell' },
+      { id: 'cover-layout', title: 'CoverLayout', description: 'Full-bleed first screen with focal photo, headline, and bottom action sheet', importSnippet: "import { CoverLayout } from '@acaprino/sigrid/layout'", keywords: 'cover welcome splash onboarding hero photo first screen mobile' },
       { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
       { id: 'composition-panes', title: 'ContentSplit and SplitPane', description: 'Master-detail and resizable side-by-side panes', importSnippet: "import { ContentSplit, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width' },
@@ -492,6 +495,7 @@ const GROUPS = {
       { id: 'tokens', title: 'Tokens', description: 'Semantic surfaces, inks, accents, radii, shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
       { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
       { id: 'theme-hooks', title: 'Theme hooks', description: 'Boxed keys, strong borders, bold tabs, glass', importSnippet: "import { applyTheme } from '@acaprino/sigrid'", keywords: 'boxed keys strong borders bold tabs tall strip glass' },
+      { id: 'look-settings', title: 'ColorMatch and LookSettings', description: 'Drop-in settings controls for seed colour, harmony, themes, and density', importSnippet: "import { ColorMatch, DensityChoice, ThemeCatalogChoice, BaseColorChoice, LOOK_TEXT_BY_LANGUAGE } from '@acaprino/sigrid/assemblies'", keywords: 'ColorMatch LookSettings DensityChoice ThemeCatalogChoice BaseColorChoice settings preferences' },
     ] },
   ],
   motion: [
@@ -508,7 +512,7 @@ const GROUPS = {
   ],
   sound: [
     { label: 'Sound engine', icon: 'volume', items: [
-      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 ambient sound sets, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets ambient neotokyo desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 interaction sound sets across the 5 archetypes, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets archetype ambient neotokyo desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
     ] },
   ],
   typography: [
@@ -571,6 +575,9 @@ export type Destination = { view: ViewId; id: string }
 export function destination(rawView: string | null, id = '', open = ''): Destination {
   if (id === 'colors-generator' || id === 'theme-gallery') {
     return { view: 'foundations', id: 'themes-colors' }
+  }
+  if (id === 'ambient-shell') {
+    return { view: 'layouts', id: 'archetype-shell' }
   }
   // Single-tool engines open their interactive workspace directly instead of a 1-card index.
   if (rawView === 'sound' && !id) return { view: 'sound', id: 'sound-sets' }

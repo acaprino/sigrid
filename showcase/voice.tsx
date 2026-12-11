@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { AudioPlayer, type AudioPlayerHandle, Dictation, Transcript, type TranscriptSegment, type TranscriptSpeaker, TurntablePlayer, type TurntableTrack, VoiceRecorder, type VoiceTake, useDictation, useVoiceRecorder } from '../src/assemblies'
 import { CopyButton } from '../src/components'
-import { Button, Card, Separator, Text, Waveform } from '../src/primitives'
+import { Button, Card, LevelMeter, Separator, Text, Waveform } from '../src/primitives'
 import { formatClock } from '../src/internal/clock-time'
 import { Cell, Row, Section } from './parts'
 
@@ -336,6 +336,17 @@ export function Voice({ animated }: { animated: boolean }) {
         </Cell>
         <Cell label="large, in a colour of its own" className="w-full max-w-64">
           <Waveform peaks={WAVE} label="Recording in violet" size="lg" color="violet" />
+        </Cell>
+      </Row>
+      <Row label="LevelMeter">
+        <Cell label="quiet room">
+          <LevelMeter levels={[0.08, 0.12, 0.15, 0.1, 0.08, 0.12]} label="Microphone level, quiet" animated={animated} />
+        </Cell>
+        <Cell label="speaking">
+          <LevelMeter levels={[0.25, 0.48, 0.72, 0.64, 0.85, 0.52, 0.36]} label="Microphone level, speaking" animated={animated} />
+        </Cell>
+        <Cell label="custom colour (emerald)">
+          <LevelMeter levels={[0.35, 0.6, 0.8, 0.92, 0.7, 0.45]} label="Monitor level" color="emerald" animated={animated} />
         </Cell>
       </Row>
     </Section>

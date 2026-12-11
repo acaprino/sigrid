@@ -70,16 +70,16 @@ function TrackCard({
     <Card
       as="article"
       pad="lg"
-      gap="sm"
+      gap="xs"
       href={href}
       onClick={onClick}
       title={
-        <span className="inline-flex items-center gap-2">
+        <span className="inline-flex min-w-0 items-center gap-2">
           <Icon name={icon} className="size-4 shrink-0 text-accent" />
-          <span>{title}</span>
+          <span className="truncate">{title}</span>
         </span>
       }
-      end={<span className="text-2xs font-medium text-ink-mute tabular-nums">{meta}</span>}
+      description={meta}
     >
       <Text as="p" variant="soft">{description}</Text>
     </Card>
@@ -114,7 +114,7 @@ export function Overview({
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
             <p className="max-w-prose text-base leading-7 text-ink-soft">
-              One invariant ADHD-first Base (rules, four levels of parts, and five interactive engines) dressed by five closed Archetypes — try any direction in place from the top bar.
+              One invariant ADHD-first Base (rules, four levels of parts, and five interactive engines) dressed by five closed Archetypes — try any archetype in place from the top bar.
             </p>
           </Column>
           <Cluster gap="sm" wrap>
@@ -126,9 +126,9 @@ export function Overview({
               <Icon name="layers" />
               Browse parts
             </Button>
-            <Button variant="outline" onClick={() => go('direction-neotokyo')}>
+            <Button variant="outline" onClick={() => go('direction-dreamdiver')}>
               <Icon name="colors" />
-              Explore directions
+              Explore archetypes
             </Button>
           </Cluster>
 
@@ -184,12 +184,12 @@ export function Overview({
           </Grid>
         </Column>
 
-        {/* Tier 2 · Archetypes — 5 closed skins, each with its flagship model app (capped at 5 cards). */}
+        {/* Tier 2 · Archetypes — 5 closed skins, each with its flagship model app (spacious 2/3-col grid, no title collisions). */}
         <Column as="section" aria-labelledby="overview-directions-title" gap="md">
           <Heading level={2} size="label" id="overview-directions-title">
             Tier 2 · Archetypes (5 closed skins &amp; flagship apps)
           </Heading>
-          <Grid min="sm" gap="md">
+          <Grid min="md" gap="md">
             {DIRECTION_CHAPTERS.map((dir) => (
               <TrackCard
                 key={dir.id}
@@ -301,7 +301,7 @@ export function ChapterIndex({ view, animated = false }: { view: ViewId; animate
       title={chapter.label}
       lead={chapter.description}
       actions={
-        total > 4 ? (
+        total > 8 ? (
           <SearchField
             value={query}
             onValueChange={setQuery}
@@ -314,20 +314,22 @@ export function ChapterIndex({ view, animated = false }: { view: ViewId; animate
     >
       <Column gap="xl">
         {groups.length > 1 && !trimmed ? (
-          <ToggleGroup
-            aria-label={`Filter ${chapter.label} by group`}
-            value={activeGroup}
-            onValueChange={(value) => value && setActiveGroup(value)}
-            animated={animated}
-            className="flex-wrap"
-          >
-            <ToggleGroupItem value="all">All ({total})</ToggleGroupItem>
-            {groups.map((group) => (
-              <ToggleGroupItem key={group.label} value={group.label}>
-                {group.label} ({group.items.length})
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          <div className="max-w-full overflow-x-auto pb-1 [scrollbar-width:none]">
+            <ToggleGroup
+              aria-label={`Filter ${chapter.label} by group`}
+              value={activeGroup}
+              onValueChange={(value) => value && setActiveGroup(value)}
+              animated={animated}
+              className="w-max"
+            >
+              <ToggleGroupItem value="all">All ({total})</ToggleGroupItem>
+              {groups.map((group) => (
+                <ToggleGroupItem key={group.label} value={group.label}>
+                  {group.label} ({group.items.length})
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
         ) : null}
 
         <CatalogGroups

@@ -1,9 +1,9 @@
 // Live demos for @acaprino/sigrid/layout (AppShell patterns, sidebars, toolbars, document tabs, panes).
 import * as React from 'react'
 import {
-  AMBIENTS, COLORS, IconProvider, PortalContainerProvider, ambientById, ambientFrame, ambientTheme, ambientTone,
-  applyAmbient, cn, densityVariables, fontById, isAmbientId, themeVariables, useMedia, useWords,
-  type AmbientId, type ThemeScheme,
+  ARCHETYPES, COLORS, IconProvider, PortalContainerProvider, archetypeById, archetypeFrame, archetypeTheme, archetypeTone,
+  applyArchetype, cn, densityVariables, fontById, isArchetypeId, themeVariables, useMedia, useWords,
+  type ArchetypeId, type ThemeScheme,
 } from '../../src/index'
 import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
@@ -14,7 +14,7 @@ import {
 } from '../../src/primitives'
 import { DescriptionList, Disclosure, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
 import {
-  AmbientShell, AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, DocumentTab, DocumentTabs, DrawerButton,
+  ArchetypeShell, AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
   Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
   ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type AmbientPlace,
@@ -25,16 +25,16 @@ import { AMBIENT_PACKS } from '../hosts'
 import { AccountMenu } from '../nav-components'
 import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
 import { touchDensity } from '../phone'
-import { Forced, useSampleTaskRows } from './shared'
+import { Forced, SAMPLE_PICTURE, useSampleTaskRows } from './shared'
 
 
-type AmbientFrameOption = SelectOption & { ambient: AmbientId }
+type ArchetypeFrameOption = SelectOption & { archetype: ArchetypeId }
 
-const AMBIENT_FRAME_OPTIONS: AmbientFrameOption[] = AMBIENTS.map((item) => ({
+const ARCHETYPE_FRAME_OPTIONS: ArchetypeFrameOption[] = ARCHETYPES.map((item) => ({
   value: item.id,
   label: item.label,
   description: `${item.frame.id} frame`,
-  ambient: item.id,
+  archetype: item.id,
 }))
 
 const AMBIENT_SAMPLE_ROWS = [
@@ -51,9 +51,9 @@ const AMBIENT_SAMPLE_PROJECTS = [
   { id: 'project:report', label: 'Quarterly report', color: '#2f9e6e' },
 ] as const
 
-/** Miniature anticipatory frame schematic rendered inside every option of the AmbientShell picker. */
-function AmbientFrameMiniPreview({ ambient, vars }: { ambient: AmbientId; vars: Record<string, string> }) {
-  const def = ambientById(ambient)
+/** Miniature anticipatory frame schematic rendered inside every option of the ArchetypeShell picker. */
+function ArchetypeFrameMiniPreview({ archetype, vars }: { archetype: ArchetypeId; vars: Record<string, string> }) {
+  const def = archetypeById(archetype)
   const frame = def.frame
   const style: React.CSSProperties = {
     ...(vars as React.CSSProperties),
@@ -66,7 +66,7 @@ function AmbientFrameMiniPreview({ ambient, vars }: { ambient: AmbientId; vars: 
       style={style}
       className={cn(
         'flex h-16 w-full flex-col overflow-hidden rounded-md text-ink outline-1 -outline-offset-1 outline-(--image-outline)',
-        isSheet ? (def.sidebar === 'tenue' ? 'bg-sidebar-paper' : 'bg-paper-2') : 'bg-paper',
+        isSheet ? (def.look.sidebar === 'tenue' ? 'bg-sidebar-paper' : 'bg-paper-2') : 'bg-paper',
       )}
     >
       {/* Top bar / unified row */}
@@ -162,11 +162,12 @@ function AmbientFrameMiniPreview({ ambient, vars }: { ambient: AmbientId; vars: 
   )
 }
 
-/** Interactive AmbientShell showcase: switch all 7 ambients (with miniature frame previews) at 1440px and 390px. */
-export function AmbientShellSample({ animated, scheme }: { animated: boolean; scheme: ThemeScheme }) {
-  const [ambient, setAmbient] = React.useState<AmbientId>(() => {
-    const raw = new URLSearchParams(location.search).get('ambient')
-    return isAmbientId(raw) ? raw : 'neotokyo'
+/** Interactive ArchetypeShell showcase: switch all 5 archetypes (with miniature frame previews) at 1440px and 390px. */
+export function ArchetypeShellSample({ animated, scheme }: { animated: boolean; scheme: ThemeScheme }) {
+  const [archetype, setArchetype] = React.useState<ArchetypeId>(() => {
+    const params = new URLSearchParams(location.search)
+    const raw = params.get('archetype') ?? params.get('ambient')
+    return isArchetypeId(raw) ? raw : 'dreamdiver'
   })
   const [viewport, setViewport] = React.useState<'1440' | '390'>(() =>
     new URLSearchParams(location.search).get('width') === '390' ? '390' : '1440',
@@ -182,28 +183,28 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
     setDetailsOpen(next === '1440')
   }
 
-  const def = ambientById(ambient)
-  const frame = ambientFrame(ambient)
+  const def = archetypeById(archetype)
+  const frame = archetypeFrame(archetype)
   const phone = viewport === '390'
 
-  const ambientVars = React.useMemo(
+  const archetypeVars = React.useMemo(
     () =>
       Object.fromEntries(
-        AMBIENTS.map((item) => [item.id, themeVariables({ theme: ambientTheme({ ambient: item.id }), scheme, tone: ambientTone(item.id) })]),
-      ) as Record<AmbientId, Record<string, string>>,
+        ARCHETYPES.map((item) => [item.id, themeVariables({ theme: archetypeTheme({ archetype: item.id }), scheme, tone: archetypeTone(item.id) })]),
+      ) as Record<ArchetypeId, Record<string, string>>,
     [scheme],
   )
 
   React.useLayoutEffect(() => {
     const el = stageRef.current
     if (!el) return
-    applyAmbient(el, ambient, { scheme })
+    applyArchetype(el, archetype, { scheme })
     if (phone) {
       const touch = touchDensity(def.density)
       for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
       el.setAttribute('data-density', touch.id)
     }
-  }, [ambient, scheme, phone, def.density])
+  }, [archetype, scheme, phone, def.density])
 
   const places: readonly AmbientPlace[] = [
     { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due today', description: '2 tasks due today' },
@@ -278,20 +279,20 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
 
   return (
     <Section
-      id="ambient-shell"
-      title="AmbientShell"
-      note="Give AmbientShell your brand, places, tools, status, inspector and content once. Switching ambient changes the structural frame — line or sheet, unified top row, sidebar/rail/tabs/drawer, status strip under the bar, ground and content measure — while keeping every destination identical. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
+      id="archetype-shell"
+      title="ArchetypeShell"
+      note="Give ArchetypeShell your brand, places, tools, status, inspector and content once. Switching archetype changes the structural frame — line or sheet, unified top row, menu bar, sidebar/rail/tabs/drawer, status strip, ground and measure — while keeping every destination identical. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
     >
-      <Step n={1} title="Choose an ambient" hint="Each one brings a frame of its own; the places stay the same.">
-        <ChoiceGallery<AmbientId>
-          label="Choose an ambient frame"
-          value={ambient}
-          onValueChange={setAmbient}
-          options={AMBIENT_FRAME_OPTIONS.map((option) => ({
-            value: option.ambient,
+      <Step n={1} title="Choose an archetype" hint="Each one brings a frame of its own; the places stay the same.">
+        <ChoiceGallery<ArchetypeId>
+          label="Choose an archetype frame"
+          value={archetype}
+          onValueChange={setArchetype}
+          options={ARCHETYPE_FRAME_OPTIONS.map((option) => ({
+            value: option.archetype,
             label: option.label,
             description: option.description,
-            preview: <AmbientFrameMiniPreview ambient={option.ambient} vars={ambientVars[option.ambient]} />,
+            preview: <ArchetypeFrameMiniPreview archetype={option.archetype} vars={archetypeVars[option.archetype]} />,
           }))}
         />
       </Step>
@@ -315,8 +316,8 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
       <div className="max-w-full overflow-x-auto p-1 pb-6">
         <div
           ref={stageRef}
-          data-sample="ambient-shell"
-          data-ambient-preview={ambient}
+          data-sample="archetype-shell"
+          data-archetype-preview={archetype}
           data-viewport={viewport}
           data-touch-text={phone ? '' : undefined}
           style={{ '--app-height': '100%' } as React.CSSProperties}
@@ -327,8 +328,8 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
         >
           <PortalContainerProvider container={layer}>
             <IconProvider pack={AMBIENT_PACKS[def.iconPack]}>
-              <AmbientShell
-                ambient={ambient}
+              <ArchetypeShell
+                archetype={archetype}
                 brand="Workspace"
                 places={places}
                 place={place}
@@ -381,7 +382,7 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
                 animated={animated}
               >
                 {body}
-              </AmbientShell>
+              </ArchetypeShell>
             </IconProvider>
           </PortalContainerProvider>
           <div ref={setLayer} data-host-layer="" className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
@@ -1369,6 +1370,52 @@ export function CompositionPanes({ animated }: { animated: boolean }) {
         </Sheet>
       </Row>
       <See view="components" id="item-rows">See ItemRow on its own</See>
+    </Section>
+  )
+}
+
+export function CoverLayouts({ animated }: { animated: boolean }) {
+  const [ink, setInk] = React.useState<'light' | 'dark'>('dark')
+  const [started, setStarted] = React.useState(false)
+  return (
+    <Section
+      id="cover-layout"
+      title="CoverLayout"
+      note="A full-bleed first screen with a focal picture, one headline over it, optional start/end actions in the head, and a bottom panel for the primary entry action."
+    >
+      <Row label="welcome screen">
+        <div className="flex w-full max-w-3xl flex-col gap-3">
+          <ToggleGroup
+            aria-label="Cover ink"
+            value={ink}
+            onValueChange={(v) => (v === 'light' || v === 'dark') && setInk(v)}
+            animated={animated}
+          >
+            <ToggleGroupItem value="dark">Dark ink (light photo)</ToggleGroupItem>
+            <ToggleGroupItem value="light">Light ink (dark photo)</ToggleGroupItem>
+          </ToggleGroup>
+          <div className="h-140 w-full overflow-hidden rounded-lg border border-line shadow-sm">
+            <CoverLayout
+              picture={ink === 'dark' ? SAMPLE_PICTURE : null}
+              alt=""
+              ink={ink}
+              name="Farther"
+              end={<Button variant="ghost" size="sm" onClick={() => setStarted(false)}>Skip</Button>}
+              title="Walk a quiet path every morning."
+              description="Track trails offline with zero streaks or noisy badges."
+            >
+              <Column gap="sm">
+                <Button className="w-full" onClick={() => setStarted(true)}>
+                  {started ? 'Account ready' : 'Continue with email'}
+                </Button>
+                <Button variant="ghost" size="sm" className="w-full" onClick={() => setStarted(false)}>
+                  I already have an account
+                </Button>
+              </Column>
+            </CoverLayout>
+          </div>
+        </div>
+      </Row>
     </Section>
   )
 }

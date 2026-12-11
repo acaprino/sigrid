@@ -87,7 +87,7 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
       id="sound-sets"
       title="Sound sets"
       unframed
-      note="Seven sound sets, one for each ambient, each with a sound for the seven events an app answers. Every set is synthesized in the browser at no audio bytes and also ships as optional 48 kHz recordings. Listen to each cue here, then hear the set on real controls. Pressing Listen always plays; the rest of the showcase stays silent until interaction sounds are on."
+      note="Seven interaction sound sets covering Sigrid's five archetypes plus extra moods, each with a sound for the seven events an app answers. Every set is synthesized in the browser at zero audio bytes and also ships as optional 48 kHz recordings. Listen to each cue here, then hear the set on real controls."
     >
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Card pad="lg" gap="md">
@@ -198,7 +198,7 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
             {words.enabled.label} across the showcase
           </Switch>
           <Row label="Hear a set in a whole app">
-            <See view="direction-neotokyo">Archetypes</See>
+            <See view="direction-dreamdiver">Archetypes</See>
             <See view="adhd-flows" id="adhd-sensory">Sensory profile</See>
           </Row>
         </Card>

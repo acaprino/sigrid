@@ -62,7 +62,7 @@ import { DIRECTION_CHAPTERS } from './catalog'
 import { CleanDemo, OFFICE_SEEDS, type CleanPlaceId } from './clean-demo'
 import { DESK_SEEDS, DeskDemo, type DeskPlaceId } from './desk-demo'
 import { DreamdiverDemo, SUITE_SEEDS, type DreamdiverPlaceId } from './dreamdiver-demo'
-import { KINETIC_SEEDS, KineticDemo, PHAZLY_SCREEN_FOR, type KineticPlaceId } from './kinetic-demo'
+import { KINETIC_SEEDS, KineticDemo, type KineticPlaceId } from './kinetic-demo'
 import { useLocalAmbientSoundSamples } from './local-sound-samples'
 import { NEOTOKYO_SEEDS, NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
 import { Page } from './parts'
@@ -118,12 +118,12 @@ const DIRECTION_META: Readonly<Record<ArchetypeId, DirectionMeta>> = {
   },
   neotokyo: {
     audience: 'AI engineering studios, multi-agent orchestrators, DevOps consoles, and real-time telemetry HUDs',
-    originApp: 'Relay HUD · Neo-Tokyo industrial agent & code studio',
+    originApp: 'Relay HUD · Section 9 industrial agent & code studio',
     // design-check-ignore-next-line color-value: documented direction surface hex
-    surfacesSummary: 'Matte laboratory ceramic (#f4f5f2 / #ffffff) in light; pure obsidian-carbon (#0b0d11 / #12161e) in dark',
-    physicsSummary: 'Zero drop shadows on cards — crisp 1 px steel hairlines, anodized dark top rim, flat controls, uppercase tracked telemetry labels, mono badges',
-    cornersSummary: 'Machined 0 / 2 / 2 px architectural edges',
-    selectionSummary: 'Complementary vivid signal accent with active rail indicator',
+    surfacesSummary: 'Clinical ice-titanium (#edf2f7 / #ffffff) in light; abyssal blue-obsidian (#090e18 / #0e1625) in dark',
+    physicsSummary: 'Zero drop shadows on cards — 45° machined chamfers, inset steel hairlines with anodized top rim, tracked Chakra Petch uppercase headings, phosphor active/focus glow in dark',
+    cornersSummary: 'Machined 0 / 2 / 2 px edges with 45° card chamfers',
+    selectionSummary: 'Complementary Electric Cyan × Amber 2049 vivid signal with luminous rail bar',
     seeds: NEOTOKYO_SEEDS,
     defaultDevice: 'desktop',
     places: [
@@ -264,7 +264,7 @@ function IsolatedDirectionStage({
           data-device={desktop ? 'desktop' : 'phone'}
           data-touch-text={phone ? '' : undefined}
           style={{
-            width: width ? `${width}px` : '100%',
+            width: width ? `min(${width}px, 100%)` : '100%',
             height: `${height}px`,
             ['--app-height' as string]: `${height}px`,
           }}
@@ -305,13 +305,19 @@ function FrameAnatomyShell({
   const def = archetypeById(direction)
   const frame = archetypeFrame(direction)
   const current = places.find((p) => p.id === activePlace) ?? places[0]!
+  const [query, setQuery] = React.useState('')
 
   return (
     <ArchetypeShell
       archetype={direction}
       desktop={desktop}
       animated={animated}
-      brand={{ name: appName, page: [current.label] }}
+      brand={{ name: frame.nav === 'tabs' ? def.label : appName, page: frame.nav === 'tabs' ? undefined : [current.label] }}
+      search={
+        frame.searchBar === 'inset'
+          ? { label: 'Search workspace', placeholder: 'Search…', shortcut: 'Ctrl K', value: query, onValueChange: setQuery }
+          : undefined
+      }
       places={places}
       place={current.id}
       onPlaceChange={onPlaceChange}
@@ -456,7 +462,7 @@ function FlagshipAppRenderer({
   }
 }
 
-type CompareOption = SelectOption & { readonly value: SkinChoice | 'phazly-ref'; readonly swatch: string }
+type CompareOption = SelectOption & { readonly value: SkinChoice; readonly swatch: string }
 
 export type DirectionPageProps = {
   direction: ArchetypeId
@@ -481,16 +487,8 @@ export default function DirectionPage({
   const [seedColor, setSeedColor] = React.useState<string>(def.color)
   const [activePlace, setActivePlace] = React.useState<string>(meta.places[0]!.id)
   const [appDevice, setAppDevice] = React.useState<'desktop' | 'phone'>(meta.defaultDevice)
-  const [compareTarget, setCompareTarget] = React.useState<SkinChoice | 'phazly-ref'>('base')
-
-  React.useEffect(() => {
-    const nextDef = archetypeById(direction)
-    const nextMeta = DIRECTION_META[direction]
-    setSeedColor(nextDef.color)
-    setActivePlace(nextMeta.places[0]!.id)
-    setAppDevice(nextMeta.defaultDevice)
-    setCompareTarget('base')
-  }, [direction])
+  const [compareTarget, setCompareTarget] = React.useState<SkinChoice>('base')
+  const [compareOpen, setCompareOpen] = React.useState(false)
 
   const toggleScheme = React.useCallback(() => {
     onScheme(scheme === 'dark' ? 'light' : 'dark')
@@ -520,32 +518,20 @@ export default function DirectionPage({
       description: d.description,
       swatch: d.color,
     }))
-    const localPhazly =
-      typeof window !== 'undefined' &&
-      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
-      new URLSearchParams(window.location.search).get('phazly') === '1'
-    const phazlyOpt: CompareOption[] =
-      direction === 'kinetic' && localPhazly
-        ? [
-            {
-              value: 'phazly-ref',
-              label: 'Phazly 61cc37d (live iframe)',
-              description: 'Original Phazly gallery on localhost:4176',
-              swatch: archetypeById('kinetic').color,
-            },
-          ]
-        : []
-    return [baseOpt, ...phazlyOpt, ...others]
+    return [baseOpt, ...others]
   }, [direction])
 
   const uiFont = fontById(def.font).label
   const headingFont = def.heading ? `${fontById(def.heading.font).label} (${def.heading.weight})` : `${uiFont} (shared)`
   const numericFont = def.numeric ? fontById(def.numeric.font).label : `${uiFont} tabular`
-  const compareIsPhone = compareTarget === 'phazly-ref' || appDevice === 'phone'
+  const compareIsPhone = appDevice === 'phone'
+  const pageTitle = chapter.appName.toLowerCase().startsWith(def.label.toLowerCase())
+    ? chapter.appName
+    : `${def.label} · ${chapter.appName}`
 
   return (
     <Page
-      title={`${def.label} · ${chapter.appName}`}
+      title={pageTitle}
       lead={chapter.description}
       actions={
         <Cluster gap="xs" align="center" wrap>
@@ -561,7 +547,7 @@ export default function DirectionPage({
               >
                 <span
                   aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-full"
+                  className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
                   style={{ background: s.color }}
                 />
                 {s.label}
@@ -663,7 +649,7 @@ export default function DirectionPage({
             </Text>
           </Column>
 
-          <div className="grid items-start gap-6 @4xl/showcase:grid-cols-[minmax(0,1fr)_25rem]">
+          <div className="grid min-w-0 items-start gap-6 @5xl/showcase:grid-cols-[minmax(0,1fr)_24.5rem]">
             <IsolatedDirectionStage
               skin={direction}
               scheme={scheme}
@@ -759,7 +745,7 @@ export default function DirectionPage({
 
         <Separator decorative />
 
-        {/* 4. CONFRONTO (Side-by-side comparison of the same active screen in two directions) */}
+        {/* 4. CONFRONTO (Mounted on demand so every archetype page stays fast and mounts only one live toast group) */}
         <Column as="section" aria-labelledby="direction-compare-heading" gap="md">
           <Cluster justify="between" align="center" wrap>
             <Column gap="xs">
@@ -767,72 +753,69 @@ export default function DirectionPage({
                 4 · Side-by-side comparison
               </Heading>
               <Text variant="soft">
-                The same active screen of {chapter.appName} ({meta.places.find((p) => p.id === activePlace)?.label ?? activePlace}) dressed in {def.label} vs another archetype.
+                Compare {chapter.appName} ({meta.places.find((p) => p.id === activePlace)?.label ?? activePlace}) dressed in {def.label} vs another archetype.
               </Text>
             </Column>
 
-            <Cluster gap="sm" align="center">
-              <Text variant="caption">Compare against:</Text>
-              <Select
-                size="sm"
-                aria-label="Comparison archetype"
-                options={compareOptions}
-                value={compareTarget}
-                animated={animated}
-                onValueChange={(v) => v && setCompareTarget(v as SkinChoice | 'phazly-ref')}
-                renderMark={(opt) => (
-                  <span
-                    aria-hidden="true"
-                    className="size-2.5 shrink-0 rounded-full"
-                    style={{ background: opt.swatch }}
+            <Cluster gap="sm" align="center" wrap>
+              {compareOpen ? (
+                <>
+                  <Text variant="caption">Compare against:</Text>
+                  <Select
+                    size="sm"
+                    aria-label="Comparison archetype"
+                    options={compareOptions}
+                    value={compareTarget}
+                    animated={animated}
+                    onValueChange={(v) => v && setCompareTarget(v as SkinChoice)}
+                    renderMark={(opt) => (
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
+                        style={{ background: opt.swatch }}
+                      />
+                    )}
                   />
-                )}
-              />
+                </>
+              ) : null}
+              <Button
+                size="sm"
+                variant="outline"
+                aria-expanded={compareOpen}
+                onClick={() => setCompareOpen((prev) => !prev)}
+              >
+                <Icon name={compareOpen ? 'close' : 'split'} />
+                {compareOpen ? 'Hide comparison' : 'Open comparison'}
+              </Button>
             </Cluster>
           </Cluster>
 
-          <Grid min="md" gap="lg">
-            <IsolatedDirectionStage
-              stageId="compare-primary"
-              skin={direction}
-              scheme={scheme}
-              color={seedColor}
-              desktop={!compareIsPhone}
-              width={compareIsPhone ? 390 : undefined}
-              height={compareIsPhone ? 740 : 620}
-              label={`${chapter.appName} in ${def.label}`}
-              caption={`${def.label} (native) · ${scheme === 'dark' ? 'Dark' : 'Light'}`}
-            >
-              <FlagshipAppRenderer
-                ownerDirection={direction}
+          {compareOpen ? (
+            <Grid min="md" gap="lg">
+              <IsolatedDirectionStage
+                stageId="compare-primary"
                 skin={direction}
                 scheme={scheme}
-                onToggleScheme={toggleScheme}
+                color={seedColor}
                 desktop={!compareIsPhone}
-                activePlace={activePlace}
-                onPlaceChange={setActivePlace}
-                animated={animated}
-                keysIn='[data-stage-id="compare-primary"]'
-              />
-            </IsolatedDirectionStage>
+                width={compareIsPhone ? 390 : undefined}
+                height={compareIsPhone ? 740 : 620}
+                label={`${chapter.appName} in ${def.label}`}
+                caption={`${def.label} (native) · ${scheme === 'dark' ? 'Dark' : 'Light'}`}
+              >
+                <FlagshipAppRenderer
+                  ownerDirection={direction}
+                  skin={direction}
+                  scheme={scheme}
+                  onToggleScheme={toggleScheme}
+                  desktop={!compareIsPhone}
+                  activePlace={activePlace}
+                  onPlaceChange={setActivePlace}
+                  animated={animated}
+                  keysIn='[data-stage-id="compare-primary"]'
+                />
+              </IsolatedDirectionStage>
 
-            {compareTarget === 'phazly-ref' ? (
-              <div className="flex flex-col items-center gap-2">
-                <div className="text-xs font-medium text-ink-mute">
-                  {`Phazly 61cc37d (live gallery localhost:4176) · ${scheme === 'dark' ? 'Dark' : 'Light'}`}
-                </div>
-                <div
-                  style={{ width: 390, height: 740 }}
-                  className="max-w-full overflow-hidden rounded-lg border border-line bg-paper"
-                >
-                  <iframe
-                    title="Phazly 61cc37d live reference"
-                    src={`http://localhost:4176/preview.html?component=${PHAZLY_SCREEN_FOR[activePlace as KineticPlaceId] ?? 'ScreenHome'}&variant=Default&mode=${scheme}`}
-                    className="size-full border-0"
-                  />
-                </div>
-              </div>
-            ) : (
               <IsolatedDirectionStage
                 stageId="compare-secondary"
                 skin={compareTarget}
@@ -856,8 +839,8 @@ export default function DirectionPage({
                   keysIn='[data-stage-id="compare-secondary"]'
                 />
               </IsolatedDirectionStage>
-            )}
-          </Grid>
+            </Grid>
+          ) : null}
         </Column>
       </Column>
     </Page>

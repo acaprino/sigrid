@@ -141,7 +141,7 @@ export function Frame({ name, settings, screen, host, narrow, bar, tabs, status,
           sidebar
         ) : edit.sidebar === 'drawer' ? (
           menu ? (
-            <div data-edit-overlay="sidebar" className="absolute inset-y-0 left-0 z-30 flex shadow-lg">
+            <div data-edit-overlay="sidebar" className="absolute inset-y-0 start-0 z-30 flex shadow-lg">
               <AppShellContext.Provider value={DOCKED}>{sidebar}</AppShellContext.Provider>
             </div>
           ) : unified ? (
@@ -157,7 +157,7 @@ export function Frame({ name, settings, screen, host, narrow, bar, tabs, status,
           inspector
         ) : edit.inspector === 'drawer' ? (
           detailsOpen ? (
-            <div data-edit-overlay="details" className="absolute inset-y-0 right-0 z-30 flex bg-raised shadow-lg">
+            <div data-edit-overlay="details" className="absolute inset-y-0 end-0 z-30 flex bg-raised shadow-lg">
               <AppShellContext.Provider value={DOCKED}>{inspector}</AppShellContext.Provider>
             </div>
           ) : undefined
@@ -177,14 +177,14 @@ export function Frame({ name, settings, screen, host, narrow, bar, tabs, status,
 /* ———— An app, running ———— */
 
 /** Tells the notices how much room the app keeps at its foot, so they sit above it. */
-function useFootRoom(root: React.RefObject<HTMLElement | null>, deps: React.DependencyList) {
+function useFootRoom(root: React.RefObject<HTMLElement | null>, screenId: string, narrow: boolean, plan: unknown) {
   React.useLayoutEffect(() => {
     const el = root.current
     if (!el) return
     const kept = ['[data-slot="app-shell-bottom"]', '[data-slot="app-shell-actions"]', '[data-slot="app-shell-footer"]']
     const room = kept.reduce((sum, slot) => sum + (el.querySelector<HTMLElement>(slot)?.offsetHeight ?? 0), 0)
     el.ownerDocument.documentElement.style.setProperty(BOTTOM_BAR_ROOM_VAR, `${room}px`)
-  }, deps)
+  }, [root, screenId, narrow, plan])
 }
 
 export type RunAppProps = {
@@ -227,7 +227,7 @@ export function RunApp({ app, host, screen: asked, onScreen }: RunAppProps) {
     if (asked && screensNow.current.some((s) => s.id === asked)) setScreenId(asked)
   }, [asked])
   const screen = plan.screens.find((s) => s.id === screenId) ?? plan.screens[0]
-  useFootRoom(root, [screenId, narrow, plan])
+  useFootRoom(root, screenId, narrow, plan)
   if (!screen) return null
 
   const go = (next: string) => {

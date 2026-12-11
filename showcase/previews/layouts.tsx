@@ -1,12 +1,13 @@
 // Compact thumbnails of the shell parts and navigation controls in their resting states.
 import type { ReactNode } from 'react'
 import {
-  AmbientShell, AppShellContext, BottomTab, BottomTabs, DocumentTab, DocumentTabs, DrawerButton,
+  ArchetypeShell, AppShellContext, BottomTab, BottomTabs, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
   NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup, SidebarRow,
   SplitPane, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
   ToolbarTab, ToolbarTabs, WindowControls,
 } from '../../src/layout'
-import { Card, Cluster, Column, Count, Heading, Icon, Text } from '../../src/primitives'
+import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '../../src/primitives'
+import { SAMPLE_PICTURE } from '../demos/shared'
 import { DayStrip } from '../../src/components'
 import { DocumentMenus } from '../interaction-examples'
 
@@ -28,10 +29,10 @@ const message = (
 )
 
 export const layoutPreviews = {
-  'ambient-shell': (
+  'archetype-shell': (
     <div className="h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
-      <AmbientShell
-        ambient="neotokyo"
+      <ArchetypeShell
+        archetype="dreamdiver"
         brand="Ops"
         places={[
           { id: 'today', label: 'Today', icon: 'now' },
@@ -44,7 +45,14 @@ export const layoutPreviews = {
         className="h-full"
       >
         <Column pad="sm">{message}</Column>
-      </AmbientShell>
+      </ArchetypeShell>
+    </div>
+  ),
+  'cover-layout': (
+    <div className="h-32 w-full overflow-hidden rounded-lg border border-line bg-paper">
+      <CoverLayout picture={SAMPLE_PICTURE} alt="" ink="dark" name="Farther" title="Walk a quiet path.">
+        <Button size="xs" className="w-full">Continue</Button>
+      </CoverLayout>
     </div>
   ),
   menubar: <DocumentMenus />,

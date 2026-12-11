@@ -85,7 +85,9 @@ const GRAY_CURVE = [0.5, 0.8, 1, 1, 1, 1, 1, 1] as const
 const VIVID_DEPTH: Readonly<Record<ThemeScheme, number>> = { light: -0.02, dark: 0.015 }
 const TONE_CHROMA: Readonly<Record<TonePreset, number>> = { calm: 0.45, balanced: 1, vivid: 1.55 }
 const CONTRAST_MARGIN = 0.03
+// design-check-ignore-next-line color-value: WCAG white reference for OKLCH contrast calculation
 const WHITE = '#ffffff'
+// design-check-ignore-next-line color-value: WCAG dark reference for OKLCH contrast calculation
 const NEAR_BLACK = '#111111'
 
 const mostChroma = (L: number, h: number) => fit({ L, C: 0.4, h }).C
@@ -1047,6 +1049,7 @@ export function ThemesAndColors({
                   <ColorPicker
                     aria-label="Custom surface tint"
                     size="sm"
+                    // design-check-ignore-next-line color-value: default warm paper tint when enabling custom ground
                     value={ownGround ? effectiveGround : '#fff8e7'}
                     swatches={COLORS}
                     triggerLabel={ownGround ? undefined : 'Tint'}
@@ -1115,6 +1118,7 @@ export function ThemesAndColors({
                       onBlur={handleHexBlur}
                       spellCheck={false}
                       autoComplete="off"
+                      // design-check-ignore-next-line color-value: example hex placeholder for colour analyzer input
                       placeholder="#00857A"
                       className="ps-9 uppercase tabular-nums"
                     />

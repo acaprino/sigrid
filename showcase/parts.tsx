@@ -145,14 +145,14 @@ export function Page({
 }) {
   return (
     <div data-showcase-page={title.toLowerCase()}>
-      <header className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-5">
+      <header className="flex flex-col gap-4 pt-6 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 flex-1">
           <Column gap="xs">
             <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
             {lead != null && <p className="max-w-prose text-sm leading-6 text-ink-soft sm:text-base">{lead}</p>}
           </Column>
         </div>
-        {actions ? <Cluster gap="sm" wrap>{actions}</Cluster> : null}
+        {actions ? <div className="w-full shrink-0 sm:w-auto"><Cluster gap="sm" wrap>{actions}</Cluster></div> : null}
       </header>
       {children}
     </div>
@@ -212,10 +212,10 @@ export function Section({
     <>
       {isDetail ? (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4">
-          <Cluster gap="sm" align="center" wrap>
-            <nav aria-label="Chapter" className="shrink-0">{detail.chapter}</nav>
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+            {detail.chapter ? <nav aria-label="Chapter" className="shrink-0">{detail.chapter}</nav> : null}
             {detail.switcher}
-          </Cluster>
+          </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {detail.content}
             <CopyButton size="sm" label="Copy link" value={detail.href} showLabel={!phone} />
@@ -261,7 +261,7 @@ export function Section({
             <div
               data-showcase-example={id}
               className={cn(
-                'min-w-0 rounded-lg border border-line bg-paper',
+                'min-w-0 rounded-lg border border-(--line-subtle) bg-paper',
                 example ? 'p-5 sm:p-6' : 'p-2 sm:p-3',
               )}
             >

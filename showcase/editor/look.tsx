@@ -224,10 +224,9 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
         <Measure label="Row padding" value={d.row.pad} min={L.rowPad.min} max={L.rowPad.max} onChange={(pad) => density({ row: { pad } })} />
       </Group>
       <Group label="Motion">
-        <label className="flex items-center justify-between gap-4 text-sm text-ink">
+        <Switch checked={look.animated} onCheckedChange={(animated) => onLook({ animated })}>
           Animations on a gesture
-          <Switch aria-label="Animations" checked={look.animated} onCheckedChange={(animated) => onLook({ animated })} />
-        </label>
+        </Switch>
       </Group>
     </div>
   )
