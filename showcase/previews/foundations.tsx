@@ -1,6 +1,6 @@
 // Static thumbnails for the theme, token and motion reference demos.
 import type { CSSProperties, ReactNode } from 'react'
-import { DENSITIES, colorPalette, hueScale, namedTheme } from '../../src/index'
+import { DENSITIES, hueScale, namedTheme, paletteDef } from '../../src/index'
 import { ChoicePreview, DensityChoice, LOOK_TEXT_BY_LANGUAGE, PaletteStrip, ThemeGallery } from '../../src/assemblies'
 import { Disclosure, ItemList, ItemRow, SettingRow } from '../../src/components'
 import { NavItem, NavList, ToolbarTab, ToolbarTabs } from '../../src/layout'
@@ -10,9 +10,8 @@ import {
 } from '../../src/primitives'
 
 const noop = () => {}
-const blue = namedTheme({ id: 'preview-blue', label: 'Royal Blue', accent: 'blue' })
-// design-check-ignore-next-line color-value: preview thumbnail seed colour
-const redline = colorPalette({ id: 'preview-redline', label: 'Redline', color: '#e61e32', sidebar: 'scura', harmony: 'complementary' })
+const blue = paletteDef('royal-blue')
+const redline = paletteDef('redline')
 const teal = namedTheme({ id: 'preview-teal', label: 'Teal', accent: 'teal' })
 const previewThemes = [redline, blue] as const
 const scale = hueScale('blue', 'vivid', 'light')

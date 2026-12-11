@@ -1,6 +1,5 @@
 // Calm, spatially stable (R14) two-tier showcase navigation, sibling switcher, and unified Ctrl+K / `/` command palette.
 import * as React from 'react'
-import { THEME_PRESETS, type ThemePresetId } from '../src/index'
 import { Button, Icon, Select } from '../src/primitives'
 import { NavItem, Sidebar, SidebarGroup } from '../src/layout'
 import { useCommand, useCommandPalette, type CommandDeclaration } from '../src/assemblies'
@@ -266,30 +265,18 @@ function CommandBinding(props: CommandDeclaration) {
   return null
 }
 
-/** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, theme, and Look action. */
+/** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, theme page, and shell action. */
 export function ShowcaseCommands({
   route,
-  themePreset,
-  lookOpen,
   animated,
-  canResetLook,
   onGo,
-  onThemePreset,
-  onToggleLook,
   onToggleAnimated,
-  onResetLook,
   onOpenEditor,
 }: {
   route: Destination
-  themePreset: ThemePresetId | null
-  lookOpen: boolean
   animated: boolean
-  canResetLook: boolean
   onGo: (view: ViewId, id?: string) => void
-  onThemePreset: (themePreset: ThemePresetId | null) => void
-  onToggleLook: () => void
   onToggleAnimated: () => void
-  onResetLook: () => void
   onOpenEditor: () => void
 }) {
   const { view, id } = route
@@ -317,46 +304,20 @@ export function ShowcaseCommands({
   useCommand({
     id: 'showcase.component.next',
     label: after ? `Next demo (${after.title})` : 'Next demo',
-    group: 'Navigate',
     keys: ']',
+    group: 'Navigate',
     icon: <Icon name="moveRight" />,
     when: Boolean(after),
     run: () => { if (after) onGo(after.view, after.id) },
   })
-  useCommand({
-    id: 'showcase.theme.base',
-    label: 'Use Base theme (neutral)',
-    group: 'Theme',
-    icon: <Icon name="layers" />,
-    checked: themePreset === null,
-    keywords: 'base neutral default theme preset',
-    run: () => onThemePreset(null),
-  })
-  useCommand({
-    id: 'showcase.look.panel',
-    label: lookOpen ? 'Close Look panel' : 'Open Look panel',
-    group: 'Look',
-    keys: 'Alt+L',
-    icon: <Icon name="sliders" />,
-    keywords: 'theme shape density tone settings inspector',
-    run: onToggleLook,
-  })
+  // Light, dark and the system's look are the toolkit's three commands (`useSchemeCommands` in the shell), kept.
   useCommand({
     id: 'showcase.look.animations',
     label: animated ? 'Turn animations off' : 'Turn animations on',
-    group: 'Look',
+    group: 'Appearance',
     icon: <Icon name="animations" />,
     keywords: 'motion reduced',
     run: onToggleAnimated,
-  })
-  useCommand({
-    id: 'showcase.look.reset',
-    label: 'Reset look to defaults',
-    group: 'Look',
-    icon: <Icon name="refresh" />,
-    when: canResetLook,
-    keywords: 'theme default base clear',
-    run: onResetLook,
   })
   useCommand({
     id: 'showcase.tools.editor',
@@ -369,18 +330,6 @@ export function ShowcaseCommands({
 
   return (
     <>
-      {THEME_PRESETS.map((preset) => (
-        <CommandBinding
-          key={`theme-${preset.id}`}
-          id={`showcase.theme.${preset.id}`}
-          label={`Use ${preset.label} theme`}
-          group="Theme"
-          icon={<Icon name="colors" />}
-          checked={themePreset === preset.id}
-          keywords={`${preset.id} ${preset.label} ${preset.description} theme`}
-          run={() => onThemePreset(preset.id as ThemePresetId)}
-        />
-      ))}
       {VIEWS.map((entry) => (
         <CommandBinding
           key={entry.id}

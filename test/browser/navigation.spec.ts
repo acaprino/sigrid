@@ -4,19 +4,17 @@ import { expect, test } from 'playwright/test'
 test('desktop navigation supports the sidebar, browser Back, keyboard search and the account of a sidebar', async ({ page }) => {
   await page.goto('/?view=overview')
   const navigation = page.getByRole('navigation', { name: 'Showcase navigation' })
-  // On the web, chrome stays unselectable while the work area and inspector body stay selectable.
+  // Showcase outer chrome stays neutral (no Look inspector or global Theme picker); work area stays selectable on web.
+  await expect(page.getByRole('button', { name: 'Look', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('combobox', { name: 'Theme', exact: true })).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
   await expect(navigation.getByRole('link', { name: 'Components' })).toHaveCSS('user-select', 'none')
   const overviewHeading = page.getByRole('heading', { name: 'Build with Sigrid', level: 1 })
   await expect(overviewHeading).toHaveCSS('user-select', 'text')
-  await page.getByRole('button', { name: 'Look' }).click()
-  const inspectorBody = page.locator('[data-slot="inspector-body"]')
-  await expect(inspectorBody).toHaveCSS('user-select', 'text')
   // In a desktop or native shell, the whole frame becomes native-like (non-selectable), keeping text inputs selectable.
   await page.evaluate(() => document.querySelector('[data-slot="app-shell"]')!.setAttribute('data-desktop', ''))
   await expect(overviewHeading).toHaveCSS('user-select', 'none')
-  await expect(inspectorBody).toHaveCSS('user-select', 'none')
   await page.evaluate(() => document.querySelector('[data-slot="app-shell"]')!.removeAttribute('data-desktop'))
-  await page.getByRole('button', { name: 'Look' }).click()
 
   await navigation.getByRole('link', { name: 'Components' }).click()
   await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeVisible()
@@ -134,6 +132,14 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
   await expect(account.locator('[data-slot="avatar"]')).toHaveCount(1)
   await expect(sample.getByText('ada.lovelace@analytical-engine.example')).toHaveCount(0)
   await expect(notifications).toHaveCount(0)
+
+  // Inside FrameShell, an open Inspector body stays selectable on web and non-selectable under `data-desktop`.
+  await page.goto('/?view=layouts#theme-shell')
+  const frameSample = page.locator('[data-sample="theme-shell"]')
+  const inspectorBody = frameSample.locator('[data-slot="inspector-body"]')
+  await expect(inspectorBody).toHaveCSS('user-select', 'text')
+  await page.evaluate(() => document.querySelector('[data-sample="theme-shell"] [data-slot="app-shell"]')!.setAttribute('data-desktop', ''))
+  await expect(inspectorBody).toHaveCSS('user-select', 'none')
 })
 
 test.describe('narrow shell', () => {

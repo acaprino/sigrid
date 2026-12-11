@@ -14,6 +14,7 @@ import type * as React from 'react'
 import { colorHue } from '../colors'
 import { HUE_NAMES, hueFill, hueScale, isHueName, type HueName } from '../hues'
 import { MARGIN, PRIMARY_TEXT_WCAG, contrast, fillStatesOf, fit, fromHex, labelReads, markStatesOf, solveFill, solveMark, toHex, toneChroma, type Oklch, type TonePreset } from '../theme-engine'
+import { isControlPaletteRole, type ControlPaletteRole } from './tint'
 
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
 const LIGHT_EDGE = 'inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent)'
@@ -22,11 +23,16 @@ const LIGHT_SURFACE = '#ffffff'
 const DARK_SURFACE = '#222222'
 const NO_EDGE = '0 0 0 0 transparent'
 
-/** A colour an app gives to a part: a tint by its name, or a colour as `#rrggbb`. */
-export type OwnColor = HueName | (string & {})
+/** A colour an app gives to a part: an active palette/harmony role, a named tint (`HueName`), or `#rrggbb`. */
+export type OwnColor = ControlPaletteRole | HueName | (string & {})
 
 /** What the root of a part carries for the colour the app gave it; empty when there is none. */
-export type OwnColorAttrs = { 'data-own-color'?: 'hue' | 'given'; 'data-hue'?: HueName; style?: React.CSSProperties }
+export type OwnColorAttrs = {
+  'data-own-color'?: 'role' | 'hue' | 'given'
+  'data-own-role'?: ControlPaletteRole
+  'data-hue'?: HueName
+  style?: React.CSSProperties
+}
 
 const SCALES = new Map<HueName, React.CSSProperties>()
 
@@ -112,6 +118,9 @@ function writeGivenTone(vars: Record<string, string>, start: Oklch, prefix: stri
 /** The attributes and the variables that give a part the app's colour. */
 export function ownColorAttrs(color: string | null | undefined): OwnColorAttrs {
   if (typeof color !== 'string') return {}
+  if (isControlPaletteRole(color)) {
+    return { 'data-own-color': 'role', 'data-own-role': color }
+  }
   const place = colorHue(color)
   const hue = isHueName(color) ? color : place !== null ? HUE_NAMES[place - 1] : undefined
   if (hue) return { 'data-own-color': 'hue', 'data-hue': hue, style: hueVariables(hue) }

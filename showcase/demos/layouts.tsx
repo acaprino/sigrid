@@ -1,23 +1,23 @@
 // Live demos for @acaprino/sigrid/layout (AppShell patterns, sidebars, toolbars, document tabs, panes).
 import * as React from 'react'
 import {
-  COLORS, IconProvider, PortalContainerProvider, THEME_PRESETS,
-  applyThemePreset, cn, densityVariables, fontById, isThemePresetId, themeFrame, themePresetById, themePresetTone, themeSpec, themeVariables, useMedia, useWords,
-  type ThemePresetId, type ThemeScheme,
+  BASE_THEME, COLORS, DREAMDIVER_ICONS, FRAME_PRESETS, IconProvider, PortalContainerProvider, THEME_PRESETS,
+  applyDensity, applyTheme, applyThemePreset, cn, densityVariables, frameById, isFrameId, isThemePresetId, themePresetById, themePresetTone, themeSpec, themeVariables, useMedia, useWords,
+  type FrameId, type ThemePresetId, type ThemeScheme,
 } from '../../src/index'
 import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
   DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger, Heading,
-  Icon, Input, Kbd, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
+  Icon, Input, Kbd, Select, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
   Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
   type SelectOption, type SheetWidth,
 } from '../../src/primitives'
 import { DescriptionList, Disclosure, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
 import {
   AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
-  Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, ThemeShell, TitleBar,
+  FrameShell, Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
-  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type ThemePlace,
+  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type FramePlace,
 } from '../../src/layout'
 import { CommandPalette, useCommandKey, type SchemeChoice } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
@@ -28,14 +28,16 @@ import { touchDensity } from '../phone'
 import { Forced, SAMPLE_PICTURE, useSampleTaskRows } from './shared'
 
 
-type ThemeFrameOption = SelectOption & { themeId: ThemePresetId }
-
-const THEME_FRAME_OPTIONS: ThemeFrameOption[] = THEME_PRESETS.map((item) => ({
-  value: item.id,
-  label: item.label,
-  description: `${item.frame.id} frame`,
-  themeId: item.id as ThemePresetId,
-}))
+const FRAME_META: Readonly<Record<FrameId, { label: string; description: string }>> = {
+  workspace: { label: 'Workspace', description: 'Line · menu + sidebar + inset search' },
+  suite: { label: 'Suite', description: 'Sheet · top bar tabs + status' },
+  workstation: { label: 'Workstation', description: 'Sheet · low menu + tabs + status' },
+  hud: { label: 'HUD', description: 'Line · icon rail + telemetry status' },
+  feed: { label: 'Feed', description: 'Line · frameless sidebar' },
+  focus: { label: 'Focus', description: 'Line · drawer + centered page' },
+  reading: { label: 'Reading', description: 'Line · sidebar + prose measure' },
+  scoreboard: { label: 'Scoreboard', description: 'Line · labelled keys + quiet ground' },
+}
 
 const AMBIENT_SAMPLE_ROWS = [
   { id: 'offers', title: 'Compare the electricity offers', project: 'Electricity contract', when: 'Today', note: 'Fixed vs market plan before Friday.' },
@@ -51,22 +53,16 @@ const AMBIENT_SAMPLE_PROJECTS = [
   { id: 'project:report', label: 'Quarterly report', color: '#2f9e6e' },
 ] as const
 
-/** Miniature anticipatory frame schematic rendered inside every option of the ThemeShell picker. */
-function ThemeFrameMiniPreview({ themeId, vars }: { themeId: ThemePresetId; vars: Record<string, string> }) {
-  const def = themePresetById(themeId)
-  const frame = def.frame
-  const style: React.CSSProperties = {
-    ...(vars as React.CSSProperties),
-    '--font-sans': fontById(def.font).stack,
-    '--font-heading': fontById(def.heading ? def.heading.font : def.font).stack,
-  } as React.CSSProperties
+/** Miniature anticipatory frame schematic rendered inside every option of the FrameShell picker. */
+function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<string, string> }) {
+  const frame = frameById(frameId)
   const isSheet = frame.shell === 'sheet'
   return (
     <div
-      style={style}
+      style={vars as React.CSSProperties}
       className={cn(
         'flex h-16 w-full flex-col overflow-hidden rounded-md text-ink outline-1 -outline-offset-1 outline-(--image-outline)',
-        isSheet ? (def.look.sidebar === 'tenue' ? 'bg-sidebar-paper' : 'bg-paper-2') : 'bg-paper',
+        isSheet ? 'bg-sidebar-paper' : 'bg-paper',
       )}
     >
       {/* Top bar / unified row */}
@@ -162,13 +158,15 @@ function ThemeFrameMiniPreview({ themeId, vars }: { themeId: ThemePresetId; vars
   )
 }
 
-/** Interactive ThemeShell showcase: switch all 5 built-in themes (with miniature frame previews) at 1440px and 390px. */
+/** Interactive FrameShell showcase: pick any structural `FrameId` preset independently of visual `ThemePreset`. */
 export function ThemeShellSample({ animated, scheme }: { animated: boolean; scheme: ThemeScheme }) {
-  const [themeId, setThemeId] = React.useState<ThemePresetId>(() => {
-    const params = new URLSearchParams(location.search)
-    const raw = params.get('theme') ?? params.get('archetype') ?? params.get('ambient')
-    const mapped = raw === 'desk' ? 'margin' : raw === 'clean' ? 'ashfall' : raw
-    return isThemePresetId(mapped) ? mapped : 'dreamdiver'
+  const [frameId, setFrameId] = React.useState<FrameId>(() => {
+    const raw = new URLSearchParams(location.search).get('frame')
+    return isFrameId(raw) ? raw : 'workspace'
+  })
+  const [themeChoice, setThemeChoice] = React.useState<'base' | ThemePresetId>(() => {
+    const raw = new URLSearchParams(location.search).get('theme')
+    return isThemePresetId(raw) ? raw : 'base'
   })
   const [viewport, setViewport] = React.useState<'1440' | '390'>(() =>
     new URLSearchParams(location.search).get('width') === '390' ? '390' : '1440',
@@ -184,30 +182,48 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
     setDetailsOpen(next === '1440')
   }
 
-  const def = themePresetById(themeId)
-  const frame = themeFrame(themeId)
+  const frame = frameById(frameId)
   const phone = viewport === '390'
 
-  const themeVars = React.useMemo(
-    () =>
-      Object.fromEntries(
-        THEME_PRESETS.map((item) => [item.id, themeVariables({ theme: themeSpec(item), scheme, tone: themePresetTone(item) })]),
-      ) as Record<ThemePresetId, Record<string, string>>,
-    [scheme],
+  const activeVars = React.useMemo(() => {
+    if (themeChoice === 'base') return themeVariables({ theme: BASE_THEME, scheme })
+    const def = themePresetById(themeChoice)
+    return themeVariables({ theme: themeSpec(def), scheme, tone: themePresetTone(def) })
+  }, [themeChoice, scheme])
+
+  const themeOptions = React.useMemo<readonly SelectOption[]>(
+    () => [
+      { value: 'base', label: 'Base (neutral gray / anthracite)' },
+      ...THEME_PRESETS.map((t) => ({ value: t.id, label: `Theme: ${t.label}` })),
+    ],
+    [],
   )
 
   React.useLayoutEffect(() => {
     const el = stageRef.current
     if (!el) return
-    applyThemePreset(el, themeId, { scheme })
+    if (themeChoice === 'base') {
+      applyThemePreset(el, null)
+      applyTheme(el, { theme: BASE_THEME, scheme })
+      const touch = phone ? touchDensity('normal') : null
+      if (touch) {
+        for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
+        el.setAttribute('data-density', touch.id)
+      } else {
+        applyDensity(el, 'normal')
+      }
+      return
+    }
+    const def = themePresetById(themeChoice)
+    applyThemePreset(el, themeChoice, { scheme })
     if (phone) {
       const touch = touchDensity(def.density)
       for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
       el.setAttribute('data-density', touch.id)
     }
-  }, [themeId, scheme, phone, def.density])
+  }, [themeChoice, scheme, phone])
 
-  const places: readonly ThemePlace[] = [
+  const places: readonly FramePlace[] = [
     { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due today', description: '2 tasks due today' },
     { id: 'inbox', label: 'Inbox', icon: 'inbox', count: 3, countLabel: 'items', description: '3 items waiting', ground: 'paper' },
     { id: 'projects', label: 'Projects', icon: 'folder', description: '2 active projects', ground: 'paper' },
@@ -281,27 +297,39 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
   return (
     <Section
       id="theme-shell"
-      title="ThemeShell"
-      note="Give ThemeShell your brand, places, tools, status, inspector and content once. Switching theme changes the preferred structural frame — line or sheet, unified top row, menu bar, sidebar/rail/tabs/drawer, status strip, ground and measure — while keeping every destination identical. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
+      title="FrameShell"
+      note="Give FrameShell your brand, places, tools, status, inspector and content once with a named `frame` preset (or custom `FrameDef`), completely decoupled from your app's visual `ThemePreset`. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
     >
-      <Step n={1} title="Choose a theme" hint="Each theme brings a preferred frame; the places stay the same.">
-        <ChoiceGallery<ThemePresetId>
-          label="Choose a theme frame"
-          value={themeId}
-          onValueChange={setThemeId}
-          options={THEME_FRAME_OPTIONS.map((option) => ({
-            value: option.themeId,
-            label: option.label,
-            description: option.description,
-            preview: <ThemeFrameMiniPreview themeId={option.themeId} vars={themeVars[option.themeId]} />,
+      <Step n={1} title="Choose a structural frame" hint="Layout topology is independent of visual theme.">
+        <ChoiceGallery<FrameId>
+          label="Choose a structural frame"
+          value={frameId}
+          onValueChange={setFrameId}
+          options={FRAME_PRESETS.map((preset) => ({
+            value: preset.id,
+            label: FRAME_META[preset.id].label,
+            description: FRAME_META[preset.id].description,
+            preview: <FrameMiniPreview frameId={preset.id} vars={activeVars} />,
           }))}
         />
       </Step>
-      <Step n={2} title="Choose a width" hint="At 390px every frame becomes a head with tabs at the foot.">
-        <ToggleGroup aria-label="Preview viewport width" value={viewport} onValueChange={(v) => v && selectViewport(v as '1440' | '390')} animated={animated}>
-          <ToggleGroupItem value="1440">Computer · 1440px</ToggleGroupItem>
-          <ToggleGroupItem value="390">Phone · 390px</ToggleGroupItem>
-        </ToggleGroup>
+      <Step n={2} title="Dress with any theme and width" hint="Base gray/anthracite or any Theme preset — src/App.tsx never changes.">
+        <Cluster gap="sm" align="center" wrap>
+          <Select
+            size="sm"
+            aria-label="Preview stage theme"
+            options={themeOptions}
+            value={themeChoice}
+            animated={animated}
+            onValueChange={(next) => {
+              if (next === 'base' || isThemePresetId(next)) setThemeChoice(next)
+            }}
+          />
+          <ToggleGroup aria-label="Preview viewport width" value={viewport} onValueChange={(v) => v && selectViewport(v as '1440' | '390')} animated={animated}>
+            <ToggleGroupItem value="1440">Computer · 1440px</ToggleGroupItem>
+            <ToggleGroupItem value="390">Phone · 390px</ToggleGroupItem>
+          </ToggleGroup>
+        </Cluster>
       </Step>
 
       <Cluster gap="xs" align="center" wrap>
@@ -318,7 +346,8 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
         <div
           ref={stageRef}
           data-sample="theme-shell"
-          data-theme-preview={themeId}
+          data-frame-preview={frameId}
+          data-theme-preview={themeChoice}
           data-viewport={viewport}
           data-touch-text={phone ? '' : undefined}
           style={{ '--app-height': '100%' } as React.CSSProperties}
@@ -328,9 +357,9 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
           )}
         >
           <PortalContainerProvider container={layer}>
-            <IconProvider pack={THEME_ICON_PACKS[def.iconPack]}>
-              <ThemeShell
-                theme={themeId}
+            <IconProvider pack={themeChoice === 'base' ? DREAMDIVER_ICONS : THEME_ICON_PACKS[themePresetById(themeChoice).iconPack]}>
+              <FrameShell
+                frame={frameId}
                 brand="Workspace"
                 places={places}
                 place={place}
@@ -383,7 +412,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
                 animated={animated}
               >
                 {body}
-              </ThemeShell>
+              </FrameShell>
             </IconProvider>
           </PortalContainerProvider>
           <div ref={setLayer} data-host-layer="" className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />

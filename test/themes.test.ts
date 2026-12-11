@@ -1,27 +1,45 @@
 import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import {
   ASHFALL_THEME,
   DirectionProvider,
+  FRAME_IDS,
+  FRAME_PRESETS,
+  LABEL_LC,
+  LABEL_WCAG,
   MONO_FONT_VARIABLE,
+  PALETTE_PRESETS,
+  PALETTE_PRESET_IDS,
   PROFILES,
   THEME_ATTRIBUTES,
   THEME_PRESETS,
   THEME_PRESET_IDS,
+  TONE_GRADE_RANGE,
+  TONE_SATURATION_RANGE,
   TOUCH_TARGET,
   WritingDirectionProvider,
+  apca,
   applyDensity,
   applyFont,
   applyHeadingFont,
   applyNumericFont,
   applyTheme,
   applyThemePreset,
+  applyThemeRegionTints,
   colorPalette,
+  contrast,
   copyTheme,
   defineTheme,
+  extendFrame,
   extendTheme,
   fontById,
+  frameById,
+  fromHex,
+  isPalettePresetId,
+  isThemePreset,
+  paletteDef,
+  palettePresetById,
   profileMotion,
   profileTone,
   themeFrame,
@@ -31,7 +49,10 @@ import {
   themeProfile,
   themeSounds,
   themeSpec,
+  themeTints,
+  themeTone,
   tokensFor,
+  toneValues,
 } from '../src'
 import { root, walk } from './helpers'
 
@@ -158,6 +179,7 @@ test('every theme preset is pure declarative data over the base engine with zero
     else fromBase.style.removeProperty(MONO_FONT_VARIABLE)
     applyDensity(fromBase, def.density)
     applyTheme(fromBase, { theme: manualTheme, scheme: 'dark', tone: themePresetTone(def) })
+    applyThemeRegionTints(fromBase, def.tints)
 
     for (const attr of THEME_ATTRIBUTES) {
       expect(fromPreset.getAttribute(attr), `${def.id} ${attr}`).toBe(fromBase.getAttribute(attr))
@@ -205,4 +227,183 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(el.hasAttribute('data-font')).toBe(false)
   expect(el.style.getPropertyValue('--density-control-md')).toBe('36px')
   el.remove()
+})
+
+test('extendTheme drops stale ownAccent on color change and fixed surfaces on ground override; isThemePreset rejects malformed shapes', () => {
+  const tealKinetic = extendTheme('kinetic', { id: 'teal-kinetic', label: 'Teal Kinetic', color: '#00857a' })
+  expect(tealKinetic.look.ownAccent).toBeUndefined()
+  const tkLight = tokensFor(themeSpec(tealKinetic), 'light').colors
+  // Must compile to teal (~184°), not stay pinned to Kinetic orange (~43°).
+  expect(Math.abs(((fromHex(tkLight['primary']!).h - fromHex('#00857a').h + 540) % 360) - 180)).toBeLessThan(8)
+  // Keeping kinetic's own seed retains its tuned ownAccent overrides.
+  const sameKinetic = extendTheme('kinetic', { id: 'same-kinetic', label: 'Same Kinetic', color: '#d14500' })
+  expect(sameKinetic.look.ownAccent).toBeDefined()
+
+  const tintedAshfall = extendTheme('ashfall', { id: 'tinted-ashfall', label: 'Tinted Ashfall', ground: '#1a202c' })
+  expect(tintedAshfall.look.surfaces).toBeUndefined()
+  const taLight = tokensFor(themeSpec(tintedAshfall), 'light').colors
+  expect(taLight['paper']).not.toBe('#ffffff')
+
+  expect(isThemePreset(tealKinetic)).toBe(true)
+  expect(isThemePreset([])).toBe(false)
+  expect(isThemePreset({ id: 'x', color: '#00857a', look: {}, frame: {}, density: {} })).toBe(false)
+})
+
+test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose orthogonally with ThemePresets', () => {
+  expect(PALETTE_PRESETS.map((p) => p.id)).toEqual([...PALETTE_PRESET_IDS])
+  expect(PALETTE_PRESETS.length).toBe(11)
+  expect(isPalettePresetId('cosmic-latte')).toBe(true)
+  expect(isPalettePresetId('unknown-palette')).toBe(false)
+  const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  expect(palettePresetById('unknown-palette' as never).id).toBe('sigrid-teal')
+  expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Unknown palette preset'))
+  warnSpy.mockRestore()
+
+  for (const preset of PALETTE_PRESETS) {
+    expect(palettePresetById(preset.id)).toBe(preset)
+    const def = paletteDef(preset.id)
+    for (const scheme of ['light', 'dark'] as const) {
+      const { colors } = tokensFor(def, scheme)
+      expect(contrast(colors.ink!, colors.paper!), `${preset.id} ${scheme} ink/paper`).toBeGreaterThanOrEqual(LABEL_WCAG)
+      expect(contrast(colors.accent!, colors.paper!), `${preset.id} ${scheme} accent/paper`).toBeGreaterThanOrEqual(3)
+      expect(contrast(colors['primary-foreground']!, colors.primary!), `${preset.id} ${scheme} primary`).toBeGreaterThanOrEqual(3)
+      expect(Math.abs(apca(colors['primary-foreground']!, colors.primary!)), `${preset.id} ${scheme} APCA`).toBeGreaterThanOrEqual(LABEL_LC - 0.5)
+    }
+  }
+
+  // Brand colour override keeps the theme's native surface ladder while changing the primary seed.
+  const nativeNeoDark = tokensFor(themeSpec('neotokyo'), 'dark').colors
+  const brandNeo = extendTheme('neotokyo', { color: '#00857a' })
+  const brandNeoDark = tokensFor(themeSpec(brandNeo), 'dark').colors
+  expect(brandNeoDark.paper).toBe(nativeNeoDark.paper)
+  expect(brandNeoDark.raised).toBe(nativeNeoDark.raised)
+  expect(Math.abs(((fromHex(brandNeoDark.primary!).h - fromHex('#00857a').h + 540) % 360) - 180)).toBeLessThan(12)
+
+  // Global palette override brings the palette's colour, harmony, and ground while preserving the theme's sidebar rule, typography, corners, icons, and sounds.
+  const latteNeo = extendTheme('neotokyo', { palette: 'cosmic-latte' })
+  expect(latteNeo.look.sidebar).toBe(themePresetById('neotokyo').look.sidebar)
+  expect(extendTheme('ashfall', { palette: 'redline' }).look.sidebar).toBe(themePresetById('ashfall').look.sidebar)
+  expect(latteNeo.font).toBe('exo')
+  expect(latteNeo.iconPack).toBe('neotokyo')
+  expect(latteNeo.soundPack).toBe('neotokyo')
+  expect(latteNeo.look.elevation).toBe('anodized')
+  expect(latteNeo.look.chrome).toBe('instrument')
+  expect(latteNeo.look.radii?.md).toBe(2)
+  const latteLightPaper = tokensFor(paletteDef('cosmic-latte'), 'light').colors.paper!
+  const latteLightSidebar = tokensFor(paletteDef('cosmic-latte'), 'light').colors['sidebar-paper']!
+  const latteNeoLight = tokensFor(themeSpec(latteNeo), 'light').colors
+  expect(latteNeoLight.paper).toBe(latteLightPaper)
+  expect(latteNeoLight['sidebar-paper']).toBe(latteLightSidebar)
+  expect(latteNeoLight.paper).not.toBe('#edf2f7')
+
+  // A palette without an explicit ground tint preserves the theme's native paper and sidebar surfaces while colouring every control (including sidebar selection/accent) from palette + harmony.
+  const redlineNeoDark = tokensFor(themeSpec(extendTheme('neotokyo', { palette: 'redline' })), 'dark').colors
+  expect(redlineNeoDark.paper).toBe(nativeNeoDark.paper)
+  expect(redlineNeoDark['sidebar-paper']).toBe(nativeNeoDark['sidebar-paper'])
+  expect(redlineNeoDark['sidebar-selected-accent']).not.toBe(nativeNeoDark['sidebar-selected-accent'])
+
+  // Explicit harmony and sound overrides compose on top of a global palette.
+  const customLatteNeo = extendTheme('neotokyo', {
+    palette: 'cosmic-latte',
+    harmony: 'tetradic',
+    soundPack: 'warm',
+  })
+  expect(customLatteNeo.look.harmony).toBe('tetradic')
+  expect(customLatteNeo.soundPack).toBe('warm')
+
+  // `themeSpec` and `applyThemePreset` accept `palette` directly without creating an intermediate preset.
+  const marginRedline = themeSpec({ theme: 'margin', palette: 'redline' })
+  expect(marginRedline.harmony).toBe('complementary')
+  const stage = document.createElement('div')
+  document.body.append(stage)
+  applyThemePreset(stage, 'neotokyo', { scheme: 'light', palette: 'cosmic-latte' })
+  expect(stage.getAttribute('data-theme')).toBe('neotokyo')
+  expect(stage.style.getPropertyValue('--color-paper')).toBe(latteLightPaper)
+  stage.remove()
+
+  // Continuous OKLCH gradation (`grade`) and saturation (`saturation`) modulate accents in block without touching theme surfaces while keeping WCAG/APCA contrast.
+  expect(TONE_SATURATION_RANGE).toEqual([0.4, 1.6])
+  expect(TONE_GRADE_RANGE).toEqual([-0.1, 0.1])
+  expect(themeTone({ saturation: 1, grade: 0 })).toBeNull()
+  expect(themeTone({ saturation: 2.5, grade: -0.4 })).toEqual({ saturation: 1.6, grade: -0.1 })
+  expect(toneValues({ saturation: 1.25, grade: -0.04 })).toEqual({ saturation: 1.25, grade: -0.04 })
+
+  const customTonedNeo = extendTheme('neotokyo', { tone: { saturation: 1.3, grade: -0.05 } })
+  expect(themePresetTone(customTonedNeo)).toEqual({ saturation: 1.3, grade: -0.05 })
+
+  const extremes = [
+    { saturation: 0.4, grade: -0.1 },
+    { saturation: 0.4, grade: 0.1 },
+    { saturation: 1.6, grade: -0.1 },
+    { saturation: 1.6, grade: 0.1 },
+  ] as const
+  const baseSpec = themeSpec('ashfall')
+  for (const scheme of ['light', 'dark'] as const) {
+    const baseline = tokensFor(baseSpec, scheme).colors
+    for (const tone of extremes) {
+      const shifted = tokensFor(baseSpec, scheme, tone).colors
+      expect(shifted.paper).toBe(baseline.paper)
+      expect(shifted['sidebar-paper']).toBe(baseline['sidebar-paper'])
+      expect(shifted.raised).toBe(baseline.raised)
+      expect(contrast(shifted.accent!, shifted.paper!)).toBeGreaterThanOrEqual(LABEL_WCAG)
+      expect(contrast(shifted['primary-foreground']!, shifted.primary!)).toBeGreaterThanOrEqual(3)
+      expect(Math.abs(apca(shifted['primary-foreground']!, shifted.primary!))).toBeGreaterThanOrEqual(LABEL_LC - 0.5)
+    }
+  }
+})
+
+test('FRAME_PRESETS, frameById, and extendFrame cover all structural layout topologies independently of themes', () => {
+  expect(FRAME_PRESETS.map((f) => f.id)).toEqual([...FRAME_IDS])
+  for (const id of FRAME_IDS) {
+    const def = frameById(id)
+    expect(def.id).toBe(id)
+  }
+  const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  expect(frameById('unknown-frame' as never).id).toBe('workspace')
+  expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Unknown frame id'))
+  warnSpy.mockRestore()
+
+  const baseWorkspace = frameById('workspace')
+  const customWorkspace = extendFrame('workspace', { statusBar: true, measure: 'prose' })
+  expect(customWorkspace).toMatchObject({ id: 'workspace', nav: 'sidebar', statusBar: true, measure: 'prose' })
+  expect(baseWorkspace.statusBar).toBe(false)
+  expect(baseWorkspace.measure).toBe('full')
+})
+
+test('every theme preset declares predefined regional tints and supports extendTheme + applyThemePreset + copyTheme overrides', () => {
+  expect(themeTints('ashfall')).toEqual({
+    sidebar: 'classic',
+    titleBar: 'classic',
+    menu: 'classic',
+    toolbar: 'classic',
+    statusBar: 'classic',
+    card: 'classic',
+  })
+  expect(themeTints('neotokyo').sidebar).toMatchObject({ role: 'primary', shade: 'soft' })
+  expect(themeTints('kinetic').sidebar).toMatchObject({ role: 'surface', shade: 'lighter' })
+
+  const customized = extendTheme('ashfall', {
+    tints: {
+      sidebar: 'darker',
+      menu: { role: 'spot', grade: -20, saturation: 145 },
+    },
+  })
+  expect(themeTints(customized).sidebar).toBe('darker')
+  expect(themeTints(customized).menu).toEqual({ role: 'spot', grade: -20, saturation: 145 })
+  expect(themeTints(customized).titleBar).toBe('classic')
+
+  const host = document.createElement('div')
+  const portal = document.createElement('div')
+  applyThemePreset(host, customized, { scheme: 'light' })
+  expect(host.getAttribute('data-region-tints')).toBe('sidebar menu')
+  expect(host.style.getPropertyValue('--region-sidebar-paper-l')).toContain('--color-tint-surface-dark')
+  expect(host.style.getPropertyValue('--region-menu-paper-l')).toContain('--color-tint-spot-light')
+
+  copyTheme(host, portal)
+  expect(portal.getAttribute('data-region-tints')).toBe('sidebar menu')
+  expect(portal.style.getPropertyValue('--region-sidebar-paper-l')).toBe(host.style.getPropertyValue('--region-sidebar-paper-l'))
+
+  applyThemePreset(host, null)
+  expect(host.getAttribute('data-region-tints')).toBeNull()
+  expect(host.style.getPropertyValue('--region-sidebar-paper-l')).toBe('')
 })

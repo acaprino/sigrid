@@ -38,7 +38,6 @@ import {
   type MotionEase,
   type MotionPresetName,
   type MotionSettings,
-  type SidebarKind,
   type ThemeScheme,
   type ThemeShape,
   type ThemeTone,
@@ -102,7 +101,6 @@ export type TutorialViewProps = {
   harmony: ColorHarmony
   tone: ThemeTone | null
   scheme: ThemeScheme
-  sidebar: SidebarKind
   shape: ThemeShape
   density: DensityId
   animated: boolean
@@ -113,7 +111,6 @@ export type TutorialViewProps = {
     color: string
     harmony: ColorHarmony
     tone: ThemeTone | null
-    sidebar: SidebarKind
     scheme: ThemeScheme
   }) => void
   onChangeMotion: (next: Partial<KeptMotion>) => void
@@ -134,7 +131,6 @@ function SeedStep({
   initialHarmony,
   initialTone,
   initialScheme,
-  initialSidebar,
   onApply,
   animated,
 }: {
@@ -142,7 +138,6 @@ function SeedStep({
   initialHarmony: ColorHarmony
   initialTone: ThemeTone | null
   initialScheme: ThemeScheme
-  initialSidebar: SidebarKind
   onApply: TutorialViewProps['onApplyColorTheme']
   animated: boolean
 }) {
@@ -213,7 +208,7 @@ function SeedStep({
             size="sm"
             variant="outline"
             onClick={() => {
-              onApply({ color: seed, harmony: initialHarmony, tone: initialTone, sidebar: initialSidebar, scheme: initialScheme })
+              onApply({ color: seed, harmony: initialHarmony, tone: initialTone, scheme: initialScheme })
               setApplied(true)
               window.setTimeout(() => setApplied(false), 1600)
             }}
@@ -542,7 +537,6 @@ function FieldsStep({ animated }: { animated: boolean }) {
             if (v === 'outline' || v === 'soft' || v === 'quiet') setVariant(v)
           }}
           animated={animated}
-          className="flex-wrap"
         >
           <ToggleGroupItem value="outline">Outline</ToggleGroupItem>
           <ToggleGroupItem value="soft">Soft</ToggleGroupItem>
@@ -628,7 +622,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
         <Cluster justify="between" gap="md" wrap align="end">
           <Column gap="xs">
             <Text variant="note">Typeface</Text>
-            <ToggleGroup aria-label="Typeface" value={font} onValueChange={(v) => v && setFont(v as FontId)} animated={animated} className="flex-wrap">
+            <ToggleGroup aria-label="Typeface" value={font} onValueChange={(v) => v && setFont(v as FontId)} animated={animated}>
               <ToggleGroupItem value="instrument"><span style={{ fontFamily: fontById('instrument').stack }}>Instrument Sans</span></ToggleGroupItem>
               <ToggleGroupItem value="figtree"><span style={{ fontFamily: fontById('figtree').stack }}>Figtree</span></ToggleGroupItem>
               <ToggleGroupItem value="plex"><span style={{ fontFamily: fontById('plex').stack }}>IBM Plex Sans</span></ToggleGroupItem>
@@ -1009,7 +1003,7 @@ function InteractionSandbox({
         </ItemList>
       ) : (
         <Note tone="info" title="Inbox cleared">
-          Press <Kbd>Z</Kbd> or click Undo below, or{' '}
+          Press <Kbd inText>Z</Kbd> or click Undo below, or{' '}
           <Button size="xs" variant="ghost" onClick={() => { setItems(INITIAL_INBOX); setArchived(3) }}>restore list</Button>.
         </Note>
       )}
@@ -1177,7 +1171,6 @@ export default function TutorialView({
   harmony,
   tone,
   scheme,
-  sidebar,
   shape,
   density,
   animated,
@@ -1215,7 +1208,6 @@ export default function TutorialView({
           initialHarmony={harmony}
           initialTone={tone}
           initialScheme={scheme}
-          initialSidebar={sidebar}
           onApply={onApplyColorTheme}
           animated={animated}
         />
