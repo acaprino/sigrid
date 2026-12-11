@@ -467,13 +467,17 @@
    its height and an area of `--touch-target` is laid around its middle, where it is smaller than that; a control
    already that large gets nothing. In the base layer, so a control that is placed (`absolute`, `sticky`) stays so.
    Not for a text field: an `<input>` has no such area, and is pressed where it is drawn.
-   shortcut: two controls nearer than 8px share the strip between them, which goes to the later one; give them the gap. */
+   shortcut: two controls nearer than 8px share the strip between them, which goes to the later one; give them the gap.
+   A badge that is a link or a button (`Badge asChild` around an `<a>`) is pressed too, and has the same area; a badge
+   that only labels has none, so it never takes a press meant for what is beside it. */
 @layer base {
   @media (pointer: coarse) {
-    .touch-area {
+    .touch-area,
+    :is(a, button)[data-slot="badge"] {
       position: relative;
     }
-    .touch-area::after {
+    .touch-area::after,
+    :is(a, button)[data-slot="badge"]::after {
       content: "";
       position: absolute;
       inset-block: min(0px, calc((100% - var(--touch-target)) / 2));

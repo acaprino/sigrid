@@ -16,7 +16,10 @@ import { FOCUS_RING } from "../lib/focus"
 const badgeVariants = cva(
   cn(
     "inline-flex h-5.5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border border-transparent px-2.5 text-2xs leading-normal font-medium whitespace-nowrap tabular-nums aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3.5",
-    FOCUS_RING
+    FOCUS_RING,
+    // A badge that is pressed (a link, a button) has the 44px area of a control with a finger (theme.css), which its
+    // box must not cut.
+    "pointer-coarse:[a&]:overflow-visible pointer-coarse:[button&]:overflow-visible"
   ),
   {
     variants: {
