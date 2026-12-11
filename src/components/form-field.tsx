@@ -44,7 +44,18 @@ export type FormFieldProps = {
 
 const shown = (text: React.ReactNode) => !isEmptyNode(text)
 
-function FormField({ label, help, error, required, id, animated, variant, className, children }: FormFieldProps) {
+/**
+ * For a control that finds by itself something wrong in what it holds (`ChipsInput`: a chip that is not valid): inside
+ * a `FormField` it says it here, in words, and the field shows it in its error box, announced, in place of the helper,
+ * when the caller gave no `error` of its own (`null` when there is nothing to say). Outside a `FormField` there is no
+ * such place (`null`): the control shows the words itself.
+ */
+export const FieldErrorContext = React.createContext<((error: React.ReactNode) => void) | null>(null)
+
+function FormField({ label, help, error: given, required, id, animated, variant, className, children }: FormFieldProps) {
+  // What the control found wrong by itself, said when the caller has nothing to say.
+  const [found, setFound] = React.useState<React.ReactNode>(null)
+  const error = shown(given) ? given : found
   const parent = useFieldRow()
   const fieldContext = React.useMemo<FieldContextValue | null>(
     () => (variant !== undefined ? { ...parent, variant } : parent),
@@ -114,23 +125,25 @@ function FormField({ label, help, error, required, id, animated, variant, classN
         {label}
         {required ? <span aria-hidden="true">*</span> : null}
       </label>
-      {variant !== undefined ? (
-        <FieldRowContext.Provider value={fieldContext}>
-          {React.cloneElement(children, {
+      <FieldErrorContext.Provider value={setFound}>
+        {variant !== undefined ? (
+          <FieldRowContext.Provider value={fieldContext}>
+            {React.cloneElement(children, {
+              id: controlId,
+              ...(described ? { "aria-describedby": described } : {}),
+              ...(hasError ? { "aria-invalid": true } : {}),
+              ...(required ? { required: true } : {}),
+            })}
+          </FieldRowContext.Provider>
+        ) : (
+          React.cloneElement(children, {
             id: controlId,
             ...(described ? { "aria-describedby": described } : {}),
             ...(hasError ? { "aria-invalid": true } : {}),
             ...(required ? { required: true } : {}),
-          })}
-        </FieldRowContext.Provider>
-      ) : (
-        React.cloneElement(children, {
-          id: controlId,
-          ...(described ? { "aria-describedby": described } : {}),
-          ...(hasError ? { "aria-invalid": true } : {}),
-          ...(required ? { required: true } : {}),
-        })
-      )}
+          })
+        )}
+      </FieldErrorContext.Provider>
       {hasError ? (
         <p data-slot="field-error" id={noteId} role="alert" className="rounded-md bg-destructive-soft px-3 py-2 text-sm text-destructive">
           {error}

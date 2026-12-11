@@ -9,7 +9,8 @@
 // Ark gives the grid and its keyboard (arrows between days, PageUp and PageDown for the month, with Shift for the year,
 // Home and End for the week, Enter chooses; one day only has `tabIndex` 0), the days outside the month, today, the
 // title that opens the months and then the years, and the announcement of the month when it changes.
-// Ours: the sizes (`--cell-size` is the density token `--control-sm`, 2.25rem at `normal`, 2.75rem with a finger; the days outside the month softer), the names in English (see `CALENDAR_WORDS`), a real `<button>` for each day (Space
+// Ours: the sizes (a day is the density token `--control-sm`, 2.25rem at `normal`, 2.75rem with a finger, or less where
+// the calendar's own width is less: it is measured in container units, never from the window; the days outside the month softer), the names in English (see `CALENDAR_WORDS`), a real `<button>` for each day (Space
 // chooses too), the weekday headers left readable by screen readers, with the full name in `abbr`, and Home and End
 // for the start and the end of the week, as in the APG date grid (Ark's go to the start and the end of the month).
 import * as React from 'react'
@@ -43,7 +44,8 @@ const NAV_CLASS = cn(
 )
 
 const CELL_CLASS = cn(
-  'relative flex size-full min-h-(--cell-size) min-w-0 select-none items-center justify-center rounded-md p-0 font-normal text-sm leading-none',
+  // With a finger a day is never shorter than 36px, even where the calendar's width makes it narrower than that.
+  'relative flex size-full min-h-(--cell-size) min-w-0 select-none items-center justify-center rounded-md p-0 font-normal text-sm leading-none pointer-coarse:min-h-9',
   'hover:bg-ink/6 active:bg-ink/10',
   FOCUS_RING,
   'focus-visible:z-10',
@@ -242,7 +244,24 @@ function Calendar({ onPressSelected, className }: CalendarProps) {
     </div>
   )
   return (
-    <div ref={root} data-slot="calendar" data-months={picker.numOfMonths} className={cn('w-fit max-w-full p-4 [--cell-size:var(--control-sm)] pointer-coarse:[--cell-size:2.75rem] [--month-width:calc(7*var(--cell-size)+1.5rem)]', className)}>
+    <div
+      ref={root}
+      data-slot="calendar"
+      data-months={picker.numOfMonths}
+      className={cn(
+        // The calendar is as wide as its days at their size (`--cell-base`), and never wider than its place: it is the
+        // container its days are measured in (`cqi`), so where the place is narrower (a phone of 320px, a narrow card)
+        // each day is a seventh of what is left, still square, and the arrows and Sunday stay inside.
+        '@container w-(--calendar-width) max-w-full p-4 [--cell-base:var(--control-sm)] pointer-coarse:[--cell-base:2.75rem]',
+        // One month (or two, one under the other): seven days, the six 4px gaps between them, 16px of padding each side.
+        // Two side by side: twice that, and 16px between the months.
+        sideBySide
+          ? '[--calendar-width:calc(14*var(--cell-base)+6rem)] [--cell-size:min(var(--cell-base),calc(((100cqi-1rem)/2-1.5rem)/7))]'
+          : '[--calendar-width:calc(7*var(--cell-base)+3.5rem)] [--cell-size:min(var(--cell-base),calc((100cqi-1.5rem)/7))]',
+        '[--month-width:calc(7*var(--cell-size)+1.5rem)]',
+        className,
+      )}
+    >
       <DatePicker.View view="day" className="flex max-w-full flex-col gap-3">
         <Header view="day" />
         {second ? (

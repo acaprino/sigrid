@@ -17,7 +17,7 @@ import { ToggleGroup, ToggleGroupItem } from "../primitives/toggle-group"
 import { Tooltip } from "../primitives/tooltip"
 import { cn, isEmptyNode } from "../lib/utils"
 import { useMergedRef } from "../lib/refs"
-import { FIELD_HEIGHT, FIELD_SURFACE, FIELD_TEXT, type FieldVariant } from "../lib/field"
+import { FIELD_SURFACE, FIELD_TEXT, type FieldVariant } from "../lib/field"
 import { FOCUS_FIELD_HAS_INPUT } from "../lib/focus"
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 
@@ -44,9 +44,12 @@ export type InputGroupProps = Omit<React.ComponentProps<"input">, "children"> & 
 // of the group shows its own ring, so the two are never drawn together. Under the pointer the border goes one step
 // darker, as on `Input`. Off: the whole fades once (a button inside does not fade again). Invalid: the red border, unless a `FormField` around it says what is wrong in its own box.
 // The surface and the height are every field's (`lib/field.ts`); the states are read from the `<input>` inside.
+// The parts and the text keep 8px between them. The text is never narrower than 80px (about eight characters): where
+// the field is too narrow for its parts and that much text (pills and buttons on a phone), the parts that do not fit
+// go to a row of their own inside the same field, the end ones at its end; a field whose parts fit stays one line.
 const GROUP_BASE = cn(
-  FIELD_HEIGHT,
-  "flex w-full min-w-0 items-center",
+  "min-h-(--control-md) pointer-coarse:min-h-11",
+  "flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-px",
   FOCUS_FIELD_HAS_INPUT,
   "has-[input:disabled]:opacity-50 [&:has(input:disabled)_button]:opacity-100 [&:has(input[aria-invalid=true]):not([data-invalid]_*)]:border-destructive",
 )
@@ -56,9 +59,9 @@ const GROUP_QUIET = "rounded-md border border-transparent bg-transparent hover:[
 
 // The text of `Input` (14px, 16px on a phone so iOS does not zoom), with no border, corners or ring of its own: those
 // are the group's.
-const INPUT_CLASS = cn("h-full w-full min-w-0 flex-1 bg-transparent outline-none disabled:cursor-not-allowed", FIELD_TEXT)
+const INPUT_CLASS = cn("min-h-(--control-xs) w-full min-w-20 flex-1 self-stretch bg-transparent outline-none disabled:cursor-not-allowed", FIELD_TEXT)
 
-const SLOT_CLASS = "flex h-full shrink-0 items-center gap-0.5 text-ink-mute"
+const SLOT_CLASS = "flex shrink-0 items-center gap-0.5 self-stretch text-ink-mute"
 
 /** One choice of an `InputGroupPills`. */
 export type InputGroupPillOption<Value extends string = string> = {
@@ -148,7 +151,7 @@ function InputGroup({ start: startSide, end: endSide, animated, variant, classNa
           className={cn(INPUT_CLASS, inlineRow && "text-end", has(start) ? "ps-0" : "ps-(--pad-sm)", has(end) ? "pe-0" : "pe-(--pad-sm)")}
         />
         {has(end) ? (
-          <div data-slot="input-group-end" className={cn(SLOT_CLASS, "pe-1")}>
+          <div data-slot="input-group-end" className={cn(SLOT_CLASS, "ms-auto pe-1")}>
             {end}
           </div>
         ) : null}
@@ -166,7 +169,8 @@ export type InputGroupTextProps = {
 /** Words or an icon that are part of the field and are not pressed. Muted, in the field's own text size. */
 function InputGroupText({ children, className }: InputGroupTextProps) {
   return (
-    <span data-slot="input-group-text" className={cn("flex items-center px-(--pad-xs) whitespace-nowrap select-none [&_svg]:size-4", FIELD_TEXT, className)}>
+    // Its padding is on the field's side only: towards the text the group's own 8px is the room.
+    <span data-slot="input-group-text" className={cn("flex items-center px-(--pad-xs) whitespace-nowrap select-none [&_svg]:size-4 [[data-slot=input-group-start]_&]:pe-0 [[data-slot=input-group-end]_&]:ps-0", FIELD_TEXT, className)}>
       {children}
     </span>
   )
