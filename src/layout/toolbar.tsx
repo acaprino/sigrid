@@ -32,7 +32,8 @@
 // of views counts as wide as its views, not as the box it scrolls in). With `wrap`, a bar whose icons alone still do
 // not fit goes on to a second row instead of being cut; without it, the buttons that still do not fit fold, from the
 // end and the one solid action last, into a menu at the end of the bar («More actions»), and come back when there is
-// room. What the user needs to act (the buttons) never goes out of reach. In a `TitleBar` with the window's buttons the
+// room; so do the views of `ToolbarTabs` other than the current one, which are never cut at the bar's edge. What the
+// user needs to act (the buttons) and the places of the app never go out of reach. In a `TitleBar` with the window's buttons the
 // bar is clipped at its end, so nothing of it ever lies over those buttons.
 // The tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that
 // a view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that
@@ -129,8 +130,8 @@ function tidyFolds(el: HTMLElement) {
   if (kept && !toolSince) kept.setAttribute("data-folded", "")
 }
 
-/** A button of the bar as its menu of folded tools shows it, read at the menu's own render. */
-type FoldTool = { label: string; icon: React.ReactNode; pressed: boolean | undefined; disabled: boolean; run: () => void }
+/** A button or a view of the bar as its menu of folded tools shows it, read at the menu's own render. */
+type FoldTool = { label: React.ReactNode; icon: React.ReactNode; pressed: boolean | undefined; disabled: boolean; run: () => void }
 
 /** Where the buttons of a bar make themselves known, so the bar can list in its menu those it folds. */
 const ToolbarFoldContext = React.createContext<((id: string, tool: { readonly current: FoldTool }) => () => void) | null>(null)
@@ -220,12 +221,13 @@ function Toolbar({ size, wrap = false, tint, className, children, ...props }: To
       const tight = rowWidth(el) > width + 0.5
       el.toggleAttribute("data-tight", tight)
       // Still too wide with the words gone, on one row: the buttons fold from the end (the one solid action last) into
-      // the menu at the end of the bar, until the others and that menu's button fit. A button that opens something in
-      // place (a menu of its own, the search's magnifier) and the pager's stay.
+      // the menu at the end of the bar, until the others and that menu's button fit; the views that are not the current
+      // one with them, from the last. A button that opens something in place (a menu of its own, the search's
+      // magnifier), the pager's and the current view stay.
       const out: string[] = []
       if (tight && !wrap) {
         const own = Array.from(el.querySelectorAll<HTMLElement>("[data-toolbar-fold]")).filter(
-          (tool) => tool.closest('[data-slot="toolbar"]') === el && tool.closest('[data-slot="toolbar-pager"]') === null && !tool.hasAttribute("aria-haspopup") && !tool.hasAttribute("aria-expanded"),
+          (tool) => tool.closest('[data-slot="toolbar"]') === el && tool.closest('[data-slot="toolbar-pager"]') === null && !tool.hasAttribute("aria-haspopup") && !tool.hasAttribute("aria-expanded") && !tool.hasAttribute("aria-current"),
         )
         const candidates = [...own].reverse().sort((a, b) => Number(a.dataset["variant"] === "default") - Number(b.dataset["variant"] === "default"))
         const more = el.querySelector<HTMLElement>(':scope > [data-slot="toolbar-more"]')
@@ -258,7 +260,7 @@ function Toolbar({ size, wrap = false, tint, className, children, ...props }: To
       if (changes.some((change) => change.type === "childList" && change.target === el)) observeTools()
       schedule()
     })
-    mutations.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class", "data-slot"] })
+    mutations.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class", "data-slot", "aria-current"] })
     observeTools()
     measure()
     return () => {
@@ -530,7 +532,7 @@ export type ToolbarTabProps = {
 // every tab at no width, and grows from its middle under the chosen one (`scale`, eased in styles/theme.css only with
 // motion on): the same look when still, and the choice is seen to move when it changes.
 const TAB = cn(
-  "relative flex cursor-default items-center whitespace-nowrap text-ink-soft hover:text-ink not-aria-[current=page]:hover:bg-ink/6 active:bg-ink/10 active:text-ink data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4 [&_svg]:shrink-0",
+  "relative flex cursor-default data-folded:hidden items-center whitespace-nowrap text-ink-soft hover:text-ink not-aria-[current=page]:hover:bg-ink/6 active:bg-ink/10 active:text-ink data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4 [&_svg]:shrink-0",
   "after:absolute after:inset-x-3 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-accent-mark [:where([data-selection=neutral])_&]:after:bg-ink after:content-['']",
   "aria-[current=page]:font-semibold aria-[current=page]:text-ink aria-[current=page]:after:scale-x-100",
   FOCUS_RING_INSET,
@@ -553,6 +555,18 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
   const current = tabs?.value === value
   const iconProps = current && activeIcon === undefined && React.isValidElement<{ name: string; filled?: boolean; className?: string }>(icon) && icon.type === Icon ? icon.props : null
   const glyph = current && activeIcon !== undefined ? activeIcon : icon
+  // In a bar short of room a view folds into its menu as a button does (never the current one, nor a stacked strip,
+  // whose views share the bar's width): there a choice presses this tab.
+  const element = React.useRef<HTMLButtonElement | null>(null)
+  const fold = React.useContext(ToolbarFoldContext)
+  const folds = fold !== null && tabs?.layout !== "stacked"
+  const foldId = React.useId()
+  const tool = React.useRef<FoldTool>({ label: children, icon, pressed: undefined, disabled: Boolean(disabled), run: () => element.current?.click() })
+  tool.current = { label: children, icon, pressed: undefined, disabled: Boolean(disabled), run: () => element.current?.click() }
+  React.useLayoutEffect(() => {
+    if (!fold || !folds) return
+    return fold(foldId, tool)
+  }, [fold, folds, foldId])
   const look = cn(
     tabs?.edge === "top" ? "after:top-0" : "after:bottom-0",
     // Under bold tabs the line stops 3px short of the edge it is near, so clear ground is always seen between it and
@@ -574,9 +588,11 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
   }
   return (
     <button
+      ref={element}
       data-slot="toolbar-tab"
       data-layout={tabs?.layout === "stacked" ? "stacked" : undefined}
       data-toolbar-nav=""
+      data-toolbar-fold={folds ? foldId : undefined}
       data-disabled={disabled ? "" : undefined}
       tabIndex={-1}
       type="button"
