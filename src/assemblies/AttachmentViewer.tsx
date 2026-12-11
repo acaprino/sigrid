@@ -83,9 +83,11 @@ export function AttachmentViewer({ open, onOpenChange, title, status, pages = []
   const total = ready ? pages.length : 0
   const position = ready && total > 0 ? words.page(Math.min(current + 1, total), total) : ' '
 
+  // On a narrow sheet (a phone) the name has a row of its own and the controls go under it, so the name is not cut
+  // to a word beside six buttons.
   const header = (
-    <div className="flex shrink-0 items-center gap-1 border-b border-line px-4 py-3 pe-14 pointer-coarse:py-2">
-      <div className="min-w-0 flex-1">
+    <div className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-2 border-b border-line px-4 py-3 pe-14 pointer-coarse:py-2">
+      <div className="min-w-0 flex-1 @max-[30rem]/sheet:basis-full">
         <SheetTitle className="truncate text-sm text-ink" title={title}>
           {title}
         </SheetTitle>
@@ -96,7 +98,7 @@ export function AttachmentViewer({ open, onOpenChange, title, status, pages = []
           <Button variant="ghost" size="icon-sm" aria-label={words.zoomOut} disabled={at <= 0} onClick={() => onZoomChange(VIEWER_ZOOMS[Math.max(0, at - 1)] ?? 1)}>
             <Icon name="minus" />
           </Button>
-          <span className="min-w-10 text-center text-xs text-ink-soft tabular-nums" aria-live="polite">
+          <span className="min-w-12 px-1 text-center text-xs text-ink-soft tabular-nums" aria-live="polite">
             {percent(step)}
           </span>
           <Button variant="ghost" size="icon-sm" aria-label={words.zoomIn} disabled={at >= VIEWER_ZOOMS.length - 1} onClick={() => onZoomChange(VIEWER_ZOOMS[Math.min(VIEWER_ZOOMS.length - 1, at + 1)] ?? 1)}>
@@ -114,7 +116,8 @@ export function AttachmentViewer({ open, onOpenChange, title, status, pages = []
           </Button>
         </div>
       ) : null}
-      {onOpenOriginal ? (
+      {/* When the file cannot be shown, «Open the original» is the answer of the note in the body: not twice. */}
+      {onOpenOriginal && status.kind !== 'error' ? (
         <Button variant="ghost" size="icon-sm" aria-label={originalLabel} title={originalLabel} onClick={onOpenOriginal}>
           <Icon name="download" />
         </Button>

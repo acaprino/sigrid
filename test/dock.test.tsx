@@ -147,7 +147,7 @@ describe('Dock', () => {
     const panel = api!.getPanel('build')!
     const items = dockTabMenu({ panel, group: panel.group, api: api!, event: new MouseEvent('contextmenu') }, DEFAULT_WORDS.dock)
     const labels = items.map((item) => item.label).filter(Boolean)
-    expect(labels).toEqual(['Close Build', 'Close the others', 'Close all', 'Fill the dock with this group', 'Float'])
+    expect(labels).toEqual(['Close Build', 'Close the others', 'Close all', 'Move to', 'Split right', 'Split below', 'Fill the dock with this group', 'Float'])
     // «Close the others» leaves the tab that cannot be closed.
     act(() => items.find((item) => item.label === 'Close the others')!.action!())
     expect(panel.group.panels.map((other) => other.id).sort()).toEqual(['build', 'notes'])
@@ -166,6 +166,9 @@ describe('Dock', () => {
     strip.scrollLeft = 0
     act(() => api!.getPanel('build')!.api.setActive())
     expect(strip.scrollLeft).toBe(-40)
+    // «Split right» puts the tab in a group of its own beside its group, without a drag.
+    act(() => items.find((item) => item.label === 'Split right')!.action!())
+    expect([panel.group.panels.length, api!.groups.length]).toEqual([1, 3])
     cleanup()
     render(<Dock components={COMPONENTS} defaultLayout={lay} disableFloatingGroups />)
     expect(screen.queryByRole('button', { name: 'Float' })).toBeNull()

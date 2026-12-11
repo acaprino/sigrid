@@ -11,7 +11,10 @@
 //   beside its `OverviewStrip`, or in a box the app gives a size. It fits that box by itself (a `ResizeObserver` and the fit addon);
 //   `ref.fit()` does it at once.
 // - Keys. The terminal keeps every key that can go to the program, and stops it at itself (not even the screen reader's
-//   view lets one through to the page's commands). The keys the app keeps for its own commands are named by `appKeys`:
+//   view lets one through to the page's commands). Tab goes to the program (a shell completes with it); the keyboard
+//   leaves the terminal with Escape then Tab (forward), or Shift+Tab (back), which the program does not get, and a
+//   screen reader is told so (the terminal's description). A terminal that takes no input (`readOnly`) leaves with
+//   Tab. The box draws the focus ring while the keyboard is in it. The keys the app keeps for its own commands are named by `appKeys`:
 //   for those the terminal leaves the key alone and does not stop it, so it reaches the document and the app's commands
 //   (`CommandsProvider`) run. Do not put the terminal's place in `ownKeysIn` for that: `ownKeysIn` silences the app's
 //   commands there, the keys of `appKeys` too. Paste (Ctrl or Command V, Shift Insert) is always left to the browser,
@@ -135,6 +138,9 @@ const WRAP_ROWS = 16
 
 const STYLE_ID = 'sigrid-xterm'
 
+/** The ring of the keyboard's focus, inside the edge of the box, while the focus is in xterm's text box. */
+const FOCUS_TEXTAREA_INSET = 'outline-hidden has-[textarea:focus-visible]:outline-solid has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:-outline-offset-2 has-[textarea:focus-visible]:outline-ring'
+
 function bufferView(term: XTerm | null): TerminalBufferView {
   return {
     get length() { return term?.buffer.active.length ?? 0 },
@@ -173,6 +179,7 @@ function wrappedRows(term: XTerm, y: number): { first: number; rows: TerminalCel
 function Terminal({ ref, 'aria-label': ariaLabel, onData, onResize, onLinkOpen, onLinkHover, linkFinder, onBufferChange, appKeys, fontFamily, fontSize, lineHeight = 1.15, scrollback = 5000, cursorStyle = 'block', readOnly = false, transparent = false, tone, screenReaderMode = true, autoFocus = false, className }: TerminalProps) {
   const words = useWords().terminal
   const label = ariaLabel ?? words.label
+  const leaveId = React.useId()
   const box = React.useRef<HTMLDivElement>(null)
   const term = React.useRef<XTerm | null>(null)
   const fitter = React.useRef<FitAddon | null>(null)
@@ -290,8 +297,17 @@ function Terminal({ ref, 'aria-label': ariaLabel, onData, onResize, onLinkOpen, 
     reported.current = ''
     x.open(host)
     x.textarea?.setAttribute('aria-label', label)
+    x.textarea?.setAttribute('aria-describedby', leaveId)
+    // Escape was the last key: a Tab now leaves the terminal.
+    let leaving = false
     x.attachCustomKeyEventHandler((event) => {
       if (isPasteKey(event) || latest.current.appKeys?.(event)) return false
+      if (event.key === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey && (event.shiftKey || leaving || wanted.current.readOnly)) {
+        // The way out: the browser moves the focus on, and the program gets nothing of the key.
+        if (event.type === 'keydown') leaving = false
+        return false
+      }
+      if (event.type === 'keydown' && !['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) leaving = event.key === 'Escape'
       // The terminal's key: with the screen reader's view on, xterm lets a key it has sent on to the page, where the
       // app's commands would take it for theirs. It stops here.
       event.stopPropagation()
@@ -387,8 +403,12 @@ function Terminal({ ref, 'aria-label': ariaLabel, onData, onResize, onLinkOpen, 
   }, [fontFamily, fontSize, lineHeight, scrollback, cursorStyle, readOnly, transparent, tone, screenReaderMode, label, fit, setFont])
 
   return (
-    <div data-slot="terminal" data-readonly={readOnly ? '' : undefined} className={cn('relative size-full min-h-0 min-w-0', transparent ? '' : 'bg-paper', className)}>
+    // The ring of the keyboard's focus is on the box: the focus itself is on xterm's hidden text box inside it.
+    <div data-slot="terminal" data-readonly={readOnly ? '' : undefined} className={cn('relative size-full min-h-0 min-w-0', transparent ? '' : 'bg-paper', FOCUS_TEXTAREA_INSET, className)}>
       <div ref={box} data-slot="terminal-screen" className="absolute inset-0 overflow-hidden [&_.xterm]:h-full [&_.xterm]:ps-2 [&_.xterm]:pt-1 [&_.xterm-viewport]:bg-transparent!" />
+      <span id={leaveId} hidden>
+        {readOnly ? '' : words.leave}
+      </span>
     </div>
   )
 }

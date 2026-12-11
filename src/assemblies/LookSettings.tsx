@@ -1006,8 +1006,9 @@ function MotionPreview({ preset }: { preset: MotionPresetName }) {
  * to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the
  * curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and
  * at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that
- * changed; the app keeps it and puts it on the page. The words are the toolkit's (`WordsProvider`, `motionChoice`), or
- * the app's own for this one place (`text`).
+ * changed; the app keeps it and puts it on the page. While the system asks for reduced motion the choices keep what the
+ * person set and a line under the switch says that nothing moves. The words are the toolkit's (`WordsProvider`,
+ * `motionChoice`), or the app's own for this one place (`text`).
  */
 export function MotionChoice({ value, onChange, text: ownText, movements }: {
   value: KeptMotion
@@ -1130,6 +1131,11 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
         description={text.enabled.note}
         control={<Switch checked={value.enabled} aria-label={text.enabled.name} onCheckedChange={(enabled) => onChange({ enabled })} />}
       />
+      {/* On, and the system asks for reduced motion: the choices stay as the person set them, and a line says why
+          nothing moves (as `SoundSettings` says why its previews are off). */}
+      {value.enabled && !allowed ? (
+        <p data-slot="motion-choice-reduced" className="max-w-prose text-xs text-ink-mute">{text.reducedMotion ?? toolkit.reducedMotion}</p>
+      ) : null}
       {value.enabled ? (
         <>
           {movements && movementGroups.length > 0 ? individual : null}

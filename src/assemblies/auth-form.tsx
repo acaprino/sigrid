@@ -66,6 +66,9 @@ export type AuthFormProps = {
   title?: string | undefined
   /** A line under the title: what signing up gives. */
   description?: string | undefined
+  /** The level of the title, and of the line that says the link was sent, in the page's outline. Default 1: the form is
+   * the page; 2 or lower where it sits under a heading of the page (in a dialog, a card, a step of a path). */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
   /** Optional input placeholders for name, email and password fields. */
   placeholders?: { name?: string | undefined; email?: string | undefined; password?: string | undefined } | undefined
   /** Its buttons answer the press. Absent: as `MotionProvider` says. */
@@ -76,8 +79,9 @@ export type AuthFormProps = {
 type Wrong = { name?: string; email?: string; password?: string }
 
 /** The form a person signs in or signs up with. */
-function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, askName = false, providers, onProvider, onForgot, passwordMin = AUTH_PASSWORD_MIN, title, description, placeholders, animated, className }: AuthFormProps) {
+function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, askName = false, providers, onProvider, onForgot, passwordMin = AUTH_PASSWORD_MIN, title, description, headingLevel = 1, placeholders, animated, className }: AuthFormProps) {
   const words = useWords().auth
+  const Title = `h${headingLevel}` as const
   const id = React.useId()
   const form = React.useRef<HTMLFormElement>(null)
   const [name, setName] = React.useState('')
@@ -124,7 +128,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       <div data-slot="auth-form" data-mode={mode} role="status" className={cn('flex w-full max-w-sm min-w-0 flex-col gap-4', className)}>
         <div className="flex flex-col gap-1">
           {/* The link was sent: the end of the path, its one moment (`peak`), only when it arrives after the form. */}
-          <h1 data-peak={sentTo !== first.sentTo ? '' : undefined} className="self-start text-xl font-heading text-ink">{words.sentTitle}</h1>
+          <Title data-peak={sentTo !== first.sentTo ? '' : undefined} className="self-start text-xl font-heading text-ink">{words.sentTitle}</Title>
           <p className="text-sm text-ink-soft wrap-anywhere">{words.sentText(sentTo)}</p>
         </div>
         {onModeChange ? (
@@ -150,9 +154,9 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
       }}
     >
       <div className="flex flex-col gap-1">
-        <h1 id={`${id}-title`} className="text-xl font-heading text-ink">
+        <Title id={`${id}-title`} className="text-xl font-heading text-ink">
           {heading}
-        </h1>
+        </Title>
         {description ? <p className="text-sm text-ink-mute">{description}</p> : null}
       </div>
       {providers && providers.length > 0 ? (
