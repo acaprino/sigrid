@@ -158,6 +158,10 @@ describe('Dock', () => {
     // With a page for its own windows the menu opens one too.
     const withPopout = dockTabMenu({ panel, group: panel.group, api: api!, event: new MouseEvent('contextmenu') }, DEFAULT_WORDS.dock, { popout: true })
     expect(withPopout.at(-1)!.label).toBe('Open in a new window')
+    // A narrow dock, its groups the tabs of one, offers no move and no split.
+    const narrow = dockTabMenu({ panel, group: panel.group, api: api!, event: new MouseEvent('contextmenu') }, DEFAULT_WORDS.dock, { narrow: true })
+    expect(narrow.map((item) => item.label).filter(Boolean)).not.toContain('Move to')
+    expect(narrow.map((item) => item.label).filter(Boolean)).not.toContain('Split right')
     // Revealing an active tab adjusts scrollLeft by viewport delta (works in both LTR and RTL).
     const buildTab = screen.getByRole('button', { name: 'Close Build' }).closest<HTMLElement>('.dv-tab')!
     const strip = buildTab.closest<HTMLElement>('.dv-tabs-container')!

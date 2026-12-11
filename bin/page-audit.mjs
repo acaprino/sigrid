@@ -100,6 +100,11 @@ export function auditPage(options) {
     // The optical centre of a window over the page: a share of the height, not a step of the grid.
     'dialog-positioner': { spaces: true },
     'steady-label': { weights: [700] },
+    // Bold tabs (`ThemeDef.tabs: 'bold'`, `data-tabs="bold"` on the root; the owner's decision of 2026-11-24): the
+    // chosen view of a bar and the chosen item of a segment are marked by weight 700, an exception to R7 the theme
+    // asks for. The parts take 700 only under that attribute.
+    'toolbar-tab': { weights: [700] },
+    'toggle-group-item': { weights: [700] },
     // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
     'progress-ring': { sizes: [40] },
     metric: { sizes: [40] },
@@ -138,7 +143,8 @@ export function auditPage(options) {
     ['[data-slot="schedule-event-done"]', 'target-size'],
     ['[data-slot="graph-add"]', 'target-size'],
     ['[data-slot="nav-pages-trail"]', 'target-size'],
-    // A day of a heatmap that chooses it is a button as small as the mark (12px, 16px with a finger).
+    // A day of a heatmap that chooses it is a 16px square pressed on 24px around it, the days 8px apart, with a mouse
+    // as with a finger (WCAG 2.5.8): 24px and not a finger's 36px, by the owner's decision.
     ['button[data-slot="heatmap-cell"]', 'target-size'],
   ]
   const partsAround = function* (el) {

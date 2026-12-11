@@ -291,10 +291,11 @@ export function ChipsInput({ id: givenId, value, onChange, placeholder, suggesti
   const report = useContext(FieldErrorContext)
   const wrong = invalid ? value.filter((tag) => invalid(tag)).map((tag) => display?.(tag) ?? tag) : []
   const note = wrong.length > 0 ? words.labels.invalidNamed(wrong) : null
-  useEffect(() => {
+  // Before the first paint, so a field mounted with a chip that is not valid shows its error from the start.
+  useLayoutEffect(() => {
     report?.(note)
   }, [report, note])
-  useEffect(() => () => report?.(null), [report])
+  useLayoutEffect(() => () => report?.(null), [report])
   const noteId = `${id}-invalid`
   const ownNote = report === null && note !== null ? note : null
   const field: FieldState = ownNote ? { ...given, 'aria-describedby': [given['aria-describedby'], noteId].filter(Boolean).join(' ') } : given

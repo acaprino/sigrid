@@ -1128,6 +1128,17 @@
       --own-dark: initial;
     }
   }
+  /* `controls: 'strong'` holds the resting border of a field at 3:1 (WCAG 1.4.11). In a toned region or component the
+     field's border is then that region's control edge (3:1 on its own surface), not its lighter input hairline. The
+     same pair of switches as above: one is empty, the other guaranteed invalid. */
+  :root, [data-theme] {
+    --controls-strong: ;
+    --controls-normal: initial;
+  }
+  [data-controls="strong"] {
+    --controls-strong: initial;
+    --controls-normal: ;
+  }
   [data-own-color="hue"] {
     --color-primary: var(--own-light, var(--own-fill-l)) var(--own-dark, var(--own-fill-d));
     --color-accent-hover: var(--own-light, var(--own-hover-l)) var(--own-dark, var(--own-hover-d));
@@ -1470,7 +1481,7 @@
     --color-sidebar-selected-ink: var(--color-ink);
     --color-line: var(--own-light, var(--tint-line-l)) var(--own-dark, var(--tint-line-d));
     --color-border: var(--color-line);
-    --color-input: var(--own-light, var(--tint-input-l)) var(--own-dark, var(--tint-input-d));
+    --color-input: var(--controls-strong, var(--own-light, var(--tint-edge-l)) var(--own-dark, var(--tint-edge-d))) var(--controls-normal, var(--own-light, var(--tint-input-l)) var(--own-dark, var(--tint-input-d)));
     --color-control-edge: var(--own-light, var(--tint-edge-l)) var(--own-dark, var(--tint-edge-d));
     --color-accent: var(--own-light, var(--tint-accent-l)) var(--own-dark, var(--tint-accent-d));
     --color-accent-soft: var(--own-light, var(--tint-asoft-l)) var(--own-dark, var(--tint-asoft-d));
@@ -4836,6 +4847,33 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   :where(:root[data-motion]) [data-paused] [data-slot="toast-progress"] {
     animation-play-state: paused;
   }
+}
+/* A table that scrolls sideways fades out on each edge where it goes on (`data-shade-start`, `data-shade-end`, set by
+   `Table` as it scrolls). Not a movement: the fade is where the scroll is, with motion on or off, in every browser.
+   With the keyboard's focus on the box, a strip as wide as the inset focus ring stays whole along every edge, so the
+   ring is never faded with the columns. */
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]) {
+  --table-shade-start: 0px;
+  --table-shade-end: 0px;
+  --table-shade: linear-gradient(to right, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
+  mask-image: var(--table-shade);
+}
+[data-slot="table-container"][data-shade-start] {
+  --table-shade-start: 28px;
+}
+[data-slot="table-container"][data-shade-end] {
+  --table-shade-end: 28px;
+}
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]):dir(rtl) {
+  --table-shade: linear-gradient(to left, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
+}
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]):focus-visible {
+  mask-image:
+    var(--table-shade),
+    linear-gradient(to right, black 4px, transparent 4px),
+    linear-gradient(to left, black 4px, transparent 4px),
+    linear-gradient(to bottom, black 4px, transparent 4px),
+    linear-gradient(to top, black 4px, transparent 4px);
 }
 /* In a collapsed notice stack, the exposed edges follow the front card's height. */
 [data-toasts][data-toast-layers]::before,

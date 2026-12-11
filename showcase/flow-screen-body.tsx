@@ -398,6 +398,7 @@ function SpecimenBody({
           <Card>
             <Column gap="md">
               <ArticleHeader
+                headingLevel={2}
                 kicker={flow.reference}
                 title={rows[0]?.[0] ?? spec.title}
                 meta={<Text variant="caption">2 min read</Text>}

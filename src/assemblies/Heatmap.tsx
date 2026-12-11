@@ -7,8 +7,8 @@
 // even steps of that tint's twelve-step scale (`heatmapColors`, steps 5, 7, 8 and 11 of `hueScale`) in the page's scheme
 // and the chart's tone.
 // Keyboard focus enters the grid once (roving `tabIndex`) and moves with the arrow keys (mirroring in RTL), Home, End,
-// PageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed` (with a finger, pressed on 24px
-// around its square, the days 8px apart); without it each day is a focusable gridcell so keyboard users can still
+// PageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`, pressed on 24px around its 16px
+// square with the days 8px apart, with a mouse as with a finger (WCAG 2.5.8); without it each day is a focusable gridcell so keyboard users can still
 // inspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,
 // no border: R4) anchored cleanly inside the figure (dismissible with Escape), and a quiet line beside the Less-to-More
 // legend keeps the selected day visible (or the active day when `showTooltip` is false) without shifting layout.
@@ -121,7 +121,7 @@ export type HeatmapProps = HeatmapLayoutOptions & {
   selected?: string | null | undefined
   /** With it each in-range day is a button; clicking or pressing it calls this with its `YYYY-MM-DD` date. */
   onSelect?: ((date: string) => void) | undefined
-  /** Show the Less-to-More scale legend below the grid. Default true. */
+  /** Show the Less-to-More scale legend below the grid, its squares the size of a day. Default true. */
   showLegend?: boolean | undefined
   /** Show the floating raised tooltip on cell hover and focus. Default true. */
   showTooltip?: boolean | undefined
@@ -400,6 +400,9 @@ export function Heatmap({
   const { scheme, tone: activeTone } = useChartLook(figureRef, false)
   const resolvedTone = tone ?? activeTone
 
+  // A day that is pressed is a 16px square on every pointer; one only read is 12px, 16px with a finger.
+  const squareSize = onSelect ? 'size-4' : 'size-3 pointer-coarse:size-4'
+
   const grid = React.useMemo(
     () => layoutHeatmap(data, { year, from, to, weekStart, max }),
     [data, year, from, to, weekStart, max],
@@ -534,9 +537,9 @@ export function Heatmap({
               if (!event.currentTarget.contains(event.relatedTarget)) setTip(null)
             }}
           >
-            {/* With a finger, days that are pressed lie 8px apart, so each is pressed on 24px around it (below) and no
-                day takes the press meant for the next; the squares keep their size. */}
-            <table role="grid" aria-label={ariaLabel} className={cn('w-max border-separate border-spacing-0.5 text-2xs', onSelect && 'pointer-coarse:border-spacing-2')}>
+            {/* Days that are pressed lie 8px apart, with a mouse as with a finger, so each is pressed on 24px around it
+                (below) and no day takes the press meant for the next (WCAG 2.5.8). */}
+            <table role="grid" aria-label={ariaLabel} className={cn('w-max border-separate text-2xs', onSelect ? 'border-spacing-2' : 'border-spacing-0.5')}>
               {showMonths ? (
                 <thead>
                   <tr role="row">
@@ -579,7 +582,7 @@ export function Heatmap({
                       if (!cell) {
                         return (
                           <td key={`pad-${weekIndex}-${dayIndex}`} aria-hidden="true" className="p-0 align-middle">
-                            <span className="block size-3 pointer-coarse:size-4" />
+                            <span className={cn('block', squareSize)} />
                           </td>
                         )
                       }
@@ -608,7 +611,7 @@ export function Heatmap({
                               tabIndex={isRoving ? 0 : -1}
                               aria-label={cellText}
                               aria-pressed={isSelected}
-                              className={cn("relative block size-3 pointer-coarse:size-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']", CELL_BASE)}
+                              className={cn("relative block size-4 after:absolute after:-inset-1 after:content-['']", CELL_BASE)}
                               onClick={() => onSelect(cell.date)}
                               {...sharedHandlers}
                             />
@@ -630,7 +633,7 @@ export function Heatmap({
                           className={cn('p-0 align-middle', CELL_BASE)}
                           {...sharedHandlers}
                         >
-                          <span aria-hidden="true" className="block size-3 pointer-coarse:size-4" />
+                          <span aria-hidden="true" className={cn('block', squareSize)} />
                         </td>
                       )
                     })}
@@ -671,7 +674,7 @@ export function Heatmap({
                         key={level}
                         data-slot="heatmap-swatch"
                         data-level={level}
-                        className="block size-3 rounded-sm ring-1 ring-ink/8 ring-inset"
+                        className={cn("block rounded-sm ring-1 ring-ink/8 ring-inset", squareSize)}
                       />
                     ))}
                   </span>

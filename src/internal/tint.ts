@@ -341,6 +341,7 @@ function buildSchemeVars(
       [`soft-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${SOFT_ON_LIGHT}, ${tintDarkVar} ${inkTint}%)` : SOFT_ON_LIGHT,
       [`mute-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${MUTE_ON_LIGHT}, ${tintDarkVar} ${inkTint}%)` : MUTE_ON_LIGHT,
       [`line-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 11%)`,
+      // The resting field border; under `controls: 'strong'` theme.css takes the edge below in its place (3:1).
       [`input-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 22%)`,
       // `control-edge` on a toned surface: halfway to the ink holds 3:1 on its paper, raised and selected row (WCAG 1.4.11).
       [`edge-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 50%)`,

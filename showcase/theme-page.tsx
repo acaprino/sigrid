@@ -269,11 +269,11 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     defaultDevice: 'desktop',
     defaultFrameId: 'workspace',
     places: [
-      { id: 'overview', label: 'Panoramica', icon: 'stats' },
+      { id: 'overview', label: 'Sintesi', icon: 'stats' },
       { id: 'records', label: 'Oggi', icon: 'check' },
       { id: 'mail', label: 'Posta', icon: 'mail' },
       { id: 'agenda', label: 'Agenda', icon: 'date' },
-      { id: 'settings', label: 'Impostazioni', icon: 'settings' },
+      { id: 'settings', label: 'Opzioni', icon: 'settings' },
     ],
   },
 }
@@ -461,6 +461,7 @@ function FrameAnatomyShell({
   return (
     <FrameShell
       frame={frameId}
+      pageHead={{ level: 2 }}
       desktop={desktop}
       animated={animated}
       brand={{ name: frame.nav === 'tabs' ? themeLabel : appName, page: frame.nav === 'tabs' ? undefined : [current.label] }}

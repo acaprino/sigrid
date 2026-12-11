@@ -19,6 +19,7 @@ import * as React from 'react'
 import { Icon } from '../icons'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
+import { FOCUS_TARGET } from '../internal/focus-target'
 import { Card } from '../primitives/card'
 import { useWords } from '../words'
 import { DescriptionList, type DescriptionItem } from './description-list'
@@ -26,7 +27,7 @@ import { DescriptionList, type DescriptionItem } from './description-list'
 export type ArticleHeaderProps = {
   /** The small word over the name: the section the page belongs to, or its kind («Foundations», «Guide»). */
   kicker?: React.ReactNode
-  /** The name of the page: its `h1`. */
+  /** The name of the page: its `h1`, or the level `headingLevel` gives. */
   title: React.ReactNode
   /** One or two sentences that say what the page is about, in larger soft text under the name. */
   lead?: React.ReactNode
@@ -36,23 +37,27 @@ export type ArticleHeaderProps = {
   titleId?: string | undefined
   /** The name's element, to move the focus to it when the page changes (it takes the focus without a Tab stop). */
   titleRef?: React.Ref<HTMLHeadingElement> | undefined
+  /** The level of the name in the page's outline. Default 1: the article is the page; 2 or lower where it sits under a
+   * heading of the page (a preview, a card, a pane). The size stays the reading scale's. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
 }
 
 /** The head of a page of reading: a kicker, the name on the reading scale, a lead and one line of facts. */
-export function ArticleHeader({ kicker, title, lead, meta, titleId, titleRef }: ArticleHeaderProps) {
+export function ArticleHeader({ kicker, title, lead, meta, titleId, titleRef, headingLevel = 1 }: ArticleHeaderProps) {
+  const Title = `h${headingLevel}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
   return (
     // Its own width decides the size of the name: a pane, a window and a phone are all narrow places.
     <header data-slot="article-header" className="@container min-w-0">
       {kicker ? <p data-slot="article-kicker" className="mb-3 text-xs font-medium text-ink-mute">{kicker}</p> : null}
-      <h1
+      <Title
         ref={titleRef}
         id={titleId}
         tabIndex={-1}
         data-slot="article-title"
-        className="font-heading text-3xl text-balance text-ink outline-hidden @lg:text-4xl"
+        className={cn("font-heading text-3xl text-balance text-ink @lg:text-4xl", FOCUS_TARGET)}
       >
         {title}
-      </h1>
+      </Title>
       {lead ? <p data-slot="article-lead" className="mt-4 text-lg leading-7 text-pretty text-ink-soft @lg:text-xl @lg:leading-8">{lead}</p> : null}
       {meta ? <div data-slot="article-meta" className="mt-6 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-mute [&_strong]:font-medium [&_strong]:text-ink">{meta}</div> : null}
     </header>

@@ -46,6 +46,19 @@ function selectionOver(accent: string, ground: string): Hex {
   return over(accent, ground, 0.4) as Hex
 }
 
+/**
+ * `tint` as a translucent colour that, laid over `ground`, draws `tint` again, at the least opacity that can (so what
+ * lies under it shows through as much as it can): `#rrggbbaa`. The active line is drawn so, because CodeMirror draws
+ * the selection in a layer under the lines, and an opaque line would hide the selection on it.
+ */
+function translucentOver(tint: string, ground: string): Hex {
+  const channel = (color: string, i: number) => parseInt(color.slice(1 + i * 2, 3 + i * 2), 16)
+  const deltas = [0, 1, 2].map((i) => ({ g: channel(ground, i), d: channel(tint, i) - channel(ground, i) }))
+  const alpha = Math.min(1, Math.max(0.1, ...deltas.map(({ g, d }) => (d < 0 ? -d / Math.max(g, 1) : d > 0 ? d / Math.max(255 - g, 1) : 0))))
+  const pair = (n: number) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0')
+  return `#${deltas.map(({ g, d }) => pair(g + d / alpha)).join('')}${pair(alpha * 255)}` as Hex
+}
+
 /** The colours of the tokens as they resolve where `el` is. */
 export function codeColors(el: Element): CodeColors {
   const c = Object.fromEntries(Object.entries(TOKENS).map(([key, name]) => [key, readColor(el, `--color-${name}`, BASELINE[name] as Hex)])) as Record<keyof typeof TOKENS, Hex>
@@ -56,7 +69,8 @@ export function codeColors(el: Element): CodeColors {
     dark: isDarkColor(ground),
     // Types sit between a keyword and a string.
     type: over(c.info.slice(0, 7), c.success.slice(0, 7), 0.55) as Hex,
-    activeLine: c.sunken,
+    // Translucent, so the selection (drawn in a layer under the lines) still shows on the active line.
+    activeLine: translucentOver(c.sunken.slice(0, 7), ground),
     // The selected text: the accent over the ground, at the least share that stands 1.3:1 from it, in every theme and
     // scheme. The row tint (`selected`) is about 1.15:1, as close to the ground as the active line, and did not show
     // what is selected; a stronger one would take the syntax colours on it further under their contrast.
@@ -103,7 +117,7 @@ export function codeEditorTheme(c: CodeColors): Extension {
       '.cm-gutters': { backgroundColor: c.paper, color: c.mute, border: 'none', borderRight: `1px solid ${c.line}` },
       '.cm-lineNumbers .cm-gutterElement': { padding: '0 var(--pad-sm) 0 var(--pad-md)', minWidth: '4ch', fontVariantNumeric: 'tabular-nums' },
       '.cm-activeLine': { backgroundColor: c.activeLine },
-      '.cm-activeLineGutter': { backgroundColor: c.activeLine, color: c.soft },
+      '.cm-activeLineGutter': { backgroundColor: c.sunken, color: c.soft },
       '.cm-cursor, .cm-dropCursor': { borderLeftColor: c.accent },
       '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: c.selection },
       '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: 'transparent', outline: `1px solid ${c.mute}` },

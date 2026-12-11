@@ -853,6 +853,15 @@ export function Dates({ animated }: { animated: boolean }) {
           </div>
         </Cell>
       </Row>
+      {/* A range across the end of a month is chosen in one view: two months side by side on a wide screen, one on a
+          phone (the field falls back by itself). */}
+      <Row label="two months">
+        <Cell label="DateRangeField, months={2}">
+          <div className="w-64" data-open-target="range-months">
+            <DateRangeField value={stay} onChange={setStay} animated={animated} months={2} />
+          </div>
+        </Cell>
+      </Row>
     </Section>
   )
 }

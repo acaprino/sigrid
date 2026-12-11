@@ -410,7 +410,7 @@ function Playbook() {
   return (
     <div className="h-full overflow-auto p-6">
       <ReadingLayout
-        header={<ArticleHeader kicker="Playbook · Momentum" title="Momentum 15m" lead="A breakout of the London range, taken only with the hourly trend and never inside thirty minutes of a high-impact release." meta="Reviewed 4 Dec 2026 · 4 min read" />}
+        header={<ArticleHeader headingLevel={2} kicker="Playbook · Momentum" title="Momentum 15m" lead="A breakout of the London range, taken only with the hourly trend and never inside thirty minutes of a high-impact release." meta="Reviewed 4 Dec 2026 · 4 min read" />}
         index={<OnThisPage items={SECTIONS} />}
         aside={
           <Infobox
@@ -476,7 +476,8 @@ const PLACES: readonly (ThemePlace & { id: MarginPlaceId; icon: IconName; keys: 
   { id: 'journal', label: 'Journal', icon: 'notebook', keys: 'F5' },
 ]
 
-const TAPE = QUOTES.slice(0, 8)
+// Seven quotes: the tape fits the foot of a 1440px window whole, the status bar never cuts a cell.
+const TAPE = QUOTES.slice(0, 7)
 
 function Workstation({ scheme, onToggleScheme, place, onPlaceChange, themePreset, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: MarginPlaceId; onPlaceChange: (place: MarginPlaceId) => void; themePreset: ThemePresetId | null; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
   const palette = useCommandPalette()
@@ -605,6 +606,7 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, themePreset
   return (
     <ThemeShell
       {...shellTarget}
+      pageHead={{ level: 2 }}
       brand={{ name: 'Margin', mark: <Icon name="candlestick" /> }}
       places={PLACES}
       place={place}
@@ -815,8 +817,9 @@ function Phone({
       }}
       swipePlaces={false}
       bottomAction={{ label: 'New order', icon: <Icon name="plus" />, onClick: () => setTicket(true), expanded: ticket }}
-      pageHead={
-        place === 'markets'
+      pageHead={{
+        level: 2,
+        ...(place === 'markets'
           ? {
               title: 'Markets',
               description: 'London open · CPI in 28 min',
@@ -828,8 +831,8 @@ function Phone({
               ? { title: 'Portfolio', description: 'Prime 01 · connected' }
               : page
                 ? { title: page.label, start: <Button variant="ghost" size="icon-sm" aria-label="Back to More" onClick={() => setMore(null)}><Icon name="back" /></Button> }
-                : { title: 'More' }
-      }
+                : { title: 'More' }),
+      }}
       overlays={
         <>
           <Sheet open={ticket} onOpenChange={(open) => setTicket(open)}>

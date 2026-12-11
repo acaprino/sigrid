@@ -564,6 +564,7 @@ function NeoTokyoDemoInner({
     <>
       <ThemeShell
         {...shellTarget}
+        pageHead={{ level: 2 }}
         desktop={desktop}
         animated={animated}
         brand={{ name: 'Relay HUD', page: [PLACES.find((p) => p.id === place)?.label ?? 'Session'] }}

@@ -273,6 +273,7 @@ function KineticDemoInner({
   const head =
     tab === 'home' ? (
       <PageHead
+        level={2}
         title="Buon pomeriggio, Marco"
         description="Giovedì 10 dicembre · È ora di pranzo"
         collapse={48}
@@ -287,6 +288,7 @@ function KineticDemoInner({
       />
     ) : tab === 'diario' ? (
       <PageHead
+        level={2}
         title="Diario"
         description="Dicembre 2026"
         collapse={48}
@@ -300,6 +302,7 @@ function KineticDemoInner({
       </PageHead>
     ) : tab === 'coach' ? (
       <PageHead
+        level={2}
         title="Coach AI"
         description="Adattamento giornaliero"
         end={
@@ -311,6 +314,7 @@ function KineticDemoInner({
       />
     ) : tab === 'stats' ? (
       <PageHead
+        level={2}
         title="Statistiche"
         collapse={48}
         end={
@@ -329,7 +333,7 @@ function KineticDemoInner({
       {desktop ? (
         <Split>
           <Column gap="xs">
-            <Heading size="page" level={1}>Buon pomeriggio, Marco</Heading>
+            <Heading size="page" level={2}>Buon pomeriggio, Marco</Heading>
             <Text variant="note">Giovedì 10 dicembre · È ora di pranzo</Text>
           </Column>
           <Button variant="outline" size="sm" onClick={() => onTabChange('coach')}>
@@ -532,7 +536,7 @@ function KineticDemoInner({
                 <>
                   <Split>
                     <Column gap="xs">
-                      <Heading size="page" level={1}>Diario</Heading>
+                      <Heading size="page" level={2}>Diario</Heading>
                       <Text variant="note">Dicembre 2026</Text>
                     </Column>
                     <Button variant="outline" size="sm" shape="pill" onClick={logLunch} disabled={lunchLogged}>
@@ -697,7 +701,7 @@ function KineticDemoInner({
         <Page>
           {desktop ? (
             <Split>
-              <Heading size="page" level={1}>Statistiche</Heading>
+              <Heading size="page" level={2}>Statistiche</Heading>
               <ToggleGroup aria-label="Periodo" value={period} onValueChange={(v) => v && setPeriod(v as typeof period)}>
                 <ToggleGroupItem value="day">Giorno</ToggleGroupItem>
                 <ToggleGroupItem value="week">Sett.</ToggleGroupItem>
@@ -786,7 +790,7 @@ function KineticDemoInner({
               <Avatar name="Marco" size="md" />
             )}
             <Column gap="xs">
-              <Heading size="page" level={1}>{avatarChoice?.displayName ?? 'Marco'}</Heading>
+              <Heading size="page" level={2}>{avatarChoice?.displayName ?? 'Marco'}</Heading>
               <Text variant="note">Definizione · settimana 5 di 12</Text>
             </Column>
             <Spacer />
@@ -985,6 +989,7 @@ function KineticDemoInner({
       <>
         <ThemeShell
           {...shellTarget}
+          pageHead={{ level: 2 }}
           desktop
           animated={animated}
           brand="Phazly"

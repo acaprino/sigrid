@@ -11,6 +11,7 @@ import { Icon } from '../icons'
 import { useMotionAllowed } from '../internal/motion'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
+import { FOCUS_TARGET } from '../internal/focus-target'
 import { Badge } from '../primitives/badge'
 import { Button } from '../primitives/button'
 import { useLocale, useWords } from '../words'
@@ -178,7 +179,8 @@ function DecisionInbox({
       data-animated={motionAllowed ? '' : undefined}
       aria-label={label ?? words.label}
       className={cn(
-        'w-full min-w-0 overflow-hidden rounded-lg bg-raised text-ink shadow-xs outline-hidden',
+        'w-full min-w-0 overflow-hidden rounded-lg bg-raised text-ink shadow-xs',
+        FOCUS_TARGET,
         className,
       )}
     >

@@ -225,7 +225,7 @@ function Body({ content, phone, solid, onOpen }: { content: Content; phone: bool
     )
     case 'reading': return (
       <ReadingLayout
-        header={<ArticleHeader kicker="Notes" title="Comparing the electricity offers" lead="Three offers, one table, and what to ask before signing." meta="Updated today · 4 min" />}
+        header={<ArticleHeader headingLevel={2} kicker="Notes" title="Comparing the electricity offers" lead="Three offers, one table, and what to ask before signing." meta="Updated today · 4 min" />}
         index={<OnThisPage items={[{ id: 'composer-a', title: 'The three offers' }, { id: 'composer-b', title: 'What to ask' }]} currentId="composer-a" />}
       >
         <Prose size="lg">
