@@ -1,4 +1,4 @@
-import { type RefObject } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 
 /**
  * True for a press on the bar of a window (`TitleBar`). In a desktop frame the overlays open under the bar, so a
@@ -99,6 +99,90 @@ export function keepWindowOpen<E extends LayerDismissRequest>(next?: (event: E) 
     const closing = event.detail?.targetLayer
     if (!event.defaultPrevented && closing && !closing.closest('[role="dialog"], [role="alertdialog"]')) event.preventDefault()
   }
+}
+
+const FOCUSABLE =
+  'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex], [contenteditable]:not([contenteditable="false"]), audio[controls], video[controls], details > summary:first-of-type'
+
+/** A native radio is a Tab stop only as the checked one of its group (or the first, when none is). */
+function radioStop(el: HTMLElement): boolean {
+  if (!(el instanceof HTMLInputElement) || el.type !== 'radio' || !el.name) return true
+  if (el.checked) return true
+  const group = Array.from((el.form ?? el.ownerDocument).querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${CSS.escape(el.name)}"]`)).filter((radio) => radio.form === el.form && !radio.disabled)
+  const checked = group.find((radio) => radio.checked)
+  return checked ? checked === el : group[0] === el
+}
+
+/** The elements Tab stops on inside `root`, in the page's order (the toolkit sets no positive `tabindex`). */
+export function tabStops(root: ParentNode): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !el.closest('[inert], [hidden]') &&
+      el.getClientRects().length > 0 &&
+      el.ownerDocument.defaultView?.getComputedStyle(el).visibility !== 'hidden' &&
+      radioStop(el),
+  )
+}
+
+/** The first Tab stop after `trigger` in the page's order that is not inside the overlay `content`, or null. */
+function stopAfter(content: HTMLElement, trigger: HTMLElement): HTMLElement | null {
+  return (
+    tabStops(trigger.ownerDocument.body).find(
+      (el) => !content.contains(el) && !trigger.contains(el) && (trigger.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    ) ?? null
+  )
+}
+
+/**
+ * The one keyboard contract of a non-modal overlay drawn in a portal (at the end of the page, far from what opened it):
+ * the date field's card, a non-modal dialog, and Ark's `Popover`, which does the same by itself (Zag's `proxyTabFocus`).
+ * While it is open, Tab reads it as if it stood right after its trigger:
+ * - Tab on the trigger goes into the overlay, to its first Tab stop;
+ * - Tab on its last Tab stop goes on to what follows the trigger on the page (never to the end of the document and
+ *   round to «Skip to the content»); Shift+Tab on that element comes back to the overlay's last Tab stop;
+ * - Shift+Tab on its first Tab stop goes back to the trigger.
+ * Whether leaving it closes it is the overlay's pattern: the date card closes (a press or the focus outside dismiss it,
+ * as a popover's), a non-modal dialog stays open beside the page. Esc, heard by the overlay itself, closes it and gives the
+ * focus back to the trigger. Inside a modal window its focus trap, which heard the Tab first, decides instead.
+ * The listener is on the document, in the capture phase as Zag's, and leaves alone a Tab that was already handled.
+ */
+export function proxyTabFocus(content: () => HTMLElement | null, trigger: () => HTMLElement | null): () => void {
+  const doc = content()?.ownerDocument ?? trigger()?.ownerDocument ?? (typeof document === 'undefined' ? null : document)
+  if (!doc) return () => {}
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return
+    const box = content()
+    const opener = trigger()
+    if (!box || !opener?.isConnected) return
+    const stops = tabStops(box)
+    const first = stops[0]
+    const last = stops[stops.length - 1]
+    const active = doc.activeElement
+    // Focus on the overlay itself (parked there while a view changes) counts as its edge when it has no stop to go to.
+    const atBox = active === box || (stops.length === 0 && box.contains(active))
+    let next: HTMLElement | null | undefined
+    if (event.shiftKey) {
+      if (active === first || atBox) next = opener
+      else if (last && active !== null && active === stopAfter(box, opener)) next = last
+    } else if (active === opener) next = first
+    else if ((last && active === last) || (atBox && stops.length === 0)) next = stopAfter(box, opener)
+    if (!next) return
+    event.preventDefault()
+    next.focus()
+  }
+  doc.addEventListener('keydown', onKeyDown, true)
+  return () => doc.removeEventListener('keydown', onKeyDown, true)
+}
+
+/** `proxyTabFocus` while `open`: the overlay's element and its trigger are read at each key, so both may mount later. */
+export function useProxyTabFocus(open: boolean, content: () => HTMLElement | null, trigger: () => HTMLElement | null): void {
+  const latest = useRef({ content, trigger })
+  latest.current = { content, trigger }
+  useEffect(() => {
+    if (!open) return
+    return proxyTabFocus(() => latest.current.content(), () => latest.current.trigger())
+  }, [open])
 }
 
 /**
