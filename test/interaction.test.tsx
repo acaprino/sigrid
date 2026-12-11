@@ -402,6 +402,13 @@ describe('EaseCurveChoice', () => {
     ]
     expect(filterCommands(list, 'mail inbox').map((c) => c.id)).toEqual(['inbox'])
     expect(filterCommands(list, 'gc').map((c) => c.id)).toEqual(['graph'])
+    // Keywords match as words or contiguous runs: a short query no longer matches letters scattered across them.
+    const scattered: Command[] = [
+      { id: 'sheet', label: 'Sheet', keywords: ['theme', 'overlay', 'accessibility', 'stack'] },
+      { id: 'toasts', label: 'Notices', keywords: ['toast', 'snackbar'] },
+    ]
+    expect(filterCommands(scattered, 'toast').map((c) => c.id)).toEqual(['toasts'])
+    expect(filterCommands(scattered, 'snack').map((c) => c.id)).toEqual(['toasts'])
 
     // Interactive nested pages, deep search with ancestor prefix, recents, footer labels, and async/refusal flows.
     let pending = deferred<void | boolean>()

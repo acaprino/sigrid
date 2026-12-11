@@ -78,6 +78,7 @@ function subsequence(original: string, lower: string, query: string, preferWordS
   const matches: number[] = []
   let score = 0
   let from = 0
+  let chunked = true
   for (const ch of query) {
     let i = lower.indexOf(ch, from)
     if (i < 0) return null
@@ -86,13 +87,38 @@ function subsequence(original: string, lower: string, query: string, preferWordS
     if (preferWordStarts && (prev === undefined || i !== prev + 1)) {
       i = nextWordStart(original, lower, ch, i)
     }
-    score += prev !== undefined && i === prev + 1 ? 6 : 1
-    score += isWordStart(original, i) ? 8 : 0
+    const continues = prev !== undefined && i === prev + 1
+    const wordStart = isWordStart(original, i)
+    if (!continues && !wordStart) chunked = false
+    score += continues ? 6 : 1
+    score += wordStart ? 8 : 0
     score -= prev === undefined ? i * 0.5 : (i - prev - 1) * 0.2
     matches.push(i)
     from = i + 1
   }
+  // A match made of word starts and the runs after them (initials, "nd" in "New document") always counts; letters
+  // scattered inside words count only when they score at least `LOOSE_MIN_PER_CHAR` for each letter typed, so a short
+  // query does not match any long label that happens to hold its letters in order.
+  if (!chunked && score < query.length * LOOSE_MIN_PER_CHAR) return null
   return { score, matches }
+}
+
+/** The least score, for each letter typed, of a match whose letters are scattered inside words. */
+const LOOSE_MIN_PER_CHAR = 2
+
+/** `query` as a contiguous run in `text` (or with its spaces taken out), or null: no letters scattered. */
+function contiguousMatch(text: string, query: string): FuzzyMatch | null {
+  const lower = text.toLowerCase()
+  const trimmed = query.trim().toLowerCase()
+  if (!trimmed) return { score: 0, matches: [] }
+  for (const needle of new Set([trimmed, trimmed.replace(WHITESPACE, "")])) {
+    const at = lower.indexOf(needle)
+    if (at >= 0) {
+      const matches = Array.from({ length: needle.length }, (_, k) => at + k)
+      return { score: (needle === trimmed ? 100 : 95) - at + (isWordStart(text, at) ? 30 : 0), matches }
+    }
+  }
+  return null
 }
 
 /**
@@ -100,22 +126,10 @@ function subsequence(original: string, lower: string, query: string, preferWordS
  * word starts (including camelCase boundaries) and early matches; `null` when `query` does not match.
  */
 export function fuzzyMatch(text: string, query: string): FuzzyMatch | null {
+  const contiguous = contiguousMatch(text, query)
+  if (contiguous) return contiguous
   const lower = text.toLowerCase()
-  const trimmed = query.trim().toLowerCase()
-  if (!trimmed) return { score: 0, matches: [] }
-  const direct = lower.indexOf(trimmed)
-  if (direct >= 0) {
-    const matches = Array.from({ length: trimmed.length }, (_, k) => direct + k)
-    return { score: 100 - direct + (isWordStart(text, direct) ? 30 : 0), matches }
-  }
-  const compact = trimmed.replace(WHITESPACE, "")
-  if (compact !== trimmed) {
-    const collapsed = lower.indexOf(compact)
-    if (collapsed >= 0) {
-      const matches = Array.from({ length: compact.length }, (_, k) => collapsed + k)
-      return { score: 95 - collapsed + (isWordStart(text, collapsed) ? 30 : 0), matches }
-    }
-  }
+  const compact = query.trim().toLowerCase().replace(WHITESPACE, "")
   return subsequence(text, lower, compact, true) ?? subsequence(text, lower, compact, false)
 }
 
@@ -130,9 +144,11 @@ export function scoreEntry(entry: PaletteEntry, query: string): FuzzyMatch | nul
   const keywords = keywordList(entry.item.keywords)
   const extra = [...entry.path.map((ancestor) => ancestor.label), ...keywords]
   if (keywords.length > 1) extra.push(keywords.join(" "))
+  // The ancestors' labels and the keywords match as words, prefixes or contiguous runs, never as letters scattered
+  // across them: fuzzy initials are the label's alone.
   let best: number | null = null
   for (const candidate of extra) {
-    const hit = fuzzyMatch(candidate, query)
+    const hit = contiguousMatch(candidate, query)
     if (hit && (best === null || hit.score > best)) best = hit.score
   }
   if (best !== null) return { score: best / 2, matches: [] }
@@ -150,7 +166,7 @@ export function scoreEntry(entry: PaletteEntry, query: string): FuzzyMatch | nul
       }
       let extraHit: number | null = null
       for (const candidate of extra) {
-        const hit = fuzzyMatch(candidate, token)
+        const hit = contiguousMatch(candidate, token)
         if (hit && (extraHit === null || hit.score > extraHit)) extraHit = hit.score
       }
       if (extraHit === null) return null

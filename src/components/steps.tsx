@@ -108,14 +108,15 @@ const LABEL: Record<State, string> = {
   skipped: "text-ink-mute",
 }
 // The mark of a status in its dot; a step to do shows its number.
-// In a row too narrow for the names a step that is not on the screen is an 8px dot of its state, with no mark in it;
-// a failure keeps its glyph instead (below).
+// In a row too narrow for the names a step that is not on the screen is an 8px dot of its state, with no mark in it:
+// a step done is filled, a running one is a ring of the same colour (told from a step done by its shape, not only its
+// colour); a failure keeps its glyph instead (below).
 const SMALL: Record<State, string> = {
   done: "@max-md:bg-accent-mark",
   current: "",
   upcoming: "@max-md:bg-ink/20",
   error: "",
-  running: "@max-md:bg-accent-mark",
+  running: "@max-md:border-2 @max-md:border-accent-mark @max-md:bg-transparent",
   skipped: "@max-md:bg-ink/20",
 }
 const MARK = { done: "check", running: "clock", skipped: "minus", error: "error" } as const

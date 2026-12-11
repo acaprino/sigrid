@@ -775,8 +775,8 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
     <Table
       containerRef={boxRef}
       columnLines={columnLines}
-      // A first column that stays in place is not faded at the start while the others scroll under it.
-      shade={!pinFirst}
+      // A first column that stays in place is not faded at the start while the others scroll under it; the end still is.
+      shade={pinFirst ? 'end' : true}
       // The box keeps a row it scrolls to (focus, a key) clear of the headings that stay in sight, and of a group's.
       containerClassName={cn(groups ? 'scroll-pt-[calc(var(--row-height)*2)]' : 'scroll-pt-(--row-height)', GROUND[surface], fill && 'h-full min-h-0', className)}
       role={tree ? 'treegrid' : undefined}
