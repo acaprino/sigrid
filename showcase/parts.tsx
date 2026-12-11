@@ -48,7 +48,8 @@ export function useShowcaseLinks() {
 export function See({ view, id, back = false, children }: { view: ViewTarget; id?: string; back?: boolean; children: React.ReactNode }) {
   const link = useShowcaseLinks()
   return (
-    <Button variant="ghost" size="xs" edge="start" asChild className="h-auto min-h-(--control-xs) max-w-full whitespace-normal text-start text-accent hover:text-accent">
+    // The way back is a short chapter name: kept on one line, where a link in a sentence may wrap.
+    <Button variant="ghost" size="xs" edge="start" asChild className={cn('h-auto min-h-(--control-xs) max-w-full text-start text-accent hover:text-accent', back ? 'whitespace-nowrap' : 'whitespace-normal')}>
       <a {...link(view, id)}>
         {back ? <Icon name="moveLeft" className="rtl:rotate-180" /> : null}
         {children}

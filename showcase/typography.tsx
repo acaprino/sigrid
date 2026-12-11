@@ -85,9 +85,10 @@ export function Typography() {
   }, [font, numericFont, stroke])
   return (
     <ShowcaseSection id="typography" title="Typography" icon="font" unframed note="Instrument Sans is the default for interface text, titles, and reading prose across a 7-step type scale (12–24 px) and 3 weights (400, 500, 600). Twelve OFL families ship bundled in fonts.css, and applyNumericFont pairs a dedicated numeric face with tabular figures independently from body copy and code.">
-      <Grid min="md" gap="xl">
+      {/* The choices first, in one row over what they change; the specimens below them, side by side on a wide page. */}
+      <Column gap="xl">
         <Section title="Interface & numeric pairing" icon={<Icon name="layout" />} gap="md">
-          <Column gap="sm">
+          <Cluster gap="xl" align="start" wrap>
             <Column gap="xs" align="start">
               <Text variant="strong">Interface font</Text>
               <div className="max-w-full overflow-x-auto pb-1 [scrollbar-width:none]">
@@ -166,40 +167,9 @@ export function Typography() {
                 <ToggleGroupItem value="2">2 px</ToggleGroupItem>
               </ToggleGroup>
             </Column>
-            <div ref={previewRef} className="flex min-w-0 flex-col gap-5">
-              <Column gap="sm">
-                <NavList aria-label="Icon and label pairing">
-                  <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>
-                    Overview
-                  </NavItem>
-                  <NavItem current={place === 'settings'} icon={<Icon name="settings" />} onClick={() => setPlace('settings')}>
-                    Settings
-                  </NavItem>
-                </NavList>
-                <Cluster gap="md" align="center" wrap>
-                  <ProgressRing size="md" aria-label="Daily target" value={1701} max={2200} showValue />
-                  <Metric label="Calories left" value="1,701 kcal" delta={{ value: '+14 g protein', direction: 'up' }} variant="plain" />
-                </Cluster>
-                <Text variant="caption">
-                  Glyph check ({fontById(font).label}): Il1 · O0 · rn m · bd pq · <Text variant="strong" numeric>€ 1.240,50</Text>
-                </Text>
-              </Column>
-              <Text variant="muted">
-                Interface text uses {fontById(font).label}; figures (<code className="font-mono text-2xs text-ink-soft">Metric</code>,{' '}
-                <code className="font-mono text-2xs text-ink-soft">ProgressRing</code>,{' '}
-                <code className="font-mono text-2xs text-ink-soft">Count</code>,{' '}
-                <code className="font-mono text-2xs text-ink-soft">Text numeric</code>, numeric table cells) use{' '}
-                {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.
-              </Text>
-              <ItemList aria-label="Project files">
-                <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />
-              </ItemList>
-              <FormField label="Project name">
-                <Input defaultValue="Field notes" />
-              </FormField>
-            </div>
-          </Column>
+          </Cluster>
         </Section>
+        <Grid min="md" gap="xl">
         <div ref={scaleRef} className="min-w-0">
           <Column gap="md" width="prose">
             <Prose>
@@ -221,7 +191,40 @@ export function Typography() {
             </Column>
           </Column>
         </div>
-      </Grid>
+        <div ref={previewRef} className="flex min-w-0 flex-col gap-5">
+          <Column gap="sm">
+            <NavList aria-label="Icon and label pairing">
+              <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>
+                Overview
+              </NavItem>
+              <NavItem current={place === 'settings'} icon={<Icon name="settings" />} onClick={() => setPlace('settings')}>
+                Settings
+              </NavItem>
+            </NavList>
+            <Cluster gap="md" align="center" wrap>
+              <ProgressRing size="md" aria-label="Daily target" value={1701} max={2200} showValue />
+              <Metric label="Calories left" value="1,701 kcal" delta={{ value: '+14 g protein', direction: 'up' }} variant="plain" />
+            </Cluster>
+            <Text variant="caption">
+              Glyph check ({fontById(font).label}): Il1 · O0 · rn m · bd pq · <Text variant="strong" numeric>€ 1.240,50</Text>
+            </Text>
+          </Column>
+          <Text variant="muted">
+            Interface text uses {fontById(font).label}; figures (<code className="font-mono text-2xs text-ink-soft">Metric</code>,{' '}
+            <code className="font-mono text-2xs text-ink-soft">ProgressRing</code>,{' '}
+            <code className="font-mono text-2xs text-ink-soft">Count</code>,{' '}
+            <code className="font-mono text-2xs text-ink-soft">Text numeric</code>, numeric table cells) use{' '}
+            {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.
+          </Text>
+          <ItemList aria-label="Project files">
+            <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />
+          </ItemList>
+          <FormField label="Project name">
+            <Input defaultValue="Field notes" />
+          </FormField>
+        </div>
+        </Grid>
+      </Column>
     </ShowcaseSection>
   )
 }
