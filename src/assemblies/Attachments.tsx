@@ -280,10 +280,11 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
                       aria-label={a.title}
                       className="mt-1.5"
                     />
-                  ) : a.state === 'failed' ? (
+                  ) : a.state === 'failed' || a.state === 'overLimit' ? (
+                    // A file over the limit is never sent: a failure, said as one, as an upload that failed.
                     <p className="mt-0.5 flex items-center gap-1 text-xs text-destructive">
                       <Icon name="error" className="size-3.5 shrink-0" />
-                      <span className="wrap-anywhere">{state ?? said.failed}</span>
+                      <span className="wrap-anywhere">{state ?? stateText(a.state, maxFileBytes, words)}</span>
                     </p>
                   ) : state ? (
                     <p className="text-xs wrap-anywhere text-ink-mute">{state}</p>
