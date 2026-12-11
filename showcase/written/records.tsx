@@ -5,7 +5,7 @@
 // On a phone each screen begins with its own name (`PageHead`) and the views are tabs at the foot; in a window the app
 // keeps its title bar and its sidebar, with the turntable beside the track list.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Badge, Button, Cell, Cluster, Column, Heading, Icon, Picture, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '@acaprino/sigrid/primitives'
+import { Badge, Button, Cell, Column, Grid, Heading, Icon, Picture, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '@acaprino/sigrid/primitives'
 import { DescriptionList, ItemList, ItemRow, Metric } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
 import { TurntablePlayer, type AudioPlayerHandle, type TurntableTrack } from '@acaprino/sigrid/assemblies'
@@ -269,10 +269,12 @@ function NowDeck({ player, tracklist }: { player: ReactNode; tracklist: ReactNod
     <Column gap="lg" pad="lg" width="page">
       <Heading size="page">Turntable</Heading>
       {sidebar === 'full' ? (
-        <Cluster gap="xl" align="start" wrap={false}>
-          {player}
-          <Cell grow>{tracklist}</Cell>
-        </Cluster>
+        // Two columns of at least 17rem each where the width holds them, else one under the other: with large text
+        // the track list goes under the player instead of being crushed beside it.
+        <Grid min="md" gap="xl">
+          <Cell align="start">{player}</Cell>
+          {tracklist}
+        </Grid>
       ) : (
         <>
           {player}
