@@ -1134,6 +1134,8 @@ export interface Words {
     readonly previous: string
     readonly next: string
     readonly count: (position: number, total: number) => string
+    /** The button at the end of a bar too narrow for its tools, which holds those that do not fit («More actions»). */
+    readonly more: string
   }
   /** A stack of pages (`NavPages`). */
   readonly nav: {
@@ -2206,6 +2208,7 @@ export const DEFAULT_WORDS: Words = {
     previous: 'Previous',
     next: 'Next',
     count: (position, total) => `${position} of ${total}`,
+    more: 'More actions',
   },
   navPages: { back: (to) => `Back to ${to}`, trail: 'You are in' },
   board: { columns: 'Columns', empty: 'Nothing here yet', move: 'Move card', moveCard: (card) => `Move ${card}`, moveUp: 'Move up', moveDown: 'Move down' },
