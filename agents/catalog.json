@@ -6233,12 +6233,12 @@
      "components": [
       {
        "name": "Dot",
-       "doc": "An 8px dot in a person's colour or in the colour of a state, beside the word that names it.",
+       "doc": "An 8px dot in a person's colour, an active palette/harmony role, or the colour of a state, beside the word that names it.",
        "props": [
         {
          "name": "color",
          "type": "string",
-         "doc": "A colour the person chose, one of the palette's (`COLORS`) or hue names (`HUE_NAMES`): drawn in the theme's shade of it."
+         "doc": "A colour the person chose (`COLORS`, `HUE_NAMES`), an active palette/harmony role (`primary`, `spot`, `harmony-1..4`), or `#rrggbb`."
         },
         {
          "name": "tone",

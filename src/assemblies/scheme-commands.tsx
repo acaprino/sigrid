@@ -13,9 +13,10 @@
 // `mountApp`, whose palette had the same commands.
 import * as React from "react"
 import { useMedia } from "../internal/media"
+import { applyThemeRegionTints } from "../internal/tint"
 import { Icon } from "../icons"
 import type { ThemeScheme } from "../theme-engine"
-import { applyThemePreset, isThemePreset, type ThemePreset } from "../theme-presets"
+import { applyThemePreset, isThemePreset, isThemePresetId, type ThemePreset, type ThemePresetId } from "../theme-presets"
 import { applyTheme, type ThemePick } from "../themes"
 import { useWords } from "../words"
 import { useCommand } from "./commands"
@@ -23,10 +24,10 @@ import { useCommand } from "./commands"
 /** What the person chose: one of the two schemes, or the system's, which follows `prefers-color-scheme`. */
 export type SchemeChoice = ThemeScheme | "system"
 
-/** The app's look (a complete `ThemePreset` or a low-level `ThemeDef`) and where the scheme choice is kept. */
+/** The app's look (a complete `ThemePreset`, built-in `ThemePresetId`, or low-level `ThemeDef`) and where the scheme choice is kept. */
 export type SchemeCommandsOptions = Omit<ThemePick, "scheme" | "theme"> & {
-  /** Complete generic `ThemePreset` or low-level `ThemeDef` (from `colorPalette`). */
-  theme: ThemePick["theme"] | ThemePreset
+  /** Complete generic `ThemePreset`, built-in `ThemePresetId`, or low-level `ThemeDef` (from `colorPalette` / `paletteDef`). */
+  theme: ThemePick["theme"] | ThemePreset | ThemePresetId
   /** The key of the browser's storage (`localStorage`) the choice is kept under: one for the app, the same in each of its pages. */
   storageKey: string
 }
@@ -98,7 +99,7 @@ const notYet = () => false
 const drawn = (choice: SchemeChoice, systemDark: boolean): ThemeScheme => (choice === "system" ? (systemDark ? "dark" : "light") : choice)
 
 function applyOption(el: HTMLElement, look: SchemeCommandsOptions, scheme: ThemeScheme): void {
-  if (isThemePreset(look.theme)) {
+  if (isThemePreset(look.theme) || isThemePresetId(look.theme)) {
     applyThemePreset(el, look.theme, {
       scheme,
       ...(look.own !== undefined ? { own: look.own } : {}),
@@ -109,6 +110,7 @@ function applyOption(el: HTMLElement, look: SchemeCommandsOptions, scheme: Theme
     })
     return
   }
+  applyThemeRegionTints(el, null)
   applyTheme(el, {
     theme: look.theme,
     own: look.own ?? null,

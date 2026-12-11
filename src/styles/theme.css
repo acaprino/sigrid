@@ -1289,8 +1289,18 @@
     --tint-input-l: var(--region-sidebar-input-l); --tint-input-d: var(--region-sidebar-input-d);
     --tint-edge-l: var(--region-sidebar-edge-l); --tint-edge-d: var(--region-sidebar-edge-d);
     --tint-accent-l: var(--region-sidebar-accent-l); --tint-accent-d: var(--region-sidebar-accent-d);
+    --tint-asoft-l: var(--region-sidebar-asoft-l); --tint-asoft-d: var(--region-sidebar-asoft-d);
     --tint-mark-l: var(--region-sidebar-mark-l); --tint-mark-d: var(--region-sidebar-mark-d);
+    --tint-mark-fg-l: var(--region-sidebar-mark-fg-l); --tint-mark-fg-d: var(--region-sidebar-mark-fg-d);
     --tint-on-accent-l: var(--region-sidebar-on-accent-l); --tint-on-accent-d: var(--region-sidebar-on-accent-d);
+    --tint-dest-l: var(--region-sidebar-dest-l); --tint-dest-d: var(--region-sidebar-dest-d);
+    --tint-dest-soft-l: var(--region-sidebar-dest-soft-l); --tint-dest-soft-d: var(--region-sidebar-dest-soft-d);
+    --tint-ok-l: var(--region-sidebar-ok-l); --tint-ok-d: var(--region-sidebar-ok-d);
+    --tint-ok-soft-l: var(--region-sidebar-ok-soft-l); --tint-ok-soft-d: var(--region-sidebar-ok-soft-d);
+    --tint-warn-l: var(--region-sidebar-warn-l); --tint-warn-d: var(--region-sidebar-warn-d);
+    --tint-warn-soft-l: var(--region-sidebar-warn-soft-l); --tint-warn-soft-d: var(--region-sidebar-warn-soft-d);
+    --tint-info-l: var(--region-sidebar-info-l); --tint-info-d: var(--region-sidebar-info-d);
+    --tint-info-soft-l: var(--region-sidebar-info-soft-l); --tint-info-soft-d: var(--region-sidebar-info-soft-d);
   }
   [data-region-tints~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]),
   [data-region-tints~="titleBar"][data-tint-region="titleBar"]:not([data-tint]) {
@@ -1305,8 +1315,18 @@
     --tint-input-l: var(--region-titleBar-input-l); --tint-input-d: var(--region-titleBar-input-d);
     --tint-edge-l: var(--region-titleBar-edge-l); --tint-edge-d: var(--region-titleBar-edge-d);
     --tint-accent-l: var(--region-titleBar-accent-l); --tint-accent-d: var(--region-titleBar-accent-d);
+    --tint-asoft-l: var(--region-titleBar-asoft-l); --tint-asoft-d: var(--region-titleBar-asoft-d);
     --tint-mark-l: var(--region-titleBar-mark-l); --tint-mark-d: var(--region-titleBar-mark-d);
+    --tint-mark-fg-l: var(--region-titleBar-mark-fg-l); --tint-mark-fg-d: var(--region-titleBar-mark-fg-d);
     --tint-on-accent-l: var(--region-titleBar-on-accent-l); --tint-on-accent-d: var(--region-titleBar-on-accent-d);
+    --tint-dest-l: var(--region-titleBar-dest-l); --tint-dest-d: var(--region-titleBar-dest-d);
+    --tint-dest-soft-l: var(--region-titleBar-dest-soft-l); --tint-dest-soft-d: var(--region-titleBar-dest-soft-d);
+    --tint-ok-l: var(--region-titleBar-ok-l); --tint-ok-d: var(--region-titleBar-ok-d);
+    --tint-ok-soft-l: var(--region-titleBar-ok-soft-l); --tint-ok-soft-d: var(--region-titleBar-ok-soft-d);
+    --tint-warn-l: var(--region-titleBar-warn-l); --tint-warn-d: var(--region-titleBar-warn-d);
+    --tint-warn-soft-l: var(--region-titleBar-warn-soft-l); --tint-warn-soft-d: var(--region-titleBar-warn-soft-d);
+    --tint-info-l: var(--region-titleBar-info-l); --tint-info-d: var(--region-titleBar-info-d);
+    --tint-info-soft-l: var(--region-titleBar-info-soft-l); --tint-info-soft-d: var(--region-titleBar-info-soft-d);
   }
   [data-region-tints~="menu"] [data-tint-region="menu"]:not([data-tint]),
   [data-region-tints~="menu"][data-tint-region="menu"]:not([data-tint]) {
@@ -1321,8 +1341,18 @@
     --tint-input-l: var(--region-menu-input-l); --tint-input-d: var(--region-menu-input-d);
     --tint-edge-l: var(--region-menu-edge-l); --tint-edge-d: var(--region-menu-edge-d);
     --tint-accent-l: var(--region-menu-accent-l); --tint-accent-d: var(--region-menu-accent-d);
+    --tint-asoft-l: var(--region-menu-asoft-l); --tint-asoft-d: var(--region-menu-asoft-d);
     --tint-mark-l: var(--region-menu-mark-l); --tint-mark-d: var(--region-menu-mark-d);
+    --tint-mark-fg-l: var(--region-menu-mark-fg-l); --tint-mark-fg-d: var(--region-menu-mark-fg-d);
     --tint-on-accent-l: var(--region-menu-on-accent-l); --tint-on-accent-d: var(--region-menu-on-accent-d);
+    --tint-dest-l: var(--region-menu-dest-l); --tint-dest-d: var(--region-menu-dest-d);
+    --tint-dest-soft-l: var(--region-menu-dest-soft-l); --tint-dest-soft-d: var(--region-menu-dest-soft-d);
+    --tint-ok-l: var(--region-menu-ok-l); --tint-ok-d: var(--region-menu-ok-d);
+    --tint-ok-soft-l: var(--region-menu-ok-soft-l); --tint-ok-soft-d: var(--region-menu-ok-soft-d);
+    --tint-warn-l: var(--region-menu-warn-l); --tint-warn-d: var(--region-menu-warn-d);
+    --tint-warn-soft-l: var(--region-menu-warn-soft-l); --tint-warn-soft-d: var(--region-menu-warn-soft-d);
+    --tint-info-l: var(--region-menu-info-l); --tint-info-d: var(--region-menu-info-d);
+    --tint-info-soft-l: var(--region-menu-info-soft-l); --tint-info-soft-d: var(--region-menu-info-soft-d);
   }
   [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
   [data-region-tints~="toolbar"][data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]) {
@@ -1337,8 +1367,18 @@
     --tint-input-l: var(--region-toolbar-input-l); --tint-input-d: var(--region-toolbar-input-d);
     --tint-edge-l: var(--region-toolbar-edge-l); --tint-edge-d: var(--region-toolbar-edge-d);
     --tint-accent-l: var(--region-toolbar-accent-l); --tint-accent-d: var(--region-toolbar-accent-d);
+    --tint-asoft-l: var(--region-toolbar-asoft-l); --tint-asoft-d: var(--region-toolbar-asoft-d);
     --tint-mark-l: var(--region-toolbar-mark-l); --tint-mark-d: var(--region-toolbar-mark-d);
+    --tint-mark-fg-l: var(--region-toolbar-mark-fg-l); --tint-mark-fg-d: var(--region-toolbar-mark-fg-d);
     --tint-on-accent-l: var(--region-toolbar-on-accent-l); --tint-on-accent-d: var(--region-toolbar-on-accent-d);
+    --tint-dest-l: var(--region-toolbar-dest-l); --tint-dest-d: var(--region-toolbar-dest-d);
+    --tint-dest-soft-l: var(--region-toolbar-dest-soft-l); --tint-dest-soft-d: var(--region-toolbar-dest-soft-d);
+    --tint-ok-l: var(--region-toolbar-ok-l); --tint-ok-d: var(--region-toolbar-ok-d);
+    --tint-ok-soft-l: var(--region-toolbar-ok-soft-l); --tint-ok-soft-d: var(--region-toolbar-ok-soft-d);
+    --tint-warn-l: var(--region-toolbar-warn-l); --tint-warn-d: var(--region-toolbar-warn-d);
+    --tint-warn-soft-l: var(--region-toolbar-warn-soft-l); --tint-warn-soft-d: var(--region-toolbar-warn-soft-d);
+    --tint-info-l: var(--region-toolbar-info-l); --tint-info-d: var(--region-toolbar-info-d);
+    --tint-info-soft-l: var(--region-toolbar-info-soft-l); --tint-info-soft-d: var(--region-toolbar-info-soft-d);
   }
   [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]),
   [data-region-tints~="statusBar"][data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]) {
@@ -1353,8 +1393,18 @@
     --tint-input-l: var(--region-statusBar-input-l); --tint-input-d: var(--region-statusBar-input-d);
     --tint-edge-l: var(--region-statusBar-edge-l); --tint-edge-d: var(--region-statusBar-edge-d);
     --tint-accent-l: var(--region-statusBar-accent-l); --tint-accent-d: var(--region-statusBar-accent-d);
+    --tint-asoft-l: var(--region-statusBar-asoft-l); --tint-asoft-d: var(--region-statusBar-asoft-d);
     --tint-mark-l: var(--region-statusBar-mark-l); --tint-mark-d: var(--region-statusBar-mark-d);
+    --tint-mark-fg-l: var(--region-statusBar-mark-fg-l); --tint-mark-fg-d: var(--region-statusBar-mark-fg-d);
     --tint-on-accent-l: var(--region-statusBar-on-accent-l); --tint-on-accent-d: var(--region-statusBar-on-accent-d);
+    --tint-dest-l: var(--region-statusBar-dest-l); --tint-dest-d: var(--region-statusBar-dest-d);
+    --tint-dest-soft-l: var(--region-statusBar-dest-soft-l); --tint-dest-soft-d: var(--region-statusBar-dest-soft-d);
+    --tint-ok-l: var(--region-statusBar-ok-l); --tint-ok-d: var(--region-statusBar-ok-d);
+    --tint-ok-soft-l: var(--region-statusBar-ok-soft-l); --tint-ok-soft-d: var(--region-statusBar-ok-soft-d);
+    --tint-warn-l: var(--region-statusBar-warn-l); --tint-warn-d: var(--region-statusBar-warn-d);
+    --tint-warn-soft-l: var(--region-statusBar-warn-soft-l); --tint-warn-soft-d: var(--region-statusBar-warn-soft-d);
+    --tint-info-l: var(--region-statusBar-info-l); --tint-info-d: var(--region-statusBar-info-d);
+    --tint-info-soft-l: var(--region-statusBar-info-soft-l); --tint-info-soft-d: var(--region-statusBar-info-soft-d);
   }
   [data-region-tints~="card"] [data-tint-region="card"]:not([data-tint]),
   [data-region-tints~="card"][data-tint-region="card"]:not([data-tint]) {
@@ -1369,8 +1419,18 @@
     --tint-input-l: var(--region-card-input-l); --tint-input-d: var(--region-card-input-d);
     --tint-edge-l: var(--region-card-edge-l); --tint-edge-d: var(--region-card-edge-d);
     --tint-accent-l: var(--region-card-accent-l); --tint-accent-d: var(--region-card-accent-d);
+    --tint-asoft-l: var(--region-card-asoft-l); --tint-asoft-d: var(--region-card-asoft-d);
     --tint-mark-l: var(--region-card-mark-l); --tint-mark-d: var(--region-card-mark-d);
+    --tint-mark-fg-l: var(--region-card-mark-fg-l); --tint-mark-fg-d: var(--region-card-mark-fg-d);
     --tint-on-accent-l: var(--region-card-on-accent-l); --tint-on-accent-d: var(--region-card-on-accent-d);
+    --tint-dest-l: var(--region-card-dest-l); --tint-dest-d: var(--region-card-dest-d);
+    --tint-dest-soft-l: var(--region-card-dest-soft-l); --tint-dest-soft-d: var(--region-card-dest-soft-d);
+    --tint-ok-l: var(--region-card-ok-l); --tint-ok-d: var(--region-card-ok-d);
+    --tint-ok-soft-l: var(--region-card-ok-soft-l); --tint-ok-soft-d: var(--region-card-ok-soft-d);
+    --tint-warn-l: var(--region-card-warn-l); --tint-warn-d: var(--region-card-warn-d);
+    --tint-warn-soft-l: var(--region-card-warn-soft-l); --tint-warn-soft-d: var(--region-card-warn-soft-d);
+    --tint-info-l: var(--region-card-info-l); --tint-info-d: var(--region-card-info-d);
+    --tint-info-soft-l: var(--region-card-info-soft-l); --tint-info-soft-d: var(--region-card-info-soft-d);
   }
   :is(
     [data-tint="toned"],
@@ -1411,27 +1471,24 @@
     --color-input: var(--own-light, var(--tint-input-l)) var(--own-dark, var(--tint-input-d));
     --color-control-edge: var(--own-light, var(--tint-edge-l)) var(--own-dark, var(--tint-edge-d));
     --color-accent: var(--own-light, var(--tint-accent-l)) var(--own-dark, var(--tint-accent-d));
+    --color-accent-soft: var(--own-light, var(--tint-asoft-l)) var(--own-dark, var(--tint-asoft-d));
     --color-ring: var(--color-accent);
     --color-accent-mark: var(--own-light, var(--tint-mark-l)) var(--own-dark, var(--tint-mark-d));
+    --color-accent-mark-foreground: var(--own-light, var(--tint-mark-fg-l)) var(--own-dark, var(--tint-mark-fg-d));
     --color-sidebar-accent: var(--color-accent);
     --color-sidebar-accent-ink: var(--own-light, var(--tint-on-accent-l)) var(--own-dark, var(--tint-on-accent-d));
     --color-sidebar-selected-accent: var(--color-accent);
     --color-sidebar-selected-accent-ink: var(--own-light, var(--tint-on-accent-l)) var(--own-dark, var(--tint-on-accent-d));
+    --color-destructive: var(--own-light, var(--tint-dest-l)) var(--own-dark, var(--tint-dest-d));
+    --color-destructive-soft: var(--own-light, var(--tint-dest-soft-l)) var(--own-dark, var(--tint-dest-soft-d));
+    --color-success: var(--own-light, var(--tint-ok-l)) var(--own-dark, var(--tint-ok-d));
+    --color-success-soft: var(--own-light, var(--tint-ok-soft-l)) var(--own-dark, var(--tint-ok-soft-d));
+    --color-warning: var(--own-light, var(--tint-warn-l)) var(--own-dark, var(--tint-warn-d));
+    --color-warning-soft: var(--own-light, var(--tint-warn-soft-l)) var(--own-dark, var(--tint-warn-soft-d));
+    --color-info: var(--own-light, var(--tint-info-l)) var(--own-dark, var(--tint-info-d));
+    --color-info-soft: var(--own-light, var(--tint-info-soft-l)) var(--own-dark, var(--tint-info-soft-d));
+    --line-subtle: color-mix(in srgb, var(--color-ink) 10%, transparent);
     --glass-overlay-background: initial;
-  }
-  /* Containers that are transparent by default paint their tinted surface when explicitly or regionally toned. */
-  :is(
-    [data-tint="toned"]:is([data-slot="status-bar"], [data-slot="app-shell-footer"], [data-slot="toolbar"], [data-slot="menubar"], [data-slot="panel"]),
-    [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
-    [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint])
-  ) {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
-  }
-  [data-tint="toned"][data-slot="card"][data-variant="raised"],
-  [data-region-tints~="card"] [data-tint-region="card"][data-slot="card"][data-variant="raised"]:not([data-tint]) {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
   }
 }
 
@@ -4709,8 +4766,11 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   :root[data-material="glass"] body {
     background-color: var(--glass-ground, var(--color-paper));
   }
-  :root[data-material="glass"] :is([data-slot="app-shell"], [data-slot="title-bar"]):not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
-  :root[data-material="glass"]:not([data-sidebar="own"]) :is([data-slot="sidebar"], [data-slot="rail"]):not([data-slot="app-shell-work"] *):not([data-tint="toned"]) {
+  :root[data-material="glass"] [data-slot="app-shell"]:not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
+  :root[data-material="glass"]:not([data-region-tints~="titleBar"]) [data-slot="title-bar"]:not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
+  :root[data-material="glass"][data-region-tints~="titleBar"] [data-slot="title-bar"][data-tint="classic"]:not([data-slot="app-shell-work"] *),
+  :root[data-material="glass"]:not([data-sidebar="own"]):not([data-region-tints~="sidebar"]) :is([data-slot="sidebar"], [data-slot="rail"]):not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
+  :root[data-material="glass"]:not([data-sidebar="own"])[data-region-tints~="sidebar"] :is([data-slot="sidebar"], [data-slot="rail"])[data-tint="classic"]:not([data-slot="app-shell-work"] *) {
     background-color: transparent;
   }
   :root[data-material="glass"] [data-slot="app-shell-work"] {
@@ -4734,6 +4794,30 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 :root[data-material="clear"],
 :root[data-material="clear"] body {
   background-color: transparent;
+}
+
+/* Explicitly or regionally toned surfaces paint their solved `--color-paper` background and `--color-ink` foreground
+   outside `@layer`, winning over utility defaults (`bg-raised` on `Card`, `bg-transparent` on `BottomTabs` inside
+   `app-shell-bottom`, and `background-color: transparent` on `frame="sheet"` `TitleBar` / `app-shell-top-start`). */
+:is(
+  [data-tint="toned"]:is([data-slot="status-bar"], [data-slot="app-shell-footer"], [data-slot="toolbar"], [data-slot="menubar"], [data-slot="panel"], [data-slot="bottom-tabs"], [data-slot="title-bar"], [data-slot="app-shell-top-start"]),
+  [data-tint="toned"][data-slot="card"][data-variant="raised"],
+  [data-region-tints~="sidebar"] [data-tint-region="sidebar"][data-slot="app-shell-top-start"]:not([data-tint]),
+  [data-region-tints~="titleBar"] [data-tint-region="titleBar"][data-slot="title-bar"]:not([data-tint]),
+  [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
+  [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]),
+  [data-region-tints~="card"] [data-tint-region="card"][data-slot="card"][data-variant="raised"]:not([data-tint])
+) {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+[data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"][data-tint="toned"]),
+[data-region-tints~="toolbar"] [data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"]:not([data-tint])) {
+  padding-inline: 0;
+}
+[data-slot="app-shell-bottom"] > [data-slot="bottom-tabs"][data-tint="toned"],
+[data-region-tints~="toolbar"] [data-slot="app-shell-bottom"] > [data-slot="bottom-tabs"]:not([data-tint]) {
+  padding-inline: calc(var(--spacing) * 2);
 }
 
 /* The chosen tab of a strip joined to the sheet (`DocumentTabs` attached, src/layout/document-tabs.tsx) is cut from the

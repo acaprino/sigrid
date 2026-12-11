@@ -393,13 +393,14 @@ export function paletteDef(
   overrides: Partial<Omit<ColorPalettePick, 'id' | 'label' | 'color'>> & { id?: string; label?: string; color?: string } = {},
 ): ThemeDef {
   const resolved = typeof preset === 'string' ? palettePresetById(preset) : preset
+  const { id, label, color, harmony, spot, ground, ...rest } = overrides
   return colorPalette({
-    id: overrides.id ?? resolved.id,
-    label: overrides.label ?? resolved.label,
-    color: overrides.color ?? resolved.color,
-    harmony: overrides.harmony ?? resolved.harmony,
-    ...(overrides.spot !== undefined ? { spot: overrides.spot } : resolved.spot !== undefined ? { spot: resolved.spot } : {}),
-    ...(overrides.ground !== undefined ? { ground: overrides.ground } : resolved.ground !== undefined ? { ground: resolved.ground } : {}),
-    ...overrides,
+    ...rest,
+    id: id ?? resolved.id,
+    label: label ?? resolved.label,
+    color: color ?? resolved.color,
+    harmony: harmony ?? resolved.harmony,
+    ...(spot !== undefined ? { spot } : resolved.spot !== undefined ? { spot: resolved.spot } : {}),
+    ...(ground !== undefined ? { ground } : resolved.ground !== undefined ? { ground: resolved.ground } : {}),
   })
 }

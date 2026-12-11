@@ -123,8 +123,10 @@
   --color-tint-harmony-4-dark: #191919;
   --color-tint-accent-on-dark: #e4e4e4;
   --color-tint-mark-on-dark: #d7d7d7;
+  --color-tint-mark-on-dark-fg: #0f0f0f;
   --color-tint-accent-on-light: #161616;
   --color-tint-mark-on-light: #1b1b1b;
+  --color-tint-mark-on-light-fg: #ffffff;
   --color-sidebar-ink: #3c3c3c;
   --color-sidebar-mute: #676767;
   --color-sidebar-selected: #e9e9e9;
@@ -269,8 +271,10 @@
     --color-tint-harmony-4-dark: #191919;
     --color-tint-accent-on-dark: #e4e4e4;
     --color-tint-mark-on-dark: #d7d7d7;
+    --color-tint-mark-on-dark-fg: #0f0f0f;
     --color-tint-accent-on-light: #161616;
     --color-tint-mark-on-light: #1b1b1b;
+    --color-tint-mark-on-light-fg: #ffffff;
     --color-sidebar-ink: #cecece;
     --color-sidebar-mute: #b4b4b4;
     --color-sidebar-selected: #212121;
@@ -954,10 +958,30 @@
   --tint-edge-d: var(--region-sidebar-edge-d);
   --tint-accent-l: var(--region-sidebar-accent-l);
   --tint-accent-d: var(--region-sidebar-accent-d);
+  --tint-asoft-l: var(--region-sidebar-asoft-l);
+  --tint-asoft-d: var(--region-sidebar-asoft-d);
   --tint-mark-l: var(--region-sidebar-mark-l);
   --tint-mark-d: var(--region-sidebar-mark-d);
+  --tint-mark-fg-l: var(--region-sidebar-mark-fg-l);
+  --tint-mark-fg-d: var(--region-sidebar-mark-fg-d);
   --tint-on-accent-l: var(--region-sidebar-on-accent-l);
   --tint-on-accent-d: var(--region-sidebar-on-accent-d);
+  --tint-dest-l: var(--region-sidebar-dest-l);
+  --tint-dest-d: var(--region-sidebar-dest-d);
+  --tint-dest-soft-l: var(--region-sidebar-dest-soft-l);
+  --tint-dest-soft-d: var(--region-sidebar-dest-soft-d);
+  --tint-ok-l: var(--region-sidebar-ok-l);
+  --tint-ok-d: var(--region-sidebar-ok-d);
+  --tint-ok-soft-l: var(--region-sidebar-ok-soft-l);
+  --tint-ok-soft-d: var(--region-sidebar-ok-soft-d);
+  --tint-warn-l: var(--region-sidebar-warn-l);
+  --tint-warn-d: var(--region-sidebar-warn-d);
+  --tint-warn-soft-l: var(--region-sidebar-warn-soft-l);
+  --tint-warn-soft-d: var(--region-sidebar-warn-soft-d);
+  --tint-info-l: var(--region-sidebar-info-l);
+  --tint-info-d: var(--region-sidebar-info-d);
+  --tint-info-soft-l: var(--region-sidebar-info-soft-l);
+  --tint-info-soft-d: var(--region-sidebar-info-soft-d);
 }
 [data-region-tints~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]), [data-region-tints~="titleBar"][data-tint-region="titleBar"]:not([data-tint]) {
   --tint-paper-l: var(--region-titleBar-paper-l);
@@ -982,10 +1006,30 @@
   --tint-edge-d: var(--region-titleBar-edge-d);
   --tint-accent-l: var(--region-titleBar-accent-l);
   --tint-accent-d: var(--region-titleBar-accent-d);
+  --tint-asoft-l: var(--region-titleBar-asoft-l);
+  --tint-asoft-d: var(--region-titleBar-asoft-d);
   --tint-mark-l: var(--region-titleBar-mark-l);
   --tint-mark-d: var(--region-titleBar-mark-d);
+  --tint-mark-fg-l: var(--region-titleBar-mark-fg-l);
+  --tint-mark-fg-d: var(--region-titleBar-mark-fg-d);
   --tint-on-accent-l: var(--region-titleBar-on-accent-l);
   --tint-on-accent-d: var(--region-titleBar-on-accent-d);
+  --tint-dest-l: var(--region-titleBar-dest-l);
+  --tint-dest-d: var(--region-titleBar-dest-d);
+  --tint-dest-soft-l: var(--region-titleBar-dest-soft-l);
+  --tint-dest-soft-d: var(--region-titleBar-dest-soft-d);
+  --tint-ok-l: var(--region-titleBar-ok-l);
+  --tint-ok-d: var(--region-titleBar-ok-d);
+  --tint-ok-soft-l: var(--region-titleBar-ok-soft-l);
+  --tint-ok-soft-d: var(--region-titleBar-ok-soft-d);
+  --tint-warn-l: var(--region-titleBar-warn-l);
+  --tint-warn-d: var(--region-titleBar-warn-d);
+  --tint-warn-soft-l: var(--region-titleBar-warn-soft-l);
+  --tint-warn-soft-d: var(--region-titleBar-warn-soft-d);
+  --tint-info-l: var(--region-titleBar-info-l);
+  --tint-info-d: var(--region-titleBar-info-d);
+  --tint-info-soft-l: var(--region-titleBar-info-soft-l);
+  --tint-info-soft-d: var(--region-titleBar-info-soft-d);
 }
 [data-region-tints~="menu"] [data-tint-region="menu"]:not([data-tint]), [data-region-tints~="menu"][data-tint-region="menu"]:not([data-tint]) {
   --tint-paper-l: var(--region-menu-paper-l);
@@ -1010,10 +1054,30 @@
   --tint-edge-d: var(--region-menu-edge-d);
   --tint-accent-l: var(--region-menu-accent-l);
   --tint-accent-d: var(--region-menu-accent-d);
+  --tint-asoft-l: var(--region-menu-asoft-l);
+  --tint-asoft-d: var(--region-menu-asoft-d);
   --tint-mark-l: var(--region-menu-mark-l);
   --tint-mark-d: var(--region-menu-mark-d);
+  --tint-mark-fg-l: var(--region-menu-mark-fg-l);
+  --tint-mark-fg-d: var(--region-menu-mark-fg-d);
   --tint-on-accent-l: var(--region-menu-on-accent-l);
   --tint-on-accent-d: var(--region-menu-on-accent-d);
+  --tint-dest-l: var(--region-menu-dest-l);
+  --tint-dest-d: var(--region-menu-dest-d);
+  --tint-dest-soft-l: var(--region-menu-dest-soft-l);
+  --tint-dest-soft-d: var(--region-menu-dest-soft-d);
+  --tint-ok-l: var(--region-menu-ok-l);
+  --tint-ok-d: var(--region-menu-ok-d);
+  --tint-ok-soft-l: var(--region-menu-ok-soft-l);
+  --tint-ok-soft-d: var(--region-menu-ok-soft-d);
+  --tint-warn-l: var(--region-menu-warn-l);
+  --tint-warn-d: var(--region-menu-warn-d);
+  --tint-warn-soft-l: var(--region-menu-warn-soft-l);
+  --tint-warn-soft-d: var(--region-menu-warn-soft-d);
+  --tint-info-l: var(--region-menu-info-l);
+  --tint-info-d: var(--region-menu-info-d);
+  --tint-info-soft-l: var(--region-menu-info-soft-l);
+  --tint-info-soft-d: var(--region-menu-info-soft-d);
 }
 [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]), [data-region-tints~="toolbar"][data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]) {
   --tint-paper-l: var(--region-toolbar-paper-l);
@@ -1038,10 +1102,30 @@
   --tint-edge-d: var(--region-toolbar-edge-d);
   --tint-accent-l: var(--region-toolbar-accent-l);
   --tint-accent-d: var(--region-toolbar-accent-d);
+  --tint-asoft-l: var(--region-toolbar-asoft-l);
+  --tint-asoft-d: var(--region-toolbar-asoft-d);
   --tint-mark-l: var(--region-toolbar-mark-l);
   --tint-mark-d: var(--region-toolbar-mark-d);
+  --tint-mark-fg-l: var(--region-toolbar-mark-fg-l);
+  --tint-mark-fg-d: var(--region-toolbar-mark-fg-d);
   --tint-on-accent-l: var(--region-toolbar-on-accent-l);
   --tint-on-accent-d: var(--region-toolbar-on-accent-d);
+  --tint-dest-l: var(--region-toolbar-dest-l);
+  --tint-dest-d: var(--region-toolbar-dest-d);
+  --tint-dest-soft-l: var(--region-toolbar-dest-soft-l);
+  --tint-dest-soft-d: var(--region-toolbar-dest-soft-d);
+  --tint-ok-l: var(--region-toolbar-ok-l);
+  --tint-ok-d: var(--region-toolbar-ok-d);
+  --tint-ok-soft-l: var(--region-toolbar-ok-soft-l);
+  --tint-ok-soft-d: var(--region-toolbar-ok-soft-d);
+  --tint-warn-l: var(--region-toolbar-warn-l);
+  --tint-warn-d: var(--region-toolbar-warn-d);
+  --tint-warn-soft-l: var(--region-toolbar-warn-soft-l);
+  --tint-warn-soft-d: var(--region-toolbar-warn-soft-d);
+  --tint-info-l: var(--region-toolbar-info-l);
+  --tint-info-d: var(--region-toolbar-info-d);
+  --tint-info-soft-l: var(--region-toolbar-info-soft-l);
+  --tint-info-soft-d: var(--region-toolbar-info-soft-d);
 }
 [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]), [data-region-tints~="statusBar"][data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]) {
   --tint-paper-l: var(--region-statusBar-paper-l);
@@ -1066,10 +1150,30 @@
   --tint-edge-d: var(--region-statusBar-edge-d);
   --tint-accent-l: var(--region-statusBar-accent-l);
   --tint-accent-d: var(--region-statusBar-accent-d);
+  --tint-asoft-l: var(--region-statusBar-asoft-l);
+  --tint-asoft-d: var(--region-statusBar-asoft-d);
   --tint-mark-l: var(--region-statusBar-mark-l);
   --tint-mark-d: var(--region-statusBar-mark-d);
+  --tint-mark-fg-l: var(--region-statusBar-mark-fg-l);
+  --tint-mark-fg-d: var(--region-statusBar-mark-fg-d);
   --tint-on-accent-l: var(--region-statusBar-on-accent-l);
   --tint-on-accent-d: var(--region-statusBar-on-accent-d);
+  --tint-dest-l: var(--region-statusBar-dest-l);
+  --tint-dest-d: var(--region-statusBar-dest-d);
+  --tint-dest-soft-l: var(--region-statusBar-dest-soft-l);
+  --tint-dest-soft-d: var(--region-statusBar-dest-soft-d);
+  --tint-ok-l: var(--region-statusBar-ok-l);
+  --tint-ok-d: var(--region-statusBar-ok-d);
+  --tint-ok-soft-l: var(--region-statusBar-ok-soft-l);
+  --tint-ok-soft-d: var(--region-statusBar-ok-soft-d);
+  --tint-warn-l: var(--region-statusBar-warn-l);
+  --tint-warn-d: var(--region-statusBar-warn-d);
+  --tint-warn-soft-l: var(--region-statusBar-warn-soft-l);
+  --tint-warn-soft-d: var(--region-statusBar-warn-soft-d);
+  --tint-info-l: var(--region-statusBar-info-l);
+  --tint-info-d: var(--region-statusBar-info-d);
+  --tint-info-soft-l: var(--region-statusBar-info-soft-l);
+  --tint-info-soft-d: var(--region-statusBar-info-soft-d);
 }
 [data-region-tints~="card"] [data-tint-region="card"]:not([data-tint]), [data-region-tints~="card"][data-tint-region="card"]:not([data-tint]) {
   --tint-paper-l: var(--region-card-paper-l);
@@ -1094,12 +1198,33 @@
   --tint-edge-d: var(--region-card-edge-d);
   --tint-accent-l: var(--region-card-accent-l);
   --tint-accent-d: var(--region-card-accent-d);
+  --tint-asoft-l: var(--region-card-asoft-l);
+  --tint-asoft-d: var(--region-card-asoft-d);
   --tint-mark-l: var(--region-card-mark-l);
   --tint-mark-d: var(--region-card-mark-d);
+  --tint-mark-fg-l: var(--region-card-mark-fg-l);
+  --tint-mark-fg-d: var(--region-card-mark-fg-d);
   --tint-on-accent-l: var(--region-card-on-accent-l);
   --tint-on-accent-d: var(--region-card-on-accent-d);
+  --tint-dest-l: var(--region-card-dest-l);
+  --tint-dest-d: var(--region-card-dest-d);
+  --tint-dest-soft-l: var(--region-card-dest-soft-l);
+  --tint-dest-soft-d: var(--region-card-dest-soft-d);
+  --tint-ok-l: var(--region-card-ok-l);
+  --tint-ok-d: var(--region-card-ok-d);
+  --tint-ok-soft-l: var(--region-card-ok-soft-l);
+  --tint-ok-soft-d: var(--region-card-ok-soft-d);
+  --tint-warn-l: var(--region-card-warn-l);
+  --tint-warn-d: var(--region-card-warn-d);
+  --tint-warn-soft-l: var(--region-card-warn-soft-l);
+  --tint-warn-soft-d: var(--region-card-warn-soft-d);
+  --tint-info-l: var(--region-card-info-l);
+  --tint-info-d: var(--region-card-info-d);
+  --tint-info-soft-l: var(--region-card-info-soft-l);
+  --tint-info-soft-d: var(--region-card-info-soft-d);
 }
 :is( [data-tint="toned"], [data-region-tints~="sidebar"] [data-tint-region="sidebar"]:not([data-tint]), [data-region-tints~="sidebar"][data-tint-region="sidebar"]:not([data-tint]), [data-region-tints~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]), [data-region-tints~="titleBar"][data-tint-region="titleBar"]:not([data-tint]), [data-region-tints~="menu"] [data-tint-region="menu"]:not([data-tint]), [data-region-tints~="menu"][data-tint-region="menu"]:not([data-tint]), [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]), [data-region-tints~="toolbar"][data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]), [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]), [data-region-tints~="statusBar"][data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]), [data-region-tints~="card"] [data-tint-region="card"]:not([data-tint]), [data-region-tints~="card"][data-tint-region="card"]:not([data-tint]) ) {
+  --line-subtle: color-mix(in srgb, var(--color-ink) 10%, transparent);
   --glass-overlay-background: initial;
 }
 [data-scheme="light"] {

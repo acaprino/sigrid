@@ -233,7 +233,6 @@ export const MARGIN_THEME: ThemePreset = {
   // design-check-ignore-next-line color-value: default seed colour for the Margin theme
   color: '#b86a00',
   look: {
-    spot: null,
     harmony: 'monochromatic',
     sidebar: 'tenue',
     material: 'solid',
@@ -349,7 +348,6 @@ export const ASHFALL_THEME: ThemePreset = {
   // design-check-ignore-next-line color-value: default seed colour for the Ashfall theme
   color: '#3b6ef5',
   look: {
-    spot: null,
     harmony: 'monochromatic',
     sidebar: 'tenue',
     ground: 'neutral',
@@ -485,13 +483,15 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
       warnDevOnce(`extend:color:${overrides.color}`, `[sigrid] Invalid color "${overrides.color}" in extendTheme; expected #rrggbb. Keeping "${nextColor}".`)
     }
   }
-  const effectiveSpot = overrides.spot !== undefined ? overrides.spot : pal?.spot
   const effectiveHarmony = overrides.harmony ?? pal?.harmony
+  const harmonyChanged = effectiveHarmony !== undefined && effectiveHarmony !== source.look.harmony
   const effectiveSidebar = overrides.sidebar
   const effectiveGround = overrides.ground !== undefined ? overrides.ground : pal?.ground
   const colorChanged = nextColor !== source.color || Boolean(pal)
   const groundChanged = effectiveGround !== undefined
-  const { ownAccent: sourceOwnAccent, surfaces: sourceSurfaces, ...restSourceLook } = source.look
+  const { ownAccent: sourceOwnAccent, surfaces: sourceSurfaces, spot: sourceSpot, ...restSourceLook } = source.look
+  const inheritedSpot = harmonyChanged && sourceSpot === null ? undefined : sourceSpot
+  const effectiveSpot = overrides.spot !== undefined ? overrides.spot : (pal?.spot !== undefined ? pal.spot : inheritedSpot)
   const look: ThemeLook = {
     ...restSourceLook,
     // Drop preset-pinned accent overrides when the app swaps the brand seed, and pinned surface ladders when overriding ground/palette,
@@ -599,9 +599,18 @@ export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): T
       : input
   const def = resolvePreset(pick.theme)
   const pal = resolvePaletteOverride(pick.palette, 'themeSpec')
+  if (pick.color !== undefined && !isAccentColor(pick.color)) {
+    warnDevOnce(`spec:color:${String(pick.color)}`, `[sigrid] Invalid color "${String(pick.color)}" in themeSpec("${def.id}"); expected #rrggbb. Keeping default seed.`)
+  }
+  if (pick.spot !== undefined && pick.spot !== null && !isAccentColor(pick.spot)) {
+    warnDevOnce(`spec:spot:${String(pick.spot)}`, `[sigrid] Invalid spot "${String(pick.spot)}" in themeSpec("${def.id}"); expected #rrggbb or null. Keeping default spot.`)
+  }
   const color = isAccentColor(pick.color) ? pick.color.toLowerCase() : pal ? pal.color.toLowerCase() : def.color
   const ownColor = color === def.color && !pal
   const { ownAccent, surfaces: baseSurfaces, spot: defaultSpot, harmony: defaultHarmony, sidebar: defaultSidebar, ground: defaultGround, ...dials } = def.look
+  const harmony = pick.harmony ?? pal?.harmony ?? defaultHarmony
+  const harmonyChanged = harmony !== undefined && harmony !== defaultHarmony
+  const inheritedSpot = harmonyChanged && defaultSpot === null ? undefined : defaultSpot
   const spot =
     pick.spot === null
       ? null
@@ -609,8 +618,7 @@ export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): T
         ? pick.spot
         : pal?.spot !== undefined
           ? pal.spot
-          : defaultSpot
-  const harmony = pick.harmony ?? pal?.harmony ?? defaultHarmony
+          : inheritedSpot
   const sidebar = pick.sidebar ?? defaultSidebar
   const hasGroundOverride = pick.ground !== undefined || pal?.ground !== undefined
   const ground = pick.ground !== undefined ? pick.ground : (pal?.ground ?? defaultGround)
