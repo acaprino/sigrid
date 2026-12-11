@@ -125,7 +125,7 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
   await expect(page.getByText('Ashfall native surfaces')).toBeVisible()
 
   const app = page.getByRole('group', { name: 'Venti Workspace live preview' })
-  await app.getByRole('button', { name: 'Impostazioni' }).click()
+  await app.getByRole('button', { name: 'Opzioni' }).click()
   const name = app.getByRole('textbox', { name: 'Nome reparto' })
   await name.fill('Harbor Studio')
   await app.getByRole('button', { name: 'Avanti' }).click()
@@ -267,6 +267,8 @@ test.describe('phone flagship & R14 stability', () => {
     await stage.getByRole('button', { name: 'Search', exact: true }).tap()
     await stage.getByRole('checkbox', { name: 'Complete: Book the eye test' }).press('Space')
     await expect(shift).toHaveAttribute('data-shift', '0')
+    // The row that was completed goes; the focus goes on to the next one, not to the page.
+    await expect(stage.getByRole('checkbox', { name: 'Complete: Renew the gym for the year' })).toBeFocused()
     await page.getByRole('button', { name: 'Moves', exact: true }).tap()
     await stage.getByRole('button', { name: 'Search', exact: true }).tap()
     await expect(shift).not.toHaveAttribute('data-shift', '0')

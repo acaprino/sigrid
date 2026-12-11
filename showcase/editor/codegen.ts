@@ -623,7 +623,8 @@ window buttons, and \`src/app.css\` keeps the room of the clock and of the home 
 
 One layout serves a computer and a phone. Under 620px of width the frame is narrow: the sidebar becomes a drawer, and
 the regions set to «narrow only» (the tabs at the foot) take the place of the ones set to «wide only». With a finger
-every control is at least 44px tall. The toolkit does both; \`${id}\` only says which region is there when.
+a row and a text field are at least 44px tall, and every other control is drawn at least 36px with an area of 44px to
+press around it. The toolkit does both; \`${id}\` only says which region is there when.
 `
 }
 

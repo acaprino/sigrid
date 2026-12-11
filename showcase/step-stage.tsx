@@ -16,9 +16,6 @@ export type StepMeta = {
 }
 
 const HEIGHT_EASING = springEasing().linear
-// A solid button of the step's own demo: where there is one, the page's Next steps back to outline (R3).
-const DEMO_PRIMARY = '[data-slot="button"][data-variant="default"], [data-slot="toolbar-button"][data-variant="default"]'
-const shown = (el: Element) => typeof (el as HTMLElement).checkVisibility !== 'function' || (el as HTMLElement).checkVisibility()
 const revealDuration = () => moveMs('reveal')
 const noDuration = () => 0
 
@@ -152,20 +149,6 @@ export function StepStage({
     }
   }, [at, stepId, duration, measure, stopHeight])
 
-  // Whether the step's demo shows a solid button of its own: then the page's Next is outline, so one solid action is in
-  // sight (R3). Read again when the demo changes (a step, a fold opened, a variant switched).
-  const [demoPrimary, setDemoPrimary] = React.useState(false)
-  React.useLayoutEffect(() => {
-    const element = body.current
-    if (!element) return
-    const read = () => setDemoPrimary([...element.querySelectorAll(DEMO_PRIMARY)].some(shown))
-    read()
-    if (typeof MutationObserver === 'undefined') return
-    const observer = new MutationObserver(read)
-    observer.observe(element, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-variant', 'data-state', 'hidden', 'open'] })
-    return () => observer.disconnect()
-  }, [])
-
   React.useLayoutEffect(() => {
     const element = body.current
     if (!measure || !element || typeof ResizeObserver === 'undefined') return
@@ -229,7 +212,8 @@ export function StepStage({
                 <p className="max-w-prose text-sm leading-6 text-ink-soft sm:text-base">{step.lead}</p>
               </Column>
 
-              <div className="min-w-0">{children}</div>
+              {/* The step's own demo is a region of its own (R3): its solid action is counted there, apart from Next. */}
+              <div className="min-w-0" data-primary-region="">{children}</div>
 
               <StepExtras
                 takeaway={takeaway}
@@ -243,8 +227,10 @@ export function StepStage({
         </div>
       </div>
 
-      {/* Spatially stable (R14) foot navigation with ONE primary action (R3): on a phone Previous has the first row at
-          the start and Next the second at the end, on a wider frame one row; the same places at every step. */}
+      {/* Spatially stable (R14) foot navigation: on a phone Previous has the first row at the start and Next the second
+          at the end, on a wider frame one row; the same places at every step. Next is the one solid action of the
+          page at every step, so it keeps its weight from one step to the next (R14); a demo's own solid action is
+          counted in the demo's region (R3, docs/patterns.md «Single-step guided flows»). */}
       <nav aria-label={`${kicker} navigation`} className="grid grid-cols-1 gap-3 border-t border-line pt-5 @xl/showcase:flex @xl/showcase:items-center @xl/showcase:justify-between">
         {prev ? (
           <Button variant="ghost" edge="start" className="justify-self-start" animated={animated} onClick={() => onSelect(prev.id)}>
@@ -259,12 +245,12 @@ export function StepStage({
         )}
 
         {next ? (
-          <Button variant={demoPrimary ? 'outline' : 'default'} className="justify-self-end" animated={animated} onClick={() => onSelect(next.id)}>
+          <Button className="justify-self-end" animated={animated} onClick={() => onSelect(next.id)}>
             Next: {next.shortLabel}
             <Icon name="moveRight" className="rtl:rotate-180" />
           </Button>
         ) : (
-          <Button variant={demoPrimary ? 'outline' : 'default'} className="justify-self-end" animated={animated} onClick={() => (onFinish ? onFinish() : go('components'))}>
+          <Button className="justify-self-end" animated={animated} onClick={() => (onFinish ? onFinish() : go('components'))}>
             {finishLabel}
             <Icon name="moveRight" className="rtl:rotate-180" />
           </Button>

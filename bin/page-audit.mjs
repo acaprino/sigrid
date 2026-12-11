@@ -100,6 +100,11 @@ export function auditPage(options) {
     // The optical centre of a window over the page: a share of the height, not a step of the grid.
     'dialog-positioner': { spaces: true },
     'steady-label': { weights: [700] },
+    // Bold tabs (`ThemeDef.tabs: 'bold'`, `data-tabs="bold"` on the root; the owner's decision of 2026-11-24): the
+    // chosen view of a bar and the chosen item of a segment are marked by weight 700, an exception to R7 the theme
+    // asks for. The parts take 700 only under that attribute.
+    'toolbar-tab': { weights: [700] },
+    'toggle-group-item': { weights: [700] },
     // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
     'progress-ring': { sizes: [40] },
     metric: { sizes: [40] },

@@ -1276,7 +1276,14 @@ function formatClockAnchor(minutesFromNow: number): string {
 function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
   const [format, setFormat] = React.useState<'concrete' | 'raw'>('concrete')
   const [minutesLeft, setMinutesLeft] = React.useState(12)
+  // The end of the block, in minutes from the demo's now: fixed while the block runs (the time passes, the end does
+  // not), set again only when the person starts a new block.
+  const [endsAt, setEndsAt] = React.useState(12)
   const [running, setRunning] = React.useState(false)
+  const restart = () => {
+    setEndsAt(endsAt - minutesLeft + 15)
+    setMinutesLeft(15)
+  }
 
   React.useEffect(() => {
     if (!running || minutesLeft <= 0) return
@@ -1292,7 +1299,7 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
     return () => window.clearInterval(timer)
   }, [running, minutesLeft])
 
-  const endAnchor = formatClockAnchor(minutesLeft)
+  const endAnchor = formatClockAnchor(endsAt)
 
   return (
     <MockupWindow
@@ -1347,7 +1354,8 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
             <Column gap="xs">
               <Text variant="strong">
                 <span className="tabular-nums">
-                  {minutesLeft === 0 ? '15 min block complete' : `${minutesLeft} min left · ends at ${endAnchor}`}
+                  {/* The end comes first, so it stays in its place while the minutes before it count down. */}
+                  {minutesLeft === 0 ? `Block complete at ${endAnchor}` : `Ends at ${endAnchor} · ${minutesLeft} min left`}
                 </span>
               </Text>
               <Text variant="note">
@@ -1357,7 +1365,7 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
                 <Button
                   size="xs"
                   onClick={() => {
-                    if (minutesLeft === 0) setMinutesLeft(15)
+                    if (minutesLeft === 0) restart()
                     setRunning((prev) => !prev)
                   }}
                 >
@@ -1375,7 +1383,7 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
                 <Button
                   size="xs"
                   variant="ghost"
-                  onClick={() => { setRunning(false); setMinutesLeft(15) }}
+                  onClick={() => { setRunning(false); restart() }}
                 >
                   Reset
                 </Button>
@@ -1909,6 +1917,18 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
     target?.focus()
   }, [searching])
 
+  // Completing a task takes its row away, and its checkbox with the focus: the focus goes on to the next row's
+  // checkbox (the one before where it was the last), or to the way out of an empty list, never to the page.
+  const checks = React.useRef(new Map<string, HTMLInputElement>())
+  const showAll = React.useRef<HTMLButtonElement>(null)
+  const focusAfterDone = React.useRef<string | 'empty' | null>(null)
+  React.useEffect(() => {
+    const target = focusAfterDone.current
+    focusAfterDone.current = null
+    if (target === 'empty') showAll.current?.focus()
+    else if (target !== null) checks.current.get(target)?.focus()
+  }, [done])
+
   const words = query.trim().toLowerCase()
   const shown = FRAME_TASKS.filter((task) => !done.includes(task.id) && (place === 'All' || task.place === place) && (words === '' || task.title.toLowerCase().includes(words)))
   const toggleSearch = () => {
@@ -1958,6 +1978,12 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
     </Button>
   )
   const undo = () => setDone((ids) => ids.slice(0, -1))
+  const complete = (id: string) => {
+    const at = shown.findIndex((task) => task.id === id)
+    const next = shown[at + 1] ?? shown[at - 1]
+    focusAfterDone.current = next ? next.id : 'empty'
+    setDone((ids) => [...ids, id])
+  }
 
   return (
     <MockupWindow
@@ -2014,13 +2040,21 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
                     plain
                     title={task.title}
                     ledger={{ start: task.day === 'today' ? <Text tone="spot">{task.day}</Text> : task.day, text: task.place }}
-                    actions={<Checkbox aria-label={`Complete: ${task.title}`} checked={false} onCheckedChange={() => setDone((ids) => [...ids, task.id])} animated={animated} />}
+                    actions={
+                      <Checkbox
+                        ref={(node) => { if (node) checks.current.set(task.id, node); else checks.current.delete(task.id) }}
+                        aria-label={`Complete: ${task.title}`}
+                        checked={false}
+                        onCheckedChange={() => complete(task.id)}
+                        animated={animated}
+                      />
+                    }
                   />
                 ))}
               </ItemList>
             </Card>
           ) : (
-            <Empty title="Nothing here" description="No task matches the filter and the search." action={<Button variant="outline" onClick={reset}>Show all the tasks</Button>} />
+            <Empty title="Nothing here" description="No task matches the filter and the search." action={<Button ref={showAll} variant="outline" onClick={reset}>Show all the tasks</Button>} />
           )}
         </div>
         <p role="status" data-slot="still-frame-shift" data-shift={shift} className="text-xs leading-5 text-ink-mute">

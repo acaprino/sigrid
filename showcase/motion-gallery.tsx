@@ -177,7 +177,7 @@ export function MotionNavigation({ animated }: { animated: boolean }) {
     <Section
       id="motion-navigation"
       title="Moving around"
-      note="Each navigation keeps one direction: forward and a tab to the right come from the end, back and a tab to the left from the start (and the reverse where the page is written from the right). The panel of a tab is still by default, since it is changed from the keyboard many times a day: turn it on in Look, under Motion, each movement."
+      note="Each navigation keeps one direction: forward and a tab to the right come from the end, back and a tab to the left from the start (and the reverse where the page is written from the right). The panel of a tab is still by default, since it is changed from the keyboard many times a day: turn it on in Motion settings, under each movement."
     >
       <Row label="tabs">
         <TabsDemo animated={animated} />
