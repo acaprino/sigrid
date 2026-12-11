@@ -4848,6 +4848,33 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     animation-play-state: paused;
   }
 }
+/* A table that scrolls sideways fades out on each edge where it goes on (`data-shade-start`, `data-shade-end`, set by
+   `Table` as it scrolls). Not a movement: the fade is where the scroll is, with motion on or off, in every browser.
+   With the keyboard's focus on the box, a strip as wide as the inset focus ring stays whole along every edge, so the
+   ring is never faded with the columns. */
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]) {
+  --table-shade-start: 0px;
+  --table-shade-end: 0px;
+  --table-shade: linear-gradient(to right, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
+  mask-image: var(--table-shade);
+}
+[data-slot="table-container"][data-shade-start] {
+  --table-shade-start: 28px;
+}
+[data-slot="table-container"][data-shade-end] {
+  --table-shade-end: 28px;
+}
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]):dir(rtl) {
+  --table-shade: linear-gradient(to left, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
+}
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]):focus-visible {
+  mask-image:
+    var(--table-shade),
+    linear-gradient(to right, black 4px, transparent 4px),
+    linear-gradient(to left, black 4px, transparent 4px),
+    linear-gradient(to bottom, black 4px, transparent 4px),
+    linear-gradient(to top, black 4px, transparent 4px);
+}
 /* In a collapsed notice stack, the exposed edges follow the front card's height. */
 [data-toasts][data-toast-layers]::before,
 [data-toasts][data-toast-layers="2"]::after {
