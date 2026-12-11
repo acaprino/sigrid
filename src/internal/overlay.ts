@@ -142,12 +142,13 @@ function stopAfter(content: HTMLElement, trigger: HTMLElement): HTMLElement | nu
  * - Tab on its last Tab stop goes on to what follows the trigger on the page (never to the end of the document and
  *   round to «Skip to the content»); Shift+Tab on that element comes back to the overlay's last Tab stop;
  * - Shift+Tab on its first Tab stop goes back to the trigger.
- * Whether leaving it closes it is the overlay's pattern: the date card closes (a press or the focus outside dismiss it,
- * as a popover's), a non-modal dialog stays open beside the page. Esc, heard by the overlay itself, closes it and gives the
- * focus back to the trigger. Inside a modal window its focus trap, which heard the Tab first, decides instead.
+ * Whether leaving it closes it is the overlay's pattern, given by `leave`: the date card closes (`leave` closes it, also on
+ * a touch screen, where Zag does not hear the focus go outside), a non-modal dialog stays open beside the page (no `leave`).
+ * Esc, heard by the overlay itself, closes it and gives the focus back to the trigger. Inside a modal window its focus
+ * trap, which heard the Tab first, decides instead.
  * The listener is on the document, in the capture phase as Zag's, and leaves alone a Tab that was already handled.
  */
-export function proxyTabFocus(content: () => HTMLElement | null, trigger: () => HTMLElement | null): () => void {
+export function proxyTabFocus(content: () => HTMLElement | null, trigger: () => HTMLElement | null, leave?: () => void): () => void {
   const doc = content()?.ownerDocument ?? trigger()?.ownerDocument ?? (typeof document === 'undefined' ? null : document)
   if (!doc) return () => {}
   const onKeyDown = (event: KeyboardEvent) => {
@@ -162,26 +163,34 @@ export function proxyTabFocus(content: () => HTMLElement | null, trigger: () => 
     // Focus on the overlay itself (parked there while a view changes) counts as its edge when it has no stop to go to.
     const atBox = active === box || (stops.length === 0 && box.contains(active))
     let next: HTMLElement | null | undefined
+    let out = false
     if (event.shiftKey) {
       if (active === first || atBox) next = opener
       else if (last && active !== null && active === stopAfter(box, opener)) next = last
     } else if (active === opener) next = first
-    else if ((last && active === last) || (atBox && stops.length === 0)) next = stopAfter(box, opener)
+    else if ((last && active === last) || (atBox && stops.length === 0)) {
+      next = stopAfter(box, opener)
+      out = true
+    }
     if (!next) return
     event.preventDefault()
     next.focus()
+    if (out) leave?.()
   }
   doc.addEventListener('keydown', onKeyDown, true)
   return () => doc.removeEventListener('keydown', onKeyDown, true)
 }
 
-/** `proxyTabFocus` while `open`: the overlay's element and its trigger are read at each key, so both may mount later. */
-export function useProxyTabFocus(open: boolean, content: () => HTMLElement | null, trigger: () => HTMLElement | null): void {
-  const latest = useRef({ content, trigger })
-  latest.current = { content, trigger }
+/**
+ * `proxyTabFocus` while `open`: the overlay's element, its trigger and `leave` are read at each key, so all may come
+ * later.
+ */
+export function useProxyTabFocus(open: boolean, content: () => HTMLElement | null, trigger: () => HTMLElement | null, leave?: () => void): void {
+  const latest = useRef({ content, trigger, leave })
+  latest.current = { content, trigger, leave }
   useEffect(() => {
     if (!open) return
-    return proxyTabFocus(() => latest.current.content(), () => latest.current.trigger())
+    return proxyTabFocus(() => latest.current.content(), () => latest.current.trigger(), () => latest.current.leave?.())
   }, [open])
 }
 

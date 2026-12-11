@@ -162,7 +162,9 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
   const card = React.useRef<HTMLDivElement>(null)
   const content = useMergedRef(entered, card)
   const [open, setOpen] = React.useState(false)
-  useProxyTabFocus(open, () => card.current, () => button.current)
+  // Tab out of the card closes it, as a press outside does (on a touch screen Zag does not hear the focus leave).
+  const close = React.useRef<(() => void) | null>(null)
+  useProxyTabFocus(open, () => card.current, () => button.current, () => close.current?.())
   return (
     <DatePicker.Root
       ids={ids}
@@ -203,6 +205,7 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
       unmountOnExit
       className="min-w-0"
     >
+      <CardCloser into={close} />
       <DatePicker.Control ref={control} className={size === 'sm' ? 'inline-flex max-w-full min-w-0' : 'w-full min-w-0'}>
         <DatePicker.Trigger
           ref={button}
@@ -259,6 +262,16 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
       </PresentOverlayPortal>
     </DatePicker.Root>
   )
+}
+
+/** Hands the card's way to close to the field, which holds the picker's root and cannot read its context. */
+function CardCloser({ into }: { into: React.RefObject<(() => void) | null> }) {
+  const picker = useDatePickerContext()
+  React.useEffect(() => {
+    // Zag's `CLOSE` leaves the focus where it is: on what follows the field.
+    into.current = () => picker.setOpen(false)
+  })
+  return null
 }
 
 /**
