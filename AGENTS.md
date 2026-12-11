@@ -572,6 +572,36 @@ by a patch, or by a minor or major step when the pull request has the label `rel
 it in `package.json`, `package-lock.json` and the plugin manifests on `main`, tags `v<version>` and brings `main` back into `develop`. A
 published version is never replaced, and its tag is never moved. Never change the version or create a tag by hand.
 
+### Cross-page coherence and completeness
+
+Whenever you add, rename, change or remove a toolkit capability (a frame or top-bar form, navigation pattern, archetype,
+look dial, icon pack, sound pack, font or component), update every showcase page, composer, builder surface and guide
+that enumerates or demonstrates its siblings in the same change. Never update only `src/` and one demo page while
+leaving composers, galleries, the builder or docs showing an older subset.
+
+- **How to find every place before finishing:** grep `showcase/` and `docs/` for an existing sibling value (for example,
+  grep for `'unified'` or `'sheet'` when touching frame/top forms, `'rail'` when touching navigation, or an existing
+  archetype id when touching archetypes) and verify each hit is updated — including option lists, miniature previews,
+  live previews (e.g. mounting real `DocumentTabs` in `top="unified"`), and generated code snippets.
+- **Surfaces to keep in sync by area:**
+  - *Frames, top bars and navigation (`src/layout/app-shell.tsx`, `src/layout/ambient-shell.tsx`, `src/ambients.ts`):*
+    `showcase/frame-composer.tsx`, `showcase/demos/layouts.tsx`, `showcase/nav-patterns.tsx`,
+    `showcase/editor/model.ts`, `showcase/builder.tsx`, `showcase/editor/codegen.ts`, `docs/patterns.md`.
+  - *Look dials, themes, typography, motion and sound:*
+    `showcase/look-panel.tsx`, `showcase/look-state.ts`, `showcase/colors-generator.tsx`, `showcase/typography.tsx`,
+    `showcase/motion-gallery.tsx`, `showcase/sound-sets.tsx`, `showcase/editor/look.tsx`, `docs/reference.md`.
+  - *Archetypes (`src/archetypes.ts`):*
+    `showcase/catalog.ts`, `showcase/direction-page.tsx`, the flagship `showcase/*-demo.tsx`, `showcase/overview.tsx`,
+    `showcase/look-panel.tsx`, `AGENTS.md`, `docs/reference.md`.
+  - *Components, primitives, assemblies and icon packs:*
+    `showcase/catalog.ts`, `showcase/shell.tsx`, `showcase/demos/`, `showcase/previews/`, `showcase/editor/entries.ts`,
+    `showcase/editor/catalog.ts`, `showcase/icon-navigator.tsx`, and `npm run agents` (`agents/catalog.json`).
+- **Keep `src/` decoupled from `showcase/`:** do not enforce showcase parity through compile-time type coupling that
+  breaks `src/` when exploring or adding toolkit options, and do not add automated checks on Markdown documentation.
+  Enforce parity by auditing sibling references before finishing. When a composer or builder intentionally omits a
+  toolkit option, state why in a short comment beside its option list so the omission is explicit rather than silent
+  drift.
+
 ## Markdown documentation
 
 Do not add, run, or require automated checks of the repository's Markdown documentation, including its formatting, links, contents, and consistency with code. Review documentation changes by reading them. Test executable behavior, including Markdown input or output where the product supports it.
