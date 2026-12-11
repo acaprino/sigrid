@@ -82,7 +82,8 @@ export function auditPage(options) {
   //   small                  a mark as large as its datum (a tile of a treemap, an hour of a schedule)
   //   cuts                   the part cuts what it holds on purpose, and shows that it does
   //   beneath                a control laid under others on purpose, pressed where nothing lies on it (an hour of a
-  //                          schedule, under the events placed on it)
+  //                          schedule, under the events placed on it; an event of a schedule, under a later one that
+  //                          lies over its lower part while both titles stay in sight)
   //   mirrored               a text box whose own text is transparent over a mirror that draws it (a `PromptInput`
   //                          or a `LinesComposer` with marks): only its caret is drawn, so its text has no
   //                          contrast to measure
@@ -113,7 +114,7 @@ export function auditPage(options) {
     // A cell of a heatmap is as small as its datum, but one a person presses (a button, when the heatmap chooses a
     // day) is a control like any other, and is measured: so the cell is not one of these.
     'schedule-span-bar': { small: true },
-    'schedule-time-block-trigger': { small: true },
+    'schedule-time-block-trigger': { small: true, beneath: true },
     'schedule-hour-slot': { beneath: true },
     'prompt-input-body': { mirrored: true },
     'lines-composer-body': { mirrored: true },

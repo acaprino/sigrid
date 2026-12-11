@@ -27,14 +27,20 @@ export type TableProps = React.ComponentProps<"table"> & {
   containerRef?: React.Ref<HTMLDivElement> | undefined
   /** A hairline between the columns, as in a grid of figures a person compares across: every cell but the last of its row. */
   columnLines?: boolean | undefined
+  /**
+   * While the table scrolls sideways, its box fades out on the edge where it goes on (`data-scroll-shade="x"`), so a
+   * column cut by the edge reads as more to come. Default true; `false` for a table whose first column stays in place
+   * while the others scroll, which the fade at the start would cover.
+   */
+  shade?: boolean | undefined
 }
 
 const COLUMN_LINES = "[&_:is(td,th):not(:last-child)]:border-e [&_:is(td,th):not(:last-child)]:border-e-line"
 
 /**
  * Whether the box scrolls sideways, followed as its size or its content changes. A box that scrolls is a region with a
- * name that the keyboard reaches, so that the columns past its edge can be read without a pointer (WCAG 2.1.1); one
- * that fits is left out of the tab order.
+ * name that the keyboard reaches, so that the columns past its edge can be read without a pointer (WCAG 2.1.1), and
+ * fades on the edge where it goes on; one that fits is left out of the tab order.
  */
 function useScrollsSideways(box: React.RefObject<HTMLDivElement | null>) {
   const [scrolls, setScrolls] = React.useState(false)
@@ -51,7 +57,7 @@ function useScrollsSideways(box: React.RefObject<HTMLDivElement | null>) {
   return scrolls
 }
 
-function Table({ className, containerClassName, containerRef, columnLines = false, ...props }: TableProps) {
+function Table({ className, containerClassName, containerRef, columnLines = false, shade = true, ...props }: TableProps) {
   const words = useWords().table
   const box = React.useRef<HTMLDivElement | null>(null)
   const ref = useMergedRef(box, containerRef)
@@ -61,6 +67,7 @@ function Table({ className, containerClassName, containerRef, columnLines = fals
       ref={ref}
       data-slot="table-container"
       {...(scrolls ? { role: "region", tabIndex: 0, "aria-label": props["aria-label"] ?? words.region } : {})}
+      data-scroll-shade={scrolls && shade ? "x" : undefined}
       className={cn("relative w-full overflow-auto overscroll-contain", scrolls && FOCUS_RING_INSET, containerClassName)}
     >
       <table data-slot="table" data-column-lines={columnLines ? "" : undefined} className={cn("w-full border-collapse text-sm text-ink-soft", columnLines && COLUMN_LINES, className)} {...props} />

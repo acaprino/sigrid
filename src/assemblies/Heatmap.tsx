@@ -7,8 +7,9 @@
 // even steps of that tint's twelve-step scale (`heatmapColors`, steps 5, 7, 8 and 11 of `hueScale`) in the page's scheme
 // and the chart's tone.
 // Keyboard focus enters the grid once (roving `tabIndex`) and moves with the arrow keys (mirroring in RTL), Home, End,
-// PageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`; without it each day is a focusable
-// gridcell so keyboard users can still inspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,
+// PageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed` (with a finger, pressed on 24px
+// around its square, the days 8px apart); without it each day is a focusable gridcell so keyboard users can still
+// inspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,
 // no border: R4) anchored cleanly inside the figure (dismissible with Escape), and a quiet line beside the Less-to-More
 // legend keeps the selected day visible (or the active day when `showTooltip` is false) without shifting layout.
 // With motion on, cell fills ease on colour changes (`colour`) and the tooltip enters smoothly (`tooltip`), never at first paint.
@@ -533,7 +534,9 @@ export function Heatmap({
               if (!event.currentTarget.contains(event.relatedTarget)) setTip(null)
             }}
           >
-            <table role="grid" aria-label={ariaLabel} className="w-max border-separate border-spacing-0.5 text-2xs">
+            {/* With a finger, days that are pressed lie 8px apart, so each is pressed on 24px around it (below) and no
+                day takes the press meant for the next; the squares keep their size. */}
+            <table role="grid" aria-label={ariaLabel} className={cn('w-max border-separate border-spacing-0.5 text-2xs', onSelect && 'pointer-coarse:border-spacing-2')}>
               {showMonths ? (
                 <thead>
                   <tr role="row">
@@ -605,7 +608,7 @@ export function Heatmap({
                               tabIndex={isRoving ? 0 : -1}
                               aria-label={cellText}
                               aria-pressed={isSelected}
-                              className={cn('block size-3 pointer-coarse:size-4', CELL_BASE)}
+                              className={cn("relative block size-3 pointer-coarse:size-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']", CELL_BASE)}
                               onClick={() => onSelect(cell.date)}
                               {...sharedHandlers}
                             />

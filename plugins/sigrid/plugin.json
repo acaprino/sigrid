@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sigrid",
   "displayName": "Sigrid UI",
-  "version": "0.0.32",
+  "version": "0.0.33",
   "description": "Start, build, theme and review React apps with the @acaprino/sigrid UI system.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

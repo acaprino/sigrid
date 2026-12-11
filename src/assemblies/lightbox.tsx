@@ -80,7 +80,9 @@ function Lightbox({ open, onOpenChange, title, images, index, onIndexChange, ori
           event.preventDefault()
         }}
       >
-        <DialogTitle ref={heading} tabIndex={-1} className="pe-8">{title}</DialogTitle>
+        {/* The title takes the focus when the viewer opens, so the name is read first: a place to start, not a control,
+            drawn without a ring (as the title of `NavPages`). */}
+        <DialogTitle ref={heading} tabIndex={-1} className="pe-8 outline-none">{title}</DialogTitle>
         {media.image ? (
           <figure data-slot="lightbox-figure" className="flex min-h-0 flex-1 flex-col gap-2">
             {/* The picture whole, on the quiet ground of what is looked at (as the pages of a file). */}

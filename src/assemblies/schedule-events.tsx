@@ -313,7 +313,7 @@ export function ScheduleSpanBar({
       ) : (
         <Dot color={color} tone={tone} />
       )}
-      <span className={cn('min-w-0', !meta && 'flex-1', 'truncate font-medium', done && 'line-through text-ink-mute', hideWhenNarrow)}>
+      <span data-slot="schedule-span-bar-title" className={cn('min-w-0', !meta && 'flex-1', 'truncate font-medium', done && 'line-through text-ink-mute', hideWhenNarrow)}>
         {title}
       </span>
       {meta ? (
@@ -379,7 +379,10 @@ export type ScheduleTimeBlockProps = {
   className?: string | undefined
 }
 
-/** Positioned timed event card inside a Week or Day hourly grid column. */
+/**
+ * Positioned timed event card inside a Week or Day hourly grid column. Narrower than 8rem it shows its title alone at
+ * its top, the time and the detail kept for screen readers.
+ */
 export function ScheduleTimeBlock({
   title,
   timeRange,
@@ -403,13 +406,17 @@ export function ScheduleTimeBlock({
 }: ScheduleTimeBlockProps) {
   const showResize = Boolean(onResizeStart || onResizeStep)
   const layout: 1 | 2 | 3 = compact ? 1 : (lines ?? 3)
+  // A block narrower than 8rem (a share of a day column) shows its title alone, at the top: the time and the detail
+  // go first (still said to a screen reader), so the title has the whole line, and a block laid over the lower part
+  // of this one hides no text of it.
+  const secondary = '@max-[8rem]/time-block:sr-only'
   return (
     <div
       data-slot="schedule-time-block"
       data-selected={selected || undefined}
       data-compact={layout === 1 || undefined}
       data-lines={layout}
-      className={cn('relative flex h-full w-full flex-col overflow-hidden rounded-md', className)}
+      className={cn('@container/time-block relative flex h-full w-full flex-col overflow-hidden rounded-md', className)}
     >
       <button
         type="button"
@@ -423,7 +430,7 @@ export function ScheduleTimeBlock({
         onClick={onClick}
         className={cn(
           'flex h-full w-full min-w-0 touch-manipulation select-none flex-col items-stretch overflow-hidden rounded-md text-start',
-          layout === 1 ? 'justify-center px-2 py-0' : layout === 2 ? 'justify-center gap-0.5 px-2 py-0.5' : 'gap-0.5 px-2 py-1.5',
+          layout === 1 ? 'justify-center px-2 py-0' : layout === 2 ? 'justify-center gap-0.5 px-2 py-0.5 @max-[8rem]/time-block:justify-start' : 'gap-0.5 px-2 py-1.5',
           selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
           FOCUS_RING_INSET,
         )}
@@ -432,7 +439,8 @@ export function ScheduleTimeBlock({
           <span className="flex min-w-0 shrink-0 items-center gap-1.5 text-2xs leading-4">
             <Dot color={color} tone={tone} />
             <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
-            <span className={cn('ms-auto shrink-0 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+            {/* Beside the title on its one line, the start time goes under 10rem: the block's place already says it. */}
+            <span className={cn('ms-auto shrink-0 tabular-nums @max-[10rem]/time-block:sr-only', selected ? 'text-selected-ink' : 'text-ink-mute')}>
               {startTime ?? timeRange}
             </span>
           </span>
@@ -442,7 +450,7 @@ export function ScheduleTimeBlock({
               <Dot color={color} tone={tone} />
               <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
             </span>
-            <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+            <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
               {meta ? <>{timeRange} · {meta}</> : timeRange}
             </span>
           </>
@@ -452,11 +460,11 @@ export function ScheduleTimeBlock({
               <Dot color={color} tone={tone} />
               <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
             </span>
-            <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+            <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
               {timeRange}
             </span>
             {meta ? (
-              <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4', selected ? 'text-selected-ink' : 'text-ink-mute')}>
+              <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
                 {meta}
               </span>
             ) : null}
@@ -539,6 +547,7 @@ export function makeScheduleFormatters(locale: string | undefined) {
   const monthDay = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
   const rangeFmt = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric' })
   const fullDay = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+  const shortDay = new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
   const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: 'short' })
   const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: 'long' })
   const weekdayNarrow = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
@@ -561,9 +570,11 @@ export function makeScheduleFormatters(locale: string | undefined) {
     weekStart: WeekDay,
     agendaDays: number,
     timelineDays?: number | undefined,
+    /** A narrow frame: the day of Day view in short words, so it fits beside the header's buttons. */
+    compact = false,
   ): string => {
     if (view === 'month' || (view === 'timeline' && timelineDays === undefined)) return monthYear.format(dateToLocalDate(anchor))
-    if (view === 'day') return fullDay.format(dateToLocalDate(anchor))
+    if (view === 'day') return (compact ? shortDay : fullDay).format(dateToLocalDate(anchor))
     const dates = view === 'week'
       ? weekDays(anchor, weekStart)
       : view === 'timeline'

@@ -22,16 +22,23 @@ test('all schedule views and the new event action are reachable on a narrow phon
   await expect(header.getByRole('button', { name: 'New event' })).toBeVisible()
   await expect.poll(() => clippedButtons(header)).toEqual([])
 
-  const agenda = header.getByRole('button', { name: 'Agenda' })
-  await agenda.tap()
-  await expect(agenda).toHaveAttribute('aria-pressed', 'true')
+  // Narrow, the five views are a menu on the row of the action, and the hours keep their room under the header.
+  const views = header.getByRole('combobox', { name: 'Calendar view' })
+  const chooseView = async (name: string) => {
+    await views.tap()
+    await page.getByRole('option', { name }).tap()
+    await expect(views).toHaveText(name)
+  }
+  const viewBox = (await views.boundingBox())!
+  const actionBox = (await header.getByRole('button', { name: 'New event' }).boundingBox())!
+  expect(Math.abs(viewBox.y + viewBox.height / 2 - (actionBox.y + actionBox.height / 2))).toBeLessThan(2)
+  expect((await schedule.locator('[data-slot="schedule-time-scroll"]').boundingBox())!.height).toBeGreaterThanOrEqual(160)
+  await chooseView('Agenda')
   await header.getByRole('button', { name: 'New event' }).tap()
   await expect(schedule.getByRole('button', { name: /New event 1/ })).toBeVisible()
 
   // Timeline: a row for each team, the row of events that name none, and today in sight after the row names.
-  const timeline = header.getByRole('button', { name: 'Timeline' })
-  await timeline.tap()
-  await expect(timeline).toHaveAttribute('aria-pressed', 'true')
+  await chooseView('Timeline')
   await expect.poll(() => clippedButtons(header)).toEqual([])
   const grid = schedule.getByRole('grid', { name: 'December 2026' })
   await expect(grid.getByRole('rowheader')).toHaveText(['Product', 'Design', 'Engineering', 'Unassigned'])
