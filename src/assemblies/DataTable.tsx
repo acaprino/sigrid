@@ -54,6 +54,9 @@
 //   record is the table laid out by its content again. `hiddenColumns` takes columns out of sight (the rows are still
 //   sorted by one of them, if they were), and `DataTableColumnsMenu` is the menu of checks an app puts in its own bar.
 //   `pinFirst` keeps the first column, and the checks before it, in sight while the table scrolls sideways.
+// - A table laid out by its content keeps its first column (the names) on one line, so every row is one row tall: a
+//   box too narrow for it scrolls sideways, as a region the keyboard reaches, faded on the edge where it goes on. A
+//   first column that grows (`grow`, its text cut there) or says its least width (`minWidth`) is left to wrap.
 // An app that needs more of a table (filters, columns the person moves, cells that are edited) drives TanStack Table
 // itself and draws it with `Table`, `TableRow` and `TableCell`: this component is the common case, not a wall around
 // the library.
@@ -736,7 +739,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
               // A table laid out by its columns gives each its width: a cell cuts what does not fit on one line.
               grow={layout ? false : column.grow}
               style={tree && at === 0 ? ({ '--depth': level } as React.CSSProperties) : undefined}
-              className={cn(layout && 'truncate', tree && at === 0 && INDENT, column.className, pinFirst && at === 0 && cn(PINNED, PINNED_FOCUS, EDGE_CELL, RING, selection ? 'start-10.5' : cn('start-0', RING_START), shown.length === 1 && !filler && RING_END))}
+              className={cn(layout && 'truncate', !layout && at === 0 && !column.grow && column.minWidth === undefined && 'whitespace-nowrap', tree && at === 0 && INDENT, column.className, pinFirst && at === 0 && cn(PINNED, PINNED_FOCUS, EDGE_CELL, RING, selection ? 'start-10.5' : cn('start-0', RING_START), shown.length === 1 && !filler && RING_END))}
             >
               {tree && at === 0 ? (
                 <div className="flex min-w-0 items-center gap-1">
@@ -772,6 +775,8 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
     <Table
       containerRef={boxRef}
       columnLines={columnLines}
+      // A first column that stays in place is not faded at the start while the others scroll under it.
+      shade={!pinFirst}
       // The box keeps a row it scrolls to (focus, a key) clear of the headings that stay in sight, and of a group's.
       containerClassName={cn(groups ? 'scroll-pt-[calc(var(--row-height)*2)]' : 'scroll-pt-(--row-height)', GROUND[surface], fill && 'h-full min-h-0', className)}
       role={tree ? 'treegrid' : undefined}
@@ -829,7 +834,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
                     aria-label={words.table.sortBy(columnName(column))}
                     onClick={() => setSort(nextSort(sorted, column.id))}
                     className={cn(
-                      '-mx-1 inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-2xs font-medium pointer-coarse:min-h-11 hover:text-ink active:bg-ink/6 active:text-ink',
+                      '-mx-1 inline-flex min-h-6 items-center gap-1 rounded-md px-1 py-0.5 text-2xs font-medium pointer-coarse:min-h-11 hover:text-ink active:bg-ink/6 active:text-ink',
                       direction !== 'none' && 'text-ink',
                       column.align === 'end' && 'flex-row-reverse',
                       // Cut at the width of the heading, with the 4px the button stands out of it at each side.
