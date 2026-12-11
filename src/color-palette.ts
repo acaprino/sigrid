@@ -3,6 +3,7 @@
 // derives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,
 // and all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,
 // `vivid`) while holding WCAG/APCA contrast.
+import { warnDevOnce } from './internal/dev-warn'
 import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, isSidebarKind, isThemeCharts, isThemeChrome, isThemeElevation, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, type ColorHarmony, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
 import { fit, fromHex, harmonyColors, isAccentColor, spotFor, toHex } from './theme-engine'
 
@@ -162,12 +163,22 @@ export function groundSurfacesFor(
  * tinted ground / surface ladder), with optional wheel harmony, spot, sidebar style and look dials.
  */
 export function colorPalette(pick: ColorPalettePick): ThemeDef {
-  const safeColor = isAccentColor(pick.color) ? pick.color.toLowerCase() : toHex({ L: 0.5, C: 0, h: GRAY_HUE })
+  const validColor = isAccentColor(pick.color)
+  if (!validColor) {
+    warnDevOnce(`palette:color:${String(pick.color)}`, `[sigrid] Invalid color "${String(pick.color)}" in colorPalette("${pick.id}"); expected #rrggbb. Falling back to neutral gray.`)
+  }
+  const safeColor = validColor ? pick.color.toLowerCase() : toHex({ L: 0.5, C: 0, h: GRAY_HUE })
   const p = fromHex(safeColor)
   // Never exactly zero: zero chroma would be a theme whose accent is the ink itself.
   const chroma = Math.max(p.C, 0.001)
+  if (pick.harmony !== undefined && !isColorHarmony(pick.harmony)) {
+    warnDevOnce(`palette:harmony:${String(pick.harmony)}`, `[sigrid] Unknown harmony "${String(pick.harmony)}" in colorPalette("${pick.id}"); falling back to "${DEFAULT_COLOR_HARMONY}".`)
+  }
   const harmony: ColorHarmony = isColorHarmony(pick.harmony) ? pick.harmony : pick.spot === null ? 'monochromatic' : DEFAULT_COLOR_HARMONY
   const customSpot = isAccentColor(pick.spot) ? pick.spot.toLowerCase() : undefined
+  if (pick.sidebar !== undefined && !isSidebarKind(pick.sidebar)) {
+    warnDevOnce(`palette:sidebar:${String(pick.sidebar)}`, `[sigrid] Unknown sidebar "${String(pick.sidebar)}" in colorPalette("${pick.id}"); falling back to "tenue".`)
+  }
   const sidebar: SidebarKind = isSidebarKind(pick.sidebar) ? pick.sidebar : 'tenue'
   // The accent of each scheme: the colour as given in light, calmed ~20% in dark so saturated daylight brands do not
   // vibrate on dark surfaces (the engine still guarantees contrast and APCA 65), or its hue where each scheme reads best.
@@ -211,4 +222,184 @@ export function colorPalette(pick: ColorPalettePick): ThemeDef {
     ...(customSpot ? { spot: customSpot } : pick.spot === null ? { spot: 'none' } : {}),
     surfaces,
   }
+}
+
+/** Built-in global Sigrid colour palette ids, usable standalone on Base or as a palette override on any `ThemePreset`. */
+export const PALETTE_PRESET_IDS = [
+  'sigrid-teal',
+  'matcha-moss',
+  'redline',
+  'fusion',
+  'orchid',
+  'wine-ash',
+  'royal-black',
+  'cosmic-latte',
+  'laser-lemon',
+  'tokyo-indigo',
+  'royal-blue',
+] as const
+export type PalettePresetId = (typeof PALETTE_PRESET_IDS)[number]
+export type PalettePresetGroup = 'calm' | 'signature' | 'editorial'
+
+/** One curated global OKLCH colour palette recipe exported by `@acaprino/sigrid`. */
+export interface PalettePreset {
+  readonly id: PalettePresetId
+  readonly label: string
+  readonly group: PalettePresetGroup
+  /** Descriptive subtitle naming the curated colour pair (e.g. "Cosmic Latte + Espresso"). */
+  readonly pair: string
+  /** Primary seed colour (`#rrggbb`). */
+  readonly color: string
+  readonly harmony: ColorHarmony
+  readonly spot?: string | null | undefined
+  readonly ground?: string | undefined
+  /** Optional named companion colour shown in palette swatch strips. */
+  readonly companion?: { readonly label: string; readonly hex: string } | undefined
+}
+
+/** Global curated OKLCH colour palettes usable standalone (`paletteDef`) or over any `ThemePreset` (`extendTheme(id, { palette })`). */
+export const PALETTE_PRESETS: readonly PalettePreset[] = [
+  {
+    id: 'sigrid-teal',
+    label: 'Sigrid Teal',
+    group: 'calm',
+    pair: 'Pure neutral + Sigrid Teal',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#00857a',
+    harmony: DEFAULT_COLOR_HARMONY,
+  },
+  {
+    id: 'matcha-moss',
+    label: 'Matcha Moss',
+    group: 'calm',
+    pair: 'Soft Sage + Matcha Moss',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#3b7a57',
+    // design-check-ignore-next-line color-value: curated global palette ground
+    ground: '#eef5f0',
+    harmony: 'analogous',
+    // design-check-ignore-next-line color-value: curated global palette companion
+    companion: { label: 'Soft Sage', hex: '#eef5f0' },
+  },
+  {
+    id: 'redline',
+    label: 'Redline',
+    group: 'editorial',
+    pair: 'Crimson + Cyan complementary',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#e61e32',
+    harmony: 'complementary',
+  },
+  {
+    id: 'fusion',
+    label: 'Fusion',
+    group: 'editorial',
+    pair: 'Ice Blue tetradic',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#d7efff',
+    harmony: 'tetradic',
+  },
+  {
+    id: 'orchid',
+    label: 'Orchid',
+    group: 'editorial',
+    pair: 'Soft Orchid analogous',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#e5bddf',
+    harmony: 'analogous',
+  },
+  {
+    id: 'wine-ash',
+    label: 'Wine Ash',
+    group: 'editorial',
+    pair: 'Wine Ash + Turquoise',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#99e1d9',
+    // design-check-ignore-next-line color-value: curated global palette ground
+    ground: '#32292f',
+    harmony: 'complementary',
+    // design-check-ignore-next-line color-value: curated global palette companion
+    companion: { label: 'Wine Ash', hex: '#32292f' },
+  },
+  {
+    id: 'royal-black',
+    label: 'Royal Black',
+    group: 'editorial',
+    pair: 'Royal Black Monochrome',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#121212',
+    harmony: 'monochromatic',
+  },
+  {
+    id: 'cosmic-latte',
+    label: 'Cosmic Latte',
+    group: 'signature',
+    pair: 'Cosmic Latte + Espresso',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#9a6532',
+    // design-check-ignore-next-line color-value: curated global palette ground
+    ground: '#fff8e7',
+    harmony: 'analogous',
+    // design-check-ignore-next-line color-value: curated global palette companion
+    companion: { label: 'Cosmic Latte', hex: '#fff8e7' },
+  },
+  {
+    id: 'laser-lemon',
+    label: 'Laser Lemon',
+    group: 'signature',
+    pair: 'Laser Lemon + Violet complementary',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#f5e81d',
+    harmony: 'complementary',
+  },
+  {
+    id: 'tokyo-indigo',
+    label: 'Tokyo Indigo',
+    group: 'signature',
+    pair: 'Tokyo Indigo + Amber complementary',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#4338ca',
+    harmony: 'complementary',
+  },
+  {
+    id: 'royal-blue',
+    label: 'Royal Blue',
+    group: 'signature',
+    pair: 'Royal Blue Monochrome',
+    // design-check-ignore-next-line color-value: curated global palette seed
+    color: '#2563eb',
+    harmony: 'monochromatic',
+  },
+]
+
+/** True when `value` is one of Sigrid's built-in global colour palette preset ids. */
+export function isPalettePresetId(value: unknown): value is PalettePresetId {
+  return (PALETTE_PRESET_IDS as readonly unknown[]).includes(value)
+}
+
+/** Looks up a built-in global `PalettePreset` by id; an unknown id warns once in dev and falls back to `'sigrid-teal'`. */
+export function palettePresetById(id: PalettePresetId): PalettePreset {
+  const found = PALETTE_PRESETS.find((preset) => preset.id === id)
+  if (!found) {
+    warnDevOnce(`palette-preset:id:${String(id)}`, `[sigrid] Unknown palette preset "${String(id)}" in palettePresetById(); falling back to "sigrid-teal".`)
+    return PALETTE_PRESETS[0]!
+  }
+  return found
+}
+
+/** Compiles a global `PalettePreset` (by id or object) into a contrast-verified OKLCH `ThemeDef`. */
+export function paletteDef(
+  preset: PalettePresetId | PalettePreset,
+  overrides: Partial<Omit<ColorPalettePick, 'id' | 'label' | 'color'>> & { id?: string; label?: string; color?: string } = {},
+): ThemeDef {
+  const resolved = typeof preset === 'string' ? palettePresetById(preset) : preset
+  return colorPalette({
+    id: overrides.id ?? resolved.id,
+    label: overrides.label ?? resolved.label,
+    color: overrides.color ?? resolved.color,
+    harmony: overrides.harmony ?? resolved.harmony,
+    ...(overrides.spot !== undefined ? { spot: overrides.spot } : resolved.spot !== undefined ? { spot: resolved.spot } : {}),
+    ...(overrides.ground !== undefined ? { ground: overrides.ground } : resolved.ground !== undefined ? { ground: resolved.ground } : {}),
+    ...overrides,
+  })
 }

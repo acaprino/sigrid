@@ -1,8 +1,10 @@
-// Structural application frames (`FrameDef`) and official icon pack identifiers shared by Sigrid's themes and `ThemeShell`.
-// A theme carries a preferred `FrameDef`; any app may override individual fields or pass a `FrameDef` directly.
+// Structural application frames (`FrameDef`, `FRAME_PRESETS`) and official icon pack identifiers shared by
+// `FrameShell` (`ThemeShell`) and Sigrid's themes. Layout (`FrameDef`) and visual style (`ThemePreset`) are orthogonal:
+// an app may pick any named `FrameId` preset, pass a custom `FrameDef`, or compose `AppShell` directly.
+import { warnDevOnce } from './internal/dev-warn'
 
-/** Named structural frame patterns for `ThemeShell`. */
-export const FRAME_IDS = ['hud', 'workstation', 'workspace', 'feed', 'focus', 'reading', 'scoreboard'] as const
+/** Named structural frame patterns for `FrameShell` / `ThemeShell`. */
+export const FRAME_IDS = ['workspace', 'suite', 'workstation', 'hud', 'feed', 'focus', 'reading', 'scoreboard'] as const
 export type FrameId = (typeof FRAME_IDS)[number]
 
 /** True when `value` is one of Sigrid's named frame ids. */
@@ -61,3 +63,110 @@ export interface FrameDef {
 
 /** Official Sigrid icon pack id paired with a theme (kept as data so core imports no optional packs). */
 export type IconPackId = 'dreamdiver' | 'neotokyo' | 'xiox' | 'lucide' | 'tabler' | 'phosphor' | 'hugeicons' | 'remix'
+
+/**
+ * Built-in structural frame presets (`FRAME_PRESETS`). Layout topology is orthogonal to visual `ThemePreset`: any app
+ * can render any `FrameId` under Base or any of the five themes via `<FrameShell frame="workspace" ...>` (or compose
+ * `<AppShell>` directly without a frame preset).
+ */
+export const FRAME_PRESETS: readonly FrameDef[] = [
+  {
+    id: 'workspace',
+    shell: 'line',
+    top: 'menu',
+    nav: 'sidebar',
+    statusBar: false,
+    ground: 'paper',
+    measure: 'full',
+    bar: 'regular',
+    searchBar: 'inset',
+  },
+  {
+    id: 'suite',
+    shell: 'sheet',
+    top: 'bar',
+    nav: 'tabs',
+    statusBar: true,
+    ground: 'paper',
+    measure: 'full',
+    secondaryDock: 'sidebar',
+    tabSeparator: false,
+    tabIcons: false,
+  },
+  {
+    id: 'workstation',
+    shell: 'sheet',
+    top: 'menu',
+    nav: 'tabs',
+    statusBar: true,
+    ground: 'paper',
+    measure: 'full',
+    bar: 'low',
+    window: 'soft',
+    foot: 'both',
+  },
+  {
+    id: 'hud',
+    shell: 'line',
+    top: 'bar',
+    nav: 'rail',
+    statusBar: true,
+    ground: 'paper',
+    measure: 'full',
+    bar: 'low',
+    window: 'square',
+    foot: 'both',
+  },
+  {
+    id: 'feed',
+    shell: 'line',
+    top: 'none',
+    nav: 'sidebar',
+    statusBar: false,
+    ground: 'paper',
+    measure: 'full',
+  },
+  {
+    id: 'focus',
+    shell: 'line',
+    top: 'bar',
+    nav: 'drawer',
+    statusBar: false,
+    ground: 'paper',
+    measure: 'page',
+  },
+  {
+    id: 'reading',
+    shell: 'line',
+    top: 'bar',
+    nav: 'sidebar',
+    statusBar: false,
+    ground: 'paper',
+    measure: 'prose',
+  },
+  {
+    id: 'scoreboard',
+    shell: 'line',
+    top: 'bar',
+    nav: 'keys',
+    statusBar: true,
+    ground: 'quiet',
+    measure: 'full',
+  },
+]
+
+/** Looks up a built-in structural `FrameDef` by id; an unknown id warns once in dev and falls back to `'workspace'`. */
+export function frameById(id: FrameId): FrameDef {
+  const found = FRAME_PRESETS.find((preset) => preset.id === id)
+  if (!found) {
+    warnDevOnce(`frame:id:${String(id)}`, `[sigrid] Unknown frame id "${String(id)}" in frameById(); falling back to "workspace".`)
+    return FRAME_PRESETS[0]!
+  }
+  return found
+}
+
+/** Derives a customized `FrameDef` from a built-in `FrameId` or existing `FrameDef`. */
+export function extendFrame(base: FrameId | FrameDef, overrides: Partial<FrameDef>): FrameDef {
+  const source = typeof base === 'string' ? frameById(base) : base
+  return { ...source, ...overrides }
+}

@@ -7,13 +7,15 @@
 // Park's outline border is lighter.
 // Behaviour: Ark UI's Select (`@ark-ui/react/select`: Root, Control, Trigger, Indicator, Positioner, Content,
 // ItemGroup, ItemGroupLabel, Item, ItemText, ItemIndicator) for keyboard (arrows, type-ahead, Enter, Esc), ARIA roles
-// and portaled positioning. The list uses the shared Motion entrance from the trigger.
+// and portaled positioning. The list uses the shared Motion entrance from the trigger. Tab in the open list does what
+// it does in a WAI-ARIA select-only combobox: it takes the highlighted option, closes the list and goes on to the
+// next stop after the button (Shift+Tab, to the one before it).
 // States from Park's recipe (the owner's decision of 2026-11-20): `disabled` is the toolkit's disabled look (half
 // opacity, no pointer, out of the Tab order), `invalid` sets `aria-invalid` and turns the 3:1 control border into the
 // destructive colour, also while the list is open (Park's `_invalid`).
 // A value that is not among the options leaves the button empty (like `<option hidden>`) and cannot be chosen.
 import * as React from "react"
-import { Select as SelectPrimitive, createListCollection } from "@ark-ui/react/select"
+import { Select as SelectPrimitive, createListCollection, type UseSelectContext } from "@ark-ui/react/select"
 import { ChevronDown } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
@@ -92,6 +94,20 @@ const CARD_GRID_ONE = "grid grid-cols-1 gap-1.5"
 const CARD_GRID_TWO = "grid grid-cols-1 @xs:grid-cols-2 gap-1.5"
 
 const POSITIONING = { placement: "bottom-start", gutter: 4, overflowPadding: 8 } as const
+
+/**
+ * Tab in the open list (a WAI-ARIA select-only combobox): the highlighted option is chosen and the focus goes back to
+ * the button, from where the key goes on as Tab does, to the next stop (or the one before, with Shift). Zag keeps Tab
+ * inside the list, so the key is not passed on to it. The focus leaving for the next stop closes the list (Zag's
+ * focus outside), which leaves the focus there.
+ */
+function tabOut(event: React.KeyboardEvent<HTMLDivElement>, api: UseSelectContext<unknown>, trigger: HTMLButtonElement | null) {
+  if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing || !trigger) return
+  const highlighted = api.highlightedValue
+  if (highlighted !== null && !api.value.includes(highlighted)) api.setValue([highlighted])
+  event.stopPropagation()
+  trigger.focus({ preventScroll: true })
+}
 
 function OptionItem<O extends SelectOption>({
   o,
@@ -255,7 +271,8 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
         >
           <span className="flex min-w-0 items-center gap-2">
             {renderMark && selectedOption ? renderMark(selectedOption) : null}
-            <span data-slot="select-value" style={selectedOption?.style} className="truncate">
+            {/* Nothing chosen: the placeholder in the muted ink of a field's placeholder, so it is not read as a value. */}
+            <span data-slot="select-value" style={selectedOption?.style} className={cn("truncate", !selectedOption && "text-muted-foreground")}>
               {label}
             </span>
           </span>
@@ -269,51 +286,56 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
       </SelectPrimitive.Control>
       <PresentOverlayPortal>
         <SelectPrimitive.Positioner data-slot="select-positioner" className={cn("outline-none", PHONE_SHEET_POSITIONER)}>
-          <SelectPrimitive.Content
-            ref={mergedContentRef}
-            data-slot="select-content"
-            data-picker-surface=""
-            data-layout={renderPreview ? "cards" : undefined}
-            aria-label={aria["aria-label"]}
-            className={cn(
-              LIST_CARD,
-              renderPreview
-                ? "@container overflow-x-hidden max-h-[min(--spacing(96),var(--available-height,--spacing(96)))] p-2 w-[min(var(--available-width,26rem),26rem)] max-w-[min(var(--available-width,100%),30rem)]"
-                : "min-w-[min(var(--available-width,100%),max(var(--reference-width,0px),10rem))]",
-              PHONE_SHEET_SURFACE,
-              "max-md:pointer-coarse:p-2",
-            )}
-          >
-            {renderPreview ? (
-              options.length ? (
-                <div className={options.length === 1 ? CARD_GRID_ONE : CARD_GRID_TWO}>
-                  {options.map((o) => (
-                    <OptionItem key={o.value} o={o} renderMark={renderMark} renderPreview={renderPreview} />
-                  ))}
-                </div>
-              ) : null
-            ) : (
-              options.map((o) => <OptionItem key={o.value} o={o} renderMark={renderMark} />)
-            )}
-            {groups?.map((g) =>
-              g.options.length ? (
-                <SelectPrimitive.ItemGroup key={g.label} data-slot="select-group" className={renderPreview ? "mt-2 first:mt-0" : "mt-1 first:mt-0"}>
-                  <SelectPrimitive.ItemGroupLabel data-slot="select-group-label" className={cn("flex h-(--row-height) items-center px-2 text-ink-mute", GROUP_LABEL)}>
-                    {g.label}
-                  </SelectPrimitive.ItemGroupLabel>
-                  {renderPreview ? (
-                    <div className={g.options.length === 1 ? CARD_GRID_ONE : CARD_GRID_TWO}>
-                      {g.options.map((o) => (
+          <SelectPrimitive.Context>
+            {(api) => (
+              <SelectPrimitive.Content
+                ref={mergedContentRef}
+                data-slot="select-content"
+                data-picker-surface=""
+                data-layout={renderPreview ? "cards" : undefined}
+                aria-label={aria["aria-label"]}
+                onKeyDownCapture={(event) => tabOut(event, api, trigger.current)}
+                className={cn(
+                  LIST_CARD,
+                  renderPreview
+                    ? "@container overflow-x-hidden max-h-[min(--spacing(96),var(--available-height,--spacing(96)))] p-2 w-[min(var(--available-width,26rem),26rem)] max-w-[min(var(--available-width,100%),30rem)]"
+                    : "min-w-[min(var(--available-width,100%),max(var(--reference-width,0px),10rem))]",
+                  PHONE_SHEET_SURFACE,
+                  "max-md:pointer-coarse:p-2",
+                )}
+              >
+                {renderPreview ? (
+                  options.length ? (
+                    <div className={options.length === 1 ? CARD_GRID_ONE : CARD_GRID_TWO}>
+                      {options.map((o) => (
                         <OptionItem key={o.value} o={o} renderMark={renderMark} renderPreview={renderPreview} />
                       ))}
                     </div>
-                  ) : (
-                    g.options.map((o) => <OptionItem key={o.value} o={o} renderMark={renderMark} />)
-                  )}
-                </SelectPrimitive.ItemGroup>
-              ) : null,
+                  ) : null
+                ) : (
+                  options.map((o) => <OptionItem key={o.value} o={o} renderMark={renderMark} />)
+                )}
+                {groups?.map((g) =>
+                  g.options.length ? (
+                    <SelectPrimitive.ItemGroup key={g.label} data-slot="select-group" className={renderPreview ? "mt-2 first:mt-0" : "mt-1 first:mt-0"}>
+                      <SelectPrimitive.ItemGroupLabel data-slot="select-group-label" className={cn("flex h-(--row-height) items-center px-2 text-ink-mute", GROUP_LABEL)}>
+                        {g.label}
+                      </SelectPrimitive.ItemGroupLabel>
+                      {renderPreview ? (
+                        <div className={g.options.length === 1 ? CARD_GRID_ONE : CARD_GRID_TWO}>
+                          {g.options.map((o) => (
+                            <OptionItem key={o.value} o={o} renderMark={renderMark} renderPreview={renderPreview} />
+                          ))}
+                        </div>
+                      ) : (
+                        g.options.map((o) => <OptionItem key={o.value} o={o} renderMark={renderMark} />)
+                      )}
+                    </SelectPrimitive.ItemGroup>
+                  ) : null,
+                )}
+              </SelectPrimitive.Content>
             )}
-          </SelectPrimitive.Content>
+          </SelectPrimitive.Context>
         </SelectPrimitive.Positioner>
       </PresentOverlayPortal>
     </SelectPrimitive.Root>

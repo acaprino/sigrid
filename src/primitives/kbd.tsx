@@ -1,7 +1,9 @@
 // Park UI (MIT) kbd 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/kbd.ts)
 // The form is Park's `kbd` recipe, its plain variant (R5): a key hint is 12px text in medium weight, muted, with no box,
-// hidden on a phone (narrow and with a finger), where there is no keyboard to press it on. Inside a button it takes
-// the button's own text colour, so it stays readable on a fill. `size` is kept for callers: every size draws the same.
+// hidden on a phone (narrow and with a finger), where there is no keyboard to press it on. A key named in a sentence
+// («Press N to add an item») is part of the words, not a hint: with `inText` it stays, on a phone too, so the sentence
+// is whole and screen readers read it. Inside a button it takes the button's own text colour, so it stays readable on
+// a fill. `size` is kept for callers and deprecated: every size draws the same.
 // A theme may ask for boxed keys instead (`ThemeDef.keys: 'boxed'`, which the engine writes as `data-keys="boxed"` on
 // the root): the one approved exception to R5 (the owner, 2026-11-24), off unless the theme asks. Then a key is a 20px
 // cap with a hairline, in the monospace face; the cap is decoration, the key is still read by its letter.
@@ -12,7 +14,15 @@ import { useWords } from "../words"
 
 export type KbdSize = "sm" | "md" | "lg"
 
-export type KbdProps = React.ComponentProps<"kbd"> & { size?: KbdSize | undefined }
+export type KbdProps = React.ComponentProps<"kbd"> & {
+  /** @deprecated Every size draws the same key: kept so that callers which pass it still compile. Leave it out. */
+  size?: KbdSize | undefined
+  /**
+   * The key is named in a sentence («Press N to add an item»): it stays shown on a phone, where a hint beside an
+   * action is hidden, so the sentence keeps its words. Absent: a hint, hidden on a phone.
+   */
+  inText?: boolean | undefined
+}
 
 /** Muted 12px monospace key hint; inside a button, the button's colour. */
 const HINT_TEXT = "text-2xs leading-none font-mono font-medium tabular-nums text-ink-mute [[data-slot=button]_&]:text-current"
@@ -39,12 +49,12 @@ export const KEY_CAP_IN_TEXT = "[[data-keys=boxed]_&]:inline-block"
 export const ON_PHONE_HIDDEN = "max-md:pointer-coarse:hidden"
 
 /** One key or a combination written as text ("Ctrl+Enter", "Z", "Esc"); a 20px cap under a theme with boxed keys (`ThemeDef.keys`). */
-function Kbd({ size = "sm", className, ...props }: KbdProps) {
+function Kbd({ size = "sm", inText = false, className, ...props }: KbdProps) {
   return (
     <kbd
       data-slot="kbd"
       data-size={size}
-      className={cn("pointer-events-none inline-flex shrink-0 items-center whitespace-nowrap select-none", HINT_TEXT, KEY_CAP, ON_PHONE_HIDDEN, className)}
+      className={cn("pointer-events-none inline-flex shrink-0 items-center whitespace-nowrap select-none", HINT_TEXT, KEY_CAP, !inText && ON_PHONE_HIDDEN, className)}
       {...props}
     />
   )
@@ -55,6 +65,7 @@ export type ShortcutProps = Omit<React.ComponentProps<"span">, "children"> & {
   keys: readonly string[]
   /** Drawn between two keys: "+" for keys held together (the default), anything else for keys pressed in turn. */
   separator?: React.ReactNode
+  /** @deprecated As `Kbd`'s: every size draws the same key. Leave it out. */
   size?: KbdSize | undefined
 }
 
