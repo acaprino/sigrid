@@ -145,7 +145,7 @@ export function Page({
   return (
     <div data-showcase-page={title.toLowerCase()}>
       <header className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-5">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 grow basis-80">
           <Column gap="xs">
             <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
             {lead != null && <p className="max-w-prose text-sm leading-6 text-ink-soft sm:text-base">{lead}</p>}
