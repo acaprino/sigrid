@@ -6,7 +6,8 @@
 // (`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the
 // choice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:
 // choosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,
-// three from 352px of its own width (a container query: it fits a narrow settings panel).
+// three from 352px of its own width (a container query: it fits a narrow settings panel). A name is never cut: a long
+// one wraps, and the heads of a row grow together so the sketches under them stay in line.
 import { useMemo, type CSSProperties } from 'react'
 import type { ColorHarmony, ThemeDef } from '../theme-catalog'
 import type { ThemeScheme, ThemeTone } from '../theme-engine'
@@ -72,16 +73,16 @@ export function ThemeGallery<T extends ThemeDef>({ themes, scheme, tone, harmony
         return <button type="button" role="radio" key={theme.id} aria-checked={checked}
           tabIndex={checked || (!selectedPreset && !customSelected && index === 0) ? 0 : -1}
           onClick={() => onTheme(theme)} className={cn(TILE, FOCUS_RING)}>
-          <span style={style} className="block">
-            <span className="flex items-center justify-between gap-1.5 bg-primary px-2.5 py-1.5 text-sm font-semibold text-primary-foreground">
-              <span className="truncate">{theme.label}</span>
+          <span style={style} className="flex h-full flex-col">
+            <span className="flex flex-1 items-center justify-between gap-1.5 bg-primary px-2.5 py-1.5 text-sm font-semibold text-primary-foreground">
+              <span className="min-w-0 break-words text-balance">{theme.label}</span>
               <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-0.5 rounded-full bg-paper/90 p-0.5">
                 {dots.map((slot, dotIdx) => (
                   <span key={dotIdx} className={cn('size-2 rounded-full ring-1 ring-paper', slot)} />
                 ))}
               </span>
             </span>
-            <span aria-hidden="true" className="relative flex h-12 overflow-hidden bg-paper-2">
+            <span aria-hidden="true" className="relative flex h-12 shrink-0 overflow-hidden bg-paper-2">
               {isGlass ? (
                 <span className="pointer-events-none absolute inset-0 overflow-hidden">
                   <span className="absolute -start-2 -top-3 size-10 rounded-full bg-accent-mark/25" />
