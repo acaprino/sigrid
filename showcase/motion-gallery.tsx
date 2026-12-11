@@ -10,7 +10,7 @@ import type { DemoId } from './catalog'
 import { DemoSettingsSection, Row, Section, See } from './parts'
 
 export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = {
-  button: ['press', 'colour', 'pulse', 'reject', 'busy', 'hold'],
+  button: ['press', 'colour', 'magnetic', 'button-expand', 'icon-morph', 'pulse', 'reject', 'busy', 'hold'],
   'toggle-group': ['press', 'colour', 'tab-pill'],
   checkbox: ['colour', 'stamp', 'pop'],
   switch: ['colour', 'pop'],
@@ -21,6 +21,8 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   menu: ['popup', 'stamp'],
   popover: ['popup', 'tooltip'],
   sheet: ['drawer'],
+  badge: ['live', 'count-up', 'cue'],
+  composition: ['card-expand', 'spotlight', 'count-up'],
   progress: ['progress', 'live'],
   table: ['row-exit', 'row-close'],
   'form-field': ['reject', 'note'],
@@ -52,7 +54,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'auth-form': ['press', 'popup', 'reject', 'busy'],
   'swipe-deck': ['deck', 'rubber', 'detent'],
   'swipe-pager': ['nav-page', 'swipe-page'],
-  'data-table': ['row-exit', 'row-close'],
+  'data-table': ['table-sort', 'row-exit', 'row-close'],
   tree: ['reveal', 'hover-follow'],
   reorder: ['reorder'],
   graph: ['graph'],
@@ -68,7 +70,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   sidebar: ['sidebar', 'reveal', 'tab-pill'],
   'sidebar-controls': ['reveal', 'drawer', 'tooltip'],
   rail: ['press', 'tooltip'],
-  drawer: ['drawer', 'reveal'],
+  drawer: ['drawer', 'reveal', 'icon-morph'],
   'nav-list': ['tab-pill', 'live', 'cue'],
   'toolbar-tabs': ['tab-pill', 'press'],
   'bottom-tabs': ['press', 'colour'],

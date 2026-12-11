@@ -2869,7 +2869,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-spring-lively: linear(0, 0.061, 0.202, 0.374, 0.546, 0.698, 0.821, 0.913, 0.978, 1.018, 1.04, 1.048, 1.048, 1.042, 1.034, 1.025, 1.018, 1.011, 1.006, 1.002, 1);
   --motion-spring-lively-ms: 318ms;
   /* Scales of what is pressed, stamped or cued, and of a surface that opens. */
-  --motion-scale-press: 0.975;
+  --motion-scale-press: 0.96;
   --motion-scale-press-small: 0.93;
   --motion-scale-press-wide: 0.988;
   --motion-scale-popup-from: 0.965;
@@ -2893,11 +2893,16 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-press: 90ms;
   --motion-t-colour: 90ms;
   --motion-t-hover-follow: 90ms;
+  --motion-t-magnetic: 265ms;
+  --motion-t-spotlight: 90ms;
+  --motion-t-icon-morph: 280ms;
+  --motion-t-button-expand: 265ms;
   --motion-t-chip: 140ms;
   --motion-t-popup: 140ms;
   --motion-t-tooltip: 90ms;
   --motion-t-dialog: 140ms;
   --motion-t-drawer: 280ms;
+  --motion-t-card-expand: 265ms;
   --motion-t-avatar-spin: 265ms;
   --motion-t-media-expand: 280ms;
   --motion-t-palette: 0ms;
@@ -2916,6 +2921,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-row-close: 190ms;
   --motion-t-row-restore: 190ms;
   --motion-t-reorder: 265ms;
+  --motion-t-table-sort: 265ms;
   --motion-t-rubber: 265ms;
   --motion-t-detent: 140ms;
   --motion-t-deck: 280ms;
@@ -2923,6 +2929,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-pulse: 140ms;
   --motion-t-reject: 340ms;
   --motion-t-cue: 190ms;
+  --motion-t-count-up: 280ms;
   --motion-t-stamp: 140ms;
   --motion-t-progress: 190ms;
   --motion-t-live: 90ms;
@@ -4101,11 +4108,19 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     --surface-exit-time: var(--motion-faster);
     --surface-scale-from: var(--motion-scale-popup-from);
     --surface-scale-to: var(--motion-scale-popup-leave);
-    /* Prefer Ark's collision-resolved side. The requested side covers the first style before placement is known. */
-    &:is([data-side="bottom"], :not([data-side])[data-anchor-side="bottom"]) { --surface-offset: 0 calc(-1 * var(--motion-travel-card)); }
-    &:is([data-side="top"], :not([data-side])[data-anchor-side="top"]) { --surface-offset: 0 var(--motion-travel-card); }
-    &:is([data-side="left"], :not([data-side])[data-anchor-side="left"]) { --surface-offset: var(--motion-travel-card) 0; }
-    &:is([data-side="right"], :not([data-side])[data-anchor-side="right"]) { --surface-offset: calc(-1 * var(--motion-travel-card)) 0; }
+    /* Prefer Ark's collision-resolved side (`data-side` or `data-placement`). The requested side covers the first style before placement is known. */
+    &:is([data-side="bottom"], [data-placement^="bottom"], :not([data-side]):not([data-placement])[data-anchor-side="bottom"]) { --surface-offset: 0 calc(-1 * var(--motion-travel-card)); }
+    &:is([data-side="top"], [data-placement^="top"], :not([data-side]):not([data-placement])[data-anchor-side="top"]) { --surface-offset: 0 var(--motion-travel-card); }
+    &:is([data-side="left"], [data-placement^="left"], :not([data-side]):not([data-placement])[data-anchor-side="left"]) { --surface-offset: var(--motion-travel-card) 0; }
+    &:is([data-side="right"], [data-placement^="right"], :not([data-side]):not([data-placement])[data-anchor-side="right"]) { --surface-offset: calc(-1 * var(--motion-travel-card)) 0; }
+    transform-origin: var(--transform-origin, top center);
+  }
+  @media (max-width: 859.98px) and (pointer: coarse) {
+    :where([data-slot="select-content"][data-surface-motion="popup"]) {
+      --surface-offset: 0 var(--motion-travel-sheet);
+      --surface-scale-from: none;
+      --surface-scale-to: none;
+    }
   }
   :where([data-surface-motion="dialog"]) {
     --surface-time: var(--motion-t-dialog);
@@ -4135,6 +4150,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   [data-surface-motion][data-state="closed"] {
     --surface-ms: min(var(--surface-exit-time), var(--surface-time));
     --surface-ease: var(--motion-ease-leave);
+    pointer-events: none;
     opacity: 0;
     translate: var(--surface-offset, none);
     scale: var(--surface-scale-to, none);
@@ -4162,28 +4178,22 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
 
   /* The other floating cards use their own entrance and Ark's CSS exit. */
-  :where(:root[data-motion]) :where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
-    --surface-ms: var(--motion-t-popup);
+  :where(:root[data-motion]) :where([data-slot="tooltip-content"]) {
+    --surface-ms: var(--motion-t-tooltip);
     transition:
       opacity min(var(--motion-faster), var(--surface-ms)) var(--motion-ease-leave),
       translate min(var(--motion-fast), var(--surface-ms)) var(--motion-ease-leave),
       scale var(--surface-ms) var(--motion-ease-enter);
   }
-  :where(:root[data-motion]) :where([data-slot="tooltip-content"]) { --surface-ms: var(--motion-t-tooltip); }
-  /* Anchor-origin micro-scale bloom on menus, selects, comboboxes and date cards. */
-  :where(:root[data-motion]) :where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="searchable-select-content"], [data-slot="date-field-content"]) {
+  /* Anchor-origin micro-scale bloom on comboboxes and date cards. */
+  :where(:root[data-motion]) :where([data-slot="combobox-content"], [data-slot="searchable-select-content"], [data-slot="date-field-content"]) {
     transform-origin: var(--transform-origin, top center);
     @starting-style {
       scale: var(--motion-scale-popup-from);
     }
   }
-  :where(:root[data-motion]) :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-state="closed"] {
+  :where(:root[data-motion]) [data-slot="tooltip-content"][data-state="closed"] {
     opacity: 0;
-  }
-  :where(:root[data-motion]) :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"])[data-state="closed"] {
-    transition: none;
-    scale: 0.98;
-    animation: popup-leave max(1ms, min(var(--motion-faster), var(--motion-t-popup))) var(--motion-ease-leave) forwards;
   }
   :where(:root[data-motion]) [data-slot="tooltip-content"][data-state="closed"]:not([data-instant]) {
     transition: none;
@@ -4278,6 +4288,87 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   :where(:root[data-motion]) [data-slot="radio-group"][data-touched] [data-slot="radio-group-indicator"] > span {
     animation: pop-on var(--motion-t-pop) var(--motion-ease-enter);
   }
+  [data-slot="card"][data-expandable-motion] {
+    transition: box-shadow var(--motion-t-card-expand) var(--motion-ease-move);
+  }
+  [data-slot="card"][data-expandable-motion] [data-slot="card-chevron"] {
+    transition: rotate var(--motion-t-card-expand) var(--motion-ease-move);
+  }
+  [data-slot="card-expandable"][data-expandable-motion] {
+    transition:
+      grid-template-rows var(--motion-t-card-expand) var(--motion-spring),
+      opacity var(--motion-t-card-expand) var(--motion-ease-move),
+      visibility var(--motion-t-card-expand) allow-discrete;
+  }
+  [data-slot="card-expandable"][data-expandable-motion] [data-slot="card-expandable-content"] {
+    transition: translate var(--motion-t-card-expand) var(--motion-ease-enter) var(--motion-follow);
+  }
+  [data-slot="card-expandable"][data-expandable-motion][data-state="closed"] [data-slot="card-expandable-content"] {
+    translate: 0 calc(var(--motion-travel-hint) * -1);
+    transition-delay: 0ms;
+  }
+  /* Neutral pointer spotlight on interactive cards (`Card spotlight`, Rich preset only). */
+  [data-slot="card"][data-spotlight]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      15rem circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+      color-mix(in oklch, var(--color-ink) 7%, transparent),
+      transparent 70%
+    );
+    transition: opacity var(--motion-t-spotlight) var(--motion-ease-move);
+  }
+  :root[data-scheme="dark"] [data-slot="card"][data-spotlight]::after {
+    background: radial-gradient(
+      15rem circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+      color-mix(in oklch, var(--color-ink) 11%, transparent),
+      transparent 70%
+    );
+  }
+  [data-slot="card"][data-spotlight][data-spotlight-active]::after {
+    opacity: 1;
+  }
+  @media (forced-colors: active) {
+    [data-slot="card"][data-spotlight]::after {
+      display: none;
+    }
+  }
+  /* Magnetic desktop button pull (`Button magnetic`, Rich preset only). */
+  [data-slot="button"][data-magnetic] {
+    transition:
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      border-color var(--motion-t-colour) var(--motion-ease-move),
+      color var(--motion-t-colour) var(--motion-ease-move),
+      box-shadow var(--motion-t-colour) var(--motion-ease-move),
+      opacity var(--motion-t-colour) var(--motion-ease-move),
+      translate var(--motion-t-magnetic) var(--motion-spring);
+  }
+  [data-slot="button"][data-magnetic][data-magnetic-active] {
+    transition:
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      border-color var(--motion-t-colour) var(--motion-ease-move),
+      color var(--motion-t-colour) var(--motion-ease-move),
+      box-shadow var(--motion-t-colour) var(--motion-ease-move),
+      opacity var(--motion-t-colour) var(--motion-ease-move),
+      translate var(--motion-faster) var(--motion-ease-enter);
+  }
+  /* Expanding icon button (`Button expandLabel`). */
+  [data-slot="button"][data-expandable-motion] > [data-slot="button-expand-track"] {
+    transition:
+      grid-template-columns var(--motion-t-button-expand) var(--motion-spring),
+      opacity var(--motion-fast) var(--motion-ease-move);
+  }
+  /* Geometric toggle icon morph (`MorphIcon`). */
+  [data-slot="morph-icon"][data-morph-motion] [data-line] {
+    transition:
+      transform var(--motion-t-icon-morph) var(--motion-ease-move),
+      opacity var(--motion-t-icon-morph) var(--motion-ease-move);
+  }
+
   /* A switch turned on: its thumb crosses on the lively spring, so it lands a hair past its place and settles; turned
      off it only goes back, in the time of a press. The switch marks its thumb only where it may move (`data-moving`). */
   [data-slot="switch-thumb"][data-moving] {
@@ -4290,6 +4381,92 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
       transform max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
       translate max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
       background-color var(--motion-t-colour) var(--motion-ease-move);
+  }
+}
+
+/* Structural states that hold with or without motion (`Card expandable`, `MorphIcon`, `Button expandLabel`). */
+[data-slot="card-chevron"][data-expanded] {
+  rotate: 90deg;
+}
+[data-slot="card-expandable"] {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+[data-slot="card-expandable"][data-state="closed"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+[data-slot="card-expandable-inner"] {
+  min-height: 0;
+  overflow: hidden;
+}
+[data-slot="morph-icon"] [data-line] {
+  transform-box: view-box;
+}
+[data-slot="morph-icon"] [data-line="top"] {
+  transform-origin: 12px 6px;
+}
+[data-slot="morph-icon"] [data-line="mid"] {
+  transform-origin: 12px 12px;
+}
+[data-slot="morph-icon"] [data-line="bot"] {
+  transform-origin: 12px 18px;
+}
+[data-slot="morph-icon"] [data-line="cross"] {
+  transform-origin: 12px 12px;
+}
+[data-slot="morph-icon"][data-name="menu"][data-active] [data-line="top"] {
+  transform: translateY(6px) rotate(45deg);
+}
+[data-slot="morph-icon"][data-name="menu"][data-active] [data-line="mid"] {
+  opacity: 0;
+  transform: scaleX(0);
+}
+[data-slot="morph-icon"][data-name="menu"][data-active] [data-line="bot"] {
+  transform: translateY(-6px) rotate(-45deg);
+}
+[data-slot="morph-icon"][data-name="plus"][data-active] [data-line="cross"] {
+  transform: rotate(45deg);
+}
+[data-glyph-cap="butt"] [data-slot="morph-icon"] {
+  stroke-linecap: butt;
+}
+[data-glyph-sharp] [data-slot="morph-icon"] {
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+[data-slot="button-expand-track"] {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+[data-slot="button-expand-inner"] {
+  min-width: 0;
+  overflow: hidden;
+}
+[data-slot="button-expand-label"] {
+  display: inline-block;
+  padding-inline-start: 0.5rem;
+  padding-inline-end: 0.25rem;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  [data-slot="button"][data-expandable]:hover:not(:disabled, [aria-disabled="true"]) > [data-slot="button-expand-track"] {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+}
+[data-slot="button"][data-expandable]:is(:focus-visible, [data-expanded]) > [data-slot="button-expand-track"] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  [data-slot="button"][data-expandable] > [data-slot="button-expand-track"] {
+    grid-template-columns: 1fr;
+    opacity: 1;
   }
 }
 

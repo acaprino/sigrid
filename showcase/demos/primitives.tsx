@@ -6,14 +6,14 @@ import {
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader,
   DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent,
-  DropdownMenuSubTrigger, DropdownMenuTrigger, Grid, Heading, Icon, Input, Kbd, Loading, Logo,
+  DropdownMenuSubTrigger, DropdownMenuTrigger, Grid, Heading, Icon, Input, Kbd, Loading, Logo, MorphIcon,
   Picture, Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle,
   PopoverTrigger, Progress, ProgressRing, ProgressSegments, RadioGroup, RadioGroupItem, Select,
   Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut,
   Skeleton, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea,
   ToggleGroup, ToggleGroupItem, Tooltip,
 } from '../../src/primitives'
-import { DescriptionList, Empty, FormField, ItemList, ItemRow, SearchField } from '../../src/components'
+import { DescriptionList, Empty, FormField, ItemList, ItemRow, Metric, SearchField } from '../../src/components'
 import { StatusBar, StatusCell } from '../../src/layout'
 import { CommandsProvider, KeyHints, PALETTE_COMMAND, useCommand } from '../../src/assemblies'
 import { Cell, Code, Row, Section, See } from '../parts'
@@ -41,6 +41,8 @@ export function Buttons({ animated }: { animated: boolean }) {
   const [workspace, setWorkspace] = React.useState('Studio')
   const [draft, setDraft] = React.useState(workspace)
   const [deleted, setDeleted] = React.useState(false)
+  const [menuOpen, setMenuOpen] = React.useState(false)
+  const [plusOpen, setPlusOpen] = React.useState(false)
   return (
     <Section id="button" title="Button" note="One solid primary action per screen (R3), with outline, secondary, ghost, link, destructive, async loading, and press-and-hold confirmation built in." example={
         <Column gap="lg">
@@ -141,6 +143,44 @@ export function Buttons({ animated }: { animated: boolean }) {
         <Cell label="as a link">
           <Button asChild variant="link">
             <a href="#button">Read the guide</a>
+          </Button>
+        </Cell>
+      </Row>
+      <Row label="tactile motion">
+        <Cell label="magnetic (Rich)">
+          <Button magnetic animated={animated} data-sample="button-magnetic">
+            Upgrade plan
+          </Button>
+        </Cell>
+        <Cell label="expandable">
+          <Button variant="outline" expandLabel="New project" animated={animated} data-sample="button-expandable">
+            <Icon name="plus" />
+          </Button>
+        </Cell>
+        <Cell label="menu morph">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            animated={animated}
+            data-sample="button-morph-menu"
+            onClick={() => setMenuOpen((was) => !was)}
+          >
+            <MorphIcon name="menu" active={menuOpen} animated={animated} />
+          </Button>
+        </Cell>
+        <Cell label="plus morph">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={plusOpen ? 'Close quick add' : 'Quick add'}
+            aria-expanded={plusOpen}
+            animated={animated}
+            data-sample="button-morph-plus"
+            onClick={() => setPlusOpen((was) => !was)}
+          >
+            <MorphIcon name="plus" active={plusOpen} animated={animated} />
           </Button>
         </Cell>
       </Row>
@@ -1107,7 +1147,9 @@ export function Keys() {
  */
 export function Composition({ animated }: { animated: boolean }) {
   const [when, setWhen] = React.useState('today')
-  const [reminders, setReminders] = React.useState(true)
+  const [revenue, setRevenue] = React.useState(48250)
+  const [tasksDone, setTasksDone] = React.useState<Record<string, boolean>>({ a: true, b: false, c: false })
+  const formatEuro = React.useCallback((n: number) => `€${Math.round(n).toLocaleString('en-US')}`, [])
   return (
     <Section id="composition" title="Card, Heading, Dot and Separator" note="Group related content on one surface." example={
         <>
@@ -1177,6 +1219,47 @@ export function Composition({ animated }: { animated: boolean }) {
           </Cluster>
           <Text variant="caption">Picture: 40, 56 and 80px for a row, and its place with no file</Text>
         </Column>
+      </Row>
+      <Row label="expandable card, pointer light & fluid counter">
+        <Grid min="md" stretch={false}>
+          <SampleCard
+            as="article"
+            title="Mobile redesign"
+            description="3 tasks in this milestone"
+            end={<Badge variant="secondary">In progress</Badge>}
+            spotlight
+            animated={animated}
+            expandable={
+              <Column gap="xs">
+                <Checkbox label="Audit spacing scale" checked={tasksDone.a} onCheckedChange={(v) => setTasksDone((s) => ({ ...s, a: v === true }))} animated={animated} />
+                <Checkbox label="Refine expandable project card" checked={tasksDone.b} onCheckedChange={(v) => setTasksDone((s) => ({ ...s, b: v === true }))} animated={animated} />
+                <Checkbox label="Verify touch targets at 390px" checked={tasksDone.c} onCheckedChange={(v) => setTasksDone((s) => ({ ...s, c: v === true }))} animated={animated} />
+              </Column>
+            }
+          >
+            <Text variant="caption">Click the card title to expand its tasks in place; move the pointer across the surface in Rich motion.</Text>
+          </SampleCard>
+          <SampleCard spotlight animated={animated}>
+            <Metric
+              variant="plain"
+              label="Monthly revenue"
+              value={revenue}
+              interpolate
+              format={formatEuro}
+              animated={animated}
+              delta={{ value: '+14%', direction: 'up' }}
+              caption="vs last month"
+            />
+            <Cluster gap="xs">
+              <Button size="sm" variant="outline" animated={animated} onClick={() => setRevenue((n) => Math.max(0, n - 1450))}>
+                −€1,450
+              </Button>
+              <Button size="sm" variant="outline" animated={animated} onClick={() => setRevenue((n) => n + 2850)}>
+                +€2,850
+              </Button>
+            </Cluster>
+          </SampleCard>
+        </Grid>
       </Row>
       <Row label="dot and separator">
         <Column gap="sm">

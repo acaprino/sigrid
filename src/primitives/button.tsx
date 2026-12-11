@@ -36,13 +36,14 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { ark } from "@ark-ui/react/factory"
 import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
-import { moves, useMotion, useMotionAllowed } from "../internal/motion"
-import { MOTION_TIMING } from "../internal/motion-registry"
+import { moves, useMotion, useMotionAllowed, useMotionSettings } from "../internal/motion"
+import { MOTION_TIMING, movementPlays } from "../internal/motion-registry"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
 import { useMergedRef } from "../lib/refs"
 import { SwapLabel } from "../internal/swap-label"
 import { trackPrimary } from "../internal/primary-actions"
 import { Icon } from "../icons"
+import { MorphIcon } from "./morph-icon"
 import { isGlyph } from "../internal/glyph"
 
 const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
@@ -86,6 +87,14 @@ function resolveHoldMs(hold: boolean | number | undefined): number {
   if (hold === true) return HOLD_DEFAULT_MS
   if (typeof hold === "number" && Number.isFinite(hold) && hold > 0) {
     return Math.min(HOLD_MAX_MS, Math.max(HOLD_MIN_MS, Math.round(hold)))
+  }
+  return 0
+}
+
+function resolveMagneticPx(magnetic: boolean | number | undefined): number {
+  if (magnetic === true) return MOTION_TIMING.magnetic.maxPx
+  if (typeof magnetic === "number" && Number.isFinite(magnetic) && magnetic > 0) {
+    return Math.min(16, Math.max(2, Math.round(magnetic)))
   }
   return 0
 }
@@ -157,7 +166,18 @@ const TRAIL: Partial<Record<string, string>> = {
   lg: "pe-3",
 }
 
-const isIcon = (node: unknown): boolean => React.isValidElement(node) && (node.type === Icon || isGlyph(node.type))
+const isIcon = (node: unknown): boolean => React.isValidElement(node) && (node.type === Icon || node.type === MorphIcon || isGlyph(node.type))
+
+const EXPAND_PAD: Partial<Record<string, string>> = {
+  default: "w-auto gap-0 px-2.5",
+  lg: "w-auto gap-0 px-2.5",
+  sm: "w-auto gap-0 px-2",
+  xs: "w-auto gap-0 px-1.5",
+  icon: "w-auto gap-0 px-2.5",
+  "icon-lg": "w-auto gap-0 px-2.5",
+  "icon-sm": "w-auto gap-0 px-2",
+  "icon-xs": "w-auto gap-0 px-1.5",
+}
 
 /** The elements written inside a sentence (`<bdi>`, `<b>`, `<code>`…): with the words around them, one label. */
 const PHRASING = new Set(["abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i", "mark", "q", "s", "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var"])
@@ -219,6 +239,16 @@ export type ButtonProps = React.ComponentProps<"button"> &
     /** Override the default press scale (0.96 with at most 2px of travel per edge). */
     tapScale?: number | undefined
     /**
+     * Gentle desktop pointer attraction (`magnetic` movement, active in Rich motion, off on touch, Calm/Minimal and
+     * reduced motion): `true` pulls up to 10 px toward the pointer, or pass a custom max distance (2–16 px).
+     */
+    magnetic?: boolean | number | undefined
+    /**
+     * Label revealed smoothly beside the button's icon on hover or keyboard focus (`button-expand` movement). Keeps
+     * the button compact at rest on desktop fine pointers and always visible on touch screens.
+     */
+    expandLabel?: React.ReactNode
+    /**
      * Waiting for the result of its action: the button keeps its size, is `aria-busy="true"` and `aria-disabled="true"`,
      * keeps focus and ignores clicks. No spinner and no looping animation.
      */
@@ -279,6 +309,8 @@ function Button({
   animated,
   hoverScale,
   tapScale,
+  magnetic,
+  expandLabel,
   loading = false,
   loadingText,
   command,
@@ -295,6 +327,7 @@ function Button({
   ref: outer,
   children,
   onClick,
+  onPointerMove,
   onPointerDown,
   onPointerUp,
   onPointerLeave,
@@ -307,8 +340,11 @@ function Button({
 }: ButtonProps) {
   const motion = useMotion(animated)
   const motionAllowed = useMotionAllowed(animated)
+  const motionSettings = useMotionSettings()
   const bridge = useInteractionBridge()
   const holdMs = resolveHoldMs(hold)
+  const magneticPx = resolveMagneticPx(magnetic)
+  const magneticOffset = React.useRef({ x: 0, y: 0 })
   const [el, setEl] = React.useState<HTMLElement | null>(null)
   const [actionBusy, setActionBusy] = React.useState(false)
   const [holding, setHolding] = React.useState(false)
@@ -429,14 +465,27 @@ function Button({
   const isDisabled = props.disabled ?? (command && snapshot ? !snapshot.when : undefined)
   const pressed = props["aria-pressed"] ?? (snapshot?.checked !== undefined ? snapshot.checked : undefined)
   const content = children === undefined && snapshot ? snapshot.label : children
-  const actionLabel = props["aria-label"] ?? (typeof content === "string" ? content : undefined)
+  const hasExpandLabel = expandLabel !== undefined && !asChild
+  const actionLabel =
+    props["aria-label"] ??
+    (typeof content === "string" ? content : typeof expandLabel === "string" ? expandLabel : undefined)
   // With `asChild` the icon and the words are the child's own.
   const held = asChild && React.isValidElement<{ children?: React.ReactNode }>(content) ? content.props.children : content
-  const edges = variant === "link" ? { lead: false, trail: false } : iconEdges(held)
+  const edges = variant === "link" || hasExpandLabel ? { lead: false, trail: false } : iconEdges(held)
+  const magneticOn = magneticPx > 0 && motionAllowed && !isBusy && !isDisabled && movementPlays("magnetic", motionSettings)
+  const expandMotion = hasExpandLabel && motionAllowed && movementPlays("button-expand", motionSettings)
 
   React.useEffect(() => {
     if (isBusy || isDisabled || holdMs === 0) cancelHold()
   }, [isBusy, isDisabled, holdMs, cancelHold])
+
+  React.useEffect(() => {
+    const node = element.current
+    if (!node || magneticOn) return
+    magneticOffset.current = { x: 0, y: 0 }
+    node.removeAttribute("data-magnetic-active")
+    node.style.translate = ""
+  }, [magneticOn])
 
   const { style: colorStyle, ...colorData } = ownColorAttrs(color)
   const own = {
@@ -450,9 +499,21 @@ function Button({
     "data-edge": edge === "both" ? "start end" : edge,
     "data-hold": holdMs > 0 ? "" : undefined,
     "data-holding": holding ? "" : undefined,
+    "data-magnetic": magneticOn ? "" : undefined,
+    "data-expandable": hasExpandLabel ? "" : undefined,
+    "data-expandable-motion": expandMotion ? "" : undefined,
     "data-interaction": feedback ?? undefined,
     "data-interaction-motion": feedback && motionAllowed ? "" : undefined,
-    className: cn(buttonVariants({ variant, size }), edges.lead && LEAD[size ?? "default"], edges.trail && TRAIL[size ?? "default"], className, holdMs > 0 && "relative", isBusy && BUSY, isBusy && loadingText === undefined && WAITING),
+    className: cn(
+      buttonVariants({ variant, size }),
+      edges.lead && LEAD[size ?? "default"],
+      edges.trail && TRAIL[size ?? "default"],
+      hasExpandLabel && (EXPAND_PAD[size ?? "default"] ?? "w-auto gap-0 px-2.5"),
+      className,
+      holdMs > 0 && "relative",
+      isBusy && BUSY,
+      isBusy && loadingText === undefined && WAITING,
+    ),
   }
 
   const runAction = (
@@ -573,57 +634,99 @@ function Button({
     runAction(event, completion?.source ?? (event.detail === 0 ? "keyboard" : "pointer"))
   }
 
-  const holdHandlers = holdMs > 0
-    ? {
-        onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
-          onPointerDown?.(event)
-          if (event.defaultPrevented || event.button !== 0) return
-          startHold(event.currentTarget, { pointerId: event.pointerId })
-        },
-        onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
-          onPointerUp?.(event)
-          cancelPointerHold(event.pointerId)
-        },
-        onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
-          onPointerLeave?.(event)
-          cancelPointerHold(event.pointerId)
-        },
-        onPointerCancel: (event: React.PointerEvent<HTMLButtonElement>) => {
-          onPointerCancel?.(event)
-          cancelPointerHold(event.pointerId)
-        },
-        onLostPointerCapture: (event: React.PointerEvent<HTMLButtonElement>) => {
-          onLostPointerCapture?.(event)
-          cancelPointerHold(event.pointerId)
-        },
-        onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
-          onKeyDown?.(event)
-          if (event.defaultPrevented || event.repeat) return
-          if (event.key === " " || event.key === "Enter") {
-            event.preventDefault()
-            startHold(event.currentTarget, { key: event.key })
-          }
-        },
-        onKeyUp: (event: React.KeyboardEvent<HTMLButtonElement>) => {
-          onKeyUp?.(event)
-          const input = holdingInput.current
-          if (input && "key" in input && input.key === event.key) cancelHold()
-        },
-        onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
-          onBlur?.(event)
-          cancelHold()
-        },
-      }
-    : {
-        ...(onPointerDown ? { onPointerDown } : {}),
-        ...(onPointerUp ? { onPointerUp } : {}),
-        ...(onPointerLeave ? { onPointerLeave } : {}),
-        ...(onPointerCancel ? { onPointerCancel } : {}),
-        ...(onLostPointerCapture ? { onLostPointerCapture } : {}),
-        ...(onKeyDown ? { onKeyDown } : {}),
-        ...(onKeyUp ? { onKeyUp } : {}),
-        ...(onBlur ? { onBlur } : {}),
-      }
+  const resetMagnetic = (target: HTMLElement) => {
+    if (magneticOffset.current.x === 0 && magneticOffset.current.y === 0 && !target.hasAttribute("data-magnetic-active")) return
+    magneticOffset.current = { x: 0, y: 0 }
+    target.removeAttribute("data-magnetic-active")
+    target.style.translate = ""
+  }
+
+  const pointerHandlers = {
+    ...(magneticOn || onPointerMove
+      ? {
+          onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
+            onPointerMove?.(event)
+            if (!magneticOn || event.pointerType === "touch") return
+            const target = event.currentTarget
+            const rect = target.getBoundingClientRect()
+            const baseCx = rect.left + rect.width / 2 - magneticOffset.current.x
+            const baseCy = rect.top + rect.height / 2 - magneticOffset.current.y
+            const rawX = ((event.clientX - baseCx) / Math.max(rect.width / 2, 1)) * magneticPx
+            const rawY = ((event.clientY - baseCy) / Math.max(rect.height / 2, 1)) * magneticPx
+            const dist = Math.hypot(rawX, rawY)
+            const ratio = dist > magneticPx ? magneticPx / dist : 1
+            const dx = Math.round(rawX * ratio * 10) / 10
+            const dy = Math.round(rawY * ratio * 10) / 10
+            magneticOffset.current = { x: dx, y: dy }
+            target.setAttribute("data-magnetic-active", "")
+            target.style.translate = `${dx}px ${dy}px`
+          },
+        }
+      : {}),
+    ...(holdMs > 0
+      ? {
+          onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
+            onPointerDown?.(event)
+            if (event.defaultPrevented || event.button !== 0) return
+            startHold(event.currentTarget, { pointerId: event.pointerId })
+          },
+          onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
+            onPointerUp?.(event)
+            cancelPointerHold(event.pointerId)
+          },
+          onLostPointerCapture: (event: React.PointerEvent<HTMLButtonElement>) => {
+            onLostPointerCapture?.(event)
+            cancelPointerHold(event.pointerId)
+          },
+          onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+            onKeyDown?.(event)
+            if (event.defaultPrevented || event.repeat) return
+            if (event.key === " " || event.key === "Enter") {
+              event.preventDefault()
+              startHold(event.currentTarget, { key: event.key })
+            }
+          },
+          onKeyUp: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+            onKeyUp?.(event)
+            const input = holdingInput.current
+            if (input && "key" in input && input.key === event.key) cancelHold()
+          },
+        }
+      : {
+          ...(onPointerDown ? { onPointerDown } : {}),
+          ...(onPointerUp ? { onPointerUp } : {}),
+          ...(onLostPointerCapture ? { onLostPointerCapture } : {}),
+          ...(onKeyDown ? { onKeyDown } : {}),
+          ...(onKeyUp ? { onKeyUp } : {}),
+        }),
+    ...(holdMs > 0 || magneticOn || onPointerLeave
+      ? {
+          onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
+            onPointerLeave?.(event)
+            if (holdMs > 0) cancelPointerHold(event.pointerId)
+            if (magneticOn) resetMagnetic(event.currentTarget)
+          },
+        }
+      : {}),
+    ...(holdMs > 0 || magneticOn || onPointerCancel
+      ? {
+          onPointerCancel: (event: React.PointerEvent<HTMLButtonElement>) => {
+            onPointerCancel?.(event)
+            if (holdMs > 0) cancelPointerHold(event.pointerId)
+            if (magneticOn) resetMagnetic(event.currentTarget)
+          },
+        }
+      : {}),
+    ...(holdMs > 0 || magneticOn || onBlur
+      ? {
+          onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
+            onBlur?.(event)
+            if (holdMs > 0) cancelHold()
+            if (magneticOn) resetMagnetic(event.currentTarget)
+          },
+        }
+      : {}),
+  }
 
   // While busy a click (or the Enter and Space that become one, or a form's implicit submit) does nothing.
   // Disabled with a reason: still reached and hovered, so the reason is heard and seen; a press does nothing.
@@ -651,7 +754,7 @@ function Button({
         } else props.onClickCapture?.(event)
       },
     } : {}),
-    ...holdHandlers,
+    ...pointerHandlers,
     ...(isDisabled !== undefined && !explained ? { disabled: isDisabled } : {}),
     ...(explained ? { disabled: undefined, "aria-disabled": true as const, "data-disabled": "", title: disabledReason, "aria-description": disabledReason } : {}),
     ...(pressed !== undefined ? { "aria-pressed": pressed } : {}),
@@ -671,9 +774,23 @@ function Button({
   const secondLabel = busyWord && loadingText !== undefined ? loadingText : (confirmText ?? loadingText)
   const showSecond = busyWord ? loadingText !== undefined : !isBusy && confirmed && confirmText !== undefined
   const label = oneLabel(content)
+  const body = hasExpandLabel ? (
+    <>
+      {label}
+      <span data-slot="button-expand-track">
+        <span data-slot="button-expand-inner">
+          <span data-slot="button-expand-label">{oneLabel(expandLabel)}</span>
+        </span>
+      </span>
+    </>
+  ) : !hasSwap ? (
+    label
+  ) : (
+    <SwapLabel slot="button-label" first={label} second={oneLabel(secondLabel)} showSecond={showSecond} />
+  )
   return (
     <button ref={ref} {...own} type={type} {...mergedProps} {...interactionProps}>
-      {!hasSwap ? label : <SwapLabel slot="button-label" first={label} second={oneLabel(secondLabel)} showSecond={showSecond} />}
+      {body}
     </button>
   )
 }

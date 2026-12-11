@@ -65,6 +65,7 @@ import { createSortedRowModel, rowSortingFeature, tableFeatures, useTable, type 
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual'
 import { ArrowDown, ArrowUp } from '../internal/chrome-glyphs'
 import { Icon } from '../icons'
+import { motionCurve, moveMs, onMotionChange, springEasing, useMotionAllowed } from '../internal/motion'
 import { ResizeHandle, type ResizableWidthState } from '../internal/resize-handle'
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { useMergedRef } from '../lib/refs'
@@ -183,6 +184,8 @@ export type DataTableProps<Row> = {
   surface?: 'paper' | 'raised' | 'quiet' | undefined
   /** A hairline between the columns (`Table`'s `columnLines`). */
   columnLines?: boolean | undefined
+  /** Animate visible rows to their new positions when sorting changes (ignored with `virtual` and reduced motion). Absent: as `MotionProvider` says. */
+  animated?: boolean | undefined
   /** In place of the rows when there are none. Absent: the toolkit's words («Nothing to show»). */
   empty?: React.ReactNode
   /** Classes of the box that scrolls: its height. */
@@ -208,6 +211,103 @@ export function nextSort(now: DataSort, column: string): DataSort {
 }
 
 const ROW = '[data-slot="table-row"]'
+const TABLE_SORT_SPRING = springEasing().linear
+const TABLE_SORT_MAX_ANIMATED = 80
+
+type AnimatedTableBodyProps = {
+  active: boolean
+  orderKey: string
+  children: React.ReactNode
+}
+
+/**
+ * Interruptible FLIP row reordering on sort: captures live visual Y positions right before React commits the new row
+ * order, then glides each moved row from its prior position to its new slot on the calm spring.
+ */
+class AnimatedTableBody extends React.Component<AnimatedTableBodyProps, never, Map<string, number> | null> {
+  private bodyRef = React.createRef<HTMLTableSectionElement>()
+  private running = new Set<Animation>()
+  private unsubscribe: (() => void) | null = null
+
+  private stopAll() {
+    for (const animation of this.running) {
+      animation.onfinish = null
+      animation.oncancel = null
+      animation.cancel()
+    }
+    this.running.clear()
+    this.unsubscribe?.()
+    this.unsubscribe = null
+  }
+
+  getSnapshotBeforeUpdate(previous: AnimatedTableBodyProps): Map<string, number> | null {
+    if (!this.props.active || previous.orderKey === this.props.orderKey) return null
+    const body = this.bodyRef.current
+    if (!body) return null
+    const snapshot = new Map<string, number>()
+    const rows = body.querySelectorAll<HTMLTableRowElement>(`${ROW}[data-row-id]`)
+    if (rows.length === 0) return null
+    const winHeight = body.ownerDocument.defaultView?.innerHeight ?? 1000
+    for (const row of rows) {
+      const id = row.dataset['rowId']
+      if (!id) continue
+      const rect = row.getBoundingClientRect()
+      // Animate visible rows (with a small buffer) so large non-virtual tables stay responsive.
+      if (rect.bottom < -120 || rect.top > winHeight + 120) continue
+      snapshot.set(id, rect.top)
+      if (snapshot.size >= TABLE_SORT_MAX_ANIMATED) break
+    }
+    return snapshot.size > 0 ? snapshot : null
+  }
+
+  componentDidUpdate(_previous: AnimatedTableBodyProps, _state: never, snapshot: Map<string, number> | null) {
+    if (!snapshot || !this.props.active) return
+    const body = this.bodyRef.current
+    if (!body) return
+    this.stopAll()
+    const duration = moveMs('table-sort')
+    if (duration <= 0) return
+    const easing = globalThis.CSS?.supports?.('animation-timing-function', TABLE_SORT_SPRING)
+      ? TABLE_SORT_SPRING
+      : `cubic-bezier(${motionCurve('move').join(',')})`
+    const rows = body.querySelectorAll<HTMLTableRowElement>(`${ROW}[data-row-id]`)
+    for (const row of rows) {
+      const id = row.dataset['rowId']
+      if (!id) continue
+      const fromTop = snapshot.get(id)
+      if (fromTop === undefined || typeof row.animate !== 'function') continue
+      const deltaY = fromTop - row.getBoundingClientRect().top
+      if (Math.abs(deltaY) < 1) continue
+      const animation = row.animate(
+        [{ transform: `translateY(${deltaY}px)` }, { transform: 'translateY(0px)' }],
+        { duration, easing },
+      )
+      this.running.add(animation)
+      const done = () => {
+        this.running.delete(animation)
+        if (this.running.size === 0) {
+          this.unsubscribe?.()
+          this.unsubscribe = null
+        }
+      }
+      animation.onfinish = done
+      animation.oncancel = done
+    }
+    if (this.running.size > 0) {
+      this.unsubscribe = onMotionChange(() => {
+        if (moveMs('table-sort') === 0) this.stopAll()
+      })
+    }
+  }
+
+  componentWillUnmount() {
+    this.stopAll()
+  }
+
+  render() {
+    return <TableBody ref={this.bodyRef}>{this.props.children}</TableBody>
+  }
+}
 
 /** One level in is 20px: the 16px of the caret's slot and its 4px gap, after the cell's own padding (as the tree's). */
 // design-check-ignore-next-line dimension-value: one level in is 20px, after the cell's own padding
@@ -315,8 +415,9 @@ function siblings(levels: readonly number[]): { pos: number[]; size: number[] } 
   return { pos, size }
 }
 
-function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSortChange, manualSort, current, onRowPress, virtual = false, rowLevel, rowOpen, onRowOpenChange, isGroupRow, groupCell, selection, resizable = false, columnWidths, defaultColumnWidths, onColumnWidthsChange, hiddenColumns, pinFirst = false, onRowKeyDown, containerRef, fill = false, surface = 'paper', columnLines = false, empty, className, ...props }: DataTableProps<Row>) {
+function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSortChange, manualSort, current, onRowPress, virtual = false, rowLevel, rowOpen, onRowOpenChange, isGroupRow, groupCell, selection, resizable = false, columnWidths, defaultColumnWidths, onColumnWidthsChange, hiddenColumns, pinFirst = false, onRowKeyDown, containerRef, fill = false, surface = 'paper', columnLines = false, animated, empty, className, ...props }: DataTableProps<Row>) {
   const words = useWords()
+  const motionAllowed = useMotionAllowed(animated)
   const uid = React.useId()
   const [own, setOwn] = React.useState<DataSort>(defaultSort)
   const sorted = sort === undefined ? own : sort
@@ -859,7 +960,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
           {filler ? <TableHead sticky aria-hidden="true" data-slot="table-filler" className="p-0" /> : null}
         </tr>
       </TableHeader>
-      <TableBody>
+      <AnimatedTableBody active={motionAllowed && !virtual} orderKey={virtual ? '' : model.map((item) => item.id).join('\0')}>
         {model.length === 0 ? (
           <tr data-slot="table-empty">
             <td colSpan={Math.max(1, span)} className="px-3 py-10 text-center text-sm text-ink-mute">
@@ -868,7 +969,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
           </tr>
         ) : null}
         {lines}
-      </TableBody>
+      </AnimatedTableBody>
     </Table>
   )
 }

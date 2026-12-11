@@ -35,7 +35,11 @@ export type MetricProps = {
   caption?: string | undefined
   /** Roll the value in from below when it updates from live events (`Count rolling`). */
   rolling?: boolean | undefined
-  /** Motion for `rolling` only, over `MotionProvider`. */
+  /** Smoothly count through intermediate numeric values (`Count interpolate`) when `value` is a number. */
+  interpolate?: boolean | undefined
+  /** Optional formatter for numeric `value` (such as currency or locale grouping), also applied while interpolating. */
+  format?: ((value: number) => string) | undefined
+  /** Motion for `rolling` and `interpolate` only, over `MotionProvider`. */
   animated?: boolean | undefined
   /** Optional trend line: a numeric series (drawn with `Sparkline`) or a custom chart node. */
   sparkline?: readonly number[] | React.ReactNode
@@ -94,6 +98,8 @@ export function Metric({
   delta,
   caption,
   rolling = false,
+  interpolate = false,
+  format,
   animated,
   sparkline,
   action,
@@ -110,8 +116,7 @@ export function Metric({
   }, [variant])
   const deltaTone = delta ? (delta.tone ?? defaultTone(delta.direction)) : undefined
   const sparkTone: SparklineTone = deltaTone === "success" ? "success" : deltaTone === "danger" ? "danger" : "accent"
-  // Stringify numbers so `0` is rendered as a valid metric figure instead of hidden by `Count`'s empty-badge rule.
-  const display = typeof value === "number" ? String(value) : value
+  const display = typeof value === "number" ? value : value
   const series = isNumberSeries(sparkline) ? sparkline : null
   const hasSparkline = series ? series.filter(Number.isFinite).length >= 2 : !isEmptyNode(sparkline)
 
@@ -131,7 +136,7 @@ export function Metric({
 
       <div className="flex items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <Count value={display} rolling={rolling} animated={animated} className={cn("font-semibold tracking-tight text-ink", FIGURE[size])} />
+          <Count value={display} showZero rolling={rolling} interpolate={interpolate} format={format} animated={animated} className={cn("font-semibold tracking-tight text-ink", FIGURE[size])} />
           {delta || caption ? (
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               {delta && deltaTone ? (

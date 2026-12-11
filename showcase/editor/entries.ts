@@ -44,7 +44,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'DropdownMenuPortal', 'DropdownMenuRadioGroup', 'DropdownMenuRadioItem', 'DropdownMenuSeparator',
     'DropdownMenuShortcut', 'DropdownMenuSub', 'DropdownMenuSubContent', 'DropdownMenuSubTrigger',
     'DropdownMenuTrigger', 'Field', 'Grid', 'Heading', 'HoverFollow', 'Icon', 'ICON_CATEGORIES', 'ICON_CATEGORY_META', 'ICON_CATEGORY_OF', 'ICON_NAMES', 'iconsInCategory', 'initials', 'Input', 'isIconCategory', 'isIconName', 'Kbd', 'LevelMeter', 'Loading', 'Logo',
-    'NeedThumbnail', 'Page', 'Picture', 'Popover', 'PopoverAnchor', 'PopoverContent', 'PopoverDescription', 'PopoverHeader',
+    'NeedThumbnail', 'MorphIcon', 'Page', 'Picture', 'Popover', 'PopoverAnchor', 'PopoverContent', 'PopoverDescription', 'PopoverHeader',
     'PopoverPrimitive', 'PopoverTitle', 'PopoverTrigger', 'Progress', 'ProgressRing', 'ProgressSegments',
     'QUIET_CHIP', 'RadioGroup', 'RadioGroupItem', 'safePicture', 'safeThumbnail', 'ScrollArea', 'Section', 'Select', 'Separator',
     'Sheet', 'SheetBar', 'SheetBody', 'SheetClose', 'SheetContent', 'SheetDescription', 'SheetFooter', 'SheetHeader', 'SheetTitle', 'Skeleton',
@@ -91,6 +91,8 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
 const TYPE_WITH: Readonly<Record<string, string>> = {
   AvatarValue: 'AvatarPicker',
   AvatarPickerProps: 'AvatarPicker',
+  MorphIconName: 'MorphIcon',
+  MorphIconProps: 'MorphIcon',
   EaseCurveChoiceProps: 'EaseCurveChoice',
   SaveStatusProps: 'SaveStatus',
   InputGroupPart: 'InputGroup',

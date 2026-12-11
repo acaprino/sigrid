@@ -37,7 +37,7 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
   key is a 20px cap with a hairline, still beside its action and still read by its letter. No app draws one by hand.
 - **A fact by its form.** A level, a state or a kind is told by the form of its mark and by a word, never by a colour
   alone. A colour the person gave to a thing is an 8px dot (R10).
-- **Still.** Interface surfaces stay clear, with the window's own glass available through a theme's `material`. `Thumbnail` can blur a small image preview inside its frame. Avoid gradients, glows and loops. Motion answers a gesture, is short, and can be off.
+- **Still, with tactile materiality when opted in.** Interface surfaces stay clear, with the window's own glass available through a theme's `material`. `Thumbnail` can blur a small image preview inside its frame. Avoid decorative coloured gradients, neon glows and idle loops. Motion answers a gesture or visible data change, is short, and can be off: in the `Rich` preset it can add physical materiality and focus (elastic press return, subtle `magnetic` button pull, neutral `ink`-token `spotlight` on cards), all turned off automatically in `Calm`, `Minimal` and `prefers-reduced-motion`.
 - **Direct and physical.** In a native desktop or mobile window, gestures follow the finger 1:1 (`NavPages` edge swipe, `Sheet`, `SheetPile`, `ItemRow swipe`) and settle on a calm spring when released, controls answer on touchdown with opaque pressed colour tokens and zero tap delay, active-tab re-taps scroll to top, and touch fields stay at 16px so iOS never zooms.
 
 A change that makes a screen clearer and keeps these is right. A change that makes it look like another product's
@@ -75,7 +75,7 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 | 3 | Recognition over recall | `CommandPalette` lists the commands before a letter is typed; `Combobox` and `ChipsInput` suggest; `ToolbarTitle` says where the person is | Puts recents first. Up to five choices are a `RadioGroup` or a `ToggleGroup`, never a closed `Select`. Never makes people carry a value from one screen to the next |
 | 3 | Paradox of the active user: nobody reads the manual | `Empty` says what to do first and offers it; `FormField`'s `help` sits by its control; `Tooltip` names an icon | No tour before the first action |
 | 3 | Parkinson: a task fills the time it is given | `Input` passes `autocomplete` to the field | Sets `autocomplete` on every field the system can fill; says how long a long task takes |
-| 4 | Proximity | `FormField` (6px from a label to its control), `SidebarGroup` (2px between rows, 20px before a group), `Section`, the `gap` steps of `Column` and `Cluster` | Leaves between two groups at least twice the gap inside one |
+| 4 | Proximity | `FormField` (6px from a label to its control), `SidebarGroup` (2px between rows, 20px before a group), `Section`, the `gap` steps of `Column` and `Cluster` | Leaves between two groups at least twice the gap inside one; uses at most three spacing sizes from the scale per screen (for example `sm` 8px, `lg` 16px and `2xl` 32px) so rhythm reads at a glance |
 | 4 | Common region | `Panel`, the sheet, `Card`, `PreviewCard`, `ToolbarGroup`, `Inspector` | One region, one group, monotonic elevation. Never a box inside a box inside a box, and never a sunken `paper-2` tray inside a raised card (`window.__sigridSurfaces`) |
 | 4 | Uniform connectedness | `Steps` joins its dots with a line filled up to the current one | Draws no line between unrelated things |
 | 4 | Similarity | One look per role: the `Button` variants, `link` underlined at rest like a link in a text, `destructive` for a delete only | Uses one variant for one role on a screen: `outline` for the second action, `ghost` for the third |
@@ -121,6 +121,13 @@ corrections by itself, so an app writes nothing for them and none is undone by h
   balanced, so no word is left alone on the last one.
 - **Groups.** The room before a group is clearly more than the room inside it (`SidebarGroup`: 20px before a group,
   2px between its rows), so a group is told by its space before its label is read.
+- **At most three spacing sizes per screen.** Pick every gap and pad from Sigrid's single scale (`4, 8, 12, 16, 24, 32`
+  px), and cap each screen to at most three distinct steps (for example `sm` 8px inside a tight pair, `lg` 16px
+  between sibling items, `2xl` 32px between major sections) so spatial hierarchy is obvious without measuring. On airy
+  screens, picking `sm`/`lg`/`2xl` (8/16/32) aligns every edge to an 8px rhythm within Sigrid's 4px grid.
+- **More space around large text.** Give page titles (`Heading size="page"`), hero figures (`Metric size="lg"`) and
+  section headings clearly more breathing room above and around them while keeping secondary lines and metadata tighter
+  underneath, so each large title anchors its block instead of crowding what precedes it.
 
 ## A review, written down
 
