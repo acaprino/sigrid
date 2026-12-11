@@ -968,11 +968,17 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // Dividers stay quiet (< 3:1). Resting field borders use a sleek machined hairline (~1.65:1 on surfaces) that sharpens
   // on hover and snaps to `ring` (>= 3:1) on focus; themes with `controls: 'strong'` enforce full 3:1 at rest.
   const line = hex(take('line', s.line, (-dir) as -1 | 1, (h) => backgrounds.every((bg) => contrast(h, bg) < 3 - MARGIN)))
-  const inputMin = theme.controls === 'strong' ? 3 : 1.65
-  const inputOk = (h: string) =>
-    atLeast(theme.controls === 'strong' ? [...backgrounds, selected] : [paper, raised], inputMin)(h) &&
-    (light || theme.controls !== 'strong' || (apca(h, paper) >= 30 && apca(h, raised) >= 30))
-  const input = hex(take('input', s.input, dir, inputOk))
+  // The identifying edge of a checkbox, a radio, a switch's track and a slider's track (`control-edge`; owner,
+  // 2026-12-11, WCAG 1.4.11): nothing else names these controls or their state (no label inside, no placeholder), so
+  // their boundary holds 3:1 on every surface they sit on (every background, `raised` among them, which is also a light
+  // switch's thumb, and the chosen row), in light and dark, whatever the seed, harmony, tone or ground; a dark switch's
+  // thumb is the ink, far above it (test/contrast.test.ts). On a toned surface `tint.ts` mixes its own. It starts from the
+  // field hairline and moves only as far as that needs (in dark also APCA >= 30 on the page and the sheets). Fields,
+  // selects and outline buttons keep the hairline (`input`): their label or placeholder identifies them. Under
+  // `controls: 'strong'` the hairline is held by the same rule, so the two are one colour.
+  const edgeOk = (h: string) => atLeast([...backgrounds, selected], 3)(h) && (light || (apca(h, paper) >= 30 && apca(h, raised) >= 30))
+  const input = hex(take('input', s.input, dir, theme.controls === 'strong' ? edgeOk : atLeast([paper, raised], 1.65)))
+  const controlEdge = theme.controls === 'strong' ? input : hex(settle(s.input, dir, edgeOk).c)
 
   // Two separated roles for the accent (owner, 2026-12-02):
   // 1. `primary` (fill WITH text: solid button, solid badge, active step): solved by the universal polarity rule
@@ -1270,7 +1276,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     background: paper, foreground: ink, popover, 'popover-foreground': ink,
     primary, 'primary-foreground': onFill, 'accent-mark': accentMark, 'accent-mark-foreground': accentMarkForeground, 'accent-mark-hover': accentMarkHover, 'accent-mark-active': accentMarkActive, 'muted-foreground': inkMute,
     // The focus ring is the accent as text (R8): 2px, offset 2px, at least 3:1 on every background and on the selection.
-    ...fixed, destructive, 'destructive-hover': destructiveHover, 'destructive-active': destructiveActive, 'destructive-foreground': onDestructive, ...status, success: statusText('success'), warning: statusText('warning'), info: statusText('info'), highlight, border: line, input, ring: accent,
+    ...fixed, destructive, 'destructive-hover': destructiveHover, 'destructive-active': destructiveActive, 'destructive-foreground': onDestructive, ...status, success: statusText('success'), warning: statusText('warning'), info: statusText('info'), highlight, border: line, input, 'control-edge': controlEdge, ring: accent,
     selected, 'selected-ink': selectedInk, ...spot, ...harmonySlots, ...tintTokens, ...bar, ...marks,
   }
   const attributes: Record<string, string> = {
@@ -1337,9 +1343,12 @@ export function glassBackdrops(paper: string): readonly string[] {
   return ['#ffffff', '#000000'].map((desktop) => over(desktop, paper, ACRYLIC_KEEPS))
 }
 
-/** The colours that must hold on the ground of a glass page, each with its ratio: the text, then the control border and the user's colours (marks, 3:1). */
+/**
+ * The colours that must hold on the ground of a glass page, each with its ratio: the text (4.5:1), the field hairline
+ * (1.65:1), the identifying edge of a checkbox, radio, switch or slider (3:1) and the user's colours (marks, 3:1).
+ */
 export function glassHeld(colors: Readonly<Record<string, string>>): readonly (readonly [name: string, min: number])[] {
-  return [...GLASS_TEXT.map((name) => [name, 4.5] as const), ['input', 1.65] as const, ...Object.keys(colors).filter((name) => name.startsWith('mark-')).map((name) => [name, 3] as const)]
+  return [...GLASS_TEXT.map((name) => [name, 4.5] as const), ['input', 1.65] as const, ['control-edge', 3] as const, ...Object.keys(colors).filter((name) => name.startsWith('mark-')).map((name) => [name, 3] as const)]
 }
 
 /**

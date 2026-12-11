@@ -42,8 +42,12 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
     const bg = at(ground)
     for (const ink of ['ink', 'ink-soft', 'ink-mute', 'accent', 'spot-ink', 'success', 'warning', 'destructive', 'info']) text(`${ink} on ${ground}`, at(ink), bg)
     text(`ink-mute on a hovered row of ${ground}`, at('ink-mute'), over(at('selected'), bg, 0.6))
-    for (const line of ['ring', 'accent-mark', 'spot-mark', ...HARMONY_SLOTS]) part(`${line} on ${ground}`, at(line), bg)
+    for (const line of ['ring', 'accent-mark', 'spot-mark', 'control-edge', ...HARMONY_SLOTS]) part(`${line} on ${ground}`, at(line), bg)
   }
+  // The edge of a checkbox, radio, switch or slider holds 3:1 on a chosen row too, and the off thumb of a switch
+  // (`raised` in light, a ground above; the ink in dark) stands 3:1 on it.
+  part('control-edge on a chosen row', at('control-edge'), at('selected'))
+  part('the off thumb of a switch in dark on control-edge', at('ink'), at('control-edge'))
   for (const ground of ['paper', 'raised']) {
     out.push([`input hairline on ${ground}`, contrast(at('input'), at(ground)), 1.65])
   }
