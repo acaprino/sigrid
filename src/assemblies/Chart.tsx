@@ -250,9 +250,18 @@ type LegendEntry = {
   shape?: ChartMarkerShape | undefined
   /** A reference band whose name has no room in the plot: a swatch of the band's shade. */
   band?: boolean | undefined
+  /** A reference line whose name has no room in the plot: a sample of its dashed line. */
+  target?: boolean | undefined
 }
 
-function SeriesMarker({ color, dashed, shape = 'circle', band = false }: { color?: string | undefined; dashed?: boolean | undefined; shape?: ChartMarkerShape | undefined; band?: boolean | undefined }) {
+function SeriesMarker({ color, dashed, shape = 'circle', band = false, target = false }: { color?: string | undefined; dashed?: boolean | undefined; shape?: ChartMarkerShape | undefined; band?: boolean | undefined; target?: boolean | undefined }) {
+  if (target) {
+    return (
+      <svg aria-hidden="true" data-marker-target="" viewBox="0 0 10 10" className="size-2.5 shrink-0">
+        <line x1="0" y1="5" x2="10" y2="5" stroke="var(--color-ink-mute)" strokeWidth={1.5} strokeDasharray="2 2" />
+      </svg>
+    )
+  }
   if (band) {
     return (
       <svg aria-hidden="true" data-marker-band="" viewBox="0 0 10 10" className="size-2.5 shrink-0">
@@ -322,7 +331,7 @@ export function ChartLegend({ payload, layout = 'horizontal', align = 'left', re
     >
       {items.map((entry, index) => (
         <li key={`${entry.value ?? ''}-${index}`} className="flex min-w-0 items-center gap-2">
-          <SeriesMarker color={entry.color} dashed={entry.dashed} shape={entry.shape} band={entry.band} />
+          <SeriesMarker color={entry.color} dashed={entry.dashed} shape={entry.shape} band={entry.band} target={entry.target} />
           <span className="wrap-break-word">{entry.value}</span>
         </li>
       ))}
@@ -419,6 +428,10 @@ const TOOLTIP_WRAPPER = { maxWidth: '100%', pointerEvents: 'auto' } as const
 /** A labeled goal or threshold on a line, area or bar chart's numeric axis. */
 export type ChartReferenceLine = {
   value: number
+  /**
+   * Written over the line's start, above the series. Where the plot is too narrow for it (a phone), it is written in
+   * the legend instead, beside a sample of the dashed line, so it never runs onto the ticks of an axis.
+   */
   label: string
   /** In a `ComboChart` with a second value axis: read the value on that axis. Without one it is read on the first. */
   axis?: 'end' | undefined
@@ -443,10 +456,12 @@ export type ChartReferenceBand = {
 const END_AXIS = 'end'
 
 /**
- * The name of a band at the band's top start, above the series and outlined in the ground the chart lies on. A name
- * wider than its band is not drawn there: it says so (`onFit`), and the chart writes it in the legend instead.
+ * The name of a band at the band's top start, or of a reference line over its start, above the series and outlined in
+ * the ground the chart lies on. A name wider than its band, or than the plot a line crosses, is not drawn there (it
+ * would run onto the ticks of an axis and its outline would hide them): it says so (`onFit`), and the chart writes it
+ * in the legend instead.
  */
-function BandLabel({ text, onFit, viewBox }: { text: string; onFit: (label: string, fits: boolean) => void; viewBox?: { x?: number; y?: number; width?: number } | undefined }) {
+function BandLabel({ text, onFit, viewBox, line = false }: { text: string; onFit: (label: string, fits: boolean) => void; viewBox?: { x?: number; y?: number; width?: number } | undefined; line?: boolean | undefined }) {
   // The width of the name, measured once it is drawn: a name without room is drawn no more, and its width is kept.
   const [wide, setWide] = React.useState<{ text: string; width: number } | null>(null)
   const width = wide?.text === text ? wide.width : null
@@ -464,10 +479,10 @@ function BandLabel({ text, onFit, viewBox }: { text: string; onFit: (label: stri
     <ZIndexLayer zIndex={DefaultZIndexes.label}>
       <text
         ref={measure}
-        data-slot="chart-band-label"
+        data-slot={line ? 'chart-line-label' : 'chart-band-label'}
         x={viewBox.x + BAND_LABEL_OFFSET}
-        y={viewBox.y + BAND_LABEL_OFFSET}
-        dy="0.71em"
+        y={line ? viewBox.y - BAND_LABEL_OFFSET : viewBox.y + BAND_LABEL_OFFSET}
+        dy={line ? undefined : '0.71em'}
         textAnchor="start"
         {...AXIS_TICK}
         {...OVER_PLOT.halo}
@@ -479,8 +494,11 @@ function BandLabel({ text, onFit, viewBox }: { text: string; onFit: (label: stri
   )
 }
 
-/** The names of the reference bands that have no room in their band, said in the legend instead, and how a band says so. */
-function useTightBands(bands: readonly ChartReferenceBand[] | undefined) {
+/**
+ * The names of the reference bands and lines that have no room in the plot, said in the legend instead, and how a name
+ * says so.
+ */
+function useTightBands(bands: readonly ChartReferenceBand[] | undefined, lines?: readonly ChartReferenceLine[] | undefined) {
   const [tight, setTight] = React.useState<ReadonlySet<string>>(() => new Set())
   const onFit = React.useCallback((label: string, fits: boolean) => {
     setTight((now) => {
@@ -492,7 +510,8 @@ function useTightBands(bands: readonly ChartReferenceBand[] | undefined) {
     })
   }, [])
   const named = bands?.flatMap(({ label }) => (label && tight.has(label) ? [label] : [])) ?? []
-  const legend: LegendEntry[] = [...new Set(named)].map((value) => ({ value, band: true }))
+  const targets = lines?.flatMap(({ label, value }) => (label && Number.isFinite(value) && tight.has(label) && !named.includes(label) ? [label] : [])) ?? []
+  const legend: LegendEntry[] = [...[...new Set(named)].map((value) => ({ value, band: true })), ...[...new Set(targets)].map((value) => ({ value, target: true }))]
   return { onFit, legend }
 }
 
@@ -520,7 +539,7 @@ function referenceBands(bands: readonly ChartReferenceBand[] | undefined, horizo
   })
 }
 
-function referenceLines(lines: readonly ChartReferenceLine[] | undefined, horizontal = false, endAxis = false) {
+function referenceLines(lines: readonly ChartReferenceLine[] | undefined, horizontal = false, endAxis = false, onFit?: (label: string, fits: boolean) => void) {
   return lines?.filter((line) => Number.isFinite(line.value)).map(({ value, label, axis }, index) => (
     <ReferenceLine
       key={`${value}-${index}`}
@@ -530,7 +549,9 @@ function referenceLines(lines: readonly ChartReferenceLine[] | undefined, horizo
       stroke="var(--color-ink-mute)"
       strokeDasharray="4 4"
       ifOverflow="extendDomain"
-      label={{ value: label, position: 'insideTopLeft', ...AXIS_TICK, ...OVER_PLOT }}
+      // A line across the plot has its name over its start, or in the legend where the plot is too narrow for it. A line
+      // across the bars laid on their side keeps Recharts' own label.
+      label={onFit && !horizontal ? { position: 'insideTopLeft' as const, content: <BandLabel text={label} onFit={onFit} line /> } : { value: label, position: 'insideTopLeft', ...AXIS_TICK, ...OVER_PLOT }}
     />
   ))
 }
@@ -647,7 +668,7 @@ export function LineChart<Row extends Record<string, unknown>>({
   const ticks = xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const { domain: yBounds, showZero } = resolveLineDomain(data, series, yDomain)
   const Plot = area ? AreaChart : RechartsLineChart
-  const banded = useTightBands(bands)
+  const banded = useTightBands(bands, targets)
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className}
@@ -659,7 +680,7 @@ export function LineChart<Row extends Record<string, unknown>>({
           <YAxis domain={yBounds} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
           {referenceBands(bands, false, false, banded.onFit)}
           {showZero ? <ReferenceLine y={0} stroke="var(--color-line)" /> : null}
-          {referenceLines(targets)}
+          {referenceLines(targets, false, false, banded.onFit)}
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={{ stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }} content={<ChartTooltip series={series.map((s, index) => ({ ...s, dash: styles[index]?.dash, shape: styles[index]?.shape, color: colors[index] }))} formatLabel={formatX} formatValue={formatValue} />} />
           {series.map((s, index) => {
             const color = colors[index]!
@@ -726,7 +747,7 @@ export function BarChart<Row extends Record<string, unknown>>({
   const ticks = !horizontal && xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const rows = data as Row[]
   const margin = !valueAxisOn && !horizontal ? { top: 8, right: 2, left: 2, bottom: 0 } : CHART_MARGIN
-  const banded = useTightBands(bands)
+  const banded = useTightBands(bands, targets)
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className}
@@ -756,7 +777,7 @@ export function BarChart<Row extends Record<string, unknown>>({
           )}
           {referenceBands(bands, horizontal, false, banded.onFit)}
           {gridOn ? <ReferenceLine x={horizontal ? 0 : undefined} y={horizontal ? undefined : 0} stroke="var(--color-line)" /> : null}
-          {referenceLines(targets, horizontal)}
+          {referenceLines(targets, horizontal, false, banded.onFit)}
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip series={series.map(({ key, label }, index) => ({ key, label, shape: styles[index]?.shape, color: colors[index] }))} formatLabel={formatX} formatValue={formatValue} />} cursor={{ fill: 'var(--line-subtle)' }} />
           {series.map((s, i) => (
             <Bar
@@ -840,7 +861,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
   const drawn = series.map((s, index) => ({ s, index, color: colors[index]!, seriesStyle: styles[index]!, kind: s.as ?? 'bar', axisId: twoAxes && s.axis === 'end' ? { yAxisId: END_AXIS } : {} }))
   // Areas lie under the bars and the lines over them, whatever the order of `series` (which the legend keeps).
   const layers = [...drawn.filter((d) => d.kind === 'area'), ...drawn.filter((d) => d.kind === 'bar'), ...drawn.filter((d) => d.kind === 'line')]
-  const banded = useTightBands(bands)
+  const banded = useTightBands(bands, targets)
   const seriesLegend: LegendEntry[] = legendOn ? series.map(({ label, as }, index) => ({ value: label, color: colors[index], dashed: Boolean(styles[index]?.dash) && as !== undefined && as !== 'bar', shape: styles[index]?.shape })) : []
 
   return (
@@ -856,7 +877,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
           {referenceBands(bands, false, twoAxes, banded.onFit)}
           <ReferenceLine y={0} stroke="var(--color-line)" />
           {twoAxes ? <ReferenceLine yAxisId={END_AXIS} y={0} stroke="var(--color-line)" /> : null}
-          {referenceLines(targets, false, twoAxes)}
+          {referenceLines(targets, false, twoAxes, banded.onFit)}
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={hasBars ? { fill: 'var(--line-subtle)' } : { stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }}
             content={<ChartTooltip series={series.map(({ key, label, as }, index) => ({ key, label, dash: as !== undefined && as !== 'bar' ? styles[index]?.dash : undefined, shape: styles[index]?.shape, color: colors[index] }))} formatLabel={formatX} formatValue={formatValue} />} />
           {layers.map(({ s, index, color, seriesStyle, kind, axisId }) => {
