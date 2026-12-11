@@ -249,7 +249,7 @@ if (existsSync(distEntry)) {
     const bundled = await build({
       stdin: {
         contents: [
-          "export { DEFAULT_COLOR_HARMONY, colorPalette, isColorHarmony } from './src/color-palette'",
+          "export { DEFAULT_COLOR_HARMONY, colorPalette, isColorHarmony, isPalettePresetId, palettePresetById } from './src/color-palette'",
           "export { isThemePresetId, themePresetById, themeSpec } from './src/theme-presets'",
           "export { isSidebarKind } from './src/theme-catalog'",
           "export { contrast, tokensFor } from './src/theme-engine'",
@@ -378,10 +378,12 @@ for (const rel of files) {
     if (seedSeverity !== 'off') {
       const checkSeedBlock = (kind, body, index, baseId = null) => {
         const colorMatch = /\bcolor\s*:\s*['"]([^'"]+)['"]/.exec(body)
-        if (!colorMatch) return
-        const seed = colorMatch[1]
+        const paletteMatch = baseId !== null && !colorMatch ? /\bpalette\s*:\s*['"]([^'"]+)['"]/.exec(body) : null
+        if (!colorMatch && !paletteMatch) return
+        const seed = colorMatch?.[1] ?? null
+        const paletteId = paletteMatch?.[1] ?? null
         const { line, column } = positionOf(starts, index)
-        if (!/^#[0-9a-fA-F]{6}$/.test(seed)) {
+        if (seed !== null && !/^#[0-9a-fA-F]{6}$/.test(seed)) {
           addFinding(
             'theme-color',
             'theme-seed-contrast',
@@ -411,7 +413,21 @@ for (const rel of files) {
             line,
             column,
             kind,
-            `Cannot verify \`${kind}({ color })\` contrast: Sigrid OKLCH engine unavailable (${sigridEngineError ?? 'unknown error'}).`,
+            `Cannot verify \`${kind}\` contrast: Sigrid OKLCH engine unavailable (${sigridEngineError ?? 'unknown error'}).`,
+            lines,
+          )
+          return
+        }
+        if (paletteId !== null && typeof sigridEngine.isPalettePresetId === 'function' && !sigridEngine.isPalettePresetId(paletteId)) {
+          addFinding(
+            'theme-color',
+            'theme-seed-contrast',
+            seedSeverity,
+            rel,
+            line,
+            column,
+            paletteId,
+            `Unknown palette "${paletteId}" in ${kind}; pass a global PALETTE_PRESETS id or a PalettePreset object.`,
             lines,
           )
           return
@@ -451,7 +467,8 @@ for (const rel of files) {
             theme: preset,
             id: 'audit',
             label: 'Audit',
-            color: seed,
+            ...(paletteId !== null ? { palette: paletteId } : {}),
+            ...(seed !== null ? { color: seed } : {}),
             ...(harmony ? { harmony } : {}),
             ...(sidebar && sigridEngine.isSidebarKind(sidebar) ? { sidebar } : {}),
             ...(spot !== undefined ? { spot } : {}),
@@ -466,6 +483,11 @@ for (const rel of files) {
             ...(spot !== undefined ? { spot } : {}),
           })
         }
+        const resolvedSeed =
+          seed ??
+          (paletteId !== null && typeof sigridEngine.palettePresetById === 'function'
+            ? sigridEngine.palettePresetById(paletteId).color
+            : '#000000')
         const light = sigridEngine.tokensFor(def, 'light')
         const dark = sigridEngine.tokensFor(def, 'dark')
         const lightPrimaryRatio = Number(sigridEngine.contrast(light.colors['primary-foreground'], light.colors.primary).toFixed(2))
@@ -480,7 +502,7 @@ for (const rel of files) {
             rel,
             line,
             column,
-            seed,
+            resolvedSeed,
             `Resolved contrast below 3:1 in ${kind} (light ${lightPrimaryRatio}:1 / ${lightAccentRatio}:1; dark ${darkPrimaryRatio}:1 / ${darkAccentRatio}:1).`,
             lines,
           )
@@ -488,9 +510,10 @@ for (const rel of files) {
         themesChecked.push({
           kind,
           ...(baseId ? { base: baseId } : {}),
+          ...(paletteId ? { palette: paletteId } : {}),
           file: rel,
           line,
-          seed: seed.toLowerCase(),
+          seed: resolvedSeed.toLowerCase(),
           harmony: harmony ?? sigridEngine.DEFAULT_COLOR_HARMONY,
           light: {
             primaryRatio: lightPrimaryRatio,

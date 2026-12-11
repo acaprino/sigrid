@@ -1,6 +1,6 @@
 // Unified Palettes & OKLCH Color workbench:
 // - Tab 1 ("Palettes"): curated Sigrid colour palettes with live Harmony & Glass previews in ThemeGallery, a single
-//   palette recipe (Tone, Sidebar, Spot, Surface tint, Glass), a clickable strip of every colour composing the active
+//   palette recipe (Tone, Spot, Surface tint, Glass), a clickable strip of every colour composing the active
 //   palette, side-by-side Light/Dark glass-aware previews, and copy-ready setup code.
 // - Tab 2 ("Color generator"): analyze any individual colour from the active palette or any custom hex into a
 //   contrast-verified 12-step OKLCH scale, WCAG/APCA semantic roles, JSON/CSS export, and one-click apply to palette.
@@ -10,8 +10,9 @@ import {
   COLOR_HARMONIES,
   COLORS,
   COLOR_NAMES,
+  CANONICAL_TINT_SHADES,
   DEFAULT_COLOR_HARMONY,
-  SIDEBAR_KINDS,
+  THEME_PRESETS,
   TONE_PRESETS,
   apca,
   colorPalette,
@@ -21,25 +22,29 @@ import {
   hoverOf,
   isAccentColor,
   isColorHarmony,
-  isSidebarKind,
+  isPalettePresetId,
+  isPaletteRole,
+  isThemePresetId,
+  isTintShade,
+  normalizeTint,
   presetTone,
   solveFill,
   spotOf,
-  themePresetById,
-  themePresetTone,
-  themeSpec,
   themeVariables,
+  tintAttrs,
   toHex,
   tokensFor,
   tonePresetOf,
+  toneValues,
+  type CanonicalTintShade,
   type ColorHarmony,
-  type DensityId,
+  type ComponentTint,
   type Oklch,
-  type SidebarKind,
+  type PalettePresetId,
+  type PaletteRole,
   type ThemeDef,
   type ThemePresetId,
   type ThemeScheme,
-  type ThemeShape,
   type ThemeTone,
   type TonePreset,
 } from '../src/index'
@@ -55,6 +60,8 @@ import {
   Icon,
   Input,
   Progress,
+  Select,
+  Slider,
   Switch,
   Tabs,
   TabsContent,
@@ -63,17 +70,22 @@ import {
   Text,
   ToggleGroup,
   ToggleGroupItem,
+  type SelectOption,
 } from '../src/primitives'
 import { CopyButton } from '../src/components'
 import { NavItem, NavList } from '../src/layout'
 import { ThemeGallery } from '../src/assemblies'
 import {
   DEFAULT_SHOWCASE_PALETTE,
+  DEFAULT_SHOWCASE_SEED,
+  DEFAULT_SHOWCASE_SHAPE,
   PALETTE_PRESETS,
   PRESET_META,
   YOURS,
+  formatTintLiteral,
   lookConfigSnippet,
   paletteById,
+  tintsEqual,
   type PaletteId,
   type Spot,
 } from './look-state'
@@ -88,7 +100,6 @@ const LADDER: Readonly<Record<ThemeScheme, readonly number[]>> = {
 const CURVE = [0.05, 0.12, 0.2, 0.3, 0.38, 0.46, 0.6, 0.8] as const
 const GRAY_CURVE = [0.5, 0.8, 1, 1, 1, 1, 1, 1] as const
 const VIVID_DEPTH: Readonly<Record<ThemeScheme, number>> = { light: -0.02, dark: 0.015 }
-const TONE_CHROMA: Readonly<Record<TonePreset, number>> = { calm: 0.45, balanced: 1, vivid: 1.55 }
 const CONTRAST_MARGIN = 0.03
 // design-check-ignore-next-line color-value: WCAG white reference for OKLCH contrast calculation
 const WHITE = '#ffffff'
@@ -117,11 +128,12 @@ export type SeedScale = {
   readonly neutral: boolean
 }
 
-function seedScale(hex: string, tone: TonePreset, scheme: ThemeScheme): SeedScale {
+function seedScale(hex: string, tone: ThemeTone | null, scheme: ThemeScheme): SeedScale {
   const safe = isAccentColor(hex) ? hex.toLowerCase() : COLORS[10]
   const tint = fromHex(safe)
   const light = scheme === 'light'
   const neutral = tint.C < 0.015
+  const { saturation, grade } = toneValues(tone)
 
   const grayC = neutral ? 0 : Math.min(Math.max(tint.C * 0.09, 0.005), 0.013)
   const h = neutral ? 0 : tint.h
@@ -134,7 +146,7 @@ function seedScale(hex: string, tone: TonePreset, scheme: ThemeScheme): SeedScal
   if (neutral) {
     const border = apartFrom({ L: LADDER[scheme][7]!, C: 0, h: 0 }, page, 3, scheme)
     const baseSteps = [...graySteps.slice(0, 7), border]
-    const fill = solveFill({ L: light ? 0.55 : 0.6, C: 0, h: 0 }, { darkGrounds: light ? undefined : page, hover: true })
+    const fill = solveFill({ L: Math.min(0.9, Math.max(0.2, (light ? 0.55 : 0.6) + grade)), C: 0, h: 0 }, { darkGrounds: light ? undefined : page, hover: true })
     const under = baseSteps.slice(0, 5)
     steps = [
       ...baseSteps,
@@ -145,18 +157,19 @@ function seedScale(hex: string, tone: TonePreset, scheme: ThemeScheme): SeedScal
     ]
     on = fill.on
   } else {
-    const peak = tint.C * TONE_CHROMA[tone]
+    const peak = tint.C * saturation
+    const vividFactor = saturation > 1 ? Math.min(1, (saturation - 1) / 0.55) : 0
     const pale = LADDER[scheme].map((L0, i) => {
-      const L = tone === 'vivid' && i >= 2 && i <= 6 ? L0 + VIVID_DEPTH[scheme] : L0
+      const L = vividFactor > 0 && i >= 2 && i <= 6 ? L0 + VIVID_DEPTH[scheme] * vividFactor : L0
       return { L, C: withinGamut(peak * CURVE[i]!, L, h), h }
     })
     const baseSteps = pale.map(toHex)
     baseSteps[7] = apartFrom(pale[7]!, [baseSteps[0]!, baseSteps[1]!, ...page], 3, scheme)
-    const named = { L: Math.min(Math.max(tint.L, 0.5), 0.8), C: peak, h }
+    const named = { L: Math.min(Math.max(tint.L + grade, 0.35), 0.88), C: peak, h }
     const fill = solveFill(named, { darkGrounds: light ? undefined : page, hover: true })
     const text = light
-      ? { L: 0.49, C: peak, h }
-      : { L: 0.78, C: Math.min(peak * 0.78, tone === 'vivid' ? 0.16 : 0.125), h }
+      ? { L: Math.min(0.75, Math.max(0.25, 0.49 + grade * 0.65)), C: peak, h }
+      : { L: Math.min(0.9, Math.max(0.55, 0.78 + grade * 0.65)), C: Math.min(peak * 0.78, saturation >= 1.18 ? 0.16 : 0.125), h }
     const strong = light
       ? { L: 0.36, C: peak * 0.7, h }
       : { L: 0.93, C: Math.min(peak * 0.3, 0.06), h }
@@ -232,10 +245,35 @@ const TONE_LABELS: Readonly<Record<TonePreset, string>> = {
   vivid: 'Vivid',
 }
 
-const SIDEBAR_LABELS: Readonly<Record<SidebarKind, string>> = {
-  tenue: 'Subtle',
-  piena: 'Solid',
-  scura: 'Dark',
+type PreviewTintTarget = 'sidebar' | 'menu' | 'titleBar' | 'card'
+
+const PREVIEW_TARGET_LABELS: Readonly<Record<PreviewTintTarget, { readonly label: string; readonly tag: string }>> = {
+  sidebar: { label: 'Sidebar', tag: 'Sidebar' },
+  menu: { label: 'Menu', tag: 'DropdownMenuContent' },
+  titleBar: { label: 'Top Bar', tag: 'TitleBar' },
+  card: { label: 'Card', tag: 'Card' },
+}
+
+const TINT_ROLE_OPTIONS: readonly SelectOption[] = [
+  { value: 'surface', label: 'Surface (theme neutral)' },
+  { value: 'primary', label: 'Primary (brand seed)' },
+  { value: 'spot', label: 'Spot (attention hue)' },
+  { value: 'harmony-2', label: 'Harmony 2' },
+  { value: 'harmony-3', label: 'Harmony 3' },
+]
+
+const SHADE_LABELS: Readonly<Record<CanonicalTintShade, string>> = {
+  lighter: 'Lighter',
+  classic: 'Classic',
+  soft: 'Soft',
+  darker: 'Darker',
+}
+
+const DEFAULT_PREVIEW_TINTS: Readonly<Record<PreviewTintTarget, ComponentTint>> = {
+  sidebar: 'classic',
+  menu: 'classic',
+  titleBar: 'classic',
+  card: 'classic',
 }
 
 const EXPORT_CSS_KEYS = [
@@ -337,16 +375,16 @@ function SchemePreviewPanel({
   panelScheme,
   vars,
   harmony,
-  sidebarKind,
   glass,
+  tints,
   animated,
 }: {
   label: string
   panelScheme: ThemeScheme
   vars: Record<string, string>
   harmony: ColorHarmony
-  sidebarKind: SidebarKind
   glass: boolean
+  tints: Readonly<Record<PreviewTintTarget, ComponentTint>>
   animated: boolean
 }) {
   const [nav, setNav] = React.useState<'inbox' | 'today'>('inbox')
@@ -358,10 +396,15 @@ function SchemePreviewPanel({
   )
   const groundPct = glass ? glassOpacityPercent(vars['--glass-ground']) : null
   const surfaceTag = glass ? (groundPct ? `Glass · ${groundPct}%` : 'Glass') : 'Solid'
+  const topBarTint = tintAttrs(tints.titleBar, { surface: 'paper' })
+  const sidebarTint = tintAttrs(tints.sidebar, { surface: 'sidebar' })
+  const cardTint = tintAttrs(tints.card, { surface: 'raised' })
+  const menuTint = tintAttrs(tints.menu, { surface: 'raised' })
 
   return (
     <div
       data-generator-preview={panelScheme}
+      data-scheme={panelScheme}
       data-primary-free=""
       data-surface-free=""
       style={vars as React.CSSProperties}
@@ -377,14 +420,15 @@ function SchemePreviewPanel({
       ) : null}
 
       <div
-        className={`relative z-10 flex items-center justify-between gap-2 border-b border-line px-4 py-2.5 ${
-          glass ? 'bg-(--glass-ground,var(--color-paper))' : 'bg-paper'
+        {...topBarTint}
+        className={`relative z-10 flex items-center justify-between gap-2 border-b border-line px-4 py-2.5 text-ink ${
+          glass && topBarTint['data-tint'] !== 'toned' ? 'bg-(--glass-ground,var(--color-paper))' : 'bg-paper'
         }`}
       >
         <Cluster gap="xs" wrap={false}>
           <Icon name={panelScheme === 'dark' ? 'moon' : 'sun'} className="size-3.5 text-ink-mute" />
           <span className="text-sm font-semibold text-ink">{label}</span>
-          <span className="text-2xs text-ink-mute">· {SIDEBAR_LABELS[sidebarKind]} · {surfaceTag}</span>
+          <span className="text-2xs text-ink-mute">· {HARMONY_SHORT[harmony]} · {surfaceTag}</span>
         </Cluster>
         <span aria-hidden="true" className="inline-flex items-center -space-x-1">
           {harmonyDots.map((hex, i) => (
@@ -421,13 +465,12 @@ function SchemePreviewPanel({
         ))}
       </div>
 
-      {/* Compact app chrome preview: sidebar + work pane + floating card */}
+      {/* Compact app chrome preview: sidebar + work pane (card + open menu surface) */}
       <div className="relative z-10 grid min-w-0 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
         <div
+          {...sidebarTint}
           className={`flex flex-col gap-1 border-b border-line p-2.5 text-sidebar-ink sm:border-e sm:border-b-0 ${
-            glass && sidebarKind === 'tenue'
-              ? 'bg-(--glass-ground,var(--color-sidebar-paper))'
-              : 'bg-sidebar-paper'
+            glass && sidebarTint['data-tint'] !== 'toned' ? 'bg-(--glass-ground,var(--color-sidebar-paper))' : 'bg-sidebar-paper'
           }`}
         >
           <NavList aria-label={`${label} preview navigation`} tone="sidebar" animated={animated}>
@@ -439,25 +482,55 @@ function SchemePreviewPanel({
             </NavItem>
           </NavList>
         </div>
-        <div className={`min-w-0 p-3 ${glass ? 'bg-(--glass-sheet,var(--color-paper))' : 'bg-paper'}`}>
+        <div className={`flex min-w-0 flex-col gap-3 p-3 ${glass ? 'bg-(--glass-sheet,var(--color-paper))' : 'bg-paper'}`}>
           <div
-            className={`flex flex-col gap-2.5 rounded-lg p-3 shadow-xs ${
-              glass ? 'bg-(--glass-float,var(--color-raised))' : 'bg-raised'
+            {...cardTint}
+            className={`flex flex-col gap-2.5 rounded-lg p-3 text-ink shadow-xs ${
+              cardTint['data-tint'] === 'toned'
+                ? 'bg-paper'
+                : glass
+                  ? 'bg-(--glass-float,var(--color-raised))'
+                  : 'bg-raised'
             }`}
           >
             <Cluster justify="between" gap="xs" wrap>
-              <Cluster gap="xs" wrap={false}>
+              <Cluster gap="xs" wrap>
                 <span className="text-sm font-medium text-ink">Release</span>
-                <Badge tone="spot">Due</Badge>
+                <Badge color="spot">Spot</Badge>
+                <Badge color="harmony-2" variant="secondary">Harmony 2</Badge>
               </Cluster>
               <span className="text-xs font-medium text-accent">4.5:1+</span>
             </Cluster>
             <Input aria-label={`${label} sample input`} placeholder="Filter items…" />
             <Cluster gap="md" wrap>
               <Checkbox label="Checked" checked={checked} onCheckedChange={(c) => setChecked(c === true)} animated={animated} />
-              <Switch checked={enabled} onCheckedChange={setEnabled} animated={animated}>Live</Switch>
+              <Switch color="harmony-2" checked={enabled} onCheckedChange={setEnabled} animated={animated}>Live</Switch>
             </Cluster>
             <Progress aria-label={`${label} progress`} value={checked ? 68 : 34} />
+          </div>
+
+          <div
+            {...menuTint}
+            data-sample="preview-menu-surface"
+            className={`flex flex-col gap-0.5 rounded-lg p-1.5 text-popover-foreground shadow-md ${
+              glass && menuTint['data-tint'] !== 'toned' ? 'bg-(--glass-float,var(--color-popover))' : 'bg-popover'
+            }`}
+          >
+            <span className="px-2 py-1 text-2xs font-medium uppercase tracking-overline text-ink-mute">Menu surface</span>
+            <span className="flex items-center justify-between rounded-md bg-selected px-2 py-1.5 text-xs font-medium text-selected-ink">
+              <span className="inline-flex items-center gap-2">
+                <Icon name="layers" className="size-3.5" />
+                <span>Duplicate view</span>
+              </span>
+              <span className="text-2xs text-ink-mute">Ctrl D</span>
+            </span>
+            <span className="flex items-center justify-between rounded-md px-2 py-1.5 text-xs text-ink-soft">
+              <span className="inline-flex items-center gap-2">
+                <Icon name="archive" className="size-3.5 text-ink-mute" />
+                <span>Archive completed</span>
+              </span>
+              <span className="text-2xs text-ink-mute">E</span>
+            </span>
           </div>
         </div>
       </div>
@@ -466,89 +539,46 @@ function SchemePreviewPanel({
 }
 
 export type ThemesAndColorsProps = {
-  themePreset?: ThemePresetId | null
-  palette: PaletteId
-  color: string
-  activeColor: string
-  harmony: ColorHarmony
-  spot: Spot
-  sidebar: SidebarKind | null
-  ground: string | null
-  tone: ThemeTone | null
   scheme: ThemeScheme
-  shape: ThemeShape
-  density: DensityId
-  glass: boolean
   animated: boolean
   shareUrl: string
   initialTab?: 'themes' | 'generator'
-  onPalette: (next: PaletteId) => void
-  onColor: (next: string) => void
-  onHarmony: (next: ColorHarmony) => void
-  onSpot: (next: Spot) => void
-  onSidebar: (next: SidebarKind | null) => void
-  onGround: (next: string | null) => void
-  onTone: (next: ThemeTone | null) => void
-  onGlass: (next: boolean) => void
+  onTryOnTheme?: (
+    targetTheme: ThemePresetId,
+    pick: { palette?: PalettePresetId; color?: string; harmony?: ColorHarmony; tone?: ThemeTone | null },
+  ) => void
 }
 
 export function ThemesAndColors({
-  themePreset = null,
-  palette,
-  color,
-  activeColor,
-  harmony,
-  spot,
-  sidebar,
-  ground,
-  tone,
   scheme,
-  shape,
-  density,
-  glass,
   animated,
   initialTab = 'themes',
-  onPalette,
-  onColor,
-  onHarmony,
-  onSpot,
-  onSidebar,
-  onGround,
-  onTone,
-  onGlass,
+  onTryOnTheme,
 }: ThemesAndColorsProps) {
+  const [palette, onPalette] = React.useState<PaletteId>(DEFAULT_SHOWCASE_PALETTE)
+  const [color, onColor] = React.useState<string>(DEFAULT_SHOWCASE_SEED)
+  const [harmony, onHarmony] = React.useState<ColorHarmony>(DEFAULT_COLOR_HARMONY)
+  const [spot, onSpot] = React.useState<Spot>(undefined)
+  const [tone, onTone] = React.useState<ThemeTone | null>(presetTone('balanced'))
+  const [glass, onGlass] = React.useState<boolean>(false)
+  const [targetTheme, setTargetTheme] = React.useState<ThemePresetId>('neotokyo')
+  const [tintTarget, setTintTarget] = React.useState<PreviewTintTarget>('sidebar')
+  const [previewTints, setPreviewTints] = React.useState<Readonly<Record<PreviewTintTarget, ComponentTint>>>(DEFAULT_PREVIEW_TINTS)
+
   const [tab, setTab] = React.useState<'themes' | 'generator'>(() => {
     const param = new URLSearchParams(location.search).get('tab')
     return param === 'generator' || param === 'themes' ? param : initialTab
   })
 
   // 'preset' lets each ThemeGallery tile preview its own curated harmony; picking a harmony previews all tiles in it.
-  const [harmonyMode, setHarmonyMode] = React.useState<'preset' | ColorHarmony>(() => {
-    const preset = PRESET_META.get(palette)
-    return palette === YOURS || (preset && preset.harmony !== harmony) ? harmony : 'preset'
-  })
+  const [harmonyMode, setHarmonyMode] = React.useState<'preset' | ColorHarmony>('preset')
 
   const yours = palette === YOURS
   const presetMeta = !yours ? PRESET_META.get(palette) : undefined
   const material = glass ? 'glass' : 'solid'
-  const activePresetDef = themePreset ? themePresetById(themePreset) : null
-  const effectiveTone = tone ?? (activePresetDef ? themePresetTone(activePresetDef) : null)
+  const effectiveTone = tone
 
   const activeDef = React.useMemo<ThemeDef>(() => {
-    if (activePresetDef) {
-      const neutralGraphite = palette === BASE_THEME.id
-      const meta = !neutralGraphite && !yours && palette !== DEFAULT_SHOWCASE_PALETTE ? PRESET_META.get(palette) : undefined
-      const spec = themeSpec({
-        theme: activePresetDef,
-        // design-check-ignore-next-line color-value: achromatic graphite seed for Neutral graphite preview under ThemePreset
-        color: neutralGraphite ? '#525252' : yours ? color : meta?.seed,
-        spot: yours ? spot : undefined,
-        harmony: neutralGraphite ? 'monochromatic' : harmony,
-        sidebar: sidebar ?? meta?.sidebar,
-        ground: ground !== null ? ground : meta?.ground,
-      })
-      return { ...spec, material }
-    }
     const base = yours
       ? colorPalette({
           id: YOURS,
@@ -556,26 +586,41 @@ export function ThemesAndColors({
           color,
           harmony,
           spot,
-          sidebar: sidebar ?? undefined,
-          ground: ground ?? undefined,
           material,
         })
       : paletteById(palette)
     return { ...base, material }
-  }, [activePresetDef, yours, color, harmony, spot, sidebar, ground, material, palette])
+  }, [yours, color, harmony, spot, material, palette])
 
   const seedHex = React.useMemo(
     () =>
       yours
         ? color
-        : activePresetDef && palette === DEFAULT_SHOWCASE_PALETTE
-          ? activePresetDef.color
-          : (presetMeta?.seed ?? themeVariables({ theme: activeDef, scheme: 'light', tone: effectiveTone })['--color-primary'] ?? activeColor),
-    [yours, color, activePresetDef, palette, presetMeta, activeDef, effectiveTone, activeColor],
+        : (presetMeta?.seed ?? themeVariables({ theme: activeDef, scheme: 'light', tone: effectiveTone })['--color-primary'] ?? DEFAULT_SHOWCASE_SEED),
+    [yours, color, presetMeta, activeDef, effectiveTone],
   )
-  const effectiveSidebar: SidebarKind = sidebar ?? activeDef.sidebar ?? 'tenue'
-  const effectiveGround: string | null = ground ?? presetMeta?.ground ?? null
+  const effectiveGround: string | null = presetMeta?.ground ?? null
   const toneName = tonePresetOf(effectiveTone)
+  const activeTargetTint = previewTints[tintTarget]
+  const resolvedTargetTint = React.useMemo(
+    () => normalizeTint(activeTargetTint) ?? { mode: 'classic' as const, role: 'surface' as PaletteRole, shade: 'classic' as CanonicalTintShade, grade: 0, saturation: 100 },
+    [activeTargetTint],
+  )
+  const anyTintCustomized = (Object.keys(DEFAULT_PREVIEW_TINTS) as PreviewTintTarget[]).some(
+    (k) => !tintsEqual(previewTints[k], DEFAULT_PREVIEW_TINTS[k]),
+  )
+  const updateTargetTint = React.useCallback(
+    (next: ComponentTint) => {
+      setPreviewTints((prev) => ({ ...prev, [tintTarget]: next }))
+    },
+    [tintTarget],
+  )
+  const targetSnippet = React.useMemo(() => {
+    const tag = PREVIEW_TARGET_LABELS[tintTarget].tag
+    const lit = formatTintLiteral(activeTargetTint)
+    if (lit === `'classic'`) return `<${tag} />`
+    return lit.startsWith("'") ? `<${tag} tint=${lit.replace(/'/g, '"')} />` : `<${tag} tint={${lit}} />`
+  }, [tintTarget, activeTargetTint])
 
   // Inspected colour in Tab 2 ("Color generator"): null follows the active theme's primary seed.
   const [inspected, setInspected] = React.useState<InspectedColor | null>(null)
@@ -620,36 +665,30 @@ export function ThemesAndColors({
     })
   }, [])
 
-  // Forking any theme dial cleanly transitions into "Your colours" without losing active ground/sidebar choices.
+  // Forking any palette seed or spot cleanly transitions into "Your colours" (surfaces stay owned strictly by the active theme/preset).
   const forkToCustom = React.useCallback(
-    (patch: { color?: string; harmony?: ColorHarmony; spot?: Spot; sidebar?: SidebarKind; ground?: string | null }) => {
+    (patch: { color?: string; harmony?: ColorHarmony; spot?: Spot }) => {
       if (!yours) {
         onColor(patch.color ?? seedHex)
-        if (patch.sidebar === undefined && effectiveSidebar !== 'tenue') onSidebar(effectiveSidebar)
-        if (!('ground' in patch) && effectiveGround) onGround(effectiveGround)
       }
       if (patch.color !== undefined) onColor(patch.color)
       if (patch.harmony !== undefined) onHarmony(patch.harmony)
       if ('spot' in patch) onSpot(patch.spot)
-      if (patch.sidebar !== undefined) onSidebar(patch.sidebar)
-      if ('ground' in patch) onGround(patch.ground ?? null)
       onPalette(YOURS)
     },
-    [yours, seedHex, effectiveSidebar, effectiveGround, onColor, onHarmony, onSpot, onSidebar, onGround, onPalette],
+    [yours, seedHex, onColor, onHarmony, onSpot, onPalette],
   )
 
   const selectPreset = React.useCallback(
     (next: ThemeDef) => {
       onPalette(next.id)
-      onSidebar(null)
-      onGround(null)
       onSpot(undefined)
       if (harmonyMode === 'preset') {
         onHarmony(PRESET_META.get(next.id)?.harmony ?? DEFAULT_COLOR_HARMONY)
       }
       setInspected(null)
     },
-    [harmonyMode, onPalette, onSidebar, onGround, onSpot, onHarmony],
+    [harmonyMode, onPalette, onSpot, onHarmony],
   )
 
   const handleHarmonyToggle = React.useCallback(
@@ -696,18 +735,18 @@ export function ThemesAndColors({
     }
   }
 
-  // Resolved tokens & CSS vars for the active theme in both Light and Dark.
+  // Resolved tokens & CSS vars for the active palette in both Light and Dark.
   const lightVars = React.useMemo(
-    () => themeVariables({ theme: activeDef, scheme: 'light', tone: effectiveTone, harmony, sidebar, ground }),
-    [activeDef, effectiveTone, harmony, sidebar, ground],
+    () => themeVariables({ theme: activeDef, scheme: 'light', tone: effectiveTone, harmony }),
+    [activeDef, effectiveTone, harmony],
   )
   const darkVars = React.useMemo(
-    () => themeVariables({ theme: activeDef, scheme: 'dark', tone: effectiveTone, harmony, sidebar, ground }),
-    [activeDef, effectiveTone, harmony, sidebar, ground],
+    () => themeVariables({ theme: activeDef, scheme: 'dark', tone: effectiveTone, harmony }),
+    [activeDef, effectiveTone, harmony],
   )
   const currentVars = scheme === 'dark' ? darkVars : lightVars
 
-  // Every distinct colour composing the active theme — each clickable to inspect in Tab 2.
+  // Every distinct colour composing the active palette — each clickable to inspect in Tab 2.
   const themeSwatches = React.useMemo<readonly ThemeColorSwatch[]>(() => {
     const seen = new Set<string>()
     const out: ThemeColorSwatch[] = []
@@ -722,7 +761,6 @@ export function ThemesAndColors({
     const companionIsGround = Boolean(
       presetMeta?.companion && presetMeta.ground && presetMeta.companion.hex.toLowerCase() === presetMeta.ground.toLowerCase(),
     )
-    const companionIsRail = Boolean(presetMeta?.companion && !companionIsGround)
     const primaryLabel = presetMeta
       ? (presetMeta.companion?.label === presetMeta.label ? 'Primary' : presetMeta.label)
       : 'Primary'
@@ -738,14 +776,11 @@ export function ThemesAndColors({
     if (presetMeta?.companion) {
       push('companion', presetMeta.companion.label, companionIsGround ? 'Paired ground' : 'Paired base', presetMeta.companion.hex)
     }
-    if (!companionIsRail) {
-      push('sidebar', 'Sidebar', `${SIDEBAR_LABELS[effectiveSidebar]} rail`, currentVars['--color-sidebar-paper'])
-    }
     if (!companionIsGround) {
       push('paper', 'Surface', effectiveGround ? 'Tinted ground' : 'Neutral ground', currentVars['--color-paper'])
     }
     return out.slice(0, 6)
-  }, [currentVars, presetMeta, spot, harmony, effectiveSidebar, effectiveGround])
+  }, [currentVars, presetMeta, spot, harmony, effectiveGround])
 
   const harmonyDots = React.useMemo(() => {
     const map = {} as Record<ColorHarmony, readonly string[]>
@@ -755,19 +790,17 @@ export function ThemesAndColors({
         scheme,
         tone: effectiveTone,
         harmony: mode,
-        sidebar,
-        ground,
       })
       map[mode] = Array.from({ length: HARMONY_COUNT[mode] }, (_, i) => vars[`--color-harmony-${i + 1}`] ?? seedHex)
     }
     return map
-  }, [activeDef, scheme, effectiveTone, sidebar, ground, seedHex])
+  }, [activeDef, scheme, effectiveTone, seedHex])
 
   // Tab 2: 12-step OKLCH scale + semantic roles computed for the currently analyzed colour.
-  const scale = React.useMemo(() => seedScale(analyzedHex, toneName, scaleScheme), [analyzedHex, toneName, scaleScheme])
+  const scale = React.useMemo(() => seedScale(analyzedHex, effectiveTone, scaleScheme), [analyzedHex, effectiveTone, scaleScheme])
   const analyzedThemeDef = React.useMemo(
-    () => colorPalette({ id: 'analyze', label: analyzedLabel, color: analyzedHex, harmony, spot, sidebar: effectiveSidebar, ground: effectiveGround ?? undefined, material }),
-    [analyzedLabel, analyzedHex, harmony, spot, effectiveSidebar, effectiveGround, material],
+    () => colorPalette({ id: 'analyze', label: analyzedLabel, color: analyzedHex, harmony, spot, ground: effectiveGround ?? undefined, material }),
+    [analyzedLabel, analyzedHex, harmony, spot, effectiveGround, material],
   )
   const analyzedTokens = React.useMemo(
     () => tokensFor(analyzedThemeDef, scaleScheme, effectiveTone),
@@ -815,8 +848,13 @@ export function ThemesAndColors({
     ]
   }, [analyzedTokens])
 
+  const targetThemeOptions = React.useMemo<readonly SelectOption[]>(
+    () => THEME_PRESETS.map((t) => ({ value: t.id, label: t.label })),
+    [],
+  )
+
   const setupCode = React.useMemo(() => {
-    if (!yours && !themePreset && palette === BASE_THEME.id && harmony === DEFAULT_COLOR_HARMONY && !sidebar && !ground && glass) {
+    if (!yours && palette === BASE_THEME.id && harmony === DEFAULT_COLOR_HARMONY && tone === null && glass) {
       return [
         `import { BASE_THEME, applyTheme } from '@acaprino/sigrid'`,
         ``,
@@ -824,19 +862,16 @@ export function ThemesAndColors({
       ].join('\n')
     }
     return lookConfigSnippet({
-      themePreset,
       palette,
       color: seedHex,
       harmony,
       spot,
-      sidebar: effectiveSidebar === 'tenue' ? null : effectiveSidebar,
-      ground: effectiveGround,
       tone,
-      shape,
-      density,
+      shape: DEFAULT_SHOWCASE_SHAPE,
+      density: 'normal',
       glass,
     })
-  }, [yours, themePreset, palette, seedHex, harmony, spot, sidebar, effectiveSidebar, ground, effectiveGround, tone, shape, density, glass])
+  }, [yours, palette, seedHex, harmony, spot, tone, glass])
 
   const scaleArrayCode = React.useMemo(() => JSON.stringify(scale.steps, null, 2), [scale.steps])
 
@@ -856,7 +891,6 @@ export function ThemesAndColors({
   const autoSpot = React.useMemo(() => spotOf({ color: seedHex, harmony }), [seedHex, harmony])
   const ownSpot = isAccentColor(spot)
   const spotMode = spot === null ? 'none' : ownSpot ? 'custom' : 'auto'
-  const ownGround = isAccentColor(effectiveGround)
   const galleryHarmony: ColorHarmony | null = harmonyMode === 'preset' ? null : harmonyMode
   const isCurrentSeed = analyzedHex.toLowerCase() === seedHex.toLowerCase()
   const activeTitle = yours ? `Your colours (${seedHex.toUpperCase()})` : activeDef.label
@@ -867,7 +901,7 @@ export function ThemesAndColors({
       id="themes-colors"
       title="Palettes & OKLCH Generator"
       unframed
-      note="Pick a curated theme preset with live harmony and glass previews, or click any colour in the active theme to inspect its 12-step OKLCH scale and contrast."
+      note="Browse Sigrid's global Palette presets in isolation (the outer showcase stays neutral gray/anthracite), test any palette on one of the five Themes, or click any swatch to inspect its 12-step OKLCH scale and contrast."
     >
       <span className="sr-only" aria-live="polite">{liveStatus}</span>
 
@@ -880,7 +914,7 @@ export function ThemesAndColors({
       >
         <div className="mb-4">
           <Cluster justify="between" gap="sm" wrap>
-            <TabsList aria-label="Themes and Color generator views">
+            <TabsList aria-label="Palettes and Color generator views">
               <TabsTrigger value="themes">
                 <Icon name="appearance" />
                 <span>Palettes</span>
@@ -891,9 +925,43 @@ export function ThemesAndColors({
               </TabsTrigger>
             </TabsList>
 
-            <Switch checked={glass} onCheckedChange={onGlass} animated={animated}>
-              Glass
-            </Switch>
+            <Cluster gap="sm" align="center" wrap>
+              {onTryOnTheme ? (
+                <Cluster gap="xs" align="center">
+                  <Select
+                    size="sm"
+                    aria-label="Target theme for palette preview"
+                    options={targetThemeOptions}
+                    value={targetTheme}
+                    animated={animated}
+                    onValueChange={(next) => {
+                      if (isThemePresetId(next)) setTargetTheme(next)
+                    }}
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      if (!yours && isPalettePresetId(palette)) {
+                        onTryOnTheme(targetTheme, {
+                          palette,
+                          harmony: harmonyMode === 'preset' ? undefined : harmony,
+                          tone: effectiveTone,
+                        })
+                      } else {
+                        onTryOnTheme(targetTheme, { color: seedHex, harmony, tone: effectiveTone })
+                      }
+                    }}
+                  >
+                    <Icon name="moveRight" />
+                    {`Try on ${THEME_PRESETS.find((t) => t.id === targetTheme)?.label ?? targetTheme}`}
+                  </Button>
+                </Cluster>
+              ) : null}
+              <Switch checked={glass} onCheckedChange={onGlass} animated={animated}>
+                Glass
+              </Switch>
+            </Cluster>
           </Cluster>
         </div>
 
@@ -956,9 +1024,9 @@ export function ThemesAndColors({
             <Column gap="sm">
               <Cluster justify="between" gap="sm" wrap>
                 <Column gap="xs">
-                  <Heading level={2} size="small">Theme presets</Heading>
+                  <Heading level={2} size="small">Palette presets</Heading>
                   <Text variant="note">
-                    Switch Harmony to preview every preset across colour-wheel modes, or keep Preset to use each theme&apos;s curated default.
+                    Global OKLCH colour palettes exported by `@acaprino/sigrid`. Switch Harmony to preview every palette across colour-wheel modes, or keep Preset to use each palette&apos;s curated default.
                   </Text>
                 </Column>
                 <ToggleGroup
@@ -998,49 +1066,31 @@ export function ThemesAndColors({
               />
             </Column>
 
-            {/* Single unified theme recipe (no duplicate controls) */}
-            <div className="grid gap-4 rounded-lg border border-line bg-raised p-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Column gap="xs">
-                <span className="text-xs font-medium text-ink-soft">Tone</span>
-                <ToggleGroup
-                  aria-label="Vividness tone"
-                  value={toneName}
-                  onValueChange={(next) => {
-                    if (next === 'calm' || next === 'balanced' || next === 'vivid') {
-                      onTone(presetTone(next))
-                    }
-                  }}
-                  animated={animated}
-                >
-                  {TONE_PRESETS.map((preset) => (
-                    <ToggleGroupItem key={preset} value={preset} className="whitespace-nowrap">
-                      {TONE_LABELS[preset]}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-              </Column>
+            {/* Palette recipe (Tone + Spot) & per-component chromatic variants bound strictly to the active Palette + Harmony */}
+            <div className="flex flex-col gap-4 rounded-lg border border-line bg-raised p-4">
+              <Cluster justify="between" align="center" gap="sm" wrap>
+                <Cluster gap="sm" align="center" wrap>
+                  <span className="text-xs font-medium text-ink-soft">Palette tone</span>
+                  <ToggleGroup
+                    aria-label="Vividness tone"
+                    value={toneName}
+                    onValueChange={(next) => {
+                      if (next === 'calm' || next === 'balanced' || next === 'vivid') {
+                        onTone(presetTone(next))
+                      }
+                    }}
+                    animated={animated}
+                  >
+                    {TONE_PRESETS.map((preset) => (
+                      <ToggleGroupItem key={preset} value={preset} className="whitespace-nowrap">
+                        {TONE_LABELS[preset]}
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
+                </Cluster>
 
-              <Column gap="xs">
-                <span className="text-xs font-medium text-ink-soft">Sidebar</span>
-                <ToggleGroup
-                  aria-label="Sidebar surface"
-                  value={effectiveSidebar}
-                  onValueChange={(next) => {
-                    if (isSidebarKind(next)) forkToCustom({ sidebar: next })
-                  }}
-                  animated={animated}
-                >
-                  {SIDEBAR_KINDS.map((kind) => (
-                    <ToggleGroupItem key={kind} value={kind} className="whitespace-nowrap">
-                      {SIDEBAR_LABELS[kind]}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-              </Column>
-
-              <Column gap="xs">
-                <span className="text-xs font-medium text-ink-soft">Spot colour</span>
-                <Cluster gap="xs" wrap>
+                <Cluster gap="xs" align="center" wrap>
+                  <span className="text-xs font-medium text-ink-soft">Spot colour</span>
                   <ToggleGroup
                     aria-label="Spot colour mode"
                     value={spotMode === 'custom' ? '' : spotMode}
@@ -1063,30 +1113,141 @@ export function ThemesAndColors({
                     onValueChange={(hex) => forkToCustom({ spot: hex })}
                   />
                 </Cluster>
-              </Column>
+              </Cluster>
 
-              <Column gap="xs">
-                <span className="text-xs font-medium text-ink-soft">Surface tint</span>
-                <Cluster gap="xs" wrap>
-                  <Button
-                    size="sm"
-                    variant={!ownGround ? 'secondary' : 'outline'}
-                    onClick={() => forkToCustom({ ground: 'neutral' })}
-                  >
-                    Neutral
-                  </Button>
-                  <ColorPicker
-                    aria-label="Custom surface tint"
-                    size="sm"
-                    // design-check-ignore-next-line color-value: default warm paper tint when enabling custom ground
-                    value={ownGround ? effectiveGround : '#fff8e7'}
-                    swatches={COLORS}
-                    triggerLabel={ownGround ? undefined : 'Tint'}
-                    animated={animated}
-                    onValueChange={(hex) => forkToCustom({ ground: hex })}
-                  />
+              <div className="flex flex-col gap-3 border-t border-line pt-3">
+                <Cluster justify="between" align="center" gap="sm" wrap>
+                  <Column gap="xs">
+                    <span className="text-xs font-semibold text-ink">Component chromatic variants (`tint` &amp; palette `color`)</span>
+                    <Text variant="note">
+                      Distinctive elements (Sidebar, Menu, Top Bar, Card) never pick arbitrary colours: choose a Palette/Harmony role and tune its tonality (Lighter / Classic / Soft / Darker, or Gradation &amp; Saturation).
+                    </Text>
+                  </Column>
+                  <Cluster gap="xs" align="center" wrap>
+                    <code className="rounded-sm bg-paper-2 px-2 py-1 font-mono text-2xs text-ink">{targetSnippet}</code>
+                    {anyTintCustomized ? (
+                      <Button size="xs" variant="ghost" onClick={() => setPreviewTints(DEFAULT_PREVIEW_TINTS)}>
+                        <Icon name="refresh" />
+                        Reset tints
+                      </Button>
+                    ) : null}
+                  </Cluster>
                 </Cluster>
-              </Column>
+
+                <Cluster justify="between" align="center" gap="sm" wrap>
+                  <ToggleGroup
+                    aria-label="Preview component to tint"
+                    value={tintTarget}
+                    onValueChange={(next) => {
+                      if (next === 'sidebar' || next === 'menu' || next === 'titleBar' || next === 'card') {
+                        setTintTarget(next)
+                      }
+                    }}
+                    animated={animated}
+                  >
+                    {(Object.keys(PREVIEW_TARGET_LABELS) as PreviewTintTarget[]).map((target) => (
+                      <ToggleGroupItem key={target} value={target} className="whitespace-nowrap">
+                        {PREVIEW_TARGET_LABELS[target].label}
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
+
+                  <Cluster gap="xs" align="center" wrap>
+                    <Select
+                      size="sm"
+                      aria-label="Component palette role"
+                      options={TINT_ROLE_OPTIONS}
+                      value={resolvedTargetTint.role}
+                      animated={animated}
+                      onValueChange={(next) => {
+                        if (isPaletteRole(next)) {
+                          updateTargetTint({
+                            role: next,
+                            grade: resolvedTargetTint.grade,
+                            saturation: resolvedTargetTint.saturation,
+                          })
+                        }
+                      }}
+                    />
+                    <ToggleGroup
+                      aria-label="Component tonal preset"
+                      value={resolvedTargetTint.shade}
+                      onValueChange={(next) => {
+                        if (isTintShade(next)) {
+                          if (next === 'classic' && resolvedTargetTint.role === 'surface') {
+                            updateTargetTint('classic')
+                          } else {
+                            updateTargetTint(
+                              resolvedTargetTint.role === 'surface' && next !== 'soft'
+                                ? next
+                                : { role: resolvedTargetTint.role === 'surface' && next === 'soft' ? 'primary' : resolvedTargetTint.role, shade: next },
+                            )
+                          }
+                        }
+                      }}
+                      animated={animated}
+                    >
+                      {CANONICAL_TINT_SHADES.map((shade) => (
+                        <ToggleGroupItem key={shade} value={shade} className="whitespace-nowrap">
+                          {SHADE_LABELS[shade]}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                  </Cluster>
+                </Cluster>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Column gap="xs">
+                    <Cluster justify="between" align="center">
+                      <span className="text-xs font-medium text-ink-soft">
+                        {`${PREVIEW_TARGET_LABELS[tintTarget].label} gradation (darker ↔ lighter)`}
+                      </span>
+                      <span className="font-numeric text-xs text-ink-mute tabular-nums">
+                        {resolvedTargetTint.grade > 0 ? `+${resolvedTargetTint.grade}%` : `${resolvedTargetTint.grade}%`}
+                      </span>
+                    </Cluster>
+                    <Slider
+                      aria-label="Component gradation"
+                      min={-100}
+                      max={100}
+                      step={5}
+                      value={resolvedTargetTint.grade}
+                      onValueChange={(nextGrade) =>
+                        updateTargetTint({
+                          role: resolvedTargetTint.role,
+                          grade: nextGrade,
+                          saturation: resolvedTargetTint.saturation,
+                        })
+                      }
+                    />
+                  </Column>
+
+                  <Column gap="xs">
+                    <Cluster justify="between" align="center">
+                      <span className="text-xs font-medium text-ink-soft">
+                        {`${PREVIEW_TARGET_LABELS[tintTarget].label} saturation (palette chroma)`}
+                      </span>
+                      <span className="font-numeric text-xs text-ink-mute tabular-nums">
+                        {`${resolvedTargetTint.saturation}%`}
+                      </span>
+                    </Cluster>
+                    <Slider
+                      aria-label="Component saturation"
+                      min={0}
+                      max={200}
+                      step={5}
+                      value={resolvedTargetTint.saturation}
+                      onValueChange={(nextSat) =>
+                        updateTargetTint({
+                          role: resolvedTargetTint.role === 'surface' && nextSat > 100 ? 'primary' : resolvedTargetTint.role,
+                          grade: resolvedTargetTint.grade,
+                          saturation: nextSat,
+                        })
+                      }
+                    />
+                  </Column>
+                </div>
+              </div>
             </div>
 
             {/* Live Light & Dark preview panels showing Glass transparency ON vs OFF */}
@@ -1098,8 +1259,8 @@ export function ThemesAndColors({
                   panelScheme="light"
                   vars={lightVars}
                   harmony={harmony}
-                  sidebarKind={effectiveSidebar}
                   glass={glass}
+                  tints={previewTints}
                   animated={animated}
                 />
                 <SchemePreviewPanel
@@ -1107,8 +1268,8 @@ export function ThemesAndColors({
                   panelScheme="dark"
                   vars={darkVars}
                   harmony={harmony}
-                  sidebarKind={effectiveSidebar}
                   glass={glass}
+                  tints={previewTints}
                   animated={animated}
                 />
               </div>
@@ -1176,9 +1337,9 @@ export function ThemesAndColors({
               <Column gap="lg">
                 <Column gap="xs">
                   <Cluster justify="between" gap="xs" wrap>
-                    <span className="text-xs font-medium text-ink-soft">Colours from active theme ({activeTitle})</span>
+                    <span className="text-xs font-medium text-ink-soft">Colours from active palette ({activeTitle})</span>
                     <Button variant="ghost" size="xs" onClick={() => setTab('themes')}>
-                      Switch theme
+                      Switch palette
                     </Button>
                   </Cluster>
                   <div className="flex flex-wrap gap-2">
@@ -1209,12 +1370,12 @@ export function ThemesAndColors({
                   </div>
                 </Column>
 
-                {/* Promote the analyzed colour into the active theme */}
+                {/* Promote the analyzed colour into the active palette */}
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised p-3.5">
                   <div className="flex min-w-0 flex-col">
                     <span className="text-sm font-medium text-ink">{analyzedLabel}</span>
                     <span className="font-mono text-2xs uppercase text-ink-mute tabular-nums">
-                      {analyzedHex} · {isCurrentSeed ? 'Active theme seed' : 'Preview only — apply below to update theme'}
+                      {analyzedHex} · {isCurrentSeed ? 'Active palette seed' : 'Preview only — apply below to update palette'}
                     </span>
                   </div>
                   <Cluster gap="xs" wrap>
@@ -1224,10 +1385,10 @@ export function ThemesAndColors({
                       onClick={() => {
                         forkToCustom({ color: analyzedHex })
                         setInspected(null)
-                        setLiveStatus(`Applied ${analyzedHex.toUpperCase()} as theme seed`)
+                        setLiveStatus(`Applied ${analyzedHex.toUpperCase()} as palette seed`)
                       }}
                     >
-                      Use as theme seed
+                      Use as palette seed
                     </Button>
                     <Button
                       size="sm"
@@ -1238,16 +1399,6 @@ export function ThemesAndColors({
                       }}
                     >
                       Use as spot
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        forkToCustom({ ground: analyzedHex })
-                        setLiveStatus(`Applied ${analyzedHex.toUpperCase()} as surface tint`)
-                      }}
-                    >
-                      Use as tint
                     </Button>
                   </Cluster>
                 </div>

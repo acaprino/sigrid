@@ -16,8 +16,9 @@
 //   (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six
 //   or more, with `status` and `footer` strips omitted.
 import * as React from "react"
-import type { FrameDef, FrameGround, FrameMeasure, FrameNav } from "../frame"
+import { frameById, isFrameId, type FrameDef, type FrameGround, type FrameId, type FrameMeasure, type FrameNav } from "../frame"
 import { themeFrame, type ThemePreset, type ThemePresetId } from "../theme-presets"
+import type { ThemeRegionTints } from "../internal/tint"
 import { Icon, isIconName, type IconName } from "../icons"
 import { useSwipePages } from "../internal/swipe-pages"
 import { Button } from "../primitives/button"
@@ -171,26 +172,36 @@ type ThemeShellBaseProps = {
   contentLabel?: string | undefined
   /** Enables gesture motion on `Sidebar`, `Rail`, `Drawer` and `DrawerButton`. */
   animated?: boolean | undefined
+  /** Optional regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) forwarded directly to the shell's layout parts. */
+  tints?: Partial<ThemeRegionTints> | undefined
   className?: string | undefined
   /** Application content; constrained to the active `measure` when `'page'` or `'prose'`. */
   children?: React.ReactNode | undefined
 }
 
-/** Either `theme` (a built-in `ThemePresetId` or custom `ThemePreset`, with optional partial `frame` overrides), or a complete `frame` is required: no hidden default. */
+/** Either a standalone `frame` (`FrameId` preset or `FrameDef`, orthogonal to any visual theme) or `theme` (with optional `frame` override) is required: no hidden default. */
 export type ThemeShellProps = ThemeShellBaseProps &
   (
     | {
-        /** Built-in theme id or custom `ThemePreset` whose preferred `frame` drives the shell. */
+        /** Built-in theme id or custom `ThemePreset` whose preferred `frame` drives the shell unless overridden by `frame`. */
         theme: ThemePresetId | ThemePreset
-        /** Optional partial overrides applied on top of `themeFrame(theme)`. */
-        frame?: Partial<FrameDef> | undefined
+        /** Optional `FrameId` preset or partial overrides applied on top of `themeFrame(theme)`. */
+        frame?: FrameId | Partial<FrameDef> | undefined
       }
     | {
         theme?: undefined
-        /** Direct `FrameDef` driving the shell when not bound to a theme preset. */
-        frame: FrameDef
+        /** Direct `FrameId` preset (`'workspace'`, `'suite'`, `'workstation'`, `'hud'`, `'feed'`, `'focus'`, `'reading'`, `'scoreboard'`) or `FrameDef` driving the shell independently of any theme. */
+        frame: FrameId | FrameDef
       }
   )
+
+export type FrameBrand = ThemeBrand
+export type FramePlace = ThemePlace
+export type FrameSearch = ThemeSearch
+export type FrameShellProps = ThemeShellBaseProps & {
+  /** Named `FrameId` preset or custom `FrameDef` driving the layout independently of any theme. */
+  frame: FrameId | FrameDef
+}
 
 // Matches `Column`'s own widths (`src/primitives/layout.tsx`) so `ThemeShell` introduces no new widths.
 const MEASURE: Readonly<Record<Exclude<FrameMeasure, "full">, string>> = {
@@ -251,6 +262,7 @@ function ThemeShell({
   steps,
   contentLabel,
   animated,
+  tints,
   className,
   children,
 }: ThemeShellProps) {
@@ -271,9 +283,11 @@ function ThemeShell({
   )
 
   const resolved: FrameDef | undefined =
-    theme !== undefined
-      ? { ...themeFrame(theme), ...frame }
-      : frame
+    typeof frame === "string"
+      ? (isFrameId(frame) ? frameById(frame) : (theme !== undefined ? themeFrame(theme) : frameById(frame as FrameId)))
+      : theme !== undefined
+        ? { ...themeFrame(theme), ...frame }
+        : (frame as FrameDef | undefined)
   if (!resolved) {
     throw new Error('ThemeShell requires either a `theme` or an explicit `frame` prop.')
   }
@@ -375,7 +389,7 @@ function ThemeShell({
   const windowClass = resolved.window ? `window-${resolved.window}` : undefined
   const keysRow =
     !narrow && effectiveNav === "keys" ? (
-      <Toolbar aria-label={navAriaLabel} size="sm">
+      <Toolbar aria-label={navAriaLabel} size="sm" tint={tints?.toolbar}>
         {places.map((item) => (
           <ToolbarButton
             key={item.id}
@@ -416,7 +430,7 @@ function ThemeShell({
     <>
       {wideDrawerTrigger}
       <ToolbarBrand name={brandName} mark={brandMark} page={menus?.length ? undefined : brandPage} />
-      {menus?.length ? <Menubar aria-label={menusLabel ?? brandName} variant={bar === "low" ? "flush" : "buttons"} windowKeys menus={menus} /> : null}
+      {menus?.length ? <Menubar aria-label={menusLabel ?? brandName} variant={bar === "low" ? "flush" : "buttons"} windowKeys menus={menus} menuTint={tints?.menu} /> : null}
       {effectiveNav === "tabs" ? (
         <>
           <ToolbarSeparator />
@@ -450,7 +464,7 @@ function ThemeShell({
   )
 
   const wideTitleBar = useUnifiedTop || useFramelessTop ? undefined : (
-    <TitleBar size={barSize} dragProps={dragProps} windowControls={windowControls}>
+    <TitleBar size={barSize} dragProps={dragProps} windowControls={windowControls} tint={tints?.titleBar}>
       <Toolbar aria-label={brandName}>
         {insetSearch ? (
           <>
@@ -526,6 +540,7 @@ function ThemeShell({
             collapsed={useUnifiedTop ? undefined : collapsed}
             onCollapsedChange={useUnifiedTop ? undefined : setCollapsed}
             animated={animated}
+            tint={tints?.sidebar}
             header={useUnifiedTop ? undefined : (sidebarHeader ?? framelessHeader)}
             footer={sidebarFooter}
             className={lineBorder}
@@ -547,6 +562,7 @@ function ThemeShell({
               collapsed={collapsed}
               onCollapsedChange={setCollapsed}
               animated={animated}
+              tint={tints?.sidebar}
               header={sidebarHeader}
               footer={sidebarFooter}
             >
@@ -555,14 +571,14 @@ function ThemeShell({
           )
         : effectiveNav === "rail"
           ? (
-            <Rail aria-label={navAriaLabel} animated={animated} footer={sidebarFooter} className={lineBorder}>
+            <Rail aria-label={navAriaLabel} animated={animated} tint={tints?.sidebar} footer={sidebarFooter} className={lineBorder}>
               {placeNavItems}
             </Rail>
           )
           : undefined
 
   const narrowBottomBar = narrowUsesBottomTabs ? (
-    <BottomTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect} action={bottomAction}>
+    <BottomTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect} action={bottomAction} tint={tints?.toolbar}>
       {places.map((item) => (
         <BottomTab
           key={item.id}
@@ -583,6 +599,7 @@ function ThemeShell({
       open={isDrawerOpen}
       onOpenChange={setDrawerOpen}
       animated={animated}
+      tint={tints?.sidebar}
       header={sidebarHeader ?? <SidebarRow>{drawerIncludesPlaces ? brandName : (sidebarExtraLabel ?? brandName)}</SidebarRow>}
       footer={drawerIncludesPlaces || effectiveNav === "tabs" || narrow ? sidebarFooter : undefined}
     >
@@ -640,4 +657,9 @@ function ThemeShell({
   )
 }
 
-export { ThemeShell }
+/** Theme-independent structural application shell driven strictly by a `FrameId` preset or `FrameDef`. */
+function FrameShell(props: FrameShellProps) {
+  return <ThemeShell {...props} />
+}
+
+export { FrameShell, ThemeShell }

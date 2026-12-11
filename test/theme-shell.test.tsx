@@ -2,8 +2,8 @@
 // status placement, per-place ground/measure overrides, >5-place tabs fallback, and consistent sidebarExtra drawer reachability.
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { THEME_PRESET_IDS, extendTheme, themeFrame, type ThemePreset, type ThemePresetId } from '../src/index'
-import { NavItem, SidebarGroup, ThemeShell, type ThemePlace } from '../src/layout'
+import { FRAME_IDS, THEME_PRESET_IDS, extendFrame, extendTheme, frameById, themeFrame, type ThemePreset, type ThemePresetId } from '../src/index'
+import { FrameShell, NavItem, SidebarGroup, ThemeShell, type FramePlace, type ThemePlace } from '../src/layout'
 import { Button, Icon, ScrollArea } from '../src/primitives'
 import { primaryConflicts } from '../src/internal/primary-actions'
 
@@ -353,5 +353,63 @@ describe('ThemeShell', () => {
     } finally {
       spy.mockRestore()
     }
+  })
+
+  test('FrameShell renders every FRAME_PRESETS id without any theme prop, navigates via accessible roles, and accepts extendFrame overrides', async () => {
+    const places: readonly FramePlace[] = FOUR_PLACES
+    for (const frameId of FRAME_IDS) {
+      const def = frameById(frameId)
+      const onPlaceChange = vi.fn()
+      const view = render(
+        <FrameShell
+          frame={frameId}
+          brand="Studio"
+          places={places}
+          place="today"
+          onPlaceChange={onPlaceChange}
+          status={<span>Frame status ready</span>}
+        >
+          <h1>Work area</h1>
+        </FrameShell>,
+      )
+
+      expect(within(view.container).getByRole('heading', { name: 'Work area', level: 1 })).toBeTruthy()
+      if (def.statusBar) {
+        expect(within(view.container).getByText('Frame status ready')).toBeTruthy()
+      } else {
+        expect(within(view.container).queryByText('Frame status ready')).toBeNull()
+      }
+
+      if (def.nav === 'drawer') {
+        fireEvent.click(within(view.container).getByRole('button', { name: 'Open the menu' }))
+        const inboxBtn = await waitFor(() => {
+          const dialogs = document.querySelectorAll<HTMLElement>('[role="dialog"]')
+          const activeDialog = dialogs[dialogs.length - 1]
+          expect(activeDialog).toBeTruthy()
+          return within(activeDialog!).getByRole('button', { name: /Inbox/ })
+        })
+        fireEvent.click(inboxBtn)
+      } else {
+        fireEvent.click(within(view.container).getByRole('button', { name: /Inbox/ }))
+      }
+      expect(onPlaceChange).toHaveBeenCalledWith('inbox')
+      view.unmount()
+    }
+
+    const quietSuite = render(
+      <FrameShell
+        frame={extendFrame('suite', { statusBar: false })}
+        brand="Studio"
+        places={places}
+        place="today"
+        onPlaceChange={() => {}}
+        status={<span>Hidden suite status</span>}
+      >
+        <h1>Custom suite</h1>
+      </FrameShell>,
+    )
+    expect(within(quietSuite.container).getByRole('heading', { name: 'Custom suite', level: 1 })).toBeTruthy()
+    expect(within(quietSuite.container).queryByText('Hidden suite status')).toBeNull()
+    quietSuite.unmount()
   })
 })

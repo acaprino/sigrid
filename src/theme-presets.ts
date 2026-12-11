@@ -7,14 +7,15 @@
 // Any app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.
 import { profileTone, type ProfileId } from './profiles'
 import type { FrameDef, IconPackId } from './frame'
-import { colorPalette, type ColorPalettePick } from './color-palette'
+import { colorPalette, isPalettePresetId, palettePresetById, type ColorPalettePick, type PalettePreset, type PalettePresetId } from './color-palette'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
 import { warnDevOnce } from './internal/dev-warn'
 import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './internal/motion'
 import { INTERACTION_SOUND_PACKS, type InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { InteractionSoundMap } from './internal/interaction-sound'
+import { applyThemeRegionTints, DEFAULT_THEME_TINTS, type ThemeRegionTints } from './internal/tint'
 import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
-import { isAccentColor, presetTone, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
+import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { SYSTEM_FONT } from './theme-catalog'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
@@ -55,6 +56,8 @@ export interface ThemePreset {
   readonly palettes: readonly ThemePalettePreset[]
   /** Default colour vividness tone (`calm`, `balanced`, `vivid`) and starting sensory profile. */
   readonly tone: TonePreset
+  /** Optional continuous `{ saturation, grade }` tone override layered on top of the theme. */
+  readonly customTone?: ThemeTone | null | undefined
   /** The measures of controls and rows (`applyDensity`). */
   readonly density: DensityDef
   /** The interface font, and the titles', figures' and code's where they have another. */
@@ -70,6 +73,8 @@ export interface ThemePreset {
   readonly motion: MotionFeel
   /** Preferred structural navigation frame (`FrameDef`) for `<ThemeShell>`. */
   readonly frame: FrameDef
+  /** Predefined regional tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) bound to the active Palette & Harmony. */
+  readonly tints?: Partial<ThemeRegionTints> | undefined
 }
 
 /** Partial overrides accepted by `extendTheme` to customize a built-in or custom theme without cloning its boilerplate. */
@@ -77,6 +82,8 @@ export interface ThemePresetOverride {
   readonly id?: string | undefined
   readonly label?: string | undefined
   readonly description?: string | undefined
+  /** Optional global Sigrid colour palette preset (`PALETTE_PRESETS`), applied before explicit `color`/`harmony`/`sidebar`/`ground`/`spot` overrides. */
+  readonly palette?: PalettePresetId | PalettePreset | undefined
   readonly color?: string | undefined
   readonly spot?: string | null | undefined
   readonly harmony?: ColorHarmony | undefined
@@ -84,7 +91,7 @@ export interface ThemePresetOverride {
   readonly ground?: string | null | undefined
   readonly look?: Partial<ThemeLook> | undefined
   readonly palettes?: readonly ThemePalettePreset[] | undefined
-  readonly tone?: TonePreset | undefined
+  readonly tone?: TonePreset | ThemeTone | null | undefined
   readonly profile?: ProfileId | undefined
   readonly density?: DensityId | DensityDef | undefined
   readonly font?: FontId | undefined
@@ -95,6 +102,8 @@ export interface ThemePresetOverride {
   readonly soundPack?: InteractionSoundPackId | null | undefined
   readonly motion?: MotionFeel | undefined
   readonly frame?: Partial<FrameDef> | undefined
+  /** Regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) derived strictly from the active Palette & Harmony. */
+  readonly tints?: Partial<ThemeRegionTints> | undefined
 }
 
 export const DREAMDIVER_THEME: ThemePreset = {
@@ -150,6 +159,14 @@ export const DREAMDIVER_THEME: ThemePreset = {
     tabSeparator: false,
     tabIcons: false,
   },
+  tints: {
+    sidebar: 'classic',
+    titleBar: 'classic',
+    menu: { role: 'primary', shade: 'soft', grade: -6, saturation: 55 },
+    toolbar: 'classic',
+    statusBar: { role: 'surface', shade: 'soft', grade: -6, saturation: 55 },
+    card: 'classic',
+  },
 }
 
 export const NEOTOKYO_THEME: ThemePreset = {
@@ -199,6 +216,14 @@ export const NEOTOKYO_THEME: ThemePreset = {
   soundPack: 'neotokyo',
   motion: { ease: 'ease-out', pace: 0.75 },
   frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
+  tints: {
+    sidebar: { role: 'primary', shade: 'soft', grade: -12, saturation: 70 },
+    titleBar: 'classic',
+    menu: { role: 'primary', shade: 'soft', grade: -8, saturation: 65 },
+    toolbar: 'classic',
+    statusBar: 'classic',
+    card: 'classic',
+  },
 }
 
 export const MARGIN_THEME: ThemePreset = {
@@ -245,6 +270,14 @@ export const MARGIN_THEME: ThemePreset = {
   soundPack: 'desk',
   motion: { ease: 'ease-out', pace: 0.7 },
   frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'soft', foot: 'both' },
+  tints: {
+    sidebar: 'classic',
+    titleBar: { role: 'surface', shade: 'soft', grade: -6, saturation: 45 },
+    menu: 'classic',
+    toolbar: 'classic',
+    statusBar: { role: 'surface', shade: 'soft', grade: -8, saturation: 45 },
+    card: 'classic',
+  },
 }
 
 export const KINETIC_THEME: ThemePreset = {
@@ -299,6 +332,14 @@ export const KINETIC_THEME: ThemePreset = {
   soundPack: 'kinetic',
   motion: { ease: 'ease-out', pace: 1 },
   frame: { id: 'feed', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
+  tints: {
+    sidebar: { role: 'surface', shade: 'lighter', grade: 18, saturation: 45 },
+    titleBar: 'classic',
+    menu: 'classic',
+    toolbar: 'classic',
+    statusBar: 'classic',
+    card: 'classic',
+  },
 }
 
 export const ASHFALL_THEME: ThemePreset = {
@@ -349,6 +390,14 @@ export const ASHFALL_THEME: ThemePreset = {
   soundPack: 'focus',
   motion: { ease: 'ease-out', pace: 1.05 },
   frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'regular', searchBar: 'inset' },
+  tints: {
+    sidebar: 'classic',
+    titleBar: 'classic',
+    menu: 'classic',
+    toolbar: 'classic',
+    statusBar: 'classic',
+    card: 'classic',
+  },
 }
 
 /**
@@ -402,9 +451,20 @@ export function defineTheme(preset: ThemePreset): ThemePreset {
   return preset
 }
 
-/** Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour or frame). */
+function resolvePaletteOverride(palette: PalettePresetId | PalettePreset | undefined, caller: string): PalettePreset | undefined {
+  if (palette === undefined) return undefined
+  if (typeof palette === 'string') {
+    if (isPalettePresetId(palette)) return palettePresetById(palette)
+    warnDevOnce(`${caller}:palette:${palette}`, `[sigrid] Unknown palette preset "${palette}" in ${caller}; ignoring palette override.`)
+    return undefined
+  }
+  return palette
+}
+
+/** Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour, global palette or frame). */
 export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemePresetOverride): ThemePreset {
   const source = resolvePreset(base)
+  const pal = resolvePaletteOverride(overrides.palette, 'extendTheme')
   let density = source.density
   if (overrides.density !== undefined) {
     if (typeof overrides.density === 'string') {
@@ -417,28 +477,47 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
       density = overrides.density
     }
   }
-  let nextColor = source.color
+  let nextColor = pal ? pal.color.toLowerCase() : source.color
   if (overrides.color !== undefined) {
     if (isAccentColor(overrides.color)) {
       nextColor = overrides.color.toLowerCase()
     } else {
-      warnDevOnce(`extend:color:${overrides.color}`, `[sigrid] Invalid color "${overrides.color}" in extendTheme; expected #rrggbb. Keeping "${source.color}".`)
+      warnDevOnce(`extend:color:${overrides.color}`, `[sigrid] Invalid color "${overrides.color}" in extendTheme; expected #rrggbb. Keeping "${nextColor}".`)
     }
   }
-  const colorChanged = nextColor !== source.color
-  const groundChanged = overrides.ground !== undefined
+  const effectiveSpot = overrides.spot !== undefined ? overrides.spot : pal?.spot
+  const effectiveHarmony = overrides.harmony ?? pal?.harmony
+  const effectiveSidebar = overrides.sidebar
+  const effectiveGround = overrides.ground !== undefined ? overrides.ground : pal?.ground
+  const colorChanged = nextColor !== source.color || Boolean(pal)
+  const groundChanged = effectiveGround !== undefined
   const { ownAccent: sourceOwnAccent, surfaces: sourceSurfaces, ...restSourceLook } = source.look
   const look: ThemeLook = {
     ...restSourceLook,
-    // Drop preset-pinned accent overrides when the app swaps the brand seed, and pinned surface ladders when overriding ground,
+    // Drop preset-pinned accent overrides when the app swaps the brand seed, and pinned surface ladders when overriding ground/palette,
     // unless the caller explicitly provides replacement `look.ownAccent` or `look.surfaces`.
     ...(!colorChanged && sourceOwnAccent ? { ownAccent: sourceOwnAccent } : {}),
     ...(!groundChanged && sourceSurfaces ? { surfaces: sourceSurfaces } : {}),
     ...overrides.look,
-    ...(overrides.spot !== undefined ? { spot: overrides.spot } : {}),
-    ...(overrides.harmony !== undefined ? { harmony: overrides.harmony } : {}),
-    ...(overrides.sidebar !== undefined ? { sidebar: overrides.sidebar } : {}),
-    ...(overrides.ground !== undefined ? { ground: overrides.ground } : {}),
+    ...(effectiveSpot !== undefined ? { spot: effectiveSpot } : {}),
+    ...(effectiveHarmony !== undefined ? { harmony: effectiveHarmony } : {}),
+    ...(effectiveSidebar !== undefined ? { sidebar: effectiveSidebar } : {}),
+    ...(effectiveGround !== undefined ? { ground: effectiveGround } : {}),
+  }
+  let nextTone: TonePreset = source.tone
+  let nextCustomTone: ThemeTone | null | undefined = source.customTone
+  if (overrides.profile !== undefined) {
+    nextTone = overrides.profile
+    nextCustomTone = undefined
+  } else if (overrides.tone !== undefined) {
+    if (typeof overrides.tone === 'string' && (TONE_PRESETS as readonly string[]).includes(overrides.tone)) {
+      nextTone = overrides.tone
+      nextCustomTone = undefined
+    } else {
+      const parsed = themeTone(overrides.tone)
+      nextTone = tonePresetOf(parsed)
+      nextCustomTone = parsed
+    }
   }
   return {
     ...source,
@@ -448,7 +527,8 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
     color: nextColor,
     look,
     ...(overrides.palettes !== undefined ? { palettes: overrides.palettes } : {}),
-    ...(overrides.profile !== undefined ? { tone: overrides.profile } : overrides.tone !== undefined ? { tone: overrides.tone } : {}),
+    tone: nextTone,
+    ...(nextCustomTone !== undefined ? { customTone: nextCustomTone } : {}),
     density,
     ...(overrides.font !== undefined ? { font: overrides.font } : {}),
     ...(overrides.heading !== undefined ? { heading: overrides.heading } : {}),
@@ -458,12 +538,14 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
     ...(overrides.soundPack !== undefined ? { soundPack: overrides.soundPack } : {}),
     ...(overrides.motion !== undefined ? { motion: overrides.motion } : {}),
     frame: overrides.frame ? { ...source.frame, ...overrides.frame } : source.frame,
+    ...(source.tints || overrides.tints ? { tints: { ...DEFAULT_THEME_TINTS, ...source.tints, ...overrides.tints } } : {}),
   }
 }
 
 /** The `ThemeTone` of a theme preset (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`. */
 export function themePresetTone(theme: ThemePreset | ThemePresetId): ThemeTone | null {
-  return presetTone(resolvePreset(theme).tone)
+  const def = resolvePreset(theme)
+  return def.customTone !== undefined ? def.customTone : presetTone(def.tone)
 }
 
 /** The starting sensory profile (`calm`, `balanced`, `vivid`) of a theme preset. */
@@ -474,6 +556,11 @@ export function themeProfile(theme: ThemePreset | ThemePresetId): ProfileId {
 /** The preferred structural `FrameDef` of a theme preset, ready for `ThemeShell`. */
 export function themeFrame(theme: ThemePreset | ThemePresetId): FrameDef {
   return resolvePreset(theme).frame
+}
+
+/** The resolved regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) of a theme preset. */
+export function themeTints(theme: ThemePreset | ThemePresetId): ThemeRegionTints {
+  return { ...DEFAULT_THEME_TINTS, ...resolvePreset(theme).tints }
 }
 
 /** The seven-cue procedural sound map of a theme preset, ready for `InteractionSound`. */
@@ -487,7 +574,9 @@ export interface ThemeSpecPick {
   readonly theme: ThemePreset | ThemePresetId
   readonly id?: string | undefined
   readonly label?: string | undefined
-  /** Brand seed colour (`#rrggbb`). Absent, or not a colour: the theme's default seed. */
+  /** Optional global Sigrid colour palette preset (`PALETTE_PRESETS`) applied over the theme's geometry. */
+  readonly palette?: PalettePresetId | PalettePreset | undefined
+  /** Brand seed colour (`#rrggbb`). Absent, or not a colour: the palette's or theme's default seed. */
   readonly color?: string | undefined
   /** A custom spot colour (`#rrggbb`), `null` for none, or omitted to follow the theme. */
   readonly spot?: string | null | undefined
@@ -500,7 +589,7 @@ export interface ThemeSpecPick {
 }
 
 /**
- * Compiles a `ThemePreset` (or `{ theme, color?, spot?, harmony?, sidebar?, ground? }`) into a contrast-safe
+ * Compiles a `ThemePreset` (or `{ theme, palette?, color?, spot?, harmony?, sidebar?, ground? }`) into a contrast-safe
  * `ThemeDef` purely through Sigrid's base `colorPalette` OKLCH engine.
  */
 export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): ThemeDef {
@@ -509,19 +598,22 @@ export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): T
       ? { theme: input }
       : input
   const def = resolvePreset(pick.theme)
-  const color = isAccentColor(pick.color) ? pick.color.toLowerCase() : def.color
-  const ownColor = color === def.color
+  const pal = resolvePaletteOverride(pick.palette, 'themeSpec')
+  const color = isAccentColor(pick.color) ? pick.color.toLowerCase() : pal ? pal.color.toLowerCase() : def.color
+  const ownColor = color === def.color && !pal
   const { ownAccent, surfaces: baseSurfaces, spot: defaultSpot, harmony: defaultHarmony, sidebar: defaultSidebar, ground: defaultGround, ...dials } = def.look
   const spot =
     pick.spot === null
       ? null
       : isAccentColor(pick.spot)
         ? pick.spot
-        : defaultSpot
-  const harmony = pick.harmony ?? defaultHarmony
+        : pal?.spot !== undefined
+          ? pal.spot
+          : defaultSpot
+  const harmony = pick.harmony ?? pal?.harmony ?? defaultHarmony
   const sidebar = pick.sidebar ?? defaultSidebar
-  const hasGroundOverride = pick.ground !== undefined
-  const ground = hasGroundOverride ? pick.ground : defaultGround
+  const hasGroundOverride = pick.ground !== undefined || pal?.ground !== undefined
+  const ground = pick.ground !== undefined ? pick.ground : (pal?.ground ?? defaultGround)
   // If the caller explicitly tints or neutralizes the ground, let `colorPalette` derive fresh surfaces instead of pinning the preset's fixed ladder.
   const effectiveBaseSurfaces = hasGroundOverride ? undefined : baseSurfaces
   const surfaces =
@@ -571,6 +663,8 @@ export interface ApplyThemePresetOptions extends Omit<ThemeSpecPick, 'theme'> {
   readonly tone?: ThemeTone | null | undefined
   /** Optional app-level density override (`compact`, `normal`, `large` or custom `DensityDef`). Absent: the theme's density. */
   readonly density?: DensityId | DensityDef | undefined
+  /** Optional regional chromatic tonality overrides layered over the theme's predefined `tints`. */
+  readonly tints?: Partial<ThemeRegionTints> | undefined
 }
 
 const LOOK_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts'] as const
@@ -599,6 +693,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePres
   const root = el === el.ownerDocument.documentElement
   if (theme === null) {
     syncLookDialAttributes(el, null)
+    applyThemeRegionTints(el, null)
     el.style.removeProperty(MONO_FONT_VARIABLE)
     applyFont(el, 'instrument')
     applyHeadingFont(el, null)
@@ -633,7 +728,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePres
         ? options.tone
         : options.profile
           ? profileTone(options.profile)
-          : presetTone(def.tone)
+          : themePresetTone(def)
     applyTheme(el, {
       theme: themeSpec({ ...options, theme: def }),
       scheme: options.scheme,
@@ -644,4 +739,5 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePres
     el.setAttribute('data-theme', def.id)
     syncLookDialAttributes(el, def.look)
   }
+  applyThemeRegionTints(el, { ...DEFAULT_THEME_TINTS, ...def.tints, ...options.tints })
 }

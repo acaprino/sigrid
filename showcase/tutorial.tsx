@@ -38,7 +38,6 @@ import {
   type MotionEase,
   type MotionPresetName,
   type MotionSettings,
-  type SidebarKind,
   type ThemeScheme,
   type ThemeShape,
   type ThemeTone,
@@ -102,7 +101,6 @@ export type TutorialViewProps = {
   harmony: ColorHarmony
   tone: ThemeTone | null
   scheme: ThemeScheme
-  sidebar: SidebarKind
   shape: ThemeShape
   density: DensityId
   animated: boolean
@@ -113,7 +111,6 @@ export type TutorialViewProps = {
     color: string
     harmony: ColorHarmony
     tone: ThemeTone | null
-    sidebar: SidebarKind
     scheme: ThemeScheme
   }) => void
   onChangeMotion: (next: Partial<KeptMotion>) => void
@@ -134,7 +131,6 @@ function SeedStep({
   initialHarmony,
   initialTone,
   initialScheme,
-  initialSidebar,
   onApply,
   animated,
 }: {
@@ -142,7 +138,6 @@ function SeedStep({
   initialHarmony: ColorHarmony
   initialTone: ThemeTone | null
   initialScheme: ThemeScheme
-  initialSidebar: SidebarKind
   onApply: TutorialViewProps['onApplyColorTheme']
   animated: boolean
 }) {
@@ -213,7 +208,7 @@ function SeedStep({
             size="sm"
             variant="outline"
             onClick={() => {
-              onApply({ color: seed, harmony: initialHarmony, tone: initialTone, sidebar: initialSidebar, scheme: initialScheme })
+              onApply({ color: seed, harmony: initialHarmony, tone: initialTone, scheme: initialScheme })
               setApplied(true)
               window.setTimeout(() => setApplied(false), 1600)
             }}
@@ -1175,7 +1170,6 @@ export default function TutorialView({
   harmony,
   tone,
   scheme,
-  sidebar,
   shape,
   density,
   animated,
@@ -1213,7 +1207,6 @@ export default function TutorialView({
           initialHarmony={harmony}
           initialTone={tone}
           initialScheme={scheme}
-          initialSidebar={sidebar}
           onApply={onApplyColorTheme}
           animated={animated}
         />

@@ -19,6 +19,7 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { trackSurface } from "../internal/surfaces"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import type { LayoutAttributes, Space } from "./layout"
 import { CardMediaContext } from "./picture"
 
@@ -63,11 +64,13 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   href?: string | undefined
   /** The whole card is pressed. It needs a `title`, which is the button; with `href`, the link's own click. */
   onClick?: React.MouseEventHandler<HTMLElement> | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   children?: React.ReactNode
 }
 
 /** A group of content on a raised surface of its own (`raised`), or a flat hairline-separated section (`section`). */
-function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "top", title, level = 3, description, end, href, onClick, children, ...props }: CardProps) {
+function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "top", title, level = 3, description, end, href, onClick, tint, children, ...props }: CardProps) {
   const Tag = as
   const ref = React.useRef<HTMLElement>(null)
   const raised = variant !== "section"
@@ -103,9 +106,10 @@ function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "to
     ? cn("min-w-0 rounded-lg bg-raised shadow-xs", pressed && "relative")
     : cn("min-w-0 rounded-none border-t border-line bg-transparent shadow-none", pressed && "relative")
   const paddingClass = pad ? PAD[pad] : raised ? "p-(--card-pad)" : "px-0.5 pt-4 pb-0"
+  const tintProps = tintAttrs(tint, { region: raised ? "card" : undefined })
   if (media == null) {
     return (
-      <Tag ref={ref as React.Ref<never>} {...rest} data-slot="card" data-variant={variant} data-pad={pad ?? "auto"} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", paddingClass, gap ? GAP[gap] : "gap-(--card-gap)")}>
+      <Tag ref={ref as React.Ref<never>} {...rest} {...tintProps} data-slot="card" data-variant={variant} data-pad={pad ?? "auto"} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", paddingClass, gap ? GAP[gap] : "gap-(--card-gap)")}>
         {head}
         {children}
       </Tag>
@@ -115,6 +119,7 @@ function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "to
     <Tag
       ref={ref as React.Ref<never>}
       {...rest}
+      {...tintProps}
       data-slot="card"
       data-variant={variant}
       data-pad={pad ?? "auto"}

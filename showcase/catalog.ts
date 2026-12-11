@@ -481,7 +481,7 @@ const GROUPS = {
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
-      { id: 'theme-shell', title: 'ThemeShell', description: 'Theme-driven shell that adapts frame, navigation, status strip, ground, and measure', importSnippet: "import { ThemeShell } from '@acaprino/sigrid/layout'", keywords: 'theme frame hud workstation workspace feed focus reading scoreboard responsive AppShell' },
+      { id: 'theme-shell', title: 'FrameShell', description: 'Structural shell preset (Workspace, Suite, Workstation, HUD, Feed, Focus, Reading, Scoreboard) orthogonal to any theme', importSnippet: "import { FrameShell } from '@acaprino/sigrid/layout'", keywords: 'FrameShell ThemeShell FRAME_PRESETS frame layout suite hud workstation workspace feed focus reading scoreboard responsive AppShell' },
       { id: 'cover-layout', title: 'CoverLayout', description: 'Full-bleed first screen with focal photo, headline, and bottom action sheet', importSnippet: "import { CoverLayout } from '@acaprino/sigrid/layout'", keywords: 'cover welcome splash onboarding hero photo first screen mobile' },
       { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
@@ -505,7 +505,7 @@ const GROUPS = {
   ],
   foundations: [
     { label: 'Color & tokens', icon: 'colors', items: [
-      { id: 'themes-colors', title: 'Palettes & OKLCH Generator', description: 'Curated colour palettes with harmony & glass previews, plus a 12-step OKLCH analyzer', importSnippet: "import { colorPalette, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'theme palette palettes gallery colors generator scale hex oklch harmony glass contrast redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
+      { id: 'themes-colors', title: 'Palettes & OKLCH Generator', description: 'Global Sigrid PALETTE_PRESETS with harmony & glass previews, plus a 12-step OKLCH brand seed analyzer', importSnippet: "import { PALETTE_PRESETS, colorPalette, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'PALETTE_PRESETS palette palettes gallery colors generator scale hex oklch harmony glass contrast sigrid teal matcha moss redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
       { id: 'palettes', title: 'Palette comparison', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { colorPalette, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
       { id: 'tokens', title: 'Tokens', description: 'Semantic surfaces, inks, accents, radii, shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
       { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
@@ -591,7 +591,7 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
   if (id === 'colors-generator' || id === 'theme-gallery') {
     return { view: 'foundations', id: 'themes-colors' }
   }
-  if (id === 'ambient-shell' || id === 'archetype-shell') {
+  if (id === 'ambient-shell' || id === 'archetype-shell' || id === 'frame-shell') {
     return { view: 'layouts', id: 'theme-shell' }
   }
   // Single-tool engines open their interactive workspace directly instead of a 1-card index.
