@@ -19,6 +19,7 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { trackSurface } from "../internal/surfaces"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import type { LayoutAttributes, Space } from "./layout"
 import { CardMediaContext } from "./picture"
 
@@ -31,8 +32,8 @@ const PRESS = "text-start outline-hidden before:absolute before:inset-0 before:r
 // The head of a card is small and tight, so a card holds much and a screen holds two or three of them: the title 16px,
 // told from the lines under it by its weight (the theme's heading weight, and never less than semibold), the
 // description 12px on two lines at most. With a finger the card's text keeps these sizes (theme.css, `data-head`).
-// Those sizes, and the room inside a card when the caller names none, are the archetype's (`--card-*` in theme.css,
-// `applyArchetype`): 16px inside and a 16px title with no archetype, more room and an 18px title in an airy one.
+// Those sizes, and the room inside a card when the caller names none, follow the active theme's room dial (`--card-*`
+// in theme.css): 16px inside and a 16px title by default, more room and an 18px title in an airy theme.
 const TITLE = "min-w-0 flex-1 text-(length:--card-title-size) leading-(--card-title-leading) font-heading [font-weight:max(var(--font-heading-weight,500),600)] text-ink"
 
 export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
@@ -41,9 +42,9 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
    * by a top hairline with no shadow or corner radius, for reading/log screens under `kinetic`).
    */
   variant?: "raised" | "section" | undefined
-  /** The space inside its edges. Absent: the archetype's (`--card-pad`; 16px with no archetype). */
+  /** The space inside its edges. Absent: the theme's room dial (`--card-pad`; 16px by default). */
   pad?: Space | undefined
-  /** The space between its parts. Absent: the archetype's (`--card-gap`; 12px with no archetype). */
+  /** The space between its parts. Absent: the theme's room dial (`--card-gap`; 12px by default). */
   gap?: Space | undefined
   /** The element it is: a `div` (the default), a section (name it with `aria-label`), an article, a list item. */
   as?: "div" | "section" | "article" | "li" | undefined
@@ -63,11 +64,13 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   href?: string | undefined
   /** The whole card is pressed. It needs a `title`, which is the button; with `href`, the link's own click. */
   onClick?: React.MouseEventHandler<HTMLElement> | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   children?: React.ReactNode
 }
 
 /** A group of content on a raised surface of its own (`raised`), or a flat hairline-separated section (`section`). */
-function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "top", title, level = 3, description, end, href, onClick, children, ...props }: CardProps) {
+function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "top", title, level = 3, description, end, href, onClick, tint, children, ...props }: CardProps) {
   const Tag = as
   const ref = React.useRef<HTMLElement>(null)
   const raised = variant !== "section"
@@ -103,9 +106,10 @@ function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "to
     ? cn("min-w-0 rounded-lg bg-raised shadow-xs", pressed && "relative")
     : cn("min-w-0 rounded-none border-t border-line bg-transparent shadow-none", pressed && "relative")
   const paddingClass = pad ? PAD[pad] : raised ? "p-(--card-pad)" : "px-0.5 pt-4 pb-0"
+  const tintProps = tintAttrs(tint, { region: raised ? "card" : undefined })
   if (media == null) {
     return (
-      <Tag ref={ref as React.Ref<never>} {...rest} data-slot="card" data-variant={variant} data-pad={pad ?? "auto"} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", paddingClass, gap ? GAP[gap] : "gap-(--card-gap)")}>
+      <Tag ref={ref as React.Ref<never>} {...rest} {...tintProps} data-slot="card" data-variant={variant} data-pad={pad ?? "auto"} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", paddingClass, gap ? GAP[gap] : "gap-(--card-gap)")}>
         {head}
         {children}
       </Tag>
@@ -115,6 +119,7 @@ function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "to
     <Tag
       ref={ref as React.Ref<never>}
       {...rest}
+      {...tintProps}
       data-slot="card"
       data-variant={variant}
       data-pad={pad ?? "auto"}

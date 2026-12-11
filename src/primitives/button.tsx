@@ -28,6 +28,8 @@
 // icon after them 4px less on that side (`LEAD`, `TRAIL`). An icon is lighter than a word and has room of its own
 // inside its box, so with equal padding the words read as pushed off the middle; the side follows the direction of
 // the text. A button of words alone, or of an icon alone, stays symmetric.
+// The gap of the button is between its icon, its label and its key hint: words with elements written among them
+// («First load (<bdi>2 s</bdi>)») are one label (`oneLabel`), never pieces with a gap between them.
 import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -156,6 +158,41 @@ const TRAIL: Partial<Record<string, string>> = {
 }
 
 const isIcon = (node: unknown): boolean => React.isValidElement(node) && (node.type === Icon || isGlyph(node.type))
+
+/** The elements written inside a sentence (`<bdi>`, `<b>`, `<code>`…): with the words around them, one label. */
+const PHRASING = new Set(["abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "i", "mark", "q", "s", "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var"])
+
+const isText = (node: React.ReactNode) => typeof node === "string" || typeof node === "number"
+const isPhrasing = (node: React.ReactNode) => React.isValidElement(node) && typeof node.type === "string" && PHRASING.has(node.type)
+
+/**
+ * The words of a button and the elements written among them («First load (<bdi>2 s</bdi>)») in one label, so the gap
+ * of the button separates its icon, its label and its key hint, and never cuts a sentence in pieces. Only a run that
+ * mixes words and such elements is wrapped: words alone, or an icon, a `Kbd`, a `Count` beside them, are as they were.
+ */
+function oneLabel(content: React.ReactNode): React.ReactNode {
+  const parts = React.Children.toArray(content)
+  if (parts.length < 2) return content
+  const out: React.ReactNode[] = []
+  let run: React.ReactNode[] = []
+  let wrapped = false
+  const flush = () => {
+    if (run.some(isText) && run.some(isPhrasing)) {
+      out.push(<span key={`label-${out.length}`} data-slot="button-text">{run}</span>)
+      wrapped = true
+    } else out.push(...run)
+    run = []
+  }
+  for (const part of parts) {
+    if (isText(part) || isPhrasing(part)) run.push(part)
+    else {
+      flush()
+      out.push(part)
+    }
+  }
+  flush()
+  return wrapped ? out : content
+}
 
 /** Whether what a button holds starts or ends with an icon and has something else beside it (words, a key hint). */
 function iconEdges(content: React.ReactNode): { lead: boolean; trail: boolean } {
@@ -633,9 +670,10 @@ function Button({
   const hasSwap = loadingText !== undefined || confirmText !== undefined
   const secondLabel = busyWord && loadingText !== undefined ? loadingText : (confirmText ?? loadingText)
   const showSecond = busyWord ? loadingText !== undefined : !isBusy && confirmed && confirmText !== undefined
+  const label = oneLabel(content)
   return (
     <button ref={ref} {...own} type={type} {...mergedProps} {...interactionProps}>
-      {!hasSwap ? content : <SwapLabel slot="button-label" first={content} second={secondLabel} showSecond={showSecond} />}
+      {!hasSwap ? label : <SwapLabel slot="button-label" first={label} second={oneLabel(secondLabel)} showSecond={showSecond} />}
     </button>
   )
 }

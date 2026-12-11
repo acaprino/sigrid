@@ -227,7 +227,8 @@ function RadioGroupItem({
       value={value}
       disabled={disabled}
       title={title}
-      className={cn("relative inline-flex items-center", hasLabel && "gap-2", disabled && "cursor-not-allowed")}
+      // With a finger the row is 44px tall, as a checkbox with its words: what a finger presses never reaches the next row.
+      className={cn("relative inline-flex items-center", hasLabel && "gap-2 pointer-coarse:min-h-11", disabled && "cursor-not-allowed")}
     >
       <RadioGroupPrimitive.ItemContext>
         {(item) => (

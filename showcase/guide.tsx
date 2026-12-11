@@ -178,7 +178,7 @@ const PHILOSOPHY_STEPS: readonly StepMeta[] = [
     id: 'philosophy-levels',
     shortLabel: 'Four levels',
     title: 'From single primitives to complete apps',
-    lead: 'Sigrid builds up in four strict layers — Primitives, Components, Assemblies, and Flagship Archetype Applications — on one OKLCH theme engine.',
+    lead: 'Sigrid builds up in four strict layers — Primitives, Components, Assemblies, and Complete Theme Applications — on one OKLCH theme engine.',
   },
 ]
 

@@ -7,6 +7,7 @@
 import * as React from "react"
 import { Icon } from "../icons"
 import type { SigridCommandId } from "../internal/interaction"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { cn } from "../lib/utils"
 import { Button } from "../primitives/button"
 import { TabsContext, ToolbarTab, useToolbarRoving, type ToolbarTabProps } from "./toolbar"
@@ -43,7 +44,7 @@ export type BottomTabsProps = {
   scrollTopOnReselect?: boolean | undefined
   /**
    * How the active destination is marked: `line` (top hairline bar, base default) or `pill` (pill behind the active
-   * icon with stronger label, automatic under `kinetic`). Omit to follow the active archetype.
+   * icon with stronger label, automatic under `kinetic`). Omit to follow the active theme.
    */
   mark?: "line" | "pill" | undefined
   /**
@@ -51,6 +52,8 @@ export type BottomTabsProps = {
    * Counted as the screen's single solid primary action (R3).
    */
   action?: BottomTabsAction | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   className?: string | undefined
   /** Two to five `BottomTab` (or `ToolbarTab`) entries, each with an icon and short label. */
   children?: React.ReactNode
@@ -64,7 +67,7 @@ function BottomTab(props: BottomTabProps) {
 }
 
 /** Bottom navigation bar for two to five primary places on narrow windows and phones. */
-function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scrollTopOnReselect = true, mark, action, className, children }: BottomTabsProps) {
+function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scrollTopOnReselect = true, mark, action, tint, className, children }: BottomTabsProps) {
   const root = React.useRef<HTMLElement>(null)
   const { onFocusCapture, onKeyDown } = useToolbarRoving(root)
   const context = React.useMemo(
@@ -111,6 +114,7 @@ function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scr
       data-has-action={action ? "" : undefined}
       onFocusCapture={onFocusCapture}
       onKeyDown={onKeyDown}
+      {...tintAttrs(tint, { region: "toolbar" })}
       className={cn(
         "flex min-h-12 w-full shrink-0 items-stretch border-t border-line bg-paper px-2 select-none short:min-h-11",
         "[[data-slot=app-shell-bottom]_&]:border-t-0 [[data-slot=app-shell-bottom]_&]:bg-transparent [[data-slot=app-shell-bottom]_&]:px-0",
