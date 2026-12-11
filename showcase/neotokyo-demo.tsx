@@ -75,19 +75,6 @@ import {
 import { CodeView } from '../src/code'
 import { OverviewStrip, Terminal, textExtent, type OverviewMark, type TerminalBufferView, type TerminalHandle } from '../src/terminal'
 
-export const NEOTOKYO_SEEDS = [
-  // design-check-ignore-next-line color-value: Neo-Tokyo Section 9 default electric cyan seed
-  { id: 'cyber', label: 'Electric Cyan', color: '#00b4e6' },
-  // design-check-ignore-next-line color-value: Neo-Tokyo Ghost Ice blue seed
-  { id: 'ghost', label: 'Ghost Ice', color: '#3b82f6' },
-  // design-check-ignore-next-line color-value: Neo-Tokyo Amber 2049 HUD seed
-  { id: 'amber', label: 'Amber 2049', color: '#d97706' },
-  // design-check-ignore-next-line color-value: Neo-Tokyo phosphor matrix seed
-  { id: 'phosphor', label: 'Phosphor', color: '#10b981' },
-  // design-check-ignore-next-line color-value: Neo-Tokyo crimson alert seed
-  { id: 'signal', label: 'Signal Red', color: '#dc2626' },
-] as const
-
 export type NeoTokyoPlaceId = 'session' | 'relay' | 'code' | 'traces' | 'gates'
 
 const PLACES: readonly ThemePlace[] = [

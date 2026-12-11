@@ -4,27 +4,34 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, expect, test, vi } from 'vitest'
 import {
   COLOR_HARMONIES,
+  CONTROL_PALETTE_ROLES,
   DEFAULT_COLOR_HARMONY,
   DEFAULT_TONE_INTENSITY,
+  PALETTE_ROLES,
   TONE_PRESETS,
+  apca,
   applyTheme,
   colorPalette,
+  contrast,
   copyTheme,
   fromHex,
   harmonyColors,
+  labelReads,
+  normalizeTint,
   presetTone,
   spotOf,
   themeSpec,
   themeVariables,
+  tintAttrs,
   tokensFor,
   tonePresetOf,
   type ColorHarmony,
-  type SidebarKind,
   type ThemeTone,
 } from '../src'
-import { ColorMatch, ThemeGallery } from '../src/assemblies'
+import { BaseColorChoice, ColorMatch, ThemeGallery } from '../src/assemblies'
 import { chartSeriesColors, chartSeriesStyle, heatmapColors } from '../src/chart'
-import { ColorPicker, Select, type SelectOption } from '../src/primitives'
+import { NavItem, Sidebar, SidebarGroup, TitleBar } from '../src/layout'
+import { Badge, Button, Card, ColorPicker, Icon, Select, type SelectOption } from '../src/primitives'
 import { root } from './helpers'
 
 const huesApart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
@@ -266,20 +273,18 @@ test('vividness tones (calm, balanced, vivid) scale spot chroma without changing
   expect(ashfallDarkCalm.C).toBeGreaterThan(0.04)
 })
 
-test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and vividness tone with accessible radiogroups', async () => {
+test('ColorMatch lets a user switch harmony, spot, and vividness tone presets without exposing ad-hoc sidebar or surface-tint controls', async () => {
   const onColor = vi.fn()
   const onHarmony = vi.fn()
   const onSpot = vi.fn()
-  const onSidebar = vi.fn()
-  const onGround = vi.fn()
   const onTone = vi.fn()
+  // onTone declared above
 
   function Harness() {
     const [harmony, setHarmony] = React.useState<ColorHarmony>('complementary')
     const [spot, setSpot] = React.useState<string | null | undefined>(undefined)
-    const [sidebar, setSidebar] = React.useState<SidebarKind>('tenue')
-    const [ground, setGround] = React.useState<string | null | undefined>(undefined)
     const [tone, setTone] = React.useState<ThemeTone | null>(presetTone('balanced'))
+    // tone state declared above
     return (
       <ColorMatch
         colors={[
@@ -288,17 +293,15 @@ test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and viv
         ]}
         color="#00857a"
         harmony={harmony}
+        // spot passed once
         spot={spot}
-        sidebar={sidebar}
-        ground={ground}
         tone={tone}
         scheme="light"
         onColor={onColor}
         onHarmony={(next) => { setHarmony(next); onHarmony(next) }}
         onSpot={(next) => { setSpot(next); onSpot(next) }}
-        onSidebar={(next) => { setSidebar(next); onSidebar(next) }}
-        onGround={(next) => { setGround(next); onGround(next) }}
         onTone={(next) => { setTone(next); onTone(next) }}
+        // onTone passed once
         text={{
           color: 'Theme colour',
           harmony: 'Harmony',
@@ -306,10 +309,6 @@ test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and viv
           auto: 'Auto',
           own: 'Your own colour',
           none: 'None',
-          sidebar: 'Sidebar',
-          sidebars: { tenue: 'Subtle', piena: 'Solid', scura: 'Dark' },
-          ground: 'Surface tint',
-          neutral: 'Neutral',
           tone: 'Tone',
           harmonies: { monochromatic: 'Monochromatic', complementary: 'Complementary', analogous: 'Analogous', tetradic: 'Tetradic' },
           tones: { calm: 'Calm', balanced: 'Balanced', vivid: 'Vivid' },
@@ -347,13 +346,10 @@ test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and viv
   fireEvent.click(within(spotGroup).getByRole('radio', { name: 'Auto' }))
   expect(onSpot).toHaveBeenCalledWith(undefined)
 
-  // Sidebar and Surface tint groups work with accessible radiogroups
-  const sidebarGroup = screen.getByRole('radiogroup', { name: 'Sidebar' })
-  fireEvent.click(within(sidebarGroup).getByRole('radio', { name: 'Solid' }))
-  expect(onSidebar).toHaveBeenCalledWith('piena')
-  const groundGroup = screen.getByRole('radiogroup', { name: 'Surface tint' })
-  fireEvent.click(within(groundGroup).getByRole('radio', { name: 'Neutral' }))
-  expect(onGround).toHaveBeenCalledWith('neutral')
+  // Zero ad-hoc Sidebar, Surface tint, or global palette gradation sliders are rendered
+  expect(screen.queryByRole('radiogroup', { name: 'Sidebar' })).toBeNull()
+  expect(screen.queryByRole('radiogroup', { name: 'Surface tint' })).toBeNull()
+  expect(screen.queryByRole('slider', { name: 'Gradation' })).toBeNull()
 
   // Tone group exposes Calm, Balanced (default -> null), Vivid
   const toneGroup = screen.getByRole('radiogroup', { name: 'Tone' })
@@ -365,6 +361,92 @@ test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and viv
   fireEvent.click(balanced)
   expect(onTone).toHaveBeenLastCalledWith(null)
   expect(balanced.getAttribute('aria-checked')).toBe('true')
+})
+
+test('component tint and control palette roles respect active Palette & Harmony, reject raw hex fills, and guarantee contrast', () => {
+  const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  expect(normalizeTint('#ff00aa' as never)).toBeNull()
+  expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Invalid tint'))
+  warnSpy.mockRestore()
+
+  expect(normalizeTint('classic')).toEqual({ mode: 'classic', role: 'surface', shade: 'classic', grade: 0, saturation: 100 })
+  expect(normalizeTint('lighter')).toMatchObject({ mode: 'toned', role: 'surface', shade: 'lighter', grade: 42 })
+  expect(normalizeTint('subtle')).toMatchObject({ mode: 'toned', role: 'surface', shade: 'lighter', grade: 42 })
+  expect(normalizeTint('soft')).toMatchObject({ mode: 'toned', role: 'primary', shade: 'soft', grade: -16 })
+  expect(normalizeTint('darker')).toMatchObject({ mode: 'toned', role: 'surface', shade: 'darker', grade: -76 })
+  expect(normalizeTint('deep')).toMatchObject({ mode: 'toned', role: 'surface', shade: 'darker', grade: -76 })
+  expect(normalizeTint('spot')).toEqual({ mode: 'toned', role: 'spot', shade: 'classic', grade: 0, saturation: 100 })
+  expect(normalizeTint({ role: 'harmony-2', grade: -140, saturation: 260 })).toEqual({
+    mode: 'toned',
+    role: 'harmony-2',
+    shade: 'darker',
+    grade: -100,
+    saturation: 200,
+  })
+  // Increasing saturation alone defaults role to 'primary' so saturating a sidebar/menu uses the active palette hue
+  expect(normalizeTint({ saturation: 150 })).toMatchObject({ mode: 'toned', role: 'primary', saturation: 150 })
+
+  const classicAttrs = tintAttrs('classic', { region: 'sidebar' })
+  expect(classicAttrs['data-tint']).toBe('classic')
+  expect(classicAttrs['data-tint-region']).toBe('sidebar')
+  expect(classicAttrs.style).toBeUndefined()
+
+  const darkerAttrs = tintAttrs({ role: 'primary', grade: -70, saturation: 145 }, { region: 'sidebar' })
+  expect(darkerAttrs['data-tint']).toBe('toned')
+  expect(darkerAttrs['data-tint-role']).toBe('primary')
+  expect(darkerAttrs['data-tint-shade']).toBe('darker')
+  expect((darkerAttrs.style as Record<string, string>)['--tint-paper-l']).toContain('--color-tint-primary-dark')
+  expect((darkerAttrs.style as Record<string, string>)['--tint-paper-d']).toContain('--color-tint-primary-dark')
+
+  // Every harmony role fill, foreground, ink and polarity tint seed holds WCAG & APCA contrast across all 4 harmonies and both schemes
+  const palette = colorPalette({ id: 'tint-check', label: 'Tint check', color: '#00857a' })
+  for (const harmony of COLOR_HARMONIES) {
+    for (const scheme of ['light', 'dark'] as const) {
+      const c = tokensFor({ ...palette, harmony }, scheme).colors
+      for (const slot of [1, 2, 3, 4] as const) {
+        expect(labelReads(c[`harmony-${slot}-foreground`]!, c[`harmony-${slot}-fill`]!, 4.5)).toBe(true)
+        expect(contrast(c[`harmony-${slot}-ink`]!, c['paper']!)).toBeGreaterThanOrEqual(4.5)
+        expect(Math.abs(apca(c[`harmony-${slot}-foreground`]!, c[`harmony-${slot}-fill`]!))).toBeGreaterThanOrEqual(65)
+      }
+      for (const role of PALETTE_ROLES) {
+        const lightSeed = c[`tint-${role}-light`]!
+        const darkSeed = c[`tint-${role}-dark`]!
+        expect(fromHex(lightSeed).L).toBeGreaterThanOrEqual(0.9)
+        expect(fromHex(darkSeed).L).toBeLessThanOrEqual(0.23)
+        expect(contrast('#4a4a4a', lightSeed)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast('#bcbcbc', darkSeed)).toBeGreaterThanOrEqual(4.5)
+      }
+      expect(contrast(c['tint-accent-on-dark']!, '#242424')).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(c['tint-accent-on-light']!, '#e2e2e2')).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+
+  // Render components with tint and palette-role color overrides and verify accessible roles + attributes
+  render(
+    <div>
+      <TitleBar tint="soft">Top bar</TitleBar>
+      <Sidebar aria-label="Primary navigation" tint={{ role: 'primary', grade: -65, saturation: 140 }}>
+        <SidebarGroup>
+          <NavItem current icon={<Icon name="inbox" />}>Inbox</NavItem>
+        </SidebarGroup>
+      </Sidebar>
+      <Card title="Tinted card" tint="lighter">Body</Card>
+      <Button color="harmony-2">Harmony action</Button>
+      <Badge color="spot">Spot badge</Badge>
+    </div>,
+  )
+
+  expect(screen.getByRole('banner').getAttribute('data-tint')).toBe('toned')
+  expect(screen.getByRole('banner').getAttribute('data-tint-shade')).toBe('soft')
+  const nav = screen.getByRole('navigation', { name: 'Primary navigation' })
+  expect(nav.closest('[data-slot="sidebar"]')?.getAttribute('data-tint-role')).toBe('primary')
+  expect(nav.closest('[data-slot="sidebar"]')?.getAttribute('data-tint-shade')).toBe('darker')
+  expect(screen.getByRole('heading', { name: 'Tinted card' }).closest('[data-slot="card"]')?.getAttribute('data-tint-shade')).toBe('lighter')
+
+  const harmonyBtn = screen.getByRole('button', { name: 'Harmony action' })
+  expect(harmonyBtn.getAttribute('data-own-color')).toBe('role')
+  expect(harmonyBtn.getAttribute('data-own-role')).toBe('harmony-2')
+  expect(CONTROL_PALETTE_ROLES).toContain('spot')
 })
 
 test('ColorPicker supports popover swatch picking, hex editing, inline rendering, and custom ThemeRadii tokens', async () => {
@@ -547,4 +629,19 @@ test('Select renders renderMark colour previews in both the closed trigger and o
   fireEvent.pointerDown(tealOption)
   fireEvent.click(tealOption)
   expect(await within(trigger).findByRole('img', { name: 'Teal preview' })).toBeTruthy()
+})
+
+test('BaseColorChoice keeps its radiogroup keyboard-reachable when a custom hex outside presets is active', () => {
+  render(
+    <BaseColorChoice
+      color="#123456"
+      seed="#3b6ef5"
+      onColor={() => {}}
+      text={{ label: 'Base colour', hint: 'Pick one', theme: 'Theme', picker: 'Custom' }}
+    />,
+  )
+  const radios = screen.getAllByRole('radio')
+  const tabbable = radios.filter((el) => el.getAttribute('tabindex') === '0')
+  expect(tabbable).toHaveLength(1)
+  expect(tabbable[0]?.textContent).toBe('Theme')
 })

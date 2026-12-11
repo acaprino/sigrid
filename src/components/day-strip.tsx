@@ -41,7 +41,7 @@ export type DayStripProps = {
   onValueChange: (value: string) => void
   /**
    * Visual form of the days: `pill` (soft gray pills, base default) or `disc` (small weekday over day number, solid
-   * circle on the chosen day and status dot below, automatic under `kinetic`). Omit to follow the active archetype.
+   * circle on the chosen day and status dot below, automatic under `kinetic`). Omit to follow the active theme.
    */
   days?: "pill" | "disc" | undefined
 }

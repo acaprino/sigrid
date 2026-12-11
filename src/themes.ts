@@ -5,6 +5,7 @@
  */
 import { DENSITY_VARIABLES } from './density'
 import { groundSurfacesFor } from './color-palette'
+import { THEME_REGION_TINT_ATTR, THEME_REGION_TINT_VARIABLES } from './internal/tint'
 import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYSTEM_FONT, isColorHarmony, isSidebarKind } from './theme-catalog'
 import type { ColorHarmony, FontDef, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
 import { GLASS_VARIABLES, fromHex, isAccentColor, presetTone, themeTokens } from './theme-engine'
@@ -69,7 +70,7 @@ function tokensOf(pick: ThemePick): ThemeTokens {
 export const BASE_THEME: ThemeDef = { id: 'base', label: 'Base', hue: 0, chroma: 0, accent: [0, 0], sidebar: 'tenue', palette: 'mono', light: 'bright' }
 
 /** The root attributes that carry the theme, look dials, font and density: another document that shows part of the app copies them (`copyTheme`). */
-export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density'] as const
+export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density', THEME_REGION_TINT_ATTR] as const
 
 /** The optional look/material attributes written by a theme: cleared whenever the next theme omits or turns them off. */
 const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float'] as const
@@ -96,7 +97,7 @@ export const NUMERIC_STRETCH_VARIABLE = '--font-numeric-stretch'
  */
 export const THEME_VARIABLES: readonly string[] = (() => {
   const t = themeTokens(BASE_THEME, 'light')
-  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, ...DENSITY_VARIABLES]
+  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, ...DENSITY_VARIABLES]
 })()
 
 export function isFontId(value: unknown): value is FontId {

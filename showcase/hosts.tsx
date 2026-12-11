@@ -188,7 +188,13 @@ export function Host({ app, device, host, animated, theme, look, address, densit
       el.setAttribute('data-density', touch.id)
     }
     if (look.themePreset) {
-      applyThemePreset(el, look.themePreset, { scheme: look.scheme })
+      applyThemePreset(el, look.themePreset, {
+        scheme: look.scheme,
+        ...(look.tone !== undefined ? { tone: look.tone } : {}),
+        ...(look.harmony !== undefined ? { harmony: look.harmony } : {}),
+        ...(look.sidebar !== undefined && look.sidebar !== null ? { sidebar: look.sidebar } : {}),
+        ...(look.ground !== undefined ? { ground: look.ground } : {}),
+      })
       onPhone(touchDensity(themePresetById(look.themePreset).density))
       return
     }

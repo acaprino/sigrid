@@ -152,7 +152,7 @@ export type ProgressRingProps = Omit<ProgressProps, "size"> & {
   caption?: string | undefined
   /**
    * Optional mark at the moving end of a partial arc: `none` (plain arc, base default) or `dot` (hollow ring bead at
-   * the tip, automatic under `kinetic`). Omit to follow the active archetype.
+   * the tip, automatic under `kinetic`). Omit to follow the active theme.
    */
   tip?: "none" | "dot" | undefined
 }

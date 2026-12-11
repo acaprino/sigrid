@@ -12,6 +12,10 @@
 // tab stop and arrow navigation; written from the right, Left goes to the next item).
 // The group is as wide as its items, wherever it is put (in a pile that stretches its parts, too); with `fill` it is as
 // wide as its place and its items share it equally, as two halves of a switch on a phone, so neither grows when pressed.
+// A label stays on one line, and the group is never wider than its place: where its items do not fit (a narrow panel,
+// a phone), the track scrolls sideways, faded at the edge where it goes on (`data-scroll-shade="x"`), and keeps the
+// chosen item in sight; a `fill` group stacks its items one under the other instead, so every choice stays seen. The
+// group says which it does in `data-fit` (`scroll` or `stack`), absent while its items fit in one row.
 import * as React from "react"
 import { ToggleGroup as ToggleGroupPrimitive } from "@ark-ui/react/toggle-group"
 import { cn } from "../lib/utils"
@@ -46,11 +50,65 @@ export type ToggleGroupProps<Value extends string> = {
   fill?: boolean | undefined
 }
 
+/** How the group fits its place: in one row (`null`), scrolling sideways, or stacked (a `fill` group). */
+type Fit = "scroll" | "stack" | null
+
+/**
+ * Whether the items fit the track in one row, measured after every drawing and whenever the track or an item changes
+ * size. A stacked group is laid out in one row for the measure and back again before anything is drawn, so it goes
+ * back to a row as soon as its place is wide enough.
+ */
+function useFit(track: React.RefObject<HTMLDivElement | null>, fill: boolean): Fit {
+  const [fit, setFit] = React.useState<Fit>(null)
+  const measure = React.useCallback(() => {
+    const el = track.current
+    if (!el) return
+    const stacked = el.getAttribute("data-fit") === "stack"
+    if (stacked) el.removeAttribute("data-fit")
+    const over = el.scrollWidth > el.clientWidth + 1
+    if (stacked) el.setAttribute("data-fit", "stack")
+    setFit(over ? (fill ? "stack" : "scroll") : null)
+  }, [track, fill])
+  React.useLayoutEffect(() => {
+    measure()
+  })
+  React.useEffect(() => {
+    const el = track.current
+    if (!el || typeof ResizeObserver === "undefined") return
+    const resize = new ResizeObserver(() => measure())
+    resize.observe(el)
+    for (const item of Array.from(el.children)) resize.observe(item)
+    return () => resize.disconnect()
+  }, [track, measure])
+  return fit
+}
+
+/**
+ * Scrolls the track alone (never the page around it) so the item is in sight, with room beside it for the faded edge
+ * where it can have it. Measured on the screen, where `scrollLeft` grows toward the right whichever way it is written.
+ */
+function keepInSight(track: HTMLElement, item: HTMLElement) {
+  const box = track.getBoundingClientRect()
+  const at = item.getBoundingClientRect()
+  const room = Math.max(0, Math.min(28, (box.width - at.width) / 2))
+  const by = at.left < box.left + room ? at.left - box.left - room : at.right > box.right - room ? at.right - box.right + room : 0
+  if (by !== 0) track.scrollLeft += by
+}
+
 /** Single-choice group: a single tab stop, arrows to move, Space/Enter to choose. */
 function ToggleGroup<Value extends string>({ value, onValueChange, className, children, animated, fill = false, ...props }: ToggleGroupProps<Value>) {
   const motion = useMotion(animated)
   const id = React.useId()
   const row = useFieldRow()
+  const track = React.useRef<HTMLDivElement>(null)
+  const fit = useFit(track, fill)
+  // The chosen item is in sight, whichever way it was chosen (the arrows, the app): the track alone scrolls to it.
+  React.useLayoutEffect(() => {
+    const el = track.current
+    if (fit !== "scroll" || !el) return
+    const chosen = el.querySelector<HTMLElement>(':scope > [data-slot="toggle-group-item"][data-state="on"]')
+    if (chosen) keepInSight(el, chosen)
+  }, [fit, value])
   // In an inline row of a form the group sits beside the label, on the same line as the other rows' values.
   const compact = row?.inRow === true && row.layout === "inline" && !fill
   const group = React.useMemo(() => ({ value, motion, id, fill, compact }), [value, motion, id, fill, compact])
@@ -73,8 +131,13 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
   }
   return (
     <ToggleGroupPrimitive.Root
+      ref={track}
       data-slot="toggle-group"
+      data-fit={fit ?? undefined}
+      {...(fit === "scroll" ? { "data-scroll-shade": "x" } : {})}
       multiple
+      // Stacked, the items are one under the other: the arrows that move between them are Up and Down.
+      orientation={fit === "stack" ? "vertical" : "horizontal"}
       onKeyDownCapture={mirrored}
       value={[value]}
       onValueChange={(details) => {
@@ -82,7 +145,14 @@ function ToggleGroup<Value extends string>({ value, onValueChange, className, ch
         const chosen = details.value.find((v) => v !== value)
         if (chosen !== undefined) onValueChange(chosen as Value)
       }}
-      className={cn("isolate inline-flex items-center gap-(--segment-inset) rounded-lg bg-paper-2 p-(--segment-inset) inset-ring inset-ring-ink/8", TRACK_BOLD, fill ? "w-full" : "w-fit", className)}
+      className={cn(
+        "isolate inline-flex max-w-full min-w-0 items-center gap-(--segment-inset) rounded-lg bg-paper-2 p-(--segment-inset) inset-ring inset-ring-ink/8",
+        // Too narrow for its items: a row that scrolls sideways, or (with `fill`) the items one under the other.
+        "data-[fit=scroll]:overflow-x-auto data-[fit=scroll]:overscroll-x-contain data-[fit=scroll]:[scrollbar-width:none] data-[fit=stack]:flex-col data-[fit=stack]:items-stretch",
+        TRACK_BOLD,
+        fill ? "w-full" : "w-fit",
+        className
+      )}
       {...props}
     >
       <GroupContext.Provider value={group}>{children}</GroupContext.Provider>
@@ -106,8 +176,11 @@ const PILL_BOLD = "[[data-tabs=bold]_&]:-inset-px [[data-tabs=bold]_&]:border [[
 const ITEM = cn(
   // Park's segment item, md: as tall as a control less the track's inset, 14px medium text; the chosen one is a raised
   // sheet with the xs elevation, its corners concentric with the track's.
-  "relative inline-flex h-(--segment-size) min-w-(--segment-size) items-center justify-center gap-2 rounded-(--segment-item-radius) px-(--pad-md) text-sm font-medium text-ink-mute touch-area hover:text-ink active:bg-ink/6 active:text-ink data-[state=on]:hover:bg-raised data-[state=on]:active:bg-raised pointer-coarse:min-h-[max(var(--segment-size),var(--touch-control))] pointer-coarse:min-w-[max(var(--segment-size),var(--touch-target))]",
+  // The label stays on one line and the item never shrinks under it: a group too narrow for its items scrolls or stacks.
+  "relative inline-flex h-(--segment-size) min-w-(--segment-size) shrink-0 items-center justify-center gap-2 rounded-(--segment-item-radius) px-(--pad-md) text-sm font-medium whitespace-nowrap text-ink-mute touch-area hover:text-ink active:bg-ink/6 active:text-ink data-[state=on]:hover:bg-raised data-[state=on]:active:bg-raised pointer-coarse:min-h-[max(var(--segment-size),var(--touch-control))] pointer-coarse:min-w-[max(var(--segment-size),var(--touch-target))]",
   FOCUS_RING,
+  // In a track that scrolls, the ring is drawn inside the item, where the track's edge does not cut it.
+  "[[data-fit=scroll]>&]:focus-visible:-outline-offset-2",
   "data-[state=on]:bg-raised data-[state=on]:text-ink data-[state=on]:shadow-xs",
   "disabled:pointer-events-none disabled:opacity-50"
 )
@@ -124,8 +197,9 @@ export type ToggleGroupItemProps = {
 function ToggleGroupItem({ className, children, highlightClassName, ...props }: ToggleGroupItemProps) {
   const group = React.useContext(GroupContext)
   const motion = group?.motion ?? null
-  // In a group that fills its place, the items share it: equal halves, with the side padding of a narrow item.
-  if (group?.fill) className = cn("flex-1 px-2", className)
+  // In a group that fills its place, the items share it: equal halves, with the side padding of a narrow item, never
+  // narrower than their label (the group stacks them where they do not fit), and each as tall as an item once stacked.
+  if (group?.fill) className = cn("min-w-fit flex-1 px-2 pointer-coarse:min-w-fit [[data-fit=stack]>&]:flex-none", className)
   // In a row of a form: the side padding of a field, so the group fits beside the row's label.
   else if (group?.compact) className = cn("px-(--pad-sm)", className)
   if (motion && group) {
