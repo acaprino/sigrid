@@ -771,7 +771,7 @@ export function Notes() {
       <Row label="long words">
         <div className="flex w-full max-w-xl flex-col gap-3">
           <Note tone="error" title="Could not read C:/Users/someone/AppData/Local/projects/a-very-long-folder-name-without-any-space/settings.json" actions={<Button variant="outline">Retry</Button>}>
-            <Text pre>{'error: expected a value at line 3, column 14\n  "paths": ["src/**/*.ts", ,]\n                            ^'}</Text>
+            <Text pre mono>{'error: expected a value at line 3, column 14\n  "paths": ["src/**/*.ts", ,]\n                            ^'}</Text>
           </Note>
           <Note tone="warning" announce={false} title="Read only">
             It belongs to another project: a fact of the item shown, not announced at each selection.
@@ -818,17 +818,18 @@ export function Dates({ animated }: { animated: boolean }) {
   const locale = useLocale() ?? 'en-US'
   return (
     <Section id="date" collapsible title="Calendar, DateField, DateTimeField and DateRangeField" note="The calendar inline (today and a chosen day), the fields closed. Quick choices set a day, or a range, with one press. A range takes two presses: the days between the two ends have the selection tint. `?open=date`, `?open=datetime` and `?open=range` open their cards.">
-      <Row label="calendar">
+      {/* The first view holds a field to open as well as the calendar inline: the rest folds under «More examples». */}
+      <Row label="calendar, and a field">
         <DatePicker.Root inline locale={locale} startOfWeek={1} fixedWeeks defaultValue={[parseDate('2026-11-24')]} defaultFocusedValue={parseDate('2026-11-24')} translations={calendarWords(words)} className="w-fit rounded-lg bg-raised shadow-lg">
           <Calendar />
         </DatePicker.Root>
-      </Row>
-      <Row label="fields">
         <Cell label="DateField">
           <div className="w-64" data-open-target="date">
             <DateField value={day} onChange={setDay} animated={animated} />
           </div>
         </Cell>
+      </Row>
+      <Row label="fields">
         <Cell label="DateField, empty">
           <div className="w-64">
             <DateField value={none} onChange={setNone} />
@@ -890,7 +891,7 @@ export function OtherFields() {
         </Cell>
       </Row>
       <Row label="ChipsInput, recipients">
-        <Cell label="display, invalid, separators, no dot">
+        <Cell label="names in place of addresses, a wrong address marked, a comma or a space closes a chip, no dots">
           <div className="w-96 max-w-full" data-sample="recipients">
             <FormField label="Recipients" required help="Add a name or an email address.">
               <ChipsInput value={to} onChange={setTo} placeholder="Add a person" display={nameOf} invalid={notAnAddress} separators={ADDRESS_SEPARATORS} dot={false} suggestions={Object.keys(ADDRESS_BOOK)} />
@@ -975,18 +976,11 @@ export function Notices({ animated }: { animated: boolean }) {
   const remove = React.useCallback((id: string) => setLive((now) => now.filter((item) => item.id !== id)), [])
   return (
     <Section id="toasts" collapsible title="Toasts" note="The column shows all notices. Choose Up, Down or Flat to preview older notices overlapped behind the newest. Hover over the stack or press its count to see all notices. In the live example, a fourth notice pushes the oldest out. Ordinary notices leave with Undo, with the close button or after six seconds. Errors stay until closed and are pushed out last.">
-      <Row label="column">
+      {/* The first view holds the column and the live notices with their buttons; the stack and the timer fold. */}
+      <Row label="column, and live">
         <div className="w-[26rem]">
           <Toasts items={TOASTS} inline animated={animated} />
         </div>
-      </Row>
-      <NoticeStackPreview animated={animated} />
-      <Row label="timed">
-        <div className="w-[26rem]">
-          <Toasts items={[{ id: 'tt', text: 'Moved to Archive', undo: { hint: 'Z', onClick: () => {} } }]} inline durationMs={3_600_000} onDismiss={() => {}} />
-        </div>
-      </Row>
-      <Row label="live">
         <div className="flex w-[26rem] max-w-full flex-wrap items-start gap-2">
           <Button variant="outline" data-sample="toast-add" onClick={() => {
               const n = (count.current += 1)
@@ -1010,6 +1004,12 @@ export function Notices({ animated }: { animated: boolean }) {
               animated={animated}
             />
           </div>
+        </div>
+      </Row>
+      <NoticeStackPreview animated={animated} />
+      <Row label="timed">
+        <div className="w-[26rem]">
+          <Toasts items={[{ id: 'tt', text: 'Moved to Archive', undo: { hint: 'Z', onClick: () => {} } }]} inline durationMs={3_600_000} onDismiss={() => {}} />
         </div>
       </Row>
     </Section>
@@ -1066,16 +1066,6 @@ export function Dialogs() {
   const [long, setLong] = React.useState(false)
   return (
     <Section id="overlays" collapsible title="Dialog" note="Open a focused form in a centered dialog or a drawer. Dimming overlays share the same backdrop token.">
-      <Row label="backdrop">
-        <Cell label="the one backdrop, inline">
-          <div data-sample="backdrop" className="relative h-40 w-80 overflow-hidden rounded-lg bg-paper p-4">
-            <p className="text-sm text-ink">The page behind</p>
-            <p className="mt-1 text-xs text-ink-mute">Rows, titles and controls</p>
-            <div aria-hidden="true" className={`absolute inset-0 ${BACKDROP}`} />
-            <div className="absolute inset-x-8 top-10 rounded-lg bg-raised p-4 text-sm text-ink shadow-lg">A dialog on the backdrop</div>
-          </div>
-        </Cell>
-      </Row>
       <Row label="open">
         <Button variant="outline" onClick={() => setDialog(true)}>
           Dialog
@@ -1092,6 +1082,16 @@ export function Dialogs() {
         <Button variant="outline" onClick={() => setLong(true)}>
           Dialog with a long message
         </Button>
+      </Row>
+      <Row label="backdrop">
+        <Cell label="the one backdrop, inline">
+          <div data-sample="backdrop" className="relative h-40 w-80 overflow-hidden rounded-lg bg-paper p-4">
+            <p className="text-sm text-ink">The page behind</p>
+            <p className="mt-1 text-xs text-ink-mute">Rows, titles and controls</p>
+            <div aria-hidden="true" className={`absolute inset-0 ${BACKDROP}`} />
+            <div className="absolute inset-x-8 top-10 rounded-lg bg-raised p-4 text-sm text-ink shadow-lg">A dialog on the backdrop</div>
+          </div>
+        </Cell>
       </Row>
       <Dialog
         open={long}

@@ -328,9 +328,10 @@ export function Row({ label, align = 'start', children }: { label: string; align
 
 export function Cell({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
-    <div data-cell={label} className={cn('flex max-w-full min-w-0 flex-col items-start gap-2 [&>*]:max-w-full', className)}>
+    <div data-cell={label} className={cn('flex max-w-full min-w-0 flex-col items-start gap-3 [&>*]:max-w-full', className)}>
       {children}
-      <span className="text-2xs text-ink-mute">{label}</span>
+      {/* The showcase's caption of the sample, set apart by a hairline so it never reads as the part's own help text. */}
+      <span className="self-stretch border-t border-dashed border-line pt-1.5 text-2xs text-ink-mute">{label}</span>
     </div>
   )
 }

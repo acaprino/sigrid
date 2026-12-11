@@ -13,7 +13,7 @@ import {
   Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, Tooltip,
 } from '../../src/primitives'
 import { Combobox, DateField, Dialog, Disclosure, FormField, ItemList, ItemRow, Reasoning, ToolCall } from '../../src/components'
-import { NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../../src/layout'
+import { DrawerButton, NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../../src/layout'
 import { BaseColorChoice, ColorMatch, DensityChoice, LOOK_TEXT_BY_LANGUAGE, ThemeCatalogChoice, TonePresetChoice, Tree } from '../../src/assemblies'
 import { cn } from '../../src/lib/utils'
 import { Cell, Row, Section } from '../parts'
@@ -455,6 +455,7 @@ export function MotionFeelSection({ animated, ease, onEase, pace, onPace }: { an
 export function MotionOpens({ animated }: { animated: boolean }) {
   const [busy, setBusy] = React.useState(false)
   const [collapsed, setCollapsed] = React.useState(false)
+  const [drawer, setDrawer] = React.useState(false)
   const [place, setPlace] = React.useState('inbox')
   return (
     <Section id="motion-open" title="What opens in place" note="A row that opens, a branch, a group of the sidebar and the sidebar itself glide open and shut, and their arrow turns, after the person's own press. Opened or closed by the app (the reasoning below, with its button), the same parts change at once: nothing moves by itself. Where a browser cannot ease a height to and from its own, they only fade.">
@@ -483,7 +484,7 @@ export function MotionOpens({ animated }: { animated: boolean }) {
       </Row>
       <Row label="the sidebar: its groups, and its width">
         <div className="flex h-80 w-full max-w-3xl overflow-hidden rounded-lg border border-line bg-paper">
-          <Sidebar aria-label="A sample sidebar" collapsed={collapsed} onCollapsedChange={setCollapsed} animated={animated}>
+          <Sidebar aria-label="A sample sidebar" collapsed={collapsed} onCollapsedChange={setCollapsed} open={drawer} onOpenChange={setDrawer} animated={animated}>
             <SidebarGroup label="Mail" icon={<Icon name="mail" />} collapsible>
               {([['inbox', 'Inbox', 'inbox'], ['sent', 'Sent', 'send'], ['archive', 'Archive', 'archive']] as const).map(([id, name, icon]) => (
                 <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />}>
@@ -496,7 +497,14 @@ export function MotionOpens({ animated }: { animated: boolean }) {
               <NavItem icon={<Icon name="appearance" />}>Look</NavItem>
             </SidebarGroup>
           </Sidebar>
-          <div className="flex min-w-0 flex-1 items-center justify-center p-4 text-sm text-ink-mute">The button at the foot of the sidebar shrinks it to its rail; the page takes the room.</div>
+          <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 p-4 text-sm text-ink-mute">
+            {/* Below 860px the sidebar is a drawer: this button opens it, and its groups glide the same way inside. */}
+            <div className="md:hidden">
+              <DrawerButton always label="Open the sidebar" onOpen={() => setDrawer(true)} animated={animated} />
+            </div>
+            <p className="m-0 max-md:hidden">The button at the foot of the sidebar shrinks it to its rail; the page takes the room.</p>
+            <p className="m-0 md:hidden">On a narrow screen the sidebar is a drawer: open it, then open and shut its groups.</p>
+          </div>
         </div>
       </Row>
     </Section>

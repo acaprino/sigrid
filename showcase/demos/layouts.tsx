@@ -428,6 +428,9 @@ export function SidebarSample({ animated }: { animated: boolean }) {
   const [collapsed, setCollapsed] = React.useState(false)
   const [headCollapsed, setHeadCollapsed] = React.useState(false)
   const [open, setOpen] = React.useState(false)
+  const [headOpen, setHeadOpen] = React.useState(false)
+  // The page names the place by the label of its row, not by its id.
+  const LABELS: Record<string, string> = { all: 'All', notifications: 'Notifications', colors: 'Colors', layout: 'Layout', font: 'Font', account: 'Profile', settings: 'Settings' }
   const row = (id: string, icon: React.ComponentProps<typeof Icon>['name'], label: string, count?: number) => (
     <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label="items" reserve />}>
       {label}
@@ -466,7 +469,7 @@ export function SidebarSample({ animated }: { animated: boolean }) {
             <Button variant="outline" size="sm" className="self-start md:hidden" data-sample="sidebar-open" onClick={() => setOpen(true)}>
               Menu
             </Button>
-            <p className="text-base font-semibold text-ink">{place}</p>
+            <p className="text-base font-semibold text-ink">{LABELS[place] ?? place}</p>
             <p className="text-sm text-ink-soft">The page of the place chosen in the sidebar.</p>
           </div>
         </div>
@@ -478,6 +481,8 @@ export function SidebarSample({ animated }: { animated: boolean }) {
             toggle="head"
             collapsed={headCollapsed}
             onCollapsedChange={setHeadCollapsed}
+            open={headOpen}
+            onOpenChange={setHeadOpen}
             animated={animated}
             header={<SidebarRow end={<Count value={7} label="categories" />}>Categories</SidebarRow>}
           >
@@ -488,6 +493,10 @@ export function SidebarSample({ animated }: { animated: boolean }) {
             </SidebarGroup>
           </Sidebar>
           <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+            {/* Below 860px the sidebar is a drawer, and this button opens it. */}
+            <div className="self-start md:hidden">
+              <DrawerButton always label="Open the list" onOpen={() => setHeadOpen(true)} animated={animated} />
+            </div>
             <p className="text-sm text-ink-soft">The name of the list, its count and the button on one row; on the rail the button alone, at the top.</p>
           </div>
         </div>

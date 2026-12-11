@@ -212,7 +212,7 @@ export function Fields() {
       </Row>
       <Row label="Input types">
         <Cell label="time">
-          <Input aria-label="Sample time" type="time" defaultValue="09:00" className="w-32" />
+          <Input aria-label="Sample time" type="time" defaultValue="09:00" className="w-auto" />
         </Cell>
         <Cell label="number">
           <Input aria-label="Sample number" type="number" defaultValue={2} className="w-20" />
@@ -913,20 +913,22 @@ export function Menus({ animated }: { animated: boolean }) {
               <DropdownMenuGroup>
                 <Forced attrs={{ 'data-highlighted': '' }}>
                   <DropdownMenuItem data-sample="menu-item-highlighted">
+                    <Icon name="folderOpen" />
                     Open
                     <DropdownMenuShortcut>Enter</DropdownMenuShortcut>
                   </DropdownMenuItem>
                 </Forced>
                 <DropdownMenuItem data-sample="menu-item">
+                  <Icon name="move" />
                   Move to…
                   <DropdownMenuShortcut>M</DropdownMenuShortcut>
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled>Duplicate</DropdownMenuItem>
+                <DropdownMenuItem disabled><Icon name="copy" />Duplicate</DropdownMenuItem>
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>Share</DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger><Icon name="share" />Share</DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
-                    <DropdownMenuItem>Copy the link</DropdownMenuItem>
-                    <DropdownMenuItem>Send by email</DropdownMenuItem>
+                    <DropdownMenuItem><Icon name="link" />Copy the link</DropdownMenuItem>
+                    <DropdownMenuItem><Icon name="mail" />Send by email</DropdownMenuItem>
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
               </DropdownMenuGroup>
@@ -980,9 +982,9 @@ function FieldPopover({ animated }: { animated: boolean }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor className="w-64">
-        <SearchField aria-label="Sample search with filters" placeholder="Search, then choose a filter" value={query} onValueChange={setQuery} onFocus={() => setOpen(true)} />
+        <SearchField aria-label="Sample search with filters" placeholder="Search and filter" value={query} onValueChange={setQuery} onFocus={() => setOpen(true)} />
       </PopoverAnchor>
-      <PopoverContent initialFocus={false} width="md" data-sample="popover-field" animated={animated}>
+      <PopoverContent initialFocus={false} width="md" align="start" data-sample="popover-field" animated={animated}>
         <PopoverHeader>
           <PopoverTitle>Filters</PopoverTitle>
           <PopoverDescription>The field keeps the focus while this is open; Esc or a press elsewhere closes it, with a fade.</PopoverDescription>
@@ -1069,14 +1071,9 @@ export function Keys() {
         </>
       }>
       {!phone && <>
+        {/* One key: `size` is deprecated and every size draws the same. */}
         <Row label="Kbd">
-          {(['sm', 'md', 'lg'] as const).map((size) => (
-            <Cell key={size} label={size}>
-              <Kbd size={size} data-sample={`kbd-${size}`}>
-                Ctrl K
-              </Kbd>
-            </Cell>
-          ))}
+          <Kbd data-sample="kbd">Ctrl K</Kbd>
         </Row>
         <Row label="Shortcut">
           <Cell label="held together">
