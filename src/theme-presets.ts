@@ -217,9 +217,9 @@ export const NEOTOKYO_THEME: ThemePreset = {
   motion: { ease: 'ease-out', pace: 0.75 },
   frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
-    sidebar: { role: 'primary', shade: 'soft', grade: -12, saturation: 70 },
+    sidebar: { role: 'primary', shade: 'soft', grade: -12, saturation: 45 },
     titleBar: 'classic',
-    menu: { role: 'primary', shade: 'soft', grade: -8, saturation: 65 },
+    menu: { role: 'primary', shade: 'soft', grade: -8, saturation: 45 },
     toolbar: 'classic',
     statusBar: 'classic',
     card: 'classic',
@@ -244,9 +244,9 @@ export const MARGIN_THEME: ThemePreset = {
     typeScale: 'dense',
     surfaces: {
       // design-check-ignore-next-line color-value: warm paper light surface ladder for Margin
-      light: { paper: '#fdfdfc', sidebar: '#f1eee9', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d6d1c9', ink: '#1f1e19', mute: '#5f5b4e' },
+      light: { paper: '#fdfcf9', sidebar: '#f1eee9', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d6d1c9', ink: '#1f1e19', mute: '#5f5b4e' },
       // design-check-ignore-next-line color-value: terminal black dark surface ladder for Margin
-      dark: { paper: '#0a0a0a', sidebar: '#000000', raised: '#121211', overlay: '#171716', popover: '#1e1d1b', line: '#2e2c28', ink: '#f3f0e8', mute: '#a39d8f' },
+      dark: { paper: '#0b0a08', sidebar: '#000000', raised: '#131210', overlay: '#181714', popover: '#1e1d1a', line: '#2e2c28', ink: '#f3f0e8', mute: '#a39d8f' },
     },
   },
   palettes: [
@@ -300,7 +300,7 @@ export const KINETIC_THEME: ThemePreset = {
       // design-check-ignore-next-line color-value: cool near-white light surface ladder for Kinetic
       light: { paper: '#f4f5f7', sidebar: '#e9ecef', raised: '#ffffff', line: '#e1e4e8', ink: '#212529', mute: '#5c636a', input: '#adb1b7' },
       // design-check-ignore-next-line color-value: charcoal dark surface ladder for Kinetic
-      dark: { paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#212224', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83' },
+      dark: { paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#262729', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83' },
     },
     ownAccent: {
       // design-check-ignore-next-line color-value: curated default light accent and fill for Kinetic
@@ -363,7 +363,7 @@ export const ASHFALL_THEME: ThemePreset = {
       // design-check-ignore-next-line color-value: pure white light surface ladder for Ashfall
       light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eceef2', ink: '#18191c', mute: '#636873' },
       // design-check-ignore-next-line color-value: charcoal dark surface ladder for Ashfall
-      dark: { paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#18191d', popover: '#1e2025', line: '#23252a', ink: '#f4f5f7', mute: '#9ca0ab' },
+      dark: { paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#1b1d20', popover: '#1f2125', line: '#292b30', ink: '#f4f5f7', mute: '#9ca0ab' },
     },
   },
   palettes: [
