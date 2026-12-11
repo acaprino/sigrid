@@ -16,6 +16,7 @@ import { ownsSwipe } from "../internal/gesture-target"
 import { moveMs, useMotionAllowed } from "../internal/motion"
 import { MOTION_RESIST, MOTION_TRAVEL, rubberBand } from "../internal/motion-registry"
 import { FOCUS_RING_INSET } from "../lib/focus"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { cn } from "../lib/utils"
 import { Count } from "../primitives/count"
 
@@ -244,7 +245,8 @@ function SheetPile({ "aria-label": label, items, value, onValueChange, children,
         onTransitionEnd={(event) => {
           if (event.target === pageRef.current && event.propertyName === "transform" && pageRef.current?.getAttribute("data-swiping") === "settle") clearDrag()
         }}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper", swipe && "touch-pan-y touch-pinch-zoom")}
+        // It takes the focus when a head is chosen from the keyboard, as a page's place, not as a control: no ring.
+        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper", FOCUS_TARGET, swipe && "touch-pan-y touch-pinch-zoom")}
       >
         {open ? <span id={`${id}-active-title`} hidden>{open.title}</span> : null}
         {children}

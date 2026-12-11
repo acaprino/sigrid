@@ -48,11 +48,16 @@ describe('InteractionBridge and CommandsProvider', () => {
       return <p>Idle</p>
     }
 
+    // An app's own registry inside an outer one: the inner command stays reachable through the shared bridge.
     render(
-      <CommandsProvider palette={false}>
-        <AsyncHarness />
+      <CommandsProvider>
+        <CommandsProvider palette={false}>
+          <AsyncHarness />
+        </CommandsProvider>
       </CommandsProvider>,
     )
+    expect(bridgeBox.current?.command('doc.sync')?.label).toBe('Sync')
+    expect(bridgeBox.current?.command('sigrid.palette')).toBeDefined()
 
     fireEvent.keyDown(screen.getByText('Idle'), { key: 'r' })
     expect(calls).toBe(1)

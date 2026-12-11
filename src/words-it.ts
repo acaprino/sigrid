@@ -932,6 +932,7 @@ export const ITALIAN_WORDS: Words = {
     previous: 'Precedente',
     next: 'Successivo',
     count: (position, total) => `${position} di ${total}`,
+    more: 'Altre azioni',
   },
   navPages: { back: (to) => `Torna a ${to}`, trail: 'Percorso' },
   board: { columns: 'Colonne', empty: 'Ancora niente qui', move: 'Sposta la scheda', moveCard: (card) => `Sposta ${card}`, moveUp: 'Sposta su', moveDown: 'Sposta giù' },
