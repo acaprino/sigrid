@@ -389,6 +389,7 @@ function DreamdiverDemoInner({
     <>
       <ThemeShell
         {...shellTarget}
+        pageHead={{ level: 2 }}
         desktop={desktop}
         animated={animated}
         brand={{ name: 'Daodan Studio', page: [PLACES.find((p) => p.id === place)?.label ?? 'Triage'] }}
@@ -439,7 +440,7 @@ function DreamdiverDemoInner({
               <div className="grid gap-6 @3xl/content:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.95fr)]">
                 <div data-primary-region="" className="min-w-0">
                   <Column gap="lg">
-                    <Heading level={1} size="section">Today in Daodan</Heading>
+                    <Heading level={2} size="section">Today in Daodan</Heading>
 
                     <FocusCard
                       eyebrow="Next in focus"

@@ -461,6 +461,7 @@ function FrameAnatomyShell({
   return (
     <FrameShell
       frame={frameId}
+      pageHead={{ level: 2 }}
       desktop={desktop}
       animated={animated}
       brand={{ name: frame.nav === 'tabs' ? themeLabel : appName, page: frame.nav === 'tabs' ? undefined : [current.label] }}

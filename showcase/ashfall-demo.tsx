@@ -476,7 +476,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
         places={places}
         place={place}
         onPlaceChange={(id) => setPlace(id as PlaceId)}
-        pageHead={{ collapse: true }}
+        pageHead={{ collapse: true, level: 2 }}
         tools={
           <ToolbarButton
             label={scheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
@@ -586,7 +586,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
               {desktop ? (
                 <Split>
                   <Column gap="xs">
-                    <Heading size="page" level={1}>Panoramica studio</Heading>
+                    <Heading size="page" level={2}>Panoramica studio</Heading>
                     <Text variant="note">Giovedì 10 dicembre · Trimestre Q4</Text>
                   </Column>
                   <Cluster gap="sm" wrap>
@@ -891,7 +891,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
         ) : place === 'agenda' ? (
           <Page>
             <Column gap="md">
-              <Heading level={1} size="section">Agenda dello studio</Heading>
+              <Heading level={2} size="section">Agenda dello studio</Heading>
               <div className="h-128 overflow-hidden rounded-md border border-line">
                 <Schedule
                   aria-label="Calendario Studio Venti"
