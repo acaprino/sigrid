@@ -40,7 +40,9 @@ const COLUMN_LINES = "[&_:is(td,th):not(:last-child)]:border-e [&_:is(td,th):not
 /**
  * Whether the box scrolls sideways, followed as its size or its content changes. A box that scrolls is a region with a
  * name that the keyboard reaches, so that the columns past its edge can be read without a pointer (WCAG 2.1.1), and
- * fades on the edge where it goes on; one that fits is left out of the tab order.
+ * fades on the edge where it goes on; one that fits is left out of the tab order. Its focus ring, 2px inside its edge,
+ * is whole: the fade leaves that band alone (theme.css), and the table is laid under the box's own drawing (the box is
+ * a layer of its own, the table below its outline), so the headings that stay in sight do not cover the ring.
  */
 function useScrollsSideways(box: React.RefObject<HTMLDivElement | null>) {
   const [scrolls, setScrolls] = React.useState(false)
@@ -68,9 +70,9 @@ function Table({ className, containerClassName, containerRef, columnLines = fals
       data-slot="table-container"
       {...(scrolls ? { role: "region", tabIndex: 0, "aria-label": props["aria-label"] ?? words.region } : {})}
       data-scroll-shade={scrolls && shade ? "x" : undefined}
-      className={cn("relative w-full overflow-auto overscroll-contain", scrolls && FOCUS_RING_INSET, containerClassName)}
+      className={cn("relative w-full overflow-auto overscroll-contain", scrolls && cn("isolate", FOCUS_RING_INSET), containerClassName)}
     >
-      <table data-slot="table" data-column-lines={columnLines ? "" : undefined} className={cn("w-full border-collapse text-sm text-ink-soft", columnLines && COLUMN_LINES, className)} {...props} />
+      <table data-slot="table" data-column-lines={columnLines ? "" : undefined} className={cn("w-full border-collapse text-sm text-ink-soft", scrolls && "relative -z-1", columnLines && COLUMN_LINES, className)} {...props} />
     </div>
   )
 }
