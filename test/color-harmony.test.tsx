@@ -30,8 +30,21 @@ import {
 } from '../src'
 import { BaseColorChoice, ColorMatch, ThemeGallery } from '../src/assemblies'
 import { chartSeriesColors, chartSeriesStyle, heatmapColors } from '../src/chart'
-import { NavItem, Sidebar, SidebarGroup, TitleBar } from '../src/layout'
-import { Badge, Button, Card, ColorPicker, Icon, Select, type SelectOption } from '../src/primitives'
+import { AppShell, Menubar, NavItem, Sidebar, SidebarGroup, TitleBar } from '../src/layout'
+import {
+  Badge,
+  Button,
+  Card,
+  ColorPicker,
+  Dot,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  Icon,
+  Select,
+  type SelectOption,
+} from '../src/primitives'
 import { root } from './helpers'
 
 const huesApart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
@@ -649,4 +662,80 @@ test('BaseColorChoice keeps its radiogroup keyboard-reachable when a custom hex 
   const tabbable = radios.filter((el) => el.getAttribute('tabindex') === '0')
   expect(tabbable).toHaveLength(1)
   expect(tabbable[0]?.textContent).toBe('Theme')
+})
+
+test('Dot supports ControlPaletteRole, normalizeTint({}) preserves region inheritance, unified AppShell top-start follows sidebar tint, and Menubar propagates menuTint to submenus', async () => {
+  const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const { container } = render(
+    <div>
+      <Dot color="spot" />
+      <Dot color="harmony-2" />
+      <Dot color="invalid-role-name" />
+    </div>,
+  )
+  const dots = container.querySelectorAll<HTMLElement>('[data-slot="dot"]')
+  expect(dots[0]?.getAttribute('data-own-color')).toBe('role')
+  expect(dots[0]?.getAttribute('data-own-role')).toBe('spot')
+  expect(dots[1]?.getAttribute('data-own-color')).toBe('role')
+  expect(dots[1]?.getAttribute('data-own-role')).toBe('harmony-2')
+  expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Invalid Dot color'))
+
+  // Empty `{}` tint objects must return null so `data-tint="classic"` does not suppress theme-level `[data-region-tints]`.
+  expect(normalizeTint({})).toBeNull()
+  expect(tintAttrs({}, { region: 'sidebar' })).toEqual({ 'data-tint-region': 'sidebar' })
+  expect(normalizeTint({ grade: Number.NaN })).toMatchObject({ mode: 'classic', grade: 0 })
+  expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Invalid tint grade'))
+  warnSpy.mockRestore()
+
+  // Unified sheet AppShell top-start cell mirrors the sidebar's tint and region.
+  const unified = render(
+    <AppShell
+      frame="sheet"
+      top="unified"
+      contentLabel="Main"
+      sidebar={
+        <Sidebar aria-label="Nav" tint="darker">
+          <SidebarGroup>
+            <NavItem current>Home</NavItem>
+          </SidebarGroup>
+        </Sidebar>
+      }
+    >
+      <div>Body</div>
+    </AppShell>,
+  )
+  const topStart = unified.container.querySelector<HTMLElement>('[data-slot="app-shell-top-start"]')
+  expect(topStart?.getAttribute('data-tint-region')).toBe('sidebar')
+  expect(topStart?.getAttribute('data-tint')).toBe('toned')
+  expect(topStart?.getAttribute('data-tint-shade')).toBe('darker')
+  unified.unmount()
+
+  // Menubar forwards `menuTint` down to nested `DropdownMenuSubContent` submenus.
+  render(
+    <Menubar
+      aria-label="Main menu"
+      menuTint="darker"
+      menus={[
+        {
+          id: 'file',
+          label: 'File',
+          items: (
+            <DropdownMenuSub open>
+              <DropdownMenuSubTrigger>Recent</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>Project A</DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          ),
+        },
+      ]}
+    />,
+  )
+  fireEvent.click(screen.getByRole('menuitem', { name: 'File' }))
+  await waitFor(() => {
+    const sub = document.querySelector<HTMLElement>('[data-slot="dropdown-menu-sub-content"]')
+    expect(sub).not.toBeNull()
+    expect(sub?.getAttribute('data-tint')).toBe('toned')
+    expect(sub?.getAttribute('data-tint-shade')).toBe('darker')
+  })
 })

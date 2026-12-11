@@ -1222,6 +1222,8 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   })
   const darkTintAnchor = hex(ok(0.265, 0, 0))
   const lightTintAnchor = hex(ok(0.895, 0, 0))
+  const tintMarkDark = hasHue ? solveMark(ok(0.75, Math.max(s.fill.C, 0.13) * tintScale, accentBaseHue), 1, [darkTintAnchor]) : null
+  const tintMarkLight = hasHue ? solveMark(ok(0.48, Math.max(s.fill.C, 0.13) * tintScale, accentBaseHue), -1, [lightTintAnchor]) : null
   const tintTokens: Record<string, string> = {
     'base-paper': paper,
     'base-paper-2': paper2,
@@ -1237,15 +1239,13 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     'tint-accent-on-dark': hasHue
       ? hex(settle(ok(0.8, Math.min(Math.max(s.fill.C, 0.11) * tintScale, 0.145), accentBaseHue), 1, atLeast([darkTintAnchor], 4.5)).c)
       : hex(ok(0.92, 0, 0)),
-    'tint-mark-on-dark': hasHue
-      ? hex(solveMark(ok(0.75, Math.max(s.fill.C, 0.13) * tintScale, accentBaseHue), 1, [darkTintAnchor]).c)
-      : hex(ok(0.88, 0, 0)),
+    'tint-mark-on-dark': tintMarkDark ? hex(tintMarkDark.c) : hex(ok(0.88, 0, 0)),
+    'tint-mark-on-dark-fg': tintMarkDark ? tintMarkDark.on : hex(ok(0.17, 0, 0)),
     'tint-accent-on-light': hasHue
       ? hex(settle(ok(0.42, Math.max(s.fill.C, 0.12) * tintScale, accentBaseHue), -1, atLeast([lightTintAnchor], 4.5)).c)
       : hex(ok(0.2, 0, 0)),
-    'tint-mark-on-light': hasHue
-      ? hex(solveMark(ok(0.48, Math.max(s.fill.C, 0.13) * tintScale, accentBaseHue), -1, [lightTintAnchor]).c)
-      : hex(ok(0.22, 0, 0)),
+    'tint-mark-on-light': tintMarkLight ? hex(tintMarkLight.c) : hex(ok(0.22, 0, 0)),
+    'tint-mark-on-light-fg': tintMarkLight ? tintMarkLight.on : '#ffffff',
   }
 
   // The sidebar: with its own colors (solid) or the content's (light).

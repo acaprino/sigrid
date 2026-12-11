@@ -57,15 +57,39 @@ function hasStyleSheets(source: Element, target: Element, scope: readonly Elemen
   return scope.some((element) => element.getRootNode() !== doc)
 }
 
+const LOCAL_SURFACE_OVERRIDE = '[data-tint], [data-tint-region], [data-own-color]'
+
+/**
+ * Skips past local widget/chrome surface overrides (`<TitleBar tint="darker">`, `<Sidebar tint="darker">`,
+ * `<Button color="spot">`) up to the enclosing theme scope so portaled dialogs, selects, tooltips and `classic` menus
+ * inherit the theme's tokens rather than an inverted trigger bar's local `--color-*` variables.
+ */
+function themeSourceOf(source: Element, scope: readonly Element[], themeBoundaryIndex: number): Element {
+  const limit = themeBoundaryIndex === -1 ? scope.length : themeBoundaryIndex
+  let clean = source
+  for (let i = 0; i < limit; i += 1) {
+    const el = scope[i]!
+    if (el.hasAttribute('data-theme') || el.hasAttribute('data-scheme')) break
+    if (el.matches(LOCAL_SURFACE_OVERRIDE)) {
+      clean = scope[i + 1] ?? el
+    }
+  }
+  return clean
+}
+
 function syncTheme(source: Element, host: HTMLElement, scope: Element[]) {
   const target = parentScope(host) ?? host.ownerDocument.documentElement
+  const theme = scope.findIndex((element) => element.hasAttribute('data-theme'))
+  const themeSource = themeSourceOf(source, scope, theme)
+  const themeScope = themeSource === source ? scope : ancestors(themeSource)
   let direction: string
   let variables: readonly (readonly [string, string])[]
-  if (hasStyleSheets(source, target, scope)) {
-    const style = source.ownerDocument.defaultView?.getComputedStyle(source)
+  if (hasStyleSheets(themeSource, target, themeScope)) {
+    const sourceStyle = source.ownerDocument.defaultView?.getComputedStyle(source)
+    const style = themeSource.ownerDocument.defaultView?.getComputedStyle(themeSource)
     const targetStyle = target.ownerDocument.defaultView?.getComputedStyle(target)
-    if (!style || !targetStyle) return
-    direction = style.direction
+    if (!style || !targetStyle || !sourceStyle) return
+    direction = sourceStyle.direction
     variables = THEME_VARIABLES.map((name) => {
       const value = style.getPropertyValue(name)
       return [name, value === targetStyle.getPropertyValue(name) ? '' : value] as const
@@ -73,7 +97,7 @@ function syncTheme(source: Element, host: HTMLElement, scope: Element[]) {
   } else {
     // Without author stylesheets, custom properties come only from inline styles along the ancestor chain.
     // Reading them directly avoids jsdom's O(2^depth) inheritance walk on unset custom properties.
-    const sourceStyles = scope.map(inlineStyle).filter((style): style is CSSStyleDeclaration => style !== null)
+    const sourceStyles = themeScope.map(inlineStyle).filter((style): style is CSSStyleDeclaration => style !== null)
     const targetStyles = ancestors(target).map(inlineStyle).filter((style): style is CSSStyleDeclaration => style !== null)
     direction = inlineDirection(scope)
     variables = THEME_VARIABLES.map((name) => {
@@ -81,7 +105,6 @@ function syncTheme(source: Element, host: HTMLElement, scope: Element[]) {
       return [name, value === inlineProperty(targetStyles, name) ? '' : value] as const
     })
   }
-  const theme = scope.findIndex((element) => element.hasAttribute('data-theme'))
   const modifiers = theme === -1 ? scope : scope.slice(0, theme + 1)
   for (const name of THEME_ATTRIBUTES) {
     const chain = INHERITED_ATTRIBUTES.has(name) ? scope : modifiers

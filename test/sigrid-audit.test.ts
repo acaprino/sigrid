@@ -112,11 +112,11 @@ describe('sigrid-audit', () => {
     expect(after.status, after.stdout).toBe(0)
   })
 
-  test('validates extendTheme and defineTheme calls that place nested objects before color', () => {
+  test('validates extendTheme, defineTheme, and paletteDef calls including combined palette+color overrides', () => {
     writeFileSync(
       join(app, 'src', 'look.ts'),
       [
-        "import { defineTheme, extendTheme } from '@acaprino/sigrid'",
+        "import { defineTheme, extendTheme, paletteDef } from '@acaprino/sigrid'",
         "export const first = extendTheme('ashfall', {",
         "  id: 'nested',",
         "  frame: { statusBar: true, nav: 'sidebar' },",
@@ -127,6 +127,10 @@ describe('sigrid-audit', () => {
         "  look: { harmony: 'broken', radii: { md: 6 } },",
         "  color: '#00857a',",
         '})',
+        "export const third = paletteDef('unknown-palette')",
+        "export const fourth = paletteDef('redline', { harmony: 'nope' })",
+        "export const fifth = extendTheme('dreamdiver', { palette: 'bad-pal', color: '#00857a' })",
+        "export const validPal = paletteDef('cosmic-latte', { harmony: 'complementary' })",
         '',
       ].join('\n'),
     )
@@ -134,9 +138,15 @@ describe('sigrid-audit', () => {
     expect(run.status).toBe(1)
     const report = JSON.parse(run.stdout)
     const seedFindings = report.findings.filter((f: { rule: string }) => f.rule === 'theme-seed-contrast')
-    expect(seedFindings).toHaveLength(2)
-    expect(seedFindings[0].text).toBe('#bad')
-    expect(seedFindings[1].text).toBe('broken')
+    expect(seedFindings).toHaveLength(5)
+    expect(seedFindings.map((f: { text: string }) => f.text)).toEqual([
+      '#bad',
+      'bad-pal',
+      'broken',
+      'unknown-palette',
+      'nope',
+    ])
+    expect(report.themesChecked.some((t: { kind: string; palette?: string }) => t.kind === 'paletteDef' && t.palette === 'cosmic-latte')).toBe(true)
   })
 
   test('sigrid-colors rejects invalid --base hex and unknown flags with exit code 2', () => {

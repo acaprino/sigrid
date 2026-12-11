@@ -471,6 +471,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </Button>
     </Tooltip>
   ) : null
+  const sidebarTint = React.isValidElement<{ tint?: ComponentTint }>(sidebar) ? sidebar.props.tint : undefined
   const band = unified ? (
     // The window's title bar (theme.css: its height, the drag, the room for the system's buttons): one bar, not the
     // app's `titleBar` too. No stacking of its own and nothing that clips: the tabs lie 1px over the sheet's top line,
@@ -490,7 +491,8 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
             <div
               data-slot="app-shell-top-start"
               {...dragProps}
-              // On a sidebar of its own colours the cell is the top of its column; on the shared one, the ground.
+              {...tintAttrs(sidebarTint, { region: "sidebar" })}
+              // On a sidebar of its own colours or regional tint the cell is the top of its column; on the shared one, the ground.
               className={cn("flex shrink-0 items-center gap-2", TOP_START_OWN, TOP_START_INSET, rail ? TOP_START_RAIL : TOP_START_COLUMN)}
             >
               {toggle}

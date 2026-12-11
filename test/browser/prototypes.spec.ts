@@ -134,6 +134,82 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
   await app.getByRole('button', { name: 'Avanti' }).click()
   await app.getByRole('button', { name: 'Attiva reparto' }).click()
   await expect(app.getByRole('status', { name: 'Notifiche' })).toContainText('Harbor Studio')
+
+  // Regional tinting in real Chromium CSS cascade: darker StatusBar (`StatusCell tone="success"`), darker TitleBar on
+  // Dreamdiver's `frame="sheet"`, and darker Cards in Light mode paint opaque dark surfaces (winning over @layer
+  // utilities) and hold WCAG >= 4.5:1.
+  await page.goto('/?view=theme-dreamdiver')
+  const anatomy = page.getByRole('group', { name: 'Dreamdiver desktop frame preview' })
+  await page.getByRole('button', { name: /Harmony, regional tonalities & sound overrides/ }).click()
+  const regionGroup = page.getByRole('group', { name: 'Theme region to tint' })
+  const presetGroup = page.getByRole('group', { name: 'Region tonal preset' })
+  await regionGroup.getByRole('button', { name: 'Status Bar', exact: true }).click()
+  await presetGroup.getByRole('button', { name: 'Darker', exact: true }).click()
+  await regionGroup.getByRole('button', { name: 'Title Bar', exact: true }).click()
+  await presetGroup.getByRole('button', { name: 'Darker', exact: true }).click()
+  await regionGroup.getByRole('button', { name: 'Cards', exact: true }).click()
+  await presetGroup.getByRole('button', { name: 'Darker', exact: true }).click()
+
+  const tintMetrics = await anatomy.evaluate((stage) => {
+    const parseRgb = (cssColor: string): [number, number, number, number] => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 1
+      canvas.height = 1
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = cssColor
+      ctx.fillRect(0, 0, 1, 1)
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+      return [r!, g!, b!, a! / 255]
+    }
+    const lum = ([r, g, b]: [number, number, number, number]) => {
+      const ch = (v: number) => {
+        const s = v / 255
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+      }
+      return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+    }
+    const ratio = (a: string, b: string) => {
+      const l1 = lum(parseRgb(a))
+      const l2 = lum(parseRgb(b))
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+    }
+    const bar = stage.querySelector<HTMLElement>('[data-slot="status-bar"]')!
+    const footer = bar.closest<HTMLElement>('[data-slot="app-shell-footer"]') ?? bar
+    const statusBg = getComputedStyle(footer).backgroundColor
+    const statusRgba = parseRgb(statusBg)
+    const successCell = bar.querySelector<HTMLElement>('[data-slot="status-cell"][data-tone="success"]')!
+    const plainCell = bar.querySelectorAll<HTMLElement>('[data-slot="status-cell"]')[1]!
+
+    const titleBar = stage.querySelector<HTMLElement>('[data-slot="title-bar"]')!
+    const titleBg = getComputedStyle(titleBar).backgroundColor
+    const titleRgba = parseRgb(titleBg)
+
+    const card = stage.querySelector<HTMLElement>('[data-slot="card"]')!
+    const cardBg = getComputedStyle(card).backgroundColor
+    const cardRgba = parseRgb(cardBg)
+    const cardTitle = card.querySelector<HTMLElement>('[data-slot="card-title"]')!
+
+    return {
+      statusAlpha: statusRgba[3],
+      statusLum: lum(statusRgba),
+      successRatio: ratio(getComputedStyle(successCell).color, statusBg),
+      plainRatio: ratio(getComputedStyle(plainCell).color, statusBg),
+      titleAlpha: titleRgba[3],
+      titleLum: lum(titleRgba),
+      cardAlpha: cardRgba[3],
+      cardLum: lum(cardRgba),
+      cardTitleRatio: ratio(getComputedStyle(cardTitle).color, cardBg),
+    }
+  })
+  expect(tintMetrics.statusAlpha).toBeGreaterThan(0.95)
+  expect(tintMetrics.statusLum).toBeLessThan(0.08)
+  expect(tintMetrics.successRatio).toBeGreaterThanOrEqual(4.5)
+  expect(tintMetrics.plainRatio).toBeGreaterThanOrEqual(4.5)
+  expect(tintMetrics.titleAlpha).toBeGreaterThan(0.95)
+  expect(tintMetrics.titleLum).toBeLessThan(0.08)
+  expect(tintMetrics.cardAlpha).toBeGreaterThan(0.95)
+  expect(tintMetrics.cardLum).toBeLessThan(0.08)
+  expect(tintMetrics.cardTitleRatio).toBeGreaterThanOrEqual(4.5)
 })
 
 test.describe('phone flagship & R14 stability', () => {
