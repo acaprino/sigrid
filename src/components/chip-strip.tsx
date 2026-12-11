@@ -30,13 +30,15 @@ export type ChipStripProps = {
   onToggle: (value: string) => void
   /** Surface behind the strip: `card` uses crisp paper chips on a tinted card; `sheet` uses quiet fills on white. */
   surface?: "card" | "sheet" | undefined
+  /** Wrap chips onto multiple rows instead of scrolling horizontally (e.g. category/profile pill tabs). */
+  wrap?: boolean | undefined
   /** Enables tactile press scale and post-mount chip entry. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
   className?: string | undefined
 }
 
 /** Horizontally scrolling strip of toggleable pill chips. */
-function ChipStrip({ "aria-label": label, items, onToggle, surface = "card", animated, className }: ChipStripProps) {
+function ChipStrip({ "aria-label": label, items, onToggle, surface = "card", wrap = false, animated, className }: ChipStripProps) {
   const allowed = useMotionAllowed(animated)
   const [shown, setShown] = React.useState(false)
   React.useEffect(() => setShown(true), [])
@@ -49,10 +51,11 @@ function ChipStrip({ "aria-label": label, items, onToggle, surface = "card", ani
       aria-label={label}
       data-slot="chip-strip"
       data-surface={surface}
-      data-scroll-x=""
-      data-scroll-shade="x"
+      data-wrap={wrap ? "" : undefined}
+      data-scroll-x={wrap ? undefined : ""}
+      data-scroll-shade={wrap ? undefined : "x"}
       data-entering={(allowed && shown) || undefined}
-      className={cn("relative flex gap-1.5 overflow-x-auto overscroll-x-contain p-1 scroll-px-1", className)}
+      className={cn("relative flex gap-2", wrap ? "flex-wrap p-0" : "overflow-x-auto overscroll-x-contain p-1 scroll-px-1", className)}
     >
       {items.map((item) => (
         <button

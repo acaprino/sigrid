@@ -583,6 +583,23 @@ const ARTICLE_SECTIONS = [
 
 export function OnThisPageSample() {
   const pane = React.useRef<HTMLDivElement>(null)
+  const navRef = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const onClick = (event: MouseEvent) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+      const link = (event.target as Element).closest('a[href^="#otp-"]')
+      const panel = pane.current
+      const heading = document.getElementById(link?.getAttribute('href')?.slice(1) ?? '')
+      if (!panel || !heading || !panel.contains(heading)) return
+      event.preventDefault()
+      panel.scrollTop += heading.getBoundingClientRect().top - panel.getBoundingClientRect().top
+      heading.focus({ preventScroll: true })
+    }
+    nav.addEventListener('click', onClick)
+    return () => nav.removeEventListener('click', onClick)
+  }, [])
   return (
     <Section
       id="on-this-page"
@@ -604,16 +621,7 @@ export function OnThisPageSample() {
               ))}
             </Column>
           </div>
-          <div className="order-first border-b border-line pb-4 sm:order-none sm:border-s sm:border-b-0 sm:ps-4 sm:pb-0" onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-            const link = (event.target as Element).closest('a[href^="#otp-"]')
-            const panel = pane.current
-            const heading = document.getElementById(link?.getAttribute('href')?.slice(1) ?? '')
-            if (!panel || !heading || !panel.contains(heading)) return
-            event.preventDefault()
-            panel.scrollTop += heading.getBoundingClientRect().top - panel.getBoundingClientRect().top
-            heading.focus({ preventScroll: true })
-          }}>
+          <div ref={navRef} className="order-first border-b border-line pb-4 sm:order-none sm:border-s sm:border-b-0 sm:ps-4 sm:pb-0">
             <OnThisPage items={ARTICLE_SECTIONS.map(({ id, title, level }) => ({ id, title, level }))} progress />
           </div>
         </div>

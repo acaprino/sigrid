@@ -856,7 +856,7 @@ export function Dock({
 
   return (
     <DockSettingsContext.Provider value={settings}>
-      <div ref={box} data-slot="dock" role="region" aria-label={label ?? words.label} className={cn('relative size-full min-h-0 min-w-0', className)}>
+      <div ref={box} data-slot="dock" data-gap={gap && gap > 0 ? '' : undefined} role="region" aria-label={label ?? words.label} className={cn('relative size-full min-h-0 min-w-0', className)}>
         <DockviewReact
           dndStrategy="pointer"
           floatingGroupBounds="boundedWithinViewport"

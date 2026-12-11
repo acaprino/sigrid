@@ -87,6 +87,11 @@ export const MARKDOWN = `**Before the call**
 
 \`\`\`sh
 npm run check -- --fix
+\`\`\`
+
+\`\`\`ts
+export const ready = true
+const total = 42 // verified
 \`\`\``
 
 export const SELECT_OPTIONS = [

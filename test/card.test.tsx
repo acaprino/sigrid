@@ -13,7 +13,7 @@ test('a card with nothing but its content is the pile it was', () => {
   const card = container.querySelector('[data-slot="card"]')!
   expect(card.textContent).toBe('Kitchen renovation')
   expect(card.querySelector('[data-slot="card-head"], [data-slot="card-media"], [data-slot="card-body"]')).toBeNull()
-  expect(card.className).toContain('p-4')
+  expect(card.className).toContain('p-(--card-pad)')
   expect(card.hasAttribute('data-head')).toBe(false)
 })
 
@@ -52,9 +52,9 @@ test('the picture of a card runs to its edges: the card pads its body, not itsel
   expect(top!.getAttribute('data-media')).toBe('top')
   expect(start!.getAttribute('data-media')).toBe('start')
   for (const card of [top!, start!]) {
-    expect(card.className).not.toContain('p-4')
+    expect(card.className).not.toContain('p-(--card-pad)')
     expect(card.className).toContain('overflow-hidden')
-    expect(card.querySelector('[data-slot="card-body"]')!.className).toContain('p-4')
+    expect(card.querySelector('[data-slot="card-body"]')!.className).toContain('p-(--card-pad)')
     // In a card the picture has no corner of its own: the card's corner cuts it.
     expect(card.querySelector('[data-slot="picture"]')!.className).not.toContain('rounded-md')
   }
