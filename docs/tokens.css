@@ -48,7 +48,8 @@
   --color-info-soft: #e1e6ed;
   --color-highlight: #ffe38a; /* behind a match inside a text, with the ink on it */
   --color-border: #e0e0e0;
-  --color-input: #c2c2c2; /* control borders (1.65:1 resting hairline; 3:1 with controls: strong) */
+  --color-input: #c2c2c2; /* field borders (1.65:1 resting hairline; 3:1 with controls: strong) */
+  --color-control-edge: #848484; /* the edge of a checkbox, a radio, a switch track and a slider track (3:1 on every surface) */
   --color-ring: #1f1f1f; /* the focus ring: the accent as text */
   --color-selected: #e9e9e9; /* the selection tint */
   --color-selected-ink: #161616;
@@ -194,6 +195,7 @@
     --color-highlight: #4f3f08;
     --color-border: #2a2a2a;
     --color-input: #424242;
+    --color-control-edge: #787878;
     --color-ring: #dedede;
     --color-selected: #212121;
     --color-selected-ink: #f2f2f2;
@@ -948,6 +950,8 @@
   --tint-line-d: var(--region-sidebar-line-d);
   --tint-input-l: var(--region-sidebar-input-l);
   --tint-input-d: var(--region-sidebar-input-d);
+  --tint-edge-l: var(--region-sidebar-edge-l);
+  --tint-edge-d: var(--region-sidebar-edge-d);
   --tint-accent-l: var(--region-sidebar-accent-l);
   --tint-accent-d: var(--region-sidebar-accent-d);
   --tint-mark-l: var(--region-sidebar-mark-l);
@@ -974,6 +978,8 @@
   --tint-line-d: var(--region-titleBar-line-d);
   --tint-input-l: var(--region-titleBar-input-l);
   --tint-input-d: var(--region-titleBar-input-d);
+  --tint-edge-l: var(--region-titleBar-edge-l);
+  --tint-edge-d: var(--region-titleBar-edge-d);
   --tint-accent-l: var(--region-titleBar-accent-l);
   --tint-accent-d: var(--region-titleBar-accent-d);
   --tint-mark-l: var(--region-titleBar-mark-l);
@@ -1000,6 +1006,8 @@
   --tint-line-d: var(--region-menu-line-d);
   --tint-input-l: var(--region-menu-input-l);
   --tint-input-d: var(--region-menu-input-d);
+  --tint-edge-l: var(--region-menu-edge-l);
+  --tint-edge-d: var(--region-menu-edge-d);
   --tint-accent-l: var(--region-menu-accent-l);
   --tint-accent-d: var(--region-menu-accent-d);
   --tint-mark-l: var(--region-menu-mark-l);
@@ -1026,6 +1034,8 @@
   --tint-line-d: var(--region-toolbar-line-d);
   --tint-input-l: var(--region-toolbar-input-l);
   --tint-input-d: var(--region-toolbar-input-d);
+  --tint-edge-l: var(--region-toolbar-edge-l);
+  --tint-edge-d: var(--region-toolbar-edge-d);
   --tint-accent-l: var(--region-toolbar-accent-l);
   --tint-accent-d: var(--region-toolbar-accent-d);
   --tint-mark-l: var(--region-toolbar-mark-l);
@@ -1052,6 +1062,8 @@
   --tint-line-d: var(--region-statusBar-line-d);
   --tint-input-l: var(--region-statusBar-input-l);
   --tint-input-d: var(--region-statusBar-input-d);
+  --tint-edge-l: var(--region-statusBar-edge-l);
+  --tint-edge-d: var(--region-statusBar-edge-d);
   --tint-accent-l: var(--region-statusBar-accent-l);
   --tint-accent-d: var(--region-statusBar-accent-d);
   --tint-mark-l: var(--region-statusBar-mark-l);
@@ -1078,6 +1090,8 @@
   --tint-line-d: var(--region-card-line-d);
   --tint-input-l: var(--region-card-input-l);
   --tint-input-d: var(--region-card-input-d);
+  --tint-edge-l: var(--region-card-edge-l);
+  --tint-edge-d: var(--region-card-edge-d);
   --tint-accent-l: var(--region-card-accent-l);
   --tint-accent-d: var(--region-card-accent-d);
   --tint-mark-l: var(--region-card-mark-l);

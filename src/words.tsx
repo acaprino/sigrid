@@ -363,6 +363,8 @@ export interface Words {
     readonly suggestions: string
     /** Said after the name of a chip whose value is not valid. */
     readonly invalid: string
+    /** The line under the field that names the chips whose value is not valid, seen and announced («“luca@example” is not valid.»). */
+    readonly invalidNamed: (labels: readonly string[]) => string
   }
   readonly kinds: {
     readonly text: string
@@ -1592,6 +1594,10 @@ export const DEFAULT_WORDS: Words = {
     removeAll: 'Remove all labels',
     suggestions: 'Suggestions',
     invalid: 'not valid',
+    invalidNamed: (labels) => {
+      const named = labels.map((label) => `“${label}”`)
+      return named.length === 1 ? `${named[0]} is not valid.` : `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]} are not valid.`
+    },
   },
   kinds: { text: 'text', file: 'file', email: 'email', link: 'link' },
   attachments: {

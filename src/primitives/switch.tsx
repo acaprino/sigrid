@@ -2,9 +2,10 @@
 // From Park's `switch` recipe comes the form (its md size, its solid variant): a round 40x20px track and a round thumb
 // of 16px (Park's 20px thumb at scale 0.8), 2px from the edge, that sits at the start when off and at the end when on.
 // Ours: the track is one flat fill in both states, with no line around it, so off and on are the same shape and the
-// thumb keeps the same 2px of track on every side: at rest the `input` token (`1.65:1` resting hairline by default;
-// `3:1` when `controls: 'strong'`), when on the accent mark. The thumb is a flat disc on it, with no shadow: on a full fill a
-// shadow reads as a smudge. Only a switch that is invalid has a line, the red one. The hit area grows
+// thumb keeps the same 2px of track on every side: at rest the `control-edge` token (3:1 on every surface, WCAG
+// 1.4.11), when on the accent mark. The thumb is a flat disc on it, with no shadow: on a full fill a
+// shadow reads as a smudge. Only a switch that is invalid has a line, the red one; under the pointer an off track's
+// edge sharpens, as a checkbox's does, and keeps its fill so the thumb stays 3:1 on it in dark. The hit area grows
 // with a pseudo-element, as the checkbox's: 28px on every pointer, 44px on a coarse one.
 // Behaviour: Ark UI's Switch (a hidden checkbox with `role="switch"` inside a `<label>`; Space toggles). Without
 // `animated` the thumb changes place at once; with it (or under a `MotionProvider`) it slides in 100 ms, never with
@@ -76,7 +77,7 @@ function Switch({ checked, defaultChecked, onCheckedChange, feedback, disabled, 
       <SwitchPrimitive.HiddenInput ref={input} role="switch" onClick={toggle.activated} {...aria} />
       <SwitchPrimitive.Control
         data-slot="switch-control"
-        className="relative inline-flex h-5 w-10 shrink-0 items-center rounded-full bg-input not-data-disabled:data-[state=unchecked]:hover:bg-ink/28 not-data-disabled:data-[state=unchecked]:active:bg-ink/36 not-data-disabled:data-[state=checked]:hover:bg-accent-mark-hover not-data-disabled:data-[state=checked]:active:bg-accent-mark-active outline-hidden after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 data-[disabled]:cursor-not-allowed data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring data-[invalid]:bg-destructive-soft data-[invalid]:inset-ring data-[invalid]:inset-ring-destructive data-[state=checked]:bg-accent-mark data-[invalid]:data-[state=checked]:bg-destructive"
+        className="relative inline-flex h-5 w-10 shrink-0 items-center rounded-full bg-control-edge not-data-disabled:not-data-invalid:data-[state=unchecked]:hover:inset-ring not-data-disabled:not-data-invalid:data-[state=unchecked]:hover:inset-ring-ink-mute not-data-disabled:not-data-invalid:data-[state=unchecked]:active:inset-ring-2 not-data-disabled:not-data-invalid:data-[state=unchecked]:active:inset-ring-ink-mute not-data-disabled:data-[state=checked]:hover:bg-accent-mark-hover not-data-disabled:data-[state=checked]:active:bg-accent-mark-active outline-hidden after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 data-[disabled]:cursor-not-allowed data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring data-[invalid]:bg-destructive-soft data-[invalid]:inset-ring data-[invalid]:inset-ring-destructive data-[state=checked]:bg-accent-mark data-[invalid]:data-[state=checked]:bg-destructive"
       >
         <SwitchPrimitive.Thumb
           data-slot="switch-thumb"

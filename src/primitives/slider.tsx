@@ -1,7 +1,7 @@
 // Park UI (MIT) slider 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/slider.ts)
 // From Park's `slider` recipe comes the form (its md size, its outline variant): a round 6px track, the part up to the
-// value filled, and a round 20px thumb with a 2px border, centred on the track. Ours: the track is the `input` token
-// (`1.65:1` resting hairline by default; `3:1` when `controls: 'strong'`), the filled part and the thumb's
+// value filled, and a round 20px thumb with a 2px border, centred on the track. Ours: the track is the `control-edge`
+// token (3:1 on every surface, WCAG 1.4.11), the filled part and the thumb's
 // border are the ink (the accent is kept for the primary action, R2), the thumb is the paper with no shadow (R4: a
 // bordered control has no shadow). The thumb's area is 44px with a coarse pointer.
 // Behaviour: Ark UI's Slider, one thumb (`role="slider"`): Left and Right move by `step`, PageUp and PageDown by ten
@@ -84,7 +84,7 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
       {/* Ark names the thumb by its label part (`aria-labelledby`): the name is that part, kept out of sight. */}
       <SliderPrimitive.Label className="sr-only">{aria["aria-label"]}</SliderPrimitive.Label>
       <SliderPrimitive.Control data-slot="slider-control" className="relative inline-flex min-h-5 w-full items-center pointer-coarse:min-h-11">
-        <SliderPrimitive.Track data-slot="slider-track" className="h-1.5 flex-1 overflow-hidden rounded-full bg-input">
+        <SliderPrimitive.Track data-slot="slider-track" className="h-1.5 flex-1 overflow-hidden rounded-full bg-control-edge">
           <SliderPrimitive.Range data-slot="slider-range" className="h-full rounded-[inherit] bg-accent-mark" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb

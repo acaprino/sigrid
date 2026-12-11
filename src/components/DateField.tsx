@@ -11,6 +11,11 @@
 // The card mounts into `OverlayPortal` (as `Select` and `Popover` do) so ancestors with `@container`, `overflow` or
 // `transform` never clip it or trap its z-index underneath surrounding content; Zag's focus-trap and `inFloatingOverlay`
 // keep it part of any modal sheet or dialog that holds the field.
+// The card is not modal, and its keyboard is the toolkit's one contract for a non-modal overlay in a portal
+// (`proxyTabFocus` in `internal/overlay.ts`, as `Popover` and a non-modal `Dialog`): Tab from its last stop goes on to
+// what follows the field's button on the page, and the card closes because the focus left it; Shift+Tab from its first
+// stop goes back to the button, with the card still open; Esc closes it and the focus returns to the button. (Not the
+// APG's modal date dialog with a focus trap: the card is a popover of the field, as everywhere else in the toolkit.)
 import * as React from 'react'
 import { DatePicker, useDatePickerContext } from '@ark-ui/react/date-picker'
 import { CalendarDate, getDayOfWeek, getLocalTimeZone, parseDate } from '@internationalized/date'
@@ -23,6 +28,8 @@ import { Input } from '../primitives/input'
 import { useEntrance } from '../internal/motion'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
+import { useProxyTabFocus } from '../internal/overlay'
+import { useMergedRef } from '../lib/refs'
 import { NARROW, useMedia } from '../internal/media'
 import { weekStartOf, type WeekDay } from '../internal/week-start'
 import { cn } from '../lib/utils'
@@ -150,6 +157,14 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
   // The card enters from the side of the field it is really on (measured: the placement attribute comes too late).
   const control = React.useRef<HTMLDivElement>(null)
   const entered = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, control.current))
+  // Tab reads the open card as if it stood right after the button (see the head of this file).
+  const button = React.useRef<HTMLButtonElement>(null)
+  const card = React.useRef<HTMLDivElement>(null)
+  const content = useMergedRef(entered, card)
+  const [open, setOpen] = React.useState(false)
+  // Tab out of the card closes it, as a press outside does (on a touch screen Zag does not hear the focus leave).
+  const close = React.useRef<(() => void) | null>(null)
+  useProxyTabFocus(open, () => card.current, () => button.current, () => close.current?.())
   return (
     <DatePicker.Root
       ids={ids}
@@ -168,6 +183,7 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
         } else setFirst(days)
       }}
       onOpenChange={(details) => {
+        setOpen(details.open)
         if (details.open) onOpen?.()
         else setFirst(null)
       }}
@@ -189,8 +205,10 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
       unmountOnExit
       className="min-w-0"
     >
+      <CardCloser into={close} />
       <DatePicker.Control ref={control} className={size === 'sm' ? 'inline-flex max-w-full min-w-0' : 'w-full min-w-0'}>
         <DatePicker.Trigger
+          ref={button}
           data-slot="date-field"
           data-variant={resolvedVariant !== 'outline' ? resolvedVariant : undefined}
           className={cn(
@@ -211,9 +229,11 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
         {required ? <span id={requirement} hidden>{toolkit.common.required ?? DEFAULT_WORDS.common.required}</span> : null}
       </DatePicker.Control>
       <PresentOverlayPortal>
-        <DatePicker.Positioner data-slot="date-field-positioner" className={PHONE_SHEET_POSITIONER}>
+        {/* On a phone the card is a sheet as wide as the screen: Zag's `min-width: max-content` on the positioner would
+            keep it as wide as a calendar of 44px days, wider than a phone of 320px; the calendar fits its width instead. */}
+        <DatePicker.Positioner data-slot="date-field-positioner" className={cn(PHONE_SHEET_POSITIONER, 'max-md:pointer-coarse:min-w-0!')}>
           <DatePicker.Content
-            ref={entered}
+            ref={content}
             data-slot="date-field-content"
             onFocus={revealDateFocus}
             // Esc closes the card (Ark hears it first, on the document): it must not go on to the sheet that holds the field.
@@ -242,6 +262,16 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
       </PresentOverlayPortal>
     </DatePicker.Root>
   )
+}
+
+/** Hands the card's way to close to the field, which holds the picker's root and cannot read its context. */
+function CardCloser({ into }: { into: React.RefObject<(() => void) | null> }) {
+  const picker = useDatePickerContext()
+  React.useEffect(() => {
+    // Zag's `CLOSE` leaves the focus where it is: on what follows the field.
+    into.current = () => picker.setOpen(false)
+  })
+  return null
 }
 
 /**

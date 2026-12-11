@@ -81,6 +81,11 @@ test('each harmony assigns 4-layer roles cleanly while keeping primary and accen
   expect(comp.colors['spot']).not.toBe(comp.colors['primary'])
   expect(huesApart(fromHex(comp.colors['spot']!).h, 27)).toBeGreaterThanOrEqual(23)
   expect(huesApart(fromHex(comp.colors['harmony-2']!).h, brandHue)).toBeGreaterThan(90)
+  // A red seed (Redline, #e61e32 at 24°): the action family leaves the error band, so «Save» never reads as «Delete»
+  for (const scheme of ['light', 'dark'] as const) {
+    const red = tokensFor(colorPalette({ id: 'red', label: 'Red', color: '#e61e32', harmony: 'complementary' }), scheme).colors
+    for (const role of ['primary', 'accent', 'accent-mark', 'ring']) expect(huesApart(fromHex(red[role]!).h, 27), `${scheme} ${role}`).toBeGreaterThanOrEqual(23)
+  }
 
   // Calm ADHD-first defaults: monochromatic harmony, Balanced tone, pure neutral ground
   expect(DEFAULT_COLOR_HARMONY).toBe('monochromatic')

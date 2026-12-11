@@ -191,9 +191,10 @@ export interface ThemeDef {
    */
   readonly keys?: 'plain' | 'boxed' | undefined
   /**
-   * The edge of outline actions and resting control borders. `divider` (default) uses `line` for outline buttons and a
-   * `1.65:1` resting hairline for `input` (`border-input`, snapping to `ring` >= 3:1 on focus). `strong` raises both
-   * outline buttons and resting control borders to `3:1` and sets `data-controls="strong"`.
+   * The edge of outline actions and resting field borders. `divider` (default) uses `line` for outline buttons and a
+   * `1.65:1` resting hairline for fields and selects (`input`, `border-input`, snapping to `ring` >= 3:1 on focus).
+   * `strong` raises both outline buttons and resting field borders to `3:1` and sets `data-controls="strong"`. The edge
+   * of a checkbox, a radio, a switch's track and a slider's track (`control-edge`) holds `3:1` either way.
    */
   readonly controls?: 'divider' | 'strong' | undefined
   /**
@@ -301,9 +302,10 @@ export interface Surfaces {
   /** The filled button, "today", the bars. */
   readonly fill: string
   /**
-     * The border of the controls (checkbox, radio, and outline fields), stated by the palette. The
-     * engine holds it at 3:1 on the page, the sidebar, overlays and the chosen row. Without a `#rrggbb` starting value,
-     * the engine derives the border from the palette.
+     * The border of the fields (outline fields, selects), stated by the palette: a hairline the engine holds at 1.65:1
+     * on the page and the sheets (3:1 on the page, the sidebar, overlays and the chosen row under `controls: 'strong'`).
+     * The identifying edge of checkboxes, radios, switches and sliders (`control-edge`) starts from it and is held at
+     * 3:1 on all of those. Without a `#rrggbb` starting value, the engine derives the border from the palette.
    */
   readonly input?: string | undefined
   /**
@@ -322,7 +324,7 @@ export interface Surfaces {
 
 /**
  * The three surfaces of a glass page, each as `#rrggbbaa` (the colour, then how opaque it is). The engine keeps each as
- * stated unless a text colour (4.5:1) or the control border or a user's colour (3:1) falls short on it over the worst
+ * stated unless a text colour (4.5:1), the edge of a control (`control-edge`) or a user's colour (3:1) falls short on it over the worst
  * that can be behind it; then it raises its opacity only, never its colour, and names it in `corrected`
  * (`glass-ground`, `glass-sheet`, `glass-float`; see `glassLevels` in theme-engine.ts). One that is absent, or not a
  * `#rrggbbaa`, is as without it.

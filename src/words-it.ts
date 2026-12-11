@@ -319,6 +319,10 @@ export const ITALIAN_WORDS: Words = {
     removeAll: 'Rimuovi tutte le etichette',
     suggestions: 'Suggerimenti',
     invalid: 'non valida',
+    invalidNamed: (labels) => {
+      const named = labels.map((label) => `«${label}»`)
+      return named.length === 1 ? `${named[0]} non è valido.` : `${named.slice(0, -1).join(', ')} e ${named[named.length - 1]} non sono validi.`
+    },
   },
   kinds: { text: 'testo', file: 'file', email: 'email', link: 'link' },
   attachments: {
