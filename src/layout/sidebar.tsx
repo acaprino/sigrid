@@ -32,6 +32,7 @@ import { useReveal } from "../internal/reveal"
 import { useWords } from "../words"
 import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellContext } from "../internal/frame"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { AppShellContext } from "./app-shell"
 import { COUNT_PILL, COUNT_PILL_ON_SIDEBAR, NavContext, ToneContext } from "./nav-list"
 import { SidebarEdgeContext } from "./sidebar-row"
@@ -96,6 +97,8 @@ export type SidebarProps = {
    * (off by default, never with prefers-reduced-motion).
    */
   animated?: boolean | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -182,7 +185,7 @@ const CONTROL = cn(
 // design-check-ignore-next-line dimension-value: the frame's place of the sidebar's button less the sidebar's own 8px
 const HEAD_START = cn(SIDEBAR_TOGGLE_INSET, "ps-[calc(var(--sidebar-toggle-inset)_-_0.5rem)]")
 
-function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: place = "foot", open = false, onOpenChange, resizable, width, defaultWidth, minWidth, maxWidth, onWidthChange, storageKey, header, footer, search = false, animated, className, children, ...props }: SidebarProps) {
+function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: place = "foot", open = false, onOpenChange, resizable, width, defaultWidth, minWidth, maxWidth, onWidthChange, storageKey, header, footer, search = false, animated, tint, className, children, ...props }: SidebarProps) {
   const words = useWords()
   // A frame that draws the one top row owns the button and the sidebar's form: the sidebar follows it and keeps no
   // button or head of its own.
@@ -254,19 +257,18 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       </button>
     </Tooltip>
   ) : null
+  const widthStyle = autoWidth
+    ? ({ "--sidebar-min": `${Math.round(sizing.min)}px`, "--sidebar-max": `${Math.round(sizing.max)}px` } as React.CSSProperties)
+    : customWidth
+      ? ({ "--sidebar-width": `${Math.round(sizing.current)}px` } as React.CSSProperties)
+      : undefined
   const body = (
     <div
       ref={panelRef}
       id={panelId}
       data-slot="sidebar"
       data-collapsed={rail || undefined}
-      style={
-        autoWidth
-          ? ({ "--sidebar-min": `${Math.round(sizing.min)}px`, "--sidebar-max": `${Math.round(sizing.max)}px` } as React.CSSProperties)
-          : customWidth
-            ? ({ "--sidebar-width": `${Math.round(sizing.current)}px` } as React.CSSProperties)
-            : undefined
-      }
+      {...tintAttrs(tint, { region: "sidebar", style: widthStyle })}
       // design-check-ignore-next-line dimension-value: the rail is one row wide (or wide enough to align with the macOS titlebar start cell when unified) and the sidebar's own 8px of padding on each side
       className={cn(
         "flex h-full shrink-0 flex-col gap-2 bg-sidebar-paper p-2 text-sm text-sidebar-ink",
@@ -345,7 +347,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   if (narrow) {
     return (
       <Sheet open={open} onOpenChange={(next) => onOpenChange?.(next)}>
-        <SheetContent side="left" showCloseButton={false} animated={animated} className="gap-0 bg-sidebar-paper">
+        <SheetContent side="left" showCloseButton={false} animated={animated} tint={tint} data-tint-region="sidebar" className="gap-0 bg-sidebar-paper">
           <SheetTitle className="sr-only">{props["aria-label"]}</SheetTitle>
           {body}
         </SheetContent>
@@ -374,6 +376,8 @@ export type SidebarGroupProps = {
    * the button that opens and closes it. Not on the rail.
    */
   actions?: React.ReactNode
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   className?: string | undefined
   children?: React.ReactNode
 }

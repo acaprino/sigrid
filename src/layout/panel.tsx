@@ -7,6 +7,7 @@
 // (the page, or the sheet of `AppShell frame="sheet"`), and only the foot has a line above it (R4). It is a region
 // named by its title, so a screen reader can jump to it.
 import * as React from "react"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { cn } from "../lib/utils"
 
 export type PanelProps = {
@@ -24,13 +25,15 @@ export type PanelProps = {
   hideHeader?: boolean | undefined
   /** The level of the heading: 2 (the default), or 3 for a panel inside a region that has its own heading. */
   level?: 2 | 3 | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   className?: string | undefined
   /** The body: it scrolls by itself. */
   children?: React.ReactNode
 }
 
 /** A titled region with a header, a row of tools, a body that scrolls and a foot that stays. */
-function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, level = 2, className, children }: PanelProps) {
+function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, level = 2, tint, className, children }: PanelProps) {
   const id = React.useId()
   const Heading = level === 3 ? "h3" : "h2"
   return (
@@ -38,6 +41,7 @@ function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, le
       data-slot="panel"
       aria-labelledby={hideHeader ? undefined : id}
       aria-label={hideHeader ? title : undefined}
+      {...tintAttrs(tint)}
       className={cn("flex h-full min-h-0 flex-col", className)}
     >
       {!hideHeader ? (

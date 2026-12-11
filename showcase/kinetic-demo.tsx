@@ -61,19 +61,6 @@ import { AvatarPicker, GeneratedAvatar } from '../src/avatar-picker'
 import { BarChart } from '../src/chart'
 import { useSwipePages } from '../src/internal/swipe-pages'
 
-export const KINETIC_SEEDS = [
-  // design-check-ignore-next-line color-value: Phazly Nitro primary seed
-  { id: 'nitro', label: 'Nitro (Phazly)', color: '#d14500' },
-  // design-check-ignore-next-line color-value: Kinetic Ocean seed
-  { id: 'ocean', label: 'Ocean', color: '#0284c7' },
-  // design-check-ignore-next-line color-value: Kinetic Emerald seed
-  { id: 'emerald', label: 'Emerald', color: '#059669' },
-  // design-check-ignore-next-line color-value: Kinetic Berry seed
-  { id: 'berry', label: 'Berry', color: '#9333ea' },
-  // design-check-ignore-next-line color-value: Kinetic Teal seed
-  { id: 'teal', label: 'Teal', color: '#00857a' },
-] as const
-
 export type KineticPlaceId = 'home' | 'diario' | 'coach' | 'stats' | 'profile'
 
 export const PHAZLY_SCREEN_FOR: Record<KineticPlaceId, string> = {

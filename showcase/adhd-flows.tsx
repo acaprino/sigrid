@@ -1183,7 +1183,7 @@ function SensoryChecklistInner({
                 {lastFeedback}
               </Note>
               <Text variant="note">
-                Press <Kbd>Z</Kbd> anywhere inside this mockup to undo the newest completion.
+                Press <Kbd inText>Z</Kbd> anywhere inside this mockup to undo the newest completion.
               </Text>
             </Column>
           </div>

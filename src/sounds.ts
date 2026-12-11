@@ -1,6 +1,7 @@
 // Lazy loader for Sigrid's recorded per-pack and starter sound sets (`@acaprino/sigrid/sounds`).
 // Loads only the requested sound pack chunk on demand so apps pay zero bytes for sound sets they do not use.
 import { useEffect, useState } from 'react'
+import { warnDevOnce } from './internal/dev-warn'
 import type { InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { InteractionSoundSamples } from './internal/interaction-sound'
 
@@ -53,7 +54,11 @@ export function useSoundPackSamples(pack: InteractionSoundPackId | null): Intera
       .then((samples) => {
         if (active) setLoaded({ pack, samples })
       })
-      .catch(() => {})
+      .catch((error: unknown) => {
+        if (active) {
+          warnDevOnce(`sound-pack:${pack}`, `[sigrid] Failed to load sound pack "${pack}"; falling back to synthesized cues.`, error)
+        }
+      })
     return () => { active = false }
   }, [pack])
   return pack && loaded?.pack === pack ? loaded.samples : undefined

@@ -101,10 +101,11 @@ function applyOption(el: HTMLElement, look: SchemeCommandsOptions, scheme: Theme
   if (isThemePreset(look.theme)) {
     applyThemePreset(el, look.theme, {
       scheme,
+      ...(look.own !== undefined ? { own: look.own } : {}),
       ...(look.tone !== undefined ? { tone: look.tone } : {}),
       ...(look.harmony ? { harmony: look.harmony } : {}),
       ...(look.sidebar ? { sidebar: look.sidebar } : {}),
-      ...(look.ground !== undefined && look.ground !== null ? { ground: look.ground } : {}),
+      ...(look.ground !== undefined ? { ground: look.ground } : {}),
     })
     return
   }

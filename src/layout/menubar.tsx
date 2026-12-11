@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { Menu } from '@ark-ui/react/menu'
 import { Icon, type IconName } from '../icons'
+import { tintAttrs, type ComponentTint } from '../internal/tint'
 import { cn } from '../lib/utils'
 import { buttonVariants } from '../primitives/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../primitives/dropdown-menu'
@@ -37,6 +38,10 @@ export type MenubarProps = {
    * leaves Alt and F10 to the browser.
    */
   windowKeys?: boolean | undefined
+  /** Chromatic variant for the menubar strip itself, derived strictly from the active Palette & Harmony. */
+  tint?: ComponentTint | undefined
+  /** Chromatic variant forwarded to each menu popup (`DropdownMenuContent`) opened from this bar. */
+  menuTint?: ComponentTint | undefined
   className?: string | undefined
 }
 
@@ -158,7 +163,7 @@ function useWindowKeys(on: boolean, bar: React.RefObject<HTMLDivElement | null>,
 }
 
 /** Persistent desktop menus with one Tab stop. Arrows move across the bar or switch the open menu. */
-export function Menubar({ 'aria-label': label, menus, animated, variant = 'buttons', windowKeys = false, className }: MenubarProps) {
+export function Menubar({ 'aria-label': label, menus, animated, variant = 'buttons', windowKeys = false, tint, menuTint, className }: MenubarProps) {
   const bar = React.useRef<HTMLDivElement>(null)
   const triggers = React.useRef(new Map<string, HTMLButtonElement>())
   const [focused, setFocused] = React.useState<string>()
@@ -212,7 +217,7 @@ export function Menubar({ 'aria-label': label, menus, animated, variant = 'butto
   }
 
   return (
-    <div ref={bar} role="menubar" aria-label={label} data-slot="menubar" data-variant={variant} className={cn('flex min-w-0', flush ? 'items-stretch self-stretch' : 'flex-wrap items-center gap-1', className)}>
+    <div ref={bar} role="menubar" aria-label={label} data-slot="menubar" data-variant={variant} {...tintAttrs(tint, { region: 'toolbar' })} className={cn('flex min-w-0', flush ? 'items-stretch self-stretch' : 'flex-wrap items-center gap-1', className)}>
       {menus.map((menu) => (
         <DropdownMenu key={menu.id} open={openId === menu.id} loopFocus onOpenChange={(next) => {
           if (next && !menu.disabled) {
@@ -243,7 +248,7 @@ export function Menubar({ 'aria-label': label, menus, animated, variant = 'butto
             {menu.icon === undefined ? null : <Icon name={menu.icon} />}
             {menu.label}
           </DropdownMenuTrigger>
-          <MenuPopup animated={animated} {...(flush ? { sideOffset: 0, className: MENUBAR_FLUSH_POPUP } : {})} focusFirst={openId === menu.id && open?.highlightFirst === true} onKeyDownCapture={(event) => {
+          <MenuPopup animated={animated} tint={menuTint} {...(flush ? { sideOffset: 0, className: MENUBAR_FLUSH_POPUP } : {})} focusFirst={openId === menu.id && open?.highlightFirst === true} onKeyDownCapture={(event) => {
             if (event.key === 'Tab' && !event.defaultPrevented) {
               event.stopPropagation()
               const trigger = triggers.current.get(menu.id)

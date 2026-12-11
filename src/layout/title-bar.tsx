@@ -17,6 +17,7 @@
 // the small size by itself. Nothing else changes: it is a measure, chosen with a parameter.
 import * as React from "react"
 import { Icon } from "../icons"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { useWords } from "../words"
@@ -37,10 +38,12 @@ export type TitleBarProps = Omit<React.ComponentProps<"header">, "children"> & {
   dragProps?: TitleBarDragProps | undefined
   /** The window's buttons (`WindowControls`), at the end of the bar and flush with its corner. */
   windowControls?: React.ReactNode
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   children?: React.ReactNode
 }
 
-function TitleBar({ size = "default", dragProps, windowControls, className, children, ...props }: TitleBarProps) {
+function TitleBar({ size = "default", dragProps, windowControls, tint, className, style, children, ...props }: TitleBarProps) {
   return (
     <header
       data-slot="title-bar"
@@ -48,6 +51,7 @@ function TitleBar({ size = "default", dragProps, windowControls, className, chil
       data-window-controls={windowControls ? "" : undefined}
       {...dragProps}
       {...props}
+      {...tintAttrs(tint, { region: "titleBar", style })}
       className={cn("flex shrink-0 cursor-default items-center gap-2 border-b border-line bg-paper text-ink select-none", className)}
     >
       <TitleBarSizeContext.Provider value={size}>
