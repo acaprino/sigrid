@@ -827,8 +827,10 @@ export function AuthForms({ animated }: { animated: boolean }) {
     <Section id="auth-form" title="AuthForm" note="The form a person signs in or signs up with, the same in every app, in three forms: an address and a password, the same with a name, or an address alone for a link that opens the account (the form then says where to look). The accounts kept elsewhere come first, each with its logo, then «or», then the fields. One solid button. What is wrong is said under its field when the form is sent, and the focus goes to the first; a refusal of the server is a note above the fields (sign in with wrong@example.com to see one). It asks for as little as it can: the rest is asked after, in a Wizard.">
       <Row label="the three forms">
         <div className="flex w-full flex-col gap-4">
+          {/* Under the page's h1 and the preview's h2: the form's title is an h3. */}
           <AuthForm
             mode={mode}
+            headingLevel={3}
             animated={animated}
             onModeChange={(next) => { setMode(next); setSentTo(undefined); setError(undefined) }}
             busy={busy}

@@ -965,8 +965,14 @@ export default function ThemePage({
             </Cluster>
 
             <Disclosure
-              label="Harmony, regional tonalities & sound overrides"
-              summary={`${HARMONY_LABELS[effectiveHarmony]} · ${STAGE_TONE_LABELS[effectiveTonePreset]} · ${customizedRegionCount > 0 ? `${customizedRegionCount} region tint${customizedRegionCount > 1 ? 's' : ''}` : 'theme tints'} · ${activeSoundLabel}`}
+              label="Harmony, tints & sound"
+              /* A short line that fits beside the label on a phone: the harmony and the tone, then only what was changed from the theme. */
+              summary={[
+                HARMONY_LABELS[effectiveHarmony],
+                STAGE_TONE_LABELS[effectiveTonePreset],
+                customizedRegionCount > 0 ? `${customizedRegionCount} tint${customizedRegionCount > 1 ? 's' : ''}` : null,
+                soundOverride ? activeSoundLabel : null,
+              ].filter(Boolean).join(' · ')}
               animated={animated}
             >
               <Column gap="md">
