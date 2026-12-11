@@ -1439,6 +1439,7 @@ export function CoverLayouts({ animated }: { animated: boolean }) {
               name="Farther"
               end={<Button variant="ghost" size="sm" onClick={() => setStarted(false)}>Skip</Button>}
               title="Walk a quiet path every morning."
+              headingLevel={2}
               description="Track trails offline with zero streaks or noisy badges."
             >
               <Column gap="sm">

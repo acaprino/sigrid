@@ -828,6 +828,7 @@ export function AuthForms({ animated }: { animated: boolean }) {
       <Row label="the three forms">
         <div className="flex w-full flex-col gap-4">
           <AuthForm
+            headingLevel={2}
             mode={mode}
             animated={animated}
             onModeChange={(next) => { setMode(next); setSentTo(undefined); setError(undefined) }}

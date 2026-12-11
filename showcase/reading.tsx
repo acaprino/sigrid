@@ -21,6 +21,7 @@ export function ArticleSample() {
             asideLabel="About this page"
             header={
               <ArticleHeader
+                headingLevel={2}
                 kicker="Design"
                 title="How we set a page of reading"
                 lead="An interface is scanned; an article is read. A page of reading asks for larger steps, a narrower measure and more air between ideas."

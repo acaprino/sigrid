@@ -39,8 +39,11 @@ export type CoverLayoutProps = {
   start?: React.ReactNode
   /** At the end of the head: «Skip», help. A ghost `Button` takes the colour of the words. */
   end?: React.ReactNode
-  /** The one sentence over the picture: what the app is for. The page's `h1`. */
+  /** The one sentence over the picture: what the app is for. The page's `h1`, or the level `headingLevel` gives. */
   title: React.ReactNode
+  /** The level of the title in the page's outline. Default 1: the cover is the screen; 2 or lower where it sits under a
+   * heading of the page (a preview, a frame in a gallery). */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
   /** A line under the title, at the size of a paragraph. */
   description?: React.ReactNode
   /** The panel at the foot: the ways to go on, the way in for who has an account, the small print. */
@@ -49,7 +52,8 @@ export type CoverLayoutProps = {
 }
 
 /** The first screen of an app: a picture as its ground, one sentence over it, and the one thing asked first at the foot. */
-function CoverLayout({ picture, alt, focus, ink = "light", name, start, end, title, description, children, className }: CoverLayoutProps) {
+function CoverLayout({ picture, alt, focus, ink = "light", name, start, end, title, headingLevel = 1, description, children, className }: CoverLayoutProps) {
+  const Title = `h${headingLevel}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
   const safe = safePicture(picture)
   // The picture is the ground of the whole layout (a background image, through a variable of its own), so the words over
   // it are measured against it and not against a fill, and it runs under the panel's corners. A `url()` in a variable is
@@ -85,7 +89,7 @@ function CoverLayout({ picture, alt, focus, ink = "light", name, start, end, tit
           <div className="flex min-w-0 items-center justify-end">{end}</div>
         </div>
         <div className="flex max-w-80 flex-col gap-2">
-          <h1 data-slot="cover-layout-title" className="m-0 font-heading text-3xl font-semibold text-balance">{title}</h1>
+          <Title data-slot="cover-layout-title" className="m-0 font-heading text-3xl font-semibold text-balance">{title}</Title>
           {description != null ? <p className="m-0 text-base">{description}</p> : null}
         </div>
       </div>

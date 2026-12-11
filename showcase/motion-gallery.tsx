@@ -121,7 +121,7 @@ function PagesDemo() {
   const deeper = (page: NavPage) => setStack((now) => [...now, page])
   return (
     <div className="h-56 w-full max-w-sm overflow-hidden rounded-lg border border-line bg-paper">
-      <NavPages pages={stack} onBack={(to) => setStack((now) => now.slice(0, now.findIndex((page) => page.id === to.id) + 1))}>
+      <NavPages headingLevel={2} pages={stack} onBack={(to) => setStack((now) => now.slice(0, now.findIndex((page) => page.id === to.id) + 1))}>
         {stack.length === 1 ? (
           <Button variant="outline" onClick={() => deeper({ id: 'account', title: 'Account' })}>
             Account

@@ -449,7 +449,7 @@ export function NavPagesSample({ animated }: { animated: boolean }) {
     >
       <Row label="multi-level stack">
         <div data-sample="nav-pages" className="flex h-96 w-96 max-w-full flex-col overflow-hidden rounded-lg bg-paper shadow-lg">
-          <NavPages pages={stack} onBack={(to) => setStack((now) => now.slice(0, now.findIndex((p) => p.id === to.id) + 1))}>
+          <NavPages headingLevel={2} pages={stack} onBack={(to) => setStack((now) => now.slice(0, now.findIndex((p) => p.id === to.id) + 1))}>
             {page.rows.length > 0 ? (
               page.rows.map((row) => <SettingRow key={row} label={row} onClick={() => setStack((now) => [...now, { id: row, title: row }])} />)
             ) : (

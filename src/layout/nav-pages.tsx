@@ -35,6 +35,9 @@ export type NavPagesProps = {
   children?: React.ReactNode
   /** What the page shown offers, at the end of the head (a button or two, never the way back). */
   actions?: React.ReactNode
+  /** The level of the page's title in the screen's outline. Default 1: the stack is the screen; 2 or lower where it
+   * sits under a heading of the page (a demo, a card, a pane). */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
   className?: string | undefined
 }
 
@@ -54,7 +57,8 @@ type EdgeSwipe = {
 }
 
 /** A stack of pages: go a level deeper, then step back with 1:1 edge-swipe tracking and spring settle. */
-function NavPages({ pages, onBack, children, actions, className }: NavPagesProps) {
+function NavPages({ pages, onBack, children, actions, headingLevel = 1, className }: NavPagesProps) {
+  const Title = `h${headingLevel}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
   const words = useWords()
   const interaction = useInteraction()
   const allowed = useMotionAllowed()
@@ -241,9 +245,9 @@ function NavPages({ pages, onBack, children, actions, className }: NavPagesProps
               </ol>
             </nav>
           ) : null}
-          <h1 ref={title} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className="text-2xl font-heading text-balance text-ink outline-none">
+          <Title ref={title} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className="text-2xl font-heading text-balance text-ink outline-none">
             {top.title}
-          </h1>
+          </Title>
         </header>
         {/* A new element for each page, so it comes in (theme.css, `data-reveal="fade"`) and its scroll starts at the top. */}
         <div key={top.id} data-slot="nav-pages-page" data-reveal={from ? "fade" : undefined} data-from={from} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-1 pb-4 scroll-py-1">
