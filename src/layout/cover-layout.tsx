@@ -4,7 +4,9 @@
 // It asks for one thing: no fields here. What comes after (an address, a password, a name) is asked on the next
 // screen, an `AuthForm`, and what the app needs to know of the person after that, in a `Wizard`.
 // - The picture is the screen's ground and runs under the panel's corners. Until it arrives, and where it does not,
-//   the quiet ground holds its place. It is content: `alt` says what it shows, or is empty when it only sets a mood.
+//   a plain ground of the opposite of the words holds its place (dark under light words, light under dark ones), so
+//   the title still reads. It is content: `alt` says what it shows, or is empty when it only sets a mood.
+// - A picture given by a relative address is resolved against the page, not against the stylesheet that draws it.
 // - The words over the picture are of one fixed colour, light (the default) or dark, never the scheme's ink, since the
 //   picture is the same in light and in dark: the app chooses a picture calm where the words lie, and the colour of
 //   the words that reads on it (`ink`). No veil and no gradient is laid over the picture. A ghost `Button` in the
@@ -20,7 +22,7 @@ import { cn } from "../lib/utils"
 import { safePicture } from "../primitives/picture"
 
 export type CoverLayoutProps = {
-  /** The picture the screen stands on: an address, a `blob:` or a `data:image/…`. Absent or refused: the quiet ground. */
+  /** The picture the screen stands on: an address (relative to the page), a `blob:` or a `data:image/…`. Absent, refused or broken: a plain ground under the words. */
   picture: string | null | undefined
   /** What the picture shows, for who cannot see it. Empty (`""`) when it only sets a mood. */
   alt: string
@@ -50,15 +52,24 @@ export type CoverLayoutProps = {
 function CoverLayout({ picture, alt, focus, ink = "light", name, start, end, title, description, children, className }: CoverLayoutProps) {
   const safe = safePicture(picture)
   // The picture is the ground of the whole layout (a background image, through a variable of its own), so the words over
-  // it are measured against it and not against a fill, and it runs under the panel's corners.
+  // it are measured against it and not against a fill, and it runs under the panel's corners. A `url()` in a variable is
+  // resolved where the variable is used, in the toolkit's stylesheet, so the address is made absolute against the page
+  // first; on a server, where the page is not known, only an address that is absolute already is drawn.
+  const address = React.useSyncExternalStore(still, () => absolute(safe), () => (safe && ABSOLUTE.test(safe) ? safe : null))
   const at = focus ? `${clamp(focus.x)}% ${clamp(focus.y)}%` : undefined
-  const style = safe ? ({ "--cover-picture": `url(${JSON.stringify(safe)})`, ...(at ? { "--cover-focus": at } : {}) } as React.CSSProperties) : undefined
+  const style = address || at ? ({ ...(address ? { "--cover-picture": `url(${JSON.stringify(address)})` } : {}), ...(at ? { "--cover-focus": at } : {}) } as React.CSSProperties) : undefined
   return (
     <div
       data-slot="cover-layout"
       data-ink={ink}
       style={style}
-      className={cn("@container/cover relative flex min-h-full w-full min-w-0 flex-col bg-paper-2 bg-cover", at ? "bg-(position:--cover-focus)" : "bg-center", safe && "bg-(image:--cover-picture)", className)}
+      className={cn(
+        "@container/cover relative flex min-h-full w-full min-w-0 flex-col bg-cover",
+        ink === "light" ? "bg-picture-ink-dark" : "bg-picture-ink-light",
+        at ? "bg-(position:--cover-focus)" : "bg-center",
+        address && "bg-(image:--cover-picture)",
+        className,
+      )}
     >
       {safe && alt ? <span role="img" aria-label={alt} className="absolute inset-0" /> : null}
       <div
@@ -88,5 +99,19 @@ function CoverLayout({ picture, alt, focus, ink = "light", name, start, end, tit
 }
 
 const clamp = (value: number) => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50)
+
+// An address with a scheme of its own (`https:`, `blob:`, `data:`) reads the same against any base.
+const ABSOLUTE = /^[a-z][a-z\d+.-]*:/i
+const still = () => () => {}
+
+/** The picture's address made absolute against the page's base, so a stylesheet elsewhere draws the same file. */
+function absolute(address: string | null): string | null {
+  if (!address || ABSOLUTE.test(address) || typeof document === "undefined") return address
+  try {
+    return new URL(address, document.baseURI).href
+  } catch {
+    return null
+  }
+}
 
 export { CoverLayout }
