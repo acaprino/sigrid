@@ -22,7 +22,7 @@ export type AuditOptions = {
   touch?: boolean
 }
 
-export type AuditReport = { findings: AuditFinding[]; elements: number; checked: AuditRule[]; notChecked: string[] }
+export type AuditReport = { findings: AuditFinding[]; elements: number; checked: AuditRule[]; notChecked: string[]; theme?: string }
 
 /** The rules of the audit, in the order they are reported, and what each one asks. */
 export declare const RULES: Readonly<Record<AuditRule, string>>

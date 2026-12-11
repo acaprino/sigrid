@@ -15,6 +15,7 @@ import * as React from "react"
 import { useMedia } from "../internal/media"
 import { Icon } from "../icons"
 import type { ThemeScheme } from "../theme-engine"
+import { applyThemePreset, isThemePreset, type ThemePreset } from "../theme-presets"
 import { applyTheme, type ThemePick } from "../themes"
 import { useWords } from "../words"
 import { useCommand } from "./commands"
@@ -22,8 +23,10 @@ import { useCommand } from "./commands"
 /** What the person chose: one of the two schemes, or the system's, which follows `prefers-color-scheme`. */
 export type SchemeChoice = ThemeScheme | "system"
 
-/** The app's look and where the choice is kept. */
-export type SchemeCommandsOptions = Omit<ThemePick, "scheme"> & {
+/** The app's look (a complete `ThemePreset` or a low-level `ThemeDef`) and where the scheme choice is kept. */
+export type SchemeCommandsOptions = Omit<ThemePick, "scheme" | "theme"> & {
+  /** Complete generic `ThemePreset` or low-level `ThemeDef` (from `colorPalette`). */
+  theme: ThemePick["theme"] | ThemePreset
   /** The key of the browser's storage (`localStorage`) the choice is kept under: one for the app, the same in each of its pages. */
   storageKey: string
 }
@@ -94,29 +97,41 @@ const notYet = () => false
 
 const drawn = (choice: SchemeChoice, systemDark: boolean): ThemeScheme => (choice === "system" ? (systemDark ? "dark" : "light") : choice)
 
-const pickOf = (look: SchemeCommandsOptions, scheme: ThemeScheme): ThemePick => ({
-  theme: look.theme,
-  own: look.own ?? null,
-  tone: look.tone ?? null,
-  palette: look.palette ?? null,
-  harmony: look.harmony ?? null,
-  sidebar: look.sidebar ?? null,
-  ground: look.ground ?? null,
-  scheme,
-})
+function applyOption(el: HTMLElement, look: SchemeCommandsOptions, scheme: ThemeScheme): void {
+  if (isThemePreset(look.theme)) {
+    applyThemePreset(el, look.theme, {
+      scheme,
+      ...(look.own !== undefined ? { own: look.own } : {}),
+      ...(look.tone !== undefined ? { tone: look.tone } : {}),
+      ...(look.harmony ? { harmony: look.harmony } : {}),
+      ...(look.sidebar ? { sidebar: look.sidebar } : {}),
+      ...(look.ground !== undefined ? { ground: look.ground } : {}),
+    })
+    return
+  }
+  applyTheme(el, {
+    theme: look.theme,
+    own: look.own ?? null,
+    tone: look.tone ?? null,
+    harmony: look.harmony ?? null,
+    sidebar: look.sidebar ?? null,
+    ground: look.ground ?? null,
+    scheme,
+  })
+}
 
 /**
- * Puts the kept choice on the document's root (`applyTheme`) and says it: for the app's entry file, before React
- * renders, so the scheme kept is on the root as soon as that script runs (what the page painted before it is the
- * stylesheet's, in the system's scheme). Without `matchMedia` the system's choice is light; without a document (a
- * server) it puts nothing and says the system's choice, drawn light.
+ * Puts the kept choice on the document's root (`applyTheme` or `applyThemePreset`) and says it: for the app's entry
+ * file, before React renders, so the scheme kept is on the root as soon as that script runs (what the page painted
+ * before it is the stylesheet's, in the system's scheme). Without `matchMedia` the system's choice is light; without a
+ * document (a server) it puts nothing and says the system's choice, drawn light.
  */
 export function applyKeptScheme(options: SchemeCommandsOptions): SchemeState {
   if (typeof window === "undefined" || typeof document === "undefined") return { choice: "system", scheme: "light" }
   const choice = keptChoice(options.storageKey)
   const systemDark = typeof window.matchMedia === "function" && window.matchMedia(DARK).matches
   const scheme = drawn(choice, systemDark)
-  applyTheme(document.documentElement, pickOf(options, scheme))
+  applyOption(document.documentElement, options, scheme)
   return { choice, scheme }
 }
 
@@ -128,7 +143,7 @@ export function applyKeptScheme(options: SchemeCommandsOptions): SchemeState {
  * scheme (a preview, or the frame of the window the app runs in: README, «Light, dark and the system's look»).
  */
 export function useSchemeCommands(options: SchemeCommandsOptions): SchemeState {
-  const { storageKey, theme, own, tone, palette, harmony, sidebar, ground } = options
+  const { storageKey, theme, own, tone, harmony, sidebar, ground } = options
   const words = useWords().scheme
   const subscribe = React.useCallback((reader: () => void) => listen(storageKey, reader), [storageKey])
   const read = () => keptChoice(storageKey)
@@ -138,8 +153,8 @@ export function useSchemeCommands(options: SchemeCommandsOptions): SchemeState {
   // there until the browser's own render, which reads the storage.
   const browser = React.useSyncExternalStore(nothingToHear, inBrowser, notYet)
   React.useLayoutEffect(() => {
-    if (browser) applyTheme(document.documentElement, pickOf({ storageKey, theme, own, tone, palette, harmony, sidebar, ground }, scheme))
-  }, [browser, storageKey, theme, own, tone, palette, harmony, sidebar, ground, scheme])
+    if (browser) applyOption(document.documentElement, { storageKey, theme, own, tone, harmony, sidebar, ground }, scheme)
+  }, [browser, storageKey, theme, own, tone, harmony, sidebar, ground, scheme])
   const command = (id: SchemeChoice) => ({ id: `sigrid.scheme.${id}` as const, label: words[id], group: words.group, keywords: words.keywords, icon: ICONS[id], checked: choice === id, run: () => keep(storageKey, id) })
   useCommand(command("light"))
   useCommand(command("dark"))

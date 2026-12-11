@@ -63,27 +63,31 @@ export function Typography() {
   const quickValue = QUICK_FONTS.includes(font) ? font : ''
   const activeStack = fontById(font).stack
   const previewRef = React.useRef<HTMLDivElement>(null)
+  const scaleRef = React.useRef<HTMLDivElement>(null)
   React.useLayoutEffect(() => {
-    const node = previewRef.current
-    if (!node) return
-    applyFont(node, font, { iconStroke: Number(stroke) })
-    applyNumericFont(node, numericFont === 'inherit' ? null : numericFont, numericFont === 'archivo' ? { stretch: '108%' } : undefined)
+    for (const node of [previewRef.current, scaleRef.current]) {
+      if (!node) continue
+      applyFont(node, font, { iconStroke: Number(stroke) })
+      applyNumericFont(node, numericFont === 'inherit' ? null : numericFont, numericFont === 'archivo' ? { stretch: '108%' } : undefined)
+    }
   }, [font, numericFont, stroke])
   return (
-    <ShowcaseSection id="typography" title="Typography" icon="font" note="Instrument Sans is the default for interface text, titles, and reading prose across a 7-step type scale (12–24 px) and 3 weights (400, 500, 600). Twelve OFL families ship bundled in fonts.css, and applyNumericFont pairs a dedicated numeric face with tabular figures independently from body copy and code.">
+    <ShowcaseSection id="typography" title="Typography" icon="font" unframed note="Instrument Sans is the default for interface text, titles, and reading prose across a 7-step type scale (12–24 px) and 3 weights (400, 500, 600). Twelve OFL families ship bundled in fonts.css, and applyNumericFont pairs a dedicated numeric face with tabular figures independently from body copy and code.">
       <Grid min="md" gap="xl">
         <Section title="Interface & numeric pairing" icon={<Icon name="layout" />} gap="md">
           <Column gap="sm">
             <Column gap="xs" align="start">
               <Text variant="strong">Interface font</Text>
-              <ToggleGroup aria-label="Preview font" value={quickValue} onValueChange={(v) => v && setFont(v as FontId)} data-typography-font-choice="">
-                {QUICK_FONTS.map((id) => (
-                  <ToggleGroupItem key={id} value={id}>
-                    <span style={{ fontFamily: fontById(id).stack }}>{fontById(id).label}</span>
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <div className="w-64">
+              <div className="max-w-full overflow-x-auto pb-1 [scrollbar-width:none]">
+                <ToggleGroup aria-label="Preview font" value={quickValue} onValueChange={(v) => v && setFont(v as FontId)} data-typography-font-choice="" className="w-max">
+                  {QUICK_FONTS.map((id) => (
+                    <ToggleGroupItem key={id} value={id}>
+                      <span style={{ fontFamily: fontById(id).stack }}>{fontById(id).label}</span>
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+              </div>
+              <div className="w-64 max-w-full">
                 <Select<FontSelectOption>
                   aria-label="All bundled fonts"
                   value={font}
@@ -112,7 +116,7 @@ export function Typography() {
             </Column>
             <Column gap="xs" align="start">
               <Text variant="strong">Numeric font</Text>
-              <div className="w-64">
+              <div className="w-64 max-w-full">
                 <Select<NumericSelectOption>
                   aria-label="Numeric figures font"
                   value={numericFont}
@@ -147,7 +151,7 @@ export function Typography() {
                 <ToggleGroupItem value="2">2 px</ToggleGroupItem>
               </ToggleGroup>
             </Column>
-            <div ref={previewRef}>
+            <div ref={previewRef} className="flex min-w-0 flex-col gap-5">
               <Column gap="sm">
                 <NavList aria-label="Icon and label pairing">
                   <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>
@@ -165,41 +169,43 @@ export function Typography() {
                   Glyph check ({fontById(font).label}): Il1 · O0 · rn m · bd pq · <Text variant="strong" numeric>€ 1.240,50</Text>
                 </Text>
               </Column>
+              <Text variant="muted">
+                Interface text uses {fontById(font).label}; figures (<code className="font-mono text-2xs text-ink-soft">Metric</code>,{' '}
+                <code className="font-mono text-2xs text-ink-soft">ProgressRing</code>,{' '}
+                <code className="font-mono text-2xs text-ink-soft">Count</code>,{' '}
+                <code className="font-mono text-2xs text-ink-soft">Text numeric</code>, numeric table cells) use{' '}
+                {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.
+              </Text>
+              <ItemList aria-label="Project files">
+                <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />
+              </ItemList>
+              <FormField label="Project name">
+                <Input defaultValue="Field notes" />
+              </FormField>
             </div>
-            <Text variant="muted">
-              Interface text uses {fontById(font).label}; figures (<code className="font-mono text-2xs text-ink-soft">Metric</code>,{' '}
-              <code className="font-mono text-2xs text-ink-soft">ProgressRing</code>,{' '}
-              <code className="font-mono text-2xs text-ink-soft">Count</code>,{' '}
-              <code className="font-mono text-2xs text-ink-soft">Text numeric</code>, numeric table cells) use{' '}
-              {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.
-            </Text>
           </Column>
-          <ItemList aria-label="Project files">
-            <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />
-          </ItemList>
-          <FormField label="Project name">
-            <Input defaultValue="Field notes" />
-          </FormField>
         </Section>
-        <Column gap="md" width="prose">
-          <Prose>
-            <h2>Reading</h2>
-            <p>Keep the project’s shared plans and decisions in <em>Release notes</em>. Use <code>notes.md</code> for the detailed record.</p>
-          </Prose>
-          <Text variant="note" mono>git diff notes.md</Text>
-          <Separator decorative />
-          <Column gap="xs">
-            <Heading level={3} size="small">7-step UI type scale</Heading>
-            <div className="divide-y divide-line">
-              {SCALE_ROWS.map((row) => (
-                <div key={row.role} className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-3 py-2">
-                  <span className="font-mono text-2xs text-ink-mute tabular-nums">{row.label}</span>
-                  <span className={`min-w-0 truncate ${row.cls}`}>{row.sample}</span>
-                </div>
-              ))}
-            </div>
+        <div ref={scaleRef} className="min-w-0">
+          <Column gap="md" width="prose">
+            <Prose>
+              <h2>Reading</h2>
+              <p>Keep the project’s shared plans and decisions in <em>Release notes</em>. Use <code>notes.md</code> for the detailed record.</p>
+            </Prose>
+            <Text variant="note" mono>git diff notes.md</Text>
+            <Separator decorative />
+            <Column gap="xs">
+              <Heading level={3} size="small">7-step UI type scale</Heading>
+              <div className="divide-y divide-line">
+                {SCALE_ROWS.map((row) => (
+                  <div key={row.role} className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-3 py-2">
+                    <span className="font-mono text-2xs text-ink-mute tabular-nums">{row.label}</span>
+                    <span className={`min-w-0 truncate ${row.cls}`}>{row.sample}</span>
+                  </div>
+                ))}
+              </div>
+            </Column>
           </Column>
-        </Column>
+        </div>
       </Grid>
     </ShowcaseSection>
   )

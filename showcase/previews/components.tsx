@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { COLORS } from '../../src/index'
 import {
   AgentTrail, SaveStatus, ArticleHeader, ChangeSummary, ChipsInput, DateField, DateRangeField, DecisionInbox, DescriptionList, DurationField, Empty,
-  FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Note, OnThisPage,
+  FileDrop, FilterBar, FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Note, OnThisPage,
   OverflowList, PermissionRequest, ResponseStream, SearchField, SettingRow, Steps, Swatches, Toasts, ToolCallCard, ToolCallGroup,
 } from '../../src/components'
 import { Badge, Button, Card, Checkbox, Cluster, Column, Heading, Icon, Input, Skeleton, Switch, Text } from '../../src/primitives'
@@ -31,6 +31,16 @@ export const componentPreviews = {
     </Column>
   ),
   'searchable-select': <ProjectPicker />,
+  'filter-bar': (
+    <FilterBar
+      search={{ value: '', onChange: noop, placeholder: 'Filter…', label: 'Filter' }}
+      appliedCount={2}
+      onClearAll={noop}
+    />
+  ),
+  'file-drop': (
+    <FileDrop label="Drop a CSV, or choose one" hint="Up to 5 MB" onFiles={noop} />
+  ),
   'hover-card': <ContactPreview />,
   date: (
     <Column gap="sm">

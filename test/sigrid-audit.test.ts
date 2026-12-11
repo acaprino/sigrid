@@ -19,7 +19,7 @@ const audit = (cwd: string, ...args: string[]) =>
   spawnSync(process.execPath, [`${root}bin/sigrid-audit.mjs`, ...args], { cwd, encoding: 'utf8' })
 
 describe('sigrid-audit', () => {
-  test('passes on agents/starter and verifies its OKLCH colorTheme seed in light and dark', () => {
+  test('passes on agents/starter and verifies its OKLCH extendTheme seed in light and dark', () => {
     const starterDir = join(root, 'agents', 'starter')
     const run = audit(starterDir, '--json')
     expect(run.status, `${run.stdout}${run.stderr}`).toBe(0)
@@ -40,9 +40,9 @@ describe('sigrid-audit', () => {
     writeFileSync(
       join(app, 'src', 'look.ts'),
       [
-        "import { colorTheme } from '@acaprino/sigrid'",
+        "import { colorPalette } from '@acaprino/sigrid'",
         '// design-check-ignore-next-line color-value: brand seed colour',
-        "export const theme = colorTheme({ id: 'bad', label: 'Bad', color: '#00857a', harmony: 'broken' })",
+        "export const theme = colorPalette({ id: 'bad', label: 'Bad', color: '#00857a', harmony: 'broken' })",
         '',
       ].join('\n'),
     )
@@ -110,5 +110,42 @@ describe('sigrid-audit', () => {
     writeFileSync(join(app, 'src', 'bad.css'), '/* empty */\n')
     const after = audit(app, '--json')
     expect(after.status, after.stdout).toBe(0)
+  })
+
+  test('validates extendTheme and defineTheme calls that place nested objects before color', () => {
+    writeFileSync(
+      join(app, 'src', 'look.ts'),
+      [
+        "import { defineTheme, extendTheme } from '@acaprino/sigrid'",
+        "export const first = extendTheme('ashfall', {",
+        "  id: 'nested',",
+        "  frame: { statusBar: true, nav: 'sidebar' },",
+        "  color: '#bad',",
+        '})',
+        'export const second = defineTheme({',
+        "  id: 'custom',",
+        "  look: { harmony: 'broken', radii: { md: 6 } },",
+        "  color: '#00857a',",
+        '})',
+        '',
+      ].join('\n'),
+    )
+    const run = audit(app, '--json')
+    expect(run.status).toBe(1)
+    const report = JSON.parse(run.stdout)
+    const seedFindings = report.findings.filter((f: { rule: string }) => f.rule === 'theme-seed-contrast')
+    expect(seedFindings).toHaveLength(2)
+    expect(seedFindings[0].text).toBe('#bad')
+    expect(seedFindings[1].text).toBe('broken')
+  })
+
+  test('sigrid-colors rejects invalid --base hex and unknown flags with exit code 2', () => {
+    const badBase = spawnSync(process.execPath, [`${root}bin/sigrid-colors.mjs`, '--base', 'not-a-hex'], { encoding: 'utf8' })
+    expect(badBase.status).toBe(2)
+    expect(badBase.stderr).toContain('invalid --base')
+
+    const badFlag = spawnSync(process.execPath, [`${root}bin/sigrid-colors.mjs`, '#00857a', '--harmny', 'tetradic'], { encoding: 'utf8' })
+    expect(badFlag.status).toBe(2)
+    expect(badFlag.stderr).toContain('unknown option')
   })
 })

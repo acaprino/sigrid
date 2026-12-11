@@ -1,17 +1,17 @@
 // Static thumbnails for the theme, token and motion reference demos.
 import type { CSSProperties, ReactNode } from 'react'
-import { colorTheme, hueScale, namedTheme } from '../../src/index'
-import { ChoicePreview, PaletteStrip, ThemeGallery } from '../../src/assemblies'
+import { DENSITIES, hueScale, namedTheme, paletteDef } from '../../src/index'
+import { ChoicePreview, DensityChoice, LOOK_TEXT_BY_LANGUAGE, PaletteStrip, ThemeGallery } from '../../src/assemblies'
 import { Disclosure, ItemList, ItemRow, SettingRow } from '../../src/components'
 import { NavItem, NavList, ToolbarTab, ToolbarTabs } from '../../src/layout'
 import {
-  Badge, Button, Card, Checkbox, Cluster, Column, Count, Heading, Icon, Input, Kbd,
+  Badge, Button, Checkbox, Cluster, Column, Count, Heading, Icon, Input, Kbd,
   Switch, Text, ToggleGroup, ToggleGroupItem,
 } from '../../src/primitives'
 
 const noop = () => {}
-const blue = namedTheme({ id: 'preview-blue', label: 'Royal Blue', accent: 'blue' })
-const redline = colorTheme({ id: 'preview-redline', label: 'Redline', color: '#e61e32', sidebar: 'scura', harmony: 'complementary' })
+const blue = paletteDef('royal-blue')
+const redline = paletteDef('redline')
 const teal = namedTheme({ id: 'preview-teal', label: 'Teal', accent: 'teal' })
 const previewThemes = [redline, blue] as const
 const scale = hueScale('blue', 'vivid', 'light')
@@ -40,14 +40,14 @@ export const foundationPreviews = {
     </div>
   ),
   tokens: (
-    <Card pad="sm" gap="sm">
+    <Column gap="sm">
       <Heading size="small">Surface and ink</Heading>
       <Cluster gap="sm">
         <Badge variant="secondary">Selected</Badge>
         <Button size="xs">Save</Button>
       </Cluster>
       <Input aria-label="Field border" placeholder="Field border" />
-    </Card>
+    </Column>
   ),
   typography: (
     <Column gap="sm">
@@ -69,7 +69,7 @@ export const foundationPreviews = {
     </div>
   ),
   'theme-hooks': (
-    <Card pad="sm" gap="sm">
+    <Column gap="sm">
       <Cluster gap="sm">
         <Text variant="note">Default</Text>
         <Kbd>Ctrl</Kbd><Kbd>K</Kbd>
@@ -80,7 +80,12 @@ export const foundationPreviews = {
           <Kbd>Ctrl</Kbd><Kbd>K</Kbd>
         </Cluster>
       </div>
-    </Card>
+    </Column>
+  ),
+  'look-settings': (
+    <div className="w-full">
+      <DensityChoice densities={DENSITIES.slice(0, 2)} chosen="normal" onDensity={noop} text={LOOK_TEXT_BY_LANGUAGE.en.density} />
+    </div>
   ),
   'motion-navigation': (
     <div className="w-full overflow-hidden rounded-lg bg-paper">
@@ -129,14 +134,14 @@ export const foundationPreviews = {
     </div>
   ),
   'motion-surfaces': (
-    <Card pad="sm" gap="sm">
+    <Column gap="sm">
       <Heading size="small">Rename folder</Heading>
       <Input aria-label="Folder name" defaultValue="Project notes" />
       <Cluster justify="end">
         <Button variant="ghost" size="xs">Cancel</Button>
         <Button size="xs">Save</Button>
       </Cluster>
-    </Card>
+    </Column>
   ),
   'motion-choices': (
     <Column gap="sm">

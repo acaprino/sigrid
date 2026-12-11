@@ -12,6 +12,7 @@ import { COLORS, DEFAULT_SHAPE, DENSITIES, COARSE, NARROW, SHORT, SHAPE_RADII, T
 import { Button, Card as SurfaceCard, Checkbox, Cluster, Column, Count, Dot, Icon, Input, Kbd, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { APP_SHELL_STEPS, NavItem, NavList, Toolbar, ToolbarButton } from '../src/layout'
+import { demoCount, type ViewTarget } from './catalog'
 import { Code, Go, Page, Section, See } from './parts'
 import { StepStage, type StepMeta } from './step-stage'
 
@@ -133,19 +134,19 @@ const PHONE_PRINCIPLES: readonly { icon: IconName; title: string; refs: string; 
 ]
 
 /** The four levels of the README: what Sigrid is, each with where to see it. */
-const LEVELS: readonly { name: string; text: string; view?: 'components' | 'practices' | 'examples'; id?: string; see?: string }[] = [
-  { name: 'Primitives', text: 'One control or one surface each, with no idea of what it holds: buttons, fields, checks, menus, sheets, hints, icons, and the parts a screen is laid out with. From the entry /primitives.', view: 'components', id: 'button', see: 'the primitives' },
+const LEVELS: readonly { name: string; text: string; view?: ViewTarget; id?: string; see?: string }[] = [
+  { name: 'Primitives', text: 'One control or one surface each, with no idea of what it holds: buttons, fields, checks, menus, sheets, hints, icons, and the parts a screen is laid out with. From the entry /primitives.', view: 'primitives', id: 'button', see: 'the primitives' },
   { name: 'Components', text: 'Primitives put together for one need: a field with its label and its error, a date, a search box, a note, a row that opens, a list of items, a message, a notice. From the entry /components.', view: 'components', id: 'note', see: 'a component' },
-  { name: 'Assemblies', text: 'Components that do a whole function together: the command palette, a conversation and its field, a recording with its transcript, a dictation, a deck decided one card at a time, a tree, the attachments; and, each on an entry of its own, a table, a long list, a list put in order by hand, a rich text field and a graph canvas.', view: 'components', id: 'chat', see: 'a conversation' },
-  { name: 'Applications, as examples', text: 'Whole apps made of the three levels above and nothing else, in the one frame of an app (AppShell, from /layout), wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it. They are there to start from.', view: 'examples', id: 'examples-disk-sweep', see: 'an app in the sheet frame' },
+  { name: 'Assemblies', text: 'Components that do a whole function together: the command palette, a conversation and its field, a recording with its transcript, a dictation, a deck decided one card at a time, a tree, the attachments; and, each on an entry of its own, a table, a long list, a list put in order by hand, a rich text field and a graph canvas.', view: 'assemblies', id: 'chat', see: 'a conversation' },
+  { name: 'Applications, as examples', text: 'Whole interactive apps composed strictly from the three levels above inside ThemeShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it.', view: 'theme-dreamdiver', see: 'the five generic themes & example apps' },
 ]
 
 /** What the toolkit rests on, as the README says it, each with where to see it. */
-const LAYERS: readonly { name: string; text: string; id: string; see: string }[] = [
-  { name: 'Behaviour', text: 'Ark UI and Zag state machines carry keyboard navigation, ARIA anatomy, focus restoration and swipeable sheets across every control and overlay.', id: 'select', see: 'Select' },
-  { name: 'Form', text: "Park UI's recipes, translated by hand to Tailwind classes: the sizes, variants, corner levels and elevation of every primitive.", id: 'button', see: 'Button' },
-  { name: 'Motion', text: 'One named registry: Fluent 2 tweens, a calm spring for direct gestures and sheet settle, and a lively spring for rare moments. Driven by gestures or live data, tuned by the person, and safe when off.', id: 'motion-pieces', see: 'Motion pieces' },
-  { name: 'Colours', text: 'The theme engine computes every colour in OKLCH — including contrast-verified hover and opaque pressed fill tokens — from the chosen theme and scheme and writes it on the root.', id: 'theme-gallery', see: 'Theme gallery' },
+const LAYERS: readonly { name: string; text: string; view: ViewTarget; id: string; see: string }[] = [
+  { name: 'Behaviour', text: 'Ark UI and Zag state machines carry keyboard navigation, ARIA anatomy, focus restoration and swipeable sheets across every control and overlay.', view: 'primitives', id: 'select', see: 'Select' },
+  { name: 'Form', text: "Park UI's recipes, translated by hand to Tailwind classes: the sizes, variants, corner levels and elevation of every primitive.", view: 'primitives', id: 'button', see: 'Button' },
+  { name: 'Motion', text: 'One named registry: Fluent 2 tweens, a calm spring for direct gestures and sheet settle, and a lively spring for rare moments. Driven by gestures or live data, tuned by the person, and safe when off.', view: 'motion', id: 'motion-pieces', see: 'Motion pieces' },
+  { name: 'Colours', text: 'The theme engine computes every colour in OKLCH — including contrast-verified hover and opaque pressed fill tokens — from the chosen theme and scheme and writes it on the root.', view: 'foundations', id: 'themes-colors', see: 'Palettes & OKLCH Generator' },
 ]
 
 const PHILOSOPHY_STEPS: readonly StepMeta[] = [
@@ -177,7 +178,7 @@ const PHILOSOPHY_STEPS: readonly StepMeta[] = [
     id: 'philosophy-levels',
     shortLabel: 'Four levels',
     title: 'From single primitives to complete apps',
-    lead: 'Sigrid builds up in four strict layers — Primitives, Components, Assemblies, and Example Applications — on one OKLCH theme engine.',
+    lead: 'Sigrid builds up in four strict layers — Primitives, Components, Assemblies, and Complete Theme Applications — on one OKLCH theme engine.',
   },
 ]
 
@@ -245,8 +246,8 @@ export function PhilosophyView({
               <Button variant="ghost">Cancel</Button>
             </Cluster>
           </Column>
-          <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-3">
-            {PRINCIPLES.slice(0, 3).map((p) => (
+          <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
+            {PRINCIPLES.slice(0, 4).map((p) => (
               <Column key={p.title} gap="xs">
                 <Cluster gap="xs" wrap={false}>
                   <Icon name={p.icon} className="size-4 shrink-0 text-accent" />
@@ -268,8 +269,8 @@ export function PhilosophyView({
             <Text variant="note">Toggle List / Board — notice how Search leaves its empty slot instead of shifting Add</Text>
             <StableDemo />
           </Column>
-          <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-3">
-            {PRINCIPLES.slice(3, 6).map((p) => (
+          <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
+            {PRINCIPLES.slice(4, 8).map((p) => (
               <Column key={p.title} gap="xs">
                 <Cluster gap="xs" wrap={false}>
                   <Icon name={p.icon} className="size-4 shrink-0 text-accent" />
@@ -288,7 +289,7 @@ export function PhilosophyView({
       stage = (
         <Column gap="md" data-primary-free="">
           <TouchDemo />
-          <SurfaceCard pad="lg" gap="sm">
+          <SurfaceCard pad="lg" gap="md">
             <div className="grid gap-4 sm:grid-cols-2">
               {PHONE_PRINCIPLES.slice(0, 4).map((p) => (
                 <Column key={p.title} gap="xs">
@@ -300,32 +301,60 @@ export function PhilosophyView({
                 </Column>
               ))}
             </div>
+            <Disclosure label="More mobile principles (4)" animated={animated}>
+              <div className="grid gap-4 pt-2 sm:grid-cols-2">
+                {PHONE_PRINCIPLES.slice(4).map((p) => (
+                  <Column key={p.title} gap="xs">
+                    <Cluster gap="xs" wrap={false}>
+                      <Icon name={p.icon} className="size-4 shrink-0 text-accent" />
+                      <Text variant="strong">{p.title}</Text>
+                    </Cluster>
+                    <Text variant="caption">{p.text}</Text>
+                  </Column>
+                ))}
+              </div>
+            </Disclosure>
           </SurfaceCard>
         </Column>
       )
       takeaway = 'Do not design a second app for mobile: AppShell collapses inspector → sidebar → labels in one predictable order.'
-      footerLink = <See view="practices" id="practices-phone">See phone layout patterns</See>
+      footerLink = <See view="layouts" id="practices-phone">See phone layout patterns</See>
       break
     default:
       stage = (
-        <SurfaceCard pad="lg">
-          <ol role="list" className="flex flex-col">
-            {LEVELS.map((level) => (
-              <li key={level.name} className="grid gap-1 border-t border-line py-3.5 first:border-t-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-                <Text variant="strong">{level.name}</Text>
-                <Column gap="xs">
-                  <Text as="p" variant="soft">{level.text}</Text>
-                  {level.view && level.id ? (
-                    <See view={level.view} id={level.id}>See {level.see}</See>
-                  ) : null}
-                </Column>
-              </li>
-            ))}
-          </ol>
-        </SurfaceCard>
+        <Column gap="md">
+          <SurfaceCard pad="lg">
+            <ol role="list" className="flex flex-col">
+              {LEVELS.map((level) => (
+                <li key={level.name} className="grid gap-1 border-t border-line py-3.5 first:border-t-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+                  <Text variant="strong">{level.name}</Text>
+                  <Column gap="xs">
+                    <Text as="p" variant="soft">{level.text}</Text>
+                    {level.view && level.see ? (
+                      <See view={level.view} id={level.id}>See {level.see}</See>
+                    ) : null}
+                  </Column>
+                </li>
+              ))}
+            </ol>
+          </SurfaceCard>
+          <Disclosure label="Four underlying engine layers" animated={animated}>
+            <ol role="list" className="flex flex-col">
+              {LAYERS.map((layer) => (
+                <li key={layer.name} className="grid gap-1 border-t border-line py-3 first:border-t-0 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+                  <Text variant="strong">{layer.name}</Text>
+                  <Column gap="xs">
+                    <Text as="p" variant="soft">{layer.text}</Text>
+                    <See view={layer.view} id={layer.id}>See {layer.see}</See>
+                  </Column>
+                </li>
+              ))}
+            </ol>
+          </Disclosure>
+        </Column>
       )
       takeaway = 'Behaviour rests on Ark UI, form on Park UI recipes, motion on one named registry, and colour on the OKLCH contrast engine.'
-      footerLink = <See view="guidelines">Open Guidelines (R1–R14)</See>
+      footerLink = <See view="guidelines">Open Rules R1–R14</See>
       break
   }
 
@@ -517,6 +546,7 @@ function TouchDemo() {
 
 /** The checks that keep the rules, with what each one reads. */
 const CHECKS: readonly (readonly [string, string])[] = [
+  ['npx --no sigrid-audit', 'Unified compliance scorecard: tokens, OKLCH contrast in light & dark, scale/RTL hygiene, ADHD flow rules, plus optional browser checks (--url).'],
   ['npm run design:lint', 'DESIGN.md is a valid, strict design file (format, tokens, contrast pairs, prose limits).'],
   ['npm run design:check', 'The code in src uses no colour value, palette class, arbitrary size, font or effect that DESIGN.md does not permit.'],
   ['npx --no sigrid-check', 'Checks an app against DESIGN.md plus command-with-onclick, surface-nesting (no sunken bg-paper-2 or nested Cards inside raised cards) and optional own-class.'],
@@ -540,13 +570,13 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
   }, [activeHash])
 
   return (
-    <Page title="Guidelines" lead={<>The design rules in <Code>DESIGN.md</Code>, R1 to R14, grouped into rules, screen checklists, and exact specifications.</>}>
+    <Page title="Rules R1–R14" lead={<>The design rules in <Code>DESIGN.md</Code>, R1 to R14, grouped into rules, screen checklists, and exact specifications.</>}>
       <Tabs<GuidelinesTab> value={tab} onValueChange={setTab} className="gap-6">
         <TabsList
           aria-label="Guidelines sections"
           className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
         >
-          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Rules R1–R14</TabsTrigger>
+          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">The 14 rules</TabsTrigger>
           <TabsTrigger value="checklist" className="shrink-0 whitespace-nowrap">Checklist &amp; CI</TabsTrigger>
           <TabsTrigger value="specs" className="shrink-0 whitespace-nowrap">Specs &amp; touch</TabsTrigger>
         </TabsList>
@@ -554,7 +584,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
         <TabsContent value="rules" className="space-y-4">
           {tab === 'rules' ? (
             <>
-      <Section id="guidelines-accent" icon="now" title="Selection, accent and primary actions">
+      <Section id="guidelines-accent" icon="check" title="Selection, accent and primary actions">
         <Rules>
           <Rule
             id="R1"
@@ -601,7 +631,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
           >
             One solid primary button on each screen, and a solid red one to delete. Other actions are outline or text buttons.
           </Rule>
-          <Rule id="R11" title="Tone" see={<See view="components" id="palettes">See the three tones</See>}>
+          <Rule id="R11" title="Tone" see={<See view="foundations" id="palettes">See the three tones</See>}>
             The default tone is Balanced: moderate saturation between accents and neutral surfaces. The settings offer Calm, Balanced and Vivid; each moves the accents, the selection and the data colours, never a surface, so the three read apart at a glance.
           </Rule>
         </Rules>
@@ -641,11 +671,11 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
           >
             Counts are tabular numbers, pills on a navigation row (accent on the chosen one). Key hints are plain 12px text, hidden at phone widths. A theme can ask for boxed keys: 20px caps with a hairline.
           </Rule>
-          <Rule id="R6" title="Icons are anchors" see={<See view="foundations" id="typography">See the icon and label pairing in Typography</See>}>
+          <Rule id="R6" title="Icons are anchors" see={<See view="typography" id="typography">See the icon and label pairing in Typography</See>}>
             Every navigation item, section heading, menu entry and settings group has an icon from the app's official Sigrid icon pack (Dreamdiver by default, or another pack chosen once via root IconProvider). An empty slot keeps the alignment. Use the shared stroke and match the icon's apparent weight to the label at its rendered size.
           </Rule>
-          <Rule id="R7" title="One scale" see={<See view="components" id="tokens">See the tokens</See>}>
-            Radii 2, 4 and 6px, or a theme's soft 4/6/10 or round 6/10/14. Round shapes only for avatars, dots and switches. A 4px spacing grid, heights 36, 32 and 28px at normal density, icons 16 or 14px, weights 400, 500 and 600, text sizes from the tokens.
+          <Rule id="R7" title="One scale" see={<See view="foundations" id="tokens">See the tokens</See>}>
+            Radii default to soft 4/6/10px, with theme shapes square 0/0/0, sharp 2/4/6 or round 6/10/14. Round shapes only for avatars, dots and switches. A 4px spacing grid, heights 36, 32 and 28px at normal density, icons 16 or 14px, weights 400, 500 and 600, text sizes from the tokens.
           </Rule>
           <Rule
             id="R10"
@@ -686,10 +716,10 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
           <Rule id="R12" title="Undo" see={<See view="components" id="toasts">See Toasts</See>}>
             Toasts stack up to ten. Z, outside a text field, undoes the newest action still undoable, and each further Z undoes the one before, in time order.
           </Rule>
-          <Rule id="R13" title="Advanced fold" see={<See view="practices" id="patterns">See the layout patterns</See>}>
+          <Rule id="R13" title="Advanced fold" see={<See view="layouts" id="patterns">See the layout patterns</See>}>
             Every settings section shows only its essential choices; the rest sits under its own Advanced fold, closed by default.
           </Rule>
-          <Rule id="R14" title="Controls keep their place" example={<StableDemo />} see={<See view="components" id="toolbar">See the Toolbar</See>}>
+          <Rule id="R14" title="Controls keep their place" example={<StableDemo />} see={<See view="layouts" id="toolbar">See the Toolbar</See>}>
             Controls every page shares keep their place, above all on a phone. A two-state switch stays where it is in both states, at the start of its row. A tool a view lacks keeps its place, empty: the tools beside it do not move.
           </Rule>
         </Rules>
@@ -709,7 +739,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                     ))}
                   </div>
                 </div>
-                <See view="prototypes" id="examples-pocket-ledger">Follow one payment from review to receipt</See>
+                <See view="theme-ashfall">Follow multi-pane mail and case records in Ashfall</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
                 <dl className="@container flex max-w-3xl flex-col">
@@ -792,7 +822,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             </dl>
           </div>
         </Disclosure>
-        <See view="practices" id="practices-phone-advice">
+        <See view="layouts" id="practices-phone-advice">
           Choose a phone layout
         </See>
       </Section>
@@ -943,6 +973,8 @@ export function PracticesView({
     if (activeHash) setTab(layoutTabForHash(activeHash))
   }, [activeHash])
 
+  const layoutPartCount = demoCount('layouts')
+
   return (
     <Page title="Layouts" lead="Combine Sigrid parts into responsive desktop and phone screens. Switch tabs below to explore interactive shell recipes, reusable navigation parts, phone patterns, and review rules.">
       <Tabs<LayoutTab> value={tab} onValueChange={setTab} className="gap-6">
@@ -951,7 +983,7 @@ export function PracticesView({
           className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
         >
           <TabsTrigger value="recipes" className="shrink-0 whitespace-nowrap">Shell recipes</TabsTrigger>
-          <TabsTrigger value="parts" className="shrink-0 whitespace-nowrap">Parts (17)</TabsTrigger>
+          <TabsTrigger value="parts" className="shrink-0 whitespace-nowrap">Parts ({layoutPartCount})</TabsTrigger>
           <TabsTrigger value="mobile" className="shrink-0 whitespace-nowrap">Mobile &amp; nav</TabsTrigger>
           <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Layout rules</TabsTrigger>
         </TabsList>
@@ -975,21 +1007,27 @@ export function PracticesView({
             <Lines
               items={[
                 'Lines, the default: one surface, the page, with a line between the regions.',
-                <>The sheet (<Code>{'frame="sheet"'}</Code>): the title bar and the sidebar on the window&apos;s ground, the work area one sheet with a corner. Disk Sweep puts view tabs in the bar, status at the head of the sheet, content in a Panel and actions at the foot.</>,
+                <>The sheet (<Code>{'frame="sheet"'}</Code>): the title bar and the sidebar on the window&apos;s ground, the work area one sheet with a corner. Daodan Studio puts view tabs in the bar, status at the head of the sheet, content in a Panel and actions at the foot.</>,
                 <>The sheet with one top row (<Code>{'top="unified"'}</Code>): no separate title bar. Over the sidebar its button, always in the same place (R14), and the app; then the open things as DocumentTabs, which rise from the sheet as one piece with it, room that moves the window, the tools and the window&apos;s buttons.</>,
                 'On a phone that row has no drawer: the places are tabs at the foot and the open things take the whole row. An app of six places or more keeps the drawer, and has no tabs at the foot.',
               ]}
             />
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <See view="examples" id="examples-disk-sweep">
-                Disk Sweep, in the sheet frame
+              <See view="theme-dreamdiver">
+                Dreamdiver, in the sheet frame
               </See>
-              <See view="examples" id="examples-leaf-notes">
-                Leaf Notes, with one top row
+              <See view="theme-margin">
+                Margin, with a flush menu and docked panes
               </See>
-              <See view="components" id="document-tabs">
+              <See view="layouts" id="document-tabs">
                 DocumentTabs
               </See>
+              <Button variant="ghost" size="xs" edge="start" asChild className="h-auto min-h-(--control-xs) text-accent hover:text-accent">
+                <a href="chrome-lab.html" target="_blank" rel="noopener noreferrer">
+                  Desktop Chrome lab
+                  <Icon name="external" />
+                </a>
+              </Button>
             </div>
           </Section>
             </>
@@ -997,7 +1035,7 @@ export function PracticesView({
         </TabsContent>
 
         <TabsContent value="parts" className="space-y-4">
-          {tab === 'parts' && parts ? <Section id="practices-parts" icon="layout" title="Shell and navigation parts" note="All 17 layout and navigation components exported from `@acaprino/sigrid/layout`. Click any card for live demos and code.">{parts}</Section> : null}
+          {tab === 'parts' && parts ? <Section id="practices-parts" icon="layout" title="Shell and navigation parts" note={`All ${layoutPartCount} layout and navigation components exported from \`@acaprino/sigrid/layout\`. Click any card for live demos and code.`}>{parts}</Section> : null}
         </TabsContent>
 
         <TabsContent value="mobile" className="space-y-4">

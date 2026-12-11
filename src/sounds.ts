@@ -1,18 +1,19 @@
-// Lazy loader for Sigrid's recorded per-ambient and starter sound sets (`@acaprino/sigrid/sounds`).
-// Loads only the requested ambient chunk on demand so apps pay zero bytes for sound sets they do not use.
+// Lazy loader for Sigrid's recorded per-pack and starter sound sets (`@acaprino/sigrid/sounds`).
+// Loads only the requested sound pack chunk on demand so apps pay zero bytes for sound sets they do not use.
 import { useEffect, useState } from 'react'
-import type { AmbientId } from './ambients'
+import { warnDevOnce } from './internal/dev-warn'
+import type { InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { InteractionSoundSamples } from './internal/interaction-sound'
 
-const ambientCache = new Map<AmbientId, Promise<InteractionSoundSamples>>()
+const packCache = new Map<InteractionSoundPackId, Promise<InteractionSoundSamples>>()
 let starterCache: Promise<InteractionSoundSamples> | undefined
 
-/** Dynamically loads the seven recorded WAV cues for a given Sigrid ambient. */
-export function loadAmbientSoundSamples(ambient: AmbientId): Promise<InteractionSoundSamples> {
-  const existing = ambientCache.get(ambient)
+/** Dynamically loads the seven recorded WAV cues for a given Sigrid sound pack. */
+export function loadSoundPackSamples(pack: InteractionSoundPackId): Promise<InteractionSoundSamples> {
+  const existing = packCache.get(pack)
   if (existing) return existing
   let loader: () => Promise<InteractionSoundSamples>
-  switch (ambient) {
+  switch (pack) {
     case 'neotokyo': loader = async () => (await import('./sounds-neotokyo')).NEOTOKYO_SOUNDS; break
     case 'desk': loader = async () => (await import('./sounds-desk')).DESK_SOUNDS; break
     case 'corporate': loader = async () => (await import('./sounds-corporate')).CORPORATE_SOUNDS; break
@@ -20,13 +21,13 @@ export function loadAmbientSoundSamples(ambient: AmbientId): Promise<Interaction
     case 'focus': loader = async () => (await import('./sounds-focus')).FOCUS_SOUNDS; break
     case 'editorial': loader = async () => (await import('./sounds-editorial')).EDITORIAL_SOUNDS; break
     case 'kinetic': loader = async () => (await import('./sounds-kinetic')).KINETIC_SOUNDS; break
-    default: return Promise.reject(new Error(`Unknown Sigrid ambient: ${String(ambient)}`))
+    default: return Promise.reject(new Error(`Unknown Sigrid sound pack: ${String(pack)}`))
   }
   const pending = loader().catch((error) => {
-    ambientCache.delete(ambient)
+    packCache.delete(pack)
     throw error
   })
-  ambientCache.set(ambient, pending)
+  packCache.set(pack, pending)
   return pending
 }
 
@@ -43,18 +44,22 @@ export function loadStarterSoundSamples(): Promise<InteractionSoundSamples> {
   return starterCache
 }
 
-/** React hook that lazily loads the recorded WAV sample set for an active `AmbientId` (or `undefined` when `null`). */
-export function useAmbientSoundSamples(ambient: AmbientId | null): InteractionSoundSamples | undefined {
-  const [loaded, setLoaded] = useState<{ ambient: AmbientId; samples: InteractionSoundSamples } | null>(null)
+/** React hook that lazily loads the recorded WAV sample set for an active `InteractionSoundPackId` (or `undefined` when `null`). */
+export function useSoundPackSamples(pack: InteractionSoundPackId | null): InteractionSoundSamples | undefined {
+  const [loaded, setLoaded] = useState<{ pack: InteractionSoundPackId; samples: InteractionSoundSamples } | null>(null)
   useEffect(() => {
-    if (!ambient) return
+    if (!pack) return
     let active = true
-    void loadAmbientSoundSamples(ambient)
+    void loadSoundPackSamples(pack)
       .then((samples) => {
-        if (active) setLoaded({ ambient, samples })
+        if (active) setLoaded({ pack, samples })
       })
-      .catch(() => {})
+      .catch((error: unknown) => {
+        if (active) {
+          warnDevOnce(`sound-pack:${pack}`, `[sigrid] Failed to load sound pack "${pack}"; falling back to synthesized cues.`, error)
+        }
+      })
     return () => { active = false }
-  }, [ambient])
-  return ambient && loaded?.ambient === ambient ? loaded.samples : undefined
+  }, [pack])
+  return pack && loaded?.pack === pack ? loaded.samples : undefined
 }

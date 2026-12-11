@@ -3,7 +3,7 @@
 // the entry file with the look) and the few lines that make it a native app in Tauri. Nothing here is a template with
 // holes: the regions are printed from the same elements the run page draws, so the export is what was seen.
 // The frame printed by `frameSource` is the one render.tsx draws (`Frame`, `RunApp`): change the two together.
-import { DENSITIES } from '../../src/index'
+import { DEFAULT_SHAPE, DENSITIES, themePresetById, type IconPackId } from '../../src/index'
 import { byEntry } from './entries'
 import { TAURI_PERMISSIONS } from '../../tauri/permissions'
 import { openDocs } from './catalog'
@@ -347,12 +347,86 @@ body {
  * light, dark or the system's look. The scheme chosen in the editor is the one its preview draws: the app follows the
  * system until its person chooses.
  */
+const THEME_ICON_PACK_IMPORTS: Readonly<Record<Exclude<IconPackId, 'dreamdiver'>, { readonly entry: string; readonly symbol: string }>> = {
+  neotokyo: { entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS' },
+  xiox: { entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS' },
+  lucide: { entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS' },
+  tabler: { entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS' },
+  phosphor: { entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS' },
+  hugeicons: { entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS' },
+  remix: { entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS' },
+}
+
 function mainSource(app: AppModel): string {
   const look = app.look
   const preset = DENSITIES.find((d) => d.id === look.density.id)
   const density = preset ? lit(preset.id) : literal(look.density)
   const own = look.colors === 'own'
-  const parts = ['BASE_THEME', 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', ...(own ? ['duoTheme'] : [])].sort((a, b) => a.localeCompare(b))
+  if (look.themePreset) {
+    const basePreset = themePresetById(look.themePreset)
+    const iconPackImport = basePreset.iconPack === 'dreamdiver' ? null : THEME_ICON_PACK_IMPORTS[basePreset.iconPack]
+    const parts = ['MotionProvider', 'extendTheme', 'presetTone', ...(iconPackImport ? ['IconProvider'] : [])].sort((a, b) => a.localeCompare(b))
+    const colorLine = own ? `    // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from\n    color: ${lit(look.accent)},\n` : ''
+    const groundLine = own && look.page ? `    // design-check-ignore-next-line color-value: optional page surface tint\n    ground: ${lit(look.page)},\n` : ''
+    const fontLine = look.font !== basePreset.font ? `    font: ${lit(look.font)},\n` : ''
+    const defaultShape = basePreset.look.shape ?? DEFAULT_SHAPE
+    const lookLine = look.shape !== defaultShape ? `    look: { shape: ${lit(look.shape)}, radii: undefined },\n` : ''
+    const iconImportLine = iconPackImport ? `import { ${iconPackImport.symbol} } from '${iconPackImport.entry}'\n` : ''
+    const tree = iconPackImport
+      ? `    <IconProvider pack={${iconPackImport.symbol}}>
+      <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
+        <CommandsProvider>
+          <SchemeCommands />
+          <App />
+          <CommandPalette />
+        </CommandsProvider>
+      </MotionProvider>
+    </IconProvider>`
+      : `    <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
+      <CommandsProvider>
+        <SchemeCommands />
+        <App />
+        <CommandPalette />
+      </CommandsProvider>
+    </MotionProvider>`
+    return `import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { ${parts.join(', ')} } from '@acaprino/sigrid'
+${iconImportLine}import { CommandPalette, CommandsProvider, applyKeptScheme, useSchemeCommands, type SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
+import { App } from './App'
+import './app.css'
+
+// The look of the app: one generic Sigrid theme with the app's own brand colour and kept scheme key.
+const LOOK: SchemeCommandsOptions = {
+  theme: extendTheme(${lit(look.themePreset)}, {
+    id: ${lit(slug(app.name, 'app'))},
+    label: ${lit(app.name)},
+${colorLine}${groundLine}${fontLine}${lookLine}    density: ${density},
+  }),
+  tone: presetTone(${lit(look.tone)}),
+  storageKey: ${lit(`${slug(app.name, 'app')}.scheme`)},
+}
+
+// Put on the root before the first paint: palette, surfaces, fonts, density and motion feel in the kept scheme.
+applyKeptScheme(LOOK)
+
+/** Light, dark and the system's look: three commands of the palette, the same in every app. */
+function SchemeCommands() {
+  useSchemeCommands(LOOK)
+  return null
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+${tree}
+  </StrictMode>,
+)
+`
+  }
+  const parts = ['MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
+  const themeExpr = own
+    ? `colorPalette({ id: ${lit(slug(app.name, 'app'))}, label: ${lit(app.name)}, color: ${lit(look.accent)}, ground: ${lit(look.page ?? 'neutral')}, shape: ${lit(look.shape)} })`
+    : `{ ...BASE_THEME, shape: ${lit(look.shape)} }`
   return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ${parts.join(', ')} } from '@acaprino/sigrid'
@@ -362,8 +436,8 @@ import './app.css'
 
 // The look of the app: its colours, corners and tone, and the key the person's choice of light or dark is kept under.
 const LOOK: SchemeCommandsOptions = {
-  theme: { ...BASE_THEME, shape: ${lit(look.shape)} },
-${own ? `  // design-check-ignore-next-line color-value: the app's own colours, the values the theme engine starts from\n  own: duoTheme({ base: ${lit(look.page)}, accent: ${lit(look.accent)} }),\n` : ''}  tone: presetTone(${lit(look.tone)}),
+${own ? `  // design-check-ignore-next-line color-value: the app's own colours, the values the theme engine starts from\n` : ''}  theme: ${themeExpr},
+  tone: presetTone(${lit(look.tone)}),
   storageKey: ${lit(`${slug(app.name, 'app')}.scheme`)},
 }
 

@@ -6,12 +6,16 @@
 // - `mono` sets figures a person compares (a version, a time) in the monospace with tabular digits.
 // - `end` sends the cell, and those after it, to the end of the bar.
 import * as React from "react"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { cn } from "../lib/utils"
 
-export type StatusBarProps = React.ComponentProps<"div">
+export type StatusBarProps = React.ComponentProps<"div"> & {
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
+}
 
-function StatusBar({ className, ...props }: StatusBarProps) {
-  return <div data-slot="status-bar" className={cn("-mx-4 flex min-w-0 flex-1 items-stretch self-stretch", className)} {...props} />
+function StatusBar({ tint, className, style, ...props }: StatusBarProps) {
+  return <div data-slot="status-bar" className={cn("-mx-4 flex min-w-0 flex-1 items-stretch self-stretch overflow-clip", className)} {...props} {...tintAttrs(tint, { region: "statusBar", style })} />
 }
 
 export type StatusCellProps = React.ComponentProps<"div"> & {

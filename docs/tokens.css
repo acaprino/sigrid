@@ -54,13 +54,76 @@
   --color-selected-ink: #161616;
   --color-spot: #1f1f1f; /* the theme's second colour as a fill; without one, the fill */
   --color-spot-foreground: #ffffff;
+  --color-spot-hover: #303030;
+  --color-spot-active: #3d3d3d;
   --color-spot-mark: #1f1f1f; /* the spot colour as a borderless graphic (dots, today dash, now-line; >= 3:1) */
+  --color-spot-mark-hover: #303030;
+  --color-spot-mark-active: #3d3d3d;
+  --color-spot-mark-foreground: #ffffff;
   --color-spot-soft: #efefef;
   --color-spot-ink: #1f1f1f;
   --color-harmony-1: #1f1f1f;
+  --color-harmony-1-fill: #1f1f1f;
+  --color-harmony-1-foreground: #ffffff;
+  --color-harmony-1-hover: #303030;
+  --color-harmony-1-active: #3d3d3d;
+  --color-harmony-1-mark-hover: #303030;
+  --color-harmony-1-mark-active: #3d3d3d;
+  --color-harmony-1-mark-foreground: #ffffff;
+  --color-harmony-1-soft: #efefef;
+  --color-harmony-1-ink: #1f1f1f;
   --color-harmony-2: #121212;
+  --color-harmony-2-fill: #1f1f1f;
+  --color-harmony-2-foreground: #ffffff;
+  --color-harmony-2-hover: #303030;
+  --color-harmony-2-active: #3d3d3d;
+  --color-harmony-2-mark-hover: #303030;
+  --color-harmony-2-mark-active: #3d3d3d;
+  --color-harmony-2-mark-foreground: #ffffff;
+  --color-harmony-2-soft: #efefef;
+  --color-harmony-2-ink: #1f1f1f;
   --color-harmony-3: #1f1f1f;
+  --color-harmony-3-fill: #1f1f1f;
+  --color-harmony-3-foreground: #ffffff;
+  --color-harmony-3-hover: #303030;
+  --color-harmony-3-active: #3d3d3d;
+  --color-harmony-3-mark-hover: #303030;
+  --color-harmony-3-mark-active: #3d3d3d;
+  --color-harmony-3-mark-foreground: #ffffff;
+  --color-harmony-3-soft: #efefef;
+  --color-harmony-3-ink: #1f1f1f;
   --color-harmony-4: #121212;
+  --color-harmony-4-fill: #1f1f1f;
+  --color-harmony-4-foreground: #ffffff;
+  --color-harmony-4-hover: #303030;
+  --color-harmony-4-active: #3d3d3d;
+  --color-harmony-4-mark-hover: #303030;
+  --color-harmony-4-mark-active: #3d3d3d;
+  --color-harmony-4-mark-foreground: #ffffff;
+  --color-harmony-4-soft: #efefef;
+  --color-harmony-4-ink: #1f1f1f;
+  --color-base-paper: #fafafa;
+  --color-base-paper-2: #f2f2f2;
+  --color-base-sidebar: #f3f3f3;
+  --color-base-raised: #ffffff;
+  --color-tint-surface-light: #e2e2e2;
+  --color-tint-surface-dark: #191919;
+  --color-tint-primary-light: #e2e2e2;
+  --color-tint-primary-dark: #191919;
+  --color-tint-spot-light: #e2e2e2;
+  --color-tint-spot-dark: #191919;
+  --color-tint-harmony-1-light: #e2e2e2;
+  --color-tint-harmony-1-dark: #191919;
+  --color-tint-harmony-2-light: #e2e2e2;
+  --color-tint-harmony-2-dark: #191919;
+  --color-tint-harmony-3-light: #e2e2e2;
+  --color-tint-harmony-3-dark: #191919;
+  --color-tint-harmony-4-light: #e2e2e2;
+  --color-tint-harmony-4-dark: #191919;
+  --color-tint-accent-on-dark: #e4e4e4;
+  --color-tint-mark-on-dark: #d7d7d7;
+  --color-tint-accent-on-light: #161616;
+  --color-tint-mark-on-light: #1b1b1b;
   --color-sidebar-ink: #3c3c3c;
   --color-sidebar-mute: #676767;
   --color-sidebar-selected: #e9e9e9;
@@ -136,13 +199,76 @@
     --color-selected-ink: #f2f2f2;
     --color-spot: #dedede;
     --color-spot-foreground: #070707;
+    --color-spot-hover: #cfcfcf;
+    --color-spot-active: #c2c2c2;
     --color-spot-mark: #dedede;
+    --color-spot-mark-hover: #cfcfcf;
+    --color-spot-mark-active: #c2c2c2;
+    --color-spot-mark-foreground: #070707;
     --color-spot-soft: #1b1b1b;
     --color-spot-ink: #dedede;
     --color-harmony-1: #dedede;
+    --color-harmony-1-fill: #dedede;
+    --color-harmony-1-foreground: #070707;
+    --color-harmony-1-hover: #cfcfcf;
+    --color-harmony-1-active: #c2c2c2;
+    --color-harmony-1-mark-hover: #cfcfcf;
+    --color-harmony-1-mark-active: #c2c2c2;
+    --color-harmony-1-mark-foreground: #070707;
+    --color-harmony-1-soft: #1b1b1b;
+    --color-harmony-1-ink: #dedede;
     --color-harmony-2: #d7d7d7;
+    --color-harmony-2-fill: #dedede;
+    --color-harmony-2-foreground: #070707;
+    --color-harmony-2-hover: #cfcfcf;
+    --color-harmony-2-active: #c2c2c2;
+    --color-harmony-2-mark-hover: #cfcfcf;
+    --color-harmony-2-mark-active: #c2c2c2;
+    --color-harmony-2-mark-foreground: #070707;
+    --color-harmony-2-soft: #1b1b1b;
+    --color-harmony-2-ink: #dedede;
     --color-harmony-3: #dedede;
+    --color-harmony-3-fill: #dedede;
+    --color-harmony-3-foreground: #070707;
+    --color-harmony-3-hover: #cfcfcf;
+    --color-harmony-3-active: #c2c2c2;
+    --color-harmony-3-mark-hover: #cfcfcf;
+    --color-harmony-3-mark-active: #c2c2c2;
+    --color-harmony-3-mark-foreground: #070707;
+    --color-harmony-3-soft: #1b1b1b;
+    --color-harmony-3-ink: #dedede;
     --color-harmony-4: #d7d7d7;
+    --color-harmony-4-fill: #dedede;
+    --color-harmony-4-foreground: #070707;
+    --color-harmony-4-hover: #cfcfcf;
+    --color-harmony-4-active: #c2c2c2;
+    --color-harmony-4-mark-hover: #cfcfcf;
+    --color-harmony-4-mark-active: #c2c2c2;
+    --color-harmony-4-mark-foreground: #070707;
+    --color-harmony-4-soft: #1b1b1b;
+    --color-harmony-4-ink: #dedede;
+    --color-base-paper: #101010;
+    --color-base-paper-2: #0a0a0a;
+    --color-base-sidebar: #0a0a0a;
+    --color-base-raised: #171717;
+    --color-tint-surface-light: #e2e2e2;
+    --color-tint-surface-dark: #191919;
+    --color-tint-primary-light: #e2e2e2;
+    --color-tint-primary-dark: #191919;
+    --color-tint-spot-light: #e2e2e2;
+    --color-tint-spot-dark: #191919;
+    --color-tint-harmony-1-light: #e2e2e2;
+    --color-tint-harmony-1-dark: #191919;
+    --color-tint-harmony-2-light: #e2e2e2;
+    --color-tint-harmony-2-dark: #191919;
+    --color-tint-harmony-3-light: #e2e2e2;
+    --color-tint-harmony-3-dark: #191919;
+    --color-tint-harmony-4-light: #e2e2e2;
+    --color-tint-harmony-4-dark: #191919;
+    --color-tint-accent-on-dark: #e4e4e4;
+    --color-tint-mark-on-dark: #d7d7d7;
+    --color-tint-accent-on-light: #161616;
+    --color-tint-mark-on-light: #1b1b1b;
     --color-sidebar-ink: #cecece;
     --color-sidebar-mute: #b4b4b4;
     --color-sidebar-selected: #212121;
@@ -302,6 +428,216 @@
     --surface-field: var(--surface-field-dark);
   }
 }
+:where(:root, :host) {
+  --card-pad: 1rem;
+  --card-gap: 0.75rem;
+  --card-title-size: 1rem;
+  --card-title-leading: 1.25rem;
+  --card-description-size: 0.75rem;
+  --card-description-leading: 1rem;
+  --page-pad: 1.5rem;
+  --page-gap: 1.5rem;
+}
+[data-elevation="hairline"], [data-elevation="hairline"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --flat: 0 0 0 0 transparent;
+  --edge: 0 0 0 1px var(--color-line);
+  --elevation-light-xs: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
+  --elevation-light-sm: var(--edge), 0 1px 3px 0 color-mix(in srgb, var(--color-drop) 6%, transparent);
+  --elevation-light-md: var(--edge), 0 4px 12px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--color-drop) 5%, transparent);
+  --elevation-light-lg: var(--edge), 0 12px 24px -4px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 4px 8px -4px color-mix(in srgb, var(--color-drop) 6%, transparent);
+  --elevation-light-float: var(--edge), 0 20px 32px -6px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 8px 12px -6px color-mix(in srgb, var(--color-drop) 8%, transparent);
+  --elevation-dark-xs: var(--edge);
+  --elevation-dark-sm: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 40%, transparent);
+  --elevation-dark-md: var(--edge), 0 6px 16px -4px color-mix(in srgb, var(--color-drop) 58%, transparent);
+  --elevation-dark-lg: var(--edge), 0 14px 28px -6px color-mix(in srgb, var(--color-drop) 68%, transparent);
+  --elevation-dark-float: var(--edge), 0 22px 36px -8px color-mix(in srgb, var(--color-drop) 76%, transparent);
+  --surface-button-solid-light: inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --surface-button-solid-dark: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  --surface-button-pressed: var(--flat);
+  --surface-button-outline-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 5%, transparent);
+  --surface-button-outline-dark: var(--flat);
+  --surface-field-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
+  --surface-field-dark: var(--flat);
+}
+[data-elevation="soft"], [data-elevation="soft"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --flat: 0 0 0 0 transparent;
+  --top-edge: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --elevation-light-xs: var(--top-edge), 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--color-drop) 22%, transparent);
+  --elevation-light-sm: var(--elevation-light-xs);
+  --elevation-light-md: 0 0 0 1px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 2px 4px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 12px 28px -6px color-mix(in srgb, var(--color-drop) 12%, transparent);
+  --elevation-light-lg: 0 0 0 1px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 4px 8px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 16px 28px -8px color-mix(in srgb, var(--color-drop) 16%, transparent);
+  --elevation-light-float: var(--elevation-light-lg);
+  --ring: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --elevation-dark-xs: inset 0 0 0 1px rgb(255 255 255 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 0 color-mix(in srgb, var(--color-drop) 50%, transparent), 0 14px 26px -18px color-mix(in srgb, var(--color-drop) 90%, transparent);
+  --elevation-dark-sm: var(--elevation-dark-xs);
+  --elevation-dark-md: var(--ring), 0 4px 10px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 14px 30px -8px color-mix(in srgb, var(--color-drop) 60%, transparent);
+  --elevation-dark-lg: var(--ring), 0 6px 14px color-mix(in srgb, var(--color-drop) 48%, transparent), 0 20px 40px -10px color-mix(in srgb, var(--color-drop) 70%, transparent);
+  --elevation-dark-float: var(--elevation-dark-lg);
+  --surface-button-solid-light: var(--flat);
+  --surface-button-solid-dark: var(--flat);
+  --surface-button-pressed: var(--flat);
+  --surface-button-outline-light: inset 0 0 0 1px var(--color-input);
+  --surface-button-outline-dark: inset 0 0 0 1px var(--color-input);
+  --surface-field-light: var(--flat);
+  --surface-field-dark: var(--flat);
+}
+[data-elevation="anodized"], [data-elevation="anodized"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --flat: 0 0 0 0 transparent;
+  --edge: inset 0 0 0 1px var(--color-line), inset 0 2px 0 color-mix(in srgb, var(--color-primary) 24%, transparent);
+  --edge-float: 0 0 0 1px var(--color-line);
+  --edge-dark: inset 0 0 0 1px var(--color-line), inset 0 1px 0 color-mix(in srgb, var(--color-accent-mark) 28%, rgb(255 255 255 / 0.06));
+  --edge-dark-float: inset 0 1px 0 color-mix(in srgb, var(--color-accent-mark) 24%, rgb(255 255 255 / 0.06)), 0 0 0 1px var(--color-line);
+  --elevation-light-xs: var(--edge);
+  --elevation-light-sm: var(--edge);
+  --elevation-light-md: var(--edge-float), 0 8px 20px -8px color-mix(in srgb, var(--color-drop) 18%, transparent);
+  --elevation-light-lg: var(--edge-float), 0 12px 26px -8px color-mix(in srgb, var(--color-drop) 22%, transparent);
+  --elevation-light-float: var(--edge-float), 0 16px 32px -10px color-mix(in srgb, var(--color-drop) 26%, transparent);
+  --elevation-dark-xs: var(--edge-dark);
+  --elevation-dark-sm: var(--edge-dark);
+  --elevation-dark-md: var(--edge-dark-float), 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 65%, transparent);
+  --elevation-dark-lg: var(--edge-dark-float), 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 72%, transparent);
+  --elevation-dark-float: var(--edge-dark-float), 0 16px 34px -10px color-mix(in srgb, var(--color-drop) 78%, transparent);
+  --surface-button-solid-light: var(--flat);
+  --surface-button-solid-dark: 0 0 12px color-mix(in srgb, var(--color-accent-mark) 34%, transparent);
+  --surface-button-pressed: var(--flat);
+  --surface-button-outline-light: var(--flat);
+  --surface-button-outline-dark: var(--flat);
+  --surface-field-light: var(--flat);
+  --surface-field-dark: var(--flat);
+  --anodized-chamfer: 10px;
+}
+[data-elevation="flat"], [data-elevation="flat"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --flat: 0 0 0 0 transparent;
+  --edge: 0 0 0 1px var(--color-line);
+  --elevation-light-xs: var(--edge);
+  --elevation-light-sm: var(--edge);
+  --elevation-light-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 22%, transparent);
+  --elevation-light-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 26%, transparent);
+  --elevation-light-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 30%, transparent);
+  --elevation-dark-xs: var(--edge);
+  --elevation-dark-sm: var(--edge);
+  --elevation-dark-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 60%, transparent);
+  --elevation-dark-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 68%, transparent);
+  --elevation-dark-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 74%, transparent);
+  --surface-button-solid-light: var(--flat);
+  --surface-button-solid-dark: var(--flat);
+  --surface-button-pressed: var(--flat);
+  --surface-button-outline-light: var(--flat);
+  --surface-button-outline-dark: var(--flat);
+  --surface-field-light: var(--flat);
+  --surface-field-dark: var(--flat);
+}
+[data-room="tight"] {
+  --card-pad: 0.5rem;
+  --card-gap: 0.5rem;
+  --page-pad: 0.5rem;
+  --page-gap: 0.5rem;
+}
+[data-room="snug"] {
+  --card-pad: 0.875rem;
+  --card-gap: 0.625rem;
+  --page-pad: 1rem;
+  --page-gap: 0.875rem;
+}
+[data-room="compact"], [data-room="compact"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --card-pad: 1rem;
+  --card-gap: 0.75rem;
+  --page-pad: 1rem;
+  --page-gap: 1rem;
+}
+[data-room="airy"] {
+  --card-pad: 1.25rem;
+  --card-gap: 1rem;
+  --page-gap: 1.75rem;
+}
+@media (width >= 860px) {
+  [data-room="airy"] {
+    --page-pad: 2rem;
+  }
+}
+[data-type-scale="dense"] {
+  --card-title-size: 0.8125rem;
+  --card-title-leading: 1.125rem;
+}
+[data-type-scale="editorial"] {
+  --card-title-size: 1rem;
+  --card-title-leading: 1.375rem;
+  --card-description-size: 0.8125rem;
+  --card-description-leading: 1.125rem;
+}
+[data-type-scale="telemetry"] {
+  --card-title-size: 0.875rem;
+  --card-title-leading: 1.25rem;
+  --card-title-weight: 600;
+  --card-title-tracking: 0.06em;
+  --section-title-size: 0.75rem;
+  --section-title-leading: 1rem;
+  --section-title-weight: 600;
+  --section-title-tracking: 0.09em;
+  --label-size: 0.75rem;
+  --label-weight: 600;
+  --label-transform: uppercase;
+  --label-tracking: 0.09em;
+}
+[data-type-scale="expressive"] {
+  --card-title-size: 1.0625rem;
+  --card-title-leading: 1.375rem;
+  --card-title-weight: 600;
+  --card-title-tracking: -0.015em;
+  --card-description-size: 0.8125rem;
+  --card-description-leading: 1.125rem;
+  --page-title-size: 1.375rem;
+  --page-title-leading: 1.65rem;
+  --page-title-weight: 700;
+  --page-title-tracking: -0.025em;
+  --section-title-size: 0.9375rem;
+  --section-title-leading: 1.25rem;
+  --section-title-weight: 700;
+  --section-title-tracking: -0.01em;
+  --heading-weight: 700;
+  --heading-tracking: -0.015em;
+  --label-size: 0.8125rem;
+  --label-weight: 600;
+  --label-transform: uppercase;
+  --label-tracking: 0.08em;
+}
+[data-chrome="instrument"] {
+  --progress-height-sm: 2px;
+  --progress-height-md: 4px;
+  --progress-radius: 0px;
+  --switch-width: 38px;
+  --switch-height: 20px;
+  --switch-thumb: 14px;
+}
+[data-chrome="tactile"], [data-chrome="tactile"] :where([data-scheme], [style*="--elevation-xs"]), [data-charts="minimal"], [data-charts="minimal"] :where([data-scheme], [style*="--elevation-xs"]) {
+  --surface-muted: var(--color-paper-2);
+  --data-gradient-start: var(--color-accent-mark);
+  --data-gradient-end: color-mix(in oklab, var(--color-accent-mark) 94%, white);
+  --data-gradient: linear-gradient(135deg, var(--data-gradient-start) 0%, var(--data-gradient-end) 100%);
+}
+[data-chrome="tactile"][data-scheme="dark"], [data-chrome="tactile"] [data-scheme="dark"], [data-charts="minimal"][data-scheme="dark"], [data-charts="minimal"] [data-scheme="dark"] {
+  --surface-muted: var(--color-popover);
+  --data-gradient-end: color-mix(in oklab, var(--color-accent-mark) 96%, white);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-chrome="tactile"]:not([data-scheme]), :root[data-charts="minimal"]:not([data-scheme]) {
+    --surface-muted: var(--color-popover);
+    --data-gradient-end: color-mix(in oklab, var(--color-accent-mark) 96%, white);
+  }
+}
+[data-chrome="tactile"] {
+  --radius-icon-button: 9999px;
+  --ring-stroke-sm: 3px;
+  --ring-stroke-md: 5px;
+  --ring-stroke-lg: 6.5px;
+  --ring-track: var(--surface-muted);
+  --progress-height-sm: 3px;
+  --progress-height-md: 3px;
+  --progress-radius: 0px;
+  --switch-width: 46px;
+  --switch-height: 28px;
+  --switch-thumb: 22px;
+}
 :root {
   --touch-target: 44px;
   --touch-control: 36px;
@@ -338,7 +674,7 @@
   --text-xs: 0.875rem;
   --text-xs--line-height: calc(1.25 / 0.875);
 }
-[data-slot="card"][data-head], [data-slot="day-strip"], [data-slot="progress-ring"] {
+[data-slot="card"][data-head], [data-slot="day-strip"], [data-slot="progress-ring"], [data-slot="schedule-time-block"] {
   --text-sm: 0.875rem;
   --text-sm--line-height: calc(1.25 / 0.875);
   --text-xs: 0.8125rem;
@@ -578,6 +914,180 @@
     --own-fallback-on: oklch(from var(--mark-dot) clamp(0, (0.74 - l) * 1000, 1) 0 0);
   }
 }
+[data-own-color="role"][data-own-role="primary"], [data-own-color="role"][data-own-role="harmony-1"] {
+  --mark-dot: var(--color-harmony-1);
+}
+[data-own-color="role"][data-own-role="spot"] {
+  --mark-dot: var(--color-spot-mark);
+}
+[data-own-color="role"][data-own-role="harmony-2"] {
+  --mark-dot: var(--color-harmony-2);
+}
+[data-own-color="role"][data-own-role="harmony-3"] {
+  --mark-dot: var(--color-harmony-3);
+}
+[data-own-color="role"][data-own-role="harmony-4"] {
+  --mark-dot: var(--color-harmony-4);
+}
+[data-region-tints~="sidebar"] [data-tint-region="sidebar"]:not([data-tint]), [data-region-tints~="sidebar"][data-tint-region="sidebar"]:not([data-tint]) {
+  --tint-paper-l: var(--region-sidebar-paper-l);
+  --tint-paper-d: var(--region-sidebar-paper-d);
+  --tint-paper2-l: var(--region-sidebar-paper2-l);
+  --tint-paper2-d: var(--region-sidebar-paper2-d);
+  --tint-raised-l: var(--region-sidebar-raised-l);
+  --tint-raised-d: var(--region-sidebar-raised-d);
+  --tint-sel-l: var(--region-sidebar-sel-l);
+  --tint-sel-d: var(--region-sidebar-sel-d);
+  --tint-ink-l: var(--region-sidebar-ink-l);
+  --tint-ink-d: var(--region-sidebar-ink-d);
+  --tint-soft-l: var(--region-sidebar-soft-l);
+  --tint-soft-d: var(--region-sidebar-soft-d);
+  --tint-mute-l: var(--region-sidebar-mute-l);
+  --tint-mute-d: var(--region-sidebar-mute-d);
+  --tint-line-l: var(--region-sidebar-line-l);
+  --tint-line-d: var(--region-sidebar-line-d);
+  --tint-input-l: var(--region-sidebar-input-l);
+  --tint-input-d: var(--region-sidebar-input-d);
+  --tint-accent-l: var(--region-sidebar-accent-l);
+  --tint-accent-d: var(--region-sidebar-accent-d);
+  --tint-mark-l: var(--region-sidebar-mark-l);
+  --tint-mark-d: var(--region-sidebar-mark-d);
+  --tint-on-accent-l: var(--region-sidebar-on-accent-l);
+  --tint-on-accent-d: var(--region-sidebar-on-accent-d);
+}
+[data-region-tints~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]), [data-region-tints~="titleBar"][data-tint-region="titleBar"]:not([data-tint]) {
+  --tint-paper-l: var(--region-titleBar-paper-l);
+  --tint-paper-d: var(--region-titleBar-paper-d);
+  --tint-paper2-l: var(--region-titleBar-paper2-l);
+  --tint-paper2-d: var(--region-titleBar-paper2-d);
+  --tint-raised-l: var(--region-titleBar-raised-l);
+  --tint-raised-d: var(--region-titleBar-raised-d);
+  --tint-sel-l: var(--region-titleBar-sel-l);
+  --tint-sel-d: var(--region-titleBar-sel-d);
+  --tint-ink-l: var(--region-titleBar-ink-l);
+  --tint-ink-d: var(--region-titleBar-ink-d);
+  --tint-soft-l: var(--region-titleBar-soft-l);
+  --tint-soft-d: var(--region-titleBar-soft-d);
+  --tint-mute-l: var(--region-titleBar-mute-l);
+  --tint-mute-d: var(--region-titleBar-mute-d);
+  --tint-line-l: var(--region-titleBar-line-l);
+  --tint-line-d: var(--region-titleBar-line-d);
+  --tint-input-l: var(--region-titleBar-input-l);
+  --tint-input-d: var(--region-titleBar-input-d);
+  --tint-accent-l: var(--region-titleBar-accent-l);
+  --tint-accent-d: var(--region-titleBar-accent-d);
+  --tint-mark-l: var(--region-titleBar-mark-l);
+  --tint-mark-d: var(--region-titleBar-mark-d);
+  --tint-on-accent-l: var(--region-titleBar-on-accent-l);
+  --tint-on-accent-d: var(--region-titleBar-on-accent-d);
+}
+[data-region-tints~="menu"] [data-tint-region="menu"]:not([data-tint]), [data-region-tints~="menu"][data-tint-region="menu"]:not([data-tint]) {
+  --tint-paper-l: var(--region-menu-paper-l);
+  --tint-paper-d: var(--region-menu-paper-d);
+  --tint-paper2-l: var(--region-menu-paper2-l);
+  --tint-paper2-d: var(--region-menu-paper2-d);
+  --tint-raised-l: var(--region-menu-raised-l);
+  --tint-raised-d: var(--region-menu-raised-d);
+  --tint-sel-l: var(--region-menu-sel-l);
+  --tint-sel-d: var(--region-menu-sel-d);
+  --tint-ink-l: var(--region-menu-ink-l);
+  --tint-ink-d: var(--region-menu-ink-d);
+  --tint-soft-l: var(--region-menu-soft-l);
+  --tint-soft-d: var(--region-menu-soft-d);
+  --tint-mute-l: var(--region-menu-mute-l);
+  --tint-mute-d: var(--region-menu-mute-d);
+  --tint-line-l: var(--region-menu-line-l);
+  --tint-line-d: var(--region-menu-line-d);
+  --tint-input-l: var(--region-menu-input-l);
+  --tint-input-d: var(--region-menu-input-d);
+  --tint-accent-l: var(--region-menu-accent-l);
+  --tint-accent-d: var(--region-menu-accent-d);
+  --tint-mark-l: var(--region-menu-mark-l);
+  --tint-mark-d: var(--region-menu-mark-d);
+  --tint-on-accent-l: var(--region-menu-on-accent-l);
+  --tint-on-accent-d: var(--region-menu-on-accent-d);
+}
+[data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]), [data-region-tints~="toolbar"][data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]) {
+  --tint-paper-l: var(--region-toolbar-paper-l);
+  --tint-paper-d: var(--region-toolbar-paper-d);
+  --tint-paper2-l: var(--region-toolbar-paper2-l);
+  --tint-paper2-d: var(--region-toolbar-paper2-d);
+  --tint-raised-l: var(--region-toolbar-raised-l);
+  --tint-raised-d: var(--region-toolbar-raised-d);
+  --tint-sel-l: var(--region-toolbar-sel-l);
+  --tint-sel-d: var(--region-toolbar-sel-d);
+  --tint-ink-l: var(--region-toolbar-ink-l);
+  --tint-ink-d: var(--region-toolbar-ink-d);
+  --tint-soft-l: var(--region-toolbar-soft-l);
+  --tint-soft-d: var(--region-toolbar-soft-d);
+  --tint-mute-l: var(--region-toolbar-mute-l);
+  --tint-mute-d: var(--region-toolbar-mute-d);
+  --tint-line-l: var(--region-toolbar-line-l);
+  --tint-line-d: var(--region-toolbar-line-d);
+  --tint-input-l: var(--region-toolbar-input-l);
+  --tint-input-d: var(--region-toolbar-input-d);
+  --tint-accent-l: var(--region-toolbar-accent-l);
+  --tint-accent-d: var(--region-toolbar-accent-d);
+  --tint-mark-l: var(--region-toolbar-mark-l);
+  --tint-mark-d: var(--region-toolbar-mark-d);
+  --tint-on-accent-l: var(--region-toolbar-on-accent-l);
+  --tint-on-accent-d: var(--region-toolbar-on-accent-d);
+}
+[data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]), [data-region-tints~="statusBar"][data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]) {
+  --tint-paper-l: var(--region-statusBar-paper-l);
+  --tint-paper-d: var(--region-statusBar-paper-d);
+  --tint-paper2-l: var(--region-statusBar-paper2-l);
+  --tint-paper2-d: var(--region-statusBar-paper2-d);
+  --tint-raised-l: var(--region-statusBar-raised-l);
+  --tint-raised-d: var(--region-statusBar-raised-d);
+  --tint-sel-l: var(--region-statusBar-sel-l);
+  --tint-sel-d: var(--region-statusBar-sel-d);
+  --tint-ink-l: var(--region-statusBar-ink-l);
+  --tint-ink-d: var(--region-statusBar-ink-d);
+  --tint-soft-l: var(--region-statusBar-soft-l);
+  --tint-soft-d: var(--region-statusBar-soft-d);
+  --tint-mute-l: var(--region-statusBar-mute-l);
+  --tint-mute-d: var(--region-statusBar-mute-d);
+  --tint-line-l: var(--region-statusBar-line-l);
+  --tint-line-d: var(--region-statusBar-line-d);
+  --tint-input-l: var(--region-statusBar-input-l);
+  --tint-input-d: var(--region-statusBar-input-d);
+  --tint-accent-l: var(--region-statusBar-accent-l);
+  --tint-accent-d: var(--region-statusBar-accent-d);
+  --tint-mark-l: var(--region-statusBar-mark-l);
+  --tint-mark-d: var(--region-statusBar-mark-d);
+  --tint-on-accent-l: var(--region-statusBar-on-accent-l);
+  --tint-on-accent-d: var(--region-statusBar-on-accent-d);
+}
+[data-region-tints~="card"] [data-tint-region="card"]:not([data-tint]), [data-region-tints~="card"][data-tint-region="card"]:not([data-tint]) {
+  --tint-paper-l: var(--region-card-paper-l);
+  --tint-paper-d: var(--region-card-paper-d);
+  --tint-paper2-l: var(--region-card-paper2-l);
+  --tint-paper2-d: var(--region-card-paper2-d);
+  --tint-raised-l: var(--region-card-raised-l);
+  --tint-raised-d: var(--region-card-raised-d);
+  --tint-sel-l: var(--region-card-sel-l);
+  --tint-sel-d: var(--region-card-sel-d);
+  --tint-ink-l: var(--region-card-ink-l);
+  --tint-ink-d: var(--region-card-ink-d);
+  --tint-soft-l: var(--region-card-soft-l);
+  --tint-soft-d: var(--region-card-soft-d);
+  --tint-mute-l: var(--region-card-mute-l);
+  --tint-mute-d: var(--region-card-mute-d);
+  --tint-line-l: var(--region-card-line-l);
+  --tint-line-d: var(--region-card-line-d);
+  --tint-input-l: var(--region-card-input-l);
+  --tint-input-d: var(--region-card-input-d);
+  --tint-accent-l: var(--region-card-accent-l);
+  --tint-accent-d: var(--region-card-accent-d);
+  --tint-mark-l: var(--region-card-mark-l);
+  --tint-mark-d: var(--region-card-mark-d);
+  --tint-on-accent-l: var(--region-card-on-accent-l);
+  --tint-on-accent-d: var(--region-card-on-accent-d);
+}
+:is( [data-tint="toned"], [data-region-tints~="sidebar"] [data-tint-region="sidebar"]:not([data-tint]), [data-region-tints~="sidebar"][data-tint-region="sidebar"]:not([data-tint]), [data-region-tints~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]), [data-region-tints~="titleBar"][data-tint-region="titleBar"]:not([data-tint]), [data-region-tints~="menu"] [data-tint-region="menu"]:not([data-tint]), [data-region-tints~="menu"][data-tint-region="menu"]:not([data-tint]), [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]), [data-region-tints~="toolbar"][data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]), [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]), [data-region-tints~="statusBar"][data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]), [data-region-tints~="card"] [data-tint-region="card"]:not([data-tint]), [data-region-tints~="card"][data-tint-region="card"]:not([data-tint]) ) {
+  --glass-overlay-background: initial;
+}
 [data-scheme="light"] {
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --image-outline: oklch(0 0 0 / 0.1);
@@ -586,15 +1096,47 @@
   --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --image-outline: oklch(1 0 0 / 0.1);
 }
-:where( [data-slot="card"], [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
+[data-slot="card"]:not([data-variant="section"]) [data-slot="progress-ring"] {
+  --ring-tip-bg: var(--color-raised);
+}
+[data-slot="progress-ring"][data-size="sm"] {
+  --ring-tip-size: 6px;
+  --ring-tip-border: 1.5px;
+}
+[data-slot="progress-ring"][data-size="md"] {
+  --ring-tip-size: 9px;
+  --ring-tip-border: 2.5px;
+}
+[data-slot="progress-ring"][data-size="lg"] {
+  --ring-tip-size: 11px;
+  --ring-tip-border: 3px;
+}
+[data-chrome="tactile"] [data-slot="progress-ring"][data-size="sm"] {
+  --ring-stroke: var(--ring-stroke-sm, 3px);
+}
+[data-chrome="tactile"] [data-slot="progress-ring"][data-size="md"] {
+  --ring-stroke: var(--ring-stroke-md, 3.6px);
+}
+[data-chrome="tactile"] [data-slot="progress-ring"][data-size="lg"] {
+  --ring-stroke: var(--ring-stroke-lg, 6.5px);
+}
+[data-chrome="tactile"] [data-slot="card"]:not([data-variant="section"]) [data-slot="progress"] {
+  --progress-height-sm: 4px;
+  --progress-height-md: 4px;
+  --progress-radius: 9999px;
+}
+:where( [data-slot="card"]:not([data-variant="section"]), [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="metric"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
   --surface-inner-radius: var(--radius-md, 6px);
   --surface-pad: 1rem;
 }
 [data-slot="preview-card"] {
   --surface-pad: 0.5rem;
 }
-[data-slot="field-group"][data-variant="raised"] {
+[data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"] {
   --surface-pad: 0.25rem;
+}
+[data-slot="card"][data-pad="auto"] {
+  --surface-pad: var(--card-pad, 1rem);
 }
 [data-slot="card"][data-pad="xs"] {
   --surface-pad: 0.25rem;
@@ -623,7 +1165,7 @@
 [data-slot="graph-view-bar"] {
   --surface-pad: 2px;
 }
-:is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"]) {
+:is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"]) {
   --surface-pad: 0.25rem;
 }
 [data-slot="select-content"][data-layout="cards"] {

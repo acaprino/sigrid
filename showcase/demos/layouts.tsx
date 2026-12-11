@@ -1,41 +1,43 @@
 // Live demos for @acaprino/sigrid/layout (AppShell patterns, sidebars, toolbars, document tabs, panes).
 import * as React from 'react'
 import {
-  AMBIENTS, COLORS, IconProvider, PortalContainerProvider, ambientById, ambientFrame, ambientTheme, ambientTone,
-  applyAmbient, cn, densityVariables, fontById, isAmbientId, themeVariables, useMedia, useWords,
-  type AmbientId, type ThemeScheme,
+  BASE_THEME, COLORS, DREAMDIVER_ICONS, FRAME_PRESETS, IconProvider, PortalContainerProvider, THEME_PRESETS,
+  applyDensity, applyTheme, applyThemePreset, cn, densityVariables, frameById, isFrameId, isThemePresetId, themePresetById, themePresetTone, themeSpec, themeVariables, useMedia, useWords,
+  type FrameId, type ThemePresetId, type ThemeScheme,
 } from '../../src/index'
 import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
   DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger, Heading,
-  Icon, Input, Kbd, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
+  Icon, Input, Kbd, Select, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,
   Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
   type SelectOption, type SheetWidth,
 } from '../../src/primitives'
 import { DescriptionList, Disclosure, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
 import {
-  AmbientShell, AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, DocumentTab, DocumentTabs, DrawerButton,
-  Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
+  AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
+  FrameShell, Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
-  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type AmbientPlace,
+  ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type FramePlace,
 } from '../../src/layout'
 import { CommandPalette, useCommandKey } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
-import { AMBIENT_PACKS } from '../hosts'
+import { THEME_ICON_PACKS } from '../hosts'
 import { AccountMenu } from '../nav-components'
 import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
 import { touchDensity } from '../phone'
-import { Forced, useSampleTaskRows } from './shared'
+import { Forced, SAMPLE_PICTURE, useSampleTaskRows } from './shared'
 
 
-type AmbientFrameOption = SelectOption & { ambient: AmbientId }
-
-const AMBIENT_FRAME_OPTIONS: AmbientFrameOption[] = AMBIENTS.map((item) => ({
-  value: item.id,
-  label: item.label,
-  description: `${item.frame.id} frame`,
-  ambient: item.id,
-}))
+const FRAME_META: Readonly<Record<FrameId, { label: string; description: string }>> = {
+  workspace: { label: 'Workspace', description: 'Line · menu + sidebar + inset search' },
+  suite: { label: 'Suite', description: 'Sheet · top bar tabs + status' },
+  workstation: { label: 'Workstation', description: 'Sheet · low menu + tabs + status' },
+  hud: { label: 'HUD', description: 'Line · icon rail + telemetry status' },
+  feed: { label: 'Feed', description: 'Line · frameless sidebar' },
+  focus: { label: 'Focus', description: 'Line · drawer + centered page' },
+  reading: { label: 'Reading', description: 'Line · sidebar + prose measure' },
+  scoreboard: { label: 'Scoreboard', description: 'Line · labelled keys + quiet ground' },
+}
 
 const AMBIENT_SAMPLE_ROWS = [
   { id: 'offers', title: 'Compare the electricity offers', project: 'Electricity contract', when: 'Today', note: 'Fixed vs market plan before Friday.' },
@@ -51,22 +53,16 @@ const AMBIENT_SAMPLE_PROJECTS = [
   { id: 'project:report', label: 'Quarterly report', color: '#2f9e6e' },
 ] as const
 
-/** Miniature anticipatory frame schematic rendered inside every option of the AmbientShell picker. */
-function AmbientFrameMiniPreview({ ambient, vars }: { ambient: AmbientId; vars: Record<string, string> }) {
-  const def = ambientById(ambient)
-  const frame = def.frame
-  const style: React.CSSProperties = {
-    ...(vars as React.CSSProperties),
-    '--font-sans': fontById(def.font).stack,
-    '--font-heading': fontById(def.heading ? def.heading.font : def.font).stack,
-  } as React.CSSProperties
+/** Miniature anticipatory frame schematic rendered inside every option of the FrameShell picker. */
+function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<string, string> }) {
+  const frame = frameById(frameId)
   const isSheet = frame.shell === 'sheet'
   return (
     <div
-      style={style}
+      style={vars as React.CSSProperties}
       className={cn(
         'flex h-16 w-full flex-col overflow-hidden rounded-md text-ink outline-1 -outline-offset-1 outline-(--image-outline)',
-        isSheet ? (def.sidebar === 'tenue' ? 'bg-sidebar-paper' : 'bg-paper-2') : 'bg-paper',
+        isSheet ? 'bg-sidebar-paper' : 'bg-paper',
       )}
     >
       {/* Top bar / unified row */}
@@ -162,11 +158,15 @@ function AmbientFrameMiniPreview({ ambient, vars }: { ambient: AmbientId; vars: 
   )
 }
 
-/** Interactive AmbientShell showcase: switch all 7 ambients (with miniature frame previews) at 1440px and 390px. */
-export function AmbientShellSample({ animated, scheme }: { animated: boolean; scheme: ThemeScheme }) {
-  const [ambient, setAmbient] = React.useState<AmbientId>(() => {
-    const raw = new URLSearchParams(location.search).get('ambient')
-    return isAmbientId(raw) ? raw : 'neotokyo'
+/** Interactive FrameShell showcase: pick any structural `FrameId` preset independently of visual `ThemePreset`. */
+export function ThemeShellSample({ animated, scheme }: { animated: boolean; scheme: ThemeScheme }) {
+  const [frameId, setFrameId] = React.useState<FrameId>(() => {
+    const raw = new URLSearchParams(location.search).get('frame')
+    return isFrameId(raw) ? raw : 'workspace'
+  })
+  const [themeChoice, setThemeChoice] = React.useState<'base' | ThemePresetId>(() => {
+    const raw = new URLSearchParams(location.search).get('theme')
+    return isThemePresetId(raw) ? raw : 'base'
   })
   const [viewport, setViewport] = React.useState<'1440' | '390'>(() =>
     new URLSearchParams(location.search).get('width') === '390' ? '390' : '1440',
@@ -182,30 +182,48 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
     setDetailsOpen(next === '1440')
   }
 
-  const def = ambientById(ambient)
-  const frame = ambientFrame(ambient)
+  const frame = frameById(frameId)
   const phone = viewport === '390'
 
-  const ambientVars = React.useMemo(
-    () =>
-      Object.fromEntries(
-        AMBIENTS.map((item) => [item.id, themeVariables({ theme: ambientTheme({ ambient: item.id }), scheme, tone: ambientTone(item.id) })]),
-      ) as Record<AmbientId, Record<string, string>>,
-    [scheme],
+  const activeVars = React.useMemo(() => {
+    if (themeChoice === 'base') return themeVariables({ theme: BASE_THEME, scheme })
+    const def = themePresetById(themeChoice)
+    return themeVariables({ theme: themeSpec(def), scheme, tone: themePresetTone(def) })
+  }, [themeChoice, scheme])
+
+  const themeOptions = React.useMemo<readonly SelectOption[]>(
+    () => [
+      { value: 'base', label: 'Base (neutral gray / anthracite)' },
+      ...THEME_PRESETS.map((t) => ({ value: t.id, label: `Theme: ${t.label}` })),
+    ],
+    [],
   )
 
   React.useLayoutEffect(() => {
     const el = stageRef.current
     if (!el) return
-    applyAmbient(el, ambient, { scheme })
+    if (themeChoice === 'base') {
+      applyThemePreset(el, null)
+      applyTheme(el, { theme: BASE_THEME, scheme })
+      const touch = phone ? touchDensity('normal') : null
+      if (touch) {
+        for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
+        el.setAttribute('data-density', touch.id)
+      } else {
+        applyDensity(el, 'normal')
+      }
+      return
+    }
+    const def = themePresetById(themeChoice)
+    applyThemePreset(el, themeChoice, { scheme })
     if (phone) {
       const touch = touchDensity(def.density)
       for (const [k, v] of Object.entries(densityVariables(touch))) el.style.setProperty(k, v)
       el.setAttribute('data-density', touch.id)
     }
-  }, [ambient, scheme, phone, def.density])
+  }, [themeChoice, scheme, phone])
 
-  const places: readonly AmbientPlace[] = [
+  const places: readonly FramePlace[] = [
     { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due today', description: '2 tasks due today' },
     { id: 'inbox', label: 'Inbox', icon: 'inbox', count: 3, countLabel: 'items', description: '3 items waiting', ground: 'paper' },
     { id: 'projects', label: 'Projects', icon: 'folder', description: '2 active projects', ground: 'paper' },
@@ -278,28 +296,40 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
 
   return (
     <Section
-      id="ambient-shell"
-      title="AmbientShell"
-      note="Give AmbientShell your brand, places, tools, status, inspector and content once. Switching ambient changes the structural frame — line or sheet, unified top row, sidebar/rail/tabs/drawer, status strip under the bar, ground and content measure — while keeping every destination identical. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
+      id="theme-shell"
+      title="FrameShell"
+      note="Give FrameShell your brand, places, tools, status, inspector and content once with a named `frame` preset (or custom `FrameDef`), completely decoupled from your app's visual `ThemePreset`. Individual places can override measure and ground (see Activity at full width), and narrow frames (390px) always converge to PageHead + BottomTabs (or Drawer for six or more places)."
     >
-      <Step n={1} title="Choose an ambient" hint="Each one brings a frame of its own; the places stay the same.">
-        <ChoiceGallery<AmbientId>
-          label="Choose an ambient frame"
-          value={ambient}
-          onValueChange={setAmbient}
-          options={AMBIENT_FRAME_OPTIONS.map((option) => ({
-            value: option.ambient,
-            label: option.label,
-            description: option.description,
-            preview: <AmbientFrameMiniPreview ambient={option.ambient} vars={ambientVars[option.ambient]} />,
+      <Step n={1} title="Choose a structural frame" hint="Layout topology is independent of visual theme.">
+        <ChoiceGallery<FrameId>
+          label="Choose a structural frame"
+          value={frameId}
+          onValueChange={setFrameId}
+          options={FRAME_PRESETS.map((preset) => ({
+            value: preset.id,
+            label: FRAME_META[preset.id].label,
+            description: FRAME_META[preset.id].description,
+            preview: <FrameMiniPreview frameId={preset.id} vars={activeVars} />,
           }))}
         />
       </Step>
-      <Step n={2} title="Choose a width" hint="At 390px every frame becomes a head with tabs at the foot.">
-        <ToggleGroup aria-label="Preview viewport width" value={viewport} onValueChange={(v) => v && selectViewport(v as '1440' | '390')} animated={animated}>
-          <ToggleGroupItem value="1440">Computer · 1440px</ToggleGroupItem>
-          <ToggleGroupItem value="390">Phone · 390px</ToggleGroupItem>
-        </ToggleGroup>
+      <Step n={2} title="Dress with any theme and width" hint="Base gray/anthracite or any Theme preset — src/App.tsx never changes.">
+        <Cluster gap="sm" align="center" wrap>
+          <Select
+            size="sm"
+            aria-label="Preview stage theme"
+            options={themeOptions}
+            value={themeChoice}
+            animated={animated}
+            onValueChange={(next) => {
+              if (next === 'base' || isThemePresetId(next)) setThemeChoice(next)
+            }}
+          />
+          <ToggleGroup aria-label="Preview viewport width" value={viewport} onValueChange={(v) => v && selectViewport(v as '1440' | '390')} animated={animated}>
+            <ToggleGroupItem value="1440">Computer · 1440px</ToggleGroupItem>
+            <ToggleGroupItem value="390">Phone · 390px</ToggleGroupItem>
+          </ToggleGroup>
+        </Cluster>
       </Step>
 
       <Cluster gap="xs" align="center" wrap>
@@ -315,8 +345,9 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
       <div className="max-w-full overflow-x-auto p-1 pb-6">
         <div
           ref={stageRef}
-          data-sample="ambient-shell"
-          data-ambient-preview={ambient}
+          data-sample="theme-shell"
+          data-frame-preview={frameId}
+          data-theme-preview={themeChoice}
           data-viewport={viewport}
           data-touch-text={phone ? '' : undefined}
           style={{ '--app-height': '100%' } as React.CSSProperties}
@@ -326,9 +357,9 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
           )}
         >
           <PortalContainerProvider container={layer}>
-            <IconProvider pack={AMBIENT_PACKS[def.iconPack]}>
-              <AmbientShell
-                ambient={ambient}
+            <IconProvider pack={themeChoice === 'base' ? DREAMDIVER_ICONS : THEME_ICON_PACKS[themePresetById(themeChoice).iconPack]}>
+              <FrameShell
+                frame={frameId}
                 brand="Workspace"
                 places={places}
                 place={place}
@@ -381,7 +412,7 @@ export function AmbientShellSample({ animated, scheme }: { animated: boolean; sc
                 animated={animated}
               >
                 {body}
-              </AmbientShell>
+              </FrameShell>
             </IconProvider>
           </PortalContainerProvider>
           <div ref={setLayer} data-host-layer="" className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
@@ -1369,6 +1400,52 @@ export function CompositionPanes({ animated }: { animated: boolean }) {
         </Sheet>
       </Row>
       <See view="components" id="item-rows">See ItemRow on its own</See>
+    </Section>
+  )
+}
+
+export function CoverLayouts({ animated }: { animated: boolean }) {
+  const [ink, setInk] = React.useState<'light' | 'dark'>('dark')
+  const [started, setStarted] = React.useState(false)
+  return (
+    <Section
+      id="cover-layout"
+      title="CoverLayout"
+      note="A full-bleed first screen with a focal picture, one headline over it, optional start/end actions in the head, and a bottom panel for the primary entry action."
+    >
+      <Row label="welcome screen">
+        <div className="flex w-full max-w-3xl flex-col gap-3">
+          <ToggleGroup
+            aria-label="Cover ink"
+            value={ink}
+            onValueChange={(v) => (v === 'light' || v === 'dark') && setInk(v)}
+            animated={animated}
+          >
+            <ToggleGroupItem value="dark">Dark ink (light photo)</ToggleGroupItem>
+            <ToggleGroupItem value="light">Light ink (dark photo)</ToggleGroupItem>
+          </ToggleGroup>
+          <div className="h-140 w-full overflow-hidden rounded-lg border border-line shadow-sm">
+            <CoverLayout
+              picture={ink === 'dark' ? SAMPLE_PICTURE : null}
+              alt=""
+              ink={ink}
+              name="Farther"
+              end={<Button variant="ghost" size="sm" onClick={() => setStarted(false)}>Skip</Button>}
+              title="Walk a quiet path every morning."
+              description="Track trails offline with zero streaks or noisy badges."
+            >
+              <Column gap="sm">
+                <Button className="w-full" onClick={() => setStarted(true)}>
+                  {started ? 'Account ready' : 'Continue with email'}
+                </Button>
+                <Button variant="ghost" size="sm" className="w-full" onClick={() => setStarted(false)}>
+                  I already have an account
+                </Button>
+              </Column>
+            </CoverLayout>
+          </div>
+        </div>
+      </Row>
     </Section>
   )
 }

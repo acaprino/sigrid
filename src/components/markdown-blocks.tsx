@@ -5,13 +5,16 @@
 // line; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each
 // with the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.
 // A fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always
-// there (nothing is revealed by the pointer): the text is shown as written, with no syntax colours (R1), and a line
-// longer than the box scrolls sideways; the box is a Tab stop so the keyboard can scroll it.
-import { Fragment, useRef } from 'react'
+// there (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic
+// colours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll
+// sideways and the box is a Tab stop so the keyboard can scroll it.
+import { Fragment, useMemo, useRef } from 'react'
 import { cn } from '../lib/utils'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { useWords } from '../words'
 import { InlineMarkdown, headingAnchors, parseBlocks } from '../internal/markdown'
+import { highlightDiffLines, syntaxClassFor, useHighlightedLines } from '../internal/code-highlight'
+import { isDiffLanguage, resolveCodeLanguage } from '../internal/code-languages'
 import { CopyButton } from './copy-button'
 import { Prose } from './prose'
 import { useHangingQuotes } from '../internal/hang'
@@ -37,6 +40,96 @@ function Lines({ lines }: { lines: string[] }) {
         </Fragment>
       ))}
     </>
+  )
+}
+
+/** Fenced code block inside `MarkdownBlocks`: lazy Lezer highlighting (or sync unified diff) with `CopyButton`. */
+function MarkdownCodeBlock({ lang, text }: { lang: string; text: string }) {
+  const codeWords = useWords().code
+  const diffMode = isDiffLanguage(lang)
+  const spec = diffMode ? null : resolveCodeLanguage(lang)
+  const diff = useMemo(() => (diffMode ? highlightDiffLines(text) : null), [diffMode, text])
+  const { lines, highlighted } = useHighlightedLines(text, spec?.id ?? null)
+
+  return (
+    <div
+      data-slot="md-code"
+      {...(lang ? { 'data-lang': lang } : {})}
+      data-highlighted={highlighted || diffMode ? '' : undefined}
+      className="rounded-md bg-paper-2"
+    >
+      <div className="flex min-h-(--control-sm) items-center justify-between gap-2 ps-3 pe-1 pt-1">
+        <span data-slot="md-code-lang" className="min-w-0 truncate font-mono text-xs text-ink-mute">
+          {lang}
+        </span>
+        <CopyButton value={text} size="icon-xs" />
+      </div>
+      <pre
+        dir="ltr"
+        tabIndex={0}
+        aria-label={lang || codeWords.label}
+        className={cn(
+          'overflow-x-auto overscroll-x-contain pt-1 pb-3 font-mono text-xs leading-5 text-ink',
+          diff ? 'px-0' : 'px-3',
+          FOCUS_RING_INSET,
+        )}
+      >
+        {diff ? (
+          <code className="block w-max min-w-full">
+            {diff.lines.map((spans, idx) => {
+              const mark = diff.marks.get(idx)
+              return (
+                <span
+                  key={idx}
+                  data-line-state={mark}
+                  className={cn(
+                    'block min-h-5 border-s-2 px-3 whitespace-pre',
+                    mark === 'added'
+                      ? 'border-success bg-success-soft'
+                      : mark === 'removed'
+                        ? 'border-destructive bg-destructive-soft'
+                        : 'border-transparent',
+                  )}
+                >
+                  {spans.length > 0
+                    ? spans.map((span, spanIdx) => {
+                        const cls = syntaxClassFor(span.kind)
+                        return cls ? (
+                          <span key={spanIdx} data-token={span.kind} className={cls}>
+                            {span.text}
+                          </span>
+                        ) : (
+                          <Fragment key={spanIdx}>{span.text}</Fragment>
+                        )
+                      })
+                    : '\n'}
+                </span>
+              )
+            })}
+          </code>
+        ) : highlighted ? (
+          <code>
+            {lines.map((spans, idx) => (
+              <Fragment key={idx}>
+                {idx > 0 ? '\n' : null}
+                {spans.map((span, spanIdx) => {
+                  const cls = syntaxClassFor(span.kind)
+                  return cls ? (
+                    <span key={spanIdx} data-token={span.kind} className={cls}>
+                      {span.text}
+                    </span>
+                  ) : (
+                    <Fragment key={spanIdx}>{span.text}</Fragment>
+                  )
+                })}
+              </Fragment>
+            ))}
+          </code>
+        ) : (
+          <code>{text}</code>
+        )}
+      </pre>
+    </div>
   )
 }
 
@@ -82,19 +175,7 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', className 
           </blockquote>
         )
       case 'code':
-        return (
-          <div key={i} data-slot="md-code" {...(b.lang ? { 'data-lang': b.lang } : {})} className="rounded-md bg-paper-2">
-            <div className="flex min-h-(--control-sm) items-center justify-between gap-2 ps-3 pe-1 pt-1">
-              <span data-slot="md-code-lang" className="min-w-0 truncate font-mono text-xs text-ink-mute">
-                {b.lang}
-              </span>
-              <CopyButton value={b.text} size="icon-xs" />
-            </div>
-            <pre tabIndex={0} className={cn('overflow-x-auto overscroll-x-contain px-3 pt-1 pb-3 font-mono text-xs leading-relaxed text-ink', FOCUS_RING_INSET)}>
-              <code>{b.text}</code>
-            </pre>
-          </div>
-        )
+        return <MarkdownCodeBlock key={i} lang={b.lang} text={b.text} />
       case 'ul':
       case 'ol': {
         const List = b.kind === 'ul' ? 'ul' : 'ol'

@@ -37,7 +37,7 @@ function Run() {
   if (!app) {
     return (
       <Empty
-        className="min-h-(--app-height,100dvh) bg-paper p-6 text-ink"
+        className="min-h-(--app-height,100%) bg-paper p-6 text-ink"
         title="No app yet"
         description="The editor keeps the app it is working on in this browser. Open it and start one."
         action={

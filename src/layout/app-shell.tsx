@@ -74,9 +74,10 @@
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
-import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
+import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
@@ -84,7 +85,7 @@ import { useAppHeight, visibleHeight } from "../internal/app-height"
 import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
 import { useWords } from "../words"
 import { FramePortalContainerProvider, useNoticePortalContainer } from "../internal/portal-container"
-import { DirectionProvider } from "../internal/direction"
+import { WritingDirectionProvider } from "../internal/direction"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Button, QUIET_ICON } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
@@ -477,6 +478,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     // and under the overlays' layer.
     <header
       data-slot="title-bar"
+      data-tint-region="titleBar"
       data-unified=""
       data-window-controls={windowControls ? "" : undefined}
       {...dragProps}
@@ -563,14 +565,14 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
             </div>
           ) : null}
           {footer ? (
-            <footer ref={footerBox} data-slot="app-shell-footer" className={cn(STRIP, "min-h-(--control-xs) border-t border-line", STRIP_BODY_TEXT)}>
+            <footer ref={footerBox} data-slot="app-shell-footer" data-tint-region="statusBar" className={cn(STRIP, "min-h-(--control-xs) border-t border-line", STRIP_BODY_TEXT)}>
               {footer}
             </footer>
           ) : null}
         </div>
       </div>
       {bottomBar ? (
-        <div ref={bar} data-slot="app-shell-bottom" className="flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
+        <div ref={bar} data-slot="app-shell-bottom" className="relative z-10 flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
           <ShellBottomBarContext.Provider value>{bottomBar}</ShellBottomBarContext.Provider>
         </div>
       ) : null}
@@ -627,10 +629,11 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   }, [scrollMotion])
   return (
     // The page's direction for every Ark-based part the frame holds, those that open over it among them.
-    <DirectionProvider>
+    <WritingDirectionProvider>
     <AppShellContext.Provider value={layout}>
       <ShellResizeContext.Provider value={resizeState}>
       <ShellScrollContext.Provider value={scrollContentToTop}>
+      <ShellContentRefContext.Provider value={content}>
       <ContentContext.Provider value={content}>
       {/* Outside the row and the sidebar (the content, a frame drawn inside it) nothing is in the one top row. */}
       <UnifiedShellContext.Provider value={NOT_UNIFIED}>
@@ -661,10 +664,11 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </div>
       </UnifiedShellContext.Provider>
       </ContentContext.Provider>
+      </ShellContentRefContext.Provider>
       </ShellScrollContext.Provider>
       </ShellResizeContext.Provider>
     </AppShellContext.Provider>
-    </DirectionProvider>
+    </WritingDirectionProvider>
   )
 }
 
@@ -703,6 +707,8 @@ export type InspectorProps = {
   storageKey?: string | undefined
   /** The drawer slides in (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -720,7 +726,7 @@ export type InspectorProps = {
  * stays in it, on the inspector itself (it takes the focus, with the ring of a region: F6 lands there too when it
  * holds no control).
  */
-function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth = INSPECTOR_DEFAULT_WIDTH, minWidth = INSPECTOR_MIN_WIDTH, maxWidth = INSPECTOR_MAX_WIDTH, onWidthChange, storageKey, animated, className, ...given }: InspectorProps) {
+function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth = INSPECTOR_DEFAULT_WIDTH, minWidth = INSPECTOR_MIN_WIDTH, maxWidth = INSPECTOR_MAX_WIDTH, onWidthChange, storageKey, animated, tint, className, ...given }: InspectorProps) {
   // Docked, it slides in from the edge it stands at and out to it when the app opens or closes it; never on load.
   const reveal = useRevealAfterMount(open)
   const at = React.useContext(InspectorAtContext)
@@ -890,6 +896,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
           cover={page}
           showCloseButton={false}
           animated={animated}
+          tint={tint}
           initialFocus={false}
           onCloseAutoFocus={(event) => event.preventDefault()}
           ref={setRoot}
@@ -927,13 +934,13 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
         event.preventDefault()
         onOpenChange(false)
       }}
-      style={
-        autoWidth
+      {...tintAttrs(tint, {
+        style: autoWidth
           ? ({ "--inspector-min": `${Math.round(sizing.min)}px`, "--inspector-max": `${Math.round(sizing.max)}px` } as React.CSSProperties)
           : customWidth
             ? ({ "--inspector-width": `${Math.round(sizing.current)}px` } as React.CSSProperties)
-            : undefined
-      }
+            : undefined,
+      })}
       // The line is at its inner edge: towards the content.
       className={cn(
         "relative flex shrink-0 flex-col border-line bg-paper",

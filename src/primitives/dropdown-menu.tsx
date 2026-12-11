@@ -16,6 +16,7 @@ import { cn } from "../lib/utils"
 import { KEY_CAP } from "./kbd"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, ROW_POPUP_OPEN } from "../lib/rows"
 import { useEntrance } from "../internal/motion"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useMergedRef } from "../lib/refs"
 import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
 import { SharedTriggerIdContext } from "../internal/trigger-id"
@@ -233,6 +234,8 @@ type DropdownMenuContentProps = React.ComponentProps<"div"> & {
   finalFocus?: React.RefObject<HTMLElement | null> | undefined
   /** The card enters with a short fade (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
 }
 
 /**
@@ -253,6 +256,7 @@ function rejectClosingFocus(event: React.FocusEvent<HTMLDivElement>): boolean {
 
 function DropdownMenuContent({
   className,
+  style,
   align = "center",
   alignOffset,
   side = "bottom",
@@ -261,6 +265,7 @@ function DropdownMenuContent({
   anchor,
   finalFocus,
   animated,
+  tint,
   ref,
   children,
   ...props
@@ -299,6 +304,7 @@ function DropdownMenuContent({
           ref={refs}
           className={cn(CARD, className)}
           {...props}
+          {...tintAttrs(tint, { region: "menu", style })}
           {...headed}
           onFocus={(event) => {
             if (rejectClosingFocus(event)) return
@@ -590,10 +596,12 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   className,
+  style,
   sideOffset = 2,
+  tint,
   children,
   ...props
-}: React.ComponentProps<"div"> & { sideOffset?: number | undefined }) {
+}: React.ComponentProps<"div"> & { sideOffset?: number | undefined; tint?: ComponentTint | undefined }) {
   const ctx = React.useContext(MenuStateContext)
   const setConfig = ctx?.setConfig
   React.useLayoutEffect(() => {
@@ -607,6 +615,7 @@ function DropdownMenuSubContent({
           data-picker-surface=""
           className={cn(CARD, className)}
           {...props}
+          {...tintAttrs(tint, { region: "menu", style })}
           onFocus={(event) => {
             if (rejectClosingFocus(event)) return
             props.onFocus?.(event)

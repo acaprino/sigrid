@@ -2,7 +2,7 @@
 // `sigrid-audit`: unified adherence verifier for @acaprino/sigrid apps.
 // Runs four verification pillars in one command:
 //   1. Source tokens & surface/command hygiene (`sigrid-check`)
-//   2. OKLCH colour/theme adherence (single-seed `colorTheme`/`paletteTheme` contrast in light & dark via `tokensFor`,
+//   2. OKLCH colour/theme adherence (single-seed `colorPalette`/`extendTheme`/`defineTheme` contrast in light & dark via `tokensFor`,
 //      no direct `--color-*` overrides, no hand-drawn scheme switches, no external icon libraries)
 //   3. Scale, layout & architecture rules (`scale-class`, `viewport-height`, `physical-side`, `dom-slot-query`, `guard-escape`)
 //   4. ADHD-first flow principles (`discard-modal`, `shame-red-overdue`, `raw-loop-spinner`, `choice-overload`)
@@ -233,22 +233,24 @@ for (const f of checkReport.findings ?? []) {
 /* ———— Load Sigrid OKLCH engine for real theme contrast verification ———— */
 
 let sigridEngine = null
+let sigridEngineError = null
 const distEntry = join(home, 'dist', 'index.js')
 if (existsSync(distEntry)) {
   try {
     sigridEngine = await import(pathToFileURL(distEntry).href)
-  } catch {
+  } catch (err) {
     sigridEngine = null
+    sigridEngineError = `failed to load dist/index.js (${err instanceof Error ? err.message : String(err)})`
   }
-} else if (existsSync(join(home, 'src', 'color-theme.ts'))) {
+} else if (existsSync(join(home, 'src', 'color-palette.ts'))) {
   // Unbuilt source checkout (e.g. CI running `npm test` before `npm run build`): bundle the pure-TS OKLCH engine in memory.
   try {
     const { build } = await import('esbuild')
     const bundled = await build({
       stdin: {
         contents: [
-          "export { DEFAULT_COLOR_HARMONY, colorTheme, isColorHarmony } from './src/color-theme'",
-          "export { PALETTE_COMBOS, paletteTheme } from './src/palette'",
+          "export { DEFAULT_COLOR_HARMONY, colorPalette, isColorHarmony, isPalettePresetId, palettePresetById } from './src/color-palette'",
+          "export { isThemePresetId, themePresetById, themeSpec } from './src/theme-presets'",
           "export { isSidebarKind } from './src/theme-catalog'",
           "export { contrast, tokensFor } from './src/theme-engine'",
         ].join('\n'),
@@ -264,10 +266,15 @@ if (existsSync(distEntry)) {
     const code = bundled.outputFiles[0]?.text
     if (code) {
       sigridEngine = await import(`data:text/javascript;base64,${Buffer.from(code, 'utf8').toString('base64')}`)
+    } else {
+      sigridEngineError = 'esbuild produced empty output for src/color-palette.ts'
     }
-  } catch {
+  } catch (err) {
     sigridEngine = null
+    sigridEngineError = `failed to bundle src/color-palette.ts (${err instanceof Error ? err.message : String(err)})`
   }
+} else {
+  sigridEngineError = 'dist/index.js not found — run `npm run build` first'
 }
 
 /* ———— Pillars 2, 3, 4: Static adherence checks across source files ———— */
@@ -285,8 +292,38 @@ const GUARD_ESCAPE_RE = /\bdata-(?:primary-free|surface-free)\b/g
 const SCHEME_SWITCH_RE = /<(?:Switch|Button|ToggleGroup)[^>]{0,220}(?:dark\s*mode|light\s*mode|toggle\s*(?:theme|scheme)|setScheme\s*\()/gi
 const DISCARD_MODAL_RE = /\bwindow\.confirm\s*\(|(?:discard\s+(?:unsaved\s+)?changes|unsaved\s+changes\s+will\s+be\s+lost)/gi
 const SHAME_RED_RE = /<(?:Badge|Note|Text|Button)[^>]{0,180}(?:tone=["']danger["']|variant=["']destructive["'])[^>]{0,180}>[^<]{0,60}\b(?:overdue|late|missed|behind|backlog)\b/gi
-const COLOR_THEME_RE = /\bcolorTheme\s*\(\s*\{([\s\S]{0,600}?)\}\s*\)/g
-const PALETTE_THEME_RE = /\bpaletteTheme\s*\(\s*\{([\s\S]{0,300}?)\}\s*\)/g
+const COLOR_PALETTE_HEAD_RE = /\bcolorPalette\s*\(\s*\{/g
+const EXTEND_THEME_HEAD_RE = /\bextendTheme\s*\(\s*(?:['"]([^'"]+)['"]|([A-Za-z_$][A-Za-z0-9_$]*))\s*,\s*\{/g
+const DEFINE_THEME_HEAD_RE = /\bdefineTheme\s*\(\s*\{/g
+const MAX_OBJECT_SCAN = 8000
+
+/** Extracts balanced `{ ... }` contents starting at the `{` character (comment-masked source), preserving nested objects. */
+function readBalancedObject(source, openBraceIndex) {
+  let depth = 1
+  let quote = ''
+  const limit = Math.min(source.length, openBraceIndex + MAX_OBJECT_SCAN)
+  for (let i = openBraceIndex + 1; i < limit; i += 1) {
+    const ch = source[i]
+    if (quote) {
+      if (ch === '\\') {
+        i += 1
+        continue
+      }
+      if (ch === quote) quote = ''
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      quote = ch
+      continue
+    }
+    if (ch === '{') depth += 1
+    else if (ch === '}') {
+      depth -= 1
+      if (depth === 0) return source.slice(openBraceIndex + 1, i)
+    }
+  }
+  return null
+}
 const CHOICE_CONTAINER_RE = /<(ToggleGroup|BottomTabs|ToolbarTabs)\b[^>]*>([\s\S]{0,4000}?)<\/\1>/g
 const CHOICE_ITEM_RE = {
   ToggleGroup: /<ToggleGroupItem\b/g,
@@ -318,7 +355,7 @@ for (const rel of files) {
     'theme-color',
     'token-override',
     TOKEN_OVERRIDE_RE,
-    'Never override Sigrid `--color-*` tokens directly; configure colours once via `colorTheme` / `paletteTheme` and `applyTheme`.',
+    'Never override Sigrid `--color-*` tokens directly; configure colours once via `colorPalette`, `extendTheme` or `defineTheme`.',
   )
 
   if (CODE_EXTENSIONS.has(ext)) {
@@ -336,18 +373,17 @@ for (const rel of files) {
       'warning',
     )
 
-    // Verify `colorTheme(...)` and `paletteTheme(...)` seeds with Sigrid's live OKLCH engine in Light & Dark
+    // Verify `colorPalette(...)`, `extendTheme(...)` and `defineTheme(...)` seeds with Sigrid's live OKLCH engine in Light & Dark
     const seedSeverity = severityOf('theme-seed-contrast', 'error')
     if (seedSeverity !== 'off') {
-      COLOR_THEME_RE.lastIndex = 0
-      let m
-      while ((m = COLOR_THEME_RE.exec(masked)) !== null) {
-        const body = m[1]
+      const checkSeedBlock = (kind, body, index, baseId = null) => {
         const colorMatch = /\bcolor\s*:\s*['"]([^'"]+)['"]/.exec(body)
-        if (!colorMatch) continue
-        const seed = colorMatch[1]
-        const { line, column } = positionOf(starts, m.index)
-        if (!/^#[0-9a-fA-F]{6}$/.test(seed)) {
+        const paletteMatch = baseId !== null && !colorMatch ? /\bpalette\s*:\s*['"]([^'"]+)['"]/.exec(body) : null
+        if (!colorMatch && !paletteMatch) return
+        const seed = colorMatch?.[1] ?? null
+        const paletteId = paletteMatch?.[1] ?? null
+        const { line, column } = positionOf(starts, index)
+        if (seed !== null && !/^#[0-9a-fA-F]{6}$/.test(seed)) {
           addFinding(
             'theme-color',
             'theme-seed-contrast',
@@ -356,10 +392,10 @@ for (const rel of files) {
             line,
             column,
             seed,
-            'Seed passed to `colorTheme({ color })` must be a 6-digit `#rrggbb` hex colour.',
+            `Seed passed to \`${kind}({ color })\` must be a 6-digit \`#rrggbb\` hex colour.`,
             lines,
           )
-          continue
+          return
         }
         const harmonyMatch = /\bharmony\s*:\s*['"]([^'"]+)['"]/.exec(body)
         const sidebarMatch = /\bsidebar\s*:\s*['"]([^'"]+)['"]/.exec(body)
@@ -368,62 +404,7 @@ for (const rel of files) {
         const harmony = harmonyMatch?.[1]
         const sidebar = sidebarMatch?.[1]
         const spot = spotNull ? null : spotHexMatch?.[1]
-        if (sigridEngine) {
-          if (harmony && !sigridEngine.isColorHarmony(harmony)) {
-            addFinding(
-              'theme-color',
-              'theme-seed-contrast',
-              seedSeverity,
-              rel,
-              line,
-              column,
-              harmony,
-              `Unknown harmony "${harmony}" in colorTheme; use monochromatic, complementary, analogous, or tetradic.`,
-              lines,
-            )
-            continue
-          }
-          const def = sigridEngine.colorTheme({
-            id: 'audit',
-            label: 'Audit',
-            color: seed,
-            ...(harmony ? { harmony } : {}),
-            ...(sidebar && sigridEngine.isSidebarKind(sidebar) ? { sidebar } : {}),
-            ...(spot !== undefined ? { spot } : {}),
-          })
-          const light = sigridEngine.tokensFor(def, 'light')
-          const dark = sigridEngine.tokensFor(def, 'dark')
-          const summary = {
-            kind: 'colorTheme',
-            file: rel,
-            line,
-            seed: seed.toLowerCase(),
-            harmony: harmony ?? sigridEngine.DEFAULT_COLOR_HARMONY,
-            light: {
-              primaryRatio: Number(sigridEngine.contrast(light.colors['primary-foreground'], light.colors.primary).toFixed(2)),
-              accentRatio: Number(sigridEngine.contrast(light.colors.accent, light.colors.paper).toFixed(2)),
-              moved: light.corrected,
-            },
-            dark: {
-              primaryRatio: Number(sigridEngine.contrast(dark.colors['primary-foreground'], dark.colors.primary).toFixed(2)),
-              accentRatio: Number(sigridEngine.contrast(dark.colors.accent, dark.colors.paper).toFixed(2)),
-              moved: dark.corrected,
-            },
-          }
-          themesChecked.push(summary)
-        }
-      }
-
-      PALETTE_THEME_RE.lastIndex = 0
-      while ((m = PALETTE_THEME_RE.exec(masked)) !== null) {
-        const body = m[1]
-        const seedMatch = /\bseed\s*:\s*['"]([^'"]+)['"]/.exec(body)
-        const comboMatch = /\bcombo\s*:\s*['"]([^'"]+)['"]/.exec(body)
-        if (!seedMatch) continue
-        const seed = seedMatch[1]
-        const combo = comboMatch?.[1] ?? 'clean'
-        const { line, column } = positionOf(starts, m.index)
-        if (!/^#[0-9a-fA-F]{6}$/.test(seed)) {
+        if (!sigridEngine) {
           addFinding(
             'theme-color',
             'theme-seed-contrast',
@@ -431,14 +412,43 @@ for (const rel of files) {
             rel,
             line,
             column,
-            seed,
-            'Seed passed to `paletteTheme({ seed })` must be a 6-digit `#rrggbb` hex colour.',
+            kind,
+            `Cannot verify \`${kind}\` contrast: Sigrid OKLCH engine unavailable (${sigridEngineError ?? 'unknown error'}).`,
             lines,
           )
-          continue
+          return
         }
-        if (sigridEngine) {
-          if (!sigridEngine.PALETTE_COMBOS.includes(combo)) {
+        if (paletteId !== null && typeof sigridEngine.isPalettePresetId === 'function' && !sigridEngine.isPalettePresetId(paletteId)) {
+          addFinding(
+            'theme-color',
+            'theme-seed-contrast',
+            seedSeverity,
+            rel,
+            line,
+            column,
+            paletteId,
+            `Unknown palette "${paletteId}" in ${kind}; pass a global PALETTE_PRESETS id or a PalettePreset object.`,
+            lines,
+          )
+          return
+        }
+        if (harmony && !sigridEngine.isColorHarmony(harmony)) {
+          addFinding(
+            'theme-color',
+            'theme-seed-contrast',
+            seedSeverity,
+            rel,
+            line,
+            column,
+            harmony,
+            `Unknown harmony "${harmony}" in ${kind}; use monochromatic, complementary, analogous, or tetradic.`,
+            lines,
+          )
+          return
+        }
+        let def
+        if (baseId !== null) {
+          if (!sigridEngine.isThemePresetId(baseId)) {
             addFinding(
               'theme-color',
               'theme-seed-contrast',
@@ -446,33 +456,97 @@ for (const rel of files) {
               rel,
               line,
               column,
-              combo,
-              `Unknown paletteTheme combo "${combo}"; expected clean, bold, or soft.`,
+              baseId,
+              `Unknown base theme "${baseId}" in extendTheme; use dreamdiver, neotokyo, margin, kinetic, or ashfall.`,
               lines,
             )
-            continue
+            return
           }
-          const def = sigridEngine.paletteTheme({ seed, combo })
-          const light = sigridEngine.tokensFor(def, 'light')
-          const dark = sigridEngine.tokensFor(def, 'dark')
-          themesChecked.push({
-            kind: 'paletteTheme',
-            file: rel,
-            line,
-            seed: seed.toLowerCase(),
-            combo,
-            light: {
-              primaryRatio: Number(sigridEngine.contrast(light.colors['primary-foreground'], light.colors.primary).toFixed(2)),
-              accentRatio: Number(sigridEngine.contrast(light.colors.accent, light.colors.paper).toFixed(2)),
-              moved: light.corrected,
-            },
-            dark: {
-              primaryRatio: Number(sigridEngine.contrast(dark.colors['primary-foreground'], dark.colors.primary).toFixed(2)),
-              accentRatio: Number(sigridEngine.contrast(dark.colors.accent, dark.colors.paper).toFixed(2)),
-              moved: dark.corrected,
-            },
+          const preset = sigridEngine.themePresetById(baseId)
+          def = sigridEngine.themeSpec({
+            theme: preset,
+            id: 'audit',
+            label: 'Audit',
+            ...(paletteId !== null ? { palette: paletteId } : {}),
+            ...(seed !== null ? { color: seed } : {}),
+            ...(harmony ? { harmony } : {}),
+            ...(sidebar && sigridEngine.isSidebarKind(sidebar) ? { sidebar } : {}),
+            ...(spot !== undefined ? { spot } : {}),
+          })
+        } else {
+          def = sigridEngine.colorPalette({
+            id: 'audit',
+            label: 'Audit',
+            color: seed,
+            ...(harmony ? { harmony } : {}),
+            ...(sidebar && sigridEngine.isSidebarKind(sidebar) ? { sidebar } : {}),
+            ...(spot !== undefined ? { spot } : {}),
           })
         }
+        const resolvedSeed =
+          seed ??
+          (paletteId !== null && typeof sigridEngine.palettePresetById === 'function'
+            ? sigridEngine.palettePresetById(paletteId).color
+            : '#000000')
+        const light = sigridEngine.tokensFor(def, 'light')
+        const dark = sigridEngine.tokensFor(def, 'dark')
+        const lightPrimaryRatio = Number(sigridEngine.contrast(light.colors['primary-foreground'], light.colors.primary).toFixed(2))
+        const lightAccentRatio = Number(sigridEngine.contrast(light.colors.accent, light.colors.paper).toFixed(2))
+        const darkPrimaryRatio = Number(sigridEngine.contrast(dark.colors['primary-foreground'], dark.colors.primary).toFixed(2))
+        const darkAccentRatio = Number(sigridEngine.contrast(dark.colors.accent, dark.colors.paper).toFixed(2))
+        if (lightPrimaryRatio < 3 || darkPrimaryRatio < 3 || lightAccentRatio < 3 || darkAccentRatio < 3) {
+          addFinding(
+            'theme-color',
+            'theme-seed-contrast',
+            seedSeverity,
+            rel,
+            line,
+            column,
+            resolvedSeed,
+            `Resolved contrast below 3:1 in ${kind} (light ${lightPrimaryRatio}:1 / ${lightAccentRatio}:1; dark ${darkPrimaryRatio}:1 / ${darkAccentRatio}:1).`,
+            lines,
+          )
+        }
+        themesChecked.push({
+          kind,
+          ...(baseId ? { base: baseId } : {}),
+          ...(paletteId ? { palette: paletteId } : {}),
+          file: rel,
+          line,
+          seed: resolvedSeed.toLowerCase(),
+          harmony: harmony ?? sigridEngine.DEFAULT_COLOR_HARMONY,
+          light: {
+            primaryRatio: lightPrimaryRatio,
+            accentRatio: lightAccentRatio,
+            moved: light.corrected,
+          },
+          dark: {
+            primaryRatio: darkPrimaryRatio,
+            accentRatio: darkAccentRatio,
+            moved: dark.corrected,
+          },
+        })
+      }
+
+      COLOR_PALETTE_HEAD_RE.lastIndex = 0
+      let m
+      while ((m = COLOR_PALETTE_HEAD_RE.exec(masked)) !== null) {
+        const body = readBalancedObject(masked, m.index + m[0].length - 1)
+        if (body !== null) checkSeedBlock('colorPalette', body, m.index)
+      }
+
+      EXTEND_THEME_HEAD_RE.lastIndex = 0
+      while ((m = EXTEND_THEME_HEAD_RE.exec(masked)) !== null) {
+        const body = readBalancedObject(masked, m.index + m[0].length - 1)
+        if (body === null) continue
+        const rawBase = m[1] ?? (m[2] && /_THEME$/.test(m[2]) ? m[2].replace(/_THEME$/, '').toLowerCase() : null)
+        checkSeedBlock('extendTheme', body, m.index, rawBase)
+      }
+
+      DEFINE_THEME_HEAD_RE.lastIndex = 0
+      while ((m = DEFINE_THEME_HEAD_RE.exec(masked)) !== null) {
+        const body = readBalancedObject(masked, m.index + m[0].length - 1)
+        if (body !== null) checkSeedBlock('defineTheme', body, m.index)
       }
     }
 
@@ -585,8 +659,19 @@ if (runLook) {
           message: `${f.where ? `${f.where}: ` : ''}${f.message}`,
         })
       }
-    } catch {
-      lookSkippedReason = `sigrid-look returned unexpected output`
+    } catch (err) {
+      const detail = (lookRun.stderr || lookRun.stdout || (err instanceof Error ? err.message : String(err))).trim().slice(0, 240)
+      lookReport = { findings: [] }
+      findings.push({
+        pillar: 'browser-look',
+        rule: 'browser-look-parse',
+        severity: 'error',
+        file: 'browser',
+        line: 1,
+        column: 1,
+        text: 'sigrid-look',
+        message: `sigrid-look returned unexpected output (exit ${lookRun.status ?? 'unknown'}): ${detail}`,
+      })
     }
   }
 } else {
@@ -638,7 +723,7 @@ if (json) {
   if (themesChecked.length > 0) {
     process.stdout.write('\nVerified OKLCH theme seeds:\n')
     for (const t of themesChecked) {
-      const mode = t.kind === 'colorTheme' ? `harmony=${t.harmony}` : `combo=${t.combo}`
+      const mode = t.base ? `base=${t.base}, harmony=${t.harmony}` : `harmony=${t.harmony}`
       process.stdout.write(
         `  ${t.file}:${t.line} ${t.kind} ${t.seed} (${mode}) — light primary ${t.light.primaryRatio}:1 / accent ${t.light.accentRatio}:1; dark primary ${t.dark.primaryRatio}:1 / accent ${t.dark.accentRatio}:1\n`,
       )

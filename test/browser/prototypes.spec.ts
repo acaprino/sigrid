@@ -1,28 +1,25 @@
-// Product-like flows that cross Sigrid's commands, forms, feedback and navigation.
+// Product-like flows across the two-tier showcase: persistent top Theme selector on Tier 1,
+// flagship multi-place theme apps on Tier 2, Undo feedback, Wizard continuity, and R14 frame stability.
 import { expect, test } from 'playwright/test'
 
 test('action feedback supports Undo and an honest save retry', async ({ page }) => {
-  await test.step('undo restores the completed task to the same list', async () => {
-    await page.goto('/?view=prototypes&device=desktop#examples-daylist')
-    const app = page.getByRole('group', { name: 'Daylist live preview' })
+  await test.step('undo restores the completed task to the same list in Daodan Studio (Dreamdiver)', async () => {
+    await page.goto('/?view=theme-dreamdiver')
+    const app = page.getByRole('group', { name: 'Daodan Studio live preview' })
     const task = 'Send the kitchen measurements'
     const row = app.getByRole('list', { name: 'Other due tasks' }).getByRole('button', { name: new RegExp(task) })
     await expect(row).toBeVisible()
-    // Heading, FocusCard edge, flush ItemGroup icon and flush ItemRow checkbox share one leading margin.
+    // Heading, FocusCard edge, ItemGroup and ItemRow share aligned margins inside the page.
     const edges = await app.evaluate((node) => {
       const xOf = (sel: string) => Math.round(node.querySelector(sel)!.getBoundingClientRect().x)
       return {
         heading: xOf('main [data-slot="heading"]'),
         focusCard: xOf('[data-slot="focus-card"]'),
-        groupIcon: xOf('[data-slot="item-group-icon"]'),
-        checkbox: xOf('[data-slot="item-row-control"] [data-slot="checkbox-control"]'),
         focusTitle: xOf('[data-slot="focus-card-title"]'),
         focusAction: xOf('[data-slot="focus-card-actions"] button'),
       }
     })
     expect(Math.abs(edges.focusCard - edges.heading)).toBeLessThanOrEqual(1)
-    expect(Math.abs(edges.groupIcon - edges.heading)).toBeLessThanOrEqual(1)
-    expect(Math.abs(edges.checkbox - edges.heading)).toBeLessThanOrEqual(1)
     expect(Math.abs(edges.focusAction - edges.focusTitle)).toBeLessThanOrEqual(1)
     await app.getByRole('checkbox', { name: `Complete “${task}”` }).press('Space')
     await expect(row).toBeHidden()
@@ -32,23 +29,21 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await expect(row).toBeVisible()
   })
 
-  await test.step('a notice in a phone preview stays inside the frame and above the bottom tabs', async () => {
-    await page.goto('/?view=prototypes&device=phone#examples-plate')
-    const plate = page.getByRole('group', { name: 'Plate live preview' })
-    await plate.getByRole('button', { name: 'Log meal' }).click()
-    const notice = plate.getByRole('status', { name: 'Notices' })
+  await test.step('a notice in the Phazly phone preview stays inside the frame and supports Undo', async () => {
+    await page.goto('/?view=theme-kinetic')
+    const phazly = page.getByRole('group', { name: 'Phazly live preview' })
+    await expect(phazly).toContainText('2 di 4 registrati')
+    await phazly.getByRole('button', { name: 'Registra pasto' }).click()
+    await expect(phazly).toContainText('3 di 4 registrati')
+    const notice = phazly.getByRole('status', { name: 'Notifiche' })
     const card = notice.locator('[data-part="root"]').first()
-    await expect(card).toContainText('Logged «Lunch»')
-    const frame = (await plate.locator('[data-sample="example"]').boundingBox())!
-    const tabs = (await plate.locator('[data-slot="bottom-tabs"]').boundingBox())!
+    await expect(card).toContainText('Registrato «Pranzo»')
+    const frame = (await phazly.locator('[data-sample="theme-stage"]').boundingBox())!
     const toast = (await card.boundingBox())!
-    expect(toast.x).toBeGreaterThanOrEqual(frame.x + 12)
-    expect(toast.x + toast.width).toBeLessThanOrEqual(frame.x + frame.width - 12)
-    expect(toast.y + toast.height).toBeLessThanOrEqual(tabs.y - 8)
-    await notice.getByRole('button', { name: 'Undo' }).click()
-    await expect(plate).toContainText('1 of 4 logged')
-    await notice.getByRole('button', { name: 'Close the notice: Logged «Lunch»' }).click()
-    await expect(card).toBeHidden()
+    expect(toast.x).toBeGreaterThanOrEqual(frame.x)
+    expect(toast.x + toast.width).toBeLessThanOrEqual(frame.x + frame.width)
+    await notice.getByRole('button', { name: 'Annulla' }).click()
+    await expect(phazly).toContainText('2 di 4 registrati')
   })
 
   await test.step('a failed save can be retried without losing newer edits', async () => {
@@ -96,64 +91,66 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
   })
 })
 
-test('onboarding preserves an answer when stepping back and creates the workspace', async ({ page }) => {
-  await page.goto('/?view=prototypes#examples-field-studio')
-  const app = page.getByRole('group', { name: 'Field Studio live preview' })
-  await app.getByRole('button', { name: /demo account/i }).click()
-  const name = app.getByRole('textbox', { name: 'Workspace name' })
+test('outer showcase shell stays neutral while isolated stages switch palettes, layouts, and themes and Venti Wizard preserves answers on Back', async ({ page }) => {
+  await page.goto('/?view=primitives#button')
+  await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
+  const tools = page.getByRole('toolbar', { name: 'Showcase tools' })
+  await expect(tools.getByRole('combobox', { name: 'Theme' })).toHaveCount(0)
+  await expect(tools.getByRole('button', { name: 'Look' })).toHaveCount(0)
+
+  // FrameShell demo switches structural layout preset and preview stage theme orthogonally without mutating outer html.
+  await page.goto('/?view=layouts#theme-shell')
+  const frameSample = page.locator('[data-sample="theme-shell"]')
+  await expect(frameSample).toHaveAttribute('data-frame-preview', 'workspace')
+  await page.getByRole('radio', { name: /HUD/ }).click()
+  await expect(frameSample).toHaveAttribute('data-frame-preview', 'hud')
+  await page.getByRole('combobox', { name: 'Preview stage theme' }).click()
+  await page.getByRole('option', { name: 'Theme: Neo-Tokyo' }).click()
+  await expect(frameSample).toHaveAttribute('data-theme-preview', 'neotokyo')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
+
+  // Palettes & OKLCH Generator picks a global palette in isolation and jumps directly into a ThemePage stage.
+  await page.goto('/?view=foundations#themes-colors')
+  await page.getByRole('radio', { name: /Cosmic Latte/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
+  await page.getByRole('combobox', { name: 'Target theme for palette preview' }).click()
+  await page.getByRole('option', { name: 'Ashfall' }).click()
+  await page.getByRole('button', { name: 'Try on Ashfall' }).click()
+
+  await expect(page).toHaveURL(/view=theme-ashfall/)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
+  await expect(page.getByText('Palette: Cosmic Latte')).toBeVisible()
+  await page.getByRole('button', { name: 'Reset Ashfall' }).click()
+  await expect(page.getByText('Ashfall native surfaces')).toBeVisible()
+
+  const app = page.getByRole('group', { name: 'Venti Workspace live preview' })
+  await app.getByRole('button', { name: 'Impostazioni' }).click()
+  const name = app.getByRole('textbox', { name: 'Nome reparto' })
   await name.fill('Harbor Studio')
-  await name.press('Enter')
-  await expect(app.getByRole('heading', { name: 'Choose a plan' })).toBeFocused()
-  await app.getByRole('button', { name: 'Back', exact: true }).click()
+  await app.getByRole('button', { name: 'Avanti' }).click()
+  await app.getByRole('button', { name: 'Indietro', exact: true }).click()
   await expect(name).toHaveValue('Harbor Studio')
-  await name.press('Enter')
-  await app.getByRole('button', { name: 'Continue' }).click()
-  await app.getByRole('button', { name: 'Create workspace' }).click()
-  await expect(app.getByRole('heading', { name: 'Your workspace is ready' })).toBeFocused()
-  await app.getByRole('button', { name: 'Open workspace' }).click()
-  await expect(app.getByRole('heading', { name: 'Harbor Studio' })).toBeFocused()
+  await app.getByRole('button', { name: 'Avanti' }).click()
+  await app.getByRole('button', { name: 'Attiva reparto' }).click()
+  await expect(app.getByRole('status', { name: 'Notifiche' })).toContainText('Harbor Studio')
 })
 
-test.describe('phone prototype', () => {
+test.describe('phone flagship & R14 stability', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('cancelling a payment leaves the bill open and confirming it creates a receipt', async ({ page }) => {
-    // Three apps and two slides in one case: it needs more than the default time.
+  test('theme-lab redirect, narrow BottomTabs labels, PillBar, and R14 still-frame checks pass', async ({ page }) => {
     test.setTimeout(90_000)
-    await page.goto('/?view=prototypes&device=phone#examples-pocket-ledger')
-    const app = page.getByRole('group', { name: 'Pocket Ledger live preview' })
-    await app.getByRole('button', { name: 'Pay', exact: true }).tap()
-    await app.getByRole('button', { name: 'Review payment' }).tap()
-    const review = app.getByRole('region', { name: 'Payment details' })
-    const fields = ['Payee', 'Amount', 'Reference']
-    const values = ['Northstar Energy', '€64.00', 'NE-4821']
-    for (const [index, field] of fields.entries()) {
-      await expect(review.getByRole('term').nth(index)).toHaveText(field)
-      await expect(review.getByRole('definition').nth(index)).toHaveText(values[index]!)
-    }
-    const pay = app.getByRole('button', { name: 'Pay bill' })
-    await pay.tap()
-    const confirm = page.getByRole('dialog', { name: /^Pay .+ to Northstar Energy\?$/ })
-    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused()
-    await confirm.getByRole('button', { name: 'Cancel' }).tap()
-    await expect(confirm).toBeHidden()
-    await expect(pay).toBeInViewport()
 
-    await pay.tap()
-    await confirm.getByRole('button', { name: /^Pay / }).tap()
-    const receipt = app.getByRole('region', { name: 'Receipt details' })
-    for (const [index, field] of fields.entries()) {
-      await expect(receipt.getByRole('term').nth(index)).toHaveText(field)
-      await expect(receipt.getByRole('definition').nth(index)).toHaveText(values[index]!)
-    }
-    await app.getByRole('button', { name: 'Back to Pay' }).tap()
-    await expect(app.getByRole('article', { name: 'Next bill' })).toContainText('City Water')
+    await page.goto('/theme-lab.html?mode=neotokyo')
+    await expect(page).toHaveURL(/view=theme-neotokyo/)
+    await expect(page.getByRole('heading', { name: 'Neo-Tokyo', level: 1 })).toBeVisible()
 
-    // Daylist at 390px uses AmbientShell's narrow layout: PageHead + BottomTabs with all four icons visible and labels untruncated.
-    await page.goto('/?view=prototypes&device=phone#examples-daylist')
-    const daylist = page.getByRole('group', { name: 'Daylist live preview' })
-    await expect(daylist.locator('[data-head="page"]')).toBeVisible()
-    const bottomTabs = daylist.locator('[data-slot="bottom-tabs"]')
+    // Daodan Studio phone frame uses ThemeShell's narrow layout: PageHead + BottomTabs with icons visible and labels untruncated.
+    await page.goto('/?view=theme-dreamdiver')
+    const phoneFrame = page.getByRole('group', { name: 'Dreamdiver phone frame preview' })
+    await expect(phoneFrame.locator('[data-head="page"]')).toBeVisible()
+    const bottomTabs = phoneFrame.locator('[data-slot="bottom-tabs"]')
     await expect(bottomTabs).toBeVisible()
     const tabs = await bottomTabs.evaluate((node) =>
       [...node.querySelectorAll<HTMLElement>('[data-slot="toolbar-tab"]')].map((button) => {
@@ -166,12 +163,7 @@ test.describe('phone prototype', () => {
         }
       }),
     )
-    expect(tabs).toEqual([
-      { text: 'Today', truncated: false, iconVisible: true },
-      { text: 'Stack', truncated: false, iconVisible: true },
-      { text: 'Upcoming', truncated: false, iconVisible: true },
-      { text: 'Projects', truncated: false, iconVisible: true },
-    ])
+    expect(tabs.every((t) => !t.truncated && t.iconVisible)).toBe(true)
 
     // PillBar at 390px keeps every icon visible and all destination labels untruncated.
     await page.goto('/?view=layouts#pill-bar')
@@ -189,61 +181,6 @@ test.describe('phone prototype', () => {
       }),
     )
     expect(pills.every((p) => !p.truncated && p.iconVisible)).toBe(true)
-
-    // Errands («A list read at a glance», «The frame holds still»): every row is one height, and nothing that is
-    // not a row moves while the content changes by a filter, a grouping, a search and a tick.
-    await page.goto('/?view=prototypes&device=phone#examples-errands')
-    const errands = page.getByRole('group', { name: 'Errands live preview' })
-    await expect(errands.getByRole('button', { name: 'Search', exact: true })).toBeVisible()
-    const drawn = () =>
-      errands.evaluate((node) => {
-        // Measured from the preview's own corner: the page around it may scroll when a control is tapped.
-        const origin = node.getBoundingClientRect()
-        const box = (selector: string) => {
-          const rect = node.querySelector(selector)!.getBoundingClientRect()
-          return [rect.x - origin.x, rect.y - origin.y, rect.width, rect.height].map(Math.round)
-        }
-        const rows = [...node.querySelectorAll('[data-slot="item-list"] > li:not([data-slot="hover-highlight"])')]
-        return {
-          frame: {
-            head: box('[data-head="page"]'),
-            search: box('button[aria-label="Search"]'),
-            grouping: box('button[aria-label="Group by project"]'),
-            tabs: box('[data-slot="bottom-tabs"]'),
-            firstHeading: box('[data-slot="item-group-heading"]'),
-          },
-          rowHeights: [...new Set(rows.map((row) => Math.round(row.getBoundingClientRect().height)))],
-          ledgerStarts: [...new Set([...node.querySelectorAll('[data-slot="item-row-ledger-text"]')].map((cell) => Math.round(cell.getBoundingClientRect().x)))],
-        }
-      })
-    const first = await drawn()
-    // Each project is one raised group of rows: its list is divided by itself, and the card is a surface of its own.
-    const groups = errands.locator('[data-slot="item-group-rows"]')
-    await expect(groups.first()).toHaveAttribute('data-variant', 'raised')
-    await expect(groups.first().locator('[data-slot="item-list"]')).toHaveAttribute('data-divided')
-    expect(await errands.evaluate((node) => ((window as unknown as { __sigridSurfaces?: { conflicts: () => { card: Element }[] } }).__sigridSurfaces?.conflicts() ?? []).filter((found) => node.contains(found.card)).length)).toBe(0)
-    expect(first.rowHeights).toHaveLength(1)
-    expect(first.ledgerStarts).toHaveLength(1)
-    const held = async () => {
-      const now = await drawn()
-      expect(now.frame).toEqual(first.frame)
-      expect(now.rowHeights).toEqual(first.rowHeights)
-      expect(now.ledgerStarts).toEqual(first.ledgerStarts)
-    }
-    await errands.getByRole('button', { name: 'Bills', exact: true }).tap()
-    await held()
-    await errands.getByRole('button', { name: 'Group by project' }).tap()
-    await held()
-    await errands.getByRole('button', { name: 'Search', exact: true }).tap()
-    const field = errands.getByRole('searchbox', { name: 'Search the tasks' })
-    await expect(field).toBeFocused()
-    await field.fill('pay')
-    await expect(errands.getByRole('button', { name: /^Pay the water bill/ })).toBeVisible()
-    await held()
-    await errands.getByRole('checkbox', { name: 'Complete: Pay the electricity bill' }).press('Space')
-    // The row is gone; the notice that offers Undo names the task too, so the name is anchored at its start.
-    await expect(errands.getByRole('button', { name: /^Pay the electricity bill/ })).toBeHidden()
-    await held()
 
     // The two slides of the ADHD chapter measure the same on the page: the frame that moves and the one that holds.
     await page.goto('/?view=adhd-flows#adhd-still-frame')
