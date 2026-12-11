@@ -125,6 +125,10 @@ export const DREAMDIVER_THEME: ThemePreset = {
     tabs: 'bold',
     statusStrip: 'tall',
     room: 'compact',
+    surfaces: {
+      // design-check-ignore-next-line color-value: slate light surface ladder for Dreamdiver, so the sheet reads on its window ground
+      light: { paper: '#f7f9fd', sidebar: '#e2e7f0', line: '#d5dae3', ink: '#131823', mute: '#5b6474' },
+    },
   },
   palettes: [
     // design-check-ignore-next-line color-value: Dreamdiver cobalt palette seed
@@ -361,7 +365,7 @@ export const ASHFALL_THEME: ThemePreset = {
     chrome: 'quiet',
     surfaces: {
       // design-check-ignore-next-line color-value: pure white light surface ladder for Ashfall
-      light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eceef2', ink: '#18191c', mute: '#636873' },
+      light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#e4e6ea', ink: '#18191c', mute: '#636873' },
       // design-check-ignore-next-line color-value: charcoal dark surface ladder for Ashfall
       dark: { paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#1b1d20', popover: '#1f2125', line: '#292b30', ink: '#f4f5f7', mute: '#9ca0ab' },
     },
