@@ -1,6 +1,11 @@
 // Pure command palette matching, flattening, grouping and section-building helpers (zero React).
 // Fuzzy subsequence scoring with word-start and camelCase priority adapted from Kokonut UI's Action Search Bar
 // (NV-05, MIT) and extended with multi-word cross-field matching across labels, ancestor paths and keywords.
+// A query matches a text as one contiguous run (an exact name first, then a prefix, then a word start, then anywhere),
+// or as runs that each begin at a word start: initials («gc» for GraphCanvas, «nd» for New document, «setrow» for
+// SettingRow). Only the first word it enters may be shortened, letters skipped inside it («btn» for Button, «cmdpal» for
+// CommandPalette). Never letters picked out of the middle of words, which in a long list of commands match almost
+// everything.
 import type * as React from "react"
 
 export type Command = {
@@ -66,57 +71,74 @@ function isWordStart(original: string, i: number): boolean {
   return WORD_BREAK.test(prev) || (/[a-z]/.test(prev) && /[A-Z]/.test(curr))
 }
 
-/** The first word start at or after `from` that holds `ch`, else `from`. */
-function nextWordStart(original: string, lower: string, ch: string, from: number): number {
-  for (let j = from; j < lower.length; j += 1) {
-    if (lower[j] === ch && isWordStart(original, j)) return j
-  }
-  return from
-}
-
-function subsequence(original: string, lower: string, query: string, preferWordStarts: boolean): FuzzyMatch | null {
-  const matches: number[] = []
-  let score = 0
-  let from = 0
-  for (const ch of query) {
-    let i = lower.indexOf(ch, from)
-    if (i < 0) return null
-    const prev = matches[matches.length - 1]
-    // Unless it continues a run, jump ahead to a word start (including camelCase) holding `ch`.
-    if (preferWordStarts && (prev === undefined || i !== prev + 1)) {
-      i = nextWordStart(original, lower, ch, i)
+/**
+ * The best match of `query` (lowercase, no spaces) in `text` as runs that each begin at a word start (including
+ * camelCase), where inside the first word entered a letter may also skip ahead. `null` when there is none. Contiguous
+ * runs, word starts and early matches score higher.
+ */
+function wordRuns(original: string, lower: string, query: string): FuzzyMatch | null {
+  const starts = Array.from({ length: lower.length }, (_, i) => isWordStart(original, i))
+  // The word each character belongs to, counted from 1 (0: before the first word start, which never happens).
+  const words: number[] = []
+  starts.forEach((start, i) => { words.push((words[i - 1] ?? 0) + (start ? 1 : 0)) })
+  const memo = new Map<number, FuzzyMatch | null>()
+  // The best match of query[at…] when query[at - 1] was matched at `prev` (-1: nothing matched yet), `first` while
+  // every letter so far is in the first word entered.
+  const rest = (at: number, prev: number, first: boolean): FuzzyMatch | null => {
+    if (at === query.length) return { score: 0, matches: [] }
+    const key = (at * (lower.length + 1) + prev + 1) * 2 + (first ? 1 : 0)
+    if (memo.has(key)) return memo.get(key) ?? null
+    const ch = query[at]
+    let best: FuzzyMatch | null = null
+    for (let i = prev + 1; i < lower.length; i += 1) {
+      if (lower[i] !== ch) continue
+      const continues = prev >= 0 && i === prev + 1
+      const sameWord = prev >= 0 && words[i] === words[prev]
+      // A run starts at a word start, or goes on from the letter before, or skips ahead inside the first word.
+      if (!starts[i] && !continues && !(first && sameWord)) continue
+      const tail = rest(at + 1, i, prev < 0 || (first && sameWord))
+      if (!tail) continue
+      const gap = prev < 0 ? i * 0.5 : (i - prev - 1) * 0.2
+      const score = (continues ? 6 : 1) + (starts[i] ? 8 : 0) - gap + tail.score
+      if (!best || score > best.score) best = { score, matches: [i, ...tail.matches] }
     }
-    score += prev !== undefined && i === prev + 1 ? 6 : 1
-    score += isWordStart(original, i) ? 8 : 0
-    score -= prev === undefined ? i * 0.5 : (i - prev - 1) * 0.2
-    matches.push(i)
-    from = i + 1
+    memo.set(key, best)
+    return best
   }
-  return { score, matches }
+  return rest(0, -1, true)
 }
 
 /**
- * Fuzzy match against `text`. Returns the matched character indices and a score favouring contiguous runs,
- * word starts (including camelCase boundaries) and early matches; `null` when `query` does not match.
+ * `query` as one contiguous run in `text`, where it scores best: an exact text first, then a prefix, then a word start,
+ * then anywhere, earlier before later.
+ */
+function contiguous(text: string, lower: string, query: string, base: number): FuzzyMatch | null {
+  let best: FuzzyMatch | null = null
+  for (let at = lower.indexOf(query); at >= 0; at = lower.indexOf(query, at + 1)) {
+    const exact = at === 0 && query.length === lower.length ? 20 : 0
+    const score = base - at + (isWordStart(text, at) ? 30 : 0) + exact
+    if (!best || score > best.score) best = { score, matches: Array.from({ length: query.length }, (_, k) => at + k) }
+  }
+  return best
+}
+
+/**
+ * Fuzzy match against `text`. Returns the matched character indices and a score favouring an exact text, a prefix,
+ * contiguous runs, word starts (including camelCase boundaries) and early matches; `null` when `query` does not match,
+ * as one run or as runs that each begin at a word start.
  */
 export function fuzzyMatch(text: string, query: string): FuzzyMatch | null {
   const lower = text.toLowerCase()
   const trimmed = query.trim().toLowerCase()
   if (!trimmed) return { score: 0, matches: [] }
-  const direct = lower.indexOf(trimmed)
-  if (direct >= 0) {
-    const matches = Array.from({ length: trimmed.length }, (_, k) => direct + k)
-    return { score: 100 - direct + (isWordStart(text, direct) ? 30 : 0), matches }
-  }
+  const direct = contiguous(text, lower, trimmed, 100)
+  if (direct) return direct
   const compact = trimmed.replace(WHITESPACE, "")
   if (compact !== trimmed) {
-    const collapsed = lower.indexOf(compact)
-    if (collapsed >= 0) {
-      const matches = Array.from({ length: compact.length }, (_, k) => collapsed + k)
-      return { score: 95 - collapsed + (isWordStart(text, collapsed) ? 30 : 0), matches }
-    }
+    const collapsed = contiguous(text, lower, compact, 95)
+    if (collapsed) return collapsed
   }
-  return subsequence(text, lower, compact, true) ?? subsequence(text, lower, compact, false)
+  return wordRuns(text, lower, compact)
 }
 
 function keywordList(keywords: Command["keywords"]): string[] {
@@ -129,10 +151,15 @@ export function scoreEntry(entry: PaletteEntry, query: string): FuzzyMatch | nul
   if (onLabel) return onLabel
   const keywords = keywordList(entry.item.keywords)
   const extra = [...entry.path.map((ancestor) => ancestor.label), ...keywords]
-  if (keywords.length > 1) extra.push(keywords.join(" "))
   let best: number | null = null
   for (const candidate of extra) {
     const hit = fuzzyMatch(candidate, query)
+    if (hit && (best === null || hit.score > best)) best = hit.score
+  }
+  // A phrase across keywords («nodes edges») matches the keywords together, as one run only.
+  if (keywords.length > 1) {
+    const phrase = keywords.join(" ")
+    const hit = contiguous(phrase, phrase.toLowerCase(), query.trim().toLowerCase(), 100)
     if (hit && (best === null || hit.score > best)) best = hit.score
   }
   if (best !== null) return { score: best / 2, matches: [] }
