@@ -187,6 +187,8 @@ describe('useInteractionUndo (R12)', () => {
         <>
           <button type="button" onClick={() => undoLast()}>Undo last</button>
           <button type="button" onClick={clear}>Clear undo</button>
+          <input aria-label="Name" />
+          <input type="checkbox" aria-label="Pick" />
           {failed && <p role="alert">Could not undo</p>}
           {offer && <button type="button" onClick={offer.undo}>{failed ? 'Try undo again' : 'Undo'}</button>}
         </>
@@ -199,7 +201,10 @@ describe('useInteractionUndo (R12)', () => {
       </CommandsProvider>,
     )
 
-    fireEvent.keyDown(document.body, { key: 'x' })
+    // A letter typed in a field is the field's; on a checkbox it is the command's.
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Name' }), { key: 'x' })
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+    fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Pick' }), { key: 'x' })
     fireEvent.click(screen.getByRole('button', { name: 'Undo last' }))
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(calls).toBe(1)
@@ -218,7 +223,7 @@ describe('useInteractionUndo (R12)', () => {
     expect(screen.getByRole('button', { name: 'Try undo again' })).toBeTruthy()
 
     nextResult = deferred<void | boolean>()
-    fireEvent.keyDown(document.body, { key: 'z' })
+    fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Pick' }), { key: 'z' })
     expect(calls).toBe(3)
     await act(async () => nextResult.resolve())
     expect(events.at(-1)).toMatchObject({ kind: 'undo', source: 'keyboard', commandId: 'doc.delete' })
