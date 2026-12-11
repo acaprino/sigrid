@@ -28,8 +28,12 @@
 // and a word keeps the icon alone, and the search shown as a field is its magnifier; under 256px the title goes.
 // Wider than that, the bar also measures its tools: when they do not fit in its width (long words, a language with
 // longer ones, many tools) the words give way the same way, and come back when the bar is again as wide as they
-// need. With `wrap`, a bar whose icons alone still do not fit goes on to a second row instead of being cut.
-// What the user needs to act (the buttons) is never what gives way.
+// need; so do the app's name in a `ToolbarBrand` and the words of the views in `ToolbarTabs` that have an icon (a strip
+// of views counts as wide as its views, not as the box it scrolls in). With `wrap`, a bar whose icons alone still do
+// not fit goes on to a second row instead of being cut; without it, the buttons that still do not fit fold, from the
+// end and the one solid action last, into a menu at the end of the bar («More actions»), and come back when there is
+// room. What the user needs to act (the buttons) never goes out of reach. In a `TitleBar` with the window's buttons the
+// bar is clipped at its end, so nothing of it ever lies over those buttons.
 // The tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that
 // a view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that
 // opens, the place in the brand) sits next to a `ToolbarSpacer`, so it takes the spacer's room and not a tool's place.
@@ -47,6 +51,7 @@ import { steadyLabel } from "../internal/steady-label"
 import { buttonVariants } from "../primitives/button"
 import { SearchField } from "../components/search-field"
 import { Tooltip } from "../primitives/tooltip"
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../primitives/dropdown-menu"
 import { TitleBarDragContext, TitleBarSizeContext } from "./title-bar"
 import { ShellScrollContext } from "../internal/frame"
 import { trackPrimary } from "../internal/primary-actions"
@@ -84,18 +89,54 @@ function rowWidth(el: HTMLElement): number {
   for (const child of Array.from(el.children)) {
     if (!(child instanceof HTMLElement)) continue
     const own = getComputedStyle(child)
-    if (own.display === "none") continue
-    width += (child.dataset["slot"] === "toolbar-spacer" ? parseFloat(own.minWidth) || 0 : child.getBoundingClientRect().width) + (items > 0 ? gap : 0)
+    // The menu of the folded tools is not one of the tools: room is kept for it apart.
+    if (own.display === "none" || child.dataset["slot"] === "toolbar-more") continue
+    const slot = child.dataset["slot"]
+    // A strip of views scrolls inside its box: what it needs is the width of its views.
+    const drawn = slot === "toolbar-spacer" ? parseFloat(own.minWidth) || 0 : slot === "toolbar-tabs" ? Math.max(child.getBoundingClientRect().width, child.scrollWidth) : child.getBoundingClientRect().width
+    const margins = (parseFloat(own.marginInlineStart) || 0) + (parseFloat(own.marginInlineEnd) || 0)
+    width += drawn + margins + (items > 0 ? gap : 0)
     items++
   }
   return width
 }
 
+/**
+ * Once tools are folded, what has nothing left to hold or to part folds with them: a group whose tools all went, and a
+ * separator with no tool left on one of its sides (or right after another).
+ */
+function tidyFolds(el: HTMLElement) {
+  const children = Array.from(el.children).filter((child): child is HTMLElement => child instanceof HTMLElement)
+  const gone = (item: Element) => item.hasAttribute("data-folded") || getComputedStyle(item).display === "none"
+  for (const child of children) {
+    if (child.dataset["slot"] === "toolbar-group") child.toggleAttribute("data-folded", Array.from(child.children).every(gone))
+  }
+  const parts = new Set(["toolbar-spacer", "toolbar-separator", "toolbar-more"])
+  let toolSince = false
+  let kept: HTMLElement | null = null
+  for (const child of children) {
+    if (child.dataset["slot"] === "toolbar-separator") {
+      child.toggleAttribute("data-folded", !toolSince)
+      if (toolSince) kept = child
+      toolSince = false
+    } else if (!parts.has(child.dataset["slot"] ?? "") && !gone(child)) {
+      toolSince = true
+    }
+  }
+  if (kept && !toolSince) kept.setAttribute("data-folded", "")
+}
+
+/** A button of the bar as its menu of folded tools shows it, read at the menu's own render. */
+type FoldTool = { label: string; icon: React.ReactNode; pressed: boolean | undefined; disabled: boolean; run: () => void }
+
+/** Where the buttons of a bar make themselves known, so the bar can list in its menu those it folds. */
+const ToolbarFoldContext = React.createContext<((id: string, tool: { readonly current: FoldTool }) => () => void) | null>(null)
+
 const NAV_SELECTOR = "[data-toolbar-nav]"
 
 function navItems(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(NAV_SELECTOR)).filter(
-    (item) => item.closest("[hidden], [inert]") === null,
+    (item) => item.closest("[hidden], [inert], [data-folded]") === null,
   )
 }
 
@@ -149,6 +190,18 @@ function Toolbar({ size, wrap = false, className, children, ...props }: ToolbarP
   const bar = React.useContext(TitleBarSizeContext)
   const own = size ?? (bar === "compact" ? "sm" : "md")
   const root = React.useRef<HTMLDivElement>(null)
+  // The buttons of the bar, by the id each marks itself with, and those folded into the menu at its end, in their order.
+  const [tools] = React.useState(() => new Map<string, { readonly current: FoldTool }>())
+  const register = React.useCallback(
+    (id: string, tool: { readonly current: FoldTool }) => {
+      tools.set(id, tool)
+      return () => {
+        tools.delete(id)
+      }
+    },
+    [tools],
+  )
+  const [folded, setFolded] = React.useState<readonly string[]>([])
   React.useLayoutEffect(() => {
     const el = root.current
     if (!el || typeof ResizeObserver === "undefined") return
@@ -157,9 +210,37 @@ function Toolbar({ size, wrap = false, className, children, ...props }: ToolbarP
       frame = 0
       const width = el.clientWidth
       if (width === 0) return
-      // Measure with the words present so replacing a tool or closing Search can free space at the same width.
+      // Measure with the words present and every tool in place, so replacing a tool or closing Search can free space
+      // at the same width.
       el.removeAttribute("data-tight")
-      el.toggleAttribute("data-tight", rowWidth(el) > width + 0.5)
+      for (const tool of Array.from(el.querySelectorAll("[data-folded]"))) tool.removeAttribute("data-folded")
+      const tight = rowWidth(el) > width + 0.5
+      el.toggleAttribute("data-tight", tight)
+      // Still too wide with the words gone, on one row: the buttons fold from the end (the one solid action last) into
+      // the menu at the end of the bar, until the others and that menu's button fit. A button that opens something in
+      // place (a menu of its own, the search's magnifier) and the pager's stay.
+      const out: string[] = []
+      if (tight && !wrap) {
+        const own = Array.from(el.querySelectorAll<HTMLElement>("[data-toolbar-fold]")).filter(
+          (tool) => tool.closest('[data-slot="toolbar"]') === el && tool.closest('[data-slot="toolbar-pager"]') === null && !tool.hasAttribute("aria-haspopup") && !tool.hasAttribute("aria-expanded"),
+        )
+        const candidates = [...own].reverse().sort((a, b) => Number(a.dataset["variant"] === "default") - Number(b.dataset["variant"] === "default"))
+        const more = el.querySelector<HTMLElement>(':scope > [data-slot="toolbar-more"]')
+        const gap = parseFloat(getComputedStyle(el).columnGap) || 0
+        let fits = rowWidth(el) <= width + 0.5
+        for (const tool of candidates) {
+          if (fits) break
+          // The menu's button is as wide as a button that shows an icon alone: as wide as it is tall.
+          const reserve = (more ? more.getBoundingClientRect().width : tool.getBoundingClientRect().height) + gap
+          tool.setAttribute("data-folded", "")
+          out.push(tool.dataset["toolbarFold"] ?? "")
+          tidyFolds(el)
+          fits = rowWidth(el) + reserve <= width + 0.5
+        }
+        const order = own.map((tool) => tool.dataset["toolbarFold"] ?? "")
+        out.sort((a, b) => order.indexOf(a) - order.indexOf(b))
+      }
+      setFolded((now) => (now.length === out.length && now.every((id, i) => id === out[i]) ? now : out))
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure)
@@ -182,7 +263,7 @@ function Toolbar({ size, wrap = false, className, children, ...props }: ToolbarP
       observer.disconnect()
       mutations.disconnect()
     }
-  }, [])
+  }, [wrap])
 
   const { onFocusCapture, onKeyDown } = useToolbarRoving(root)
 
@@ -197,10 +278,63 @@ function Toolbar({ size, wrap = false, className, children, ...props }: ToolbarP
       onKeyDown={onKeyDown}
       {...drag}
       {...props}
-      className={cn("group/toolbar @container/toolbar flex min-w-0 flex-1 items-center self-stretch pointer-coarse:gap-x-2", wrap && "flex-wrap gap-y-1 pointer-coarse:gap-y-2", own === "sm" ? "gap-x-0.5" : "gap-x-1", className)}
+      className={cn(
+        "group/toolbar @container/toolbar flex min-w-0 flex-1 items-center self-stretch pointer-coarse:gap-x-2",
+        // Beside the window's buttons nothing of the bar ever lies over them: it is clipped at its sides, with room for
+        // the focus ring of the tools at its ends.
+        "in-data-[window-controls]:overflow-x-clip in-data-[window-controls]:[overflow-clip-margin:--spacing(1)]",
+        wrap && "flex-wrap gap-y-1 pointer-coarse:gap-y-2",
+        own === "sm" ? "gap-x-0.5" : "gap-x-1",
+        className,
+      )}
     >
-      <ToolbarSizeContext.Provider value={own}>{children}</ToolbarSizeContext.Provider>
+      <ToolbarFoldContext.Provider value={register}>
+        <ToolbarSizeContext.Provider value={own}>{children}</ToolbarSizeContext.Provider>
+      </ToolbarFoldContext.Provider>
+      {folded.length > 0 ? <ToolbarMore ids={folded} tools={tools} small={own === "sm"} /> : null}
     </div>
+  )
+}
+
+/** The menu at the end of a bar too narrow for its tools: the buttons folded out of it, each doing what it does there. */
+function ToolbarMore({ ids, tools, small }: { ids: readonly string[]; tools: ReadonlyMap<string, { readonly current: FoldTool }>; small: boolean }) {
+  const words = useWords().toolbar
+  // Read here, after the buttons drew in the same pass: the menu shows them as they are now.
+  const shown = ids.flatMap((id) => {
+    const tool = tools.get(id)
+    return tool ? [{ id, ...tool.current }] : []
+  })
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild hint={words.more}>
+        <button
+          type="button"
+          data-slot="toolbar-more"
+          data-toolbar-item="button"
+          data-toolbar-nav=""
+          aria-label={words.more}
+          tabIndex={-1}
+          className={cn(buttonVariants({ variant: "ghost", size: small ? "icon-xs" : "icon-sm" }), ITEM)}
+        >
+          <Icon name="more" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {/* A switch of the bar is a choice that is on or off here too. */}
+        {shown.map((tool) =>
+          tool.pressed === undefined ? (
+            <DropdownMenuItem key={tool.id} disabled={tool.disabled} onSelect={tool.run}>
+              {tool.icon}
+              {tool.label}
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuCheckboxItem key={tool.id} disabled={tool.disabled} checked={tool.pressed} onCheckedChange={tool.run}>
+              {tool.label}
+            </DropdownMenuCheckboxItem>
+          ),
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -256,6 +390,15 @@ const STACKED = "h-auto min-w-14 flex-col gap-0.5 px-2 py-1 text-2xs font-normal
 function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keepWord = false, layout = "inline", animated, absent = false, disabled, onClick, className, children, type = "button", ref, ...props }: ToolbarButtonProps) {
   const small = React.useContext(ToolbarSizeContext) === "sm"
   const element = React.useRef<HTMLButtonElement | null>(null)
+  // Known to the bar, which may fold it into its menu when it is short of room: there a choice presses this button.
+  const fold = React.useContext(ToolbarFoldContext)
+  const foldId = React.useId()
+  const tool = React.useRef<FoldTool>({ label, icon, pressed, disabled: Boolean(disabled), run: () => element.current?.click() })
+  tool.current = { label, icon, pressed, disabled: Boolean(disabled), run: () => element.current?.click() }
+  React.useLayoutEffect(() => {
+    if (!fold || absent) return
+    return fold(foldId, tool)
+  }, [fold, foldId, absent])
   const attachRef = React.useCallback(
     (node: HTMLButtonElement | null) => {
       element.current = node
@@ -272,7 +415,7 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
   const stacked = layout === "stacked" && !iconOnly
   // Keep the button's full foreground so the shortcut reads on quiet and filled buttons alike.
   const key = shortcut && !iconOnly && !stacked ? <span data-slot="toolbar-button-shortcut" className={cn("text-2xs font-medium", KEY_CAP)}>{shortcut}</span> : null
-  const look = cn(buttonVariants({ variant: variant === "quiet" ? "outline" : variant, size: iconOnly ? (small ? "icon-xs" : "icon-sm") : small ? "xs" : "sm" }), variant === "quiet" && QUIET, ITEM, stacked && STACKED, className)
+  const look = cn(buttonVariants({ variant: variant === "quiet" ? "outline" : variant, size: iconOnly ? (small ? "icon-xs" : "icon-sm") : small ? "xs" : "sm" }), variant === "quiet" && QUIET, ITEM, stacked && STACKED, "data-folded:hidden", className)
   const body = (
     <>
       {icon}
@@ -302,6 +445,7 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
       data-slot="button"
       data-toolbar-item="button"
       data-toolbar-nav=""
+      data-toolbar-fold={fold ? foldId : undefined}
       data-variant={variant}
       data-disabled={disabled ? "" : undefined}
       aria-label={label}
@@ -434,14 +578,21 @@ function ToolbarTab({ value, icon, disabled, className, children }: ToolbarTabPr
       className={cn(TAB, TAB_BOLD, look, className)}
     >
       {icon}
-      {/* As wide when it is the current view as when it is not: the views beside it never move. */}
-      {steadyLabel(children)}
+      {/* As wide when it is the current view as when it is not: the views beside it never move. With an icon, on a
+          bar short of room the word gives way (still the view's name for screen readers). */}
+      {icon && tabs?.layout !== "stacked" ? (
+        <span data-slot="toolbar-tab-word" className="group-data-[tight]/toolbar:sr-only">
+          {steadyLabel(children)}
+        </span>
+      ) : (
+        steadyLabel(children)
+      )}
     </button>
   )
 }
 
 function ToolbarSeparator({ className }: { className?: string | undefined }) {
-  return <div role="separator" aria-orientation="vertical" data-slot="toolbar-separator" className={cn("mx-1 h-4 w-px shrink-0 bg-line", className)} />
+  return <div role="separator" aria-orientation="vertical" data-slot="toolbar-separator" className={cn("mx-1 h-4 w-px shrink-0 bg-line data-folded:hidden", className)} />
 }
 
 export type ToolbarGroupProps = {
@@ -453,7 +604,7 @@ export type ToolbarGroupProps = {
 
 function ToolbarGroup({ className, children, ...props }: ToolbarGroupProps) {
   return (
-    <div role="group" data-slot="toolbar-group" {...props} className={cn("flex shrink-0 items-center gap-0.5 pointer-coarse:gap-2", className)}>
+    <div role="group" data-slot="toolbar-group" {...props} className={cn("flex shrink-0 items-center gap-0.5 pointer-coarse:gap-2 data-folded:hidden", className)}>
       {children}
     </div>
   )
@@ -480,7 +631,7 @@ export type ToolbarBrandProps = {
 
 /**
  * The app, at the start of the bar: the mark and the name. In a `TitleBar` both move the window. Under 256px of
- * toolbar the name goes and the mark stays.
+ * toolbar, and on a bar whose tools do not fit, the name goes and the mark stays.
  */
 function ToolbarBrand({ name, mark, page, className }: ToolbarBrandProps) {
   const drag = React.useContext(TitleBarDragContext)
@@ -494,7 +645,7 @@ function ToolbarBrand({ name, mark, page, className }: ToolbarBrandProps) {
           {mark ?? letter}
         </span>
       ) : null}
-      <span data-slot="toolbar-brand-name" {...drag} className={cn("truncate text-sm font-semibold text-ink", path.length > 0 ? NARROW_GONE : "@max-3xs/toolbar:hidden")}>
+      <span data-slot="toolbar-brand-name" {...drag} className={cn("truncate text-sm font-semibold text-ink", path.length > 0 ? NARROW_GONE : "@max-3xs/toolbar:hidden group-data-[tight]/toolbar:hidden")}>
         {name}
       </span>
       {path.map((place, i) => {
