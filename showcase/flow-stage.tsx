@@ -288,7 +288,7 @@ function StageInner({
             titleBar={
               <TitleBar>
                 <Toolbar aria-label={`${flow.reference} toolbar`}>
-                  <ToolbarBrand name={flow.reference} mark={<Icon name={categoryIcon} className="size-4 text-accent" />} page={screen.title} />
+                  <ToolbarBrand name={flow.reference} mark={<Icon name={categoryIcon} />} page={screen.title} />
                   <ToolbarSpacer />
                   <Badge variant="secondary">{THEME_LABELS[look.theme]}</Badge>
                   {doneCount > 0 ? <Count cue="flow-done" value={doneCount} /> : null}
