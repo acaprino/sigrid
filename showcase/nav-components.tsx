@@ -197,7 +197,7 @@ export function DrawerSample({ animated }: { animated: boolean }) {
                     key={p.id}
                     current={place === p.id}
                     icon={<Icon name={p.icon} />}
-                    end={p.count !== undefined ? <Count value={p.count} label="items" reserve /> : undefined}
+                    end={p.count !== undefined ? <Count value={p.count} label={(n) => (n === 1 ? 'item' : 'items')} reserve /> : undefined}
                     onClick={() => setPlace(p.id)}
                   >
                     {p.label}

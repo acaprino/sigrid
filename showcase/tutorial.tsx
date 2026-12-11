@@ -904,7 +904,7 @@ function MotionStep({
 
                 <Cluster gap="xs" align="center">
                   <Button size="xs" variant="outline" animated={animated} onClick={() => setCount((c) => Math.max(0, c - 1))}>− 1</Button>
-                  <Count value={count} label="items" reserve />
+                  <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />
                   <Button size="xs" variant="outline" animated={animated} onClick={() => setCount((c) => c + 1)}>+ 1</Button>
                 </Cluster>
               </Cluster>
@@ -973,7 +973,7 @@ function InteractionSandbox({
           <Cluster gap="xs" align="center" wrap={false}>
             <Icon name="archive" className="size-3.5 text-ink-mute" />
             <Text variant="caption">Archived</Text>
-            <Count value={archived} cue="tut-archive" label="archived items" reserve />
+            <Count value={archived} cue="tut-archive" label={(n) => (n === 1 ? 'archived item' : 'archived items')} reserve />
           </Cluster>
         </Cluster>
         <Switch checked={soundEnabled} onCheckedChange={onSoundEnabled} animated={animated}>

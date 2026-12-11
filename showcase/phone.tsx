@@ -497,7 +497,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
                       <Sidebar aria-label="Views" open={menu} onOpenChange={setMenu} animated={animated}>
                         <SidebarGroup>
                           {VIEWS.map((v) => (
-                            <NavItem key={v.id} current={view === v.id} onClick={() => go(v.id)} icon={<Icon name={v.icon} />} end={v.id === 'today' ? <Count value={open.length} label="tasks" reserve /> : undefined}>
+                            <NavItem key={v.id} current={view === v.id} onClick={() => go(v.id)} icon={<Icon name={v.icon} />} end={v.id === 'today' ? <Count value={open.length} label={(n) => (n === 1 ? 'task' : 'tasks')} reserve /> : undefined}>
                               {v.label}
                             </NavItem>
                           ))}

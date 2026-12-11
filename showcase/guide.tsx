@@ -74,7 +74,7 @@ function AccentDemo() {
         <div className="grid gap-4 @md:grid-cols-[13rem_minmax(0,1fr)]">
           <NavList aria-label="Sample views">
             {places.map((p) => (
-              <NavItem key={p.id} current={place === p.id} onClick={() => setPlace(p.id)} icon={<Icon name={p.icon} />} end={<Count value={p.count} label="items" reserve />}>
+              <NavItem key={p.id} current={place === p.id} onClick={() => setPlace(p.id)} icon={<Icon name={p.icon} />} end={<Count value={p.count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
                 {p.label}
               </NavItem>
             ))}

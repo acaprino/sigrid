@@ -221,7 +221,7 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
           <Row label="Try a count change">
             <Cluster gap="sm" wrap>
               <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 1))}>Remove one</Button>
-              <Count value={count} label="items" reserve />
+              <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />
               <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 1)}>Add one</Button>
             </Cluster>
           </Row>

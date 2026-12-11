@@ -432,7 +432,7 @@ export function SidebarSample({ animated }: { animated: boolean }) {
   // The page names the place by the label of its row, not by its id.
   const LABELS: Record<string, string> = { all: 'All', notifications: 'Notifications', colors: 'Colors', layout: 'Layout', font: 'Font', account: 'Profile', settings: 'Settings' }
   const row = (id: string, icon: React.ComponentProps<typeof Icon>['name'], label: string, count?: number) => (
-    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label="items" reserve />}>
+    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
       {label}
     </NavItem>
   )
@@ -734,7 +734,7 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
     ['Done', [['Pay the waste tax', 'Mon']]],
   ]
   const row = (id: string, icon: React.ComponentProps<typeof Icon>['name'], label: string, count?: number) => (
-    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label="items" reserve />}>
+    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
       {label}
     </NavItem>
   )
@@ -1282,7 +1282,7 @@ export function Navigation() {
   const list = (tone: 'page' | 'sidebar') => (
     <NavList aria-label={`Sample places, ${tone}`} tone={tone} className="w-60">
       {rows.map((row) => (
-        <NavItem key={row.id} current={place === row.id} onClick={() => setPlace(row.id)} icon={row.icon ? <Icon name={row.icon} /> : null} end={<Count value={row.count} label="items" reserve />}>
+        <NavItem key={row.id} current={place === row.id} onClick={() => setPlace(row.id)} icon={row.icon ? <Icon name={row.icon} /> : null} end={<Count value={row.count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
           {row.label}
         </NavItem>
       ))}
