@@ -32,7 +32,8 @@
 // of views counts as wide as its views, not as the box it scrolls in). With `wrap`, a bar whose icons alone still do
 // not fit goes on to a second row instead of being cut; without it, the buttons that still do not fit fold, from the
 // end and the one solid action last, into a menu at the end of the bar («More actions»), and come back when there is
-// room; so do the views of `ToolbarTabs` other than the current one, which are never cut at the bar's edge. What the
+// room; so do the views of `ToolbarTabs` other than the current one, which are never cut at the bar's edge (a menu
+// that holds only views is «More views»). What the
 // user needs to act (the buttons) and the places of the app never go out of reach. In a `TitleBar` with the window's buttons the
 // bar is clipped at its end, so nothing of it ever lies over those buttons.
 // The tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that
@@ -130,8 +131,11 @@ function tidyFolds(el: HTMLElement) {
   if (kept && !toolSince) kept.setAttribute("data-folded", "")
 }
 
-/** A button or a view of the bar as its menu of folded tools shows it, read at the menu's own render. */
-type FoldTool = { label: React.ReactNode; icon: React.ReactNode; pressed: boolean | undefined; disabled: boolean; run: () => void }
+/**
+ * A button or a view of the bar as its menu of folded tools shows it, read at the menu's own render. `view`: a view of
+ * `ToolbarTabs`, so a menu of views alone is named for them.
+ */
+type FoldTool = { label: React.ReactNode; icon: React.ReactNode; pressed: boolean | undefined; disabled: boolean; view?: boolean; run: () => void }
 
 /** Where the buttons of a bar make themselves known, so the bar can list in its menu those it folds. */
 const ToolbarFoldContext = React.createContext<((id: string, tool: { readonly current: FoldTool }) => () => void) | null>(null)
@@ -313,15 +317,17 @@ function ToolbarMore({ ids, tools, small }: { ids: readonly string[]; tools: Rea
     const tool = tools.get(id)
     return tool ? [{ id, ...tool.current }] : []
   })
+  // Named for what it holds: «More views» when it holds only views, «More actions» when it holds an action.
+  const name = shown.length > 0 && shown.every((tool) => tool.view) ? words.moreViews : words.more
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild hint={words.more}>
+      <DropdownMenuTrigger asChild hint={name}>
         <button
           type="button"
           data-slot="toolbar-more"
           data-toolbar-item="button"
           data-toolbar-nav=""
-          aria-label={words.more}
+          aria-label={name}
           tabIndex={-1}
           className={cn(buttonVariants({ variant: "ghost", size: small ? "icon-xs" : "icon-sm" }), ITEM)}
         >
@@ -564,8 +570,8 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
   const fold = React.useContext(ToolbarFoldContext)
   const folds = fold !== null && tabs?.layout !== "stacked"
   const foldId = React.useId()
-  const tool = React.useRef<FoldTool>({ label: children, icon, pressed: undefined, disabled: Boolean(disabled), run: () => element.current?.click() })
-  tool.current = { label: children, icon, pressed: undefined, disabled: Boolean(disabled), run: () => element.current?.click() }
+  const tool = React.useRef<FoldTool>({ label: children, icon, pressed: undefined, disabled: Boolean(disabled), view: true, run: () => element.current?.click() })
+  tool.current = { label: children, icon, pressed: undefined, disabled: Boolean(disabled), view: true, run: () => element.current?.click() }
   React.useLayoutEffect(() => {
     if (!fold || !folds) return
     return fold(foldId, tool)
