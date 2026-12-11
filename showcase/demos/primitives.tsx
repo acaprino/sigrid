@@ -1037,7 +1037,7 @@ export function Keys() {
         </Row>
         <Row label="in a line">
           <p className="text-sm text-ink-soft">
-            Press <Kbd>N</Kbd> to add an item, <Kbd>Z</Kbd> to undo.
+            Press <Kbd inText>N</Kbd> to add an item, <Kbd inText>Z</Kbd> to undo.
           </p>
         </Row>
       </>}
