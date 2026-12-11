@@ -1780,14 +1780,9 @@
          "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
-         "name": "samples",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Replaces the procedural bank with the app's recorded sounds."
-        },
-        {
          "name": "onPlaybackError",
          "type": "(() => void)",
-         "doc": "Reports a sample that could not be loaded or played after playback was requested."
+         "doc": "Reports an audio context or synthesis failure after playback was requested."
         },
         {
          "name": "enabled",
@@ -1825,7 +1820,7 @@
       },
       {
        "name": "useInteractionSound",
-       "call": "({ enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError, }?: InteractionSoundOptions) => void",
+       "call": "({ enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, onPlaybackError, }?: InteractionSoundOptions) => void",
        "doc": "Subscribes to the active `InteractionBridge` and plays subtle Web Audio feedback for user interactions. Opt-in (`enabled` defaults to `false`), respects `prefers-reduced-motion` and tab visibility, and rate-limits rapid bursts."
       }
      ],
@@ -1850,14 +1845,9 @@
          "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
-         "name": "samples",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Replaces the procedural bank with the app's recorded sounds."
-        },
-        {
          "name": "onPlaybackError",
          "type": "(() => void)",
-         "doc": "Reports a sample that could not be loaded or played after playback was requested."
+         "doc": "Reports an audio context or synthesis failure after playback was requested."
         }
        ]
       }
@@ -1869,7 +1859,6 @@
       "InteractionSoundMap",
       "InteractionSoundOptions",
       "InteractionSoundProps",
-      "InteractionSoundSamples",
       "SOUND_COOLDOWN_MS"
      ]
     },
@@ -20147,11 +20136,6 @@
          "doc": "Sound to preview on enable. Defaults to `toggle`; null keeps the switch silent."
         },
         {
-         "name": "samples",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Recordings to use for the preview."
-        },
-        {
          "name": "respectReducedMotion",
          "type": "boolean",
          "doc": "Silences the preview when the system asks for reduced motion. Default `true`."
@@ -21956,11 +21940,6 @@
          "doc": "The words of these settings, for this one place. Absent: the toolkit's words (`WordsProvider`, `soundSettings`)."
         },
         {
-         "name": "samples",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Recorded sound set, shared with the app's `InteractionSound`."
-        },
-        {
          "name": "pack",
          "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\"",
          "doc": "Ambient sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'corporate'`."
@@ -22051,11 +22030,6 @@
          "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\"…",
          "required": true,
          "doc": "The name of each sound of the built-in library."
-        },
-        {
-         "name": "sampleSounds",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Names for recordings. When absent, the event labels name the recordings."
         }
        ]
       }
@@ -27709,128 +27683,6 @@
      "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "XIOX_ICONS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds",
-   "files": [
-    {
-     "file": "src/sounds.ts",
-     "about": "Lazy loader for Sigrid's recorded per-pack and starter sound sets (`@acaprino/sigrid/sounds`).\nLoads only the requested sound pack chunk on demand so apps pay zero bytes for sound sets they do not use.",
-     "functions": [
-      {
-       "name": "loadSoundPackSamples",
-       "call": "(pack: InteractionSoundPackId) => Promise<InteractionSoundSamples>",
-       "doc": "Dynamically loads the seven recorded WAV cues for a given Sigrid sound pack."
-      },
-      {
-       "name": "loadStarterSoundSamples",
-       "call": "() => Promise<InteractionSoundSamples>",
-       "doc": "Dynamically loads the seven recorded starter WAV cues."
-      },
-      {
-       "name": "useSoundPackSamples",
-       "call": "(pack: InteractionSoundPackId | null) => InteractionSoundSamples | undefined",
-       "doc": "React hook that lazily loads the recorded WAV sample set for an active `InteractionSoundPackId` (or `undefined` when `null`)."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-neotokyo",
-   "files": [
-    {
-     "file": "src/sounds-neotokyo.ts",
-     "about": "Optional recorded interaction sound samples for the Neo-Tokyo ambient (`@acaprino/sigrid/sounds-neotokyo`).",
-     "also": [
-      "NEOTOKYO_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-desk",
-   "files": [
-    {
-     "file": "src/sounds-desk.ts",
-     "about": "Optional recorded interaction sound samples for the Desk ambient (`@acaprino/sigrid/sounds-desk`).",
-     "also": [
-      "DESK_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-corporate",
-   "files": [
-    {
-     "file": "src/sounds-corporate.ts",
-     "about": "Optional recorded interaction sound samples for the Corporate ambient (`@acaprino/sigrid/sounds-corporate`).",
-     "also": [
-      "CORPORATE_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-warm",
-   "files": [
-    {
-     "file": "src/sounds-warm.ts",
-     "about": "Optional recorded interaction sound samples for the Warm ambient (`@acaprino/sigrid/sounds-warm`).",
-     "also": [
-      "WARM_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-focus",
-   "files": [
-    {
-     "file": "src/sounds-focus.ts",
-     "about": "Optional recorded interaction sound samples for the Focus ambient (`@acaprino/sigrid/sounds-focus`).",
-     "also": [
-      "FOCUS_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-editorial",
-   "files": [
-    {
-     "file": "src/sounds-editorial.ts",
-     "about": "Optional recorded interaction sound samples for the Editorial ambient (`@acaprino/sigrid/sounds-editorial`).",
-     "also": [
-      "EDITORIAL_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-kinetic",
-   "files": [
-    {
-     "file": "src/sounds-kinetic.ts",
-     "about": "Optional recorded interaction sound samples for the Kinetic ambient (`@acaprino/sigrid/sounds-kinetic`).",
-     "also": [
-      "KINETIC_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-starter",
-   "files": [
-    {
-     "file": "src/sounds-starter.ts",
-     "about": "Optional recorded starter interaction sound samples (`@acaprino/sigrid/sounds-starter`).",
-     "also": [
-      "STARTER_SOUNDS"
      ]
     }
    ]

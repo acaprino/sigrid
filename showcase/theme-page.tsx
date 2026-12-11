@@ -97,7 +97,6 @@ import { DeskDemo, type DeskPlaceId } from './desk-demo'
 import { DreamdiverDemo, type DreamdiverPlaceId } from './dreamdiver-demo'
 import { THEME_ICON_PACKS } from './hosts'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
-import { useLocalSoundPackSamples } from './local-sound-samples'
 import { formatTintLiteral, lookConfigSnippet, tintsEqual } from './look-state'
 import { NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
 import { Page } from './parts'
@@ -732,8 +731,6 @@ export default function ThemePage({
     [defaultTints, selectedRegion],
   )
 
-  const samples = useLocalSoundPackSamples(effectiveSoundPack)
-
   const stagePick = React.useMemo<StageColorPick>(
     () => ({
       palette: colorMode === 'palette' ? activePalette : undefined,
@@ -1044,7 +1041,6 @@ export default function ThemePage({
                           onClick={() => {
                             playInteractionSound(interactionSoundFor(effectiveSoundPack ?? undefined, cue), {
                               volume: sound.volume ?? DEFAULT_SOUND_VOLUME,
-                              samples: samples ?? undefined,
                               respectReducedMotion: false,
                             })
                           }}
@@ -1261,7 +1257,6 @@ export default function ThemePage({
                         onClick={() => {
                           playInteractionSound(interactionSoundFor(effectiveSoundPack ?? undefined, cue), {
                             volume: sound.volume ?? DEFAULT_SOUND_VOLUME,
-                            samples: samples ?? undefined,
                             respectReducedMotion: false,
                           })
                         }}

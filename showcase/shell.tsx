@@ -60,7 +60,6 @@ import { DemoPager, DemoSiblingSelect, ShowcaseCommands, ShowcaseIndex, useShowc
 import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } from './parts'
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { DemoSound } from './demo-sound'
-import { useLocalSoundSamples } from './local-sound-samples'
 import { SoundSetsSection } from './sound-sets'
 import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
@@ -302,7 +301,6 @@ export function ShowcaseShell({
   const commandPalette = useCommandPalette()
   const [scheme, setScheme] = React.useState<ThemeScheme>(INITIAL_LOOK.scheme)
   const [sound, setSound] = useKeptSound('sigrid.showcase.sound.global')
-  const soundSamples = useLocalSoundSamples()
 
   // Local isolated state for Guided Tour lessons and cross-page Theme stage jumps (never applied to the outer shell).
   const [tutorialLook, setTutorialLook] = React.useState<{
@@ -640,7 +638,6 @@ export function ShowcaseShell({
                 setScheme(next.scheme)
               }}
               onChangeMotion={changeMotion}
-              soundSamples={soundSamples}
             />
           </React.Suspense>
         )
@@ -655,7 +652,6 @@ export function ShowcaseShell({
               harmony={DEFAULT_COLOR_HARMONY}
               scheme={scheme}
               animated={animated}
-              soundSamples={soundSamples}
             />
           </React.Suspense>
         )
@@ -720,7 +716,7 @@ export function ShowcaseShell({
     <IconProvider pack={DREAMDIVER_ICONS}>
       <Go.Provider value={go}>
         <LookSearch.Provider value={lookSearch}>
-          <InteractionSound {...sound} samples={soundSamples} />
+          <InteractionSound {...sound} />
           <ShowcaseCommands
             route={{ view, id }}
             scheme={scheme}

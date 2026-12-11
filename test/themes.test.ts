@@ -72,7 +72,6 @@ test('every theme preset is pure declarative data over the base engine with zero
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))
-    .filter((rel) => rel !== 'src/sounds.ts')
     .filter((rel) => themeBranch.test(readFileSync(join(root, rel), 'utf8')))
   expect(branchOffenders).toEqual([])
 

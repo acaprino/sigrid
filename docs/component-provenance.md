@@ -135,7 +135,7 @@ the time of the discussion were unrecorded.
 |---|---|---|
 | **UI SFX**, by Romain Simon. [Sound Library](https://uisfx.com/#sound-library) · [semantic cue design](https://github.com/romainsimon/uisfx#why-semantic-cues) · [cue taxonomy](https://github.com/romainsimon/uisfx/blob/main/docs/taxonomy.md) · [source catalogue](https://github.com/romainsimon/uisfx/blob/main/packages/uisfx/src/catalog.ts) | Separate what happened in the UI from which sound plays. Sigrid maps bridge events and tones to its own cue IDs, then resolves each cue to a default sound, a replacement or silence. | [`eventToSoundCue`](../src/internal/interaction-sound.ts#L115) · [`InteractionSoundMap`](../src/internal/interaction-sound.ts#L14) · [`useInteractionSound`](../src/internal/interaction-sound.ts#L143) |
 | **Button Sounds**, by Josh W. Comeau. [Sound Playground](https://buttons.joshwcomeau.com/) · [project README](https://github.com/joshwcomeau/button-sounds#button-sounds) | Audition individual tactile sounds on demand. Sigrid's Listen controls preview a selected library sound or the sound assigned to a specific event. | [`SoundSettings` and its `listen` handler](../src/assemblies/sound-settings.tsx#L82) · [`playInteractionSound`](../src/internal/interaction-sound.ts#L130) |
-| **Web Audio API**, [`AudioContext`](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext) · [`createOscillator()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createOscillator) · [`createGain()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createGain) | Browser API used to synthesize procedural sounds and to decode and play recordings at the selected volume. | [`SOUND_RECIPES`](../src/internal/interaction-sound-bank.ts) · [sample playback](../src/internal/interaction-sound-samples.ts) |
+| **Web Audio API**, [`AudioContext`](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext) · [`createOscillator()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createOscillator) · [`createGain()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/createGain) | Browser API used to synthesize all interaction sounds at playback at the selected volume. | [`SOUND_RECIPES`](../src/internal/interaction-sound-bank.ts) · [`interaction-sound.ts`](../src/internal/interaction-sound.ts) |
 | **Web Audio API** [`AnalyserNode`](https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode) · [`decodeAudioData()`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData), **Media Capture** [`getUserMedia()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) and **Web Speech API** [`SpeechRecognition`](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) | Browser APIs used to read the microphone's level, to work out the peaks of a recording and, where the browser has it, to turn speech into text. No package is added. | [`useDictation`](../src/assemblies/use-dictation.ts) · [`loadPeaks`](../src/internal/audio-peaks.ts) |
 
 The 49 procedural sounds are synthesized at playback across seven per-ambient packs (`INTERACTION_SOUND_PACKS`, one
@@ -155,51 +155,18 @@ The toolkit ships zero imported packages, recordings, rendered audio assets or r
 | `editorial` | `editorial-commit` | `editorial-toggle` | `editorial-delete` | `editorial-reject` | `editorial-undo` | `editorial-detent` | `editorial-cue` |
 | `kinetic` | `kinetic-commit` | `kinetic-toggle` | `kinetic-delete` | `kinetic-reject` | `kinetic-undo` | `kinetic-detent` | `kinetic-cue` |
 
-With the procedural bank, passing `pack` on `InteractionSound` and `SoundSettings` selects the ambient's seven defaults
-while still letting any event pick from all 49 sounds or mute with `null`. [`useKeptSound`](../src/assemblies/kept-sound.ts#L71) stores the opt-in state, volume and assignments.
+With the procedural bank, passing `pack` on `InteractionSound` and `SoundSettings` selects the pack's seven defaults
+while still letting any event pick from all 49 synthesized sounds or mute with `null`. [`useKeptSound`](../src/assemblies/kept-sound.ts#L71) stores the opt-in state, volume and assignments.
 The [settings example](../agents/examples/settings.tsx) wires the same preferences to playback and the settings
 panel. The [showcase demo wrapper](../showcase/demo-sound.tsx) gives each component demo its own preferences and
-displays the latest cue it emits. Local per-ambient recordings generated with `scripts/ambient-sounds.py` live under
-the gitignored `sounds/ambients/<ambient>/` folder and are served automatically by the local showcase on loopback
-(`/__sigrid/sounds/ambients/<ambient>/manifest.json`) without entering the npm package.
-
-### Local starter recordings
-
-The local showcase uses seven prepared mono PCM WAVs at 48 kHz under `sounds/starter`. The five source WAVs were
-supplied by the owner on 2026-12-03. Error and Signal use takes from the [2026-12-03 ElevenCreative flow](https://elevenlabs.io/app/flows/aSsMz2pWIBhyXSD3iVtD),
-generated with ElevenLabs Sound Effects v2 (`eleven_text_to_sound_v2`). The samples were adapted by trimming,
-fading and setting peak levels. This is the recorded set shown in the [local showcase](../showcase/local-sound-samples.ts).
-
-| Cue and prepared file | Source in `sounds/` | Processing and peak |
-|---|---|---|
-| `commit.wav` | `conferma.wav` | 486 ms, −6 dBFS |
-| `toggle.wav` | `switch.wav` | 220 ms, −9 dBFS |
-| `delete.wav` | `elimina.wav` | 240 ms, low-pass at 1250 Hz, −9 dBFS |
-| `reject.wav` | `elevenlabs/errore-2.mp3` (`y8GYFRapX4VYHhNpe3x8`) | 335 ms, 180–1750 Hz filtering before pitching down one octave, −8 dBFS |
-| `undo.wav` | `annulla.wav` | Start at 55 ms, keep 430 ms, −8 dBFS |
-| `detent.wav` | `slider.wav` | 110 ms, −12 dBFS |
-| `cue.wav` | `elevenlabs/segnale-3.mp3` (`Dc1NbS5X6NZJngu4t6ON`) | 290 ms, low-pass at 750 Hz, −9 dBFS |
-
-The owner-supplied Undo take keeps its two midrange notes. In every ElevenLabs Undo take, more than 70% of the energy
-was below 150 Hz. [Asset terms and package scope](../THIRD_PARTY.md#local-interaction-sound-recordings).
-
-### Local per-ambient recordings
-
-Alongside the starter set, Sigrid provides seven per-ambient sets (49 mono 48 kHz PCM WAVs under
-`sounds/ambients/<ambient>/`, one per `AmbientId`: `neotokyo`, `desk`, `corporate`, `warm`, `focus`,
-`editorial`, `kinetic`) adapted from the [2026-12-09 ElevenCreative flow](https://elevenlabs.io/app/flows/krHFK1o9DTLxYMMXDnF6),
-generated with ElevenLabs Sound Effects v3 (`eleven_text_to_sound_v3`, 3 takes per cue, 147 takes total). Each cue is
-scored for low-end clarity and mastered with FFmpeg via [`scripts/ambient-sounds.py`](../scripts/ambient-sounds.py) to
-72–290 ms active durations, high-pass filtering (140–200 Hz), per-ambient low-pass shaping (2.6–9.2 kHz), and calibrated
-peak targets (−5.8 to −10.8 dBFS). Optional subpath entries (`@acaprino/sigrid/sounds`, `@acaprino/sigrid/sounds-<ambient>`,
-`@acaprino/sigrid/sounds-starter`) bundle each set on demand as inline WAV data URLs for suite apps (zero bundle cost
-when unused), alongside the seven procedural Web Audio packs in [`interaction-sound-bank.ts`](../src/internal/interaction-sound-bank.ts).
+displays the latest cue it emits. Sigrid ships only its own procedural Web Audio engine — no recorded WAV files or
+external audio sample sets are bundled or played for UI feedback.
 
 ## Showcase flow studies
 
-The [screen library](../showcase/flow-specimens-data.ts) contains 76 original four-screen workflows inspired by the [Stringers brand design studies at c43a644](https://github.com/komako-workshop/stringers/tree/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md). Each study links to its individual specification. Sigrid authors the screen sequence, copy, sample values and HTML reconstruction. The catalogue also includes the three guided studies below.
+The [screen library](../showcase/flow-specimens-data.ts) contains 76 original four-screen mobile and desktop workflows inspired by the [Stringers brand design studies at c43a644](https://github.com/komako-workshop/stringers/tree/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md), rendered exclusively with Sigrid components, five generic themes, OKLCH palettes, motion presets, and interaction sound packs in [flow-stage.tsx](../showcase/flow-stage.tsx). Each study links to its individual specification. Sigrid authors the screen sequence, copy, sample values, and interactive state continuity.
 
-The [UX flow gallery](../showcase/flow-studies.ts) draws on Stringers’ [Things 3](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/things-3/DESIGN.md) and [Pocket Casts](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/pocket-casts/DESIGN.md) studies for task capture and queue-to-player navigation. The [Bookly flow](https://stringers.io/en/flows/bookly/) and [Stringers flow reference](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/skills/stringers/references/flows.md) inform the subscription exit study. Sigrid supplies the implementation, example content and interaction sequence. [Source notice](../THIRD_PARTY.md#stringers-showcase-reference).
+The [UX flow gallery](../showcase/flow-studies.ts) also includes four Stringers flow teardown studies ([Copilot](https://stringers.io/flows/copilot/), [StepsApp](https://stringers.io/flows/stepsapppedometer/), [PDF Expert](https://stringers.io/flows/pdfexpert/), and [Lovable](https://stringers.io/flows/lovable/)) plus three guided studies drawing on Stringers’ [Things 3](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/things-3/DESIGN.md), [Pocket Casts](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/pocket-casts/DESIGN.md), and [Bookly](https://stringers.io/en/flows/bookly/) studies alongside the [Stringers flow reference](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/skills/stringers/references/flows.md). Sigrid supplies the implementation, example content, and interactive flows. [Source notice](../THIRD_PARTY.md#stringers-showcase-reference).
 
 ## Component inspiration recorded in design decisions
 

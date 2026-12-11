@@ -1,7 +1,7 @@
 // Settings: The page where a person chooses how the app moves and sounds: whether it moves at all, a preset, each behaviour and each movement, kept between visits, and the sounds of an action. One place, the same in every app.
 // A whole app in the toolkit's frame, written by hand (showcase/written/settings.tsx) and run in the showcase. It is `src/App.tsx`
 // of a project; where it runs and its window come from `@acaprino/sigrid/tauri`.
-import { InteractionSound, MotionProvider, type InteractionSoundSamples } from '@acaprino/sigrid'
+import { InteractionSound, MotionProvider } from '@acaprino/sigrid'
 import { Column, Icon, Section } from '@acaprino/sigrid/primitives'
 import { AppShell, TitleBar, Toolbar, ToolbarBrand } from '@acaprino/sigrid/layout'
 import { CommandsProvider, MotionChoice, SoundSettings, useKeptMotion, useKeptSound, useMotionCommands } from '@acaprino/sigrid/assemblies'
@@ -18,14 +18,14 @@ function MotionCommands() {
   return null
 }
 
-export function App({ samples }: { samples?: InteractionSoundSamples | undefined }) {
+export function App() {
   const [kept, change] = useKeptMotion(KEPT)
   const [sound, setSound] = useKeptSound('settings-example.sound')
   return (
     <MotionProvider animated={kept.enabled} ease={kept.ease} pace={kept.pace} settings={kept.settings}>
       <CommandsProvider>
         <MotionCommands />
-        <InteractionSound {...sound} samples={samples} />
+        <InteractionSound {...sound} />
         <AppShell
           contentLabel="Settings"
           titleBar={
@@ -38,7 +38,7 @@ export function App({ samples }: { samples?: InteractionSoundSamples | undefined
         >
           <Column gap="lg" pad="lg" width="prose">
             <Section title="Sound" icon={<Icon name="notifications" />}>
-              <SoundSettings value={sound} onChange={setSound} samples={samples} />
+              <SoundSettings value={sound} onChange={setSound} />
             </Section>
             <Section title="Motion" icon={<Icon name="play" />}>
               <MotionChoice value={kept} onChange={change} />

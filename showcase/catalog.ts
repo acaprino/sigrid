@@ -163,7 +163,7 @@ export const BASE_PARTS_CHAPTERS = [
 export const BASE_ENGINES_CHAPTERS = [
   { id: 'foundations', label: 'Color & Palettes', icon: 'colors', description: 'OKLCH palette generator, colour harmonies, curated palettes, semantic tokens, and hue scales.' },
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
-  { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural and recorded 48 kHz WAV interaction sound packs, cue by cue.' },
+  { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural Web Audio interaction sound packs, cue by cue.' },
   { id: 'typography', label: 'Typography', icon: 'font', description: '7-step UI type scale, 12 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
   { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
@@ -527,7 +527,7 @@ const GROUPS = {
   ],
   sound: [
     { label: 'Sound engine', icon: 'volume', items: [
-      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 interaction sound packs across Sigrid themes, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets theme neotokyo margin desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 procedural Web Audio interaction sound packs across Sigrid themes, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets theme neotokyo margin desk corporate warm focus editorial kinetic web audio procedural cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
     ] },
   ],
   typography: [

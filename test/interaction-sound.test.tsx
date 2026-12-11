@@ -1,9 +1,8 @@
-// Interaction sound: cue mapping, burst rate-limiting, audio-context ownership and state, recorded samples, the kept
-// preferences and the settings previews.
-import { act, render, renderHook, screen } from '@testing-library/react'
+// Interaction sound: cue mapping, burst rate-limiting, audio-context ownership and state, procedural synthesis across
+// all 7 packs, the kept preferences and the settings previews.
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { INTERACTION_SOUNDS, INTERACTION_SOUND_CUES, INTERACTION_SOUND_PACKS, INTERACTION_SOUND_PACK_IDS, THEME_PRESET_IDS, createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, playInteractionSound, themePresetById, themeSounds, type InteractionSoundSamples } from '../src'
-import { loadSoundPackSamples, loadStarterSoundSamples } from '../src/sounds'
+import { INTERACTION_SOUNDS, INTERACTION_SOUND_CUES, INTERACTION_SOUND_PACKS, INTERACTION_SOUND_PACK_IDS, THEME_PRESET_IDS, createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, playInteractionSound, themePresetById, themeSounds } from '../src'
 import { DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, useKeptSound } from '../src/assemblies'
 
 function param() {
@@ -66,17 +65,6 @@ class FullAudioContext extends FakeContext {
 function fakeContext() {
   const context = new FakeContext()
   return { context, factory: () => context as unknown as AudioContext }
-}
-
-let sampleSet = 0
-function sampleUrls(): InteractionSoundSamples {
-  sampleSet += 1
-  const url = (cue: string) => `/sounds/${sampleSet}/${cue}.wav`
-  return { commit: url('commit'), toggle: url('toggle'), delete: url('delete'), reject: url('reject'), undo: url('undo'), detent: url('detent'), cue: url('cue') }
-}
-
-function audioResponse() {
-  return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }
 }
 
 const settle = () => act(async () => {
@@ -158,45 +146,6 @@ describe('InteractionSound', () => {
     expect(context.close).not.toHaveBeenCalled()
     expect(context.state).toBe('running')
   })
-
-  test('fetches an enabled sample set ahead of the first sound, without creating a context', async () => {
-    const fetchMock = vi.fn(async (_url: string) => audioResponse())
-    vi.stubGlobal('fetch', fetchMock)
-    const factory = vi.fn(() => null)
-    const samples = sampleUrls()
-    mount({ enabled: true, samples, createContext: factory })
-    await settle()
-    expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual(Object.values(samples).sort())
-    expect(factory).not.toHaveBeenCalled()
-  })
-
-  test('plays a sample that finishes loading after the app re-rendered with an equal sample map', async () => {
-    let respond!: (response: ReturnType<typeof audioResponse>) => void
-    vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { respond = resolve })))
-    const { context, factory } = fakeContext()
-    const samples = sampleUrls()
-    const { bridge, rerender } = mount({ enabled: true, samples: { commit: samples.commit } as InteractionSoundSamples, createContext: factory })
-    bridge.emit({ kind: 'commit', source: 'pointer', tone: 'commit' })
-    rerender({ enabled: true, samples: { commit: samples.commit } as InteractionSoundSamples, createContext: factory })
-    respond(audioResponse())
-    await settle()
-    expect(context.sources).toBe(1)
-  })
-
-  test('drops a sample that loads too late to read as feedback', async () => {
-    let respond!: (response: ReturnType<typeof audioResponse>) => void
-    vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { respond = resolve })))
-    const { context, factory } = fakeContext()
-    const samples = sampleUrls()
-    const now = vi.spyOn(Date, 'now').mockReturnValue(10_000)
-    const { bridge } = mount({ enabled: true, samples: { commit: samples.commit } as InteractionSoundSamples, createContext: factory })
-    bridge.emit({ kind: 'commit', source: 'pointer', tone: 'commit' })
-    now.mockReturnValue(12_000)
-    respond(audioResponse())
-    await settle()
-    expect(context.decodeAudioData).toHaveBeenCalledTimes(1)
-    expect(context.sources).toBe(0)
-  })
 })
 
 describe('playInteractionSound', () => {
@@ -264,19 +213,31 @@ describe('playInteractionSound', () => {
     expect(onError).toHaveBeenCalledTimes(2)
   })
 
-  test('does not play procedural sound if InteractionSound is disabled while AudioContext resumes', async () => {
+  test('does not play procedural sound if InteractionSound is disabled or switches pack while AudioContext resumes', async () => {
     const { context, factory } = fakeContext()
     context.state = 'suspended'
     let resumed!: () => void
     context.resume.mockImplementation(() => new Promise<void>((resolve) => { resumed = resolve }))
     const bridge = createInteractionBridge()
-    const view = render(<InteractionProvider bridge={bridge}><InteractionSound enabled createContext={factory} /></InteractionProvider>)
+    const view = render(<InteractionProvider bridge={bridge}><InteractionSound enabled pack="desk" createContext={factory} /></InteractionProvider>)
     bridge.emit({ kind: 'commit', source: 'pointer', tone: 'commit' })
-    view.rerender(<InteractionProvider bridge={bridge}><InteractionSound enabled={false} createContext={factory} /></InteractionProvider>)
+    view.rerender(<InteractionProvider bridge={bridge}><InteractionSound enabled={false} pack="desk" createContext={factory} /></InteractionProvider>)
     context.state = 'running'
     resumed()
     await settle()
     expect(context.oscillators).toBe(0)
+
+    const switched = fakeContext()
+    switched.context.state = 'suspended'
+    let resumedSwitched!: () => void
+    switched.context.resume.mockImplementation(() => new Promise<void>((resolve) => { resumedSwitched = resolve }))
+    const switchView = render(<InteractionProvider bridge={bridge}><InteractionSound enabled pack="desk" createContext={switched.factory} /></InteractionProvider>)
+    bridge.emit({ kind: 'commit', source: 'pointer', tone: 'commit', ts: 5000 })
+    switchView.rerender(<InteractionProvider bridge={bridge}><InteractionSound enabled pack="warm" createContext={switched.factory} /></InteractionProvider>)
+    switched.context.state = 'running'
+    resumedSwitched()
+    await settle()
+    expect(switched.context.oscillators).toBe(0)
   })
 
   test('sounds requested on a blocked context do not pile up for its later resume', async () => {
@@ -299,70 +260,6 @@ describe('playInteractionSound', () => {
     context.state = 'closed'
     expect(playInteractionSound('commit', { createContext: factory })).toBe(false)
     expect(context.oscillators).toBe(0)
-  })
-
-  test('reports a sample that fails to load and does not request it again right away', async () => {
-    const fetchMock = vi.fn(async () => ({ ok: false, arrayBuffer: async () => new ArrayBuffer(0) }))
-    vi.stubGlobal('fetch', fetchMock)
-    const { factory } = fakeContext()
-    const samples = sampleUrls()
-    const failed = vi.fn()
-    expect(playInteractionSound('commit', { samples, createContext: factory, onPlaybackError: failed })).toBe(true)
-    await settle()
-    expect(failed).toHaveBeenCalledTimes(1)
-    expect(playInteractionSound('commit', { samples, createContext: factory, onPlaybackError: failed })).toBe(false)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-  })
-
-  test('decodes a loaded sample once per context and replays it from the cache', async () => {
-    const fetchMock = vi.fn(async () => audioResponse())
-    vi.stubGlobal('fetch', fetchMock)
-    const { context, factory } = fakeContext()
-    const samples = sampleUrls()
-    playInteractionSound('felt-rise', { samples, createContext: factory })
-    await settle()
-    playInteractionSound('commit', { samples, createContext: factory })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock).toHaveBeenCalledWith(samples.commit)
-    expect(context.decodeAudioData).toHaveBeenCalledTimes(1)
-    expect(context.sources).toBe(2)
-
-    // Bundled data:audio/wav;base64,… URLs decode directly without calling fetch() (works under strict Tauri CSP).
-    const dataUrl = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='
-    const dataSamples = Object.fromEntries(INTERACTION_SOUND_CUES.map((cue) => [cue, dataUrl])) as InteractionSoundSamples
-    playInteractionSound('commit', { samples: dataSamples, createContext: factory })
-    await settle()
-    playInteractionSound('commit', { samples: dataSamples, createContext: factory })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(context.decodeAudioData).toHaveBeenCalledTimes(2)
-    expect(context.sources).toBe(4)
-
-    // Missing cue URL in a partial samples map returns false safely instead of throwing.
-    expect(playInteractionSound('toggle', { samples: { commit: dataUrl } as InteractionSoundSamples, createContext: factory })).toBe(false)
-
-    // Malformed base64 data URL reports onPlaybackError instead of throwing synchronously or poisoning cache.
-    const badDataError = vi.fn()
-    const badDataSamples = { commit: 'data:audio/wav;base64,a' } as InteractionSoundSamples
-    expect(playInteractionSound('commit', { samples: badDataSamples, createContext: factory, onPlaybackError: badDataError })).toBe(true)
-    await settle()
-    expect(badDataError).toHaveBeenCalledTimes(1)
-
-    // A suspended context triggers resume() synchronously inside playSoundSample so mobile Safari keeps user activation.
-    const suspended = fakeContext()
-    suspended.context.state = 'suspended'
-    expect(playInteractionSound('commit', { samples: dataSamples, createContext: suspended.factory })).toBe(true)
-    expect(suspended.context.resume).toHaveBeenCalledTimes(1)
-    await settle()
-    expect(suspended.context.sources).toBe(1)
-
-    // Optional sound pack entries resolve all 7 cues for every pack and the starter set, and reject unknown ids.
-    const starter = await loadStarterSoundSamples()
-    for (const cue of INTERACTION_SOUND_CUES) expect(typeof starter[cue]).toBe('string')
-    for (const packId of INTERACTION_SOUND_PACK_IDS) {
-      const pack = await loadSoundPackSamples(packId)
-      for (const cue of INTERACTION_SOUND_CUES) expect(typeof pack[cue]).toBe('string')
-    }
-    await expect(loadSoundPackSamples('unknown' as (typeof INTERACTION_SOUND_PACK_IDS)[number])).rejects.toThrow(/Unknown Sigrid sound pack/)
   })
 })
 
@@ -420,5 +317,14 @@ describe('SoundSettings', () => {
     expect(screen.getByRole('combobox', { name: DEFAULT_SOUND_SETTINGS_TEXT.library }).textContent).toContain(DEFAULT_SOUND_SETTINGS_TEXT.sounds['desk-commit'])
     view.rerender(<SoundSettings value={value} onChange={() => {}} pack="warm" respectReducedMotion={false} />)
     expect(screen.getByRole('combobox', { name: DEFAULT_SOUND_SETTINGS_TEXT.library }).textContent).toContain(DEFAULT_SOUND_SETTINGS_TEXT.sounds['warm-commit'])
+  })
+
+  test('auditions procedural Web Audio directly when clicking Play in SoundSettings', () => {
+    const context = new FakeContext()
+    vi.stubGlobal('AudioContext', function MockAudioContext() { return context })
+    render(<SoundSettings value={value} onChange={() => {}} pack="warm" respectReducedMotion={false} />)
+    fireEvent.click(listen())
+    expect(context.oscillators).toBeGreaterThan(0)
+    expect(screen.queryByRole('status')).toBeNull()
   })
 })

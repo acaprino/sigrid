@@ -40,8 +40,8 @@ prints how each is called and the entry it is imported from. Do not guess an arg
 - **Sensory profile (`PROFILES`: `calm`, `balanced`, `vivid`).** Coordinate colour `tone`, motion (`applyKeptMotion`,
   `useKeptMotion` into `MotionProvider`, `MotionChoice` in settings — no custom or looping animations), and sound
   (`useKeptSound` into `<InteractionSound {...sound} pack={THEME.soundPack} />`, `<SoundSettings pack={THEME.soundPack} />`
-  in settings — sounds answer commands/controls, never played by hand). Optional recorded WAV sets load via
-  `@acaprino/sigrid/sounds-<pack>` or `useSoundPackSamples(THEME.soundPack)` from `@acaprino/sigrid/sounds`.
+  in settings — sounds answer commands/controls, never played by hand; all seven packs are synthesized in Web Audio with
+  zero audio files).
 - **Words & locale.** `<WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>` and
   `document.documentElement.lang = language`.
 

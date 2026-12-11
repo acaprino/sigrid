@@ -277,3 +277,25 @@ test.describe('phone flagship & R14 stability', () => {
     await expect(heights).toHaveAttribute('data-heights', /^\d+( \d+)+$/)
   })
 })
+
+test('sound sets page auditions procedural Web Audio packs with zero recorded WAV sources or fetches', async ({ page }) => {
+  const pageErrors: string[] = []
+  const audioRequests: string[] = []
+  page.on('pageerror', (err) => pageErrors.push(err.message))
+  page.on('request', (req) => {
+    if (/\.wav\b|\/__sigrid\/sounds/i.test(req.url())) audioRequests.push(req.url())
+  })
+
+  await page.goto('/?view=sound')
+  await expect(page.getByRole('heading', { name: 'Sound sets' })).toBeVisible()
+  await expect(page.getByText('Web Audio', { exact: true })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Sound source' })).toHaveCount(0)
+  await expect(page.getByText(/Recorded|48 kHz WAV|Starter recordings/i)).toHaveCount(0)
+
+  await page.getByRole('combobox', { name: 'Sound set' }).click()
+  await page.getByRole('option', { name: 'Warm' }).click()
+  await page.locator('button[data-sound-cue="commit"]').click()
+
+  expect(audioRequests).toEqual([])
+  expect(pageErrors).toEqual([])
+})

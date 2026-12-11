@@ -15,7 +15,7 @@ import { SettingRow } from '../components/setting-row'
 import { FLUENT_BY_KIND, MOTION_EASES, MOTION_EASE_NAMES, MOTION_PACE, presetEase, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
 import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, effectPlays, movementMs, movementPlays, movementsOf, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
 import type { KeptMotion } from './motion-commands'
-import { playInteractionSound, type InteractionSoundSamples } from '../internal/interaction-sound'
+import { playInteractionSound } from '../internal/interaction-sound'
 import type { InteractionSoundName } from '../internal/interaction-sound-bank'
 import type { ThemeDef } from '../theme-catalog'
 import { TONE_PRESETS, presetTone, tonePresetOf, type ThemeScheme, type ThemeTone, type TonePreset } from '../theme-engine'
@@ -415,7 +415,6 @@ export function SoundChoice({
   preview = true,
   volume,
   previewSound = 'toggle',
-  samples,
   respectReducedMotion,
 }: {
   enabled: boolean
@@ -427,8 +426,6 @@ export function SoundChoice({
   volume?: number | undefined
   /** Sound to preview on enable. Defaults to `toggle`; null keeps the switch silent. */
   previewSound?: InteractionSoundName | null | undefined
-  /** Recordings to use for the preview. */
-  samples?: InteractionSoundSamples | undefined
   /** Silences the preview when the system asks for reduced motion. Default `true`. */
   respectReducedMotion?: boolean | undefined
 }) {
@@ -444,7 +441,7 @@ export function SoundChoice({
           onCheckedChange={(next) => {
             onEnabled(next)
             if (next && preview && previewSound !== null) {
-              playInteractionSound(previewSound, { volume, samples, respectReducedMotion })
+              playInteractionSound(previewSound, { volume, respectReducedMotion })
             }
           }}
         />

@@ -34,7 +34,6 @@ import {
   type DensityId,
   type FontId,
   type IconPack,
-  type InteractionSoundSamples,
   type MotionEase,
   type MotionPresetName,
   type MotionSettings,
@@ -114,7 +113,6 @@ export type TutorialViewProps = {
     scheme: ThemeScheme
   }) => void
   onChangeMotion: (next: Partial<KeptMotion>) => void
-  soundSamples?: InteractionSoundSamples
 }
 
 const STEPS: readonly StepMeta[] = TUTORIAL_CHAPTERS.map((lesson) => ({
@@ -1021,10 +1019,8 @@ function InteractionSandbox({
 
 function InteractionStep({
   animated,
-  soundSamples,
 }: {
   animated: boolean
-  soundSamples?: InteractionSoundSamples
 }) {
   const [bridge] = React.useState(createInteractionBridge)
   const [soundEnabled, setSoundEnabled] = React.useState(false)
@@ -1040,7 +1036,7 @@ function InteractionStep({
     <Column gap="lg">
       <InteractionProvider bridge={bridge}>
         <CommandsProvider palette={false} keysIn="[data-tutorial-interaction]">
-          <InteractionSound enabled={soundEnabled} volume={0.45} samples={soundSamples} />
+          <InteractionSound enabled={soundEnabled} volume={0.45} />
           <div data-tutorial-interaction="">
             <InteractionSandbox soundEnabled={soundEnabled} onSoundEnabled={setSoundEnabled} animated={animated} />
           </div>
@@ -1177,7 +1173,6 @@ export default function TutorialView({
   motionSettings,
   onApplyColorTheme,
   onChangeMotion,
-  soundSamples,
 }: TutorialViewProps) {
   const go = React.useContext(Go)
   const [initialFallbackId] = React.useState<TutorialLessonId>(() => {
@@ -1243,7 +1238,7 @@ export default function TutorialView({
       )
       break
     case 'tutorial-interaction':
-      body = <InteractionStep animated={animated} soundSamples={soundSamples} />
+      body = <InteractionStep animated={animated} />
       break
     case 'tutorial-layout':
       body = <LayoutStep animated={animated} />

@@ -3,7 +3,6 @@ import './showcase.css'
 import { useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { applyTheme, InteractionSound, MotionProvider, namedTheme, type ThemeScheme } from '../src'
-import { useLocalSoundSamples } from './local-sound-samples'
 import { CommandsProvider, useKeptSound } from '../src/assemblies'
 import { AppShell } from '../src/layout'
 import {
@@ -116,7 +115,6 @@ function StudyPage() {
   const [scheme, setScheme] = useState<ThemeScheme>(() => query.get('scheme') === 'light' ? 'light' : 'dark')
   const [percent, setPercent] = useState(START)
   const [sound, setSound] = useKeptSound('sigrid.showcase.progress-study.sound')
-  const samples = useLocalSoundSamples()
   const complete = percent === 100
 
   useLayoutEffect(() => {
@@ -169,7 +167,7 @@ function StudyPage() {
               </TabsContent>
             ))}
           </Tabs>
-          <InteractionSound {...sound} samples={samples} />
+          <InteractionSound {...sound} />
         </Column>
       </div>
     </AppShell>

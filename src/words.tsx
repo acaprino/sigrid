@@ -1323,8 +1323,6 @@ export interface Words {
     readonly events: Readonly<Record<InteractionSoundCue, string>>
     /** The name of each sound of the built-in library. */
     readonly sounds: Readonly<Record<InteractionSoundName, string>>
-    /** Names for recordings. When absent, the event labels name the recordings. */
-    readonly sampleSounds?: Readonly<Record<InteractionSoundCue, string>> | undefined
   }
   /** What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins. */
   readonly motionChoice: {
@@ -2317,15 +2315,6 @@ export const DEFAULT_WORDS: Words = {
       undo: 'Action undone',
       detent: 'Step or gesture threshold',
       cue: 'Feedback signal',
-    },
-    sampleSounds: {
-      commit: 'Confirm',
-      toggle: 'Switch',
-      delete: 'Delete',
-      reject: 'Error',
-      undo: 'Undo',
-      detent: 'Step',
-      cue: 'Signal',
     },
     sounds: {
       commit: 'Precision · Confirm',

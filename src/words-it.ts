@@ -1048,15 +1048,6 @@ export const ITALIAN_WORDS: Words = {
       detent: 'Soglia di un passo o di un gesto',
       cue: 'Segnale di riscontro',
     },
-    sampleSounds: {
-      commit: 'Conferma',
-      toggle: 'Interruttore',
-      delete: 'Eliminazione',
-      reject: 'Errore',
-      undo: 'Annullamento',
-      detent: 'Passo',
-      cue: 'Segnale',
-    },
     sounds: {
       commit: 'Precisione · Conferma',
       toggle: 'Precisione · Scatto',

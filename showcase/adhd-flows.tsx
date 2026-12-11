@@ -18,7 +18,6 @@ import {
   useInteraction,
   type ColorHarmony,
   type InteractionSoundMap,
-  type InteractionSoundSamples,
   type MotionSettings,
   type ThemeScheme,
 } from '../src/index'
@@ -77,7 +76,6 @@ export type AdhdFlowsViewProps = {
   harmony: ColorHarmony
   scheme: ThemeScheme
   animated: boolean
-  soundSamples?: InteractionSoundSamples
 }
 
 /* ———— Shared mockup frame & takeaway strip ———— */
@@ -966,11 +964,9 @@ const SENSORY_TASKS = [
 function SensoryChecklistInner({
   profile,
   onProfileChange,
-  soundSamples,
 }: {
   profile: SensoryProfile
   onProfileChange: (next: SensoryProfile) => void
-  soundSamples?: InteractionSoundSamples
 }) {
   const cfg = PROFILE_CONFIG[profile]
   const bridge = useInteraction()
@@ -997,7 +993,7 @@ function SensoryChecklistInner({
     setRemaining((prev) => prev.filter((item) => item.id !== task.id))
     setDoneCount((c) => c + 1)
     if (cfg.soundEnabled) {
-      playInteractionSound(cfg.completeSound, { volume: cfg.volume, respectReducedMotion: false, samples: soundSamples })
+      playInteractionSound(cfg.completeSound, { volume: cfg.volume, respectReducedMotion: false })
     }
     bridge.emit({
       kind: 'commit',
@@ -1024,7 +1020,7 @@ function SensoryChecklistInner({
     setRemaining([])
     setDoneCount((c) => c + count)
     if (cfg.soundEnabled) {
-      playInteractionSound(cfg.completeSound, { volume: cfg.volume, respectReducedMotion: false, samples: soundSamples })
+      playInteractionSound(cfg.completeSound, { volume: cfg.volume, respectReducedMotion: false })
     }
     bridge.emit({
       kind: 'commit',
@@ -1047,7 +1043,7 @@ function SensoryChecklistInner({
   const saveRoutineNote = () => {
     setSaveState('saved')
     if (cfg.soundEnabled) {
-      playInteractionSound(cfg.saveSound, { volume: cfg.volume * 0.85, respectReducedMotion: false, samples: soundSamples })
+      playInteractionSound(cfg.saveSound, { volume: cfg.volume * 0.85, respectReducedMotion: false })
     }
     setLastFeedback(`Ordinary save → ${cfg.soundEnabled ? `quiet ${cfg.saveSound} tap` : 'silent'} (distinct from task completion)`)
   }
@@ -1206,12 +1202,10 @@ function SensoryProfileMockup({
   color,
   harmony,
   scheme,
-  soundSamples,
 }: {
   color: string
   harmony: ColorHarmony
   scheme: ThemeScheme
-  soundSamples?: InteractionSoundSamples
 }) {
   const [profile, setProfile] = React.useState<SensoryProfile>('balanced')
   const [bridge] = React.useState(createInteractionBridge)
@@ -1244,12 +1238,10 @@ function SensoryProfileMockup({
               sounds={cfg.sounds}
               kinds={['undo']}
               respectReducedMotion={false}
-              samples={soundSamples}
             />
             <SensoryChecklistInner
               profile={profile}
               onProfileChange={setProfile}
-              soundSamples={soundSamples}
             />
           </CommandsProvider>
         </InteractionProvider>
@@ -2137,7 +2129,6 @@ export default function AdhdFlowsView({
   harmony,
   scheme,
   animated,
-  soundSamples,
 }: AdhdFlowsViewProps) {
   const go = React.useContext(Go)
   const [selectedId, setSelectedId] = React.useState<AdhdFlowId>(() => findAdhdFlow(activeId)?.id ?? ADHD_FLOWS[0]!.id)
@@ -2182,7 +2173,6 @@ export default function AdhdFlowsView({
           color={color}
           harmony={harmony}
           scheme={scheme}
-          soundSamples={soundSamples}
         />
       )
       takeaway = 'One Quiet / Balanced / Tactile profile coordinates colour tone, motion, and audio; rapid completions coalesce into one calm cue and Undo.'

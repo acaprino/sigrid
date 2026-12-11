@@ -715,19 +715,6 @@ SOFTWARE.
 `npm run design:check`). It comes with the package since `sigrid-check` runs it in an app. Its licence and the
 notices of what it bundles are in that folder: `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
-## Local interaction sound recordings
-
-The starter recordings for Error and Signal are adapted from outputs of ElevenLabs Sound Effects v2
-(`eleven_text_to_sound_v2`, generated on 2026-12-03), and the seven local sound-pack sets under `sounds/ambients/` are
-adapted from outputs of ElevenLabs Sound Effects v3 (`eleven_text_to_sound_v3`, generated on 2026-12-09). The
-[sound effects exhibit of the ElevenCreative Terms](https://elevenlabs.io/creative-terms)
-covers production use and limits making outputs available as standalone samples or a sound library. The prepared starter and per-pack WAV sets live under `sounds/starter/` and `sounds/ambients/` and are exposed to
-apps of the suite through optional subpath entries (`@acaprino/sigrid/sounds`, `@acaprino/sigrid/sounds-<pack>`,
-`@acaprino/sigrid/sounds-starter`, and `@acaprino/sigrid/sounds/*`) for internal production use inside the owner's apps
-(`"private": true`), never for redistribution as a standalone sample library; the core entry ships only the seven
-procedural Web Audio banks and player code.
-The [source and adaptation record](docs/component-provenance.md#local-starter-recordings) identifies each sound.
-
 ## Showcase photographs
 
 The example app Farther ([`showcase/written/farther.tsx`](showcase/written/farther.tsx)) shows five photographs from
