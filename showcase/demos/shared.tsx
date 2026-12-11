@@ -14,7 +14,9 @@ export const STATES: State[] = ['default', 'hover', 'active', 'focus', 'disabled
 
 /**
  * Puts `data-force` (and any other attribute) on the element it wraps, or on the descendants that match `selector`:
- * for parts the showcase cannot pass props to (the button of a select, an item inside an open menu).
+ * for parts the showcase cannot pass props to (the button of a select, an item inside an open menu, the box of a
+ * checkbox). Forced focus also sets `data-focus-visible`, which the parts built on Ark (a checkbox, a radio) draw
+ * their ring from in place of `:focus-visible`.
  */
 export function Forced({ state, attrs, selector, children }: { state?: string | undefined; attrs?: Record<string, string> | undefined; selector?: string | undefined; children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -24,6 +26,7 @@ export function Forced({ state, attrs, selector, children }: { state?: string | 
     const targets = selector ? Array.from(root.querySelectorAll<HTMLElement>(selector)) : root.firstElementChild ? [root.firstElementChild as HTMLElement] : []
     for (const t of targets) {
       if (state && state !== 'default') t.setAttribute('data-force', state)
+      if (state?.split(' ').includes('focus')) t.setAttribute('data-focus-visible', '')
       for (const [k, v] of Object.entries(attrs ?? {})) t.setAttribute(k, v)
     }
   })

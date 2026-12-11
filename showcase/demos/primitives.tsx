@@ -602,7 +602,10 @@ export function Checkboxes({ animated }: { animated: boolean }) {
         <Row key={String(value)} label={value === 'indeterminate' ? 'indeterminate' : value ? 'checked' : 'unchecked'}>
           {states.map((state) => (
             <Cell key={state} label={state}>
-              <Checkbox aria-label={`Sample ${state}`} defaultChecked={value} animated={animated} data-sample={`checkbox-${String(value)}-${state}`} {...stateProps(state)} />
+              {/* The box draws the states, not the hidden input that takes the props: the forced state goes on the box. */}
+              <Forced state={state === 'hover' || state === 'focus' ? state : undefined} selector='[data-slot="checkbox-control"]'>
+                <Checkbox aria-label={`Sample ${state}`} defaultChecked={value} animated={animated} data-sample={`checkbox-${String(value)}-${state}`} {...(state === 'disabled' || state === 'invalid' ? stateProps(state) : {})} />
+              </Forced>
             </Cell>
           ))}
         </Row>
