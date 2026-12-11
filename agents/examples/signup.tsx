@@ -101,7 +101,7 @@ export function App() {
   const plan = PLANS[draftPlan]
   const workspace = savedWorkspace ?? EXISTING_WORKSPACE
   const steps: readonly WizardStep[] = [
-    { id: 'name', label: 'Workspace', title: 'Name your workspace', description: 'This name appears at the top of your projects.', canContinue: name !== '', blockedReason: 'Enter a workspace name.' },
+    { id: 'name', label: 'Workspace', title: 'Name your workspace', description: 'This name appears at the top of your projects.', canContinue: name !== '' },
     { id: 'plan', label: 'Plan', title: 'Choose a plan', description: 'Both plans are available to try in this demo.' },
     { id: 'review', label: 'Review', title: 'Review your workspace', description: 'Check the details before you create it.' },
   ]
@@ -111,7 +111,8 @@ export function App() {
     content = (
       <Column gap="lg" pad="xl" align="center">
         <Card pad="lg">
-          <Heading ref={stepHeading} tabIndex={-1} size="label" level={1}>{APP_NAME} demo</Heading>
+          {/* A kicker over the form, not a heading: the form's own title is the screen's one h1. */}
+          <Text variant="kicker">{APP_NAME} demo</Text>
           {accountDeleted ? <Note tone="success" title="Demo workspace deleted" /> : null}
           <WordsProvider words={DEMO_WORDS}>
             <AuthForm
@@ -157,7 +158,7 @@ export function App() {
           {(current) => {
             if (current.id === 'name') {
               return (
-                <FormField label="Workspace name" required>
+                <FormField label="Workspace name" required help="Needed to go on. You can change it later.">
                   <Input value={draftName} placeholder="e.g. Cedar Workshop" maxLength={48} onChange={(event) => setDraftName(event.target.value)} />
                 </FormField>
               )
@@ -184,8 +185,9 @@ export function App() {
             )
           }}
         </Wizard>
+        {/* The wizard's own «Back» is the one way back through the steps; this leaves the path for the account form. */}
         <Cluster>
-          <Button variant="ghost" onAction={() => returnToAccount('signUp')}>Back to account</Button>
+          <Button variant="ghost" onAction={() => returnToAccount('signUp')}>Use another account</Button>
         </Cluster>
       </Column>
     )
