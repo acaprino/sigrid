@@ -76,14 +76,17 @@ export function Typography() {
           <Column gap="sm">
             <Column gap="xs" align="start">
               <Text variant="strong">Interface font</Text>
-              <ToggleGroup aria-label="Preview font" value={quickValue} onValueChange={(v) => v && setFont(v as FontId)} data-typography-font-choice="">
-                {QUICK_FONTS.map((id) => (
-                  <ToggleGroupItem key={id} value={id}>
-                    <span style={{ fontFamily: fontById(id).stack }}>{fontById(id).label}</span>
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <div className="w-64">
+              {/* On a narrow frame the Select below is the one choice: the quick row would leave the card. */}
+              <div className="hidden max-w-full @xl/showcase:block">
+                <ToggleGroup aria-label="Preview font" value={quickValue} onValueChange={(v) => v && setFont(v as FontId)} data-typography-font-choice="" className="flex-wrap">
+                  {QUICK_FONTS.map((id) => (
+                    <ToggleGroupItem key={id} value={id}>
+                      <span style={{ fontFamily: fontById(id).stack }}>{fontById(id).label}</span>
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+              </div>
+              <div className="w-64 max-w-full">
                 <Select<FontSelectOption>
                   aria-label="All bundled fonts"
                   value={font}

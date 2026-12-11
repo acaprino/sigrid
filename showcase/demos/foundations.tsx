@@ -417,7 +417,7 @@ export function MotionFeelSection({ animated, ease, onEase, pace, onPace }: { an
   return (
     <Section id="motion-feel" title="The feel: curve and pace" note="How the toolkit moves is the app's choice, once for the whole page: the curve of every movement (Fluent's own at first, one for each kind of movement, or one of the four of CSS) and the pace, a multiple of the toolkit's times (100 to 400ms). Which movements play, and the preset, are chosen in Look, under Motion. Choose here, or in Look, and try the sections below: every movement follows. Nothing moves with animations off, or where the system asks for less motion.">
       <Row label="the curve">
-        <ToggleGroup aria-label="Curve of the movements" value={ease} onValueChange={(v) => isMotionEase(v) && onEase(v)} animated={animated}>
+        <ToggleGroup aria-label="Curve of the movements" value={ease} onValueChange={(v) => isMotionEase(v) && onEase(v)} animated={animated} className="flex-wrap">
           {MOTION_EASE_NAMES.map((name) => (
             <ToggleGroupItem key={name} value={name}>
               {name}
@@ -426,7 +426,7 @@ export function MotionFeelSection({ animated, ease, onEase, pace, onPace }: { an
         </ToggleGroup>
       </Row>
       <Row label="the pace">
-        <ToggleGroup aria-label="Pace" value={String(pace)} onValueChange={(v) => onPace(Number(v))} animated={animated}>
+        <ToggleGroup aria-label="Pace" value={String(pace)} onValueChange={(v) => onPace(Number(v))} animated={animated} className="flex-wrap">
           {[['0.5', 'Twice as quick'], ['0.75', 'Quick'], ['1', 'Normal'], ['1.5', 'Slow'], ['2', 'Slower']].map(([value, label]) => (
             <ToggleGroupItem key={value} value={value!}>
               {label}

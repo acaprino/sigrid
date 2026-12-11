@@ -539,6 +539,7 @@ function FieldsStep({ animated }: { animated: boolean }) {
             if (v === 'outline' || v === 'soft' || v === 'quiet') setVariant(v)
           }}
           animated={animated}
+          className="flex-wrap"
         >
           <ToggleGroupItem value="outline">Outline</ToggleGroupItem>
           <ToggleGroupItem value="soft">Soft</ToggleGroupItem>
@@ -624,7 +625,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
         <Cluster justify="between" gap="md" wrap align="end">
           <Column gap="xs">
             <Text variant="note">Typeface</Text>
-            <ToggleGroup aria-label="Typeface" value={font} onValueChange={(v) => v && setFont(v as FontId)} animated={animated}>
+            <ToggleGroup aria-label="Typeface" value={font} onValueChange={(v) => v && setFont(v as FontId)} animated={animated} className="flex-wrap">
               <ToggleGroupItem value="instrument"><span style={{ fontFamily: fontById('instrument').stack }}>Instrument Sans</span></ToggleGroupItem>
               <ToggleGroupItem value="figtree"><span style={{ fontFamily: fontById('figtree').stack }}>Figtree</span></ToggleGroupItem>
               <ToggleGroupItem value="plex"><span style={{ fontFamily: fontById('plex').stack }}>IBM Plex Sans</span></ToggleGroupItem>
