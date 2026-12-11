@@ -11,6 +11,7 @@ import {
   MOTION_PRESETS,
   SHAPE_RADII,
   SIDEBAR_KINDS,
+  THEME_PRESETS,
   THEME_SHAPES,
   TONE_PRESETS,
   effectPlays,
@@ -18,10 +19,12 @@ import {
   isDensityId,
   isMotionPreset,
   isSidebarKind,
+  isThemePresetId,
   isThemeShape,
   presetEase,
   presetTone,
   spotOf,
+  themePresetById,
   themeVariables,
   toneHasEffect,
   tonePresetOf,
@@ -36,6 +39,7 @@ import {
   type SidebarKind,
   type SigridLanguage,
   type ThemeDef,
+  type ThemePresetId,
   type ThemeRadii,
   type ThemeScheme,
   type ThemeShape,
@@ -57,7 +61,7 @@ import {
 } from '../src/primitives'
 import { Disclosure } from '../src/components'
 import { EaseCurveChoice, SoundSettings, radioArrows, type KeptSound } from '../src/assemblies'
-import { CURATED_ACCENTS, DEFAULT_SHOWCASE_SEED, DEFAULT_SHOWCASE_THEME, PRESET_META } from './look-state'
+import { CURATED_ACCENTS, DEFAULT_SHOWCASE_PALETTE, DEFAULT_SHOWCASE_SEED, PRESET_META } from './look-state'
 
 const LANGUAGE_NAMES: Record<SigridLanguage, string> = {
   en: 'English',
@@ -221,11 +225,13 @@ function RadiusRow({
 }
 
 export type LookPanelProps = {
-  themes: readonly ThemeDef[]
+  themePreset?: ThemePresetId | null
+  onThemePreset?: (themePreset: ThemePresetId | null) => void
+  palettes: readonly ThemeDef[]
   yoursId: string
-  yoursTheme?: ThemeDef
-  theme: string
-  onTheme: (id: string) => void
+  yoursPalette?: ThemeDef
+  palette: string
+  onPalette: (id: string) => void
   color: string
   onColor: (hex: string) => void
   spot: string | null | undefined
@@ -270,15 +276,19 @@ export type LookPanelProps = {
   onGlass: (next: boolean) => void
   language: SigridLanguage
   onLanguage: (language: SigridLanguage) => void
+  writingDir?: 'ltr' | 'rtl'
+  onWritingDir?: (dir: 'ltr' | 'rtl') => void
 }
 
 export function LookPanel(props: LookPanelProps) {
   const {
-    themes,
+    themePreset = null,
+    onThemePreset,
+    palettes,
     yoursId,
-    yoursTheme,
-    theme,
-    onTheme,
+    yoursPalette,
+    palette,
+    onPalette,
     color,
     onColor,
     spot,
@@ -323,6 +333,8 @@ export function LookPanel(props: LookPanelProps) {
     onGlass,
     language,
     onLanguage,
+    writingDir = 'ltr',
+    onWritingDir,
   } = props
 
   const words = useWords()
@@ -333,9 +345,9 @@ export function LookPanel(props: LookPanelProps) {
   const autoSpot = React.useMemo(() => spotOf({ color, harmony }), [color, harmony])
 
   const activeDef = React.useMemo(() => {
-    if (theme === yoursId && yoursTheme) return yoursTheme
-    return themes.find((def) => def.id === theme) ?? themes[0] ?? BASE_THEME
-  }, [themes, yoursId, yoursTheme, theme])
+    if (palette === yoursId && yoursPalette) return yoursPalette
+    return palettes.find((def) => def.id === palette) ?? palettes[0] ?? BASE_THEME
+  }, [palettes, yoursId, yoursPalette, palette])
   const activeVars = React.useMemo(
     () => themeVariables({ theme: activeDef, scheme, tone, harmony, sidebar, ground }),
     [activeDef, scheme, tone, harmony, sidebar, ground],
@@ -344,22 +356,33 @@ export function LookPanel(props: LookPanelProps) {
     () => toneHasEffect({ theme: activeDef, scheme }),
     [activeDef, scheme],
   )
+  const activePresetDef = themePreset ? themePresetById(themePreset) : null
   const displayedBaseColor =
-    theme === yoursId
+    palette === yoursId
       ? color
-      : theme === DEFAULT_SHOWCASE_THEME
-        ? DEFAULT_SHOWCASE_SEED
-        : (activeVars['--color-primary'] ?? color)
+      : activePresetDef && palette === DEFAULT_SHOWCASE_PALETTE
+        ? activePresetDef.color
+        : palette === DEFAULT_SHOWCASE_PALETTE
+          ? DEFAULT_SHOWCASE_SEED
+          : (activeVars['--color-primary'] ?? color)
   const displayedSpotColor =
-    theme === yoursId
+    palette === yoursId
       ? (ownSpot ? spot : (autoSpot ?? color))
       : (activeVars['--color-spot'] ?? autoSpot ?? color)
 
   const effectiveSidebar: SidebarKind = sidebar ?? activeDef.sidebar
-  const currentRadii = effectiveRadii(shape, radii)
+  const effectiveShape: ThemeShape = activePresetDef?.look.shape ?? shape
+  const currentRadii = effectiveRadii(effectiveShape, radii)
+  const themeOptions = React.useMemo(
+    () => [
+      { value: 'base', label: 'Base (clean)', description: 'All Look dials active', swatch: DEFAULT_SHOWCASE_SEED },
+      ...THEME_PRESETS.map((t) => ({ value: t.id, label: t.label, description: t.description, swatch: t.color })),
+    ],
+    [],
+  )
   const pillButtons = currentRadii.button === 9999
   const pillChips = currentRadii.chip === 9999
-  const tweaksCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, !glass, radii !== null].filter(Boolean).length
+  const tweaksCount = [boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass, radii !== null].filter(Boolean).length
 
   const activeMotionLevel: 'off' | MotionPresetName = animated ? motionSettings.preset : 'off'
   const activePresetName = words.motionChoice.presets[motionSettings.preset]?.name ?? MOTION_PRESETS[motionSettings.preset].label
@@ -372,7 +395,7 @@ export function LookPanel(props: LookPanelProps) {
     const calm: ThemeSelectOption[] = []
     const top: ThemeSelectOption[] = []
 
-    for (const def of themes) {
+    for (const def of palettes) {
       const vars = themeVariables({ theme: def, scheme, tone, harmony, sidebar: null, ground: null })
       const swatches = previewSwatches(vars, harmony)
       const meta = PRESET_META.get(def.id)
@@ -390,14 +413,14 @@ export function LookPanel(props: LookPanelProps) {
     ].filter((g) => g.options.length > 0)
 
     return { presetTop: [] as ThemeSelectOption[], themeGroups: groups }
-  }, [themes, scheme, tone, harmony])
+  }, [palettes, scheme, tone, harmony])
 
   const topThemes = React.useMemo(() => {
-    const customDef = yoursTheme ?? themes[0] ?? BASE_THEME
+    const customDef = yoursPalette ?? palettes[0] ?? BASE_THEME
     const customVars = themeVariables({ theme: customDef, scheme, tone, harmony, sidebar, ground })
     const customSwatches = previewSwatches(customVars, harmony)
     return [...presetTop, { value: yoursId, label: 'Your colours', swatches: customSwatches, vars: customVars }]
-  }, [presetTop, yoursId, yoursTheme, themes, scheme, tone, harmony, sidebar, ground])
+  }, [presetTop, yoursId, yoursPalette, palettes, scheme, tone, harmony, sidebar, ground])
 
   const harmonySwatches = React.useMemo(() => {
     const swatchesFor = (mode: ColorHarmony) => {
@@ -443,13 +466,38 @@ export function LookPanel(props: LookPanelProps) {
   const spotTriggerLabel =
     spot === null || (harmony === 'monochromatic' && !ownSpot)
       ? 'None'
-      : theme === yoursId && ownSpot
+      : palette === yoursId && ownSpot
         ? undefined
         : 'Auto'
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Essentials (4 calm choices, zero nested card noise) */}
+      {/* Essentials (5 calm choices, zero nested card noise; R13) */}
+      {onThemePreset ? (
+        <LookField label="Theme">
+          <Select
+            size="sm"
+            aria-label="Look theme"
+            options={themeOptions}
+            value={themePreset ?? 'base'}
+            animated={animated}
+            onValueChange={(raw) => onThemePreset(isThemePresetId(raw) ? raw : null)}
+            renderMark={(opt) => (
+              <span
+                aria-hidden="true"
+                className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
+                style={{ background: opt.swatch }}
+              />
+            )}
+          />
+          {activePresetDef ? (
+            <span className="text-2xs text-ink-mute">
+              {activePresetDef.label} sets shapes, font, icons &amp; frame. Accent colour, harmony and palette presets override colours on top of it.
+            </span>
+          ) : null}
+        </LookField>
+      ) : null}
+
       <LookField label="Appearance">
         <span className="text-xs text-ink-mute">
           Follows the system. Choose Light theme, Dark theme or System theme in Search (Ctrl K): the choice is kept.
@@ -461,8 +509,11 @@ export function LookPanel(props: LookPanelProps) {
           <div className="flex flex-wrap items-center gap-2">
             {CURATED_ACCENTS.map((accent) => {
               const active =
-                (theme === DEFAULT_SHOWCASE_THEME && accent.hex === DEFAULT_SHOWCASE_SEED) ||
-                (theme === yoursId && color.toLowerCase() === accent.hex.toLowerCase())
+                !activePresetDef && palette === DEFAULT_SHOWCASE_PALETTE && accent.hex === DEFAULT_SHOWCASE_SEED
+                  ? true
+                  : activePresetDef && palette === DEFAULT_SHOWCASE_PALETTE
+                    ? activePresetDef.color.toLowerCase() === accent.hex.toLowerCase()
+                    : palette === yoursId && color.toLowerCase() === accent.hex.toLowerCase()
               return (
                 <button
                   key={accent.hex}
@@ -472,10 +523,10 @@ export function LookPanel(props: LookPanelProps) {
                   title={accent.label}
                   onClick={() => {
                     onColor(accent.hex)
-                    onTheme(accent.hex === DEFAULT_SHOWCASE_SEED ? DEFAULT_SHOWCASE_THEME : yoursId)
+                    onPalette(!activePresetDef && accent.hex === DEFAULT_SHOWCASE_SEED ? DEFAULT_SHOWCASE_PALETTE : yoursId)
                   }}
                   className={`inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full touch-area outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
-                    active ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'hover:scale-105'
+                    active ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'ring-1 ring-line hover:scale-105'
                   }`}
                   style={{ backgroundColor: accent.hex }}
                 />
@@ -484,11 +535,11 @@ export function LookPanel(props: LookPanelProps) {
             <button
               type="button"
               aria-label="Neutral graphite"
-              aria-pressed={theme === BASE_THEME.id}
+              aria-pressed={palette === BASE_THEME.id}
               title="Neutral graphite"
-              onClick={() => onTheme(BASE_THEME.id)}
+              onClick={() => onPalette(BASE_THEME.id)}
               className={`inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-input bg-ink/15 touch-area outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
-                theme === BASE_THEME.id ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'hover:scale-105'
+                palette === BASE_THEME.id ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper' : 'hover:scale-105'
               }`}
             />
           </div>
@@ -501,7 +552,7 @@ export function LookPanel(props: LookPanelProps) {
             animated={animated}
             onValueChange={(hex) => {
               onColor(hex)
-              onTheme(yoursId)
+              onPalette(yoursId)
             }}
             className="w-full"
           />
@@ -527,7 +578,7 @@ export function LookPanel(props: LookPanelProps) {
       <LookField label="Corners">
         <div role="radiogroup" aria-label="Corners" onKeyDown={radioArrows} className="grid grid-cols-2 gap-1.5">
           {THEME_SHAPES.map((name) => {
-            const selected = shape === name
+            const selected = effectiveShape === name
             return (
               <button
                 key={name}
@@ -639,7 +690,7 @@ export function LookPanel(props: LookPanelProps) {
                 triggerLabel={spotTriggerLabel}
                 onValueChange={(hex) => {
                   onSpot(hex)
-                  onTheme(yoursId)
+                  onPalette(yoursId)
                 }}
                 className="min-w-0 flex-1"
               />
@@ -649,7 +700,7 @@ export function LookPanel(props: LookPanelProps) {
                   variant="ghost"
                   onClick={() => {
                     onSpot(undefined)
-                    onTheme(yoursId)
+                    onPalette(yoursId)
                   }}
                 >
                   Auto
@@ -691,8 +742,8 @@ export function LookPanel(props: LookPanelProps) {
               id={paletteId}
               options={topThemes}
               groups={themeGroups}
-              value={theme}
-              onValueChange={(v) => onTheme(v)}
+              value={palette}
+              onValueChange={(v) => onPalette(v)}
               animated={animated}
               renderMark={(o) => <SwatchStrip swatches={o.swatches} />}
               renderPreview={(o) => <ThemeMiniPreview vars={o.vars} />}
@@ -785,6 +836,21 @@ export function LookPanel(props: LookPanelProps) {
               ))}
             </ToggleGroup>
           </LookField>
+
+          {onWritingDir ? (
+            <LookField label="Writing direction">
+              <ToggleGroup
+                aria-label="Writing direction"
+                value={writingDir}
+                onValueChange={(next) => (next === 'ltr' || next === 'rtl') && onWritingDir(next)}
+                animated={animated}
+                className="flex w-full *:min-w-0 *:flex-1"
+              >
+                <ToggleGroupItem value="ltr">LTR</ToggleGroupItem>
+                <ToggleGroupItem value="rtl">RTL</ToggleGroupItem>
+              </ToggleGroup>
+            </LookField>
+          ) : null}
         </div>
       </Disclosure>
 

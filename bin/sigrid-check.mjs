@@ -124,6 +124,12 @@ if (surfaceNesting !== 'off') {
   report.warnings += found.filter((f) => f.severity === 'warning').length
   report.coverage.checked.push(`inverted or nested card surfaces (${SURFACE_NESTING})`)
 }
+if (config.rules['avoid-gradient'] !== 'off') {
+  const found = dataGradientFindings(root, config, config.rules['avoid-gradient'])
+  report.findings.push(...found)
+  report.errors += found.filter((f) => f.severity === 'error').length
+  report.warnings += found.filter((f) => f.severity === 'warning').length
+}
 
 if (flags.includes('--json')) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
 else {
@@ -541,6 +547,51 @@ function surfaceNestingFindings(folder, settings, severity) {
       }
       i += 1
     }
+  }
+  return out
+}
+
+/**
+ * Flags `--data-gradient` outside data components (Progress, ProgressRing, Chart, Sparkline, Heatmap, Meter, Gauge)
+ * and CSS rules targeting their slots: gradients are reserved for data marks (`kinetic` R2/Gradients) and never for
+ * decorative cards, buttons or surfaces. Suppressed with `design-check-ignore(-next-line) avoid-gradient: <reason>`.
+ */
+function dataGradientFindings(folder, settings, severity) {
+  const files = walkSourceFiles(folder, settings, new Set(settings.extensions))
+  const DATA_FILE = /(?:^|\/)(?:progress|progress-ring|chart|sparkline|heatmap|meter|gauge)(?:\.[a-z]+)?$/i
+  const DATA_SLOT = /\[data-slot="(?:progress-range|progress-ring-range|progress-segment|chart|sparkline|heatmap|meter|gauge)[^"]*"\]/
+  const EXCEPTION = /design-check-ignore(-next-line)?\s+avoid-gradient\s*:\s*\S/
+  const TOKEN = /--data-gradient\b/g
+  const out = []
+  for (const file of files) {
+    if (DATA_FILE.test(file)) continue
+    const text = readFileSync(join(folder, file), 'utf8')
+    if (!text.includes('--data-gradient')) continue
+    const isCss = extname(file) === '.css'
+    const lines = text.split(/\r?\n/)
+    let inDataRule = false
+    lines.forEach((line, index) => {
+      if (isCss && line.includes('{')) {
+        inDataRule = DATA_SLOT.test(line) || (index > 0 && DATA_SLOT.test(lines[index - 1]))
+      }
+      const above = index > 0 ? lines[index - 1].match(EXCEPTION) : null
+      const here = line.match(EXCEPTION)
+      if (!((above && above[1]) || (here && !here[1])) && !(isCss && inDataRule)) {
+        const code = line.replace(/\/\/.*$/, '').replace(/\/\*.*?\*\//g, '')
+        for (const m of code.matchAll(TOKEN)) {
+          out.push({
+            rule: 'avoid-gradient',
+            file,
+            line: index + 1,
+            column: m.index + 1,
+            text: '--data-gradient',
+            severity,
+            message: '`--data-gradient` is reserved for data parts (Progress, ProgressRing, Chart, Sparkline): never use gradients on cards, headers, buttons or surfaces.',
+          })
+        }
+      }
+      if (isCss && line.includes('}')) inDataRule = false
+    })
   }
   return out
 }

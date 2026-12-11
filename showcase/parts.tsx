@@ -16,25 +16,8 @@ export const Code = ({ children }: { children: React.ReactNode }) => (
   <code className="rounded-sm bg-paper-2 px-1 py-0.5 font-mono text-xs text-ink">{children}</code>
 )
 
-/**
- * After a row has left a list and taken the focus with it, puts the focus on the row now at its place, or on the last
- * row when it was the last, so the app's keys (Z, E) still reach it. Returns whether there was a row. `ItemRow` takes no
- * ref and `focusCurrent` reaches only a row with a roving stop, so for the showcase's own prototypes the rows are the
- * presses under `region`, in order; an app with a control in each row keeps a ref on it instead (Errands).
- */
-export function focusRowAt(region: Element | null, index: number): boolean {
-  const rows = [...(region?.querySelectorAll<HTMLElement>('button[data-slot="item-row"], a[data-slot="item-row"], [data-slot="item-row-button"]') ?? [])]
-    .filter((row) => typeof row.checkVisibility !== 'function' || row.checkVisibility())
-  const row = rows[Math.min(Math.max(index, 0), rows.length - 1)]
-  row?.focus()
-  return Boolean(row)
-}
-
-/** Whether the focus was lost (it fell back to the page's body): only then does a list put it back on a row. */
-export const focusLost = () => !document.activeElement || document.activeElement === document.body
-
 /** Takes the page to a view, and optionally to one of its sections. The frame provides it. */
-export const Go = React.createContext<(view: ViewTarget, id?: string) => void>(() => {})
+export const Go = React.createContext<(view: ViewTarget, id?: string, replace?: boolean) => void>(() => {})
 
 /** The current link query, supplied by the shell before its URL update has committed. */
 export const LookSearch = React.createContext<string | undefined>(undefined)
@@ -84,6 +67,7 @@ const DETAIL_SUMMARIES: Record<string, string> = {
   kanban: 'Move cards across lanes with drag-and-drop or each card’s menu.',
   schedule: 'Browse Month, Week, Day, Agenda, and Timeline views with multi-day events.',
   'rich-text': 'Write and format structured messages in the rich text editor.',
+  'rich-text-editor': 'Author rich HTML or Markdown documents with tables, images, links, search & replace, and split view.',
   graph: 'Explore auto-laid-out node graphs with keyboard tree navigation.',
   layout: 'Arrange screens with Column, Cluster, Split, Grid, Cell, and ScrollArea.',
   terminal: 'Type commands in the live terminal while keeping app shortcuts intact.',
@@ -161,14 +145,14 @@ export function Page({
 }) {
   return (
     <div data-showcase-page={title.toLowerCase()}>
-      <header className="flex flex-wrap items-end justify-between gap-4 pt-6 pb-5">
-        <div className="min-w-0 grow basis-80">
+      <header className="flex flex-col gap-4 pt-6 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 flex-1">
           <Column gap="xs">
             <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
             {lead != null && <p className="max-w-prose text-sm leading-6 text-ink-soft sm:text-base">{lead}</p>}
           </Column>
         </div>
-        {actions ? <Cluster gap="sm" wrap>{actions}</Cluster> : null}
+        {actions ? <div className="w-full shrink-0 sm:w-auto"><Cluster gap="sm" wrap>{actions}</Cluster></div> : null}
       </header>
       {children}
     </div>
@@ -228,10 +212,10 @@ export function Section({
     <>
       {isDetail ? (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4">
-          <Cluster gap="sm" align="center" wrap>
-            <nav aria-label="Chapter" className="shrink-0">{detail.chapter}</nav>
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+            {detail.chapter ? <nav aria-label="Chapter" className="shrink-0">{detail.chapter}</nav> : null}
             {detail.switcher}
-          </Cluster>
+          </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {detail.content}
             <CopyButton size="sm" label="Copy link" value={detail.href} showLabel={!phone} />
@@ -280,7 +264,7 @@ export function Section({
             <div
               data-showcase-example={id}
               className={cn(
-                'min-w-0 rounded-lg border border-line bg-paper',
+                'min-w-0 rounded-lg border border-(--line-subtle) bg-paper',
                 example ? 'p-5 sm:p-6' : 'p-2 sm:p-3',
               )}
             >

@@ -10,7 +10,7 @@ import {
   InteractionProvider,
   InteractionSound,
   MotionProvider,
-  colorTheme,
+  colorPalette,
   createInteractionBridge,
   playInteractionSound,
   presetTone,
@@ -121,6 +121,7 @@ type NoteItem = { id: string; title: string; updated: string; body: string }
 
 const INITIAL_NOTES: readonly NoteItem[] = [
   { id: 'n1', title: 'Q4 vendor brief', updated: 'Edited 12 min ago', body: 'Confirm revised delivery window with Studio Nord before Friday.' },
+  // design-check-ignore-next-line color-value: invoice reference number, not a colour
   { id: 'n2', title: 'Reply to Marta on invoice #412', updated: 'Edited yesterday', body: 'PO number matches; attach signed receipt PDF.' },
   { id: 'n3', title: 'Onboarding checklist', updated: 'Edited Mon', body: 'Keep first-run setup to three concrete steps.' },
   { id: 'n4', title: 'Book dentist follow-up', updated: 'Edited last week', body: 'Ask for Tuesday morning slot.' },
@@ -1219,7 +1220,7 @@ function SensoryProfileMockup({
   const scopedVars = React.useMemo(
     () =>
       themeVariables({
-        theme: colorTheme({ id: `adhd-sensory-${profile}`, label: cfg.label, color, harmony }),
+        theme: colorPalette({ id: `adhd-sensory-${profile}`, label: cfg.label, color, harmony }),
         scheme,
         harmony,
         tone: presetTone(cfg.tone),
@@ -1564,6 +1565,7 @@ const INITIAL_TODAY_ITEMS: readonly { id: string; title: string; source?: string
 ]
 
 const INITIAL_INBOX_PINGS: readonly { id: string; title: string; time: string }[] = [
+  // design-check-ignore-next-line color-value: invoice reference number, not a colour
   { id: 'in1', title: 'Marta shared invoice #412 receipt', time: '14:10' },
   { id: 'in2', title: 'Leo left 2 notes on onboarding flow', time: '14:42' },
 ]
@@ -1927,7 +1929,7 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
     if (start.current === null || untouched) start.current = top
     const moved = top - start.current
     if (moved !== shift) setShift(moved)
-  })
+  }, [mode, place, searching, query, done.length, shift])
 
   const chips = (
     <ChipStrip aria-label="Project" surface="sheet" items={FRAME_PLACES.map((value) => ({ value, label: value, pressed: place === value }))} onToggle={setPlace} animated={animated} />
@@ -2057,7 +2059,7 @@ function GlanceListMockup({ animated }: { animated: boolean }) {
     const found = [...box.current.querySelectorAll<HTMLElement>('[data-slot="item-list"] > li:not([data-slot="hover-highlight"])')].map((row) => Math.round(row.getBoundingClientRect().height))
     const unique = [...new Set(found)].sort((a, b) => a - b)
     if (unique.join() !== heights.join()) setHeights(unique)
-  })
+  }, [mode, heights])
 
   const row = (task: GlanceTask) => after ? (
     <ItemRow
@@ -2204,12 +2206,12 @@ export default function AdhdFlowsView({
     case 'adhd-still-frame':
       stage = <StillFrameMockup animated={animated} />
       takeaway = 'R14 inside one screen: decide what stands still first. The head, its tools and its filters keep their place and height; what opens takes room that is already there; only the rows change.'
-      footerLink = <See view="prototypes" id="examples-errands">Open Errands, a whole app made so</See>
+      footerLink = <See view="theme-ashfall">Open Venti Workspace in Ashfall</See>
       break
     case 'adhd-glance-list':
       stage = <GlanceListMockup animated={animated} />
       takeaway = 'Order comes from taking away and lining up, not from styling: one height, two answers in fixed columns and one mark, the rest in the row’s own page.'
-      footerLink = <See view="prototypes" id="examples-errands">Open Errands, a whole app made so</See>
+      footerLink = <See view="theme-ashfall">Open Venti Workspace in Ashfall</See>
       break
   }
 
@@ -2221,8 +2223,8 @@ export default function AdhdFlowsView({
       onSelect={pickFlow}
       takeaway={takeaway}
       footerLink={footerLink}
-      finishLabel="Explore App prototypes"
-      onFinish={() => go('prototypes')}
+      finishLabel="Explore Themes"
+      onFinish={() => go('theme-neotokyo')}
       animated={animated}
     >
       {stage}

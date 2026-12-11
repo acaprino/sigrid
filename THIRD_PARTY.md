@@ -20,6 +20,10 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
   toast recipe and carries both headers. The current motion implementation is Sigrid's. The Unlumen UI adaptations
   were removed in the 2026-11-20 rewrite.
 
+## Stringers showcase reference
+
+The showcase cites the [Stringers repository](https://github.com/komako-workshop/stringers/tree/c43a644a4865fd52ee4da3d54de94d18b4e6ad80) and links to the original studies. Its repository code is MIT. Stringers retains its hosted teardowns and datasets. The reconstructions use original Sigrid code and sample content.
+
 ## Kokonut UI design reference
 
 Sigrid’s `WidgetGrid` adapts Kokonut UI’s [Widget Grid 3.0.0 (CD-05)](https://kokonutui.com/docs/cards/bento-grid) ([registry source](https://kokonutui.com/r/bento-grid.json)) by Dorian Baffier: the 120 Hz spring physics engine (`GridEngine`), 3D lift and velocity-driven tilt, distance-staggered FLIP reflow, long-press lift, live 2-to-6 column corner resize, cutting-mat slot dots, spotlight dimming, size cross-fade and keyboard navigation. Sigrid supplies its theme tokens, icons, focus rings, RTL gestures, motion preferences and localized words. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).
@@ -609,9 +613,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Motion, colour and class helpers
+## Motion and class helpers
 
-Five more npm dependencies, pinned to the exact version, installed and unmodified, never copied into `src/`. Each
+Four more npm dependencies, pinned to the exact version, installed and unmodified, never copied into `src/`. Each
 licence is the one in the package's own folder in `node_modules`.
 
 - **Motion**: `motion` 14.6.0 (**MIT**, Copyright (c) 2024 Motion B.V., https://github.com/motiondivision/motion),
@@ -619,9 +623,6 @@ licence is the one in the package's own folder in `node_modules`.
   depends on. The core levels load it only through `src/internal/motion-impl.tsx` in a separate chunk when an app turns
   motion on (`animated` or `MotionProvider`); optional subpath entries `./avatar-picker` and `./widget-grid`
   import `motion/react` on demand when used.
-- **Material Color Utilities**: `@material/material-color-utilities` 0.4.0 (**Apache-2.0**, Google,
-  https://github.com/material-foundation/material-color-utilities). The tonal palette (HCT) that `src/palette.ts`
-  builds from an accent.
 - **class-variance-authority**: `class-variance-authority` 0.7.1 (**Apache-2.0**, Joe Bell,
   https://github.com/joe-bell/cva). The variants and sizes of `primitives/button.tsx` and `primitives/badge.tsx`.
 - **clsx**: `clsx` 2.1.1 (**MIT**, Copyright (c) Luke Edwards, https://github.com/lukeed/clsx), and **tailwind-merge**:
@@ -646,28 +647,28 @@ copyright and the licence below are the ones written in the files' own name tabl
   Latin.
 - **Lexend** (**SIL Open Font License 1.1**, Copyright 2019 The Lexend Project Authors, https://github.com/googlefonts/lexend):
   Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
-  [`@fontsource-variable/lexend` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/lexend/v/5.3.1). Available through `applyFont(el, 'lexend')` and the `focus` ambient.
+  [`@fontsource-variable/lexend` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/lexend/v/5.3.1). Available through `applyFont(el, 'lexend')`.
 - **Atkinson Hyperlegible Next** (**SIL Open Font License 1.1**, Copyright 2020–2024 The Atkinson Hyperlegible Next Project Authors, https://github.com/googlefonts/atkinson-hyperlegible-next):
   Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
-  [`@fontsource-variable/atkinson-hyperlegible-next` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/atkinson-hyperlegible-next/v/5.3.1). Available through `applyFont(el, 'atkinson')` and the `editorial` ambient.
+  [`@fontsource-variable/atkinson-hyperlegible-next` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/atkinson-hyperlegible-next/v/5.3.1). Available through `applyFont(el, 'atkinson')`.
 - **Nunito** (**SIL Open Font License 1.1**, Copyright 2014 The Nunito Project Authors, https://github.com/googlefonts/nunito):
   Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
-  [`@fontsource-variable/nunito` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/nunito/v/5.3.1). Available through `applyFont(el, 'nunito')` and the `warm` ambient.
+  [`@fontsource-variable/nunito` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/nunito/v/5.3.1). Available through `applyFont(el, 'nunito')`.
 - **Source Serif 4** (**SIL Open Font License 1.1**, Copyright Adobe / Google Fonts, https://github.com/adobe-fonts/source-serif):
   Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
-  [`@fontsource-variable/source-serif-4` 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-serif-4/v/5.3.2). Available through `applyFont(el, 'serif')`, `applyHeadingFont(el, 'serif')` and the `editorial` ambient.
+  [`@fontsource-variable/source-serif-4` 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-serif-4/v/5.3.2). Available through `applyFont(el, 'serif')` and `applyHeadingFont(el, 'serif')`.
 - **Exo 2** (**SIL Open Font License 1.1**, Copyright 2013 The Exo 2 Project Authors, https://github.com/googlefonts/Exo-2.0):
   Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
-  [`@fontsource-variable/exo-2` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/exo-2/v/5.3.1). Available through `applyFont(el, 'exo')` and the `neotokyo` ambient.
+  [`@fontsource-variable/exo-2` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/exo-2/v/5.3.1). Available through `applyFont(el, 'exo')` and the `neotokyo` theme.
 - **Chakra Petch** (**SIL Open Font License 1.1**, Copyright 2018 The Chakra Petch Project Authors, https://github.com/m4rc1e/Chakra-Petch):
   Latin and extended Latin static WOFF2 files (normal and italic, weights 400, 500 and 600) from
-  [`@fontsource/chakra-petch` 5.3.1](https://www.npmjs.com/package/@fontsource/chakra-petch/v/5.3.1). Available through `applyFont(el, 'chakra')`, `applyHeadingFont(el, 'chakra')` and the `neotokyo` ambient.
+  [`@fontsource/chakra-petch` 5.3.1](https://www.npmjs.com/package/@fontsource/chakra-petch/v/5.3.1). Available through `applyFont(el, 'chakra')`, `applyHeadingFont(el, 'chakra')` and the `neotokyo` theme.
 - **JetBrains Mono** (**SIL Open Font License 1.1**, Copyright 2020 The JetBrains Mono Project Authors, https://github.com/JetBrains/JetBrainsMono):
   Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
-  [`@fontsource-variable/jetbrains-mono` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono/v/5.3.1). Available through `applyFont(el, 'mono')`, `applyNumericFont(el, 'mono')` and the `neotokyo` / `desk` ambients.
+  [`@fontsource-variable/jetbrains-mono` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono/v/5.3.1). Available through `applyFont(el, 'mono')`, `applyNumericFont(el, 'mono')` and the `neotokyo` / `margin` themes.
 - **Figtree** (**SIL Open Font License 1.1**, Copyright 2022 The Figtree Project Authors, https://github.com/erikdkennedy/figtree):
   Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
-  [`@fontsource-variable/figtree` 5.2.10](https://www.npmjs.com/package/@fontsource-variable/figtree/v/5.2.10). Available through `applyFont(el, 'figtree')` and the `kinetic` ambient.
+  [`@fontsource-variable/figtree` 5.2.10](https://www.npmjs.com/package/@fontsource-variable/figtree/v/5.2.10). Available through `applyFont(el, 'figtree')` and the `kinetic` theme.
 - **Archivo** (**SIL Open Font License 1.1**, Copyright 2020 The Archivo Project Authors, https://github.com/Omnibus-Type/Archivo):
   Latin and extended Latin variable weight+width WOFF2 files (normal, weights 400–600, stretch 62%–125%) from
   [`@fontsource-variable/archivo` 5.3.0](https://www.npmjs.com/package/@fontsource-variable/archivo/v/5.3.0). Available through `applyFont(el, 'archivo')`, `applyHeadingFont(el, 'archivo', 600, '108%')` and `applyNumericFont(el, 'archivo', { stretch: '108%' })`.
@@ -717,11 +718,11 @@ notices of what it bundles are in that folder: `LICENSE` and `THIRD_PARTY_NOTICE
 ## Local interaction sound recordings
 
 The starter recordings for Error and Signal are adapted from outputs of ElevenLabs Sound Effects v2
-(`eleven_text_to_sound_v2`, generated on 2026-12-03), and the seven local per-ambient sets under `sounds/ambients/` are
+(`eleven_text_to_sound_v2`, generated on 2026-12-03), and the seven local sound-pack sets under `sounds/ambients/` are
 adapted from outputs of ElevenLabs Sound Effects v3 (`eleven_text_to_sound_v3`, generated on 2026-12-09). The
 [sound effects exhibit of the ElevenCreative Terms](https://elevenlabs.io/creative-terms)
-covers production use and limits making outputs available as standalone samples or a sound library. The prepared starter and per-ambient WAV sets live under `sounds/starter/` and `sounds/ambients/` and are exposed to
-apps of the suite through optional subpath entries (`@acaprino/sigrid/sounds`, `@acaprino/sigrid/sounds-<ambient>`,
+covers production use and limits making outputs available as standalone samples or a sound library. The prepared starter and per-pack WAV sets live under `sounds/starter/` and `sounds/ambients/` and are exposed to
+apps of the suite through optional subpath entries (`@acaprino/sigrid/sounds`, `@acaprino/sigrid/sounds-<pack>`,
 `@acaprino/sigrid/sounds-starter`, and `@acaprino/sigrid/sounds/*`) for internal production use inside the owner's apps
 (`"private": true`), never for redistribution as a standalone sample library; the core entry ships only the seven
 procedural Web Audio banks and player code.

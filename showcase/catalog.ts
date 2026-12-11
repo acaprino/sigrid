@@ -1,4 +1,9 @@
-// The showcase's navigation map, introductory tutorial chapters, and complete live demo catalog.
+// The showcase's two-tier navigation map:
+// - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
+//   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
+// - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
+//   Kinetic, Ashfall) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+import type { ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
 export type Chapter = {
@@ -12,7 +17,7 @@ export const OVERVIEW = {
   id: 'overview',
   label: 'Overview',
   icon: 'home',
-  description: 'Start here: live theme preview, core systems, and direct paths into the catalog.',
+  description: 'Start here: two-tier map of the Base engine and the five generic Themes.',
 } as const satisfies Chapter
 
 export const TUTORIAL = {
@@ -112,20 +117,133 @@ export const ADHD_PRACTICE = {
   id: 'adhd-flows',
   label: 'ADHD in practice',
   icon: 'focus',
-  description: 'Five interactive app mockups showing context recovery, capture-first, sensory profiles, concrete time, and shame-free focus.',
+  description: 'Nine interactive before-and-after stages for continuity, capture-first, sensory profile, concrete time, and still frames.',
 } as const satisfies Chapter
 
-export const START_CHAPTERS = [OVERVIEW, TUTORIAL, ADHD_PRACTICE] as const satisfies readonly Chapter[]
+export const PHILOSOPHY = {
+  id: 'philosophy',
+  label: 'Design principles',
+  icon: 'info',
+  description: 'The ADHD-first philosophy behind calm surfaces, one accent, and stable controls.',
+} as const satisfies Chapter
 
-export const SYSTEM_CHAPTERS = [
-  { id: 'foundations', label: 'Foundations', icon: 'colors', description: 'Color harmonies, semantic tokens, typography scale, and motion presets.' },
-  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search icons in English or Italian.' },
-  { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
+export const GUIDELINES = {
+  id: 'guidelines',
+  label: 'Rules R1–R14',
+  icon: 'tasks',
+  description: 'Rules R1 to R14, screen review checklist, and automated verification tools.',
+} as const satisfies Chapter
+
+export const AGENTS_GUIDE = {
+  id: 'agents',
+  label: 'For agents',
+  icon: 'ai',
+  description: 'Scaffold, inspect, and check Sigrid apps with Claude Code, Codex, Cursor, or any agent.',
+} as const satisfies Chapter
+
+/** Tier 1 · Rules & principles (capped at 5 items in the sidebar). */
+export const BASE_RULES_CHAPTERS = [
+  OVERVIEW,
+  TUTORIAL,
+  GUIDELINES,
+  ADHD_PRACTICE,
+  PHILOSOPHY,
 ] as const satisfies readonly Chapter[]
 
-export const EXPLORE_CHAPTERS = [
-  ...SYSTEM_CHAPTERS,
+/** Tier 1 · Parts by architectural level (never shows whole apps). */
+export const BASE_PARTS_CHAPTERS = [
+  { id: 'primitives', label: 'Primitives', icon: 'package', description: 'Individual controls and surfaces: buttons, fields, overlays, and layout primitives.' },
+  { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
+  { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
+  { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, agent steering, data tables, kanban, schedules, charts, graphs, and terminal.' },
+  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Explore original Sigrid examples, guided studies and imported screen sequences.' },
+] as const satisfies readonly Chapter[]
+
+/** Tier 1 · Interactive engines (Color & Palettes, Motion, Sound, Typography, Icons — capped at 5 items). */
+export const BASE_ENGINES_CHAPTERS = [
+  { id: 'foundations', label: 'Color & Palettes', icon: 'colors', description: 'OKLCH palette generator, colour harmonies, curated palettes, semantic tokens, and hue scales.' },
+  { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
+  { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural and recorded 48 kHz WAV interaction sound packs, cue by cue.' },
+  { id: 'typography', label: 'Typography', icon: 'font', description: '7-step UI type scale, 12 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
+  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search semantic icons in English or Italian.' },
+] as const satisfies readonly Chapter[]
+
+export type ThemeViewId = `theme-${ThemePresetId}`
+
+export type ThemeChapter = Chapter & {
+  readonly id: ThemeViewId
+  readonly theme: ThemePresetId
+  readonly appName: string
+  readonly origin: string
+}
+
+/** Tier 2 · Generic complete themes (5 uniform pages: Spec Card, Frame, Example App, Comparison). */
+export const THEME_CHAPTERS: readonly ThemeChapter[] = [
+  {
+    id: 'theme-dreamdiver',
+    theme: 'dreamdiver',
+    label: 'Dreamdiver',
+    appName: 'Daodan Studio',
+    origin: 'Imago desktop suite (Daodan, Xiox, Muro, Shinatama, Mukade)',
+    icon: 'layers',
+    description: 'Native desktop theme: slate sheet frame, bold tabs, boxed keys, decisions, Kanban, voice studio & vault.',
+  },
+  {
+    id: 'theme-neotokyo',
+    theme: 'neotokyo',
+    label: 'Neo-Tokyo',
+    appName: 'Relay HUD',
+    origin: 'Technical DevOps & multi-agent engineering HUD',
+    icon: 'threads',
+    description: 'Industrial HUD theme: obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + Exo 2 + JetBrains Mono, traces & terminal.',
+  },
+  {
+    id: 'theme-margin',
+    theme: 'margin',
+    label: 'Margin',
+    appName: 'Margin Workstation',
+    origin: 'High-density trading & operations workstation',
+    icon: 'stats',
+    description: 'Dense workstation theme: low menu+tabs bar, 22px monospaced rows, docked blotters, bento board, strategy DAG & wiki.',
+  },
+  {
+    id: 'theme-kinetic',
+    theme: 'kinetic',
+    label: 'Kinetic',
+    appName: 'Phazly',
+    origin: 'Calm consumer mobile app',
+    icon: 'trophy',
+    description: 'Tactile mobile theme: cool ground, 20px white cards, graphite selection, macro ring, 7-day diary, AI coach & streaks.',
+  },
+  {
+    id: 'theme-ashfall',
+    theme: 'ashfall',
+    label: 'Ashfall',
+    appName: 'Venti Workspace',
+    origin: 'Quiet editorial office workspace',
+    icon: 'mail',
+    description: 'Pure white/charcoal office theme with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & onboarding.',
+  },
 ] as const
+
+export const themeViewOf = (theme: ThemePresetId): ThemeViewId => `theme-${theme}`
+
+const LEGACY_THEME_VIEW_MAP: Readonly<Record<string, ThemePresetId>> = {
+  'direction-dreamdiver': 'dreamdiver',
+  'direction-neotokyo': 'neotokyo',
+  'direction-desk': 'margin',
+  'direction-margin': 'margin',
+  'direction-kinetic': 'kinetic',
+  'direction-clean': 'ashfall',
+  'direction-ashfall': 'ashfall',
+  desk: 'margin',
+  clean: 'ashfall',
+}
+
+export const findThemeChapter = (viewOrId: string): ThemeChapter | undefined => {
+  const mapped = LEGACY_THEME_VIEW_MAP[viewOrId]
+  return THEME_CHAPTERS.find((chapter) => chapter.id === viewOrId || chapter.theme === viewOrId || (mapped !== undefined && chapter.theme === mapped))
+}
 
 export type AdhdFlowId =
   | 'adhd-continuity'
@@ -222,46 +340,17 @@ export const ADHD_FLOWS: readonly {
 
 export const findAdhdFlow = (id: string) => ADHD_FLOWS.find((flow) => flow.id === id)
 
-export const BUILDING_BLOCKS = [
-  { id: 'primitives', label: 'Primitives', icon: 'package', description: 'Individual controls and surfaces: buttons, fields, overlays, and layout primitives.' },
-  { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
-  { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, data tables, kanban, schedules, charts, graphs, and terminal.' },
-  { id: 'prototypes', label: 'App prototypes', icon: 'device', description: '15 full working apps showing desktop and phone composition end to end.' },
-] as const satisfies readonly Chapter[]
+export const VIEWS = [
+  ...BASE_RULES_CHAPTERS,
+  ...BASE_PARTS_CHAPTERS,
+  ...BASE_ENGINES_CHAPTERS,
+  ...THEME_CHAPTERS,
+  AGENTS_GUIDE,
+] as const
 
-export const GUIDE_CHAPTERS = [
-  { id: 'philosophy', label: 'Design principles', icon: 'info', description: 'The ADHD-first philosophy behind calm surfaces, one accent, and stable controls.' },
-  { id: 'guidelines', label: 'Guidelines', icon: 'tasks', description: 'Rules R1 to R14, screen review checklist, and automated verification tools.' },
-  { id: 'agents', label: 'For agents', icon: 'ai', description: 'Scaffold, inspect, and check Sigrid apps with Claude Code, Codex, Cursor, or any agent.' },
-] as const satisfies readonly Chapter[]
-
-export const REFERENCE = [...SYSTEM_CHAPTERS, ...GUIDE_CHAPTERS] as const
-
-export const VIEWS = [OVERVIEW, TUTORIAL, ADHD_PRACTICE, ...SYSTEM_CHAPTERS, ...BUILDING_BLOCKS, ...GUIDE_CHAPTERS] as const
 export type ViewId = (typeof VIEWS)[number]['id']
-// Existing guide links and bookmarks used these names before the chapters were reorganized.
-export type ViewTarget = ViewId | 'practices' | 'examples'
-
-export const PROTOTYPES = [
-  { id: 'examples-daylist', name: 'Daylist', title: 'Daylist · Tasks', icon: 'tasks', keywords: 'today stack capture kanban board' },
-  { id: 'examples-mailroom', name: 'Mailroom', title: 'Mailroom · Inbox', icon: 'mail', keywords: 'inbox triage reply' },
-  { id: 'examples-runbench', name: 'Runbench', title: 'Runbench · Terminal workspace', icon: 'threads', keywords: 'agent session code' },
-  { id: 'examples-disk-sweep', name: 'Disk Sweep', title: 'Disk Sweep · Cleanup', icon: 'layout', keywords: 'scan files reclaim space' },
-  { id: 'examples-leaf-notes', name: 'Leaf Notes', title: 'Leaf Notes · Notebook', icon: 'file', keywords: 'edit document archive' },
-  { id: 'examples-almanac', name: 'Almanac', title: 'Almanac · Wiki', icon: 'globe', keywords: 'wiki article reading handbook docs knowledge base pages index footnotes' },
-  { id: 'examples-field-studio', name: 'Field Studio', title: 'Field Studio · Signup', icon: 'account', keywords: 'account authentication onboarding wizard' },
-  { id: 'examples-plate', name: 'Plate', title: 'Plate · A day of meals', icon: 'meal', keywords: 'phone home protagonist hero ring figure meals diary stats plan week days strip head large title feed cards picture photo media quiet ground' },
-  { id: 'examples-ridge', name: 'Ridge', title: 'Ridge · Walks in the mountains', icon: 'globe', keywords: 'phone travel outdoor trails hikes feed cards picture over photo chips filter week days strip saved list page head' },
-  { id: 'examples-needle', name: 'Needle', title: 'Needle · A collection of records', icon: 'play', keywords: 'phone music records albums covers player turntable vinyl TurntablePlayer now playing library list picture thumbnail page head' },
-  { id: 'examples-farther', name: 'Farther', title: 'Farther · The screens every app needs', icon: 'location', keywords: 'phone welcome sign up signup cover picture continue with onboarding question permission alerts notifications home empty state profile settings paywall plan subscription' },
-  { id: 'examples-hours', name: 'Hours', title: 'Hours · A day in the calendar', icon: 'date', keywords: 'phone calendar day agenda week strip schedule events now line new event sheet' },
-  { id: 'examples-stride', name: 'Stride', title: 'Stride · A morning run', icon: 'stats', keywords: 'phone running run fitness detail map route splits pace distance week target ring records' },
-  { id: 'examples-pocket-ledger', name: 'Pocket Ledger', title: 'Pocket Ledger · Bills and payments', icon: 'structure', keywords: 'wallet bills payments receipt hub' },
-  { id: 'examples-errands', name: 'Errands', title: 'Errands · A list read at a glance', icon: 'tasks', keywords: 'phone tasks todo list rows same height ledger columns divided card group sticky heading chips filter search frame still anchors adhd' },
-] as const satisfies readonly { id: string; name: string; title: string; icon: IconName; keywords: string }[]
-
-export type PrototypeId = (typeof PROTOTYPES)[number]['id']
-export const findPrototype = (id: string) => PROTOTYPES.find((prototype) => prototype.id === id)
+// Preserves legacy guide links and bookmarks from earlier showcase layouts.
+export type ViewTarget = ViewId | 'practices' | 'examples' | 'prototypes'
 
 export type Demo<Id extends string = string> = {
   readonly id: Id
@@ -298,7 +387,7 @@ const GROUPS = {
       { id: 'popover', title: 'Popover and Tooltip', description: 'Anchored floating content and delayed keyboard/hover hints', importSnippet: "import { Popover, PopoverTrigger, PopoverContent, Tooltip } from '@acaprino/sigrid/primitives'", keywords: 'hint floating overlay' },
       { id: 'sheet', title: 'Sheet', description: 'Draggable side or bottom panels with spring settle', importSnippet: "import { Sheet, SheetTrigger, SheetContent } from '@acaprino/sigrid/primitives'", keywords: 'SheetContent side panel overlay drawer' },
       { id: 'badge', title: 'Badge', description: 'Compact semantic status, neutral, and spot pills', importSnippet: "import { Badge } from '@acaprino/sigrid/primitives'", keywords: 'pill status label tag' },
-      { id: 'kbd', title: 'Kbd and Shortcut', description: 'Plain or boxed keyboard hints hidden on touch phones', importSnippet: "import { Kbd, Shortcut } from '@acaprino/sigrid/primitives'", keywords: 'keyboard keycap keys hint' },
+      { id: 'kbd', title: 'Kbd, Shortcut and KeyHints', description: 'Plain or boxed keyboard hints and live footer KeyHints hidden on touch phones', importSnippet: "import { Kbd, Shortcut } from '@acaprino/sigrid/primitives'", keywords: 'keyboard keycap keys hint KeyHints footer shortcuts' },
       { id: 'progress', title: 'Progress', description: 'Linear bars, rings, and segmented completion tracks', importSnippet: "import { Progress, ProgressRing, ProgressSegments } from '@acaprino/sigrid/primitives'", keywords: 'ProgressRing ProgressSegments bar' },
       { id: 'skeleton', title: 'Skeleton and Loading', description: 'Calm placeholders that hold geometry while loading', importSnippet: "import { Skeleton, Loading } from '@acaprino/sigrid/primitives'", keywords: 'placeholder loading wait busy' },
       { id: 'composition', title: 'Cards, headings and separators', description: 'Raised Card surfaces, Heading sizes, Dot, Picture, and Separator', importSnippet: "import { Card, Heading, Separator, Dot, Picture } from '@acaprino/sigrid/primitives'", keywords: 'Card Heading Dot Separator Picture media photo image feed pressed' },
@@ -315,6 +404,8 @@ const GROUPS = {
       { id: 'form-field', title: 'FormField and FieldGroup', description: 'Labelled inputs, validation errors, soft stacks, and inset groups', importSnippet: "import { FormField, FieldGroup, FieldRow, FieldDefaults } from '@acaprino/sigrid/components'", keywords: 'label error validation help FieldGroup FieldRow quiet mobile inset form' },
       { id: 'pickers', title: 'Pickers and search', description: 'SearchField, Combobox, InputGroup, CopyButton, and Disclosure', importSnippet: "import { SearchField, Combobox, InputGroup, CopyButton, Disclosure } from '@acaprino/sigrid/components'", keywords: 'SearchField InputGroup InputGroupPills pills CopyButton Disclosure Combobox' },
       { id: 'searchable-select', title: 'SearchableSelect', description: 'Filterable dropdown picker for long option lists', importSnippet: "import { SearchableSelect } from '@acaprino/sigrid/components'", keywords: 'filter options dropdown value form' },
+      { id: 'filter-bar', title: 'FilterBar and FilterPopover', description: 'Wrapping search, quick filters, compound filter rules, and clear-all', importSnippet: "import { FilterBar, FilterPopover } from '@acaprino/sigrid/components'", keywords: 'filter bar popover search rules query compound table' },
+      { id: 'file-drop', title: 'FileDrop', description: 'Accessible drag-and-drop and click file picker with MIME, size, and error states', importSnippet: "import { FileDrop } from '@acaprino/sigrid/components'", keywords: 'file drop upload drag zone picker accept bytes' },
       { id: 'swatches', title: 'Swatches', description: 'Accessible radio swatch grid for choosing a colour', importSnippet: "import { Swatches } from '@acaprino/sigrid/components'", keywords: 'color colour picker palette' },
       { id: 'date', title: 'Calendar and dates', description: 'Locale-aware Calendar, DateField, DateTimeField, and DateRangeField', importSnippet: "import { Calendar, DateField, DateTimeField, DateRangeField } from '@acaprino/sigrid/components'", keywords: 'Calendar DateField DateTimeField DateRangeField' },
       { id: 'fields', title: 'Chips and duration', description: 'Multi-value ChipsInput and structured DurationField', importSnippet: "import { ChipsInput, DurationField } from '@acaprino/sigrid/components'", keywords: 'ChipsInput DurationField tags' },
@@ -336,7 +427,7 @@ const GROUPS = {
       { id: 'response-stream', title: 'ResponseStream', description: 'Streamed agent answer across writing, stopped, failed, and done states with steer/queued chips', importSnippet: "import { ResponseStream } from '@acaprino/sigrid/components'", keywords: 'response stream agent ai streaming stop continue retry dismiss steer queued bend code' },
     ] },
     { label: 'Content and navigation', icon: 'structure', items: [
-      { id: 'item-rows', title: 'ItemRow and ItemList', description: 'Grouped scannable rows with facts, badges, and touch swipe', importSnippet: "import { ItemList, ItemRow, ItemGroup } from '@acaprino/sigrid/components'", keywords: 'rows grouped sections list swipe' },
+      { id: 'item-rows', title: 'ItemRow, ItemList and SwipeRow', description: 'Grouped scannable rows with facts, badges, and touch swipe', importSnippet: "import { ItemList, ItemRow, ItemGroup, SwipeRow } from '@acaprino/sigrid/components'", keywords: 'rows grouped sections list swipe SwipeRow' },
       { id: 'hover-card', title: 'HoverCard', description: 'Preview popovers for people, links, or records on hover/focus', importSnippet: "import { HoverCard } from '@acaprino/sigrid/components'", keywords: 'interactive preview contact popover hover focus touch' },
       { id: 'description-rows', title: 'DescriptionList and SettingRow', description: 'Key-value metadata rows and aligned preference rows', importSnippet: "import { DescriptionList, SettingRow } from '@acaprino/sigrid/components'", keywords: 'description settings preference details' },
       { id: 'overflow-list', title: 'OverflowList', description: 'Auto-measuring chip and tag lists with +N overflow count', importSnippet: "import { OverflowList } from '@acaprino/sigrid/components'", keywords: 'truncate count chips metadata' },
@@ -354,7 +445,7 @@ const GROUPS = {
       { id: 'agent-handoff', title: 'AgentHandoff', description: 'Multi-agent relay showing transferred items, lost context, resume commands and forward assignment', importSnippet: "import { AgentHandoff } from '@acaprino/sigrid/assemblies'", keywords: 'agent handoff relay transfer subagent lost context resume command' },
       { id: 'trace-waterfall', title: 'TraceWaterfall', description: 'Hierarchical span timeline with cost/token roll-ups, slowest call tagging and span inspector', importSnippet: "import { TraceWaterfall } from '@acaprino/sigrid/assemblies'", keywords: 'trace waterfall span timeline latency cost tokens llm tool' },
       { id: 'lines-composer', title: 'LinesComposer', description: 'Fast multi-line inbox capture with inline commands and marks', importSnippet: "import { LinesComposer } from '@acaprino/sigrid/assemblies'", keywords: 'capture box lines dump inbox write many items Ctrl Enter commands marks' },
-      { id: 'voice', title: 'Voice and audio', description: 'VoiceRecorder, AudioPlayer, TurntablePlayer, synced Transcript, Waveform, and Dictation', importSnippet: "import { VoiceRecorder, useVoiceRecorder, AudioPlayer, TurntablePlayer, Transcript, Dictation, useDictation } from '@acaprino/sigrid/assemblies'", keywords: 'VoiceRecorder useVoiceRecorder ai voice capture review AudioPlayer TurntablePlayer NowPlaying vinyl turntable Dictation Transcript Waveform useDictation microphone speech recording player speaker timestamp' },
+      { id: 'voice', title: 'Voice and audio', description: 'VoiceRecorder, AudioPlayer, TurntablePlayer, synced Transcript, Waveform, LevelMeter, and Dictation', importSnippet: "import { VoiceRecorder, useVoiceRecorder, AudioPlayer, TurntablePlayer, Transcript, Dictation, useDictation } from '@acaprino/sigrid/assemblies'", keywords: 'VoiceRecorder useVoiceRecorder ai voice capture review AudioPlayer TurntablePlayer NowPlaying vinyl turntable Dictation Transcript Waveform LevelMeter useDictation microphone speech recording player speaker timestamp' },
       { id: 'command-palette', title: 'CommandPalette', description: 'Keyboard-first Ctrl+K launcher with fuzzy matching, nested pages, recents and async row status', importSnippet: "import { CommandPalette, CommandsProvider, useCommand } from '@acaprino/sigrid/assemblies'", keywords: 'Ctrl K search jump commands fuzzy nested pages recent async keyboard navigation' },
       { id: 'wizard', title: 'Wizard', description: 'Multi-step guided flows with ChoiceCards and focus management', importSnippet: "import { Wizard, ChoiceCards } from '@acaprino/sigrid/assemblies'", keywords: 'onboarding flow steps ChoiceCards' },
       { id: 'auth-form', title: 'AuthForm', description: 'Sign in, sign up, and magic link forms ready to wire', importSnippet: "import { AuthForm } from '@acaprino/sigrid/assemblies'", keywords: 'login sign in sign up magic link' },
@@ -381,14 +472,17 @@ const GROUPS = {
       { id: 'lightbox', title: 'Lightbox', description: 'Full-screen image viewer with shared-element expansion', importSnippet: "import { Lightbox } from '@acaprino/sigrid/assemblies'", keywords: 'image gallery zoom' },
       { id: 'card-carousel', title: 'CardCarousel', description: 'Horizontal card stacks with touch momentum and paging', importSnippet: "import { CardCarousel } from '@acaprino/sigrid/assemblies'", keywords: 'carousel cards fan stack invites photo swipe browse' },
       { id: 'rich-text', title: 'RichTextField', description: 'Formatted TipTap editor and email composer', importSnippet: "import { RichTextField } from '@acaprino/sigrid/rich-text'", keywords: 'editor tiptap EmailComposer' },
+      { id: 'rich-text-editor', title: 'RichTextEditor', description: 'Full WYSIWYG HTML and Markdown editor with tables, images, links, search & replace, and split view', importSnippet: "import { RichTextEditor } from '@acaprino/sigrid/rich-text'", keywords: 'wysiwyg html markdown editor tables images links find replace split source fullscreen ribbon toolbar' },
       { id: 'dock', title: 'Dock and ContextMenu', description: 'Split-pane tiling workspace tabs powered by Dockview', importSnippet: "import { Dock } from '@acaprino/sigrid/dock'", keywords: 'dockview split panes tabs tiling floating layout' },
       { id: 'terminal', title: 'Terminal and OverviewStrip', description: 'Live xterm.js console that keeps app shortcuts intact', importSnippet: "import { Terminal } from '@acaprino/sigrid/terminal'", keywords: 'xterm shell console' },
       { id: 'code', title: 'CodeView', description: 'Syntax-highlighted CodeMirror file viewer and editor', importSnippet: "import { CodeView } from '@acaprino/sigrid/code'", keywords: 'codemirror syntax editor' },
+      { id: 'code-box', title: 'CodeBox', description: 'Read-only syntax-highlighted snippet box with tabs, diff marks, line numbers, wrap and expand', importSnippet: "import { CodeBox } from '@acaprino/sigrid/code'", keywords: 'codebox codeblock syntax highlight snippet copy diff tabs line numbers lezer' },
     ] },
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
-      { id: 'ambient-shell', title: 'AmbientShell', description: 'Ambient-driven shell that adapts frame, navigation, status strip, ground, and measure', importSnippet: "import { AmbientShell } from '@acaprino/sigrid/layout'", keywords: 'ambient frame hud workstation workspace feed focus reading scoreboard responsive AppShell' },
+      { id: 'theme-shell', title: 'ThemeShell', description: 'Theme-driven shell that adapts frame, navigation, status strip, ground, and measure', importSnippet: "import { ThemeShell } from '@acaprino/sigrid/layout'", keywords: 'theme frame hud workstation workspace feed focus reading scoreboard responsive AppShell' },
+      { id: 'cover-layout', title: 'CoverLayout', description: 'Full-bleed first screen with focal photo, headline, and bottom action sheet', importSnippet: "import { CoverLayout } from '@acaprino/sigrid/layout'", keywords: 'cover welcome splash onboarding hero photo first screen mobile' },
       { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
       { id: 'composition-panes', title: 'ContentSplit and SplitPane', description: 'Master-detail and resizable side-by-side panes', importSnippet: "import { ContentSplit, SplitPane } from '@acaprino/sigrid/layout'", keywords: 'list detail master panes width' },
@@ -411,19 +505,16 @@ const GROUPS = {
   ],
   foundations: [
     { label: 'Color & tokens', icon: 'colors', items: [
-      { id: 'themes-colors', title: 'Themes & Colors', description: 'Curated colour themes with harmony & glass previews, plus a 12-step OKLCH analyzer', importSnippet: "import { colorTheme, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'theme themes gallery colors generator palette scale hex oklch harmony glass contrast redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
-      { id: 'palettes', title: 'Palettes', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { paletteTheme, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
+      { id: 'themes-colors', title: 'Palettes & OKLCH Generator', description: 'Curated colour palettes with harmony & glass previews, plus a 12-step OKLCH analyzer', importSnippet: "import { colorPalette, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'theme palette palettes gallery colors generator scale hex oklch harmony glass contrast redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
+      { id: 'palettes', title: 'Palette comparison', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { colorPalette, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
       { id: 'tokens', title: 'Tokens', description: 'Semantic surfaces, inks, accents, radii, shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
       { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
       { id: 'theme-hooks', title: 'Theme hooks', description: 'Boxed keys, strong borders, bold tabs, glass', importSnippet: "import { applyTheme } from '@acaprino/sigrid'", keywords: 'boxed keys strong borders bold tabs tall strip glass' },
+      { id: 'look-settings', title: 'ColorMatch and LookSettings', description: 'Drop-in settings controls for seed colour, harmony, themes, and density', importSnippet: "import { ColorMatch, DensityChoice, ThemeCatalogChoice, BaseColorChoice, LOOK_TEXT_BY_LANGUAGE } from '@acaprino/sigrid/assemblies'", keywords: 'ColorMatch LookSettings DensityChoice ThemeCatalogChoice BaseColorChoice settings preferences' },
     ] },
-    { label: 'Typography', icon: 'font', items: [
-      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo numeric tabular titles body reading prose code' },
-    ] },
-    { label: 'Sound', icon: 'volume', items: [
-      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 ambient sound sets, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets ambient neotokyo desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
-    ] },
-    { label: 'Motion', icon: 'animations', items: [
+  ],
+  motion: [
+    { label: 'Motion engine', icon: 'animations', items: [
       { id: 'motion-settings', title: 'Motion settings', description: 'Presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },
       { id: 'motion-feel', title: 'Curve and pace', description: 'Compare easing curves and global speed scaling', importSnippet: "import { MotionProvider, applyMotionFeel } from '@acaprino/sigrid'", keywords: 'MotionProvider easing fluent pace' },
       { id: 'motion-navigation', title: 'Moving around', description: 'Directional transitions for tabs and drawers', importSnippet: "import { MotionProvider } from '@acaprino/sigrid'", keywords: 'tabs pages drawer sidebar inspector direction' },
@@ -432,6 +523,16 @@ const GROUPS = {
       { id: 'motion-choices', title: 'Choosing and pressing', description: 'Press scale, sliding pills, and check pops', importSnippet: "import { ToggleGroup, Switch, Checkbox } from '@acaprino/sigrid/primitives'", keywords: 'tabs nav highlight switch checkbox' },
       { id: 'hover', title: 'Hover background', description: 'Pointer-following highlight on dense lists', importSnippet: "import { HoverFollow } from '@acaprino/sigrid/primitives'", keywords: 'HoverFollow pointer glide' },
       { id: 'motion-pieces', title: 'List, row and card motion', description: 'Rolling counts, list exits, and swipe resistance', importSnippet: "import { Count } from '@acaprino/sigrid/primitives'", keywords: 'Count rolling ItemList SwipeDeck' },
+    ] },
+  ],
+  sound: [
+    { label: 'Sound engine', icon: 'volume', items: [
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 interaction sound packs across Sigrid themes, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets theme neotokyo margin desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
+    ] },
+  ],
+  typography: [
+    { label: 'Typography engine', icon: 'font', items: [
+      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo numeric tabular titles body reading prose code' },
     ] },
   ],
 } as const satisfies Partial<Record<ViewId, readonly DemoGroup[]>>
@@ -451,7 +552,6 @@ const demoById = new Map<string, DemoEntry>(DEMOS.map((demo) => [demo.id, demo])
 export const findDemo = (id: string) => demoById.get(id)
 
 export function demoCount(view: ViewId): number {
-  if (view === 'prototypes') return PROTOTYPES.length
   if (view === 'tutorial') return TUTORIAL_CHAPTERS.length
   if (view === 'adhd-flows') return ADHD_FLOWS.length
   return DEMOS.filter((item) => item.view === view).length
@@ -471,35 +571,65 @@ const openDemo: Record<string, string> = {
 }
 const demoForOpen = (name: string) => findDemo(openDemo[name] ?? '')
 
+/** Maps legacy `#examples-*` bookmarks to the closest Tier 2 Theme page. */
+const LEGACY_EXAMPLE_THEME: Readonly<Record<string, ThemeViewId>> = {
+  'examples-runbench': 'theme-neotokyo',
+  'examples-plate': 'theme-kinetic',
+  'examples-stride': 'theme-kinetic',
+  'examples-ridge': 'theme-kinetic',
+  'examples-farther': 'theme-kinetic',
+  'examples-mailroom': 'theme-ashfall',
+  'examples-field-studio': 'theme-ashfall',
+  'examples-hours': 'theme-ashfall',
+  'examples-pocket-ledger': 'theme-ashfall',
+  'examples-almanac': 'theme-margin',
+}
+
 export type Destination = { view: ViewId; id: string }
 
 export function destination(rawView: string | null, id = '', open = ''): Destination {
   if (id === 'colors-generator' || id === 'theme-gallery') {
     return { view: 'foundations', id: 'themes-colors' }
   }
+  if (id === 'ambient-shell' || id === 'archetype-shell') {
+    return { view: 'layouts', id: 'theme-shell' }
+  }
+  // Single-tool engines open their interactive workspace directly instead of a 1-card index.
+  if (rawView === 'sound' && !id) return { view: 'sound', id: 'sound-sets' }
+  if (rawView === 'typography' && !id) return { view: 'typography', id: 'typography' }
+
   const demo = findDemo(id)
   if (demo) {
-    // The old overlay page showed all three demos and accepted each open parameter.
     const overlay = id === 'overlays' ? open.split(',').map(demoForOpen).find((target) =>
       target?.id === 'sheet' || target?.id === 'attachment-viewer',
     ) : undefined
     const target = overlay ?? demo
     return { view: target.view, id: target.id }
   }
+  if (id.startsWith('flow-')) return { view: 'ux-flows', id }
   if (id.startsWith('tutorial-')) return { view: 'tutorial', id }
   if (id.startsWith('adhd-')) return { view: 'adhd-flows', id }
   if (id === 'patterns' || id.startsWith('practices-')) return { view: 'layouts', id }
-  if (id.startsWith('examples-')) return { view: 'prototypes', id }
+  if (id.startsWith('examples-')) {
+    return { view: LEGACY_EXAMPLE_THEME[id] ?? 'theme-dreamdiver', id: '' }
+  }
+  const themeChapter = findThemeChapter(rawView ?? '') ?? findThemeChapter(id)
+  if (themeChapter) return { view: themeChapter.id, id }
   if (id.startsWith('guidelines-')) return { view: 'guidelines', id }
   if (id.startsWith('philosophy-')) return { view: 'philosophy', id }
   if (id.startsWith('agents-')) return { view: 'agents', id }
   const view = VIEWS.find((entry) => entry.id === rawView)?.id
-  if (!id && rawView !== 'practices' && rawView !== 'examples') {
+  if (!id && rawView !== 'practices' && rawView !== 'examples' && rawView !== 'prototypes') {
     const opened = open.split(',').map(demoForOpen).find((target) =>
       target && (!view || view === 'components' || target.view === view),
     )
     if (opened) return { view: opened.view, id: opened.id }
   }
-  const legacyView = rawView === 'practices' ? 'layouts' : rawView === 'examples' ? 'prototypes' : undefined
+  const legacyView: ViewId | undefined =
+    rawView === 'practices'
+      ? 'layouts'
+      : rawView === 'examples' || rawView === 'prototypes'
+        ? 'theme-dreamdiver'
+        : undefined
   return { view: view ?? legacyView ?? 'overview', id }
 }

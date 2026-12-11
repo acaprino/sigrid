@@ -14,7 +14,7 @@ and check that its name, relative order or scale still helps you find or compare
 
 | | |
 |---|---|
-| `src/look.ts` | The look: the colour, the spot, the corners, the density, the fonts, and the keys the person's choices are kept under. Nothing else sets them |
+| `src/look.ts` | The theme: one `extendTheme(...)` object (base theme, brand colour, optional harmony/spot/density/fonts/frame) and the storage keys. Nothing else sets them |
 | `src/main.tsx` | The entry file: puts the look on the page before the first paint |
 | `src/App.tsx` | The frame, the places, the commands and the wiring every app has (palette, light and dark, motion, sound, Undo) |
 | `src/Settings.tsx` | The person's choice of sound, motion and the language of the toolkit's words (English or Italian) |

@@ -28,11 +28,11 @@ export type TitleBarDragProps = Readonly<Record<`data-${string}`, string>>
 export const TitleBarDragContext = React.createContext<TitleBarDragProps | undefined>(undefined)
 
 /** The size of the bar around, which the toolbar inside it follows. */
-export const TitleBarSizeContext = React.createContext<"default" | "compact">("default")
+export const TitleBarSizeContext = React.createContext<"default" | "compact" | "tall">("default")
 
 export type TitleBarProps = Omit<React.ComponentProps<"header">, "children"> & {
-  /** `compact`: the thin caption of a classic desktop program, with small controls. */
-  size?: "default" | "compact" | undefined
+  /** `compact`: the thin caption of a classic desktop program, with small controls. `tall`: 8px more than the default, for a roomy window. */
+  size?: "default" | "compact" | "tall" | undefined
   /** The host's own mark of a drag region, if it has one. */
   dragProps?: TitleBarDragProps | undefined
   /** The window's buttons (`WindowControls`), at the end of the bar and flush with its corner. */

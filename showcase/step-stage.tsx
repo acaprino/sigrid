@@ -150,7 +150,7 @@ export function StepStage({
         if (heightRun.current === run) heightRun.current = null
       }
     }
-  })
+  }, [at, stepId, duration, measure, stopHeight])
 
   // Whether the step's demo shows a solid button of its own: then the page's Next is outline, so one solid action is in
   // sight (R3). Read again when the demo changes (a step, a fold opened, a variant switched).

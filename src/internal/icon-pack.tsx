@@ -42,6 +42,8 @@ export interface IconPack {
   readonly label: string
   /** Semantic drawings keyed by every `IconName`. */
   readonly icons: Readonly<Record<IconName, Glyph>>
+  /** Optional solid/filled variants of semantic icons from the same pack (e.g. active bottom-tab icons). */
+  readonly filled?: Partial<Readonly<Record<IconName, Glyph>>> | undefined
   /** Internal control chrome drawings (chevrons, checks, grips, sort arrows, item kinds). */
   readonly chrome: Readonly<Record<ChromeGlyphName, Glyph>>
 }

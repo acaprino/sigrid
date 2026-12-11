@@ -1,7 +1,7 @@
 // The frame around, for the parts that change with it: `AppShell` (src/layout/app-shell.tsx) gives it, and what is
 // below the frame reads it without importing the frame (a `Page`, a primitive, keeps the frame's margins only inside
 // one). The frame hands both out again under the same names.
-import { createContext } from 'react'
+import { createContext, type RefObject } from 'react'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 
@@ -69,6 +69,12 @@ export const ShellResizeContext = createContext<ShellResizeState | undefined>(un
  * Provided by `AppShell`; finds the deepest scrolled content container or falls back to `app-shell-content`.
  */
 export const ShellScrollContext = createContext<(() => void) | undefined>(undefined)
+
+/**
+ * Ref to `AppShell`'s scrolling content region (`[data-slot="app-shell-content"]`), letting `PageHead` observe scroll
+ * position for `collapse` and `stickyBar` without requiring an explicit scroll ref from the app.
+ */
+export const ShellContentRefContext = createContext<RefObject<HTMLElement | null> | undefined>(undefined)
 
 /** A bottom bar supplied to the shell takes part in the shell's height measurement. */
 export const ShellBottomBarContext = createContext(false)

@@ -15,7 +15,7 @@ import {
   type SigridLanguage,
 } from '../src/index'
 import { CommandsProvider, applyKeptScheme } from '../src/assemblies'
-import { INITIAL_LOOK, SCHEME_STORAGE_KEY, themeById } from './look-state'
+import { INITIAL_LOOK, SCHEME_STORAGE_KEY, paletteById } from './look-state'
 import { ShowcaseShell } from './shell'
 
 function App({ language, onLanguage }: { language: SigridLanguage; onLanguage: (language: SigridLanguage) => void }) {
@@ -56,7 +56,7 @@ function Root() {
 }
 
 // The person's light, dark or system choice on the root before the first paint (the shell keeps it from here on).
-if (INITIAL_LOOK.scheme === null) applyKeptScheme({ storageKey: SCHEME_STORAGE_KEY, theme: themeById(INITIAL_LOOK.theme) })
+if (INITIAL_LOOK.scheme === null) applyKeptScheme({ storageKey: SCHEME_STORAGE_KEY, theme: paletteById(INITIAL_LOOK.palette) })
 
 const ROOT_KEY = '__sigridShowcaseRoot'
 const container = document.getElementById('root')!

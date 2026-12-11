@@ -352,7 +352,54 @@ function mainSource(app: AppModel): string {
   const preset = DENSITIES.find((d) => d.id === look.density.id)
   const density = preset ? lit(preset.id) : literal(look.density)
   const own = look.colors === 'own'
-  const parts = ['BASE_THEME', 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', ...(own ? ['duoTheme'] : [])].sort((a, b) => a.localeCompare(b))
+  if (look.themePreset) {
+    const parts = ['MotionProvider', 'extendTheme', 'presetTone'].sort((a, b) => a.localeCompare(b))
+    const colorLine = own ? `  // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from\n  color: ${lit(look.accent)},\n` : ''
+    const groundLine = own && look.page ? `  // design-check-ignore-next-line color-value: optional page surface tint\n  ground: ${lit(look.page)},\n` : ''
+    return `import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { ${parts.join(', ')} } from '@acaprino/sigrid'
+import { CommandPalette, CommandsProvider, applyKeptScheme, useSchemeCommands, type SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
+import { App } from './App'
+import './app.css'
+
+// The look of the app: one generic Sigrid theme with the app's own brand colour and kept scheme key.
+const LOOK: SchemeCommandsOptions = {
+  theme: extendTheme(${lit(look.themePreset)}, {
+    id: ${lit(slug(app.name, 'app'))},
+    label: ${lit(app.name)},
+${colorLine}${groundLine}    density: ${density},
+  }),
+  tone: presetTone(${lit(look.tone)}),
+  storageKey: ${lit(`${slug(app.name, 'app')}.scheme`)},
+}
+
+// Put on the root before the first paint: palette, surfaces, fonts, density and motion feel in the kept scheme.
+applyKeptScheme(LOOK)
+
+/** Light, dark and the system's look: three commands of the palette, the same in every app. */
+function SchemeCommands() {
+  useSchemeCommands(LOOK)
+  return null
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
+      <CommandsProvider>
+        <SchemeCommands />
+        <App />
+        <CommandPalette />
+      </CommandsProvider>
+    </MotionProvider>
+  </StrictMode>,
+)
+`
+  }
+  const parts = ['MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
+  const themeExpr = own
+    ? `colorPalette({ id: ${lit(slug(app.name, 'app'))}, label: ${lit(app.name)}, color: ${lit(look.accent)}, ground: ${lit(look.page ?? 'neutral')}, shape: ${lit(look.shape)} })`
+    : `{ ...BASE_THEME, shape: ${lit(look.shape)} }`
   return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ${parts.join(', ')} } from '@acaprino/sigrid'
@@ -362,8 +409,8 @@ import './app.css'
 
 // The look of the app: its colours, corners and tone, and the key the person's choice of light or dark is kept under.
 const LOOK: SchemeCommandsOptions = {
-  theme: { ...BASE_THEME, shape: ${lit(look.shape)} },
-${own ? `  // design-check-ignore-next-line color-value: the app's own colours, the values the theme engine starts from\n  own: duoTheme({ base: ${lit(look.page)}, accent: ${lit(look.accent)} }),\n` : ''}  tone: presetTone(${lit(look.tone)}),
+${own ? `  // design-check-ignore-next-line color-value: the app's own colours, the values the theme engine starts from\n` : ''}  theme: ${themeExpr},
+  tone: presetTone(${lit(look.tone)}),
   storageKey: ${lit(`${slug(app.name, 'app')}.scheme`)},
 }
 
