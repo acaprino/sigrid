@@ -2,7 +2,8 @@
 // commands and their palette, light and dark, motion, sound, the language of the toolkit's words, Undo in a notice).
 // The first screen is a placeholder: replace `Home` with the app's own screens, add a place for each, and keep the rest.
 import { useEffect, useState, type ReactNode } from 'react'
-import { InteractionSound, LOCALE_BY_LANGUAGE, MotionProvider, WORDS_BY_LANGUAGE, WordsProvider, useMedia, type SigridLanguage } from '@acaprino/sigrid'
+import { IconProvider, InteractionSound, LOCALE_BY_LANGUAGE, MotionProvider, WORDS_BY_LANGUAGE, WordsProvider, useMedia, type SigridLanguage } from '@acaprino/sigrid'
+import { LUCIDE_ICONS } from '@acaprino/sigrid/icons-lucide'
 import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '@acaprino/sigrid/primitives'
 import { Empty, ItemList, ItemRow, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, NavItem, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer } from '@acaprino/sigrid/layout'
@@ -11,7 +12,7 @@ import {
   useKeptMotion, useKeptSound, useMotionCommands, useSchemeCommands,
 } from '@acaprino/sigrid/assemblies'
 import { TauriNative } from '@acaprino/sigrid/tauri'
-import { APP, LOOK, MOTION, SOUND } from './look'
+import { APP, LOOK, MOTION, SOUND, THEME } from './look'
 import { Settings, useKeptLanguage } from './Settings'
 
 // The app's commands and cues by name: a typo in an id fails the typecheck.
@@ -44,15 +45,17 @@ export function App() {
   const [sound] = useKeptSound(SOUND)
   const [language, setLanguage] = useKeptLanguage()
   return (
-    <WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>
-      <MotionProvider animated={motion.enabled} ease={motion.ease} pace={motion.pace} settings={motion.settings}>
-        <CommandsProvider>
-          <InteractionSound {...sound} />
-          <Screens language={language} onLanguage={setLanguage} />
-          <CommandPalette />
-        </CommandsProvider>
-      </MotionProvider>
-    </WordsProvider>
+    <IconProvider pack={LUCIDE_ICONS}>
+      <WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}>
+        <MotionProvider animated={motion.enabled} ease={motion.ease} pace={motion.pace} settings={motion.settings}>
+          <CommandsProvider>
+            <InteractionSound {...sound} pack={THEME.soundPack ?? undefined} />
+            <Screens language={language} onLanguage={setLanguage} />
+            <CommandPalette />
+          </CommandsProvider>
+        </MotionProvider>
+      </WordsProvider>
+    </IconProvider>
   )
 }
 
@@ -200,7 +203,7 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
 // The placeholder's content: what to do first in a new app. It goes when the first real screen comes.
 const STEPS = [
   { id: 'read', title: 'Read the toolkit’s instructions', how: 'node_modules/@acaprino/sigrid/AGENTS.md, then the catalogue for every part before it is used.' },
-  { id: 'look', title: 'Choose the look', how: 'src/look.ts: the colour, the spot, the corners, the density, the fonts. Nothing else sets them.' },
+  { id: 'look', title: 'Choose the theme', how: 'src/look.ts: pick one of Sigrid’s five themes and set your brand colour (plus optional harmony, density, fonts or frame).' },
   { id: 'screen', title: 'Replace this screen', how: 'Start from docs/patterns.md and one of agents/examples, and add a place for each screen.' },
   { id: 'check', title: 'Run the two checks', how: 'npm run check reads the sources; npm run look opens the pages and measures them.' },
 ]

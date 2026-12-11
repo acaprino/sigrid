@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // `sigrid-new`: writes a new app that uses the toolkit, ready to run and ready for a coding agent. The app is the
-// starter that comes with the package (agents/starter): the frame, the look in one file (colour, corners, density,
+// starter that comes with the package (agents/starter): the frame, one complete theme in src/look.ts (base theme,
 // fonts), light and dark from the palette, motion and sound as the person's choice, the commands with Undo, the two
 // checks set up, and an AGENTS.md (with a CLAUDE.md that reads it) that sends an agent to the toolkit's instructions.
 //   sigrid-new my-app                     a folder `my-app` beside where the command runs

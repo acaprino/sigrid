@@ -184,7 +184,7 @@ The protagonist:
   for attention now takes the dot (`unread`), not a larger size.
 - A screen that is only a list (an inbox, a search) has no figure to enlarge: its protagonist is the first row, and
   the name of the place in the bar. Do not invent a figure for it.
-- `agents/examples/plate.tsx` is a screen built this way (the showcase, App prototypes, «Plate», as a phone), and
+- `agents/examples/plate.tsx` is a screen built this way (the showcase's Kinetic theme example, as a phone), and
   `agents/examples/wallet.tsx` opens with its balance.
 
 A feed of cards:

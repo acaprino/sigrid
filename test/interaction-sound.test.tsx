@@ -2,8 +2,8 @@
 // preferences and the settings previews.
 import { act, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { AMBIENT_IDS, INTERACTION_SOUNDS, INTERACTION_SOUND_CUES, INTERACTION_SOUND_PACK_IDS, ambientById, ambientSounds, createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, playInteractionSound, type InteractionSoundSamples } from '../src'
-import { loadAmbientSoundSamples, loadStarterSoundSamples } from '../src/sounds'
+import { INTERACTION_SOUNDS, INTERACTION_SOUND_CUES, INTERACTION_SOUND_PACKS, INTERACTION_SOUND_PACK_IDS, THEME_PRESET_IDS, createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, playInteractionSound, themePresetById, themeSounds, type InteractionSoundSamples } from '../src'
+import { loadSoundPackSamples, loadStarterSoundSamples } from '../src/sounds'
 import { DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, useKeptSound } from '../src/assemblies'
 
 function param() {
@@ -232,11 +232,16 @@ describe('playInteractionSound', () => {
     expect(playInteractionSound('hud-notch', { createContext: () => narrow as unknown as AudioContext })).toBe(true)
     expect(narrow.maxFilterHz).toBeLessThanOrEqual(8000 * 0.45)
 
-    // Every ambient pairs with its own 7-cue sound pack, and every built-in sound synthesizes safely below Nyquist.
-    expect([...INTERACTION_SOUND_PACK_IDS]).toEqual([...AMBIENT_IDS])
-    for (const ambient of AMBIENT_IDS) {
-      expect(ambientById(ambient).soundPack).toBe(ambient)
-      const map = ambientSounds(ambient)
+    // Every built-in theme pairs with a valid 7-cue sound pack, and every built-in sound synthesizes safely below Nyquist.
+    for (const themeId of THEME_PRESET_IDS) {
+      const pack = themePresetById(themeId).soundPack
+      expect(pack).not.toBeNull()
+      expect(INTERACTION_SOUND_PACK_IDS).toContain(pack)
+      const map = themeSounds(themeId)!
+      for (const cue of INTERACTION_SOUND_CUES) expect(INTERACTION_SOUNDS).toContain(map[cue])
+    }
+    for (const packId of INTERACTION_SOUND_PACK_IDS) {
+      const map = INTERACTION_SOUND_PACKS[packId]
       for (const cue of INTERACTION_SOUND_CUES) expect(INTERACTION_SOUNDS).toContain(map[cue])
     }
     for (const sound of INTERACTION_SOUNDS) {
@@ -350,14 +355,14 @@ describe('playInteractionSound', () => {
     await settle()
     expect(suspended.context.sources).toBe(1)
 
-    // Optional sound pack entries resolve all 7 cues for every ambient and the starter set, and reject unknown ids.
+    // Optional sound pack entries resolve all 7 cues for every pack and the starter set, and reject unknown ids.
     const starter = await loadStarterSoundSamples()
     for (const cue of INTERACTION_SOUND_CUES) expect(typeof starter[cue]).toBe('string')
-    for (const ambient of AMBIENT_IDS) {
-      const pack = await loadAmbientSoundSamples(ambient)
+    for (const packId of INTERACTION_SOUND_PACK_IDS) {
+      const pack = await loadSoundPackSamples(packId)
       for (const cue of INTERACTION_SOUND_CUES) expect(typeof pack[cue]).toBe('string')
     }
-    await expect(loadAmbientSoundSamples('unknown' as (typeof AMBIENT_IDS)[number])).rejects.toThrow(/Unknown Sigrid ambient/)
+    await expect(loadSoundPackSamples('unknown' as (typeof INTERACTION_SOUND_PACK_IDS)[number])).rejects.toThrow(/Unknown Sigrid sound pack/)
   })
 })
 

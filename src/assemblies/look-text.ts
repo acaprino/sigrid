@@ -6,7 +6,7 @@
 import type { SigridLanguage } from '../languages'
 import { DEFAULT_WORDS } from '../words'
 import { ITALIAN_WORDS } from '../words-it'
-import type { BaseColorText, DensityText, MotionChoiceText, PaletteComboText, SoundChoiceText, ThemeCatalogText, TonePresetText } from './LookSettings'
+import type { BaseColorText, DensityText, MotionChoiceText, SoundChoiceText, ThemeCatalogText, TonePresetText } from './LookSettings'
 
 /** The English words of `MotionChoice`: the toolkit's (`DEFAULT_WORDS.motionChoice`). */
 export const DEFAULT_MOTION_CHOICE_TEXT: MotionChoiceText = DEFAULT_WORDS.motionChoice
@@ -20,10 +20,9 @@ export const MOTION_CHOICE_TEXT_BY_LANGUAGE: Readonly<Record<SigridLanguage, Mot
   it: ITALIAN_MOTION_CHOICE_TEXT,
 }
 
-/** The words of the other choices of the look, one for each choice (`BaseColorChoice`, `PaletteComboChoice`…). */
+/** The words of the other choices of the look, one for each choice (`BaseColorChoice`, `TonePresetChoice`…). */
 export interface LookText {
   readonly baseColor: BaseColorText
-  readonly paletteCombo: PaletteComboText
   readonly tonePreset: TonePresetText
   /** The notes of the themes are the app's: none here. */
   readonly themeCatalog: ThemeCatalogText
@@ -38,15 +37,6 @@ const ENGLISH_LOOK_TEXT: LookText = {
     hint: 'One colour makes the palette of the whole app.',
     theme: 'The theme’s colours',
     picker: 'Any colour',
-  },
-  paletteCombo: {
-    label: 'Combination',
-    hint: 'How the palette is shared out over the page.',
-    combos: {
-      clean: { name: 'Clean', note: 'A light page, with the bar and the accents in your colour' },
-      bold: { name: 'Bold', note: 'A solid bar in your colour, with its complement as the accent' },
-      soft: { name: 'Soft', note: 'The selection in your colour, with a third colour as the accent' },
-    },
   },
   tonePreset: {
     label: 'Tone',
@@ -81,15 +71,6 @@ const ITALIAN_LOOK_TEXT: LookText = {
     hint: "Da un solo colore nasce la tavolozza di tutta l'app.",
     theme: 'I colori del tema',
     picker: 'Un colore a scelta',
-  },
-  paletteCombo: {
-    label: 'Combinazione',
-    hint: 'Come la tavolozza si distribuisce sulla pagina.',
-    combos: {
-      clean: { name: 'Pulita', note: 'Pagina chiara, con la barra e gli accenti nel tuo colore' },
-      bold: { name: 'Decisa', note: 'Barra piena nel tuo colore, con il suo complementare come accento' },
-      soft: { name: 'Morbida', note: 'La selezione nel tuo colore, con un terzo colore come accento' },
-    },
   },
   tonePreset: {
     label: 'Tono',

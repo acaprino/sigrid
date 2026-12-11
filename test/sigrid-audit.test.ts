@@ -19,7 +19,7 @@ const audit = (cwd: string, ...args: string[]) =>
   spawnSync(process.execPath, [`${root}bin/sigrid-audit.mjs`, ...args], { cwd, encoding: 'utf8' })
 
 describe('sigrid-audit', () => {
-  test('passes on agents/starter and verifies its OKLCH colorTheme seed in light and dark', () => {
+  test('passes on agents/starter and verifies its OKLCH extendTheme seed in light and dark', () => {
     const starterDir = join(root, 'agents', 'starter')
     const run = audit(starterDir, '--json')
     expect(run.status, `${run.stdout}${run.stderr}`).toBe(0)
@@ -40,9 +40,9 @@ describe('sigrid-audit', () => {
     writeFileSync(
       join(app, 'src', 'look.ts'),
       [
-        "import { colorTheme } from '@acaprino/sigrid'",
+        "import { colorPalette } from '@acaprino/sigrid'",
         '// design-check-ignore-next-line color-value: brand seed colour',
-        "export const theme = colorTheme({ id: 'bad', label: 'Bad', color: '#00857a', harmony: 'broken' })",
+        "export const theme = colorPalette({ id: 'bad', label: 'Bad', color: '#00857a', harmony: 'broken' })",
         '',
       ].join('\n'),
     )

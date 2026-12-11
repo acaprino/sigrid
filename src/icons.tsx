@@ -340,11 +340,11 @@ export function useIconPack(): IconPack {
  * `IconProvider`). Decorative: the label next to it names the thing, so it is hidden from screen readers. A name
  * the catalogue does not define (from data) is an empty slot of the same size, so the row keeps its alignment (R6).
  */
-export function Icon({ name, className }: { name: IconName | (string & {}); className?: string | undefined }) {
+export function Icon({ name, filled = false, className }: { name: IconName | (string & {}); filled?: boolean | undefined; className?: string | undefined }) {
   const pack = useIconPack()
-  const Glyph = isIconName(name) ? pack.icons[name] : undefined
+  const Glyph = isIconName(name) ? (filled ? pack.filled?.[name] : undefined) ?? pack.icons[name] : undefined
   return (
-    <span aria-hidden="true" data-icon={name} className="inline-flex shrink-0">
+    <span aria-hidden="true" data-icon={name} data-filled={filled ? '' : undefined} className="inline-flex shrink-0">
       {Glyph ? <Glyph className={cn('size-4', className)} /> : <span data-icon-empty="" className={cn('size-4', className)} />}
     </span>
   )

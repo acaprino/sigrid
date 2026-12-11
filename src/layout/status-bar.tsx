@@ -11,7 +11,7 @@ import { cn } from "../lib/utils"
 export type StatusBarProps = React.ComponentProps<"div">
 
 function StatusBar({ className, ...props }: StatusBarProps) {
-  return <div data-slot="status-bar" className={cn("-mx-4 flex min-w-0 flex-1 items-stretch self-stretch", className)} {...props} />
+  return <div data-slot="status-bar" className={cn("-mx-4 flex min-w-0 flex-1 items-stretch self-stretch overflow-clip", className)} {...props} />
 }
 
 export type StatusCellProps = React.ComponentProps<"div"> & {

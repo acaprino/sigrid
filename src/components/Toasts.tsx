@@ -33,7 +33,7 @@ import { OverlayPortal } from '../internal/portal'
 import { useNoticePortalContainer } from '../internal/portal-container'
 import { useMotion } from '../internal/motion'
 import { rubberBand } from '../internal/motion-registry'
-import { DirectionProvider } from '../internal/direction'
+import { WritingDirectionProvider } from '../internal/direction'
 import { cn } from '../lib/utils'
 import { KEY_CAP } from '../primitives/kbd'
 import { useWords } from '../words'
@@ -830,8 +830,8 @@ export function Toasts({ items, max = COLUMN_MAX, variant = 'column', inline = f
   const motion = useMotion(animated)
   // Notices can be rendered inside or beside AppShell and use the outer window's layer and direction.
   return (
-    <DirectionProvider>
+    <WritingDirectionProvider>
       <Column items={items} max={Math.max(1, Math.min(max, COLUMN_MAX))} variant={variant} inline={inline} durationMs={durationMs} onDismiss={onDismiss} motion={motion} />
-    </DirectionProvider>
+    </WritingDirectionProvider>
   )
 }

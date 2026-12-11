@@ -9,8 +9,8 @@
 
 /** The rules of the audit, in the order they are reported, and what each one asks. */
 export const RULES = {
-  'type-size': 'Text is 12, 13, 14, 16, 18, 20 or 24px (R7)',
-  'type-weight': 'Text is 400, 500 or 600 (R7)',
+  'type-size': 'Text uses the base R7 scale (12, 13, 14, 16, 18, 20, 24px) or the active theme’s typeScale (R7)',
+  'type-weight': 'Text uses 400, 500 or 600, or 700 where the active theme or role declares it (R7)',
   spacing: 'Padding and gaps land on the 2px half step of the 4px grid (R7)',
   radius: "A corner is one of the theme's radii, concentric to one, or round (R7)",
   'inline-style': 'No colour, size, space, radius or shadow written by hand in a style attribute',
@@ -20,7 +20,7 @@ export const RULES = {
   overlap: 'Two controls are not drawn over each other',
   overflow: 'Nothing leaves the window sideways',
   'clipped-content': 'Nothing that says something or answers a press is cut by a box that hides what overflows it',
-  'one-primary': 'One solid button in a region (R3)',
+  'one-primary': 'One solid primary action in a region, including BottomTabs center action (R3)',
   'surface-order': 'Elevation climbs one way: no sunken tray or card inside a raised card (R4)',
 }
 
@@ -29,7 +29,7 @@ export const RULES = {
  * selector matches, for one rule or (with no `rule`) for all; `touch` says the view is a finger's, which is when
  * `target-size` is measured.
  * @param {{ rules?: Record<string, string>, ignore?: { selector: string, rule?: string }[], touch?: boolean }} [options]
- * @returns {{ findings: { rule: string, where: string, text: string, message: string, known?: true }[], elements: number, checked: string[], notChecked: string[] }}
+ * @returns {{ findings: { rule: string, where: string, text: string, message: string, known?: true }[], elements: number, checked: string[], notChecked: string[], theme?: string }}
  */
 export function auditPage(options) {
   const { rules = {}, ignore = [], touch = false } = options ?? {}
@@ -63,6 +63,16 @@ export function auditPage(options) {
   const radiusSm = lengthOf('border-top-left-radius', 'var(--radius-sm, 4px)')
   const radiusLg = lengthOf('border-top-left-radius', 'var(--radius-lg, 10px)')
   const headingWeight = Number(getComputedStyle(document.documentElement).getPropertyValue('--font-heading-weight')) || 600
+  const rootTypeScale = document.documentElement.getAttribute('data-type-scale')
+  // Extended R7 steps for base-engine `typeScale` presets (`ThemeDef.typeScale`): `expressive` adds display,
+  // card, section, figure, day-strip and bottom-tab sizes plus weight 700; all other scales keep the base R7 scale.
+  const TYPE_SCALE_STEPS = {
+    expressive: {
+      sizes: [11, 12.5, 13.5, 15, 17, 19, 22, 26, 48],
+      weights: [700],
+    },
+  }
+  const typeScaleOf = (el) => el.closest('[data-type-scale]')?.getAttribute('data-type-scale') ?? rootTypeScale
 
   // What the toolkit's own parts draw off the scale, on purpose, by the part's `data-slot`. A new part that leaves
   // the scale is named here, and an app's own part never is.
@@ -113,6 +123,9 @@ export function auditPage(options) {
     'trace-waterfall-bar': { styles: true, small: true },
     'trace-waterfall-child-mark': { styles: true, small: true },
     'trace-waterfall-now': { styles: true, small: true },
+    'rich-text-editor-content': { styles: true, sizes: [8, 10, 12, 14, 16, 18, 24, 36] },
+    'rich-text-editor-image': { styles: true },
+    'rich-text-editor-swatch': { styles: true, small: true },
   }
   // Where the toolkit itself falls short of its own rule, by a selector around the thing and the rule. An app
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended
@@ -369,12 +382,13 @@ export function auditPage(options) {
     const said = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== '')
 
     if (said) {
+      const scaleSteps = TYPE_SCALE_STEPS[typeScaleOf(el)]
       const size = unit(parseFloat(style.fontSize))
-      if (on('type-size') && ![...TEXT_SIZES, ...stepsOf(el, 'sizes')].some((step) => near(step, size))) {
+      if (on('type-size') && ![...TEXT_SIZES, ...stepsOf(el, 'sizes'), ...(scaleSteps?.sizes ?? [])].some((step) => near(step, size))) {
         report('type-size', el, `${round(size)}px`, 'A text size off the scale: take the size from `Text`, `Heading` or the part that holds the text.')
       }
       const weight = Number(style.fontWeight)
-      if (on('type-weight') && ![400, 500, 600, headingWeight, ...stepsOf(el, 'weights')].includes(weight)) {
+      if (on('type-weight') && ![400, 500, 600, headingWeight, ...stepsOf(el, 'weights'), ...(scaleSteps?.weights ?? [])].includes(weight)) {
         report('type-weight', el, String(weight), 'A weight off the scale: 400 for text, 500 for what is chosen or named, 600 for a title.')
       }
       if (on('contrast') && !el.closest(OFF) && !within(el, 'mirrored')) {
@@ -452,9 +466,17 @@ export function auditPage(options) {
       const r = raw.endsWith('%') ? (parseFloat(raw) / 100) * Math.min(box.width, box.height) : parseFloat(raw)
       const roundShape = r >= Math.min(box.width, box.height) / 2 - 0.5
       // Between the smallest radius and the cap of a concentric container every value is a step of some part.
-      const onScale = r >= radiusSm - 0.05 && r <= radiusLg + 6 + 0.05
+      // The radii are those of the theme the part stands in: a complete theme or palette put on a part of the page (a
+      // preview, a frame) has its own, which the root does not know.
+      const own = (name, fallback) => {
+        const px = parseFloat(style.getPropertyValue(name))
+        return Number.isFinite(px) ? px : fallback
+      }
+      const sm = own('--radius-sm', radiusSm)
+      const lg = own('--radius-lg', radiusLg)
+      const onScale = r >= sm - 0.05 && r <= lg + 6 + 0.05
       if (r > 0 && !roundShape && !onScale && !stepsOf(el, 'radii').some((step) => near(step, r))) {
-        report('radius', el, `${round(r)}px`, `A corner off the theme's radii (${round(radiusSm)} to ${round(radiusLg)}px, ${round(radiusLg + 6)}px at most around a padded part): the corners are the theme's, never a part's own.`)
+        report('radius', el, `${round(r)}px`, `A corner off the theme's radii (${round(sm)} to ${round(lg)}px, ${round(lg + 6)}px at most around a padded part): the corners are the theme's, never a part's own.`)
       }
     }
 
@@ -675,5 +697,8 @@ export function auditPage(options) {
 
   probe.remove()
   notChecked.push('a screen behind an interaction (an open dialog, a later step)', 'hover, focus and pressed states', 'the accent where it does not belong', 'a navigation row without an icon', 'the hierarchy of the screen')
-  return { findings, elements, checked: ALL.filter((rule) => on(rule)), notChecked }
+  // The theme of the page (`applyTheme` / `applyThemePreset`), where it names one: the measures above are read from
+  // the tokens as computed, so every theme is verified against its own geometry.
+  const theme = document.documentElement.getAttribute('data-theme')
+  return { findings, elements, checked: ALL.filter((rule) => on(rule)), notChecked, ...(theme ? { theme } : {}) }
 }

@@ -14,7 +14,7 @@ const found = async (page: Page, touch: boolean) => (await page.evaluate(auditPa
 })).findings.filter((finding) => !finding.known)
 
 test('the example apps pass on a computer', async ({ page }) => {
-  for (const url of ['/settings.html', '/?view=prototypes&device=desktop#examples-daylist']) {
+  for (const url of ['/settings.html', '/?view=theme-dreamdiver']) {
     await page.goto(url)
     await expect(page.locator('[data-slot="app-shell"]').first()).toBeVisible()
     expect(await found(page, false), url).toEqual([])
@@ -76,6 +76,20 @@ test.describe('on a phone', () => {
     // The one under is named, with the one on top; the cut is said in the box that makes it.
     expect(after.find((finding) => finding.rule === 'overlap')).toMatchObject({ where: expect.stringContaining('«Under»'), text: expect.stringContaining('«Over»') })
     expect(after.find((finding) => finding.rule === 'clipped-content')).toMatchObject({ where: expect.stringContaining('«Cut»'), text: expect.stringMatching(/^20px past/) })
+
+    // Base-engine `typeScale: 'expressive'` (`data-type-scale="expressive"`): admits 17px, 22px and weight 700, while still flagging off-scale sizes (e.g. 23px).
+    await main.evaluate((node) => {
+      const box = document.createElement('div')
+      box.setAttribute('data-type-scale', 'expressive')
+      box.innerHTML = '<p class="k-ok">ExpressiveOk</p><p class="k-bad">ExpressiveBad</p>'
+      const s = document.createElement('style')
+      s.textContent = '.k-ok { font-size: 22px; font-weight: 700 } .k-bad { font-size: 23px }'
+      document.head.append(s)
+      node.append(box)
+    })
+    const withExpressive = await found(page, true)
+    expect(withExpressive.some((f) => f.where.includes('«ExpressiveOk»'))).toBe(false)
+    expect(withExpressive.some((f) => f.rule === 'type-size' && f.text === '23px' && f.where.includes('«ExpressiveBad»'))).toBe(true)
   })
 })
 

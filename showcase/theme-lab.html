@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sigrid · Themes</title>
+    <script>
+      const params = new URLSearchParams(location.search)
+      const raw = params.get('theme') || params.get('mode') || params.get('direction') || 'neotokyo'
+      const mapped = raw === 'desk' ? 'margin' : raw === 'clean' ? 'ashfall' : raw
+      const valid = new Set(['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall'])
+      const target = valid.has(mapped) ? mapped : 'neotokyo'
+      location.replace(`./index.html?view=theme-${target}${location.hash}`)
+    </script>
+  </head>
+  <body></body>
+</html>

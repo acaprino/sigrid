@@ -95,7 +95,7 @@ const NAV_SELECTOR = "[data-toolbar-nav]"
 
 function navItems(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(NAV_SELECTOR)).filter(
-    (item) => item.closest("[hidden], [inert]") === null,
+    (item) => item.closest("[hidden], [inert]") === null && (item.checkVisibility?.({ visibilityProperty: true }) ?? true),
   )
 }
 
@@ -368,8 +368,10 @@ function ToolbarTabs({ value, onValueChange, onReselect, scrollTopOnReselect = t
 
 export type ToolbarTabProps = {
   value: string
-  /** A 16px drawing before the word. */
+  /** A 16px drawing before the word (or 20px above it in `BottomTabs`). */
   icon?: React.ReactNode
+  /** Optional filled or emphasized icon drawn in place of `icon` when this tab is the current page. */
+  activeIcon?: React.ReactNode
   disabled?: boolean | undefined
   className?: string | undefined
   children?: React.ReactNode
@@ -397,10 +399,12 @@ const TAB_BOLD =
 const TAB_BOLD_CLEAR_BOTTOM = "[[data-tabs=bold]_&]:after:bottom-0.75"
 const TAB_BOLD_CLEAR_TOP = "[[data-tabs=bold]_&]:after:top-0.75"
 
-function ToolbarTab({ value, icon, disabled, className, children }: ToolbarTabProps) {
+function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: ToolbarTabProps) {
   const tabs = React.useContext(TabsContext)
   const scrollTop = React.useContext(ShellScrollContext)
   const current = tabs?.value === value
+  const iconProps = current && activeIcon === undefined && React.isValidElement<{ name: string; filled?: boolean; className?: string }>(icon) && icon.type === Icon ? icon.props : null
+  const glyph = current && activeIcon !== undefined ? activeIcon : icon
   const look = cn(
     tabs?.edge === "top" ? "after:top-0" : "after:bottom-0",
     // Under bold tabs the line stops 3px short of the edge it is near, so clear ground is always seen between it and
@@ -433,7 +437,20 @@ function ToolbarTab({ value, icon, disabled, className, children }: ToolbarTabPr
       onClick={disabled ? (event) => event.preventDefault() : onSelect}
       className={cn(TAB, TAB_BOLD, look, className)}
     >
-      {icon}
+      {glyph !== undefined && glyph !== null && glyph !== false ? (
+        <span data-slot="toolbar-tab-icon" className="inline-flex shrink-0 items-center justify-center">
+          {iconProps ? (
+            <>
+              <span data-tab-glyph="regular" className="inline-flex items-center justify-center">{glyph}</span>
+              <span data-tab-glyph="filled" className="inline-flex items-center justify-center">
+                <Icon name={iconProps.name} filled className={iconProps.className} />
+              </span>
+            </>
+          ) : (
+            glyph
+          )}
+        </span>
+      ) : null}
       {/* As wide when it is the current view as when it is not: the views beside it never move. */}
       {steadyLabel(children)}
     </button>
@@ -484,13 +501,15 @@ export type ToolbarBrandProps = {
  */
 function ToolbarBrand({ name, mark, page, className }: ToolbarBrandProps) {
   const drag = React.useContext(TitleBarDragContext)
-  const small = React.useContext(ToolbarSizeContext) === "sm"
+  const toolbarSize = React.useContext(ToolbarSizeContext)
+  const titleBarSize = React.useContext(TitleBarSizeContext)
+  const small = toolbarSize === "sm" || titleBarSize === "compact"
   const letter = brandInitial(name)
   const path = page === undefined ? [] : typeof page === "string" ? [page] : page
   return (
     <span data-slot="toolbar-brand" {...drag} className={cn("flex min-w-0 items-center gap-2 px-1", path.length === 0 && "shrink-0", className)}>
       {mark !== false && (mark || letter) ? (
-        <span data-slot="toolbar-brand-mark" aria-hidden="true" {...drag} className={cn("flex shrink-0 items-center justify-center bg-primary font-semibold text-primary-foreground", small ? "size-5 rounded-sm text-2xs [&_svg]:size-3.5" : "size-6 rounded-md text-xs [&_svg]:size-4")}>
+        <span data-slot="toolbar-brand-mark" aria-hidden="true" {...drag} className={cn("flex shrink-0 items-center justify-center bg-primary font-semibold text-primary-foreground", small ? "size-5 rounded-sm text-2xs [&_svg]:size-3.5" : "size-7 rounded-md text-sm [&_svg]:size-4")}>
           {mark ?? letter}
         </span>
       ) : null}
@@ -585,6 +604,11 @@ export type ToolbarSearchProps = {
    * a bar where the search is the main way in. On a narrow bar the field is the magnifier too.
    */
   closed?: "icon" | "field" | undefined
+  /**
+   * `outline` (the default): a button that swaps into an outlined `SearchField`. `inset`: an always-mounted recessed
+   * toolbar well (respecting the theme's `rounded-md` corners) that expands cleanly on click/focus and collapses when cleared.
+   */
+  variant?: "outline" | "inset" | undefined
   /** The key the app opens it with («Ctrl K»), shown in the hint. The app binds the key. */
   shortcut?: string | undefined
   /** The placeholder, if it differs from the name. */
@@ -597,7 +621,7 @@ export type ToolbarSearchProps = {
 
 const FIELD_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"])
 
-function ToolbarSearch({ label, value, onValueChange, open, defaultOpen = false, onOpenChange, closed = "icon", shortcut, placeholder, animated, absent = false, className }: ToolbarSearchProps) {
+function ToolbarSearch({ label, value, onValueChange, open, defaultOpen = false, onOpenChange, closed = "icon", variant = "outline", shortcut, placeholder, animated, absent = false, className }: ToolbarSearchProps) {
   const small = React.useContext(ToolbarSizeContext) === "sm"
   const [own, setOwn] = React.useState(defaultOpen)
   const asked = open ?? own
@@ -612,7 +636,9 @@ function ToolbarSearch({ label, value, onValueChange, open, defaultOpen = false,
   // Focus follows the box: into the field when it opens from the magnifier, back to the magnifier when Esc closes it.
   React.useEffect(() => {
     if (want.current === "input" && shown) input.current?.focus()
-    if (want.current === "button" && !shown) button.current?.focus()
+    if (want.current === "button" && !shown) {
+      if (button.current && (button.current.checkVisibility?.({ visibilityProperty: true }) ?? true)) button.current.focus()
+    }
     want.current = null
   }, [shown])
   // Opened by the app (its key): the field takes the focus as well.
@@ -624,6 +650,81 @@ function ToolbarSearch({ label, value, onValueChange, open, defaultOpen = false,
     }
     if (open) input.current?.focus()
   }, [open])
+  if (variant === "inset") {
+    return (
+      <>
+        <ToolbarButton
+          ref={button}
+          data-toolbar-item="search"
+          label={label}
+          absent={absent}
+          shortcut={shortcut}
+          animated={animated}
+          aria-expanded={false}
+          icon={<Icon name="search" />}
+          className={shown ? "hidden" : "hidden @max-md/toolbar:inline-flex group-data-[tight]/toolbar:inline-flex"}
+          onClick={() => {
+            want.current = "input"
+            set(true)
+          }}
+        />
+        <div
+          data-slot="toolbar-search"
+          data-variant="inset"
+          data-expandable=""
+          data-expanded={shown ? "" : undefined}
+          data-no-drag=""
+          aria-hidden={absent || undefined}
+          inert={absent || undefined}
+          className={cn(
+            "relative min-w-24 max-w-full shrink",
+            small ? "[&_input]:h-(--control-xs)" : "[&_input]:h-(--control-sm)",
+            shown ? "w-80" : "w-56 @max-md/toolbar:hidden group-data-[tight]/toolbar:hidden",
+            absent && "invisible",
+            className,
+          )}
+          onBlur={(event) => {
+            if (value === "" && !event.currentTarget.contains(event.relatedTarget)) set(false)
+          }}
+        >
+          <SearchField
+            ref={input}
+            variant="inset"
+            data-toolbar-nav=""
+            aria-label={label}
+            placeholder={placeholder ?? label}
+            value={value}
+            onValueChange={onValueChange}
+            onFocus={() => {
+              if (!asked) set(true)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation()
+                want.current = "button"
+                if (value !== "") onValueChange("")
+                set(false)
+                input.current?.blur()
+              } else if (FIELD_KEYS.has(event.key)) {
+                // Inside the field the arrows move the caret, not the toolbar's focus.
+                event.stopPropagation()
+              }
+            }}
+            className={!shown && shortcut ? "[&_input]:pe-16" : undefined}
+          />
+          {!shown && shortcut && value === "" ? (
+            <span
+              data-slot="toolbar-search-shortcut"
+              aria-hidden="true"
+              className={cn("pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-2xs font-medium text-ink-mute", KEY_CAP)}
+            >
+              {shortcut}
+            </span>
+          ) : null}
+        </div>
+      </>
+    )
+  }
   if ((absent || !shown) && closed === "field") {
     return (
       <ToolbarButton
