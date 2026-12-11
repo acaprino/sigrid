@@ -146,6 +146,8 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
   const editorRef = React.useRef<HTMLTextAreaElement>(null)
   const saveTimerRef = React.useRef<number | null>(null)
   const focusPendingRef = React.useRef(false)
+  // Where the caret was in the draft, so Resume puts it back mid-sentence and not at the end.
+  const caretRef = React.useRef<{ noteId: string; start: number; end: number } | null>(null)
 
   React.useEffect(() => {
     return () => {
@@ -159,8 +161,9 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
     const el = editorRef.current
     if (!el) return
     el.focus()
-    const end = el.value.length
-    el.setSelectionRange(end, end)
+    const length = el.value.length
+    const caret = caretRef.current?.noteId === editingId ? caretRef.current : null
+    el.setSelectionRange(Math.min(caret?.start ?? length, length), Math.min(caret?.end ?? length, length))
   }, [editingId, tab])
 
   const activeNote = notes.find((n) => n.id === editingId) ?? null
@@ -349,6 +352,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
                         ref={editorRef}
                         value={draft?.noteId === activeNote.id ? draft.text : activeNote.body}
                         onChange={(e) => updateDraft(e.target.value)}
+                        onSelect={(e) => { caretRef.current = { noteId: activeNote.id, start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd } }}
                         rows={3}
                       />
                     </FormField>
