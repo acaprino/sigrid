@@ -2,7 +2,7 @@
 import * as React from 'react'
 import { COLOR_HARMONIES, COLORS, COLOR_NAMES, TAG_COLOR, TAG_HUES, TAG_PILL, cn, isColorHarmony, markHueAttrs, usePhone, type ColorHarmony } from '../../src/index'
 import {
-  Avatar, Badge, Button, Card as SampleCard, Checkbox, Cluster, ColorPicker, Column, Count, Dot,
+  Avatar, Badge, Button, Card as SampleCard, Cell as LayoutCell, Checkbox, Cluster, ColorPicker, Column, Count, Dot,
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader,
   DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent,
@@ -1079,8 +1079,11 @@ export function Composition({ animated }: { animated: boolean }) {
           <Heading size="label" level={3}>
             Home
           </Heading>
-          <SampleCard pad="sm">Kitchen renovation</SampleCard>
-          <SampleCard pad="sm">Electricity contract</SampleCard>
+          {/* Rows inside a card are quiet rows with hairlines, never cards in a card (R4). */}
+          <ItemList aria-label="Home">
+            <ItemRow plain title="Kitchen renovation" />
+            <ItemRow plain title="Electricity contract" />
+          </ItemList>
         </SampleCard>
         <Column gap="xs">
           <Heading size="page" level={3}>
@@ -1099,12 +1102,17 @@ export function Composition({ animated }: { animated: boolean }) {
       </Row>
       <Row label="a card of a feed: its picture, its head, the whole card pressed">
         <Grid min="md" stretch={false}>
-          <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" ratio="wide" />} title="Lake at dawn" description="Two hours on foot from the hut, mostly flat" end={<Badge variant="secondary">6 km</Badge>} onClick={() => {}}>
-            <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '180 m' }, { name: 'Time', value: '2 h 10' }]} />
-          </SampleCard>
-          <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" />} mediaSide="start" title="Ridge path" description="Open ground, wind in the afternoon" end={<Badge variant="secondary">11 km</Badge>} onClick={() => {}}>
-            <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '640 m' }, { name: 'Time', value: '4 h 30' }]} />
-          </SampleCard>
+          {/* Each card at the top of its cell: a card with its picture at the side keeps its own height. */}
+          <LayoutCell align="start">
+            <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" ratio="wide" />} title="Lake at dawn" description="Two hours on foot from the hut, mostly flat" end={<Badge variant="secondary">6 km</Badge>} onClick={() => {}}>
+              <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '180 m' }, { name: 'Time', value: '2 h 10' }]} />
+            </SampleCard>
+          </LayoutCell>
+          <LayoutCell align="start">
+            <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" />} mediaSide="start" title="Ridge path" description="Open ground, wind in the afternoon" end={<Badge variant="secondary">11 km</Badge>} onClick={() => {}}>
+              <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '640 m' }, { name: 'Time', value: '4 h 30' }]} />
+            </SampleCard>
+          </LayoutCell>
         </Grid>
         <Column gap="sm">
           <Cluster gap="sm" align="end">

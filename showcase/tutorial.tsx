@@ -222,7 +222,7 @@ function SeedStep({
 
         <Separator decorative />
 
-        <div style={vars as React.CSSProperties} className="rounded-lg bg-paper p-4 text-ink">
+        <div style={vars as React.CSSProperties} className="text-ink">
           <Column gap="md">
             <Split>
               <Cluster gap="sm" align="center">
@@ -323,7 +323,8 @@ function HarmonyStep({
 
   return (
     <Column gap="lg">
-      <Card pad="lg" gap="lg" data-primary-region="">
+      {/* The preview draws in its own scheme, so it is a frame of its own on the page, not a panel inside a card (R4). */}
+      <Column gap="md" data-primary-region="">
         <Cluster justify="between" gap="md" wrap align="center">
           <div role="radiogroup" aria-label="Colour harmony" onKeyDown={radioArrows} className="flex flex-wrap gap-2">
             {COLOR_HARMONIES.map((mode) => {
@@ -365,7 +366,7 @@ function HarmonyStep({
           </ToggleGroup>
         </Cluster>
 
-        <div style={vars as React.CSSProperties} className="overflow-hidden rounded-lg bg-paper text-ink">
+        <div style={vars as React.CSSProperties} className="overflow-hidden rounded-lg border border-line bg-paper text-ink">
           <div className="grid sm:grid-cols-[11rem_minmax(0,1fr)]">
             <div className="bg-sidebar-paper p-3">
               <NavList aria-label="Sample navigation" tone="sidebar" animated={false}>
@@ -406,7 +407,7 @@ function HarmonyStep({
             </div>
           </div>
         </div>
-      </Card>
+      </Column>
 
       <StepExtras
         code={code}
@@ -842,7 +843,7 @@ function MotionStep({
 
         <Separator decorative />
 
-        <div className="rounded-md border border-line bg-paper p-4">
+        <div>
           <Column gap="md">
             <Column gap="xs">
               <Text variant="note">1. Page slide, completion pop &amp; progress glide</Text>
@@ -851,7 +852,7 @@ function MotionStep({
                   key={run}
                   data-reveal={animated && run > 0 ? 'page' : undefined}
                   data-from={run % 2 === 1 ? 'end' : 'start'}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-paper px-3 py-2.5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line px-3 py-2.5"
                 >
                   <div className="flex flex-col">
                     <Text variant="strong">{stageCard.title}</Text>
