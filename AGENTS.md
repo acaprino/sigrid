@@ -498,8 +498,11 @@ nothing was found.
 | `radius` | a corner under the theme's smallest radius or over 6px more than its largest, that is not round |
 | `inline-style` | a colour, a size, a space, a radius or a shadow written by hand in a `style` (a `var(--…)` is not; a colour of the data up to 44px is a dot or a swatch) |
 | `contrast` | text under 4.5:1 on what is drawn behind it (3:1 from 24px; a label on a fill, 3:1 and APCA 65, as the engine holds it) |
+| `clipped-text` | text cut by a box that hides what overflows it, with no ellipsis or clamp to show the cut, and a label wider or taller than its control (a label on two lines in a 36px segment) |
 | `target-size` | in a phone's view, a control that answers a finger on less than 36px, counting the area the toolkit lays around it |
+| `overlap` | two controls drawn over each other, neither inside the other (a chip's remove button under a button beside the field); the one underneath is named |
 | `overflow` | a part that leaves the window or the frame sideways, and a page that scrolls sideways |
+| `clipped-content` | a control, a label or a line of text cut by a box that hides what overflows it and does not scroll (a task cut by its widget); what is wholly hidden, inert or `aria-hidden` is not |
 | `one-primary` | two solid buttons in a region (R3), where the page is not a production build |
 | `surface-order` | a sunken tray or a card inside a raised card (R4), where the page is not a production build |
 
