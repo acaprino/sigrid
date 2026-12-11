@@ -134,3 +134,28 @@ test('useSchemeCommands accepts a complete ThemePreset and applies its fonts, de
   expect(root.getAttribute('data-chrome')).toBe('quiet')
   expect(root.getAttribute('data-scheme')).toBe('light')
 })
+
+test('useSchemeCommands forwards ground: null and own overrides on a ThemePreset', () => {
+  const tinted = extendTheme('dreamdiver', { id: 'tinted', label: 'Tinted' })
+  function TintedApp({ ground }: { ground?: string | null }) {
+    useSchemeCommands({ theme: tinted, ground, own: { accent: '#00857a' }, storageKey: key() })
+    return null
+  }
+  const first = render(
+    <CommandsProvider>
+      <TintedApp />
+    </CommandsProvider>,
+  )
+  const defaultPaper = root.style.getPropertyValue('--color-paper')
+  first.unmount()
+
+  render(
+    <CommandsProvider>
+      <TintedApp ground={null} />
+    </CommandsProvider>,
+  )
+  const neutralPaper = root.style.getPropertyValue('--color-paper')
+  // Dreamdiver defaults to a cool tinted ground; ground: null must neutralize it to a pure gray.
+  expect(neutralPaper).not.toBe(defaultPaper)
+  expect(root.style.getPropertyValue('--color-primary')).not.toBe('')
+})

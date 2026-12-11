@@ -9,11 +9,12 @@ import { profileTone, type ProfileId } from './profiles'
 import type { FrameDef, IconPackId } from './frame'
 import { colorPalette, type ColorPalettePick } from './color-palette'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
+import { warnDevOnce } from './internal/dev-warn'
 import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './internal/motion'
 import { INTERACTION_SOUND_PACKS, type InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { InteractionSoundMap } from './internal/interaction-sound'
 import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
-import { isAccentColor, presetTone, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
+import { isAccentColor, presetTone, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { SYSTEM_FONT } from './theme-catalog'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
@@ -370,14 +371,26 @@ export function isThemePresetId(value: unknown): value is ThemePresetId {
 
 /** True when `value` is a full `ThemePreset` object (as opposed to a low-level `ThemeDef`). */
 export function isThemePreset(value: unknown): value is ThemePreset {
-  if (typeof value !== 'object' || value === null) return false
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   const v = value as Record<string, unknown>
-  return typeof v['id'] === 'string' && typeof v['color'] === 'string' && typeof v['look'] === 'object' && v['look'] !== null && typeof v['frame'] === 'object' && v['frame'] !== null && typeof v['density'] === 'object' && v['density'] !== null
+  const look = v['look']
+  const frame = v['frame']
+  const density = v['density']
+  return (
+    typeof v['id'] === 'string' &&
+    typeof v['color'] === 'string' &&
+    typeof look === 'object' && look !== null && !Array.isArray(look) &&
+    typeof frame === 'object' && frame !== null && !Array.isArray(frame) && typeof (frame as Record<string, unknown>)['nav'] === 'string' &&
+    typeof density === 'object' && density !== null && !Array.isArray(density) && typeof (density as Record<string, unknown>)['control'] === 'object' && (density as Record<string, unknown>)['control'] !== null
+  )
 }
 
 /** Looks up a built-in theme preset by id; an unknown id falls back to the first one. */
 export function themePresetById(id: ThemePresetId): ThemePreset {
-  return THEME_PRESETS.find((t) => t.id === id) ?? THEME_PRESETS[0]!
+  const found = THEME_PRESETS.find((t) => t.id === id)
+  if (found) return found
+  warnDevOnce(`preset:${String(id)}`, `[sigrid] Unknown theme preset "${String(id)}"; falling back to "${THEME_PRESETS[0]!.id}". Expected: ${THEME_PRESET_IDS.join(', ')}.`)
+  return THEME_PRESETS[0]!
 }
 
 function resolvePreset(theme: ThemePreset | ThemePresetId): ThemePreset {
@@ -392,16 +405,35 @@ export function defineTheme(preset: ThemePreset): ThemePreset {
 /** Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour or frame). */
 export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemePresetOverride): ThemePreset {
   const source = resolvePreset(base)
-  const density =
-    overrides.density === undefined
-      ? source.density
-      : typeof overrides.density === 'string'
-        ? isDensityId(overrides.density)
-          ? densityById(overrides.density)
-          : source.density
-        : overrides.density
+  let density = source.density
+  if (overrides.density !== undefined) {
+    if (typeof overrides.density === 'string') {
+      if (isDensityId(overrides.density)) {
+        density = densityById(overrides.density)
+      } else {
+        warnDevOnce(`extend:density:${overrides.density}`, `[sigrid] Unknown density "${overrides.density}" in extendTheme; keeping "${source.density.id}".`)
+      }
+    } else {
+      density = overrides.density
+    }
+  }
+  let nextColor = source.color
+  if (overrides.color !== undefined) {
+    if (isAccentColor(overrides.color)) {
+      nextColor = overrides.color.toLowerCase()
+    } else {
+      warnDevOnce(`extend:color:${overrides.color}`, `[sigrid] Invalid color "${overrides.color}" in extendTheme; expected #rrggbb. Keeping "${source.color}".`)
+    }
+  }
+  const colorChanged = nextColor !== source.color
+  const groundChanged = overrides.ground !== undefined
+  const { ownAccent: sourceOwnAccent, surfaces: sourceSurfaces, ...restSourceLook } = source.look
   const look: ThemeLook = {
-    ...source.look,
+    ...restSourceLook,
+    // Drop preset-pinned accent overrides when the app swaps the brand seed, and pinned surface ladders when overriding ground,
+    // unless the caller explicitly provides replacement `look.ownAccent` or `look.surfaces`.
+    ...(!colorChanged && sourceOwnAccent ? { ownAccent: sourceOwnAccent } : {}),
+    ...(!groundChanged && sourceSurfaces ? { surfaces: sourceSurfaces } : {}),
     ...overrides.look,
     ...(overrides.spot !== undefined ? { spot: overrides.spot } : {}),
     ...(overrides.harmony !== undefined ? { harmony: overrides.harmony } : {}),
@@ -413,7 +445,7 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
     ...(overrides.id !== undefined ? { id: overrides.id } : {}),
     ...(overrides.label !== undefined ? { label: overrides.label } : {}),
     ...(overrides.description !== undefined ? { description: overrides.description } : {}),
-    ...(overrides.color !== undefined && isAccentColor(overrides.color) ? { color: overrides.color.toLowerCase() } : {}),
+    color: nextColor,
     look,
     ...(overrides.palettes !== undefined ? { palettes: overrides.palettes } : {}),
     ...(overrides.profile !== undefined ? { tone: overrides.profile } : overrides.tone !== undefined ? { tone: overrides.tone } : {}),
@@ -531,6 +563,8 @@ export function themePalettes(theme: ThemePreset | ThemePresetId): readonly Them
 export interface ApplyThemePresetOptions extends Omit<ThemeSpecPick, 'theme'> {
   /** When given, also calls `applyTheme` with `themeSpec` and the active profile/tone. */
   readonly scheme?: ThemeScheme | undefined
+  /** Optional user-chosen accent override layered via `applyTheme(..., { own })`. */
+  readonly own?: OwnTheme | null | undefined
   /** Another sensory profile than the theme's own (`themeProfile`): adjusts colour vividness tone. */
   readonly profile?: ProfileId | undefined
   /** Explicit tone override; takes precedence over `profile` and the theme's default tone when passed. */
@@ -579,14 +613,18 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePres
   applyNumericFont(el, def.numeric ? def.numeric.font : null)
   if (def.monoFont) el.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
   else el.style.removeProperty(MONO_FONT_VARIABLE)
-  const chosenDensity =
-    options.density === undefined
-      ? def.density
-      : typeof options.density === 'string'
-        ? isDensityId(options.density)
-          ? densityById(options.density)
-          : def.density
-        : options.density
+  let chosenDensity = def.density
+  if (options.density !== undefined) {
+    if (typeof options.density === 'string') {
+      if (isDensityId(options.density)) {
+        chosenDensity = densityById(options.density)
+      } else {
+        warnDevOnce(`apply:density:${options.density}`, `[sigrid] Unknown density "${options.density}" in applyThemePreset; keeping "${def.density.id}".`)
+      }
+    } else {
+      chosenDensity = options.density
+    }
+  }
   applyDensity(el, chosenDensity)
   if (root) applyMotionFeel(def.motion, el)
   if (options.scheme) {
@@ -600,6 +638,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePres
       theme: themeSpec({ ...options, theme: def }),
       scheme: options.scheme,
       tone: resolvedTone,
+      ...(options.own !== undefined ? { own: options.own } : {}),
     })
   } else {
     el.setAttribute('data-theme', def.id)

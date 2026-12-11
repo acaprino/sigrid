@@ -270,10 +270,13 @@ function ThemeShell({
     [drawerOpenProp, onDrawerOpenChange],
   )
 
-  const resolved: FrameDef =
+  const resolved: FrameDef | undefined =
     theme !== undefined
       ? { ...themeFrame(theme), ...frame }
-      : (frame as FrameDef)
+      : frame
+  if (!resolved) {
+    throw new Error('ThemeShell requires either a `theme` or an explicit `frame` prop.')
+  }
   // More than five places never fit as horizontal bar tabs: fall back to a full sidebar on wide frames too.
   const effectiveNav: FrameNav = resolved.nav === "tabs" && places.length > MAX_BAR_PLACES ? "sidebar" : resolved.nav
 

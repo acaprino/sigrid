@@ -3,7 +3,7 @@
 // motion). The icons are not part of it: Sigrid has one set, the same in every app. The editor keeps the look with the
 // app, puts it on the canvas and on the run page, and the export writes it into the app's entry file.
 import * as React from 'react'
-import { BASE_THEME, COLORS, COLOR_NAMES, DEFAULT_SHAPE, DENSITIES, DENSITY_LIMITS, FONTS, THEME_PRESETS, THEME_SHAPES, TONE_PRESETS, accentSuggestions, applyDensity, applyFont, applyTheme, applyThemePreset, cn, colorPalette, densityWith, isThemePresetId, pageTint, presetTone, themePresetById, toneHasEffect, type AccentSuggestionHarmony, type DensityDef, type FontId, type ThemePresetId, type ThemeScheme, type ThemeShape, type TonePreset, isFontId, densityOf } from '../../src/index'
+import { BASE_THEME, COLORS, COLOR_NAMES, DEFAULT_SHAPE, DENSITIES, DENSITY_LIMITS, FONTS, THEME_PRESETS, THEME_SHAPES, TONE_PRESETS, accentSuggestions, applyDensity, applyFont, applyTheme, applyThemePreset, cn, colorPalette, densityWith, extendTheme, isThemePresetId, pageTint, presetTone, themePresetById, toneHasEffect, type AccentSuggestionHarmony, type DensityDef, type FontId, type ThemePresetId, type ThemeScheme, type ThemeShape, type TonePreset, isFontId, densityOf } from '../../src/index'
 import { Select, Slider, Switch, ToggleGroup, ToggleGroupItem } from '../../src/primitives'
 
 export type Look = {
@@ -70,7 +70,17 @@ const suggestionName = (s: { harmony: AccentSuggestionHarmony; turn: number; id:
 /** Puts a look on the root of a document: the canvas's own, the run page's, the editor's. */
 export function applyLook(root: HTMLElement, look: Look, scheme: ThemeScheme = look.scheme) {
   if (look.themePreset) {
-    applyThemePreset(root, look.themePreset, {
+    const basePreset = themePresetById(look.themePreset)
+    const defaultShape = basePreset.look.shape ?? DEFAULT_SHAPE
+    const shapeChanged = look.shape !== defaultShape
+    const effectivePreset =
+      look.font !== basePreset.font || shapeChanged
+        ? extendTheme(basePreset, {
+            ...(look.font !== basePreset.font ? { font: look.font } : {}),
+            ...(shapeChanged ? { look: { shape: look.shape, radii: undefined } } : {}),
+          })
+        : basePreset
+    applyThemePreset(root, effectivePreset, {
       scheme,
       color: look.colors === 'own' ? look.accent : undefined,
       ground: look.colors === 'own' && look.page ? look.page : undefined,
@@ -147,7 +157,7 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
           onValueChange={(v) => {
             if (isThemePresetId(v)) {
               const preset = themePresetById(v)
-              onLook({ themePreset: v, font: preset.font, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
+              onLook({ themePreset: v, font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
             } else {
               onLook({ themePreset: null })
             }

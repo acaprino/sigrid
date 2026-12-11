@@ -25,6 +25,9 @@ import {
   presetTone,
   solveFill,
   spotOf,
+  themePresetById,
+  themePresetTone,
+  themeSpec,
   themeVariables,
   toHex,
   tokensFor,
@@ -65,6 +68,7 @@ import { CopyButton } from '../src/components'
 import { NavItem, NavList } from '../src/layout'
 import { ThemeGallery } from '../src/assemblies'
 import {
+  DEFAULT_SHOWCASE_PALETTE,
   PALETTE_PRESETS,
   PRESET_META,
   YOURS,
@@ -527,8 +531,24 @@ export function ThemesAndColors({
   const yours = palette === YOURS
   const presetMeta = !yours ? PRESET_META.get(palette) : undefined
   const material = glass ? 'glass' : 'solid'
+  const activePresetDef = themePreset ? themePresetById(themePreset) : null
+  const effectiveTone = tone ?? (activePresetDef ? themePresetTone(activePresetDef) : null)
 
   const activeDef = React.useMemo<ThemeDef>(() => {
+    if (activePresetDef) {
+      const neutralGraphite = palette === BASE_THEME.id
+      const meta = !neutralGraphite && !yours && palette !== DEFAULT_SHOWCASE_PALETTE ? PRESET_META.get(palette) : undefined
+      const spec = themeSpec({
+        theme: activePresetDef,
+        // design-check-ignore-next-line color-value: achromatic graphite seed for Neutral graphite preview under ThemePreset
+        color: neutralGraphite ? '#525252' : yours ? color : meta?.seed,
+        spot: yours ? spot : undefined,
+        harmony: neutralGraphite ? 'monochromatic' : harmony,
+        sidebar: sidebar ?? meta?.sidebar,
+        ground: ground !== null ? ground : meta?.ground,
+      })
+      return { ...spec, material }
+    }
     const base = yours
       ? colorPalette({
           id: YOURS,
@@ -542,15 +562,20 @@ export function ThemesAndColors({
         })
       : paletteById(palette)
     return { ...base, material }
-  }, [yours, color, harmony, spot, sidebar, ground, material, palette])
+  }, [activePresetDef, yours, color, harmony, spot, sidebar, ground, material, palette])
 
   const seedHex = React.useMemo(
-    () => (yours ? color : (presetMeta?.seed ?? themeVariables({ theme: activeDef, scheme: 'light' })['--color-primary'] ?? activeColor)),
-    [yours, color, presetMeta, activeDef, activeColor],
+    () =>
+      yours
+        ? color
+        : activePresetDef && palette === DEFAULT_SHOWCASE_PALETTE
+          ? activePresetDef.color
+          : (presetMeta?.seed ?? themeVariables({ theme: activeDef, scheme: 'light', tone: effectiveTone })['--color-primary'] ?? activeColor),
+    [yours, color, activePresetDef, palette, presetMeta, activeDef, effectiveTone, activeColor],
   )
   const effectiveSidebar: SidebarKind = sidebar ?? activeDef.sidebar ?? 'tenue'
   const effectiveGround: string | null = ground ?? presetMeta?.ground ?? null
-  const toneName = tonePresetOf(tone)
+  const toneName = tonePresetOf(effectiveTone)
 
   // Inspected colour in Tab 2 ("Color generator"): null follows the active theme's primary seed.
   const [inspected, setInspected] = React.useState<InspectedColor | null>(null)
@@ -673,12 +698,12 @@ export function ThemesAndColors({
 
   // Resolved tokens & CSS vars for the active theme in both Light and Dark.
   const lightVars = React.useMemo(
-    () => themeVariables({ theme: activeDef, scheme: 'light', tone, harmony, sidebar, ground }),
-    [activeDef, tone, harmony, sidebar, ground],
+    () => themeVariables({ theme: activeDef, scheme: 'light', tone: effectiveTone, harmony, sidebar, ground }),
+    [activeDef, effectiveTone, harmony, sidebar, ground],
   )
   const darkVars = React.useMemo(
-    () => themeVariables({ theme: activeDef, scheme: 'dark', tone, harmony, sidebar, ground }),
-    [activeDef, tone, harmony, sidebar, ground],
+    () => themeVariables({ theme: activeDef, scheme: 'dark', tone: effectiveTone, harmony, sidebar, ground }),
+    [activeDef, effectiveTone, harmony, sidebar, ground],
   )
   const currentVars = scheme === 'dark' ? darkVars : lightVars
 
@@ -728,7 +753,7 @@ export function ThemesAndColors({
       const vars = themeVariables({
         theme: activeDef,
         scheme,
-        tone,
+        tone: effectiveTone,
         harmony: mode,
         sidebar,
         ground,
@@ -736,7 +761,7 @@ export function ThemesAndColors({
       map[mode] = Array.from({ length: HARMONY_COUNT[mode] }, (_, i) => vars[`--color-harmony-${i + 1}`] ?? seedHex)
     }
     return map
-  }, [activeDef, scheme, tone, sidebar, ground, seedHex])
+  }, [activeDef, scheme, effectiveTone, sidebar, ground, seedHex])
 
   // Tab 2: 12-step OKLCH scale + semantic roles computed for the currently analyzed colour.
   const scale = React.useMemo(() => seedScale(analyzedHex, toneName, scaleScheme), [analyzedHex, toneName, scaleScheme])
@@ -745,8 +770,8 @@ export function ThemesAndColors({
     [analyzedLabel, analyzedHex, harmony, spot, effectiveSidebar, effectiveGround, material],
   )
   const analyzedTokens = React.useMemo(
-    () => tokensFor(analyzedThemeDef, scaleScheme, tone),
-    [analyzedThemeDef, scaleScheme, tone],
+    () => tokensFor(analyzedThemeDef, scaleScheme, effectiveTone),
+    [analyzedThemeDef, scaleScheme, effectiveTone],
   )
 
   const semanticCards = React.useMemo(() => {

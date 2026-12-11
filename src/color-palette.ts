@@ -3,6 +3,7 @@
 // derives the remaining semantic CSS tokens (selection, spot, marks and `--color-harmony-1..4`) on the OKLCH wheel,
 // and all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,
 // `vivid`) while holding WCAG/APCA contrast.
+import { warnDevOnce } from './internal/dev-warn'
 import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, isSidebarKind, isThemeCharts, isThemeChrome, isThemeElevation, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, type ColorHarmony, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
 import { fit, fromHex, harmonyColors, isAccentColor, spotFor, toHex } from './theme-engine'
 
@@ -162,12 +163,22 @@ export function groundSurfacesFor(
  * tinted ground / surface ladder), with optional wheel harmony, spot, sidebar style and look dials.
  */
 export function colorPalette(pick: ColorPalettePick): ThemeDef {
-  const safeColor = isAccentColor(pick.color) ? pick.color.toLowerCase() : toHex({ L: 0.5, C: 0, h: GRAY_HUE })
+  const validColor = isAccentColor(pick.color)
+  if (!validColor) {
+    warnDevOnce(`palette:color:${String(pick.color)}`, `[sigrid] Invalid color "${String(pick.color)}" in colorPalette("${pick.id}"); expected #rrggbb. Falling back to neutral gray.`)
+  }
+  const safeColor = validColor ? pick.color.toLowerCase() : toHex({ L: 0.5, C: 0, h: GRAY_HUE })
   const p = fromHex(safeColor)
   // Never exactly zero: zero chroma would be a theme whose accent is the ink itself.
   const chroma = Math.max(p.C, 0.001)
+  if (pick.harmony !== undefined && !isColorHarmony(pick.harmony)) {
+    warnDevOnce(`palette:harmony:${String(pick.harmony)}`, `[sigrid] Unknown harmony "${String(pick.harmony)}" in colorPalette("${pick.id}"); falling back to "${DEFAULT_COLOR_HARMONY}".`)
+  }
   const harmony: ColorHarmony = isColorHarmony(pick.harmony) ? pick.harmony : pick.spot === null ? 'monochromatic' : DEFAULT_COLOR_HARMONY
   const customSpot = isAccentColor(pick.spot) ? pick.spot.toLowerCase() : undefined
+  if (pick.sidebar !== undefined && !isSidebarKind(pick.sidebar)) {
+    warnDevOnce(`palette:sidebar:${String(pick.sidebar)}`, `[sigrid] Unknown sidebar "${String(pick.sidebar)}" in colorPalette("${pick.id}"); falling back to "tenue".`)
+  }
   const sidebar: SidebarKind = isSidebarKind(pick.sidebar) ? pick.sidebar : 'tenue'
   // The accent of each scheme: the colour as given in light, calmed ~20% in dark so saturated daylight brands do not
   // vibrate on dark surfaces (the engine still guarantees contrast and APCA 65), or its hue where each scheme reads best.

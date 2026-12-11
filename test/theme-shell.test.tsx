@@ -338,4 +338,20 @@ describe('ThemeShell', () => {
     expect(onSwipePlace).toHaveBeenCalledWith('inbox')
     mobileParts.unmount()
   }, 20_000)
+
+  test('throws a clear invariant error when neither theme nor frame is supplied at runtime', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const Broken = ThemeShell as unknown as React.ComponentType<Record<string, unknown>>
+      expect(() =>
+        render(
+          <Broken brand="Broken" places={FOUR_PLACES} place="today" onPlaceChange={() => {}}>
+            <div>Body</div>
+          </Broken>,
+        ),
+      ).toThrow(/ThemeShell requires either a `theme` or an explicit `frame` prop/)
+    } finally {
+      spy.mockRestore()
+    }
+  })
 })

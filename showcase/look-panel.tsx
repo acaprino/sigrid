@@ -25,6 +25,8 @@ import {
   presetTone,
   spotOf,
   themePresetById,
+  themePresetTone,
+  themeSpec,
   themeVariables,
   toneHasEffect,
   tonePresetOf,
@@ -167,7 +169,7 @@ function SwatchStrip({ swatches }: { swatches: readonly string[] }) {
   return (
     <span aria-hidden="true" className="inline-flex h-4 w-9 shrink-0 overflow-hidden rounded-sm outline-1 -outline-offset-1 outline-(--image-outline)">
       {swatches.map((hex, index) => (
-        <span key={index} className="flex-1" style={{ backgroundColor: hex }} />
+        <span key={`${hex}-${index}`} className="flex-1" style={{ backgroundColor: hex }} />
       ))}
     </span>
   )
@@ -346,19 +348,33 @@ export function LookPanel(props: LookPanelProps) {
   const tonePreset = tonePresetOf(tone)
   const autoSpot = React.useMemo(() => spotOf({ color, harmony }), [color, harmony])
 
+  const activePresetDef = themePreset ? themePresetById(themePreset) : null
+  const effectiveTone = tone ?? (activePresetDef ? themePresetTone(activePresetDef) : null)
   const activeDef = React.useMemo(() => {
+    if (activePresetDef) {
+      const neutralGraphite = palette === BASE_THEME.id
+      const presetMeta = !neutralGraphite && palette !== yoursId && palette !== DEFAULT_SHOWCASE_PALETTE ? PRESET_META.get(palette) : undefined
+      return themeSpec({
+        theme: activePresetDef,
+        // design-check-ignore-next-line color-value: achromatic graphite seed for Neutral graphite preview under ThemePreset
+        color: neutralGraphite ? '#525252' : palette === yoursId ? color : presetMeta?.seed,
+        spot: palette === yoursId ? spot : undefined,
+        harmony: neutralGraphite ? 'monochromatic' : harmony,
+        sidebar: sidebar ?? presetMeta?.sidebar,
+        ground: ground !== null ? ground : presetMeta?.ground,
+      })
+    }
     if (palette === yoursId && yoursPalette) return yoursPalette
     return palettes.find((def) => def.id === palette) ?? palettes[0] ?? BASE_THEME
-  }, [palettes, yoursId, yoursPalette, palette])
+  }, [activePresetDef, palettes, yoursId, yoursPalette, palette, color, spot, harmony, sidebar, ground])
   const activeVars = React.useMemo(
-    () => themeVariables({ theme: activeDef, scheme, tone, harmony, sidebar, ground }),
-    [activeDef, scheme, tone, harmony, sidebar, ground],
+    () => themeVariables({ theme: activeDef, scheme, tone: effectiveTone, harmony, sidebar, ground }),
+    [activeDef, scheme, effectiveTone, harmony, sidebar, ground],
   )
   const hasToneEffect = React.useMemo(
     () => toneHasEffect({ theme: activeDef, scheme }),
     [activeDef, scheme],
   )
-  const activePresetDef = themePreset ? themePresetById(themePreset) : null
   const displayedBaseColor =
     palette === yoursId
       ? color
@@ -426,7 +442,7 @@ export function LookPanel(props: LookPanelProps) {
 
   const harmonySwatches = React.useMemo(() => {
     const swatchesFor = (mode: ColorHarmony) => {
-      const vars = themeVariables({ theme: activeDef, scheme, tone, harmony: mode, sidebar, ground })
+      const vars = themeVariables({ theme: activeDef, scheme, tone: effectiveTone, harmony: mode, sidebar, ground })
       return HARMONY_KEYS.slice(0, HARMONY_DOT_COUNT[mode])
         .map((key) => vars[key])
         .filter((hex): hex is string => Boolean(hex))
@@ -437,7 +453,7 @@ export function LookPanel(props: LookPanelProps) {
       analogous: swatchesFor('analogous'),
       tetradic: swatchesFor('tetradic'),
     } satisfies Record<ColorHarmony, readonly string[]>
-  }, [activeDef, scheme, tone, sidebar, ground])
+  }, [activeDef, scheme, effectiveTone, sidebar, ground])
 
   const patchRadii = (patch: Partial<ThemeRadii>) => {
     const next: ThemeRadii = { ...currentRadii, ...patch }
@@ -669,7 +685,7 @@ export function LookPanel(props: LookPanelProps) {
                     <span className="truncate">{HARMONY_LABELS[mode]}</span>
                     <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-1">
                       {harmonySwatches[mode].map((hex, idx) => (
-                        <span key={idx} className="size-2.5 rounded-full ring-1 ring-raised" style={{ backgroundColor: hex }} />
+                        <span key={`${mode}-${hex}-${idx}`} className="size-2.5 rounded-full ring-1 ring-raised" style={{ backgroundColor: hex }} />
                       ))}
                     </span>
                   </button>

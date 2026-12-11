@@ -22,6 +22,8 @@ import {
   defineTheme,
   extendTheme,
   fontById,
+  fromHex,
+  isThemePreset,
   profileMotion,
   profileTone,
   themeFrame,
@@ -205,4 +207,24 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(el.hasAttribute('data-font')).toBe(false)
   expect(el.style.getPropertyValue('--density-control-md')).toBe('36px')
   el.remove()
+})
+
+test('extendTheme drops stale ownAccent on color change and fixed surfaces on ground override; isThemePreset rejects malformed shapes', () => {
+  const tealKinetic = extendTheme('kinetic', { id: 'teal-kinetic', label: 'Teal Kinetic', color: '#00857a' })
+  expect(tealKinetic.look.ownAccent).toBeUndefined()
+  const tkLight = tokensFor(themeSpec(tealKinetic), 'light').colors
+  // Must compile to teal (~184°), not stay pinned to Kinetic orange (~43°).
+  expect(Math.abs(((fromHex(tkLight['primary']!).h - fromHex('#00857a').h + 540) % 360) - 180)).toBeLessThan(8)
+  // Keeping kinetic's own seed retains its tuned ownAccent overrides.
+  const sameKinetic = extendTheme('kinetic', { id: 'same-kinetic', label: 'Same Kinetic', color: '#d14500' })
+  expect(sameKinetic.look.ownAccent).toBeDefined()
+
+  const tintedAshfall = extendTheme('ashfall', { id: 'tinted-ashfall', label: 'Tinted Ashfall', ground: '#1a202c' })
+  expect(tintedAshfall.look.surfaces).toBeUndefined()
+  const taLight = tokensFor(themeSpec(tintedAshfall), 'light').colors
+  expect(taLight['paper']).not.toBe('#ffffff')
+
+  expect(isThemePreset(tealKinetic)).toBe(true)
+  expect(isThemePreset([])).toBe(false)
+  expect(isThemePreset({ id: 'x', color: '#00857a', look: {}, frame: {}, density: {} })).toBe(false)
 })

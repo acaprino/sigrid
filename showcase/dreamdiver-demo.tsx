@@ -71,19 +71,6 @@ import {
 import { Treemap, type TreemapItem } from '../src/assemblies/Treemap'
 import { ReorderList } from '../src/reorder'
 
-export const SUITE_SEEDS = [
-  // design-check-ignore-next-line color-value: Daodan suite blue seed
-  { id: 'daodan', label: 'Daodan', color: '#006398' },
-  // design-check-ignore-next-line color-value: Xiox amber seed
-  { id: 'xiox', label: 'Xiox', color: '#844c00' },
-  // design-check-ignore-next-line color-value: Muro emerald seed
-  { id: 'muro', label: 'Muro', color: '#00714f' },
-  // design-check-ignore-next-line color-value: Shinatama rose seed
-  { id: 'shinatama', label: 'Shinatama', color: '#90355e' },
-  // design-check-ignore-next-line color-value: Mukade violet seed
-  { id: 'mukade', label: 'Mukade', color: '#674698' },
-] as const
-
 export type DreamdiverPlaceId = 'triage' | 'board' | 'studio' | 'vault' | 'preferences'
 
 const PLACES: readonly ThemePlace[] = [

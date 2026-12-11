@@ -2,6 +2,7 @@
 // Look inspector, ErrorBoundary + lazy chapter views, and live demo routing.
 import * as React from 'react'
 import {
+  BASE_THEME,
   DEFAULT_COLOR_HARMONY,
   DEFAULT_FONT,
   DEFAULT_MOTION_FEEL,
@@ -479,13 +480,19 @@ export function ShowcaseShell({
     [color, harmony, spot, sidebar, ground],
   )
 
+  const prevThemePresetRef = React.useRef<ThemePresetId | null>(rootThemePreset)
   React.useLayoutEffect(() => {
     if (rootThemePreset) {
-      const presetPaletteMeta = paletteId !== YOURS && paletteId !== DEFAULT_SHOWCASE_PALETTE ? PRESET_META.get(paletteId) : undefined
-      const overrideColor = yours ? color : presetPaletteMeta?.seed
-      const overrideHarmony = yours || presetPaletteMeta || harmony !== DEFAULT_COLOR_HARMONY
-        ? (presetPaletteMeta && harmony === DEFAULT_COLOR_HARMONY ? presetPaletteMeta.harmony : harmony)
-        : undefined
+      prevThemePresetRef.current = rootThemePreset
+      const neutralGraphite = paletteId === BASE_THEME.id
+      const presetPaletteMeta = !neutralGraphite && paletteId !== YOURS && paletteId !== DEFAULT_SHOWCASE_PALETTE ? PRESET_META.get(paletteId) : undefined
+      // design-check-ignore-next-line color-value: achromatic graphite seed when overriding a ThemePreset with Neutral graphite
+      const overrideColor = neutralGraphite ? '#525252' : yours ? color : presetPaletteMeta?.seed
+      const overrideHarmony = neutralGraphite
+        ? 'monochromatic'
+        : yours || presetPaletteMeta || harmony !== DEFAULT_COLOR_HARMONY
+          ? (presetPaletteMeta && harmony === DEFAULT_COLOR_HARMONY ? presetPaletteMeta.harmony : harmony)
+          : undefined
       const overrideSidebar = sidebar ?? presetPaletteMeta?.sidebar
       const overrideGround = ground !== null ? ground : presetPaletteMeta?.ground
       applyThemePreset(document.documentElement, rootThemePreset, {
@@ -500,7 +507,12 @@ export function ShowcaseShell({
       })
       return
     }
-    applyThemePreset(document.documentElement, null)
+    // Only reset preset typography, density, look dials and motion feel when transitioning away from an active ThemePreset,
+    // so Base look-dial tweaks never wipe user-configured MotionProvider ease/pace.
+    if (prevThemePresetRef.current !== null) {
+      applyThemePreset(document.documentElement, null)
+      prevThemePresetRef.current = null
+    }
     const asked = {
       shape,
       ...(radii ? { radii } : {}),

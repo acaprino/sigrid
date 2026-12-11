@@ -3712,6 +3712,11 @@
          "doc": "When given, also calls `applyTheme` with `themeSpec` and the active profile/tone."
         },
         {
+         "name": "own",
+         "type": "OwnTheme | null",
+         "doc": "Optional user-chosen accent override layered via `applyTheme(..., { own })`."
+        },
+        {
          "name": "profile",
          "type": "\"calm\" | \"balanced\" | \"vivid\"",
          "doc": "Another sensory profile than the theme's own (`themeProfile`): adjusts colour vividness tone."
@@ -5506,12 +5511,12 @@
         {
          "name": "pad",
          "type": "Space",
-         "doc": "The space inside its edges. Absent: the archetype's (`--card-pad`; 16px with no archetype)."
+         "doc": "The space inside its edges. Absent: the theme's room dial (`--card-pad`; 16px by default)."
         },
         {
          "name": "gap",
          "type": "Space",
-         "doc": "The space between its parts. Absent: the archetype's (`--card-gap`; 12px with no archetype)."
+         "doc": "The space between its parts. Absent: the theme's room dial (`--card-gap`; 12px by default)."
         },
         {
          "name": "as",
@@ -7111,7 +7116,7 @@
         {
          "name": "tip",
          "type": "\"none\" | \"dot\"",
-         "doc": "Optional mark at the moving end of a partial arc: `none` (plain arc, base default) or `dot` (hollow ring bead at the tip, automatic under `kinetic`). Omit to follow the active archetype."
+         "doc": "Optional mark at the moving end of a partial arc: `none` (plain arc, base default) or `dot` (hollow ring bead at the tip, automatic under `kinetic`). Omit to follow the active theme."
         }
        ]
       },
@@ -10072,7 +10077,7 @@
         {
          "name": "days",
          "type": "\"pill\" | \"disc\"",
-         "doc": "Visual form of the days: `pill` (soft gray pills, base default) or `disc` (small weekday over day number, solid circle on the chosen day and status dot below, automatic under `kinetic`). Omit to follow the active archetype."
+         "doc": "Visual form of the days: `pill` (soft gray pills, base default) or `disc` (small weekday over day number, solid circle on the chosen day and status dot below, automatic under `kinetic`). Omit to follow the active theme."
         }
        ]
       }
@@ -11704,7 +11709,7 @@
         {
          "name": "currentMark",
          "type": "\"fill\" | \"ink\"",
-         "doc": "How the current row (`ItemRow current`) is marked: `fill` (selection tint + start accent bar, base default) or `ink` (title in accent ink with no background wash, automatic under `kinetic`). Omit to follow the active archetype."
+         "doc": "How the current row (`ItemRow current`) is marked: `fill` (selection tint + start accent bar, base default) or `ink` (title in accent ink with no background wash, automatic under `kinetic`). Omit to follow the active theme."
         },
         {
          "name": "className",
@@ -14044,7 +14049,7 @@
         {
          "name": "mark",
          "type": "\"line\" | \"pill\"",
-         "doc": "How the active destination is marked: `line` (top hairline bar, base default) or `pill` (pill behind the active icon with stronger label, automatic under `kinetic`). Omit to follow the active archetype."
+         "doc": "How the active destination is marked: `line` (top hairline bar, base default) or `pill` (pill behind the active icon with stronger label, automatic under `kinetic`). Omit to follow the active theme."
         },
         {
          "name": "action",

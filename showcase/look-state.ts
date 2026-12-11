@@ -16,6 +16,7 @@ import {
   isThemeRadii,
   isThemeShape,
   presetTone,
+  themePresetById,
   tonePresetOf,
   type ColorHarmony,
   type DensityId,
@@ -498,6 +499,8 @@ export function lookConfigSnippet(input: {
   glass?: boolean
 }): string {
   if (input.themePreset) {
+    const basePreset = themePresetById(input.themePreset)
+    const toneName = tonePresetOf(input.tone)
     const overrides: string[] = [
       `  id: 'my-app',`,
       `  label: 'My app',`,
@@ -506,9 +509,17 @@ export function lookConfigSnippet(input: {
     ]
     if (input.harmony !== DEFAULT_COLOR_HARMONY) overrides.push(`  harmony: '${input.harmony}',`)
     if (input.spot === null) overrides.push(`  spot: null,`)
-    else if (typeof input.spot === 'string') overrides.push(`  spot: '${input.spot}',`)
+    else if (typeof input.spot === 'string') {
+      overrides.push(`  // design-check-ignore-next-line color-value: custom spot colour`)
+      overrides.push(`  spot: '${input.spot}',`)
+    }
     if (input.sidebar) overrides.push(`  sidebar: '${input.sidebar}',`)
-    if (input.ground) overrides.push(`  ground: '${input.ground}',`)
+    if (input.ground) {
+      if (input.ground !== 'neutral') overrides.push(`  // design-check-ignore-next-line color-value: custom ground tint`)
+      overrides.push(`  ground: '${input.ground}',`)
+    }
+    if (input.tone !== null && toneName !== basePreset.tone) overrides.push(`  tone: '${toneName}',`)
+    if (input.density !== basePreset.density.id) overrides.push(`  density: '${input.density}',`)
     return [
       `import { extendTheme } from '@acaprino/sigrid'`,
       `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
@@ -524,13 +535,20 @@ export function lookConfigSnippet(input: {
   const opts: string[] = [
     `  id: 'my-app',`,
     `  label: 'My app',`,
+    `  // design-check-ignore-next-line color-value: brand seed colour`,
     `  color: '${input.color}',`,
   ]
   if (input.harmony !== DEFAULT_COLOR_HARMONY) opts.push(`  harmony: '${input.harmony}',`)
   if (input.spot === null) opts.push(`  spot: null,`)
-  else if (typeof input.spot === 'string') opts.push(`  spot: '${input.spot}',`)
+  else if (typeof input.spot === 'string') {
+    opts.push(`  // design-check-ignore-next-line color-value: custom spot colour`)
+    opts.push(`  spot: '${input.spot}',`)
+  }
   if (input.sidebar && input.sidebar !== 'tenue') opts.push(`  sidebar: '${input.sidebar}',`)
-  if (input.ground && input.ground !== 'neutral') opts.push(`  ground: '${input.ground}',`)
+  if (input.ground && input.ground !== 'neutral') {
+    opts.push(`  // design-check-ignore-next-line color-value: custom ground tint`)
+    opts.push(`  ground: '${input.ground}',`)
+  }
   if (input.glass === false) opts.push(`  material: 'solid',`)
   if (input.shape !== DEFAULT_SHAPE) opts.push(`  shape: '${input.shape}',`)
   const imports = [

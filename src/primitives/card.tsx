@@ -31,8 +31,8 @@ const PRESS = "text-start outline-hidden before:absolute before:inset-0 before:r
 // The head of a card is small and tight, so a card holds much and a screen holds two or three of them: the title 16px,
 // told from the lines under it by its weight (the theme's heading weight, and never less than semibold), the
 // description 12px on two lines at most. With a finger the card's text keeps these sizes (theme.css, `data-head`).
-// Those sizes, and the room inside a card when the caller names none, are the archetype's (`--card-*` in theme.css,
-// `applyArchetype`): 16px inside and a 16px title with no archetype, more room and an 18px title in an airy one.
+// Those sizes, and the room inside a card when the caller names none, follow the active theme's room dial (`--card-*`
+// in theme.css): 16px inside and a 16px title by default, more room and an 18px title in an airy theme.
 const TITLE = "min-w-0 flex-1 text-(length:--card-title-size) leading-(--card-title-leading) font-heading [font-weight:max(var(--font-heading-weight,500),600)] text-ink"
 
 export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
@@ -41,9 +41,9 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
    * by a top hairline with no shadow or corner radius, for reading/log screens under `kinetic`).
    */
   variant?: "raised" | "section" | undefined
-  /** The space inside its edges. Absent: the archetype's (`--card-pad`; 16px with no archetype). */
+  /** The space inside its edges. Absent: the theme's room dial (`--card-pad`; 16px by default). */
   pad?: Space | undefined
-  /** The space between its parts. Absent: the archetype's (`--card-gap`; 12px with no archetype). */
+  /** The space between its parts. Absent: the theme's room dial (`--card-gap`; 12px by default). */
   gap?: Space | undefined
   /** The element it is: a `div` (the default), a section (name it with `aria-label`), an article, a list item. */
   as?: "div" | "section" | "article" | "li" | undefined

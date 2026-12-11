@@ -22,7 +22,7 @@ import {
   type SidebarKind,
   type ThemeTone,
 } from '../src'
-import { ColorMatch, ThemeGallery } from '../src/assemblies'
+import { BaseColorChoice, ColorMatch, ThemeGallery } from '../src/assemblies'
 import { chartSeriesColors, chartSeriesStyle, heatmapColors } from '../src/chart'
 import { ColorPicker, Select, type SelectOption } from '../src/primitives'
 import { root } from './helpers'
@@ -547,4 +547,19 @@ test('Select renders renderMark colour previews in both the closed trigger and o
   fireEvent.pointerDown(tealOption)
   fireEvent.click(tealOption)
   expect(await within(trigger).findByRole('img', { name: 'Teal preview' })).toBeTruthy()
+})
+
+test('BaseColorChoice keeps its radiogroup keyboard-reachable when a custom hex outside presets is active', () => {
+  render(
+    <BaseColorChoice
+      color="#123456"
+      seed="#3b6ef5"
+      onColor={() => {}}
+      text={{ label: 'Base colour', hint: 'Pick one', theme: 'Theme', picker: 'Custom' }}
+    />,
+  )
+  const radios = screen.getAllByRole('radio')
+  const tabbable = radios.filter((el) => el.getAttribute('tabindex') === '0')
+  expect(tabbable).toHaveLength(1)
+  expect(tabbable[0]?.textContent).toBe('Theme')
 })

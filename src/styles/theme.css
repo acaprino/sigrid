@@ -244,8 +244,8 @@
 }
 
 /* Base-engine look dials (`ThemeDef`: `elevation`, `room`, `typeScale`, `chrome`, `charts`), written as semantic
-   `data-*` attributes by `applyTheme` (`theme-engine.ts` / `themes.ts`). Every archetype and app theme composes these
-   generic dials — no stylesheet rule targets an archetype name. The elevation and surface recipes are restated wherever
+   `data-*` attributes by `applyTheme` (`theme-engine.ts` / `themes.ts`). Every complete theme and app composes these
+   generic dials — no stylesheet rule targets a theme name. The elevation and surface recipes are restated wherever
    a nested `[data-scheme]` scope recomputes them. A flat recipe writes a transparent shadow, never `none`. */
 @layer theme {
   :where(:root, :host) {
@@ -763,7 +763,7 @@
 [data-slot="title-bar"][data-size="tall"] {
   min-height: calc(var(--titlebar-height) + 0.5rem);
 }
-/* The corners of the window an archetype's frame asks for (`FrameDef.window`, set by `ArchetypeShell`): the frame is
+/* The corners of the window a theme's frame asks for (`FrameDef.window`, set by `ThemeShell`): the frame is
    clipped to them, so a host with a transparent window shows a square, a soft or a round one. */
 [data-slot="app-shell"].window-square {
   border-radius: 0;
