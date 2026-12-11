@@ -269,8 +269,11 @@ export function Section({
 
       {isDetail ? (
         <Column gap="xl">
+          {/* The preview is a level of the outline of its own (a hidden «Live preview»), so a heading inside a demo
+              follows the page's h1 in order, as «States and variants» does below. */}
           {unframed ? (
-            <section aria-label="Live preview" data-showcase-example={id} className="min-w-0">
+            <section aria-labelledby={`${id}-preview`} data-showcase-example={id} className="min-w-0">
+              <h2 id={`${id}-preview`} className="sr-only">Live preview</h2>
               <Column gap="xl">{example ?? primarySamples}</Column>
             </section>
           ) : (
@@ -281,8 +284,9 @@ export function Section({
                 example ? 'p-5 sm:p-6' : 'p-2 sm:p-3',
               )}
             >
+              <h2 id={`${id}-preview`} className="sr-only">Live preview</h2>
               {example ? (
-                <section aria-label="Live preview" data-surface-free="" className="w-full min-w-0">
+                <section aria-labelledby={`${id}-preview`} data-surface-free="" className="w-full min-w-0">
                   <Column gap="lg">{example}</Column>
                 </section>
               ) : (

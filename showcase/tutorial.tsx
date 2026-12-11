@@ -378,7 +378,7 @@ function HarmonyStep({
             <div className="flex flex-col gap-3 p-4">
               <Split>
                 <Cluster gap="xs" align="center">
-                  <Heading level={3} size="small">Release checklist</Heading>
+                  <Heading level={2} size="small">Release checklist</Heading>
                   <Badge tone="spot">Due today</Badge>
                 </Cluster>
                 <Button size="xs">Publish</Button>
@@ -670,7 +670,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
             className="grid gap-6 sm:grid-cols-2"
           >
             <Column gap="sm">
-              <Heading level={3} size="section">Quarterly review</Heading>
+              <Heading level={2} size="section">Quarterly review</Heading>
               <Text as="p" variant="soft">
                 Calm neutral surfaces keep long work sessions readable without eye strain.
               </Text>

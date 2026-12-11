@@ -109,7 +109,8 @@ export function App() {
     content = (
       <Column gap="lg" pad="xl" align="center">
         <Card pad="lg">
-          <Heading ref={stepHeading} tabIndex={-1} size="label" level={1}>{APP_NAME} demo</Heading>
+          {/* A kicker over the form, not a heading: the form's own title is the screen's one h1. */}
+          <Text variant="kicker">{APP_NAME} demo</Text>
           {accountDeleted ? <Note tone="success" title="Demo workspace deleted" /> : null}
           <WordsProvider words={DEMO_WORDS}>
             <AuthForm

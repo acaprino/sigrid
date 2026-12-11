@@ -8,7 +8,7 @@
 // projects are places of the sidebar and the tools are in the title bar.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { COLORS, useInteraction } from '@acaprino/sigrid'
-import { Button, Checkbox, Column, Dot, Icon, Text, type IconName } from '@acaprino/sigrid/primitives'
+import { Button, Checkbox, Column, Dot, Heading, Icon, Text, type IconName } from '@acaprino/sigrid/primitives'
 import { ChipStrip, DescriptionList, Empty, ItemGroup, ItemList, ItemRow, SearchField, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { CommandsProvider, useInteractionUndo } from '@acaprino/sigrid/assemblies'
 import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
@@ -177,8 +177,11 @@ function Errands() {
     )
   }
 
+  const viewLabel = VIEWS.find((item) => item.id === view)?.label ?? APP_NAME
   const list = (
     <Column gap="lg" pad="lg" width="page">
+      {/* In a window the view's name opens the list; on a phone it is the screen's head (`PageHead`). */}
+      <ByWidth wide={<Heading size="page">{viewLabel}</Heading>} />
       {groups.length > 0 ? groups.map((group) => (
         // One card for a group, a hairline between its rows, and a heading that stays while they scroll.
         <ItemGroup key={group.id} title={group.title} count={group.tasks.length} icon={group.color ? <Dot color={group.color} /> : undefined} sticky prominent flush variant="raised">
@@ -217,7 +220,6 @@ function Errands() {
     </>
   )
 
-  const viewLabel = VIEWS.find((item) => item.id === view)?.label ?? APP_NAME
   const place = projectOf(opened)
   return (
     <>

@@ -335,7 +335,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
                 {activeNote ? (
                   <>
                     <Split>
-                      <Heading level={3} size="small">{activeNote.title}</Heading>
+                      <Heading level={2} size="small">{activeNote.title}</Heading>
                       <Button size="xs" variant="ghost" onClick={() => setEditingId(null)}>
                         Close panel
                       </Button>
@@ -1158,7 +1158,7 @@ function SensoryChecklistInner({
 
           <div className="min-w-0 border-t border-line pt-4 @2xl:border-s @2xl:border-t-0 @2xl:ps-4 @2xl:pt-0">
             <Column gap="sm">
-              <Heading level={3} size="small">Compare: ordinary save vs. completion</Heading>
+              <Heading level={2} size="small">Compare: ordinary save vs. completion</Heading>
               <FormField label="Scratch note" help="Saving uses a softer micro-tap so finishing a task feels distinct.">
                 <Input
                   value={noteText}
@@ -1716,7 +1716,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
                 <Column gap="sm">
                   <Split>
                     <Cluster gap="xs" align="center">
-                      <Heading level={3} size="small">Today</Heading>
+                      <Heading level={2} size="small">Today</Heading>
                       <Badge variant="secondary">{todayItems.length} planned</Badge>
                     </Cluster>
                     <Button size="xs" variant="ghost" onClick={() => setNav('waiting')}>
@@ -1738,7 +1738,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
                 <Column gap="sm">
                   <Split>
                     <Cluster gap="xs" align="center">
-                      <Heading level={3} size="small">Inbox</Heading>
+                      <Heading level={2} size="small">Inbox</Heading>
                       <Badge variant="secondary">{inboxItems.length} updates</Badge>
                     </Cluster>
                     <Button size="xs" variant="ghost" onClick={() => setNav('waiting')}>
@@ -1756,7 +1756,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
                 <Column gap="sm">
                   <Split>
                     <Cluster gap="xs" align="center">
-                      <Heading level={3} size="small">From earlier</Heading>
+                      <Heading level={2} size="small">From earlier</Heading>
                       {backlog.length > 0 ? <Badge tone="spot">{backlog.length} waiting</Badge> : <Badge tone="success">Clear</Badge>}
                     </Cluster>
                     {backlog.length === 0 ? (
@@ -1804,7 +1804,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
               <form onSubmit={sendRecap}>
                 <Column gap="sm">
                   <Split>
-                    <Heading level={3} size="small">Post-gesture validation</Heading>
+                    <Heading level={2} size="small">Post-gesture validation</Heading>
                     <Badge variant="secondary">
                       {emailError ? 'Calm fix shown' : email ? 'Typing — validation paused' : 'Validates on blur or send'}
                     </Badge>
@@ -1956,7 +1956,7 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <Column gap="xs">
-              <Heading level={3} size="card">All</Heading>
+              <Heading level={2} size="card">All</Heading>
               {still ? null : <Text variant="note">{shown.length} tasks{done.length > 0 ? ` · ${done.length} done` : ''}</Text>}
             </Column>
             <Cluster gap="xs" wrap={false}>
