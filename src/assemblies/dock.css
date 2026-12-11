@@ -96,6 +96,17 @@
   outline-offset: -2px;
 }
 
+/* The tabs past the edge of a strip are reached by scrolling it, with a finger too: Dockview hides its overflow under
+   its own thin bar, which stays the one that is seen (it follows this scroll). */
+.sigrid-dock .dv-scrollable > .dv-tabs-container:not(.dv-tabs-container-vertical):not(.dv-tabs-container--wrap) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.sigrid-dock .dv-scrollable > .dv-tabs-container:not(.dv-tabs-container-vertical):not(.dv-tabs-container--wrap)::-webkit-scrollbar {
+  display: none;
+}
+
 /* The strip of a group: a hairline under it, the shown tab cutting through it to its paper. */
 .sigrid-dock .dv-tabs-and-actions-container {
   box-shadow: inset 0 -1px 0 var(--color-line);
