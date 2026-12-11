@@ -3,8 +3,10 @@
 // (DESIGN.md). `sigrid-check` reads the sources and sees only values written by hand; this opens each page at the
 // width of a phone and of a computer, in light and in dark, and measures what was computed: the sizes and weights of
 // the text, the spaces, the corners, a value in a style attribute, the contrast of the text on what is behind it,
-// the room a finger has, a part that leaves the window, and what the toolkit counts by itself in a page that is not
-// a production build (two solid buttons in a region, a card inside a card). The measures are bin/page-audit.mjs.
+// text cut by its box or spilling out of its control, the room a finger has, two controls drawn over each other, a
+// part that leaves the window, content cut by a box that hides what overflows it, and what the toolkit counts by
+// itself in a page that is not a production build (two solid buttons in a region, a card inside a card). The
+// measures are bin/page-audit.mjs.
 // It does NOT see: a screen behind an interaction (run `auditPage` from a Playwright test of the app for that), the
 // states of a control, the accent where it does not belong, the hierarchy of the screen. Those are still looked at.
 //   sigrid-look http://localhost:5173/                 that page, at 390px and 1440px, in light and in dark
