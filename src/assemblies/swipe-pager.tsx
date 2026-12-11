@@ -2,7 +2,8 @@
 // screen: a video, a card to read, a step of a walk-through). The pages are a real scrolling list that stops on each
 // page, so the finger, the wheel, the keyboard and a screen reader all turn them the way the system does. Three ways
 // to turn, all the same one: swipe; the arrows, Page Up and Down, Home and End with the pages in focus; and the two
-// buttons at the end side, which are always there and never move (R14), so nothing depends on a gesture.
+// buttons at the end side, which are always there and never move (R14), so nothing depends on a gesture. A page keeps
+// their column free, so they never cover its words.
 // Not the sideways swipe between the steps of one flow: that is `useSwipePages`, behind a `PillBar`.
 // The app holds what the pages are and may hold which one is open (`index`); the pager keeps nothing else. A page is
 // as tall as the pager, which is as tall as its place: give it one (`Page fit`, a `Column fill`).
@@ -101,8 +102,10 @@ function SwipePager<T>({ "aria-label": label, items, getKey, renderPage, index: 
           open(next)
         }}
       >
+        {/* Each page keeps the room of the button column free at its end side (the column, and its gap on either side),
+            so the buttons never lie over what a page says, on a narrow frame too. */}
         {items.map((item, i) => (
-          <div key={getKey(item)} role="group" aria-roledescription={words.pager.pageRoleDescription} aria-label={words.pager.page(i + 1, items.length)} data-slot="swipe-pager-page" data-current={i === index ? "" : undefined} className="h-full snap-start snap-always overflow-hidden">
+          <div key={getKey(item)} role="group" aria-roledescription={words.pager.pageRoleDescription} aria-label={words.pager.page(i + 1, items.length)} data-slot="swipe-pager-page" data-current={i === index ? "" : undefined} className="h-full snap-start snap-always overflow-hidden pe-[calc(var(--control-md)_+_1rem)]">
             {renderPage(item, { index: i, current: i === index })}
           </div>
         ))}
