@@ -12,7 +12,9 @@ x-zsd:
       - src/styles/theme.css
       - src/theme-engine.ts
       - src/theme-catalog.ts
-      - src/ambients.ts
+      - src/theme-presets.ts
+      - src/color-palette.ts
+      - src/frame.ts
       - src/styles/fonts.css
       - src/internal/motion-registry.ts
       - src/internal/media.ts
@@ -41,12 +43,12 @@ x-zsd:
   preferences:
     must-use:
       - "R1: chosen row uses calm selection tint, medium text, slim accent-mark bar; one tint per view."
-      - "R2: accent marks primary/add actions, selection, checked controls, main icons, progress, focus; spot marks today/unread; rest neutral."
-      - "R3: one solid primary button per screen or overlay; none inside menus; red only to delete."
-      - "R4: borders on inputs and outline buttons; shadows on raised surfaces; monotonic elevation, no nested cards."
+      - "R2: one colour guides attention (direction expression below); spot marks today/unread."
+      - "R3: one primary action per region (solid button or BottomTabs action); none in menus; red deletes."
+      - "R4: monotonic elevation without nested cards (shadows, hairline, or top-hairline+drop by direction)."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
-      - "R6: nav rows, headings, menu items, settings groups carry a Sigrid icon or empty slot, weight-matched."
-      - "R7: soft 4/6/10px default (square 0/0/0, sharp 2/4/6, round 6/10/14), concentric corners; 4px grid; heights 36/32/28px; icons 16/14px at 1.5; weights 400/500/600."
+      - "R6: nav rows, headings, menus, settings carry a Sigrid icon or empty slot, weight-matched."
+      - "R7: fixed sizes, weights and theme corners on 4px grid (Base 12-24px/400-600/4-6-10px; directions below)."
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
       - "R9: accent text >=4.5:1 on all page surfaces (step 12 when step 11 falls short)."
       - "R10: user data colours appear as 8px dots."
@@ -61,7 +63,7 @@ x-zsd:
       - Hand-rolled surface classes where Sigrid ships a component.
       - Key hints as boxes unless `keys` is boxed.
       - Decorative sparkles, bolts or info icons.
-      - Gradients.
+      - Decorative gradients (only `--data-gradient` on data parts).
       - Blur on interface surfaces or glass outside `ThemeDef.material`.
       - Emoji in the interface (R6).
       - Looping animation except loading skeletons.
@@ -72,7 +74,7 @@ x-zsd:
       - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar and glass material default."
       - "Fields, checkboxes, radios, switches and sliders use control-border (1.65:1 hairline; 3:1 when controls strong)."
       - "Motion: registry movements (90-340ms), custom cubic-beziers, calm/lively springs, gesture/live-data only."
-      - "Colours: engine only (colorTheme neutral), opaque pressed tokens."
+      - "Colours: engine only (colorPalette neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows and hit areas, >=36px controls, body-lg text/fields, phone bottom sheets."
       - "R10 exception: colour picker uses 24px swatches; part `color` prop overrides accent."
       - "Font system: Instrument Sans default; 12 OFL faces; numeric role."
@@ -87,7 +89,9 @@ x-zsd:
     style-sources:
       - src/theme-engine.ts
       - src/theme-catalog.ts
-      - src/ambients.ts
+      - src/theme-presets.ts
+      - src/color-palette.ts
+      - src/frame.ts
       - src/styles/theme.css
     font-assets:
       - src/styles/fonts.css
@@ -493,52 +497,60 @@ Sigrid is component-first: `ground` holds tokens (primitives in token-first syst
 
 Read `agents/catalog.json` and `docs/tokens.css` before a UI change; `npm run showcase` shows every state.
 
+### Themes
+
+Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle:
+
+| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` |
+|---|---|---|---|---|---|---|
+| R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` |
+| R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base |
+| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline |
+| R7 | 12–24, 36px, 4/6/10 | 32px, `system` | 32px, 0/2/2, `Exo` | 26px, 0px, `Plex`+`Mono` | +15/17/22 & 700, 44px, 8/12/20 | 36px, 3/4/6, `Inter` |
+| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 |
+
 ## Colors
 
-- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid button fill and label (APCA |Lc| 65, WCAG 4.5:1).
-- `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Borderless accent graphics (`Checkbox`, `Switch`, `RadioGroup`, progress, charts; 3:1).
-- `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1) and soft accent tint.
-- `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Attention colour for today, unread and due (4.5:1 fill; 3:1 mark).
-- `selected`, `on-selected`: Active row tint and ink; one tint per view.
-- `surface`, `on-surface`, `surface-ground`, `surface-raised`, `surface-overlay`, `surface-popover`: Monotonic surfaces and body ink.
-- `text-soft`, `text-muted`: Secondary text, metadata and key hints (4.5:1).
-- `divider`, `control-border`: Hairlines (`divider`) and control borders (`control-border`, 1.65:1 at rest; 3:1 when `controls` is `strong`).
-- `destructive`, `destructive-hover`, `destructive-active`, `on-destructive`, `destructive-soft`: Destructive actions, invalid borders and errors.
-- `success`, `success-soft`, `warning`, `warning-soft`, `info`, `info-soft`, `highlight`: Status pairs and match highlight.
-- `subtle-fill`, `backdrop`: Neutral fills and modal dim surface (`BACKDROP`, 40% drop).
+- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1).
+- `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Checked controls, progress, charts (3:1).
+- `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1), tint.
+- `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Today, unread, due (4.5:1 / 3:1).
+- `selected`, `on-selected`: Active row tint and ink.
+- `surface`, `on-surface`, `surface-ground`, `surface-raised`, `surface-overlay`, `surface-popover`: Monotonic surfaces.
+- `text-soft`, `text-muted`: Secondary text, metadata, keys (4.5:1).
+- `divider`, `control-border`: Hairlines, borders (1.65:1; 3:1 `strong`).
+- `destructive`, `destructive-hover`, `destructive-active`, `on-destructive`, `destructive-soft`: Delete and errors.
+- `success`, `success-soft`, `warning`, `warning-soft`, `info`, `info-soft`, `highlight`: Status pairs and match.
+- `subtle-fill`, `backdrop`: Neutral fills, modal dim (`BACKDROP`, 40%).
 
 ### Data colours
 
-Engine supplies eighteen user dots (`x-zsd.icons.dot`, 3:1), eight label pairs and four harmony slots (`--color-harmony-1..4`).
+18 user dots (`x-zsd.icons.dot`, 3:1), 8 label pairs, 4 harmony slots (`--color-harmony-1..4`).
 
 ## Typography
 
-- `reading-title-lg`, `reading-title-sm`: Article headlines (`ArticleHeader`, large `Prose`) and hero figures (`Metric`, `ProgressRing`).
-- `title-lg`, `title-md`, `title-sm`, `headline-md`: Page, section, card and dialog titles.
-- `body-lg`: Coarse-pointer body text and fields (`pointer-coarse:text-base`).
-- `body-md`, `body-md-plex`: Fine-pointer body text in Instrument Sans or bundled OFL faces.
-- `body-sm`, `reading`: Compact metadata (`body-sm`) and long prose (`reading` in `Column width="prose"`).
-- `label-md`, `label-sm`, `code-sm`: Control labels, badges, key hints and inline code (`font-mono`).
+- `reading-title-lg`, `reading-title-sm`: Article headlines (`ArticleHeader`, `Prose`), hero figures (`Metric`, `ProgressRing`).
+- `title-lg`, `title-md`, `title-sm`, `headline-md`: Page, section, card, dialog titles.
+- `body-lg`: Coarse-pointer body and fields (`pointer-coarse:text-base`).
+- `body-md`, `body-md-plex`: Fine-pointer body in Instrument Sans or bundled OFL faces.
+- `body-sm`, `reading`: Metadata (`body-sm`), long prose (`Column width="prose"`).
+- `label-md`, `label-sm`, `code-sm`: Labels, badges, key hints, inline code (`font-mono`).
 
-Sigrid bundles 12 OFL faces (Inter fallback) via `applyFont`, `applyHeadingFont`, `applyNumericFont` and `applyAmbient`.
-
-Use 400 for body/reading, 500 for control labels, 600 for titles/emphasis, 700 for bold tabs, and tabular numbers for counts. Pair `label-md` with `size-md` icons on the shared stroke.
+12 OFL faces via `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`. Weights 400/500/600 (700 bold tabs/`kinetic`); tabular counts.
 
 ## Layout
 
-Spacing runs `xs` to `section`; controls use `control-md/sm/xs` and `pad-md/sm/xs`; rows use `row-height` and `row-pad`. `x-zsd.density` defines compact and large presets.
+Spacing `xs`–`section`; controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row-height`, `row-pad`; `x-zsd.density` defines compact/large.
 
 ### Responsive behavior
 
-`AppShell` measures its width: drawer below `shell-drawer`, rail up to `shell-sidebar`, full above; inspector docks from `shell-inspector`.
-
-Media queries use `md` for phone sheet pickers and `short-height` for compact bars. Coarse pointers lift rows/hit areas to `touch-target` and text to `body-lg`.
+`AppShell` switches drawer (`shell-drawer`), rail (`shell-sidebar`), full, and docked inspector (`shell-inspector`). `md` triggers phone sheets; `short-height` compacts bars; coarse pointers lift targets to `touch-target` and text to `body-lg`.
 
 ## Elevation & Depth
 
-Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. Never nest `surface-ground` or `Card` inside raised cards (`surface-nesting`). Raised surfaces use shadows (`1px solid CanvasText` in `forced-colors`); fields and outline buttons use borders.
+Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. No nested `Card` or sunken fills in raised cards (`surface-nesting`). Raised surfaces follow direction elevation (`1px solid CanvasText` in `forced-colors`).
 
-- `xs`: Segment thumb, cards, field groups, preview tiles, metrics.
+- `xs`: Segment thumb, cards, field groups, tiles, metrics.
 - `sm`: Tooltips, graph nodes.
 - `md`: Menus, select lists, chart tooltips.
 - `lg`: Dialogs, sheets, popovers, toasts.
@@ -546,120 +558,99 @@ Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-o
 
 ## Shapes
 
-- `l1`: Checkbox, chip, select item, bold segment item.
+- `l1`: Checkbox, chip, select item, bold segment.
 - `l2`: Buttons, fields, selects, badges, menu items, tooltips.
-- `l3`: Unpadded containers, segment track (inset by `hairline`), attached sheets.
-- `full`: Avatars, dots, radios and switches only.
+- `l3`: Unpadded containers, segment track (`hairline` inset), sheets.
+- `full`: Avatars, dots, radios, switches (and `kinetic` pills).
 
-Themes choose `square`, `sharp`, `soft` (default), `round`, or `ThemeDef.radii`. Padded containers compute concentric corners with `--radius-nest`.
+Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric corners use `--radius-nest`.
 
 ## Components
 
 ### Card
-
-`Card` uses `surface-raised` (`xs` shadow, no border); use `PreviewCard` for tiles.
+`surface-raised` (`xs` or hairline by direction; `variant="section"` flat); `PreviewCard` for tiles.
 
 ### Button
-
-Use `button-primary` (`-hover`, `-active`) for one solid action, `button-outline`/`button-secondary`/`button-ghost` for others, `button-destructive` to delete. `loading` keeps size and focus without a spinner.
+`button-primary` (`-hover`, `-active`) for one solid action; `button-outline`/`button-secondary`/`button-ghost` for others; `button-destructive` to delete. `loading` holds size without spinner.
 
 ### Input
-
-Use `input` with a label and `input-error` below. Group mobile fields in `FieldGroup`; align inline values to the end.
+`input` with label and `input-error` below; `FieldGroup` on mobile.
 
 ### Select
-
-`invalid` draws a `destructive` border; `disabled` dims to half opacity. Phone pickers use bottom sheets.
+`invalid` draws `destructive` border; `disabled` dims half; bottom sheets on phones.
 
 ### Checkbox
-
-Use `checkbox-checked` (`accent-mark`, `-hover`, `-active`) for checked/indeterminate boxes, radio dots and switches.
+`checkbox-checked` (`accent-mark`, `-hover`, `-active`) for checked controls, radios and switches.
 
 ### Segment
-
-Use `segment-thumb` inset by `hairline`. Slide only with `animated`; bold `tabs` use 700 and accent.
+`segment-thumb` inset by `hairline`; slides with `animated`; bold `tabs` use 700.
 
 ### Label
-
-Use `label-pill` with an `x-zsd.icons.dot` dot.
+`label-pill` with an `x-zsd.icons.dot` dot.
 
 ### Accent
-
-Use `accent-link` for accent text; use `accent-label` and `accent-spot` only for today or unread.
+`accent-link` for accent text; `accent-label` and `accent-spot` for today or unread.
 
 ### Selection
-
-Use `selection-row` with medium text and an `accent-mark` bar.
+`selection-row` with medium text (and `accent-mark` bar in Base/`dreamdiver`).
 
 ### Description
-
-Use `description` under a title.
+`description` under a title.
 
 ### Control
-
-Use `control-boundary` for fields, checkboxes, radios, switches and sliders; `separator` for outline buttons unless `controls` is `strong`.
+`control-boundary` on fields/controls; `separator` on outline buttons unless `controls` is `strong`.
 
 ### Separator
-
-Use `separator` between groups.
+`separator` between groups.
 
 ### Key
-
-Use `key-hint` after labels; inherit colour inside filled buttons.
+`key-hint` after labels; inherits fill colour inside solid buttons.
 
 ### Menu
-
-Use `menu` and `menu-item-highlighted`; menus hold no solid buttons; put destructive items last after a separator.
+`menu` and `menu-item-highlighted`; no solid buttons; destructive last after separator.
 
 ### Overlay and backdrop
-
-Use `overlay-card` (`L3`) for modals, `menu` (`L4`) for popovers, `backdrop` behind modals below desktop title bars.
+`overlay-card` (`L3`), `menu` (`L4`), `backdrop` below desktop title bars.
 
 ### Tooltip
-
-Use `tooltip` for icon-only button names or brief feedback.
+`tooltip` for icon-only names or brief feedback.
 
 ### Toast
-
-Use `toast` for results and Undo (`stack-up`, `stack-down`, `stack-flat`).
+`toast` for results and Undo (`stack-up`, `stack-down`, `stack-flat`).
 
 ### Status
-
 Pair `status-success`, `status-warning`, `status-info` or `destructive` with words; `status-match` marks hits.
 
 ### Sound and speech
-
-Play waves in `accent`; mark transcript speech as selection and speakers with dots. Dictated words use `on-surface` once settled and `text-muted` while they can change.
+Play waves in `accent`; mark speech as selection and speakers with dots; settled words `on-surface`, live `text-muted`.
 
 ### Calendar
-
-Use `calendar-day-selected` for the chosen day and a `spot` dash for today.
+`calendar-day-selected` for chosen day and `spot` dash for today.
 
 ## Do's and Don'ts
 
-- Do keep one primary action (R3) and monotonic elevation (R4).
-- Do compose screens with Sigrid components (`own-class`).
+- Do keep one primary action per region (R3) and monotonic elevation (R4).
+- Do compose screens with Sigrid components (`own-class`) and keep references recognizable.
 - Do give navigation icons (R6) and keep shared controls still (R14).
-- Do keep a recognizable reference across view changes. Preserve item order, identifying labels, or comparison scales.
 - Do write plain key hints (R5).
-- Do not add colours by hand.
+- Do not add colours or decorative gradients by hand.
 
 ## Motion
 
-`MotionProvider` enables motion, `animated` overrides it and `MotionChoice` tunes presets (`premium`, `calm`, `quiet`). Gestures track 1:1 on the calm spring; reduced motion is instant. See [Motion patterns](docs/motion.md).
+`MotionProvider` + `MotionChoice` (`premium`/`calm`/`quiet`); 1:1 calm spring; instant under reduced motion ([motion.md](docs/motion.md)).
 
 ## Iconography
 
-Use `DREAMDIVER_ICONS` (R6) or another official pack via root `IconProvider`. Packs never fall back across sets: each maps every icon from its own set. Size with `x-zsd.icons`, name icon buttons, weight-match text.
+`DREAMDIVER_ICONS` (R6) or root `IconProvider` pack (no cross-pack fallback). Size via `x-zsd.icons`.
 
 ## Imagery
 
-Crop thumbnails square with empty alt text when the row names them. `Thumbnail` can show a blurred preview while loading.
+Square thumbnails with empty alt when named by row; `Thumbnail` blurs while loading.
 
 ## Accessibility
 
-Every control shows the `x-zsd.accessibility` ring (3:1). Text holds 4.5:1; focus rings and `accent-mark` hold 3:1. Resting `control-border` is a 1.65:1 hairline (`3:1` when `controls` is `strong`). Hidden inputs show focus via their label.
+Focus ring via `x-zsd.accessibility` (3:1). Text >=4.5:1; focus/marks >=3:1; resting `control-border` 1.65:1 (3:1 `strong`).
 
 ### Review checks
 
-Open items stay in `x-zsd.unresolved`; historical 2026-11-20 notes live in `docs/component-inventory.md`.
+Open items in `x-zsd.unresolved`; historical notes in `docs/component-inventory.md`.

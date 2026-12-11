@@ -12,7 +12,7 @@ import { Search } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
 import { Input } from "../primitives/input"
 import { cn } from "../lib/utils"
-import { FIELD_QUIET, FIELD_QUIET_RADIUS } from "../lib/field"
+import { FIELD_INSET, FIELD_QUIET, FIELD_QUIET_RADIUS } from "../lib/field"
 import { useWords } from "../words"
 import { Button, QUIET_ICON } from "../primitives/button"
 import { useMergedRef } from "../lib/refs"
@@ -26,8 +26,9 @@ export type SearchFieldProps = Omit<React.ComponentProps<"input">, "type" | "val
   /**
    * `outline` (the default): the field of every form, with its border. `quiet`: for a search in a bar, a
    * well with round ends, a quiet fill and no border at rest, so it does not stand out from the bar; the border shows under the pointer.
+   * `inset`: the same recessed toolbar well keeping the theme's `rounded-md` corners.
    */
-  variant?: "outline" | "quiet" | undefined
+  variant?: "outline" | "quiet" | "inset" | undefined
 }
 
 function SearchField({ value, onValueChange, clearLabel, variant = "outline", className, ref, disabled, ...props }: SearchFieldProps) {
@@ -35,18 +36,18 @@ function SearchField({ value, onValueChange, clearLabel, variant = "outline", cl
   const own = React.useRef<HTMLInputElement | null>(null)
   const setRef = useMergedRef(own, ref)
   return (
-    <div data-slot="search-field" {...(variant === "quiet" ? { "data-variant": variant } : {})} className={cn("relative flex w-full min-w-0 items-center", className)}>
+    <div data-slot="search-field" {...(variant !== "outline" ? { "data-variant": variant } : {})} className={cn("relative flex w-full min-w-0 items-center", className)}>
       <Search aria-hidden="true" className="pointer-events-none absolute start-(--pad-sm) size-4 text-ink-mute" />
       <Input
         {...props}
         ref={setRef}
         type="search"
-        variant={variant === "quiet" ? "outline" : undefined}
+        variant={variant !== "outline" ? "outline" : undefined}
         disabled={disabled}
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
         // design-check-ignore-next-line dimension-value: the icon's 16px and its 8px gap after the field's own side padding
-        className={cn("pe-(--control-md) ps-[calc(var(--pad-sm)_+_1.5rem)] pointer-coarse:ps-[calc(var(--pad-sm)_+_1.75rem)] [&::-webkit-search-cancel-button]:appearance-none", variant === "quiet" && FIELD_QUIET)}
+        className={cn("text-ellipsis pe-(--control-md) ps-[calc(var(--pad-sm)_+_1.5rem)] pointer-coarse:ps-[calc(var(--pad-sm)_+_1.75rem)] [&::-webkit-search-cancel-button]:appearance-none", variant === "quiet" && FIELD_QUIET, variant === "inset" && FIELD_INSET)}
       />
       {value !== "" && !disabled ? (
         <Button

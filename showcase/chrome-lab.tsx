@@ -5,7 +5,7 @@
 import './run.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
-import { applyDensity, applyFont, colorTheme, densityWith, type ThemeDef } from '../src/index'
+import { applyDensity, applyFont, colorPalette, densityWith, type ThemeDef } from '../src/index'
 import { Badge, Dot, Heading, Icon, Text } from '../src/primitives'
 import { DataTable, type DataColumn } from '../src/table'
 import { AppShell, Inspector, StatusBar, StatusCell, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, WindowControls } from '../src/layout'
@@ -22,7 +22,7 @@ const scheme = params.get('scheme')
 if (scheme === 'light' || scheme === 'dark') localStorage.setItem('chrome-lab.scheme', scheme)
 
 // Warm paper and one blue accent, with square corners: the look of a trading terminal, as a theme of the engine.
-const THEME: ThemeDef = { ...colorTheme({ id: 'ledger', label: 'Ledger', color: '#0b62c4' }), hue: 85, chroma: 0.006, shape: 'sharp' }
+const THEME: ThemeDef = { ...colorPalette({ id: 'ledger', label: 'Ledger', color: '#0b62c4' }), hue: 85, chroma: 0.006, shape: 'sharp' }
 // Menu rows of 24px and controls of 28px: the measures of a classic desktop program, at the floor the toolkit allows.
 const DENSE = densityWith('compact', { id: 'dense', label: 'Dense', control: { md: 28, sm: 24, xs: 24 }, pad: { md: 10, sm: 8, xs: 6 }, row: { height: 24, pad: 2 } })
 

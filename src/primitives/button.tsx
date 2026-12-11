@@ -205,6 +205,8 @@ export type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     /** Renders the child in place of the `<button>` (for a link that looks like a button). */
     asChild?: boolean
+    /** Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions). */
+    shape?: "default" | "pill" | undefined
     /**
      * A colour of its own, in place of the accent: the fill of the solid button (`default`), with black or white text,
      * whichever reads. A tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. The other variants have no accent to replace. Absent, or not a colour: the accent.
@@ -272,6 +274,7 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  shape,
   asChild = false,
   animated,
   hoverScale,
@@ -441,6 +444,7 @@ function Button({
     "data-slot": "button",
     "data-variant": variant,
     "data-size": size,
+    "data-shape": shape === "pill" ? "pill" : undefined,
     "data-command": command,
     "data-icon-side": edges.lead && edges.trail ? "both" : edges.lead ? "start" : edges.trail ? "end" : undefined,
     "data-edge": edge === "both" ? "start end" : edge,

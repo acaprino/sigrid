@@ -1,26 +1,36 @@
-// The sound page of the showcase: audition each of the seven ambient sound sets and the starter recordings cue by
-// cue, synthesized or recorded, then hear the chosen set answer live controls.
+// The sound page of the showcase: audition each of the seven interaction sound packs and the starter recordings cue by
+// cue, synthesized or recorded, then hear the chosen pack answer live controls.
 import * as React from 'react'
 import {
-  AMBIENTS, INTERACTION_SOUND_CUES, InteractionProvider, InteractionSound, ambientById, createInteractionBridge,
-  interactionSoundFor, isAmbientId, playInteractionSound, useWords,
-  type AmbientId, type InteractionSoundCue,
+  INTERACTION_SOUND_CUES, INTERACTION_SOUND_PACK_IDS, InteractionProvider, InteractionSound, createInteractionBridge,
+  interactionSoundFor, isInteractionSoundPackId, playInteractionSound, useWords,
+  type InteractionSoundCue, type InteractionSoundPackId,
 } from '../src/index'
 import { Badge, Button, Card, Checkbox, Cluster, Column, Heading, Icon, Select, Separator, Slider, Switch, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { SettingRow } from '../src/components'
 import { CommandsProvider, type KeptSound } from '../src/assemblies'
-import { useLocalAmbientSoundSamples, useLocalSoundSamples } from './local-sound-samples'
+import { useLocalSoundPackSamples, useLocalSoundSamples } from './local-sound-samples'
 import { Row, Section, See } from './parts'
 
-type SetId = AmbientId | 'starter'
+type SetId = InteractionSoundPackId | 'starter'
 type Source = 'synth' | 'recorded'
 
+const PACK_LABELS: Readonly<Record<InteractionSoundPackId, string>> = {
+  corporate: 'Corporate (Dreamdiver)',
+  neotokyo: 'Neo-Tokyo',
+  desk: 'Desk (Margin)',
+  kinetic: 'Kinetic',
+  focus: 'Focus (Ashfall)',
+  warm: 'Warm',
+  editorial: 'Editorial',
+}
+
 const SET_OPTIONS: readonly { value: SetId; label: string }[] = [
-  ...AMBIENTS.map((ambient) => ({ value: ambient.id, label: ambient.label })),
+  ...INTERACTION_SOUND_PACK_IDS.map((id) => ({ value: id, label: PACK_LABELS[id] })),
   { value: 'starter', label: 'Starter recordings' },
 ]
 
-const isSetId = (value: unknown): value is SetId => value === 'starter' || isAmbientId(value)
+const isSetId = (value: unknown): value is SetId => value === 'starter' || isInteractionSoundPackId(value)
 
 /** Milliseconds between two cues of «Play all seven», long enough for each to end before the next. */
 const SEQUENCE_GAP_MS = 520
@@ -28,8 +38,8 @@ const SEQUENCE_GAP_MS = 520
 export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSound; onSound: (next: Partial<KeptSound>) => void; animated: boolean }) {
   const words = useWords().soundSettings
   const [set, setSet] = React.useState<SetId>(() => {
-    const raw = new URLSearchParams(location.search).get('ambient')
-    return isAmbientId(raw) ? raw : 'corporate'
+    const raw = new URLSearchParams(location.search).get('pack') ?? new URLSearchParams(location.search).get('ambient')
+    return isInteractionSoundPackId(raw) ? raw : 'corporate'
   })
   const [pickedSource, setSource] = React.useState<Source>('recorded')
   const [unavailable, setUnavailable] = React.useState(false)
@@ -38,13 +48,12 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
   const timers = React.useRef<number[]>([])
   const [level, setLevel] = React.useState(40)
 
-  const ambient = set === 'starter' ? null : set
-  const pack = ambient ? ambientById(ambient).soundPack : undefined
-  const ambientSamples = useLocalAmbientSoundSamples(ambient)
+  const pack: InteractionSoundPackId | undefined = set === 'starter' ? undefined : set
+  const packSamples = useLocalSoundPackSamples(pack ?? null)
   const starterSamples = useLocalSoundSamples()
-  const recorded = ambient ? ambientSamples : starterSamples
+  const recorded = pack ? packSamples : starterSamples
   // The starter set exists only as recordings.
-  const source: Source = ambient ? pickedSource : 'recorded'
+  const source: Source = pack ? pickedSource : 'recorded'
   const samples = source === 'recorded' ? recorded : undefined
   const waiting = source === 'recorded' && !recorded
   const volume = sound.volume
@@ -87,7 +96,7 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
       id="sound-sets"
       title="Sound sets"
       unframed
-      note="Seven sound sets, one for each ambient, each with a sound for the seven events an app answers. Every set is synthesized in the browser at no audio bytes and also ships as optional 48 kHz recordings. Listen to each cue here, then hear the set on real controls. Pressing Listen always plays; the rest of the showcase stays silent until interaction sounds are on."
+      note="Seven interaction sound packs covering Sigrid's five built-in themes plus extra moods, each with a sound for the seven events an app answers. Every pack is synthesized in the browser at zero audio bytes and also ships as optional 48 kHz recordings. Listen to each cue here, then hear the pack on real controls."
     >
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Card pad="lg" gap="md">
@@ -112,7 +121,7 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
               animated={animated}
             >
               <ToggleGroupItem value="recorded">Recorded</ToggleGroupItem>
-              <ToggleGroupItem value="synth" disabled={!ambient}>Synthesized</ToggleGroupItem>
+              <ToggleGroupItem value="synth" disabled={!pack}>Synthesized</ToggleGroupItem>
             </ToggleGroup>
             <Badge variant="outline">{waiting ? 'Loading…' : source === 'recorded' ? '48 kHz WAV' : 'Web Audio'}</Badge>
           </Cluster>
@@ -198,7 +207,7 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
             {words.enabled.label} across the showcase
           </Switch>
           <Row label="Hear a set in a whole app">
-            <See view="prototypes">App prototypes</See>
+            <See view="theme-dreamdiver">Themes</See>
             <See view="adhd-flows" id="adhd-sensory">Sensory profile</See>
           </Row>
         </Card>

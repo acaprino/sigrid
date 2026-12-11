@@ -24,7 +24,7 @@ npx --no sigrid-audit --url http://localhost:5173/ --serve "npm run dev"
 Use `--json` for structured output. `sigrid-audit` runs four automated pillars plus optional browser measurements:
 
 1. **Tokens & surfaces (`sigrid-check`)**: hardcoded hex/rgb/oklch, Tailwind palette classes, off-scale arbitrary sizes, gradients, blurs, emojis, `own-class`, `command-with-onclick`, and `surface-nesting` (R4).
-2. **OKLCH theme & colour system**: verifies every `colorTheme` / `paletteTheme` seed through Sigrid's real OKLCH engine in both light and dark, flags direct `--color-*` overrides, hand-drawn light/dark switches, and external icon libraries.
+2. **OKLCH theme & colour system**: verifies every `extendTheme` / `defineTheme` / `colorPalette` seed through Sigrid's real OKLCH engine in both light and dark, flags direct `--color-*` overrides, hand-drawn light/dark switches, and external icon libraries.
 3. **Scale, layout & RTL hygiene**: flags off-scale named classes (`rounded-xl`+, `text-3xl`+, `font-bold`, `shadow-xl`+, `blur-*`, `animate-*`), hardcoded viewport heights (`100vh`/`h-screen`/`h-dvh`), physical sides (`pl-`/`mr-`/`left-`/`text-left`), internal `[data-slot=...]` queries, and `data-primary-free` / `data-surface-free` escapes in app code.
 4. **ADHD-first flow heuristics**: flags blocking discard modals / `window.confirm()`, overdue/backlog items styled in destructive red, and primary choice groups (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`) exceeding 5 items.
 5. **Runtime browser audit (`sigrid-look`)**: computed type scale/weights, spacing grid, radii, inline styles, contrast (4.5:1 / APCA |Lc| ≥ 65), 390px touch targets, horizontal overflow, one primary CTA per region (R3), and surface elevation order (R4).
@@ -33,7 +33,7 @@ Use `--json` for structured output. `sigrid-audit` runs four automated pillars p
 
 Check `src/look.ts` and the entry file against `node_modules/@acaprino/sigrid/AGENTS.md` («The look of an app»):
 
-- One seed hex enters `colorTheme({ color, harmony, spot, sidebar, ground })` (preferred neutral-ground default; reserve `paletteTheme({ seed, combo })` only when tinted surfaces are explicitly wanted); never hand-pick shade arrays or override semantic tokens.
+- One brand seed hex enters `extendTheme(base, { color, harmony, spot, sidebar, ground })`, `defineTheme(...)`, or standalone `colorPalette({ color, harmony, spot, sidebar, ground })`; never hand-pick shade arrays or override semantic tokens.
 - Verify any candidate colour in both light and dark before shipping with `npx --no sigrid-colors '#rrggbb'` (or the showcase's **Colors generator** ⇄ **Theme gallery**).
 - Keep the accent for primary actions, selection, active controls, and focus; keep `spot` strictly for "attention now" (due, unread, running); keep user-assigned colours as 8px dots (`Dot`), never fills (R2, R10).
 - Wire light/dark/system only through `applyKeptScheme` and `useSchemeCommands` — never draw an in-page scheme switch.

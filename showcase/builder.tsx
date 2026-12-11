@@ -511,7 +511,12 @@ function Editor() {
     slotsSeen.current = slots.join('|')
   }
   const slotsKey = slotsSeen.current
-  const config = React.useMemo(() => configOf(app.screens, slots), [screensKey, slotsKey])
+  const configCache = React.useRef<{ key: string; value: ReturnType<typeof configOf> } | null>(null)
+  const configKey = `${screensKey}::${slotsKey}`
+  if (!configCache.current || configCache.current.key !== configKey) {
+    configCache.current = { key: configKey, value: configOf(app.screens, slots) }
+  }
+  const config = configCache.current.value
   const slotsBefore = React.useRef(slotsKey)
   React.useEffect(() => {
     if (slotsBefore.current === slotsKey) return
@@ -527,10 +532,13 @@ function Editor() {
   // The screen the canvas was made with. While the app runs in the frame the user goes to other screens, and the
   // canvas, still mounted, still holds this one: what it changes belongs here, not to the screen in sight.
   const drawn = React.useRef(latest.current.screen.id)
-  const data = React.useMemo(() => {
+  const dataCache = React.useRef<{ key: string; value: Data } | null>(null)
+  const dataKey = `${epoch}::${slotsKey}`
+  if (!dataCache.current || dataCache.current.key !== dataKey) {
     drawn.current = latest.current.screen.id
-    return toData(latest.current.app, latest.current.screen)
-  }, [epoch, slotsKey])
+    dataCache.current = { key: dataKey, value: toData(latest.current.app, latest.current.screen) }
+  }
+  const data = dataCache.current.value
   const onChange = React.useCallback((next: Data) => setApp((now) => fromData(now, drawn.current, next)), [])
   const onChosen = React.useCallback((id: string | null) => {
     if (id) {
@@ -541,7 +549,12 @@ function Editor() {
   const env: EditEnv = { app, screen, host, width: frameWidth, touch: device === 'phone', menu: drawer && menu, details: panelOver && details, collapsed: railable && collapsed, onCollapsed: setCollapsed }
 
   // The address of the app running: made when running starts, so going from screen to screen does not load it again.
-  const runAddress = React.useMemo(() => `run.html?host=${host}&touch=${device === 'phone' ? 1 : 0}&screen=${encodeURIComponent(screenId)}`, [mode, host, device])
+  const runAddressCache = React.useRef<{ key: string; value: string } | null>(null)
+  const runKey = `${mode}::${host}::${device}`
+  if (!runAddressCache.current || runAddressCache.current.key !== runKey) {
+    runAddressCache.current = { key: runKey, value: `run.html?host=${host}&touch=${device === 'phone' ? 1 : 0}&screen=${encodeURIComponent(screenId)}` }
+  }
+  const runAddress = runAddressCache.current.value
   const total = countNodes(app)
 
   return (
