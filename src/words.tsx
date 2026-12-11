@@ -985,8 +985,9 @@ export interface Words {
     readonly speed: (rate: number) => string
     /** Fallback accessible name for an audio player region when no title or label is given. */
     readonly player?: string | undefined
-    /** Eyebrow status shown beside the level meter in `TurntablePlayer`. */
+    /** Eyebrow status shown beside the level meter in `TurntablePlayer`: while it plays, and while it rests. */
     readonly nowPlaying?: string | undefined
+    readonly paused?: string | undefined
     /** Transport buttons in `TurntablePlayer`. */
     readonly previous?: string | undefined
     readonly next?: string | undefined
@@ -2092,6 +2093,7 @@ export const DEFAULT_WORDS: Words = {
     speed: (rate) => `Speed ${rate}×`,
     player: 'Audio player',
     nowPlaying: 'Now playing',
+    paused: 'Paused',
     previous: 'Previous track',
     next: 'Next track',
     spinToScrub: 'Spin to scrub',

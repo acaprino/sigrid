@@ -80,7 +80,7 @@ export type TurntablePlayerProps = {
   tracks: readonly TurntableTrack[]
   /** Accessible name for the player group. Defaults to the current track title when string, or the localized player label. */
   label?: string | undefined
-  /** Status eyebrow beside the equalizer bars. Defaults to «Now playing» (localized); pass `null` to hide. */
+  /** Status eyebrow beside the equalizer bars. Defaults to «Now playing» while it plays and «Paused» while it rests (localized); pass `null` to hide. */
   status?: React.ReactNode
   /** Index of the track loaded first when uncontrolled. */
   defaultTrack?: number | undefined
@@ -311,6 +311,7 @@ function TurntablePlayer({
     timeOf: allWords.timeOf,
     player: allWords.player ?? DEFAULT_WORDS.audio.player!,
     nowPlaying: allWords.nowPlaying ?? DEFAULT_WORDS.audio.nowPlaying!,
+    paused: allWords.paused ?? DEFAULT_WORDS.audio.paused!,
     previous: allWords.previous ?? DEFAULT_WORDS.audio.previous!,
     next: allWords.next ?? DEFAULT_WORDS.audio.next!,
     spinToScrub: allWords.spinToScrub ?? DEFAULT_WORDS.audio.spinToScrub!,
@@ -842,7 +843,7 @@ function TurntablePlayer({
   }
 
   const groupLabel = label ?? (typeof track.title === 'string' && track.title.trim() !== '' ? track.title : words.player)
-  const eyebrow = status === undefined ? words.nowPlaying : status
+  const eyebrow = status === undefined ? (playing ? words.nowPlaying : words.paused) : status
   const playName = playing ? words.pause : words.play
   const elapsedText = formatClock(clock.s)
   const lengthText = formatClock(total)

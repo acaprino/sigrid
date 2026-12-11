@@ -829,6 +829,7 @@ export const ITALIAN_WORDS: Words = {
     speed: (rate) => `Velocità ${decimal(rate)}×`,
     player: 'Lettore audio',
     nowPlaying: 'In riproduzione',
+    paused: 'In pausa',
     previous: 'Traccia precedente',
     next: 'Traccia successiva',
     spinToScrub: 'Ruota per spostarti',
