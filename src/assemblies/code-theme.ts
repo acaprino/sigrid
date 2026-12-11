@@ -1,8 +1,8 @@
 // The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of
 // style rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours
 // the tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view
-// reconfigures its theme compartment with the new extension). The ink, the ground, the lines, the selection and the
-// accent are the page's own; the syntax uses the status colours the page already has: info for keywords, success for
+// reconfigures its theme compartment with the new extension). The ink, the ground, the lines and the accent are the
+// page's own, and the selection is the accent laid over the ground; the syntax uses the status colours the page already has: info for keywords, success for
 // strings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.
 // The font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a
 // density change moves the code with everything else; the room around the text is the page's (`--pad-sm`).
@@ -35,7 +35,7 @@ const TOKENS = {
 const BASELINE = themeTokens(BASE_THEME, 'light').colors
 
 /** The colours a code view is drawn in, resolved, as `#rrggbb`. */
-export type CodeColors = { readonly [Name in keyof typeof TOKENS]: Hex } & { readonly dark: boolean; readonly type: Hex; readonly activeLine: Hex; readonly match: Hex; readonly matchChosen: Hex; readonly selectionMatch: Hex }
+export type CodeColors = { readonly [Name in keyof typeof TOKENS]: Hex } & { readonly dark: boolean; readonly type: Hex; readonly activeLine: Hex; readonly selection: Hex; readonly match: Hex; readonly matchChosen: Hex; readonly selectionMatch: Hex }
 
 /** The colours of the tokens as they resolve where `el` is. */
 export function codeColors(el: Element): CodeColors {
@@ -48,6 +48,10 @@ export function codeColors(el: Element): CodeColors {
     // Types sit between a keyword and a string.
     type: over(c.info.slice(0, 7), c.success.slice(0, 7), 0.55) as Hex,
     activeLine: c.sunken,
+    // The selected text: the accent a fifth over the ground. The row tint (`selected`) is too close to the ground
+    // (about 1.15:1) and to the grey of the active line to show what is selected; this one is about 1.3:1 in light and
+    // 1.5:1 in dark, and blue where the active line is grey.
+    selection: blend(c.accent, 0.2),
     match: blend(c.warning, 0.22),
     matchChosen: blend(c.accent, 0.3),
     selectionMatch: blend(c.info, 0.14),
@@ -92,7 +96,7 @@ export function codeEditorTheme(c: CodeColors): Extension {
       '.cm-activeLine': { backgroundColor: c.activeLine },
       '.cm-activeLineGutter': { backgroundColor: c.activeLine, color: c.soft },
       '.cm-cursor, .cm-dropCursor': { borderLeftColor: c.accent },
-      '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: c.selected },
+      '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: c.selection },
       '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': { backgroundColor: 'transparent', outline: `1px solid ${c.mute}` },
       '.cm-selectionMatch': { backgroundColor: c.selectionMatch },
       '.cm-searchMatch': { backgroundColor: c.match, outline: `1px solid ${c.warning}` },
