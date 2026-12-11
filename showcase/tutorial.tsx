@@ -13,7 +13,9 @@ import {
   MOTION_PRESETS,
   MOTION_TIMING,
   SHAPE_RADII,
+  THEME_PRESET_IDS,
   THEME_SHAPES,
+  useMedia,
   TOUCH_TARGET,
   apca,
   applyFont,
@@ -1063,7 +1065,11 @@ function InteractionStep({
 
 function LayoutStep({ animated }: { animated: boolean }) {
   const [frame, setFrame] = React.useState<'line' | 'sheet' | 'unified'>('sheet')
-  const [viewport, setViewport] = React.useState<'desktop' | 'compact' | 'phone'>('desktop')
+  // Where the showcase's own frame has a drawer (under its sidebar step, shell.tsx) the sample starts as a phone: the
+  // frame the person is looking at.
+  const onPhone = useMedia(`(width < ${APP_SHELL_STEPS.sidebar}px)`)
+  const [chosen, setViewport] = React.useState<'desktop' | 'compact' | 'phone' | null>(null)
+  const viewport = chosen ?? (onPhone ? 'phone' : 'desktop')
 
   const sidebarMode = viewport === 'desktop' ? 'Sidebar' : viewport === 'compact' ? 'Icon rail' : 'Drawer'
   const inspectorMode = viewport === 'desktop' ? 'Docked' : viewport === 'compact' ? 'Overlay' : 'Full page'
@@ -1151,7 +1157,7 @@ function LayoutStep({ animated }: { animated: boolean }) {
         footerLink={
           <>
             <See view="layouts">Explore Layouts</See>
-            <See view="theme-neotokyo">Explore the 5 built-in themes</See>
+            <See view="theme-neotokyo">Explore the {THEME_PRESET_IDS.length} built-in themes</See>
           </>
         }
         animated={animated}

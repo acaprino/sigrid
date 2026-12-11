@@ -1264,14 +1264,15 @@ function SensoryProfileMockup({
 
 /* ———— 4. Concrete time & non-trapping waits ———— */
 
+// One now for the whole demo, Monday 7 December 2026 at 15:25: the anchors of the list and the end of the block.
+const BASE_CLOCK_MINUTES = 15 * 60 + 25
+
 const SCHEDULE_ITEMS = [
-  { id: 't1', title: 'Design critique with Leo', concrete: 'In 35 min · 16:00', raw: '2026-12-07 16:00', effort: '~25 min', soon: true },
+  { id: 't1', title: 'Design critique with Leo', concrete: `In ${16 * 60 - BASE_CLOCK_MINUTES} min · 16:00`, raw: '2026-12-07 16:00', effort: '~25 min', soon: true },
   { id: 't2', title: 'Submit quarterly VAT', concrete: 'Tomorrow morning · 09:30', raw: '2026-12-08 09:30', effort: '~10 min · 3 steps', soon: false },
   { id: 't3', title: 'Renew TLS certificate', concrete: 'In 4 days · Fri 11 Dec', raw: '2026-12-11', effort: '~5 min', soon: false },
   { id: 't4', title: 'Prep sprint retrospective', concrete: 'Next Monday · 14:00', raw: '2026-12-14 14:00', effort: '~15 min', soon: false },
 ] as const
-
-const BASE_CLOCK_MINUTES = 15 * 60 + 33
 
 function formatClockAnchor(minutesFromNow: number): string {
   const total = BASE_CLOCK_MINUTES + minutesFromNow
@@ -1884,9 +1885,9 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
 
 const FRAME_TASKS = [
   { id: 'f1', title: 'Pay the electricity bill', day: 'today', place: 'Bills' },
-  { id: 'f2', title: 'Book the eye test', day: 'Fri 12', place: 'Health' },
-  { id: 'f3', title: 'Call the plumber about the boiler', day: 'Sat 13', place: 'Home' },
-  { id: 'f4', title: 'Pay the water bill', day: 'Sun 14', place: 'Bills' },
+  { id: 'f2', title: 'Book the eye test', day: 'Fri 11', place: 'Health' },
+  { id: 'f3', title: 'Call the plumber about the boiler', day: 'Sat 12', place: 'Home' },
+  { id: 'f4', title: 'Pay the water bill', day: 'Sun 13', place: 'Bills' },
   { id: 'f5', title: 'Renew the gym for the year', day: '17 Dec', place: 'Health' },
 ] as const
 const FRAME_PLACES = ['All', 'Bills', 'Health', 'Home'] as const
@@ -2053,10 +2054,10 @@ const GLANCE_GROUPS: readonly { title: string; tasks: readonly GlanceTask[] }[] 
   {
     title: 'This week',
     tasks: [
-      { id: 'g4', title: 'Pay the electricity bill', day: 'Thu 11', place: 'Bills', labels: ['bank'], repeats: true },
-      { id: 'g5', title: 'Book the eye test and ask whether the old prescription is still on file', day: 'Fri 12', place: 'Health', labels: ['phone', 'morning', 'waiting'] },
-      { id: 'g6', title: 'Call the plumber about the boiler', day: 'Sat 13', place: 'Home', priority: 'P1', labels: ['phone'], steps: '0 of 2 steps' },
-      { id: 'g7', title: 'Prepare the slides for the client', day: 'Sun 14', place: 'Work', labels: ['focus', 'deep work'], steps: '2 of 6 steps' },
+      { id: 'g4', title: 'Pay the electricity bill', day: 'Thu 10', place: 'Bills', labels: ['bank'], repeats: true },
+      { id: 'g5', title: 'Book the eye test and ask whether the old prescription is still on file', day: 'Fri 11', place: 'Health', labels: ['phone', 'morning', 'waiting'] },
+      { id: 'g6', title: 'Call the plumber about the boiler', day: 'Sat 12', place: 'Home', priority: 'P1', labels: ['phone'], steps: '0 of 2 steps' },
+      { id: 'g7', title: 'Prepare the slides for the client', day: 'Sun 13', place: 'Work', labels: ['focus', 'deep work'], steps: '2 of 6 steps' },
     ],
   },
   {

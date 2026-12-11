@@ -526,11 +526,12 @@ export function SwipePagerSample({ animated }: { animated: boolean }) {
   )
 }
 
+// Each sheet's count and summary are counted from its rows, so the head of a sheet and what it holds agree.
 const PILE_STEPS = [
-  { value: 'inbox', title: 'Inbox', description: '3 thoughts wait for a place', icon: 'inbox' as IconName, count: 3, tone: 'paper' as const },
-  { value: 'today', title: 'Today', description: '2 tasks planned for today', icon: 'date' as IconName, count: 2, tone: 'soft' as const },
-  { value: 'waiting', title: 'Waiting', description: '1 reply expected this week', icon: 'waiting' as IconName, count: 1, tone: 'accent' as const },
-] as const
+  { value: 'inbox', title: 'Inbox', icon: 'inbox' as IconName, tone: 'paper' as const, fact: 'Captured today', rows: ['Ask Marta about the venue', 'A shared shopping list', 'Train times to Turin'], summary: (n: number) => `${n} ${n === 1 ? 'thought waits' : 'thoughts wait'} for a place` },
+  { value: 'today', title: 'Today', icon: 'date' as IconName, tone: 'soft' as const, fact: 'Today', rows: ['Send the invoice to Acme', 'Book the dentist'], summary: (n: number) => `${n} ${n === 1 ? 'task' : 'tasks'} planned for today` },
+  { value: 'waiting', title: 'Waiting', icon: 'waiting' as IconName, tone: 'accent' as const, fact: 'This week', rows: ['Reply from the landlord'], summary: (n: number) => `${n} ${n === 1 ? 'reply' : 'replies'} expected this week` },
+].map((step) => ({ ...step, description: step.summary(step.rows.length), count: step.rows.length }))
 
 export function SheetPileSample({ animated }: { animated: boolean }) {
   const [step, setStep] = React.useState('inbox')
@@ -563,8 +564,7 @@ export function SheetPileSample({ animated }: { animated: boolean }) {
               <Heading size="section">{current.title}</Heading>
               <Text variant="muted">{current.description}</Text>
               <ItemList aria-label={current.title}>
-                <ItemRow title={`First item in ${current.title.toLowerCase()}`} facts={[{ text: 'Today' }]} />
-                <ItemRow title={`Second item in ${current.title.toLowerCase()}`} facts={[{ text: 'Today' }]} />
+                {current.rows.map((row) => <ItemRow key={row} title={row} facts={[{ text: current.fact }]} />)}
               </ItemList>
             </Column>
           </SheetPile>
