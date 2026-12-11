@@ -47,12 +47,14 @@ export function useShowcaseLinks() {
 /** An in-page link to a section of another view: calm ghost styling without 90s permanent underlines. */
 export function See({ view, id, back = false, children }: { view: ViewTarget; id?: string; back?: boolean; children: React.ReactNode }) {
   const link = useShowcaseLinks()
+  const phone = usePhone()
   return (
     // The way back is a short chapter name: kept on one line, where a link in a sentence may wrap.
     <Button variant="ghost" size="xs" edge="start" asChild className={cn('h-auto min-h-(--control-xs) max-w-full text-start text-accent hover:text-accent', back ? 'whitespace-nowrap' : 'whitespace-normal')}>
       <a {...link(view, id)}>
         {back ? <Icon name="moveLeft" className="rtl:rotate-180" /> : null}
-        {children}
+        {/* On a phone the way back is its arrow alone, so the chapter's switcher keeps its row. */}
+        {back && phone ? <span className="sr-only">{children}</span> : children}
         {back ? null : <Icon name="moveRight" className="rtl:rotate-180" />}
       </a>
     </Button>
@@ -77,6 +79,12 @@ const DETAIL_SUMMARIES: Record<string, string> = {
   voice: 'Record and review voice takes, play recordings, follow synced transcripts, and dictate.',
   'response-stream': 'Stream an agent answer through writing, stopped, failed, and done states with steer and queued chips.',
 }
+
+/** Demos whose live preview is a few small controls: they stand centred on a stage of their own, not in its corner. */
+const STAGED_DEMOS = new Set([
+  'toggle-group', 'checkbox', 'switch', 'tabs', 'radio', 'menu', 'popover', 'sheet', 'badge', 'avatar', 'logo',
+  'searchable-select', 'swatches', 'empty', 'overlays', 'confirm', 'hover-card', 'lightbox', 'attachment-viewer',
+])
 
 /** The active detail supplies its header actions, sibling switcher, import snippet, and drawer triggers. */
 export const SectionTools = React.createContext<{
@@ -115,7 +123,7 @@ export function DemoSettingsSection({
         onClick={() => setOpen(true)}
       >
         <Icon name={icon} />
-        <span>{title}</span>
+        {phone ? null : <span>{title}</span>}
         {summary && !phone ? <span className="text-2xs text-ink-mute">· {summary}</span> : null}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
@@ -208,19 +216,14 @@ export function Section({
   const primarySamples = example ? null : showFold ? samples[0] : samples
   const secondarySamples = example ? samples : showFold ? samples.slice(1) : []
   const hasOpenParam = Boolean(new URLSearchParams(location.search).get('open'))
+  const staged = STAGED_DEMOS.has(id)
 
   return (
     <>
-      {isDetail ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4">
-          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-            {detail.chapter ? <nav aria-label="Chapter" className="shrink-0">{detail.chapter}</nav> : null}
-            {detail.switcher}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {detail.content}
-            <CopyButton size="sm" label="Copy link" value={detail.href} showLabel={!phone} />
-          </div>
+      {isDetail && (detail.chapter || detail.switcher) ? (
+        <div className="flex min-w-0 items-center gap-2 pt-4">
+          {detail.chapter ? <nav aria-label="Chapter" className="shrink-0">{detail.chapter}</nav> : null}
+          {detail.switcher}
         </div>
       ) : null}
       <section
@@ -233,23 +236,24 @@ export function Section({
       >
         <header className={isDetail ? 'space-y-4' : undefined}>
         <Column gap="xs">
-          <Heading id={`${id}-title`} tabIndex={-1} size={isDetail ? 'page' : 'section'} icon={icon && !isDetail ? <Icon name={icon} /> : undefined}>
-            {title}
-          </Heading>
+          {/* The demo's own tools stand at the end of its title's line: no row of their own above it. */}
+          <div className="flex min-w-0 items-start justify-between gap-3">
+            <Heading id={`${id}-title`} tabIndex={-1} size={isDetail ? 'page' : 'section'} icon={icon && !isDetail ? <Icon name={icon} /> : undefined}>
+              {title}
+            </Heading>
+            {isDetail ? (
+              <div className="flex shrink-0 items-center gap-1.5">
+                {detail.content}
+                <CopyButton size="sm" label="Copy link" value={detail.href} showLabel={!phone} />
+              </div>
+            ) : null}
+          </div>
           {lead ? (
             <div className="max-w-prose">
               <Text as="div" variant="muted">{lead}</Text>
             </div>
           ) : null}
         </Column>
-        {isDetail && detail.importSnippet ? (
-          <div className="flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2">
-            <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink whitespace-nowrap [scrollbar-width:none]">
-              {detail.importSnippet}
-            </code>
-            <CopyButton size="xs" label="Copy import" value={detail.importSnippet} />
-          </div>
-        ) : null}
       </header>
 
       {isDetail ? (
@@ -267,17 +271,18 @@ export function Section({
               className={cn(
                 'min-w-0 rounded-lg border border-(--line-subtle) bg-paper',
                 example ? 'p-5 sm:p-6' : 'p-2 sm:p-3',
+                staged && 'flex min-h-56 flex-col justify-center',
               )}
             >
               <h2 id={`${id}-preview`} className="sr-only">Live preview</h2>
               {example ? (
                 <section aria-labelledby={`${id}-preview`} data-surface-free="" className="w-full min-w-0">
-                  <Column gap="lg">{example}</Column>
+                  <Column gap="lg" align={staged ? 'center' : undefined}>{example}</Column>
                 </section>
               ) : (
                 // Keep inset padding inside the scrollable region so focus indicators never clip.
                 <ScrollArea aria-label="Live preview" data-surface-free="" pad="md">
-                  <Column gap="xl">{primarySamples}</Column>
+                  <Column gap="xl" align={staged ? 'center' : undefined}>{primarySamples}</Column>
                 </ScrollArea>
               )}
             </div>
@@ -298,6 +303,15 @@ export function Section({
             )
           ) : null}
 
+          {/* What to import is reference: it follows the preview, so the preview stands near the title. */}
+            {detail.importSnippet ? (
+            <div className="flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2">
+              <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink whitespace-nowrap [scrollbar-width:none]">
+                {detail.importSnippet}
+              </code>
+              <CopyButton size="xs" label="Copy import" value={detail.importSnippet} />
+            </div>
+          ) : null}
           {usage ? (
             <Disclosure label="Usage notes">
               <div className="max-w-prose">

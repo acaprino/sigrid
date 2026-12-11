@@ -904,7 +904,7 @@ export function ThemesAndColors({
       id="themes-colors"
       title="Palettes & OKLCH Generator"
       unframed
-      note="Browse Sigrid's global Palette presets in isolation (the outer showcase stays neutral gray/anthracite), test any palette on one of the five Themes, or click any swatch to inspect its 12-step OKLCH scale and contrast."
+      note="Try Sigrid's palettes and colour harmonies on a live light and dark preview, or open any colour to read its OKLCH scale and contrast."
     >
       <span className="sr-only" aria-live="polite">{liveStatus}</span>
 

@@ -1311,7 +1311,7 @@ export default function ThemePage({
               scheme={scheme}
               pick={stagePick}
               desktop
-              height={360}
+              height={320}
               label={`${def.label} desktop frame preview`}
               caption={`${def.label} · FrameShell frame="${frameId}"`}
             >
@@ -1333,7 +1333,7 @@ export default function ThemePage({
               pick={stagePick}
               desktop={false}
               width={390}
-              height={360}
+              height={320}
               label={`${def.label} phone frame preview`}
               caption={`${def.label} · Phone 390 px (PageHead + BottomTabs)`}
             >
