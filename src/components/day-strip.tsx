@@ -1,8 +1,9 @@
 // The days of a week in one row, to choose one: each a pill with its short name and, under it, a figure of that day
 // (what is planned, what was done, how many). The chosen day is filled in the primary colour, as a pressed chip is;
-// today carries a dot. The days share the width in equal parts and the strip never scrolls: seven are 45px each on a
-// phone of 390px and 36px on one of 320px, where a figure of five characters still fits; each is 44px tall at least.
-// More than seven belong to a `Calendar`.
+// today carries a dot. The days share the width in equal parts, and none is narrower than 44px, where a figure of five
+// characters («2,273», «11 km») fits whole: the figure is the data, never cut. Where seven days of 44px do not fit (a
+// phone of 320px, a narrow head) the strip scrolls sideways, faded on the edge where it goes on, and keeps the chosen
+// day in sight; each day is 44px tall at least. More than seven belong to a `Calendar`.
 // It is one choice among several: a radio group with one tab stop, the arrows move the choice, Home and End go to the
 // ends. Its text keeps the sizes of a pointer under a finger (theme.css), as a card of a feed does: seven names and
 // seven figures are glanced at, and at 16px they would not fit.
@@ -34,7 +35,7 @@ export type DayStripItem = {
 export type DayStripProps = {
   /** What is chosen, for screen readers («Day»). */
   "aria-label": string
-  /** The days, in order. Seven at most share the width of a phone, with a figure of five characters at most. */
+  /** The days, in order. Seven at most, with a figure of five characters at most: none is narrower than 44px, and a strip with no room for them scrolls sideways. */
   items: readonly DayStripItem[]
   /** The chosen day. */
   value: string
@@ -68,8 +69,19 @@ function DayStrip({ "aria-label": label, items, value, onValueChange, days }: Da
   }
   // With nothing chosen among the days, the first that can be chosen takes the tab stop.
   const stop = items.some((item) => item.value === value && !item.disabled) ? value : items.find((item) => !item.disabled)?.value
+  // A strip that scrolls keeps the chosen day in sight, and the room of its focus ring.
+  React.useLayoutEffect(() => {
+    const strip = root.current
+    const chosen = strip?.querySelector<HTMLElement>('[aria-checked="true"]')
+    if (!strip || !chosen || strip.scrollWidth <= strip.clientWidth) return
+    const box = strip.getBoundingClientRect()
+    const day = chosen.getBoundingClientRect()
+    if (day.left < box.left + 4) strip.scrollLeft -= box.left + 4 - day.left
+    else if (day.right > box.right - 4) strip.scrollLeft += day.right - (box.right - 4)
+  }, [value])
   return (
-    <div ref={root} role="radiogroup" aria-label={label} data-slot="day-strip" data-days={days} onKeyDown={move} className="flex min-w-0 gap-1.5">
+    // `-m-1 p-1`: the room of the days' focus rings inside the box that scrolls, at no cost to the layout around it.
+    <div ref={root} role="radiogroup" aria-label={label} data-slot="day-strip" data-days={days} data-scroll-x="" data-scroll-shade="x" onKeyDown={move} className="-m-1 flex min-w-0 gap-1.5 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none]">
       {items.map((item) => {
         const chosen = item.value === value
         const dotTone =
@@ -96,7 +108,7 @@ function DayStrip({ "aria-label": label, items, value, onValueChange, days }: Da
             data-dot={dotTone}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              "relative flex min-h-11 min-w-0 flex-1 basis-0 flex-col items-center justify-center rounded-md px-0.5 pt-2.5 pb-1.5 select-none disabled:pointer-events-none disabled:opacity-50",
+              "relative flex min-h-11 min-w-11 flex-1 basis-0 flex-col items-center justify-center rounded-md px-0.5 pt-2.5 pb-1.5 select-none disabled:pointer-events-none disabled:opacity-50",
               FOCUS_RING,
               chosen
                 ? "bg-primary text-primary-foreground [:where([data-selection=neutral])_&]:bg-ink [:where([data-selection=neutral])_&]:text-paper"
