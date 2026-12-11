@@ -134,7 +134,6 @@ export function auditPage(options) {
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended
   // and its line here goes.
   const KNOWN = [
-    ['[data-slot="schedule-day-header"]', 'target-size'],
     // The checkbox of an event is as tall as the event's row (28 to 32px): under a finger's 44px.
     ['[data-slot="schedule-event-done"]', 'target-size'],
     ['[data-slot="graph-add"]', 'target-size'],
