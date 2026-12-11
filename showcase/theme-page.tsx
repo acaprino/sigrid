@@ -875,343 +875,490 @@ export default function ThemePage({
       lead={chapter.description}
     >
       <Column gap="2xl">
-        {/* ISOLATED STAGE CONTROLS (replaces the removed global Look column; strictly local to this page's previews) */}
-        <Card
-          title={`Try ${def.label} in isolation`}
-          description="The outer showcase stays neutral gray/anthracite. Test a custom brand colour, a global Sigrid palette, or harmony/sound overrides inside the previews below."
-          end={
-            <Cluster gap="xs" align="center">
-              {isStageCustomized ? (
-                <Button size="xs" variant="ghost" onClick={resetStageLook}>
-                  <Icon name="refresh" />
-                  {`Reset ${def.label}`}
-                </Button>
-              ) : null}
-              <CopyButton size="xs" label="Copy src/look.ts" value={lookSnippet} showLabel />
-            </Cluster>
-          }
-        >
-          <Column gap="md">
-            <Cluster justify="between" align="center" gap="sm" wrap>
+        {/* The canvas first, its controls beside it at the end (below it on a narrow page), as an inspector. */}
+        <div className="grid min-w-0 items-start gap-6 @5xl/showcase:grid-cols-[minmax(0,1fr)_22rem]">
+          {/* 1. LIVE EXAMPLE APP: the canvas, its controls beside it at the end */}
+          <Column as="section" aria-labelledby="theme-app-heading" gap="md">
+            <Cluster justify="between" align="center" wrap>
+              <Column gap="xs">
+                <Heading level={2} size="section" id="theme-app-heading">
+                  {`1 · Live example: ${exampleChapter.appName}`}
+                </Heading>
+                <Text variant="soft">
+                  Interactive multi-place example app rendered in {def.label}. Switch examples, brand colours, or global palettes beside it to verify that any app works in any theme.
+                </Text>
+              </Column>
+
               <Cluster gap="sm" align="center" wrap>
-                <ToggleGroup
-                  aria-label="Theme colour mode"
-                  value={colorMode}
+                <Select
+                  size="sm"
+                  aria-label="Example app"
+                  options={exampleOptions}
+                  value={exampleApp}
+                  animated={animated}
                   onValueChange={(next) => {
-                    if (next === 'brand' || next === 'palette') setColorMode(next)
+                    if (next && next !== exampleApp) {
+                      const id = next as ThemePresetId
+                      setExampleApp(id)
+                      setActivePlace(THEME_META[id].places[0]!.id)
+                    }
                   }}
+                />
+                <ToggleGroup
+                  aria-label="Example app viewport"
+                  value={appDevice}
+                  onValueChange={(v) => (v === 'desktop' || v === 'phone') && setAppDevice(v)}
                   animated={animated}
                 >
-                  <ToggleGroupItem value="brand">Brand colour</ToggleGroupItem>
-                  <ToggleGroupItem value="palette">Global palette</ToggleGroupItem>
+                  <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
+                  <ToggleGroupItem value="phone">Phone 390 px</ToggleGroupItem>
                 </ToggleGroup>
-
-                {colorMode === 'brand' ? (
-                  <Cluster gap="xs" align="center" wrap>
-                    {def.palettes.map((p) => {
-                      const active = seedColor.toLowerCase() === p.color.toLowerCase()
-                      return (
-                        <Button
-                          key={p.id}
-                          size="xs"
-                          variant={active ? 'outline' : 'ghost'}
-                          aria-pressed={active}
-                          onClick={() => setSeedColor(p.color)}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
-                            style={{ background: p.color }}
-                          />
-                          {p.label}
-                        </Button>
-                      )
-                    })}
-                    <ColorPicker
-                      aria-label="Custom brand colour"
-                      size="sm"
-                      value={seedColor}
-                      harmony={effectiveHarmony}
-                      swatches={COLORS}
-                      animated={animated}
-                      onValueChange={setSeedColor}
-                    />
-                  </Cluster>
-                ) : (
-                  <Select<SwatchSelectOption<PalettePresetId>>
-                    size="sm"
-                    aria-label="Global Sigrid palette"
-                    options={paletteOptions}
-                    value={activePalette}
-                    animated={animated}
-                    onValueChange={(next) => {
-                      if (isPalettePresetId(next)) setActivePalette(next)
-                    }}
-                    renderMark={(opt) => (
-                      <span
-                        aria-hidden="true"
-                        className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
-                        style={{ background: opt.swatch }}
-                      />
-                    )}
-                  />
-                )}
               </Cluster>
-
-              <Badge variant="secondary">
-                {colorMode === 'palette' && activePalettePreset
-                  ? `Palette: ${activePalettePreset.label}`
-                  : `${def.label} native surfaces`}
-              </Badge>
             </Cluster>
 
-            <Disclosure
-              label="Harmony, tints & sound"
-              /* A short line that fits beside the label on a phone: the harmony and the tone, then only what was changed from the theme. */
-              summary={[
-                HARMONY_LABELS[effectiveHarmony],
-                STAGE_TONE_LABELS[effectiveTonePreset],
-                customizedRegionCount > 0 ? `${customizedRegionCount} tint${customizedRegionCount > 1 ? 's' : ''}` : null,
-                soundOverride ? activeSoundLabel : null,
-              ].filter(Boolean).join(' · ')}
-              animated={animated}
+            <IsolatedThemeStage
+              stageId="example"
+              choice={themeId}
+              scheme={scheme}
+              pick={stagePick}
+              desktop={appDevice === 'desktop'}
+              width={appDevice === 'phone' ? 390 : undefined}
+              height={appDevice === 'phone' ? 800 : 720}
+              label={`${exampleChapter.appName} live preview`}
+              caption={`${exampleChapter.appName} · ${def.label} · ${scheme === 'dark' ? 'Dark' : 'Light'} · ${appDevice === 'phone' ? '390×800' : 'Desktop'}`}
             >
-              <Column gap="md">
-                <div className="grid gap-4 @3xl/showcase:grid-cols-3">
-                  <Column gap="xs">
-                    <Text variant="caption">{`Harmony · default: ${HARMONY_LABELS[def.look.harmony ?? DEFAULT_COLOR_HARMONY]}`}</Text>
-                    <div role="radiogroup" aria-label="Theme harmony override" onKeyDown={radioArrows} className="grid grid-cols-2 gap-1.5">
-                      {COLOR_HARMONIES.map((mode) => {
-                        const selected = effectiveHarmony === mode
+              <ExampleAppRenderer
+                exampleId={exampleApp}
+                choice={themeId}
+                scheme={scheme}
+                onToggleScheme={toggleScheme}
+                desktop={appDevice === 'desktop'}
+                activePlace={examplePlace}
+                onPlaceChange={setActivePlace}
+                animated={animated}
+                keysIn='[data-stage-id="example"]'
+              />
+            </IsolatedThemeStage>
+          </Column>
+
+          {/* ISOLATED STAGE CONTROLS (replaces the removed global Look column; strictly local to this page's previews) */}
+          <div className="min-w-0 @5xl/showcase:sticky @5xl/showcase:top-4">
+          <Card
+            title={`Try ${def.label}`}
+            description="Colour, harmony and sound for the previews on this page."
+            end={
+              <Cluster gap="xs" align="center">
+                {isStageCustomized ? (
+                  <Button size="xs" variant="ghost" onClick={resetStageLook}>
+                    <Icon name="refresh" />
+                    {`Reset ${def.label}`}
+                  </Button>
+                ) : null}
+                <CopyButton size="xs" label="Copy src/look.ts" value={lookSnippet} showLabel />
+              </Cluster>
+            }
+          >
+            <Column gap="md">
+              <Cluster justify="between" align="center" gap="sm" wrap>
+                <Cluster gap="sm" align="center" wrap>
+                  <ToggleGroup
+                    aria-label="Theme colour mode"
+                    value={colorMode}
+                    onValueChange={(next) => {
+                      if (next === 'brand' || next === 'palette') setColorMode(next)
+                    }}
+                    animated={animated}
+                  >
+                    <ToggleGroupItem value="brand">Brand colour</ToggleGroupItem>
+                    <ToggleGroupItem value="palette">Global palette</ToggleGroupItem>
+                  </ToggleGroup>
+
+                  {colorMode === 'brand' ? (
+                    <Cluster gap="xs" align="center" wrap>
+                      {def.palettes.map((p) => {
+                        const active = seedColor.toLowerCase() === p.color.toLowerCase()
                         return (
-                          <button
-                            key={mode}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            tabIndex={selected ? 0 : -1}
-                            onClick={() => setHarmonyOverride(mode === defaultHarmony ? null : mode)}
-                            className={`flex min-w-0 cursor-pointer items-center justify-between gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium touch-area transition-colors pointer-coarse:min-h-11 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
-                              selected
-                                ? 'border-accent-mark bg-selected text-selected-ink'
-                                : 'border-line bg-raised text-ink hover:bg-ink/4'
-                            }`}
+                          <Button
+                            key={p.id}
+                            size="xs"
+                            variant={active ? 'outline' : 'ghost'}
+                            aria-pressed={active}
+                            onClick={() => setSeedColor(p.color)}
                           >
-                            <span className="truncate">{HARMONY_LABELS[mode]}</span>
-                            <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-1">
-                              {harmonySwatches[mode].map((hex) => (
-                                <span key={hex} className="size-2.5 rounded-full ring-1 ring-raised" style={{ backgroundColor: hex }} />
-                              ))}
-                            </span>
-                          </button>
+                            <span
+                              aria-hidden="true"
+                              className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
+                              style={{ background: p.color }}
+                            />
+                            {p.label}
+                          </Button>
                         )
                       })}
-                    </div>
-                  </Column>
-
-                  <Column gap="xs">
-                    <Text variant="caption">{`Palette vividness · default: ${STAGE_TONE_LABELS[defaultTonePreset]}`}</Text>
-                    <ToggleGroup
-                      aria-label="Theme palette vividness"
-                      value={effectiveTonePreset}
-                      onValueChange={(next) => {
-                        if (next === 'calm' || next === 'balanced' || next === 'vivid') {
-                          setToneOverride(next === defaultTonePreset ? undefined : presetTone(next))
-                        }
-                      }}
-                      animated={animated}
-                    >
-                      {TONE_PRESETS.map((preset) => (
-                        <ToggleGroupItem key={preset} value={preset} className="whitespace-nowrap">
-                          {STAGE_TONE_LABELS[preset]}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
-                  </Column>
-
-                  <Column gap="xs">
-                    <Text variant="caption">{`Sound pack · default: ${defaultSoundLabel}`}</Text>
-                    <Cluster gap="xs" align="center" wrap>
-                      <Select
+                      <ColorPicker
+                        aria-label="Custom brand colour"
                         size="sm"
-                        aria-label="Theme sound schema"
-                        options={soundOptions}
-                        value={effectiveSoundPack ?? ''}
+                        value={seedColor}
+                        harmony={effectiveHarmony}
+                        swatches={COLORS}
                         animated={animated}
-                        onValueChange={(next) => {
-                          if (isInteractionSoundPackId(next)) {
-                            setSoundOverride(next === def.soundPack ? null : next)
-                          }
-                        }}
+                        onValueChange={setSeedColor}
                       />
-                      {INTERACTION_SOUND_CUES.slice(0, 3).map((cue) => (
-                        <Button
-                          key={cue}
-                          size="xs"
-                          variant="outline"
-                          onClick={() => {
-                            playInteractionSound(interactionSoundFor(effectiveSoundPack ?? undefined, cue), {
-                              volume: sound.volume ?? DEFAULT_SOUND_VOLUME,
-                              respectReducedMotion: false,
-                            })
-                          }}
-                        >
-                          <Icon name="volume" />
-                          {cue}
-                        </Button>
-                      ))}
                     </Cluster>
-                  </Column>
-                </div>
-
-                <Separator />
-
-                <Column gap="sm">
-                  <Cluster justify="between" align="center" gap="sm" wrap>
-                    <Column gap="xs">
-                      <Text variant="caption">
-                        {`Regional chromatic tonalities — ${def.label} default for ${STAGE_REGION_LABELS[selectedRegion]}: ${formatTintLiteral(defaultTints[selectedRegion])}`}
-                      </Text>
-                      <Text variant="note">
-                        Every region respects the active Palette &amp; Harmony. Pick Lighter, Classic, Soft or Darker — or adjust Gradation and Saturation for distinctive chrome such as Sidebar or Menu.
-                      </Text>
-                    </Column>
-                    {isSelectedRegionCustomized ? (
-                      <Button
-                        size="xs"
-                        variant="ghost"
-                        onClick={() => updateSelectedRegionTint(defaultTints[selectedRegion])}
-                      >
-                        <Icon name="refresh" />
-                        {`Reset ${STAGE_REGION_LABELS[selectedRegion]}`}
-                      </Button>
-                    ) : null}
-                  </Cluster>
-
-                  <Cluster justify="between" align="center" gap="sm" wrap>
-                    <ToggleGroup
-                      aria-label="Theme region to tint"
-                      value={selectedRegion}
-                      onValueChange={(next) => {
-                        if ((STAGE_TINT_REGIONS as readonly string[]).includes(next)) {
-                          setSelectedRegion(next as StageTintRegion)
-                        }
-                      }}
+                  ) : (
+                    <Select<SwatchSelectOption<PalettePresetId>>
+                      size="sm"
+                      aria-label="Global Sigrid palette"
+                      options={paletteOptions}
+                      value={activePalette}
                       animated={animated}
-                    >
-                      {STAGE_TINT_REGIONS.map((region) => (
-                        <ToggleGroupItem key={region} value={region} className="whitespace-nowrap">
-                          {STAGE_REGION_LABELS[region]}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
+                      onValueChange={(next) => {
+                        if (isPalettePresetId(next)) setActivePalette(next)
+                      }}
+                      renderMark={(opt) => (
+                        <span
+                          aria-hidden="true"
+                          className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
+                          style={{ background: opt.swatch }}
+                        />
+                      )}
+                    />
+                  )}
+                </Cluster>
 
-                    <Cluster gap="xs" align="center" wrap>
-                      <Select
-                        size="sm"
-                        aria-label="Region palette role"
-                        options={STAGE_ROLE_OPTIONS}
-                        value={resolvedRegionTint.role}
-                        animated={animated}
-                        onValueChange={(next) => {
-                          if (isPaletteRole(next)) {
-                            updateSelectedRegionTint({
-                              role: next,
-                              grade: resolvedRegionTint.grade,
-                              saturation: resolvedRegionTint.saturation,
-                            })
-                          }
-                        }}
-                      />
+                <Badge variant="secondary">
+                  {colorMode === 'palette' && activePalettePreset
+                    ? `Palette: ${activePalettePreset.label}`
+                    : `${def.label} native surfaces`}
+                </Badge>
+              </Cluster>
+
+              <Disclosure
+                label="Harmony, tints & sound"
+                /* A short line that fits beside the label on a phone: the harmony and the tone, then only what was changed from the theme. */
+                summary={[
+                  HARMONY_LABELS[effectiveHarmony],
+                  STAGE_TONE_LABELS[effectiveTonePreset],
+                  customizedRegionCount > 0 ? `${customizedRegionCount} tint${customizedRegionCount > 1 ? 's' : ''}` : null,
+                  soundOverride ? activeSoundLabel : null,
+                ].filter(Boolean).join(' · ')}
+                animated={animated}
+              >
+                <Column gap="md">
+                  <div className="grid gap-4">
+                    <Column gap="xs">
+                      <Text variant="caption">{`Harmony · default: ${HARMONY_LABELS[def.look.harmony ?? DEFAULT_COLOR_HARMONY]}`}</Text>
+                      <div role="radiogroup" aria-label="Theme harmony override" onKeyDown={radioArrows} className="grid grid-cols-2 gap-1.5">
+                        {COLOR_HARMONIES.map((mode) => {
+                          const selected = effectiveHarmony === mode
+                          return (
+                            <button
+                              key={mode}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              tabIndex={selected ? 0 : -1}
+                              onClick={() => setHarmonyOverride(mode === defaultHarmony ? null : mode)}
+                              className={`flex min-w-0 cursor-pointer items-center justify-between gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium touch-area transition-colors pointer-coarse:min-h-11 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
+                                selected
+                                  ? 'border-accent-mark bg-selected text-selected-ink'
+                                  : 'border-line bg-raised text-ink hover:bg-ink/4'
+                              }`}
+                            >
+                              <span className="truncate">{HARMONY_LABELS[mode]}</span>
+                              <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-1">
+                                {harmonySwatches[mode].map((hex) => (
+                                  <span key={hex} className="size-2.5 rounded-full ring-1 ring-raised" style={{ backgroundColor: hex }} />
+                                ))}
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </Column>
+
+                    <Column gap="xs">
+                      <Text variant="caption">{`Palette vividness · default: ${STAGE_TONE_LABELS[defaultTonePreset]}`}</Text>
                       <ToggleGroup
-                        aria-label="Region tonal preset"
-                        value={resolvedRegionTint.shade}
+                        aria-label="Theme palette vividness"
+                        value={effectiveTonePreset}
                         onValueChange={(next) => {
-                          if (isTintShade(next)) {
-                            if (next === 'classic' && resolvedRegionTint.role === 'surface') {
-                              updateSelectedRegionTint('classic')
-                            } else {
-                              updateSelectedRegionTint(
-                                resolvedRegionTint.role === 'surface' && next !== 'soft'
-                                  ? next
-                                  : {
-                                      role: resolvedRegionTint.role === 'surface' && next === 'soft' ? 'primary' : resolvedRegionTint.role,
-                                      shade: next,
-                                    },
-                              )
-                            }
+                          if (next === 'calm' || next === 'balanced' || next === 'vivid') {
+                            setToneOverride(next === defaultTonePreset ? undefined : presetTone(next))
                           }
                         }}
                         animated={animated}
                       >
-                        {CANONICAL_TINT_SHADES.map((shade) => (
-                          <ToggleGroupItem key={shade} value={shade} className="whitespace-nowrap">
-                            {STAGE_SHADE_LABELS[shade]}
+                        {TONE_PRESETS.map((preset) => (
+                          <ToggleGroupItem key={preset} value={preset} className="whitespace-nowrap">
+                            {STAGE_TONE_LABELS[preset]}
                           </ToggleGroupItem>
                         ))}
                       </ToggleGroup>
-                    </Cluster>
-                  </Cluster>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Column gap="xs">
-                      <Cluster justify="between" align="center">
-                        <span className="text-xs text-ink-soft">{`${STAGE_REGION_LABELS[selectedRegion]} gradation`}</span>
-                        <span className="font-numeric text-xs text-ink-mute tabular-nums">
-                          {resolvedRegionTint.grade > 0 ? `+${resolvedRegionTint.grade}%` : `${resolvedRegionTint.grade}%`}
-                        </span>
-                      </Cluster>
-                      <Slider
-                        aria-label="Region gradation"
-                        min={-100}
-                        max={100}
-                        step={5}
-                        value={resolvedRegionTint.grade}
-                        onValueChange={(nextGrade) =>
-                          updateSelectedRegionTint({
-                            role: resolvedRegionTint.role,
-                            grade: nextGrade,
-                            saturation: resolvedRegionTint.saturation,
-                          })
-                        }
-                      />
                     </Column>
 
                     <Column gap="xs">
-                      <Cluster justify="between" align="center">
-                        <span className="text-xs text-ink-soft">{`${STAGE_REGION_LABELS[selectedRegion]} saturation`}</span>
-                        <span className="font-numeric text-xs text-ink-mute tabular-nums">
-                          {`${resolvedRegionTint.saturation}%`}
-                        </span>
+                      <Text variant="caption">{`Sound pack · default: ${defaultSoundLabel}`}</Text>
+                      <Cluster gap="xs" align="center" wrap>
+                        <Select
+                          size="sm"
+                          aria-label="Theme sound schema"
+                          options={soundOptions}
+                          value={effectiveSoundPack ?? ''}
+                          animated={animated}
+                          onValueChange={(next) => {
+                            if (isInteractionSoundPackId(next)) {
+                              setSoundOverride(next === def.soundPack ? null : next)
+                            }
+                          }}
+                        />
+                        {INTERACTION_SOUND_CUES.slice(0, 3).map((cue) => (
+                          <Button
+                            key={cue}
+                            size="xs"
+                            variant="outline"
+                            onClick={() => {
+                              playInteractionSound(interactionSoundFor(effectiveSoundPack ?? undefined, cue), {
+                                volume: sound.volume ?? DEFAULT_SOUND_VOLUME,
+                                respectReducedMotion: false,
+                              })
+                            }}
+                          >
+                            <Icon name="volume" />
+                            {cue}
+                          </Button>
+                        ))}
                       </Cluster>
-                      <Slider
-                        aria-label="Region saturation"
-                        min={0}
-                        max={200}
-                        step={5}
-                        value={resolvedRegionTint.saturation}
-                        onValueChange={(nextSat) =>
-                          updateSelectedRegionTint({
-                            role: resolvedRegionTint.role === 'surface' && nextSat > 100 ? 'primary' : resolvedRegionTint.role,
-                            grade: resolvedRegionTint.grade,
-                            saturation: nextSat,
-                          })
-                        }
-                      />
                     </Column>
                   </div>
-                </Column>
-              </Column>
-            </Disclosure>
-          </Column>
-        </Card>
 
-        {/* 1. SPEC CARD */}
+                  <Separator />
+
+                  <Column gap="sm">
+                    <Cluster justify="between" align="center" gap="sm" wrap>
+                      <Column gap="xs">
+                        <Text variant="caption">
+                          {`Regional chromatic tonalities — ${def.label} default for ${STAGE_REGION_LABELS[selectedRegion]}: ${formatTintLiteral(defaultTints[selectedRegion])}`}
+                        </Text>
+                        <Text variant="note">
+                          Every region respects the active Palette &amp; Harmony. Pick Lighter, Classic, Soft or Darker — or adjust Gradation and Saturation for distinctive chrome such as Sidebar or Menu.
+                        </Text>
+                      </Column>
+                      {isSelectedRegionCustomized ? (
+                        <Button
+                          size="xs"
+                          variant="ghost"
+                          onClick={() => updateSelectedRegionTint(defaultTints[selectedRegion])}
+                        >
+                          <Icon name="refresh" />
+                          {`Reset ${STAGE_REGION_LABELS[selectedRegion]}`}
+                        </Button>
+                      ) : null}
+                    </Cluster>
+
+                    <Cluster justify="between" align="center" gap="sm" wrap>
+                      <ToggleGroup
+                        aria-label="Theme region to tint"
+                        value={selectedRegion}
+                        onValueChange={(next) => {
+                          if ((STAGE_TINT_REGIONS as readonly string[]).includes(next)) {
+                            setSelectedRegion(next as StageTintRegion)
+                          }
+                        }}
+                        animated={animated}
+                      >
+                        {STAGE_TINT_REGIONS.map((region) => (
+                          <ToggleGroupItem key={region} value={region} className="whitespace-nowrap">
+                            {STAGE_REGION_LABELS[region]}
+                          </ToggleGroupItem>
+                        ))}
+                      </ToggleGroup>
+
+                      <Cluster gap="xs" align="center" wrap>
+                        <Select
+                          size="sm"
+                          aria-label="Region palette role"
+                          options={STAGE_ROLE_OPTIONS}
+                          value={resolvedRegionTint.role}
+                          animated={animated}
+                          onValueChange={(next) => {
+                            if (isPaletteRole(next)) {
+                              updateSelectedRegionTint({
+                                role: next,
+                                grade: resolvedRegionTint.grade,
+                                saturation: resolvedRegionTint.saturation,
+                              })
+                            }
+                          }}
+                        />
+                        <ToggleGroup
+                          aria-label="Region tonal preset"
+                          value={resolvedRegionTint.shade}
+                          onValueChange={(next) => {
+                            if (isTintShade(next)) {
+                              if (next === 'classic' && resolvedRegionTint.role === 'surface') {
+                                updateSelectedRegionTint('classic')
+                              } else {
+                                updateSelectedRegionTint(
+                                  resolvedRegionTint.role === 'surface' && next !== 'soft'
+                                    ? next
+                                    : {
+                                        role: resolvedRegionTint.role === 'surface' && next === 'soft' ? 'primary' : resolvedRegionTint.role,
+                                        shade: next,
+                                      },
+                                )
+                              }
+                            }
+                          }}
+                          animated={animated}
+                        >
+                          {CANONICAL_TINT_SHADES.map((shade) => (
+                            <ToggleGroupItem key={shade} value={shade} className="whitespace-nowrap">
+                              {STAGE_SHADE_LABELS[shade]}
+                            </ToggleGroupItem>
+                          ))}
+                        </ToggleGroup>
+                      </Cluster>
+                    </Cluster>
+
+                    <div className="grid gap-4">
+                      <Column gap="xs">
+                        <Cluster justify="between" align="center">
+                          <span className="text-xs text-ink-soft">{`${STAGE_REGION_LABELS[selectedRegion]} gradation`}</span>
+                          <span className="font-numeric text-xs text-ink-mute tabular-nums">
+                            {resolvedRegionTint.grade > 0 ? `+${resolvedRegionTint.grade}%` : `${resolvedRegionTint.grade}%`}
+                          </span>
+                        </Cluster>
+                        <Slider
+                          aria-label="Region gradation"
+                          min={-100}
+                          max={100}
+                          step={5}
+                          value={resolvedRegionTint.grade}
+                          onValueChange={(nextGrade) =>
+                            updateSelectedRegionTint({
+                              role: resolvedRegionTint.role,
+                              grade: nextGrade,
+                              saturation: resolvedRegionTint.saturation,
+                            })
+                          }
+                        />
+                      </Column>
+
+                      <Column gap="xs">
+                        <Cluster justify="between" align="center">
+                          <span className="text-xs text-ink-soft">{`${STAGE_REGION_LABELS[selectedRegion]} saturation`}</span>
+                          <span className="font-numeric text-xs text-ink-mute tabular-nums">
+                            {`${resolvedRegionTint.saturation}%`}
+                          </span>
+                        </Cluster>
+                        <Slider
+                          aria-label="Region saturation"
+                          min={0}
+                          max={200}
+                          step={5}
+                          value={resolvedRegionTint.saturation}
+                          onValueChange={(nextSat) =>
+                            updateSelectedRegionTint({
+                              role: resolvedRegionTint.role === 'surface' && nextSat > 100 ? 'primary' : resolvedRegionTint.role,
+                              grade: resolvedRegionTint.grade,
+                              saturation: nextSat,
+                            })
+                          }
+                        />
+                      </Column>
+                    </div>
+                  </Column>
+                </Column>
+              </Disclosure>
+            </Column>
+          </Card>
+          </div>
+
+        </div>
+
+        <Separator decorative />
+
+        {/* 2. ORTHOGONAL LAYOUT FRAMES */}
+        <Column as="section" aria-labelledby="theme-frame-heading" gap="md">
+          <Cluster justify="between" align="center" wrap>
+            <Column gap="xs">
+              <Heading level={2} size="section" id="theme-frame-heading">
+                2 · Dress any layout frame (Desktop &amp; Phone)
+              </Heading>
+              <Text variant="soft">
+                Layout (`FrameShell` or your own `AppShell`) is separate from {def.label}. Switch frames to verify {def.label} across sidebars, top tabs, menus, rails, and phone convergence.
+              </Text>
+            </Column>
+
+            <Cluster gap="xs" align="center">
+              <Text variant="caption">Frame layout:</Text>
+              <Select
+                size="sm"
+                aria-label="Preview frame layout"
+                options={frameOptions}
+                value={frameId}
+                animated={animated}
+                onValueChange={(next) => {
+                  if (isFrameId(next)) setFrameId(next)
+                }}
+              />
+            </Cluster>
+          </Cluster>
+
+          <div className="grid min-w-0 items-start gap-6 @5xl/showcase:grid-cols-[minmax(0,1fr)_24.5rem]">
+            <IsolatedThemeStage
+              choice={themeId}
+              scheme={scheme}
+              pick={stagePick}
+              desktop
+              height={320}
+              label={`${def.label} desktop frame preview`}
+              caption={`${def.label} · FrameShell frame="${frameId}"`}
+            >
+              <FrameAnatomyShell
+                frameId={frameId}
+                themeLabel={def.label}
+                appName={chapter.appName}
+                places={meta.places}
+                activePlace={examplePlace}
+                onPlaceChange={setActivePlace}
+                desktop
+                animated={animated}
+              />
+            </IsolatedThemeStage>
+
+            <IsolatedThemeStage
+              choice={themeId}
+              scheme={scheme}
+              pick={stagePick}
+              desktop={false}
+              width={390}
+              height={320}
+              label={`${def.label} phone frame preview`}
+              caption={`${def.label} · Phone 390 px (PageHead + BottomTabs)`}
+            >
+              <FrameAnatomyShell
+                frameId={frameId}
+                themeLabel={def.label}
+                appName={chapter.appName}
+                places={meta.places}
+                activePlace={examplePlace}
+                onPlaceChange={setActivePlace}
+                desktop={false}
+                animated={animated}
+              />
+            </IsolatedThemeStage>
+          </div>
+        </Column>
+
+        <Separator decorative />
+
+        {/* 3. SPEC CARD: reference, after what can be tried */}
         <Column as="section" aria-labelledby="theme-spec-heading" gap="md">
           <Cluster justify="between" align="center" wrap>
             <Column gap="xs">
               <Heading level={2} size="section" id="theme-spec-heading">
-                1 · Theme spec
+                3 · Theme spec
               </Heading>
               <Text variant="soft">
                 Visual and sensory base-engine configuration bundled by {def.label}: surfaces, corners, density, fonts, icons, sounds, and motion — decoupled from application layout.
@@ -1280,147 +1427,6 @@ export default function ThemePage({
               </Column>
             </Card>
           </div>
-        </Column>
-
-        <Separator decorative />
-
-        {/* 2. ORTHOGONAL LAYOUT FRAMES */}
-        <Column as="section" aria-labelledby="theme-frame-heading" gap="md">
-          <Cluster justify="between" align="center" wrap>
-            <Column gap="xs">
-              <Heading level={2} size="section" id="theme-frame-heading">
-                2 · Dress any layout frame (Desktop &amp; Phone)
-              </Heading>
-              <Text variant="soft">
-                Layout (`FrameShell` or your own `AppShell`) is separate from {def.label}. Switch frames to verify {def.label} across sidebars, top tabs, menus, rails, and phone convergence.
-              </Text>
-            </Column>
-
-            <Cluster gap="xs" align="center">
-              <Text variant="caption">Frame layout:</Text>
-              <Select
-                size="sm"
-                aria-label="Preview frame layout"
-                options={frameOptions}
-                value={frameId}
-                animated={animated}
-                onValueChange={(next) => {
-                  if (isFrameId(next)) setFrameId(next)
-                }}
-              />
-            </Cluster>
-          </Cluster>
-
-          <div className="grid min-w-0 items-start gap-6 @5xl/showcase:grid-cols-[minmax(0,1fr)_24.5rem]">
-            <IsolatedThemeStage
-              choice={themeId}
-              scheme={scheme}
-              pick={stagePick}
-              desktop
-              height={360}
-              label={`${def.label} desktop frame preview`}
-              caption={`${def.label} · FrameShell frame="${frameId}"`}
-            >
-              <FrameAnatomyShell
-                frameId={frameId}
-                themeLabel={def.label}
-                appName={chapter.appName}
-                places={meta.places}
-                activePlace={examplePlace}
-                onPlaceChange={setActivePlace}
-                desktop
-                animated={animated}
-              />
-            </IsolatedThemeStage>
-
-            <IsolatedThemeStage
-              choice={themeId}
-              scheme={scheme}
-              pick={stagePick}
-              desktop={false}
-              width={390}
-              height={360}
-              label={`${def.label} phone frame preview`}
-              caption={`${def.label} · Phone 390 px (PageHead + BottomTabs)`}
-            >
-              <FrameAnatomyShell
-                frameId={frameId}
-                themeLabel={def.label}
-                appName={chapter.appName}
-                places={meta.places}
-                activePlace={examplePlace}
-                onPlaceChange={setActivePlace}
-                desktop={false}
-                animated={animated}
-              />
-            </IsolatedThemeStage>
-          </div>
-        </Column>
-
-        <Separator decorative />
-
-        {/* 3. LIVE EXAMPLE APP */}
-        <Column as="section" aria-labelledby="theme-app-heading" gap="md">
-          <Cluster justify="between" align="center" wrap>
-            <Column gap="xs">
-              <Heading level={2} size="section" id="theme-app-heading">
-                {`3 · Live example: ${exampleChapter.appName}`}
-              </Heading>
-              <Text variant="soft">
-                Interactive multi-place example app rendered in {def.label}. Switch examples, brand colours, or global palettes above to verify that any app works in any theme.
-              </Text>
-            </Column>
-
-            <Cluster gap="sm" align="center" wrap>
-              <Select
-                size="sm"
-                aria-label="Example app"
-                options={exampleOptions}
-                value={exampleApp}
-                animated={animated}
-                onValueChange={(next) => {
-                  if (next && next !== exampleApp) {
-                    const id = next as ThemePresetId
-                    setExampleApp(id)
-                    setActivePlace(THEME_META[id].places[0]!.id)
-                  }
-                }}
-              />
-              <ToggleGroup
-                aria-label="Example app viewport"
-                value={appDevice}
-                onValueChange={(v) => (v === 'desktop' || v === 'phone') && setAppDevice(v)}
-                animated={animated}
-              >
-                <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
-                <ToggleGroupItem value="phone">Phone 390 px</ToggleGroupItem>
-              </ToggleGroup>
-            </Cluster>
-          </Cluster>
-
-          <IsolatedThemeStage
-            stageId="example"
-            choice={themeId}
-            scheme={scheme}
-            pick={stagePick}
-            desktop={appDevice === 'desktop'}
-            width={appDevice === 'phone' ? 390 : undefined}
-            height={appDevice === 'phone' ? 800 : 720}
-            label={`${exampleChapter.appName} live preview`}
-            caption={`${exampleChapter.appName} · ${def.label} · ${scheme === 'dark' ? 'Dark' : 'Light'} · ${appDevice === 'phone' ? '390×800' : 'Desktop'}`}
-          >
-            <ExampleAppRenderer
-              exampleId={exampleApp}
-              choice={themeId}
-              scheme={scheme}
-              onToggleScheme={toggleScheme}
-              desktop={appDevice === 'desktop'}
-              activePlace={examplePlace}
-              onPlaceChange={setActivePlace}
-              animated={animated}
-              keysIn='[data-stage-id="example"]'
-            />
-          </IsolatedThemeStage>
         </Column>
 
         <Separator decorative />

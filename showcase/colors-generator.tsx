@@ -904,7 +904,7 @@ export function ThemesAndColors({
       id="themes-colors"
       title="Palettes & OKLCH Generator"
       unframed
-      note="Browse Sigrid's global Palette presets in isolation (the outer showcase stays neutral gray/anthracite), test any palette on one of the five Themes, or click any swatch to inspect its 12-step OKLCH scale and contrast."
+      note="Try Sigrid's palettes and colour harmonies on a live light and dark preview, or open any colour to read its OKLCH scale and contrast."
     >
       <span className="sr-only" aria-live="polite">{liveStatus}</span>
 
@@ -971,312 +971,318 @@ export function ThemesAndColors({
         {/* ———— TAB 1: THEMES (Curated presets, live harmony/glass preview, theme colours strip) ———— */}
         <TabsContent value="themes">
           <Column gap="lg">
-            {/* Active theme colour set: every colour in the theme is clickable to inspect in Tab 2 */}
-            <div className="flex flex-col gap-3 rounded-lg border border-line bg-raised p-4">
-              <Cluster justify="between" gap="sm" wrap>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <Cluster gap="xs" wrap>
-                    <span className="text-sm font-semibold text-ink">{activeTitle}</span>
-                    <Badge variant="secondary">{HARMONY_SHORT[harmony]}</Badge>
-                    <Badge variant="outline">{glass ? 'Glass' : 'Solid'}</Badge>
-                  </Cluster>
-                  <span className="text-xs text-ink-mute">{activeSubtitle} · click any swatch to analyze in Color generator</span>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setInspected(null)
-                    setTab('generator')
-                  }}
-                >
-                  <Icon name="colors" />
-                  <span>Analyze seed</span>
-                </Button>
-              </Cluster>
-
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-                {themeSwatches.map((sw) => {
-                  const ink = swatchInk(sw.hex)
-                  return (
-                    <button
-                      key={sw.key}
-                      type="button"
-                      onClick={() => openInAnalyzer(sw)}
-                      aria-label={`Analyze ${sw.label} (${sw.role}): ${sw.hex}`}
-                      className="group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-md border border-line bg-paper text-start touch-area transition-colors outline-hidden hover:border-accent-mark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-                    >
-                      <span
-                        style={{ '--sw-bg': sw.hex, '--sw-fg': ink } as React.CSSProperties}
-                        className="flex h-11 w-full items-end justify-between bg-(--sw-bg) px-2 py-1.5 font-mono text-2xs font-medium uppercase text-(--sw-fg) tabular-nums"
-                      >
-                        <span className="truncate">{sw.hex}</span>
-                        <Icon name="moveRight" className="size-3 shrink-0 opacity-70 transition-opacity group-hover:opacity-100 rtl:rotate-180" />
-                      </span>
-                      <span className="flex min-w-0 flex-col px-2 py-1.5">
-                        <span className="truncate text-xs font-medium text-ink">{sw.label}</span>
-                        <span className="truncate text-2xs text-ink-mute">{sw.role}</span>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Curated ThemeGallery with live Harmony preview switcher (<= 5 options) */}
-            <Column gap="sm">
-              <Cluster justify="between" gap="sm" wrap>
-                <Column gap="xs">
-                  <Heading level={2} size="small">Palette presets</Heading>
-                  <Text variant="note">
-                    Global OKLCH colour palettes exported by `@acaprino/sigrid`. Switch Harmony to preview every palette across colour-wheel modes, or keep Preset to use each palette&apos;s curated default.
-                  </Text>
-                </Column>
-                <ToggleGroup
-                  aria-label="Preview harmony across presets"
-                  value={harmonyMode}
-                  onValueChange={handleHarmonyToggle}
-                  animated={animated}
-                  className="grid w-full grid-cols-3 sm:inline-flex sm:w-fit"
-                >
-                  <ToggleGroupItem value="preset" className="whitespace-nowrap">Preset</ToggleGroupItem>
-                  {COLOR_HARMONIES.map((mode) => (
-                    <ToggleGroupItem key={mode} value={mode} className="whitespace-nowrap">
-                      <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-1">
-                        {harmonyDots[mode].map((dotHex, i) => (
-                          <span
-                            key={i}
-                            className="size-2.5 rounded-full bg-(--hdot) ring-1 ring-paper"
-                            style={{ '--hdot': dotHex } as React.CSSProperties}
-                          />
-                        ))}
-                      </span>
-                      <span>{HARMONY_SHORT[mode]}</span>
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-              </Cluster>
-
-              <ThemeGallery
-                themes={PALETTE_PRESETS}
-                selected={yours ? null : palette}
-                label="Choose a curated palette"
-                scheme={scheme}
-                tone={tone}
-                harmony={galleryHarmony}
-                material={material}
-                onTheme={selectPreset}
-              />
-            </Column>
-
-            {/* Palette recipe (Tone + Spot) & per-component chromatic variants bound strictly to the active Palette + Harmony */}
-            <div className="flex flex-col gap-4 rounded-lg border border-line bg-raised p-4">
-              <Cluster justify="between" align="center" gap="sm" wrap>
-                <Cluster gap="sm" align="center" wrap>
-                  <span className="text-xs font-medium text-ink-soft">Palette tone</span>
-                  <ToggleGroup
-                    aria-label="Vividness tone"
-                    value={toneName}
-                    onValueChange={(next) => {
-                      if (next === 'calm' || next === 'balanced' || next === 'vivid') {
-                        onTone(presetTone(next))
-                      }
-                    }}
-                    animated={animated}
-                  >
-                    {TONE_PRESETS.map((preset) => (
-                      <ToggleGroupItem key={preset} value={preset} className="whitespace-nowrap">
-                        {TONE_LABELS[preset]}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                </Cluster>
-
-                <Cluster gap="xs" align="center" wrap>
-                  <span className="text-xs font-medium text-ink-soft">Spot colour</span>
-                  <ToggleGroup
-                    aria-label="Spot colour mode"
-                    value={spotMode === 'custom' ? '' : spotMode}
-                    onValueChange={(next) => {
-                      if (next === 'auto') forkToCustom({ spot: undefined })
-                      else if (next === 'none') forkToCustom({ spot: null })
-                    }}
-                    animated={animated}
-                  >
-                    <ToggleGroupItem value="auto" className="whitespace-nowrap">Auto</ToggleGroupItem>
-                    <ToggleGroupItem value="none" className="whitespace-nowrap">None</ToggleGroupItem>
-                  </ToggleGroup>
-                  <ColorPicker
-                    aria-label="Custom spot colour"
-                    size="sm"
-                    value={ownSpot ? spot : (autoSpot ?? seedHex)}
-                    swatches={COLORS}
-                    triggerLabel={ownSpot ? undefined : 'Custom'}
-                    animated={animated}
-                    onValueChange={(hex) => forkToCustom({ spot: hex })}
-                  />
-                </Cluster>
-              </Cluster>
-
-              <div className="flex flex-col gap-3 border-t border-line pt-3">
-                <Cluster justify="between" align="center" gap="sm" wrap>
-                  <Column gap="xs">
-                    <span className="text-xs font-semibold text-ink">Component chromatic variants (`tint` &amp; palette `color`)</span>
-                    <Text variant="note">
-                      Distinctive elements (Sidebar, Menu, Top Bar, Card) never pick arbitrary colours: choose a Palette/Harmony role and tune its tonality (Lighter / Classic / Soft / Darker, or Gradation &amp; Saturation).
-                    </Text>
-                  </Column>
-                  <Cluster gap="xs" align="center" wrap>
-                    <code className="rounded-sm bg-paper-2 px-2 py-1 font-mono text-2xs text-ink">{targetSnippet}</code>
-                    {anyTintCustomized ? (
-                      <Button size="xs" variant="ghost" onClick={() => setPreviewTints(DEFAULT_PREVIEW_TINTS)}>
-                        <Icon name="refresh" />
-                        Reset tints
-                      </Button>
-                    ) : null}
-                  </Cluster>
-                </Cluster>
-
-                <Cluster justify="between" align="center" gap="sm" wrap>
-                  <ToggleGroup
-                    aria-label="Preview component to tint"
-                    value={tintTarget}
-                    onValueChange={(next) => {
-                      if (next === 'sidebar' || next === 'menu' || next === 'titleBar' || next === 'card') {
-                        setTintTarget(next)
-                      }
-                    }}
-                    animated={animated}
-                  >
-                    {(Object.keys(PREVIEW_TARGET_LABELS) as PreviewTintTarget[]).map((target) => (
-                      <ToggleGroupItem key={target} value={target} className="whitespace-nowrap">
-                        {PREVIEW_TARGET_LABELS[target].label}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-
-                  <Cluster gap="xs" align="center" wrap>
-                    <Select
-                      size="sm"
-                      aria-label="Component palette role"
-                      options={TINT_ROLE_OPTIONS}
-                      value={resolvedTargetTint.role}
+            {/* The preview first and kept in sight on a wide page, the choices beside it at the end (below it on a narrow page). */}
+            <div className="grid min-w-0 items-start gap-6 @5xl/showcase:grid-cols-2">
+              <div className="min-w-0 @5xl/showcase:sticky @5xl/showcase:top-4">
+                {/* Live Light & Dark preview panels showing Glass transparency ON vs OFF */}
+                <Column gap="sm">
+                  <Heading level={2} size="small">Light &amp; dark preview</Heading>
+                  <div className="grid gap-4 @3xl/showcase:grid-cols-2 @5xl/showcase:grid-cols-1">
+                    <SchemePreviewPanel
+                      label="Light"
+                      panelScheme="light"
+                      vars={lightVars}
+                      harmony={harmony}
+                      glass={glass}
+                      tints={previewTints}
                       animated={animated}
-                      onValueChange={(next) => {
-                        if (isPaletteRole(next)) {
-                          updateTargetTint({
-                            role: next,
-                            grade: resolvedTargetTint.grade,
-                            saturation: resolvedTargetTint.saturation,
-                          })
-                        }
-                      }}
                     />
-                    <ToggleGroup
-                      aria-label="Component tonal preset"
-                      value={resolvedTargetTint.shade}
-                      onValueChange={(next) => {
-                        if (isTintShade(next)) {
-                          if (next === 'classic' && resolvedTargetTint.role === 'surface') {
-                            updateTargetTint('classic')
-                          } else {
-                            updateTargetTint(
-                              resolvedTargetTint.role === 'surface' && next !== 'soft'
-                                ? next
-                                : { role: resolvedTargetTint.role === 'surface' && next === 'soft' ? 'primary' : resolvedTargetTint.role, shade: next },
-                            )
-                          }
-                        }
-                      }}
+                    <SchemePreviewPanel
+                      label="Dark"
+                      panelScheme="dark"
+                      vars={darkVars}
+                      harmony={harmony}
+                      glass={glass}
+                      tints={previewTints}
                       animated={animated}
+                    />
+                  </div>
+                </Column>
+              </div>
+              <Column gap="lg">
+                {/* Active theme colour set: every colour in the theme is clickable to inspect in Tab 2 */}
+                <div className="flex flex-col gap-3 rounded-lg border border-line bg-raised p-4">
+                  <Cluster justify="between" gap="sm" wrap>
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <Cluster gap="xs" wrap>
+                        <span className="text-sm font-semibold text-ink">{activeTitle}</span>
+                        <Badge variant="secondary">{HARMONY_SHORT[harmony]}</Badge>
+                        <Badge variant="outline">{glass ? 'Glass' : 'Solid'}</Badge>
+                      </Cluster>
+                      <span className="text-xs text-ink-mute">{activeSubtitle} · click any swatch to analyze in Color generator</span>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setInspected(null)
+                        setTab('generator')
+                      }}
                     >
-                      {CANONICAL_TINT_SHADES.map((shade) => (
-                        <ToggleGroupItem key={shade} value={shade} className="whitespace-nowrap">
-                          {SHADE_LABELS[shade]}
+                      <Icon name="colors" />
+                      <span>Analyze seed</span>
+                    </Button>
+                  </Cluster>
+
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {themeSwatches.map((sw) => {
+                      const ink = swatchInk(sw.hex)
+                      return (
+                        <button
+                          key={sw.key}
+                          type="button"
+                          onClick={() => openInAnalyzer(sw)}
+                          aria-label={`Analyze ${sw.label} (${sw.role}): ${sw.hex}`}
+                          className="group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-md border border-line bg-paper text-start touch-area transition-colors outline-hidden hover:border-accent-mark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                        >
+                          <span
+                            style={{ '--sw-bg': sw.hex, '--sw-fg': ink } as React.CSSProperties}
+                            className="flex h-11 w-full items-end justify-between bg-(--sw-bg) px-2 py-1.5 font-mono text-2xs font-medium uppercase text-(--sw-fg) tabular-nums"
+                          >
+                            <span className="truncate">{sw.hex}</span>
+                            <Icon name="moveRight" className="size-3 shrink-0 opacity-70 transition-opacity group-hover:opacity-100 rtl:rotate-180" />
+                          </span>
+                          <span className="flex min-w-0 flex-col px-2 py-1.5">
+                            <span className="truncate text-xs font-medium text-ink">{sw.label}</span>
+                            <span className="truncate text-2xs text-ink-mute">{sw.role}</span>
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* Curated ThemeGallery with live Harmony preview switcher (<= 5 options) */}
+                <Column gap="sm">
+                  <Cluster justify="between" gap="sm" wrap>
+                    <Column gap="xs">
+                      <Heading level={2} size="small">Palette presets</Heading>
+                      <Text variant="note">
+                        Global OKLCH colour palettes exported by `@acaprino/sigrid`. Switch Harmony to preview every palette across colour-wheel modes, or keep Preset to use each palette&apos;s curated default.
+                      </Text>
+                    </Column>
+                    <ToggleGroup
+                      aria-label="Preview harmony across presets"
+                      value={harmonyMode}
+                      onValueChange={handleHarmonyToggle}
+                      animated={animated}
+                      className="grid w-full grid-cols-3 sm:inline-flex sm:w-fit"
+                    >
+                      <ToggleGroupItem value="preset" className="whitespace-nowrap">Preset</ToggleGroupItem>
+                      {COLOR_HARMONIES.map((mode) => (
+                        <ToggleGroupItem key={mode} value={mode} className="whitespace-nowrap">
+                          <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-1">
+                            {harmonyDots[mode].map((dotHex, i) => (
+                              <span
+                                key={i}
+                                className="size-2.5 rounded-full bg-(--hdot) ring-1 ring-paper"
+                                style={{ '--hdot': dotHex } as React.CSSProperties}
+                              />
+                            ))}
+                          </span>
+                          <span>{HARMONY_SHORT[mode]}</span>
                         </ToggleGroupItem>
                       ))}
                     </ToggleGroup>
                   </Cluster>
-                </Cluster>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Column gap="xs">
-                    <Cluster justify="between" align="center">
-                      <span className="text-xs font-medium text-ink-soft">
-                        {`${PREVIEW_TARGET_LABELS[tintTarget].label} gradation (darker ↔ lighter)`}
-                      </span>
-                      <span className="font-numeric text-xs text-ink-mute tabular-nums">
-                        {resolvedTargetTint.grade > 0 ? `+${resolvedTargetTint.grade}%` : `${resolvedTargetTint.grade}%`}
-                      </span>
-                    </Cluster>
-                    <Slider
-                      aria-label="Component gradation"
-                      min={-100}
-                      max={100}
-                      step={5}
-                      value={resolvedTargetTint.grade}
-                      onValueChange={(nextGrade) =>
-                        updateTargetTint({
-                          role: resolvedTargetTint.role,
-                          grade: nextGrade,
-                          saturation: resolvedTargetTint.saturation,
-                        })
-                      }
-                    />
-                  </Column>
+                  <ThemeGallery
+                    themes={PALETTE_PRESETS}
+                    selected={yours ? null : palette}
+                    label="Choose a curated palette"
+                    scheme={scheme}
+                    tone={tone}
+                    harmony={galleryHarmony}
+                    material={material}
+                    onTheme={selectPreset}
+                  />
+                </Column>
 
-                  <Column gap="xs">
-                    <Cluster justify="between" align="center">
-                      <span className="text-xs font-medium text-ink-soft">
-                        {`${PREVIEW_TARGET_LABELS[tintTarget].label} saturation (palette chroma)`}
-                      </span>
-                      <span className="font-numeric text-xs text-ink-mute tabular-nums">
-                        {`${resolvedTargetTint.saturation}%`}
-                      </span>
+                {/* Palette recipe (Tone + Spot) & per-component chromatic variants bound strictly to the active Palette + Harmony */}
+                <div className="flex flex-col gap-4 rounded-lg border border-line bg-raised p-4">
+                  <Cluster justify="between" align="center" gap="sm" wrap>
+                    <Cluster gap="sm" align="center" wrap>
+                      <span className="text-xs font-medium text-ink-soft">Palette tone</span>
+                      <ToggleGroup
+                        aria-label="Vividness tone"
+                        value={toneName}
+                        onValueChange={(next) => {
+                          if (next === 'calm' || next === 'balanced' || next === 'vivid') {
+                            onTone(presetTone(next))
+                          }
+                        }}
+                        animated={animated}
+                      >
+                        {TONE_PRESETS.map((preset) => (
+                          <ToggleGroupItem key={preset} value={preset} className="whitespace-nowrap">
+                            {TONE_LABELS[preset]}
+                          </ToggleGroupItem>
+                        ))}
+                      </ToggleGroup>
                     </Cluster>
-                    <Slider
-                      aria-label="Component saturation"
-                      min={0}
-                      max={200}
-                      step={5}
-                      value={resolvedTargetTint.saturation}
-                      onValueChange={(nextSat) =>
-                        updateTargetTint({
-                          role: resolvedTargetTint.role === 'surface' && nextSat > 100 ? 'primary' : resolvedTargetTint.role,
-                          grade: resolvedTargetTint.grade,
-                          saturation: nextSat,
-                        })
-                      }
-                    />
-                  </Column>
+
+                    <Cluster gap="xs" align="center" wrap>
+                      <span className="text-xs font-medium text-ink-soft">Spot colour</span>
+                      <ToggleGroup
+                        aria-label="Spot colour mode"
+                        value={spotMode === 'custom' ? '' : spotMode}
+                        onValueChange={(next) => {
+                          if (next === 'auto') forkToCustom({ spot: undefined })
+                          else if (next === 'none') forkToCustom({ spot: null })
+                        }}
+                        animated={animated}
+                      >
+                        <ToggleGroupItem value="auto" className="whitespace-nowrap">Auto</ToggleGroupItem>
+                        <ToggleGroupItem value="none" className="whitespace-nowrap">None</ToggleGroupItem>
+                      </ToggleGroup>
+                      <ColorPicker
+                        aria-label="Custom spot colour"
+                        size="sm"
+                        value={ownSpot ? spot : (autoSpot ?? seedHex)}
+                        swatches={COLORS}
+                        triggerLabel={ownSpot ? undefined : 'Custom'}
+                        animated={animated}
+                        onValueChange={(hex) => forkToCustom({ spot: hex })}
+                      />
+                    </Cluster>
+                  </Cluster>
+
+                  <div className="flex flex-col gap-3 border-t border-line pt-3">
+                    <Cluster justify="between" align="center" gap="sm" wrap>
+                      <Column gap="xs">
+                        <span className="text-xs font-semibold text-ink">Component chromatic variants (`tint` &amp; palette `color`)</span>
+                        <Text variant="note">
+                          Distinctive elements (Sidebar, Menu, Top Bar, Card) never pick arbitrary colours: choose a Palette/Harmony role and tune its tonality (Lighter / Classic / Soft / Darker, or Gradation &amp; Saturation).
+                        </Text>
+                      </Column>
+                      <Cluster gap="xs" align="center" wrap>
+                        <code className="rounded-sm bg-paper-2 px-2 py-1 font-mono text-2xs text-ink">{targetSnippet}</code>
+                        {anyTintCustomized ? (
+                          <Button size="xs" variant="ghost" onClick={() => setPreviewTints(DEFAULT_PREVIEW_TINTS)}>
+                            <Icon name="refresh" />
+                            Reset tints
+                          </Button>
+                        ) : null}
+                      </Cluster>
+                    </Cluster>
+
+                    <Cluster justify="between" align="center" gap="sm" wrap>
+                      <ToggleGroup
+                        aria-label="Preview component to tint"
+                        value={tintTarget}
+                        onValueChange={(next) => {
+                          if (next === 'sidebar' || next === 'menu' || next === 'titleBar' || next === 'card') {
+                            setTintTarget(next)
+                          }
+                        }}
+                        animated={animated}
+                      >
+                        {(Object.keys(PREVIEW_TARGET_LABELS) as PreviewTintTarget[]).map((target) => (
+                          <ToggleGroupItem key={target} value={target} className="whitespace-nowrap">
+                            {PREVIEW_TARGET_LABELS[target].label}
+                          </ToggleGroupItem>
+                        ))}
+                      </ToggleGroup>
+
+                      <Cluster gap="xs" align="center" wrap>
+                        <Select
+                          size="sm"
+                          aria-label="Component palette role"
+                          options={TINT_ROLE_OPTIONS}
+                          value={resolvedTargetTint.role}
+                          animated={animated}
+                          onValueChange={(next) => {
+                            if (isPaletteRole(next)) {
+                              updateTargetTint({
+                                role: next,
+                                grade: resolvedTargetTint.grade,
+                                saturation: resolvedTargetTint.saturation,
+                              })
+                            }
+                          }}
+                        />
+                        <ToggleGroup
+                          aria-label="Component tonal preset"
+                          value={resolvedTargetTint.shade}
+                          onValueChange={(next) => {
+                            if (isTintShade(next)) {
+                              if (next === 'classic' && resolvedTargetTint.role === 'surface') {
+                                updateTargetTint('classic')
+                              } else {
+                                updateTargetTint(
+                                  resolvedTargetTint.role === 'surface' && next !== 'soft'
+                                    ? next
+                                    : { role: resolvedTargetTint.role === 'surface' && next === 'soft' ? 'primary' : resolvedTargetTint.role, shade: next },
+                                )
+                              }
+                            }
+                          }}
+                          animated={animated}
+                        >
+                          {CANONICAL_TINT_SHADES.map((shade) => (
+                            <ToggleGroupItem key={shade} value={shade} className="whitespace-nowrap">
+                              {SHADE_LABELS[shade]}
+                            </ToggleGroupItem>
+                          ))}
+                        </ToggleGroup>
+                      </Cluster>
+                    </Cluster>
+
+                    <div className="grid gap-4">
+                      <Column gap="xs">
+                        <Cluster justify="between" align="center">
+                          <span className="text-xs font-medium text-ink-soft">
+                            {`${PREVIEW_TARGET_LABELS[tintTarget].label} gradation (darker ↔ lighter)`}
+                          </span>
+                          <span className="font-numeric text-xs text-ink-mute tabular-nums">
+                            {resolvedTargetTint.grade > 0 ? `+${resolvedTargetTint.grade}%` : `${resolvedTargetTint.grade}%`}
+                          </span>
+                        </Cluster>
+                        <Slider
+                          aria-label="Component gradation"
+                          min={-100}
+                          max={100}
+                          step={5}
+                          value={resolvedTargetTint.grade}
+                          onValueChange={(nextGrade) =>
+                            updateTargetTint({
+                              role: resolvedTargetTint.role,
+                              grade: nextGrade,
+                              saturation: resolvedTargetTint.saturation,
+                            })
+                          }
+                        />
+                      </Column>
+
+                      <Column gap="xs">
+                        <Cluster justify="between" align="center">
+                          <span className="text-xs font-medium text-ink-soft">
+                            {`${PREVIEW_TARGET_LABELS[tintTarget].label} saturation (palette chroma)`}
+                          </span>
+                          <span className="font-numeric text-xs text-ink-mute tabular-nums">
+                            {`${resolvedTargetTint.saturation}%`}
+                          </span>
+                        </Cluster>
+                        <Slider
+                          aria-label="Component saturation"
+                          min={0}
+                          max={200}
+                          step={5}
+                          value={resolvedTargetTint.saturation}
+                          onValueChange={(nextSat) =>
+                            updateTargetTint({
+                              role: resolvedTargetTint.role === 'surface' && nextSat > 100 ? 'primary' : resolvedTargetTint.role,
+                              grade: resolvedTargetTint.grade,
+                              saturation: nextSat,
+                            })
+                          }
+                        />
+                      </Column>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </Column>
             </div>
-
-            {/* Live Light & Dark preview panels showing Glass transparency ON vs OFF */}
-            <Column gap="sm">
-              <Heading level={2} size="small">Light &amp; dark preview</Heading>
-              <div className="grid gap-4 lg:grid-cols-2">
-                <SchemePreviewPanel
-                  label="Light"
-                  panelScheme="light"
-                  vars={lightVars}
-                  harmony={harmony}
-                  glass={glass}
-                  tints={previewTints}
-                  animated={animated}
-                />
-                <SchemePreviewPanel
-                  label="Dark"
-                  panelScheme="dark"
-                  vars={darkVars}
-                  harmony={harmony}
-                  glass={glass}
-                  tints={previewTints}
-                  animated={animated}
-                />
-              </div>
-            </Column>
 
             {/* Copy-ready theme setup */}
             <GeneratorCodeBlock

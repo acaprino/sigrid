@@ -477,7 +477,8 @@ const PLACES: readonly (ThemePlace & { id: MarginPlaceId; icon: IconName; keys: 
 ]
 
 // Seven quotes: the tape fits the foot of a 1440px window whole, the status bar never cuts a cell.
-const TAPE = QUOTES.slice(0, 7)
+// Four quotes: the tape fits a 740px window (the stage beside the theme page's controls) without a cut cell.
+const TAPE = QUOTES.slice(0, 4)
 
 function Workstation({ scheme, onToggleScheme, place, onPlaceChange, themePreset, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: MarginPlaceId; onPlaceChange: (place: MarginPlaceId) => void; themePreset: ThemePresetId | null; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
   const palette = useCommandPalette()
