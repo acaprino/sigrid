@@ -308,29 +308,33 @@
     --surface-field-dark: var(--flat);
   }
 
-  /* Elevation: `anodized` — 1px steel hairlines in light, anodized top rim + 1px edge in dark, flat controls. */
+  /* Elevation: `anodized` — crisp inset steel hairlines with an anodized top rim (accent-tinted in dark, calibrated
+     clinical hairline in light), 45-degree machined card chamfers and flat controls. */
   [data-elevation="anodized"],
   [data-elevation="anodized"] :where([data-scheme], [style*="--elevation-xs"]) {
     --flat: 0 0 0 0 transparent;
-    --edge: 0 0 0 1px var(--color-line);
-    --edge-dark: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--color-line);
+    --edge: inset 0 0 0 1px var(--color-line), inset 0 2px 0 color-mix(in srgb, var(--color-primary) 24%, transparent);
+    --edge-float: 0 0 0 1px var(--color-line);
+    --edge-dark: inset 0 0 0 1px var(--color-line), inset 0 1px 0 color-mix(in srgb, var(--color-accent-mark) 28%, rgb(255 255 255 / 0.06));
+    --edge-dark-float: inset 0 1px 0 color-mix(in srgb, var(--color-accent-mark) 24%, rgb(255 255 255 / 0.06)), 0 0 0 1px var(--color-line);
     --elevation-light-xs: var(--edge);
     --elevation-light-sm: var(--edge);
-    --elevation-light-md: var(--edge), 0 8px 20px -8px color-mix(in srgb, var(--color-drop) 18%, transparent);
-    --elevation-light-lg: var(--edge), 0 12px 26px -8px color-mix(in srgb, var(--color-drop) 22%, transparent);
-    --elevation-light-float: var(--edge), 0 16px 32px -10px color-mix(in srgb, var(--color-drop) 26%, transparent);
+    --elevation-light-md: var(--edge-float), 0 8px 20px -8px color-mix(in srgb, var(--color-drop) 18%, transparent);
+    --elevation-light-lg: var(--edge-float), 0 12px 26px -8px color-mix(in srgb, var(--color-drop) 22%, transparent);
+    --elevation-light-float: var(--edge-float), 0 16px 32px -10px color-mix(in srgb, var(--color-drop) 26%, transparent);
     --elevation-dark-xs: var(--edge-dark);
     --elevation-dark-sm: var(--edge-dark);
-    --elevation-dark-md: var(--edge-dark), 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 65%, transparent);
-    --elevation-dark-lg: var(--edge-dark), 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 72%, transparent);
-    --elevation-dark-float: var(--edge-dark), 0 16px 34px -10px color-mix(in srgb, var(--color-drop) 78%, transparent);
+    --elevation-dark-md: var(--edge-dark-float), 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 65%, transparent);
+    --elevation-dark-lg: var(--edge-dark-float), 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 72%, transparent);
+    --elevation-dark-float: var(--edge-dark-float), 0 16px 34px -10px color-mix(in srgb, var(--color-drop) 78%, transparent);
     --surface-button-solid-light: var(--flat);
-    --surface-button-solid-dark: var(--flat);
+    --surface-button-solid-dark: 0 0 12px color-mix(in srgb, var(--color-accent-mark) 34%, transparent);
     --surface-button-pressed: var(--flat);
     --surface-button-outline-light: var(--flat);
     --surface-button-outline-dark: var(--flat);
     --surface-field-light: var(--flat);
     --surface-field-dark: var(--flat);
+    --anodized-chamfer: 10px;
   }
 
   /* Elevation: `flat` — hard 1px divider edge in place of card shadows, flat controls and compact float drops. */
@@ -402,24 +406,25 @@
     --card-title-size: 0.875rem;
     --card-title-leading: 1.25rem;
     --card-title-weight: 600;
-    --card-title-tracking: -0.01em;
+    --card-title-tracking: 0.06em;
     --section-title-size: 0.75rem;
     --section-title-leading: 1rem;
     --section-title-weight: 600;
-    --section-title-tracking: 0.08em;
+    --section-title-tracking: 0.09em;
     --label-size: 0.75rem;
     --label-weight: 600;
     --label-transform: uppercase;
-    --label-tracking: 0.08em;
+    --label-tracking: 0.09em;
   }
   [data-type-scale="telemetry"] :where([data-slot="status-bar"], [data-slot="badge"], [data-slot="kbd"]) {
     font-family: var(--font-mono);
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
   [data-type-scale="telemetry"] [data-slot="metric-label"] {
     font-family: var(--font-mono);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.09em;
   }
   [data-type-scale="expressive"] {
     --card-title-size: 1.0625rem;
@@ -2047,6 +2052,130 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-weight: 500;
   color: var(--color-ink-mute);
 }
+
+/* Telemetry type scale (`data-type-scale="telemetry"`), anodized machined surfaces (`data-elevation="anodized"`),
+   and instrument HUD chrome (`data-chrome="instrument"`): tracked geometric uppercase headings and controls, 45-degree
+   chamfered panel corners matching sharp mitered icons, dark obsidian/titanium outer frame chrome, and disciplined
+   phosphor luminance strictly on active navigation, primary controls, progress indicators, and focus states. */
+[data-type-scale="telemetry"] :is([data-slot="heading"], [data-slot="card-title"], [data-slot="page-head-title"], [data-slot="panel-title"], [data-slot="agent-steering-title"]) {
+  font-family: var(--font-heading, var(--font-sans));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-type-scale="telemetry"] :is([data-slot="button"]:not([data-variant="link"], [data-size="inline"], [data-size^="icon"]), [data-slot="agent-steering-pause"], [data-slot="decision-inbox-primary"], [data-slot="decision-inbox-secondary"]) {
+  font-family: var(--font-heading, var(--font-sans));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-type-scale="telemetry"] [data-slot="table-head"] {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Anodized 45-degree chamfered top-end corner on raised instrument cards, metrics, and permission cards.
+   Disabled under forced-colors so the system outline renders completely intact. */
+@media not (forced-colors: active) {
+  [data-elevation="anodized"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"]) {
+    position: relative;
+    border-start-end-radius: 0px;
+    clip-path: polygon(0 0, calc(100% - var(--anodized-chamfer, 10px)) 0, 100% var(--anodized-chamfer, 10px), 100% 100%, 0 100%);
+  }
+  [data-elevation="anodized"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"])::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    width: var(--anodized-chamfer, 10px);
+    height: var(--anodized-chamfer, 10px);
+    pointer-events: none;
+    background: linear-gradient(to bottom left, transparent calc(50% - 0.75px), var(--color-line) calc(50% - 0.75px), var(--color-line) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+  }
+  [data-elevation="anodized"][dir="rtl"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"]),
+  [data-elevation="anodized"] [dir="rtl"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"]) {
+    clip-path: polygon(var(--anodized-chamfer, 10px) 0, 100% 0, 100% 100%, 0 100%, 0 var(--anodized-chamfer, 10px));
+  }
+  [data-elevation="anodized"][dir="rtl"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"])::after,
+  [data-elevation="anodized"] [dir="rtl"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"])::after {
+    background: linear-gradient(to bottom right, transparent calc(50% - 0.75px), var(--color-line) calc(50% - 0.75px), var(--color-line) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+  }
+}
+
+/* Instrument chrome (`data-chrome="instrument"`): unified chassis ground on frame bars, crisp etched badges and
+   outline buttons, luminous accent bar on active rail destinations, and restrained phosphor bloom in dark mode. */
+[data-chrome="instrument"] :is([data-slot="title-bar"], [data-slot="app-shell-status"], [data-slot="app-shell-footer"], [data-slot="app-shell-bottom"]) {
+  background-color: var(--color-sidebar-paper);
+}
+[data-chrome="instrument"] [data-slot="badge"] {
+  border: 1px solid color-mix(in srgb, currentColor 32%, var(--color-line));
+}
+[data-chrome="instrument"] [data-slot="button"][data-variant="outline"] {
+  background-color: transparent;
+  border-color: var(--color-input);
+}
+@media (hover: hover) {
+  [data-chrome="instrument"] [data-slot="button"][data-variant="outline"]:hover:not(:disabled, [data-disabled]) {
+    border-color: var(--color-accent-mark);
+    color: var(--color-accent);
+    background-color: color-mix(in srgb, var(--color-accent-mark) 10%, transparent);
+  }
+  [data-chrome="instrument"][data-scheme="dark"] [data-slot="button"][data-variant="default"]:hover:not(:disabled, [data-disabled]),
+  [data-chrome="instrument"] [data-scheme="dark"] [data-slot="button"][data-variant="default"]:hover:not(:disabled, [data-disabled]) {
+    box-shadow: var(--primary-edge, 0 0 0 0 transparent), 0 0 18px color-mix(in srgb, var(--color-accent-mark) 48%, transparent);
+  }
+}
+[data-chrome="instrument"] [data-slot="nav-item"][aria-current="page"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-mark) 42%, transparent);
+}
+[data-chrome="instrument"][data-scheme="dark"] [data-slot="nav-item"][aria-current="page"],
+[data-chrome="instrument"] [data-scheme="dark"] [data-slot="nav-item"][aria-current="page"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-mark) 48%, transparent), 0 0 12px color-mix(in srgb, var(--color-accent-mark) 24%, transparent);
+}
+[data-chrome="instrument"][data-scheme="dark"] [data-slot="nav-item"][aria-current="page"]::before,
+[data-chrome="instrument"] [data-scheme="dark"] [data-slot="nav-item"][aria-current="page"]::before {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-mark) 65%, transparent);
+}
+[data-chrome="instrument"][data-scheme="dark"] [data-slot="progress-range"],
+[data-chrome="instrument"] [data-scheme="dark"] [data-slot="progress-range"] {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-mark) 55%, transparent);
+}
+[data-chrome="instrument"] [data-slot="prompt-input"]:focus-within,
+[data-chrome="instrument"] [data-slot="input"]:focus {
+  border-color: var(--color-accent-mark);
+}
+[data-chrome="instrument"][data-scheme="dark"] [data-slot="prompt-input"]:focus-within,
+[data-chrome="instrument"] [data-scheme="dark"] [data-slot="prompt-input"]:focus-within,
+[data-chrome="instrument"][data-scheme="dark"] [data-slot="input"]:focus,
+[data-chrome="instrument"] [data-scheme="dark"] [data-slot="input"]:focus {
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent-mark) 26%, transparent);
+}
+[data-chrome="instrument"] [data-slot="bottom-tabs"] [data-slot="toolbar-tab"] {
+  font-family: var(--font-heading, var(--font-sans));
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+[data-chrome="instrument"][data-scheme="dark"] [data-slot="bottom-tabs"] [data-slot="toolbar-tab"][aria-current="page"]::after,
+[data-chrome="instrument"] [data-scheme="dark"] [data-slot="bottom-tabs"] [data-slot="toolbar-tab"][aria-current="page"]::after {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-mark) 65%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-chrome="instrument"]:not([data-scheme]) [data-slot="nav-item"][aria-current="page"] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-mark) 48%, transparent), 0 0 12px color-mix(in srgb, var(--color-accent-mark) 24%, transparent);
+  }
+  :root[data-chrome="instrument"]:not([data-scheme]) [data-slot="nav-item"][aria-current="page"]::before,
+  :root[data-chrome="instrument"]:not([data-scheme]) [data-slot="progress-range"],
+  :root[data-chrome="instrument"]:not([data-scheme]) [data-slot="bottom-tabs"] [data-slot="toolbar-tab"][aria-current="page"]::after {
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-mark) 60%, transparent);
+  }
+  :root[data-chrome="instrument"]:not([data-scheme]) [data-slot="prompt-input"]:focus-within,
+  :root[data-chrome="instrument"]:not([data-scheme]) [data-slot="input"]:focus {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent-mark) 26%, transparent);
+  }
+}
 /* Luminous solid buttons and other `bg-primary` surfaces with text carry a quiet inset hairline when the fill sits under 3:1 on its surface. */
 [data-slot="badge"][data-own-color],
 [data-slot="pill-bar-item"][aria-current="page"]:not(:has([data-slot="highlight"])),
@@ -3377,6 +3506,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   /* The sidebar shrinks to its rail and widens again: its width eases, and labels crossfade cleanly on expand. */
   :where(:root[data-motion]) :where([data-slot="sidebar"]) {
     transition: width var(--motion-t-sidebar) var(--motion-ease-move);
+  }
+  /* An expandable inset toolbar search bar widens on click/focus and settles back when cleared. */
+  :where(:root[data-motion]) [data-slot="toolbar-search"][data-expandable] {
+    transition: width var(--motion-t-reveal) var(--motion-ease-move);
   }
   :where(:root[data-motion]) [data-slot="sidebar"] :is([data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"], [data-slot="sidebar-footer"]) {
     /* The words come a moment after the sidebar starts to widen (the follow-through), in less time than it takes. */

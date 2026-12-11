@@ -76,6 +76,8 @@ export interface FrameDef {
   readonly tabSeparator?: boolean | undefined
   /** Whether wide `ToolbarTabs` show icons beside place labels (narrow `BottomTabs` always show icons). Default `true`. */
   readonly tabIcons?: boolean | undefined
+  /** How `ArchetypeShell`'s `search` sits in wide title bars: `'inset'` (centered expanding inset search bar) or `'icon'` (default compact button). */
+  readonly searchBar?: 'icon' | 'inset' | undefined
 }
 
 /** Recommended official Sigrid icon pack id paired with an ambient (kept as data so core imports no optional packs). */

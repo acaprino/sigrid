@@ -1178,6 +1178,11 @@
          "name": "tabIcons",
          "type": "boolean",
          "doc": "Whether wide `ToolbarTabs` show icons beside place labels (narrow `BottomTabs` always show icons). Default `true`."
+        },
+        {
+         "name": "searchBar",
+         "type": "\"icon\" | \"inset\"",
+         "doc": "How `ArchetypeShell`'s `search` sits in wide title bars: `'inset'` (centered expanding inset search bar) or `'icon'` (default compact button)."
         }
        ]
       }
@@ -5828,7 +5833,7 @@
         },
         {
          "name": "size",
-         "type": "\"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
+         "type": "\"icon\" | \"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
         },
         {
          "name": "asChild",
@@ -9716,7 +9721,7 @@
         },
         {
          "name": "size",
-         "type": "\"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
+         "type": "\"icon\" | \"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
         },
         {
          "name": "hoverScale",
@@ -10063,7 +10068,7 @@
         },
         {
          "name": "size",
-         "type": "\"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
+         "type": "\"icon\" | \"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
         },
         {
          "name": "hoverScale",
@@ -13305,8 +13310,8 @@
         },
         {
          "name": "variant",
-         "type": "\"quiet\" | \"outline\"",
-         "doc": "`outline` (the default): the field of every form, with its border. `quiet`: for a search in a bar, a well with round ends, a quiet fill and no border at rest, so it does not stand out from the bar; the border shows under the pointer."
+         "type": "\"quiet\" | \"inset\" | \"outline\"",
+         "doc": "`outline` (the default): the field of every form, with its border. `quiet`: for a search in a bar, a well with round ends, a quiet fill and no border at rest, so it does not stand out from the bar; the border shows under the pointer. `inset`: the same recessed toolbar well keeping the theme's `rounded-md` corners."
         }
        ],
        "passesOn": true
@@ -14170,6 +14175,11 @@
          "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
         },
         {
+         "name": "search",
+         "type": "AmbientSearch",
+         "doc": "Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise)."
+        },
+        {
          "name": "menus",
          "type": "readonly MenubarMenu[]",
          "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
@@ -14368,6 +14378,11 @@
          "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
         },
         {
+         "name": "search",
+         "type": "AmbientSearch",
+         "doc": "Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise)."
+        },
+        {
          "name": "menus",
          "type": "readonly MenubarMenu[]",
          "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
@@ -14563,6 +14578,11 @@
          "name": "tools",
          "type": "React.ReactNode",
          "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
+        },
+        {
+         "name": "search",
+         "type": "AmbientSearch",
+         "doc": "Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise)."
         },
         {
          "name": "menus",
@@ -14803,6 +14823,49 @@
        ]
       },
       {
+       "name": "AmbientSearch",
+       "doc": "Search control placed in the shell's wide title bar: rendered as a centered expanding inset bar when `frame.searchBar === 'inset'`, or a compact toolbar button otherwise.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the search field or trigger («Search the workspace»)."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "Current search text."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void",
+         "required": true,
+         "doc": "Called as the user types or clears the search."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder shown inside the bar when empty."
+        },
+        {
+         "name": "shortcut",
+         "type": "string",
+         "doc": "Optional keyboard shortcut hint («Ctrl K»)."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Controlled expanded state when the app also opens search from a key."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        }
+       ]
+      },
+      {
        "name": "ArchetypeBrand",
        "doc": "Preferred archetype-first aliases for `AmbientShell` (D1).",
        "fields": [
@@ -14875,6 +14938,48 @@
          "name": "disabled",
          "type": "boolean",
          "doc": "Disables the destination without removing it (R14)."
+        }
+       ]
+      },
+      {
+       "name": "ArchetypeSearch",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the search field or trigger («Search the workspace»)."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "Current search text."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void",
+         "required": true,
+         "doc": "Called as the user types or clears the search."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder shown inside the bar when empty."
+        },
+        {
+         "name": "shortcut",
+         "type": "string",
+         "doc": "Optional keyboard shortcut hint («Ctrl K»)."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Controlled expanded state when the app also opens search from a key."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
         }
        ]
       },
@@ -17125,6 +17230,11 @@
          "name": "closed",
          "type": "\"icon\" | \"field\"",
          "doc": "Closed, it is the magnifier alone (`icon`, the default) or a quiet field with its name and its key (`field`), for a bar where the search is the main way in. On a narrow bar the field is the magnifier too."
+        },
+        {
+         "name": "variant",
+         "type": "\"inset\" | \"outline\"",
+         "doc": "`outline` (the default): a button that swaps into an outlined `SearchField`. `inset`: an always-mounted recessed toolbar well (respecting the theme's `rounded-md` corners) that expands cleanly on click/focus and collapses when cleared."
         },
         {
          "name": "shortcut",

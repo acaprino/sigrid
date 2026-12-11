@@ -357,25 +357,28 @@
 }
 [data-elevation="anodized"], [data-elevation="anodized"] :where([data-scheme], [style*="--elevation-xs"]) {
   --flat: 0 0 0 0 transparent;
-  --edge: 0 0 0 1px var(--color-line);
-  --edge-dark: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px var(--color-line);
+  --edge: inset 0 0 0 1px var(--color-line), inset 0 2px 0 color-mix(in srgb, var(--color-primary) 24%, transparent);
+  --edge-float: 0 0 0 1px var(--color-line);
+  --edge-dark: inset 0 0 0 1px var(--color-line), inset 0 1px 0 color-mix(in srgb, var(--color-accent-mark) 28%, rgb(255 255 255 / 0.06));
+  --edge-dark-float: inset 0 1px 0 color-mix(in srgb, var(--color-accent-mark) 24%, rgb(255 255 255 / 0.06)), 0 0 0 1px var(--color-line);
   --elevation-light-xs: var(--edge);
   --elevation-light-sm: var(--edge);
-  --elevation-light-md: var(--edge), 0 8px 20px -8px color-mix(in srgb, var(--color-drop) 18%, transparent);
-  --elevation-light-lg: var(--edge), 0 12px 26px -8px color-mix(in srgb, var(--color-drop) 22%, transparent);
-  --elevation-light-float: var(--edge), 0 16px 32px -10px color-mix(in srgb, var(--color-drop) 26%, transparent);
+  --elevation-light-md: var(--edge-float), 0 8px 20px -8px color-mix(in srgb, var(--color-drop) 18%, transparent);
+  --elevation-light-lg: var(--edge-float), 0 12px 26px -8px color-mix(in srgb, var(--color-drop) 22%, transparent);
+  --elevation-light-float: var(--edge-float), 0 16px 32px -10px color-mix(in srgb, var(--color-drop) 26%, transparent);
   --elevation-dark-xs: var(--edge-dark);
   --elevation-dark-sm: var(--edge-dark);
-  --elevation-dark-md: var(--edge-dark), 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 65%, transparent);
-  --elevation-dark-lg: var(--edge-dark), 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 72%, transparent);
-  --elevation-dark-float: var(--edge-dark), 0 16px 34px -10px color-mix(in srgb, var(--color-drop) 78%, transparent);
+  --elevation-dark-md: var(--edge-dark-float), 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 65%, transparent);
+  --elevation-dark-lg: var(--edge-dark-float), 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 72%, transparent);
+  --elevation-dark-float: var(--edge-dark-float), 0 16px 34px -10px color-mix(in srgb, var(--color-drop) 78%, transparent);
   --surface-button-solid-light: var(--flat);
-  --surface-button-solid-dark: var(--flat);
+  --surface-button-solid-dark: 0 0 12px color-mix(in srgb, var(--color-accent-mark) 34%, transparent);
   --surface-button-pressed: var(--flat);
   --surface-button-outline-light: var(--flat);
   --surface-button-outline-dark: var(--flat);
   --surface-field-light: var(--flat);
   --surface-field-dark: var(--flat);
+  --anodized-chamfer: 10px;
 }
 [data-elevation="flat"], [data-elevation="flat"] :where([data-scheme], [style*="--elevation-xs"]) {
   --flat: 0 0 0 0 transparent;
@@ -440,15 +443,15 @@
   --card-title-size: 0.875rem;
   --card-title-leading: 1.25rem;
   --card-title-weight: 600;
-  --card-title-tracking: -0.01em;
+  --card-title-tracking: 0.06em;
   --section-title-size: 0.75rem;
   --section-title-leading: 1rem;
   --section-title-weight: 600;
-  --section-title-tracking: 0.08em;
+  --section-title-tracking: 0.09em;
   --label-size: 0.75rem;
   --label-weight: 600;
   --label-transform: uppercase;
-  --label-tracking: 0.08em;
+  --label-tracking: 0.09em;
 }
 [data-type-scale="expressive"] {
   --card-title-size: 1.0625rem;

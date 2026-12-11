@@ -78,7 +78,7 @@ test('every archetype is a pure declarative preset over the base engine with zer
   expect(archetypeById('clean').density.control.md).toBe(36)
   expect(archetypeById('clean').font).toBe('inter')
   expect(archetypeById('clean').iconPack).toBe('lucide')
-  expect(archetypeFrame('clean').top).toBe('menu')
+  expect(archetypeFrame('clean')).toMatchObject({ top: 'menu', nav: 'sidebar', bar: 'regular', searchBar: 'inset' })
 
   const dd = archetypeTheme({ archetype: 'dreamdiver' })
   expect(dd.keys).toBe('boxed')

@@ -76,16 +76,16 @@ import { CodeView } from '../src/code'
 import { OverviewStrip, Terminal, textExtent, type OverviewMark, type TerminalBufferView, type TerminalHandle } from '../src/terminal'
 
 export const NEOTOKYO_SEEDS = [
-  // design-check-ignore-next-line color-value: Neo-Tokyo default electric cyan seed
-  { id: 'cyber', label: 'Electric Cyan', color: '#0099c6' },
-  // design-check-ignore-next-line color-value: Neo-Tokyo amber HUD seed
-  { id: 'tachikoma', label: 'Amber HUD', color: '#d97706' },
+  // design-check-ignore-next-line color-value: Neo-Tokyo Section 9 default electric cyan seed
+  { id: 'cyber', label: 'Electric Cyan', color: '#00b4e6' },
+  // design-check-ignore-next-line color-value: Neo-Tokyo Ghost Ice blue seed
+  { id: 'ghost', label: 'Ghost Ice', color: '#3b82f6' },
+  // design-check-ignore-next-line color-value: Neo-Tokyo Amber 2049 HUD seed
+  { id: 'amber', label: 'Amber 2049', color: '#d97706' },
   // design-check-ignore-next-line color-value: Neo-Tokyo phosphor matrix seed
-  { id: 'matrix', label: 'Phosphor', color: '#10b981' },
-  // design-check-ignore-next-line color-value: Neo-Tokyo plasma violet seed
-  { id: 'plasma', label: 'Plasma', color: '#8b5cf6' },
+  { id: 'phosphor', label: 'Phosphor', color: '#10b981' },
   // design-check-ignore-next-line color-value: Neo-Tokyo crimson alert seed
-  { id: 'akira', label: 'Signal Red', color: '#dc2626' },
+  { id: 'signal', label: 'Signal Red', color: '#dc2626' },
 ] as const
 
 export type NeoTokyoPlaceId = 'session' | 'relay' | 'code' | 'traces' | 'gates'
@@ -99,7 +99,7 @@ const PLACES: readonly ArchetypePlace[] = [
 ]
 
 const STREAM_PART_A =
-  'Isolated the session-lock race in `src/relay/checkpoint.ts`: two workers wrote `handoff.lock` without atomic rename. Switching the writer to `writeFileAtomic` with a monotonic revision tag keeps concurrent sub-agents conflict-free.'
+  'Isolated the session-lock race in src/relay/checkpoint.ts: two workers wrote handoff.lock without atomic rename. Switching the writer to writeFileAtomic with a monotonic revision tag keeps concurrent sub-agents conflict-free.'
 const STREAM_PART_B =
   '\n\nPatch applied (+28 −9 lines) and verified across 42 unit cases.'
 const ALL_STREAM_WORDS = (STREAM_PART_A + STREAM_PART_B).match(/\S+\s*|\n+/g) ?? []
@@ -151,8 +151,8 @@ const RELAY_AGENTS: readonly HandoffAgent[] = [
 ]
 
 const INITIAL_RELAY_TASKS: readonly HandoffTask[] = [
-  { id: 'task-84', title: 'Atomic checkpoint swap #84', status: 'working', agent: 'coder', note: 'Patch ready' },
-  { id: 'task-85', title: 'Prune orphan worker sockets', status: 'todo' },
+  { id: 'task-84', title: 'Lock swap #84', status: 'working', agent: 'coder', note: 'Ready' },
+  { id: 'task-85', title: 'Prune sockets', status: 'todo' },
 ]
 
 const INITIAL_HANDOFFS: readonly Handoff[] = [
@@ -160,15 +160,15 @@ const INITIAL_HANDOFFS: readonly Handoff[] = [
     id: 'ho-84',
     from: 'architect',
     to: 'coder',
-    task: 'Atomic checkpoint swap #84',
+    task: 'Lock swap #84',
     command: 'relay resume sess_84f2 --receipt checkpoint-v3.json',
     items: [
-      { id: 'f1', label: 'src/relay/checkpoint.ts', kind: 'file' },
-      { id: 'f2', label: 'test/relay-lock.test.ts', kind: 'file' },
-      { id: 'sa1', label: 'Subagent: race-fuzzer (attached)', kind: 'subagent' },
+      { id: 'f1', label: 'checkpoint.ts', kind: 'file' },
+      { id: 'f2', label: 'relay-lock.test.ts', kind: 'file' },
+      { id: 'sa1', label: 'race-fuzzer', kind: 'subagent' },
       {
         id: 'lost-log',
-        label: 'Raw strace dump (18 MB)',
+        label: 'strace (18 MB)',
         kind: 'note',
         lost: true,
         why: 'Trimmed to fit 64k fast-tier budget; summary metrics preserved.',
@@ -190,11 +190,11 @@ const REPO_TREE: readonly TreeNode[] = [
         icon: 'folder',
         openIcon: 'folderOpen',
         children: [
-          { id: 'checkpoint.ts', name: 'checkpoint.ts', icon: 'file', meta: '2.4 KB' },
-          { id: 'handoff.ts', name: 'handoff.ts', icon: 'file', meta: '4.1 KB' },
+          { id: 'checkpoint.ts', name: 'checkpoint.ts', icon: 'file' },
+          { id: 'handoff.ts', name: 'handoff.ts', icon: 'file' },
         ],
       },
-      { id: 'config.json', name: 'config.json', icon: 'file', meta: '0.8 KB' },
+      { id: 'config.json', name: 'config.json', icon: 'file' },
     ],
   },
   {
@@ -202,7 +202,7 @@ const REPO_TREE: readonly TreeNode[] = [
     name: 'test',
     icon: 'folder',
     openIcon: 'folderOpen',
-    children: [{ id: 'relay-lock.test.ts', name: 'relay-lock.test.ts', icon: 'file', meta: '1.9 KB' }],
+    children: [{ id: 'relay-lock.test.ts', name: 'relay-lock.test.ts', icon: 'file' }],
   },
 ]
 
@@ -215,7 +215,10 @@ export interface CheckpointReceipt {
   readonly digest: string
 }
 
-export async function writeCheckpointAtomic(path: string, receipt: CheckpointReceipt): Promise<void> {
+export async function writeCheckpointAtomic(
+  path: string,
+  receipt: CheckpointReceipt,
+): Promise<void> {
   const staging = \`\${path}.\${receipt.revision}.tmp\`
   await writeFile(staging, JSON.stringify(receipt, null, 2), 'utf8')
   await rename(staging, path)
@@ -223,7 +226,10 @@ export async function writeCheckpointAtomic(path: string, receipt: CheckpointRec
 `,
   'handoff.ts': `import { writeCheckpointAtomic, type CheckpointReceipt } from './checkpoint'
 
-export async function commitRelayHandoff(targetDir: string, receipt: CheckpointReceipt) {
+export async function commitRelayHandoff(
+  targetDir: string,
+  receipt: CheckpointReceipt,
+) {
   await writeCheckpointAtomic(\`\${targetDir}/handoff.json\`, receipt)
   return { ok: true, revision: receipt.revision }
 }
@@ -239,7 +245,11 @@ export async function commitRelayHandoff(targetDir: string, receipt: CheckpointR
 import { commitRelayHandoff } from '../src/relay/handoff'
 
 test('commits monotonic checkpoint revisions atomically', async () => {
-  const res = await commitRelayHandoff('/tmp/relay', { sessionId: 's84', revision: 12, digest: 'sha256:9f2c' })
+  const res = await commitRelayHandoff('/tmp/relay', {
+    sessionId: 's84',
+    revision: 12,
+    digest: 'sha256:9f2c',
+  })
   expect(res.ok).toBe(true)
 })
 `,
@@ -612,9 +622,11 @@ function NeoTokyoDemoInner({
         }
         status={
           <StatusBar aria-label="Cluster telemetry">
-            <StatusCell tone="success">CLUSTER neotokyo-eu-1</StatusCell>
-            <StatusCell>WORKERS 8/8</StatusCell>
-            <StatusCell>TOKENS 7.9k · $0.070</StatusCell>
+            <StatusCell tone="success">NEOTOKYO-EU-1</StatusCell>
+            <StatusCell mono>WORKERS 8/8</StatusCell>
+            <StatusCell mono tone="success">RETRIES 0/M</StatusCell>
+            <StatusCell mono>P95 180MS</StatusCell>
+            <StatusCell mono>7.9K · $0.070</StatusCell>
             <StatusCell end>
               <KeyHints ids={['neotokyo.replay', UNDO_COMMAND]} />
             </StatusCell>
@@ -624,26 +636,20 @@ function NeoTokyoDemoInner({
         {place === 'session' ? (
           <ScrollArea aria-label="Relay HUD workspace" fill>
             <Page>
-              <Column gap="md">
-                <div className="@container">
-                  <Column gap="md">
-                    <div className="grid grid-cols-1 gap-3 @md:grid-cols-3">
-                      <Metric label="Workers" value="8 / 8" caption="neotokyo-eu-1 · healthy" />
-                      <Metric label="Lock retries" value="0 / min" delta={{ value: '−14/min', direction: 'down', tone: 'success' }} />
-                      <Metric label="Handoff p95" value="180 ms" delta={{ value: '−34%', direction: 'down', tone: 'success' }} />
-                    </div>
-                    <div className="grid items-start gap-3 @2xl:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.95fr)]">
+              <div className="@container">
+                <div className="grid items-start gap-4 @2xl:grid-cols-[minmax(0,1.35fr)_minmax(19rem,0.92fr)]">
                   <div data-primary-region="" className="min-w-0">
                     <Column gap="md">
                       <Cluster justify="between" align="center">
                         <Column gap="xs">
-                          <Heading level={2} size="card">Active agent thread</Heading>
                           <Text variant="caption" mono>Opus 4.6 · atomic-checkpoint-v3</Text>
+                          <Heading level={2} size="card">Active agent thread</Heading>
                         </Column>
                         <Badge tone={streamStatus === 'streaming' ? 'spot' : 'success'}>
                           {streamStatus === 'streaming' ? 'Streaming' : 'Verified'}
                         </Badge>
                       </Cluster>
+                      <Separator decorative />
                       <Conversation label="Relay engineering session" busy={streamStatus === 'streaming'}>
                         {prompts.map((p) => (
                           <Message key={p.id} from="user">
@@ -651,7 +657,7 @@ function NeoTokyoDemoInner({
                           </Message>
                         ))}
                         <Reasoning seconds={2}>
-                          Traced concurrent handoff failures to unlocked `writeFile` calls in `src/relay/checkpoint.ts`. Verifying atomic staging rename across 8 worker processes.
+                          Traced concurrent handoff failures to unlocked <code className="font-mono text-accent">writeFile</code> calls in <code className="font-mono text-accent">src/relay/checkpoint.ts</code>. Verifying atomic staging rename across 8 worker processes.
                         </Reasoning>
                         <ToolCallGroup defaultOpen={false} animated={animated}>
                           <ToolCallCard
@@ -702,8 +708,8 @@ function NeoTokyoDemoInner({
                         label="Quick follow-ups"
                         items={[
                           { id: 's-bench', label: 'Benchmark 16 workers' },
-                          { id: 's-diff', label: 'Show checkpoint schema diff' },
-                          { id: 's-handoff', label: 'Prepare auditor handoff' },
+                          { id: 's-diff', label: 'Schema v3 diff' },
+                          { id: 's-handoff', label: 'Auditor handoff' },
                         ]}
                         onSelect={(item) => setChatDraft(item.label)}
                       />
@@ -712,7 +718,7 @@ function NeoTokyoDemoInner({
                         value={chatDraft}
                         onValueChange={setChatDraft}
                         label="Ask or instruct Relay agent"
-                        placeholder="Send follow-up or steer active run…"
+                        placeholder="Steer active run or dispatch command…"
                         onSubmit={(text) => {
                           if (!text.trim()) return
                           setPrompts((prev) => [...prev, { id: `u-${Date.now()}`, text }])
@@ -736,7 +742,7 @@ function NeoTokyoDemoInner({
                       queue={steerQueue}
                       draft={steerDraft}
                       onDraftChange={setSteerDraft}
-                      placeholder="Queue note for next step (Ctrl+Enter applies now)…"
+                      placeholder="Queue instruction for next step…"
                       onQueue={(text) => {
                         setSteerQueue((prev) => [...prev, { id: `q-${Date.now()}`, text }])
                         setSteerDraft('')
@@ -772,7 +778,7 @@ function NeoTokyoDemoInner({
                         }}
                       >
                         <Icon name="play" />
-                        Consume queue &amp; advance step
+                        Advance step
                       </Button>
                       <Button
                         variant="ghost"
@@ -784,15 +790,13 @@ function NeoTokyoDemoInner({
                         }}
                       >
                         <Icon name="refresh" />
-                        Reset plan
+                        Reset
                       </Button>
                     </Cluster>
                     </Column>
                   </Card>
-                    </div>
-                  </Column>
                 </div>
-              </Column>
+              </div>
             </Page>
           </ScrollArea>
         ) : place === 'relay' ? (
@@ -900,8 +904,8 @@ function NeoTokyoDemoInner({
                   </ToggleGroup>
                 </Cluster>
 
-                <div className="grid gap-3 @2xl:grid-cols-[13rem_minmax(0,1fr)]">
-                  <div className="flex h-64 flex-col border border-line bg-raised p-1.5 @2xl:h-112">
+                <div className="grid gap-3 @2xl:grid-cols-[15.5rem_minmax(0,1fr)]">
+                  <div className="flex h-64 flex-col border border-line bg-raised p-1.5 @2xl:h-116">
                     <Tree
                       aria-label="Repository files"
                       nodes={REPO_TREE}

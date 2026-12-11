@@ -34,7 +34,7 @@ import { Sidebar, SidebarGroup } from "./sidebar"
 import { SidebarRow } from "./sidebar-row"
 import { Menubar, type MenubarMenu } from "./menubar"
 import { TitleBar, type TitleBarDragProps } from "./title-bar"
-import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs } from "./toolbar"
+import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSeparator, ToolbarSpacer, ToolbarTab, ToolbarTabs } from "./toolbar"
 
 /** App identity passed to `AmbientShell`: a plain name or `{ name, mark, page }` for `ToolbarBrand`. */
 export type AmbientBrand =
@@ -44,6 +44,23 @@ export type AmbientBrand =
       readonly mark?: React.ReactNode | false | undefined
       readonly page?: string | readonly string[] | undefined
     }
+
+/** Search control placed in the shell's wide title bar: rendered as a centered expanding inset bar when `frame.searchBar === 'inset'`, or a compact toolbar button otherwise. */
+export type AmbientSearch = {
+  /** Accessible name of the search field or trigger («Search the workspace»). */
+  readonly label: string
+  /** Current search text. */
+  readonly value: string
+  /** Called as the user types or clears the search. */
+  readonly onValueChange: (value: string) => void
+  /** Placeholder shown inside the bar when empty. */
+  readonly placeholder?: string | undefined
+  /** Optional keyboard shortcut hint («Ctrl K»). */
+  readonly shortcut?: string | undefined
+  /** Controlled expanded state when the app also opens search from a key. */
+  readonly open?: boolean | undefined
+  readonly onOpenChange?: ((open: boolean) => void) | undefined
+}
 
 /** One primary destination of an app rendered across every frame form (R6: icon required; R5: actionable counts only). */
 export type AmbientPlace = {
@@ -84,6 +101,8 @@ type AmbientShellBaseProps = {
   navLabel?: string | undefined
   /** Toolbar actions placed at the end of the title bar (or `topActions` in `top="unified"`) on wide frames. */
   tools?: React.ReactNode | undefined
+  /** Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise). */
+  search?: AmbientSearch | undefined
   /**
    * The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop
    * program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command.
@@ -195,6 +214,7 @@ export type AmbientShellProps = AmbientShellBaseProps &
 /** Preferred archetype-first aliases for `AmbientShell` (D1). */
 export type ArchetypeBrand = AmbientBrand
 export type ArchetypePlace = AmbientPlace
+export type ArchetypeSearch = AmbientSearch
 export type ArchetypeShellProps = AmbientShellProps
 
 // Matches `Column`'s own widths (`src/primitives/layout.tsx`) so `AmbientShell` introduces no new widths.
@@ -231,6 +251,7 @@ function ArchetypeShell({
   onPlaceReselect,
   navLabel,
   tools,
+  search,
   menus,
   menusLabel,
   keys,
@@ -401,10 +422,27 @@ function ArchetypeShell({
       </Toolbar>
     ) : null
 
-  const wideTitleBar = useUnifiedTop || useFramelessTop ? undefined : useMenuTop ? (
-    <TitleBar size={barSize} dragProps={dragProps} windowControls={windowControls}>
+  const hasSearch = search !== undefined
+  const insetSearch = hasSearch && resolved.searchBar === "inset"
+  const searchControl = hasSearch ? (
+    <ToolbarSearch
+      variant={insetSearch ? "inset" : "outline"}
+      closed={insetSearch ? "field" : "icon"}
+      label={search.label}
+      placeholder={search.placeholder}
+      shortcut={search.shortcut}
+      value={search.value}
+      onValueChange={search.onValueChange}
+      open={search.open}
+      onOpenChange={search.onOpenChange}
+      animated={animated}
+    />
+  ) : null
+
+  const wideTitleStart = useMenuTop ? (
+    <>
       <ToolbarBrand name={brandName} mark={brandMark} page={menus?.length ? undefined : brandPage} />
-      {menus?.length ? <Menubar aria-label={menusLabel ?? brandName} variant="flush" windowKeys menus={menus} /> : null}
+      {menus?.length ? <Menubar aria-label={menusLabel ?? brandName} variant={bar === "low" ? "flush" : "buttons"} windowKeys menus={menus} /> : null}
       {effectiveNav === "tabs" ? (
         <>
           <ToolbarSeparator />
@@ -417,28 +455,49 @@ function ArchetypeShell({
           </ToolbarTabs>
         </>
       ) : null}
-      <ToolbarSpacer />
-      {tools}
-    </TitleBar>
+    </>
   ) : (
+    <>
+      {wideDrawerTrigger}
+      <ToolbarBrand name={brandName} mark={brandMark} page={brandPage} />
+      {effectiveNav === "tabs" ? (
+        <>
+          {resolved.tabSeparator === false ? null : <ToolbarSeparator />}
+          <ToolbarTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect}>
+            {places.map((item) => (
+              <ToolbarTab key={item.id} value={item.id} icon={resolved.tabIcons === false ? undefined : renderPlaceIcon(item.icon)} disabled={item.disabled}>
+                {item.label}
+              </ToolbarTab>
+            ))}
+          </ToolbarTabs>
+        </>
+      ) : null}
+    </>
+  )
+
+  const wideTitleBar = useUnifiedTop || useFramelessTop ? undefined : (
     <TitleBar size={barSize} dragProps={dragProps} windowControls={windowControls}>
       <Toolbar aria-label={brandName}>
-        {wideDrawerTrigger}
-        <ToolbarBrand name={brandName} mark={brandMark} page={brandPage} />
-        {effectiveNav === "tabs" ? (
+        {insetSearch ? (
           <>
-            {resolved.tabSeparator === false ? null : <ToolbarSeparator />}
-            <ToolbarTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect}>
-              {places.map((item) => (
-                <ToolbarTab key={item.id} value={item.id} icon={resolved.tabIcons === false ? undefined : renderPlaceIcon(item.icon)} disabled={item.disabled}>
-                  {item.label}
-                </ToolbarTab>
-              ))}
-            </ToolbarTabs>
+            <div data-slot="toolbar-start" {...dragProps} className="flex min-w-fit flex-1 basis-0 items-center gap-x-1 self-stretch">
+              {wideTitleStart}
+              <ToolbarSpacer />
+            </div>
+            {searchControl}
+            <div data-slot="toolbar-end" {...dragProps} className="flex min-w-fit flex-1 basis-0 items-center justify-end gap-x-1 self-stretch">
+              <ToolbarSpacer />
+              {tools}
+            </div>
           </>
-        ) : null}
-        <ToolbarSpacer />
-        {tools}
+        ) : (
+          <>
+            {wideTitleStart}
+            <ToolbarSpacer />
+            {searchControl}
+            {tools}
+          </>
+        )}
       </Toolbar>
     </TitleBar>
   )
@@ -592,7 +651,7 @@ function ArchetypeShell({
       onSidebarCollapsedChange={useUnifiedTop ? setCollapsed : undefined}
       dragProps={useUnifiedTop ? dragProps : undefined}
       windowControls={useUnifiedTop ? windowControls : undefined}
-      topActions={useUnifiedTop && tools ? <Toolbar aria-label={brandName}>{tools}</Toolbar> : undefined}
+      topActions={useUnifiedTop && (tools || searchControl) ? <Toolbar aria-label={brandName}>{searchControl}{tools}</Toolbar> : undefined}
       tabs={narrow ? undefined : keysRow ? <>{keysRow}{tabs}</> : tabs}
       status={!narrow && resolved.statusBar ? status : undefined}
       footer={narrow ? undefined : wideFooter}

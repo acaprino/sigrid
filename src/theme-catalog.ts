@@ -48,7 +48,7 @@ export function isThemeShape(value: unknown): value is ThemeShape {
  * - `layered` (default): machined control bevels and layered contact + ambient shadows.
  * - `hairline`: crisp 1px `--color-line` edges with soft diffused light elevation and subtle top button highlight.
  * - `soft`: top specular hairline with soft diffused card drop, flat solid buttons and inset outline hairlines.
- * - `anodized`: crisp 1px `--color-line` edges in light, anodized top rim + 1px edge in dark, flat controls.
+ * - `anodized`: inset 1px `--color-line` edges with anodized top rim, 45° machined card chamfers and phosphor dark primary edge.
  * - `flat`: hard 1px `--color-line` edges everywhere with flat controls and compact float shadows.
  */
 export type ThemeElevation = 'layered' | 'hairline' | 'soft' | 'anodized' | 'flat'
@@ -74,7 +74,7 @@ export function isThemeRoom(value: unknown): value is ThemeRoom {
  * - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600).
  * - `dense`: compact 13px card titles for dense analytical panes.
  * - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers.
- * - `telemetry`: compact 14px card titles, tracked uppercase 12px labels and monospaced badges/keys/status bars.
+ * - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars.
  * - `expressive`: mobile display hierarchy with weight 700 page/section/figure titles and uppercase labels.
  */
 export type ThemeTypeScale = 'default' | 'dense' | 'editorial' | 'telemetry' | 'expressive'
@@ -88,7 +88,7 @@ export function isThemeTypeScale(value: unknown): value is ThemeTypeScale {
  * Interactive control and selection chrome (`ThemeDef.chrome`):
  * - `standard` (default): accent bar on nav/list rows, standard checkboxes, switches, progress bars and bottom tabs.
  * - `quiet`: frameless workspace chrome without side bars, translucent neutral selection pills, borderless panel inputs, raised segment thumb and quiet badges/table headers.
- * - `instrument`: compact telemetry switches (38×20px) and razor-thin square progress tracks.
+ * - `instrument`: unified chassis chrome bars, etched badges/outline buttons, luminous active rail/progress/focus states in dark, compact telemetry switches (38×20px) and razor-thin square progress tracks.
  * - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, plush stretching switches, pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.
  */
 export type ThemeChrome = 'standard' | 'quiet' | 'instrument' | 'tactile'

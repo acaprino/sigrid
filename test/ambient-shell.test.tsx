@@ -158,6 +158,40 @@ describe('AmbientShell', () => {
     expect(deskMany.container.querySelector('[data-slot="sidebar"]')).not.toBeNull()
     expect(deskMany.container.querySelector('[data-slot="app-shell-status"]')).toBeNull()
     deskMany.unmount()
+
+    // Ashfall (`clean`) uses a regular bar, button-style menubar, larger brand mark, and a centered expanding inset search bar.
+    const onSearchChange = vi.fn()
+    const ashfall = render(
+      <ArchetypeShell
+        archetype="clean"
+        brand="Venti Workspace"
+        menus={[{ id: 'file', label: 'File', items: <></> }]}
+        search={{ label: 'Search workspace', placeholder: 'Search…', shortcut: 'Ctrl K', value: '', onValueChange: onSearchChange }}
+        places={FOUR_PLACES}
+        place="today"
+        onPlaceChange={() => {}}
+      >
+        <div>Workspace</div>
+      </ArchetypeShell>,
+    )
+    const ashTitleBar = ashfall.container.querySelector<HTMLElement>('[data-slot="title-bar"]')!
+    expect(ashTitleBar.getAttribute('data-size')).toBe('default')
+    expect(ashTitleBar.querySelector('[data-slot="menubar"]')?.getAttribute('data-variant')).toBe('buttons')
+    expect(ashTitleBar.querySelector('[data-slot="toolbar-brand-mark"]')?.className).toContain('size-7')
+    const insetSearch = ashTitleBar.querySelector<HTMLElement>('[data-slot="toolbar-search"][data-variant="inset"]')!
+    expect(insetSearch).not.toBeNull()
+    expect(insetSearch.hasAttribute('data-expanded')).toBe(false)
+    expect(ashTitleBar.querySelectorAll('[data-slot="toolbar-spacer"]').length).toBe(2)
+    expect(ashTitleBar.querySelector('[data-slot="toolbar-search-shortcut"]')?.textContent).toBe('Ctrl K')
+    const searchInput = within(insetSearch).getByRole('searchbox', { name: 'Search workspace' })
+    fireEvent.focus(searchInput)
+    expect(insetSearch.hasAttribute('data-expanded')).toBe(true)
+    expect(ashTitleBar.querySelector('[data-slot="toolbar-search-shortcut"]')).toBeNull()
+    fireEvent.change(searchInput, { target: { value: 'contratto' } })
+    expect(onSearchChange).toHaveBeenCalledWith('contratto')
+    fireEvent.keyDown(searchInput, { key: 'Escape' })
+    expect(insetSearch.hasAttribute('data-expanded')).toBe(false)
+    ashfall.unmount()
   }, 20_000)
 
   test('narrow frames (390px) converge to PageHead + BottomTabs up to five places across all seven ambients, and Drawer above five', async () => {

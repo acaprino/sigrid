@@ -138,9 +138,9 @@ export const ARCHETYPES: readonly ArchetypeDef[] = [
   {
     id: 'neotokyo',
     label: 'Neo-Tokyo',
-    description: 'Industrial AI & DevOps HUD: matte obsidian/ceramic surfaces, 2px machined edges, IBM Plex + JetBrains Mono',
-    // design-check-ignore-next-line color-value: recommended seed colour for the Neo-Tokyo industrial HUD archetype
-    color: '#0099c6',
+    description: 'Section 9 industrial AI & DevOps HUD: abyssal obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + Exo 2 + JetBrains Mono',
+    // design-check-ignore-next-line color-value: recommended seed colour for the Neo-Tokyo Section 9 HUD archetype
+    color: '#00b4e6',
     look: {
       harmony: 'complementary',
       sidebar: 'tenue',
@@ -154,28 +154,28 @@ export const ARCHETYPES: readonly ArchetypeDef[] = [
       typeScale: 'telemetry',
       chrome: 'instrument',
       surfaces: {
-        // design-check-ignore-next-line color-value: laboratory ceramic light surface ladder for Neo-Tokyo
-        light: { paper: '#f4f5f2', sidebar: '#e8eae6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d3d7d1', input: '#9aa29d', ink: '#111418', mute: '#505761' },
-        // design-check-ignore-next-line color-value: matte obsidian dark surface ladder for Neo-Tokyo
-        dark: { paper: '#0b0d11', sidebar: '#06080b', raised: '#12161e', overlay: '#161b24', popover: '#1b212c', line: '#232938', input: '#333b4e', ink: '#eef1f6', mute: '#8c95a6' },
+        // design-check-ignore-next-line color-value: clinical ice-titanium light surface ladder for Neo-Tokyo Section 9
+        light: { paper: '#edf2f7', sidebar: '#e2eaf2', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#c4d3e2', input: '#7b93ad', ink: '#0d1622', mute: '#495d75' },
+        // design-check-ignore-next-line color-value: abyssal blue-obsidian dark surface ladder for Neo-Tokyo Section 9
+        dark: { paper: '#090e18', sidebar: '#05080f', raised: '#0e1625', overlay: '#121c2f', popover: '#162238', line: '#1d3048', input: '#324e70', ink: '#edf4fc', mute: '#859cb7' },
       },
     },
     themes: [
       // design-check-ignore-next-line color-value: Neo-Tokyo electric cyan theme preset seed
-      { id: 'cyber', label: 'Electric Cyan', color: '#0099c6' },
-      // design-check-ignore-next-line color-value: Neo-Tokyo amber HUD theme preset seed
-      { id: 'amber', label: 'Amber HUD', color: '#d97706' },
+      { id: 'cyber', label: 'Electric Cyan', color: '#00b4e6' },
+      // design-check-ignore-next-line color-value: Neo-Tokyo Ghost Ice blue theme preset seed
+      { id: 'ghost', label: 'Ghost Ice', color: '#3b82f6' },
+      // design-check-ignore-next-line color-value: Neo-Tokyo Amber 2049 HUD theme preset seed
+      { id: 'amber', label: 'Amber 2049', color: '#d97706' },
       // design-check-ignore-next-line color-value: Neo-Tokyo phosphor green theme preset seed
       { id: 'phosphor', label: 'Phosphor', color: '#10b981' },
-      // design-check-ignore-next-line color-value: Neo-Tokyo plasma violet theme preset seed
-      { id: 'plasma', label: 'Plasma', color: '#8b5cf6' },
       // design-check-ignore-next-line color-value: Neo-Tokyo signal red theme preset seed
       { id: 'signal', label: 'Signal Red', color: '#dc2626' },
     ],
     tone: 'vivid',
     density: densityById('compact'),
-    font: 'plex',
-    heading: { font: 'plex', weight: 600 },
+    font: 'exo',
+    heading: { font: 'chakra', weight: 600 },
     numeric: { font: 'mono' },
     monoFont: 'mono',
     iconPack: 'neotokyo',
@@ -284,7 +284,7 @@ export const ARCHETYPES: readonly ArchetypeDef[] = [
   {
     id: 'clean',
     label: 'Ashfall',
-    description: 'Quiet office workspace: pure white/charcoal canvas, a low menu bar over the sidebar, sharp 3/4/6px corners, Inter, Lucide',
+    description: 'Quiet office workspace: pure white/charcoal canvas, regular menu bar with inset search over the sidebar, sharp 3/4/6px corners, Inter, Lucide',
     // design-check-ignore-next-line color-value: recommended seed colour for the Ashfall (clean) archetype
     color: '#3b6ef5',
     look: {
@@ -328,7 +328,7 @@ export const ARCHETYPES: readonly ArchetypeDef[] = [
     iconPack: 'lucide',
     soundPack: 'focus',
     motion: { ease: 'ease-out', pace: 1.05 },
-    frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'low' },
+    frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'regular', searchBar: 'inset' },
   },
 ]
 
