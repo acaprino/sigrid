@@ -113,6 +113,11 @@
 /* The tab menu, as `DropdownMenu`'s popup. */
 .sigrid-dock .dv-context-menu {
   min-width: 11rem;
+  max-width: 20rem;
+  /* Never taller than the dock (the part measures it): the entries scroll. */
+  max-height: var(--dock-menu-room, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 4px;
   border: 0;
   border-radius: var(--radius-md);
@@ -126,9 +131,19 @@
   border-radius: var(--radius-sm);
   font-size: var(--text-sm);
 }
-.sigrid-dock .dv-context-menu-item:hover {
+.sigrid-dock .dv-context-menu-item:hover,
+.sigrid-dock .dv-context-menu-item:focus-visible {
   background: var(--color-selected);
   color: var(--color-selected-ink);
+  outline: none;
+}
+/* The entry the keys are on, after a press (the focus stays without the ring a pointer does not need). */
+.sigrid-dock .dv-context-menu-item:focus {
+  outline: none;
+}
+/* The places a tab can be moved to, listed under «Move to»: set in from its edge, as a level below it. */
+.sigrid-dock [data-slot="dock-move-targets"] .dv-context-menu-item {
+  padding-inline-start: 20px;
 }
 .sigrid-dock .dv-context-menu-separator {
   margin: 4px -4px;
@@ -151,6 +166,10 @@
   }
   .sigrid-dock .dv-tabs-and-actions-container {
     border-bottom: 1px solid CanvasText;
+  }
+  .sigrid-dock .dv-context-menu-item:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
   .sigrid-dock .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab {
     border-top: 2px solid Highlight;

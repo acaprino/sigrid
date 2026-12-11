@@ -152,6 +152,13 @@ export interface Words {
     readonly popout: string
     /** The button that closes a group with all its tabs. */
     readonly closeGroup: string
+    /** The entry of a tab's menu that opens the list of places to move the tab to: the other groups, then a new one. */
+    readonly moveTo: string
+    /** In that list: a group of its own for the tab, at the end of the dock. */
+    readonly newGroup: string
+    /** The entries of a tab's menu that put the tab in a new group beside its own, at the right or under it. */
+    readonly splitRight: string
+    readonly splitBelow: string
     /** Said after a change of the layout (a polite status). */
     readonly opened: (title: string) => string
     readonly closed: (title: string) => string
@@ -1269,6 +1276,10 @@ export const DEFAULT_WORDS: Words = {
     dock: 'Put back in the layout',
     popout: 'Open in a new window',
     closeGroup: 'Close the group',
+    moveTo: 'Move to',
+    newGroup: 'New group',
+    splitRight: 'Split right',
+    splitBelow: 'Split below',
     opened: (title) => `${title} opened`,
     closed: (title) => `${title} closed`,
     maximized: (title) => `${title} fills the dock`,
