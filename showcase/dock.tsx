@@ -38,7 +38,7 @@ function LogTab(props: IDockviewPanelHeaderProps) {
     const timer = setInterval(() => setLines((n) => n + 1), 2500)
     return () => clearInterval(timer)
   }, [])
-  return <DockTab {...props} count={lines} countLabel={lines === 1 ? 'line' : 'lines'} />
+  return <DockTab {...props} count={lines} countLabel={(n) => (n === 1 ? 'line' : 'lines')} />
 }
 
 const COMPONENTS = { session: Session }

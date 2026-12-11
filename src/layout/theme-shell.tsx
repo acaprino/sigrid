@@ -22,7 +22,7 @@ import type { ThemeRegionTints } from "../internal/tint"
 import { Icon, isIconName, type IconName } from "../icons"
 import { useSwipePages } from "../internal/swipe-pages"
 import { Button } from "../primitives/button"
-import { Count } from "../primitives/count"
+import { Count, type CountProps } from "../primitives/count"
 import { useWords } from "../words"
 import { AppShell, useAppShell, type AppShellSteps } from "./app-shell"
 import { BottomTab, BottomTabs, type BottomTabsAction } from "./bottom-tabs"
@@ -75,8 +75,11 @@ export type ThemePlace = {
   readonly activeIcon?: IconName | React.ReactNode | undefined
   /** Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals). */
   readonly count?: number | undefined
-  /** Accessible unit announced after `count` (e.g. `"items"`, `"unread"`). */
-  readonly countLabel?: string | undefined
+  /**
+   * What `count` counts, read after the number by screen readers: a word that holds for every number (`"unread"`), or
+   * a function of the value that gives the right form for it (`(n) => (n === 1 ? "item" : "items")`), as `Count`'s `label`.
+   */
+  readonly countLabel?: CountProps["label"]
   /** Optional quiet subtitle shown under the title in narrow `PageHead`. */
   readonly description?: React.ReactNode | undefined
   /** Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane). */

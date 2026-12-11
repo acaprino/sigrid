@@ -55,7 +55,7 @@ import { useMotionAllowed } from '../internal/motion'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
-import { Count } from '../primitives/count'
+import { Count, type CountProps } from '../primitives/count'
 import { Dot } from '../primitives/dot'
 import { Tooltip } from '../primitives/tooltip'
 import { useWords, type Words } from '../words'
@@ -576,8 +576,11 @@ export function DockGroupActions({ api, containerApi, group }: IDockviewHeaderAc
 export type DockTabProps = IDockviewPanelHeaderProps & {
   /** A count after the title (things in the panel); nothing, or zero, shows nothing. */
   count?: number | string | null | undefined
-  /** What the count counts, for screen readers. */
-  countLabel?: string | undefined
+  /**
+   * What the count counts, read after the number by screen readers: a word that holds for every number, or a function
+   * of the value that gives the right form for it (`(n) => (n === 1 ? 'line' : 'lines')`), as `Count`'s `label`.
+   */
+  countLabel?: CountProps['label']
   /** In place of the panel's `params` (`DockTabParams`). */
   icon?: IconName | undefined
   color?: string | undefined
