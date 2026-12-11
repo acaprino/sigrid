@@ -225,6 +225,7 @@ export interface BaseColorText {
 export function BaseColorChoice({ color, seed, onColor, text }: { color: string | null; seed: string; onColor: (color: string | null) => void; text: BaseColorText }) {
   const id = useId()
   const colorNames: Readonly<Record<string, string | undefined>> = useWords().colors.names
+  const inPresets = color !== null && (COLORS as readonly string[]).includes(color)
   return (
     <ChoiceGroup id={id} label={text.label} hint={text.hint}>
       <div role="radiogroup" aria-labelledby={id} onKeyDown={radioArrows} className="flex flex-wrap items-center gap-2">
@@ -232,7 +233,7 @@ export function BaseColorChoice({ color, seed, onColor, text }: { color: string 
           type="button"
           role="radio"
           aria-checked={!color}
-          tabIndex={color ? -1 : 0}
+          tabIndex={!inPresets ? 0 : -1}
           onClick={() => onColor(null)}
           className={cn('flex h-(--control-xs) items-center rounded-md border bg-raised px-3 text-xs pointer-coarse:min-h-11', FOCUS_RING, choiceBorder(!color))}
         >

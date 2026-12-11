@@ -16,6 +16,7 @@ import * as React from "react"
 import { Popover as PopoverPrimitive, usePopoverContext } from "@ark-ui/react/popover"
 import { cn } from "../lib/utils"
 import { useMotionAllowed } from "../internal/motion"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useMergedRef } from "../lib/refs"
 import { inFloatingOverlay, inToasts } from "../internal/overlay"
 import { PresentOverlayPortal } from "../internal/portal"
@@ -236,6 +237,8 @@ type PopoverContentProps = React.ComponentProps<"div"> & {
   animated?: boolean | undefined
   /** How wide the card is: absent, 320px; `sm` 384px, `md` 448px, `lg` 512px, `xl` 576px, and never wider than the room the window leaves. */
   width?: PopoverWidth | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
 }
 
 /** The widths of a card above its own 320px: steps of the scale, named with the toolkit's words for a size (as `SheetWidth`). */
@@ -250,6 +253,7 @@ const WIDTH_CLASS: Record<PopoverWidth, string> = {
 
 function PopoverContent({
   className,
+  style,
   align = "center",
   alignOffset,
   side = "bottom",
@@ -258,6 +262,7 @@ function PopoverContent({
   initialFocus,
   animated,
   width,
+  tint,
   ref,
   ...props
 }: PopoverContentProps) {
@@ -296,6 +301,7 @@ function PopoverContent({
             aria-labelledby={props["aria-label"] ? undefined : named.title}
             aria-describedby={named.description}
             {...props}
+            {...tintAttrs(tint, { region: "menu", style })}
             inert={!open || props.inert}
           />
         </PopoverPartsContext.Provider>

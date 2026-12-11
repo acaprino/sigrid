@@ -90,6 +90,12 @@ function check(files: Record<string, string>): string[] {
       '@acaprino/sigrid/reorder': ['src/reorder.ts'],
       '@acaprino/sigrid/widget-grid': ['src/widget-grid.ts'],
       '@acaprino/sigrid/icons-lucide': ['src/icons-lucide.ts'],
+      '@acaprino/sigrid/icons-neotokyo': ['src/icons-neotokyo.ts'],
+      '@acaprino/sigrid/icons-xiox': ['src/icons-xiox.ts'],
+      '@acaprino/sigrid/icons-tabler': ['src/icons-tabler.ts'],
+      '@acaprino/sigrid/icons-phosphor': ['src/icons-phosphor.ts'],
+      '@acaprino/sigrid/icons-hugeicons': ['src/icons-hugeicons.ts'],
+      '@acaprino/sigrid/icons-remix': ['src/icons-remix.ts'],
       '@acaprino/sigrid/tauri': ['tauri/index.ts'],
     },
   }
@@ -126,12 +132,32 @@ function bare(): AppModel {
 }
 
 test('the source of every app the editor starts from, and of every component, type-checks against the toolkit', () => {
-  const apps: Record<string, AppModel> = { everything: everything(), 'everything-unified': everythingUnified(), bare: bare(), ...Object.fromEntries(STARTERS.map((starter) => [starter.id, starter.make()])) }
+  const themedBase = STARTERS[0]!.make()
+  const themedApp: AppModel = {
+    ...themedBase,
+    name: 'Ashfall Studio',
+    look: {
+      ...themedBase.look,
+      themePreset: 'ashfall',
+      colors: 'own',
+      accent: '#00857a',
+      page: '#eef2f6',
+      font: 'plex',
+      shape: 'round',
+    },
+  }
+  const apps: Record<string, AppModel> = { everything: everything(), 'everything-unified': everythingUnified(), bare: bare(), 'ashfall-themed': themedApp, ...Object.fromEntries(STARTERS.map((starter) => [starter.id, starter.make()])) }
   const files: Record<string, string> = {}
   for (const [id, app] of Object.entries(apps)) {
     const made = exportFiles(app, { version: '0.0.0' })
     for (const file of made) if (/^src\/.*\.tsx?$/.test(file.path)) files[`${id}/${file.path}`] = file.text.replace("import './app.css'\n", '')
   }
+  const themedMain = files['ashfall-themed/src/main.tsx']!
+  expect(themedMain).toContain("extendTheme('ashfall'")
+  expect(themedMain).toContain("font: 'plex'")
+  expect(themedMain).toContain("look: { shape: 'round', radii: undefined }")
+  expect(themedMain).toContain("import { LUCIDE_ICONS } from '@acaprino/sigrid/icons-lucide'")
+  expect(themedMain).toContain('<IconProvider pack={LUCIDE_ICONS}>')
   // The starter (agents/starter, what `sigrid-new` writes) is an app too: its sources are held to the same.
   const starter = join(root, 'agents', 'starter', 'src')
   for (const name of readdirSync(starter)) if (/\.tsx?$/.test(name)) files[`starter/src/${name}`] = readFileSync(join(starter, name), 'utf8').replace("import './app.css'\n", '')
@@ -234,15 +260,27 @@ test('the zip of an export holds every file, stored, with its checksum', () => {
 test('an exported project passes the check it comes with, and shares the starter\'s project files', () => {
   const dir = mkdtempSync(join(tmpdir(), 'sigrid-export-'))
   try {
-    for (const starter of STARTERS) {
-      const files = exportFiles(starter.make(), { version: '0.0.0' })
+    const themedStarter = STARTERS[0]!.make()
+    const checkTargets: { id: string; model: AppModel }[] = [
+      ...STARTERS.map((starter) => ({ id: starter.id, model: starter.make() })),
+      {
+        id: 'ashfall-themed',
+        model: {
+          ...themedStarter,
+          name: 'Ashfall Studio',
+          look: { ...themedStarter.look, themePreset: 'ashfall', colors: 'own', accent: '#00857a', page: '#eef2f6', font: 'plex', shape: 'round' },
+        },
+      },
+    ]
+    for (const { id: targetId, model } of checkTargets) {
+      const files = exportFiles(model, { version: '0.0.0' })
       for (const file of files) {
-        mkdirSync(dirname(join(dir, starter.id, file.path)), { recursive: true })
-        writeFileSync(join(dir, starter.id, file.path), file.text)
+        mkdirSync(dirname(join(dir, targetId, file.path)), { recursive: true })
+        writeFileSync(join(dir, targetId, file.path), file.text)
       }
       // As an app runs it, from its own folder: its `sigrid-check.config.json` forbids every class of its own.
-      const run = spawnSync(process.execPath, [`${root}bin/sigrid-check.mjs`, '--json'], { cwd: join(dir, starter.id), encoding: 'utf8' })
-      expect(run.status, `${starter.id}: ${run.stdout}${run.stderr}`).toBe(0)
+      const run = spawnSync(process.execPath, [`${root}bin/sigrid-check.mjs`, '--json'], { cwd: join(dir, targetId), encoding: 'utf8' })
+      expect(run.status, `${targetId}: ${run.stdout}${run.stderr}`).toBe(0)
       expect(JSON.parse(run.stdout).coverage.checked.join(' ')).toContain('own-class')
       const scripts = JSON.parse(files.find((file) => file.path === 'package.json')!.text).scripts
       expect(scripts).toMatchObject({ check: 'sigrid-check', look: 'sigrid-look' })

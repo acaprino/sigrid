@@ -62,19 +62,6 @@ import {
   type ScheduleSlot,
 } from '../src/assemblies'
 
-export const OFFICE_SEEDS = [
-  // design-check-ignore-next-line color-value: Corporate Blue seed
-  { id: 'blue', label: 'Corporate Blue (TickTick / Apple)', color: '#3b6ef5' },
-  // design-check-ignore-next-line color-value: Emerald mail seed
-  { id: 'green', label: 'Emerald (Mail)', color: '#16a34a' },
-  // design-check-ignore-next-line color-value: Qamille indigo seed
-  { id: 'indigo', label: 'Indigo (Qamille)', color: '#4f46e5' },
-  // design-check-ignore-next-line color-value: Ethel teal seed
-  { id: 'teal', label: 'Teal (Ethel)', color: '#00857a' },
-  // design-check-ignore-next-line color-value: Obsidian graphite seed
-  { id: 'graphite', label: 'Obsidian', color: '#18181b' },
-] as const
-
 export type CleanPlaceId = 'overview' | 'records' | 'mail' | 'agenda' | 'settings'
 type PlaceId = CleanPlaceId
 type MailFilter = 'all' | 'unread' | 'flagged'

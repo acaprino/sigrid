@@ -82,6 +82,6 @@ export function WritingDirectionProvider({ dir, children }: { dir?: 'ltr' | 'rtl
 
 /**
  * @deprecated Use `WritingDirectionProvider`. Kept as an alias for one version so writing direction (`ltr`/`rtl`) stays
- * distinct from style directions (`ARCHETYPES`, `DirectionRoot`).
+ * distinct from theme configuration.
  */
 export const DirectionProvider = WritingDirectionProvider

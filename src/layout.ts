@@ -2,7 +2,7 @@
 // toolbar, the sidebar and its rows, the inspector, a panel, the split of a list and its detail. It stands on the
 // primitives and the components; the parts a region is laid out with inside (`Column`, `Cluster`, `Text`…) are
 // primitives.
-export { ThemeShell, type ThemeBrand, type ThemePlace, type ThemeSearch, type ThemeShellProps } from './layout/theme-shell'
+export { FrameShell, ThemeShell, type FrameBrand, type FramePlace, type FrameSearch, type FrameShellProps, type ThemeBrand, type ThemePlace, type ThemeSearch, type ThemeShellProps } from './layout/theme-shell'
 export { APP_SHELL_STEPS, AppShell, AppShellContext, Inspector, appShellLayout, useAppShell, type AppShellLayout, type AppShellProps, type AppShellSteps, type InspectorProps } from './layout/app-shell'
 export { BottomTab, BottomTabs, type BottomTabProps, type BottomTabsAction, type BottomTabsProps } from './layout/bottom-tabs'
 export { ContentSplit, type ContentSplitProps } from './layout/content-split'

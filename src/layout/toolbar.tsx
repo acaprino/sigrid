@@ -50,6 +50,7 @@ import { Tooltip } from "../primitives/tooltip"
 import { TitleBarDragContext, TitleBarSizeContext } from "./title-bar"
 import { ShellScrollContext } from "../internal/frame"
 import { trackPrimary } from "../internal/primary-actions"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useWords } from "../words"
 
 /** The size of the toolbar around: its buttons, its search and its brand read it. */
@@ -68,6 +69,8 @@ export type ToolbarProps = {
    * one instead of being cut (a reader's bar on a narrow window). Off: one row, always.
    */
   wrap?: boolean | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -144,7 +147,7 @@ export function useToolbarRoving<T extends HTMLElement>(ref: React.RefObject<T |
   return { onFocusCapture, onKeyDown }
 }
 
-function Toolbar({ size, wrap = false, className, children, ...props }: ToolbarProps) {
+function Toolbar({ size, wrap = false, tint, className, children, ...props }: ToolbarProps) {
   const drag = React.useContext(TitleBarDragContext)
   const bar = React.useContext(TitleBarSizeContext)
   const own = size ?? (bar === "compact" ? "sm" : "md")
@@ -197,6 +200,7 @@ function Toolbar({ size, wrap = false, className, children, ...props }: ToolbarP
       onKeyDown={onKeyDown}
       {...drag}
       {...props}
+      {...tintAttrs(tint, { region: "toolbar" })}
       className={cn("group/toolbar @container/toolbar flex min-w-0 flex-1 items-center self-stretch pointer-coarse:gap-x-2", wrap && "flex-wrap gap-y-1 pointer-coarse:gap-y-2", own === "sm" ? "gap-x-0.5" : "gap-x-1", className)}
     >
       <ToolbarSizeContext.Provider value={own}>{children}</ToolbarSizeContext.Provider>

@@ -3,7 +3,7 @@ import * as React from 'react'
 import {
   COLORS, COLOR_NAMES, DENSITIES, HUE_NAMES, MOTION_EASE_NAMES, TONE_PRESETS,
   applyTheme, contrast, grayScale, hueScale, isMotionEase, markHueAttrs, tokensFor, useMotion,
-  type ColorHarmony, type DensityId, type MotionEase, type SidebarKind, type ThemeDef, type ThemeScheme, type ThemeTone, type TonePreset,
+  type ColorHarmony, type DensityId, type MotionEase, type ThemeDef, type ThemeScheme, type ThemeTone, type TonePreset,
 } from '../../src/index'
 import {
   Badge, Button, Card as SampleCard, Checkbox, Column, DropdownMenu,
@@ -670,17 +670,18 @@ function ThemePanel({ theme, scheme, tone }: { theme: PaletteId; scheme: ThemeSc
   )
 }
 
-export function Strip({ theme, scheme, tone, onTone }: { theme: PaletteId; scheme: ThemeScheme; tone: ThemeTone | null; onTone: (tone: ThemeTone | null) => void }) {
+export function Strip({ scheme }: { scheme: ThemeScheme }) {
+  const [tone, setTone] = React.useState<ThemeTone | null>(null)
   return (
-    <Section id="palettes" title="Palette comparison" unframed note="Compare core controls across three palettes in both light and dark, and switch Tone to move all accent and data colours together.">
-      <TonePresetChoice theme={paletteById(theme)} scheme={scheme} tone={tone} onTone={onTone}
-        text={{ label: 'Tone', hint: '', noEffect: 'The active theme is the neutral gray baseline, so tone has no chroma to adjust. Pick a coloured theme in Look to compare Calm, Balanced, and Vivid.', presets: {
+    <Section id="palettes" title="Palette comparison" unframed note="Compare core controls across three isolated palettes in both light and dark, and switch Tone to move all accent and data colours together.">
+      <TonePresetChoice theme={paletteById('royal-blue')} scheme={scheme} tone={tone} onTone={setTone}
+        text={{ label: 'Tone', hint: '', noEffect: 'The neutral gray baseline has no chroma to adjust.', presets: {
           calm: { name: 'Calm', note: 'Muted accents' },
           balanced: { name: 'Balanced', note: 'Moderate contrast between colours' },
           vivid: { name: 'Vivid', note: 'Saturated accents' },
         } }} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {(['light', 'dark'] as const).flatMap((scheme) => STRIP.map((theme) => <ThemePanel key={`${theme}-${scheme}`} theme={theme} scheme={scheme} tone={tone} />))}
+        {(['light', 'dark'] as const).flatMap((panelScheme) => STRIP.map((theme) => <ThemePanel key={`${theme}-${panelScheme}`} theme={theme} scheme={panelScheme} tone={tone} />))}
       </div>
     </Section>
   )
@@ -690,8 +691,6 @@ export function LookSettingsDemo({ scheme }: { scheme: ThemeScheme }) {
   const [seedColor, setSeedColor] = React.useState<string>(DEFAULT_SHOWCASE_SEED)
   const [harmony, setHarmony] = React.useState<ColorHarmony>('monochromatic')
   const [spot, setSpot] = React.useState<string | null | undefined>(null)
-  const [sidebar, setSidebar] = React.useState<SidebarKind>('tenue')
-  const [ground, setGround] = React.useState<string | null | undefined>('neutral')
   const [tone, setTone] = React.useState<ThemeTone | null>(null)
   const [densityId, setDensityId] = React.useState<DensityId>('normal')
   const [chosenTheme, setChosenTheme] = React.useState<string | null>(PALETTE_PRESETS[0]!.id)
@@ -702,24 +701,20 @@ export function LookSettingsDemo({ scheme }: { scheme: ThemeScheme }) {
       id="look-settings"
       title="ColorMatch and LookSettings"
       unframed
-      note="Drop-in settings controls from @acaprino/sigrid/assemblies for seed colour, harmony, theme catalog, base colour palettes, and UI density — localized via LOOK_TEXT_BY_LANGUAGE."
+      note="Drop-in settings controls from @acaprino/sigrid/assemblies for seed colour, harmony, vividness tone, theme catalog, base colour palettes, and UI density — localized via LOOK_TEXT_BY_LANGUAGE."
     >
-      <Row label="ColorMatch (seed colour, harmony, spot, sidebar, ground & tone)">
+      <Row label="ColorMatch (seed colour, harmony, spot & tone)">
         <div className="w-full max-w-2xl">
           <ColorMatch
             colors={CURATED_ACCENTS.map((item) => ({ color: item.hex, label: item.label }))}
             color={seedColor}
             harmony={harmony}
             spot={spot}
-            sidebar={sidebar}
-            ground={ground}
             tone={tone}
             scheme={scheme}
             onColor={setSeedColor}
             onHarmony={setHarmony}
             onSpot={setSpot}
-            onSidebar={setSidebar}
-            onGround={setGround}
             onTone={setTone}
             text={{
               color: 'Brand colour',
@@ -728,9 +723,6 @@ export function LookSettingsDemo({ scheme }: { scheme: ThemeScheme }) {
               auto: 'Auto',
               own: 'Custom',
               none: 'None',
-              sidebar: 'Sidebar',
-              ground: 'Ground',
-              neutral: 'Neutral',
               tone: 'Tone',
               sample: { action: 'Save', chosen: 'Today', row: 'Inbox', due: 'Due', running: 'Syncing' },
             }}

@@ -21,7 +21,15 @@ function readManifest(url: string, fallback: () => Promise<InteractionSoundSampl
         .catch(() => undefined)
       : Promise.resolve(undefined)
     pending = local
-      .then((found) => found ?? fallback().catch(() => undefined))
+      .then((found) =>
+        found ??
+        fallback().catch((err: unknown) => {
+          if (import.meta.env.DEV) {
+            console.warn(`[sigrid-showcase] Failed to load bundled sound pack for "${url}"; using synthesized cues.`, err)
+          }
+          return undefined
+        }),
+      )
       .then((result) => {
         if (!result) pendingByUrl.delete(url)
         return result

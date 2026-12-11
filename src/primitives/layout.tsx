@@ -477,8 +477,8 @@ export type PageProps = LayoutAttributes & {
   children?: React.ReactNode
 }
 
-// The margins of a page and the space between its sections are the archetype's (`--page-pad`, `--page-gap` in
-// theme.css; 24px each with no archetype).
+// The margins of a page and the space between its sections follow the active theme's room dial (`--page-pad`,
+// `--page-gap` in theme.css; 24px each by default).
 const PAGE = "mx-auto flex w-full max-w-(--content-max) min-w-0 flex-col p-(--page-pad)"
 
 /**
