@@ -657,7 +657,7 @@ export function ShowcaseShell({
         )
         break
       case 'ux-flows':
-        content = <FlowGallery id={id} />
+        content = <FlowGallery id={id} animated={animated} />
         break
       case 'philosophy':
         content = (

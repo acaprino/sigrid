@@ -3,6 +3,7 @@ import * as React from 'react'
 import { Button, Column, Heading, Input, Select, Text, Textarea } from '../src/primitives'
 import { FormField } from '../src/components'
 import { Page, See } from './parts'
+import { DEFAULT_IMPORTED_LOOK } from './flow-look'
 import type { FlowStudy, StudyScreen } from './flow-studies'
 
 const prefix = 'sigrid.ux-flows.v1.'
@@ -92,7 +93,7 @@ function toStudy(id: string, draft: Draft): FlowStudy | undefined {
   if (!draft || typeof draft.title !== 'string' || typeof draft.sequence !== 'string' || !validSource(draft.source) || !draft.title.trim()) return
   const screens = screenSequences(draft.sequence, true)[0]?.screens ?? []
   if (screens.length === 0) return
-  return { id, origin: 'Imported sequence', title: draft.title.trim(), source: draft.source.trim(), reference: 'Imported study', screens,
+  return { id, origin: 'Imported sequence', platform: 'mobile', flowType: 'Browse & decide', look: DEFAULT_IMPORTED_LOOK, title: draft.title.trim(), source: draft.source.trim(), reference: 'Imported study', screens,
     note: 'Reconstructed from the screen order and wording you imported. Open the source to compare it with the original.' }
 }
 
@@ -106,9 +107,13 @@ export function readImports(storage?: StudyStorage): FlowStudy[] {
       try {
         const flow = toStudy(key.slice(prefix.length), JSON.parse(store.getItem(key)!))
         if (flow) studies.push(flow)
-      } catch { /* A damaged entry does not hide other studies. */ }
+      } catch (err) {
+        if (import.meta.env.DEV) console.warn(`[sigrid/ux-flows] Skipping unreadable imported study "${key}".`, err)
+      }
     }
-  } catch { /* Browsers without storage can still show the built-in studies. */ }
+  } catch (err) {
+    if (import.meta.env.DEV) console.warn('[sigrid/ux-flows] Local storage unavailable; showing built-in studies only.', err)
+  }
   return studies.sort((a, b) => a.title.localeCompare(b.title))
 }
 

@@ -3,7 +3,6 @@
 @import "tailwindcss" source(none);
 @import "../src/styles/fonts.css";
 @import "../src/styles/theme.css";
-@import "./flow-specimens.css";
 @source "../src";
 @source "./";
 @source not "../src/internal/motion-impl.tsx";

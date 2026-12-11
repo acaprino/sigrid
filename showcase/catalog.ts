@@ -156,7 +156,7 @@ export const BASE_PARTS_CHAPTERS = [
   { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
   { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
   { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, agent steering, data tables, kanban, schedules, charts, graphs, and terminal.' },
-  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Explore original Sigrid examples, guided studies and imported screen sequences.' },
+  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Interactive mobile & desktop UX flows across Sigrid themes, palettes, motion, and sound, grounded in Stringers studies.' },
 ] as const satisfies readonly Chapter[]
 
 /** Tier 1 · Interactive engines (Color & Palettes, Motion, Sound, Typography, Icons — capped at 5 items). */
