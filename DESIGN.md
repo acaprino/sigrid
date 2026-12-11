@@ -72,7 +72,7 @@ x-zsd:
       - Page duplicating sidebar; underlined `link` buttons outside prose.
     preserve:
       - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar and glass material default."
-      - "Fields, checkboxes, radios, switches and sliders use control-border (1.65:1 hairline; 3:1 when controls strong)."
+      - "Fields and selects use control-border (1.65:1 hairline; 3:1 when controls strong); checkboxes, radios, switch tracks and slider tracks use control-edge (3:1 always)."
       - "Motion: registry movements (90-340ms), custom cubic-beziers, calm/lively springs, gesture/live-data only."
       - "Colours: engine only (colorPalette neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows and hit areas, >=36px controls, body-lg text/fields, phone bottom sheets."
@@ -511,14 +511,14 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 
 ## Colors
 
-- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1).
+- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1). With the accent, ring and selection it keeps 24° from the error red (27°): a red seed turns to 3° or 51°.
 - `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Checked controls, progress, charts (3:1).
 - `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1), tint.
 - `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Today, unread, due (4.5:1 / 3:1).
 - `selected`, `on-selected`: Active row tint and ink.
 - `surface`, `on-surface`, `surface-ground`, `surface-raised`, `surface-overlay`, `surface-popover`: Monotonic surfaces.
 - `text-soft`, `text-muted`: Secondary text, metadata, keys (4.5:1).
-- `divider`, `control-border`: Hairlines, borders (1.65:1; 3:1 `strong`).
+- `divider`, `control-border`: Hairlines, field borders (1.65:1; 3:1 `strong`). The engine's `control-edge` (checkbox, radio, switch and slider tracks) holds 3:1 always.
 - `destructive`, `destructive-hover`, `destructive-active`, `on-destructive`, `destructive-soft`: Delete and errors.
 - `success`, `success-soft`, `warning`, `warning-soft`, `info`, `info-soft`, `highlight`: Status pairs and match.
 - `subtle-fill`, `backdrop`: Neutral fills, modal dim (`BACKDROP`, 40%).
@@ -649,7 +649,7 @@ Square thumbnails with empty alt when named by row; `Thumbnail` blurs while load
 
 ## Accessibility
 
-Focus ring via `x-zsd.accessibility` (3:1). Text >=4.5:1; focus/marks >=3:1; resting `control-border` 1.65:1 (3:1 `strong`).
+Focus ring via `x-zsd.accessibility` (3:1). Text >=4.5:1; focus/marks >=3:1; resting `control-border` 1.65:1 for fields (3:1 `strong`); `control-edge` of checkboxes, radios, switches and sliders 3:1.
 
 ### Review checks
 

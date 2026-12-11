@@ -93,13 +93,19 @@ export type InteractionCommandSnapshot = {
   busy: boolean
 }
 
-/** Adapter attached by `CommandsProvider` so controls at lower levels can bind to commands by id. */
+/**
+ * Adapter attached by `CommandsProvider` so controls at lower levels can bind to commands by id. Several can be attached
+ * to one bridge at once (an app's own `CommandsProvider` inside an outer one): a command id is looked up in the deepest
+ * registry first, then outward.
+ */
 export type InteractionCommandsAdapter = {
   get: (id: string) => InteractionCommandSnapshot | undefined
   has: (id: string) => boolean
   run: (id: string, source: InteractionSource, origin?: DOMRect) => boolean
   subscribe: (listener: () => void) => () => void
   version: () => number
+  /** How deep the registry is nested (1 for an outermost `CommandsProvider`): deeper registries answer first. Absent: 0. */
+  depth?: number | undefined
 }
 
 /** Bound controls or signaled cues that currently have no matching declaration or target. */
@@ -133,13 +139,13 @@ export interface InteractionBridge {
   isCommandBusy(commandId: string): boolean
   /** Subscribes to busy-state changes for `commandId`. Returns an unsubscribe function. */
   subscribeCommandBusy(commandId: string, listener: () => void): () => void
-  /** Attaches the command registry adapter (`CommandsProvider`). Returns a detach function. */
+  /** Attaches a command registry adapter (`CommandsProvider`) beside any already attached. Returns a detach function for that one. */
   attachCommands(adapter: InteractionCommandsAdapter): () => void
-  /** Current snapshot of a command by id, or undefined when unavailable. */
+  /** Current snapshot of a command by id from the deepest registry that declares it, or undefined when none does. */
   command(id: string): InteractionCommandSnapshot | undefined
-  /** Runs a command by id through the attached registry adapter. Returns true when a command ran. */
+  /** Runs a command by id through the deepest attached registry that declares it. Returns true when a command ran. */
   runCommand(id: string, source?: InteractionSource, origin?: DOMRect): boolean
-  /** Subscribes to command registry updates through the attached adapter. */
+  /** Subscribes to command registry updates of every attached adapter. */
   subscribeCommands(listener: () => void): () => void
   /** Monotonic version counter incremented on command registry or adapter changes. */
   commandsVersion(): number
@@ -188,8 +194,9 @@ export function createInteractionBridge(): InteractionBridge {
   const busyListeners = new Map<string, Set<() => void>>()
   const commandControls = new Map<string, number>()
   const commandSubscribers = new Set<() => void>()
-  let commandsAdapter: InteractionCommandsAdapter | null = null
-  let adapterUnsubscribe: (() => void) | null = null
+  // Every attached registry, deepest first; among registries at one depth, the one attached last first.
+  let adapters: { adapter: InteractionCommandsAdapter; order: number; unsubscribe: () => void }[] = []
+  let attached = 0
   let commandVersion = 0
   const history: InteractionEvent[] = []
 
@@ -197,6 +204,8 @@ export function createInteractionBridge(): InteractionBridge {
     commandVersion += 1
     safeNotifyVoid(commandSubscribers)
   }
+
+  const declaring = (id: string): InteractionCommandsAdapter | undefined => adapters.find((slot) => slot.adapter.has(id))?.adapter
 
   const dispatchCue = (cue: string, event: InteractionEvent) => {
     const targets = cueListeners.get(cue)
@@ -293,27 +302,26 @@ export function createInteractionBridge(): InteractionBridge {
     },
 
     attachCommands(adapter) {
-      adapterUnsubscribe?.()
-      commandsAdapter = adapter
-      adapterUnsubscribe = adapter.subscribe(bumpCommands)
+      attached += 1
+      const slot = { adapter, order: attached, unsubscribe: adapter.subscribe(bumpCommands) }
+      adapters = [...adapters, slot].sort((a, b) => (b.adapter.depth ?? 0) - (a.adapter.depth ?? 0) || b.order - a.order)
       bumpCommands()
       return () => {
-        if (commandsAdapter !== adapter) return
-        adapterUnsubscribe?.()
-        adapterUnsubscribe = null
-        commandsAdapter = null
+        if (!adapters.includes(slot)) return
+        slot.unsubscribe()
+        adapters = adapters.filter((other) => other !== slot)
         bumpCommands()
       }
     },
 
     command(id) {
-      const snapshot = commandsAdapter?.get(id)
+      const snapshot = declaring(id)?.get(id)
       if (!snapshot) return undefined
       return { ...snapshot, busy: busyCommands.has(id) }
     },
 
     runCommand(id, source = 'pointer', origin) {
-      return commandsAdapter?.run(id, source, origin) ?? false
+      return declaring(id)?.run(id, source, origin) ?? false
     },
 
     subscribeCommands(listener) {
@@ -324,7 +332,8 @@ export function createInteractionBridge(): InteractionBridge {
     },
 
     commandsVersion() {
-      return commandVersion + (commandsAdapter?.version() ?? 0)
+      // Every attached registry reports its changes through `bumpCommands`, so this one counter moves with all of them.
+      return commandVersion
     },
 
     registerCommandControl(commandId) {
@@ -347,7 +356,7 @@ export function createInteractionBridge(): InteractionBridge {
     },
 
     orphans() {
-      const commands = [...commandControls.keys()].filter((id) => !(commandsAdapter?.has(id) ?? false)).sort()
+      const commands = [...commandControls.keys()].filter((id) => declaring(id) === undefined).sort()
       const cues = [...emittedCues].filter((cue) => !cueListeners.has(cue)).sort()
       return { commands, cues }
     },

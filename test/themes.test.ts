@@ -314,6 +314,34 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   // `themeSpec` and `applyThemePreset` accept `palette` directly without creating an intermediate preset.
   const marginRedline = themeSpec({ theme: 'margin', palette: 'redline' })
   expect(marginRedline.harmony).toBe('complementary')
+  // Monochromatic-by-default themes (Margin, Ashfall) must unlock distinct complementary spot & harmony-2 tokens when harmony or palette is overridden.
+  for (const id of THEME_PRESET_IDS) {
+    const compColors = tokensFor(themeSpec({ theme: id, harmony: 'complementary' }), 'light').colors
+    const compDelta = Math.abs(((fromHex(compColors.primary!).h - fromHex(compColors.spot!).h + 540) % 360) - 180)
+    expect(compDelta, `${id} complementary spot hue separation`).toBeGreaterThan(90)
+    expect(compColors['harmony-2'], `${id} complementary harmony-2`).not.toBe(compColors['harmony-1'])
+
+    const redlineFromExtend = tokensFor(themeSpec(extendTheme(id, { palette: 'redline' })), 'light').colors
+    const redlineDelta = Math.abs(((fromHex(redlineFromExtend.primary!).h - fromHex(redlineFromExtend.spot!).h + 540) % 360) - 180)
+    expect(redlineDelta, `${id} + redline spot hue separation`).toBeGreaterThan(90)
+  }
+  // Explicit `spot: null` still suppresses the derived spot even in complementary harmony.
+  const explicitNoSpot = tokensFor(themeSpec({ theme: 'ashfall', harmony: 'complementary', spot: null }), 'light').colors
+  expect(explicitNoSpot.spot).toBe(explicitNoSpot.primary)
+
+  // `paletteDef` preserves preset seed and signature ground even when optional override keys are passed as `undefined`.
+  const warnUndefinedSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const undefinedOverridesLatte = paletteDef('cosmic-latte', { color: undefined, ground: undefined })
+  expect(warnUndefinedSpy).not.toHaveBeenCalled()
+  expect(tokensFor(undefinedOverridesLatte, 'light').colors.paper).toBe(latteLightPaper)
+  warnUndefinedSpy.mockRestore()
+
+  // `themeSpec` warns once in dev when malformed `color` or `spot` strings are passed.
+  const specWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  themeSpec({ theme: 'ashfall', color: 'not-a-hex', spot: 'also-bad' })
+  expect(specWarnSpy).toHaveBeenCalledTimes(2)
+  specWarnSpy.mockRestore()
+
   const stage = document.createElement('div')
   document.body.append(stage)
   applyThemePreset(stage, 'neotokyo', { scheme: 'light', palette: 'cosmic-latte' })

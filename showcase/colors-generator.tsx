@@ -654,7 +654,10 @@ export function ThemesAndColors({
 
   const announceCopy = React.useCallback((key: string, hex: string, label: string) => {
     void copyText(hex).then((ok) => {
-      if (!ok) return
+      if (!ok) {
+        setLiveStatus(`Could not copy ${hex} (${label})`)
+        return
+      }
       setCopiedKey(key)
       setLiveStatus(`Copied ${hex} (${label})`)
       if (copyTimer.current !== null) window.clearTimeout(copyTimer.current)

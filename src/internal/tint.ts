@@ -6,7 +6,7 @@
 // `grade` (-100..+100) and `saturation` (0..200) dials while preserving WCAG >= 4.5:1 text contrast in both schemes.
 import type * as React from 'react'
 import { warnDevOnce } from './dev-warn'
-import { toHex } from '../theme-engine'
+import { FIXED, STATUS, toHex } from '../theme-engine'
 
 /** Palette and harmony roles available to component `tint` variants. */
 export const PALETTE_ROLES = ['surface', 'primary', 'spot', 'harmony-1', 'harmony-2', 'harmony-3', 'harmony-4'] as const
@@ -100,9 +100,20 @@ const TINT_VAR_KEYS = [
   'mute-l', 'mute-d',
   'line-l', 'line-d',
   'input-l', 'input-d',
+  'edge-l', 'edge-d',
   'accent-l', 'accent-d',
+  'asoft-l', 'asoft-d',
   'mark-l', 'mark-d',
+  'mark-fg-l', 'mark-fg-d',
   'on-accent-l', 'on-accent-d',
+  'dest-l', 'dest-d',
+  'dest-soft-l', 'dest-soft-d',
+  'ok-l', 'ok-d',
+  'ok-soft-l', 'ok-soft-d',
+  'warn-l', 'warn-d',
+  'warn-soft-l', 'warn-soft-d',
+  'info-l', 'info-d',
+  'info-soft-l', 'info-soft-d',
 ] as const
 
 /** Root attribute listing space-separated `ThemeTintRegion`s that have an active non-classic theme-level tint. */
@@ -207,7 +218,13 @@ export function normalizeTint(tint: ComponentTint | null | undefined): Normalize
     warnDevOnce(`tint:invalid:${tint}`, `[sigrid] Invalid tint "${tint}". Component tints must use a palette/harmony role (${PALETTE_ROLES.join(', ')}) or tonal shade (${TINT_SHADES.join(', ')}), never a raw colour.`)
     return null
   }
-  if (typeof tint !== 'object' || Array.isArray(tint)) return null
+  if (typeof tint !== 'object' || Array.isArray(tint)) {
+    warnDevOnce(`tint:type:${String(tint)}`, `[sigrid] Invalid tint value "${String(tint)}"; expected a TintShade, PaletteRole, or TintSpec object.`)
+    return null
+  }
+  if (tint.role === undefined && tint.shade === undefined && tint.grade === undefined && tint.saturation === undefined) {
+    return null
+  }
 
   if (tint.role !== undefined && !isPaletteRole(tint.role)) {
     warnDevOnce(`tint:role:${String(tint.role)}`, `[sigrid] Invalid tint role "${String(tint.role)}"; expected one of ${PALETTE_ROLES.join(', ')}.`)
@@ -216,6 +233,12 @@ export function normalizeTint(tint: ComponentTint | null | undefined): Normalize
   if (tint.shade !== undefined && !isTintShade(tint.shade)) {
     warnDevOnce(`tint:shade:${String(tint.shade)}`, `[sigrid] Invalid tint shade "${String(tint.shade)}"; expected one of ${TINT_SHADES.join(', ')}.`)
     return null
+  }
+  if (tint.grade !== undefined && (typeof tint.grade !== 'number' || !Number.isFinite(tint.grade))) {
+    warnDevOnce(`tint:grade:${String(tint.grade)}`, `[sigrid] Invalid tint grade "${String(tint.grade)}"; expected a finite number in [-100, 100].`)
+  }
+  if (tint.saturation !== undefined && (typeof tint.saturation !== 'number' || !Number.isFinite(tint.saturation))) {
+    warnDevOnce(`tint:saturation:${String(tint.saturation)}`, `[sigrid] Invalid tint saturation "${String(tint.saturation)}"; expected a finite number in [0, 200].`)
   }
 
   const baseShade = tint.shade ? canonicalShade(tint.shade) : undefined
@@ -307,6 +330,7 @@ function buildSchemeVars(
   }
 
   const inkTint = Math.min(14, Math.round(7 * (saturation / 100)))
+  const softRole = role === 'surface' ? 'primary' : role
   if (lightPolarity) {
     return {
       [`paper-${end}`]: paper,
@@ -318,9 +342,21 @@ function buildSchemeVars(
       [`mute-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${MUTE_ON_LIGHT}, ${tintDarkVar} ${inkTint}%)` : MUTE_ON_LIGHT,
       [`line-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 11%)`,
       [`input-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 22%)`,
+      // `control-edge` on a toned surface: halfway to the ink holds 3:1 on its paper, raised and selected row (WCAG 1.4.11).
+      [`edge-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 50%)`,
       [`accent-${end}`]: 'var(--color-tint-accent-on-light)',
+      [`asoft-${end}`]: `color-mix(in oklab, ${WHITE_LABEL}, var(--color-tint-${softRole}-light) 42%)`,
       [`mark-${end}`]: 'var(--color-tint-mark-on-light)',
+      [`mark-fg-${end}`]: 'var(--color-tint-mark-on-light-fg)',
       [`on-accent-${end}`]: WHITE_LABEL,
+      [`dest-${end}`]: FIXED.light.destructive,
+      [`dest-soft-${end}`]: FIXED.light['destructive-soft'],
+      [`ok-${end}`]: STATUS.light.success,
+      [`ok-soft-${end}`]: STATUS.light['success-soft'],
+      [`warn-${end}`]: STATUS.light.warning,
+      [`warn-soft-${end}`]: STATUS.light['warning-soft'],
+      [`info-${end}`]: STATUS.light.info,
+      [`info-soft-${end}`]: STATUS.light['info-soft'],
     }
   }
   return {
@@ -333,9 +369,20 @@ function buildSchemeVars(
     [`mute-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${MUTE_ON_DARK}, ${tintLightVar} ${inkTint}%)` : MUTE_ON_DARK,
     [`line-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 12%)`,
     [`input-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 24%)`,
+    [`edge-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 50%)`,
     [`accent-${end}`]: 'var(--color-tint-accent-on-dark)',
+    [`asoft-${end}`]: `color-mix(in oklab, ${DARK_NEUTRAL_MID}, var(--color-tint-${softRole}-dark) 58%)`,
     [`mark-${end}`]: 'var(--color-tint-mark-on-dark)',
+    [`mark-fg-${end}`]: 'var(--color-tint-mark-on-dark-fg)',
     [`on-accent-${end}`]: DARK_LABEL,
+    [`dest-${end}`]: FIXED.dark.destructive,
+    [`dest-soft-${end}`]: FIXED.dark['destructive-soft'],
+    [`ok-${end}`]: STATUS.dark.success,
+    [`ok-soft-${end}`]: STATUS.dark['success-soft'],
+    [`warn-${end}`]: STATUS.dark.warning,
+    [`warn-soft-${end}`]: STATUS.dark['warning-soft'],
+    [`info-${end}`]: STATUS.dark.info,
+    [`info-soft-${end}`]: STATUS.dark['info-soft'],
   }
 }
 

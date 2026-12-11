@@ -52,6 +52,8 @@ const MenuStateContext = React.createContext<MenuContextValue | null>(null)
 type MenuHeaderIds = { title: string; lines: string | undefined }
 /** Given by `DropdownMenuContent` to a header inside it; `DropdownMenuSubContent` takes it away, a submenu is named by its row. */
 const MenuHeaderContext = React.createContext<((ids: MenuHeaderIds | null) => void) | null>(null)
+/** Propagates an explicit `tint` (such as `Menubar menuTint`) from a menu popup down to its submenus unless overridden. */
+const MenuTintContext = React.createContext<ComponentTint | undefined>(undefined)
 
 function placementOf(side: Side, align: Align): `${Side}` | `${Side}-start` | `${Side}-end` {
   return align === "center" ? side : `${side}-${align}`
@@ -318,7 +320,9 @@ function DropdownMenuContent({
             }
           }}
         >
-          <MenuHeaderContext.Provider value={setHeader}>{children}</MenuHeaderContext.Provider>
+          <MenuTintContext.Provider value={tint}>
+            <MenuHeaderContext.Provider value={setHeader}>{children}</MenuHeaderContext.Provider>
+          </MenuTintContext.Provider>
         </Menu.Content>
       </Menu.Positioner>
     </PresentOverlayPortal>
@@ -603,6 +607,8 @@ function DropdownMenuSubContent({
   ...props
 }: React.ComponentProps<"div"> & { sideOffset?: number | undefined; tint?: ComponentTint | undefined }) {
   const ctx = React.useContext(MenuStateContext)
+  const inheritedTint = React.useContext(MenuTintContext)
+  const effectiveTint = tint ?? inheritedTint
   const setConfig = ctx?.setConfig
   React.useLayoutEffect(() => {
     setConfig?.({ side: "right", align: "start", sideOffset })
@@ -615,7 +621,7 @@ function DropdownMenuSubContent({
           data-picker-surface=""
           className={cn(CARD, className)}
           {...props}
-          {...tintAttrs(tint, { region: "menu", style })}
+          {...tintAttrs(effectiveTint, { region: "menu", style })}
           onFocus={(event) => {
             if (rejectClosingFocus(event)) return
             props.onFocus?.(event)
@@ -623,7 +629,9 @@ function DropdownMenuSubContent({
         >
           {/* The submenu is in the menu's tree: without this, a header in it would name the menu it opened from, and
               clear that menu's own name when it closes. Here it is drawn and names nothing. */}
-          <MenuHeaderContext.Provider value={null}>{children}</MenuHeaderContext.Provider>
+          <MenuTintContext.Provider value={effectiveTint}>
+            <MenuHeaderContext.Provider value={null}>{children}</MenuHeaderContext.Provider>
+          </MenuTintContext.Provider>
         </Menu.Content>
       </Menu.Positioner>
     </PresentOverlayPortal>

@@ -331,6 +331,7 @@ export function App({ themePreset }: { themePreset?: ThemePresetId | null } = {}
               meta={`${meal.kcal} kcal`}
               done={eaten.includes(meal.id)}
               unread={meal === next}
+              unreadLabel="Next"
               onClick={eaten.includes(meal.id) ? undefined : () => log(meal)}
             />
           ))}

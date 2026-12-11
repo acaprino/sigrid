@@ -14,6 +14,7 @@ import type * as React from 'react'
 import { colorHue } from '../colors'
 import { HUE_NAMES, hueFill, hueScale, isHueName, type HueName } from '../hues'
 import { MARGIN, PRIMARY_TEXT_WCAG, contrast, fillStatesOf, fit, fromHex, labelReads, markStatesOf, solveFill, solveMark, toHex, toneChroma, type Oklch, type TonePreset } from '../theme-engine'
+import { warnDevOnce } from './dev-warn'
 import { isControlPaletteRole, type ControlPaletteRole } from './tint'
 
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
@@ -132,6 +133,9 @@ export function ownColorAttrs(color: string | null | undefined): OwnColorAttrs {
     writeGivenTone(style, base, '')
     writeGivenTone(style, calm, 'calm-')
     return { 'data-own-color': 'given', style: style as React.CSSProperties }
+  }
+  if (color !== '') {
+    warnDevOnce(`own-color:${color}`, `[sigrid] Invalid control color "${color}"; expected a palette/harmony role, hue name, COLORS entry, or #rrggbb.`)
   }
   return {}
 }

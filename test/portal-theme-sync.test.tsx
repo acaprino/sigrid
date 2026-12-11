@@ -8,6 +8,7 @@ import { BUNDLED_FONT_IDS, DEFAULT_FONT, FONTS } from '../src/theme-catalog'
 import { tokensFor } from '../src/theme-engine'
 import { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_STRETCH_VARIABLE, MONO_FONT_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, applyFont, applyHeadingFont, applyNumericFont, applyTheme, copyTheme, fontById, isFontId } from '../src/themes'
 import { DialogContent, DialogRoot, DialogTitle, DialogTrigger, Text } from '../src/primitives'
+import { TitleBar } from '../src/layout'
 import { root } from './helpers'
 
 function DeepNest({ depth, children }: { depth: number; children: React.ReactNode }): React.ReactElement {
@@ -58,6 +59,42 @@ test('deeply nested portaled overlays sync scoped inline theme and direction wit
   expect(portal!.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('108%')
 })
 
+test('portaled Dialog opened from inside a tinted TitleBar inherits the enclosing theme scope rather than local bar overrides', async () => {
+  function TintedTriggerDialog() {
+    const scope = React.useRef<HTMLDivElement>(null)
+    React.useLayoutEffect(() => {
+      if (scope.current) applyTheme(scope.current, { theme: BASE_THEME, scheme: 'light' })
+    }, [])
+    return (
+      <div ref={scope} aria-label="Light theme scope">
+        <TitleBar
+          tint="darker"
+          style={{ ['--color-paper' as string]: '#14191f', ['--color-overlay' as string]: '#14191f' }}
+        >
+          <DialogRoot>
+            <DialogTrigger>Settings</DialogTrigger>
+            <DialogContent>
+              <DialogTitle>App Settings</DialogTitle>
+            </DialogContent>
+          </DialogRoot>
+        </TitleBar>
+      </div>
+    )
+  }
+
+  render(<TintedTriggerDialog />)
+  const lightScope = screen.getByLabelText('Light theme scope')
+  const lightPaper = lightScope.style.getPropertyValue('--color-paper')
+  expect(lightPaper).not.toBe('#14191f')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+  const dialog = await screen.findByRole('dialog', { name: 'App Settings' })
+  const portal = dialog.closest<HTMLElement>('[data-sigrid-portal="overlay"]')
+  expect(portal).not.toBeNull()
+  expect(portal!.style.getPropertyValue('--color-paper')).toBe(lightPaper)
+  expect(portal!.style.getPropertyValue('--color-overlay')).not.toBe('#14191f')
+})
+
 test('bundled fonts exist on disk and applyThemePreset coordinates fonts, density, theme tokens and copyTheme', () => {
   const fontsCss = readFileSync(join(root, 'src', 'styles', 'fonts.css'), 'utf8')
   const urls = Array.from(fontsCss.matchAll(/url\(\.\/fonts\/([^)]+)\)/g), (m) => m[1]!)
@@ -98,7 +135,8 @@ test('bundled fonts exist on disk and applyThemePreset coordinates fonts, densit
   expect(customKinetic.radii).toEqual({ sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 })
   expect(themePresetById('kinetic').iconPack).toBe('phosphor')
   const kineticLight = tokensFor(customKinetic, 'light', themePresetTone('kinetic'))
-  expect(kineticLight.colors['primary']).toBe('#d14500')
+  // The curated fill #d14500 sits at 39°, in the error band: the engine turns it to the band's orange edge (51°).
+  expect(kineticLight.colors['primary']).toBe('#bd5900')
   expect(kineticLight.attributes['data-selection']).toBe('neutral')
 
   const source = document.createElement('div')

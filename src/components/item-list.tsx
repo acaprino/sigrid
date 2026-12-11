@@ -569,6 +569,11 @@ export type ItemRowProps = {
   /** Not read yet: a dot in the accent and a stronger title. Absent: the list has no such state and keeps no slot for it. */
   unread?: boolean | undefined
   /**
+   * What the dot of `unread` says to screen readers, before the title, when it means something else than «not read
+   * yet» (the next meal, what is due): «Next». Absent: the toolkit's word («Unread»).
+   */
+  unreadLabel?: string | undefined
+  /**
    * Only to read: the row is a plain list item, not a button or a link (what a dictation has caught, shown as it arrives).
    * No hover, no focus, never chosen: `href`, `onClick`, `disabled`, `control`, `current`, `swipe`, `drag` and `below` are not
    * used. Only `actions` stay, after the words: the row is not a control, what is done to the thing is.
@@ -844,7 +849,7 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   setTimeout(() => badge.remove(), 0)
 }
 
-function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
   const read = plain ? facts : facts?.filter((fact) => !fact.onClick)
@@ -862,7 +867,7 @@ function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading
           {unread ? (
             <>
               <span aria-hidden="true" className="size-2 rounded-full bg-spot-mark" />
-              <span className="sr-only">{words.list.unread}, </span>
+              <span className="sr-only">{unreadLabel ?? words.list.unread}, </span>
             </>
           ) : null}
         </span>

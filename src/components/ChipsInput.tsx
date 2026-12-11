@@ -15,8 +15,9 @@
 // labels that match and are not in the field yet are listed under it; the arrows move, Enter or a click adds the one
 // reached, Esc closes the list only. Any other text is still a label of its own (Enter, the comma, leaving the box).
 // No animation.
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { ComboboxPrimitive as Combobox, createListCollection } from './combobox'
+import { FieldErrorContext } from './form-field'
 import { TagsInput, useTagsInputContext, type TagsInputRootProps } from '@ark-ui/react/tags-input'
 import { Icon } from '../icons'
 import { Badge } from '../primitives/badge'
@@ -62,7 +63,10 @@ export type ChipsInputProps = {
   display?: ((value: string) => string) | undefined
   /**
    * True for a value that is not valid (an address without its domain): its chip has the destructive border and text,
-   * and screen readers hear so after its name. The field does not refuse it: the caller decides what to do with it.
+   * and screen readers hear so after its name; the chips that are not valid are also named in a line under the field
+   * («“luca@example” is not valid.», in the toolkit's words), announced: in the error box of a `FormField` around it
+   * (unless the caller gives that one an `error`), or in a line of its own. The field does not refuse the value: the
+   * caller decides what to do with it.
    */
   invalid?: ((value: string) => boolean) | undefined
   /**
@@ -230,7 +234,9 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
         const name = display?.(tag) ?? tag
         const wrong = invalid?.(tag) === true
         return (
-        <TagsInput.Item key={tag} index={index} value={tag} className="inline-flex">
+        // A chip is never wider than the field: a long one (an address beside a row's «Cc») shrinks and cuts its name,
+        // whole under the pointer and in the name of its remove button.
+        <TagsInput.Item key={tag} index={index} value={tag} className="inline-flex min-w-0 max-w-full">
           <TagsInput.ItemPreview asChild>
             <Badge
               variant="secondary"
@@ -242,15 +248,15 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
               // A value that is not valid: the destructive border and text on its soft fill, said in words too (below).
               className={cn(
                 TAG_PILL,
-                'h-7 gap-1.5 overflow-visible rounded-sm pe-1 text-xs pointer-coarse:min-h-9 data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:outline-offset-2 data-highlighted:outline-ring',
+                'h-7 min-w-0 max-w-full shrink gap-1.5 overflow-visible rounded-sm pe-1 text-xs pointer-coarse:min-h-9 data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:outline-offset-2 data-highlighted:outline-ring',
                 wrong ? 'border-destructive bg-destructive-soft text-destructive' : 'bg-ink/6 text-ink',
               )}
             >
               {dot ? <span aria-hidden="true" data-slot="chip-dot" className="size-2 shrink-0 rounded-full bg-(--tag-ink)" /> : null}
-              <TagsInput.ItemText>{name}</TagsInput.ItemText>
+              <TagsInput.ItemText data-slot="chip-text" title={name} className="min-w-0 truncate">{name}</TagsInput.ItemText>
               {wrong ? <span className="sr-only">, {words.invalid}</span> : null}
               <Tooltip label={removeName(name)}>
-                <TagsInput.ItemDeleteTrigger className={cn("relative flex size-5 items-center justify-center rounded-sm text-ink-mute after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 hover:bg-ink/9 hover:text-ink active:bg-ink/14 active:text-ink", FOCUS_RING)}>
+                <TagsInput.ItemDeleteTrigger className={cn("relative flex size-5 shrink-0 items-center justify-center rounded-sm text-ink-mute after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 hover:bg-ink/9 hover:text-ink active:bg-ink/14 active:text-ink", FOCUS_RING)}>
                   <Icon name="close" className="size-3.5" />
                 </TagsInput.ItemDeleteTrigger>
               </Tooltip>
@@ -270,17 +276,34 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
  * `FieldRow` the chips and the input sit at the row's end, as a picker's value does; in a `stack` or `fill` row they
  * are read from the start.
  */
-export function ChipsInput({ id: givenId, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, separators, dot, animated, variant, ...field }: ChipsInputProps) {
+export function ChipsInput({ id: givenId, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, separators, dot, animated, variant, ...given }: ChipsInputProps) {
   const generatedId = useId()
   const id = givenId ?? generatedId
   const ids = useMemo(() => ({ input: id }), [id])
-  const fieldInvalid = field['aria-invalid'] === true || field['aria-invalid'] === 'true'
+  const fieldInvalid = given['aria-invalid'] === true || given['aria-invalid'] === 'true'
   const words = useWords()
   const translations = useMemo(() => tagWords(words, display), [words, display])
   const separatorsKey = separators?.join('\n')
   // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the content, not on the array's identity
   const split = useMemo(() => separatorPattern(separators), [separatorsKey])
-  if (suggestions !== undefined) return <SuggestingChips id={id} value={value} onChange={onChange} placeholder={placeholder} suggestions={suggestions} onQuery={onQuery} suggestionsLabel={suggestionsLabel} display={display} invalid={invalid} field={field} fieldInvalid={fieldInvalid} dot={dot} animated={animated} variant={variant} split={split} />
+  // The chips that are not valid are named in words under the field, not by their colour alone: in the error box of
+  // the `FormField` around it, when there is one (the caller's own `error` goes first), or in a line of its own.
+  const report = useContext(FieldErrorContext)
+  const wrong = invalid ? value.filter((tag) => invalid(tag)).map((tag) => display?.(tag) ?? tag) : []
+  const note = wrong.length > 0 ? words.labels.invalidNamed(wrong) : null
+  useEffect(() => {
+    report?.(note)
+  }, [report, note])
+  useEffect(() => () => report?.(null), [report])
+  const noteId = `${id}-invalid`
+  const ownNote = report === null && note !== null ? note : null
+  const field: FieldState = ownNote ? { ...given, 'aria-describedby': [given['aria-describedby'], noteId].filter(Boolean).join(' ') } : given
+  const noteLine = ownNote ? (
+    <p id={noteId} data-slot="chips-invalid" role="alert" className="mt-1.5 rounded-md bg-destructive-soft px-3 py-2 text-sm text-destructive">
+      {ownNote}
+    </p>
+  ) : null
+  if (suggestions !== undefined) return <SuggestingChips id={id} value={value} onChange={onChange} placeholder={placeholder} suggestions={suggestions} onQuery={onQuery} suggestionsLabel={suggestionsLabel} display={display} invalid={invalid} field={field} fieldInvalid={fieldInvalid} dot={dot} animated={animated} variant={variant} split={split} note={noteLine} />
   return (
     <TagsInput.Root
       ids={ids}
@@ -298,6 +321,7 @@ export function ChipsInput({ id: givenId, value, onChange, placeholder, suggesti
       className="min-w-0"
     >
       <Box value={value} onChange={onChange} display={display} invalid={invalid} field={field} dot={dot} split={split} animated={animated} variant={variant} />
+      {noteLine}
     </TagsInput.Root>
   )
 }
@@ -305,7 +329,7 @@ export function ChipsInput({ id: givenId, value, onChange, placeholder, suggesti
 const POSITIONING = { placement: 'bottom-start', sameWidth: true, gutter: 4, overflowPadding: 8, strategy: 'fixed' } as const
 
 /** The labels field with a list of suggestions under it: the two Ark machines share the text box and what is typed. */
-function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, field, fieldInvalid, dot, split, animated, variant }: Omit<ChipsInputProps, keyof FieldState | 'id' | 'placeholder' | 'suggestions' | 'separators'> & { id: string; placeholder: string | undefined; suggestions: readonly string[]; field: FieldState; fieldInvalid: boolean; split: RegExp }) {
+function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, field, fieldInvalid, dot, split, animated, variant, note }: Omit<ChipsInputProps, keyof FieldState | 'id' | 'placeholder' | 'suggestions' | 'separators'> & { id: string; placeholder: string | undefined; suggestions: readonly string[]; field: FieldState; fieldInvalid: boolean; split: RegExp; note: ReactNode }) {
   // The list comes from the side of the field it is under, as a select's and a menu's do.
   const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, el.ownerDocument.getElementById(id)))
   const ids = useMemo(() => ({ input: id }), [id])
@@ -381,6 +405,7 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
         <Combobox.Control>
           <Box value={value} onChange={onChange} typed={typed} display={display} invalid={invalid} field={field} dot={dot} split={split} animated={animated} variant={variant} />
         </Combobox.Control>
+        {note}
       </TagsInput.Root>
       {/* The list exists whenever Ark has it open, hidden while nothing matches: Ark attaches its Esc and its
           outside-press handling when it opens. Not in a portal: it stays inside the sheet that holds the field. */}

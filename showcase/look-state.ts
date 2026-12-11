@@ -262,7 +262,10 @@ export function lookConfigSnippet(input: {
       overrides.push(`  // design-check-ignore-next-line color-value: brand seed colour`)
       overrides.push(`  color: '${input.color}',`)
     }
-    const baseHarmony = input.defaultHarmony ?? DEFAULT_COLOR_HARMONY
+    const baseHarmony =
+      (input.paletteOverride ? PRESET_META.get(input.paletteOverride)?.harmony : undefined) ??
+      input.defaultHarmony ??
+      DEFAULT_COLOR_HARMONY
     if (input.harmony !== baseHarmony) overrides.push(`  harmony: '${input.harmony}',`)
     if (input.spot === null) overrides.push(`  spot: null,`)
     else if (typeof input.spot === 'string') overrides.push(`  spot: '${input.spot}',`)
@@ -313,12 +316,19 @@ export function lookConfigSnippet(input: {
     : ''
   const needsPresetTone = standaloneToneLit?.startsWith("'") ?? false
 
-  if (input.palette && isPalettePresetId(input.palette) && input.harmony === (PRESET_META.get(input.palette)?.harmony ?? DEFAULT_COLOR_HARMONY) && input.spot === undefined) {
+  if (input.palette && isPalettePresetId(input.palette)) {
+    const presetHarmony = PRESET_META.get(input.palette)?.harmony ?? DEFAULT_COLOR_HARMONY
+    const palOverrides: string[] = []
+    if (input.harmony !== presetHarmony) palOverrides.push(`harmony: '${input.harmony}'`)
+    if (input.spot === null) palOverrides.push(`spot: null`)
+    else if (typeof input.spot === 'string') palOverrides.push(`spot: '${input.spot}'`)
+    if (input.glass === false) palOverrides.push(`material: 'solid'`)
+    const overrideArg = palOverrides.length > 0 ? `, { ${palOverrides.join(', ')} }` : ''
     return [
       `import { ${needsPresetTone ? 'paletteDef, presetTone' : 'paletteDef'} } from '@acaprino/sigrid'`,
       `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
       ``,
-      `export const PALETTE = paletteDef('${input.palette}'${input.glass === false ? `, { material: 'solid' }` : ''})`,
+      `export const PALETTE = paletteDef('${input.palette}'${overrideArg})`,
       `applyKeptScheme({ theme: PALETTE${standaloneToneProp}, storageKey: 'app.scheme' })`,
     ].join('\n')
   }

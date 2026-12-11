@@ -249,7 +249,7 @@ if (existsSync(distEntry)) {
     const bundled = await build({
       stdin: {
         contents: [
-          "export { DEFAULT_COLOR_HARMONY, colorPalette, isColorHarmony, isPalettePresetId, palettePresetById } from './src/color-palette'",
+          "export { DEFAULT_COLOR_HARMONY, colorPalette, isColorHarmony, isPalettePresetId, paletteDef, palettePresetById } from './src/color-palette'",
           "export { isThemePresetId, themePresetById, themeSpec } from './src/theme-presets'",
           "export { isSidebarKind } from './src/theme-catalog'",
           "export { contrast, tokensFor } from './src/theme-engine'",
@@ -293,6 +293,7 @@ const SCHEME_SWITCH_RE = /<(?:Switch|Button|ToggleGroup)[^>]{0,220}(?:dark\s*mod
 const DISCARD_MODAL_RE = /\bwindow\.confirm\s*\(|(?:discard\s+(?:unsaved\s+)?changes|unsaved\s+changes\s+will\s+be\s+lost)/gi
 const SHAME_RED_RE = /<(?:Badge|Note|Text|Button)[^>]{0,180}(?:tone=["']danger["']|variant=["']destructive["'])[^>]{0,180}>[^<]{0,60}\b(?:overdue|late|missed|behind|backlog)\b/gi
 const COLOR_PALETTE_HEAD_RE = /\bcolorPalette\s*\(\s*\{/g
+const PALETTE_DEF_HEAD_RE = /\bpaletteDef\s*\(\s*['"]([^'"]+)['"]\s*(?:,\s*(\{))?/g
 const EXTEND_THEME_HEAD_RE = /\bextendTheme\s*\(\s*(?:['"]([^'"]+)['"]|([A-Za-z_$][A-Za-z0-9_$]*))\s*,\s*\{/g
 const DEFINE_THEME_HEAD_RE = /\bdefineTheme\s*\(\s*\{/g
 const MAX_OBJECT_SCAN = 8000
@@ -376,12 +377,12 @@ for (const rel of files) {
     // Verify `colorPalette(...)`, `extendTheme(...)` and `defineTheme(...)` seeds with Sigrid's live OKLCH engine in Light & Dark
     const seedSeverity = severityOf('theme-seed-contrast', 'error')
     if (seedSeverity !== 'off') {
-      const checkSeedBlock = (kind, body, index, baseId = null) => {
+      const checkSeedBlock = (kind, body, index, baseId = null, explicitPaletteId = null) => {
         const colorMatch = /\bcolor\s*:\s*['"]([^'"]+)['"]/.exec(body)
-        const paletteMatch = baseId !== null && !colorMatch ? /\bpalette\s*:\s*['"]([^'"]+)['"]/.exec(body) : null
-        if (!colorMatch && !paletteMatch) return
+        const paletteMatch = baseId !== null ? /\bpalette\s*:\s*['"]([^'"]+)['"]/.exec(body) : null
         const seed = colorMatch?.[1] ?? null
-        const paletteId = paletteMatch?.[1] ?? null
+        const paletteId = explicitPaletteId ?? paletteMatch?.[1] ?? null
+        if (seed === null && paletteId === null) return
         const { line, column } = positionOf(starts, index)
         if (seed !== null && !/^#[0-9a-fA-F]{6}$/.test(seed)) {
           addFinding(
@@ -473,6 +474,15 @@ for (const rel of files) {
             ...(sidebar && sigridEngine.isSidebarKind(sidebar) ? { sidebar } : {}),
             ...(spot !== undefined ? { spot } : {}),
           })
+        } else if (paletteId !== null && typeof sigridEngine.paletteDef === 'function') {
+          def = sigridEngine.paletteDef(paletteId, {
+            id: 'audit',
+            label: 'Audit',
+            ...(seed !== null ? { color: seed } : {}),
+            ...(harmony ? { harmony } : {}),
+            ...(sidebar && sigridEngine.isSidebarKind(sidebar) ? { sidebar } : {}),
+            ...(spot !== undefined ? { spot } : {}),
+          })
         } else {
           def = sigridEngine.colorPalette({
             id: 'audit',
@@ -547,6 +557,12 @@ for (const rel of files) {
       while ((m = DEFINE_THEME_HEAD_RE.exec(masked)) !== null) {
         const body = readBalancedObject(masked, m.index + m[0].length - 1)
         if (body !== null) checkSeedBlock('defineTheme', body, m.index)
+      }
+
+      PALETTE_DEF_HEAD_RE.lastIndex = 0
+      while ((m = PALETTE_DEF_HEAD_RE.exec(masked)) !== null) {
+        const body = m[2] === '{' ? readBalancedObject(masked, m.index + m[0].length - 1) : ''
+        if (body !== null) checkSeedBlock('paletteDef', body, m.index, null, m[1])
       }
     }
 
