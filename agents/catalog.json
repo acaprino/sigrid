@@ -1652,7 +1652,7 @@
       {
        "name": "focusCurrent",
        "call": "(region?: Element | null) => boolean",
-       "doc": "Puts the focus on the row `region` holds as current (a `Tree`, a `DataTable`, a list of rows): the one Tab reaches, else the chosen one. Returns whether there was one. `region` is the element of the list, or one around it; absent, the frame's content, where the list of a view is."
+       "doc": "Puts the focus on the row `region` holds as current (a `Tree`, a `DataTable`, an `ItemList`, a list of rows): the one Tab reaches, else the chosen one; in an `ItemList`, whose rows are all reached by Tab, the chosen row, else the first. Call it once the list is drawn again (after a row left it, the frame after). Returns whether there was one. `region` is the element of the list, or one around it; absent, the frame's content, where the list of a view is."
       },
       {
        "name": "focusInvalid",
@@ -5010,7 +5010,7 @@
         },
         {
          "name": "toolbar",
-         "type": "{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; readonly more: string; }",
+         "type": "{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; readonly more: string; readonly moreViews: string; }",
          "required": true
         },
         {
@@ -5371,7 +5371,7 @@
         },
         {
          "name": "toolbar",
-         "type": "Partial<{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; readonly more: string; }>"
+         "type": "Partial<{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; readonly more: string; readonly moreViews: string; }>"
         },
         {
          "name": "nav",
@@ -6546,7 +6546,7 @@
         {
          "name": "ref",
          "type": "React.Ref<HTMLHeadingElement>",
-         "doc": "The element, for a page that puts the focus on its title when it opens (give it `tabIndex={-1}`)."
+         "doc": "The element, for a page that puts the focus on its title when it opens (give it `tabIndex={-1}`: it then takes the focus without a ring, `FOCUS_TARGET`)."
         }
        ],
        "passesOn": true
@@ -6691,7 +6691,12 @@
         {
          "name": "grow",
          "type": "boolean",
-         "doc": "It takes the room the other parts leave: the width in a `Cluster`, the height in a `Column fill`. `Spacer` leaves that room empty; this fills it with a part. With two in one row they share it evenly."
+         "doc": "It takes the room the other parts leave: the width in a `Cluster`, the height in a `Column fill`. `Spacer` leaves that room empty; this fills it with a part. With two in one row they share it evenly. In a `Cluster` that wraps it keeps at least `min` beside the others, and goes to a line of its own when the row has less left."
+        },
+        {
+         "name": "min",
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "With `grow`, in a `Cluster` that wraps: the width it asks for before the row breaks, `sm` 12rem (the default), `md` 17rem, `lg` 24rem (the narrowest columns of a `Grid`). A row that keeps to one line, a pile and a grid ignore it."
         },
         {
          "name": "span",
@@ -13449,7 +13454,7 @@
     },
     {
      "file": "src/components/steps.tsx",
-     "about": "The steps of a task as a path (a signup, an import, a lesson, a pipeline): numbered dots joined by a line. It shows\nwhat is done, where the user is and what is left, and the next step by its name: people finish when they know what\nremains. Two facts are kept apart: what became of a step (`status`: done, running, to do, skipped, failed; without\nit, what comes before `current` is done) and which step is on the screen (`current`). The accent is progress (R2):\na step done is a check on the accent tint, a running one a clock on it, the step on the screen is the one solid dot\n(with its number, or the mark of its status: a done step looked at keeps its check), the steps to come and the\nskipped ones (a dash) are a quiet fill, and the line is the accent after each step done. Round, as a dot may be (R7).\nNothing moves: the toolkit has no loop to reuse (a progress that does not know how far it is stands still too), so a\nrunning step is told by its mark and its word («in progress», shown at the end of its row in a column).\nWith `onStepSelect` a step that is done, running, skipped or failed is a button that goes to it; one to come only when\nthe app gave it a `status` itself; a `disabled` one never, and it shows why (`reason`). In a column the whole row is\nthe target and takes the focus ring.\nFor screen readers it is an ordered list; the step on the screen has `aria-current=\"step\"`, and each step says what\nbecame of it (`words.steps`, in any language).\nA step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.\nA row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state (a failure\nas its 16px glyph, never a red dot alone), the step on the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row\nnever sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,\na thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).\nA step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from\nhere», so a long task is not started over for its one part that went wrong.\nWith motion on, what a step gains (its bar, its content, the button of a failure) arrives as a note does: it fades in\nand comes down 4px, once (theme.css).",
+     "about": "The steps of a task as a path (a signup, an import, a lesson, a pipeline): numbered dots joined by a line. It shows\nwhat is done, where the user is and what is left, and the next step by its name: people finish when they know what\nremains. Two facts are kept apart: what became of a step (`status`: done, running, to do, skipped, failed; without\nit, what comes before `current` is done) and which step is on the screen (`current`). The accent is progress (R2):\na step done is a check on the accent tint, a running one a clock on it, the step on the screen is the one solid dot\n(with its number, or the mark of its status: a done step looked at keeps its check), the steps to come and the\nskipped ones (a dash) are a quiet fill, and the line is the accent after each step done. Round, as a dot may be (R7).\nNothing moves: the toolkit has no loop to reuse (a progress that does not know how far it is stands still too), so a\nrunning step is told by its mark and its word («in progress», shown at the end of its row in a column).\nWith `onStepSelect` a step that is done, running, skipped or failed is a button that goes to it; one to come only when\nthe app gave it a `status` itself; a `disabled` one never, and it shows why (`reason`). In a column the whole row is\nthe target and takes the focus ring.\nFor screen readers it is an ordered list; the step on the screen has `aria-current=\"step\"`, and each step says what\nbecame of it (`words.steps`, in any language).\nA step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.\nA row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state (a step done\nfilled, a running one a ring, so the two differ by their shape and not by colour alone; a failure as its 16px glyph,\nnever a red dot alone), the step on the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row\nnever sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,\na thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).\nA step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from\nhere», so a long task is not started over for its one part that went wrong.\nWith motion on, what a step gains (its bar, its content, the button of a failure) arrives as a note does: it fades in\nand comes down 4px, once (theme.css).",
      "components": [
       {
        "name": "Steps",
@@ -15119,6 +15124,11 @@
          "doc": "What the page shown offers, at the end of the head (a button or two, never the way back)."
         },
         {
+         "name": "headingLevel",
+         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "doc": "The level of the title's heading: 1 (the default) where the stack is the screen, 2 or deeper where it is drawn inside a page that already has its own first heading, so the page keeps one `h1`."
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -16435,8 +16445,8 @@
         },
         {
          "name": "countLabel",
-         "type": "string",
-         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
+         "type": "string | ((value: number | string) => string)",
+         "doc": "What `count` counts, read after the number by screen readers: a word that holds for every number (`\"unread\"`), or a function of the value that gives the right form for it (`(n) => (n === 1 ? \"item\" : \"items\")`), as `Count`'s `label`."
         },
         {
          "name": "description",
@@ -16554,8 +16564,8 @@
         },
         {
          "name": "countLabel",
-         "type": "string",
-         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
+         "type": "string | ((value: number | string) => string)",
+         "doc": "What `count` counts, read after the number by screen readers: a word that holds for every number (`\"unread\"`), or a function of the value that gives the right form for it (`(n) => (n === 1 ? \"item\" : \"items\")`), as `Count`'s `label`."
         },
         {
          "name": "description",
@@ -16711,7 +16721,7 @@
     },
     {
      "file": "src/layout/toolbar.tsx",
-     "about": "The toolbar: one row of actions that is a single Tab stop. Native WAI-ARIA roving tabindex carries the behaviour\n(the arrows move among the items, Home and End reach the ends, a disabled item stays reachable); the form is the toolkit's\n`Button` recipe at the dense height, so an item is the same control as everywhere else.\n- `ToolbarButton` is an action. With no children it is an icon alone: its `label` is its accessible name and the\n  hint under the pointer (with the `shortcut` after it, as plain text: R5). With children it is an icon and a word.\n  `pressed` makes it a switch (a filter that is on, a panel that is open): the selection tint, never the accent fill.\n  One item of a toolbar may be `variant=\"default\"`, the one solid action of the screen (R3); the rest stay quiet.\n- `ToolbarSearch` is a search box that takes no room until it is asked for: a magnifier that opens into the\n  toolkit's `SearchField` on a press (or when the app opens it from its own key), and closes again with Esc, or when\n  it is left empty. While it holds text it stays open, so what filters the page is always in sight.\n- `ToolbarBrand` is the app at the start of the bar, as in Imago's apps: a small square in the accent holding the\n  initial of the product's name, and the name beside it, or the name alone (`mark={false}`). With `page` the place\n  follows the name after a chevron («Daodan › Settings»). No drawn logo: the hue and the name tell the apps apart.\n- `ToolbarTabs` are the views of the app as words in the bar, after the brand, as in Xiox («Cleanup · Registry ·\n  Developers · Settings»): the view the user is in has the stronger text and a short bar in the accent under it. The\n  same tabs can sit in a toolbar of their own directly under the title bar (`AppShell`'s `tabs`), in a bar at the\n  foot of the window (`bottomBar`, with `edge=\"top\"` and, on a narrow window, `layout=\"stacked\"`: the icon over the\n  word), or small in the status bar (`size=\"sm\"` in the `footer`).\n- A button with a word shows its `shortcut` after the word, as plain text («Commands Ctrl K»): the way into the\n  command palette.\n- `ToolbarPager` is where the open item stands among the others («2 of 6») with the buttons to the one before and\n  the one after: a reader of messages, of results, of documents. At the ends the button that leads nowhere is\n  disabled (still in the arrows' path).\n- `ToolbarSeparator`, `ToolbarGroup`, `ToolbarTitle` and `ToolbarSpacer` lay the row out. Inside a `TitleBar` the\n  root, the title and the spacers also carry the bar's drag attributes, so the empty parts of the bar move the window.\nShort of room the bar gives way in fixed steps, measured on the toolbar itself and not on the screen (a container\nquery, as Imago's frame does: a window half-snapped is narrow on a wide screen). Under 448px a button with an icon\nand a word keeps the icon alone, and the search shown as a field is its magnifier; under 256px the title goes.\nWider than that, the bar also measures its tools: when they do not fit in its width (long words, a language with\nlonger ones, many tools) the words give way the same way, and come back when the bar is again as wide as they\nneed; so do the app's name in a `ToolbarBrand` and the words of the views in `ToolbarTabs` that have an icon (a strip\nof views counts as wide as its views, not as the box it scrolls in). With `wrap`, a bar whose icons alone still do\nnot fit goes on to a second row instead of being cut; without it, the buttons that still do not fit fold, from the\nend and the one solid action last, into a menu at the end of the bar («More actions»), and come back when there is\nroom; so do the views of `ToolbarTabs` other than the current one, which are never cut at the bar's edge. What the\nuser needs to act (the buttons) and the places of the app never go out of reach. In a `TitleBar` with the window's buttons the\nbar is clipped at its end, so nothing of it ever lies over those buttons.\nThe tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that\na view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that\nopens, the place in the brand) sits next to a `ToolbarSpacer`, so it takes the spacer's room and not a tool's place.\nTwo sizes, chosen with a parameter: `md`, and `sm` for the dense bars of a classic desktop program (28px items, a\n20px mark). A toolbar in a compact `TitleBar` is `sm` by itself. Text buttons that open a `DropdownMenu` («File»,\n«Edit», «View») make the menu bar of such a program out of the same parts.\nIcons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.",
+     "about": "The toolbar: one row of actions that is a single Tab stop. Native WAI-ARIA roving tabindex carries the behaviour\n(the arrows move among the items, Home and End reach the ends, a disabled item stays reachable); the form is the toolkit's\n`Button` recipe at the dense height, so an item is the same control as everywhere else.\n- `ToolbarButton` is an action. With no children it is an icon alone: its `label` is its accessible name and the\n  hint under the pointer (with the `shortcut` after it, as plain text: R5). With children it is an icon and a word.\n  `pressed` makes it a switch (a filter that is on, a panel that is open): the selection tint, never the accent fill.\n  One item of a toolbar may be `variant=\"default\"`, the one solid action of the screen (R3); the rest stay quiet.\n- `ToolbarSearch` is a search box that takes no room until it is asked for: a magnifier that opens into the\n  toolkit's `SearchField` on a press (or when the app opens it from its own key), and closes again with Esc, or when\n  it is left empty. While it holds text it stays open, so what filters the page is always in sight.\n- `ToolbarBrand` is the app at the start of the bar, as in Imago's apps: a small square in the accent holding the\n  initial of the product's name, and the name beside it, or the name alone (`mark={false}`). With `page` the place\n  follows the name after a chevron («Daodan › Settings»). No drawn logo: the hue and the name tell the apps apart.\n- `ToolbarTabs` are the views of the app as words in the bar, after the brand, as in Xiox («Cleanup · Registry ·\n  Developers · Settings»): the view the user is in has the stronger text and a short bar in the accent under it. The\n  same tabs can sit in a toolbar of their own directly under the title bar (`AppShell`'s `tabs`), in a bar at the\n  foot of the window (`bottomBar`, with `edge=\"top\"` and, on a narrow window, `layout=\"stacked\"`: the icon over the\n  word), or small in the status bar (`size=\"sm\"` in the `footer`).\n- A button with a word shows its `shortcut` after the word, as plain text («Commands Ctrl K»): the way into the\n  command palette.\n- `ToolbarPager` is where the open item stands among the others («2 of 6») with the buttons to the one before and\n  the one after: a reader of messages, of results, of documents. At the ends the button that leads nowhere is\n  disabled (still in the arrows' path).\n- `ToolbarSeparator`, `ToolbarGroup`, `ToolbarTitle` and `ToolbarSpacer` lay the row out. Inside a `TitleBar` the\n  root, the title and the spacers also carry the bar's drag attributes, so the empty parts of the bar move the window.\nShort of room the bar gives way in fixed steps, measured on the toolbar itself and not on the screen (a container\nquery, as Imago's frame does: a window half-snapped is narrow on a wide screen). Under 448px a button with an icon\nand a word keeps the icon alone, and the search shown as a field is its magnifier; under 256px the title goes.\nWider than that, the bar also measures its tools: when they do not fit in its width (long words, a language with\nlonger ones, many tools) the words give way the same way, and come back when the bar is again as wide as they\nneed; so do the app's name in a `ToolbarBrand` and the words of the views in `ToolbarTabs` that have an icon (a strip\nof views counts as wide as its views, not as the box it scrolls in). With `wrap`, a bar whose icons alone still do\nnot fit goes on to a second row instead of being cut; without it, the buttons that still do not fit fold, from the\nend and the one solid action last, into a menu at the end of the bar («More actions»), and come back when there is\nroom; so do the views of `ToolbarTabs` other than the current one, which are never cut at the bar's edge (a menu\nthat holds only views is «More views»). What the\nuser needs to act (the buttons) and the places of the app never go out of reach. In a `TitleBar` with the window's buttons the\nbar is clipped at its end, so nothing of it ever lies over those buttons.\nThe tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that\na view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that\nopens, the place in the brand) sits next to a `ToolbarSpacer`, so it takes the spacer's room and not a tool's place.\nTwo sizes, chosen with a parameter: `md`, and `sm` for the dense bars of a classic desktop program (28px items, a\n20px mark). A toolbar in a compact `TitleBar` is `sm` by itself. Text buttons that open a `DropdownMenu` («File»,\n«Edit», «View») make the menu bar of such a program out of the same parts.\nIcons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.",
      "components": [
       {
        "name": "Toolbar",
@@ -18793,7 +18803,7 @@
     },
     {
      "file": "src/assemblies/command-palette-model.ts",
-     "about": "Pure command palette matching, flattening, grouping and section-building helpers (zero React).\nFuzzy subsequence scoring with word-start and camelCase priority adapted from Kokonut UI's Action Search Bar\n(NV-05, MIT) and extended with multi-word cross-field matching across labels, ancestor paths and keywords.",
+     "about": "Pure command palette matching, flattening, grouping and section-building helpers (zero React).\nFuzzy subsequence scoring with word-start and camelCase priority adapted from Kokonut UI's Action Search Bar\n(NV-05, MIT) and extended with multi-word cross-field matching across labels, ancestor paths and keywords.\nA query matches a text as one contiguous run (an exact name first, then a prefix, then a word start, then anywhere),\nor as runs that each begin at a word start: initials («gc» for GraphCanvas, «nd» for New document, «setrow» for\nSettingRow). Only the first word it enters may be shortened, letters skipped inside it («btn» for Button, «cmdpal» for\nCommandPalette). Never letters picked out of the middle of words, which in a long list of commands match almost\neverything.",
      "functions": [
       {
        "name": "filterCommands",
@@ -18803,7 +18813,7 @@
       {
        "name": "fuzzyMatch",
        "call": "(text: string, query: string) => FuzzyMatch | null",
-       "doc": "Fuzzy match against `text`. Returns the matched character indices and a score favouring contiguous runs, word starts (including camelCase boundaries) and early matches; `null` when `query` does not match."
+       "doc": "Fuzzy match against `text`. Returns the matched character indices and a score favouring an exact text, a prefix, contiguous runs, word starts (including camelCase boundaries) and early matches; `null` when `query` does not match, as one run or as runs that each begin at a word start."
       }
      ],
      "types": [
@@ -21822,6 +21832,11 @@
          "doc": "`false`: no toolbar of its own (Today, the arrows, the title of the period, the views), and in Day view no head of the day's column. For a screen whose own head already says the date and moves it: a `PageHead` with a `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`."
         },
         {
+         "name": "headingLevel",
+         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "doc": "The level of the title of the period in its toolbar («March 2026»), in the page's outline. Default 2: the schedule sits under the page's title; 3 or lower where it is a section of a page, 1 where it is the page itself."
+        },
+        {
          "name": "weekStart",
          "type": "WeekDay",
          "doc": "First day of the week, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say."
@@ -22211,7 +22226,7 @@
     },
     {
      "file": "src/assemblies/ThemeGallery.tsx",
-     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 352px of its own width (a container query: it fits a narrow settings panel).",
+     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 352px of its own width (a container query: it fits a narrow settings panel). A name is always whole: in a\nnarrow tile it goes on to a second line, and the heads of a row grow together so their sketches stay level.",
      "components": [
       {
        "name": "ThemeGallery",
@@ -23337,7 +23352,7 @@
     },
     {
      "file": "src/assemblies/wizard.tsx",
-     "about": "A path of steps taken one at a time: a form too long for one screen, a setup, a signup. One question on the\nscreen, the path above it (`Steps`: where one is, what is done, what is left), and two persistent buttons at its foot\n(R14): «Back» at the start, off on the first step, and the one solid button at the end, «Continue»\nuntil the last step and then the app's own word («Create the account»).\nThe app holds where the person is (`current`) and what they answered; the wizard draws the step and asks to move.\nA step that is not answered yet keeps the person there: its button is off (`canContinue: false`), and the app says\nwhat is missing in the step itself. A step already done is a button of the path: going back never loses an answer,\nsince the answers are the app's. Enter in a field of the step goes on, as in any form.\nWhen the step changes, its title takes the focus. With motion on, the step enters from its side of the path\nand the body eases to its new height. When the host bounds the wizard, the body scrolls above fixed actions.",
+     "about": "A path of steps taken one at a time: a form too long for one screen, a setup, a signup. One question on the\nscreen, the path above it (`Steps`: where one is, what is done, what is left), and two persistent buttons at its foot\n(R14): «Back» at the start, its place kept but unseen on the first step, where there is nowhere to go back to, and\nthe one solid button at the end, «Continue» until the last step and then the app's own word («Create the account»).\nThe app holds where the person is (`current`) and what they answered; the wizard draws the step and asks to move.\nA step that is not answered yet keeps the person there: its button is off (`canContinue: false`), and the app says\nwhat is missing in the step itself, or in a quiet line beside the button (`blockedReason`). A step already done is a button of the path: going back never loses an answer,\nsince the answers are the app's. Enter in a field of the step goes on, as in any form.\nWhen the step changes, its title takes the focus. With motion on, the step enters from its side of the path\nand the body eases to its new height. When the host bounds the wizard, the body scrolls above fixed actions.",
      "components": [
       {
        "name": "Wizard",
@@ -23433,7 +23448,7 @@
         {
          "name": "blockedReason",
          "type": "string",
-         "doc": "Why the step cannot continue yet: shown quietly beside the disabled button when `canContinue` is `false`."
+         "doc": "Why the step cannot continue yet («Write a name to go on»), when `canContinue` is `false`: a quiet line beside the button that goes on, which stays reachable and says it as its description."
         }
        ]
       }
@@ -25898,8 +25913,8 @@
         },
         {
          "name": "countLabel",
-         "type": "string",
-         "doc": "What the count counts, for screen readers."
+         "type": "string | ((value: number | string) => string)",
+         "doc": "What the count counts, read after the number by screen readers: a word that holds for every number, or a function of the value that gives the right form for it (`(n) => (n === 1 ? 'line' : 'lines')`), as `Count`'s `label`."
         },
         {
          "name": "icon",
