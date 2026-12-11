@@ -104,7 +104,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   // The sheet gives focus back by itself to whoever had it before it opened.
   if (drawer) return (
     <Sheet open={open} onOpenChange={(next) => onOpenChange(next)}>
-      <SheetContent side="right" cover animated={animated} className={cn('gap-5 overflow-hidden p-6 @[40rem]/sheet:max-w-xl', SHEET_TOASTS_ROOM)} onCloseAutoFocus={restoreFocus(onCloseAutoFocus, restoreFocusTo)}>
+      <SheetContent side="right" cover animated={animated} data-padded="" className={cn('gap-5 overflow-hidden p-6 @[40rem]/sheet:max-w-xl', SHEET_TOASTS_ROOM)} onCloseAutoFocus={restoreFocus(onCloseAutoFocus, restoreFocusTo)}>
         {/* The title's line holds the sheet's close button at its end (`SheetBar`): both centred on one line, the cross on
             the content's end line. */}
         <SheetHeader className="shrink-0 p-0">

@@ -487,10 +487,13 @@ type SheetBodyProps = React.ComponentProps<"div"> & { className?: string | undef
  * a form longer than the window. It takes the room they leave. Where the content goes on above or below what is seen,
  * a hairline marks that edge, as the centred `Dialog` does under its title and over its buttons: the content is seen to
  * pass under the head and the foot, and is never cut off in the open. The hairlines are as wide as the content, so they
- * line up with the rows' own. It scrolls up and down only, and it keeps 16px of room on each side, past the content,
- * inside the sheet's own padding (put it in a sheet padded at least that much, as `Dialog`'s drawer is): what stands on
- * a row's line there (a button with `edge`, its press fill, its focus ring drawn outside it, 2px at an offset of 2px,
- * its 44px touch area) is drawn whole and is not a sideways scroll. Above and below it keeps the room of that ring.
+ * line up with the rows' own. It scrolls up and down only, and it keeps 16px of room on each side of the content, so
+ * that what stands on a row's line there (a button with `edge`, its press fill, its focus ring drawn outside it, 2px at
+ * an offset of 2px, its 44px touch area) is drawn whole and is not a sideways scroll. In a plain `SheetContent`, which
+ * has no padding of its own, that room is the content's margin: the content starts on the line of the `SheetHeader`'s
+ * title. In a sheet that is padded itself by at least that much and says so with `data-padded` (as `Dialog`'s drawer
+ * does), the room is taken inside the sheet's padding and the content keeps the sheet's own line. Above and below it
+ * keeps the room of that ring.
  * Its `ref` and its props are the scrolling element's: to bring a section into view, scroll it, not the sheet.
  */
 function SheetBody({ className, ref, ...props }: SheetBodyProps) {
@@ -501,7 +504,8 @@ function SheetBody({ className, ref, ...props }: SheetBodyProps) {
       data-slot="sheet-scroll-frame"
       className={cn(
         // The frame does not scroll: its hairlines stay on its edges, over the content that passes under them.
-        "relative -mx-4 -my-1 flex min-h-0 flex-1 flex-col",
+        // Only a sheet that is padded has room to give: in a plain one the pull would set the content on the sheet's edges.
+        "relative -my-1 flex min-h-0 flex-1 flex-col [:where([data-slot=sheet-content][data-padded])_&]:-mx-4",
         "before:pointer-events-none before:absolute before:inset-x-4 before:top-0 before:z-10 before:h-px before:bg-line motion-safe:before:transition-opacity",
         "after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:z-10 after:h-px after:bg-line motion-safe:after:transition-opacity",
         edges.above ? "before:opacity-100" : "before:opacity-0",
