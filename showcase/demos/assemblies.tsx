@@ -449,75 +449,73 @@ export function CardCarousels({ animated }: { animated: boolean }) {
 
 
 const REVENUE = [
-  { month: 'Gen', recorded: 8200, planned: 9800 },
+  { month: 'Jan', recorded: 8200, planned: 9800 },
   { month: 'Feb', recorded: 10840, planned: 11000 },
   { month: 'Mar', recorded: 10150, planned: 11800 },
   { month: 'Apr', recorded: 13420, planned: 12500 },
-  { month: 'Mag', recorded: 13870, planned: 13200 },
-  { month: 'Giu', recorded: 16000, planned: 14600 },
+  { month: 'May', recorded: 13870, planned: 13200 },
+  { month: 'Jun', recorded: 16000, planned: 14600 },
 ]
 const BOOKINGS = [
-  { month: 'Gen', revenue: 8200, costs: 5100, occupancy: 41 },
+  { month: 'Jan', revenue: 8200, costs: 5100, occupancy: 41 },
   { month: 'Feb', revenue: 10840, costs: 5600, occupancy: 52 },
   { month: 'Mar', revenue: 10150, costs: 5900, occupancy: 49 },
   { month: 'Apr', revenue: 13420, costs: 6400, occupancy: 66 },
-  { month: 'Mag', revenue: 13870, costs: 6800, occupancy: 71 },
-  { month: 'Giu', revenue: 16000, costs: 7300, occupancy: 84 },
+  { month: 'May', revenue: 13870, costs: 6800, occupancy: 71 },
+  { month: 'Jun', revenue: 16000, costs: 7300, occupancy: 84 },
 ]
 const PERCENT = (value: number) => `${value}%`
 const CHANNELS = [
-  { name: 'Vendite dirette', value: 8400 },
-  { name: 'Abbonamenti', value: 5200 },
-  { name: 'Partner', value: 2400 },
+  { name: 'Direct sales', value: 8400 },
+  { name: 'Subscriptions', value: 5200 },
+  { name: 'Partners', value: 2400 },
 ]
-const COMPLETION = [{ name: 'Vendite', value: 80 }, { name: 'Assistenza', value: 58 }]
-const EURO = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format
-const EURO_PRECISE = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format
+const COMPLETION = [{ name: 'Sales', value: 80 }, { name: 'Support', value: 58 }]
+const EURO = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format
+const EURO_PRECISE = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' }).format
 
 export function StatisticalCharts() {
   return (
     <Section id="statistical-charts" title="Statistical charts" note="Compare series, mark a target and show how the total breaks down.">
-      <WordsProvider locale="it-IT">
-        <div className="grid w-full min-w-0 gap-4 min-[920px]:grid-cols-2">
-          <div className="min-w-0 p-4 min-[920px]:col-span-2">
-            <Column gap="md">
-              <Heading size="section">Ricavi mensili</Heading>
-              <LineChart aria-label="Ricavi mensili" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
-                series={[{ key: 'recorded', label: 'Ricavi effettivi' }, { key: 'planned', label: 'Previsione', dashed: true }]}
-                referenceLines={[{ value: 16000, label: 'Obiettivo del semestre' }]} />
-            </Column>
-          </div>
-          <div className="min-w-0 p-4 min-[920px]:col-span-2">
-            <Column gap="md">
-              <Heading size="section">Ricavi, costi e occupazione</Heading>
-              <ComboChart aria-label="Ricavi, costi e occupazione" data={BOOKINGS} xKey="month" height={264} formatAxis={EURO} formatEndAxis={PERCENT}
-                formatValue={(value, key) => key === 'occupancy' ? PERCENT(value) : EURO_PRECISE(value)}
-                series={[{ key: 'revenue', label: 'Ricavi' }, { key: 'costs', label: 'Costi' }, { key: 'occupancy', label: 'Occupazione', as: 'line', axis: 'end' }]}
-                referenceBands={[{ from: 'Mag', to: 'Giu', label: 'Alta stagione', along: 'category' }]}
-                referenceLines={[{ value: 60, label: 'Soglia di occupazione', axis: 'end' }]} />
-            </Column>
-          </div>
-          <div className="min-w-0 p-4">
-            <Column gap="md">
-              <Heading size="section">Ricavi per canale</Heading>
-              <BarChart aria-label="Ricavi per canale" data={CHANNELS} xKey="name" horizontal formatAxis={EURO} formatValue={EURO_PRECISE}
-                series={[{ key: 'value', label: 'Ricavi' }]} height={212} />
-            </Column>
-          </div>
-          <div className="min-w-0 p-4">
-            <Column gap="md">
-              <Heading size="section">Ripartizione di giugno</Heading>
-              <PieChart aria-label="Ripartizione di giugno" data={CHANNELS} centerValue={EURO(16000)} centerLabel="Ricavi totali" formatValue={EURO_PRECISE} height={212} />
-            </Column>
-          </div>
-          <div className="min-w-0 p-4">
-            <Column gap="md">
-              <Heading size="section">Avanzamento</Heading>
-              <RadialGauge aria-label="Avanzamento" data={COMPLETION} centerValue="80%" centerLabel="Vendite" formatValue={(value) => `${value}%`} height={212} />
-            </Column>
-          </div>
+      <div className="grid w-full min-w-0 gap-4 min-[920px]:grid-cols-2">
+        <div className="min-w-0 p-4 min-[920px]:col-span-2">
+          <Column gap="md">
+            <Heading size="section">Monthly revenue</Heading>
+            <LineChart aria-label="Monthly revenue" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
+              series={[{ key: 'recorded', label: 'Actual revenue' }, { key: 'planned', label: 'Forecast', dashed: true }]}
+              referenceLines={[{ value: 16000, label: 'Half-year target' }]} />
+          </Column>
         </div>
-      </WordsProvider>
+        <div className="min-w-0 p-4 min-[920px]:col-span-2">
+          <Column gap="md">
+            <Heading size="section">Revenue, costs and occupancy</Heading>
+            <ComboChart aria-label="Revenue, costs and occupancy" data={BOOKINGS} xKey="month" height={264} formatAxis={EURO} formatEndAxis={PERCENT}
+              formatValue={(value, key) => key === 'occupancy' ? PERCENT(value) : EURO_PRECISE(value)}
+              series={[{ key: 'revenue', label: 'Revenue' }, { key: 'costs', label: 'Costs' }, { key: 'occupancy', label: 'Occupancy', as: 'line', axis: 'end' }]}
+              referenceBands={[{ from: 'May', to: 'Jun', label: 'High season', along: 'category' }]}
+              referenceLines={[{ value: 60, label: 'Occupancy threshold', axis: 'end' }]} />
+          </Column>
+        </div>
+        <div className="min-w-0 p-4">
+          <Column gap="md">
+            <Heading size="section">Revenue by channel</Heading>
+            <BarChart aria-label="Revenue by channel" data={CHANNELS} xKey="name" horizontal formatAxis={EURO} formatValue={EURO_PRECISE}
+              series={[{ key: 'value', label: 'Revenue' }]} height={212} />
+          </Column>
+        </div>
+        <div className="min-w-0 p-4">
+          <Column gap="md">
+            <Heading size="section">June by channel</Heading>
+            <PieChart aria-label="June by channel" data={CHANNELS} centerValue={EURO(16000)} centerLabel="Total revenue" formatValue={EURO_PRECISE} height={212} />
+          </Column>
+        </div>
+        <div className="min-w-0 p-4">
+          <Column gap="md">
+            <Heading size="section">Progress</Heading>
+            <RadialGauge aria-label="Progress" data={COMPLETION} centerValue="80%" centerLabel="Sales" formatValue={(value) => `${value}%`} height={212} />
+          </Column>
+        </div>
+      </div>
     </Section>
   )
 }
