@@ -15,6 +15,7 @@ import {
 import { Combobox, DateField, Dialog, Disclosure, FormField, ItemList, ItemRow, Reasoning, ToolCall } from '../../src/components'
 import { NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../../src/layout'
 import { BaseColorChoice, ColorMatch, DensityChoice, LOOK_TEXT_BY_LANGUAGE, ThemeCatalogChoice, TonePresetChoice, Tree } from '../../src/assemblies'
+import { cn } from '../../src/lib/utils'
 import { Cell, Row, Section } from '../parts'
 import { AS_CHOSEN, CURATED_ACCENTS, DEFAULT_SHOWCASE_SEED, PALETTE_PRESETS, STRIP, paletteById, type PaletteId } from '../look-state'
 import { PEOPLE, SwipeRowsDemo, TONE_SAMPLES } from './shared'
@@ -443,7 +444,7 @@ export function MotionFeelSection({ animated, ease, onEase, pace, onPace }: { an
           </Button>
           {/* The block crosses its track on the curve and in the time chosen (the variables the toolkit's own movements read). */}
           <div className="rounded-md bg-paper-2 p-1">
-            <div data-sample="motion-block" style={{ marginInlineStart: far ? 'calc(100% - 3rem)' : '0', transition: animated ? 'margin-inline-start var(--motion-normal) var(--motion-ease-move)' : 'none' }} className="size-12 rounded-md bg-primary" />
+            <div data-sample="motion-block" style={{ marginInlineStart: far ? 'calc(100% - 3rem)' : '0' }} className={cn('size-12 rounded-md bg-primary', animated && 'motion-safe:transition-[margin-inline-start] motion-safe:duration-(--motion-normal) motion-safe:ease-(--motion-ease-move)')} />
           </div>
         </div>
       </Row>
