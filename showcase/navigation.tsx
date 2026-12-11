@@ -213,8 +213,9 @@ export function ShowcaseIndex({
   const tutorialProgress = tutorialDone ? (
     <Icon name="check" className="size-3.5 text-accent" aria-label="Completed" />
   ) : tutorialDoneCount > 0 ? (
+    // How many lessons are done, not the lesson in sight: said so, so it does not read as a step.
     <span className="text-2xs font-medium text-ink-mute tabular-nums">
-      {tutorialDoneCount}/{TUTORIAL_CHAPTERS.length}
+      {tutorialDoneCount}/{TUTORIAL_CHAPTERS.length} done
     </span>
   ) : undefined
 
@@ -268,18 +269,14 @@ function CommandBinding(props: CommandDeclaration) {
 /** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, theme page, and shell action. */
 export function ShowcaseCommands({
   route,
-  scheme,
   animated,
   onGo,
-  onScheme,
   onToggleAnimated,
   onOpenEditor,
 }: {
   route: Destination
-  scheme: 'light' | 'dark'
   animated: boolean
   onGo: (view: ViewId, id?: string) => void
-  onScheme: (scheme: 'light' | 'dark') => void
   onToggleAnimated: () => void
   onOpenEditor: () => void
 }) {
@@ -314,24 +311,7 @@ export function ShowcaseCommands({
     when: Boolean(after),
     run: () => { if (after) onGo(after.view, after.id) },
   })
-  useCommand({
-    id: 'showcase.look.light',
-    label: 'Light showcase (neutral gray)',
-    group: 'Appearance',
-    icon: <Icon name="sun" />,
-    checked: scheme === 'light',
-    keywords: 'scheme day bright mode gray',
-    run: () => onScheme('light'),
-  })
-  useCommand({
-    id: 'showcase.look.dark',
-    label: 'Dark showcase (anthracite)',
-    group: 'Appearance',
-    icon: <Icon name="moon" />,
-    checked: scheme === 'dark',
-    keywords: 'scheme night mode anthracite',
-    run: () => onScheme('dark'),
-  })
+  // Light, dark and the system's look are the toolkit's three commands (`useSchemeCommands` in the shell), kept.
   useCommand({
     id: 'showcase.look.animations',
     label: animated ? 'Turn animations off' : 'Turn animations on',

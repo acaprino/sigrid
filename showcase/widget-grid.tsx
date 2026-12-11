@@ -128,21 +128,32 @@ function UsersBars({ values, labels }: { values: readonly number[]; labels: read
   const keys = BAR_KEYS.slice(-values.length)
   return (
     <div className="flex h-full min-h-0 flex-col gap-1">
-      <div className="flex min-h-0 flex-1 items-end gap-1">
+      {/* Today's bar is what asks for attention now: the spot, named «Today» under it, its value in the head. */}
+      <div
+        role="img"
+        aria-label={`Active users over the last ${values.length} days, today ${(values[values.length - 1] ?? 0).toLocaleString('en')}`}
+        className="flex min-h-0 flex-1 items-end gap-1"
+      >
         {values.map((v, i) => (
           <div
             key={keys[i]}
-            className={i === values.length - 1 ? 'flex-1 rounded-sm bg-accent-mark' : 'flex-1 rounded-sm bg-ink/12'}
+            className={i === values.length - 1 ? 'flex-1 rounded-sm bg-spot-mark' : 'flex-1 rounded-sm bg-ink/12'}
             style={{ height: `${Math.round((v / max) * 100)}%` }}
           />
         ))}
       </div>
-      <div className="flex gap-1">
-        {labels.map((label, i) => (
-          <span key={keys[i]} className="flex-1 text-center text-2xs leading-3 text-ink-mute">
-            {label}
-          </span>
-        ))}
+      <div aria-hidden className="flex gap-1">
+        {labels.map((label, i) =>
+          i === labels.length - 1 ? (
+            <span key={keys[i]} className="flex-1 text-center text-2xs leading-3 font-medium text-spot-ink">
+              Today
+            </span>
+          ) : (
+            <span key={keys[i]} className="flex-1 text-center text-2xs leading-3 text-ink-mute">
+              {label}
+            </span>
+          ),
+        )}
       </div>
     </div>
   )
@@ -250,18 +261,26 @@ function UptimeWidget({ size }: { size: WidgetSize }) {
       {size === 'small' ? (
         <Text variant="caption">All systems normal</Text>
       ) : (
-        <div className="flex h-7 gap-0.5">
+        <div
+          role="img"
+          aria-label={`Uptime by day over the last ${ticks} days: one incident ${UPTIME_INCIDENT_AGO} days ago`}
+          className="flex h-7 gap-0.5"
+        >
           {TICK_KEYS.slice(0, ticks).map((key, i) => (
             <span
               key={key}
-              className={i === ticks - UPTIME_INCIDENT_AGO ? 'flex-1 rounded-sm bg-accent-mark' : 'flex-1 rounded-sm bg-ink/12'}
+              className={i === ticks - UPTIME_INCIDENT_AGO ? 'flex-1 rounded-sm bg-warning' : 'flex-1 rounded-sm bg-ink/12'}
             />
           ))}
         </div>
       )}
-      {size === 'large' ? (
-        <Text variant="caption">One incident {UPTIME_INCIDENT_AGO} days ago: slower API responses for 4 minutes.</Text>
-      ) : null}
+      {size === 'small' ? null : (
+        <Text variant="caption" tone="warning">
+          {size === 'large'
+            ? `One incident ${UPTIME_INCIDENT_AGO} days ago: slower API responses for 4 minutes.`
+            : `One incident, ${UPTIME_INCIDENT_AGO} days ago`}
+        </Text>
+      )}
     </div>
   )
 }

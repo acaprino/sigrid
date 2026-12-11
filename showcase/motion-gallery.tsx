@@ -81,7 +81,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
 }
 
 export function DemoMotionSettings({ demo, kept, onChange }: { demo: DemoId; kept: KeptMotion; onChange: (next: Partial<KeptMotion>) => void }) {
-  // The toolkit's words, in the language chosen in the Look panel, with the heading of an example's own settings.
+  // The toolkit's words, in the language of the page, with the heading of an example's own settings.
   const words = useWords().motionChoice
   const text = React.useMemo<MotionChoiceText>(() => ({
     ...words,
@@ -188,7 +188,7 @@ export function MotionNavigation({ animated }: { animated: boolean }) {
       </Row>
       <Row label="sidebar and inspector">
         <span className="text-sm text-ink-soft">
-          The sidebar and its groups are in <See view="components" id="motion-open">What opens in place</See>. The inspector is the Look panel of this page: open it from the bar and shut it again.
+          The sidebar and its groups are in <See view="components" id="motion-open">What opens in place</See>. The inspector opens and shuts with Details in the bar of the <See view="layouts" id="theme-shell">FrameShell</See> sample.
         </span>
       </Row>
     </Section>
@@ -216,12 +216,12 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
         <Card pad="lg" gap="lg">
           <Column gap="xs">
             <Heading level={2} size="card">Test your settings live</Heading>
-            <Text variant="muted">Toggle presets, curves, or pace on the left, then interact below to feel the difference.</Text>
+            <Text variant="muted">Change the preset or a movement in the motion settings, then interact below to feel the difference.</Text>
           </Column>
           <Row label="Try a count change">
             <Cluster gap="sm" wrap>
               <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 1))}>Remove one</Button>
-              <Count value={count} label="items" reserve />
+              <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />
               <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 1)}>Add one</Button>
             </Cluster>
           </Row>

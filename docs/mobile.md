@@ -34,8 +34,8 @@ change that. It makes it stricter, because there is room for one thing.
    from 14px to 16px, and the line under a title from 13px to 14px: a phone is held further than a mouse is worked,
    and a row at 14px reads as a desktop page made small. Labels, counts, the words of the tabs and the titles keep
    their size. So does the text inside a card of a feed: a card is glanced at among others, and at 16px it holds
-   half as much and looks swollen. A field is 16px too, so iOS WKWebView and Safari never zoom on focus, and every control and row is at
-   least 44px at every density.
+   half as much and looks swollen. A field is 16px too, so iOS WKWebView and Safari never zoom on focus. At every density a row and a field are at
+   least 44px tall, and every other control is drawn at least 36px with an area of 44px to press around it.
 7. **Controls stay where they are.** A control that is on every page, or in every state of a page, never changes place:
    the bar at the foot and its plus, the tools of the bar at the head, a two-state switch (it stays where it is in both
    states), the checkbox and the menu of a row. A tool that one view lacks leaves its place empty; it does not shift the
@@ -75,7 +75,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 
 | What | On a phone | Where |
 |---|---|---|
-| Controls and rows | At least 44px tall with a coarse pointer, at every density. A density that asks for more gets more | `--touch-target`, `TOUCH_TARGET`, `theme.css` |
+| Controls and rows | With a coarse pointer, at every density: a row at least 44px tall; a control at least 36px tall, with an area of 44px to press around it. A density that asks for more gets more | `--touch-target`, `--touch-control`, `TOUCH_TARGET`, `.touch-area`, `theme.css` |
 | Text | With a coarse pointer the two sizes that are read step up: `text-sm` from 14px to 16px/24px (rows, buttons, menus, paragraphs) and `text-xs` from 13px to 14px/20px (the line under a title). `text-2xs` (labels, counts, the words of the tabs) and the titles stay. The tokens change, so every part follows and an app writes nothing | `theme.css`, «The text of a finger» |
 | Icons | With a coarse pointer a glyph steps up with the text beside it, a quarter larger: 16px to 20px, 14px to 17.5px. The box that only holds it (the icon of a heading, of a place, of a group, a chevron) steps too. The views at the foot (20px already), the mark of a step and the buttons of a window keep theirs (`--glyph-step: 1`) | `theme.css` («The glyph of a finger») |
 | Fields | 44px tall and 16px text with a coarse pointer (`FIELD_HEIGHT`, `pointer-coarse:text-base`), so heights stay uniform and iOS WKWebView/Safari never zooms on focus while desktop windows keep 14px | `FIELD_HEIGHT`, `FIELD_TEXT`, `Input`, `Textarea`, `Select`, `SearchableSelect`, `Combobox`, `ChipsInput`, `CommandPalette`, `RichTextField`, date fields |
@@ -113,7 +113,8 @@ Measured on a phone 390px wide, at normal density (the showcase, in the browser'
 | Bottom bar | 53px (52px and its line); the label of a tab is 12px, under a 20px icon |
 | A row of one line | 44px |
 | A row of two lines | 56px (16px title, 14px line under it) |
-| A button, a field, a segment | 44px; the text of a field is 16px |
+| A field | 44px; its text is 16px |
+| A button, a segment | 36px drawn, pressed on 44px |
 | Status strip (`footer`) | 44px |
 | The protagonist (`ProgressRing size="lg"`, `Metric size="lg"`) | A 40px figure; the ring is 192px across |
 

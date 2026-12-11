@@ -104,11 +104,11 @@ export function App() {
             <Card pad="sm">Book the train to Rome</Card>
           </Column>
           <Column as="section" aria-label="Doing" gap="sm">
-            <Cluster gap="sm"><Text variant="strong">Doing</Text><Count value={1} label="cards" /></Cluster>
+            <Cluster gap="sm"><Text variant="strong">Doing</Text><Count value={1} label="card" /></Cluster>
             <Card pad="sm">Draft of the quote</Card>
           </Column>
           <Column as="section" aria-label="Done" gap="sm">
-            <Cluster gap="sm"><Text variant="strong">Done</Text><Count value={1} label="cards" /></Cluster>
+            <Cluster gap="sm"><Text variant="strong">Done</Text><Count value={1} label="card" /></Cluster>
             <Card pad="sm">Pay the waste tax</Card>
           </Column>
         </Grid>

@@ -113,30 +113,30 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
 
   await page.setViewportSize({ width: 390, height: 900 })
   await page.goto('/?view=assemblies&theme=blue-clean&scheme=light#statistical-charts')
-  const revenue = page.getByRole('figure', { name: 'Ricavi mensili' })
-  const chart = revenue.getByRole('application', { name: 'Ricavi mensili' })
-  const tick = chart.getByText(/^16\.000\s€$/)
+  const revenue = page.getByRole('figure', { name: 'Monthly revenue' })
+  const chart = revenue.getByRole('application', { name: 'Monthly revenue' })
+  const tick = chart.getByText(/^€16,000$/)
   await expect(tick).toBeVisible()
   const axisLabel = (await tick.boundingBox())!
   const plot = (await chart.boundingBox())!
   expect(axisLabel.x).toBeGreaterThan(plot.x)
   expect(axisLabel.y).toBeGreaterThan(plot.y)
-  await expect(chart.getByText('Obiettivo del semestre')).toBeVisible()
-  await expect(revenue.getByRole('listitem')).toHaveText(['Ricavi effettivi', 'Previsione'])
+  await expect(chart.getByText('Half-year target')).toBeVisible()
+  await expect(revenue.getByRole('listitem')).toHaveText(['Actual revenue', 'Forecast'])
   const colors = await chart.locator('.recharts-line-curve').evaluateAll((paths) => paths.map((path) => getComputedStyle(path).stroke))
   expect(new Set(colors).size).toBe(2)
 
   await chart.focus()
   await chart.press('ArrowRight')
   const details = revenue.getByRole('status')
-  await expect(details).toContainText(/Feb.*Ricavi effettivi.*10\.840,00\s€.*Previsione/)
+  await expect(details).toContainText(/Feb.*Actual revenue.*€10,840\.00.*Forecast/)
   await chart.press('Escape')
   await expect(details).toBeHidden()
   await expect(chart).toBeFocused()
 
-  const donut = page.getByRole('figure', { name: 'Ripartizione di giugno' })
-  await expect(donut.getByText(/^16\.000\s€$/)).toBeVisible()
-  await expect(donut.getByRole('listitem')).toHaveText(['Vendite dirette', 'Abbonamenti', 'Partner'])
+  const donut = page.getByRole('figure', { name: 'June by channel' })
+  await expect(donut.getByText(/^€16,000$/)).toBeVisible()
+  await expect(donut.getByRole('listitem')).toHaveText(['Direct sales', 'Subscriptions', 'Partners'])
 })
 
 test('all layout pattern choices fit in the chapter on a narrow phone', async ({ page }) => {

@@ -300,8 +300,11 @@ export function App({ themePreset }: { themePreset?: ThemePresetId | null } = {}
     )
   }
 
+  // In a window the screen's name opens its content (on a phone it is the screen's head): one h1 for every screen.
+  const wideTitle = <WideOnly><Heading size="page">{VIEWS.find((item) => item.id === view)?.label ?? APP_NAME}</Heading></WideOnly>
   const today = (
     <Column gap="xl" pad="lg">
+      {wideTitle}
       {/* The protagonist: one figure, the largest thing on the screen, with nothing beside it. */}
       <Column align="center" gap="sm">
         <ProgressRing size="lg" aria-label="Energy eaten today" value={sum('kcal')} max={TARGET} valueText={`${number.format(left)} kcal left of ${number.format(TARGET)}`} caption="kcal left">
@@ -385,6 +388,7 @@ export function App({ themePreset }: { themePreset?: ThemePresetId | null } = {}
 
   const diary = (
     <Column gap="xl" pad="lg">
+      {wideTitle}
       <Metric size="lg" variant="plain" label="Eaten today" value={`${number.format(sum('kcal'))} kcal`} caption={`of ${number.format(TARGET)}`} />
       <ItemList flush aria-label="What was eaten today">
         {logged.map((meal) => <ItemRow key={meal.id} plain title={meal.name} description={meal.dish} meta={`${meal.kcal} kcal`} />)}
@@ -394,6 +398,7 @@ export function App({ themePreset }: { themePreset?: ThemePresetId | null } = {}
 
   const stats = (
     <Column gap="xl" pad="lg">
+      {wideTitle}
       <Metric size="lg" variant="plain" label="Average this week" value={`${number.format(WEEKLY_AVERAGE)} kcal`} delta={{ value: '-3%', direction: 'down', tone: 'neutral' }} caption="against last week" sparkline={WEEKLY_KCAL} />
       <Grid min="sm">
         <Metric label="Protein" value="141 g" caption="a day" variant="quiet" />
