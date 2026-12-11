@@ -377,7 +377,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
                   <Empty
                     icon={<Icon name="file" />}
                     title="Select a note or resume your draft"
-                    description="Clicking Resume draft places focus directly back at the end of your sentence."
+                    description="Resume draft puts the focus and the caret back where you left them in your sentence."
                   />
                 )}
               </Column>
@@ -1138,7 +1138,7 @@ function SensoryChecklistInner({
               <Empty
                 icon={<Icon name="check" />}
                 title={`All ${SENSORY_TASKS.length} tasks closed`}
-                description="Calm completion: clear outcome, zero confetti loops, and press Z to undo."
+                description="Calm completion: clear outcome, zero confetti loops, and Undo in the notice (or Z on a keyboard)."
                 action={
                   <Button variant="outline" size="sm" onClick={resetChecklist}>
                     Reset demo
@@ -1187,7 +1187,7 @@ function SensoryChecklistInner({
                 {lastFeedback}
               </Note>
               <Text variant="note">
-                Press <Kbd inText>Z</Kbd> anywhere inside this mockup to undo the newest completion.
+                Undo in the notice takes back the newest completion; on a keyboard, <Kbd inText>Z</Kbd> anywhere inside this mockup does the same.
               </Text>
             </Column>
           </div>
@@ -1532,7 +1532,7 @@ function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
 
         <FormField
           label="Keep writing while it runs"
-          help="Even during a 5-second export, the workspace stays interactive. Click Background in the header to inspect progress again."
+          help="Even during a 5-second export, the workspace stays interactive. After Continue in background, the progress waits in the window's title bar: press it to see the steps again."
         >
           <Textarea
             value={scratchNotes}
@@ -1848,7 +1848,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
               <Separator decorative />
 
               <Cluster justify="between" gap="sm" wrap align="center">
-                <Text variant="note">Red is kept exclusively for irreversible data loss (with hold-to-confirm):</Text>
+                <Text variant="note">Red is kept for real failures (an address that cannot be used) and for irreversible loss, held to confirm:</Text>
                 <Button
                   size="xs"
                   variant="destructive"

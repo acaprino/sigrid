@@ -347,10 +347,10 @@ function BoldTabsSample({ animated }: { animated: boolean }) {
   )
 }
 
-/** The looks a theme asks for by name (2026-11-24), each drawn under its own attribute so it shows whatever Look says. */
+/** The looks a theme asks for by name (2026-11-24), each drawn under its own attribute so it shows whatever the page's theme says. */
 export function ThemeHooks({ scheme, animated }: { scheme: ThemeScheme; animated: boolean }) {
   return (
-    <Section id="theme-hooks" title="Looks a theme asks for" note="Four looks that are off unless a theme asks for them by name: boxed keys (keys), a status tone on a badge, strong control borders (controls) and a control border the palette states (surfaces.input). «Look» turns the first and the third on for the whole page. Also bold tabs (tabs), a tall status strip (statusStrip) and the system's font, each with its switch in «Look»; the strip is seen in the frames of «Layout patterns». «Glass» (material) is on by default and lets what is behind the window show through the ground of this page's frame (switch it off in «Look» or with material: 'solid' for fully opaque surfaces).">
+    <Section id="theme-hooks" title="Looks a theme asks for" note="Five looks that are off unless a theme asks for them by name: bold tabs (tabs), boxed keys (keys), a status tone on a badge, strong control borders (controls) and a control border the palette states (surfaces.input). Each sample below is drawn under its own attribute, so it shows the look whatever this page's theme asks for. A tall status strip (statusStrip) and the system's font are asked for the same way; the strip is seen in the frames of «Layout patterns». Glass (material: 'glass') lets what is behind the window show through the ground of a frame; material: 'solid', this page's, keeps every surface opaque.">
       <Row label="bold tabs">
         <BoldTabsSample animated={animated} />
       </Row>
