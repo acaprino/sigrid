@@ -413,7 +413,7 @@ export function CardCarousel<T>({
               animated={animated}
               onClick={() => goTo(active + 1, "pointer")}
             >
-              <Icon name="forward" />
+              <Icon name="chevron" />
             </Button>
           </Tooltip>
         </div>
