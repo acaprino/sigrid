@@ -192,11 +192,11 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
-| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | System UI, `DREAMDIVER_ICONS`, `corporate` |
+| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `corporate` |
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 14px inside, 14px title | Exo 2 + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `neotokyo` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `desk` |
 | `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
-| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 3/4/6px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `focus` |
+| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `focus` |
 
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
 `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'`), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'`),

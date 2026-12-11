@@ -264,7 +264,7 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     surfacesSummary: 'Pure white (#ffffff) work canvas with whisper cool-gray sidebar in light; crisp charcoal (#111214) in dark',
     // design-check-ignore-next-line color-value: documented theme border hex
     physicsSummary: 'Zero chrome clutter — flat controls, 1 px hairline cards (#e4e6ea / #292b30) in place of drop shadows',
-    cornersSummary: 'Architectural 3 / 4 / 6 px corners (4 px buttons & chips)',
+    cornersSummary: 'Soft 6 / 8 / 10 px corners (8 px buttons, 6 px chips)',
     selectionSummary: 'Monochromatic single brand accent with quiet plain keyboard hints',
     defaultDevice: 'desktop',
     defaultFrameId: 'workspace',

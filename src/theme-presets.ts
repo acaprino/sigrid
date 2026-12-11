@@ -16,7 +16,6 @@ import type { InteractionSoundMap } from './internal/interaction-sound'
 import { applyThemeRegionTints, DEFAULT_THEME_TINTS, type ThemeRegionTints } from './internal/tint'
 import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
-import { SYSTEM_FONT } from './theme-catalog'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
 /** The five built-in complete generic themes offered by Sigrid. */
@@ -144,8 +143,8 @@ export const DREAMDIVER_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityById('compact'),
-  font: SYSTEM_FONT.id,
-  heading: null,
+  font: 'instrument',
+  heading: { font: 'instrument', weight: 600 },
   numeric: null,
   monoFont: null,
   iconPack: 'dreamdiver',
@@ -348,7 +347,7 @@ export const KINETIC_THEME: ThemePreset = {
 export const ASHFALL_THEME: ThemePreset = {
   id: 'ashfall',
   label: 'Ashfall',
-  description: 'Quiet editorial workspace: pure white/charcoal canvas, regular menu bar with inset search, sharp 3/4/6px corners, Inter',
+  description: 'Quiet editorial workspace: pure white/charcoal canvas, regular menu bar with inset search, soft 6/8/10px corners, Inter',
   // design-check-ignore-next-line color-value: default seed colour for the Ashfall theme
   color: '#3b6ef5',
   look: {
@@ -358,7 +357,7 @@ export const ASHFALL_THEME: ThemePreset = {
     material: 'solid',
     controls: 'divider',
     keys: 'plain',
-    radii: { sm: 3, md: 4, lg: 6, xl: 8, button: 4, chip: 4 },
+    radii: { sm: 6, md: 8, lg: 10, xl: 12, button: 8, chip: 6 },
     elevation: 'hairline',
     room: 'airy',
     typeScale: 'editorial',

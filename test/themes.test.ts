@@ -112,7 +112,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(dd.room).toBe('compact')
   expect(dd.radii?.chip).toBe(4)
   expect(themePresetById('dreamdiver').density.control.md).toBe(32)
-  expect(themePresetById('dreamdiver').font).toBe('system')
+  expect(themePresetById('dreamdiver').font).toBe('instrument')
   expect(themeFrame('dreamdiver')).toMatchObject({ shell: 'sheet', secondaryDock: 'sidebar', tabSeparator: false, tabIcons: false })
   expect(themePresetById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9 })
 

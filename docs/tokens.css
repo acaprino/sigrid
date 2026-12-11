@@ -910,6 +910,14 @@
     --own-dark: initial;
   }
 }
+:root, [data-theme] {
+  --controls-strong: ;
+  --controls-normal: initial;
+}
+[data-controls="strong"] {
+  --controls-strong: initial;
+  --controls-normal: ;
+}
 [data-own-color="given"] {
   --own-fallback-on: #ffffff;
   --own-fallback-hover: color-mix(in oklab, var(--mark-dot) 88%, var(--color-ink));
@@ -1562,6 +1570,20 @@
   :where(:root[data-motion]) :where([data-slot="tooltip-content"]) {
     --surface-ms: var(--motion-t-tooltip);
   }
+}
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]) {
+  --table-shade-start: 0px;
+  --table-shade-end: 0px;
+  --table-shade: linear-gradient(to right, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
+}
+[data-slot="table-container"][data-shade-start] {
+  --table-shade-start: 28px;
+}
+[data-slot="table-container"][data-shade-end] {
+  --table-shade-end: 28px;
+}
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]):dir(rtl) {
+  --table-shade: linear-gradient(to left, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
 }
 [data-toasts][data-toast-layers]::before, [data-toasts][data-toast-layers="2"]::after {
   --toast-layer-offset: var(--toast-stack-step);
