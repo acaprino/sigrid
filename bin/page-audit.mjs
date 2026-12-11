@@ -118,7 +118,9 @@ export function auditPage(options) {
     'prompt-input-body': { mirrored: true },
     'lines-composer-body': { mirrored: true },
     'select-item-preview': { styles: true, small: true },
-    'tool-call-card-code': { styles: true },
+    // A capped code preview cuts its lines under a «Show all» that says so.
+    'tool-call-card-code': { styles: true, cuts: true },
+    'code-box-body': { cuts: true },
     'trace-waterfall-label': { styles: true },
     'trace-waterfall-bar': { styles: true, small: true },
     'trace-waterfall-child-mark': { styles: true, small: true },
