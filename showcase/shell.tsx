@@ -595,6 +595,11 @@ export function ShowcaseShell({
         : activeThemeChapter
           ? ['Themes', activeThemeChapter.label]
           : undefined
+  // The tab names the page in sight, the most particular first, so the browser's history and its tabs tell them apart.
+  const pageTitle = [...(breadcrumb ?? (view === 'overview' ? [] : [chapter.label]))].reverse().join(' · ')
+  React.useEffect(() => {
+    document.title = pageTitle ? `${pageTitle} · Sigrid UI showcase` : 'Sigrid UI showcase'
+  }, [pageTitle])
 
   const activeColor = React.useMemo(
     () =>
