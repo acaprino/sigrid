@@ -410,7 +410,7 @@ function Playbook() {
   return (
     <div className="h-full overflow-auto p-6">
       <ReadingLayout
-        header={<ArticleHeader kicker="Playbook · Momentum" title="Momentum 15m" lead="A breakout of the London range, taken only with the hourly trend and never inside thirty minutes of a high-impact release." meta="Reviewed 4 Dec 2026 · 4 min read" />}
+        header={<ArticleHeader headingLevel={2} kicker="Playbook · Momentum" title="Momentum 15m" lead="A breakout of the London range, taken only with the hourly trend and never inside thirty minutes of a high-impact release." meta="Reviewed 4 Dec 2026 · 4 min read" />}
         index={<OnThisPage items={SECTIONS} />}
         aside={
           <Infobox

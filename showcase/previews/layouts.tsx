@@ -50,7 +50,7 @@ export const layoutPreviews = {
   ),
   'cover-layout': (
     <div className="h-32 w-full overflow-hidden rounded-lg border border-line bg-paper">
-      <CoverLayout picture={SAMPLE_PICTURE} alt="" ink="dark" name="Farther" title="Walk a quiet path.">
+      <CoverLayout picture={SAMPLE_PICTURE} alt="" ink="dark" name="Farther" title="Walk a quiet path." headingLevel={2}>
         <Button size="xs" className="w-full">Continue</Button>
       </CoverLayout>
     </div>

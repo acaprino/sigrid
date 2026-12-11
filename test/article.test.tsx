@@ -10,9 +10,11 @@ test('a footnote and its mark are anchors to each other, named by their number',
       <Prose size="lg"><p>Body<FootnoteRef id="measure" number={1} /></p></Prose>
       <TextColumns><p>Consulted once.</p></TextColumns>
       <Footnotes items={[{ id: 'measure', text: 'Sixty-five characters at most.' }]} />
+      <ArticleHeader title="Under a page title" headingLevel={2} />
     </>,
   )
   expect(screen.getAllByText('Consulted once.')).toHaveLength(1)
+  expect(screen.getByRole('heading', { level: 2, name: 'Under a page title' })).toBeTruthy()
   const mark = screen.getByRole('link', { name: 'Note 1' })
   const notes = screen.getByRole('region', { name: 'Notes' })
   const back = within(notes).getByRole('link', { name: 'Back to the text, note 1' })
