@@ -106,6 +106,25 @@ function tabOut(event: React.KeyboardEvent<HTMLDivElement>, api: UseSelectContex
   if (highlighted !== null && !api.value.includes(highlighted)) api.setValue([highlighted])
   event.stopPropagation()
   trigger.focus({ preventScroll: true })
+  // On a touch device Zag does not hear the focus leave (it listens for no focus outside there), so the list and its
+  // veil would stay open: once the key has taken the focus to the next stop, the list is closed here, and the focus
+  // Zag gives back to the button on closing goes on to where the key took it.
+  const doc = trigger.ownerDocument
+  if ((doc.defaultView?.navigator.maxTouchPoints ?? 0) === 0) return
+  const content = event.currentTarget
+  const landed = (next: FocusEvent) => {
+    doc.removeEventListener("focusin", landed, true)
+    const target = next.target
+    if (!(target instanceof HTMLElement) || target === trigger || content.contains(target)) return
+    api.setOpen(false)
+    const win = doc.defaultView ?? window
+    win.requestAnimationFrame(() => win.requestAnimationFrame(() => {
+      if (doc.activeElement === trigger && target.isConnected) target.focus({ preventScroll: true })
+    }))
+  }
+  doc.addEventListener("focusin", landed, true)
+  // The key took the focus nowhere (the last stop of the page): the listener does not wait for a later focus.
+  doc.defaultView?.setTimeout(() => doc.removeEventListener("focusin", landed, true), 0)
 }
 
 function OptionItem<O extends SelectOption>({

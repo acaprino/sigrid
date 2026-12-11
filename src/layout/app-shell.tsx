@@ -82,6 +82,7 @@ import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { useAppHeight, visibleHeight } from "../internal/app-height"
@@ -591,7 +592,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           <div data-slot="app-shell-columns" className={cn("flex min-h-0 flex-1", inspectorFirst && "overflow-hidden")}>
             <InspectorAtContext.Provider value={inspectorFirst ? "sidebar" : "end"}>
               {inspectorFirst ? <React.Fragment key="inspector">{inspector}</React.Fragment> : null}
-              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" data-ground={ground === "quiet" ? "quiet" : undefined} className={cn("relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 outline-hidden", ground === "quiet" && "bg-paper-2")}>
+              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" data-ground={ground === "quiet" ? "quiet" : undefined} className={cn("relative min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1", FOCUS_TARGET, ground === "quiet" && "bg-paper-2")}>
                 {children}
               </main>
               {inspectorFirst ? null : <React.Fragment key="inspector">{inspector}</React.Fragment>}

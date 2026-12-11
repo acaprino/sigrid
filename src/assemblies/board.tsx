@@ -10,8 +10,8 @@
 import * as React from "react"
 
 import { cn } from "../lib/utils"
-import { FOCUS_RING } from "../lib/focus"
 import { FOCUS_TARGET } from "../internal/focus-target"
+import { FOCUS_RING } from "../lib/focus"
 import { GROUP_LABEL } from "../lib/rows"
 import { COARSE, NARROW, useMedia } from "../internal/media"
 import { useMotion, type MotionImpl } from "../internal/motion"

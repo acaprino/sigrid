@@ -20,6 +20,8 @@
 import * as React from "react"
 import { Icon, type IconName } from "../icons"
 import { useWords } from "../words"
+import { cn } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { Button } from "../primitives/button"
 import { ToggleGroup, ToggleGroupItem } from "../primitives/toggle-group"
 import { DescriptionList, type DescriptionItem } from "./description-list"
@@ -103,7 +105,7 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
 
   if (decision) {
     return (
-      <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} data-slot="permission-request" data-state={decision.allowed ? "allowed" : "denied"} className="flex min-w-0 flex-col rounded-lg bg-paper-2 p-3 outline-hidden">
+      <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} data-slot="permission-request" data-state={decision.allowed ? "allowed" : "denied"} className={cn("flex min-w-0 flex-col rounded-lg bg-paper-2 p-3", FOCUS_TARGET)}>
         <div data-slot="permission-request-decided" className="flex min-h-(--control-sm) items-center gap-2">
           <span data-slot="permission-request-mark" aria-hidden="true" className="inline-flex shrink-0 text-ink-mute">
             <Icon name={decision.allowed ? "check" : "minus"} className="size-4" />
@@ -128,7 +130,7 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
 
   return (
     // A raised surface: a shadow and no border (R4).
-    <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} aria-describedby={reason ? `${id}-reason` : undefined} data-slot="permission-request" data-state="asking" className="flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 shadow-xs outline-hidden">
+    <article ref={card} tabIndex={-1} aria-labelledby={`${id}-title`} aria-describedby={reason ? `${id}-reason` : undefined} data-slot="permission-request" data-state="asking" className={cn("flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 shadow-xs", FOCUS_TARGET)}>
       <div className="flex items-start gap-2">
         <Icon name={icon} aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-mute" />
         <div className="min-w-0 flex-1">

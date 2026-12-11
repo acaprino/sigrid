@@ -90,7 +90,7 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
           {label}
         </span>
         {isEmptyNode(summary) ? null : (
-          <span data-slot="disclosure-summary" className="ms-2 shrink-0 whitespace-nowrap text-2xs font-normal text-ink-mute tabular-nums">
+          <span data-slot="disclosure-summary" className="ms-2 min-w-0 text-2xs font-normal text-pretty text-ink-mute tabular-nums">
             {summary}
           </span>
         )}

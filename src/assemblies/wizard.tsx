@@ -10,6 +10,7 @@
 // and the body eases to its new height. When the host bounds the wizard, the body scrolls above fixed actions.
 import * as React from 'react'
 import { cn } from '../lib/utils'
+import { FOCUS_TARGET } from '../internal/focus-target'
 import { motionCurve, moveMs, onMotionChange, springEasing, useMotionAllowed } from '../internal/motion'
 import { useWords } from '../words'
 import { Button } from '../primitives/button'
@@ -151,7 +152,7 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
               <div key={step.id} data-slot="wizard-body" data-reveal={from ? 'page' : undefined} data-from={from} className="flex min-w-0 flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   {/* The section title takes the focus when the step changes. */}
-                  <h2 ref={title} tabIndex={-1} data-slot="wizard-title" className="min-w-0 text-xl font-heading text-ink outline-hidden">
+                  <h2 ref={title} tabIndex={-1} data-slot="wizard-title" className={cn("min-w-0 text-xl font-heading text-ink", FOCUS_TARGET)}>
                     {step.title ?? step.label}
                   </h2>
                   {step.description ? <p className="text-sm text-ink-mute">{step.description}</p> : null}
