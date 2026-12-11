@@ -119,10 +119,7 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   nothing: it ends in the table of the doc (severity, law, where, before, after).
 - The corners are the theme's (`soft` 4/6/10px by default; `square`, `sharp` and `round` are the theme's choice). Never write a
   radius of your own to make a screen rounder or squarer.
-- Derive every colour from one brand seed via `colorTheme` (preferred default: pure neutral gray surfaces, `Balanced`
-  tone, `monochromatic` harmony; use `paletteTheme` only when tinted surfaces are explicitly wanted — `sigrid-theme`
-  skill); check both light and dark contrast first with `npx --no sigrid-colors` or the showcase's Colors generator ⇄
-  Theme gallery, and never override `--color-*` tokens by hand.
+- Configure the look once through a complete generic theme (`extendTheme` / `defineTheme` from `@acaprino/sigrid`, e.g. `ashfall`, `dreamdiver`, `neotokyo`, `margin`, `kinetic`) or a standalone OKLCH palette (`colorPalette` — neutral gray surfaces, `Balanced` tone, `monochromatic` harmony by default; see `sigrid-theme` skill); check both light and dark contrast first with `npx --no sigrid-colors` or the showcase's **Color & Palettes** view, and never override `--color-*` tokens by hand.
 - Keep navigation and panels quiet: never duplicate `Sidebar` destinations as pill clusters inside Home cards (make each
   whole entry `Card` a single link with `href`/`onClick`), place `<Count>` on sidebar rows only for actionable queues
   (unread, inbox, due — never static catalog totals, R5), cap every `Inspector` or settings panel to 4–5 essential

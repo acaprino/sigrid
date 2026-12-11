@@ -147,7 +147,7 @@ export function StepStage({
         if (heightRun.current === run) heightRun.current = null
       }
     }
-  })
+  }, [at, stepId, duration, measure, stopHeight])
 
   React.useLayoutEffect(() => {
     const element = body.current

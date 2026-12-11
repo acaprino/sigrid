@@ -63,7 +63,7 @@ if (colors.length > 0) {
   out.harmony = harmony
   out.tone = tonePreset
   out.harmonies = Object.fromEntries(ui.COLOR_HARMONIES.map((h) => [h, ui.harmonyColors(color, h)]))
-  out.theme = tokens(ui.colorTheme({ id: 'yours', label: 'Yours', color, harmony, ...(own ? { spot: own } : {}) }))
+  out.theme = tokens(ui.colorPalette({ id: 'yours', label: 'Yours', color, harmony, ...(own ? { spot: own } : {}) }))
   if (own) out.spot = own
 }
 

@@ -76,7 +76,7 @@
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
-import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
+import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { Icon } from "../icons"
@@ -86,7 +86,7 @@ import { useAppHeight, visibleHeight } from "../internal/app-height"
 import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
 import { useWords } from "../words"
 import { FramePortalContainerProvider, useNoticePortalContainer } from "../internal/portal-container"
-import { DirectionProvider } from "../internal/direction"
+import { WritingDirectionProvider } from "../internal/direction"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Button, QUIET_ICON } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
@@ -605,7 +605,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         </div>
       </div>
       {bottomBar ? (
-        <div ref={bar} data-slot="app-shell-bottom" className="flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
+        <div ref={bar} data-slot="app-shell-bottom" className="relative z-10 flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
           <ShellBottomBarContext.Provider value>{bottomBar}</ShellBottomBarContext.Provider>
         </div>
       ) : null}
@@ -662,10 +662,11 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   }, [scrollMotion])
   return (
     // The page's direction for every Ark-based part the frame holds, those that open over it among them.
-    <DirectionProvider>
+    <WritingDirectionProvider>
     <AppShellContext.Provider value={layout}>
       <ShellResizeContext.Provider value={resizeState}>
       <ShellScrollContext.Provider value={scrollContentToTop}>
+      <ShellContentRefContext.Provider value={content}>
       <ContentContext.Provider value={content}>
       <CoverContext.Provider value={cover}>
       {/* Outside the row and the sidebar (the content, a frame drawn inside it) nothing is in the one top row. */}
@@ -710,10 +711,11 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </UnifiedShellContext.Provider>
       </CoverContext.Provider>
       </ContentContext.Provider>
+      </ShellContentRefContext.Provider>
       </ShellScrollContext.Provider>
       </ShellResizeContext.Provider>
     </AppShellContext.Provider>
-    </DirectionProvider>
+    </WritingDirectionProvider>
   )
 }
 

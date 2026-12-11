@@ -3,7 +3,7 @@
 // optional vividness tone (`calm`, `balanced`, `vivid`). Every preview dot and the live sample window read the same
 // resolved tokens from `themeVariables`.
 import { useId, useMemo, type CSSProperties } from 'react'
-import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorTheme, spotOf, type ColorHarmony } from '../color-theme'
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, colorPalette, spotOf, type ColorHarmony } from '../color-palette'
 import { COLORS } from '../colors'
 import { SIDEBAR_KINDS, type SidebarKind } from '../theme-catalog'
 import { TONE_PRESETS, isAccentColor, presetTone, tonePresetOf, type ThemeScheme, type ThemeTone, type TonePreset } from '../theme-engine'
@@ -120,7 +120,7 @@ export function ColorMatch({
   const autoSpot = useMemo(() => spotOf({ color, harmony }), [color, harmony])
   const harmonyPreviews = useMemo(() => {
     const dotsFor = (mode: ColorHarmony): readonly string[] => {
-      const vars = themeVariables({ theme: colorTheme({ id: 'sample', label: '', color, harmony: mode, spot, sidebar, ground }), scheme, tone: activeTone })
+      const vars = themeVariables({ theme: colorPalette({ id: 'sample', label: '', color, harmony: mode, spot, sidebar, ground }), scheme, tone: activeTone })
       return Array.from({ length: HARMONY_DOT_COUNT[mode] }, (_, idx) => vars[`--color-harmony-${idx + 1}`]!)
     }
     return {
@@ -131,7 +131,7 @@ export function ColorMatch({
     } satisfies Record<ColorHarmony, readonly string[]>
   }, [color, spot, sidebar, ground, scheme, activeTone])
   const sample = useMemo(
-    () => themeVariables({ theme: colorTheme({ id: 'sample', label: '', color, harmony, spot, sidebar, ground }), scheme, tone: activeTone }) as CSSProperties,
+    () => themeVariables({ theme: colorPalette({ id: 'sample', label: '', color, harmony, spot, sidebar, ground }), scheme, tone: activeTone }) as CSSProperties,
     [color, harmony, spot, sidebar, ground, scheme, activeTone],
   )
   const ownColor = !colors.some((c) => c.color === color)

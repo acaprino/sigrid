@@ -9,12 +9,12 @@
 // its choice under a key of its own (`key()`), so no test meets what another left there.
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { colorTheme } from '../src'
+import { colorPalette, extendTheme } from '../src'
 import { CommandPalette, CommandsProvider, useSchemeCommands, type SchemeState } from '../src/assemblies'
 import { flush } from './helpers'
 
 // `flush()`: the dialog opens and closes in a frame of its own, as in a browser.
-const THEME = colorTheme({ id: 'tasks', label: 'Tasks', color: '#006398' })
+const THEME = colorPalette({ id: 'tasks', label: 'Tasks', color: '#006398' })
 const DARK = '(prefers-color-scheme: dark)'
 const root = document.documentElement
 /** The key of the running test: the same within a test, another in each test. */
@@ -115,5 +115,22 @@ test('where the storage cannot be read or written at all (a private mode), a cho
   fireEvent.click(screen.getByRole('option', { name: 'Light theme' }))
   await flush()
   expect(state).toEqual({ choice: 'light', scheme: 'light' })
+  expect(root.getAttribute('data-scheme')).toBe('light')
+})
+
+test('useSchemeCommands accepts a complete ThemePreset and applies its fonts, density and dials', () => {
+  const fullTheme = extendTheme('ashfall', { id: 'starter', label: 'Starter', color: '#00857a' })
+  function FullApp() {
+    useSchemeCommands({ theme: fullTheme, storageKey: key() })
+    return null
+  }
+  render(
+    <CommandsProvider>
+      <FullApp />
+    </CommandsProvider>,
+  )
+  expect(root.getAttribute('data-theme')).toBe('starter')
+  expect(root.getAttribute('data-font')).toBe('inter')
+  expect(root.getAttribute('data-chrome')).toBe('quiet')
   expect(root.getAttribute('data-scheme')).toBe('light')
 })

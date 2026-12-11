@@ -205,30 +205,28 @@ So the recommended form, for two to five places, has no drawer:
 For the sidebar outside this row, `Sidebar toggle="head-start"` is the same arrangement made by the sidebar itself:
 the button first, at a start offset that is the same in the column and on the rail, then a hairline and the header.
 
-## Ambient frames (`AmbientShell`)
+## Theme frames (`ThemeShell`)
 
-Each Sigrid ambient (`AMBIENTS`, `ambientFrame(id)` from `@acaprino/sigrid`) pairs its visual look with a recommended
-structural `FrameDef` (`shell`, `top`, `nav`, `statusBar`, `ground`, `measure`). `AmbientShell` (`@acaprino/sigrid/layout`)
-composes `AppShell`, `TitleBar`, `Toolbar`, `ToolbarTabs`, `Sidebar`, `Rail`, `Drawer`, `DrawerButton`, `BottomTabs` and
-`PageHead` from that definition without redrawing any part, so switching an app's ambient changes its frame while keeping
-every destination and content screen intact:
+Each Sigrid complete theme (`THEME_PRESETS`, `themeFrame(theme)` from `@acaprino/sigrid`) pairs its visual look with a
+preferred structural `FrameDef` (`shell`, `top`, `nav`, `statusBar`, `ground`, `measure`, `bar`, `searchBar`, `window`,
+`foot`). `ThemeShell` (`@acaprino/sigrid/layout`) composes `AppShell`, `TitleBar`, `Toolbar`, `ToolbarTabs`, `Sidebar`,
+`Rail`, `Drawer`, `DrawerButton`, `BottomTabs` and `PageHead` from that definition without redrawing any part, so
+switching an app's theme changes its frame while keeping every destination and content screen intact:
 
-| Ambient | Frame id | `shell` | `top` | `nav` | `statusBar` | `ground` | `measure` |
+| Theme | Frame id | `shell` | `top` | `nav` | `statusBar` | `ground` | `measure` |
 |---|---|---|---|---|---|---|---|
+| `dreamdiver` | `workspace` | `sheet` | `bar` | `tabs` | `true` | `paper` | `full` |
 | `neotokyo` | `hud` | `line` | `bar` | `rail` | `true` | `paper` | `full` |
-| `desk` | `workstation` | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
-| `corporate` | `workspace` | `sheet` | `bar` | `sidebar` | `false` | `paper` | `full` |
-| `warm` | `feed` | `sheet` | `bar` | `tabs` | `false` | `quiet` | `prose` |
-| `focus` | `focus` | `sheet` | `bar` | `drawer` | `false` | `paper` | `prose` |
-| `editorial` | `reading` | `sheet` | `unified` | `sidebar` | `false` | `paper` | `prose` |
-| `kinetic` | `scoreboard` | `line` | `bar` | `rail` | `false` | `paper` | `page` |
+| `margin` | `workstation` | `sheet` | `menu` | `tabs` | `true` | `paper` | `full` |
+| `kinetic` | `feed` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
+| `ashfall` | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 
-- **No hidden default.** Pass either `ambient` (with optional partial `frame` overrides) or a complete `frame` `FrameDef`.
+- **No hidden default.** Pass either `theme` (a built-in id or a `ThemePreset` from `defineTheme` / `extendTheme`, with optional partial `frame` overrides) or a complete `frame` `FrameDef`.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).
-- **Per-place `measure` and `ground`.** `FrameDef.measure` (`'full'`, `'page'`, `'prose'`, matching `Column`) and `FrameDef.ground` (`'paper'`, `'quiet'`) are defaults; each `AmbientPlace` may override them so a Kanban board or split pane stays `full` width on `paper` and `quiet` applies only to card feeds (R4).
+- **Per-place `measure` and `ground`.** `FrameDef.measure` (`'full'`, `'page'`, `'prose'`, matching `Column`) and `FrameDef.ground` (`'paper'`, `'quiet'`) are defaults; each `ThemePlace` may override them so a Kanban board or split pane stays `full` width on `paper` and `quiet` applies only to card feeds (R4).
 - **Tab cap.** When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
-- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`corporate`, `editorial`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `drawer` and narrow frames.
-- **Narrow frames (`useAppShell().sidebar === 'drawer'`).** All seven ambients converge to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
+- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`ashfall`, `kinetic`, and `dreamdiver` via `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `drawer` and narrow frames.
+- **Narrow frames (`useAppShell().sidebar === 'drawer'`).** Every theme converges to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
 
 ## The title bar and its toolbar
 

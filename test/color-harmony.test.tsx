@@ -7,15 +7,14 @@ import {
   DEFAULT_COLOR_HARMONY,
   DEFAULT_TONE_INTENSITY,
   TONE_PRESETS,
-  ambientTheme,
   applyTheme,
-  colorTheme,
+  colorPalette,
   copyTheme,
   fromHex,
   harmonyColors,
-  paletteTheme,
   presetTone,
   spotOf,
+  themeSpec,
   themeVariables,
   tokensFor,
   tonePresetOf,
@@ -48,7 +47,7 @@ test('harmonyColors returns 1, 2, 3 and 4 colours for monochromatic, complementa
 })
 
 test('each harmony assigns 4-layer roles cleanly while keeping primary and accent-mark on brand hue H', () => {
-  const base = colorTheme({ id: 'app', label: 'App', color: '#00857a' })
+  const base = colorPalette({ id: 'app', label: 'App', color: '#00857a' })
   const mono = tokensFor({ ...base, harmony: 'monochromatic' }, 'light', presetTone('balanced'))
   const comp = tokensFor({ ...base, harmony: 'complementary' }, 'light', presetTone('balanced'))
   const analog = tokensFor({ ...base, harmony: 'analogous' }, 'light', presetTone('balanced'))
@@ -92,10 +91,10 @@ test('each harmony assigns 4-layer roles cleanly while keeping primary and accen
   // Tetradic: 4 distinct hues across harmony-1..4 while keeping selected on brand hue H and all derived hues clear of error red
   expect(tetrad.attributes['data-harmony']).toBe('tetradic')
   expect(huesApart(fromHex(tetrad.colors['primary']!).h, fromHex(tetrad.colors['selected-ink']!).h)).toBeLessThan(6)
-  const violetTet = tokensFor(colorTheme({ id: 'v', label: 'V', color: '#7d5cc7', harmony: 'tetradic' }), 'light')
+  const violetTet = tokensFor(colorPalette({ id: 'v', label: 'V', color: '#7d5cc7', harmony: 'tetradic' }), 'light')
   expect(huesApart(fromHex(violetTet.colors['harmony-2']!).h, 27)).toBeGreaterThanOrEqual(23)
-  const boldTeal = tokensFor(paletteTheme({ seed: '#00857a', combo: 'bold' }), 'light')
-  expect(huesApart(fromHex(boldTeal.colors['primary']!).h, 27)).toBeGreaterThanOrEqual(23)
+  const compTeal = tokensFor(colorPalette({ id: 'ct', label: 'CT', color: '#00857a', harmony: 'complementary' }), 'light')
+  expect(huesApart(fromHex(compTeal.colors['spot']!).h, 27)).toBeGreaterThanOrEqual(23)
   const pienaLight = tokensFor({ ...base, sidebar: 'piena' }, 'light')
   expect(pienaLight.colors['sidebar-selected']).not.toBe(pienaLight.colors['primary'])
   const tetradHues = [
@@ -139,9 +138,18 @@ test('each harmony assigns 4-layer roles cleanly while keeping primary and accen
 })
 
 test('explicit harmony overrides legacy theme.second in monochromatic and complementary modes', () => {
-  const soft = paletteTheme({ seed: '#297abc', combo: 'soft' })
+  const soft = {
+    id: 'soft-legacy',
+    label: 'Soft legacy',
+    hue: 245,
+    chroma: 0.01,
+    accent: [0.16, 245] as const,
+    second: [0.14, 165] as const,
+    sidebar: 'tenue' as const,
+    palette: 'crisp' as const,
+  }
   const primaryHue = soft.accent[1]
-  const legacySecondHue = soft.second![1]
+  const legacySecondHue = soft.second[1]
   expect(huesApart(primaryHue, legacySecondHue)).toBeGreaterThan(20)
 
   // Explicit harmony governs selection (`--color-selected` / `--color-selected-ink`) in both schemes
@@ -154,7 +162,7 @@ test('explicit harmony overrides legacy theme.second in monochromatic and comple
   }
 
   // Same for curated `surfaces` themes carrying a legacy `second`
-  const withSurfaces = { ...colorTheme({ id: 'curated', label: 'Curated', color: '#7a42c2' }), second: soft.second }
+  const withSurfaces = { ...colorPalette({ id: 'curated', label: 'Curated', color: '#7a42c2' }), second: soft.second }
   const surfVars = themeVariables({ theme: withSurfaces, scheme: 'light', harmony: 'complementary' })
   expect(huesApart(fromHex(surfVars['--color-selected-ink']!).h, fromHex(surfVars['--color-primary']!).h)).toBeLessThan(6)
 
@@ -164,7 +172,7 @@ test('explicit harmony overrides legacy theme.second in monochromatic and comple
 })
 
 test('surfaces themes compute distinct dark sidebars for tenue, piena and scura, and converge with ThemePick overrides', () => {
-  const base = colorTheme({ id: 'app', label: 'App', color: '#00857a' })
+  const base = colorPalette({ id: 'app', label: 'App', color: '#00857a' })
   const tenueDark = tokensFor({ ...base, sidebar: 'tenue' }, 'dark', presetTone('balanced'))
   const pienaDark = tokensFor({ ...base, sidebar: 'piena' }, 'dark', presetTone('balanced'))
   const scuraDark = tokensFor({ ...base, sidebar: 'scura' }, 'dark', presetTone('balanced'))
@@ -178,7 +186,7 @@ test('surfaces themes compute distinct dark sidebars for tenue, piena and scura,
   expect(fromHex(pienaDark.colors['sidebar-paper']!).C).toBeGreaterThan(fromHex(scuraDark.colors['sidebar-paper']!).C)
 
   // Presets and custom themes converge through ThemePick sidebar and ground overrides
-  const preset = paletteTheme({ seed: '#297abc', combo: 'clean' })
+  const preset = colorPalette({ id: 'blue-preset', label: 'Blue Preset', color: '#297abc', ground: '#297abc' })
   const presetScura = themeVariables({ theme: preset, scheme: 'light', sidebar: 'scura', ground: 'neutral' })
   const presetTenue = themeVariables({ theme: preset, scheme: 'light', sidebar: 'tenue' })
   expect(presetScura['--color-sidebar-paper']).not.toBe(presetTenue['--color-sidebar-paper'])
@@ -229,7 +237,7 @@ test('charts consume resolved harmony slots and add WCAG 1.4.1 dashes, shapes an
 })
 
 test('vividness tones (calm, balanced, vivid) scale spot chroma without changing its hue', () => {
-  const theme = colorTheme({ id: 'app', label: 'App', color: '#00857a', spot: '#297abc' })
+  const theme = colorPalette({ id: 'app', label: 'App', color: '#00857a', spot: '#297abc' })
   const byPreset = Object.fromEntries(
     TONE_PRESETS.map((preset) => [preset, tokensFor(theme, 'light', presetTone(preset)).colors['spot']!]),
   ) as Record<(typeof TONE_PRESETS)[number], string>
@@ -254,8 +262,8 @@ test('vividness tones (calm, balanced, vivid) scale spot chroma without changing
   const balancedPrimary = fromHex(tokensFor(theme, 'light', presetTone('balanced')).colors['primary']!)
   expect(calmPrimary.C).toBeLessThan(balancedPrimary.C)
   expect(calmPrimary.L).toBeLessThanOrEqual(balancedPrimary.L + 0.02)
-  const focusDarkCalm = fromHex(tokensFor(ambientTheme({ ambient: 'focus' }), 'dark', presetTone('calm')).colors['primary']!)
-  expect(focusDarkCalm.C).toBeGreaterThan(0.04)
+  const ashfallDarkCalm = fromHex(tokensFor(themeSpec({ theme: 'ashfall' }), 'dark', presetTone('calm')).colors['primary']!)
+  expect(ashfallDarkCalm.C).toBeGreaterThan(0.04)
 })
 
 test('ColorMatch lets a user switch harmony, spot, sidebar, surface tint and vividness tone with accessible radiogroups', async () => {
@@ -424,12 +432,12 @@ test('ColorPicker supports popover swatch picking, hex editing, inline rendering
   expect(inlineContent?.getAttribute('aria-describedby')).toBe('inline-desc')
   expect(inlineContent?.querySelectorAll('[data-slot="color-picker-swatches"] button').length).toBe(1)
 
-  // Invalid colorTheme input falls back to valid hex tokens without NaN
-  const fallbackTokens = tokensFor(colorTheme({ id: 'bad', label: 'Bad', color: 'not-a-color' }), 'light')
+  // Invalid colorPalette input falls back to valid hex tokens without NaN
+  const fallbackTokens = tokensFor(colorPalette({ id: 'bad', label: 'Bad', color: 'not-a-color' }), 'light')
   expect(fallbackTokens.colors['primary']).toMatch(/^#[0-9a-f]{6}$/)
 
   // ThemePick.ground preserves curated surfaces overlay/popover/input and keeps piena sidebar on brand hue
-  const curated = colorTheme({ id: 'cur', label: 'Cur', color: '#00857a' })
+  const curated = colorPalette({ id: 'cur', label: 'Cur', color: '#00857a' })
   const curatedWithOverlay = {
     ...curated,
     surfaces: {
@@ -456,7 +464,7 @@ test('ColorPicker supports popover swatch picking, hex editing, inline rendering
   const scope = document.createElement('div')
   applyTheme(scope, {
     theme: {
-      ...colorTheme({ id: 'custom-radii', label: 'Custom radii', color: '#00857a' }),
+      ...colorPalette({ id: 'custom-radii', label: 'Custom radii', color: '#00857a' }),
       radii: { sm: 2, md: 12, lg: 20, xl: 20, button: 9999, chip: 9999 },
     },
     scheme: 'light',
@@ -467,9 +475,9 @@ test('ColorPicker supports popover swatch picking, hex editing, inline rendering
   expect(scope.style.getPropertyValue('--radius-button')).toBe('9999px')
   expect(scope.style.getPropertyValue('--radius-chip')).toBe('9999px')
 
-  // colorTheme accepts material ('glass' default vs 'solid'), and ThemeGallery previews harmony & glass live
-  const glassTheme = colorTheme({ id: 'redline', label: 'Redline', color: '#e61e32', sidebar: 'scura', harmony: 'complementary' })
-  const solidTheme = colorTheme({ id: 'solid', label: 'Solid', color: '#e61e32', material: 'solid' })
+  // colorPalette accepts material ('glass' default vs 'solid'), and ThemeGallery previews harmony & glass live
+  const glassTheme = colorPalette({ id: 'redline', label: 'Redline', color: '#e61e32', sidebar: 'scura', harmony: 'complementary' })
+  const solidTheme = colorPalette({ id: 'solid', label: 'Solid', color: '#e61e32', material: 'solid' })
   expect(tokensFor(glassTheme, 'light').attributes['data-material']).toBe('glass')
   expect(tokensFor(solidTheme, 'light').attributes['data-material']).toBeUndefined()
 
@@ -497,7 +505,7 @@ test('sigrid-colors refuses an input without a colour, and prints the four harmo
   const harmonies = Object.fromEntries(COLOR_HARMONIES.map((h) => [h, harmonyColors('#00857a', h)]))
   expect(Object.keys(harmonies)).toEqual([...COLOR_HARMONIES])
   for (const colors of Object.values(harmonies)) for (const c of colors) expect(c).toMatch(/^#[0-9a-f]{6}$/)
-  const theme = colorTheme({ id: 'yours', label: 'Yours', color: '#00857a', harmony: 'tetradic' })
+  const theme = colorPalette({ id: 'yours', label: 'Yours', color: '#00857a', harmony: 'tetradic' })
   const light = tokensFor(theme, 'light', presetTone('vivid'))
   const dark = tokensFor(theme, 'dark', presetTone('vivid'))
   expect(light.attributes['data-harmony']).toBe('tetradic')

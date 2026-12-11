@@ -88,3 +88,10 @@ export const FIELD_QUIET_RADIUS = 'rounded-full'
  * - Under the pointer the light divider shows; invalid, the border is the destructive colour.
  */
 export const FIELD_QUIET = `${FIELD_QUIET_RADIUS} border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-raised focus:inset-shadow-none not-aria-invalid:hover:border-line`
+
+/**
+ * Modern inset toolbar well (`variant="inset"` on `SearchField` / `ToolbarSearch`): the same quiet sunken fill and
+ * top hairline shadow as `FIELD_QUIET`, keeping the theme's `rounded-md` corners so it matches architectural
+ * workspaces and lifts cleanly to `bg-raised` on focus.
+ */
+export const FIELD_INSET = 'rounded-md border-transparent bg-ink/6 inset-shadow-xs inset-shadow-drop/7 focus:bg-raised focus:inset-shadow-none not-aria-invalid:hover:border-line'
