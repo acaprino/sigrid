@@ -14,6 +14,8 @@ import {
   colorTheme,
   presetTone,
   themeVariables,
+  useInteraction,
+  useInteractionEvents,
   type ColorHarmony,
   type DensityId,
   type MotionEase,
@@ -39,12 +41,13 @@ import {
   ToolbarButton,
   ToolbarSpacer,
 } from '../src/layout'
-import { CommandPalette, useCommandPalette, useKeptSound, type KeptMotion } from '../src/assemblies'
+import { CommandPalette, useCommandPalette, useKeptSound, useSchemeCommands, type KeptMotion, type SchemeChoice } from '../src/assemblies'
 import {
   DEFAULT_SHOWCASE_SEED,
   DEFAULT_SHOWCASE_THEME,
   INITIAL_LOOK,
   PRESET_META,
+  SCHEME_STORAGE_KEY,
   THEMES,
   YOURS,
   buildLookSearch,
@@ -312,7 +315,9 @@ export function ShowcaseShell({
   const [spot, setSpot] = React.useState<Spot>(INITIAL_LOOK.spot)
   const [sidebar, setSidebar] = React.useState<SidebarKind | null>(INITIAL_LOOK.sidebar)
   const [ground, setGround] = React.useState<string | null>(INITIAL_LOOK.ground)
-  const [scheme, setScheme] = React.useState<ThemeScheme>(INITIAL_LOOK.scheme)
+  // The scheme follows the system until the person chooses light, dark or the system's from Search (the toolkit's
+  // three commands, kept under SCHEME_STORAGE_KEY). A link's `?scheme=` overrides it until that choice.
+  const [linkScheme, setLinkScheme] = React.useState<ThemeScheme | null>(INITIAL_LOOK.scheme)
   const [density, setDensity] = React.useState<DensityId>(INITIAL_LOOK.density)
   const [shape, setShape] = React.useState<ThemeShape>(INITIAL_LOOK.shape)
   const [radii, setRadii] = React.useState<ThemeRadii | null>(INITIAL_LOOK.radii)
@@ -377,7 +382,7 @@ export function ShowcaseShell({
   }, [])
 
   const lookSnapshot = {
-    theme, scheme, tone, harmony, sidebar, ground, shape, radii, density,
+    theme, scheme: linkScheme, tone, harmony, sidebar, ground, shape, radii, density,
     animated, boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass, color, spot, language,
   }
   const canResetLook = isLookCustomized({ ...lookSnapshot, ease, pace, motionSettings })
@@ -385,7 +390,7 @@ export function ShowcaseShell({
   const resetLook = React.useCallback(() => {
     setTheme(DEFAULT_SHOWCASE_THEME)
     setColor(DEFAULT_SHOWCASE_SEED)
-    setScheme('light')
+    setLinkScheme(null)
     setTone(presetTone('balanced'))
     setHarmony(DEFAULT_COLOR_HARMONY)
     setSpot(undefined)
@@ -412,7 +417,7 @@ export function ShowcaseShell({
     [color, harmony, spot, sidebar, ground],
   )
 
-  React.useLayoutEffect(() => {
+  const rootTheme = React.useMemo(() => {
     const asked = {
       shape,
       ...(radii ? { radii } : {}),
@@ -422,13 +427,24 @@ export function ShowcaseShell({
       statusStrip: tallStrip ? 'tall' : 'slim',
       material: glass ? 'glass' : 'solid',
     } as const
-    applyTheme(
-      document.documentElement,
-      yours
-        ? { theme: { ...yoursTheme, ...asked }, scheme, tone, sidebar, ground }
-        : { theme: { ...themeById(theme), ...asked }, scheme, tone, harmony, sidebar, ground },
-    )
-  }, [theme, scheme, tone, yours, yoursTheme, harmony, sidebar, ground, shape, radii, boxedKeys, strongControls, boldTabs, tallStrip, glass])
+    return yours ? { ...yoursTheme, ...asked } : { ...themeById(theme), ...asked }
+  }, [theme, yours, yoursTheme, shape, radii, boxedKeys, strongControls, boldTabs, tallStrip, glass])
+  const rootHarmony = yours ? undefined : harmony
+  const kept = useSchemeCommands({ storageKey: SCHEME_STORAGE_KEY, theme: rootTheme, tone, harmony: rootHarmony, sidebar, ground })
+  const scheme = linkScheme ?? kept.scheme
+  const { bridge } = useInteraction()
+  const chooseScheme = React.useCallback((choice: SchemeChoice) => {
+    bridge?.runCommand(`sigrid.scheme.${choice}`, 'program')
+  }, [bridge])
+  // A choice from Search ends a link's override.
+  useInteractionEvents((event) => {
+    if (event.kind === 'commit' && event.commandId?.startsWith('sigrid.scheme.')) setLinkScheme(null)
+  })
+
+  // After the scheme commands' own effect: puts a link's scheme on the root, or the kept one again once it ends.
+  React.useLayoutEffect(() => {
+    applyTheme(document.documentElement, { theme: rootTheme, scheme, tone, harmony: rootHarmony ?? null, sidebar, ground })
+  }, [rootTheme, scheme, kept.choice, tone, rootHarmony, sidebar, ground])
 
   React.useLayoutEffect(() => {
     applyFont(document.documentElement, systemFont ? 'system' : DEFAULT_FONT)
@@ -718,7 +734,7 @@ export function ShowcaseShell({
                 setHarmony(next.harmony)
                 setTone(next.tone)
                 setSidebar(next.sidebar)
-                setScheme(next.scheme)
+                chooseScheme(next.scheme)
                 setTheme(YOURS)
               }}
               onChangeMotion={changeMotion}
@@ -770,7 +786,7 @@ export function ShowcaseShell({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<><FrameComposer animated={animated} density={density} /><Shells animated={animated} scheme={scheme} onScheme={setScheme} /></>}
+            gallery={<><FrameComposer animated={animated} density={density} /><Shells animated={animated} choice={linkScheme ?? kept.choice} onChoose={chooseScheme} /></>}
             phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density={density} /></>}
             parts={<CatalogGroups view="layouts" />}
           />
@@ -799,12 +815,10 @@ export function ShowcaseShell({
         <InteractionSound {...sound} samples={soundSamples} />
         <ShowcaseCommands
           route={{ view, id }}
-          scheme={scheme}
           lookOpen={look}
           animated={animated}
           canResetLook={canResetLook}
           onGo={go}
-          onScheme={setScheme}
           onToggleLook={() => setLook((prev) => !prev)}
           onToggleAnimated={() => setAnimated((prev) => !prev)}
           onResetLook={resetLook}
@@ -831,13 +845,6 @@ export function ShowcaseShell({
                 >
                   Search
                 </ToolbarButton>
-                <ToolbarButton
-                  label={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                  icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
-                  pressed={scheme === 'dark'}
-                  onClick={() => setScheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-                  animated={animated}
-                />
                 <ToolbarButton
                   label="Look"
                   icon={<Icon name="sliders" />}
@@ -895,7 +902,6 @@ export function ShowcaseShell({
                 spot={spot}
                 onSpot={setSpot}
                 scheme={scheme}
-                onScheme={setScheme}
                 tone={tone}
                 onTone={setTone}
                 harmony={harmony}

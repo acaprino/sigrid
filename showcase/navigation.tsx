@@ -257,24 +257,20 @@ function CommandBinding(props: CommandDeclaration) {
 /** One global search (`Ctrl+K` or `/`) reaches every chapter, tutorial lesson, ADHD flow, demo, prototype, and Look action. */
 export function ShowcaseCommands({
   route,
-  scheme,
   lookOpen,
   animated,
   canResetLook,
   onGo,
-  onScheme,
   onToggleLook,
   onToggleAnimated,
   onResetLook,
   onOpenEditor,
 }: {
   route: Destination
-  scheme: 'light' | 'dark'
   lookOpen: boolean
   animated: boolean
   canResetLook: boolean
   onGo: (view: ViewId, id?: string) => void
-  onScheme: (scheme: 'light' | 'dark') => void
   onToggleLook: () => void
   onToggleAnimated: () => void
   onResetLook: () => void
@@ -310,24 +306,6 @@ export function ShowcaseCommands({
     icon: <Icon name="moveRight" />,
     when: Boolean(after),
     run: () => { if (after) onGo(after.view, after.id) },
-  })
-  useCommand({
-    id: 'showcase.look.light',
-    label: 'Light theme',
-    group: 'Look',
-    icon: <Icon name="sun" />,
-    checked: scheme === 'light',
-    keywords: 'scheme day bright mode',
-    run: () => onScheme('light'),
-  })
-  useCommand({
-    id: 'showcase.look.dark',
-    label: 'Dark theme',
-    group: 'Look',
-    icon: <Icon name="moon" />,
-    checked: scheme === 'dark',
-    keywords: 'scheme night mode',
-    run: () => onScheme('dark'),
   })
   useCommand({
     id: 'showcase.look.panel',

@@ -273,6 +273,9 @@ export function formatRadiiParam(radii: ThemeRadii | null): string | null {
   return out.join(',')
 }
 
+/** The key the person's light, dark or system choice is kept under (`useSchemeCommands`, `applyKeptScheme`). */
+export const SCHEME_STORAGE_KEY = 'sigrid.showcase.scheme'
+
 const isLanguage = (value: string | null): value is SigridLanguage =>
   value !== null && Object.keys(WORDS_BY_LANGUAGE).includes(value)
 
@@ -305,7 +308,8 @@ export const INITIAL_LOOK = {
   spot: (givenSpot === 'none' ? null : (hexParam('spot') ?? undefined)) as Spot,
   sidebar: (isSidebarKind(givenSidebar) ? givenSidebar : null) as SidebarKind | null,
   ground: (givenGround === 'neutral' ? 'neutral' : hexParam('ground')) as string | null,
-  scheme: (initialParams.get('scheme') === 'dark' ? 'dark' : 'light') as ThemeScheme,
+  /** A link's `?scheme=`: it overrides the kept choice until the person chooses one from Search. */
+  scheme: (initialParams.get('scheme') === 'dark' ? 'dark' : initialParams.get('scheme') === 'light' ? 'light' : null) as ThemeScheme | null,
   language: (isLanguage(givenLanguage) ? givenLanguage : 'en') as SigridLanguage,
   density: (isDensityId(givenDensity) ? givenDensity : 'normal') as DensityId,
   shape: (isThemeShape(initialParams.get('shape')) ? initialParams.get('shape') : DEFAULT_SHAPE) as ThemeShape,
@@ -322,7 +326,8 @@ export const INITIAL_LOOK = {
 
 export type LookQueryInput = {
   theme: ThemeId
-  scheme: ThemeScheme
+  /** The scheme a link asked for (`?scheme=`), or null once the person's kept choice is followed. */
+  scheme: ThemeScheme | null
   tone: ThemeTone | null
   harmony: ColorHarmony
   sidebar: SidebarKind | null
@@ -352,7 +357,7 @@ export function buildLookSearch(input: LookQueryInput, currentSearch = location.
   const toneName = tonePresetOf(input.tone)
   const entries: Record<string, string | null> = {
     theme: input.theme !== DEFAULT_SHOWCASE_THEME ? input.theme : null,
-    scheme: input.scheme !== 'light' ? input.scheme : null,
+    scheme: input.scheme,
     tone: toneName !== 'balanced' ? toneName : null,
     harmony: input.harmony !== DEFAULT_COLOR_HARMONY ? input.harmony : null,
     sidebar: input.sidebar,
@@ -384,7 +389,7 @@ export function isLookCustomized(
 ): boolean {
   return (
     input.theme !== DEFAULT_SHOWCASE_THEME ||
-    input.scheme !== 'light' ||
+    input.scheme !== null ||
     tonePresetOf(input.tone) !== 'balanced' ||
     input.harmony !== DEFAULT_COLOR_HARMONY ||
     input.sidebar !== null ||

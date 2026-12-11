@@ -2,7 +2,7 @@
 import * as React from 'react'
 import {
   AMBIENTS, COLORS, IconProvider, PortalContainerProvider, ambientById, ambientFrame, ambientTheme, ambientTone,
-  applyAmbient, cn, densityVariables, fontById, isAmbientId, themeVariables, useMedia, useWords,
+  applyAmbient, cn, densityVariables, fontById, isAmbientId, themeVariables, useWords,
   type AmbientId, type ThemeScheme,
 } from '../../src/index'
 import {
@@ -19,7 +19,7 @@ import {
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
   ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type AmbientPlace,
 } from '../../src/layout'
-import { CommandPalette, useCommandKey } from '../../src/assemblies'
+import { CommandPalette, useCommandKey, type SchemeChoice } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
 import { AMBIENT_PACKS } from '../hosts'
 import { AccountMenu } from '../nav-components'
@@ -620,9 +620,9 @@ function PatternMiniPreview({ id }: { id: PatternId }) {
 /**
  * The gallery of layout patterns: complete screens made only of the toolkit's parts, at the widths where the frame
  * changes. They are examples to start from, not rules: docs/patterns.md says when each one fits. Its palette also holds
- * the scheme's three commands, acting on the showcase's own scheme (`scheme`, `onScheme`).
+ * the scheme's three commands, which run the showcase's own (`choice`, `onChoose`).
  */
-export function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: ThemeScheme; onScheme: (scheme: ThemeScheme) => void }) {
+export function Shells({ animated, choice, onChoose }: { animated: boolean; choice: SchemeChoice; onChoose: (choice: SchemeChoice) => void }) {
   const [pattern, setPattern] = React.useState<PatternId>('list-detail')
   const [width, setWidth] = React.useState('1040')
   const [place, setPlace] = React.useState('all')
@@ -668,14 +668,12 @@ export function Shells({ animated, scheme, onScheme }: { animated: boolean; sche
   // Under the frame's own step there is no sidebar to draw: the places are tabs at the foot.
   const narrow = Number(width) < 620
   // The scheme's commands as `useSchemeCommands` declares them in an app: its words, icons and checks. The hook is not
-  // mounted here: it would put a second scheme on the page's root, which the showcase keeps itself (the moon,
-  // `?scheme=`), light or dark. So the rows act on the showcase's scheme, and «System theme» puts the system's now.
+  // mounted twice: the showcase's own (in its shell) keeps the choice, and these rows run it.
   const schemeWords = useWords().scheme
-  const systemDark = useMedia('(prefers-color-scheme: dark)')
   const schemeCommands = [
-    { id: 'scheme-light', label: schemeWords.light, icon: <Icon name="sun" />, checked: scheme === 'light', onSelect: () => onScheme('light') },
-    { id: 'scheme-dark', label: schemeWords.dark, icon: <Icon name="moon" />, checked: scheme === 'dark', onSelect: () => onScheme('dark') },
-    { id: 'scheme-system', label: schemeWords.system, icon: <Icon name="appearance" />, checked: false, onSelect: () => onScheme(systemDark ? 'dark' : 'light') },
+    { id: 'scheme-light', label: schemeWords.light, icon: <Icon name="sun" />, checked: choice === 'light', onSelect: () => onChoose('light') },
+    { id: 'scheme-dark', label: schemeWords.dark, icon: <Icon name="moon" />, checked: choice === 'dark', onSelect: () => onChoose('dark') },
+    { id: 'scheme-system', label: schemeWords.system, icon: <Icon name="appearance" />, checked: choice === 'system', onSelect: () => onChoose('system') },
   ].map((command) => ({ ...command, group: schemeWords.group, keywords: schemeWords.keywords }))
   const commandsButton = (
     <ToolbarButton label="Commands" shortcut="Ctrl K" icon={<Icon name="terminal" />} onClick={() => setPalette(true)} animated={animated}>

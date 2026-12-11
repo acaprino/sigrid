@@ -231,7 +231,6 @@ export type LookPanelProps = {
   spot: string | null | undefined
   onSpot: (spot: string | null | undefined) => void
   scheme: ThemeScheme
-  onScheme: (scheme: ThemeScheme) => void
   tone: ThemeTone | null
   onTone: (tone: ThemeTone | null) => void
   harmony: ColorHarmony
@@ -285,7 +284,6 @@ export function LookPanel(props: LookPanelProps) {
     spot,
     onSpot,
     scheme,
-    onScheme,
     tone,
     onTone,
     harmony,
@@ -453,22 +451,9 @@ export function LookPanel(props: LookPanelProps) {
     <div className="flex flex-col gap-5">
       {/* Essentials (4 calm choices, zero nested card noise) */}
       <LookField label="Appearance">
-        <ToggleGroup
-          aria-label="Appearance"
-          value={scheme}
-          onValueChange={(v) => (v === 'light' || v === 'dark') && onScheme(v)}
-          animated={animated}
-          className="flex w-full *:min-w-0 *:flex-1"
-        >
-          <ToggleGroupItem value="light">
-            <Icon name="sun" className="size-3.5" />
-            Light
-          </ToggleGroupItem>
-          <ToggleGroupItem value="dark">
-            <Icon name="moon" className="size-3.5" />
-            Dark
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <span className="text-xs text-ink-mute">
+          Follows the system. Choose Light theme, Dark theme or System theme in Search (Ctrl K): the choice is kept.
+        </span>
       </LookField>
 
       <LookField label="Accent colour">
