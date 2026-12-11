@@ -98,6 +98,12 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
     await page.goto('/?view=ux-flows#flow-study-wise%2F99')
     await expect(page).toHaveURL(/#flow-study-wise$/)
     await expect(page.getByRole('heading', { name: 'Sending amount' })).toBeVisible()
+    // An icon on a solid fill takes the fill's foreground, even when it was given a tone of the page.
+    await page.goto('/?view=ux-flows#flow-study-figma%2F3')
+    const markIcon = page.locator('[data-slot="toolbar-brand-mark"] svg').first()
+    await markIcon.evaluate((svg) => svg.classList.add('text-accent'))
+    const [iconColour, markColour] = await markIcon.evaluate((svg) => [getComputedStyle(svg).color, getComputedStyle(svg.closest('[data-slot="toolbar-brand-mark"]')!).color])
+    expect(iconColour).toBe(markColour)
     await navigation.getByRole('link', { name: 'Overview' }).click()
   })
 
