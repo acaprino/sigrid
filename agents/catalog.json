@@ -4982,7 +4982,7 @@
         },
         {
          "name": "code",
-         "type": "{ readonly label: string; readonly readOnly: (label: string) => string; }",
+         "type": "{ readonly label: string; readonly readOnly: (label: string) => string; readonly wrap?: string | undefined; readonly files?: string | undefined; readonly showAll?: ((lines?: number) => string) | unde…",
          "required": true
         },
         {
@@ -5367,7 +5367,7 @@
         },
         {
          "name": "code",
-         "type": "Partial<{ readonly label: string; readonly readOnly: (label: string) => string; }>"
+         "type": "Partial<{ readonly label: string; readonly readOnly: (label: string) => string; readonly wrap?: string | undefined; readonly files?: string | undefined; readonly showAll?: ((lines?: number) => string…"
         },
         {
          "name": "richText",
@@ -12462,7 +12462,7 @@
     },
     {
      "file": "src/components/markdown-blocks.tsx",
-     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): the text is shown as written, with no syntax colours (R1), and a line\nlonger than the box scrolls sideways; the box is a Tab stop so the keyboard can scroll it.",
+     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic\ncolours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll\nsideways and the box is a Tab stop so the keyboard can scroll it.",
      "components": [
       {
        "name": "MarkdownBlocks",
@@ -26272,54 +26272,6 @@
    "import": "@acaprino/sigrid/code",
    "files": [
     {
-     "file": "src/assemblies/code-languages.ts",
-     "about": "The languages a code view knows, found by the name of the file and loaded the first time they are needed. A language\nof CodeMirror is a package of its own (a parser and its rules): each is behind a dynamic `import()`, so a view that\nshows plain text loads none, one that shows a Python file loads Python's, and the bundle splits at each. The names\nare the ones of Shinatama's file view: the extensions below, and the dot files that are JSON. Other languages are the\napp's: `CodeView` takes `extensions`, where its own language support goes (a name no entry here has is plain text).",
-     "functions": [
-      {
-       "name": "codeLanguageById",
-       "call": "(id: string) => CodeLanguage | null",
-       "doc": "The language of a language id, or null for a name that is not one."
-      },
-      {
-       "name": "codeLanguageOf",
-       "call": "(name: string) => CodeLanguage | null",
-       "doc": "The language a file name or a path asks for (`src/main.rs` is Rust); null for plain text."
-      },
-      {
-       "name": "loadCodeLanguage",
-       "call": "(id: CodeLanguageId) => Promise<Extension>",
-       "doc": "The CodeMirror support of a language, loaded on the first ask and kept: a second ask for the same language is the same promise. A language whose package fails to load is not kept, so the next ask tries again; the failure is the caller's to meet (`CodeView` shows plain text)."
-      }
-     ],
-     "types": [
-      {
-       "name": "CodeLanguage",
-       "fields": [
-        {
-         "name": "id",
-         "type": "CodeLanguageId",
-         "required": true
-        },
-        {
-         "name": "label",
-         "type": "string",
-         "required": true,
-         "doc": "The name to put in a status line."
-        },
-        {
-         "name": "wraps",
-         "type": "boolean",
-         "required": true,
-         "doc": "Prose wraps at the width of the view; code keeps its lines and scrolls."
-        }
-       ]
-      }
-     ],
-     "also": [
-      "CodeLanguageId"
-     ]
-    },
-    {
      "file": "src/assemblies/code-theme.ts",
      "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines, the selection and the\naccent are the page's own; the syntax uses the status colours the page already has: info for keywords, success for\nstrings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
      "functions": [
@@ -26336,6 +26288,227 @@
      ],
      "also": [
       "CodeColors"
+     ]
+    },
+    {
+     "file": "src/assemblies/CodeBox.tsx",
+     "about": "A read-only box for code snippets with lazy Lezer syntax highlighting (using the same grammars and semantic palette\nas `CodeView`), a quiet header (title/file name, language label, or multi-file tabs), an always-visible `CopyButton`,\noptional line numbers, highlighted lines, diff lines (`+`/`-` in `success`/`destructive` or automatic unified diff),\nsoft-wrap toggle, and expandable height capping (`maxHeight` with «Show all» / «Show less»).\nExported from `@acaprino/sigrid/code` so apps that display no code never pull Lezer/CodeMirror into their bundle.",
+     "components": [
+      {
+       "name": "CodeBox",
+       "doc": "Read-only code snippet box with Lezer syntax highlighting, tabs, line numbers, highlights, diff marks, wrap and expand.",
+       "props": [
+        {
+         "name": "code",
+         "type": "string",
+         "doc": "Source text for a single-snippet box. Ignored when `items` is non-empty."
+        },
+        {
+         "name": "language",
+         "type": "CodeBoxLanguage",
+         "doc": "Language id, alias (`ts`, `py`, `rs`, `diff`), or display name. Inferred from `fileName` when omitted."
+        },
+        {
+         "name": "fileName",
+         "type": "string",
+         "doc": "File name or path shown in the header (unless `title` is set) and used for language detection."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "doc": "Custom heading shown at the start of the header bar instead of `fileName`."
+        },
+        {
+         "name": "items",
+         "type": "readonly CodeBoxItem[]",
+         "doc": "Multiple files or snippets switched via accessible tabs in the header."
+        },
+        {
+         "name": "activeTab",
+         "type": "string",
+         "doc": "Controlled active tab id when `items` is given. Falls back to `items[0]` if the id is not present."
+        },
+        {
+         "name": "defaultTab",
+         "type": "string",
+         "doc": "Initial active tab id when uncontrolled (`items[0].id` by default)."
+        },
+        {
+         "name": "onTabChange",
+         "type": "((id: string) => void)",
+         "doc": "Called when the user selects another tab in `items`."
+        },
+        {
+         "name": "tabsLabel",
+         "type": "string",
+         "doc": "Accessible name of the tab list when `items` is given (`words.code.files` by default)."
+        },
+        {
+         "name": "lineNumbers",
+         "type": "boolean",
+         "doc": "Show right-aligned `tabular-nums` line numbers (non-selectable). Defaults to `false`."
+        },
+        {
+         "name": "startLine",
+         "type": "number",
+         "doc": "First line number shown when `lineNumbers` is on. Defaults to `1`."
+        },
+        {
+         "name": "highlightLines",
+         "type": "readonly number[]",
+         "doc": "1-based displayed line numbers highlighted with a calm selection tint and accent stripe."
+        },
+        {
+         "name": "addedLines",
+         "type": "readonly number[]",
+         "doc": "1-based displayed line numbers marked as added (`+`, `success` tone)."
+        },
+        {
+         "name": "removedLines",
+         "type": "readonly number[]",
+         "doc": "1-based displayed line numbers marked as removed (`-`, `destructive` tone)."
+        },
+        {
+         "name": "wrap",
+         "type": "boolean",
+         "doc": "Controlled wrap state: wraps long lines at the width of the box instead of scrolling sideways."
+        },
+        {
+         "name": "defaultWrap",
+         "type": "boolean",
+         "doc": "Initial wrap state when `wrap` is uncontrolled. Defaults to `false`."
+        },
+        {
+         "name": "onWrapChange",
+         "type": "((wrap: boolean) => void)",
+         "doc": "Called when the user toggles wrapping via `wrapToggle`."
+        },
+        {
+         "name": "wrapToggle",
+         "type": "boolean",
+         "doc": "Show a quiet Wrap toggle button in the header (`aria-pressed`). Defaults to `false`."
+        },
+        {
+         "name": "copyable",
+         "type": "boolean",
+         "doc": "Show `CopyButton` in the header. Defaults to `true`."
+        },
+        {
+         "name": "copyLabel",
+         "type": "string",
+         "doc": "Custom accessible label for `CopyButton`."
+        },
+        {
+         "name": "onCopied",
+         "type": "((value: string) => void)",
+         "doc": "Called after the active code is copied to the clipboard."
+        },
+        {
+         "name": "maxHeight",
+         "type": "number",
+         "doc": "Maximum height of the code body in pixels before capping with a «Show all» / «Show less» footer button."
+        },
+        {
+         "name": "expanded",
+         "type": "boolean",
+         "doc": "Controlled expanded state when `maxHeight` caps the box."
+        },
+        {
+         "name": "defaultExpanded",
+         "type": "boolean",
+         "doc": "Initial expanded state when `maxHeight` is set. Defaults to `false`."
+        },
+        {
+         "name": "onExpandedChange",
+         "type": "((expanded: boolean) => void)",
+         "doc": "Called when the user expands or collapses a height-capped box."
+        },
+        {
+         "name": "actions",
+         "type": "React.ReactNode",
+         "doc": "Optional quiet actions rendered in the header before `CopyButton`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Follows motion preferences (`MotionProvider` when omitted)."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible name of the scrollable code region (`title`, `fileName`, or `words.code.label` by default)."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "CodeBoxItem",
+       "doc": "One file or snippet tab inside a multi-tab `CodeBox`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable identifier for the tab (used by `activeTab`, `defaultTab`, and `onTabChange`)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Tab label shown in the header (e.g. `src/App.tsx`, `TypeScript`, `npm`)."
+        },
+        {
+         "name": "code",
+         "type": "string",
+         "required": true,
+         "doc": "Source code text displayed in this tab and copied by `CopyButton`."
+        },
+        {
+         "name": "fileName",
+         "type": "string",
+         "doc": "File name or path used to infer the language when `language` is omitted."
+        },
+        {
+         "name": "language",
+         "type": "CodeBoxLanguage",
+         "doc": "Explicit language id, short alias, `'diff'`, or display label."
+        },
+        {
+         "name": "highlightLines",
+         "type": "readonly number[]",
+         "doc": "1-based displayed line numbers emphasized with the selection tint and logical-start accent stripe."
+        },
+        {
+         "name": "addedLines",
+         "type": "readonly number[]",
+         "doc": "1-based displayed line numbers marked as added (`+`, `success` tone)."
+        },
+        {
+         "name": "removedLines",
+         "type": "readonly number[]",
+         "doc": "1-based displayed line numbers marked as removed (`-`, `destructive` tone)."
+        },
+        {
+         "name": "startLine",
+         "type": "number",
+         "doc": "First line number displayed when `lineNumbers` is on. Defaults to `1`."
+        },
+        {
+         "name": "wrap",
+         "type": "boolean",
+         "doc": "Default wrap behavior for this tab when `wrap` is uncontrolled and the user has not toggled wrapping."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "CodeBoxLanguage",
+      "CodeBoxProps"
      ]
     },
     {
@@ -26459,6 +26632,64 @@
      ],
      "also": [
       "CodeViewProps"
+     ]
+    },
+    {
+     "file": "src/internal/code-languages.ts",
+     "about": "The languages a code view or code box knows, found by id, alias or file name and loaded the first time they are\nneeded. Each CodeMirror language is behind a dynamic `import()`, so a screen that shows plain text loads none, one\nthat shows Python loads only Python's grammar, and the bundle splits per language without pulling CodeMirror into\nthe core entries (`test/layers.test.ts`).",
+     "functions": [
+      {
+       "name": "codeLanguageById",
+       "call": "(id: string) => CodeLanguage | null",
+       "doc": "The language of a canonical language id, or null for a name that is not one."
+      },
+      {
+       "name": "codeLanguageOf",
+       "call": "(name: string) => CodeLanguage | null",
+       "doc": "The language a file name or path asks for (`src/main.rs` is Rust); null for plain text."
+      },
+      {
+       "name": "isDiffLanguage",
+       "call": "(input: string | undefined) => boolean",
+       "doc": "True when a language label or file name denotes a unified diff (`diff`, `patch`, `changes.diff`)."
+      },
+      {
+       "name": "loadCodeLanguage",
+       "call": "(id: CodeLanguageId) => Promise<Extension>",
+       "doc": "The CodeMirror support of a language, loaded on first ask and kept: a second ask for the same language returns the same promise. A language whose package fails to load is not kept, so the next ask tries again; the failure is the caller's to meet (`CodeView` and `CodeBox` fall back to plain text)."
+      },
+      {
+       "name": "resolveCodeLanguage",
+       "call": "(input: string | undefined) => CodeLanguage | null",
+       "doc": "Resolves a canonical language id, short Markdown fence alias (`ts`, `js`, `py`, `rs`, `md`, `scss`, `xml`), or file name/path (`src/App.tsx`) to its `CodeLanguage`, or `null` when unknown."
+      }
+     ],
+     "types": [
+      {
+       "name": "CodeLanguage",
+       "fields": [
+        {
+         "name": "id",
+         "type": "CodeLanguageId",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The name shown in a header or status line."
+        },
+        {
+         "name": "wraps",
+         "type": "boolean",
+         "required": true,
+         "doc": "Prose wraps at the width of the view; code keeps its lines and scrolls."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "CodeLanguageId"
      ]
     }
    ]

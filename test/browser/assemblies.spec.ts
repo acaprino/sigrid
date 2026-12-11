@@ -474,4 +474,56 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await rte.getByRole('button', { name: 'Split editor' }).click()
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await rte.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
+
+  // CodeBox: lazy Lezer syntax highlighting, line numbers, diff marks, multi-file tabs, wrap toggle, maxHeight expand, and 390px fit.
+  await page.setViewportSize({ width: 1280, height: 840 })
+  await page.goto('/?view=assemblies#code-box')
+  const mainBox = page.locator('[data-sample="code-box-main"] [data-slot="code-box"]')
+  await expect(mainBox).toBeVisible()
+  await expect(mainBox).toHaveAttribute('data-highlighted', '')
+  await expect(mainBox.locator('[data-token="keyword"]').first()).toBeVisible()
+  await expect(mainBox.locator('[data-line="4"]')).toHaveAttribute('data-line-state', 'highlight')
+  const wrapBtn = mainBox.getByRole('button', { name: 'Wrap' })
+  await wrapBtn.click()
+  await expect(wrapBtn).toHaveAttribute('aria-pressed', 'true')
+  await expect(mainBox.locator('[data-slot="code-box-body"]')).toHaveAttribute('data-wrap', '')
+
+  const diffSample = page.locator('[data-sample="code-box-diff"]')
+  await expect(diffSample.locator('[data-line="20"]')).toHaveAttribute('data-line-state', 'removed')
+  await expect(diffSample.locator('[data-line="21"]')).toHaveAttribute('data-line-state', 'added')
+  // Manual selection over diff code excludes sr-only diff prefixes and gutter numbers.
+  const selectedDiffText = await diffSample.locator('[data-slot="code-box-code"]').first().evaluate((code) => {
+    const range = document.createRange()
+    range.selectNodeContents(code)
+    const sel = window.getSelection()!
+    sel.removeAllRanges()
+    sel.addRange(range)
+    return sel.toString()
+  })
+  expect(selectedDiffText).not.toContain('Added line')
+  expect(selectedDiffText).not.toContain('Removed line')
+  await expect(mainBox.locator('[data-slot="code-box-body"]')).toHaveAttribute('dir', 'ltr')
+
+  const tabsBox = page.locator('[data-sample="code-box-tabs"]')
+  await tabsBox.getByRole('tab', { name: 'count.rs' }).click()
+  await expect(tabsBox.locator('[data-slot="code-box"]')).toHaveAttribute('data-lang', 'rust')
+  await expect(tabsBox.locator('[data-slot="code-box"]')).toHaveAttribute('data-highlighted', '')
+
+  const cappedBox = page.locator('[data-sample="code-box-capped"]')
+  await expect(cappedBox.locator('[data-slot="code-box-body"]')).toHaveAttribute('data-capped', '')
+  await cappedBox.getByRole('button', { name: /Show all/ }).click()
+  await expect(cappedBox.locator('[data-slot="code-box-body"]')).not.toHaveAttribute('data-capped', '')
+  await cappedBox.getByRole('button', { name: 'Show less' }).click()
+  await expect(cappedBox.locator('[data-slot="code-box-body"]')).toHaveAttribute('data-capped', '')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await mainBox.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
+  expect(await tabsBox.locator('[data-slot="code-box"]').evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
+
+  // MarkdownBlocks: fenced TypeScript block highlights lazily with Lezer tokens.
+  await page.goto('/?view=components#markdown')
+  const tsMdCode = page.locator('[data-slot="md-code"][data-lang="ts"]').first()
+  await expect(tsMdCode).toBeVisible()
+  await expect(tsMdCode).toHaveAttribute('data-highlighted', '')
+  await expect(tsMdCode.locator('[data-token="keyword"]').first()).toBeVisible()
 })

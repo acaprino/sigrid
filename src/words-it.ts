@@ -467,6 +467,12 @@ export const ITALIAN_WORDS: Words = {
   code: {
     label: 'Codice',
     readOnly: (label) => `${label}, sola lettura`,
+    wrap: 'A capo',
+    files: 'File di codice',
+    showAll: (lines) => (lines === undefined ? 'Mostra tutto' : lines === 1 ? 'Mostra tutto (1 riga)' : `Mostra tutto (${lines} righe)`),
+    showLess: 'Mostra meno',
+    addedLine: 'Riga aggiunta',
+    removedLine: 'Riga rimossa',
   },
   richText: {
     toolbar: 'Formattazione del testo',

@@ -566,6 +566,18 @@ export interface Words {
     readonly label: string
     /** The name of the view when it cannot be changed («Code, read only»). */
     readonly readOnly: (label: string) => string
+    /** Label of the line-wrap toggle button in a `CodeBox` header. */
+    readonly wrap?: string | undefined
+    /** Accessible name of the multi-snippet tab list in a `CodeBox`. */
+    readonly files?: string | undefined
+    /** Label of the button that expands a height-capped `CodeBox` («Show all (42 lines)»). */
+    readonly showAll?: ((lines?: number) => string) | undefined
+    /** Label of the button that collapses an expanded `CodeBox` («Show less»). */
+    readonly showLess?: string | undefined
+    /** Screen-reader prefix for an added diff line inside a `CodeBox`. */
+    readonly addedLine?: string | undefined
+    /** Screen-reader prefix for a removed diff line inside a `CodeBox`. */
+    readonly removedLine?: string | undefined
   }
   readonly richText: {
     /** The name of the row of buttons above the text. */
@@ -1709,6 +1721,12 @@ export const DEFAULT_WORDS: Words = {
   code: {
     label: 'Code',
     readOnly: (label) => `${label}, read only`,
+    wrap: 'Wrap',
+    files: 'Code files',
+    showAll: (lines) => (lines === undefined ? 'Show all' : lines === 1 ? 'Show all (1 line)' : `Show all (${lines} lines)`),
+    showLess: 'Show less',
+    addedLine: 'Added line',
+    removedLine: 'Removed line',
   },
   richText: {
     toolbar: 'Text format',

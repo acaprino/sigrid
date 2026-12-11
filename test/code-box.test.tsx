@@ -1,0 +1,217 @@
+// Behavior and accessibility tests for `CodeBox` (@acaprino/sigrid/code), `MarkdownBlocks` fenced highlighting, and
+// the shared lazy Lezer syntax highlighter (`src/internal/code-highlight.ts` + `src/internal/code-languages.ts`).
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { ITALIAN_WORDS, WordsProvider } from '../src'
+import { CodeBox, isDiffLanguage, resolveCodeLanguage } from '../src/code'
+import { MarkdownBlocks } from '../src/components'
+import {
+  MAX_HIGHLIGHT_CHARS,
+  highlightCodeAsync,
+  highlightCodeSync,
+  highlightDiffLines,
+  syntaxClassFor,
+} from '../src/internal/code-highlight'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('code language aliases and lazy Lezer highlighter', () => {
+  test('resolves aliases, file paths, diff names, size cap, and caches Lezer grammars for sync re-use', async () => {
+    expect(resolveCodeLanguage('ts')?.id).toBe('typescript')
+    expect(resolveCodeLanguage('PY')?.id).toBe('python')
+    expect(resolveCodeLanguage('src/main.rs')?.id).toBe('rust')
+    expect(resolveCodeLanguage('scss')?.id).toBe('css')
+    expect(resolveCodeLanguage('unknown-lang')).toBeNull()
+    expect(isDiffLanguage('diff')).toBe(true)
+    expect(isDiffLanguage('fix.patch')).toBe(true)
+    expect(isDiffLanguage('typescript')).toBe(false)
+
+    const diff = highlightDiffLines('@@ -1,2 +1,2 @@\n-old\n+new\n keep')
+    expect(diff.marks.get(1)).toBe('removed')
+    expect(diff.marks.get(2)).toBe('added')
+    expect(diff.marks.has(3)).toBe(false)
+    expect(syntaxClassFor('keyword')).toBe('text-info')
+    expect(syntaxClassFor('comment')).toBe('text-ink-mute italic')
+    expect(syntaxClassFor('string invalid')).toBe('text-destructive')
+
+    const lines = await highlightCodeAsync('const count = 42 // ok', 'typescript')
+    expect(lines).not.toBeNull()
+    const tokens = lines![0]!
+    expect(tokens.some((t) => t.kind === 'keyword' && t.text === 'const')).toBe(true)
+    expect(tokens.some((t) => t.kind === 'number' && t.text === '42')).toBe(true)
+    expect(tokens.some((t) => t.kind === 'comment' && t.text === '// ok')).toBe(true)
+    // Once loaded, the grammar highlights synchronously on subsequent calls.
+    expect(highlightCodeSync('export const ok = true', 'typescript')).not.toBeNull()
+
+    // Inputs above MAX_HIGHLIGHT_CHARS skip Lezer parsing to protect the main thread.
+    const oversized = 'const x = 1\n'.repeat(Math.ceil(MAX_HIGHLIGHT_CHARS / 10))
+    expect(highlightCodeSync(oversized, 'typescript')).toBeNull()
+    expect(await highlightCodeAsync(oversized, 'typescript')).toBeNull()
+  })
+})
+
+describe('CodeBox', () => {
+  test('highlights code, keeps LTR body, marks sr-only diff labels non-selectable, preserves blank lines and copies raw code', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    const source = "const greeting = 'hello'\n\nconst oldVal = 1\nconst nextVal = 2"
+    render(
+      <CodeBox
+        fileName="src/greet.ts"
+        code={source}
+        lineNumbers
+        startLine={10}
+        highlightLines={[10]}
+        removedLines={[12]}
+        addedLines={[13]}
+        wrapToggle
+      />,
+    )
+
+    expect(screen.getByText('src/greet.ts')).toBeTruthy()
+    expect(screen.getByText('TypeScript')).toBeTruthy()
+
+    const body = screen.getByLabelText('src/greet.ts')
+    expect(body.getAttribute('dir')).toBe('ltr')
+    await waitFor(() => {
+      const box = body.closest('[data-slot="code-box"]')
+      expect(box?.hasAttribute('data-highlighted')).toBe(true)
+    })
+
+    // Screen-reader diff prefixes stay non-selectable so manual drag-copy never copies them.
+    const removedSr = screen.getByText('Removed line:')
+    const addedSr = screen.getByText('Added line:')
+    expect(removedSr.getAttribute('data-selectable')).toBe('false')
+    expect(addedSr.getAttribute('data-selectable')).toBe('false')
+
+    // Blank line 11 keeps a newline text node so manual selection preserves blank lines.
+    const line10 = body.querySelector('[data-line="10"]')!
+    const line11 = body.querySelector('[data-line="11"]')!
+    const line12 = body.querySelector('[data-line="12"]')!
+    const line13 = body.querySelector('[data-line="13"]')!
+    expect(line10.getAttribute('data-line-state')).toBe('highlight')
+    expect(line11.querySelector('[data-slot="code-box-text"]')?.textContent).toBe('\n')
+    expect(line12.getAttribute('data-line-state')).toBe('removed')
+    expect(line13.getAttribute('data-line-state')).toBe('added')
+    expect(line10.querySelector('[data-slot="code-box-gutter"]')?.getAttribute('data-selectable')).toBe('false')
+
+    // Wrap toggle updates aria-pressed and data-wrap.
+    const wrapBtn = screen.getByRole('button', { name: 'Wrap' })
+    expect(wrapBtn.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(wrapBtn)
+    expect(wrapBtn.getAttribute('aria-pressed')).toBe('true')
+    expect(body.hasAttribute('data-wrap')).toBe(true)
+
+    // CopyButton copies exact source code with zero gutter numbers or diff markers.
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(source))
+  })
+
+  test('switches multi-file tabs, respects item.wrap and controlled wrap/activeTab clamping, and localizes into Italian', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    const items = [
+      { id: 'ts', label: 'app.ts', fileName: 'app.ts', code: 'export const x = 1', wrap: true },
+      { id: 'patch', label: 'fix.diff', language: 'diff', code: '-old()\n+new()' },
+    ] as const
+
+    const { rerender } = render(
+      <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
+        <CodeBox wrapToggle items={items} />
+      </WordsProvider>,
+    )
+
+    const tablist = screen.getByRole('tablist', { name: 'File di codice' })
+    expect(within(tablist).getByRole('tab', { name: 'app.ts' }).getAttribute('aria-selected')).toBe('true')
+    // Per-tab `item.wrap` applies even when `wrapToggle` is enabled.
+    expect(screen.getByRole('button', { name: 'A capo' }).getAttribute('aria-pressed')).toBe('true')
+
+    // Switch to the diff tab: synchronous diff marks apply with Italian screen-reader labels and no duplicate gutter.
+    fireEvent.click(within(tablist).getByRole('tab', { name: 'fix.diff' }))
+    await waitFor(() => {
+      const panel = screen.getByRole('tabpanel')
+      expect(within(panel).getByText('Riga rimossa:')).toBeTruthy()
+      expect(within(panel).getByText('Riga aggiunta:')).toBeTruthy()
+      expect(panel.querySelector('[data-slot="code-box-diff-sign"]')).toBeNull()
+    })
+
+    // Copy copies the active tab's content.
+    fireEvent.click(screen.getByRole('button', { name: 'Copia' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('-old()\n+new()'))
+
+    // Stale controlled `activeTab` clamps to items[0] so tab selection stays synchronized, and controlled `wrap` obeys parent updates.
+    rerender(
+      <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
+        <CodeBox wrapToggle activeTab="removed-id" wrap={false} items={items} />
+      </WordsProvider>,
+    )
+    expect(within(tablist).getByRole('tab', { name: 'app.ts' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('button', { name: 'A capo' }).getAttribute('aria-pressed')).toBe('false')
+  })
+
+  test('caps overflowing snippets with maxHeight and toggles Show all / Show less', () => {
+    const scrollHeightSpy = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(420)
+    const longCode = Array.from({ length: 16 }, (_, i) => `const n${i} = ${i}`).join('\n')
+
+    render(<CodeBox fileName="long.ts" code={longCode} maxHeight={160} />)
+
+    const body = screen.getByLabelText('long.ts')
+    expect(body.hasAttribute('data-capped')).toBe(true)
+
+    const toggle = screen.getByRole('button', { name: 'Show all (16 lines)' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(toggle)
+    expect(body.hasAttribute('data-capped')).toBe(false)
+    expect(screen.getByRole('button', { name: 'Show less' }).getAttribute('aria-expanded')).toBe('true')
+
+    scrollHeightSpy.mockRestore()
+  })
+})
+
+describe('MarkdownBlocks fenced syntax highlighting', () => {
+  test('highlights supported fenced languages lazily, diffs synchronously, labels scrollable pre LTR, and preserves trailing blank lines', async () => {
+    const md = [
+      '```ts',
+      'export const answer = 42',
+      '',
+      '```',
+      '',
+      '```diff',
+      '-before',
+      '+after',
+      '```',
+      '',
+      '```sh',
+      'echo hi',
+      '```',
+    ].join('\n')
+
+    const { container } = render(<MarkdownBlocks text={md} />)
+    const blocks = container.querySelectorAll('[data-slot="md-code"]')
+    expect(blocks).toHaveLength(3)
+
+    // Every scrollable <pre> is LTR and has an accessible label.
+    expect(blocks[0]!.querySelector('pre')?.getAttribute('dir')).toBe('ltr')
+    expect(blocks[0]!.querySelector('pre')?.getAttribute('aria-label')).toBe('ts')
+
+    // Diff block highlights synchronously on first paint.
+    expect(blocks[1]!.hasAttribute('data-highlighted')).toBe(true)
+    expect(blocks[1]!.querySelector('[data-line-state="removed"]')).not.toBeNull()
+    expect(blocks[1]!.querySelector('[data-line-state="added"]')).not.toBeNull()
+
+    // TypeScript block highlights via Lezer and preserves its intentional trailing blank line.
+    await waitFor(() => expect(blocks[0]!.hasAttribute('data-highlighted')).toBe(true))
+    expect(blocks[0]!.querySelector('[data-token="keyword"]')?.textContent).toBe('export')
+    expect(blocks[0]!.querySelector('[data-token="number"]')?.textContent).toBe('42')
+    expect(blocks[0]!.querySelector('code')?.textContent).toBe('export const answer = 42\n')
+
+    // Unknown language (`sh`) remains crisp plain text without errors.
+    expect(blocks[2]!.hasAttribute('data-highlighted')).toBe(false)
+    expect(blocks[2]!.textContent).toContain('echo hi')
+  })
+})

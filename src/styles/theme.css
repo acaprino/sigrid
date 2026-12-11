@@ -1197,6 +1197,7 @@
   [data-slot="response-stream-body"],
   [data-slot="rich-text-content"],
   [data-slot="rich-text-editor-content"],
+  [data-slot="code-box-code"],
   [data-slot="code-view"] .cm-content,
   [data-selectable]:not([data-selectable="false"]) {
     -webkit-user-select: text;
@@ -2589,7 +2590,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   border-top-color: transparent;
 }
 
-/* ToolCallCard: height-capped code previews driven by `--tc-code-max` custom property. */
+/* ToolCallCard & CodeBox: height-capped code previews driven by `--tc-code-max` / `--code-box-max` custom properties. */
 [data-slot="tool-call-card-code"][data-capped],
 [data-slot="tool-call-card-code"][data-scroll] {
   max-height: var(--tc-code-max);
@@ -2597,6 +2598,16 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="tool-call-card-code"][data-scroll] {
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+[data-slot="code-box-body"][data-capped] {
+  max-height: var(--code-box-max);
+  overflow-y: hidden;
+}
+@media (forced-colors: active) {
+  [data-slot="code-box"],
+  [data-slot="md-code"] {
+    border: 1px solid CanvasText;
+  }
 }
 
 /* AgentHandoff: use wider tracks for a longer relay and stack where names and states would otherwise be cramped. */

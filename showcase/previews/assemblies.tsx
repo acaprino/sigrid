@@ -401,4 +401,13 @@ export const assemblyPreviews = {
       <Text as="div" variant="caption" mono pre>{'1  export function title(name) {\n2    return name.trim()\n3  }'}</Text>
     </Card>
   ),
+  'code-box': (
+    <Card pad="sm" gap="sm">
+      <Split>
+        <Heading size="label" icon={<Icon name="code" />}>theme.ts</Heading>
+        <Badge>TS</Badge>
+      </Split>
+      <Text as="div" variant="caption" mono pre>{'1  const theme = colorTheme(...)\n2  + applyTheme(root, theme)'}</Text>
+    </Card>
+  ),
 } satisfies Record<string, ReactNode>

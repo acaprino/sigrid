@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Button, Cluster, Select, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { OverviewStrip, Terminal, findWebLinks, textExtent, type OverviewMark, type TerminalBufferView, type TerminalHandle } from '../src/terminal'
-import { CodeView, codeLanguageOf, type CodeViewHandle } from '../src/code'
+import { CodeBox, CodeView, codeLanguageOf, type CodeBoxItem, type CodeViewHandle } from '../src/code'
 import { Code, Row, Section } from './parts'
 
 const ESC = String.fromCharCode(27)
@@ -257,6 +257,136 @@ export function CodeViews() {
           <div className="h-32 rounded-md border border-line">
             <CodeView className="h-full" fileName="NOTES.md" value={MD} readOnly wrap aria-label="Notes, wrapped" />
           </div>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+const BOX_SNIPPET = `import { colorTheme, applyTheme } from '@acaprino/sigrid'
+
+// Derive all semantic tokens from one brand seed in OKLCH.
+const theme = colorTheme({ id: 'studio', label: 'Studio', color: '#00857a' })
+applyTheme(document.documentElement, theme, 'light')
+
+export function formatSummary(count: number, label = 'items'): string {
+  const safe = Math.max(0, Math.round(count))
+  return \`\${safe} \${label} ready for review across all active workspaces\`
+}`
+
+const BOX_DIFF_SOURCE = `export function retryDelay(attempt: number): number {
+  const base = 250
+  return base * attempt
+  const jitter = Math.round(Math.random() * 120)
+  return Math.min(8000, base * 2 ** attempt + jitter)
+}`
+
+const BOX_UNIFIED_DIFF = `diff --git a/src/cache.ts b/src/cache.ts
+--- a/src/cache.ts
++++ b/src/cache.ts
+@@ -12,5 +12,6 @@ export function readCache(key: string) {
+-  return store.get(key) ?? null
++  const entry = store.get(key)
++  if (!entry || entry.expiresAt < Date.now()) return null
++  return entry.value
+ }`
+
+const BOX_TABS: readonly CodeBoxItem[] = [
+  {
+    id: 'app',
+    label: 'App.tsx',
+    fileName: 'src/App.tsx',
+    code: `import { CodeBox } from '@acaprino/sigrid/code'\n\nexport function Snippet({ source }: { source: string }) {\n  return <CodeBox fileName="src/main.ts" code={source} lineNumbers />\n}`,
+    highlightLines: [4],
+  },
+  {
+    id: 'rust',
+    label: 'count.rs',
+    fileName: 'src/count.rs',
+    code: RS,
+  },
+  {
+    id: 'css',
+    label: 'panel.css',
+    fileName: 'src/panel.css',
+    code: CSS,
+  },
+  {
+    id: 'json',
+    label: 'sigrid.json',
+    fileName: 'sigrid.json',
+    code: `{\n  "theme": "dreamdiver",\n  "harmony": "monochromatic",\n  "lineNumbers": true\n}`,
+  },
+]
+
+const BOX_LONG = [
+  '// Long snippet to verify maxHeight capping with «Show all» / «Show less».',
+  ...Array.from(
+    { length: 22 },
+    (_, i) => `export const step${i + 1} = { id: 'step-${i + 1}', retries: ${(i % 3) + 1}, ready: ${i % 2 === 0} }`,
+  ),
+].join('\n')
+
+export function CodeBoxes({ animated = false }: { animated?: boolean }) {
+  return (
+    <Section
+      id="code-box"
+      title="CodeBox"
+      note={
+        <>
+          A read-only snippet box from <Code>@acaprino/sigrid/code</Code> with lazy Lezer syntax highlighting (the same
+          grammars and semantic token palette as <Code>CodeView</Code>), header chrome with always-visible{' '}
+          <Code>CopyButton</Code>, optional line numbers, highlighted lines, diff marks (<Code>addedLines</Code> /{' '}
+          <Code>removedLines</Code> or unified <Code>diff</Code>), multi-file tabs (<Code>items</Code>), soft-wrap
+          toggle and expandable <Code>maxHeight</Code>.
+        </>
+      }
+    >
+      <Row label="line numbers, highlighted lines and wrap toggle">
+        <div data-sample="code-box-main" className="w-full max-w-3xl">
+          <CodeBox
+            fileName="src/theme.ts"
+            code={BOX_SNIPPET}
+            lineNumbers
+            highlightLines={[4, 5]}
+            wrapToggle
+            animated={animated}
+          />
+        </div>
+      </Row>
+      <Row label="diff marks (code + unified diff)">
+        <div data-sample="code-box-diff" className="flex w-full max-w-3xl flex-col gap-3">
+          <CodeBox
+            fileName="src/retry.ts"
+            code={BOX_DIFF_SOURCE}
+            lineNumbers
+            startLine={18}
+            removedLines={[20]}
+            addedLines={[21, 22]}
+            animated={animated}
+          />
+          <CodeBox
+            title="cache.diff"
+            language="diff"
+            code={BOX_UNIFIED_DIFF}
+            animated={animated}
+          />
+        </div>
+      </Row>
+      <Row label="multi-file tabs">
+        <div data-sample="code-box-tabs" className="w-full max-w-3xl">
+          <CodeBox items={BOX_TABS} lineNumbers animated={animated} />
+        </div>
+      </Row>
+      <Row label="expandable maxHeight">
+        <div data-sample="code-box-capped" className="w-full max-w-3xl">
+          <CodeBox
+            fileName="src/pipeline.ts"
+            code={BOX_LONG}
+            lineNumbers
+            maxHeight={180}
+            animated={animated}
+          />
         </div>
       </Row>
     </Section>

@@ -874,7 +874,7 @@ export function OtherFields() {
 
 export function Content() {
   return (
-    <Section id="markdown" title="Markdown and label colours" note="Notes as Markdown, with a fenced block of code (mono, the language, a copy button, no colours); a title with inline Markdown; a page of reading, where a line that opens with a quotation mark hangs it into the margin; the labels' colour pairs.">
+    <Section id="markdown" title="Markdown and label colours" note="Notes as Markdown, with syntax-highlighted fenced blocks (mono, language, copy button, lazy Lezer colours and sync diff); a title with inline Markdown; a page of reading, where a line that opens with a quotation mark hangs it into the margin; the labels' colour pairs.">
       <Row label="blocks">
         <div className="w-96">
           <MarkdownBlocks text={MARKDOWN} />

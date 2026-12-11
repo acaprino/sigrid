@@ -459,6 +459,7 @@ const GROUPS = {
       { id: 'dock', title: 'Dock and ContextMenu', description: 'Split-pane tiling workspace tabs powered by Dockview', importSnippet: "import { Dock } from '@acaprino/sigrid/dock'", keywords: 'dockview split panes tabs tiling floating layout' },
       { id: 'terminal', title: 'Terminal and OverviewStrip', description: 'Live xterm.js console that keeps app shortcuts intact', importSnippet: "import { Terminal } from '@acaprino/sigrid/terminal'", keywords: 'xterm shell console' },
       { id: 'code', title: 'CodeView', description: 'Syntax-highlighted CodeMirror file viewer and editor', importSnippet: "import { CodeView } from '@acaprino/sigrid/code'", keywords: 'codemirror syntax editor' },
+      { id: 'code-box', title: 'CodeBox', description: 'Read-only syntax-highlighted snippet box with tabs, diff marks, line numbers, wrap and expand', importSnippet: "import { CodeBox } from '@acaprino/sigrid/code'", keywords: 'codebox codeblock syntax highlight snippet copy diff tabs line numbers lezer' },
     ] },
   ],
   layouts: [
