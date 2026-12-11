@@ -41,6 +41,13 @@ test.describe('on a phone', () => {
         '.off-ink { color: #bbb; background: #fff }',
         '.off-target { width: 20px; height: 20px; padding: 0; border: 0 }',
         '.off-room { width: 900px; height: 8px }',
+        // A label on three lines in a 36px button that hides the rest, two buttons laid over each other, and a button
+        // cut by a box that hides what overflows it.
+        '.off-label { width: 64px; height: 36px; overflow: hidden; font-size: 14px }',
+        '.off-pair button { width: 64px; height: 40px; font-size: 14px }',
+        '.off-pair button + button { margin-inline-start: -32px }',
+        '.off-cut { height: 20px; overflow: hidden }',
+        '.off-cut button { width: 64px; height: 40px; font-size: 14px }',
       ].join('\n')
       document.head.append(sheet)
       const host = document.createElement('div')
@@ -53,6 +60,9 @@ test.describe('on a phone', () => {
         '<button type="button" class="off-target" aria-label="Small"></button>',
         '<div class="off-room"></div>',
         '<p style="margin-top: 12px">By hand</p>',
+        '<button type="button" class="off-label">A label that wraps</button>',
+        '<div class="off-pair"><button type="button">Under</button><button type="button">Over</button></div>',
+        '<div class="off-cut"><button type="button">Cut</button></div>',
       ].join('')
       node.prepend(host)
       // What the toolkit counts while an app is made is not in a production build: its handles are stood in for.
@@ -61,8 +71,11 @@ test.describe('on a phone', () => {
       handles['__sigridSurfaces'] = { conflicts: () => [{ kind: 'nested-card', card: node, offender: host }] }
     })
     const after = await found(page, true)
-    expect([...new Set(after.map((finding) => finding.rule))].sort()).toEqual(['contrast', 'inline-style', 'one-primary', 'overflow', 'radius', 'spacing', 'surface-order', 'target-size', 'type-size', 'type-weight'])
+    expect([...new Set(after.map((finding) => finding.rule))].sort()).toEqual(['clipped-content', 'clipped-text', 'contrast', 'inline-style', 'one-primary', 'overflow', 'overlap', 'radius', 'spacing', 'surface-order', 'target-size', 'type-size', 'type-weight'])
     expect(after.find((finding) => finding.rule === 'type-size')).toMatchObject({ text: '15px', where: expect.stringContaining('«Fifteen»') })
+    // The one under is named, with the one on top; the cut is said in the box that makes it.
+    expect(after.find((finding) => finding.rule === 'overlap')).toMatchObject({ where: expect.stringContaining('«Under»'), text: expect.stringContaining('«Over»') })
+    expect(after.find((finding) => finding.rule === 'clipped-content')).toMatchObject({ where: expect.stringContaining('«Cut»'), text: expect.stringMatching(/^20px past/) })
 
     // Base-engine `typeScale: 'expressive'` (`data-type-scale="expressive"`): admits 17px, 22px and weight 700, while still flagging off-scale sizes (e.g. 23px).
     await main.evaluate((node) => {
@@ -88,7 +101,7 @@ test('sigrid-look reports the views of a page, ends by what it found, and starts
   const report = JSON.parse(run.stdout)
   expect(report.views).toMatchObject([{ width: 390, scheme: 'light', touch: true }, { width: 390, scheme: 'dark', touch: true }])
   expect(report).toMatchObject({ pages: 1, errors: 0, warnings: 0 })
-  expect(report.coverage.checked).toHaveLength(10)
+  expect(report.coverage.checked).toHaveLength(13)
 
   // With `--serve` it starts the app itself where the page does not answer yet, and stops what it started.
   const port = 5391
