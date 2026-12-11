@@ -1902,11 +1902,21 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
   const start = React.useRef<number | null>(null)
   const [shift, setShift] = React.useState(0)
   const still = mode === 'still'
+  // Opening the search takes the focus into its field; closing it gives the focus back to the tool that opened it.
+  const searchField = React.useRef<HTMLInputElement>(null)
+  const searchButton = React.useRef<HTMLButtonElement>(null)
+  const focusAfter = React.useRef<'field' | 'tool' | null>(null)
+  React.useEffect(() => {
+    const target = focusAfter.current === 'field' ? searchField.current : focusAfter.current === 'tool' ? searchButton.current : null
+    focusAfter.current = null
+    target?.focus()
+  }, [searching])
 
   const words = query.trim().toLowerCase()
   const shown = FRAME_TASKS.filter((task) => !done.includes(task.id) && (place === 'All' || task.place === place) && (words === '' || task.title.toLowerCase().includes(words)))
   const toggleSearch = () => {
     if (searching) setQuery('')
+    focusAfter.current = searching ? 'tool' : 'field'
     setSearching(!searching)
   }
   const reset = () => {
@@ -1934,9 +1944,19 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
   const chips = (
     <ChipStrip aria-label="Project" surface="sheet" items={FRAME_PLACES.map((value) => ({ value, label: value, pressed: place === value }))} onToggle={setPlace} animated={animated} />
   )
-  const field = <SearchField variant="quiet" aria-label="Search the tasks" placeholder="Search the tasks" value={query} onValueChange={setQuery} />
+  const field = (
+    <SearchField
+      ref={searchField}
+      variant="quiet"
+      aria-label={place === 'All' ? 'Search the tasks' : `Search the tasks in ${place}`}
+      placeholder={place === 'All' ? 'Search the tasks' : `Search in ${place}`}
+      value={query}
+      onValueChange={setQuery}
+      onKeyDown={(event) => { if (event.key === 'Escape' && query === '') toggleSearch() }}
+    />
+  )
   const searchTool = (
-    <Button variant={searching ? 'secondary' : 'ghost'} size="icon" aria-label="Search" aria-pressed={searching} onClick={toggleSearch}>
+    <Button ref={searchButton} variant={searching ? 'secondary' : 'ghost'} size="icon" aria-label="Search" aria-pressed={searching} onClick={toggleSearch}>
       <Icon name="search" />
     </Button>
   )
@@ -1958,7 +1978,8 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <Column gap="xs">
-              <Heading level={2} size="card">All</Heading>
+              {/* The heading names the project in sight, so it stays named while the search covers the chips. */}
+              <Heading level={2} size="card">{place}</Heading>
               {still ? null : <Text variant="note">{shown.length} tasks{done.length > 0 ? ` · ${done.length} done` : ''}</Text>}
             </Column>
             <Cluster gap="xs" wrap={false}>
