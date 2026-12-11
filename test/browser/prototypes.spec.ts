@@ -154,7 +154,7 @@ test.describe('phone flagship & R14 stability', () => {
     await expect(bottomTabs).toBeVisible()
     const tabs = await bottomTabs.evaluate((node) =>
       [...node.querySelectorAll<HTMLElement>('[data-slot="toolbar-tab"]')].map((button) => {
-        const label = button.querySelector<HTMLElement>('[data-slot="steady-label"]') ?? button
+        const label = button.querySelector<HTMLElement>('[data-slot="toolbar-tab-word"]') ?? button
         const svg = button.querySelector<SVGElement>('svg')!
         return {
           text: label.textContent?.trim(),

@@ -572,10 +572,11 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
     // Under bold tabs the line stops 3px short of the edge it is near, so clear ground is always seen between it and
     // the hairline of what lies beyond that edge (the sheet under the bar, the page above a bar at the foot).
     tabs?.edge === "top" ? TAB_BOLD_CLEAR_TOP : TAB_BOLD_CLEAR_BOTTOM,
-    // Stacked, under 500px of height (a phone lying down) the word goes beside the icon: the bar stays 44px.
+    // Stacked, under 500px of height (a phone lying down) the word goes beside the icon: the bar stays 44px. Each view
+    // has an equal share of the bar, with a narrow margin, as a phone's own tab bar.
     // The icon of a place at the foot is 20px, a step above the 16px of a tool: it is what the thumb aims at, and at
     // 16px over a 12px word a bar of places reads as a row of small tools. Lying down it is a tool's size again.
-    tabs?.layout === "stacked" ? "min-w-0 flex-1 flex-col justify-center gap-0.5 px-2 py-1.5 text-2xs [&_svg]:size-5 short:flex-row short:gap-1.5 short:py-0 short:[&_svg]:size-4" : cn("shrink-0 gap-2 px-3", tabs?.size === "sm" ? "text-2xs" : "text-sm"),
+    tabs?.layout === "stacked" ? "min-w-0 flex-1 flex-col justify-center gap-0.5 px-1 py-1.5 text-2xs [&_svg]:size-5 short:flex-row short:gap-1.5 short:py-0 short:[&_svg]:size-4" : cn("shrink-0 gap-2 px-3", tabs?.size === "sm" ? "text-2xs" : "text-sm"),
   )
   const onSelect = () => {
     if (current) {
@@ -616,8 +617,14 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
         </span>
       ) : null}
       {/* As wide when it is the current view as when it is not: the views beside it never move. With an icon, on a
-          bar short of room the word gives way (still the view's name for screen readers). */}
-      {icon && tabs?.layout !== "stacked" ? (
+          bar short of room the word gives way (still the view's name for screen readers). Stacked, the view's share
+          of the bar sets its width, not its word: a word longer than that share ends in an ellipsis, as on a phone's
+          own tab bar, and never spills over the views beside it. */}
+      {tabs?.layout === "stacked" ? (
+        <span data-slot="toolbar-tab-word" className="max-w-full truncate">
+          {children}
+        </span>
+      ) : icon ? (
         <span data-slot="toolbar-tab-word" className="group-data-[tight]/toolbar:sr-only">
           {steadyLabel(children)}
         </span>
