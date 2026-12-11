@@ -86,6 +86,9 @@ export type BoardProps<T> = {
   /** The column shown in the compact layout, when the app holds it. */
   column?: string | undefined
   onColumnChange?: ((columnId: string) => void) | undefined
+  /** The level of each column's name in the page's outline. Default 3: the board sits under the page's title and a
+   * section heading; 2 where the board is the page's one section. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
   /**
    * Enables the settling motion when a card reaches another column (off by default, never with prefers-reduced-motion).
    * A removed card fades and its room closes up. Column chips show their lane immediately.
@@ -135,7 +138,7 @@ function insertionAt(e: React.DragEvent<HTMLElement>): string | null {
 }
 
 /** The columns of one flow side by side, each a lane of cards carried from one to another. */
-function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove, onItemReorder, itemData, onColumnMove, onExternalDrop, after, column: heldColumn, onColumnChange, animated }: BoardProps<T>) {
+function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove, onItemReorder, itemData, onColumnMove, onExternalDrop, after, column: heldColumn, onColumnChange, headingLevel = 3, animated }: BoardProps<T>) {
   const words = useWords()
   const narrowWindow = useMedia(NARROW)
   const coarse = useMedia(COARSE)
@@ -527,6 +530,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
                   : undefined
               }
               empty={col.empty ?? words.board.empty}
+              headingLevel={headingLevel}
             >
               {cards(col)}
             </BoardLane>
@@ -538,7 +542,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
   )
 }
 
-function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDragLeave, onDrop, headingDrag, empty, children }: {
+function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDragLeave, onDrop, headingDrag, empty, headingLevel, children }: {
   col: BoardColumn<T>
   narrow: boolean
   mark: "before" | "after" | undefined
@@ -549,9 +553,11 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
   onDrop: React.DragEventHandler<HTMLElement>
   headingDrag: React.DragEventHandler<HTMLElement> | undefined
   empty: React.ReactNode
+  headingLevel: 2 | 3 | 4 | 5 | 6
   children: React.ReactNode
 }) {
   const id = React.useId()
+  const Name = `h${headingLevel}` as const
   return (
     <section
       ref={laneRef}
@@ -575,9 +581,9 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
     >
       <div data-slot="board-column-heading" draggable={headingDrag ? true : undefined} onDragStart={headingDrag} className="flex min-h-(--control-xs) shrink-0 items-center gap-2 px-1.5 text-ink-mute pointer-coarse:min-h-11">
         {col.color ? <Dot color={col.color} /> : null}
-        <h3 id={id} className={cn("min-w-0 truncate", GROUP_LABEL)}>
+        <Name id={id} className={cn("min-w-0 truncate", GROUP_LABEL)}>
           {col.title}
-        </h3>
+        </Name>
         {col.count === undefined ? null : <Count value={col.count} rolling={false} />}
         {col.actions ? <span className="ms-auto flex shrink-0 items-center">{col.actions}</span> : null}
       </div>
