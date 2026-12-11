@@ -1754,6 +1754,55 @@ svg[data-glyph=""][data-glyph-cap="butt"] {
 svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   vector-effect: non-scaling-stroke;
 }
+/* An icon on a solid fill (the mark of an app, a solid button, a badge, the mark of today) is drawn in that fill's
+   own foreground, whatever colour the icon was given: a tone written on the icon (`text-accent`, a tone of the data)
+   is for the page and its surfaces, and on a fill of the same family it would vanish. The fill rules from its own
+   element down to the first surface laid inside it (a card, a popover), where the page's colours rule again. */
+@scope (.bg-primary) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-primary-foreground); }
+}
+@scope (.bg-accent) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-primary-foreground); }
+}
+@scope (.bg-accent-mark) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-accent-mark-foreground); }
+}
+@scope (.bg-destructive) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-destructive-foreground); }
+}
+@scope (.bg-spot) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-spot-foreground); }
+}
+@scope (.bg-spot-mark) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-spot-mark-foreground); }
+}
+@scope (.bg-harmony-1) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-harmony-1-foreground); }
+}
+@scope (.bg-harmony-1-mark) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-harmony-1-mark-foreground); }
+}
+@scope (.bg-harmony-2) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-harmony-2-foreground); }
+}
+@scope (.bg-harmony-2-mark) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-harmony-2-mark-foreground); }
+}
+@scope (.bg-harmony-3) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-harmony-3-foreground); }
+}
+@scope (.bg-harmony-3-mark) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-harmony-3-mark-foreground); }
+}
+@scope (.bg-harmony-4) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-harmony-4-foreground); }
+}
+@scope (.bg-harmony-4-mark) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-harmony-4-mark-foreground); }
+}
+@scope (.bg-ink) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--color-paper); }
+}
 /* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). */
 [data-icon]:dir(rtl):is(
   [data-icon="back"],
