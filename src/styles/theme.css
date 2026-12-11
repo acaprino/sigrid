@@ -112,6 +112,8 @@
   --color-border: #e0e0e0;
   /* Precision machined hairline for resting fields; sharpens on hover and locks to ring (>= 3:1) on focus. */
   --color-input: #c2c2c2;
+  /* The identifying edge of a checkbox, a radio, a switch's track and a slider's track: >= 3:1 on every surface. */
+  --color-control-edge: #848484;
   /* The focus ring is the accent as text (R8): at least 3:1 on every background and on the selection tint. */
   --color-ring: #1f1f1f;
   --color-destructive-foreground: #ffffff;
@@ -595,6 +597,7 @@
       --color-destructive-soft: #3d2420;
       --color-border: #2a2a2a;
       --color-input: #424242;
+      --color-control-edge: #787878;
       --color-ring: #dedede;
       --color-destructive-foreground: #101010;
       --color-success: #8de0ae;
@@ -1284,6 +1287,7 @@
     --tint-mute-l: var(--region-sidebar-mute-l); --tint-mute-d: var(--region-sidebar-mute-d);
     --tint-line-l: var(--region-sidebar-line-l); --tint-line-d: var(--region-sidebar-line-d);
     --tint-input-l: var(--region-sidebar-input-l); --tint-input-d: var(--region-sidebar-input-d);
+    --tint-edge-l: var(--region-sidebar-edge-l); --tint-edge-d: var(--region-sidebar-edge-d);
     --tint-accent-l: var(--region-sidebar-accent-l); --tint-accent-d: var(--region-sidebar-accent-d);
     --tint-mark-l: var(--region-sidebar-mark-l); --tint-mark-d: var(--region-sidebar-mark-d);
     --tint-on-accent-l: var(--region-sidebar-on-accent-l); --tint-on-accent-d: var(--region-sidebar-on-accent-d);
@@ -1299,6 +1303,7 @@
     --tint-mute-l: var(--region-titleBar-mute-l); --tint-mute-d: var(--region-titleBar-mute-d);
     --tint-line-l: var(--region-titleBar-line-l); --tint-line-d: var(--region-titleBar-line-d);
     --tint-input-l: var(--region-titleBar-input-l); --tint-input-d: var(--region-titleBar-input-d);
+    --tint-edge-l: var(--region-titleBar-edge-l); --tint-edge-d: var(--region-titleBar-edge-d);
     --tint-accent-l: var(--region-titleBar-accent-l); --tint-accent-d: var(--region-titleBar-accent-d);
     --tint-mark-l: var(--region-titleBar-mark-l); --tint-mark-d: var(--region-titleBar-mark-d);
     --tint-on-accent-l: var(--region-titleBar-on-accent-l); --tint-on-accent-d: var(--region-titleBar-on-accent-d);
@@ -1314,6 +1319,7 @@
     --tint-mute-l: var(--region-menu-mute-l); --tint-mute-d: var(--region-menu-mute-d);
     --tint-line-l: var(--region-menu-line-l); --tint-line-d: var(--region-menu-line-d);
     --tint-input-l: var(--region-menu-input-l); --tint-input-d: var(--region-menu-input-d);
+    --tint-edge-l: var(--region-menu-edge-l); --tint-edge-d: var(--region-menu-edge-d);
     --tint-accent-l: var(--region-menu-accent-l); --tint-accent-d: var(--region-menu-accent-d);
     --tint-mark-l: var(--region-menu-mark-l); --tint-mark-d: var(--region-menu-mark-d);
     --tint-on-accent-l: var(--region-menu-on-accent-l); --tint-on-accent-d: var(--region-menu-on-accent-d);
@@ -1329,6 +1335,7 @@
     --tint-mute-l: var(--region-toolbar-mute-l); --tint-mute-d: var(--region-toolbar-mute-d);
     --tint-line-l: var(--region-toolbar-line-l); --tint-line-d: var(--region-toolbar-line-d);
     --tint-input-l: var(--region-toolbar-input-l); --tint-input-d: var(--region-toolbar-input-d);
+    --tint-edge-l: var(--region-toolbar-edge-l); --tint-edge-d: var(--region-toolbar-edge-d);
     --tint-accent-l: var(--region-toolbar-accent-l); --tint-accent-d: var(--region-toolbar-accent-d);
     --tint-mark-l: var(--region-toolbar-mark-l); --tint-mark-d: var(--region-toolbar-mark-d);
     --tint-on-accent-l: var(--region-toolbar-on-accent-l); --tint-on-accent-d: var(--region-toolbar-on-accent-d);
@@ -1344,6 +1351,7 @@
     --tint-mute-l: var(--region-statusBar-mute-l); --tint-mute-d: var(--region-statusBar-mute-d);
     --tint-line-l: var(--region-statusBar-line-l); --tint-line-d: var(--region-statusBar-line-d);
     --tint-input-l: var(--region-statusBar-input-l); --tint-input-d: var(--region-statusBar-input-d);
+    --tint-edge-l: var(--region-statusBar-edge-l); --tint-edge-d: var(--region-statusBar-edge-d);
     --tint-accent-l: var(--region-statusBar-accent-l); --tint-accent-d: var(--region-statusBar-accent-d);
     --tint-mark-l: var(--region-statusBar-mark-l); --tint-mark-d: var(--region-statusBar-mark-d);
     --tint-on-accent-l: var(--region-statusBar-on-accent-l); --tint-on-accent-d: var(--region-statusBar-on-accent-d);
@@ -1359,6 +1367,7 @@
     --tint-mute-l: var(--region-card-mute-l); --tint-mute-d: var(--region-card-mute-d);
     --tint-line-l: var(--region-card-line-l); --tint-line-d: var(--region-card-line-d);
     --tint-input-l: var(--region-card-input-l); --tint-input-d: var(--region-card-input-d);
+    --tint-edge-l: var(--region-card-edge-l); --tint-edge-d: var(--region-card-edge-d);
     --tint-accent-l: var(--region-card-accent-l); --tint-accent-d: var(--region-card-accent-d);
     --tint-mark-l: var(--region-card-mark-l); --tint-mark-d: var(--region-card-mark-d);
     --tint-on-accent-l: var(--region-card-on-accent-l); --tint-on-accent-d: var(--region-card-on-accent-d);
@@ -1400,6 +1409,7 @@
     --color-line: var(--own-light, var(--tint-line-l)) var(--own-dark, var(--tint-line-d));
     --color-border: var(--color-line);
     --color-input: var(--own-light, var(--tint-input-l)) var(--own-dark, var(--tint-input-d));
+    --color-control-edge: var(--own-light, var(--tint-edge-l)) var(--own-dark, var(--tint-edge-d));
     --color-accent: var(--own-light, var(--tint-accent-l)) var(--own-dark, var(--tint-accent-d));
     --color-ring: var(--color-accent);
     --color-accent-mark: var(--own-light, var(--tint-mark-l)) var(--own-dark, var(--tint-mark-d));
@@ -2359,9 +2369,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   color: var(--color-ink-mute);
   font-weight: 400;
 }
+/* The edge stays the primitive's own (`control-edge`, 3:1 at rest; the fill, red or a darker edge in its other states). */
 [data-chrome="quiet"] [data-slot="checkbox-control"] {
   border-radius: 3px;
-  border-color: var(--color-input);
 }
 [data-chrome="quiet"] [data-slot="button"][data-variant="outline"] {
   background-color: var(--color-raised);
