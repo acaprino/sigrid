@@ -121,7 +121,7 @@ export type HeatmapProps = HeatmapLayoutOptions & {
   selected?: string | null | undefined
   /** With it each in-range day is a button; clicking or pressing it calls this with its `YYYY-MM-DD` date. */
   onSelect?: ((date: string) => void) | undefined
-  /** Show the Less-to-More scale legend below the grid. Default true. */
+  /** Show the Less-to-More scale legend below the grid, its squares the size of a day. Default true. */
   showLegend?: boolean | undefined
   /** Show the floating raised tooltip on cell hover and focus. Default true. */
   showTooltip?: boolean | undefined
@@ -674,7 +674,7 @@ export function Heatmap({
                         key={level}
                         data-slot="heatmap-swatch"
                         data-level={level}
-                        className="block size-3 rounded-sm ring-1 ring-ink/8 ring-inset"
+                        className={cn("block rounded-sm ring-1 ring-ink/8 ring-inset", squareSize)}
                       />
                     ))}
                   </span>
