@@ -237,7 +237,7 @@ export function Section({
         <header className={isDetail ? 'space-y-4' : undefined}>
         <Column gap="xs">
           {/* The demo's own tools stand at the end of its title's line: no row of their own above it. */}
-          <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-2">
             <Heading id={`${id}-title`} tabIndex={-1} size={isDetail ? 'page' : 'section'} icon={icon && !isDetail ? <Icon name={icon} /> : undefined}>
               {title}
             </Heading>
