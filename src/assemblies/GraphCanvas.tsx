@@ -959,23 +959,42 @@ function fitFloor(minFitZoom: number, el: HTMLElement | null, boxes: readonly Bo
 }
 
 /**
- * The room a fit has in the canvas `el`, from `room`: under the field (and the counts under it) at the head, and clear
- * of the small map at the foot. With the map, two rooms: one beside it, one above it; the fit takes the one that leaves
- * fewer things under the map and the field, then the one where the graph is larger.
+ * The room a fit has in the canvas `el`, from `room`: under the field (and the counts under it) at the head, clear of
+ * the view's buttons and the words listed under them at the other end of the head, and clear of the small map at the
+ * foot. Where the buttons and their list reach lower than the field, two rooms: one under them, one beside them; with
+ * the map, two more ways round each: one beside it, one above it. The fit takes the one that leaves fewer things under
+ * what lies over the canvas, then the one where the graph is larger.
  */
 function roomsBeside(room: Room, el: HTMLElement | null): Room[] {
   if (!el) return [room]
   const frame = el.getBoundingClientRect()
   const head = el.querySelector('.react-flow__panel.top.left')
   const base = head ? { ...room, top: Math.max(room.top, head.getBoundingClientRect().bottom - frame.top + OVERLAY_GAP) } : room
+  const bases = [base]
+  // The view's buttons, and the words with no room on their lines under them: on the right, or on the left where the
+  // canvas is written from the right.
+  const tools = el.querySelector('.react-flow__panel.top.right')
+  const reach = tools ? Array.from(tools.children, (it) => it.getBoundingClientRect()).filter((it) => it.height > 0) : []
+  if (reach.length > 0) {
+    const bottom = Math.max(...reach.map((it) => it.bottom)) - frame.top + OVERLAY_GAP
+    if (bottom > base.top) {
+      const start = Math.min(...reach.map((it) => it.left))
+      const end = Math.max(...reach.map((it) => it.right))
+      const side = start - frame.left <= frame.right - end
+        ? { ...base, left: Math.max(base.left, end - frame.left + OVERLAY_GAP) }
+        : { ...base, right: Math.max(base.right, frame.right - start + OVERLAY_GAP) }
+      bases.splice(0, 1, { ...base, top: bottom }, side)
+    }
+  }
   const map = el.querySelector('.react-flow__minimap')
-  if (!map) return [base]
+  if (!map) return bases
   const at = map.getBoundingClientRect()
   // The map lies at the start of the foot: on the left, or on the right where the canvas is written from the right.
-  const beside = at.left - frame.left <= frame.right - at.right
-    ? { ...base, left: Math.max(base.left, at.right - frame.left + OVERLAY_GAP) }
-    : { ...base, right: Math.max(base.right, frame.right - at.left + OVERLAY_GAP) }
-  return [beside, { ...base, bottom: Math.max(base.bottom, frame.bottom - at.top + OVERLAY_GAP) }]
+  const left = at.left - frame.left <= frame.right - at.right
+  return bases.flatMap((it) => [
+    left ? { ...it, left: Math.max(it.left, at.right - frame.left + OVERLAY_GAP) } : { ...it, right: Math.max(it.right, frame.right - at.left + OVERLAY_GAP) },
+    { ...it, bottom: Math.max(it.bottom, frame.bottom - at.top + OVERLAY_GAP) },
+  ])
 }
 
 /** What lies over the canvas `el`, in its px: the field and the counts at its head, the view's buttons, the small map. */
