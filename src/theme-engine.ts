@@ -11,7 +11,7 @@
  * light or the dark one, whichever reads better on it, and the accent as text stays a separate, readable tone.
  */
 import { COLORS } from './colors'
-import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeRadii, isThemeShape, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeCharts, isThemeChrome, isThemeElevation, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
 
 export interface Oklch {
   readonly L: number
@@ -972,7 +972,8 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // where step 11 falls short; then, as the last guarantee, the step is moved until it holds.
   const accentSoft = hex(s.accentSoft)
   const accentOk = (h: string) => atLeast([...backgrounds, accentSoft, selected], 4.5)(h)
-  const accentStep = pickTextStep(s.accent, s.accentStrong, accentOk)
+  const statedAccent = theme.surfaces?.[scheme].accent !== undefined
+  const accentStep = statedAccent ? { c: s.accent, step: 11 as const } : pickTextStep(s.accent, s.accentStrong, accentOk)
   if (accentStep.step === 12) corrected.add('accent')
   const accent = hex(take('accent', accentStep.c, dir, accentOk))
 
@@ -1104,12 +1105,17 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     'data-harmony': harmony,
     'data-tone': tonePresetOf(chosen),
   }
-  // The two looks a theme asks for by name. Off unless asked: a theme without them writes no attribute.
+  // Optional base-engine look dials. Defaults write no attribute.
   if (theme.keys === 'boxed') attributes['data-keys'] = 'boxed'
   if (theme.controls === 'strong') attributes['data-controls'] = 'strong'
   if (theme.selection === 'neutral') attributes['data-selection'] = 'neutral'
   if (theme.tabs === 'bold') attributes['data-tabs'] = 'bold'
   if (theme.statusStrip === 'tall') attributes['data-status-strip'] = 'tall'
+  if (isThemeElevation(theme.elevation) && theme.elevation !== 'layered') attributes['data-elevation'] = theme.elevation
+  if (isThemeRoom(theme.room) && theme.room !== 'regular') attributes['data-room'] = theme.room
+  if (isThemeTypeScale(theme.typeScale) && theme.typeScale !== 'default') attributes['data-type-scale'] = theme.typeScale
+  if (isThemeChrome(theme.chrome) && theme.chrome !== 'standard') attributes['data-chrome'] = theme.chrome
+  if (isThemeCharts(theme.charts) && theme.charts !== 'grid') attributes['data-charts'] = theme.charts
   const shape = shapeOf(theme, scheme)
   // Subtle inset edge whenever a filled button sits under 3:1 against its surfaces (luminous fills on light paper, or
   // rare saturated red/magenta on lighter-charcoal dark cards like Nord/Everforest) so the button stays crisply framed

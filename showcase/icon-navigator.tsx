@@ -12,7 +12,7 @@ import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { ChipStrip, CopyButton, Empty, SearchField, type ChipStripItem } from '../src/components'
 import {
-  Badge, Button, Icon, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES,
+  Button, Count, Icon, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES,
   Progress, Select, type IconCategory, type IconName, type SelectOption,
 } from '../src/primitives'
 
@@ -342,7 +342,7 @@ export default function IconNavigator() {
           <div className="min-w-0 flex-1 basis-56">
             <SearchField
               aria-label="Search icons"
-              placeholder={`Search ${index.length.toLocaleString('en-US')} icons by name or meaning (EN / IT)`}
+              placeholder={`Search ${index.length.toLocaleString('en-US')} icons`}
               value={query}
               onValueChange={setQuery}
             />
@@ -417,7 +417,7 @@ export default function IconNavigator() {
                 {groupByArea || category !== 'all' ? (
                   <div className="flex items-center gap-2">
                     <h2 className="text-sm font-medium text-ink">{section.title}</h2>
-                    <Badge variant="secondary">{section.total.toLocaleString('en-US')}</Badge>
+                    <Count value={section.total} />
                   </div>
                 ) : null}
                 <ul aria-label={section.listLabel} data-icon-grid="">

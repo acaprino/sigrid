@@ -74,6 +74,11 @@ export type ItemListProps = {
    * `ItemGroup` with a `variant`, whose rows are always divided.
    */
   divided?: boolean | undefined
+  /**
+   * How the current row (`ItemRow current`) is marked: `fill` (selection tint + start accent bar, base default) or
+   * `ink` (title in accent ink with no background wash, automatic under `kinetic`). Omit to follow the active archetype.
+   */
+  currentMark?: "fill" | "ink" | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -295,7 +300,7 @@ class ItemListRows extends React.Component<ItemListRowsProps, never, Map<string,
   }
 }
 
-function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, divided: dividedProp, className, children, ...props }: ItemListProps) {
+function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, divided: dividedProp, currentMark, className, children, ...props }: ItemListProps) {
   // The rows of a grouped `ItemGroup` are divided; a list under one of its rows (`below`) is not, unless it asks.
   const grouped = React.useContext(GroupedRowsContext)
   const divided = dividedProp ?? grouped
@@ -413,7 +418,7 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, 
   // The line of a divided list is the stylesheet's (`theme.css`, `[data-divided]`): it is for the rows alone, and the
   // background that follows the pointer is a list item too.
   return (
-    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} data-divided={divided || undefined} className={cn("flex flex-col", !divided && "gap-0.5", flush && "-mx-3", className)}>
+    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} data-divided={divided || undefined} data-current-mark={currentMark} className={cn("flex flex-col", !divided && "gap-0.5", flush && "-mx-3", className)}>
       <ExitDirectionContext.Provider value={exitDirection}>
         <GroupedRowsContext.Provider value={false}>
         <FollowedContext.Provider value={followed}>
@@ -503,6 +508,20 @@ export type ItemRowDrag = {
   label?: string | undefined
 }
 
+/** A structured numeric figure for `ItemRow meta`: prominent bold value with an optional small muted total or unit. */
+export type ItemFigure = {
+  /** Primary figure (e.g. "620", "1,480"). */
+  value: React.ReactNode
+  /** Optional muted total or unit beside the value (e.g. "/ 739", "kcal"). */
+  total?: React.ReactNode
+  /** Mutes the primary value when nothing has been recorded yet (e.g. "0"). */
+  empty?: boolean | undefined
+}
+
+function isItemFigure(meta: React.ReactNode | ItemFigure): meta is ItemFigure {
+  return typeof meta === "object" && meta !== null && !React.isValidElement(meta) && !Array.isArray(meta) && "value" in meta
+}
+
 export type ItemRowProps = {
   /** What the thing is: one line, cut with an ellipsis. */
   title: React.ReactNode
@@ -520,8 +539,8 @@ export type ItemRowProps = {
   facts?: readonly ItemFact[] | undefined
   /** Before the title: an avatar, an icon. Not a control: the row is itself a button or a link. */
   leading?: React.ReactNode
-  /** A short fact at the end of the row, in tabular figures: a date, a size. */
-  meta?: React.ReactNode
+  /** A short fact at the end of the row, in tabular figures: a date, a size, or a structured `ItemFigure` (bold value + muted total). */
+  meta?: React.ReactNode | ItemFigure
   /** After the fact: a `Count`, a label. Not a control: the row is itself a button or a link. */
   end?: React.ReactNode
   /**
@@ -896,10 +915,23 @@ function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading
           </span>
         ) : null}
       </span>
-      {meta ? (
-        <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs font-numeric", quiet)}>
-          {meta}
-        </span>
+      {meta != null && meta !== false ? (
+        isItemFigure(meta) ? (
+          <span data-slot="item-row-figure" className="shrink-0 whitespace-nowrap font-numeric">
+            <span data-slot="item-row-figure-value" data-empty={meta.empty ? "" : undefined} className={cn("text-sm font-semibold", meta.empty ? "text-ink-mute" : "text-ink")}>
+              {meta.value}
+            </span>
+            {meta.total != null ? (
+              <span data-slot="item-row-figure-total" className={cn("ms-1 text-2xs", quiet)}>
+                {meta.total}
+              </span>
+            ) : null}
+          </span>
+        ) : (
+          <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs font-numeric", quiet)}>
+            {meta}
+          </span>
+        )
       ) : null}
       {end}
     </>

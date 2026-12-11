@@ -315,6 +315,12 @@ export interface Words {
     readonly views: string
     /** The name of the handle that resizes a docked `Inspector`. */
     readonly resizeInspector: string
+    /** Accessible name of the `PageHead` sticky bar tap-to-top button. */
+    readonly backToTop?: string | undefined
+    /** Accessible status announced during `ScrollArea onRefresh` pull-to-refresh gestures. */
+    readonly pullToRefresh?: string | undefined
+    readonly releaseToRefresh?: string | undefined
+    readonly refreshing?: string | undefined
   }
   /** The names of the buttons of a window (`WindowControls`). */
   readonly window: {
@@ -562,6 +568,18 @@ export interface Words {
     readonly label: string
     /** The name of the view when it cannot be changed («Code, read only»). */
     readonly readOnly: (label: string) => string
+    /** Label of the line-wrap toggle button in a `CodeBox` header. */
+    readonly wrap?: string | undefined
+    /** Accessible name of the multi-snippet tab list in a `CodeBox`. */
+    readonly files?: string | undefined
+    /** Label of the button that expands a height-capped `CodeBox` («Show all (42 lines)»). */
+    readonly showAll?: ((lines?: number) => string) | undefined
+    /** Label of the button that collapses an expanded `CodeBox` («Show less»). */
+    readonly showLess?: string | undefined
+    /** Screen-reader prefix for an added diff line inside a `CodeBox`. */
+    readonly addedLine?: string | undefined
+    /** Screen-reader prefix for a removed diff line inside a `CodeBox`. */
+    readonly removedLine?: string | undefined
   }
   readonly richText: {
     /** The name of the row of buttons above the text. */
@@ -574,6 +592,152 @@ export interface Words {
     readonly quote: string
     readonly undo: string
     readonly redo: string
+  }
+  readonly richTextEditor: {
+    readonly label: string
+    readonly secondaryToolbar: string
+    readonly expandToolbar: string
+    readonly collapseToolbar: string
+    readonly inlineToolbar: string
+    readonly sourceLabel: string
+    readonly markdownSourceLabel: string
+    readonly strikethrough: string
+    readonly subscript: string
+    readonly superscript: string
+    readonly fontName: string
+    readonly defaultFont: string
+    readonly fontSize: string
+    readonly defaultSize: string
+    readonly fontColor: string
+    readonly backgroundColor: string
+    readonly defaultColor: string
+    readonly moreColors: string
+    readonly lowerCase: string
+    readonly upperCase: string
+    readonly clearFormat: string
+    readonly formats: string
+    readonly paragraph: string
+    readonly codeBlock: string
+    readonly heading1: string
+    readonly heading2: string
+    readonly heading3: string
+    readonly heading4: string
+    readonly heading5: string
+    readonly heading6: string
+    readonly horizontalRule: string
+    readonly alignment: string
+    readonly alignLeft: string
+    readonly alignCenter: string
+    readonly alignRight: string
+    readonly alignJustify: string
+    readonly indent: string
+    readonly outdent: string
+    readonly hyperlink: string
+    readonly table: string
+    readonly image: string
+    readonly find: string
+    readonly print: string
+    readonly sourceCode: string
+    readonly splitMode: string
+    readonly fullscreen: string
+    readonly exitFullscreen: string
+    readonly delete: string
+    readonly export: string
+    readonly exportHtml: string
+    readonly exportMarkdown: string
+    readonly exportText: string
+    readonly linkDialogTitle: string
+    readonly linkUrl: string
+    readonly linkUrlPlaceholder: string
+    readonly linkUrlInvalid: string
+    readonly linkText: string
+    readonly linkTextPlaceholder: string
+    readonly linkTitle: string
+    readonly linkTitlePlaceholder: string
+    readonly linkTarget: string
+    readonly targetBlank: string
+    readonly targetSelf: string
+    readonly targetParent: string
+    readonly targetTop: string
+    readonly openLink: string
+    readonly editLink: string
+    readonly removeLink: string
+    readonly tableDialogTitle: string
+    readonly tableProperties: string
+    readonly customTable: string
+    readonly tableGridDimension: (cols: number, rows: number) => string
+    readonly tableColumns: string
+    readonly tableRows: string
+    readonly tableWidth: string
+    readonly tableHeight: string
+    readonly tableHeader: string
+    readonly tableAltRows: string
+    readonly tableDashedBorders: string
+    readonly tableResizable: string
+    readonly insertRowBefore: string
+    readonly insertRowAfter: string
+    readonly deleteRow: string
+    readonly insertColumnLeft: string
+    readonly insertColumnRight: string
+    readonly deleteColumn: string
+    readonly deleteTable: string
+    readonly tableRowsMenu: string
+    readonly tableColumnsMenu: string
+    readonly tableStyleMenu: string
+    readonly tableCellVAlign: string
+    readonly valignTop: string
+    readonly valignMiddle: string
+    readonly valignBottom: string
+    readonly cellBackground: string
+    readonly cellTextColor: string
+    readonly imageDialogTitle: string
+    readonly imageProperties: string
+    readonly imageUpload: string
+    readonly imageUrl: string
+    readonly imageUrlPlaceholder: string
+    readonly imageUrlInvalid: string
+    readonly imageTooLarge: string
+    readonly imageUploadFailed: string
+    readonly invalidDimension: string
+    readonly clipboardUnavailable: string
+    readonly imageWidth: string
+    readonly imageHeight: string
+    readonly imageAlt: string
+    readonly imageAltPlaceholder: string
+    readonly imageTitle: string
+    readonly imageCaption: string
+    readonly imageCaptionPlaceholder: string
+    readonly imageDisplay: string
+    readonly displayInline: string
+    readonly displayBlock: string
+    readonly imageResizable: string
+    readonly toggleCaption: string
+    readonly deleteImage: string
+    readonly searchPlaceholder: string
+    readonly replacePlaceholder: string
+    readonly matchCount: (current: number, total: number) => string
+    readonly noMatches: string
+    readonly previousMatch: string
+    readonly nextMatch: string
+    readonly caseSensitive: string
+    readonly showReplace: string
+    readonly replace: string
+    readonly replaceAll: string
+    readonly closeSearch: string
+    readonly pastePrompt: string
+    readonly pasteKeep: string
+    readonly pasteClean: string
+    readonly pastePlain: string
+    readonly cut: string
+    readonly copy: string
+    readonly paste: string
+    readonly selectAll: string
+    readonly wordCount: (words: number) => string
+    readonly charCount: (chars: number, max?: number | null) => string
+    readonly saved: string
+    readonly insert: string
+    readonly apply: string
+    readonly cancel: string
   }
   readonly chat: {
     /** The name of the thread of a conversation, when the app gives none. */
@@ -1380,6 +1544,10 @@ export const DEFAULT_WORDS: Words = {
     skip: 'Skip to the content',
     views: 'Views',
     resizeInspector: 'Resize the panel',
+    backToTop: 'Back to top',
+    pullToRefresh: 'Pull to refresh',
+    releaseToRefresh: 'Release to refresh',
+    refreshing: 'Refreshing…',
   },
   window: {
     minimize: 'Minimize',
@@ -1559,6 +1727,12 @@ export const DEFAULT_WORDS: Words = {
   code: {
     label: 'Code',
     readOnly: (label) => `${label}, read only`,
+    wrap: 'Wrap',
+    files: 'Code files',
+    showAll: (lines) => (lines === undefined ? 'Show all' : lines === 1 ? 'Show all (1 line)' : `Show all (${lines} lines)`),
+    showLess: 'Show less',
+    addedLine: 'Added line',
+    removedLine: 'Removed line',
   },
   richText: {
     toolbar: 'Text format',
@@ -1570,6 +1744,152 @@ export const DEFAULT_WORDS: Words = {
     quote: 'Quote',
     undo: 'Undo',
     redo: 'Redo',
+  },
+  richTextEditor: {
+    label: 'Rich text editor',
+    secondaryToolbar: 'More formatting and view actions',
+    expandToolbar: 'Show more tools',
+    collapseToolbar: 'Hide extra tools',
+    inlineToolbar: 'Selection actions',
+    sourceLabel: 'HTML source',
+    markdownSourceLabel: 'Markdown source',
+    strikethrough: 'Strikethrough',
+    subscript: 'Subscript',
+    superscript: 'Superscript',
+    fontName: 'Font family',
+    defaultFont: 'Default font',
+    fontSize: 'Font size',
+    defaultSize: 'Default',
+    fontColor: 'Text colour',
+    backgroundColor: 'Background colour',
+    defaultColor: 'Default colour',
+    moreColors: 'Custom colour',
+    lowerCase: 'Lowercase',
+    upperCase: 'Uppercase',
+    clearFormat: 'Clear formatting',
+    formats: 'Block format',
+    paragraph: 'Paragraph',
+    codeBlock: 'Code block',
+    heading1: 'Heading 1',
+    heading2: 'Heading 2',
+    heading3: 'Heading 3',
+    heading4: 'Heading 4',
+    heading5: 'Heading 5',
+    heading6: 'Heading 6',
+    horizontalRule: 'Horizontal rule',
+    alignment: 'Alignment',
+    alignLeft: 'Align left',
+    alignCenter: 'Align centre',
+    alignRight: 'Align right',
+    alignJustify: 'Justify',
+    indent: 'Increase indent',
+    outdent: 'Decrease indent',
+    hyperlink: 'Hyperlink',
+    table: 'Table',
+    image: 'Image',
+    find: 'Find and replace',
+    print: 'Print',
+    sourceCode: 'Source code',
+    splitMode: 'Split editor',
+    fullscreen: 'Full screen',
+    exitFullscreen: 'Exit full screen',
+    delete: 'Delete selection',
+    export: 'Export',
+    exportHtml: 'Export HTML',
+    exportMarkdown: 'Export Markdown',
+    exportText: 'Export plain text',
+    linkDialogTitle: 'Hyperlink',
+    linkUrl: 'Web address',
+    linkUrlPlaceholder: 'https://example.com',
+    linkUrlInvalid: 'Enter a valid web, mailto, or relative address.',
+    linkText: 'Display text',
+    linkTextPlaceholder: 'Link text',
+    linkTitle: 'Title',
+    linkTitlePlaceholder: 'Optional tooltip',
+    linkTarget: 'Open link in',
+    targetBlank: 'New window',
+    targetSelf: 'Same window',
+    targetParent: 'Parent frame',
+    targetTop: 'Full window',
+    openLink: 'Open link',
+    editLink: 'Link properties',
+    removeLink: 'Remove link',
+    tableDialogTitle: 'Table',
+    tableProperties: 'Table properties',
+    customTable: 'Custom table…',
+    tableGridDimension: (cols, rows) => `${cols} × ${rows} table`,
+    tableColumns: 'Columns',
+    tableRows: 'Rows',
+    tableWidth: 'Width',
+    tableHeight: 'Height',
+    tableHeader: 'Table header',
+    tableAltRows: 'Alternate rows',
+    tableDashedBorders: 'Dashed borders',
+    tableResizable: 'Enable resizing',
+    insertRowBefore: 'Insert row before',
+    insertRowAfter: 'Insert row after',
+    deleteRow: 'Delete row',
+    insertColumnLeft: 'Insert column left',
+    insertColumnRight: 'Insert column right',
+    deleteColumn: 'Delete column',
+    deleteTable: 'Delete table',
+    tableRowsMenu: 'Rows',
+    tableColumnsMenu: 'Columns',
+    tableStyleMenu: 'Table style',
+    tableCellVAlign: 'Vertical alignment',
+    valignTop: 'Align top',
+    valignMiddle: 'Align middle',
+    valignBottom: 'Align bottom',
+    cellBackground: 'Cell background',
+    cellTextColor: 'Cell text colour',
+    imageDialogTitle: 'Image',
+    imageProperties: 'Image properties',
+    imageUpload: 'Upload image',
+    imageUrl: 'Image URL',
+    imageUrlPlaceholder: 'https://example.com/image.png',
+    imageUrlInvalid: 'Provide a valid image URL or upload an image file.',
+    imageTooLarge: 'Image exceeds the 5 MB embedded limit. Provide an image URL or upload handler.',
+    imageUploadFailed: 'Could not load the selected image file.',
+    invalidDimension: 'Use a valid size (for example 480px or 100%).',
+    clipboardUnavailable: 'Clipboard access was blocked. Use keyboard shortcuts (Ctrl+X, Ctrl+C, Ctrl+V).',
+    imageWidth: 'Width',
+    imageHeight: 'Height',
+    imageAlt: 'Alternative text',
+    imageAltPlaceholder: 'Describe the image',
+    imageTitle: 'Title',
+    imageCaption: 'Caption',
+    imageCaptionPlaceholder: 'Optional caption below image',
+    imageDisplay: 'Display',
+    displayInline: 'Inline',
+    displayBlock: 'Block',
+    imageResizable: 'Enable resizing',
+    toggleCaption: 'Toggle caption',
+    deleteImage: 'Delete image',
+    searchPlaceholder: 'Find in document…',
+    replacePlaceholder: 'Replace with…',
+    matchCount: (current, total) => `${current} of ${total}`,
+    noMatches: '0 matches',
+    previousMatch: 'Previous match',
+    nextMatch: 'Next match',
+    caseSensitive: 'Match case',
+    showReplace: 'Toggle replace',
+    replace: 'Replace',
+    replaceAll: 'Replace all',
+    closeSearch: 'Close search',
+    pastePrompt: 'Formatted content pasted. Choose how to apply it:',
+    pasteKeep: 'Keep format',
+    pasteClean: 'Clean format',
+    pastePlain: 'Plain text',
+    cut: 'Cut',
+    copy: 'Copy',
+    paste: 'Paste',
+    selectAll: 'Select all',
+    wordCount: (words) => (words === 1 ? '1 word' : `${words} words`),
+    charCount: (chars, max) => (max ? `${chars} / ${max} chars` : `${chars} chars`),
+    saved: 'Draft saved',
+    insert: 'Insert',
+    apply: 'Apply',
+    cancel: 'Cancel',
   },
   chat: {
     conversation: 'Conversation',

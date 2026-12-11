@@ -10,7 +10,7 @@
 // - the document of the canvas (an iframe, so the width of a phone is a real width for the stylesheet): the look of the
 //   app is put on its root, and what a component opens mounts inside it.
 import * as React from 'react'
-import type { ComponentData, Config, Data, Field } from '@puckeditor/core'
+import type { ComponentData, Config, Data, Field, Overrides } from '@puckeditor/core'
 import { MotionProvider, PortalContainerProvider, applyDensity, cn } from '../../src/index'
 import { Column, Icon, Input, Page, Select, Textarea, ToggleGroup, ToggleGroupItem, type IconName } from '../../src/primitives'
 import { FormField } from '../../src/components'
@@ -170,7 +170,7 @@ type ControlProps = { field: { label?: string; placeholder?: string; options?: O
 const set = (onChange: ControlProps['onChange'], value: unknown) => (onChange as (value: unknown) => void)(value)
 
 // The library types a control by the kind of its field; here one loose shape serves the five kinds replaced.
-export const FIELD_CONTROLS: Record<string, React.FunctionComponent<any>> = {
+export const FIELD_CONTROLS = {
   text: ({ field, value, onChange, readOnly }: ControlProps) => (
     <FormField label={field.label ?? ''}>
       <Input value={typeof value === 'string' ? value : ''} placeholder={field.placeholder} readOnly={readOnly} autoComplete="off" onChange={(event) => set(onChange, event.target.value)} />
@@ -211,7 +211,7 @@ export const FIELD_CONTROLS: Record<string, React.FunctionComponent<any>> = {
       </div>
     )
   },
-}
+} as unknown as Overrides['fieldTypes']
 
 /* ———— What the canvas draws ———— */
 

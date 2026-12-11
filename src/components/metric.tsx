@@ -125,7 +125,7 @@ export function Metric({
       className={cn("flex min-w-0 flex-col gap-3", variant !== "plain" && "rounded-lg p-4", SURFACE[variant], className)}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className={cn("truncate font-medium text-ink-mute", LABEL[size])}>{label}</p>
+        <p data-slot="metric-label" className={cn("truncate font-medium text-ink-mute", LABEL[size])}>{label}</p>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
 
