@@ -11,7 +11,7 @@ import type { Extension } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
 import { isDarkColor, readColor, type Hex } from '../internal/look'
-import { over, themeTokens } from '../theme-engine'
+import { contrast, over, themeTokens } from '../theme-engine'
 import { BASE_THEME } from '../themes'
 
 /** The tokens a code view reads, as the names of the colours of the theme engine (`--color-<name>`). */
@@ -37,6 +37,15 @@ const BASELINE = themeTokens(BASE_THEME, 'light').colors
 /** The colours a code view is drawn in, resolved, as `#rrggbb`. */
 export type CodeColors = { readonly [Name in keyof typeof TOKENS]: Hex } & { readonly dark: boolean; readonly type: Hex; readonly activeLine: Hex; readonly selection: Hex; readonly match: Hex; readonly matchChosen: Hex; readonly selectionMatch: Hex }
 
+/** The accent over the ground at the least share, in steps of 2%, that stands 1.3:1 from it; at most two fifths. */
+function selectionOver(accent: string, ground: string): Hex {
+  for (let percent = 8; percent < 40; percent += 2) {
+    const color = over(accent, ground, percent / 100)
+    if (contrast(color, ground) >= 1.3) return color as Hex
+  }
+  return over(accent, ground, 0.4) as Hex
+}
+
 /** The colours of the tokens as they resolve where `el` is. */
 export function codeColors(el: Element): CodeColors {
   const c = Object.fromEntries(Object.entries(TOKENS).map(([key, name]) => [key, readColor(el, `--color-${name}`, BASELINE[name] as Hex)])) as Record<keyof typeof TOKENS, Hex>
@@ -48,10 +57,10 @@ export function codeColors(el: Element): CodeColors {
     // Types sit between a keyword and a string.
     type: over(c.info.slice(0, 7), c.success.slice(0, 7), 0.55) as Hex,
     activeLine: c.sunken,
-    // The selected text: the accent a fifth over the ground. The row tint (`selected`) is too close to the ground
-    // (about 1.15:1) and to the grey of the active line to show what is selected; this one is about 1.3:1 in light and
-    // 1.5:1 in dark, and blue where the active line is grey.
-    selection: blend(c.accent, 0.2),
+    // The selected text: the accent over the ground, at the least share that stands 1.3:1 from it, in every theme and
+    // scheme. The row tint (`selected`) is about 1.15:1, as close to the ground as the active line, and did not show
+    // what is selected; a stronger one would take the syntax colours on it further under their contrast.
+    selection: selectionOver(c.accent.slice(0, 7), ground),
     match: blend(c.warning, 0.22),
     matchChosen: blend(c.accent, 0.3),
     selectionMatch: blend(c.info, 0.14),
