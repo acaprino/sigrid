@@ -54,6 +54,8 @@ const MIN_BLOCK_WIDTH = '8rem'
 // The height of a block's title line, in minutes of the grid: a block that starts this much after another does not
 // cover its title.
 const TITLE_BAND_MINUTES = 25
+// The least length of a block whose title may take two lines: two lines of 16px and the block's padding.
+const TWO_TITLE_LINES_MINUTES = 40
 
 /**
  * Where each hourly block of a day stands across its column (CSS lengths for `inset-inline-start` and `width`). Side by
@@ -61,18 +63,23 @@ const TITLE_BAND_MINUTES = 25
  * its neighbours, wherever no block it touches starts within a title line of it: the later block lies over the lower
  * part of the earlier, both titles in sight (the earlier above the later). Blocks that start together keep their share.
  */
-function blockBoxes<T extends ScheduleEvent>(placements: readonly ScheduleTimedPlacement<T>[]): Map<string, { start: string; width: string }> {
-  const boxes = new Map<string, { start: string; width: string }>()
+function blockBoxes<T extends ScheduleEvent>(placements: readonly ScheduleTimedPlacement<T>[]): Map<string, { start: string; width: string; overlaid: boolean }> {
+  const boxes = new Map<string, { start: string; width: string; overlaid: boolean }>()
+  const meetsOf = (p: ScheduleTimedPlacement<T>) => placements.filter((q) => q !== p && q.startMinutes < p.endMinutes && p.startMinutes < q.endMinutes)
+  const grows = new Set(
+    placements.filter((p) => p.columns > 1 && meetsOf(p).every((q) => Math.abs(q.startMinutes - p.startMinutes) >= TITLE_BAND_MINUTES)),
+  )
   for (const p of placements) {
     const share = 100 / p.columns
     const at = p.column * share
-    const meets = placements.filter((q) => q !== p && q.startMinutes < p.endMinutes && p.startMinutes < q.endMinutes)
-    const clear = meets.every((q) => Math.abs(q.startMinutes - p.startMinutes) >= TITLE_BAND_MINUTES)
-    if (p.columns > 1 && clear) {
+    // A later block lies over this one where either of the two grows over its share: this one's title keeps to its
+    // first line, above the later block.
+    const overlaid = meetsOf(p).some((q) => q.startMinutes > p.startMinutes && (grows.has(p) || grows.has(q)))
+    if (grows.has(p)) {
       const width = `min(100%, max(${share}%, ${MIN_BLOCK_WIDTH}))`
-      boxes.set(p.event.id, { start: `max(0%, min(${at}%, 100% - ${width}))`, width })
+      boxes.set(p.event.id, { start: `max(0%, min(${at}%, 100% - ${width}))`, width, overlaid })
     } else {
-      boxes.set(p.event.id, { start: `${at}%`, width: `${share}%` })
+      boxes.set(p.event.id, { start: `${at}%`, width: `${share}%`, overlaid })
     }
   }
   return boxes
@@ -102,6 +109,8 @@ export type MonthViewProps<T extends ScheduleEvent> = {
   onDropOnDate: (eventId: string, date: string) => void
   onEventDoneChange?: ((event: T, done: boolean) => void) | undefined
   renderEvent?: ((event: T, context: ScheduleRenderContext<T>) => React.ReactNode) | undefined
+  /** Level of the heading of the chosen day under the compact month. */
+  headingLevel: 2 | 3 | 4 | 5 | 6
 }
 
 export function MonthView<T extends ScheduleEvent>({
@@ -121,7 +130,9 @@ export function MonthView<T extends ScheduleEvent>({
   onDropOnDate,
   onEventDoneChange,
   renderEvent,
+  headingLevel,
 }: MonthViewProps<T>) {
+  const DayHeading = `h${headingLevel}` as const
   const [dropDate, setDropDate] = React.useState<string | null>(null)
   const anchorMonth = parseScheduleDate(anchor)?.month ?? 1
   const headerDays = weeks[0] ?? []
@@ -193,7 +204,7 @@ export function MonthView<T extends ScheduleEvent>({
         </div>
         <div data-slot="schedule-month-agenda" className="min-h-40 flex-1 overflow-y-auto overscroll-contain p-3 contain-size">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-heading text-ink">{fmt.fullDay.format(dateToLocalDate(anchor))}</h3>
+            <DayHeading className="text-sm font-heading text-ink">{fmt.fullDay.format(dateToLocalDate(anchor))}</DayHeading>
             {onSlotSelect ? (
               <Button size="xs" variant="outline" onClick={() => onSlotSelect({ date: anchor, allDay: true })}>
                 <Icon name="plus" className="size-3.5" />
@@ -927,7 +938,7 @@ export function TimeGridView<T extends ScheduleEvent>({
             {hours.map((hour, index) => (
               <div key={hour} className="relative h-14">
                 {index > 0 ? (
-                  <span className="absolute top-0 end-2 -translate-y-1/2 text-2xs leading-none tabular-nums text-ink-mute">
+                  <span className="absolute top-0 end-2 -translate-y-1/2 text-2xs leading-none whitespace-nowrap tabular-nums text-ink-mute">
                     {fmt.formatTime(hour * 60)}
                   </span>
                 ) : null}
@@ -1041,6 +1052,7 @@ export function TimeGridView<T extends ScheduleEvent>({
                           if (next !== placement.endMinutes) onResizeCommit(placement.event, next)
                         }
                       : undefined
+                    const box = boxes.get(placement.event.id)
                     const defaultNode = (
                       <ScheduleTimeBlock
                         title={placement.event.title}
@@ -1053,6 +1065,7 @@ export function TimeGridView<T extends ScheduleEvent>({
                         selected={selected}
                         compact={blockLines === 1}
                         lines={blockLines}
+                        titleLines={box && !box.overlaid && liveMinutes >= TWO_TITLE_LINES_MINUTES ? 2 : 1}
                         draggable={canDrag}
                         onDragStart={(e) => startScheduleDrag(e, placement.event, canDrag)}
                         onDragEnd={() => setDropCell(null)}
@@ -1065,7 +1078,6 @@ export function TimeGridView<T extends ScheduleEvent>({
                         }}
                       />
                     )
-                    const box = boxes.get(placement.event.id)
                     return (
                       <div
                         key={placement.event.id}

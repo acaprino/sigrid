@@ -168,6 +168,11 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
    * `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`.
    */
   header?: boolean | undefined
+  /**
+   * Level of the title of the period in the toolbar (`h2` by default); the heading of the chosen day under the compact
+   * month is one level below it. For a schedule placed under a heading of another level.
+   */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | undefined
   /** First day of the week, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say. */
   weekStart?: WeekDay | undefined
   /** BCP 47 locale for month, weekday and time labels. Absent: the app's (`WordsProvider locale`), else the browser's. */
@@ -210,6 +215,7 @@ function useLiveMinutes(override: number | undefined): number {
 function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   'aria-label': ariaLabel,
   events,
+  headingLevel = 2,
   view: viewProp,
   defaultView = 'week',
   onViewChange,
@@ -301,6 +307,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   }
 
   const fmt = React.useMemo(() => makeScheduleFormatters(locale), [locale])
+  const Title = `h${headingLevel}` as const
   const title = React.useMemo(
     () => fmt.formatPeriodTitle(anchor, view, weekStart, agendaDays, timelineDays, compact),
     [anchor, view, weekStart, agendaDays, timelineDays, fmt, compact],
@@ -467,9 +474,9 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
               </Button>
             </div>
           </div>
-          <h2 data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere font-heading text-ink', compact ? 'text-base' : 'text-lg')}>
+          <Title data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere font-heading text-ink', compact ? 'text-base' : 'text-lg')}>
             {title}
-          </h2>
+          </Title>
         </div>
 
         <div className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-2', compact && 'w-full justify-between')}>
@@ -496,7 +503,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
                   key={v}
                   value={v}
                   className={cn(
-                    'h-auto min-h-(--segment-size) max-w-full wrap-anywhere text-center',
+                    'h-auto min-h-(--segment-size) max-w-full text-center',
                     compact && 'px-(--pad-xs) pointer-coarse:min-h-[max(var(--segment-size),var(--touch-target))]',
                   )}
                 >
@@ -531,6 +538,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
           onDropOnDate={handleDropOnDate}
           onEventDoneChange={onEventDoneChange}
           renderEvent={renderEvent}
+          headingLevel={(headingLevel + 1) as 2 | 3 | 4 | 5 | 6}
         />
       ) : null}
 

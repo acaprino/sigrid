@@ -174,6 +174,14 @@
   margin: 4px -4px;
   background: var(--color-line);
 }
+/* With a finger every entry is 44px tall and its words 16px, as the toolkit's menus (`pointer-coarse:min-h-11`). */
+@media (pointer: coarse) {
+  .sigrid-dock .dv-context-menu-item {
+    height: auto;
+    min-height: calc(var(--spacing, 0.25rem) * 11);
+    font-size: var(--text-base);
+  }
+}
 
 /* No movement where the person asked for none. */
 @media (prefers-reduced-motion: reduce) {
