@@ -121,7 +121,8 @@ function PagesDemo() {
   const deeper = (page: NavPage) => setStack((now) => [...now, page])
   return (
     <div className="h-56 w-full max-w-sm overflow-hidden rounded-lg border border-line bg-paper">
-      <NavPages pages={stack} onBack={(to) => setStack((now) => now.slice(0, now.findIndex((page) => page.id === to.id) + 1))}>
+      {/* Drawn inside a page that has its own h1 and a «Live preview» h2: its title follows them in the outline. */}
+      <NavPages headingLevel={3} pages={stack} onBack={(to) => setStack((now) => now.slice(0, now.findIndex((page) => page.id === to.id) + 1))}>
         {stack.length === 1 ? (
           <Button variant="outline" onClick={() => deeper({ id: 'account', title: 'Account' })}>
             Account

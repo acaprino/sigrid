@@ -31,7 +31,11 @@ export type FrameMeasure = 'full' | 'page' | 'prose'
 
 /** The height of the title bar: the thin caption of a classic desktop program (`'low'`), the toolkit's own (`'regular'`) or a roomy one (`'tall'`). */
 export type FrameBar = 'low' | 'regular' | 'tall'
-/** The corners of the window the frame fills: `'square'` 0px, `'soft'` 8px or `'round'` 14px. Only a host that clips the page to the window shows them. */
+/**
+ * The corners of the window the frame fills: `'square'` 0px, `'soft'` 8px or `'round'` 14px, never rounder than the
+ * theme's own corners allow (under a square theme the window is square). Only a host that clips the page to the window
+ * shows them.
+ */
 export type FrameWindow = 'square' | 'soft' | 'round'
 /** What the foot of the window holds on wide frames: nothing, the app's status, the keys that work now, or both. */
 export type FrameFoot = 'none' | 'status' | 'keys' | 'both'

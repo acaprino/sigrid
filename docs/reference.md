@@ -201,7 +201,8 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
 `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'`), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'`),
 `bar` (`'low'`, `'regular'` or `'tall'`), `searchBar` (`'inset'` or `'icon'`), `window` (`'square'`, `'soft'` 8px or
-`'round'` 14px) and `foot` (`'none'`, `'status'`, `'keys'`, or `'both'`). An app overrides any field in `extendTheme`
+`'round'` 14px, never rounder than the theme's corners: square under a square theme) and `foot` (`'none'`,
+`'status'`, `'keys'`, or `'both'`). An app overrides any field in `extendTheme`
 or directly on `<ThemeShell frame={…}>`.
 
 An app configures its complete theme and brand colour once in `src/look.ts`:

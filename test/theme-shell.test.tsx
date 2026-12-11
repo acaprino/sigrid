@@ -8,7 +8,7 @@ import { Button, Icon, ScrollArea } from '../src/primitives'
 import { primaryConflicts } from '../src/internal/primary-actions'
 
 const FOUR_PLACES: readonly ThemePlace[] = [
-  { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due' },
+  { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: (n) => (n === 1 ? 'task due' : 'tasks due') },
   { id: 'inbox', label: 'Inbox', icon: 'inbox', count: 3 },
   { id: 'projects', label: 'Projects', icon: 'folder' },
   { id: 'activity', label: 'Activity', icon: 'activity', measure: 'full', ground: 'paper' },
@@ -89,6 +89,8 @@ describe('ThemeShell', () => {
         expect(sidebar, label).not.toBeNull()
         expect(sidebar.querySelector('[data-test="account-switcher"]'), `${label} sidebarHeader`).not.toBeNull()
         for (const p of FOUR_PLACES) expect(within(sidebar).getByRole('button', { name: new RegExp(p.label) })).toBeTruthy()
+        // A count's label may be a function of the number, passed through to `Count`.
+        expect(within(sidebar).getByRole('button', { name: /Today\s*2\s*tasks due/ })).toBeTruthy()
         // sidebarExtra lives directly in Sidebar when docked.
         fireEvent.click(within(sidebar).getByRole('button', { name: 'Kitchen renovation' }))
         expect(onExtraPick).toHaveBeenCalledWith('project:kitchen')

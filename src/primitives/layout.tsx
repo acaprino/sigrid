@@ -136,7 +136,7 @@ export type ClusterProps = LayoutAttributes & {
 function Cluster({ gap = "sm", pad, justify = "start", align = "center", as = "div", wrap = true, fill = false, children, ...props }: ClusterProps) {
   const Tag = as
   return (
-    <Tag role={listRole(as)} {...own(props)} data-slot="cluster" data-fill={fill || undefined} className={cn("flex min-w-0", wrap ? "flex-wrap" : "flex-nowrap", GAP[gap], pad && PAD[pad], JUSTIFY[justify], ALIGN[align], fill && FILL)}>
+    <Tag role={listRole(as)} {...own(props)} data-slot="cluster" data-fill={fill || undefined} data-wrap={wrap ? "" : undefined} className={cn("flex min-w-0", wrap ? "flex-wrap" : "flex-nowrap", GAP[gap], pad && PAD[pad], JUSTIFY[justify], ALIGN[align], fill && FILL)}>
       {children}
     </Tag>
   )
@@ -213,6 +213,15 @@ const SELF = { stretch: "self-stretch", start: "self-start", center: "self-cente
 // It takes the room the others leave, along the row or down the pile, and gives way (a long word in it wraps, a list
 // in it scrolls) instead of pushing the others out.
 const GROW = "min-h-0 flex-1"
+// In a `Cluster` that wraps it first asks for a width of its own (its flex basis), so the row breaks before it when
+// less is left, instead of squeezing it to nothing; on a line of its own narrower than that it still gives way. A pile,
+// a grid, a `Split` and a row that keeps to one line are as they were: there it starts from nothing and takes what is
+// left. The widths are the narrowest columns of a `Grid` (12, 17 and 24rem).
+const GROW_MIN = {
+  sm: "[[data-slot=cluster][data-wrap]>&]:basis-48",
+  md: "[[data-slot=cluster][data-wrap]>&]:basis-68",
+  lg: "[[data-slot=cluster][data-wrap]>&]:basis-96",
+} as const
 
 export type CellProps = LayoutAttributes & {
   /**
@@ -223,9 +232,15 @@ export type CellProps = LayoutAttributes & {
   align?: keyof typeof SELF | undefined
   /**
    * It takes the room the other parts leave: the width in a `Cluster`, the height in a `Column fill`. `Spacer` leaves
-   * that room empty; this fills it with a part. With two in one row they share it evenly.
+   * that room empty; this fills it with a part. With two in one row they share it evenly. In a `Cluster` that wraps
+   * it keeps at least `min` beside the others, and goes to a line of its own when the row has less left.
    */
   grow?: boolean | undefined
+  /**
+   * With `grow`, in a `Cluster` that wraps: the width it asks for before the row breaks, `sm` 12rem (the default), `md`
+   * 17rem, `lg` 24rem (the narrowest columns of a `Grid`). A row that keeps to one line, a pile and a grid ignore it.
+   */
+  min?: keyof typeof GROW_MIN | undefined
   /**
    * In a `Grid`: `2`, two columns wide where the grid has two, and one where it has one (a chart among numbers);
    * `"full"`, the whole row at any width (a heading or a note between the rows of cells). Absent: one column.
@@ -241,10 +256,10 @@ export type CellProps = LayoutAttributes & {
  * its parts: it lines up by itself, takes the room the others leave, or is wider than a column of the grid. A part
  * that sits as the others do needs none.
  */
-function Cell({ align, grow = false, span, as = "div", children, ...props }: CellProps) {
+function Cell({ align, grow = false, min = "sm", span, as = "div", children, ...props }: CellProps) {
   const Tag = as
   return (
-    <Tag role={listRole(as)} {...own(props)} data-slot="cell" data-span={span} className={cn("min-w-0", align && SELF[align], grow && GROW, span === "full" && "col-span-full")}>
+    <Tag role={listRole(as)} {...own(props)} data-slot="cell" data-span={span} className={cn("min-w-0", align && SELF[align], grow && [GROW, GROW_MIN[min]], span === "full" && "col-span-full")}>
       {children}
     </Tag>
   )
