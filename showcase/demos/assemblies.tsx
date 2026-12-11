@@ -5,7 +5,7 @@ import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, Heading, Icon,
   Input, RadioGroup, RadioGroupItem, Separator, Switch, Text, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip,
 } from '../../src/primitives'
-import { DescriptionList, Empty, FormField, ItemList, ItemRow, MarkdownBlocks, Message, Note, Reasoning, SearchField, Suggestions, ToolCall } from '../../src/components'
+import { DescriptionList, Empty, FormField, ItemList, ItemRow, MarkdownBlocks, Message, Note, Reasoning, SearchField, Suggestions, Toasts, ToolCall, type ToastItem } from '../../src/components'
 import {
   AgentSteering, AttachmentMarks, AttachmentViewer, AttachmentsSection, AuthForm, CardCarousel,
   Chat, ContactForm, Conversation, Lightbox, PromptInput, SwipeDeck, Tree, Wizard,
@@ -340,6 +340,8 @@ export function Deck({ animated }: { animated: boolean }) {
   const [left, setLeft] = React.useState(REQUESTS)
   const [last, setLast] = React.useState('')
   const [layout, setLayout] = React.useState<SwipeDeckLayout>('stack')
+  // Each decision is done at once and offers Undo in a notice, which puts the card back on top of the pile (R12).
+  const [notices, setNotices] = React.useState<ToastItem[]>([])
   return (
     <Section id="swipe-deck" title="SwipeDeck" note="A pile decided one card at a time, each to one of two sides. In stack layout (default), up to two upcoming cards peek cleanly below the top card and rise live as you drag; flat keeps them flush. Drag the card past the mark (or flick it), press the left or right arrow with the card in focus, or press one of the two fixed buttons below.">
       <Row label="requests to review">
@@ -362,8 +364,21 @@ export function Deck({ animated }: { animated: boolean }) {
             leftIcon="close"
             rightIcon="check"
             onSwipe={(item, direction) => {
+              const said = `${item.who}: ${direction === 'left' ? 'refused' : 'approved'}`
+              const id = `${item.id}-${Date.now()}`
               setLeft((all) => all.filter((other) => other.id !== item.id))
-              setLast(`${item.who}: ${direction === 'left' ? 'refused' : 'approved'}`)
+              setLast(said)
+              setNotices([{
+                id,
+                text: said,
+                undo: {
+                  onClick: () => {
+                    setLeft((all) => [item, ...all.filter((other) => other.id !== item.id)])
+                    setLast(`${item.who}: back in the pile`)
+                    setNotices((all) => all.filter((notice) => notice.id !== id))
+                  },
+                },
+              }])
             }}
             empty={<Empty title="All reviewed" action={<Button variant="outline" onClick={() => setLeft(REQUESTS)}>Start again</Button>} />}
           >
@@ -376,6 +391,7 @@ export function Deck({ animated }: { animated: boolean }) {
             )}
           </SwipeDeck>
           <Text variant="note">{last || 'Nothing decided yet.'}</Text>
+          {notices.length > 0 ? <Toasts items={notices} inline animated={animated} onDismiss={(id) => setNotices((all) => all.filter((notice) => notice.id !== id))} /> : null}
         </div>
       </Row>
     </Section>
@@ -746,6 +762,12 @@ export function Steering({ animated }: { animated: boolean }) {
   )
 }
 
+const GOALS = [
+  { value: 'plan', label: 'Plan my week' },
+  { value: 'team', label: 'Work with a team' },
+  { value: 'look', label: 'Just looking' },
+] as const
+
 export function Wizards({ animated }: { animated: boolean }) {
   const [at, setAt] = React.useState(0)
   const [name, setName] = React.useState('')
@@ -762,7 +784,7 @@ export function Wizards({ animated }: { animated: boolean }) {
             <Wizard
               label="Setup"
               animated={animated}
-              steps={SETUP_STEPS.map((step) => (step.id === 'who' ? { ...step, canContinue: name.trim() !== '' } : step))}
+              steps={SETUP_STEPS.map((step) => (step.id === 'who' ? { ...step, canContinue: name.trim() !== '', blockedReason: 'Write a name to go on' } : step))}
               current={at}
               onCurrentChange={setAt}
               finishLabel="Start"
@@ -779,12 +801,10 @@ export function Wizards({ animated }: { animated: boolean }) {
                   </FormField>
                 ) : step.id === 'what' ? (
                   <RadioGroup aria-label="Goal" value={goal} onValueChange={setGoal}>
-                    <RadioGroupItem value="plan">Plan my week</RadioGroupItem>
-                    <RadioGroupItem value="team">Work with a team</RadioGroupItem>
-                    <RadioGroupItem value="look">Just looking</RadioGroupItem>
+                    {GOALS.map((item) => <RadioGroupItem key={item.value} value={item.value}>{item.label}</RadioGroupItem>)}
                   </RadioGroup>
                 ) : (
-                  <DescriptionList aria-label="What you chose" items={[{ name: 'Name', value: name }, { name: 'Goal', value: goal }]} />
+                  <DescriptionList aria-label="What you chose" items={[{ name: 'Name', value: name }, { name: 'Goal', value: GOALS.find((item) => item.value === goal)?.label ?? goal }]} />
                 )
               }
             </Wizard>
@@ -794,6 +814,8 @@ export function Wizards({ animated }: { animated: boolean }) {
     </Section>
   )
 }
+
+const AUTH_PROVIDERS = [{ id: 'acme', name: 'Acme', icon: 'key' }, { id: 'globex', name: 'Globex', icon: 'globe' }] as const
 
 export function AuthForms({ animated }: { animated: boolean }) {
   const [mode, setMode] = React.useState<AuthMode>('signUp')
@@ -813,8 +835,8 @@ export function AuthForms({ animated }: { animated: boolean }) {
             error={error}
             sentTo={sentTo}
             askName
-            providers={[{ id: 'acme', name: 'Acme', icon: 'key' }, { id: 'globex', name: 'Globex', icon: 'globe' }]}
-            onProvider={(id) => setLast(`Went on with ${id}.`)}
+            providers={AUTH_PROVIDERS}
+            onProvider={(id) => setLast(`Went on with ${AUTH_PROVIDERS.find((item) => item.id === id)?.name ?? id}.`)}
             onForgot={() => setMode('link')}
             onSubmit={(values, sent) => {
               setBusy(true)
@@ -823,7 +845,7 @@ export function AuthForms({ animated }: { animated: boolean }) {
                 setBusy(false)
                 if (sent === 'signIn' && values.email.startsWith('wrong')) setError('That address and password do not match')
                 else if (sent === 'link') setSentTo(values.email)
-                else setLast(`${sent}: ${values.email}${values.name ? `, ${values.name}` : ''}`)
+                else setLast(sent === 'signUp' ? `Account made for ${values.name ? `${values.name}, ` : ''}${values.email}.` : `Signed in as ${values.email}.`)
               }, 900)
             }}
           />

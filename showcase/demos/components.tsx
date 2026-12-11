@@ -135,14 +135,26 @@ export function FormFields() {
   const [priority, setPriority] = React.useState('medium')
   const [labels, setLabels] = React.useState<string[]>(['Design', 'Mobile'])
   const [notes, setNotes] = React.useState('Check phone sheet spacing and 44px picker alignment.')
+  // The address is checked when the person leaves the field, and the error goes as soon as the address is right. It
+  // starts as a field already left with a wrong address, so the error is seen.
+  const [address, setAddress] = React.useState('ada.example.com')
+  const [addressError, setAddressError] = React.useState(true)
+  const addressRight = (value: string) => /^[^@\s]+@[^@\s]+$/.test(value.trim())
   return (
     <Section id="form-field" title="FormField and FieldGroup" note="Standalone forms stack FormField controls (label, control, helper or announced error). Dense metadata and mobile sheets group quiet borderless controls inside a single raised FieldGroup with 1px row hairlines.">
       <Row label="standalone states">
         <FormField label="Name" help="As it appears on your messages." className="w-64 max-md:w-full">
           <Input defaultValue="Ada Lovelace" />
         </FormField>
-        <FormField label="Address" help="Your work address." error="Write an address with an @." required className="w-64 max-md:w-full">
-          <Input defaultValue="ada.example.com" />
+        <FormField label="Address" help="Your work address." error={addressError ? 'Write an address with an @.' : undefined} required className="w-64 max-md:w-full">
+          <Input
+            value={address}
+            onChange={(event) => {
+              setAddress(event.target.value)
+              if (addressError && addressRight(event.target.value)) setAddressError(false)
+            }}
+            onBlur={() => setAddressError(!addressRight(address))}
+          />
         </FormField>
         <FormField label="Density" required help="Choose how closely the rows sit together." className="w-48 max-md:w-full">
           <Select name="density" options={[{ value: 'compact', label: 'Compact' }, { value: 'normal', label: 'Normal' }]} value={density} onValueChange={setDensity} />
