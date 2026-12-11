@@ -1,17 +1,16 @@
 // @vitest-environment node
-// What colorTheme makes from one colour holds every contrast it promises, in both schemes: text 4.5:1 on what it lies
+// What colorPalette makes from one colour holds every contrast it promises, in both schemes: text 4.5:1 on what it lies
 // on, every part of a control 3:1 (WCAG 1.4.3 & 1.4.11). Covers all 4 harmonies, 3 vividness tones, 3 sidebar styles
-// (`tenue`, `piena`, `scura`) and default / neutral / tinted grounds.
+// (`tenue`, `piena`, `scura`), default / neutral / tinted grounds, and all five complete built-in themes.
 import { expect, test } from 'vitest'
-import { AMBIENTS, ambientTheme, ambientTone } from '../src/ambients'
-import { COLOR_HARMONIES, colorTheme } from '../src/color-theme'
+import { COLOR_HARMONIES, colorPalette } from '../src/color-palette'
 import { COLORS as USER_MARKS } from '../src/colors'
 import { HUE_NAMES, hueFill } from '../src/hues'
 import { ownColorAttrs } from '../src/internal/own-color'
-import { paletteTheme } from '../src/palette'
 import { inkOn } from '../src/primitives/avatar'
 import { SIDEBAR_KINDS, type SidebarKind } from '../src/theme-catalog'
 import { TONE_PRESETS, apca, contrast, fromHex, over, presetTone, tokensFor } from '../src/theme-engine'
+import { THEME_PRESETS, themePresetTone, themeSpec } from '../src/theme-presets'
 
 /** A colour of the wheel at hue h, as #rrggbb (saturated, mid lightness). */
 function wheel(h: number): string {
@@ -43,8 +42,12 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
     const bg = at(ground)
     for (const ink of ['ink', 'ink-soft', 'ink-mute', 'accent', 'spot-ink', 'success', 'warning', 'destructive', 'info']) text(`${ink} on ${ground}`, at(ink), bg)
     text(`ink-mute on a hovered row of ${ground}`, at('ink-mute'), over(at('selected'), bg, 0.6))
-    for (const line of ['ring', 'accent-mark', 'spot-mark', ...HARMONY_SLOTS]) part(`${line} on ${ground}`, at(line), bg)
+    for (const line of ['ring', 'accent-mark', 'spot-mark', 'control-edge', ...HARMONY_SLOTS]) part(`${line} on ${ground}`, at(line), bg)
   }
+  // The edge of a checkbox, radio, switch or slider holds 3:1 on a chosen row too, and the off thumb of a switch
+  // (`raised` in light, a ground above; the ink in dark) stands 3:1 on it.
+  part('control-edge on a chosen row', at('control-edge'), at('selected'))
+  part('the off thumb of a switch in dark on control-edge', at('ink'), at('control-edge'))
   for (const ground of ['paper', 'raised']) {
     out.push([`input hairline on ${ground}`, contrast(at('input'), at(ground)), 1.65])
   }
@@ -84,7 +87,7 @@ test('a theme from one colour holds 4.5:1 for every text and 3:1 for every part,
   const failed: string[] = []
   for (const color of COLORS) {
     for (const ground of [undefined, 'neutral', '#1a202c'] as const) {
-      const theme = colorTheme({ id: 't', label: 'T', color, accentAt: 'scheme', ground })
+      const theme = colorPalette({ id: 't', label: 'T', color, accentAt: 'scheme', ground })
       for (const scheme of ['dark', 'light'] as const) {
         const colors = tokensFor(theme, scheme, { intensity: 'theme', light: 'theme' }).colors as Record<string, string>
         for (const [name, ratio, needs] of pairs(colors)) {
@@ -93,7 +96,7 @@ test('a theme from one colour holds 4.5:1 for every text and 3:1 for every part,
       }
     }
   }
-  const blueClean = paletteTheme({ seed: '#297abc', combo: 'clean' })
+  const blueClean = colorPalette({ id: 'blue-clean', label: 'Blue Clean', color: '#297abc' })
   const darkVivid = tokensFor(blueClean, 'dark', presetTone('vivid')).colors
   const label = darkVivid['primary-foreground']
   for (const fill of PRIMARY_FILLS) {
@@ -126,7 +129,7 @@ test('all four harmonies, three vividness tones, and three sidebar styles hold W
   for (const color of sample) {
     for (const harmony of COLOR_HARMONIES) {
       for (const sidebar of SIDEBAR_KINDS) {
-        const theme = colorTheme({ id: 'h', label: 'H', color, harmony, sidebar })
+        const theme = colorPalette({ id: 'h', label: 'H', color, harmony, sidebar })
         for (const preset of TONE_PRESETS) {
           const tone = presetTone(preset)
           for (const scheme of ['light', 'dark'] as const) {
@@ -139,14 +142,15 @@ test('all four harmonies, three vividness tones, and three sidebar styles hold W
       }
     }
   }
-  for (const ambient of AMBIENTS) {
-    for (const color of [undefined, '#00857a', '#6d28d9'] as const) {
-      const theme = ambientTheme({ ambient: ambient.id, color })
-      const tone = ambientTone(ambient.id)
+  // Every complete generic theme changes the surface ladder and dials, never the contrast floors: every pair holds
+  // with its own default seed, a teal hue, a near-black and a pale brand colour.
+  for (const preset of THEME_PRESETS) {
+    for (const color of [undefined, '#00857a', '#18181b', '#f2c94c', '#6d28d9'] as const) {
+      const theme = themeSpec({ theme: preset, color })
       for (const scheme of ['light', 'dark'] as const) {
-        const colors = tokensFor(theme, scheme, tone).colors as Record<string, string>
+        const colors = tokensFor(theme, scheme, themePresetTone(preset)).colors as Record<string, string>
         for (const [name, ratio, needs] of pairs(colors, theme.sidebar)) {
-          if (!(ratio >= needs)) failed.push(`ambient ${ambient.id} ${color ?? 'default'} ${scheme}: ${name} ${ratio.toFixed(2)}`)
+          if (!(ratio >= needs)) failed.push(`theme ${preset.id} ${color ?? 'default'} ${scheme}: ${name} ${ratio.toFixed(2)}`)
         }
       }
     }
@@ -155,17 +159,17 @@ test('all four harmonies, three vividness tones, and three sidebar styles hold W
 })
 
 test('dark mode holds APCA readability/graphic floors and keeps selection surface chroma restrained', () => {
-  for (const ambient of AMBIENTS) {
-    const theme = ambientTheme({ ambient: ambient.id })
-    const tone = ambientTone(ambient.id)
+  for (const preset of THEME_PRESETS) {
+    const theme = themeSpec({ theme: preset })
+    const tone = themePresetTone(preset)
     const dark = tokensFor(theme, 'dark', tone).colors
     const light = tokensFor(theme, 'light', tone).colors
-    expect(apca(dark['ink-mute']!, dark['raised']!), `${ambient.id} dark ink-mute on raised`).toBeGreaterThanOrEqual(60)
-    expect(apca(dark['accent-mark']!, dark['raised']!), `${ambient.id} dark accent-mark on raised`).toBeGreaterThanOrEqual(34)
+    expect(apca(dark['ink-mute']!, dark['raised']!), `${preset.id} dark ink-mute on raised`).toBeGreaterThanOrEqual(60)
+    expect(apca(dark['accent-mark']!, dark['raised']!), `${preset.id} dark accent-mark on raised`).toBeGreaterThanOrEqual(34)
     if (theme.controls === 'strong') {
-      expect(apca(dark['input']!, dark['raised']!), `${ambient.id} dark strong input on raised`).toBeGreaterThanOrEqual(30)
+      expect(apca(dark['input']!, dark['raised']!), `${preset.id} dark strong input on raised`).toBeGreaterThanOrEqual(30)
     }
-    expect(fromHex(dark['selected']!).C, `${ambient.id} dark selected chroma`).toBeLessThanOrEqual(0.025)
-    expect(fromHex(light['selected']!).C, `${ambient.id} light selected chroma`).toBeLessThanOrEqual(0.025)
+    expect(fromHex(dark['selected']!).C, `${preset.id} dark selected chroma`).toBeLessThanOrEqual(0.025)
+    expect(fromHex(light['selected']!).C, `${preset.id} light selected chroma`).toBeLessThanOrEqual(0.025)
   }
 })

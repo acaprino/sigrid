@@ -1,8 +1,8 @@
-// Loads starter and per-ambient sound recordings for the showcase: prefers the local Vite dev manifest when
+// Loads starter and per-pack sound recordings for the showcase: prefers the local Vite dev manifest when
 // editing WAVs on loopback, and falls back to the bundled `@acaprino/sigrid/sounds` chunks so static builds work too.
 import { useEffect, useState } from 'react'
-import { INTERACTION_SOUND_CUES, type AmbientId, type InteractionSoundSamples } from '../src'
-import { loadAmbientSoundSamples, loadStarterSoundSamples } from '../src/sounds'
+import { INTERACTION_SOUND_CUES, type InteractionSoundPackId, type InteractionSoundSamples } from '../src'
+import { loadSoundPackSamples, loadStarterSoundSamples } from '../src/sounds'
 
 const pendingByUrl = new Map<string, Promise<InteractionSoundSamples | undefined>>()
 
@@ -21,7 +21,15 @@ function readManifest(url: string, fallback: () => Promise<InteractionSoundSampl
         .catch(() => undefined)
       : Promise.resolve(undefined)
     pending = local
-      .then((found) => found ?? fallback().catch(() => undefined))
+      .then((found) =>
+        found ??
+        fallback().catch((err: unknown) => {
+          if (import.meta.env.DEV) {
+            console.warn(`[sigrid-showcase] Failed to load bundled sound pack for "${url}"; using synthesized cues.`, err)
+          }
+          return undefined
+        }),
+      )
       .then((result) => {
         if (!result) pendingByUrl.delete(url)
         return result
@@ -35,8 +43,8 @@ export function readLocalSoundSamples(): Promise<InteractionSoundSamples | undef
   return readManifest('/__sigrid/sounds/manifest.json', loadStarterSoundSamples)
 }
 
-export function readLocalAmbientSoundSamples(ambient: AmbientId): Promise<InteractionSoundSamples | undefined> {
-  return readManifest(`/__sigrid/sounds/ambients/${ambient}/manifest.json`, () => loadAmbientSoundSamples(ambient))
+export function readLocalSoundPackSamples(pack: InteractionSoundPackId): Promise<InteractionSoundSamples | undefined> {
+  return readManifest(`/__sigrid/sounds/ambients/${pack}/manifest.json`, () => loadSoundPackSamples(pack))
 }
 
 export function useLocalSoundSamples(): InteractionSoundSamples | undefined {
@@ -51,15 +59,15 @@ export function useLocalSoundSamples(): InteractionSoundSamples | undefined {
   return samples
 }
 
-export function useLocalAmbientSoundSamples(ambient: AmbientId | null): InteractionSoundSamples | undefined {
-  const [loaded, setLoaded] = useState<{ ambient: AmbientId; samples: InteractionSoundSamples | undefined } | null>(null)
+export function useLocalSoundPackSamples(pack: InteractionSoundPackId | null): InteractionSoundSamples | undefined {
+  const [loaded, setLoaded] = useState<{ pack: InteractionSoundPackId; samples: InteractionSoundSamples | undefined } | null>(null)
   useEffect(() => {
-    if (!ambient) return
+    if (!pack) return
     let active = true
-    void readLocalAmbientSoundSamples(ambient).then((localSamples) => {
-      if (active) setLoaded({ ambient, samples: localSamples })
+    void readLocalSoundPackSamples(pack).then((localSamples) => {
+      if (active) setLoaded({ pack, samples: localSamples })
     })
     return () => { active = false }
-  }, [ambient])
-  return ambient && loaded?.ambient === ambient ? loaded.samples : undefined
+  }, [pack])
+  return pack && loaded?.pack === pack ? loaded.samples : undefined
 }

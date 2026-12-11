@@ -5,6 +5,7 @@
 // than in the `sidebar` prop (which reserves a docked column on wide viewports).
 import * as React from "react"
 import { cn } from "../lib/utils"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useWords } from "../words"
 import { SearchField } from "../components/search-field"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
@@ -27,13 +28,15 @@ export type DrawerProps = {
   search?: boolean | undefined
   /** The drawer slides in, group arrows turn and the selection tint slides (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   className?: string | undefined
   /** Navigation groups (`SidebarGroup` with `NavItem` rows). */
   children?: React.ReactNode
 }
 
 /** A slide-over navigation drawer on the sidebar surface, always a drawer at every window width. */
-function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header, footer, search = false, animated, className, children }: DrawerProps) {
+function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header, footer, search = false, animated, tint, className, children }: DrawerProps) {
   const words = useWords()
   const [typed, setTyped] = React.useState("")
   React.useEffect(() => {
@@ -43,9 +46,9 @@ function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side={side} showCloseButton={false} animated={animated} className="gap-0 bg-sidebar-paper">
+      <SheetContent side={side} showCloseButton={false} animated={animated} tint={tint} data-tint-region="sidebar" className="gap-0 bg-sidebar-paper">
         <SheetTitle className="sr-only">{label}</SheetTitle>
-        <div data-slot="drawer" className={cn("flex h-full w-full shrink-0 flex-col gap-2 bg-sidebar-paper p-2 text-sm text-sidebar-ink", className)}>
+        <div data-slot="drawer" {...tintAttrs(tint, { region: "sidebar" })} className={cn("flex h-full w-full shrink-0 flex-col gap-2 bg-sidebar-paper p-2 text-sm text-sidebar-ink", className)}>
           {header ? (
             <div data-slot="drawer-header" className="shrink-0">
               {header}

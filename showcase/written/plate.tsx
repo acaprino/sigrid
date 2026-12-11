@@ -4,20 +4,20 @@
 // chosen day: its picture, its name, what is in it. A press on a card opens the meal, which on a phone is a page.
 // On a phone each screen begins with its own name, large (`PageHead`); in a window the app keeps its title bar.
 import { useState, type ReactNode } from 'react'
-import { ambientFrame, type AmbientId, type FrameDef } from '@acaprino/sigrid'
+import { themeFrame, type FrameDef, type ThemePresetId } from '@acaprino/sigrid'
 import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, ProgressSegments, Section, Spacer, Split, Text } from '@acaprino/sigrid/primitives'
 import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Sparkline, Toasts, type ToastItem } from '@acaprino/sigrid/components'
-import { AmbientShell, Inspector, StatusBar, StatusCell, ToolbarButton, useAppShell, type AmbientPlace } from '@acaprino/sigrid/layout'
+import { Inspector, StatusBar, StatusCell, ThemeShell, ToolbarButton, useAppShell, type ThemePlace } from '@acaprino/sigrid/layout'
 import { WidgetGrid, type WidgetGridItem, type WidgetSize } from '@acaprino/sigrid/widget-grid'
 
 const APP_NAME = 'Plate'
-const DEFAULT_FRAME: FrameDef = { ...ambientFrame('corporate'), shell: 'line', measure: 'page' }
+const DEFAULT_FRAME: FrameDef = { ...themeFrame('ashfall'), top: 'bar', searchBar: undefined, measure: 'page' }
 const VIEWS = [
   { id: 'today', label: 'Today', icon: 'home', description: 'Monday 2 November', ground: 'quiet', measure: 'page' },
   { id: 'plan', label: 'Plan', icon: 'date', description: '2 – 8 November', ground: 'quiet', measure: 'page' },
   { id: 'diary', label: 'Diary', icon: 'journal', description: 'Monday 2 November', ground: 'paper' },
   { id: 'stats', label: 'Stats', icon: 'stats', description: 'Monday 2 November', ground: 'paper' },
-] as const satisfies readonly AmbientPlace[]
+] as const satisfies readonly ThemePlace[]
 type ViewId = typeof VIEWS[number]['id']
 
 const TARGET = 2200
@@ -74,7 +74,7 @@ const INITIAL_WIDGETS: readonly WidgetGridItem[] = [
 
 const number = new Intl.NumberFormat('en')
 
-export function App({ ambient }: { ambient?: AmbientId | null } = {}) {
+export function App({ themePreset }: { themePreset?: ThemePresetId | null } = {}) {
   const [view, setView] = useState<ViewId>('today')
   const [eaten, setEaten] = useState<readonly string[]>(['breakfast'])
   const [glasses, setGlasses] = useState(5)
@@ -328,6 +328,7 @@ export function App({ ambient }: { ambient?: AmbientId | null } = {}) {
               meta={`${meal.kcal} kcal`}
               done={eaten.includes(meal.id)}
               unread={meal === next}
+              unreadLabel="Next"
               onClick={eaten.includes(meal.id) ? undefined : () => log(meal)}
             />
           ))}
@@ -399,15 +400,16 @@ export function App({ ambient }: { ambient?: AmbientId | null } = {}) {
     </Column>
   )
 
-  // The app's one solid action, in the head of each screen of a phone.
+  // The app's one solid action: in `kinetic` it moves to the center of BottomTabs; elsewhere it sits in PageHead.
+  const kinetic = themePreset === 'kinetic'
   const logNext = <Button disabled={!next} onClick={() => next && log(next)}><Icon name="plus" /> Log meal</Button>
   const shop = () => setNotices((list) => [...list, { id: `shop-${Date.now()}`, text: 'Shopping list made for the week' }])
   const viewLabel = VIEWS.find((item) => item.id === view)?.label ?? APP_NAME
-  const shellFrame = ambient ? { ambient } : { frame: DEFAULT_FRAME }
+  const shellFrame = themePreset ? { theme: themePreset } : { frame: DEFAULT_FRAME }
 
   return (
     <>
-      <AmbientShell
+      <ThemeShell
         {...shellFrame}
         brand={APP_NAME}
         places={VIEWS}
@@ -415,6 +417,7 @@ export function App({ ambient }: { ambient?: AmbientId | null } = {}) {
         onPlaceChange={(id) => setView(id as ViewId)}
         navLabel="Views"
         contentLabel={viewLabel}
+        bottomAction={kinetic ? { label: 'Log meal', icon: <Icon name="plus" />, disabled: !next, onClick: () => next && log(next) } : undefined}
         tools={
           <ToolbarButton label="Log the next meal" variant={detail && view === 'plan' ? 'outline' : 'default'} icon={<Icon name="plus" />} disabled={!next} onClick={() => next && log(next)}>
             Log meal
@@ -453,7 +456,9 @@ export function App({ ambient }: { ambient?: AmbientId | null } = {}) {
             ? {
                 title: 'Weekly plan',
                 description: '2 – 8 November',
-                end: (
+                end: kinetic ? (
+                  <Button variant="outline" size="icon" aria-label="Shopping list" onClick={shop}><Icon name="cart" /></Button>
+                ) : (
                   <Cluster gap="sm">
                     <Button variant="outline" size="icon" aria-label="Shopping list" onClick={shop}><Icon name="cart" /></Button>
                     {logNext}
@@ -461,11 +466,11 @@ export function App({ ambient }: { ambient?: AmbientId | null } = {}) {
                 ),
                 children: days,
               }
-            : { end: logNext }
+            : kinetic ? undefined : { end: logNext }
         }
       >
         {view === 'today' ? today : view === 'plan' ? plan : view === 'diary' ? diary : stats}
-      </AmbientShell>
+      </ThemeShell>
       <Toasts items={notices} onDismiss={(id) => setNotices((list) => list.filter((item) => item.id !== id))} />
     </>
   )

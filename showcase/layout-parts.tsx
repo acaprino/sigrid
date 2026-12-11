@@ -113,12 +113,12 @@ export function LayoutParts() {
           <Column pad="lg" gap="md">
             <Text as="p" variant="soft">
               Built from{' '}
-              <Button variant="link" size="inline">
+              <Button variant="link" size="inline" className="touch-area">
                 billing-service
               </Button>{' '}
               this morning.
             </Text>
-            <Button variant="link" size="inline">
+            <Button variant="link" size="inline" className="touch-area">
               <Text truncate>a-plugin-with-a-very-long-name-that-does-not-fit-on-one-line-of-this-card</Text>
             </Button>
             <Input mono aria-label="Folder" defaultValue="C:/work/billing-service" />

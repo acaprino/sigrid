@@ -3,14 +3,16 @@
 // motion). The icons are not part of it: Sigrid has one set, the same in every app. The editor keeps the look with the
 // app, puts it on the canvas and on the run page, and the export writes it into the app's entry file.
 import * as React from 'react'
-import { BASE_THEME, COLORS, COLOR_NAMES, DEFAULT_SHAPE, DENSITIES, DENSITY_LIMITS, FONTS, THEME_SHAPES, TONE_PRESETS, accentSuggestions, applyDensity, applyFont, applyTheme, cn, densityWith, duoTheme, pageTint, presetTone, toneHasEffect, type DensityDef, type FontId, type Harmony, type ThemeScheme, type ThemeShape, type TonePreset, isFontId, densityOf } from '../../src/index'
+import { BASE_THEME, COLORS, COLOR_NAMES, DEFAULT_SHAPE, DENSITIES, DENSITY_LIMITS, FONTS, THEME_PRESETS, THEME_SHAPES, TONE_PRESETS, accentSuggestions, applyDensity, applyFont, applyTheme, applyThemePreset, cn, colorPalette, densityWith, extendTheme, isThemePresetId, pageTint, presetTone, themePresetById, toneHasEffect, type AccentSuggestionHarmony, type DensityDef, type FontId, type ThemePresetId, type ThemeScheme, type ThemeShape, type TonePreset, isFontId, densityOf } from '../../src/index'
 import { Select, Slider, Switch, ToggleGroup, ToggleGroupItem } from '../../src/primitives'
 
 export type Look = {
+  /** Optional complete generic Sigrid theme preset; `null` uses the Base neutral baseline + manual dials. */
+  themePreset?: ThemePresetId | null
   scheme: ThemeScheme
-  /** The toolkit's gray baseline, or a theme of two colours: the base of the page and the accent. */
+  /** The toolkit's gray baseline, or a colour palette from a base page tint and brand accent. */
   colors: 'base' | 'own'
-  /** The base: the colour of the page, brought to a very light tone. Null: the white. */
+  /** The base: the colour of the page, brought to a very light tone. Null: neutral gray/white. */
   page: string | null
   /** The accent, `#rrggbb`. */
   accent: string
@@ -25,15 +27,13 @@ export type Look = {
 const SEEDS: readonly string[] = COLORS.filter((_, i) => i % 3 === 1)
 const NORMAL: DensityDef = DENSITIES.find((d) => d.id === 'normal')!
 // The canvas starts in colour: on the gray baseline the accent, the tone and the selection would all read as gray.
-export const START_LOOK: Look = { scheme: 'light', colors: 'own', page: null, accent: accentSuggestions(null)[0]!.color, accentAuto: true, tone: 'vivid', shape: DEFAULT_SHAPE, font: 'plex', density: NORMAL, animated: false }
+export const START_LOOK: Look = { themePreset: null, scheme: 'light', colors: 'own', page: null, accent: accentSuggestions(null)[0]!.color, accentAuto: true, tone: 'vivid', shape: DEFAULT_SHAPE, font: 'plex', density: NORMAL, animated: false }
 const title = (word: string) => word[0]!.toUpperCase() + word.slice(1)
 
 const HEX = /^#[0-9a-f]{6}$/i
 /**
  * A look from data of any origin (a file someone made, what the browser kept), made whole: a value that is missing
- * or not one the toolkit knows takes its starting value. A look that the theme engine cannot take would leave the
- * editor and the run page blank, and it would stay so, because the document is kept in the browser. An icon pack kept
- * from before (`icons`) is left out: Sigrid has one set.
+ * or not one the toolkit knows takes its starting value.
  */
 export function readLook(value: unknown): Look {
   const start = structuredClone(START_LOOK)
@@ -41,6 +41,7 @@ export function readLook(value: unknown): Look {
   const given = value as Record<string, unknown>
   const among = <T extends string>(it: unknown, all: readonly T[], otherwise: T): T => (typeof it === 'string' && (all as readonly string[]).includes(it) ? (it as T) : otherwise)
   return {
+    themePreset: isThemePresetId(given['themePreset']) ? given['themePreset'] : null,
     scheme: among(given['scheme'], ['light', 'dark'] as const, start.scheme),
     colors: among(given['colors'], ['own', 'base'] as const, start.colors),
     page: typeof given['page'] === 'string' && HEX.test(given['page']) ? given['page'] : null,
@@ -55,16 +56,41 @@ export function readLook(value: unknown): Look {
   }
 }
 
-/** The two colours as the engine takes them, on top of the baseline; nothing for the baseline itself. */
-export const ownOf = (look: Look) => (look.colors === 'own' ? duoTheme({ base: look.page, accent: look.accent }) : null)
+/** Builds the OKLCH `ThemeDef` for the editor's look when using the Base baseline + custom colours. */
+export const paletteOf = (look: Look) =>
+  look.colors === 'own'
+    ? colorPalette({ id: 'app', label: 'App', color: look.accent, ground: look.page ?? 'neutral', shape: look.shape })
+    : { ...BASE_THEME, shape: look.shape }
+
 /** The principle behind a suggested accent, in words. */
-const HARMONY: Record<Harmony, string> = { split: 'Split', complement: 'Complement', triad: 'Triad', analogous: 'Neighbour', mono: 'Same hue', spread: 'Hue' }
+const HARMONY: Record<AccentSuggestionHarmony, string> = { split: 'Split', complement: 'Complement', triad: 'Triad', analogous: 'Neighbour', mono: 'Same hue', spread: 'Hue' }
 /** A suggestion's name: its principle and, where two share one, the side of the wheel it is on. */
-const suggestionName = (s: { harmony: Harmony; turn: number; id: string }) => (s.harmony === 'spread' ? `Hue ${s.id.slice(7)}°` : s.turn === 0 || Math.abs(s.turn) === 180 ? HARMONY[s.harmony] : `${HARMONY[s.harmony]} ${s.turn > 0 ? '+' : '−'}${Math.abs(s.turn)}°`)
+const suggestionName = (s: { harmony: AccentSuggestionHarmony; turn: number; id: string }) => (s.harmony === 'spread' ? `Hue ${s.id.slice(7)}°` : s.turn === 0 || Math.abs(s.turn) === 180 ? HARMONY[s.harmony] : `${HARMONY[s.harmony]} ${s.turn > 0 ? '+' : '−'}${Math.abs(s.turn)}°`)
 
 /** Puts a look on the root of a document: the canvas's own, the run page's, the editor's. */
 export function applyLook(root: HTMLElement, look: Look, scheme: ThemeScheme = look.scheme) {
-  applyTheme(root, { theme: { ...BASE_THEME, shape: look.shape }, scheme, own: ownOf(look), tone: presetTone(look.tone) })
+  if (look.themePreset) {
+    const basePreset = themePresetById(look.themePreset)
+    const defaultShape = basePreset.look.shape ?? DEFAULT_SHAPE
+    const shapeChanged = look.shape !== defaultShape
+    const effectivePreset =
+      look.font !== basePreset.font || shapeChanged
+        ? extendTheme(basePreset, {
+            ...(look.font !== basePreset.font ? { font: look.font } : {}),
+            ...(shapeChanged ? { look: { shape: look.shape, radii: undefined } } : {}),
+          })
+        : basePreset
+    applyThemePreset(root, effectivePreset, {
+      scheme,
+      color: look.colors === 'own' ? look.accent : undefined,
+      ground: look.colors === 'own' && look.page ? look.page : undefined,
+      tone: presetTone(look.tone),
+      density: look.density,
+    })
+    return
+  }
+  applyThemePreset(root, null)
+  applyTheme(root, { theme: paletteOf(look), scheme, tone: presetTone(look.tone) })
   applyDensity(root, look.density)
   applyFont(root, look.font)
 }
@@ -120,6 +146,24 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
   const L = DENSITY_LIMITS
   return (
     <div className="flex flex-col gap-4">
+      <Group label="Theme">
+        <Select
+          aria-label="Theme"
+          options={[
+            { value: 'base', label: 'Base (neutral)' },
+            ...THEME_PRESETS.map((preset) => ({ value: preset.id, label: preset.label })),
+          ]}
+          value={look.themePreset ?? 'base'}
+          onValueChange={(v) => {
+            if (isThemePresetId(v)) {
+              const preset = themePresetById(v)
+              onLook({ themePreset: v, font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
+            } else {
+              onLook({ themePreset: null })
+            }
+          }}
+        />
+      </Group>
       <Group label="Scheme">
         <ToggleGroup aria-label="Scheme" value={look.scheme} onValueChange={(v) => v && onLook({ scheme: v as ThemeScheme })}>
           <ToggleGroupItem value="light">Light</ToggleGroupItem>
@@ -180,7 +224,7 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
         )}
       </Group>
       <Group label="Tone of the accents">
-        {toneHasEffect({ theme: BASE_THEME, scheme: look.scheme, own: ownOf(look) }) ? (
+        {toneHasEffect({ theme: paletteOf(look), scheme: look.scheme }) ? (
           <ToggleGroup aria-label="Tone" value={look.tone} onValueChange={(v) => v && onLook({ tone: v as TonePreset })}>
             {TONE_PRESETS.map((tone) => (
               <ToggleGroupItem key={tone} value={tone}>
@@ -224,10 +268,9 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
         <Measure label="Row padding" value={d.row.pad} min={L.rowPad.min} max={L.rowPad.max} onChange={(pad) => density({ row: { pad } })} />
       </Group>
       <Group label="Motion">
-        <label className="flex items-center justify-between gap-4 text-sm text-ink">
+        <Switch checked={look.animated} onCheckedChange={(animated) => onLook({ animated })}>
           Animations on a gesture
-          <Switch aria-label="Animations" checked={look.animated} onCheckedChange={(animated) => onLook({ animated })} />
-        </label>
+        </Switch>
       </Group>
     </div>
   )

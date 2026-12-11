@@ -1,29 +1,28 @@
-// URL address parsing, preset themes, and minimal query serialization for the Sigrid showcase.
+// Showcase URL helpers, invariant neutral gray/anthracite shell baseline, and compiled `ThemeDef` wrappers over `@acaprino/sigrid`'s `PALETTE_PRESETS`.
 import {
   BASE_THEME,
   COLORS,
   DEFAULT_COLOR_HARMONY,
-  DEFAULT_MOTION_FEEL,
-  DEFAULT_MOTION_SETTINGS,
   DEFAULT_SHAPE,
+  DEFAULT_THEME_TINTS,
+  PALETTE_PRESETS as PACKAGE_PALETTE_PRESETS,
+  THEME_TINT_REGIONS,
   WORDS_BY_LANGUAGE,
-  isAccentColor,
-  isColorHarmony,
-  isDensityId,
-  isSidebarKind,
-  isThemeRadii,
-  isThemeShape,
-  colorTheme,
-  presetTone,
-  tonePresetOf,
+  colorPalette,
+  isPalettePresetId,
+  normalizeTint,
+  paletteDef,
+  toneValues,
   type ColorHarmony,
+  type ComponentTint,
   type DensityId,
-  type MotionEase,
-  type MotionSettings,
-  type SidebarKind,
+  type PalettePreset,
+  type PalettePresetGroup,
+  type PalettePresetId,
   type SigridLanguage,
   type ThemeDef,
-  type ThemeRadii,
+  type ThemePresetId,
+  type ThemeRegionTints,
   type ThemeScheme,
   type ThemeShape,
   type ThemeTone,
@@ -39,172 +38,72 @@ export const isOpenDemo = (name: string) =>
 /** Six seed colours spaced evenly around the hue wheel (kept for preset themes and tests). */
 export const SEEDS = COLORS.filter((_, i) => i % 3 === 1)
 
-/** Default single-accent seed for the showcase: deep teal on pure neutral gray surfaces. */
+/** Default single-accent seed used inside isolated colour/component generators (never applied to the outer showcase shell). */
+// design-check-ignore-next-line color-value: default sample seed for isolated colour demos
 export const DEFAULT_SHOWCASE_SEED = '#00857a'
 
-/** Five calm, curated single-accent colours for quick switching (capped at 5 for ADHD clarity). */
-export const CURATED_ACCENTS = [
-  { hex: '#00857a', label: 'Teal' },
-  { hex: '#4452c4', label: 'Indigo' },
-  { hex: '#297abc', label: 'Blue' },
-  { hex: '#2f9e6e', label: 'Emerald' },
-  { hex: '#6b7a8f', label: 'Slate' },
-] as const
+/** Default corner shape for the showcase shell: Sigrid's standard 4/6/10 px corners (`DEFAULT_SHAPE`). */
+export const DEFAULT_SHOWCASE_SHAPE: ThemeShape = DEFAULT_SHAPE
 
-export type PresetThemeGroup = 'editorial' | 'signature' | 'calm'
-
-export type PresetThemeMeta = {
-  readonly id: ThemeId
-  readonly label: string
-  readonly group: PresetThemeGroup
-  readonly seed: string
-  readonly harmony: ColorHarmony
-  readonly sidebar: SidebarKind
-  readonly ground?: string | undefined
-  /** Descriptive subtitle naming the curated colour pair (e.g. "Royal Black + Redline"). */
-  readonly pair: string
-  /** Optional named companion colour (e.g. Royal Black #121212, Cosmic Latte #FFF8E7) shown in the theme swatch strip. */
-  readonly companion?: { readonly label: string; readonly hex: string } | undefined
+/**
+ * Invariant outer showcase theme: pure neutral gray in light mode and crisp anthracite in dark mode,
+ * keeping Sigrid's standard `BASE_THEME` geometry and chrome so Tier 1 part demos render unmutated.
+ */
+export const SHOWCASE_BASE_THEME: ThemeDef = {
+  ...BASE_THEME,
+  material: 'solid',
+  dark: { depth: 'standard', tint: 'neutral' },
 }
 
-const CURATED_PRESETS: readonly PresetThemeMeta[] = [
-  {
-    id: 'sigrid-teal',
-    label: 'Sigrid Teal',
-    group: 'calm',
-    seed: DEFAULT_SHOWCASE_SEED,
-    harmony: DEFAULT_COLOR_HARMONY,
-    sidebar: 'tenue',
-    pair: 'Pure neutral + Sigrid Teal',
-  },
-  {
-    id: 'redline',
-    label: 'Redline',
-    group: 'editorial',
-    seed: '#e61e32',
-    harmony: 'complementary',
-    sidebar: 'scura',
-    pair: 'Royal Black + Redline',
-    companion: { label: 'Royal Black', hex: '#121212' },
-  },
-  {
-    id: 'fusion',
-    label: 'Fusion',
-    group: 'editorial',
-    seed: '#d7efff',
-    harmony: 'tetradic',
-    sidebar: 'scura',
-    pair: 'Blacktop + Fusion',
-    companion: { label: 'Blacktop', hex: '#0a0a0a' },
-  },
-  {
-    id: 'orchid',
-    label: 'Orchid',
-    group: 'editorial',
-    seed: '#e5bddf',
-    harmony: 'analogous',
-    sidebar: 'scura',
-    pair: 'Jet Black + Orchid',
-    companion: { label: 'Jet Black', hex: '#1d1d1d' },
-  },
-  {
-    id: 'wine-ash',
-    label: 'Wine Ash',
-    group: 'editorial',
-    seed: '#99e1d9',
-    ground: '#32292f',
-    harmony: 'complementary',
-    sidebar: 'scura',
-    pair: 'Wine Ash + Turquoise',
-    companion: { label: 'Wine Ash', hex: '#32292f' },
-  },
-  {
-    id: 'cosmic-latte',
-    label: 'Cosmic Latte',
-    group: 'signature',
-    seed: '#9a6532',
-    ground: '#fff8e7',
-    harmony: 'analogous',
-    sidebar: 'tenue',
-    pair: 'Cosmic Latte + Espresso',
-    companion: { label: 'Cosmic Latte', hex: '#fff8e7' },
-  },
-  {
-    id: 'laser-lemon',
-    label: 'Laser Lemon',
-    group: 'signature',
-    seed: '#f5e81d',
-    harmony: 'complementary',
-    sidebar: 'scura',
-    pair: 'Obsidian + Laser Lemon',
-  },
-  {
-    id: 'tokyo-indigo',
-    label: 'Tokyo Indigo',
-    group: 'signature',
-    seed: '#4338ca',
-    harmony: 'complementary',
-    sidebar: 'scura',
-    pair: 'Midnight + Tokyo Indigo',
-  },
-  {
-    id: 'royal-blue',
-    label: 'Royal Blue',
-    group: 'signature',
-    seed: '#2563eb',
-    harmony: 'monochromatic',
-    sidebar: 'piena',
-    pair: 'Royal Blue Solid',
-  },
-  {
-    id: 'royal-black',
-    label: 'Royal Black',
-    group: 'editorial',
-    seed: '#121212',
-    harmony: 'monochromatic',
-    sidebar: 'scura',
-    pair: 'Royal Black Monochrome',
-  },
-  {
-    id: 'matcha-moss',
-    label: 'Matcha Moss',
-    group: 'calm',
-    seed: '#3b7a57',
-    ground: '#eef5f0',
-    harmony: 'analogous',
-    sidebar: 'tenue',
-    pair: 'Soft Sage + Matcha Moss',
-    companion: { label: 'Soft Sage', hex: '#eef5f0' },
-  },
-]
+/** Five calm, curated single-accent colours for quick switching inside isolated colour demos (capped at 5 for ADHD clarity). */
+export const CURATED_ACCENTS = [
+  // design-check-ignore-next-line color-value: curated demo accent swatch
+  { hex: '#00857a', label: 'Teal' },
+  // design-check-ignore-next-line color-value: curated demo accent swatch
+  { hex: '#3b6ef5', label: 'Cobalt' },
+  // design-check-ignore-next-line color-value: curated demo accent swatch
+  { hex: '#4f46e5', label: 'Indigo' },
+  // design-check-ignore-next-line color-value: curated demo accent swatch
+  { hex: '#16a34a', label: 'Emerald' },
+  // design-check-ignore-next-line color-value: curated demo accent swatch
+  { hex: '#18181b', label: 'Obsidian' },
+] as const
 
-const CURATED_THEME_DEFS: readonly ThemeDef[] = CURATED_PRESETS.map((preset) =>
-  colorTheme({
-    id: preset.id,
-    label: preset.label,
-    color: preset.seed,
-    harmony: preset.harmony,
-    sidebar: preset.sidebar,
-    ground: preset.ground,
-    material: 'glass',
-  }),
+export type PresetPaletteGroup = PalettePresetGroup
+export type PresetPaletteMeta = Omit<PalettePreset, 'color'> & { readonly seed: string }
+
+const COMPILED_GLOBAL_PALETTES: readonly ThemeDef[] = PACKAGE_PALETTE_PRESETS.map((preset) =>
+  paletteDef(preset, { material: 'glass' }),
 )
 
-/** Curated Sigrid preset themes plus the neutral gray baseline (`BASE_THEME`). */
-export const THEMES: readonly ThemeDef[] = [...CURATED_THEME_DEFS, BASE_THEME]
+/** Compiled `ThemeDef` catalog from `@acaprino/sigrid`'s global `PALETTE_PRESETS` plus `BASE_THEME`, ready for `ThemeGallery`. */
+export const PALETTE_PRESETS: readonly ThemeDef[] = [...COMPILED_GLOBAL_PALETTES, BASE_THEME]
 
-export type ThemeId = string
-export const DEFAULT_SHOWCASE_THEME = CURATED_PRESETS[0]!.id
+export type PaletteId = string
+export const DEFAULT_SHOWCASE_PALETTE: PalettePresetId = 'sigrid-teal'
 export const YOURS = 'yours'
 export type Spot = string | null | undefined
 
-/** Metadata for every curated preset theme in `THEMES`. */
-export const PRESET_META: ReadonlyMap<ThemeId, PresetThemeMeta> = new Map(
-  CURATED_PRESETS.map((preset) => [preset.id, preset] as const),
+/** Metadata map for every global `PalettePreset` exported by `@acaprino/sigrid`. */
+export const PRESET_META: ReadonlyMap<PaletteId, PresetPaletteMeta> = new Map(
+  PACKAGE_PALETTE_PRESETS.map((preset) => [
+    preset.id,
+    {
+      id: preset.id,
+      label: preset.label,
+      group: preset.group,
+      pair: preset.pair,
+      seed: preset.color,
+      harmony: preset.harmony,
+      spot: preset.spot,
+      ground: preset.ground,
+      companion: preset.companion,
+    },
+  ] as const),
 )
 
-/** Preserves existing `?theme=` bookmarks and browser test URLs from the former generated combo list. */
-const LEGACY_THEME_ALIASES: Readonly<Record<string, ThemeId>> = {
+const LEGACY_PALETTE_ALIASES: Readonly<Record<string, PaletteId>> = {
+  'ashfall-clean': 'sigrid-teal',
   'blue-clean': 'royal-blue',
   'blue-bold': 'tokyo-indigo',
   'blue-soft': 'fusion',
@@ -225,150 +124,65 @@ const LEGACY_THEME_ALIASES: Readonly<Record<string, ThemeId>> = {
   'pink-soft': 'orchid',
 }
 
-export function resolveThemeId(value: string | null | undefined): ThemeId | null {
+export function resolvePaletteId(value: string | null | undefined): PaletteId | null {
   if (!value) return null
-  if (THEMES.some((t) => t.id === value)) return value
-  return LEGACY_THEME_ALIASES[value] ?? null
+  if (value === BASE_THEME.id || isPalettePresetId(value)) return value
+  return LEGACY_PALETTE_ALIASES[value] ?? null
 }
 
-export const isThemeId = (value: unknown): value is ThemeId =>
-  typeof value === 'string' && resolveThemeId(value) !== null
-export const themeById = (id: ThemeId): ThemeDef => {
-  const resolved = resolveThemeId(id)
-  return THEMES.find((t) => t.id === resolved) ?? BASE_THEME
+export const isPaletteId = (value: unknown): value is PaletteId =>
+  typeof value === 'string' && resolvePaletteId(value) !== null
+
+export const paletteById = (id: PaletteId): ThemeDef => {
+  const resolved = resolvePaletteId(id)
+  return PALETTE_PRESETS.find((t) => t.id === resolved) ?? BASE_THEME
 }
 
-/** Three spaced themes used by the Palettes comparison strip. */
-export const STRIP: ThemeId[] = [BASE_THEME.id, 'royal-blue', 'redline']
+/** Three spaced palettes used by the isolated Palettes comparison strip. */
+export const STRIP: PaletteId[] = [BASE_THEME.id, 'royal-blue', 'redline']
 
 /** The colours are the ones chosen: the engine's tone does not move them. */
 export const AS_CHOSEN: ThemeTone = { intensity: 'theme', light: 'theme' }
 
-const hexParam = (name: string) => {
-  const value = `#${initialParams.get(name) ?? ''}`
-  return isAccentColor(value) ? value.toLowerCase() : null
-}
-
-export function parseRadiiParam(raw: string | null): ThemeRadii | null {
-  if (!raw) return null
-  const parts = raw.split(',').map((n) => (n === '' ? undefined : Number(n)))
-  const candidate = {
-    sm: parts[0],
-    md: parts[1],
-    lg: parts[2],
-    xl: parts[2],
-    ...(parts[3] !== undefined ? { button: parts[3] } : {}),
-    ...(parts[4] !== undefined ? { chip: parts[4] } : {}),
-  }
-  return isThemeRadii(candidate) ? candidate : null
-}
-
-export function formatRadiiParam(radii: ThemeRadii | null): string | null {
-  if (!radii) return null
-  const out = [radii.sm, radii.md, radii.lg]
-  if (radii.button !== undefined || radii.chip !== undefined) {
-    out.push(radii.button ?? radii.md)
-    if (radii.chip !== undefined) out.push(radii.chip)
-  }
-  return out.join(',')
-}
-
 const isLanguage = (value: string | null): value is SigridLanguage =>
   value !== null && Object.keys(WORDS_BY_LANGUAGE).includes(value)
 
-const givenTheme = initialParams.get('theme')
-const givenColor = hexParam('color')
-const givenSpot = initialParams.get('spot')
-const givenHarmony = initialParams.get('harmony')
-const givenSidebar = initialParams.get('sidebar')
-const givenGround = initialParams.get('ground')
-const givenLanguage = initialParams.get('lang')
-const givenDensity = initialParams.get('density')
-const givenTone = initialParams.get('tone')
-
-const resolvedGivenTheme = resolveThemeId(givenTheme)
-
 export const INITIAL_LOOK = {
-  theme: givenTheme === YOURS
-    ? YOURS
-    : resolvedGivenTheme
-      ? resolvedGivenTheme
-      : givenColor
-        ? YOURS
-        : DEFAULT_SHOWCASE_THEME,
-  color: givenColor ?? DEFAULT_SHOWCASE_SEED,
-  harmony: (
-    isColorHarmony(givenHarmony)
-      ? givenHarmony
-      : (resolvedGivenTheme ? PRESET_META.get(resolvedGivenTheme)?.harmony : undefined) ?? DEFAULT_COLOR_HARMONY
-  ) as ColorHarmony,
-  spot: (givenSpot === 'none' ? null : (hexParam('spot') ?? undefined)) as Spot,
-  sidebar: (isSidebarKind(givenSidebar) ? givenSidebar : null) as SidebarKind | null,
-  ground: (givenGround === 'neutral' ? 'neutral' : hexParam('ground')) as string | null,
   scheme: (initialParams.get('scheme') === 'dark' ? 'dark' : 'light') as ThemeScheme,
-  language: (isLanguage(givenLanguage) ? givenLanguage : 'en') as SigridLanguage,
-  density: (isDensityId(givenDensity) ? givenDensity : 'normal') as DensityId,
-  shape: (isThemeShape(initialParams.get('shape')) ? initialParams.get('shape') : DEFAULT_SHAPE) as ThemeShape,
-  radii: parseRadiiParam(initialParams.get('radii')),
-  tone: presetTone(givenTone === 'calm' || givenTone === 'vivid' ? givenTone : 'balanced'),
+  language: (isLanguage(initialParams.get('lang')) ? initialParams.get('lang') : 'en') as SigridLanguage,
   animated: initialParams.get('animated') !== '0',
-  boxedKeys: initialParams.get('keys') === 'boxed',
-  strongControls: initialParams.get('controls') === 'strong',
-  boldTabs: initialParams.get('tabs') === 'bold',
-  tallStrip: initialParams.get('strip') === 'tall',
-  systemFont: initialParams.get('font') === 'system',
-  glass: initialParams.get('material') !== 'solid',
-}
-
-export type LookQueryInput = {
-  theme: ThemeId
-  scheme: ThemeScheme
-  tone: ThemeTone | null
-  harmony: ColorHarmony
-  sidebar: SidebarKind | null
-  ground: string | null
-  shape: ThemeShape
-  radii: ThemeRadii | null
-  density: DensityId
-  animated: boolean
-  boxedKeys: boolean
-  strongControls: boolean
-  boldTabs: boolean
-  tallStrip: boolean
-  systemFont: boolean
-  glass: boolean
-  color: string
-  spot: Spot
-  language: SigridLanguage
 }
 
 /**
- * Serializes only non-default look choices into the URL search string so landing on `/` stays clean
- * while customized schemes, themes, and test query flags persist across navigation and reload.
+ * Serializes only the outer showcase's neutral shell flags (`scheme`, `animated`, `lang`) into the URL search string,
+ * removing any legacy global `?theme=` / `?color=` params so the showcase shell stays strictly neutral gray/anthracite.
  */
-export function buildLookSearch(input: LookQueryInput, currentSearch = location.search || initialParams.toString()): string {
+export function buildShowcaseSearch(
+  input: { scheme: ThemeScheme; animated: boolean; language: SigridLanguage },
+  currentSearch = location.search || initialParams.toString(),
+): string {
   const search = new URLSearchParams(currentSearch)
-  const yours = input.theme === YOURS
-  const toneName = tonePresetOf(input.tone)
   const entries: Record<string, string | null> = {
-    theme: input.theme !== DEFAULT_SHOWCASE_THEME ? input.theme : null,
+    direction: null,
+    theme: null,
+    palette: null,
+    tone: null,
+    harmony: null,
+    sidebar: null,
+    ground: null,
+    shape: null,
+    radii: null,
+    density: null,
+    keys: null,
+    controls: null,
+    tabs: null,
+    strip: null,
+    material: null,
+    font: null,
+    color: null,
+    spot: null,
     scheme: input.scheme !== 'light' ? input.scheme : null,
-    tone: toneName !== 'balanced' ? toneName : null,
-    harmony: input.harmony !== DEFAULT_COLOR_HARMONY ? input.harmony : null,
-    sidebar: input.sidebar,
-    ground: input.ground === 'neutral' ? 'neutral' : input.ground ? input.ground.replace('#', '') : null,
-    shape: input.shape !== DEFAULT_SHAPE ? input.shape : null,
-    radii: formatRadiiParam(input.radii),
-    density: input.density !== 'normal' ? input.density : null,
     animated: !input.animated ? '0' : null,
-    keys: input.boxedKeys ? 'boxed' : null,
-    controls: input.strongControls ? 'strong' : null,
-    tabs: input.boldTabs ? 'bold' : null,
-    strip: input.tallStrip ? 'tall' : null,
-    material: !input.glass ? 'solid' : null,
-    font: input.systemFont ? 'system' : null,
-    color: yours ? input.color.slice(1) : null,
-    spot: yours ? (input.spot === null ? 'none' : input.spot ? input.spot.replace('#', '') : null) : null,
     lang: input.language !== 'en' ? input.language : null,
   }
   for (const [name, value] of Object.entries(entries)) {
@@ -379,47 +193,142 @@ export function buildLookSearch(input: LookQueryInput, currentSearch = location.
   return qs ? `?${qs}` : ''
 }
 
-export function isLookCustomized(
-  input: LookQueryInput & { ease: MotionEase; pace: number; motionSettings: MotionSettings },
-): boolean {
-  return (
-    input.theme !== DEFAULT_SHOWCASE_THEME ||
-    input.scheme !== 'light' ||
-    tonePresetOf(input.tone) !== 'balanced' ||
-    input.harmony !== DEFAULT_COLOR_HARMONY ||
-    input.sidebar !== null ||
-    input.ground !== null ||
-    input.density !== 'normal' ||
-    input.shape !== DEFAULT_SHAPE ||
-    input.radii !== null ||
-    !input.animated ||
-    input.ease !== DEFAULT_MOTION_FEEL.ease ||
-    input.pace !== DEFAULT_MOTION_FEEL.pace ||
-    input.motionSettings !== DEFAULT_MOTION_SETTINGS ||
-    input.boxedKeys ||
-    input.strongControls ||
-    input.boldTabs ||
-    input.tallStrip ||
-    input.systemFont ||
-    !input.glass ||
-    input.language !== 'en'
-  )
+export function formatTintLiteral(tint: ComponentTint | null | undefined): string {
+  const resolved = normalizeTint(tint)
+  if (!resolved || resolved.mode === 'classic') return `'classic'`
+  if (resolved.role === 'surface' && resolved.shade === 'lighter' && resolved.grade === 42 && resolved.saturation === 95) return `'lighter'`
+  if (resolved.role === 'surface' && resolved.shade === 'darker' && resolved.grade === -76 && resolved.saturation === 120) return `'darker'`
+  if (resolved.role === 'primary' && resolved.shade === 'soft' && resolved.grade === -16 && resolved.saturation === 105) return `'soft'`
+  if (resolved.role !== 'surface' && resolved.grade === 0 && resolved.saturation === 100) return `'${resolved.role}'`
+  const fields: string[] = []
+  if (resolved.role !== 'surface') fields.push(`role: '${resolved.role}'`)
+  fields.push(`grade: ${resolved.grade}`)
+  if (resolved.saturation !== 100) fields.push(`saturation: ${resolved.saturation}`)
+  return `{ ${fields.join(', ')} }`
 }
 
-/** Generates copyable theme setup code matching the user's current Look choices. */
+export function tintsEqual(a: ComponentTint | null | undefined, b: ComponentTint | null | undefined): boolean {
+  const na = normalizeTint(a) ?? { mode: 'classic', role: 'surface', shade: 'classic', grade: 0, saturation: 100 }
+  const nb = normalizeTint(b) ?? { mode: 'classic', role: 'surface', shade: 'classic', grade: 0, saturation: 100 }
+  return na.mode === nb.mode && na.role === nb.role && na.grade === nb.grade && na.saturation === nb.saturation
+}
+
+function formatToneLiteral(tone: ThemeTone | null | undefined, defaultTone: ThemeTone | null = null): string | null {
+  const a = toneValues(tone)
+  const b = toneValues(defaultTone)
+  const satDiff = Math.abs(a.saturation - b.saturation) >= 0.005
+  const gradeDiff = Math.abs(a.grade - b.grade) >= 0.005
+  if (!satDiff && !gradeDiff) return null
+  if (a.grade === 0) {
+    if (Math.abs(a.saturation - 0.7) < 0.005) return `'calm'`
+    if (Math.abs(a.saturation - 1) < 0.005) return `'balanced'`
+    if (Math.abs(a.saturation - 1.55) < 0.005) return `'vivid'`
+  }
+  const fields: string[] = []
+  if (Math.abs(a.saturation - 1) >= 0.005) fields.push(`saturation: ${a.saturation}`)
+  if (Math.abs(a.grade) >= 0.005) fields.push(`grade: ${a.grade}`)
+  return fields.length > 0 ? `{ ${fields.join(', ')} }` : `'balanced'`
+}
+
+/** Generates copyable `src/look.ts` setup code for an isolated Theme or standalone OKLCH Palette recipe. */
 export function lookConfigSnippet(input: {
-  theme: ThemeId
+  themePreset?: ThemePresetId | null
+  palette?: PaletteId
+  paletteOverride?: PalettePresetId | null
   color: string
+  defaultThemeColor?: string
   harmony: ColorHarmony
+  defaultHarmony?: ColorHarmony
   spot: Spot
-  sidebar: SidebarKind | null
-  ground: string | null
   tone: ThemeTone | null
-  shape: ThemeShape
-  density: DensityId
+  defaultTone?: ThemeTone | null
+  shape?: ThemeShape
+  density?: DensityId
+  soundPack?: string | null
+  defaultSoundPack?: string | null
+  tints?: Partial<ThemeRegionTints>
+  defaultTints?: ThemeRegionTints
   glass?: boolean
 }): string {
-  const toneName = tonePresetOf(input.tone)
+  if (input.themePreset) {
+    const overrides: string[] = []
+    if (input.paletteOverride) {
+      overrides.push(`  palette: '${input.paletteOverride}',`)
+    } else if (!input.defaultThemeColor || input.color.toLowerCase() !== input.defaultThemeColor.toLowerCase()) {
+      overrides.push(`  // design-check-ignore-next-line color-value: brand seed colour`)
+      overrides.push(`  color: '${input.color}',`)
+    }
+    const baseHarmony =
+      (input.paletteOverride ? PRESET_META.get(input.paletteOverride)?.harmony : undefined) ??
+      input.defaultHarmony ??
+      DEFAULT_COLOR_HARMONY
+    if (input.harmony !== baseHarmony) overrides.push(`  harmony: '${input.harmony}',`)
+    if (input.spot === null) overrides.push(`  spot: null,`)
+    else if (typeof input.spot === 'string') overrides.push(`  spot: '${input.spot}',`)
+    const toneLit = formatToneLiteral(input.tone, input.defaultTone ?? null)
+    if (toneLit) overrides.push(`  tone: ${toneLit},`)
+    if (input.soundPack && input.soundPack !== input.defaultSoundPack) {
+      overrides.push(`  soundPack: '${input.soundPack}',`)
+    }
+    if (input.tints) {
+      const baseTints = input.defaultTints ?? DEFAULT_THEME_TINTS
+      const tintLines: string[] = []
+      for (const region of THEME_TINT_REGIONS) {
+        const candidate = input.tints[region]
+        if (candidate !== undefined && !tintsEqual(candidate, baseTints[region])) {
+          tintLines.push(`    ${region}: ${formatTintLiteral(candidate)},`)
+        }
+      }
+      if (tintLines.length > 0) {
+        overrides.push(`  tints: {`, ...tintLines, `  },`)
+      }
+    }
+    if (overrides.length === 0) {
+      return [
+        `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
+        ``,
+        `applyKeptScheme({ theme: '${input.themePreset}', storageKey: 'app.scheme' })`,
+      ].join('\n')
+    }
+    return [
+      `import { extendTheme } from '@acaprino/sigrid'`,
+      `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
+      ``,
+      `export const THEME = extendTheme('${input.themePreset}', {`,
+      `  id: 'my-app',`,
+      `  label: 'My app',`,
+      ...overrides,
+      `})`,
+      ``,
+      `applyKeptScheme({ theme: THEME, storageKey: 'app.scheme' })`,
+    ].join('\n')
+  }
+
+  const standaloneToneLit = formatToneLiteral(input.tone, null)
+  const standaloneToneProp = standaloneToneLit
+    ? standaloneToneLit.startsWith("'")
+      ? `, tone: presetTone(${standaloneToneLit})`
+      : `, tone: ${standaloneToneLit}`
+    : ''
+  const needsPresetTone = standaloneToneLit?.startsWith("'") ?? false
+
+  if (input.palette && isPalettePresetId(input.palette)) {
+    const presetHarmony = PRESET_META.get(input.palette)?.harmony ?? DEFAULT_COLOR_HARMONY
+    const palOverrides: string[] = []
+    if (input.harmony !== presetHarmony) palOverrides.push(`harmony: '${input.harmony}'`)
+    if (input.spot === null) palOverrides.push(`spot: null`)
+    else if (typeof input.spot === 'string') palOverrides.push(`spot: '${input.spot}'`)
+    if (input.glass === false) palOverrides.push(`material: 'solid'`)
+    const overrideArg = palOverrides.length > 0 ? `, { ${palOverrides.join(', ')} }` : ''
+    return [
+      `import { ${needsPresetTone ? 'paletteDef, presetTone' : 'paletteDef'} } from '@acaprino/sigrid'`,
+      `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
+      ``,
+      `export const PALETTE = paletteDef('${input.palette}'${overrideArg})`,
+      `applyKeptScheme({ theme: PALETTE${standaloneToneProp}, storageKey: 'app.scheme' })`,
+    ].join('\n')
+  }
+
   const opts: string[] = [
     `  id: 'my-app',`,
     `  label: 'My app',`,
@@ -428,27 +337,27 @@ export function lookConfigSnippet(input: {
   if (input.harmony !== DEFAULT_COLOR_HARMONY) opts.push(`  harmony: '${input.harmony}',`)
   if (input.spot === null) opts.push(`  spot: null,`)
   else if (typeof input.spot === 'string') opts.push(`  spot: '${input.spot}',`)
-  if (input.sidebar && input.sidebar !== 'tenue') opts.push(`  sidebar: '${input.sidebar}',`)
-  if (input.ground && input.ground !== 'neutral') opts.push(`  ground: '${input.ground}',`)
   if (input.glass === false) opts.push(`  material: 'solid',`)
-  if (input.shape !== DEFAULT_SHAPE) opts.push(`  shape: '${input.shape}',`)
+  if (input.shape && input.shape !== DEFAULT_SHAPE) opts.push(`  shape: '${input.shape}',`)
+  const density = input.density ?? 'normal'
   const imports = [
-    ...(input.density !== 'normal' ? ['applyDensity'] : []),
+    ...(density !== 'normal' ? ['applyDensity'] : []),
     'applyTheme',
-    'colorTheme',
-    ...(toneName !== 'balanced' ? ['presetTone'] : []),
+    'colorPalette',
+    ...(needsPresetTone ? ['presetTone'] : []),
   ]
   const lines = [
     `import { ${imports.join(', ')} } from '@acaprino/sigrid'`,
     ``,
-    `const theme = colorTheme({`,
+    `const palette = colorPalette({`,
     ...opts,
     `})`,
     ``,
-    `applyTheme(document.documentElement, { theme${toneName !== 'balanced' ? `, tone: presetTone('${toneName}')` : ''} })`,
+    `applyTheme(document.documentElement, { theme: palette, scheme: 'light'${standaloneToneProp} })`,
   ]
-  if (input.density !== 'normal') {
-    lines.push(`applyDensity(document.documentElement, '${input.density}')`)
+  if (density !== 'normal') {
+    lines.push(`applyDensity(document.documentElement, '${density}')`)
   }
   return lines.join('\n')
 }
+export { colorPalette }

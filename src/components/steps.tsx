@@ -13,8 +13,8 @@
 // For screen readers it is an ordered list; the step on the screen has `aria-current="step"`, and each step says what
 // became of it (`words.steps`, in any language).
 // A step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.
-// A row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state, the step on
-// the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row
+// A row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state (a failure
+// as its 16px glyph, never a red dot alone), the step on the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row
 // never sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,
 // a thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).
 // A step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from
@@ -108,12 +108,13 @@ const LABEL: Record<State, string> = {
   skipped: "text-ink-mute",
 }
 // The mark of a status in its dot; a step to do shows its number.
-// In a row too narrow for the names a step that is not on the screen is an 8px dot of its state, with no mark in it.
+// In a row too narrow for the names a step that is not on the screen is an 8px dot of its state, with no mark in it;
+// a failure keeps its glyph instead (below).
 const SMALL: Record<State, string> = {
   done: "@max-md:bg-accent-mark",
   current: "",
   upcoming: "@max-md:bg-ink/20",
-  error: "@max-md:bg-destructive",
+  error: "",
   running: "@max-md:bg-accent-mark",
   skipped: "@max-md:bg-ink/20",
 }
@@ -138,10 +139,13 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
           const shown: State = on && state !== "error" ? "current" : state
           const mark = status === "todo" ? null : MARK[status]
           const button = onStepSelect !== undefined && !step.disabled && (status !== "todo" || step.status !== undefined)
+          // In a row too narrow for the names a failure keeps its glyph (16px, the circle with an X): a red dot alone
+          // would say it by its colour only (WCAG 1.4.1).
+          const smallError = horizontal && !on && shown === "error"
           const dot = (
-            <span data-slot="step-dot" data-state={shown} aria-hidden="true" className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums", DOT[shown], horizontal && !on && cn("@max-md:size-2 @max-md:*:hidden", SMALL[shown]))}>
+            <span data-slot="step-dot" data-state={shown} aria-hidden="true" className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums", DOT[shown], horizontal && !on && (smallError ? "@max-md:size-4 @max-md:bg-transparent" : cn("@max-md:size-2 @max-md:*:hidden", SMALL[shown])))}>
               <span key={mark ?? "num"} data-slot="step-dot-mark" data-done={shown === "done" ? "" : undefined} data-peak={last && shown === "done" ? "" : undefined} className="inline-flex items-center justify-center">
-                {mark ? <Icon name={mark} className="size-3.5" /> : index + 1}
+                {mark ? <Icon name={mark} className={cn("size-3.5", smallError && "@max-md:size-4")} /> : index + 1}
               </span>
             </span>
           )

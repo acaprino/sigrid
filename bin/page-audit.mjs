@@ -1,6 +1,7 @@
 // The audit of a page as drawn: one function that runs inside the page and measures what the browser computed, so it
 // finds what `sigrid-check` cannot see in the sources (a value in an inline style, a named class off the scale, the
-// contrast as drawn, the room a finger has, a part that leaves the window). `sigrid-look` runs it in every view it
+// contrast as drawn, the room a finger has, a part that leaves the window, text or a control cut by the box that holds
+// it, two controls drawn over each other). `sigrid-look` runs it in every view it
 // opens; a Playwright test of an app runs it on a screen behind an interaction (an open dialog, a later step):
 //   import { auditPage } from '@acaprino/sigrid/page-audit'
 //   const { findings } = await page.evaluate(auditPage, { touch: true })
@@ -8,15 +9,18 @@
 
 /** The rules of the audit, in the order they are reported, and what each one asks. */
 export const RULES = {
-  'type-size': 'Text is 12, 13, 14, 16, 18, 20 or 24px (R7)',
-  'type-weight': 'Text is 400, 500 or 600 (R7)',
+  'type-size': 'Text uses the base R7 scale (12, 13, 14, 16, 18, 20, 24px) or the active theme’s typeScale (R7)',
+  'type-weight': 'Text uses 400, 500 or 600, or 700 where the active theme or role declares it (R7)',
   spacing: 'Padding and gaps land on the 2px half step of the 4px grid (R7)',
   radius: "A corner is one of the theme's radii, concentric to one, or round (R7)",
   'inline-style': 'No colour, size, space, radius or shadow written by hand in a style attribute',
   contrast: 'Text is at least 4.5:1 on what is drawn behind it, 3:1 from 24px; a label on a fill, 3:1 and |Lc| 65 (R9)',
+  'clipped-text': 'Text fits its box: it is not cut where the box hides what overflows (unless it ends in an ellipsis or a clamp), and a label does not spill out of its control',
   'target-size': 'With a finger a control answers on 36px at least, with 44px around it where it has the room',
+  overlap: 'Two controls are not drawn over each other',
   overflow: 'Nothing leaves the window sideways',
-  'one-primary': 'One solid button in a region (R3)',
+  'clipped-content': 'Nothing that says something or answers a press is cut by a box that hides what overflows it',
+  'one-primary': 'One solid primary action in a region, including BottomTabs center action (R3)',
   'surface-order': 'Elevation climbs one way: no sunken tray or card inside a raised card (R4)',
 }
 
@@ -25,11 +29,11 @@ export const RULES = {
  * selector matches, for one rule or (with no `rule`) for all; `touch` says the view is a finger's, which is when
  * `target-size` is measured.
  * @param {{ rules?: Record<string, string>, ignore?: { selector: string, rule?: string }[], touch?: boolean }} [options]
- * @returns {{ findings: { rule: string, where: string, text: string, message: string, known?: true }[], elements: number, checked: string[], notChecked: string[] }}
+ * @returns {{ findings: { rule: string, where: string, text: string, message: string, known?: true }[], elements: number, checked: string[], notChecked: string[], theme?: string }}
  */
 export function auditPage(options) {
   const { rules = {}, ignore = [], touch = false } = options ?? {}
-  const ALL = ['type-size', 'type-weight', 'spacing', 'radius', 'inline-style', 'contrast', 'target-size', 'overflow', 'one-primary', 'surface-order']
+  const ALL = ['type-size', 'type-weight', 'spacing', 'radius', 'inline-style', 'contrast', 'clipped-text', 'target-size', 'overlap', 'overflow', 'clipped-content', 'one-primary', 'surface-order']
   const on = (rule) => rules[rule] !== 'off'
   const findings = []
   const seen = new Set()
@@ -59,14 +63,26 @@ export function auditPage(options) {
   const radiusSm = lengthOf('border-top-left-radius', 'var(--radius-sm, 4px)')
   const radiusLg = lengthOf('border-top-left-radius', 'var(--radius-lg, 10px)')
   const headingWeight = Number(getComputedStyle(document.documentElement).getPropertyValue('--font-heading-weight')) || 600
+  const rootTypeScale = document.documentElement.getAttribute('data-type-scale')
+  // Extended R7 steps for base-engine `typeScale` presets (`ThemeDef.typeScale`): `expressive` adds display,
+  // card, section, figure, day-strip and bottom-tab sizes plus weight 700; all other scales keep the base R7 scale.
+  const TYPE_SCALE_STEPS = {
+    expressive: {
+      sizes: [11, 12.5, 13.5, 15, 17, 19, 22, 26, 48],
+      weights: [700],
+    },
+  }
+  const typeScaleOf = (el) => el.closest('[data-type-scale]')?.getAttribute('data-type-scale') ?? rootTypeScale
 
   // What the toolkit's own parts draw off the scale, on purpose, by the part's `data-slot`. A new part that leaves
   // the scale is named here, and an app's own part never is.
   //   sizes, radii, weights  what the part and what is inside it may have beside the scale
   //   spaces                 the part's own padding is not a step (a button's side by its icon is 3px under its pad)
   //   styles                 the part, or what it holds directly, is sized or coloured from the data it shows
-  //   faint                  what is inside is dimmed while it is out of the question (a node of a graph that waits)
-  //   small                  a mark as large as its datum (a cell of a heatmap, an hour of a schedule)
+  //   small                  a mark as large as its datum (a tile of a treemap, an hour of a schedule)
+  //   cuts                   the part cuts what it holds on purpose, and shows that it does
+  //   beneath                a control laid under others on purpose, pressed where nothing lies on it (an hour of a
+  //                          schedule, under the events placed on it)
   //   mirrored               a text box whose own text is transparent over a mirror that draws it (a `PromptInput`
   //                          or a `LinesComposer` with marks): only its caret is drawn, so its text has no
   //                          contrast to measure
@@ -94,18 +110,24 @@ export function auditPage(options) {
     'conversation-content': { styles: true },
     'color-picker-area': { styles: true },
     'color-picker-hue': { styles: true },
-    'graph-node': { faint: true },
-    'heatmap-cell': { small: true },
+    // A cell of a heatmap is as small as its datum, but one a person presses (a button, when the heatmap chooses a
+    // day) is a control like any other, and is measured: so the cell is not one of these.
     'schedule-span-bar': { small: true },
     'schedule-time-block-trigger': { small: true },
+    'schedule-hour-slot': { beneath: true },
     'prompt-input-body': { mirrored: true },
     'lines-composer-body': { mirrored: true },
-    'select-item-preview': { styles: true, small: true, faint: true },
-    'tool-call-card-code': { styles: true },
+    'select-item-preview': { styles: true, small: true },
+    // A capped code preview cuts its lines under a «Show all» that says so.
+    'tool-call-card-code': { styles: true, cuts: true },
+    'code-box-body': { cuts: true },
     'trace-waterfall-label': { styles: true },
     'trace-waterfall-bar': { styles: true, small: true },
     'trace-waterfall-child-mark': { styles: true, small: true },
     'trace-waterfall-now': { styles: true, small: true },
+    'rich-text-editor-content': { styles: true, sizes: [8, 10, 12, 14, 16, 18, 24, 36] },
+    'rich-text-editor-image': { styles: true },
+    'rich-text-editor-swatch': { styles: true, small: true },
   }
   // Where the toolkit itself falls short of its own rule, by a selector around the thing and the rule. An app
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended
@@ -116,6 +138,8 @@ export function auditPage(options) {
     ['[data-slot="schedule-event-done"]', 'target-size'],
     ['[data-slot="graph-add"]', 'target-size'],
     ['[data-slot="nav-pages-trail"]', 'target-size'],
+    // A day of a heatmap that chooses it is a button as small as the mark (12px, 16px with a finger).
+    ['button[data-slot="heatmap-cell"]', 'target-size'],
   ]
   const partsAround = function* (el) {
     for (let part = el.closest('[data-slot]'); part; part = part.parentElement?.closest('[data-slot]') ?? null) yield part.getAttribute('data-slot')
@@ -139,8 +163,11 @@ export function auditPage(options) {
   const drawn = (el) => {
     if (typeof el.checkVisibility === 'function' && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false
     const box = el.getBoundingClientRect()
-    // One pixel or less is the way a control is hidden from the eye and kept for a screen reader.
-    return box.width > 1 && box.height > 1
+    // One pixel or less is the way a control is hidden from the eye and kept for a screen reader, and so is a clip
+    // that leaves nothing of it (`sr-only`, whose padding a part may keep for when it is shown).
+    if (box.width <= 1 || box.height <= 1) return false
+    const { clipPath, clip } = getComputedStyle(el)
+    return !/^inset\((50|100)%\)$/.test(clipPath) && !/^rect\(0px,? 0px,? 0px,? 0px\)$/.test(clip)
   }
   const words = (el) => (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().replace(/\s+/g, ' ')
   const tagOf = (el) => {
@@ -266,6 +293,89 @@ export function auditPage(options) {
   let elements = 0
   let leaving = 0
 
+  // What cuts what an element draws: each box around it that hides (`cut`) or scrolls (`scroll`) what overflows it,
+  // side by side (`x`, `y`). A box placed out of the flow is cut only by the boxes around the one it is placed in, and
+  // a box fixed to the window by none.
+  const clipsOf = (el) => {
+    const out = []
+    const own = getComputedStyle(el).position
+    if (own === 'fixed') return out
+    let placedIn = own === 'absolute' ? el.offsetParent : null
+    if (own === 'absolute' && !placedIn) return out
+    for (let node = el.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+      if (placedIn) {
+        if (node !== placedIn) continue
+        placedIn = null
+      }
+      const style = getComputedStyle(node)
+      if (style.display !== 'inline' && style.display !== 'contents') {
+        const side = (overflow) => (overflow === 'hidden' || overflow === 'clip' ? 'cut' : overflow === 'auto' || overflow === 'scroll' ? 'scroll' : null)
+        const x = side(style.overflowX)
+        const y = side(style.overflowY)
+        if (x || y) out.push({ node, x, y })
+      }
+      if (style.position === 'fixed') break
+      if (style.position === 'absolute') {
+        placedIn = node.offsetParent
+        if (!placedIn) break
+      }
+    }
+    return out
+  }
+  /** The box inside the border, where what a box holds is drawn and past which it is cut. */
+  const paddingBox = (node) => {
+    const box = node.getBoundingClientRect()
+    const sx = node.offsetWidth ? box.width / node.offsetWidth : 1
+    const sy = node.offsetHeight ? box.height / node.offsetHeight : 1
+    const left = box.left + node.clientLeft * sx
+    const top = box.top + node.clientTop * sy
+    return { left, top, right: left + node.clientWidth * sx, bottom: top + node.clientHeight * sy }
+  }
+  /** The box inside the padding: where a control draws its own content, and leaves the rest as room. */
+  const contentBox = (node) => {
+    const box = node.getBoundingClientRect()
+    const style = getComputedStyle(node)
+    const px = (property) => parseFloat(style.getPropertyValue(property)) || 0
+    return {
+      left: box.left + px('border-left-width') + px('padding-left'),
+      top: box.top + px('border-top-width') + px('padding-top'),
+      right: box.right - px('border-right-width') - px('padding-right'),
+      bottom: box.bottom - px('border-bottom-width') - px('padding-bottom'),
+    }
+  }
+  const meet = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) })
+  const sizeOf = (box) => ({ w: box.right - box.left, h: box.bottom - box.top })
+  /** How far a box goes past another, side by side. */
+  const past = (a, b) => ({ x: Math.max(b.left - a.left, a.right - b.right, 0), y: Math.max(b.top - a.top, a.bottom - b.bottom, 0) })
+  /** The lines of an element's own text, as one box: where its words are drawn, whatever box holds them. */
+  const lines = document.createRange()
+  const textBoxOf = (el) => {
+    let box = null
+    for (const node of el.childNodes) {
+      if (node.nodeType !== 3 || node.textContent.trim() === '') continue
+      lines.selectNodeContents(node)
+      for (const r of lines.getClientRects()) {
+        if (r.width < 1 || r.height < 1) continue
+        box = box ? { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) } : { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+      }
+    }
+    return box
+  }
+  // A cut that is seen: the line ends in an ellipsis, or the lines in a clamp.
+  const ellipsis = (style) => style.textOverflow === 'ellipsis'
+  const clamp = (style) => !['', 'none'].includes(style.getPropertyValue('-webkit-line-clamp') || 'none') || !['', 'none'].includes(style.getPropertyValue('line-clamp') || 'none')
+  /** The part pinned to the window or to its scroll around an element: what is pinned is laid over what scrolls under it. */
+  const pinOf = (el) => {
+    for (let node = el; node && node !== document.body; node = node.parentElement) {
+      const { position } = getComputedStyle(node)
+      if (position === 'fixed' || position === 'sticky') return node
+    }
+    return null
+  }
+  const textCut = new Set()
+  const cutBy = new Set()
+  const controls = []
+
   for (const el of document.body.querySelectorAll('*')) {
     if (el === probe || el.closest(FOREIGN) || !drawn(el)) continue
     elements += 1
@@ -274,15 +384,16 @@ export function auditPage(options) {
     const said = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== '')
 
     if (said) {
+      const scaleSteps = TYPE_SCALE_STEPS[typeScaleOf(el)]
       const size = unit(parseFloat(style.fontSize))
-      if (on('type-size') && ![...TEXT_SIZES, ...stepsOf(el, 'sizes')].some((step) => near(step, size))) {
+      if (on('type-size') && ![...TEXT_SIZES, ...stepsOf(el, 'sizes'), ...(scaleSteps?.sizes ?? [])].some((step) => near(step, size))) {
         report('type-size', el, `${round(size)}px`, 'A text size off the scale: take the size from `Text`, `Heading` or the part that holds the text.')
       }
       const weight = Number(style.fontWeight)
-      if (on('type-weight') && ![400, 500, 600, headingWeight, ...stepsOf(el, 'weights')].includes(weight)) {
+      if (on('type-weight') && ![400, 500, 600, headingWeight, ...stepsOf(el, 'weights'), ...(scaleSteps?.weights ?? [])].includes(weight)) {
         report('type-weight', el, String(weight), 'A weight off the scale: 400 for text, 500 for what is chosen or named, 600 for a title.')
       }
-      if (on('contrast') && !el.closest(OFF) && !within(el, 'faint') && !within(el, 'mirrored')) {
+      if (on('contrast') && !el.closest(OFF) && !within(el, 'mirrored')) {
         const ground = groundOf(el, box)
         if (ground) {
           let alpha = 1
@@ -296,6 +407,45 @@ export function auditPage(options) {
           const fill = Math.max(ground[0], ground[1], ground[2]) - Math.min(ground[0], ground[1], ground[2]) > 32
           const reads = got >= asked - 0.05 || (fill && got >= 3 && apca(drawnInk, ground) >= 65)
           if (!reads) report('contrast', el, `${round(got)}:1`, `Text at ${round(got)}:1 on what is behind it, where ${asked}:1 is asked: use a text tone of the theme (\`Text tone\`), not a colour of your own.`)
+        }
+      }
+
+      // The text against the boxes that should hold it: the element itself where it hides what overflows, the boxes
+      // that hide it on the way to the control around it, and that control's own edges (a label wider or taller than
+      // its button is drawn over them). A line clamp or an ellipsis is a cut that is seen; a box placed out of the
+      // flow (a count on the corner of a button) is placed there on purpose; what scrolls is read by scrolling.
+      const text = on('clipped-text') && !el.matches('textarea, select, option') && !el.closest('[inert], [aria-hidden="true"]') ? textBoxOf(el) : null
+      if (text) {
+        // Two pixels are a rounding, or the tall letters of a face over a tight line: past them, ink is over the edge.
+        const slack = 2
+        let control = el.closest(CONTROLS)
+        if (control && /^(inline|contents)$/.test(getComputedStyle(control).display)) control = null
+        let [seenX, seenY] = [false, false]
+        let worst = null
+        for (let node = el; node; node = node.parentElement) {
+          const nodeStyle = node === el ? style : getComputedStyle(node)
+          seenX ||= ellipsis(nodeStyle)
+          seenY ||= clamp(nodeStyle)
+          if (/auto|scroll/.test(`${nodeStyle.overflowX} ${nodeStyle.overflowY}`)) break
+          const boxed = !/^(inline|contents)$/.test(nodeStyle.display)
+          const cutX = boxed && /hidden|clip/.test(nodeStyle.overflowX)
+          const cutY = boxed && /hidden|clip/.test(nodeStyle.overflowY)
+          if (cutX || cutY || node === control) {
+            const holder = cutX || cutY ? paddingBox(node) : node.getBoundingClientRect()
+            const out = past(text, holder)
+            const by = Math.max(seenX || !(cutX || node === control) ? 0 : out.x, seenY || !(cutY || node === control) ? 0 : out.y)
+            // Wholly outside the box, the text is put away on purpose (a fold that is closed), not cut.
+            const { w, h } = sizeOf(meet(text, holder))
+            if (by > slack && w > 1 && h > 1 && by > (worst?.by ?? 0)) worst = { by, holder, hides: cutX || cutY }
+          }
+          if (!control || node === control || /absolute|fixed/.test(nodeStyle.position)) break
+        }
+        if (worst) {
+          textCut.add(el)
+          const { w, h } = sizeOf(worst.holder)
+          report('clipped-text', el, `${Math.round(text.right - text.left)}×${Math.round(text.bottom - text.top)}px of text in ${Math.round(w)}×${Math.round(h)}px`, worst.hides
+            ? 'Text cut by a box that hides what overflows it: let it wrap where its part has the room, or end it with an ellipsis (`Text truncate`) so the cut is seen.'
+            : 'A label larger than its control, drawn over its edges: give the control the room its label needs (a wider place, a shorter label), and leave its height to the toolkit.')
         }
       }
     }
@@ -318,9 +468,17 @@ export function auditPage(options) {
       const r = raw.endsWith('%') ? (parseFloat(raw) / 100) * Math.min(box.width, box.height) : parseFloat(raw)
       const roundShape = r >= Math.min(box.width, box.height) / 2 - 0.5
       // Between the smallest radius and the cap of a concentric container every value is a step of some part.
-      const onScale = r >= radiusSm - 0.05 && r <= radiusLg + 6 + 0.05
+      // The radii are those of the theme the part stands in: a complete theme or palette put on a part of the page (a
+      // preview, a frame) has its own, which the root does not know.
+      const own = (name, fallback) => {
+        const px = parseFloat(style.getPropertyValue(name))
+        return Number.isFinite(px) ? px : fallback
+      }
+      const sm = own('--radius-sm', radiusSm)
+      const lg = own('--radius-lg', radiusLg)
+      const onScale = r >= sm - 0.05 && r <= lg + 6 + 0.05
       if (r > 0 && !roundShape && !onScale && !stepsOf(el, 'radii').some((step) => near(step, r))) {
-        report('radius', el, `${round(r)}px`, `A corner off the theme's radii (${round(radiusSm)} to ${round(radiusLg)}px, ${round(radiusLg + 6)}px at most around a padded part): the corners are the theme's, never a part's own.`)
+        report('radius', el, `${round(r)}px`, `A corner off the theme's radii (${round(sm)} to ${round(lg)}px, ${round(lg + 6)}px at most around a padded part): the corners are the theme's, never a part's own.`)
       }
     }
 
@@ -359,6 +517,55 @@ export function auditPage(options) {
         if (leaving <= 5) report('overflow', el, `${Math.round(box.left)} to ${Math.round(box.right)}px in ${Math.round(room.left)} to ${Math.round(room.right)}px`, 'A part wider than the room it has: let the frame and the layout parts give way (`AppShell`, `Split`, `Grid`), and scroll a wide table inside its own part.')
       }
     }
+
+    const control = el.matches(CONTROLS) && !/^(inline|contents)$/.test(style.display)
+    const away = el.closest('[inert], [aria-hidden="true"]')
+    // What says something or answers a press, cut by a box around it that hides what overflows: a control by its
+    // box, text by its lines. Once for each box that cuts, by the first thing it cuts (what is inside that is cut
+    // with it). Not a box that scrolls (what is past it is reached by scrolling), not the page's own regions (what
+    // leaves them is `overflow`), not what is wholly outside (put away on purpose: a fold, the other pages of a pager).
+    // A label answers a press too: it is the row of a checkbox or a radio, whose own input is hidden.
+    const pressed = control || (el.tagName === 'LABEL' && !/^(inline|contents)$/.test(style.display))
+    if (on('clipped-content') && (pressed || said) && !away && !textCut.has(el) && !within(el, 'cuts')) {
+      // A control is measured by what it draws inside its padding: a ghost button pulled to the edge of its column
+      // (`edge`) leaves only its padding, empty at rest, past a box that cuts.
+      const own = pressed ? contentBox(el) : textBoxOf(el)
+      let [openX, openY, seenX, seenY] = [true, true, false, false]
+      let node = el
+      for (const { node: cutter, x, y } of own ? clipsOf(el) : []) {
+        if (cutter.matches(PAGE)) break
+        for (; node && node !== cutter; node = node.parentElement) {
+          const nodeStyle = getComputedStyle(node)
+          seenX ||= ellipsis(nodeStyle)
+          seenY ||= clamp(nodeStyle)
+        }
+        const cutterStyle = getComputedStyle(cutter)
+        seenX ||= ellipsis(cutterStyle)
+        seenY ||= clamp(cutterStyle)
+        const cutX = openX && x === 'cut' && !seenX
+        const cutY = openY && y === 'cut' && !seenY
+        if (x === 'scroll') openX = false
+        if (y === 'scroll') openY = false
+        if (!cutX && !cutY) {
+          if (!openX && !openY) break
+          continue
+        }
+        const holder = paddingBox(cutter)
+        const out = past(own, holder)
+        const by = Math.max(cutX ? out.x : 0, cutY ? out.y : 0)
+        const { w, h } = sizeOf(meet(pressed ? box : own, holder))
+        if (by <= 4 || w <= 1 || h <= 1 || !drawn(cutter) || within(cutter, 'cuts')) continue
+        if (!cutBy.has(cutter)) {
+          cutBy.add(cutter)
+          const size = sizeOf(holder)
+          report('clipped-content', el, `${Math.round(by)}px past ${tagOf(cutter)} (${Math.round(size.w)}×${Math.round(size.h)}px)`, 'Content cut by a box that hides what overflows it: let the box grow with what it holds, or lay the content out to fit (`Column`, `Cluster`, `Grid` give way), or scroll it inside its own part.')
+        }
+        break
+      }
+    }
+
+    // The controls, for `overlap` below.
+    if (on('overlap') && control && !away) controls.push({ el, box, pin: pinOf(el) })
   }
 
   const page = document.scrollingElement
@@ -421,6 +628,64 @@ export function auditPage(options) {
     window.scrollTo(scrolled[0], scrolled[1])
   } else if (on('target-size')) notChecked.push('the room a finger has (target-size): measured in a view as narrow as a phone')
 
+  // Two controls drawn over each other, neither inside the other: the page says which is on top where they meet, and
+  // the one under it is found. What is pinned (a bar fixed to the window, a sticky head) is laid over what scrolls
+  // under it on purpose, and a control laid in the room another leaves in its padding (the clear button at the end of
+  // a field) sits where that one makes room for it.
+  if (on('overlap')) {
+    /**
+     * Where two controls are each seen, inside the boxes that cut or scroll them: up to a box that scrolls them both,
+     * since they move together inside it, and what of them it hides now is reached by scrolling.
+     */
+    const seenOf = (el, other) => {
+      const box = el.getBoundingClientRect()
+      let seen = { left: box.left, top: box.top, right: box.right, bottom: box.bottom }
+      for (const { node, x, y } of clipsOf(el)) {
+        if ((x === 'scroll' || y === 'scroll') && node.contains(other)) break
+        seen = meet(seen, paddingBox(node))
+      }
+      return seen
+    }
+    const meeting = (a, b) => meet(seenOf(a, b), seenOf(b, a))
+    const both = []
+    for (let i = 0; i < controls.length; i += 1) {
+      for (let j = i + 1; j < controls.length; j += 1) {
+        const [a, b] = [controls[i], controls[j]]
+        const { w, h } = sizeOf(meet(a.box, b.box))
+        if (w <= 4 || h <= 4 || a.pin !== b.pin || a.el.contains(b.el) || b.el.contains(a.el)) continue
+        const seen = sizeOf(meeting(a.el, b.el))
+        if (seen.w > 4 && seen.h > 4) both.push([a.el, b.el])
+      }
+    }
+    // Scrolling to see a pair moves the boxes that scroll: each is put back as it was.
+    const moved = new Map()
+    for (const [a, b] of both.slice(0, 40)) {
+      let where = meeting(a, b)
+      let x = (where.left + where.right) / 2
+      let y = (where.top + where.bottom) / 2
+      if (x < 0 || y < 0 || x > view.width || y > view.height) {
+        for (const { node } of clipsOf(a)) if (!moved.has(node)) moved.set(node, [node.scrollLeft, node.scrollTop])
+        a.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+        where = meeting(a, b)
+        x = (where.left + where.right) / 2
+        y = (where.top + where.bottom) / 2
+      }
+      const { w, h } = sizeOf(where)
+      if (w <= 4 || h <= 4 || x < 0 || y < 0 || x > view.width || y > view.height) continue
+      const hit = document.elementFromPoint(x, y)
+      const top = hit && a.contains(hit) ? a : hit && b.contains(hit) ? b : null
+      if (!top) continue
+      const under = top === a ? b : a
+      if (within(under, 'beneath')) continue
+      const room = sizeOf(meet(where, contentBox(under)))
+      if (room.w <= 4 || room.h <= 4) continue
+      const said = words(top)
+      report('overlap', under, `${Math.round(w)}×${Math.round(h)}px under ${tagOf(top)}${said ? ` «${said.length > 24 ? `${said.slice(0, 24)}…` : said}»` : ''}`, 'A control drawn over another: the one under it is hidden where they meet, and a press there goes to the one on top. Give each its own room (`Cluster`, `Split`), and let the part that holds them lay them out.')
+    }
+    for (const [node, [left, top]] of moved) node.scrollTo({ left, top, behavior: 'instant' })
+    window.scrollTo(scrolled[0], scrolled[1])
+  }
+
   // What the toolkit counts by itself while an app is being made, where the page is not a production build.
   const primary = window.__sigridPrimaryActions
   if (on('one-primary') && primary) {
@@ -434,5 +699,8 @@ export function auditPage(options) {
 
   probe.remove()
   notChecked.push('a screen behind an interaction (an open dialog, a later step)', 'hover, focus and pressed states', 'the accent where it does not belong', 'a navigation row without an icon', 'the hierarchy of the screen')
-  return { findings, elements, checked: ALL.filter((rule) => on(rule)), notChecked }
+  // The theme of the page (`applyTheme` / `applyThemePreset`), where it names one: the measures above are read from
+  // the tokens as computed, so every theme is verified against its own geometry.
+  const theme = document.documentElement.getAttribute('data-theme')
+  return { findings, elements, checked: ALL.filter((rule) => on(rule)), notChecked, ...(theme ? { theme } : {}) }
 }

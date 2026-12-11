@@ -44,6 +44,72 @@ export function isThemeShape(value: unknown): value is ThemeShape {
 }
 
 /**
+ * How raised surfaces, edges and control surfaces are drawn (`ThemeDef.elevation`):
+ * - `layered` (default): machined control bevels and layered contact + ambient shadows.
+ * - `hairline`: crisp 1px `--color-line` edges with soft diffused light elevation and subtle top button highlight.
+ * - `soft`: top specular hairline with soft diffused card drop, flat solid buttons and inset outline hairlines.
+ * - `anodized`: inset 1px `--color-line` edges with anodized top rim, 45° machined card chamfers and phosphor dark primary edge.
+ * - `flat`: hard 1px `--color-line` edges everywhere with flat controls and compact float shadows.
+ */
+export type ThemeElevation = 'layered' | 'hairline' | 'soft' | 'anodized' | 'flat'
+export const THEME_ELEVATIONS = ['layered', 'hairline', 'soft', 'anodized', 'flat'] as const satisfies readonly ThemeElevation[]
+export const DEFAULT_ELEVATION: ThemeElevation = 'layered'
+export function isThemeElevation(value: unknown): value is ThemeElevation {
+  return (THEME_ELEVATIONS as readonly unknown[]).includes(value)
+}
+
+/**
+ * Inner room of pages, cards and panels (`ThemeDef.room`): `tight` (8px), `snug` (14px cards / 16px pages),
+ * `compact` (16px cards and pages), `regular` (default: 16px cards / 24px pages), or `airy` (20px cards / 32px wide pages).
+ */
+export type ThemeRoom = 'tight' | 'snug' | 'compact' | 'regular' | 'airy'
+export const THEME_ROOMS = ['tight', 'snug', 'compact', 'regular', 'airy'] as const satisfies readonly ThemeRoom[]
+export const DEFAULT_ROOM: ThemeRoom = 'regular'
+export function isThemeRoom(value: unknown): value is ThemeRoom {
+  return (THEME_ROOMS as readonly unknown[]).includes(value)
+}
+
+/**
+ * Typographic hierarchy preset (`ThemeDef.typeScale`):
+ * - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600).
+ * - `dense`: compact 13px card titles for dense analytical panes.
+ * - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers.
+ * - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars.
+ * - `expressive`: mobile display hierarchy with weight 700 page/section/figure titles and uppercase labels.
+ */
+export type ThemeTypeScale = 'default' | 'dense' | 'editorial' | 'telemetry' | 'expressive'
+export const THEME_TYPE_SCALES = ['default', 'dense', 'editorial', 'telemetry', 'expressive'] as const satisfies readonly ThemeTypeScale[]
+export const DEFAULT_TYPE_SCALE: ThemeTypeScale = 'default'
+export function isThemeTypeScale(value: unknown): value is ThemeTypeScale {
+  return (THEME_TYPE_SCALES as readonly unknown[]).includes(value)
+}
+
+/**
+ * Interactive control and selection chrome (`ThemeDef.chrome`):
+ * - `standard` (default): accent bar on nav/list rows, standard checkboxes, switches, progress bars and bottom tabs.
+ * - `quiet`: frameless workspace chrome without side bars, translucent neutral selection pills, borderless panel inputs, raised segment thumb and quiet badges/table headers.
+ * - `instrument`: unified chassis chrome bars, etched badges/outline buttons, luminous active rail/progress/focus states in dark, compact telemetry switches (38×20px) and razor-thin square progress tracks.
+ * - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, plush stretching switches, pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.
+ */
+export type ThemeChrome = 'standard' | 'quiet' | 'instrument' | 'tactile'
+export const THEME_CHROMES = ['standard', 'quiet', 'instrument', 'tactile'] as const satisfies readonly ThemeChrome[]
+export const DEFAULT_CHROME: ThemeChrome = 'standard'
+export function isThemeChrome(value: unknown): value is ThemeChrome {
+  return (THEME_CHROMES as readonly unknown[]).includes(value)
+}
+
+/**
+ * Default chart chrome (`ThemeDef.charts`): `grid` (default: value axis and horizontal grid lines visible) or
+ * `minimal` (grid lines and value axis hidden by default, bars rendered with a subtle accent gradient).
+ */
+export type ThemeCharts = 'grid' | 'minimal'
+export const THEME_CHARTS = ['grid', 'minimal'] as const satisfies readonly ThemeCharts[]
+export const DEFAULT_CHARTS: ThemeCharts = 'grid'
+export function isThemeCharts(value: unknown): value is ThemeCharts {
+  return (THEME_CHARTS as readonly unknown[]).includes(value)
+}
+
+/**
  * The four classical colour-wheel harmonies supported by the theme engine.
  * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`)
  * always keep the brand hue `H` so one view never splits selection and accent onto clashing hues:
@@ -125,9 +191,10 @@ export interface ThemeDef {
    */
   readonly keys?: 'plain' | 'boxed' | undefined
   /**
-   * The edge of outline actions and resting control borders. `divider` (default) uses `line` for outline buttons and a
-   * `1.65:1` resting hairline for `input` (`border-input`, snapping to `ring` >= 3:1 on focus). `strong` raises both
-   * outline buttons and resting control borders to `3:1` and sets `data-controls="strong"`.
+   * The edge of outline actions and resting field borders. `divider` (default) uses `line` for outline buttons and a
+   * `1.65:1` resting hairline for fields and selects (`input`, `border-input`, snapping to `ring` >= 3:1 on focus).
+   * `strong` raises both outline buttons and resting field borders to `3:1` and sets `data-controls="strong"`. The edge
+   * of a checkbox, a radio, a switch's track and a slider's track (`control-edge`) holds `3:1` either way.
    */
   readonly controls?: 'divider' | 'strong' | undefined
   /**
@@ -151,6 +218,16 @@ export interface ThemeDef {
    * compact). `tall`: 40px, so a 20px badge has room above and below it. The engine writes `data-status-strip="tall"`.
    */
   readonly statusStrip?: 'slim' | 'tall' | undefined
+  /** Surface elevation and control bevel recipe (`data-elevation`). Absent or `'layered'`: Sigrid default machined bevels and layered shadows. */
+  readonly elevation?: ThemeElevation | undefined
+  /** Inner spacing rhythm of pages, cards and panels (`data-room`). Absent or `'regular'`: default 16px cards and 24px pages. */
+  readonly room?: ThemeRoom | undefined
+  /** Typographic hierarchy preset (`data-type-scale`). Absent or `'default'`: Sigrid standard R7 scale. */
+  readonly typeScale?: ThemeTypeScale | undefined
+  /** Interactive control and selection chrome family (`data-chrome`). Absent or `'standard'`: default Sigrid controls. */
+  readonly chrome?: ThemeChrome | undefined
+  /** Default chart chrome (`data-charts`). Absent or `'grid'`: axis and grid lines on; `'minimal'`: gridless gradient bars. */
+  readonly charts?: ThemeCharts | undefined
   /**
    * What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which
    * the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars,
@@ -225,9 +302,10 @@ export interface Surfaces {
   /** The filled button, "today", the bars. */
   readonly fill: string
   /**
-     * The border of the controls (checkbox, radio, and outline fields), stated by the palette. The
-     * engine holds it at 3:1 on the page, the sidebar, overlays and the chosen row. Without a `#rrggbb` starting value,
-     * the engine derives the border from the palette.
+     * The border of the fields (outline fields, selects), stated by the palette: a hairline the engine holds at 1.65:1
+     * on the page and the sheets (3:1 on the page, the sidebar, overlays and the chosen row under `controls: 'strong'`).
+     * The identifying edge of checkboxes, radios, switches and sliders (`control-edge`) starts from it and is held at
+     * 3:1 on all of those. Without a `#rrggbb` starting value, the engine derives the border from the palette.
    */
   readonly input?: string | undefined
   /**
@@ -246,7 +324,7 @@ export interface Surfaces {
 
 /**
  * The three surfaces of a glass page, each as `#rrggbbaa` (the colour, then how opaque it is). The engine keeps each as
- * stated unless a text colour (4.5:1) or the control border or a user's colour (3:1) falls short on it over the worst
+ * stated unless a text colour (4.5:1), the edge of a control (`control-edge`) or a user's colour (3:1) falls short on it over the worst
  * that can be behind it; then it raises its opacity only, never its colour, and names it in `corrected`
  * (`glass-ground`, `glass-sheet`, `glass-float`; see `glassLevels` in theme-engine.ts). One that is absent, or not a
  * `#rrggbbaa`, is as without it.

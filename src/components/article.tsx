@@ -88,7 +88,6 @@ export function TextColumns({ children }: TextColumnsProps) {
       <div className="gap-8 text-base leading-6 text-ink-soft @md:columns-2 [&>*]:mt-0 [&>*]:mb-3 [&>*]:break-inside-avoid [&_:is(h3,h4,dt)]:text-base [&_:is(h3,h4,dt)]:font-medium [&_:is(h3,h4,dt)]:text-ink [&_dd]:m-0">
         {children}
       </div>
-      {children}
     </div>
   )
 }

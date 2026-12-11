@@ -22,6 +22,11 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { AppShellContext } from "../internal/frame"
+import { useInteraction } from "../internal/interaction"
+import { moves, useMotionAllowed } from "../internal/motion"
+import { MOTION_RESIST, rubberBand } from "../internal/motion-registry"
+import { Icon } from "../icons"
+import { useWords } from "../words"
 import type { BadgeTone } from "./badge"
 
 /**
@@ -255,17 +260,19 @@ export type SectionProps = Omit<LayoutAttributes, "title"> & {
   icon?: React.ReactNode
   /** At the end of the heading's row: an action on the whole section, a count. */
   end?: React.ReactNode
+  /** Draws a quiet top hairline above the section (for flat sections on reading/log pages). */
+  hairline?: boolean | undefined
   /** The space under the heading and between the parts (default `sm`). */
   gap?: Space | undefined
   children?: React.ReactNode
 }
 
 /** A named part of a page: a heading with its icon, and under it the parts. It is a region named by its heading. */
-function Section({ title, level = 2, icon, end, gap = "sm", children, ...props }: SectionProps) {
+function Section({ title, level = 2, icon, end, hairline = false, gap = "sm", children, ...props }: SectionProps) {
   const id = React.useId()
   const Heading = `h${level}` as "h2" | "h3" | "h4"
   return (
-    <section aria-labelledby={id} {...own(props)} data-slot="section" className={cn("flex min-w-0 flex-col", GAP[gap])}>
+    <section aria-labelledby={id} {...own(props)} data-slot="section" data-hairline={hairline ? "" : undefined} className={cn("flex min-w-0 flex-col", hairline && "border-t border-line pt-4", GAP[gap])}>
       <div data-slot="section-heading" className="flex min-w-0 items-center gap-2">
         <span aria-hidden="true" data-slot="section-icon" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4">
           {icon}
@@ -280,21 +287,176 @@ function Section({ title, level = 2, icon, end, gap = "sm", children, ...props }
   )
 }
 
+/** Default vertical pull distance (px) required to arm `ScrollArea onRefresh`. */
+const REFRESH_THRESHOLD_DEFAULT = 72
+/** Minimum finger travel (px) before locking pull-to-refresh against horizontal swipes. */
+const REFRESH_AXIS_SLOP = 8
+
 export type ScrollAreaProps = LayoutAttributes & {
   /** Its name for a screen reader: an area that scrolls is a stop of the keyboard, so it is named. */
   "aria-label": string
   /** Never taller than about half the window, so a long list does not push the rest of the page away. */
   bounded?: boolean | undefined
+  /** Fill the full height of its parent region (e.g. inside `AppShell` content). */
+  fill?: boolean | undefined
   /** The space inside its edges. Absent: none. */
   pad?: Space | undefined
+  /**
+   * Optional pull-to-refresh callback for touch screens: dragging downward past `refreshThreshold` while scrolled to
+   * the top arms the gesture, emits a `detent` cue, and runs `onRefresh` on release.
+   */
+  onRefresh?: (() => void | Promise<void>) | undefined
+  /** Damped pull distance (px) required to arm refresh (default `72`). */
+  refreshThreshold?: number | undefined
+  /** Custom status label announced while refreshing; defaults to `WordsProvider` refresh words. */
+  refreshLabel?: string | undefined
   children?: React.ReactNode
 }
 
 /** An area that scrolls by itself: reached with Tab and scrolled with the arrows, as a region named for screen readers. */
-function ScrollArea({ bounded = false, pad, children, ...props }: ScrollAreaProps) {
+function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThreshold = REFRESH_THRESHOLD_DEFAULT, refreshLabel, children, ...props }: ScrollAreaProps) {
+  const words = useWords()
+  const { emit } = useInteraction()
+  const motion = useMotionAllowed()
+  const bodyRef = React.useRef<HTMLDivElement | null>(null)
+  const gesture = React.useRef<{ x: number; y: number; axis: "x" | "y" | null; pulled: number; armed: boolean } | null>(null)
+  const [pull, setPull] = React.useState(0)
+  const [refreshing, setRefreshing] = React.useState(false)
+  const [settling, setSettling] = React.useState(false)
+  const mounted = React.useRef(true)
+
+  React.useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  if (!onRefresh) {
+    return (
+      <div role="region" tabIndex={0} {...own(props)} data-slot="scroll-area" className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-contain", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}>
+        {children}
+      </div>
+    )
+  }
+
+  const threshold = Math.max(32, refreshThreshold)
+  const maxPull = Math.round(threshold * 1.4)
+  const progress = Math.min(1, pull / threshold)
+  const armed = pull >= threshold
+
+  const resetBody = (withSpring: boolean) => {
+    const body = bodyRef.current
+    if (body) body.style.transform = ""
+    setSettling(withSpring && motion && moves("rubber"))
+    setPull(0)
+  }
+
+  const handleTouchStart: React.TouchEventHandler<HTMLDivElement> = (e) => {
+    if (refreshing || e.touches.length !== 1) return
+    if (e.currentTarget.scrollTop > 0) return
+    const t = e.touches[0]!
+    setSettling(false)
+    gesture.current = { x: t.clientX, y: t.clientY, axis: null, pulled: 0, armed: false }
+  }
+
+  const handleTouchMove: React.TouchEventHandler<HTMLDivElement> = (e) => {
+    const g = gesture.current
+    const t = e.touches[0]
+    if (!g || !t || refreshing) return
+    const dx = Math.abs(t.clientX - g.x)
+    const dy = t.clientY - g.y
+    if (g.axis === null) {
+      if (dx < REFRESH_AXIS_SLOP && Math.abs(dy) < REFRESH_AXIS_SLOP) return
+      g.axis = dx > Math.abs(dy) ? "x" : "y"
+    }
+    if (g.axis === "x") return
+    if (e.currentTarget.scrollTop > 0 || dy <= 0) {
+      if (g.pulled > 0) {
+        g.pulled = 0
+        g.armed = false
+        if (bodyRef.current) bodyRef.current.style.transform = ""
+        setPull(0)
+      }
+      return
+    }
+    const damped = Math.round(rubberBand(dy, 0, maxPull, MOTION_RESIST.rubber))
+    g.pulled = damped
+    if (bodyRef.current) bodyRef.current.style.transform = `translate3d(0,${damped}px,0)`
+    const nowArmed = damped >= threshold
+    if (nowArmed && !g.armed) {
+      g.armed = true
+      emit({ kind: "detent", source: "pointer", tone: "detent", label: refreshLabel ?? words.shell.releaseToRefresh })
+    } else if (!nowArmed && g.armed) {
+      g.armed = false
+    }
+    setPull(damped)
+  }
+
+  const handleTouchEnd: React.TouchEventHandler<HTMLDivElement> = () => {
+    const g = gesture.current
+    gesture.current = null
+    if (!g || g.axis !== "y") return
+    if (g.pulled >= threshold && !refreshing) {
+      resetBody(true)
+      setRefreshing(true)
+      Promise.resolve(onRefresh()).finally(() => {
+        if (mounted.current) setRefreshing(false)
+      })
+      return
+    }
+    if (g.pulled > 0) resetBody(true)
+  }
+
+  const handleTouchCancel: React.TouchEventHandler<HTMLDivElement> = () => {
+    const hadPull = (gesture.current?.pulled ?? 0) > 0
+    gesture.current = null
+    if (hadPull) resetBody(true)
+  }
+
+  const statusText = refreshing
+    ? (refreshLabel ?? words.shell.refreshing ?? "Refreshing…")
+    : armed
+      ? (words.shell.releaseToRefresh ?? "Release to refresh")
+      : (words.shell.pullToRefresh ?? "Pull to refresh")
+  const showIndicator = pull > 8 || refreshing
+
   return (
-    <div role="region" tabIndex={0} {...own(props)} data-slot="scroll-area" className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-contain", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}>
-      {children}
+    <div
+      role="region"
+      tabIndex={0}
+      {...own(props)}
+      data-slot="scroll-area"
+      data-refreshing={refreshing ? "" : undefined}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
+      className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-contain", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}
+    >
+      {showIndicator ? (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-slot="scroll-area-refresh"
+          data-state={refreshing ? "refreshing" : armed ? "armed" : "pulling"}
+          className="pointer-events-none sticky top-2 z-20 mx-auto -mb-8 flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-1.5 text-xs font-medium text-ink shadow-sm"
+        >
+          <span
+            aria-hidden="true"
+            data-slot="scroll-area-refresh-icon"
+            style={{ transform: refreshing ? undefined : `rotate(${Math.round(progress * 180)}deg)` }}
+            className="inline-flex size-3.5 items-center justify-center text-ink-soft"
+          >
+            <Icon name="refresh" />
+          </span>
+          <span>{statusText}</span>
+        </div>
+      ) : null}
+      <div ref={bodyRef} data-slot="scroll-area-body" data-settling={settling ? "" : undefined} className="min-h-full min-w-0">
+        {children}
+      </div>
     </div>
   )
 }
@@ -315,7 +477,9 @@ export type PageProps = LayoutAttributes & {
   children?: React.ReactNode
 }
 
-const PAGE = "mx-auto flex w-full max-w-(--content-max) min-w-0 flex-col p-6"
+// The margins of a page and the space between its sections follow the active theme's room dial (`--page-pad`,
+// `--page-gap` in theme.css; 24px each by default).
+const PAGE = "mx-auto flex w-full max-w-(--content-max) min-w-0 flex-col p-(--page-pad)"
 
 /**
  * The body of a page in the content region: as wide as the content may be (`--content-max`), centred, with its margins
@@ -326,7 +490,7 @@ function Page({ fit = false, header, footer, children, ...props }: PageProps) {
   const framed = React.useContext(AppShellContext) !== undefined
   if (!fit) {
     return (
-      <div {...own(props)} data-slot="page" className={cn(PAGE, "gap-6")}>
+      <div {...own(props)} data-slot="page" className={cn(PAGE, "gap-(--page-gap)")}>
         {header}
         {children}
         {footer}

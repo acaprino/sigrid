@@ -17,7 +17,6 @@ import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVE
 import type { KeptMotion } from './motion-commands'
 import { playInteractionSound, type InteractionSoundSamples } from '../internal/interaction-sound'
 import type { InteractionSoundName } from '../internal/interaction-sound-bank'
-import { PALETTE_COMBOS, type PaletteCombo, type PalettePick } from '../palette'
 import type { ThemeDef } from '../theme-catalog'
 import { TONE_PRESETS, presetTone, tonePresetOf, type ThemeScheme, type ThemeTone, type TonePreset } from '../theme-engine'
 import { themeVariables, type ThemePick, toneHasEffect } from '../themes'
@@ -68,7 +67,7 @@ export function radioArrows(e: KeyboardEvent<HTMLDivElement>): void {
   if (step !== 0 || next.getAttribute('aria-checked') !== 'true') next.click()
 }
 
-/** The same theme, scheme, own colours, tone, palette, harmony, sidebar and ground draw the same thing. */
+/** The same theme, scheme, own colours, tone, harmony, sidebar and ground draw the same thing. */
 function samePick(a: ThemePick, b: ThemePick): boolean {
   return (
     a.theme === b.theme &&
@@ -76,7 +75,7 @@ function samePick(a: ThemePick, b: ThemePick): boolean {
     a.harmony === b.harmony &&
     a.sidebar === b.sidebar &&
     a.ground === b.ground &&
-    JSON.stringify([a.own ?? null, a.tone ?? null, a.palette ?? null]) === JSON.stringify([b.own ?? null, b.tone ?? null, b.palette ?? null])
+    JSON.stringify([a.own ?? null, a.tone ?? null]) === JSON.stringify([b.own ?? null, b.tone ?? null])
   )
 }
 
@@ -220,23 +219,23 @@ export interface BaseColorText {
 }
 
 /**
- * The base colour: the theme's own colours, one of the ready colours, or any colour. A colour makes the palette
- * (`palette.ts`); `seed` is the colour a new palette starts from (the one on the page, so nothing jumps).
+ * The base colour: the theme's own colours (`null`), one of the ready colours, or any `#rrggbb` seed colour.
+ * `seed` is the fallback hex shown in the colour input while the theme's own colour is active.
  */
-export function BaseColorChoice({ palette, seed, onPalette, text }: { palette: PalettePick | null; seed: string; onPalette: (palette: PalettePick | null) => void; text: BaseColorText }) {
+export function BaseColorChoice({ color, seed, onColor, text }: { color: string | null; seed: string; onColor: (color: string | null) => void; text: BaseColorText }) {
   const id = useId()
   const colorNames: Readonly<Record<string, string | undefined>> = useWords().colors.names
-  const pick = (color: string) => onPalette({ seed: color, combo: palette?.combo ?? 'clean' })
+  const inPresets = color !== null && (COLORS as readonly string[]).includes(color)
   return (
     <ChoiceGroup id={id} label={text.label} hint={text.hint}>
       <div role="radiogroup" aria-labelledby={id} onKeyDown={radioArrows} className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           role="radio"
-          aria-checked={!palette}
-          tabIndex={palette ? -1 : 0}
-          onClick={() => onPalette(null)}
-          className={cn('flex h-(--control-xs) items-center rounded-md border bg-raised px-3 text-xs pointer-coarse:min-h-11', FOCUS_RING, choiceBorder(!palette))}
+          aria-checked={!color}
+          tabIndex={!inPresets ? 0 : -1}
+          onClick={() => onColor(null)}
+          className={cn('flex h-(--control-xs) items-center rounded-md border bg-raised px-3 text-xs pointer-coarse:min-h-11', FOCUS_RING, choiceBorder(!color))}
         >
           {text.theme}
         </button>
@@ -245,49 +244,18 @@ export function BaseColorChoice({ palette, seed, onPalette, text }: { palette: P
             key={c}
             type="button"
             role="radio"
-            aria-checked={palette?.seed === c}
+            aria-checked={color === c}
             aria-label={colorNames[c] ?? COLOR_NAMES[c]}
             title={colorNames[c] ?? COLOR_NAMES[c]}
-            tabIndex={palette?.seed === c ? 0 : -1}
-            onClick={() => pick(c)}
+            tabIndex={color === c ? 0 : -1}
+            onClick={() => onColor(c)}
             style={{ background: c }}
             // A swatch among other kinds of choice: the selection ring of every swatch, and the focus outside it.
-            className={cn('size-(--control-xs) rounded-full border pointer-coarse:size-11', FOCUS_RING_SWATCH, palette?.seed === c ? cn('border-ink', SWATCH_CHOSEN) : 'border-line')}
+            className={cn('size-(--control-xs) rounded-full border pointer-coarse:size-11', FOCUS_RING_SWATCH, color === c ? cn('border-ink', SWATCH_CHOSEN) : 'border-line')}
           />
         ))}
       </div>
-      <ColorField label={text.picker} value={palette?.seed ?? seed} onChange={pick} />
-    </ChoiceGroup>
-  )
-}
-
-export interface PaletteComboText {
-  readonly label: string
-  readonly hint: string
-  readonly combos: Readonly<Record<PaletteCombo, ChoiceText>>
-}
-
-/** How the palette shares the page: each card shows the palette that combination makes from the base colour. */
-export function PaletteComboChoice({ theme, scheme, tone, palette, seed, onPalette, text }: { theme: ThemeDef; scheme: ThemeScheme; tone: ThemeTone | null; palette: PalettePick | null; seed: string; onPalette: (palette: PalettePick) => void; text: PaletteComboText }) {
-  const id = useId()
-  return (
-    <ChoiceGroup id={id} label={text.label} hint={text.hint}>
-      <ChoiceCards labelledBy={id}>
-        {PALETTE_COMBOS.map((k) => (
-          <ChoiceCard
-            key={k}
-            choice={palette?.combo === k}
-            name={text.combos[k].name}
-            note={text.combos[k].note}
-            onChoose={() => onPalette({ seed: palette?.seed ?? seed, combo: k })}
-            preview={
-              <ChoicePreview kind={`combo-${k}`}>
-                <PaletteStrip pick={{ theme, scheme, tone, palette: { seed: palette?.seed ?? seed, combo: k } }} />
-              </ChoicePreview>
-            }
-          />
-        ))}
-      </ChoiceCards>
+      <ColorField label={text.picker} value={color ?? seed} onChange={onColor} />
     </ChoiceGroup>
   )
 }
@@ -303,12 +271,12 @@ export interface TonePresetText {
   readonly noEffect?: string | undefined
 }
 
-/** The tone, among three: each card shows that tone on the colours in use (the palette, or the theme). */
-export function TonePresetChoice({ theme, scheme, palette, tone, onTone, text }: { theme: ThemeDef; scheme: ThemeScheme; palette: PalettePick | null; tone: ThemeTone | null; onTone: (tone: ThemeTone | null) => void; text: TonePresetText }) {
+/** The tone, among three: each card shows that tone on the colours in use. */
+export function TonePresetChoice({ theme, scheme, tone, onTone, text }: { theme: ThemeDef; scheme: ThemeScheme; tone: ThemeTone | null; onTone: (tone: ThemeTone | null) => void; text: TonePresetText }) {
   const id = useId()
   const chosen = tonePresetOf(tone)
   // A choice that changes nothing is not offered: three identical previews would say the control is broken.
-  if (text.noEffect !== undefined && !toneHasEffect({ theme, scheme, palette })) {
+  if (text.noEffect !== undefined && !toneHasEffect({ theme, scheme })) {
     return <ChoiceGroup id={id} label={text.label} hint={text.noEffect}>{null}</ChoiceGroup>
   }
   return (
@@ -323,7 +291,7 @@ export function TonePresetChoice({ theme, scheme, palette, tone, onTone, text }:
             onChoose={() => onTone(presetTone(k))}
             preview={
               <ChoicePreview kind={`tone-${k}`}>
-                <TonePreview pick={{ theme, scheme, palette, tone: presetTone(k) }} />
+                <TonePreview pick={{ theme, scheme, tone: presetTone(k) }} />
               </ChoicePreview>
             }
           />

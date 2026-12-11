@@ -161,10 +161,10 @@ type RadioOwnProps = {
 const ITEM_CLASSES = {
   radio: cn(
     // 18px, as the checkbox (Park's sm control for both).
-    "peer relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-input bg-raised after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3.5",
+    "peer relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-control-edge bg-raised after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3.5",
     "outline-hidden data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring",
     // Under the pointer the ring sharpens cleanly, as a field's border and a checkbox do.
-    "not-data-disabled:data-[state=unchecked]:hover:border-ink/40 not-data-disabled:data-[state=unchecked]:active:border-ink not-data-disabled:data-[state=unchecked]:active:bg-ink/6 data-[invalid]:border-destructive data-[state=checked]:border-accent-mark not-data-disabled:data-[state=checked]:hover:border-accent-mark-hover not-data-disabled:data-[state=checked]:active:border-accent-mark-active"
+    "not-data-disabled:data-[state=unchecked]:hover:border-ink-mute not-data-disabled:data-[state=unchecked]:active:border-ink not-data-disabled:data-[state=unchecked]:active:bg-ink/6 data-[invalid]:border-destructive data-[state=checked]:border-accent-mark not-data-disabled:data-[state=checked]:hover:border-accent-mark-hover not-data-disabled:data-[state=checked]:active:border-accent-mark-active"
   ),
   // 24 px, 44 with touch; `ink` selection ring on `paper` (2 px, detached by 2 px) and the focus ring (accent text, R8)
   // at 6 px: the 2px offset of R8 is taken by the selection ring, so focus sits outside it (approved exception).
@@ -227,7 +227,8 @@ function RadioGroupItem({
       value={value}
       disabled={disabled}
       title={title}
-      className={cn("relative inline-flex items-center", hasLabel && "gap-2", disabled && "cursor-not-allowed")}
+      // With a finger the row is 44px tall, as a checkbox with its words: what a finger presses never reaches the next row.
+      className={cn("relative inline-flex items-center", hasLabel && "gap-2 pointer-coarse:min-h-11", disabled && "cursor-not-allowed")}
     >
       <RadioGroupPrimitive.ItemContext>
         {(item) => (

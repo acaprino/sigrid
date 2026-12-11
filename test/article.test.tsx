@@ -1,16 +1,18 @@
 // The parts of a page of reading: a note and its mark lead to each other, and a narrow frame keeps one column.
 import { render, screen, within } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { ArticleHeader, FootnoteRef, Footnotes, OnThisPage, PageTurn, Prose } from '../src/components'
+import { ArticleHeader, FootnoteRef, Footnotes, OnThisPage, PageTurn, Prose, TextColumns } from '../src/components'
 import { ReadingLayout } from '../src/layout'
 
 test('a footnote and its mark are anchors to each other, named by their number', () => {
   render(
     <>
       <Prose size="lg"><p>Body<FootnoteRef id="measure" number={1} /></p></Prose>
+      <TextColumns><p>Consulted once.</p></TextColumns>
       <Footnotes items={[{ id: 'measure', text: 'Sixty-five characters at most.' }]} />
     </>,
   )
+  expect(screen.getAllByText('Consulted once.')).toHaveLength(1)
   const mark = screen.getByRole('link', { name: 'Note 1' })
   const notes = screen.getByRole('region', { name: 'Notes' })
   const back = within(notes).getByRole('link', { name: 'Back to the text, note 1' })

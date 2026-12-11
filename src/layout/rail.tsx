@@ -7,6 +7,7 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { useMotion } from "../internal/motion"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { HoverFollow } from "../primitives/hover-follow"
 import { NavContext, ToneContext } from "./nav-list"
 import { SidebarEdgeContext } from "./sidebar-row"
@@ -20,13 +21,15 @@ export type RailProps = {
   footer?: React.ReactNode
   /** The tint of the chosen row slides to the row chosen next and one hover background glides between rows (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   className?: string | undefined
   /** Navigation rows (`NavItem`), each with an icon (R6) and a text label used for its tooltip and accessible name. */
   children?: React.ReactNode
 }
 
 /** A standalone icon rail on the sidebar surface: compact navigation that stays a rail at every width. */
-function Rail({ "aria-label": label, header, footer, animated, className, children }: RailProps) {
+function Rail({ "aria-label": label, header, footer, animated, tint, className, children }: RailProps) {
   const [list, setList] = React.useState<HTMLUListElement | null>(null)
   const motion = useMotion(animated)
   const followed = motion !== null
@@ -39,6 +42,7 @@ function Rail({ "aria-label": label, header, footer, animated, className, childr
   return (
     <aside
       data-slot="rail"
+      {...tintAttrs(tint, { region: "sidebar" })}
       // design-check-ignore-next-line dimension-value: the rail is one row wide plus its own 8px of padding on each side
       className={cn("flex h-full w-[calc(var(--row-height)_+_1rem)] shrink-0 flex-col items-center gap-2 bg-sidebar-paper p-2 text-sm text-sidebar-ink", className)}
     >

@@ -14,6 +14,8 @@ import {
   ToggleGroup, ToggleGroupItem, Tooltip,
 } from '../../src/primitives'
 import { DescriptionList, Empty, FormField, ItemList, ItemRow, SearchField } from '../../src/components'
+import { StatusBar, StatusCell } from '../../src/layout'
+import { CommandsProvider, KeyHints, PALETTE_COMMAND, useCommand } from '../../src/assemblies'
 import { Cell, Code, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
 import { Forced, PIXEL, SAMPLE_PICTURE, SELECT_GROUPS, SELECT_OPTIONS, STATES, TONE_SAMPLES, stateProps, type State } from './shared'
@@ -168,7 +170,7 @@ export function Badges() {
         {variants.map((variant) => (
           <Cell key={variant} label={variant}>
             <Badge asChild variant={variant}>
-              <a href="#badge" data-force="hover">
+              <a href="#badge" data-force="hover" className="touch-area">
                 Label
               </a>
             </Badge>
@@ -500,6 +502,14 @@ export function ProgressSection() {
             <ProgressSegments aria-label="Level, done" value={10} showValue />
           </Cell>
         </div>
+      </Row>
+      <Row label="motion study">
+        <Button asChild variant="outline" size="sm">
+          <a href="progress-study.html">
+            Open progress motion study
+            <Icon name="external" />
+          </a>
+        </Button>
       </Row>
     </Section>
   )
@@ -1005,10 +1015,38 @@ export function Popovers({ animated }: { animated: boolean }) {
   )
 }
 
+function KeyHintsSample() {
+  const [canArchive, setCanArchive] = React.useState(true)
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-3">
+      <Switch checked={canArchive} onCheckedChange={setCanArchive}>
+        Selection active (shows Archive hint)
+      </Switch>
+      <CommandsProvider palette={false} keysIn="[data-sample='key-hints']">
+        <KeyHintsCommands canArchive={canArchive} />
+        <div data-sample="key-hints" className="overflow-hidden rounded-lg border border-line bg-paper">
+          <StatusBar>
+            <StatusCell>3 items</StatusCell>
+            <StatusCell end>
+              <KeyHints ids={['sample.new', 'sample.archive', PALETTE_COMMAND, { keys: 'F6', label: 'Next region' }]} />
+            </StatusCell>
+          </StatusBar>
+        </div>
+      </CommandsProvider>
+    </div>
+  )
+}
+
+function KeyHintsCommands({ canArchive }: { canArchive: boolean }) {
+  useCommand({ id: 'sample.new', label: 'New', keys: 'N', run: () => {} })
+  useCommand({ id: 'sample.archive', label: 'Archive', keys: 'E', when: canArchive, run: () => {} })
+  return null
+}
+
 export function Keys() {
   const phone = usePhone()
   return (
-    <Section id="kbd" title="Kbd and Shortcut" note="Read a keyboard shortcut alongside its action." example={
+    <Section id="kbd" title="Kbd, Shortcut and KeyHints" note="Read a keyboard shortcut alongside its action, or surface active commands in a window footer with KeyHints." example={
         <>
           <div className="flex items-center justify-between gap-3">
             <Text variant="strong">Command palette</Text>
@@ -1037,8 +1075,11 @@ export function Keys() {
         </Row>
         <Row label="in a line">
           <p className="text-sm text-ink-soft">
-            Press <Kbd>N</Kbd> to add an item, <Kbd>Z</Kbd> to undo.
+            Press <Kbd inText>N</Kbd> to add an item, <Kbd inText>Z</Kbd> to undo.
           </p>
+        </Row>
+        <Row label="KeyHints (live footer shortcuts)">
+          <KeyHintsSample />
         </Row>
       </>}
     </Section>

@@ -13,7 +13,7 @@ import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { useWords } from "../words"
 import { Button, QUIET_ICON } from "./button"
-import { BACKDROP, TOASTS_ATTR, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen } from "../internal/overlay"
+import { BACKDROP, TOASTS_ATTR, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, useProxyTabFocus } from "../internal/overlay"
 import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
 import { usePortalContainer } from "../internal/portal-container"
 import { useMotionAllowed } from "../internal/motion"
@@ -234,6 +234,60 @@ function focusFirst(el: HTMLDivElement | null) {
 }
 
 /**
+ * The keyboard of a non-modal window (`Dialog modal={false}`), the toolkit's one contract for a non-modal overlay in a
+ * portal (`proxyTabFocus`, as the date field's card and `Popover`): Tab reads the window as if it stood right after
+ * what opened it (its `DialogTrigger`, or the element that had the focus when it opened), so Tab from its last stop
+ * goes on to the page after that element and Shift+Tab from its first goes back to it; the window stays open beside the
+ * page while the focus is there (a click outside does not close it either), and Esc still closes it, wherever the focus
+ * is. Ark gives the focus back only from a modal window: here, when it closes while the focus is in it (Esc, its close
+ * button, a `DialogClose`), the focus goes back to `finalFocus` (a ref) or to what opened it; a `finalFocus` function
+ * decides by itself (the root calls it) and `false` leaves the focus alone. A focus the person took elsewhere stays there.
+ */
+function useNonModalFocus(
+  active: boolean,
+  panel: React.RefObject<HTMLDivElement | null>,
+  triggerId: string | undefined,
+  finalFocus: FocusConfig["finalFocus"],
+) {
+  const opener = React.useRef<HTMLElement | null>(null)
+  const inside = React.useRef(false)
+  const wasActive = React.useRef(false)
+  const doc = panel.current?.ownerDocument ?? (typeof document === "undefined" ? null : document)
+  // In render, before Ark moves the focus into the window: the element that had it is what opened it.
+  if (active && !wasActive.current) {
+    const focused = doc?.activeElement
+    opener.current = focused instanceof HTMLElement && focused !== focused.ownerDocument.body ? focused : null
+  }
+  const trigger = React.useCallback((): HTMLElement | null => {
+    const own = triggerId ? (panel.current?.ownerDocument ?? doc)?.getElementById(triggerId) : null
+    return own ?? (opener.current?.isConnected ? opener.current : null)
+  }, [triggerId, panel, doc])
+  useProxyTabFocus(active, () => panel.current, trigger)
+  // Where the focus is: a focus that went from the window to the page leaves it there when the window closes.
+  React.useEffect(() => {
+    if (!active || !doc) return
+    // The window may already hold the focus it was given on opening (`focusFirst`, at its mount).
+    inside.current = panel.current?.contains(doc.activeElement) === true
+    const onFocusIn = (event: FocusEvent) => {
+      inside.current = event.target instanceof Node && panel.current?.contains(event.target) === true
+    }
+    doc.addEventListener("focusin", onFocusIn, true)
+    return () => doc.removeEventListener("focusin", onFocusIn, true)
+  }, [active, doc, panel])
+  React.useLayoutEffect(() => {
+    const was = wasActive.current
+    wasActive.current = active
+    if (!was || active || !inside.current) return
+    inside.current = false
+    if (typeof finalFocus === "function" || finalFocus === false) return
+    const focused = doc?.activeElement
+    if (focused && focused !== focused.ownerDocument.body && !panel.current?.contains(focused)) return
+    const target = finalFocus?.current ?? trigger()
+    target?.focus({ preventScroll: true })
+  }, [active, doc, finalFocus, panel, trigger])
+}
+
+/**
  * The widest a centred dialog grows, from the `sm` width of the window up (under it, the window less a margin):
  * `md` 512px, a name or a confirmation (the default); `lg` 672px, a form of several fields; `xl` 896px, a list or a
  * table to choose from. Steps of the scale, named with the toolkit's words for a size.
@@ -268,13 +322,14 @@ function DialogContent({
   initialFocus?: FocusConfig["initialFocus"]
   finalFocus?: FocusConfig["finalFocus"]
 }) {
-  const { setFocus } = React.useContext(DialogOptions)
+  const { setFocus, modal } = React.useContext(DialogOptions)
   React.useLayoutEffect(() => {
     setFocus({ initialFocus, finalFocus })
   }, [setFocus, initialFocus, finalFocus])
 
   const words = useWords()
-  const { open } = useDialogContext()
+  const dialog = useDialogContext()
+  const { open } = dialog
   const motion = useMotionAllowed(animated)
   const isPalette = "data-slot" in props && props["data-slot"] === "command-palette"
   const surfaceMotion = isPalette ? "palette" : "dialog"
@@ -297,6 +352,7 @@ function DialogContent({
   }, [open, first])
   const popupRef = useMergedRef(panel, first, ref)
   const { offset, start } = useMovable(panel, open, movable)
+  useNonModalFocus(!modal && open, panel, dialog.getTriggerProps().id, finalFocus)
   return (
     <PresentOverlayPortal>
       <DialogOverlay data-surface-motion={motion ? surfaceMotion : undefined} />

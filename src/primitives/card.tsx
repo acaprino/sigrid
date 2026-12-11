@@ -19,6 +19,7 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { trackSurface } from "../internal/surfaces"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import type { LayoutAttributes, Space } from "./layout"
 import { CardMediaContext } from "./picture"
 
@@ -31,12 +32,19 @@ const PRESS = "text-start outline-hidden before:absolute before:inset-0 before:r
 // The head of a card is small and tight, so a card holds much and a screen holds two or three of them: the title 16px,
 // told from the lines under it by its weight (the theme's heading weight, and never less than semibold), the
 // description 12px on two lines at most. With a finger the card's text keeps these sizes (theme.css, `data-head`).
-const TITLE = "min-w-0 flex-1 text-base leading-5 font-heading [font-weight:max(var(--font-heading-weight,500),600)] text-ink"
+// Those sizes, and the room inside a card when the caller names none, follow the active theme's room dial (`--card-*`
+// in theme.css): 16px inside and a 16px title by default, more room and an 18px title in an airy theme.
+const TITLE = "min-w-0 flex-1 text-(length:--card-title-size) leading-(--card-title-leading) font-heading [font-weight:max(var(--font-heading-weight,500),600)] text-ink"
 
 export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
-  /** The space inside its edges (default `lg`, 16px). */
+  /**
+   * Surface form: `raised` (the default raised card above the page) or `section` (a flat transparent section separated
+   * by a top hairline with no shadow or corner radius, for reading/log screens under `kinetic`).
+   */
+  variant?: "raised" | "section" | undefined
+  /** The space inside its edges. Absent: the theme's room dial (`--card-pad`; 16px by default). */
   pad?: Space | undefined
-  /** The space between its parts (default `md`, 12px). */
+  /** The space between its parts. Absent: the theme's room dial (`--card-gap`; 12px by default). */
   gap?: Space | undefined
   /** The element it is: a `div` (the default), a section (name it with `aria-label`), an article, a list item. */
   as?: "div" | "section" | "article" | "li" | undefined
@@ -56,18 +64,21 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   href?: string | undefined
   /** The whole card is pressed. It needs a `title`, which is the button; with `href`, the link's own click. */
   onClick?: React.MouseEventHandler<HTMLElement> | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   children?: React.ReactNode
 }
 
-/** A group of content on a raised surface of its own, with the smallest layered shadow and no border. */
-function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", title, level = 3, description, end, href, onClick, children, ...props }: CardProps) {
+/** A group of content on a raised surface of its own (`raised`), or a flat hairline-separated section (`section`). */
+function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "top", title, level = 3, description, end, href, onClick, tint, children, ...props }: CardProps) {
   const Tag = as
   const ref = React.useRef<HTMLElement>(null)
+  const raised = variant !== "section"
   React.useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (!el || !raised) return
     return trackSurface(el)
-  }, [])
+  }, [raised])
   const { className: _class, style: _style, ...rest } = props as LayoutAttributes & { className?: unknown; style?: unknown }
   const Title = `h${level}` as "h2" | "h3" | "h4"
   const pressed = title != null && (href !== undefined || onClick !== undefined)
@@ -88,13 +99,17 @@ function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", ti
           ) : null}
           {end != null ? <div data-slot="card-end" className="ms-auto flex shrink-0 items-center gap-2 text-xs text-ink-mute">{end}</div> : null}
         </div>
-        {description != null ? <p data-slot="card-description" className="m-0 line-clamp-2 text-2xs leading-4 text-ink-mute">{description}</p> : null}
+        {description != null ? <p data-slot="card-description" className="m-0 line-clamp-2 text-(length:--card-description-size) leading-(--card-description-leading) text-ink-mute">{description}</p> : null}
       </div>
     ) : null
-  const surface = cn("min-w-0 rounded-lg bg-raised shadow-xs", pressed && "relative")
+  const surface = raised
+    ? cn("min-w-0 rounded-lg bg-raised shadow-xs", pressed && "relative")
+    : cn("min-w-0 rounded-none border-t border-line bg-transparent shadow-none", pressed && "relative")
+  const paddingClass = pad ? PAD[pad] : raised ? "p-(--card-pad)" : "px-0.5 pt-4 pb-0"
+  const tintProps = tintAttrs(tint, { region: raised ? "card" : undefined })
   if (media == null) {
     return (
-      <Tag ref={ref as React.Ref<never>} {...rest} data-slot="card" data-variant="raised" data-pad={pad} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", PAD[pad], GAP[gap])}>
+      <Tag ref={ref as React.Ref<never>} {...rest} {...tintProps} data-slot="card" data-variant={variant} data-pad={pad ?? "auto"} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", paddingClass, gap ? GAP[gap] : "gap-(--card-gap)")}>
         {head}
         {children}
       </Tag>
@@ -104,9 +119,10 @@ function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", ti
     <Tag
       ref={ref as React.Ref<never>}
       {...rest}
+      {...tintProps}
       data-slot="card"
-      data-variant="raised"
-      data-pad={pad}
+      data-variant={variant}
+      data-pad={pad ?? "auto"}
       data-media={mediaSide}
       data-head={head ? "" : undefined}
       data-pressed={pressed ? "" : undefined}
@@ -115,7 +131,7 @@ function Card({ pad = "lg", gap = "md", as = "div", media, mediaSide = "top", ti
       <div data-slot="card-media" className={cn("shrink-0", mediaSide === "start" && "relative w-1/3 max-w-40 self-stretch")}>
         <CardMediaContext.Provider value={mediaSide}>{media}</CardMediaContext.Provider>
       </div>
-      <div data-slot="card-body" className={cn("flex min-w-0 flex-1 flex-col", PAD[pad], GAP[gap])}>
+      <div data-slot="card-body" className={cn("flex min-w-0 flex-1 flex-col", paddingClass, gap ? GAP[gap] : "gap-(--card-gap)")}>
         {head}
         {children}
       </div>

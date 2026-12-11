@@ -34,6 +34,24 @@ test('with a reason a line is excepted, above it or on it; without one it is not
   // Both: the exception without its reason, and the class it did not except.
   expect(run.stdout).toMatch(/exception-reason/)
   expect(run.stdout).toMatch(/B\.tsx:2:\d+ error own-class/)
+
+  // `avoid-gradient`: decorative gradients fail everywhere; `--data-gradient` passes only inside data parts or data-slot CSS rules.
+  write('sigrid-check.config.json', JSON.stringify({ rules: { 'own-class': 'off' } }))
+  write('src/B.tsx', 'export const B = () => null\n')
+  write('src/C.tsx', 'export const C = () => null\n')
+  write('src/Progress.tsx', 'export const P = () => <div style={{ background: "var(--data-gradient)" }} />\n')
+  write('src/data.css', '[data-slot="progress-range"] {\n  background: var(--data-gradient);\n}\n')
+  expect(check().status).toBe(0)
+  write('src/Card.tsx', 'export const Bad = () => <div style={{ background: "var(--data-gradient)" }} />\n')
+  write('src/Hero.tsx', 'export const H = () => <div className="bg-gradient-to-r" />\n')
+  write('src/bad.css', '.card {\n  background: var(--data-gradient);\n}\n')
+  const gradRun = check()
+  expect(gradRun.status).toBe(1)
+  expect(gradRun.stdout).toMatch(/Card\.tsx:1:\d+ error avoid-gradient "--data-gradient"/)
+  expect(gradRun.stdout).toMatch(/Hero\.tsx:1:\d+ error avoid-gradient/)
+  expect(gradRun.stdout).toMatch(/bad\.css:2:\d+ error avoid-gradient "--data-gradient"/)
+  expect(gradRun.stdout).not.toMatch(/Progress\.tsx/)
+  expect(gradRun.stdout).not.toMatch(/data\.css/)
 })
 
 describe('command-with-onclick', () => {

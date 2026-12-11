@@ -103,7 +103,11 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
         if (gesture.current === null) el.style.transition = ''
       }, moveMs('swipe-page') + 80)
   }
-  const neighbour = (dx: number): Id | undefined => ids[index + (dx < 0 ? 1 : -1)]
+  const neighbour = (dx: number): Id | undefined => {
+    const rtl = page.current ? getComputedStyle(page.current).direction === 'rtl' : false
+    const step = (rtl ? dx > 0 : dx < 0) ? 1 : -1
+    return ids[index + step]
+  }
 
   return {
     page,

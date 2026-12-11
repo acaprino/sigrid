@@ -16,8 +16,13 @@ type CountState = { value: CountProps['value']; roll: Roll | null }
 export type CountProps = {
   /** The number, or a text already formatted («99+»). */
   value: number | string | null | undefined
-  /** What the number counts, for screen readers («unread»): read after the number. Without it the number is read alone. */
-  label?: string | undefined
+  /**
+   * What the number counts, for screen readers, read after the number: a word that holds for every number («unread»),
+   * or a function of the value that gives the right form for it, so one is never «1 items»
+   * (`(n) => (n === 1 ? 'item' : 'items')`, or `Intl.PluralRules` for a language with more forms). Without it the
+   * number is read alone.
+   */
+  label?: string | ((value: number | string) => string) | undefined
   /** Keep the room of a number when there is nothing to show, so a column of counts stays aligned. */
   reserve?: boolean | undefined
   /**
@@ -68,6 +73,7 @@ function Count({ value, label, reserve, rolling = true, cue, animated, className
     return () => clearTimeout(timer)
   }, [roll])
   if (empty && !reserve) return null
+  const spoken = empty ? undefined : typeof label === "function" ? label(value) : label
   return (
     <span
       data-slot="count"
@@ -87,7 +93,7 @@ function Count({ value, label, reserve, rolling = true, cue, animated, className
       ) : (
         value
       )}
-      {label && !empty ? <span className="sr-only"> {label}</span> : null}
+      {spoken ? <span className="sr-only"> {spoken}</span> : null}
     </span>
   )
 }

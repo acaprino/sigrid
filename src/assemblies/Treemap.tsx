@@ -15,6 +15,8 @@
 // together in a quiet frame with the group's name, the frames themselves sized by what they hold; a part's `kind`
 // (its language, its type) gives one tint to every part of that kind, and the legend then lists the kinds with their
 // weight. `FileMap` is that map for the files of a repository, from their paths.
+// The shares are of the parts drawn, or of a larger whole the app names (`total`: a drive's size, beside the folders
+// listed on it), so that the map and a list beside it say the same share; the tiles still fill the map.
 // With motion on a tile's colour eases under the pointer, and when the parts change (a scan that goes on, a filter)
 // the tiles and the frames move to their new places and sizes in the time of a progress; a change of the box's width
 // moves nothing, and nothing moves at the first paint.
@@ -63,6 +65,12 @@ export type TreemapProps = {
   showLegend?: boolean | undefined
   /** The height of the map, in pixels. 240 by default. */
   height?: number | undefined
+  /**
+   * The whole the shares are of, where it is larger than the parts (a drive's size, beside the folders listed on it): the
+   * share of each part, in its tile, in the line under the map and in the legend, is of it. The tiles still fill the map.
+   * Absent, or not larger than the parts: the sum of the parts.
+   */
+  total?: number | undefined
   className?: string | undefined
 }
 
@@ -132,7 +140,7 @@ const FRAME_PAD = 3
 type Part = { id: string; label: string; detail: string; value: number; key: string | null; group: string; other: boolean }
 
 /** A whole and the weight of its parts, as a map of tiles in Sigrid's tints, with a legend of every part or kind. */
-export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems = 12, selected, onSelect, tone, showLegend = true, height = 240, className }: TreemapProps) {
+export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems = 12, selected, onSelect, tone, showLegend = true, height = 240, total: whole, className }: TreemapProps) {
   const words = useWords().chart
   const figureRef = React.useRef<HTMLElement>(null)
   const { scheme, tone: activeTone } = useChartLook(figureRef, false)
@@ -205,8 +213,10 @@ export function Treemap({ 'aria-label': ariaLabel, items, formatValue, maxItems 
   const framed = groups.length > 1 || (groups[0]?.name ?? '') !== ''
   const frames = layoutTreemap(groups.map((group) => group.value), width, height)
   const shown = (value: number) => (formatValue ? formatValue(value) : String(value))
+  // The shares are of the whole the app named, when it is larger than the parts; never above 100%.
+  const of = whole !== undefined && Number.isFinite(whole) && whole > total ? whole : total
   const percent = (value: number) => {
-    const share = (value / total) * 100
+    const share = (value / of) * 100
     return share < 1 ? '<1' : share < 10 ? String(Math.round(share * 10) / 10) : String(Math.round(share))
   }
   const read = (part: Part) => words.share(part.detail, shown(part.value), percent(part.value))

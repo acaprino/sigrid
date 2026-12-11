@@ -137,6 +137,8 @@ type Commands = {
   run: (id: string, source?: InteractionSource, origin?: DOMRect) => boolean
   runWithResult: (id: string, source?: InteractionSource, origin?: DOMRect) => CommandRunResult
   activeSource: () => InteractionSource
+  /** How deep this registry is nested in other `CommandsProvider`s (1 for the outermost). */
+  depth: number
 }
 const CommandsContext = React.createContext<Commands | null>(null)
 
@@ -269,6 +271,8 @@ function CommandsProvider(props: CommandsProviderProps) {
 function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsProviderProps) {
   const words = useWords()
   const bridge = useInteractionBridge()
+  // A registry inside another answers first for its own commands on the shared bridge.
+  const depth = (React.useContext(CommandsContext)?.depth ?? 0) + 1
   const [registry] = React.useState(createRegistry)
   const [open, setOpen] = React.useState(false)
   // The system is read after the first paint, so the page drawn on a server and in the browser is the same.
@@ -400,9 +404,10 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
       run: (id, source, origin) => runById(id, source, origin),
       subscribe: registry.subscribe,
       version: registry.version,
+      depth,
     }
     return bridge.attachCommands(adapter)
-  }, [bridge, registry, runById])
+  }, [bridge, registry, runById, depth])
 
   React.useEffect(() => {
     const listen = (event: KeyboardEvent) => {
@@ -421,8 +426,8 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
     return () => window.removeEventListener("keydown", listen)
   }, [registry, ownKeysIn, keysIn, mac, executeEntry])
   const value = React.useMemo(
-    () => ({ registry, open, setOpen, mac, run: runById, runWithResult, activeSource }),
-    [registry, open, mac, runById, runWithResult, activeSource],
+    () => ({ registry, open, setOpen, mac, run: runById, runWithResult, activeSource, depth }),
+    [registry, open, mac, runById, runWithResult, activeSource, depth],
   )
   return <CommandsContext.Provider value={value}>{children}</CommandsContext.Provider>
 }

@@ -1,30 +1,17 @@
-// A theme from two colours, and the accents that go with a base colour (owner, 2026-11-22: «due colori: la base, che
-// di suo è il bianco ma si può cambiare, portata sulle tonalità chiarissime, e un accento scelto con i principi della
-// colorimetria, suggerito in automatico»).
-// - The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (an OKLCH
-//   lightness of 0.985 and a chroma of 0.018 at most), so the page is a white with a breath of that colour and the text
-//   keeps its contrast. No base, or a gray one, is the neutral white. In dark the same hue is a very dark tone.
-// - The accent is what the eye is led by (R2). It is not picked from the whole wheel: from the base's hue the classical
-//   harmonies give the hues that go with it, all on one wheel, OKLCH's, where equal turns are equal steps for the eye:
-//   the split complement (150° to either side), the complement (180°), the triad (120°), the neighbours (30°) and the
-//   base's own hue. Each is drawn at the lightness and saturation of a button, inside what a screen can show.
-// - They are ranked. A split complement comes first: it is clearly another colour without the vibration of the exact
-//   opposite. A hue that would read as the red of an error is moved out of its room and ranked lower, and one beside
-//   the green of success or the amber of a warning loses a little: an accent must never be taken for a status. A hue
-//   between yellow and lime loses more: yellow is itself only when it is light, and at the lightness a button needs
-//   under its label it turns to olive.
-// A white or gray base has no hue to start from: the proposals are then eight hues spread round the wheel, the blue
-// first. The theme engine then moves every colour until its contrast thresholds hold, as for any theme.
-import { FIXED, STATUS, fit, fromHex, isAccentColor, toHex, type OwnTheme } from './theme-engine'
+// Accent colour suggestions paired with a page base colour on the OKLCH wheel:
+// - The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (OKLCH
+//   lightness 0.985 and chroma 0.018 at most), so the page stays calm and readable.
+// - Accent candidates come from classical wheel relationships (split complement 150°, complement 180°, triad 120°,
+//   analogous 30°, same hue 0°), ranked away from error red, status hues and olive-yellow mud.
+import { FIXED, STATUS, fit, fromHex, isAccentColor, toHex } from './theme-engine'
 
-/** The principle a proposed accent comes from. `spread`: the base has no hue, the proposals are spread round the wheel. */
-export const HARMONIES = ['split', 'complement', 'triad', 'analogous', 'mono', 'spread'] as const
-export type Harmony = (typeof HARMONIES)[number]
+/** The wheel relationship an accent suggestion comes from (`spread` when the base has no hue). */
+export type AccentSuggestionHarmony = 'split' | 'complement' | 'triad' | 'analogous' | 'mono' | 'spread'
 
 export interface AccentSuggestion {
   /** Stable for a base: `split+150`, `mono`, `spread-264`. */
   readonly id: string
-  readonly harmony: Harmony
+  readonly harmony: AccentSuggestionHarmony
   /** How far round the wheel from the base's hue, in degrees. Zero for `mono` and for `spread`. */
   readonly turn: number
   /** The accent, `#rrggbb`. */
@@ -62,9 +49,9 @@ function awayFromRed(h: number): { h: number; moved: boolean } {
 
 const accentAt = (h: number) => toHex(fit({ L: ACCENT_L, C: ACCENT_C, h }))
 
-/** How much a harmony is worth before the penalties: the order the proposals come in when nothing else speaks. */
-const WORTH: Record<Harmony, number> = { split: 5, complement: 4, triad: 3, analogous: 2, mono: 1, spread: 0 }
-const TURNS: readonly (readonly [Harmony, number])[] = [['split', 150], ['split', -150], ['complement', 180], ['triad', 120], ['triad', -120], ['analogous', 30], ['analogous', -30], ['mono', 0]]
+/** How much a wheel relationship is worth before penalties: the order proposals come in when nothing else speaks. */
+const WORTH: Record<AccentSuggestionHarmony, number> = { split: 5, complement: 4, triad: 3, analogous: 2, mono: 1, spread: 0 }
+const TURNS: readonly (readonly [AccentSuggestionHarmony, number])[] = [['split', 150], ['split', -150], ['complement', 180], ['triad', 120], ['triad', -120], ['analogous', 30], ['analogous', -30], ['mono', 0]]
 /** For a base with no hue: blue first, then round the wheel, the red left out. */
 const SPREAD = [264, 293, 200, 160, 75, 50, 340, 135]
 
@@ -94,7 +81,7 @@ export function accentSuggestions(base: string | null | undefined): AccentSugges
   const hue = baseHue(base)
   const drafts =
     hue === null
-      ? SPREAD.map((h, i) => ({ id: `spread-${h}`, harmony: 'spread' as Harmony, turn: 0, h, moved: false, score: -i }))
+      ? SPREAD.map((h, i) => ({ id: `spread-${h}`, harmony: 'spread' as AccentSuggestionHarmony, turn: 0, h, moved: false, score: -i }))
       : TURNS.map(([harmony, turn]) => {
           const { h, moved } = awayFromRed(turned(hue + turn))
           const nearStatus = STATUS_HUES.some((status) => apart(h, status) < 25)
@@ -107,24 +94,4 @@ export function accentSuggestions(base: string | null | undefined): AccentSugges
   const kept: typeof ranked = []
   for (const draft of ranked) if (!kept.some((other) => apart(other.h, draft.h) < 12)) kept.push(draft)
   return kept.map(({ id, harmony, turn, h, moved }, i) => ({ id, harmony, turn, color: accentAt(h), recommended: i === 0, moved }))
-}
-
-/** What a theme of two colours is made from. */
-export interface DuoPick {
-  /** The base: the colour of the page, brought to a very light tone. Absent, null or a gray: the neutral white. */
-  readonly base?: string | null
-  /** The accent, `#rrggbb`: one of `accentSuggestions(base)`, or a colour of the user's own. */
-  readonly accent: string
-}
-
-/**
- * The two colours as the engine takes them (`applyTheme`'s `own`, on any theme): the page from the base, and the
- * accent. The sidebar, the sheets, the lines and the ink follow from the page; in dark the base's hue is a very dark
- * tone. Every contrast threshold is the engine's to hold.
- */
-export function duoTheme(pick: DuoPick): OwnTheme {
-  // With no hue the page is the engine's neutral one in both schemes: a gray written as a colour would lend the dark
-  // page the hue a gray happens to have.
-  const background = baseHue(pick.base) === null ? 'neutral' : pageTint(pick.base)
-  return { accent: pick.accent.toLowerCase(), background, sidebar: 'light' }
 }

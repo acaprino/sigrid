@@ -53,9 +53,11 @@
 // app to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among
 // them), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first
 // thing that takes it; the content takes it itself when it holds nothing that does.
-// The inspector leaves the rest of the window working, in both forms: a press outside it does not close it (a row, a
-// node of a canvas, the search field are still the person's), opening it does not move the focus, and closing it gives
-// the focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.
+// The inspector leaves the rest of the window working, docked and as a panel: a press outside it does not close it (a
+// row, a node of a canvas, the search field are still the person's), opening it does not move the focus, and closing it
+// gives the focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.
+// As a page that covers the frame (a phone) nothing else is in sight: the frame under it is inert while it is open, and
+// opening it puts the focus on its way back (or its title), which closing gives back to what opened it.
 // Its button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on
 // an open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus
 // elsewhere is not the inspector's: it goes to what has the focus and to the app's commands.
@@ -74,9 +76,10 @@
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
-import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
+import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
@@ -84,7 +87,7 @@ import { useAppHeight, visibleHeight } from "../internal/app-height"
 import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
 import { useWords } from "../words"
 import { FramePortalContainerProvider, useNoticePortalContainer } from "../internal/portal-container"
-import { DirectionProvider } from "../internal/direction"
+import { WritingDirectionProvider } from "../internal/direction"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
 import { Button, QUIET_ICON } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
@@ -174,6 +177,9 @@ export function useAppShell(): AppShellLayout {
 
 /** The content of the frame around: where the inspector sends the focus when what had it is gone. */
 const ContentContext = React.createContext<{ readonly current: HTMLElement | null } | undefined>(undefined)
+
+/** Covers the frame around (the inspector as a page, on a phone): its parts turn inert until the returned function is called. */
+const CoverContext = React.createContext<(() => () => void) | undefined>(undefined)
 
 export type AppShellProps = {
   /** The bar at the top (a `TitleBar`). Not drawn with `top="unified"`: the one top row is the bar. */
@@ -422,6 +428,36 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     doc.addEventListener("keydown", listen, { capture: true })
     return () => doc.removeEventListener("keydown", listen, { capture: true })
   }, [])
+  // While the inspector covers the frame (a page on a phone), what lies under it takes neither the focus nor a press:
+  // every part of the frame is inert, all but the layer the overlays open in. Set and taken back on the elements
+  // themselves, at once, so the focus can go back to the page in the same commit that closes the inspector; parts drawn
+  // anew while it covers are made inert after each render.
+  const covers = React.useRef(0)
+  const covered = React.useRef(new Set<Element>())
+  const applyCover = React.useCallback(() => {
+    const el = root.current
+    if (!el || covers.current === 0) return
+    const below = el.querySelector(':scope > [data-slot="app-shell-below"]')
+    for (const part of [...Array.from(el.children), ...(below ? Array.from(below.children) : [])]) {
+      if (part === below || part.matches('[data-slot="app-shell-overlays"]') || part.hasAttribute("inert")) continue
+      part.setAttribute("inert", "")
+      covered.current.add(part)
+    }
+  }, [])
+  const cover = React.useCallback(() => {
+    covers.current += 1
+    applyCover()
+    let released = false
+    return () => {
+      if (released) return
+      released = true
+      covers.current -= 1
+      if (covers.current > 0) return
+      for (const part of covered.current) part.removeAttribute("inert")
+      covered.current.clear()
+    }
+  }, [applyCover])
+  React.useLayoutEffect(applyCover)
   const [overlays, setOverlays] = React.useState<HTMLDivElement | null>(null)
   const sheet = frame === "sheet"
   // The sheet has its corner and its start edge only where a sidebar lies beside it.
@@ -470,6 +506,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </Button>
     </Tooltip>
   ) : null
+  const sidebarTint = React.isValidElement<{ tint?: ComponentTint }>(sidebar) ? sidebar.props.tint : undefined
   const band = unified ? (
     // The window's title bar (theme.css: its height, the drag, the room for the system's buttons): one bar, not the
     // app's `titleBar` too. No stacking of its own and nothing that clips: the tabs lie 1px over the sheet's top line,
@@ -477,6 +514,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     // and under the overlays' layer.
     <header
       data-slot="title-bar"
+      data-tint-region="titleBar"
       data-unified=""
       data-window-controls={windowControls ? "" : undefined}
       {...dragProps}
@@ -488,7 +526,8 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
             <div
               data-slot="app-shell-top-start"
               {...dragProps}
-              // On a sidebar of its own colours the cell is the top of its column; on the shared one, the ground.
+              {...tintAttrs(sidebarTint, { region: "sidebar" })}
+              // On a sidebar of its own colours or regional tint the cell is the top of its column; on the shared one, the ground.
               className={cn("flex shrink-0 items-center gap-2", TOP_START_OWN, TOP_START_INSET, rail ? TOP_START_RAIL : TOP_START_COLUMN)}
             >
               {toggle}
@@ -563,14 +602,14 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
             </div>
           ) : null}
           {footer ? (
-            <footer ref={footerBox} data-slot="app-shell-footer" className={cn(STRIP, "min-h-(--control-xs) border-t border-line", STRIP_BODY_TEXT)}>
+            <footer ref={footerBox} data-slot="app-shell-footer" data-tint-region="statusBar" className={cn(STRIP, "min-h-(--control-xs) border-t border-line", STRIP_BODY_TEXT)}>
               {footer}
             </footer>
           ) : null}
         </div>
       </div>
       {bottomBar ? (
-        <div ref={bar} data-slot="app-shell-bottom" className="flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
+        <div ref={bar} data-slot="app-shell-bottom" className="relative z-10 flex min-h-12 shrink-0 items-stretch border-t border-line px-2 select-none empty:hidden short:min-h-11 data-screen:pb-(--safe-area-max-inset-bottom)">
           <ShellBottomBarContext.Provider value>{bottomBar}</ShellBottomBarContext.Provider>
         </div>
       ) : null}
@@ -627,11 +666,13 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   }, [scrollMotion])
   return (
     // The page's direction for every Ark-based part the frame holds, those that open over it among them.
-    <DirectionProvider>
+    <WritingDirectionProvider>
     <AppShellContext.Provider value={layout}>
       <ShellResizeContext.Provider value={resizeState}>
       <ShellScrollContext.Provider value={scrollContentToTop}>
+      <ShellContentRefContext.Provider value={content}>
       <ContentContext.Provider value={content}>
+      <CoverContext.Provider value={cover}>
       {/* Outside the row and the sidebar (the content, a frame drawn inside it) nothing is in the one top row. */}
       <UnifiedShellContext.Provider value={NOT_UNIFIED}>
       <div
@@ -653,18 +694,32 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           className,
         )}
       >
-        <a href={`#${id}`} data-slot="app-shell-skip" className={cn("sr-only top-2 start-2 z-50 rounded-md bg-popover px-3 py-2 text-sm font-medium text-ink shadow-lg focus:not-sr-only focus:absolute", FOCUS_RING)}>
+        {/* A link for what it is, but a move of the focus for what it does: an app that keeps its place in the address
+            (after the `#`) would read the link's own address as a place of its own and leave the content. */}
+        <a
+          href={`#${id}`}
+          data-slot="app-shell-skip"
+          onClick={(event) => {
+            const main = content.current
+            if (!main) return
+            event.preventDefault()
+            main.focus()
+          }}
+          className={cn("sr-only top-2 start-2 z-50 rounded-md bg-popover px-3 py-2 text-sm font-medium text-ink shadow-lg focus:not-sr-only focus:absolute", FOCUS_RING)}
+        >
           {words.shell.skip}
         </a>
         {/* The provider is there from the first render, with or without its layer: the frame is never mounted twice. */}
         {desktop ? <FramePortalContainerProvider container={overlays}>{regions}</FramePortalContainerProvider> : regions}
       </div>
       </UnifiedShellContext.Provider>
+      </CoverContext.Provider>
       </ContentContext.Provider>
+      </ShellContentRefContext.Provider>
       </ShellScrollContext.Provider>
       </ShellResizeContext.Provider>
     </AppShellContext.Provider>
-    </DirectionProvider>
+    </WritingDirectionProvider>
   )
 }
 
@@ -703,6 +758,8 @@ export type InspectorProps = {
   storageKey?: string | undefined
   /** The drawer slides in (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
   className?: string | undefined
   children?: React.ReactNode
 }
@@ -713,14 +770,16 @@ export type InspectorProps = {
  * working beside it. Docked it is a column with a line at its inner edge (R4); in a frame under 1000px it is a raised
  * panel over the end of the content, and in one under 620px (a phone) a page that covers the frame, with the way back
  * at the start of its head and the buttons of its `footer` sharing the width. Closed, the content takes its room.
- * A press outside it does not close it, and opening it does not move the focus (a selection opened it, not a request:
- * the person goes in with Tab, F6 or a press). Closed with the focus in it, it gives the focus back to what last had
- * it outside, or to the content when that is gone or hidden; closed with the focus elsewhere, it moves nothing. It
+ * A press outside it does not close it, and docked or as a panel opening it does not move the focus (a selection opened
+ * it, not a request: the person goes in with Tab, F6 or a press); as a page it covers the frame, which is inert while it
+ * is open, and the focus goes to its way back (or its title). Closed with the focus in it, it gives the focus back to
+ * what last had it outside, or to the content when that is gone or hidden; closed with the focus elsewhere, it moves
+ * nothing. It
  * does the same when it is taken out of the page while open. When what had the focus in it is removed, the focus
  * stays in it, on the inspector itself (it takes the focus, with the ring of a region: F6 lands there too when it
  * holds no control).
  */
-function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth = INSPECTOR_DEFAULT_WIDTH, minWidth = INSPECTOR_MIN_WIDTH, maxWidth = INSPECTOR_MAX_WIDTH, onWidthChange, storageKey, animated, className, ...given }: InspectorProps) {
+function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth = INSPECTOR_DEFAULT_WIDTH, minWidth = INSPECTOR_MIN_WIDTH, maxWidth = INSPECTOR_MAX_WIDTH, onWidthChange, storageKey, animated, tint, className, ...given }: InspectorProps) {
   // Docked, it slides in from the edge it stands at and out to it when the app opens or closes it; never on load.
   const reveal = useRevealAfterMount(open)
   const at = React.useContext(InspectorAtContext)
@@ -778,9 +837,15 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   // `from` is dropped when the focus leaves it for nothing (a touch outside any control): a later closing must not
   // bring back a field the person had left, and its keyboard with it.
   const focus = React.useRef<{ at: EventTarget | null; from: HTMLElement | null; inside: boolean }>({ at: null, from: null, inside: false })
+  // The element drawn (the docked column, or the sheet once it is in the page), so the page form can act once it is there.
+  const [drawn, setDrawn] = React.useState<HTMLElement | null>(null)
   const setRoot = React.useCallback((el: HTMLElement | null) => {
     root.current = el
+    setDrawn(el)
   }, [])
+  // The first place of the page form: its way back, or its title where it has none.
+  const entry = React.useRef<HTMLElement | null>(null)
+  const coverFrame = React.useContext(CoverContext)
   const within = React.useCallback(() => {
     const doc = content?.current?.ownerDocument ?? document
     return nowhere(doc) ? focus.current.inside : doc.activeElement === focus.current.at
@@ -827,6 +892,15 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
       doc.removeEventListener("focusout", leave)
     }
   }, [content])
+  // As a page that covers the frame (a phone) it is all the person sees: the focus goes into it (its way back, or its
+  // title), first, so the frame does not lose it to nothing, and then what it covers turns inert, so Tab does not walk
+  // controls nobody sees. Closed, the frame is given back before the focus is (below), to what had it outside.
+  React.useLayoutEffect(() => {
+    if (!page || !open || !coverFrame || !drawn) return
+    const doc = drawn.ownerDocument
+    if (!drawn.contains(doc.activeElement)) (entry.current ?? drawn).focus({ preventScroll: true })
+    return coverFrame()
+  }, [page, open, coverFrame, drawn])
   React.useLayoutEffect(() => {
     if (!open) giveBack()
   }, [open, giveBack])
@@ -846,11 +920,11 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
     // A page: the way back first, where a phone's own pages have it, then the name of what is shown.
     <div data-slot="inspector-header" data-page="" className="flex min-h-(--row-height) shrink-0 items-center gap-1 border-b border-line ps-1 pe-4">
       {onOpenChange ? (
-        <Button variant="ghost" size="icon" data-slot="inspector-close" aria-label={words.common.close} onClick={() => onOpenChange(false)} className={QUIET_ICON}>
+        <Button ref={entry as React.RefObject<HTMLButtonElement | null>} variant="ghost" size="icon" data-slot="inspector-close" aria-label={words.common.close} onClick={() => onOpenChange(false)} className={QUIET_ICON}>
           <Icon name="back" className="rtl:-scale-x-100" />
         </Button>
       ) : null}
-      <h2 className={cn("min-w-0 flex-1 truncate text-base font-heading text-ink", !onOpenChange && "ps-3")}>{title}</h2>
+      <h2 ref={onOpenChange ? undefined : (entry as React.RefObject<HTMLHeadingElement | null>)} tabIndex={onOpenChange ? undefined : -1} className={cn("min-w-0 flex-1 truncate text-base font-heading text-ink outline-none", !onOpenChange && "ps-3")}>{title}</h2>
     </div>
   ) : (
     <div data-slot="inspector-header" className="flex min-h-(--row-height) shrink-0 items-center gap-2 border-b border-line ps-4 pe-2">
@@ -890,6 +964,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
           cover={page}
           showCloseButton={false}
           animated={animated}
+          tint={tint}
           initialFocus={false}
           onCloseAutoFocus={(event) => event.preventDefault()}
           ref={setRoot}
@@ -927,13 +1002,13 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
         event.preventDefault()
         onOpenChange(false)
       }}
-      style={
-        autoWidth
+      {...tintAttrs(tint, {
+        style: autoWidth
           ? ({ "--inspector-min": `${Math.round(sizing.min)}px`, "--inspector-max": `${Math.round(sizing.max)}px` } as React.CSSProperties)
           : customWidth
             ? ({ "--inspector-width": `${Math.round(sizing.current)}px` } as React.CSSProperties)
-            : undefined
-      }
+            : undefined,
+      })}
       // The line is at its inner edge: towards the content.
       className={cn(
         "relative flex shrink-0 flex-col border-line bg-paper",

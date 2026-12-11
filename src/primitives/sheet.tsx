@@ -12,6 +12,7 @@ import { useWords } from "../words"
 import { Button, QUIET_ICON } from "./button"
 import { useMotionAllowed } from "../internal/motion"
 import { useInteraction } from "../internal/interaction"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { BACKDROP, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
 import { useScrollEdges } from "../internal/scroll-edges"
@@ -268,10 +269,13 @@ type SheetContentProps = React.ComponentProps<typeof SheetPrimitive.Content> & {
   onCloseAutoFocus?: ((event: Event) => void) | undefined
   /** Animate opening and closing at the configured edge. Inherits the provider preference and respects reduced motion. */
   animated?: boolean | undefined
+  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  tint?: ComponentTint | undefined
 }
 
 function SheetContent({
   className,
+  style,
   children,
   side = "right",
   width = "sm",
@@ -280,6 +284,7 @@ function SheetContent({
   initialFocus,
   onCloseAutoFocus,
   animated,
+  tint,
   ref,
   ...props
 }: SheetContentProps) {
@@ -383,6 +388,7 @@ function SheetContent({
             className,
           )}
           {...props}
+          {...tintAttrs(tint, { surface: "raised", style })}
           inert={!showing || props.inert}
         >
           {/* A sheet at the foot is pulled down to close: a real Zag Grabber with touch-action:none lets the thumb

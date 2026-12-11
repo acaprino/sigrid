@@ -1,38 +1,33 @@
-// The main Sigrid showcase shell: URL look state, contextual breadcrumb toolbar, sidebar navigation,
-// Look inspector, ErrorBoundary + lazy chapter views, and live demo routing.
+// The main Sigrid showcase shell: invariant neutral gray (light) and anthracite (dark) outer frame with zero Look
+// inspector column; every theme, palette, brand colour, harmony, sound pack, and layout demo runs in an isolated stage.
 import * as React from 'react'
 import {
   DEFAULT_COLOR_HARMONY,
   DEFAULT_FONT,
-  DEFAULT_MOTION_FEEL,
-  DEFAULT_MOTION_SETTINGS,
-  DEFAULT_SHAPE,
+  DREAMDIVER_ICONS,
+  IconProvider,
   InteractionSound,
   applyDensity,
   applyFont,
   applyTheme,
-  colorTheme,
+  applyThemePreset,
   presetTone,
-  themeVariables,
   type ColorHarmony,
-  type DensityId,
   type MotionEase,
   type MotionSettings,
-  type SidebarKind,
+  type PalettePresetId,
   type SigridLanguage,
-  type ThemeRadii,
+  type ThemePresetId,
   type ThemeScheme,
-  type ThemeShape,
   type ThemeTone,
 } from '../src/index'
 import { Button, Column, ICON_NAMES, Icon, Text } from '../src/primitives'
-import { CopyButton, Empty } from '../src/components'
+import { Empty } from '../src/components'
 import {
   APP_SHELL_STEPS,
   AppShell,
   AppShellContext,
   DrawerButton,
-  Inspector,
   TitleBar,
   Toolbar,
   ToolbarBrand,
@@ -42,35 +37,28 @@ import {
 import { CommandPalette, useCommandPalette, useKeptSound, type KeptMotion } from '../src/assemblies'
 import {
   DEFAULT_SHOWCASE_SEED,
-  DEFAULT_SHOWCASE_THEME,
+  DEFAULT_SHOWCASE_SHAPE,
   INITIAL_LOOK,
-  PRESET_META,
-  THEMES,
-  YOURS,
-  buildLookSearch,
+  SHOWCASE_BASE_THEME,
+  buildShowcaseSearch,
   initialParams,
-  isLookCustomized,
   isOpenDemo,
-  isThemeId,
-  lookConfigSnippet,
-  themeById,
-  type Spot,
-  type ThemeId,
 } from './look-state'
 import {
   VIEWS,
+  demoCount,
   findAdhdFlow,
   findDemo,
-  findPrototype,
+  findThemeChapter,
   findTutorialLesson,
+  themeViewOf,
   type DemoId,
   type TutorialLessonId,
   type ViewTarget,
 } from './catalog'
 import { DemoPager, DemoSiblingSelect, ShowcaseCommands, ShowcaseIndex, useShowcaseNav } from './navigation'
-import { Go, LookSearch, Page, Section, SectionTools, See, Code, showcaseHref } from './parts'
+import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } from './parts'
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
-import { LookPanel } from './look-panel'
 import { DemoSound } from './demo-sound'
 import { useLocalSoundSamples } from './local-sound-samples'
 import { SoundSetsSection } from './sound-sets'
@@ -78,7 +66,7 @@ import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
-import { ExamplesView } from './examples'
+import { FlowGallery } from './flow-gallery'
 import { PhoneLayouts } from './phone'
 import { NavPatterns } from './nav-patterns'
 import {
@@ -97,6 +85,7 @@ import {
   ToolbarTabsSample,
 } from './nav-components'
 import { DataTables, Graphs, LongLists, Reorders, RichTexts, Tables } from './data'
+import { RichTextEditors } from './rich-text-editor'
 import { AvatarExample, SaveExample } from './editing-examples'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
@@ -112,7 +101,7 @@ import {
 } from './agent-patterns'
 import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
-import { CodeViews, Terminals } from './terminal-code'
+import { CodeBoxes, CodeViews, Terminals } from './terminal-code'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
 import { ArticleSample } from './reading'
@@ -122,6 +111,7 @@ import { ThemesAndColors } from './colors-generator'
 import {
   HoverRows,
   HueScales,
+  LookSettingsDemo,
   MotionChoices,
   MotionFeelSection,
   MotionOpens,
@@ -160,6 +150,8 @@ import {
   DescriptionRows,
   Dialogs,
   Empties,
+  FileDrops,
+  FilterBars,
   FormFields,
   FrameSurfaces,
   ItemRows,
@@ -189,26 +181,29 @@ import {
   Wizards,
 } from './demos/assemblies'
 import {
-  AmbientShellSample,
   CompositionPanes,
+  CoverLayouts,
   DocumentTabsSample,
   Navigation,
   Shells,
   SidebarControls,
   SidebarSample,
+  ThemeShellSample,
   Toolbars,
 } from './demos/layouts'
+import type { StagedThemeLook } from './theme-page'
 
 const IconNavigator = React.lazy(() => import('./icon-navigator'))
 const TutorialView = React.lazy(() => import('./tutorial'))
 const AdhdFlowsView = React.lazy(() => import('./adhd-flows'))
+const ThemePage = React.lazy(() => import('./theme-page'))
 
 const TUTORIAL_STORAGE_KEY = 'sigrid.showcase.tutorial.v1'
 const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 
 const SOUND_DEMOS = new Set<DemoId>([
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
-  'form-field', 'pickers', 'auth-form', 'contact-form', 'rich-text', 'item-rows', 'description-rows',
+  'form-field', 'pickers', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
   'nav-pages', 'sheet-pile', 'swipe-deck', 'card-carousel', 'command-palette',
 ])
@@ -292,7 +287,6 @@ export function ShowcaseShell({
   motionSettings,
   onMotionSettings: setMotionSettings,
   language,
-  onLanguage,
 }: {
   animated: boolean
   onAnimated: React.Dispatch<React.SetStateAction<boolean>>
@@ -303,37 +297,32 @@ export function ShowcaseShell({
   motionSettings: MotionSettings
   onMotionSettings: React.Dispatch<React.SetStateAction<MotionSettings>>
   language: SigridLanguage
-  onLanguage: (language: SigridLanguage) => void
+  onLanguage?: (language: SigridLanguage) => void
 }) {
-  const palette = useCommandPalette()
-  const [theme, setTheme] = React.useState<ThemeId>(INITIAL_LOOK.theme)
-  const [color, setColor] = React.useState(INITIAL_LOOK.color)
-  const [harmony, setHarmony] = React.useState<ColorHarmony>(INITIAL_LOOK.harmony)
-  const [spot, setSpot] = React.useState<Spot>(INITIAL_LOOK.spot)
-  const [sidebar, setSidebar] = React.useState<SidebarKind | null>(INITIAL_LOOK.sidebar)
-  const [ground, setGround] = React.useState<string | null>(INITIAL_LOOK.ground)
+  const commandPalette = useCommandPalette()
   const [scheme, setScheme] = React.useState<ThemeScheme>(INITIAL_LOOK.scheme)
-  const [density, setDensity] = React.useState<DensityId>(INITIAL_LOOK.density)
-  const [shape, setShape] = React.useState<ThemeShape>(INITIAL_LOOK.shape)
-  const [radii, setRadii] = React.useState<ThemeRadii | null>(INITIAL_LOOK.radii)
-  const [boxedKeys, setBoxedKeys] = React.useState(INITIAL_LOOK.boxedKeys)
-  const [strongControls, setStrongControls] = React.useState(INITIAL_LOOK.strongControls)
-  const [boldTabs, setBoldTabs] = React.useState(INITIAL_LOOK.boldTabs)
-  const [tallStrip, setTallStrip] = React.useState(INITIAL_LOOK.tallStrip)
-  const [systemFont, setSystemFont] = React.useState(INITIAL_LOOK.systemFont)
-  const [glass, setGlass] = React.useState(INITIAL_LOOK.glass)
-  const [tone, setTone] = React.useState<ThemeTone | null>(INITIAL_LOOK.tone)
   const [sound, setSound] = useKeptSound('sigrid.showcase.sound.global')
   const soundSamples = useLocalSoundSamples()
 
+  // Local isolated state for Guided Tour lessons and cross-page Theme stage jumps (never applied to the outer shell).
+  const [tutorialLook, setTutorialLook] = React.useState<{
+    color: string
+    harmony: ColorHarmony
+    tone: ThemeTone | null
+  }>({
+    color: DEFAULT_SHOWCASE_SEED,
+    harmony: DEFAULT_COLOR_HARMONY,
+    tone: presetTone('balanced'),
+  })
+  const [stagedThemeLook, setStagedThemeLook] = React.useState<StagedThemeLook | null>(null)
+
   const [menu, setMenu] = React.useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
-  const [look, setLook] = React.useState(false)
   const [completedLessons, setCompletedLessons] = React.useState<TutorialLessonId[]>(readCompletedLessons)
   const [recentVisits, setRecentVisits] = React.useState<RecentVisit[]>(readRecentVisits)
 
   const { view, id, revision, go: visit } = useShowcaseNav(initialParams)
-  const yours = theme === YOURS
+  const activeThemeChapter = findThemeChapter(view)
 
   const clearRecentVisits = React.useCallback(() => {
     setRecentVisits([])
@@ -357,10 +346,18 @@ export function ShowcaseShell({
     })
   }, [])
 
-  const go = React.useCallback((nextView: ViewTarget, section?: string) => {
+  const go = React.useCallback((nextView: ViewTarget, section?: string, replace = false) => {
     setMenu(false)
-    visit(nextView, section)
+    visit(nextView, section, replace)
   }, [visit])
+
+  const handleTryOnTheme = React.useCallback(
+    (targetTheme: ThemePresetId, pick: { palette?: PalettePresetId; color?: string; harmony?: ColorHarmony; tone?: ThemeTone | null }) => {
+      setStagedThemeLook({ themeId: targetTheme, ...pick, nonce: Date.now() })
+      go(themeViewOf(targetTheme))
+    },
+    [go],
+  )
 
   const changeMotion = React.useCallback(
     (next: Partial<KeptMotion>) => {
@@ -376,69 +373,15 @@ export function ShowcaseShell({
     window.open('builder.html', '_blank', 'noopener,noreferrer')
   }, [])
 
-  const lookSnapshot = {
-    theme, scheme, tone, harmony, sidebar, ground, shape, radii, density,
-    animated, boxedKeys, strongControls, boldTabs, tallStrip, systemFont, glass, color, spot, language,
-  }
-  const canResetLook = isLookCustomized({ ...lookSnapshot, ease, pace, motionSettings })
-
-  const resetLook = React.useCallback(() => {
-    setTheme(DEFAULT_SHOWCASE_THEME)
-    setColor(DEFAULT_SHOWCASE_SEED)
-    setScheme('light')
-    setTone(presetTone('balanced'))
-    setHarmony(DEFAULT_COLOR_HARMONY)
-    setSpot(undefined)
-    setSidebar(null)
-    setGround(null)
-    setDensity('normal')
-    setShape(DEFAULT_SHAPE)
-    setRadii(null)
-    setAnimated(true)
-    setEase(DEFAULT_MOTION_FEEL.ease)
-    setPace(DEFAULT_MOTION_FEEL.pace)
-    setMotionSettings(DEFAULT_MOTION_SETTINGS)
-    setBoxedKeys(false)
-    setStrongControls(false)
-    setBoldTabs(false)
-    setTallStrip(false)
-    setSystemFont(false)
-    setGlass(true)
-    onLanguage('en')
-  }, [setAnimated, setEase, setPace, setMotionSettings, onLanguage])
-
-  const yoursTheme = React.useMemo(
-    () => colorTheme({ id: YOURS, label: 'Your colours', color, harmony, spot, sidebar: sidebar ?? undefined, ground: ground ?? undefined }),
-    [color, harmony, spot, sidebar, ground],
-  )
-
+  // The outer showcase shell stays strictly on the invariant neutral gray (light) and anthracite (dark) baseline.
   React.useLayoutEffect(() => {
-    const asked = {
-      shape,
-      ...(radii ? { radii } : {}),
-      keys: boxedKeys ? 'boxed' : 'plain',
-      controls: strongControls ? 'strong' : 'divider',
-      tabs: boldTabs ? 'bold' : 'plain',
-      statusStrip: tallStrip ? 'tall' : 'slim',
-      material: glass ? 'glass' : 'solid',
-    } as const
-    applyTheme(
-      document.documentElement,
-      yours
-        ? { theme: { ...yoursTheme, ...asked }, scheme, tone, sidebar, ground }
-        : { theme: { ...themeById(theme), ...asked }, scheme, tone, harmony, sidebar, ground },
-    )
-  }, [theme, scheme, tone, yours, yoursTheme, harmony, sidebar, ground, shape, radii, boxedKeys, strongControls, boldTabs, tallStrip, glass])
+    applyThemePreset(document.documentElement, null)
+    applyTheme(document.documentElement, { theme: SHOWCASE_BASE_THEME, scheme })
+    applyFont(document.documentElement, DEFAULT_FONT)
+    applyDensity(document.documentElement, 'normal')
+  }, [scheme])
 
-  React.useLayoutEffect(() => {
-    applyFont(document.documentElement, systemFont ? 'system' : DEFAULT_FONT)
-  }, [systemFont])
-
-  React.useLayoutEffect(() => {
-    applyDensity(document.documentElement, density)
-  }, [density])
-
-  const lookSearch = buildLookSearch(lookSnapshot)
+  const lookSearch = buildShowcaseSearch({ scheme, animated, language })
   const demoOpen = new URLSearchParams(lookSearch).get('open') ?? ''
   React.useLayoutEffect(() => {
     if (lookSearch !== location.search) {
@@ -460,7 +403,6 @@ export function ShowcaseShell({
   const chapter = VIEWS.find((entry) => entry.id === view)!
   const activeLesson = view === 'tutorial' ? findTutorialLesson(id) : undefined
   const activeFlow = view === 'adhd-flows' ? findAdhdFlow(id) : undefined
-  const activePrototype = view === 'prototypes' ? findPrototype(id) : undefined
 
   // Track recent destinations for instant ADHD continuity ("Where you left off") on Overview.
   React.useEffect(() => {
@@ -471,8 +413,8 @@ export function ShowcaseShell({
         ? { view: 'tutorial', id: activeLesson.id, label: activeLesson.shortLabel, icon: activeLesson.icon }
         : activeFlow
           ? { view: 'adhd-flows', id: activeFlow.id, label: activeFlow.shortLabel, icon: activeFlow.icon }
-          : activePrototype
-            ? { view: 'prototypes', id: activePrototype.id, label: activePrototype.name, icon: activePrototype.icon }
+          : activeThemeChapter
+            ? { view: activeThemeChapter.id, id: '', label: `${activeThemeChapter.label} · ${activeThemeChapter.appName}`, icon: activeThemeChapter.icon }
             : { view, id: '', label: chapter.label, icon: chapter.icon }
     setRecentVisits((prev) => {
       if (prev[0]?.view === next.view && prev[0]?.id === next.id) return prev
@@ -484,64 +426,36 @@ export function ShowcaseShell({
       }
       return merged
     })
-  }, [view, demo, activeLesson, activeFlow, activePrototype, chapter.label, chapter.icon])
+  }, [view, demo, activeLesson, activeFlow, activeThemeChapter, chapter.label, chapter.icon])
+
+  const singleDemoChapter = Boolean(demo && demoCount(view) === 1)
   const breadcrumb: readonly string[] | undefined = demo
-    ? [chapter.label, demo.title]
+    ? (singleDemoChapter ? [chapter.label] : [chapter.label, demo.title])
     : activeLesson
       ? ['Guided tour', activeLesson.shortLabel]
       : activeFlow
         ? [chapter.label, activeFlow.shortLabel]
-        : activePrototype
-          ? [chapter.label, activePrototype.name]
+        : activeThemeChapter
+          ? ['Themes', activeThemeChapter.label]
           : undefined
-
-  const activeColor = React.useMemo(
-    () => (yours ? color : (themeVariables({ theme: themeById(theme), scheme })['--color-primary'] ?? color)),
-    [yours, color, theme, scheme],
-  )
-  const activeSeedColor = React.useMemo(
-    () => (yours ? color : theme === DEFAULT_SHOWCASE_THEME ? DEFAULT_SHOWCASE_SEED : (PRESET_META.get(theme)?.seed ?? activeColor)),
-    [yours, color, theme, activeColor],
-  )
-  const configSnippet = React.useMemo(
-    () => lookConfigSnippet({ theme, color: activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass }),
-    [theme, activeSeedColor, harmony, spot, sidebar, ground, tone, shape, density, glass],
-  )
 
   // Only the active demo mounts so heavy assemblies stay off the initial render path.
   const renderDemo = (demoId: DemoId, shareUrl: string): React.ReactNode => {
     switch (demoId) {
       case 'themes-colors': return (
         <ThemesAndColors
-          theme={theme}
-          color={color}
-          activeColor={activeColor}
-          harmony={harmony}
-          spot={spot}
-          sidebar={sidebar}
-          ground={ground}
-          tone={tone}
           scheme={scheme}
-          shape={shape}
-          density={density}
-          glass={glass}
           animated={animated}
           shareUrl={shareUrl}
-          onTheme={setTheme}
-          onColor={setColor}
-          onHarmony={setHarmony}
-          onSpot={setSpot}
-          onSidebar={setSidebar}
-          onGround={setGround}
-          onTone={setTone}
-          onGlass={setGlass}
+          onTryOnTheme={handleTryOnTheme}
         />
       )
-      case 'palettes': return <Strip theme={theme} scheme={scheme} tone={tone} onTone={setTone} />
+      case 'palettes': return <Strip scheme={scheme} />
       case 'tokens': return <Tokens />
       case 'typography': return <Typography />
       case 'hue-scales': return <HueScales scheme={scheme} animated={animated} />
       case 'theme-hooks': return <ThemeHooks scheme={scheme} animated={animated} />
+      case 'look-settings': return <LookSettingsDemo scheme={scheme} />
       case 'layout': return <LayoutParts />
       case 'button': return <Buttons animated={animated} />
       case 'toggle-group': return <Toggles animated={animated} />
@@ -576,6 +490,8 @@ export function ShowcaseShell({
       case 'form-field': return <FormFields />
       case 'pickers': return <Pickers />
       case 'searchable-select': return <SearchableSelectExample animated={animated} />
+      case 'filter-bar': return <FilterBars animated={animated} />
+      case 'file-drop': return <FileDrops />
       case 'hover-card': return <HoverCardExample animated={animated} />
       case 'date': return <Dates animated={animated} />
       case 'fields': return <OtherFields />
@@ -587,7 +503,8 @@ export function ShowcaseShell({
       case 'overflow-list': return <OverflowLists />
       case 'markdown': return <Content />
       case 'hub-grid': return <HubGridSample />
-      case 'ambient-shell': return <AmbientShellSample animated={animated} scheme={scheme} />
+      case 'theme-shell': return <ThemeShellSample animated={animated} scheme={scheme} />
+      case 'cover-layout': return <CoverLayouts animated={animated} />
       case 'nav-list': return <Navigation />
       case 'document-tabs': return <DocumentTabsSample animated={animated} />
       case 'sidebar': return <SidebarSample animated={animated} />
@@ -641,10 +558,12 @@ export function ShowcaseShell({
       case 'kanban': return <Kanban animated={animated} />
       case 'schedule': return <Schedules animated={animated} />
       case 'rich-text': return <RichTexts />
+      case 'rich-text-editor': return <RichTextEditors />
       case 'graph': return <Graphs />
       case 'dock': return <Docks animated={animated} />
       case 'terminal': return <Terminals />
       case 'code': return <CodeViews />
+      case 'code-box': return <CodeBoxes animated={animated} />
       case 'sound-sets': return <SoundSetsSection sound={sound} onSound={setSound} animated={animated} />
       case 'motion-navigation': return <MotionNavigation animated={animated} />
       case 'motion-settings': return <MotionSettingsSection kept={{ enabled: animated, settings: motionSettings, ease, pace }} onChange={changeMotion} />
@@ -666,7 +585,7 @@ export function ShowcaseShell({
     const preview = (demoSound: React.ReactNode) => (
       <SectionTools.Provider value={{
         id: demo.id,
-        chapter: <See back view={view}>{chapter.label}</See>,
+        chapter: singleDemoChapter ? null : <See back view={view}>{chapter.label}</See>,
         switcher: <DemoSiblingSelect demo={demo} animated={animated} onSelect={(nextId) => go(demo.view, nextId)} />,
         href: shareUrl,
         importSnippet: demo.importSnippet,
@@ -702,24 +621,23 @@ export function ShowcaseShell({
               completed={completedLessons}
               onComplete={markLessonDone}
               onSelectLesson={(lesson) => go('tutorial', lesson)}
-              color={activeSeedColor}
-              harmony={harmony}
-              tone={tone}
+              color={tutorialLook.color}
+              harmony={tutorialLook.harmony}
+              tone={tutorialLook.tone}
               scheme={scheme}
-              sidebar={sidebar ?? 'tenue'}
-              shape={shape}
-              density={density}
+              shape={DEFAULT_SHOWCASE_SHAPE}
+              density="normal"
               animated={animated}
               ease={ease}
               pace={pace}
               motionSettings={motionSettings}
               onApplyColorTheme={(next) => {
-                setColor(next.color)
-                setHarmony(next.harmony)
-                setTone(next.tone)
-                setSidebar(next.sidebar)
+                setTutorialLook({
+                  color: next.color,
+                  harmony: next.harmony,
+                  tone: next.tone,
+                })
                 setScheme(next.scheme)
-                setTheme(YOURS)
               }}
               onChangeMotion={changeMotion}
               soundSamples={soundSamples}
@@ -733,14 +651,17 @@ export function ShowcaseShell({
             <AdhdFlowsView
               activeId={id}
               onSelectFlow={(flow) => go('adhd-flows', flow)}
-              color={activeColor}
-              harmony={harmony}
+              color={DEFAULT_SHOWCASE_SEED}
+              harmony={DEFAULT_COLOR_HARMONY}
               scheme={scheme}
               animated={animated}
               soundSamples={soundSamples}
             />
           </React.Suspense>
         )
+        break
+      case 'ux-flows':
+        content = <FlowGallery id={id} />
         break
       case 'philosophy':
         content = (
@@ -770,188 +691,101 @@ export function ShowcaseShell({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<><FrameComposer animated={animated} density={density} /><Shells animated={animated} scheme={scheme} onScheme={setScheme} /></>}
-            phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density={density} /></>}
+            gallery={<><FrameComposer animated={animated} density="normal" /><Shells animated={animated} scheme={scheme} onScheme={setScheme} /></>}
+            phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density="normal" /></>}
             parts={<CatalogGroups view="layouts" />}
           />
         )
         break
-      case 'prototypes':
-        content = (
-          <ExamplesView
-            id={id}
-            animated={animated}
-            density={density}
-            look={{ scheme, shape, radii, harmony, tone, sidebar, ground, sound }}
-            onSound={setSound}
-            onOpenLook={() => setLook(true)}
-          />
-        )
-        break
       default:
-        content = <ChapterIndex view={view} animated={animated} />
+        content = activeThemeChapter ? (
+          <React.Suspense fallback={<Column pad="xl"><Text role="status">Loading theme…</Text></Column>}>
+            <ThemePage
+              key={activeThemeChapter.theme}
+              themeId={activeThemeChapter.theme}
+              scheme={scheme}
+              animated={animated}
+              sound={sound}
+              onScheme={setScheme}
+              stagedLook={stagedThemeLook?.themeId === activeThemeChapter.theme ? stagedThemeLook : null}
+            />
+          </React.Suspense>
+        ) : (
+          <ChapterIndex view={view} animated={animated} />
+        )
     }
   }
 
   return (
-    <Go.Provider value={go}>
-      <LookSearch.Provider value={lookSearch}>
-        <InteractionSound {...sound} samples={soundSamples} />
-        <ShowcaseCommands
-          route={{ view, id }}
-          scheme={scheme}
-          lookOpen={look}
-          animated={animated}
-          canResetLook={canResetLook}
-          onGo={go}
-          onScheme={setScheme}
-          onToggleLook={() => setLook((prev) => !prev)}
-          onToggleAnimated={() => setAnimated((prev) => !prev)}
-          onResetLook={resetLook}
-          onOpenEditor={openEditor}
-        />
-        <AppShell
-          frame="sheet"
-          className="text-ink"
-          contentLabel={demo?.title ?? activeLesson?.title ?? activeFlow?.title ?? chapter.label}
-          steps={{ rail: APP_SHELL_STEPS.sidebar }}
-          titleBar={
-            <TitleBar>
-              <Toolbar aria-label="Showcase tools">
-                <DrawerButton label="Open navigation" onOpen={() => setMenu(true)} />
-                <ToolbarBrand name="Sigrid" page={breadcrumb} />
-                <ToolbarSpacer />
-                <ToolbarButton
-                  variant="quiet"
-                  label="Search showcase"
-                  shortcut="Ctrl K"
-                  icon={<Icon name="search" />}
-                  onClick={() => palette.setOpen(true)}
-                  animated={animated}
-                >
-                  Search
-                </ToolbarButton>
-                <ToolbarButton
-                  label={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                  icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
-                  pressed={scheme === 'dark'}
-                  onClick={() => setScheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-                  animated={animated}
-                />
-                <ToolbarButton
-                  label="Look"
-                  icon={<Icon name="sliders" />}
-                  pressed={look}
-                  onClick={() => setLook((prev) => !prev)}
-                  animated={animated}
-                >
-                  Look
-                </ToolbarButton>
-              </Toolbar>
-            </TitleBar>
-          }
-          sidebar={
-            <ShowcaseIndex
-              route={{ view, id }}
-              tutorialDoneCount={completedLessons.length}
-              collapsed={sidebarCollapsed}
-              onCollapsedChange={setSidebarCollapsed}
-              animated={animated}
-              open={menu}
-              onOpenChange={setMenu}
-            />
-          }
-          inspector={
-            <Inspector
-              title="Look"
-              open={look}
-              onOpenChange={setLook}
-              animated={animated}
-              footer={
-                <div className="flex w-full items-center justify-between gap-2">
-                  <CopyButton size="sm" label="Copy config" value={configSnippet} showLabel />
-                  {canResetLook ? (
-                    <Button variant="ghost" size="sm" onClick={resetLook}>
-                      <Icon name="refresh" />
-                      Reset
-                    </Button>
-                  ) : null}
-                </div>
-              }
-            >
-              <LookPanel
-                themes={THEMES}
-                yoursId={YOURS}
-                yoursTheme={yoursTheme}
-                theme={theme}
-                onTheme={(v) => {
-                  if (v === YOURS || isThemeId(v)) {
-                    setTheme(v)
-                    if (v !== YOURS) setSidebar(null)
-                  }
-                }}
-                color={color}
-                onColor={setColor}
-                spot={spot}
-                onSpot={setSpot}
-                scheme={scheme}
-                onScheme={setScheme}
-                tone={tone}
-                onTone={setTone}
-                harmony={harmony}
-                onHarmony={setHarmony}
-                sidebar={sidebar}
-                onSidebar={setSidebar}
-                ground={ground}
-                onGround={setGround}
-                density={density}
-                onDensity={setDensity}
-                shape={shape}
-                onShape={setShape}
-                radii={radii}
-                onRadii={setRadii}
+    <IconProvider pack={DREAMDIVER_ICONS}>
+      <Go.Provider value={go}>
+        <LookSearch.Provider value={lookSearch}>
+          <InteractionSound {...sound} samples={soundSamples} />
+          <ShowcaseCommands
+            route={{ view, id }}
+            scheme={scheme}
+            animated={animated}
+            onGo={go}
+            onScheme={setScheme}
+            onToggleAnimated={() => setAnimated((prev) => !prev)}
+            onOpenEditor={openEditor}
+          />
+          <AppShell
+            frame="line"
+            className="text-ink"
+            contentLabel={demo?.title ?? activeLesson?.title ?? activeFlow?.title ?? chapter.label}
+            steps={{ rail: APP_SHELL_STEPS.sidebar }}
+            titleBar={
+              <TitleBar>
+                <Toolbar aria-label="Showcase tools">
+                  <DrawerButton label="Open navigation" onOpen={() => setMenu(true)} />
+                  <ToolbarBrand name="Sigrid" page={breadcrumb} />
+                  <ToolbarSpacer />
+                  <ToolbarButton
+                    variant="quiet"
+                    label="Search showcase"
+                    shortcut="Ctrl K"
+                    icon={<Icon name="search" />}
+                    onClick={() => commandPalette.setOpen(true)}
+                    animated={animated}
+                  >
+                    Search
+                  </ToolbarButton>
+                  <ToolbarButton
+                    label={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                    icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
+                    onClick={() => setScheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+                    animated={animated}
+                  />
+                </Toolbar>
+              </TitleBar>
+            }
+            sidebar={
+              <ShowcaseIndex
+                route={{ view, id }}
+                tutorialDoneCount={completedLessons.length}
+                collapsed={sidebarCollapsed}
+                onCollapsedChange={setSidebarCollapsed}
                 animated={animated}
-                onAnimated={setAnimated}
-                ease={ease}
-                onEase={setEase}
-                pace={pace}
-                onPace={setPace}
-                motionSettings={motionSettings}
-                onMotionSettings={setMotionSettings}
-                sound={sound}
-                onSound={setSound}
-                soundSamples={soundSamples}
-                boxedKeys={boxedKeys}
-                onBoxedKeys={setBoxedKeys}
-                strongControls={strongControls}
-                onStrongControls={setStrongControls}
-                boldTabs={boldTabs}
-                onBoldTabs={setBoldTabs}
-                tallStrip={tallStrip}
-                onTallStrip={setTallStrip}
-                systemFont={systemFont}
-                onSystemFont={setSystemFont}
-                glass={glass}
-                onGlass={setGlass}
-                language={language}
-                onLanguage={onLanguage}
+                open={menu}
+                onOpenChange={setMenu}
               />
-            </Inspector>
-          }
-        >
-          {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
-          <AppShellContext.Provider value={undefined}>
-            <div id="showcase-content" className="@container/showcase relative mx-auto w-full max-w-6xl px-4 pb-16 @2xl/showcase:px-8">
-              <ViewBoundary resetKey={`${view}:${id}`}>
-                <div key={view} data-reveal={revision > 0 && animated ? 'page' : undefined}>
-                  {content}
-                </div>
-              </ViewBoundary>
-            </div>
-          </AppShellContext.Provider>
-        </AppShell>
-        <CommandPalette animated={animated} />
-      </LookSearch.Provider>
-    </Go.Provider>
+            }
+          >
+            {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
+            <AppShellContext.Provider value={undefined}>
+              <div id="showcase-content" className="@container/showcase relative mx-auto w-full max-w-6xl px-4 pb-16 @2xl/showcase:px-8">
+                <ViewBoundary resetKey={`${view}:${id}`}>
+                  <div key={view} data-reveal={revision > 0 && animated ? 'page' : undefined}>
+                    {content}
+                  </div>
+                </ViewBoundary>
+              </div>
+            </AppShellContext.Provider>
+          </AppShell>
+          <CommandPalette animated={animated} />
+        </LookSearch.Provider>
+      </Go.Provider>
+    </IconProvider>
   )
 }
