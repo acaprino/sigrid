@@ -69,8 +69,9 @@ function DayStrip({ "aria-label": label, items, value, onValueChange, days }: Da
   }
   // With nothing chosen among the days, the first that can be chosen takes the tab stop.
   const stop = items.some((item) => item.value === value && !item.disabled) ? value : items.find((item) => !item.disabled)?.value
-  // A strip that scrolls keeps the chosen day in sight, and the room of its focus ring.
-  React.useLayoutEffect(() => {
+  // A strip that scrolls keeps the chosen day in sight, and the room of its focus ring: when the choice changes, and
+  // when the strip's width does (it is laid out narrower than its place at first, and a head can narrow it later).
+  const reveal = React.useCallback(() => {
     const strip = root.current
     const chosen = strip?.querySelector<HTMLElement>('[aria-checked="true"]')
     if (!strip || !chosen || strip.scrollWidth <= strip.clientWidth) return
@@ -78,7 +79,20 @@ function DayStrip({ "aria-label": label, items, value, onValueChange, days }: Da
     const day = chosen.getBoundingClientRect()
     if (day.left < box.left + 4) strip.scrollLeft -= box.left + 4 - day.left
     else if (day.right > box.right - 4) strip.scrollLeft += day.right - (box.right - 4)
-  }, [value])
+  }, [])
+  React.useLayoutEffect(reveal, [reveal, value])
+  React.useEffect(() => {
+    const strip = root.current
+    if (!strip || typeof ResizeObserver === "undefined") return
+    let width = strip.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (strip.clientWidth === width) return
+      width = strip.clientWidth
+      reveal()
+    })
+    observer.observe(strip)
+    return () => observer.disconnect()
+  }, [reveal])
   return (
     // `-m-1 p-1`: the room of the days' focus rings inside the box that scrolls, at no cost to the layout around it.
     <div ref={root} role="radiogroup" aria-label={label} data-slot="day-strip" data-days={days} data-scroll-x="" data-scroll-shade="x" onKeyDown={move} className="-m-1 flex min-w-0 gap-1.5 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none]">

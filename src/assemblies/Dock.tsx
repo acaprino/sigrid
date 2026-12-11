@@ -15,7 +15,7 @@
 //   keys as a menu is (the arrows, Enter, Escape); `getTabContextMenuItems` replaces it, `dockTabMenu` gives it to an
 //   app that adds its own. So every move of a drag has a way without one.
 // - A narrow dock (`tabsBelow`, a phone) shows its groups as the tabs of one group, each panel the whole width; the
-//   person's layout comes back when it is wide again.
+//   person's layout comes back when it is wide again. Its tab menu offers no move or split while it is narrow.
 // - The layout is the app's to keep: `layout` is put back when the dock is made (checked first: `isDockLayout`; a
 //   layout that cannot be put back gives way to `defaultLayout`), and `onLayoutChange` is told the layout once it
 //   settles (`layoutDelay`), and when the dock goes away with a change not yet told.
@@ -364,13 +364,16 @@ function DockMoveItem({ panel, group, api, close, componentProps }: IContextMenu
  * The menu of a tab, in the app's words: close it, close the others, close all (the tabs that can be closed); move it
  * to another group or a new one, or split its group to the right or below (so nothing needs a drag); fill the dock with
  * its group or put it back; float it or put its group back in the layout; open it in a window of its own (with
- * `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`).
+ * `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`). While the dock shows its groups as
+ * the tabs of one (`tabsBelow`) it offers no move and no split, which the one group could not show; `narrow` says so
+ * where the dock cannot (by default, read from the dock around the group).
  */
 export function dockTabMenu(
   { panel, group, api }: GetTabContextMenuItemsParams,
   words: Words['dock'],
-  options: { floating?: boolean | undefined; popout?: boolean | undefined } = {},
+  options: { floating?: boolean | undefined; popout?: boolean | undefined; narrow?: boolean | undefined } = {},
 ): ReactContextMenuItemConfig[] {
+  const narrow = options.narrow ?? group.element.closest('[data-slot="dock"]')?.hasAttribute('data-narrow') ?? false
   const others = group.panels.filter((other) => other !== panel && closable(other))
   const all = group.panels.filter(closable)
   const where = group.api.location.type
@@ -380,7 +383,7 @@ export function dockTabMenu(
     { label: words.closeAll, action: () => all.forEach((other) => other.api.close()), disabled: all.length === 0 },
     { element: separator() },
   ]
-  if (where === 'grid' || where === 'floating') {
+  if (!narrow && (where === 'grid' || where === 'floating')) {
     items.push({ label: words.moveTo, component: DockMoveItem, componentProps: { words } })
     if (where === 'grid') {
       // A tab alone in its group has nothing to split from.
@@ -799,6 +802,8 @@ export function Dock({
       wide.current = null
       if ((now.popoutGroups?.length ?? 0) === 0) api.fromJSON(back, { reuseExistingPanels: true })
     }
+    // The menu of a tab reads it (`dockTabMenu`): no move or split while the groups are the tabs of one.
+    box.current?.toggleAttribute('data-narrow', wide.current !== null)
   }, [api, narrow])
 
   const theme = React.useMemo<DockviewTheme>(

@@ -365,6 +365,11 @@ export type ScheduleTimeBlockProps = {
    * 45–60 min slots, `3` stacked title, time and detail for 75+ min slots). Absent: `1` when `compact`, else `3`.
    */
   lines?: 1 | 2 | 3 | undefined
+  /**
+   * Lines the title may take where the block is narrower than 8rem and shows it alone (`lines` 2 or 3): `2` for a block
+   * tall enough for two and that no later block lies over. Default `1`, cut with an ellipsis.
+   */
+  titleLines?: 1 | 2 | undefined
   onClick?: ((e: React.MouseEvent<HTMLButtonElement>) => void) | undefined
   draggable?: boolean | undefined
   onDragStart?: ((e: React.DragEvent<HTMLButtonElement>) => void) | undefined
@@ -394,6 +399,7 @@ export function ScheduleTimeBlock({
   selected = false,
   compact = false,
   lines,
+  titleLines = 1,
   onClick,
   draggable,
   onDragStart,
@@ -410,6 +416,8 @@ export function ScheduleTimeBlock({
   // go first (still said to a screen reader), so the title has the whole line, and a block laid over the lower part
   // of this one hides no text of it.
   const secondary = '@max-[8rem]/time-block:sr-only'
+  // There, alone, it may take a second line (`titleLines`), its dot by the first.
+  const titleWraps = titleLines === 2 && layout > 1 ? '@max-[8rem]/time-block:line-clamp-2 @max-[8rem]/time-block:whitespace-normal @max-[8rem]/time-block:wrap-break-word' : undefined
   return (
     <div
       data-slot="schedule-time-block"
@@ -446,9 +454,11 @@ export function ScheduleTimeBlock({
           </span>
         ) : layout === 2 ? (
           <>
-            <span className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs leading-4">
-              <Dot color={color} tone={tone} />
-              <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
+            <span className="flex min-w-0 shrink-0 items-start gap-1.5 text-xs leading-4">
+              <span className="flex h-4 shrink-0 items-center">
+                <Dot color={color} tone={tone} />
+              </span>
+              <span className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
             </span>
             <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
               {meta ? <>{timeRange} · {meta}</> : timeRange}
@@ -456,9 +466,11 @@ export function ScheduleTimeBlock({
           </>
         ) : (
           <>
-            <span className="flex min-w-0 shrink-0 items-center gap-1.5 text-xs leading-4">
-              <Dot color={color} tone={tone} />
-              <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
+            <span className="flex min-w-0 shrink-0 items-start gap-1.5 text-xs leading-4">
+              <span className="flex h-4 shrink-0 items-center">
+                <Dot color={color} tone={tone} />
+              </span>
+              <span className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
             </span>
             <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
               {timeRange}
