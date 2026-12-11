@@ -1031,9 +1031,10 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
   }
   const speedOf = (name: MovementName): MotionSpeedStep => MOTION_SPEED_STEPS.find((step) => Number(step) === settings.speed[name]) ?? '1'
   const setMovement = (name: MovementName, on: boolean) => {
-    const keyboard = (MOVEMENTS[name] as MovementSpec).frequency === 'keyboard'
+    const spec = MOVEMENTS[name] as MovementSpec
+    const optIn = spec.frequency === 'keyboard' || (spec.richOnly === true && settings.preset !== 'premium')
     const off = on ? settings.off.filter((n) => n !== name) : settings.off.includes(name) ? settings.off : [...settings.off, name]
-    const turnedOn = keyboard ? (on ? (settings.on.includes(name) ? settings.on : [...settings.on, name]) : settings.on.filter((n) => n !== name)) : settings.on
+    const turnedOn = optIn ? (on ? (settings.on.includes(name) ? settings.on : [...settings.on, name]) : settings.on.filter((n) => n !== name)) : settings.on
     onChange({ settings: { ...settings, off, on: turnedOn } })
   }
   const movementGroups = MOVEMENT_GROUPS.map((group) => ({

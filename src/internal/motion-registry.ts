@@ -24,7 +24,7 @@ export const MOTION_TRAVEL = { hint: 4, card: 8, row: 8, leave: 8, page: 16, not
 export const NOTE_TRANSFER_MAX_PX = 128
 
 /** The scales of what is itself pressed, stamped or cued. A surface that opens starts at `popupFrom` and leaves to `popupLeave`. */
-export const MOTION_SCALE = { press: 0.975, pressSmall: 0.93, pressWide: 0.988, popupFrom: 0.965, popupLeave: 0.98, chipFrom: 0.94, stampFrom: 0.72, markFrom: 0.55, cue: 1.08, detent: 1.12, pop: 1.05 } as const
+export const MOTION_SCALE = { press: 0.96, pressSmall: 0.93, pressWide: 0.988, popupFrom: 0.965, popupLeave: 0.98, chipFrom: 0.94, stampFrom: 0.72, markFrom: 0.55, cue: 1.08, detent: 1.12, pop: 1.05 } as const
 
 /** How much of a drag past its end shows: past a threshold a row or a notice follows by this fraction (`rubberBand`); a page at the end of a path by `edge`. */
 export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
@@ -45,6 +45,7 @@ export const MOTION_TIMING = {
   tooltip: { open: 450, close: 260 },
   reject: { calm: 3, lively: 6 },
   gap: { row: 240, quick: 160, table: 200 },
+  magnetic: { maxPx: 10, strength: 0.25 },
 } as const
 
 /**
@@ -116,6 +117,8 @@ export type MovementSpec = {
   spring?: MotionSpringName
   frequency: MotionFrequency
   essential?: true
+  /** Plays by default only in the `premium` (Rich) preset; off in `calm` and `quiet` unless turned on explicitly. */
+  richOnly?: true
   tells: string
 }
 
@@ -127,11 +130,16 @@ export const MOVEMENTS = {
   press: { label: 'Press', group: 'press', time: 'faster', frequency: 'often', essential: true, tells: 'the press was felt' },
   colour: { label: 'Colour of state', group: 'press', time: 'faster', frequency: 'often', essential: true, tells: 'what is under the pointer' },
   'hover-follow': { label: 'Hover glide', group: 'press', time: 'faster', frequency: 'often', tells: 'the row the pointer is on' },
+  magnetic: { label: 'Magnetic pull', group: 'press', time: 'fast', spring: 'calm', frequency: 'often', richOnly: true, tells: 'the control leans toward the pointer' },
+  spotlight: { label: 'Pointer light', group: 'press', time: 'faster', frequency: 'often', richOnly: true, tells: 'a soft neutral light follows the pointer on the card' },
+  'icon-morph': { label: 'Icon transform', group: 'press', time: 'large', frequency: 'often', tells: 'the icon turns into its opposite state' },
+  'button-expand': { label: 'Expanding button', group: 'press', time: 'normal', spring: 'calm', frequency: 'often', tells: 'an icon button reveals its label on hover or focus' },
   chip: { label: 'Chips', group: 'press', time: 'fast', frequency: 'often', tells: 'a chip was added or pressed' },
   popup: { label: 'Menus and popovers', group: 'surfaces', time: 'fast', frequency: 'often', tells: 'where it came from' },
   tooltip: { label: 'Hints', group: 'surfaces', time: 'faster', frequency: 'often', tells: 'the name of the control' },
   dialog: { label: 'Windows', group: 'surfaces', time: 'fast', frequency: 'rare', tells: 'answer this now' },
   drawer: { label: 'Drawers and sheets', group: 'surfaces', time: 'large', frequency: 'rare', tells: 'a layer that came from its edge' },
+  'card-expand': { label: 'Expandable card', group: 'surfaces', time: 'large', spring: 'calm', frequency: 'rare', tells: 'the card expands from its place in the page' },
   'avatar-spin': { label: 'Avatar picker', group: 'moments', time: 'large', spring: 'calm', frequency: 'rare', tells: 'a different portrait was chosen' },
   'media-expand': { label: 'Image expansion', group: 'surfaces', time: 'large', frequency: 'rare', tells: 'the thumbnail and the open image are the same' },
   palette: { label: 'Command palette', group: 'surfaces', time: 'fast', frequency: 'keyboard', tells: 'the palette is open' },
@@ -150,6 +158,7 @@ export const MOVEMENTS = {
   'row-close': { label: 'Gap closing', group: 'lists', time: 'normal', frequency: 'often', tells: 'the rows below take its place' },
   'row-restore': { label: 'Rows restored', group: 'lists', time: 'normal', frequency: 'often', tells: 'the row came back to its place' },
   reorder: { label: 'Rows making room', group: 'lists', time: 'normal', spring: 'calm', frequency: 'often', tells: 'where the dragged row will go' },
+  'table-sort': { label: 'Table sort', group: 'lists', time: 'normal', spring: 'calm', frequency: 'often', tells: 'sorted rows move to their new positions' },
   rubber: { label: 'Swipe resistance', group: 'lists', time: 'normal', spring: 'calm', frequency: 'often', tells: 'the end is here' },
   detent: { label: 'Threshold reached', group: 'lists', time: 'fast', frequency: 'often', tells: 'it acts if you let go' },
   deck: { label: 'Deck cards', group: 'lists', time: 'large', frequency: 'often', tells: 'decided right or left' },
@@ -157,6 +166,7 @@ export const MOVEMENTS = {
   pulse: { label: 'Command pulse', group: 'feedback', time: 'fast', frequency: 'often', tells: 'the command ran' },
   reject: { label: 'Refusal', group: 'feedback', time: 'peak', frequency: 'rare', tells: 'it was refused' },
   cue: { label: 'Count cue', group: 'feedback', time: 'normal', frequency: 'often', tells: 'a number changed elsewhere' },
+  'count-up': { label: 'Numeric count', group: 'feedback', time: 'large', frequency: 'often', tells: 'the figure counts smoothly to its new value' },
   stamp: { label: 'Check marks', group: 'feedback', time: 'fast', frequency: 'rare', tells: 'it is checked' },
   progress: { label: 'Progress and steps', group: 'feedback', time: 'normal', frequency: 'often', tells: 'how far it is' },
   live: { label: 'Live values', group: 'feedback', time: 'faster', frequency: 'often', tells: 'the value as it is now' },
@@ -269,12 +279,13 @@ export function readMotionSettings(value: unknown): MotionSettings {
   return { preset: isMotionPreset(given.preset) ? given.preset : DEFAULT_MOTION_PRESET, off: names(given.off), on: names(given.on), speed, effects }
 }
 
-/** Whether a movement plays under these settings: it is not turned off, a keyboard one was turned on, and the preset keeps it. */
+/** Whether a movement plays under these settings: it is not turned off, a keyboard or rich-only one was allowed, and the preset keeps it. */
 export function movementPlays(name: MovementName, settings: MotionSettings = DEFAULT_MOTION_SETTINGS): boolean {
   const spec: MovementSpec = MOVEMENTS[name]
   if (settings.off.includes(name)) return false
   if (spec.frequency === 'keyboard' && !settings.on.includes(name)) return false
   if (MOTION_PRESETS[settings.preset].onlyEssential && spec.essential !== true) return false
+  if (spec.richOnly && settings.preset !== 'premium' && !settings.on.includes(name)) return false
   return true
 }
 

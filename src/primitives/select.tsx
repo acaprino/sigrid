@@ -24,8 +24,7 @@ import { FOCUS_FIELD } from "../lib/focus"
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 import { PresentOverlayPortal } from "../internal/portal"
-import { useEntrance } from "../internal/motion"
-import { useMergedRef } from "../lib/refs"
+import { useMotionAllowed } from "../internal/motion"
 
 /**
  * An option: a value and its label, with an optional quiet `description` shown under the label in the open list or card
@@ -182,9 +181,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
   const invalid = invalidProp || aria["aria-invalid"] === true || aria["aria-invalid"] === "true"
   const trigger = React.useRef<HTMLButtonElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
-  const [open, setOpen] = React.useState(false)
-  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, trigger.current), open)
-  const mergedContentRef = useMergedRef(contentRef, enter)
+  const motion = useMotionAllowed(animated)
   const all = React.useMemo(() => (groups ? [...options, ...groups.flatMap((g) => g.options)] : [...options]), [options, groups])
   const collection = React.useMemo(
     () => createListCollection<O>({ items: all, itemToValue: (o) => o.value, itemToString: (o) => o.label }),
@@ -234,7 +231,6 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
       unmountOnExit
       immediate
       positioning={POSITIONING}
-      onOpenChange={(details) => setOpen(details.open)}
       onValueChange={(details) => {
         const next = details.value[0] ?? (nativeForm ? "" : undefined)
         if (typeof next === "string" && next !== value) onValueChange(next)
@@ -289,10 +285,13 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           <SelectPrimitive.Context>
             {(api) => (
               <SelectPrimitive.Content
-                ref={mergedContentRef}
+                ref={contentRef}
                 data-slot="select-content"
                 data-picker-surface=""
+                data-surface-motion={motion ? "popup" : undefined}
+                data-anchor-side={motion ? "bottom" : undefined}
                 data-layout={renderPreview ? "cards" : undefined}
+                inert={!api.open || undefined}
                 aria-label={aria["aria-label"]}
                 onKeyDownCapture={(event) => tabOut(event, api, trigger.current)}
                 className={cn(

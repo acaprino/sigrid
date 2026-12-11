@@ -1,10 +1,16 @@
 // The card of a feed: its picture to the edge, its head, the whole card pressed by its title; a picture that keeps
 // its place; the list of what is counted, with the amounts at the far edge.
-import { fireEvent, render, screen } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+import { DEFAULT_MOTION_SETTINGS, applyMotionSettings } from '../src'
 import { Card, Column, Picture, Text, safePicture } from '../src/primitives'
 import { DescriptionList } from '../src/components'
 import { AppShell } from '../src/layout'
+
+afterEach(() => {
+  applyMotionSettings(DEFAULT_MOTION_SETTINGS)
+  vi.unstubAllGlobals()
+})
 
 const PICTURE = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E'
 
@@ -136,4 +142,56 @@ test('the content of a frame lies on the page, or on the quiet ground of a feed 
   expect(screen.getByText('Locked').getAttribute('data-selectable')).toBe('false')
   expect(screen.getByText('/etc/hosts').getAttribute('data-selectable')).toBe('')
   expect(screen.getByText('LABEL').getAttribute('data-selectable')).toBe('false')
+})
+
+test('expandable card toggles in place and pointer spotlight follows Rich preset only', () => {
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, media: '', addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+  applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'premium' })
+
+  const toggled: boolean[] = []
+  const { container } = render(
+    <Card
+      title="Mobile redesign"
+      spotlight
+      animated
+      onExpandedChange={(next) => toggled.push(next)}
+      expandable={<button type="button">Mark task done</button>}
+    >
+      Summary
+    </Card>,
+  )
+  const card = container.querySelector<HTMLElement>('[data-slot="card"]')!
+  const trigger = screen.getByRole('button', { name: 'Mobile redesign' })
+  const panel = container.querySelector<HTMLElement>('[data-slot="card-expandable"]')!
+
+  expect(trigger.getAttribute('aria-expanded')).toBe('false')
+  expect(panel.getAttribute('data-state')).toBe('closed')
+  expect(panel.hasAttribute('inert')).toBe(true)
+  expect(card.hasAttribute('data-spotlight')).toBe(true)
+
+  // Desktop pointer activates neutral spotlight; touch pointer does not.
+  card.getBoundingClientRect = () => ({ left: 10, top: 20, width: 200, height: 100, right: 210, bottom: 120, x: 10, y: 20, toJSON: () => ({}) })
+  fireEvent.pointerMove(card, { pointerType: 'touch', clientX: 50, clientY: 60 })
+  expect(card.hasAttribute('data-spotlight-active')).toBe(false)
+  fireEvent.pointerMove(card, { pointerType: 'mouse', clientX: 50, clientY: 60 })
+  expect(card.hasAttribute('data-spotlight-active')).toBe(true)
+  expect(card.style.getPropertyValue('--spotlight-x')).toBe('40px')
+  expect(card.style.getPropertyValue('--spotlight-y')).toBe('40px')
+  fireEvent.pointerLeave(card)
+  expect(card.hasAttribute('data-spotlight-active')).toBe(false)
+
+  // Expand card in place: expanded controls become interactive and chevron marks open.
+  fireEvent.click(trigger)
+  expect(toggled).toEqual([true])
+  expect(trigger.getAttribute('aria-expanded')).toBe('true')
+  expect(panel.getAttribute('data-state')).toBe('open')
+  expect(panel.hasAttribute('inert')).toBe(false)
+  expect(screen.getByRole('button', { name: 'Mark task done' })).toBeTruthy()
+  expect(container.querySelector('[data-slot="card-chevron"]')!.hasAttribute('data-expanded')).toBe(true)
+
+  // Switching to Calm preset turns spotlight off automatically.
+  act(() => {
+    applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'calm' })
+  })
+  expect(card.hasAttribute('data-spotlight')).toBe(false)
 })

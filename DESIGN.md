@@ -43,16 +43,16 @@ x-zsd:
   preferences:
     must-use:
       - "R1: chosen row uses calm selection tint, medium text, slim accent-mark bar; one tint per view."
-      - "R2: one colour guides attention (direction expression below); spot marks today/unread."
+      - "R2: one accent guides attention; spot marks today/unread."
       - "R3: one primary action per region (solid button or BottomTabs action); none in menus; red deletes."
-      - "R4: monotonic elevation without nested cards (shadows, hairline, or top-hairline+drop by direction)."
+      - "R4: monotonic elevation, no nested cards (shadows, hairline, or top-hairline+drop by direction)."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
       - "R6: nav rows, headings, menus, settings carry a Sigrid icon or empty slot, weight-matched."
-      - "R7: fixed sizes, weights and theme corners on 4px grid (Base 12-24px/400-600/4-6-10px; directions below)."
+      - "R7: fixed sizes, weights, theme corners on 4px grid (Base 12-24px/400-600/4-6-10px)."
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
-      - "R9: accent text >=4.5:1 on all page surfaces (step 12 when step 11 falls short)."
+      - "R9: accent text >=4.5:1 on page surfaces (step 12 if step 11 falls short)."
       - "R10: user data colours appear as 8px dots."
-      - "R11: default tone Balanced; Calm/Balanced/Vivid shift accents, marks and charts via data-tone, never surfaces."
+      - "R11: default Balanced; Calm/Balanced/Vivid shift accents, marks, charts via data-tone, never surfaces."
       - "R12: toasts stack up to ten; Z outside text fields undoes in reverse order."
       - "R13: settings/inspectors <=5 choices; rest in closed Disclosure."
       - "R14: shared controls keep their place across views, especially on phones."
@@ -63,7 +63,7 @@ x-zsd:
       - Hand-rolled surface classes where Sigrid ships a component.
       - Key hints as boxes unless `keys` is boxed.
       - Decorative sparkles, bolts or info icons.
-      - Decorative gradients (only `--data-gradient` on data parts).
+      - Decorative gradients (only `--data-gradient` and Rich neutral `Card spotlight`).
       - Blur on interface surfaces or glass outside `ThemeDef.material`.
       - Emoji in the interface (R6).
       - Looping animation except loading skeletons.
@@ -71,13 +71,13 @@ x-zsd:
       - Data colours as filled blocks.
       - Page duplicating sidebar; underlined `link` buttons outside prose.
     preserve:
-      - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar and glass material default."
-      - "Fields and selects use control-border (1.65:1 hairline; 3:1 when controls strong); checkboxes, radios, switch tracks and slider tracks use control-edge (3:1 always)."
-      - "Motion: registry movements (90-340ms), custom cubic-beziers, calm/lively springs, gesture/live-data only."
+      - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar, glass default."
+      - "Fields/selects use control-border (1.65:1 hairline; 3:1 strong); checks, radios, switches, sliders use control-edge (3:1)."
+      - "Motion: registry (90-340ms), springs, gesture/live-data; Rich materiality off in Calm/Minimal."
       - "Colours: engine only (colorPalette neutral), opaque pressed tokens."
-      - "Coarse pointer: >=44px rows and hit areas, >=36px controls, body-lg text/fields, phone bottom sheets."
-      - "R10 exception: colour picker uses 24px swatches; part `color` prop overrides accent."
-      - "Font system: Instrument Sans default; 12 OFL faces; numeric role."
+      - "Coarse pointer: >=44px rows/targets, >=36px controls, body-lg text/fields, phone sheets."
+      - "R10 exception: colour picker uses 24px swatches; part `color` overrides accent."
+      - "Fonts: Instrument Sans default; 12 OFL faces; numeric role."
   implementation:
     token-source: src/styles/theme.css
     component-sources:
@@ -511,14 +511,14 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 
 ## Colors
 
-- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1). With the accent, ring and selection it keeps 24° from the error red (27°): a red seed turns to 3° or 51°.
+- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1). Accent, ring and selection keep 24° from error red (27°). Red seeds shift to 3° or 51°.
 - `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Checked controls, progress, charts (3:1).
 - `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1), tint.
 - `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Today, unread, due (4.5:1 / 3:1).
 - `selected`, `on-selected`: Active row tint and ink.
 - `surface`, `on-surface`, `surface-ground`, `surface-raised`, `surface-overlay`, `surface-popover`: Monotonic surfaces.
 - `text-soft`, `text-muted`: Secondary text, metadata, keys (4.5:1).
-- `divider`, `control-border`: Hairlines, field borders (1.65:1; 3:1 `strong`). The engine's `control-edge` (checkbox, radio, switch and slider tracks) holds 3:1 always.
+- `divider`, `control-border`: Hairlines, field borders (1.65:1; 3:1 `strong`). `control-edge` holds 3:1 always.
 - `destructive`, `destructive-hover`, `destructive-active`, `on-destructive`, `destructive-soft`: Delete and errors.
 - `success`, `success-soft`, `warning`, `warning-soft`, `info`, `info-soft`, `highlight`: Status pairs and match.
 - `subtle-fill`, `backdrop`: Neutral fills, modal dim (`BACKDROP`, 40%).
@@ -544,11 +544,11 @@ Spacing `xs`–`section`; controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row
 
 ### Responsive behavior
 
-`AppShell` switches drawer (`shell-drawer`), rail (`shell-sidebar`), full, and docked inspector (`shell-inspector`). `md` triggers phone sheets; `short-height` compacts bars; coarse pointers lift targets to `touch-target` and text to `body-lg`.
+`AppShell` switches drawer (`shell-drawer`), rail (`shell-sidebar`), full, and docked inspector (`shell-inspector`). `md` opens phone sheets; `short-height` compacts bars; coarse pointers use `touch-target` and `body-lg`.
 
 ## Elevation & Depth
 
-Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. No nested `Card` or sunken fills in raised cards (`surface-nesting`). Raised surfaces follow direction elevation (`1px solid CanvasText` in `forced-colors`).
+Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. No nested `Card` or sunken fills in raised cards (`surface-nesting`). Raised surfaces keep `1px solid CanvasText` in `forced-colors`.
 
 - `xs`: Segment thumb, cards, field groups, tiles, metrics.
 - `sm`: Tooltips, graph nodes.
@@ -571,7 +571,7 @@ Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric c
 `surface-raised` (`xs` or hairline by direction; `variant="section"` flat); `PreviewCard` for tiles.
 
 ### Button
-`button-primary` (`-hover`, `-active`) for one solid action; `button-outline`/`button-secondary`/`button-ghost` for others; `button-destructive` to delete. `loading` holds size without spinner.
+`button-primary` (`-hover`, `-active`) for one solid action; `outline`/`secondary`/`ghost` for others; `destructive` deletes. `loading` holds size without spinner.
 
 ### Input
 `input` with label and `input-error` below; `FieldGroup` on mobile.
@@ -622,7 +622,7 @@ Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric c
 Pair `status-success`, `status-warning`, `status-info` or `destructive` with words; `status-match` marks hits.
 
 ### Sound and speech
-Play waves in `accent`; mark speech as selection and speakers with dots; settled words `on-surface`, live `text-muted`.
+Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-surface`, live `text-muted`.
 
 ### Calendar
 `calendar-day-selected` for chosen day and `spot` dash for today.
@@ -637,7 +637,7 @@ Play waves in `accent`; mark speech as selection and speakers with dots; settled
 
 ## Motion
 
-`MotionProvider` + `MotionChoice` (`premium`/`calm`/`quiet`); 1:1 calm spring; instant under reduced motion ([motion.md](docs/motion.md)).
+`MotionProvider` + `MotionChoice` (`premium`/`calm`/`quiet`); calm spring, Rich press rebound and `magnetic`/`spotlight`; instant under reduced motion ([motion.md](docs/motion.md)).
 
 ## Iconography
 
@@ -649,7 +649,7 @@ Square thumbnails with empty alt when named by row; `Thumbnail` blurs while load
 
 ## Accessibility
 
-Focus ring via `x-zsd.accessibility` (3:1). Text >=4.5:1; focus/marks >=3:1; resting `control-border` 1.65:1 for fields (3:1 `strong`); `control-edge` of checkboxes, radios, switches and sliders 3:1.
+Focus ring via `x-zsd.accessibility` (3:1). Text >=4.5:1; marks >=3:1; `control-border` 1.65:1 (3:1 `strong`); `control-edge` 3:1.
 
 ### Review checks
 

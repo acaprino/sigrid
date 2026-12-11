@@ -168,7 +168,7 @@ export function DrawerSample({ animated }: { animated: boolean }) {
               titleBar={
                 <TitleBar>
                   <Toolbar aria-label="Mail">
-                    <DrawerButton always onOpen={() => setOpen(true)} animated={animated} />
+                    <DrawerButton always open={open} onOpen={() => setOpen((was) => !was)} animated={animated} />
                     <ToolbarBrand name="Mail" page={current.label} />
                     <ToolbarSpacer />
                   </Toolbar>

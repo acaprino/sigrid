@@ -1372,7 +1372,7 @@
   --motion-spring-ms: 265ms;
   --motion-spring-lively: linear(0, 0.061, 0.202, 0.374, 0.546, 0.698, 0.821, 0.913, 0.978, 1.018, 1.04, 1.048, 1.048, 1.042, 1.034, 1.025, 1.018, 1.011, 1.006, 1.002, 1);
   --motion-spring-lively-ms: 318ms;
-  --motion-scale-press: 0.975;
+  --motion-scale-press: 0.96;
   --motion-scale-press-small: 0.93;
   --motion-scale-press-wide: 0.988;
   --motion-scale-popup-from: 0.965;
@@ -1394,11 +1394,16 @@
   --motion-t-press: 90ms;
   --motion-t-colour: 90ms;
   --motion-t-hover-follow: 90ms;
+  --motion-t-magnetic: 265ms;
+  --motion-t-spotlight: 90ms;
+  --motion-t-icon-morph: 280ms;
+  --motion-t-button-expand: 265ms;
   --motion-t-chip: 140ms;
   --motion-t-popup: 140ms;
   --motion-t-tooltip: 90ms;
   --motion-t-dialog: 140ms;
   --motion-t-drawer: 280ms;
+  --motion-t-card-expand: 265ms;
   --motion-t-avatar-spin: 265ms;
   --motion-t-media-expand: 280ms;
   --motion-t-palette: 0ms;
@@ -1417,6 +1422,7 @@
   --motion-t-row-close: 190ms;
   --motion-t-row-restore: 190ms;
   --motion-t-reorder: 265ms;
+  --motion-t-table-sort: 265ms;
   --motion-t-rubber: 265ms;
   --motion-t-detent: 140ms;
   --motion-t-deck: 280ms;
@@ -1424,6 +1430,7 @@
   --motion-t-pulse: 140ms;
   --motion-t-reject: 340ms;
   --motion-t-cue: 190ms;
+  --motion-t-count-up: 280ms;
   --motion-t-stamp: 140ms;
   --motion-t-progress: 190ms;
   --motion-t-live: 90ms;
@@ -1452,29 +1459,38 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :where([data-surface-motion="popup"]) {
-    --surface-time: var(--motion-t-popup); --surface-exit-time: var(--motion-faster); --surface-scale-from: var(--motion-scale-popup-from); --surface-scale-to: var(--motion-scale-popup-leave); &:is([data-side="bottom"], :not([data-side])[data-anchor-side="bottom"]) {
+    --surface-time: var(--motion-t-popup); --surface-exit-time: var(--motion-faster); --surface-scale-from: var(--motion-scale-popup-from); --surface-scale-to: var(--motion-scale-popup-leave); &:is([data-side="bottom"], [data-placement^="bottom"], :not([data-side]):not([data-placement])[data-anchor-side="bottom"]) {
       --surface-offset: 0 calc(-1 * var(--motion-travel-card));
     }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   :where([data-surface-motion="popup"]) {
-    &:is([data-side="top"], :not([data-side])[data-anchor-side="top"]) {
+    &:is([data-side="top"], [data-placement^="top"], :not([data-side]):not([data-placement])[data-anchor-side="top"]) {
       --surface-offset: 0 var(--motion-travel-card);
     }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   :where([data-surface-motion="popup"]) {
-    &:is([data-side="left"], :not([data-side])[data-anchor-side="left"]) {
+    &:is([data-side="left"], [data-placement^="left"], :not([data-side]):not([data-placement])[data-anchor-side="left"]) {
       --surface-offset: var(--motion-travel-card) 0;
     }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   :where([data-surface-motion="popup"]) {
-    &:is([data-side="right"], :not([data-side])[data-anchor-side="right"]) {
+    &:is([data-side="right"], [data-placement^="right"], :not([data-side]):not([data-placement])[data-anchor-side="right"]) {
       --surface-offset: calc(-1 * var(--motion-travel-card)) 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 859.98px) and (pointer: coarse) {
+    :where([data-slot="select-content"][data-surface-motion="popup"]) {
+      --surface-offset: 0 var(--motion-travel-sheet);
+      --surface-scale-from: none;
+      --surface-scale-to: none;
     }
   }
 }
@@ -1543,11 +1559,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :where(:root[data-motion]) :where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
-    --surface-ms: var(--motion-t-popup);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
   :where(:root[data-motion]) :where([data-slot="tooltip-content"]) {
     --surface-ms: var(--motion-t-tooltip);
   }
@@ -1598,20 +1609,25 @@
    Durations: toast 190ms, mark 90ms, sheet 280ms, row 190ms, popup 140ms, land 140ms, throw 280ms, settle 140ms.
    Gestures: press 90ms, release 140ms, tooltip 90ms, follow 90ms, leave 90ms, turn 140ms, slide 140ms, enter 190ms, list 190ms.
    Travel: hint 4px, card 8px, row 8px, leave 8px, page 16px, notice 24px, sheet 32px, exit 36px, swipe 56px.
-   Scales: press 0.975, pressSmall 0.93, pressWide 0.988, popupFrom 0.965, popupLeave 0.98, chipFrom 0.94, stampFrom 0.72, markFrom 0.55, cue 1.08, detent 1.12, pop 1.05. Resistance: rubber 0.35, edge 0.25.
+   Scales: press 0.96, pressSmall 0.93, pressWide 0.988, popupFrom 0.965, popupLeave 0.98, chipFrom 0.94, stampFrom 0.72, markFrom 0.55, cue 1.08, detent 1.12, pop 1.05. Resistance: rubber 0.35, edge 0.25.
    Timing: stagger 32ms for the first 6, follow 45ms, words of a waiting button after 300ms and held 500ms, hold 900ms, hint opens 450ms and stays warm 260ms.
    Presets: premium, calm, quiet.
-   Pressed scale: 0.975. Touch target: 44px.
+   Pressed scale: 0.96. Touch target: 44px.
    Movements, each with its time (the time of its spring when it has one) and how often a person meets it; a keyboard
    one is still by default:
    press           90ms  often
    colour          90ms  often
    hover-follow    90ms  often
+   magnetic       265ms  often
+   spotlight       90ms  often
+   icon-morph     280ms  often
+   button-expand  265ms  often
    chip           140ms  often
    popup          140ms  often
    tooltip         90ms  often
    dialog         140ms  rare
    drawer         280ms  rare
+   card-expand    265ms  rare
    avatar-spin    265ms  rare
    media-expand   280ms  rare
    palette        140ms  keyboard
@@ -1630,6 +1646,7 @@
    row-close      190ms  often
    row-restore    190ms  often
    reorder        265ms  often
+   table-sort     265ms  often
    rubber         265ms  often
    detent         140ms  often
    deck           280ms  often
@@ -1637,6 +1654,7 @@
    pulse          140ms  often
    reject         340ms  rare
    cue            190ms  often
+   count-up       280ms  often
    stamp          140ms  rare
    progress       190ms  often
    live            90ms  often

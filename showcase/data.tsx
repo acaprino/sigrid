@@ -216,7 +216,7 @@ export function DataTables() {
       title="DataTable"
       note={
         <>
-          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted. Enable <Code>virtual</Code> to render only the rows near the viewport. With <Code>resizable</Code> each heading has a handle: drag it, use the arrow keys, or press it twice to fit the column. <Code>DataTableColumnsMenu</Code> chooses the columns in sight, and <Code>pinFirst</Code> keeps the first one while the table scrolls sideways. Import it from <Code>@acaprino/sigrid/table</Code>.
+          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted (with motion on, visible non-virtual rows glide smoothly to their new positions). Enable <Code>virtual</Code> to render only the rows near the viewport. With <Code>resizable</Code> each heading has a handle: drag it, use the arrow keys, or press it twice to fit the column. <Code>DataTableColumnsMenu</Code> chooses the columns in sight, and <Code>pinFirst</Code> keeps the first one while the table scrolls sideways. Import it from <Code>@acaprino/sigrid/table</Code>.
         </>
       }
     >

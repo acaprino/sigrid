@@ -2336,7 +2336,7 @@
       {
        "name": "movementPlays",
        "call": "(name: MovementName, settings?: MotionSettings) => boolean",
-       "doc": "Whether a movement plays under these settings: it is not turned off, a keyboard one was turned on, and the preset keeps it."
+       "doc": "Whether a movement plays under these settings: it is not turned off, a keyboard or rich-only one was allowed, and the preset keeps it."
       },
       {
        "name": "movementsOf",
@@ -2422,17 +2422,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"t…",
+         "type": "Readonly<Partial<Record<\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
          "required": true
         },
         {
@@ -2472,6 +2472,11 @@
         {
          "name": "essential",
          "type": "true"
+        },
+        {
+         "name": "richOnly",
+         "type": "true",
+         "doc": "Plays by default only in the `premium` (Rich) preset; off in `calm` and `quiet` unless turned on explicitly."
         },
         {
          "name": "tells",
@@ -2824,7 +2829,7 @@
         },
         {
          "name": "PRESS_SCALE",
-         "type": "{ readonly hover: 1; readonly tap: 0.975; }",
+         "type": "{ readonly hover: 1; readonly tap: 0.96; }",
          "required": true,
          "doc": "A button goes down a little while pressed and comes back: 0.96 is about a pixel on each side of a 40px control, enough to be seen and too little to look like a bounce. Under the pointer it stays still by default (1), as desktop buttons do, in rows where many sit side by side. An app may ask for a hover scale."
         }
@@ -5750,6 +5755,16 @@
          "doc": "Override the default press scale (0.96 with at most 2px of travel per edge)."
         },
         {
+         "name": "magnetic",
+         "type": "number | boolean",
+         "doc": "Gentle desktop pointer attraction (`magnetic` movement, active in Rich motion, off on touch, Calm/Minimal and reduced motion): `true` pulls up to 10 px toward the pointer, or pass a custom max distance (2–16 px)."
+        },
+        {
+         "name": "expandLabel",
+         "type": "React.ReactNode",
+         "doc": "Label revealed smoothly beside the button's icon on hover or keyboard focus (`button-expand` movement). Keeps the button compact at rest on desktop fine pointers and always visible on touch screens."
+        },
+        {
          "name": "loading",
          "type": "boolean",
          "doc": "Waiting for the result of its action: the button keeps its size, is `aria-busy=\"true\"` and `aria-disabled=\"true\"`, keeps focus and ignores clicks. No spinner and no looping animation."
@@ -5886,6 +5901,36 @@
          "name": "onClick",
          "type": "React.MouseEventHandler<HTMLElement>",
          "doc": "The whole card is pressed. It needs a `title`, which is the button; with `href`, the link's own click."
+        },
+        {
+         "name": "expandable",
+         "type": "React.ReactNode",
+         "doc": "Secondary content (such as a project's task list) revealed in place from the card's position when expanded. Turns the card head into an accessible expand/collapse button with a turning chevron while keeping controls inside the expanded region directly interactive."
+        },
+        {
+         "name": "expanded",
+         "type": "boolean",
+         "doc": "Controlled expanded state for an `expandable` card."
+        },
+        {
+         "name": "defaultExpanded",
+         "type": "boolean",
+         "doc": "Initial expanded state when uncontrolled. Default `false`."
+        },
+        {
+         "name": "onExpandedChange",
+         "type": "((expanded: boolean) => void)",
+         "doc": "Called when the user toggles an `expandable` card."
+        },
+        {
+         "name": "spotlight",
+         "type": "boolean",
+         "doc": "Soft neutral `ink`-token light that follows a desktop pointer across the card surface when motion is enabled in the `Rich` preset. Automatically off on touch, in `Calm`/`Minimal`, under `prefers-reduced-motion` and `forced-colors`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override for `expandable` and `spotlight`. Absent: as `MotionProvider` says."
         },
         {
          "name": "tint",
@@ -6101,9 +6146,24 @@
          "doc": "Keep the room of a number when there is nothing to show, so a column of counts stays aligned."
         },
         {
+         "name": "showZero",
+         "type": "boolean",
+         "doc": "Display `0` instead of hiding it (for metrics, currency totals and KPI figures). Default `false`."
+        },
+        {
          "name": "rolling",
          "type": "boolean",
          "doc": "A number set by events rolls up on an increase and down on a decrease, with motion on (`animated` or `MotionProvider`) and not reduced. Formatted text and counts that become visible roll up. The new value is shown at once. Never on first appearance. Defaults to `true` when motion is allowed; pass `false` to opt out."
+        },
+        {
+         "name": "interpolate",
+         "type": "boolean",
+         "doc": "Smoothly count through intermediate numeric values (`count-up`) when a numeric `value` changes, keeping fixed-width tabular figures (`tabular-nums`) so digits never jitter. Never animates on first appearance or under reduced motion."
+        },
+        {
+         "name": "format",
+         "type": "((value: number) => string)",
+         "doc": "Optional formatter for numeric `value` (such as currency or locale grouping), also applied on each frame of `interpolate`."
         },
         {
          "name": "cue",
@@ -6466,6 +6526,10 @@
         {
          "name": "sideOffset",
          "type": "number"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
         },
         {
          "name": "tint",
@@ -7157,6 +7221,39 @@
      ],
      "also": [
       "LogoProps"
+     ]
+    },
+    {
+     "file": "src/primitives/morph-icon.tsx",
+     "about": "A geometric toggle icon that morphs smoothly between its resting and active states (`menu` three horizontal bars to\nan X with the outer bars rotating ±45°, or `plus` rotating 45° into an X). Uses Sigrid's shared icon stroke width\n(`--icon-stroke`) and follows the active icon pack's cap style; motion runs through the registry (`icon-morph`) only\nafter the first paint and respects reduced motion.",
+     "components": [
+      {
+       "name": "MorphIcon",
+       "doc": "Geometric toggle icon (`menu` to X or `plus` to X) driven by Sigrid's `icon-morph` motion token.",
+       "props": [
+        {
+         "name": "name",
+         "type": "\"menu\" | \"plus\"",
+         "doc": "Which toggle icon to draw: `menu` (three bars morphing into an X, default) or `plus` (rotating 45° into an X)."
+        },
+        {
+         "name": "active",
+         "type": "boolean",
+         "required": true,
+         "doc": "Active/open state: `true` draws the X, `false` draws the resting icon."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Override motion for this icon. Absent: as `MotionProvider` says."
+        }
+       ],
+       "passesOn": true
+      }
+     ],
+     "also": [
+      "MorphIconName",
+      "MorphIconProps"
      ]
     },
     {
@@ -9631,6 +9728,11 @@
          "doc": "The button goes down a little while pressed (off by default, never with prefers-reduced-motion)."
         },
         {
+         "name": "magnetic",
+         "type": "number | boolean",
+         "doc": "Gentle desktop pointer attraction (`magnetic` movement, active in Rich motion, off on touch, Calm/Minimal and reduced motion): `true` pulls up to 10 px toward the pointer, or pass a custom max distance (2–16 px)."
+        },
+        {
          "name": "hold",
          "type": "number | boolean",
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
@@ -9657,6 +9759,11 @@
          "name": "tapScale",
          "type": "number",
          "doc": "Override the default press scale (0.96 with at most 2px of travel per edge)."
+        },
+        {
+         "name": "expandLabel",
+         "type": "React.ReactNode",
+         "doc": "Label revealed smoothly beside the button's icon on hover or keyboard focus (`button-expand` movement). Keeps the button compact at rest on desktop fine pointers and always visible on touch screens."
         },
         {
          "name": "loadingText",
@@ -9983,6 +10090,11 @@
          "doc": "The button goes down a little while pressed (off by default, never with prefers-reduced-motion)."
         },
         {
+         "name": "magnetic",
+         "type": "number | boolean",
+         "doc": "Gentle desktop pointer attraction (`magnetic` movement, active in Rich motion, off on touch, Calm/Minimal and reduced motion): `true` pulls up to 10 px toward the pointer, or pass a custom max distance (2–16 px)."
+        },
+        {
          "name": "hold",
          "type": "number | boolean",
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
@@ -10004,6 +10116,11 @@
          "name": "tapScale",
          "type": "number",
          "doc": "Override the default press scale (0.96 with at most 2px of travel per edge)."
+        },
+        {
+         "name": "expandLabel",
+         "type": "React.ReactNode",
+         "doc": "Label revealed smoothly beside the button's icon on hover or keyboard focus (`button-expand` movement). Keeps the button compact at rest on desktop fine pointers and always visible on touch screens."
         },
         {
          "name": "command",
@@ -12542,9 +12659,19 @@
          "doc": "Roll the value in from below when it updates from live events (`Count rolling`)."
         },
         {
+         "name": "interpolate",
+         "type": "boolean",
+         "doc": "Smoothly count through intermediate numeric values (`Count interpolate`) when `value` is a number."
+        },
+        {
+         "name": "format",
+         "type": "((value: number) => string)",
+         "doc": "Optional formatter for numeric `value` (such as currency or locale grouping), also applied while interpolating."
+        },
+        {
          "name": "animated",
          "type": "boolean",
-         "doc": "Motion for `rolling` only, over `MotionProvider`."
+         "doc": "Motion for `rolling` and `interpolate` only, over `MotionProvider`."
         },
         {
          "name": "sparkline",
@@ -14789,7 +14916,12 @@
          "name": "onOpen",
          "type": "() => void",
          "required": true,
-         "doc": "Opens the drawer: the app sets the `open` it passes to its `Sidebar` or `Drawer`."
+         "doc": "Opens (or toggles, when `open` is provided) the drawer: the app sets the `open` it passes to its `Sidebar` or `Drawer`."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Current open state for a persistent toggle button: when given, the button morphs smoothly between the three-line menu icon and an X (`MorphIcon`) and sets `aria-expanded`. Omit for a one-way opener covered by the drawer."
         },
         {
          "name": "label",
@@ -14804,7 +14936,7 @@
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "The hint fades in (off by default, never with prefers-reduced-motion)."
+         "doc": "The hint fades in and the icon morphs (off by default, never with prefers-reduced-motion)."
         }
        ]
       }
@@ -20085,7 +20217,7 @@
         },
         {
          "name": "movements",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
         }
        ]
@@ -23674,6 +23806,11 @@
          "name": "columnLines",
          "type": "boolean",
          "doc": "A hairline between the columns (`Table`'s `columnLines`)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Animate visible rows to their new positions when sorting changes (ignored with `virtual` and reduced motion). Absent: as `MotionProvider` says."
         },
         {
          "name": "empty",
