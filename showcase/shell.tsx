@@ -405,8 +405,13 @@ export function ShowcaseShell({
     }
   }, [lookSearch])
 
-  // Trigger `?open=` gestures once after mount for Playwright and deep links.
+  // Trigger `?open=` gestures once after mount for Playwright and deep links. Once for each page and link: the trigger
+  // of a card toggles it, so a second press (React's strict mode runs an effect twice in development) would shut it.
+  const openedFor = React.useRef('')
   React.useEffect(() => {
+    const key = `${id}|${demoOpen}`
+    if (!demoOpen || openedFor.current === key) return
+    openedFor.current = key
     const press = (target: string) =>
       document.querySelector<HTMLElement>(`[data-open-target="${target}"] button, button[data-open-target="${target}"]`)
     for (const name of ['select', 'date', 'datetime', 'range', 'date-picks']) {
