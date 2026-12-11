@@ -394,6 +394,8 @@ describe('EaseCurveChoice', () => {
     const initials = fuzzyMatch('New document', 'nd')
     expect(initials?.matches).toEqual([0, 4])
     expect(fuzzyMatch('Settings', 'xyz')).toBeNull()
+    // Letters picked out of the middle of words (t, o of «Description», s, t of «Setting») are no match.
+    expect(fuzzyMatch('DescriptionList and SettingRow', 'toast')).toBeNull()
 
     const list: Command[] = [
       { id: 'inbox', group: 'Go to', label: 'Go to Inbox', keywords: ['mail', 'messages'] },

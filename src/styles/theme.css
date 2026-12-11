@@ -4578,6 +4578,26 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   [data-scroll-shade="x"]:dir(rtl) {
     mask-image: linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
   }
+  /* A box that fades and has the keyboard keeps its focus ring whole: the ring is drawn 2px inside its edge
+     (`FOCUS_RING_INSET`), and that band is left out of the fade (the other layers add it back, opaque). */
+  [data-scroll-shade]:focus-visible {
+    mask-image:
+      linear-gradient(to bottom, transparent, black var(--shade-top), black calc(100% - var(--shade-bottom)), transparent),
+      linear-gradient(to right, black 2px, transparent 2px), linear-gradient(to left, black 2px, transparent 2px),
+      linear-gradient(to bottom, black 2px, transparent 2px), linear-gradient(to top, black 2px, transparent 2px);
+  }
+  [data-scroll-shade="x"]:focus-visible {
+    mask-image:
+      linear-gradient(to right, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent),
+      linear-gradient(to right, black 2px, transparent 2px), linear-gradient(to left, black 2px, transparent 2px),
+      linear-gradient(to bottom, black 2px, transparent 2px), linear-gradient(to top, black 2px, transparent 2px);
+  }
+  [data-scroll-shade="x"]:focus-visible:dir(rtl) {
+    mask-image:
+      linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent),
+      linear-gradient(to right, black 2px, transparent 2px), linear-gradient(to left, black 2px, transparent 2px),
+      linear-gradient(to bottom, black 2px, transparent 2px), linear-gradient(to top, black 2px, transparent 2px);
+  }
   /* Functional Undo countdown indicator on timed toasts: animates only when motion is on, pauses while hovered/focused. */
   :where(:root[data-motion]) [data-slot="toast-progress"] {
     transform-origin: left center;

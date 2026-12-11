@@ -168,6 +168,11 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
    * `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`.
    */
   header?: boolean | undefined
+  /**
+   * The level of the title of the period in its toolbar («March 2026»), in the page's outline. Default 2: the schedule
+   * sits under the page's title; 3 or lower where it is a section of a page, 1 where it is the page itself.
+   */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
   /** First day of the week, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say. */
   weekStart?: WeekDay | undefined
   /** BCP 47 locale for month, weekday and time labels. Absent: the app's (`WordsProvider locale`), else the browser's. */
@@ -237,6 +242,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   renderEvent,
   actions,
   header = true,
+  headingLevel = 2,
   weekStart: ownWeekStart,
   locale: ownLocale,
   startHour = 0,
@@ -249,6 +255,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   className,
 }: ScheduleProps<T>) {
   const locale = useLocale(ownLocale)
+  const Title = `h${headingLevel}` as const
   const weekStart = ownWeekStart ?? weekStartOf(locale)
   const words = useWords().schedule
   const narrowWindow = useMedia(NARROW)
@@ -467,9 +474,9 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
               </Button>
             </div>
           </div>
-          <h2 data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere font-heading text-ink', compact ? 'text-base' : 'text-lg')}>
+          <Title data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere font-heading text-ink', compact ? 'text-base' : 'text-lg')}>
             {title}
-          </h2>
+          </Title>
         </div>
 
         <div className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-2', compact && 'w-full justify-between')}>
@@ -496,7 +503,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
                   key={v}
                   value={v}
                   className={cn(
-                    'h-auto min-h-(--segment-size) max-w-full wrap-anywhere text-center',
+                    'h-auto min-h-(--segment-size) max-w-full text-center',
                     compact && 'px-(--pad-xs) pointer-coarse:min-h-[max(var(--segment-size),var(--touch-target))]',
                   )}
                 >

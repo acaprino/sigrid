@@ -166,6 +166,13 @@
 .sigrid-dock .dv-context-menu-item:focus {
   outline: none;
 }
+/* With a finger an entry is as tall as a row of the toolkit's menus (`LIST_ROW`, the row height: 44px at least). */
+@media (pointer: coarse) {
+  .sigrid-dock .dv-context-menu-item {
+    height: auto;
+    min-height: var(--row-height);
+  }
+}
 /* The places a tab can be moved to, listed under «Move to»: set in from its edge, as a level below it. */
 .sigrid-dock [data-slot="dock-move-targets"] .dv-context-menu-item {
   padding-inline-start: 20px;

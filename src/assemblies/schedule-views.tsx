@@ -40,6 +40,8 @@ import {
 } from './schedule-events'
 
 const HOUR_HEIGHT_PX = 56
+// The type of an hour in the gutter, on one line: the labels and the gutter's unseen sizer share it.
+const HOUR_LABEL = 'whitespace-nowrap text-2xs tabular-nums'
 
 /** What ticking an event's checkbox calls, or nothing when the app does not mark events done. */
 function doneChangeOf<T extends ScheduleEvent>(
@@ -738,6 +740,15 @@ export function TimeGridView<T extends ScheduleEvent>({
   const nowInRange = nowMinutes >= minHour * 60 && nowMinutes <= maxHour * 60
   const nowTopPct = nowInRange ? ((nowMinutes - minHour * 60) / totalMinutes) * 100 : null
   const colStyle = { gridTemplateColumns: `repeat(${dates.length}, minmax(0, 1fr))` } as React.CSSProperties
+  // The hours' gutter is as wide as its longest hour on one line in the locale («10:00 AM»), and never narrower than
+  // 56px narrow or 64px wide. The day header and the all-day band hold the same unseen sizer, so their columns stay on
+  // the hours' columns.
+  const widestHour = hours.reduce((widest, hour) => {
+    const label = fmt.formatTime(hour * 60)
+    return label.length > widest.length ? label : widest
+  }, '')
+  const gutter = cn('flex shrink-0 flex-col border-e border-line', compact ? 'min-w-14' : 'min-w-16')
+  const gutterSizer = <span aria-hidden="true" className={cn('invisible block h-0 overflow-hidden ps-1.5 pe-2', HOUR_LABEL)}>{widestHour}</span>
   // Narrow, the chosen day is said once: by the strip in Week view, by the header's title in Day view.
   const strip = compact && view === 'week'
   const showDayHeader = dayHeader && !compact
@@ -783,7 +794,7 @@ export function TimeGridView<T extends ScheduleEvent>({
       {/* Sticky day-header row. It and the all-day band reserve the scrollbar gutter of the hours under them (a classic
           scrollbar takes width), so their columns stay on the hours' columns. */}
       {showDayHeader ? <div className="flex shrink-0 overflow-hidden border-b border-line bg-paper-2 [scrollbar-gutter:stable]">
-        <div className={cn('shrink-0 border-e border-line', compact ? 'w-14' : 'w-16')} />
+        <div className={gutter}>{gutterSizer}</div>
         <div style={colStyle} className="grid min-w-0 flex-1">
           {dates.map((date) => {
             const parts = parseScheduleDate(date)
@@ -820,9 +831,10 @@ export function TimeGridView<T extends ScheduleEvent>({
 
       {/* Sticky all-day & multi-day spanning banner */}
       <div data-slot="schedule-all-day" className={cn('flex shrink-0 overflow-hidden border-b border-line bg-paper [scrollbar-gutter:stable]', !dayHeader && !strip && 'border-t')}>
-        {/* A label longer than the gutter wraps, its lines on the end edge like the hours under it. */}
-        <div className={cn('flex shrink-0 items-center justify-end border-e border-line ps-1.5 pe-2 py-1.5 text-end text-2xs leading-tight text-ink-mute', compact ? 'w-14' : 'w-16')}>
-          {words.allDay}
+        {/* A label longer than the gutter wraps (it does not widen it), its lines on the end edge like the hours under it. */}
+        <div className={cn(gutter, 'justify-center py-1.5')}>
+          {gutterSizer}
+          <span className="ps-1.5 pe-2 text-end text-2xs leading-tight text-ink-mute contain-inline-size">{words.allDay}</span>
         </div>
         <div className="relative min-h-8 min-w-0 flex-1 py-1">
           <div style={colStyle} className="absolute inset-0 grid">
@@ -923,11 +935,12 @@ export function TimeGridView<T extends ScheduleEvent>({
         )}
       >
         <div className="flex" style={{ height: `${gridHeightPx}px` }}>
-          <div aria-hidden="true" className={cn('relative shrink-0 select-none border-e border-line bg-paper', compact ? 'w-14' : 'w-16')}>
+          <div aria-hidden="true" className={cn(gutter, 'relative select-none bg-paper')}>
+            {gutterSizer}
             {hours.map((hour, index) => (
               <div key={hour} className="relative h-14">
                 {index > 0 ? (
-                  <span className="absolute top-0 end-2 -translate-y-1/2 text-2xs leading-none tabular-nums text-ink-mute">
+                  <span className={cn('absolute top-0 end-2 -translate-y-1/2 text-ink-mute', HOUR_LABEL, 'leading-none')}>
                     {fmt.formatTime(hour * 60)}
                   </span>
                 ) : null}
