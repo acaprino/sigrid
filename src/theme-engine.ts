@@ -676,16 +676,59 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
 
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, type ColorHarmony }
 
-/** The hue of the fixed red (errors, deleting): derived spot and mark hues keep away from it so attention never reads as an error. */
+/**
+ * The error band: the hue of the fixed red (errors, deleting; the destructive fill is at about 29.7° in light and 28.5°
+ * in dark) and the room around it, 3° to 51° on the OKLCH wheel. Nothing but the red takes a hue in it: the derived
+ * spot and mark hues, so attention never reads as an error, and the action family (`actionOffError`), so a solid
+ * button never reads as «Delete».
+ */
 const RED_HUE = 27
 const RED_ROOM = 24
 const turnHue = (h: number) => ((h % 360) + 360) % 360
 const huesApart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
-/** A hue moved out of the red's room, to the side it was already on. */
+/** Which edge of the error band a hue is nearer to: +1 the orange one (51°), -1 the crimson one (3°). */
+const redSide = (h: number): 1 | -1 => (turnHue(h - RED_HUE) < 180 ? 1 : -1)
+/** A hue in the error band turned to the edge on `side`; a hue outside it as it is. */
+const toBandEdge = (h: number, side: 1 | -1): number => (huesApart(h, RED_HUE) >= RED_ROOM ? h : turnHue(RED_HUE + side * RED_ROOM))
+/** A hue moved out of the red's room, to the side it was already on: the nearer edge of the band, the least turn that clears it. */
 export function awayFromRed(h: number): number {
-  if (huesApart(h, RED_HUE) >= RED_ROOM) return h
-  const side = turnHue(h - RED_HUE) < 180 ? 1 : -1
-  return turnHue(RED_HUE + side * RED_ROOM)
+  return toBandEdge(h, redSide(h))
+}
+
+/**
+ * The action family kept clear of the error band (owner, 2026-12-11: R3, «a solid red only to delete», must hold
+ * whatever the seed). `primary`, `accent`, `accent-mark`, `ring`, `selected*`, the solid sidebar's accents and the
+ * harmony built on the accent all derive from the theme's accent hue (`ThemeDef.accent`, the `accent` and `fill` of
+ * its `surfaces`) and from its selection colour (`second`). A hue of these that falls in the band (a red, a
+ * red-orange, a rose seed) is turned to the edge nearer the accent's own hue (`awayFromRed`, the least turn that
+ * clears it): 3°, a crimson, or 51°, an orange, at the same lightness and chroma (less only to stay in sRGB). Every
+ * colour of the family takes the same edge, so a seed at the very middle of the band never splits its light and dark
+ * accents. The edge is 24° from the error hue, so about 21° or more from the destructive fill's own hue in either
+ * scheme (a degree less where `#rrggbb` rounds a turned colour). A hue outside the band, and a gray, is not touched.
+ * The theme definition keeps the colour as it was given (the brand colour, the first chip of `harmonyColors`); the
+ * destructive red stays red.
+ */
+function actionOffError(theme: ThemeDef): ThemeDef {
+  const [ac, ah] = theme.accent
+  const given = theme.surfaces?.light.accent
+  const accentHue = ac >= GRAY_CHROMA || !isAccentColor(given) ? ah : fromHex(given).h
+  // One edge for the family when the accent is in the band; otherwise each colour in it takes its nearer edge.
+  const shared = huesApart(accentHue, RED_HUE) < RED_ROOM ? redSide(accentHue) : null
+  const turn = (h: number) => toBandEdge(h, shared ?? redSide(h))
+  const pair = (p: readonly [number, number]): readonly [number, number] => (p[0] < GRAY_CHROMA ? p : [p[0], turn(p[1])])
+  const color = (hex: string): string => {
+    if (!isAccentColor(hex)) return hex
+    const c = fromHex(hex)
+    const h = turn(c.h)
+    return c.C < GRAY_CHROMA || h === c.h ? hex : toHex(fit({ ...c, h }))
+  }
+  const surfaces = (s: Surfaces): Surfaces => ({ ...s, accent: color(s.accent), fill: color(s.fill) })
+  return {
+    ...theme,
+    accent: pair(theme.accent),
+    ...(theme.second ? { second: pair(theme.second) } : {}),
+    ...(theme.surfaces ? { surfaces: { light: surfaces(theme.surfaces.light), dark: surfaces(theme.surfaces.dark) } } : {}),
+  }
 }
 
 interface HarmonyHues {
@@ -697,10 +740,11 @@ interface HarmonyHues {
 
 /**
  * The OKLCH hues assigned to each semantic role for a base hue under one of the four colour-wheel harmonies.
- * Primary controls (`primary`, `accent`, `accent-mark`, `ring`) always keep `primary` (`H`).
+ * Primary controls (`primary`, `accent`, `accent-mark`, `ring`) always keep `primary` (`H`): the base hue kept clear of
+ * the error band, as `actionOffError` keeps the accent, so the wheel turns from the hue the actions really take.
  */
 function harmonyHues(hue: number, harmony: ColorHarmony): HarmonyHues {
-  const h = turnHue(hue)
+  const h = awayFromRed(turnHue(hue))
   switch (harmony) {
     case 'monochromatic':
       return { primary: h, secondary: h, spot: null, quaternary: null }
@@ -725,7 +769,10 @@ export function spotFor(hue: number, harmony: ColorHarmony = DEFAULT_COLOR_HARMO
 const GRAY_CHROMA = 0.02
 const FALLBACK_WHEEL_HUE = 190
 
-/** The 1, 2, 3 or 4 representative wheel colours of a base `#rrggbb` under a colour harmony. */
+/**
+ * The 1, 2, 3 or 4 representative wheel colours of a base `#rrggbb` under a colour harmony: the colour as given first,
+ * then the hues the harmony turns to from the hue the actions take (`harmonyHues`, clear of the error band).
+ */
 export function harmonyColors(color: string, harmony: ColorHarmony = DEFAULT_COLOR_HARMONY): readonly string[] {
   const valid = isAccentColor(color)
   const base = valid ? fromHex(color) : ok(0.55, 0, FALLBACK_WHEEL_HUE)
@@ -911,6 +958,8 @@ export function themeTokens(theme: ThemeDef, scheme: ThemeScheme, own?: OwnTheme
  * theme definitions itself (a palette from one colour does, in `applyTheme`).
  */
 export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone | null, custom = false): ThemeTokens {
+  // The actions never take the error's hue: a red seed's accent is turned out of the band before anything derives from it.
+  theme = actionOffError(theme)
   const light = scheme === 'light'
   const dir: -1 | 1 = light ? -1 : 1
   const column = theme.sidebar === 'scura'

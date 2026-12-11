@@ -511,7 +511,7 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 
 ## Colors
 
-- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1).
+- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1). With the accent, ring and selection it keeps 24° from the error red (27°): a red seed turns to 3° or 51°.
 - `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Checked controls, progress, charts (3:1).
 - `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1), tint.
 - `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Today, unread, due (4.5:1 / 3:1).
