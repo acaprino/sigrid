@@ -25,11 +25,8 @@
   --glyph-step: 1;
 }
 
-/* Programmatic focus on route headings and drawer scroll containers is for assistive tech, not a visual frame ring. */
-[data-slot="heading"][tabindex="-1"]:focus {
-  outline: none;
-}
-
+/* Programmatic focus on drawer scroll containers is for assistive tech, not a visual frame ring. A heading the focus is
+   sent to (`tabIndex={-1}`) draws none by itself (`FOCUS_TARGET`). */
 [data-slot="scroll-area"]:focus:not(:focus-visible),
 [data-slot="sheet-content"]:focus:not(:focus-visible) {
   outline: none;
