@@ -11,6 +11,7 @@ import { Dialog as DialogPrimitive, useDialogContext } from "@ark-ui/react/dialo
 import { Icon } from "../icons"
 
 import { cn } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { useWords } from "../words"
 import { Button, QUIET_ICON } from "./button"
 import { BACKDROP, TOASTS_ATTR, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, useProxyTabFocus } from "../internal/overlay"
@@ -428,7 +429,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-base font-heading", className)}
+      className={cn("text-base font-heading", FOCUS_TARGET, className)}
       {...props}
     />
   )

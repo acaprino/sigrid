@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { Dialog, Toasts } from '../src/components'
-import { PortalContainerProvider, focusContent } from '../src/index'
+import { Dialog, ItemList, ItemRow, Toasts } from '../src/components'
+import { PortalContainerProvider, focusContent, focusCurrent } from '../src/index'
 import { AppShell } from '../src/layout'
 import { Button, DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
 import { settle } from './helpers'
@@ -83,6 +83,10 @@ test('AppShell content region accepts programmatic focus without a full-viewport
   render(
     <AppShell contentLabel="Tasks">
       <p>Inbox items</p>
+      <ItemList aria-label="Inbox">
+        <ItemRow title="Call the bank" onClick={() => {}} />
+        <ItemRow title="Pay the rent" onClick={() => {}} control={<input type="checkbox" aria-label="Done" />} />
+      </ItemList>
     </AppShell>,
   )
   const main = screen.getByRole('main', { name: 'Tasks' })
@@ -90,4 +94,7 @@ test('AppShell content region accepts programmatic focus without a full-viewport
   expect(main.className).not.toContain('focus-visible:outline-2')
   expect(focusContent()).toBe(true)
   expect(document.activeElement).toBe(main)
+  // A list whose rows are all stops of Tab: with none chosen the first row is current.
+  expect(focusCurrent(screen.getByRole('list', { name: 'Inbox' }))).toBe(true)
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Call the bank' }))
 })

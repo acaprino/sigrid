@@ -10,6 +10,7 @@
 import * as React from "react"
 
 import { cn } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { GROUP_LABEL } from "../lib/rows"
 import { FOCUS_RING } from "../lib/focus"
 import { useInteraction } from "../internal/interaction"
@@ -247,7 +248,7 @@ function NavPages({ pages, onBack, children, actions, headingLevel = 1, classNam
               </ol>
             </nav>
           ) : null}
-          <Title ref={title} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className="text-2xl font-heading text-balance text-ink outline-none">
+          <Title ref={title} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className={cn("text-2xl font-heading text-balance text-ink", FOCUS_TARGET)}>
             {top.title}
           </Title>
         </header>

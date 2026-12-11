@@ -14,6 +14,7 @@
 import * as React from "react"
 import { useMotionAllowed } from "../internal/motion"
 import { cn } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 
 // Whole class names, so that Tailwind finds them in this file.
 const WIDTH = { sm: "w-60", md: "w-80", lg: "w-90" } as const
@@ -123,7 +124,7 @@ function ContentSplit({ aside, asideLabel, width = "md", show = "aside", step, o
         onFocusCapture={(event) => {
           if (event.currentTarget.contains(event.target)) focus.current.aside = event.target
         }}
-        className={cn("relative min-h-0 overflow-y-auto overscroll-contain", one ? "min-w-0 flex-1" : cn(WIDTH[width], "shrink-0 border-e border-line"))}
+        className={cn("relative min-h-0 overflow-y-auto overscroll-contain", FOCUS_TARGET, one ? "min-w-0 flex-1" : cn(WIDTH[width], "shrink-0 border-e border-line"))}
       >
         {aside}
       </div>
@@ -137,7 +138,7 @@ function ContentSplit({ aside, asideLabel, width = "md", show = "aside", step, o
         onFocusCapture={(event) => {
           if (event.currentTarget.contains(event.target)) focus.current.main = event.target
         }}
-        className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain"
+        className={cn("relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain", FOCUS_TARGET)}
       >
         {children}
       </div>

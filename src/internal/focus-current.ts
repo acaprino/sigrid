@@ -3,20 +3,36 @@
 // its first field in error. An app never looks for these by their attributes; it calls one of these with the region it
 // means.
 
-/** What a list, a tree, a table or a grid of rows marks as the one row Tab reaches, or the chosen one. */
-const CURRENT = '[role="treeitem"][tabindex="0"], [role="treeitem"][aria-selected="true"], [data-slot="table-row"][tabindex="0"], [role="row"][tabindex="0"], [role="option"][tabindex="0"], [role="option"][aria-selected="true"], [aria-current="true"][tabindex], [data-slot="item-row"][tabindex="0"]'
+/**
+ * What a list, a tree, a table or a grid of rows marks as the one row Tab reaches, or the chosen one. A row of an
+ * `ItemList` is a button or a link of its own (`item-row`), or holds one beside its control and its actions
+ * (`item-row-button`): the chosen one says so with `aria-current`.
+ */
+const CURRENT = '[role="treeitem"][tabindex="0"], [role="treeitem"][aria-selected="true"], [data-slot="table-row"][tabindex="0"], [role="row"][tabindex="0"], [role="option"][tabindex="0"], [role="option"][aria-selected="true"], [aria-current="true"][tabindex], [data-slot="item-row"][tabindex="0"], [data-slot="item-row"][aria-current="true"]:is(button, a[href]), [data-slot="item-row-button"][aria-current="true"]'
+/** The press of a row of an `ItemList`, where every row is a stop of Tab: with none chosen, the first one is current. */
+const ITEM_ROW = '[data-slot="item-row"]:is(button, a[href]), [data-slot="item-row-button"]'
 
 /** The frame's content (`AppShell`'s main region), or null outside a frame. */
 const content = (): HTMLElement | null => (typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-slot="app-shell-content"]'))
 
+/** The first element under `within` that matches `selector` and can take the focus: not disabled, not in a row on its way out (`inert`). */
+const first = (within: Element, selector: string): HTMLElement | null => {
+  for (const element of within.querySelectorAll<HTMLElement>(selector)) {
+    if (!element.matches(':disabled') && element.closest('[inert]') === null) return element
+  }
+  return null
+}
+
 /**
- * Puts the focus on the row `region` holds as current (a `Tree`, a `DataTable`, a list of rows): the one Tab reaches,
- * else the chosen one. Returns whether there was one. `region` is the element of the list, or one around it; absent,
- * the frame's content, where the list of a view is.
+ * Puts the focus on the row `region` holds as current (a `Tree`, a `DataTable`, an `ItemList`, a list of rows): the one
+ * Tab reaches, else the chosen one; in an `ItemList`, whose rows are all reached by Tab, the chosen row, else the first.
+ * Call it once the list is drawn again (after a row left it, the frame after). Returns whether there was one. `region`
+ * is the element of the list, or one around it; absent, the frame's content, where the list of a view is.
  */
 export function focusCurrent(region?: Element | null): boolean {
   const within = region === undefined ? content() : region
-  const row = within?.querySelector<HTMLElement>(CURRENT) ?? null
+  if (!within) return false
+  const row = first(within, CURRENT) ?? first(within, ITEM_ROW)
   if (!row) return false
   row.focus({ preventScroll: false })
   return true

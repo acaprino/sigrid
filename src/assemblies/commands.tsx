@@ -217,8 +217,9 @@ export function formatKeys(keys: string, mac: boolean = onMac(), names: Pick<Key
 // An open surface keeps its keys that have neither Ctrl nor Alt: the palette its Enter, a menu its arrows, a dialog
 // its Escape. A combination goes through: Ctrl+K still opens the palette from the inspector shown as a sheet.
 const SURFACES = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
-// On a control, the keys that act on it or move inside it.
-const CONTROLS = 'button, a[href], summary, [role="button"], [role="tab"], [role="slider"], [role="treeitem"], [role="tree"], [role="gridcell"], [role="grid"], [role="option"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="application"]'
+// On a control, the keys that act on it or move inside it. An input that is not a field (`FIELDS`) is a control: a
+// checkbox, a radio, a switch, a range.
+const CONTROLS = 'button, a[href], summary, input,[role="button"], [role="tab"], [role="slider"], [role="treeitem"], [role="tree"], [role="gridcell"], [role="grid"], [role="option"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="application"]'
 const CONTROL_KEYS = new Set(["enter", " ", "arrowup", "arrowdown", "arrowleft", "arrowright", "home", "end", "pageup", "pagedown", "delete", "backspace"])
 // In a field, the keys that move the caret or edit, with Ctrl or Alt too (a word to the left, the start of the line).
 const CARET_KEYS = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", "home", "end", "pageup", "pagedown", "delete", "backspace", "enter", "tab"])

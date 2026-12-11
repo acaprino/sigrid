@@ -11,6 +11,7 @@ import { cn } from "../lib/utils"
 import type { LayoutAttributes } from "./layout"
 import { hangOf } from "../internal/hang"
 import { GROUP_LABEL } from "../lib/rows"
+import { FOCUS_TARGET } from "../internal/focus-target"
 
 const SIZE = {
   page: "text-2xl font-heading text-ink",
@@ -33,7 +34,7 @@ export type HeadingProps = Omit<LayoutAttributes, "title"> & {
   /** One line, cut with an ellipsis where its place ends (the name of a thing, as long as the user made it); the whole title is its hint when it is plain words. */
   truncate?: boolean | undefined
   children?: React.ReactNode
-  /** The element, for a page that puts the focus on its title when it opens (give it `tabIndex={-1}`). */
+  /** The element, for a page that puts the focus on its title when it opens (give it `tabIndex={-1}`: it then takes the focus without a ring, `FOCUS_TARGET`). */
   ref?: React.Ref<HTMLHeadingElement> | undefined
 }
 
@@ -50,7 +51,7 @@ function Heading({ size = "section", level, icon, truncate = false, children, ..
       data-size={size}
       // Only a title that starts at its own edge and is shown whole: an icon is the edge of one, a cut one is clipped.
       data-hang={!icon && !truncate && typeof children === "string" ? hangOf(children) : undefined}
-      className={cn("min-w-0", SIZE[size], icon && "flex items-center gap-2", !truncate && "text-balance", truncate && !icon && "truncate")}
+      className={cn("min-w-0", SIZE[size], icon && "flex items-center gap-2", !truncate && "text-balance", truncate && !icon && "truncate", rest.tabIndex === -1 && FOCUS_TARGET)}
     >
       {icon ? (
         <span aria-hidden="true" data-slot="heading-icon" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4">
