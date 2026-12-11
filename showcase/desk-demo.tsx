@@ -385,7 +385,7 @@ function Strategy() {
   const [selected, setSelected] = React.useState<string | null>(null)
   return (
     <Column fill gap="xs" pad="sm">
-      <GraphCanvas aria-label="Strategy as it runs" model="graph" direction="right" nodes={FLOW_NODES} edges={FLOW_EDGES} selected={selected} onSelect={setSelected} onAction={() => undefined} minFitZoom={0.4} search minimap fill />
+      <GraphCanvas aria-label="Strategy as it runs" model="graph" direction="right" nodes={FLOW_NODES} edges={FLOW_EDGES} selected={selected} onSelect={setSelected} onAction={() => undefined} search minimap fill />
       <GraphLegend
         aria-label="Lines of the strategy"
         entries={[
