@@ -433,7 +433,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
       id="practices-phone"
       icon="column"
       title="Phone layouts"
-      note="One small app in a frame as wide as a phone, made only of the toolkit's parts: recommendations, not rules (docs/mobile.md). The frame is drawn with the sizes a finger gets (every control and row at least 44px). What follows the screen and the pointer themselves (16px fields, hidden key hints, the date card as a sheet) shows when this page is opened on a phone, or in the browser's device mode."
+      note="One small app in a frame as wide as a phone, made only of the toolkit's parts: recommendations, not rules (docs/mobile.md). The frame is drawn with the sizes a finger gets (rows and fields at least 44px, the other controls 36px with an area of 44px to press around them). What follows the screen and the pointer themselves (16px fields, hidden key hints, the date card as a sheet) shows when this page is opened on a phone, or in the browser's device mode."
     >
       <div className="flex flex-wrap items-center gap-3">
         <ToggleGroup aria-label="Phone layout" value={layout} onValueChange={show} animated={animated} className="max-w-full flex-wrap">
