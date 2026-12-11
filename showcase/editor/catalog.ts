@@ -320,7 +320,7 @@ export const CATALOG = {
     fresh: { label: 'Inbox', icon: 'inbox', count: 0, action: 'none' },
     build: (p, ctx) => {
       const count = number(p['count'])
-      return h('NavItem', { current: ctx.current(p['action']), icon: icon(p['icon']), end: count > 0 ? h('Count', { value: count, label: 'items', reserve: true }) : undefined, onClick: handler(ctx.act(p['action'])) }, text(p['label'], 'Place'))
+      return h('NavItem', { current: ctx.current(p['action']), icon: icon(p['icon']), end: count > 0 ? h('Count', { value: count, label: count === 1 ? 'item' : 'items', reserve: true }) : undefined, onClick: handler(ctx.act(p['action'])) }, text(p['label'], 'Place'))
     },
   },
 
@@ -651,7 +651,7 @@ export const CATALOG = {
           return h(
             'Column',
             { as: 'section', 'aria-label': name, gap: 'sm' },
-            h('Cluster', { gap: 'sm' }, h('Text', { variant: 'strong' }, name), h('Count', { value: cards.length, label: 'cards' })),
+            h('Cluster', { gap: 'sm' }, h('Text', { variant: 'strong' }, name), h('Count', { value: cards.length, label: cards.length === 1 ? 'card' : 'cards' })),
             cards.map((card) => h('Card', { pad: 'sm' }, card)),
           )
         }),

@@ -360,8 +360,8 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
 
   const places: readonly ThemePlace[] = [
     { id: 'overview', label: 'Panoramica', icon: 'stats' },
-    { id: 'records', label: 'Oggi', icon: 'check', count: openTaskCount, countLabel: 'aperte' },
-    { id: 'mail', label: 'Posta', icon: 'mail', count: unreadCount, countLabel: 'non letti' },
+    { id: 'records', label: 'Oggi', icon: 'check', count: openTaskCount, countLabel: openTaskCount === 1 ? 'aperta' : 'aperte' },
+    { id: 'mail', label: 'Posta', icon: 'mail', count: unreadCount, countLabel: unreadCount === 1 ? 'non letto' : 'non letti' },
     { id: 'agenda', label: 'Agenda', icon: 'date' },
     { id: 'settings', label: 'Impostazioni', icon: 'settings' },
   ]

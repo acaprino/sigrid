@@ -229,11 +229,14 @@ test.describe('narrow shell', () => {
 
 test('the chosen scheme survives a section change and a reload', async ({ page }) => {
   await page.goto('/?view=overview&scheme=light')
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.getByRole('dialog').getByRole('option', { name: /Dark theme/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
+  await expect(page).not.toHaveURL(/scheme=/)
   await page.getByRole('navigation', { name: 'Showcase navigation' }).getByRole('link', { name: 'Components' }).click()
   await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')
 })
 
 test('typography uses the bundled face and pairs the navigation label with the standard icon', async ({ page }) => {
@@ -299,7 +302,8 @@ test('typography uses the bundled face and pairs the navigation label with the s
   await expect(settings).toHaveCSS('font-family', /^"IBM Plex Sans"/)
   await expect(icon).toHaveCSS('stroke-width', '2px')
   await expect(title).toHaveCSS('font-family', /^"Instrument Sans"/)
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.getByRole('dialog').getByRole('option', { name: /Dark theme/ }).click()
   await expect(icon).toHaveCSS('stroke-width', '2px')
   await page.getByRole('button', { name: '1.5 px', exact: true }).click()
   await expect(icon).toHaveCSS('stroke-width', '1.5px')

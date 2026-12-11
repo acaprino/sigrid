@@ -112,7 +112,9 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    (`tenue`, `piena`, `scura`) and an optional `ground` tint (`null`/`'neutral'` for pure grays or `#rrggbb`);
    `colorPalette`'s `accentAt: 'scheme'` takes only the hue of the colour given and puts it where each scheme reads it
    best (one colour per app, a suite that reads alike). Primary interactive controls (`primary`, `accent-mark`, `accent`,
-   `ring`) stay anchored on the brand hue `H`, `selected*` stays anchored on brand hue `H`, `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
+   `ring`) stay anchored on the brand hue `H`, `selected*` stays anchored on brand hue `H` (where `H` lies inside the
+   error red band, 3° to 51°, the action hue is turned to the nearer edge of the band, at least 24° from the error
+   hue, so a primary action never reads as a delete; destructive stays red), `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
    analogous, `H` in mono) and `--color-harmony-1..4` expose 3:1 contrast-solved role marks consumed by `LookPanel`,
    `ColorMatch` and categorical charts (`Chart` adds dashes, marker shapes and bar/slice textures in mono and comp for
    WCAG 1.4.1, while `Heatmap` stays a single-hue intensity scale). `TONE_PRESETS` (`calm`, `balanced`, `vivid`) scale
@@ -259,8 +261,9 @@ default, a 4px step under Park UI's md form (Park's md is `large` here).
   `--control-xs`, `--pad-md`, `--pad-sm`, `--pad-xs`, `--row-height` and `--row-pad` (`h-(--control-md)`,
   `px-(--pad-sm)`, `min-h-(--row-height)`…). Before any script runs they are `normal`.
 - Two rules sit above every definition: each measure is brought inside `DENSITY_LIMITS` (a control is never shorter
-  than 24px), and with a coarse pointer every control height and the row height are at least `--touch-target`, 44px
-  (a density that asks for more gets more on touch too).
+  than 24px), and with a coarse pointer the row height is at least `--touch-target`, 44px, and every control height at least
+  `--touch-control`, 36px, with an area of `--touch-target` to press laid around a control (`.touch-area`); a text field
+  is 44px tall (`FIELD_HEIGHT`). A density that asks for more gets more on touch too.
 - `DensityChoice` is the settings control, of the same family as the other look settings; the app stores the choice.
 
 ## Motion

@@ -162,7 +162,7 @@ export function Tables() {
       <Row label="static rows">
         <div className="w-full max-w-xl">
           <Table aria-label="Plans">
-            <TableCaption>Workspace plans and monthly costs.</TableCaption>
+            <TableCaption>Workspace plans and monthly costs. The marked row, Team, is your plan.</TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Plan</TableHead>

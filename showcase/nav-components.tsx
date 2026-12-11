@@ -32,7 +32,7 @@ import {
   type NavPage,
 } from '../src/layout'
 import { CommandPalette, SwipePager, type Command } from '../src/assemblies'
-import { Row, Section } from './parts'
+import { Code, Row, Section } from './parts'
 
 const NAV_PLACES: readonly { id: string; label: string; icon: IconName; count?: number }[] = [
   { id: 'inbox', label: 'Inbox', icon: 'inbox', count: 4 },
@@ -61,6 +61,15 @@ const STACK_PAGES: Readonly<Record<string, { title: string; rows: readonly strin
   'Push notifications': { title: 'Push notifications', rows: [] },
   Email: { title: 'Email', rows: [] },
   Sound: { title: 'Sound', rows: [] },
+}
+
+// The one setting at the end of each path: what it turns on, in the words a person reads.
+const STACK_LEAVES: Readonly<Record<string, { label: string; description: string }>> = {
+  Look: { label: 'Follow the system', description: 'Light or dark, as the device is set' },
+  Account: { label: 'Show my name', description: 'The team sees who made each change' },
+  'Push notifications': { label: 'Push notifications', description: 'On this device, for messages and mentions' },
+  Email: { label: 'Email', description: 'A summary of the day, each morning' },
+  Sound: { label: 'Sound', description: 'A soft sound for each new message' },
 }
 
 const SWIPE_CLIPS = [
@@ -131,7 +140,7 @@ export function RailSample({ animated }: { animated: boolean }) {
           </Rail>
           <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
             <Heading size="section">{current.label}</Heading>
-            <Text variant="muted">Hover or focus any icon on the rail to read its label. Unlike `Sidebar`, `Rail` stays an icon rail at every width.</Text>
+            <Text variant="muted">Hover or focus any icon on the rail to read its label. Unlike <Code>Sidebar</Code>, <Code>Rail</Code> stays an icon rail at every width.</Text>
           </div>
         </div>
       </Row>
@@ -188,7 +197,7 @@ export function DrawerSample({ animated }: { animated: boolean }) {
                     key={p.id}
                     current={place === p.id}
                     icon={<Icon name={p.icon} />}
-                    end={p.count !== undefined ? <Count value={p.count} label="items" reserve /> : undefined}
+                    end={p.count !== undefined ? <Count value={p.count} label={(n) => (n === 1 ? 'item' : 'items')} reserve /> : undefined}
                     onClick={() => setPlace(p.id)}
                   >
                     {p.label}
@@ -278,10 +287,18 @@ const SAMPLE_WEEK = [
   { value: 'sun', label: 'Sun', note: '7 km', name: 'Sunday, 7 kilometres' },
 ]
 
+// The places of the walking app the head belongs to: the tabs at its foot are its own, not a mailbox's.
+const WALK_PLACES = [
+  { id: 'week', label: 'Week', icon: 'date' as IconName },
+  { id: 'routes', label: 'Routes', icon: 'map' as IconName },
+  { id: 'stats', label: 'Stats', icon: 'stats' as IconName },
+  { id: 'profile', label: 'Profile', icon: 'account' as IconName },
+]
+
 export function PageHeadSample() {
   const [day, setDay] = React.useState('wed')
-  const [place, setPlace] = React.useState('inbox')
-  const items = NAV_PLACES.slice(0, 4)
+  const [place, setPlace] = React.useState('week')
+  const items = WALK_PLACES
   const chosen = SAMPLE_WEEK.find((item) => item.value === day) ?? SAMPLE_WEEK[0]!
   return (
     <Section
@@ -437,9 +454,9 @@ export function NavPagesSample({ animated }: { animated: boolean }) {
               page.rows.map((row) => <SettingRow key={row} label={row} onClick={() => setStack((now) => [...now, { id: row, title: row }])} />)
             ) : (
               <SettingRow
-                label={top.title}
-                description="Leaf preference with a named back button above."
-                control={<Switch aria-label={top.title} checked={push} onCheckedChange={setPush} animated={animated} />}
+                label={STACK_LEAVES[top.id]?.label ?? top.title}
+                description={STACK_LEAVES[top.id]?.description}
+                control={<Switch aria-label={STACK_LEAVES[top.id]?.label ?? top.title} checked={push} onCheckedChange={setPush} animated={animated} />}
               />
             )}
           </NavPages>
@@ -448,6 +465,12 @@ export function NavPagesSample({ animated }: { animated: boolean }) {
     </Section>
   )
 }
+
+const PILL_STEPS = [
+  { value: 'inbox', label: 'Inbox', icon: 'inbox' as IconName, count: 4 },
+  { value: 'tasks', label: 'Tasks', icon: 'tasks' as IconName, count: 2 },
+  { value: 'done', label: 'Done', icon: 'check' as IconName },
+]
 
 export function PillBarSample({ animated }: { animated: boolean }) {
   const [step, setStep] = React.useState('inbox')
@@ -462,7 +485,7 @@ export function PillBarSample({ animated }: { animated: boolean }) {
       <Row label="in a phone frame">
         <div data-sample="pill-bar" className="relative h-72 w-96 max-w-full overflow-hidden rounded-lg bg-paper-2 shadow-lg transform-gpu">
           <Column pad="lg" gap="sm">
-            <Heading size="section">{more ? 'More options' : step}</Heading>
+            <Heading size="section">{more ? 'More options' : PILL_STEPS.find((item) => item.value === step)?.label ?? step}</Heading>
             <Text variant="muted">Floating pill navigator pinned to the foot of the viewport.</Text>
           </Column>
           <PillBar
@@ -473,11 +496,7 @@ export function PillBarSample({ animated }: { animated: boolean }) {
               setStep(next)
             }}
             animated={animated}
-            items={[
-              { value: 'inbox', label: 'Inbox', icon: <Icon name="inbox" />, count: 4 },
-              { value: 'tasks', label: 'Tasks', icon: <Icon name="tasks" />, count: 2 },
-              { value: 'done', label: 'Done', icon: <Icon name="check" /> },
-            ]}
+            items={PILL_STEPS.map(({ icon, ...item }) => ({ ...item, icon: <Icon name={icon} /> }))}
             action={{
               label: 'More',
               icon: <Icon name="more" />,
@@ -526,11 +545,12 @@ export function SwipePagerSample({ animated }: { animated: boolean }) {
   )
 }
 
+// Each sheet's count and summary are counted from its rows, so the head of a sheet and what it holds agree.
 const PILE_STEPS = [
-  { value: 'inbox', title: 'Inbox', description: '3 thoughts wait for a place', icon: 'inbox' as IconName, count: 3, tone: 'paper' as const },
-  { value: 'today', title: 'Today', description: '2 tasks planned for today', icon: 'date' as IconName, count: 2, tone: 'soft' as const },
-  { value: 'waiting', title: 'Waiting', description: '1 reply expected this week', icon: 'waiting' as IconName, count: 1, tone: 'accent' as const },
-] as const
+  { value: 'inbox', title: 'Inbox', icon: 'inbox' as IconName, tone: 'paper' as const, fact: 'Captured today', rows: ['Ask Marta about the venue', 'A shared shopping list', 'Train times to Turin'], summary: (n: number) => `${n} ${n === 1 ? 'thought waits' : 'thoughts wait'} for a place` },
+  { value: 'today', title: 'Today', icon: 'date' as IconName, tone: 'soft' as const, fact: 'Today', rows: ['Send the invoice to Acme', 'Book the dentist'], summary: (n: number) => `${n} ${n === 1 ? 'task' : 'tasks'} planned for today` },
+  { value: 'waiting', title: 'Waiting', icon: 'waiting' as IconName, tone: 'accent' as const, fact: 'This week', rows: ['Reply from the landlord'], summary: (n: number) => `${n} ${n === 1 ? 'reply' : 'replies'} expected this week` },
+].map((step) => ({ ...step, description: step.summary(step.rows.length), count: step.rows.length }))
 
 export function SheetPileSample({ animated }: { animated: boolean }) {
   const [step, setStep] = React.useState('inbox')
@@ -563,8 +583,7 @@ export function SheetPileSample({ animated }: { animated: boolean }) {
               <Heading size="section">{current.title}</Heading>
               <Text variant="muted">{current.description}</Text>
               <ItemList aria-label={current.title}>
-                <ItemRow title={`First item in ${current.title.toLowerCase()}`} facts={[{ text: 'Today' }]} />
-                <ItemRow title={`Second item in ${current.title.toLowerCase()}`} facts={[{ text: 'Today' }]} />
+                {current.rows.map((row) => <ItemRow key={row} title={row} facts={[{ text: current.fact }]} />)}
               </ItemList>
             </Column>
           </SheetPile>
@@ -692,13 +711,14 @@ export function CommandPaletteSample({ animated }: { animated: boolean }) {
       note="Jump-by-name navigation and action launcher (`Ctrl K`): fuzzy matches labels, camelCase initials and nested pages with inline emphasis, tracks recent commands, opens nested sub-pages with breadcrumbs (`Backspace` to go back), shows calm in-row progress and completion for async actions, and keeps keyboard hints in the footer."
     >
       <Row label="in a window">
-        <div data-sample="command-palette" className="relative flex h-136 w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-paper">
+        <div data-sample="command-palette" className="relative flex h-136 w-full max-w-2xl flex-col @xl/showcase:h-112 overflow-hidden rounded-lg border border-line bg-paper">
           <PortalContainerProvider container={layer}>
             <TitleBar>
               <Toolbar aria-label="Sample app">
                 <ToolbarBrand name="Inbox" />
                 <ToolbarSpacer />
-                <ToolbarButton label="Open command palette" variant="outline" shortcut="Ctrl K" onClick={() => setOpen(true)}>
+                {/* No key here: Ctrl K on this page opens the showcase's own palette. */}
+                <ToolbarButton label="Open command palette" variant="outline" onClick={() => setOpen(true)}>
                   Commands
                 </ToolbarButton>
               </Toolbar>

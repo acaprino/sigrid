@@ -14,7 +14,9 @@ export const STATES: State[] = ['default', 'hover', 'active', 'focus', 'disabled
 
 /**
  * Puts `data-force` (and any other attribute) on the element it wraps, or on the descendants that match `selector`:
- * for parts the showcase cannot pass props to (the button of a select, an item inside an open menu).
+ * for parts the showcase cannot pass props to (the button of a select, an item inside an open menu, the box of a
+ * checkbox). Forced focus also sets `data-focus-visible`, which the parts built on Ark (a checkbox, a radio) draw
+ * their ring from in place of `:focus-visible`.
  */
 export function Forced({ state, attrs, selector, children }: { state?: string | undefined; attrs?: Record<string, string> | undefined; selector?: string | undefined; children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -24,6 +26,7 @@ export function Forced({ state, attrs, selector, children }: { state?: string | 
     const targets = selector ? Array.from(root.querySelectorAll<HTMLElement>(selector)) : root.firstElementChild ? [root.firstElementChild as HTMLElement] : []
     for (const t of targets) {
       if (state && state !== 'default') t.setAttribute('data-force', state)
+      if (state?.split(' ').includes('focus')) t.setAttribute('data-focus-visible', '')
       for (const [k, v] of Object.entries(attrs ?? {})) t.setAttribute(k, v)
     }
   })
@@ -155,6 +158,12 @@ export function useSampleTaskRows(animated: boolean, highlight: boolean, onChoos
 const drawn = (ground: string, sun: string, hill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="${ground}"/><circle cx="600" cy="150" r="60" fill="${sun}"/><path d="M0 400 Q200 250 400 380 T800 340 V500 H0Z" fill="${hill}"/></svg>`)}`
 // design-check-ignore-next-line color-value: the colours of a sample picture, which are content
 export const SAMPLE_PICTURE = drawn('#cfe3f3', '#f6d98a', '#5a856f')
+/** The mark of a sample service, drawn here: a square ground and a knot of two rings, legible from 16 to 44px. */
+// design-check-ignore-next-line color-value: the colours of a sample service's mark, which is content
+export const SAMPLE_LOGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f6f5c"/><circle cx="26" cy="32" r="13" fill="none" stroke="#f4efe3" stroke-width="6"/><circle cx="38" cy="32" r="13" fill="none" stroke="#f2b84b" stroke-width="6"/></svg>')}`
+/** The picture of a sample person, drawn here: a head and shoulders on a ground. */
+// design-check-ignore-next-line color-value: the colours of a sample portrait, which is content
+export const SAMPLE_FACE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#cfe3f3"/><circle cx="32" cy="26" r="12" fill="#8c5a3c"/><path d="M10 64c2-14 11-21 22-21s20 7 22 21z" fill="#3e5c76"/></svg>')}`
 // design-check-ignore-next-line color-value: the colours of three sample pictures, which are content
 export const PICTURES = [
   // design-check-ignore-next-line color-value: a sample picture
@@ -179,8 +188,22 @@ export function SwipeRowsDemo({ animated }: { animated: boolean }) {
   type SampleRow = (typeof SWIPE_DEMO_ITEMS)[number]
   const [history, setHistory] = React.useState<{ rows: readonly SampleRow[]; removed: { item: SampleRow; index: number }[] }>({ rows: SWIPE_DEMO_ITEMS, removed: [] })
   const { rows, removed } = history
+  // Each row's Delete, and the row whose Delete takes the focus after the render: a row that leaves would take the
+  // focus with it, so it goes to the row now at its place (or Undo, with none left), and back to a row Undo restores.
+  const deletes = React.useRef(new Map<string, HTMLButtonElement>())
+  const undoButton = React.useRef<HTMLButtonElement>(null)
+  const focusNext = React.useRef<{ id: string | null; back: boolean } | null>(null)
+  React.useEffect(() => {
+    const next = focusNext.current
+    if (next === null) return
+    focusNext.current = null
+    if (!next.back && document.activeElement && document.activeElement !== document.body) return
+    ;(next.id ? deletes.current.get(next.id) : undoButton.current)?.focus()
+  })
 
   const removeRow = (id: string) => {
+    const at = rows.findIndex((row) => row.id === id)
+    focusNext.current = { id: (rows[at + 1] ?? rows[at - 1])?.id ?? null, back: false }
     setHistory((previous) => {
       const index = previous.rows.findIndex((row) => row.id === id)
       const item = previous.rows[index]
@@ -189,6 +212,7 @@ export function SwipeRowsDemo({ animated }: { animated: boolean }) {
     })
   }
   const undoRow = () => {
+    if (removed[0]) focusNext.current = { id: removed[0].item.id, back: true }
     setHistory((previous) => {
       const [last, ...rest] = previous.removed
       if (!last) return previous
@@ -208,7 +232,7 @@ export function SwipeRowsDemo({ animated }: { animated: boolean }) {
           <ToggleGroupItem value="500">500 ms</ToggleGroupItem>
         </ToggleGroup>
         <Cluster gap="xs">
-          <Button variant="outline" size="sm" disabled={removed.length === 0} animated={animated} onClick={undoRow}>
+          <Button ref={undoButton} variant="outline" size="sm" disabled={removed.length === 0} animated={animated} onClick={undoRow}>
             Undo
           </Button>
           <Button variant="ghost" size="sm" disabled={rows.length === SWIPE_DEMO_ITEMS.length} animated={animated} onClick={resetRows}>
@@ -229,7 +253,14 @@ export function SwipeRowsDemo({ animated }: { animated: boolean }) {
               }}
               controlSide="end"
               control={
-                <Button variant="ghost" size="icon-sm" aria-label={`Delete ${item.title}`} animated={animated} onClick={() => removeRow(item.id)}>
+                <Button
+                  ref={(button: HTMLButtonElement | null) => { if (button) deletes.current.set(item.id, button); else deletes.current.delete(item.id) }}
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Delete ${item.title}`}
+                  animated={animated}
+                  onClick={() => removeRow(item.id)}
+                >
                   <Icon name="delete" />
                 </Button>
               }

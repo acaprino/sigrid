@@ -19,7 +19,7 @@ import {
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
   ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type FramePlace,
 } from '../../src/layout'
-import { CommandPalette, useCommandKey } from '../../src/assemblies'
+import { CommandPalette, useCommandKey, type SchemeChoice } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
 import { THEME_ICON_PACKS } from '../hosts'
 import { AccountMenu } from '../nav-components'
@@ -428,8 +428,11 @@ export function SidebarSample({ animated }: { animated: boolean }) {
   const [collapsed, setCollapsed] = React.useState(false)
   const [headCollapsed, setHeadCollapsed] = React.useState(false)
   const [open, setOpen] = React.useState(false)
+  const [headOpen, setHeadOpen] = React.useState(false)
+  // The page names the place by the label of its row, not by its id.
+  const LABELS: Record<string, string> = { all: 'All', notifications: 'Notifications', colors: 'Colors', layout: 'Layout', font: 'Font', account: 'Profile', settings: 'Settings' }
   const row = (id: string, icon: React.ComponentProps<typeof Icon>['name'], label: string, count?: number) => (
-    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label="items" reserve />}>
+    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
       {label}
     </NavItem>
   )
@@ -466,7 +469,7 @@ export function SidebarSample({ animated }: { animated: boolean }) {
             <Button variant="outline" size="sm" className="self-start md:hidden" data-sample="sidebar-open" onClick={() => setOpen(true)}>
               Menu
             </Button>
-            <p className="text-base font-semibold text-ink">{place}</p>
+            <p className="text-base font-semibold text-ink">{LABELS[place] ?? place}</p>
             <p className="text-sm text-ink-soft">The page of the place chosen in the sidebar.</p>
           </div>
         </div>
@@ -478,6 +481,8 @@ export function SidebarSample({ animated }: { animated: boolean }) {
             toggle="head"
             collapsed={headCollapsed}
             onCollapsedChange={setHeadCollapsed}
+            open={headOpen}
+            onOpenChange={setHeadOpen}
             animated={animated}
             header={<SidebarRow end={<Count value={7} label="categories" />}>Categories</SidebarRow>}
           >
@@ -488,6 +493,10 @@ export function SidebarSample({ animated }: { animated: boolean }) {
             </SidebarGroup>
           </Sidebar>
           <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+            {/* Below 860px the sidebar is a drawer, and this button opens it. */}
+            <div className="self-start md:hidden">
+              <DrawerButton always label="Open the list" onOpen={() => setHeadOpen(true)} animated={animated} />
+            </div>
             <p className="text-sm text-ink-soft">The name of the list, its count and the button on one row; on the rail the button alone, at the top.</p>
           </div>
         </div>
@@ -651,9 +660,9 @@ function PatternMiniPreview({ id }: { id: PatternId }) {
 /**
  * The gallery of layout patterns: complete screens made only of the toolkit's parts, at the widths where the frame
  * changes. They are examples to start from, not rules: docs/patterns.md says when each one fits. Its palette also holds
- * the scheme's three commands, acting on the showcase's own scheme (`scheme`, `onScheme`).
+ * the scheme's three commands, which run the showcase's own (`choice`, `onChoose`).
  */
-export function Shells({ animated, scheme, onScheme }: { animated: boolean; scheme: ThemeScheme; onScheme: (scheme: ThemeScheme) => void }) {
+export function Shells({ animated, choice, onChoose }: { animated: boolean; choice: SchemeChoice; onChoose: (choice: SchemeChoice) => void }) {
   const [pattern, setPattern] = React.useState<PatternId>('list-detail')
   const [width, setWidth] = React.useState('1040')
   const [place, setPlace] = React.useState('all')
@@ -699,14 +708,12 @@ export function Shells({ animated, scheme, onScheme }: { animated: boolean; sche
   // Under the frame's own step there is no sidebar to draw: the places are tabs at the foot.
   const narrow = Number(width) < 620
   // The scheme's commands as `useSchemeCommands` declares them in an app: its words, icons and checks. The hook is not
-  // mounted here: it would put a second scheme on the page's root, which the showcase keeps itself (the moon,
-  // `?scheme=`), light or dark. So the rows act on the showcase's scheme, and «System theme» puts the system's now.
+  // mounted twice: the showcase's own (in its shell) keeps the choice, and these rows run it.
   const schemeWords = useWords().scheme
-  const systemDark = useMedia('(prefers-color-scheme: dark)')
   const schemeCommands = [
-    { id: 'scheme-light', label: schemeWords.light, icon: <Icon name="sun" />, checked: scheme === 'light', onSelect: () => onScheme('light') },
-    { id: 'scheme-dark', label: schemeWords.dark, icon: <Icon name="moon" />, checked: scheme === 'dark', onSelect: () => onScheme('dark') },
-    { id: 'scheme-system', label: schemeWords.system, icon: <Icon name="appearance" />, checked: false, onSelect: () => onScheme(systemDark ? 'dark' : 'light') },
+    { id: 'scheme-light', label: schemeWords.light, icon: <Icon name="sun" />, checked: choice === 'light', onSelect: () => onChoose('light') },
+    { id: 'scheme-dark', label: schemeWords.dark, icon: <Icon name="moon" />, checked: choice === 'dark', onSelect: () => onChoose('dark') },
+    { id: 'scheme-system', label: schemeWords.system, icon: <Icon name="appearance" />, checked: choice === 'system', onSelect: () => onChoose('system') },
   ].map((command) => ({ ...command, group: schemeWords.group, keywords: schemeWords.keywords }))
   const commandsButton = (
     <ToolbarButton label="Commands" shortcut="Ctrl K" icon={<Icon name="terminal" />} onClick={() => setPalette(true)} animated={animated}>
@@ -727,7 +734,7 @@ export function Shells({ animated, scheme, onScheme }: { animated: boolean; sche
     ['Done', [['Pay the waste tax', 'Mon']]],
   ]
   const row = (id: string, icon: React.ComponentProps<typeof Icon>['name'], label: string, count?: number) => (
-    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label="items" reserve />}>
+    <NavItem key={id} current={place === id} onClick={() => setPlace(id)} icon={<Icon name={icon} />} end={count === undefined ? undefined : <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
       {label}
     </NavItem>
   )
@@ -1275,7 +1282,7 @@ export function Navigation() {
   const list = (tone: 'page' | 'sidebar') => (
     <NavList aria-label={`Sample places, ${tone}`} tone={tone} className="w-60">
       {rows.map((row) => (
-        <NavItem key={row.id} current={place === row.id} onClick={() => setPlace(row.id)} icon={row.icon ? <Icon name={row.icon} /> : null} end={<Count value={row.count} label="items" reserve />}>
+        <NavItem key={row.id} current={place === row.id} onClick={() => setPlace(row.id)} icon={row.icon ? <Icon name={row.icon} /> : null} end={<Count value={row.count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
           {row.label}
         </NavItem>
       ))}

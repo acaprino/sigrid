@@ -253,8 +253,11 @@ export function Section({
 
       {isDetail ? (
         <Column gap="xl">
+          {/* The preview is a level of the outline of its own (a hidden «Live preview»), so a heading inside a demo
+              follows the page's h1 in order, as «States and variants» does below. */}
           {unframed ? (
-            <section aria-label="Live preview" data-showcase-example={id} className="min-w-0">
+            <section aria-labelledby={`${id}-preview`} data-showcase-example={id} className="min-w-0">
+              <h2 id={`${id}-preview`} className="sr-only">Live preview</h2>
               <Column gap="xl">{example ?? primarySamples}</Column>
             </section>
           ) : (
@@ -265,8 +268,9 @@ export function Section({
                 example ? 'p-5 sm:p-6' : 'p-2 sm:p-3',
               )}
             >
+              <h2 id={`${id}-preview`} className="sr-only">Live preview</h2>
               {example ? (
-                <section aria-label="Live preview" data-surface-free="" className="w-full min-w-0">
+                <section aria-labelledby={`${id}-preview`} data-surface-free="" className="w-full min-w-0">
                   <Column gap="lg">{example}</Column>
                 </section>
               ) : (
@@ -324,9 +328,10 @@ export function Row({ label, align = 'start', children }: { label: string; align
 
 export function Cell({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
-    <div data-cell={label} className={cn('flex max-w-full min-w-0 flex-col items-start gap-2 [&>*]:max-w-full', className)}>
+    <div data-cell={label} className={cn('flex max-w-full min-w-0 flex-col items-start gap-3 [&>*]:max-w-full', className)}>
       {children}
-      <span className="text-2xs text-ink-mute">{label}</span>
+      {/* The showcase's caption of the sample, set apart by a hairline so it never reads as the part's own help text. */}
+      <span className="self-stretch border-t border-dashed border-line pt-1.5 text-2xs text-ink-mute">{label}</span>
     </div>
   )
 }
