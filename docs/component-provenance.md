@@ -195,6 +195,12 @@ peak targets (−5.8 to −10.8 dBFS). Optional subpath entries (`@acaprino/sigr
 `@acaprino/sigrid/sounds-starter`) bundle each set on demand as inline WAV data URLs for suite apps (zero bundle cost
 when unused), alongside the seven procedural Web Audio packs in [`interaction-sound-bank.ts`](../src/internal/interaction-sound-bank.ts).
 
+## Showcase flow studies
+
+The [screen library](../showcase/flow-specimens-data.ts) contains 76 original four-screen workflows inspired by the [Stringers brand design studies at c43a644](https://github.com/komako-workshop/stringers/tree/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md). Each study links to its individual specification. Sigrid authors the screen sequence, copy, sample values and HTML reconstruction. The catalogue also includes the three guided studies below.
+
+The [UX flow gallery](../showcase/flow-studies.ts) draws on Stringers’ [Things 3](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/things-3/DESIGN.md) and [Pocket Casts](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/design-md/pocket-casts/DESIGN.md) studies for task capture and queue-to-player navigation. The [Bookly flow](https://stringers.io/en/flows/bookly/) and [Stringers flow reference](https://github.com/komako-workshop/stringers/blob/c43a644a4865fd52ee4da3d54de94d18b4e6ad80/skills/stringers/references/flows.md) inform the subscription exit study. Sigrid supplies the implementation, example content and interaction sequence. [Source notice](../THIRD_PARTY.md#stringers-showcase-reference).
+
 ## Component inspiration recorded in design decisions
 
 | Original item | Sigrid component | What transferred and evidence |

@@ -20,6 +20,10 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
   toast recipe and carries both headers. The current motion implementation is Sigrid's. The Unlumen UI adaptations
   were removed in the 2026-11-20 rewrite.
 
+## Stringers showcase reference
+
+The showcase cites the [Stringers repository](https://github.com/komako-workshop/stringers/tree/c43a644a4865fd52ee4da3d54de94d18b4e6ad80) and links to the original studies. Its repository code is MIT. Stringers retains its hosted teardowns and datasets. The reconstructions use original Sigrid code and sample content.
+
 ## Kokonut UI design reference
 
 Sigrid’s `WidgetGrid` adapts Kokonut UI’s [Widget Grid 3.0.0 (CD-05)](https://kokonutui.com/docs/cards/bento-grid) ([registry source](https://kokonutui.com/r/bento-grid.json)) by Dorian Baffier: the 120 Hz spring physics engine (`GridEngine`), 3D lift and velocity-driven tilt, distance-staggered FLIP reflow, long-press lift, live 2-to-6 column corner resize, cutting-mat slot dots, spotlight dimming, size cross-fade and keyboard navigation. Sigrid supplies its theme tokens, icons, focus rings, RTL gestures, motion preferences and localized words. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).

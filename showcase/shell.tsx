@@ -91,6 +91,7 @@ import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSec
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
 import { AgentsView } from './agents-guide'
 import { THEME_ICON_PACKS } from './hosts'
+import { FlowGallery } from './flow-gallery'
 import { PhoneLayouts } from './phone'
 import { NavPatterns } from './nav-patterns'
 import {
@@ -399,9 +400,9 @@ export function ShowcaseShell({
     })
   }, [])
 
-  const go = React.useCallback((nextView: ViewTarget, section?: string) => {
+  const go = React.useCallback((nextView: ViewTarget, section?: string, replace = false) => {
     setMenu(false)
-    visit(nextView, section)
+    visit(nextView, section, replace)
   }, [visit])
 
   const changeMotion = React.useCallback(
@@ -838,6 +839,9 @@ export function ShowcaseShell({
             />
           </React.Suspense>
         )
+        break
+      case 'ux-flows':
+        content = <FlowGallery id={id} />
         break
       case 'philosophy':
         content = (

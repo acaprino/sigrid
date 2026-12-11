@@ -42,7 +42,7 @@ function readLocation(search = new URLSearchParams(location.search)) {
 export function useShowcaseNav(initialParams: URLSearchParams) {
   const [route, setRoute] = React.useState(() => ({ ...readLocation(initialParams), revision: 0, fromHistory: false }))
 
-  const go = React.useCallback((view: ViewTarget, id?: string) => {
+  const go = React.useCallback((view: ViewTarget, id?: string, replace = false) => {
     const target = destination(view, id)
     const url = showcaseHref(target)
     if (url !== `${location.search}${location.hash}`) {
@@ -55,7 +55,8 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
           history.replaceState({ ...history.state, catalogReturn }, '')
         }
       }
-      history.pushState(null, '', url)
+      if (replace) history.replaceState(history.state, '', url)
+      else history.pushState(null, '', url)
     }
     setRoute((previous) => ({ ...target, revision: previous.revision + 1, fromHistory: false }))
   }, [])
@@ -88,9 +89,9 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
         }
       }
       const target = id ? document.getElementById(id) : null
-      const heading = document.getElementById(id ? `${id}-title` : 'showcase-title')
+      const heading = document.getElementById(id ? `${id}-title` : 'showcase-title') ?? (route.view === 'ux-flows' ? document.getElementById('showcase-title') : null)
       if (revision > 0 && !new URLSearchParams(location.search).has('open')) heading?.focus({ preventScroll: true })
-      if (findDemo(id) || findThemeChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-')) {
+      if (findDemo(id) || findThemeChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-') || id.startsWith('flow-')) {
         document.getElementById('showcase-content')?.closest('main')?.scrollTo(0, 0)
       } else if (target) {
         target.scrollIntoView({ block: 'start' })

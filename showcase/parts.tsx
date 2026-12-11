@@ -17,7 +17,7 @@ export const Code = ({ children }: { children: React.ReactNode }) => (
 )
 
 /** Takes the page to a view, and optionally to one of its sections. The frame provides it. */
-export const Go = React.createContext<(view: ViewTarget, id?: string) => void>(() => {})
+export const Go = React.createContext<(view: ViewTarget, id?: string, replace?: boolean) => void>(() => {})
 
 /** The current link query, supplied by the shell before its URL update has committed. */
 export const LookSearch = React.createContext<string | undefined>(undefined)

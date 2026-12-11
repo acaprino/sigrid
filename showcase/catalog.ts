@@ -156,6 +156,7 @@ export const BASE_PARTS_CHAPTERS = [
   { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
   { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
   { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, agent steering, data tables, kanban, schedules, charts, graphs, and terminal.' },
+  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Explore original Sigrid examples, guided studies and imported screen sequences.' },
 ] as const satisfies readonly Chapter[]
 
 /** Tier 1 · Interactive engines (Color & Palettes, Motion, Sound, Typography, Icons — capped at 5 items). */
@@ -605,6 +606,7 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
     const target = overlay ?? demo
     return { view: target.view, id: target.id }
   }
+  if (id.startsWith('flow-')) return { view: 'ux-flows', id }
   if (id.startsWith('tutorial-')) return { view: 'tutorial', id }
   if (id.startsWith('adhd-')) return { view: 'adhd-flows', id }
   if (id === 'patterns' || id.startsWith('practices-')) return { view: 'layouts', id }
