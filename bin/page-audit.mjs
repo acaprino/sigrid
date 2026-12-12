@@ -134,6 +134,9 @@ export function auditPage(options) {
     'rich-text-editor-content': { styles: true, sizes: [8, 10, 12, 14, 16, 18, 24, 36] },
     'rich-text-editor-image': { styles: true },
     'rich-text-editor-swatch': { styles: true, small: true },
+    // SlideToConfirm positions its thumb and fill via `--slide-ratio` and keeps the prompt centered behind the thumb.
+    'slide-confirm': { spaces: true },
+    'speed-dial-item': { spaces: true },
   }
   // Where the toolkit itself falls short of its own rule, by a selector around the thing and the rule. An app
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended

@@ -163,6 +163,9 @@ import {
   OverflowLists,
   Permissions,
   Pickers,
+  PinInputs,
+  SlideToConfirms,
+  SpeedDials,
   StepsSection,
   SwatchPickers,
 } from './demos/components'
@@ -205,7 +208,7 @@ const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 
 const SOUND_DEMOS = new Set<DemoId>([
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
-  'form-field', 'pickers', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
+  'form-field', 'pickers', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
   'nav-pages', 'sheet-pile', 'swipe-deck', 'card-carousel', 'command-palette',
 ])
@@ -519,6 +522,9 @@ export function ShowcaseShell({
       case 'hover-card': return <HoverCardExample animated={animated} />
       case 'date': return <Dates animated={animated} />
       case 'fields': return <OtherFields />
+      case 'pin-input': return <PinInputs animated={animated} />
+      case 'slide-to-confirm': return <SlideToConfirms animated={animated} />
+      case 'speed-dial': return <SpeedDials animated={animated} />
       case 'steps': return <StepsSection />
       case 'toasts': return <Notices animated={animated} />
       case 'empty': return <Empties />

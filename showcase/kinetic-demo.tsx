@@ -44,6 +44,7 @@ import {
   ItemRow,
   SettingRow,
   Sparkline,
+  SpeedDial,
   Toasts,
   type DayStripItem,
   type ToastItem,
@@ -162,7 +163,9 @@ function KineticDemoInner({
   const [supps, setSupps] = React.useState({ creatina: true, vitd: true, magnesio: false })
   const [prefs, setPrefs] = React.useState({ reminders: true, rebalance: true, smartTips: false })
   const [recipeIndex, setRecipeIndex] = React.useState(0)
+  const [savedRecipes, setSavedRecipes] = React.useState<readonly string[]>(['rec-1'])
   const [avatarChoice, setAvatarChoice] = React.useState<{ displayName: string; seed: string } | null>(null)
+  const [quickAddOrigin, setQuickAddOrigin] = React.useState<HTMLElement | null>(null)
 
   // Coach AI chat state
   const [coachMessages, setCoachMessages] = React.useState<readonly ChatMessage[]>(INITIAL_COACH_CHAT)
@@ -293,7 +296,7 @@ function KineticDemoInner({
         description="Dicembre 2026"
         collapse={48}
         end={
-          <Button variant="outline" size="sm" shape="pill" onClick={logLunch} disabled={lunchLogged}>
+          <Button variant="outline" size="sm" shape="pill" onClick={logLunch} disabled={lunchLogged} disabledReason={lunchLogged ? 'Pranzo già registrato oggi' : undefined}>
             {lunchLogged ? 'Pranzo ok' : 'Registra pranzo'}
           </Button>
         }
@@ -392,16 +395,37 @@ function KineticDemoInner({
           getKey={(item) => item.id}
           getLabel={(item) => item.title}
         >
-          {(item) => (
-            <>
-              <Cluster justify="between" gap="sm">
-                <Badge variant="secondary">{item.meal}</Badge>
-                <Text variant="note">{item.prep}</Text>
-              </Cluster>
-              <Heading level={3} size="card">{item.title}</Heading>
-              <Text variant="soft" numeric>{item.macro}</Text>
-            </>
-          )}
+          {(item) => {
+            const liked = savedRecipes.includes(item.id)
+            return (
+              <>
+                <Cluster justify="between" align="center" gap="sm">
+                  <Badge variant="secondary">{item.meal}</Badge>
+                  <Cluster gap="xs" align="center">
+                    <Text variant="note">{item.prep}</Text>
+                    <Button
+                      variant="ghost"
+                      color="red"
+                      size="icon-sm"
+                      pop
+                      animated={animated}
+                      aria-pressed={liked}
+                      aria-label={liked ? `Rimuovi ${item.title} dai preferiti` : `Salva ${item.title} nei preferiti`}
+                      onClick={() =>
+                        setSavedRecipes((prev) =>
+                          prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id],
+                        )
+                      }
+                    >
+                      <Icon name="love" filled={liked} />
+                    </Button>
+                  </Cluster>
+                </Cluster>
+                <Heading level={3} size="card">{item.title}</Heading>
+                <Text variant="soft" numeric>{item.macro}</Text>
+              </>
+            )
+          }}
         </CardCarousel>
       </Column>
     </Column>
@@ -539,7 +563,7 @@ function KineticDemoInner({
                       <Heading size="page" level={2}>Diario</Heading>
                       <Text variant="note">Dicembre 2026</Text>
                     </Column>
-                    <Button variant="outline" size="sm" shape="pill" onClick={logLunch} disabled={lunchLogged}>
+                    <Button variant="outline" size="sm" shape="pill" onClick={logLunch} disabled={lunchLogged} disabledReason={lunchLogged ? 'Pranzo già registrato oggi' : undefined}>
                       {lunchLogged ? 'Pranzo registrato' : 'Registra pranzo'}
                     </Button>
                   </Split>
@@ -586,7 +610,7 @@ function KineticDemoInner({
                     description="08:00 · 1 alimento"
                     meta={{ value: '476', total: '/ 476 kcal' }}
                     actions={
-                      <Button variant="outline" size="icon" aria-label="Aggiungi a colazione" onClick={() => setQuickAddOpen(true)}>
+                      <Button variant="outline" size="icon" aria-label="Aggiungi a colazione" onClick={(e) => { setQuickAddOrigin(e.currentTarget); setQuickAddOpen(true) }}>
                         <Icon name="plus" />
                       </Button>
                     }
@@ -605,7 +629,7 @@ function KineticDemoInner({
                             <Icon name="check" />
                           </Button>
                         ) : null}
-                        <Button variant="outline" size="icon" aria-label="Aggiungi a pranzo" onClick={() => setQuickAddOpen(true)}>
+                        <Button variant="outline" size="icon" aria-label="Aggiungi a pranzo" onClick={(e) => { setQuickAddOrigin(e.currentTarget); setQuickAddOpen(true) }}>
                           <Icon name="plus" />
                         </Button>
                       </>
@@ -617,7 +641,7 @@ function KineticDemoInner({
                     description="16:30 · 1 alimento"
                     meta={{ value: '280', total: '/ 280 kcal' }}
                     actions={
-                      <Button variant="outline" size="icon" aria-label="Aggiungi a spuntino" onClick={() => setQuickAddOpen(true)}>
+                      <Button variant="outline" size="icon" aria-label="Aggiungi a spuntino" onClick={(e) => { setQuickAddOrigin(e.currentTarget); setQuickAddOpen(true) }}>
                         <Icon name="plus" />
                       </Button>
                     }
@@ -628,7 +652,7 @@ function KineticDemoInner({
                     description="20:00 · Dal piano: Calamari..."
                     meta={{ value: '0', total: '/ 786 kcal', empty: true }}
                     actions={
-                      <Button variant="outline" size="icon" aria-label="Aggiungi a cena" onClick={() => setQuickAddOpen(true)}>
+                      <Button variant="outline" size="icon" aria-label="Aggiungi a cena" onClick={(e) => { setQuickAddOrigin(e.currentTarget); setQuickAddOpen(true) }}>
                         <Icon name="plus" />
                       </Button>
                     }
@@ -637,18 +661,44 @@ function KineticDemoInner({
                 </ItemList>
               </Card>
 
-              <Column gap="sm">
-                <Text variant="caption">Dai tuoi recenti</Text>
-                <ChipStrip
-                  aria-label="Alimenti recenti"
+              <Cluster justify="between" align="end" gap="md">
+                <Column gap="sm">
+                  <Text variant="caption">Dai tuoi recenti</Text>
+                  <ChipStrip
+                    aria-label="Alimenti recenti"
+                    items={[
+                      { value: 'yogurt', label: 'Yogurt greco con mango e mandorle', pressed: false },
+                      { value: 'uova', label: 'Uova con pane di segale', pressed: false },
+                      { value: 'pollo', label: 'Pollo alla piastra', pressed: false },
+                    ]}
+                    onToggle={() => {
+                      setQuickAddOrigin(null)
+                      setQuickAddOpen(true)
+                    }}
+                  />
+                </Column>
+                <SpeedDial
+                  label="Aggiunta rapida diario"
+                  variant="outline"
+                  animated={animated}
                   items={[
-                    { value: 'yogurt', label: 'Yogurt greco con mango e mandorle', pressed: false },
-                    { value: 'uova', label: 'Uova con pane di segale', pressed: false },
-                    { value: 'pollo', label: 'Pollo alla piastra', pressed: false },
+                    { id: 'meal', label: 'Registra pranzo', icon: 'meal', onSelect: logLunch },
+                    {
+                      id: 'voice',
+                      label: 'Dettatura vocale',
+                      icon: 'mic',
+                      onSelect: () => {
+                        setQuickAddOrigin(null)
+                        setVoiceOpen(true)
+                        setVoiceSaid(0)
+                        setListening(true)
+                        setQuickAddOpen(true)
+                      },
+                    },
+                    { id: 'photo', label: 'Scatta foto', icon: 'camera', onSelect: () => { setQuickAddOrigin(null); setQuickAddOpen(true) } },
                   ]}
-                  onToggle={() => setQuickAddOpen(true)}
                 />
-              </Column>
+              </Cluster>
             </Column>
           </div>
         </Page>
@@ -849,6 +899,8 @@ function KineticDemoInner({
                   description="Avvisa 15 minuti prima di ogni pasto"
                   control={
                     <Switch
+                      bouncy
+                      animated={animated}
                       checked={prefs.reminders}
                       onCheckedChange={(v) => setPrefs((p) => ({ ...p, reminders: v }))}
                       aria-label="Promemoria pasti"
@@ -860,6 +912,8 @@ function KineticDemoInner({
                   description="Ridistribuisce lo scarto sui giorni restanti"
                   control={
                     <Switch
+                      bouncy
+                      animated={animated}
                       checked={prefs.rebalance}
                       onCheckedChange={(v) => setPrefs((p) => ({ ...p, rebalance: v }))}
                       aria-label="Bilanciamento settimanale"
@@ -871,6 +925,8 @@ function KineticDemoInner({
                   description="Una nota breve sotto le macro"
                   control={
                     <Switch
+                      bouncy
+                      animated={animated}
                       checked={prefs.smartTips}
                       onCheckedChange={(v) => setPrefs((p) => ({ ...p, smartTips: v }))}
                       aria-label="Suggerimenti smart in Home"
@@ -897,7 +953,7 @@ function KineticDemoInner({
         }
       }}
     >
-      <SheetContent side="bottom">
+      <SheetContent side="bottom" origin={quickAddOrigin} animated={animated}>
         <SheetHeader>
           <SheetTitle>Aggiungi al diario</SheetTitle>
           <SheetDescription>Scegli il pasto e registra in un tocco o a voce.</SheetDescription>

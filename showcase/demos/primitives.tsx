@@ -43,6 +43,10 @@ export function Buttons({ animated }: { animated: boolean }) {
   const [deleted, setDeleted] = React.useState(false)
   const [menuOpen, setMenuOpen] = React.useState(false)
   const [plusOpen, setPlusOpen] = React.useState(false)
+  const [liked, setLiked] = React.useState(false)
+  const [likes, setLikes] = React.useState(48)
+  const [slot, setSlot] = React.useState('')
+  const [playing, setPlaying] = React.useState(false)
   return (
     <Section id="button" title="Button" note="One solid primary action per screen (R3), with outline, secondary, ghost, link, destructive, async loading, and press-and-hold confirmation built in." example={
         <Column gap="lg">
@@ -184,6 +188,109 @@ export function Buttons({ animated }: { animated: boolean }) {
           </Button>
         </Cell>
       </Row>
+      <Row label="opt-in micro-buttons">
+        <Cell label="spinner → check (morph)">
+          <Cluster gap="xs">
+            <Button
+              morph
+              animated={animated}
+              confirmText="Table booked"
+              data-sample="button-morph-confirm"
+              onAction={async () => { await new Promise((resolve) => setTimeout(resolve, 900)) }}
+            >
+              Book table
+            </Button>
+            <Button
+              morph
+              variant="outline"
+              animated={animated}
+              data-sample="button-morph-check"
+              onAction={async () => { await new Promise((resolve) => setTimeout(resolve, 800)) }}
+            >
+              Confirm
+            </Button>
+          </Cluster>
+        </Cell>
+        <Cell label="hold to fill">
+          <Button
+            hold
+            holdText="Keep holding…"
+            confirmText="Sent €240"
+            animated={animated}
+            data-sample="button-hold-fill"
+            onAction={() => {}}
+          >
+            Hold to send €240
+          </Button>
+        </Cell>
+        <Cell label="heart pop">
+          <Button
+            variant="ghost"
+            color="red"
+            pop
+            animated={animated}
+            aria-pressed={liked}
+            data-sample="button-pop"
+            onClick={() => {
+              setLiked((was) => !was)
+              setLikes((count) => count + (liked ? -1 : 1))
+            }}
+          >
+            <Icon name="love" filled={liked} />
+            <Count value={likes} rolling={animated} />
+          </Button>
+        </Cell>
+        <Cell label="says why gray">
+          <Cluster gap="xs" align="center" wrap>
+            <ToggleGroup aria-label="Class time" value={slot} onValueChange={setSlot} animated={animated}>
+              <ToggleGroupItem value="09:00">09:00</ToggleGroupItem>
+              <ToggleGroupItem value="11:30">11:30</ToggleGroupItem>
+            </ToggleGroup>
+            <Button
+              disabled={!slot}
+              disabledReason="Pick a time first"
+              confirmText="Booked"
+              animated={animated}
+              data-sample="button-disabled-reason"
+              onAction={() => setSlot('')}
+            >
+              Book class
+            </Button>
+          </Cluster>
+        </Cell>
+        <Cell label="liquid glass (over media)">
+          <div className="relative w-56 overflow-hidden rounded-lg border border-line">
+            <Picture src={SAMPLE_PICTURE} alt="Coastline preview" ratio="wide" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Button
+                variant="outline"
+                size="icon-lg"
+                shape="pill"
+                glass="dark"
+                animated={animated}
+                aria-label={playing ? 'Pause preview' : 'Play preview'}
+                aria-pressed={playing}
+                data-sample="button-glass"
+                onClick={() => setPlaying((was) => !was)}
+              >
+                <Icon name={playing ? 'pause' : 'play'} />
+              </Button>
+            </div>
+            <div className="absolute bottom-2 left-2">
+              <Button
+                variant="outline"
+                size="xs"
+                shape="pill"
+                glass="dark"
+                animated={animated}
+                onClick={() => setPlaying((was) => !was)}
+              >
+                {playing ? 'Playing · 0:18' : 'Coastline · 1:42'}
+              </Button>
+            </div>
+          </div>
+        </Cell>
+      </Row>
     </Section>
   )
 }
@@ -277,8 +384,10 @@ export function Fields() {
 
 export function Switches({ animated }: { animated: boolean }) {
   const [sync, setSync] = React.useState(true)
+  const [livingRoom, setLivingRoom] = React.useState(true)
+  const [kitchen, setKitchen] = React.useState(false)
   return (
-    <Section id="switch" title="Switch" note="Change a setting on this device." example={
+    <Section id="switch" title="Switch" note="Change a setting on this device. Opt into bouncy spring overshoot and a larger tactile track when a room or preference switch wants extra physical feedback." example={
         <>
           <Heading size="card">Sync settings</Heading>
           <Switch checked={sync} onCheckedChange={setSync} animated={animated}>Sync on this device</Switch>
@@ -306,6 +415,18 @@ export function Switches({ animated }: { animated: boolean }) {
         <Switch checked={sync} onCheckedChange={setSync} animated={animated}>
           Sync on this device
         </Switch>
+      </Row>
+      <Row label="bouncy & large (opt-in)">
+        <Cell label="bouncy">
+          <Switch bouncy checked={livingRoom} onCheckedChange={setLivingRoom} animated={animated} data-sample="switch-bouncy">
+            Living room
+          </Switch>
+        </Cell>
+        <Cell label="bouncy, size lg">
+          <Switch bouncy size="lg" checked={kitchen} onCheckedChange={setKitchen} animated={animated} data-sample="switch-bouncy-lg">
+            Kitchen lights
+          </Switch>
+        </Cell>
       </Row>
     </Section>
   )

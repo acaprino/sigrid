@@ -11,6 +11,7 @@ import { useInputGroup } from "./input-group"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { SwapLabel } from "../internal/swap-label"
+import { useInteractionBridge } from "../internal/interaction"
 
 /** How long the button says «Copied» before it is the copy button again. */
 export const COPIED_MS = 2000
@@ -20,8 +21,17 @@ export type CopyButtonProps = Omit<ButtonProps, "children" | "onClick" | "asChil
   value: string
   /** The name of the action («Copy the link»): the accessible name, the hint, and the word with `showLabel`. Absent: the toolkit's word («Copy»). */
   label?: string | undefined
+  /** Custom confirmation text while copied. Absent: the toolkit's word («Copied»). */
+  copiedLabel?: string | undefined
   /** The word beside the icon. Without it the button shows the icon alone. */
   showLabel?: boolean | undefined
+  /**
+   * Opt-in tactile success fill: while copied, smoothly transitions the button surface to Sigrid's contrast-verified
+   * `--color-success` / `--color-success-foreground` tokens for `duration` ms before reverting cleanly to rest.
+   */
+  confirmFill?: boolean | undefined
+  /** How long the copied confirmation stays visible before reverting, in ms. Default `COPIED_MS` (2000 ms). */
+  duration?: number | undefined
   /** Called once the text is on the clipboard. */
   onCopied?: ((value: string) => void) | undefined
   /** Called when the system refused the clipboard. */
@@ -44,34 +54,40 @@ async function write(text: string, doc: Document): Promise<void> {
   if (!done) throw new Error("copy refused")
 }
 
-function CopyButton({ value, label, showLabel = false, onCopied, onCopyError, variant = "ghost", size, disabled, animated, ...props }: CopyButtonProps) {
+function CopyButton({ value, label, copiedLabel, showLabel = false, confirmFill = false, duration = COPIED_MS, onCopied, onCopyError, variant = "ghost", size, disabled, animated, ...props }: CopyButtonProps) {
   const words = useWords()
   const group = useInputGroup()
+  const bridge = useInteractionBridge()
   const [state, setState] = React.useState<"idle" | "copied" | "failed">("idle")
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   React.useEffect(() => () => clearTimeout(timer.current), [])
   const name = label ?? words.copy.copy
+  const doneWord = copiedLabel ?? words.copy.copied
   const copied = state === "copied"
   const failed = state === "failed"
   const icon = copied ? "check" : failed ? "alert" : "copy"
 
   const copy = async (event: React.MouseEvent<HTMLButtonElement>) => {
     clearTimeout(timer.current)
+    const source = event.detail === 0 ? "keyboard" : "pointer"
     try {
       await write(value, event.currentTarget.ownerDocument)
       setState("copied")
+      bridge?.emit({ kind: "commit", source, tone: "commit", label: name })
       onCopied?.(value)
     } catch (error) {
       setState("failed")
+      bridge?.emit({ kind: "reject", source, tone: "reject", label: name, error })
       onCopyError?.(error)
     }
-    timer.current = setTimeout(() => setState("idle"), COPIED_MS)
+    timer.current = setTimeout(() => setState("idle"), duration)
   }
 
   const button = (
     <Button
       data-slot="copy-button"
       data-state={state}
+      data-confirm-fill={confirmFill ? "" : undefined}
       variant={variant}
       size={size ?? (showLabel ? (group ? "xs" : "sm") : group ? "icon-xs" : "icon-sm")}
       disabled={disabled || group?.disabled === true}
@@ -84,17 +100,17 @@ function CopyButton({ value, label, showLabel = false, onCopied, onCopyError, va
         <Icon name={icon} />
       </span>
       {/* The two words in one cell, each from the start (beside the icon): the width never changes. */}
-      {showLabel ? <SwapLabel slot="copy-button-label" first={name} second={words.copy.copied} showSecond={copied} align="start" /> : null}
+      {showLabel ? <SwapLabel slot="copy-button-label" first={name} second={doneWord} showSecond={copied} align="start" /> : null}
     </Button>
   )
   return (
     <>
-      <Tooltip label={showLabel ? "" : copied ? words.copy.copied : name} feedback={failed ? words.copy.failed : undefined} animated={animated}>
+      <Tooltip label={showLabel ? "" : copied ? doneWord : name} feedback={failed ? words.copy.failed : undefined} animated={animated}>
         {button}
       </Tooltip>
       {/* Beside the button, not in it: a status inside a named button is not read everywhere. */}
       <span role="status" data-slot="copy-button-status" className="sr-only">
-        {copied ? words.copy.copied : failed ? words.copy.failed : ""}
+        {copied ? doneWord : failed ? words.copy.failed : ""}
       </span>
     </>
   )

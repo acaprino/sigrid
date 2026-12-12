@@ -1,7 +1,7 @@
 // Pocket Ledger: review a bill, record a sample payment and find the receipt in the same navigation on any screen.
 import { useState } from 'react'
 import { Badge, Button, Card, Cluster, Column, Heading, Icon, Progress, Section, Split, Switch, Text, type IconName } from '@acaprino/sigrid/primitives'
-import { ConfirmDialog, DescriptionList, Empty, HubGrid, ItemList, ItemRow, Metric, Note, SettingRow } from '@acaprino/sigrid/components'
+import { ConfirmDialog, CopyButton, DescriptionList, Empty, HubGrid, ItemList, ItemRow, Metric, Note, SettingRow } from '@acaprino/sigrid/components'
 import { AppShell, NavItem, NavPages, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, useAppShell, type NavPage } from '@acaprino/sigrid/layout'
 
 const DESTINATIONS = [
@@ -104,6 +104,7 @@ function WalletPages({ path, setPath }: { path: readonly NavPage[]; setPath: (pa
   const [dueReminders, setDueReminders] = useState(true)
   const [paymentReminders, setPaymentReminders] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [pageOrigin, setPageOrigin] = useState<HTMLElement | null>(null)
 
   const branch = narrow || path.length > 0 ? path : [PAY]
   const current = branch[branch.length - 1] ?? HOME
@@ -115,9 +116,13 @@ function WalletPages({ path, setPath }: { path: readonly NavPage[]; setPath: (pa
   const balance = OPENING_BALANCE - paidCents
   const points = STARTING_POINTS + paidCents / 100
   const reachedReward = points >= REWARD_TARGET
-  const go = (page: NavPage) => setPath([...branch, page])
+  const go = (page: NavPage, origin?: HTMLElement | null) => {
+    setPageOrigin(origin ?? null)
+    setPath([...branch, page])
+  }
   const back = (target: NavPage) => {
     setConfirming(false)
+    setPageOrigin(null)
     setPath(target.id === HOME.id ? [] : branch.slice(0, branch.findIndex((page) => page.id === target.id) + 1))
   }
 
@@ -223,14 +228,14 @@ function WalletPages({ path, setPath }: { path: readonly NavPage[]; setPath: (pa
   } else if (current.id === NOTIFICATIONS.id) {
     content = (
       <Column gap="xs">
-        <SettingRow label="Bill reminders" description="Before a bill comes due" control={<Switch aria-label="Bill reminders" checked={dueReminders} onCheckedChange={setDueReminders} />} />
-        <SettingRow label="Payment updates" description="When a payment is recorded" control={<Switch aria-label="Payment updates" checked={paymentReminders} onCheckedChange={setPaymentReminders} />} />
+        <SettingRow label="Bill reminders" description="Before a bill comes due" control={<Switch bouncy aria-label="Bill reminders" checked={dueReminders} onCheckedChange={setDueReminders} />} />
+        <SettingRow label="Payment updates" description="When a payment is recorded" control={<Switch bouncy aria-label="Payment updates" checked={paymentReminders} onCheckedChange={setPaymentReminders} />} />
         <Text as="p" variant="note">These preferences apply to this demo session.</Text>
       </Column>
     )
   } else if (current.id === PRIVACY.id) {
     content = (
-      <SettingRow label="Show available balance" description="Display the amount on your wallet overview" control={<Switch aria-label="Show available balance" checked={showBalance} onCheckedChange={setShowBalance} />} />
+      <SettingRow label="Show available balance" description="Display the amount on your wallet overview" control={<Switch bouncy aria-label="Show available balance" checked={showBalance} onCheckedChange={setShowBalance} />} />
     )
   } else if (bill) {
     content = (
@@ -271,17 +276,18 @@ function WalletPages({ path, setPath }: { path: readonly NavPage[]; setPath: (pa
           ]} />
         </Card>
         <Note tone="success" title={receipt.cents < 0 ? 'Payment recorded' : 'Top-up recorded'} />
-        {branch[0]?.id !== ACTIVITY.id ? (
-          <Cluster>
+        <Cluster>
+          <CopyButton value={receipt.reference} label="Copy reference" copiedLabel="Copied" showLabel confirmFill variant="outline" />
+          {branch[0]?.id !== ACTIVITY.id ? (
             <Button onAction={() => setPath([ACTIVITY])}>View activity</Button>
-          </Cluster>
-        ) : null}
+          ) : null}
+        </Cluster>
       </>
     )
   }
 
   return (
-    <NavPages pages={pages} onBack={back}>
+    <NavPages pages={pages} onBack={back} origin={pageOrigin}>
       <Column gap="xl" width="page">{content}</Column>
     </NavPages>
   )

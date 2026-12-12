@@ -196,10 +196,14 @@ export function App() {
             onOpenChange={setDetail}
             footer={
               <>
-                <Button variant="outline" onClick={() => setSaved((ids) => (kept ? ids.filter((id) => id !== opened.id) : [...ids, opened.id]))}>
-                  <Icon name="favorite" /> {kept ? 'Saved' : 'Save'}
+                <Button variant="outline" pop aria-pressed={kept} onClick={() => setSaved((ids) => (kept ? ids.filter((id) => id !== opened.id) : [...ids, opened.id]))}>
+                  <Icon name="favorite" filled={kept} /> {kept ? 'Saved' : 'Save'}
                 </Button>
-                <Button disabled={!free || planned.includes(opened)} onClick={() => plan(opened)}>
+                <Button
+                  disabled={!free || planned.includes(opened)}
+                  disabledReason={planned.includes(opened) ? 'Already in this week.' : !free ? 'No free days left this week.' : undefined}
+                  onClick={() => plan(opened)}
+                >
                   {planned.includes(opened) ? 'In this week' : free ? `Walk it on ${free.name}` : 'The week is full'}
                 </Button>
               </>

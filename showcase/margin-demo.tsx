@@ -4,7 +4,7 @@
 import * as React from 'react'
 import { DEFAULT_WORDS, WordsProvider, themeFrame, type FrameDef, type ThemePresetId, type ThemeScheme } from '../src/index'
 import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
-import { ArticleHeader, ChipStrip, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, Sparkline, Toasts, type ToastItem } from '../src/components'
+import { ArticleHeader, ChipStrip, CopyButton, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, SlideToConfirm, Sparkline, Toasts, type ToastItem } from '../src/components'
 import { ReadingLayout, StatusBar, StatusCell, ThemeShell, ToolbarButton, ToolbarSeparator, type MenubarMenu, type ThemePlace } from '../src/layout'
 import { CommandPalette, CommandsProvider, KeyHints, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
 import { Dock, type DockTabParams, type DockviewApi, type IDockviewPanelProps } from '../src/dock'
@@ -232,6 +232,20 @@ function TicketPanel(_: IDockviewPanelProps<DockTabParams>) {
           { name: 'Risk', value: '0.48% of equity' },
         ]}
       />
+      <Cluster gap="xs" justify="between" wrap>
+        <CopyButton
+          value="EURUSD BUY 2.00 SL 1.0790 TP 1.0890"
+          label="Copy ticket"
+          copiedLabel="Copied"
+          showLabel
+          confirmFill
+          variant="outline"
+          size="xs"
+        />
+        <Button size="xs" hold holdText="Holding route…" confirmText="Order routed" onAction={() => {}}>
+          Hold to route
+        </Button>
+      </Cluster>
     </Column>
   )
 }
@@ -859,15 +873,16 @@ function Phone({
                       { name: 'Risk', value: '0.48% of equity' },
                     ]}
                   />
-                  <Button
-                    size="lg"
-                    onClick={() => {
+                  <SlideToConfirm
+                    variant={side === 'sell' ? 'destructive' : 'default'}
+                    label={`Slide to ${side === 'buy' ? 'buy' : 'sell'} 2.00 ${quote.symbol}`}
+                    confirmedLabel="Order sent"
+                    onConfirm={async () => {
+                      await new Promise((resolve) => setTimeout(resolve, 350))
                       setTicket(false)
                       setNotices([{ id: `${Date.now()}`, text: `${side === 'buy' ? 'Bought' : 'Sold'} 2.00 ${quote.symbol}`, undo: { label: 'Undo', onClick: () => setNotices([]) } }])
                     }}
-                  >
-                    {side === 'buy' ? 'Buy' : 'Sell'} 2.00 {quote.symbol}
-                  </Button>
+                  />
                 </Column>
               </SheetBody>
             </SheetContent>

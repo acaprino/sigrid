@@ -121,8 +121,8 @@ function Farther() {
           alt={COVER.alt}
           focus={{ x: 50, y: 0 }}
           name={APP_NAME}
-          start={<Button variant="ghost" size="sm" aria-label="Language: English">EN</Button>}
-          end={<Button variant="ghost" size="sm" onAction={() => setStage('app')}>Skip</Button>}
+          start={<Button variant="outline" size="sm" shape="pill" glass="dark" aria-label="Language: English">EN</Button>}
+          end={<Button variant="outline" size="sm" shape="pill" glass="dark" onAction={() => setStage('app')}>Skip</Button>}
           title="Go past the end of the map."
         >
           <Button className="w-full" onAction={() => { setName('Sam'); setStage('style') }}>Continue with Apple</Button>
@@ -303,7 +303,7 @@ function Farther() {
       <Card title={plus ? `${APP_NAME} Plus` : 'Try Plus free for seven days'} description={plus ? 'Seven free days, then the plan you chose.' : 'Alerts for every saved place, maps without a signal.'} onClick={plus ? undefined : () => setStage('plus')} end={plus ? <Badge tone="success">On</Badge> : <Icon name="chevron" />} />
       <Section title="Settings" icon={<Icon name="settings" />}>
         <Column gap="xs">
-          <SettingRow label="Fare alerts" description="One a week at most" control={<Switch aria-label="Fare alerts" checked={alerts} onCheckedChange={setAlerts} />} />
+          <SettingRow label="Fare alerts" description="One a week at most" control={<Switch bouncy aria-label="Fare alerts" checked={alerts} onCheckedChange={setAlerts} />} />
           <SettingRow label="How you travel" description={STYLES.find((item) => item.id === style)?.name} onClick={() => setStage('style')} />
           <SettingRow label="Currency" description="Euro" />
         </Column>
@@ -325,8 +325,8 @@ function Farther() {
             onOpenChange={setDetail}
             footer={
               <>
-                <Button variant="outline" onAction={() => keep(opened)} undo={kept ? undefined : { label: `${opened.name} is saved`, run: () => forget(opened) }}><Icon name="favorite" /> {kept ? 'Saved' : 'Save'}</Button>
-                <Button onAction={() => setNotices((list) => [...list, { id: `fare-${Date.now()}`, text: `We will look for fares to ${opened.name}` }])}>Find fares</Button>
+                <Button variant="outline" pop aria-pressed={kept} onAction={() => keep(opened)} undo={kept ? undefined : { label: `${opened.name} is saved`, run: () => forget(opened) }}><Icon name="favorite" filled={kept} /> {kept ? 'Saved' : 'Save'}</Button>
+                <Button morph confirmText="Searching…" onAction={async () => { await new Promise((resolve) => setTimeout(resolve, 650)); setNotices((list) => [...list, { id: `fare-${Date.now()}`, text: `We will look for fares to ${opened.name}` }]) }}>Find fares</Button>
               </>
             }
           >

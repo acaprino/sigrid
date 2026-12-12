@@ -44,6 +44,7 @@ import { SwapLabel } from "../internal/swap-label"
 import { trackPrimary } from "../internal/primary-actions"
 import { Icon } from "../icons"
 import { MorphIcon } from "./morph-icon"
+import { Tooltip } from "./tooltip"
 import { isGlyph } from "../internal/glyph"
 
 const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
@@ -52,9 +53,13 @@ const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
 const PULSE_MS = 150
 const REJECT_MS = 220
 const CONFIRM_MS = 900
+const MORPH_CONFIRM_MS = 1400
+const POP_BURST_MS = 420
+const DISABLED_REASON_MS = 2400
 const HOLD_DEFAULT_MS = MOTION_TIMING.hold
 const HOLD_MIN_MS = 250
 const HOLD_MAX_MS = 5000
+const HOLD_SLOP_PX = 12
 const NOOP = () => {}
 const SERVER_VERSION = () => 0
 
@@ -286,9 +291,30 @@ export type ButtonProps = React.ComponentProps<"button"> &
      */
     hold?: boolean | number | undefined
     /**
+     * Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress
+     * (e.g. `"Keep holding…"`). Reserves width via `SwapLabel` so the button never shifts.
+     */
+    holdText?: React.ReactNode
+    /**
+     * Opt-in async morphing feedback: smoothly compresses the button's visual capsule into a centered circle with a
+     * progress arc while `loading` or `onAction` is pending, then transitions to a success checkmark (and optional
+     * `confirmText`) without changing the button's outer layout box (R14). Static under reduced motion.
+     */
+    morph?: boolean | undefined
+    /**
+     * Opt-in tactile reaction pop and radial burst when `aria-pressed` flips to `true` (or on activation when not a
+     * toggle), emitting a `toggle` cue for audio/haptics. Pairs with `<Icon name="love" filled={...} />` and `<Count rolling />`.
+     */
+    pop?: boolean | undefined
+    /**
+     * Opt-in refractive Liquid Glass surface (`true` adapts to the active scheme; `'dark'` / `'light'` locks smoked or
+     * frosted glass for controls laid over rich media). Falls back cleanly under `prefers-reduced-transparency` and `forced-colors`.
+     */
+    glass?: boolean | "light" | "dark" | undefined
+    /**
      * Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in
-     * the Tab order and under the pointer (`aria-disabled`, not `disabled`), so the reason is read and shown as its hint;
-     * a press does nothing. Without `disabled` it is ignored.
+     * the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an
+     * anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored.
      */
     disabledReason?: string | undefined
     /**
@@ -320,6 +346,10 @@ function Button({
   tone,
   confirmText,
   hold,
+  holdText,
+  morph = false,
+  pop = false,
+  glass,
   disabledReason,
   edge,
   color,
@@ -350,20 +380,34 @@ function Button({
   const [holding, setHolding] = React.useState(false)
   const [feedback, setFeedback] = React.useState<"pulse" | "commit" | "reject" | null>(null)
   const [confirmed, setConfirmed] = React.useState(false)
+  const [popping, setPopping] = React.useState(false)
+  const [reasonShown, setReasonShown] = React.useState(false)
   const inFlightRef = React.useRef(false)
   const mountedRef = React.useRef(true)
   const feedbackTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const confirmTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const holdTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const holdingInput = React.useRef<{ pointerId: number } | { key: string } | null>(null)
+  const popTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const reasonTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const holdingInput = React.useRef<{ pointerId: number; captured: boolean } | { key: string } | null>(null)
   const completedHold = React.useRef<{ event: MouseEvent; source: "pointer" | "keyboard" } | null>(null)
-  const hasConfirmRef = React.useRef(confirmText !== undefined)
-  React.useLayoutEffect(() => { hasConfirmRef.current = confirmText !== undefined }, [confirmText])
+  const hasConfirmRef = React.useRef(confirmText !== undefined || morph)
+  React.useLayoutEffect(() => { hasConfirmRef.current = confirmText !== undefined || morph }, [confirmText, morph])
+  const morphRef = React.useRef(morph)
+  React.useLayoutEffect(() => { morphRef.current = morph }, [morph])
 
   const cancelHold = React.useCallback(() => {
     if (holdTimer.current !== null) {
       clearTimeout(holdTimer.current)
       holdTimer.current = null
+    }
+    const active = holdingInput.current
+    if (active && "pointerId" in active && active.captured) {
+      try {
+        element.current?.releasePointerCapture?.(active.pointerId)
+      } catch {
+        // Ignore capture release errors when pointer already ended or element detached.
+      }
     }
     holdingInput.current = null
     setHolding(false)
@@ -376,6 +420,8 @@ function Button({
       if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current)
       if (confirmTimer.current !== null) clearTimeout(confirmTimer.current)
       if (holdTimer.current !== null) clearTimeout(holdTimer.current)
+      if (popTimer.current !== null) clearTimeout(popTimer.current)
+      if (reasonTimer.current !== null) clearTimeout(reasonTimer.current)
     }
   }, [])
 
@@ -394,7 +440,45 @@ function Button({
     confirmTimer.current = setTimeout(() => {
       confirmTimer.current = null
       setConfirmed(false)
-    }, CONFIRM_MS)
+    }, morphRef.current ? MORPH_CONFIRM_MS : CONFIRM_MS)
+  }, [])
+
+  const triggerPop = React.useCallback(() => {
+    if (popTimer.current !== null) clearTimeout(popTimer.current)
+    setPopping(false)
+    // Restart cleanly if tapped rapidly in succession.
+    queueMicrotask(() => {
+      if (!mountedRef.current) return
+      setPopping(true)
+      popTimer.current = setTimeout(() => {
+        popTimer.current = null
+        if (mountedRef.current) setPopping(false)
+      }, POP_BURST_MS)
+    })
+  }, [])
+
+  const showDisabledReason = React.useCallback((source: "pointer" | "keyboard") => {
+    if (reasonTimer.current !== null) clearTimeout(reasonTimer.current)
+    setReasonShown(true)
+    triggerFeedback("reject", REJECT_MS)
+    bridge?.emit({
+      kind: "reject",
+      source,
+      tone: "reject",
+      ...(typeof props["aria-label"] === "string" ? { label: props["aria-label"] } : typeof children === "string" ? { label: children } : {}),
+    })
+    reasonTimer.current = setTimeout(() => {
+      reasonTimer.current = null
+      if (mountedRef.current) setReasonShown(false)
+    }, DISABLED_REASON_MS)
+  }, [bridge, children, props, triggerFeedback])
+
+  const hideDisabledReason = React.useCallback(() => {
+    if (reasonTimer.current !== null) {
+      clearTimeout(reasonTimer.current)
+      reasonTimer.current = null
+    }
+    setReasonShown(false)
   }, [])
 
   const clearConfirmation = React.useCallback(() => {
@@ -464,8 +548,28 @@ function Button({
   const busyWord = useBusyWord(isBusy, motionAllowed && moves("busy"))
   const isDisabled = props.disabled ?? (command && snapshot ? !snapshot.when : undefined)
   const pressed = props["aria-pressed"] ?? (snapshot?.checked !== undefined ? snapshot.checked : undefined)
+  const pressedOn = pressed === true || pressed === "true"
+  const prevPressed = React.useRef(pressedOn)
+  React.useEffect(() => {
+    const was = prevPressed.current
+    prevPressed.current = pressedOn
+    if (pop && !was && pressedOn) {
+      triggerPop()
+    }
+  }, [pop, pressedOn, triggerPop])
+
+  const explained = isDisabled === true && typeof disabledReason === "string" && disabledReason.trim() !== ""
+  React.useEffect(() => {
+    if (!explained) hideDisabledReason()
+  }, [explained, hideDisabledReason])
+
   const content = children === undefined && snapshot ? snapshot.label : children
   const hasExpandLabel = expandLabel !== undefined && !asChild
+  const morphActive = morph && !asChild && !hasExpandLabel
+  const morphState: "idle" | "busy" | "done" = isBusy ? "busy" : confirmed ? "done" : "idle"
+  const morphMotion = morphActive && motionAllowed && movementPlays("button-morph", motionSettings)
+  const popMotion = pop && !asChild && motionAllowed && movementPlays("pop-burst", motionSettings)
+  const glassAttr = glass === true ? "" : glass === "light" || glass === "dark" ? glass : undefined
   const actionLabel =
     props["aria-label"] ??
     (typeof content === "string" ? content : typeof expandLabel === "string" ? expandLabel : undefined)
@@ -499,6 +603,15 @@ function Button({
     "data-edge": edge === "both" ? "start end" : edge,
     "data-hold": holdMs > 0 ? "" : undefined,
     "data-holding": holding ? "" : undefined,
+    "data-confirmed": confirmed ? "" : undefined,
+    "data-morph": morphActive ? "" : undefined,
+    "data-morph-state": morphActive ? morphState : undefined,
+    "data-morph-motion": morphMotion ? "" : undefined,
+    "data-morph-has-text": morphActive && confirmText !== undefined ? "" : undefined,
+    "data-pop": pop && !asChild ? "" : undefined,
+    "data-pop-burst": pop && popping ? "" : undefined,
+    "data-pop-motion": popMotion ? "" : undefined,
+    "data-glass": glassAttr,
     "data-magnetic": magneticOn ? "" : undefined,
     "data-expandable": hasExpandLabel ? "" : undefined,
     "data-expandable-motion": expandMotion ? "" : undefined,
@@ -510,9 +623,10 @@ function Button({
       edges.trail && TRAIL[size ?? "default"],
       hasExpandLabel && (EXPAND_PAD[size ?? "default"] ?? "w-auto gap-0 px-2.5"),
       className,
-      holdMs > 0 && "relative",
+      (holdMs > 0 || morphActive || (pop && !asChild)) && "relative",
+      morphActive && "isolate",
       isBusy && BUSY,
-      isBusy && loadingText === undefined && WAITING,
+      isBusy && !morphActive && loadingText === undefined && WAITING,
     ),
   }
 
@@ -584,13 +698,29 @@ function Button({
     complete(result)
   }
 
-  const startHold = (target: HTMLButtonElement, input: { pointerId: number } | { key: string }) => {
+  const startHold = (target: HTMLButtonElement, input: { pointerId: number; captured: boolean } | { key: string }) => {
     if (holdMs === 0 || isBusy || isDisabled || holdTimer.current !== null) return
+    if ("pointerId" in input) {
+      try {
+        target.setPointerCapture?.(input.pointerId)
+        input.captured = true
+      } catch {
+        input.captured = false
+      }
+    }
     holdingInput.current = input
     const source = "pointerId" in input ? "pointer" : "keyboard"
     setHolding(true)
     holdTimer.current = setTimeout(() => {
       holdTimer.current = null
+      const doneInput = holdingInput.current
+      if (doneInput && "pointerId" in doneInput && doneInput.captured) {
+        try {
+          target.releasePointerCapture?.(doneInput.pointerId)
+        } catch {
+          // Ignore if capture was already released.
+        }
+      }
       holdingInput.current = null
       if (!mountedRef.current || !target.isConnected) return
       setHolding(false)
@@ -629,9 +759,20 @@ function Button({
       event.preventDefault()
       return
     }
+    const source: "pointer" | "keyboard" = completion?.source ?? (event.detail === 0 ? "keyboard" : "pointer")
     onClick?.(event)
     if (event.defaultPrevented) return
-    runAction(event, completion?.source ?? (event.detail === 0 ? "keyboard" : "pointer"))
+    if (pop && !onAction && !command) {
+      if (pressed === undefined) triggerPop()
+      bridge?.emit({
+        kind: "commit",
+        source,
+        tone: pressed !== undefined ? "toggle" : "commit",
+        ...(actionLabel ? { label: actionLabel } : {}),
+        ...(cue ? { cue } : {}),
+      })
+    }
+    runAction(event, source)
   }
 
   const resetMagnetic = (target: HTMLElement) => {
@@ -642,10 +783,26 @@ function Button({
   }
 
   const pointerHandlers = {
-    ...(magneticOn || onPointerMove
+    ...(magneticOn || holdMs > 0 || onPointerMove
       ? {
           onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerMove?.(event)
+            if (holdMs > 0) {
+              const active = holdingInput.current
+              if (active && "pointerId" in active && active.pointerId === event.pointerId) {
+                const rect = event.currentTarget.getBoundingClientRect()
+                if (
+                  rect.width > 0 &&
+                  rect.height > 0 &&
+                  (event.clientX < rect.left - HOLD_SLOP_PX ||
+                    event.clientX > rect.right + HOLD_SLOP_PX ||
+                    event.clientY < rect.top - HOLD_SLOP_PX ||
+                    event.clientY > rect.bottom + HOLD_SLOP_PX)
+                ) {
+                  cancelPointerHold(event.pointerId)
+                }
+              }
+            }
             if (!magneticOn || event.pointerType === "touch") return
             const target = event.currentTarget
             const rect = target.getBoundingClientRect()
@@ -668,7 +825,7 @@ function Button({
           onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerDown?.(event)
             if (event.defaultPrevented || event.button !== 0) return
-            startHold(event.currentTarget, { pointerId: event.pointerId })
+            startHold(event.currentTarget, { pointerId: event.pointerId, captured: false })
           },
           onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerUp?.(event)
@@ -703,7 +860,8 @@ function Button({
       ? {
           onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerLeave?.(event)
-            if (holdMs > 0) cancelPointerHold(event.pointerId)
+            const active = holdingInput.current
+            if (holdMs > 0 && active && "pointerId" in active && !active.captured) cancelPointerHold(event.pointerId)
             if (magneticOn) resetMagnetic(event.currentTarget)
           },
         }
@@ -717,36 +875,48 @@ function Button({
           },
         }
       : {}),
-    ...(holdMs > 0 || magneticOn || onBlur
+    ...(holdMs > 0 || magneticOn || explained || onBlur
       ? {
           onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
             onBlur?.(event)
             if (holdMs > 0) cancelHold()
             if (magneticOn) resetMagnetic(event.currentTarget)
+            if (explained) hideDisabledReason()
           },
         }
       : {}),
   }
 
   // While busy a click (or the Enter and Space that become one, or a form's implicit submit) does nothing.
-  // Disabled with a reason: still reached and hovered, so the reason is heard and seen; a press does nothing.
-  const explained = isDisabled === true && typeof disabledReason === "string" && disabledReason.trim() !== ""
+  // Disabled with a reason: still reached and hovered, and pressing pops an anchored explanation pill above the button.
   const interactionProps = explained
-    ? { onClick: (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault() }
+    ? {
+        onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+          event.preventDefault()
+          showDisabledReason(event.detail === 0 ? "keyboard" : "pointer")
+        },
+        onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+          onKeyDown?.(event)
+          if (event.key === "Escape" && reasonShown) {
+            event.stopPropagation()
+            hideDisabledReason()
+          }
+        },
+      }
     : isBusy
     ? {
         "aria-busy": true as const,
         "aria-disabled": true as const,
         onClick: (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault(),
       }
-    : onClick || command || onAction || holdMs > 0
+    : onClick || command || onAction || holdMs > 0 || pop
       ? { onClick: handleClick }
       : {}
 
   const mergedProps = {
     ...props,
     ...(colorStyle || holdMs > 0 ? { style: { ...colorStyle, ...props.style, ...(holdMs > 0 ? { "--hold-ms": `${holdMs}ms` } : {}) } } : {}),
-    ...(holdMs > 0 ? {
+    ...(holdMs > 0 && !explained ? {
       onClickCapture: (event: React.MouseEvent<HTMLButtonElement>) => {
         if (completedHold.current?.event !== event.nativeEvent) {
           event.preventDefault()
@@ -756,27 +926,95 @@ function Button({
     } : {}),
     ...pointerHandlers,
     ...(isDisabled !== undefined && !explained ? { disabled: isDisabled } : {}),
-    ...(explained ? { disabled: undefined, "aria-disabled": true as const, "data-disabled": "", title: disabledReason, "aria-description": disabledReason } : {}),
+    ...(explained ? { disabled: undefined, "aria-disabled": true as const, "data-disabled": "", "aria-description": disabledReason } : {}),
     ...(pressed !== undefined ? { "aria-pressed": pressed } : {}),
   }
+
+  const wrapExplained = (node: React.ReactElement) =>
+    explained ? (
+      <>
+        <Tooltip
+          side="top"
+          label={disabledReason}
+          feedback={reasonShown ? disabledReason : undefined}
+          icon={<Icon name="info" />}
+          animated={animated}
+          className="rounded-full"
+        >
+          {node}
+        </Tooltip>
+        <span role="status" data-slot="button-disabled-status" className="sr-only">
+          {reasonShown ? disabledReason : ""}
+        </span>
+      </>
+    ) : (
+      node
+    )
 
   // With `asChild` the child takes classes, attributes and handlers (merged by Ark's factory, with the ref composed);
   // without a child element nothing is rendered. Its words are put in one label as a button's own are.
   if (asChild) {
     const child = React.isValidElement<{ children?: React.ReactNode }>(content) ? content : null
     const label = child ? oneLabel(held) : held
-    return (
+    return wrapExplained(
       <ark.button asChild ref={ref} {...own} {...mergedProps} {...interactionProps}>
         {child && label !== held ? React.cloneElement(child, undefined, label) : content}
-      </ark.button>
+      </ark.button>,
     )
   }
 
-  const hasSwap = loadingText !== undefined || confirmText !== undefined
-  const secondLabel = busyWord && loadingText !== undefined ? loadingText : (confirmText ?? loadingText)
-  const showSecond = busyWord ? loadingText !== undefined : !isBusy && confirmed && confirmText !== undefined
+  const hasSwap = loadingText !== undefined || confirmText !== undefined || (holdMs > 0 && holdText !== undefined)
+  const secondLabel =
+    holding && holdText !== undefined
+      ? holdText
+      : busyWord && loadingText !== undefined
+        ? loadingText
+        : (confirmText ?? loadingText ?? holdText)
+  const showSecond =
+    holding && holdText !== undefined
+      ? true
+      : busyWord
+        ? loadingText !== undefined
+        : !isBusy && confirmed && confirmText !== undefined
   const label = oneLabel(content)
-  const body = hasExpandLabel ? (
+  const popBurst = pop ? (
+    <span aria-hidden="true" data-slot="button-pop-burst" className="pointer-events-none">
+      <svg viewBox="0 0 36 36" fill="none" className="size-9 overflow-visible">
+        <circle data-burst-ring="" cx="18" cy="18" r="10" stroke="currentColor" strokeWidth="1.5" />
+        <circle data-burst-dot="1" cx="18" cy="4" r="1.75" fill="currentColor" />
+        <circle data-burst-dot="2" cx="30" cy="11" r="1.5" fill="currentColor" />
+        <circle data-burst-dot="3" cx="30" cy="25" r="1.75" fill="currentColor" />
+        <circle data-burst-dot="4" cx="18" cy="32" r="1.5" fill="currentColor" />
+        <circle data-burst-dot="5" cx="6" cy="25" r="1.75" fill="currentColor" />
+        <circle data-burst-dot="6" cx="6" cy="11" r="1.5" fill="currentColor" />
+      </svg>
+    </span>
+  ) : null
+
+  const body = morphActive ? (
+    <>
+      <span aria-hidden="true" data-slot="button-morph-surface" />
+      <span aria-hidden={morphState !== "idle" || undefined} data-slot="button-morph-idle" className="inline-flex items-center justify-center gap-2">
+        {label}
+      </span>
+      <span aria-hidden={morphState !== "busy" || undefined} data-slot="button-morph-spinner">
+        <svg viewBox="0 0 20 20" fill="none" className="size-4" aria-hidden="true">
+          <circle cx="10" cy="10" r="7" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
+          <path d="M10 3a7 7 0 0 1 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      </span>
+      <span role="status" data-slot="button-morph-done" className="inline-flex items-center justify-center gap-1.5">
+        {morphState === "done" ? (
+          <>
+            <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" aria-hidden="true" data-slot="button-morph-check">
+              <path d="M4.5 10.5 8.25 14.25 15.5 6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {confirmText !== undefined ? <span>{oneLabel(confirmText)}</span> : null}
+          </>
+        ) : null}
+      </span>
+    </>
+  ) : hasExpandLabel ? (
     <>
       {label}
       <span data-slot="button-expand-track">
@@ -786,14 +1024,20 @@ function Button({
       </span>
     </>
   ) : !hasSwap ? (
-    label
+    <>
+      {popBurst}
+      {label}
+    </>
   ) : (
-    <SwapLabel slot="button-label" first={label} second={oneLabel(secondLabel)} showSecond={showSecond} />
+    <>
+      {popBurst}
+      <SwapLabel slot="button-label" first={label} second={oneLabel(secondLabel)} showSecond={showSecond} />
+    </>
   )
-  return (
+  return wrapExplained(
     <button ref={ref} {...own} type={type} {...mergedProps} {...interactionProps}>
       {body}
-    </button>
+    </button>,
   )
 }
 

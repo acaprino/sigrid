@@ -34,7 +34,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '../src/primitives'
-import { FormField, ItemList, ItemRow, SearchField, SettingRow, Sparkline, Toasts, type ToastItem } from '../src/components'
+import { CopyButton, FormField, ItemList, ItemRow, SearchField, SettingRow, Sparkline, Toasts, type ToastItem } from '../src/components'
 import { BarChart } from '../src/chart'
 import {
   ContentSplit,
@@ -778,6 +778,15 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
                       <Text variant="note">{activeMail.address}</Text>
                     </Column>
                     <Spacer />
+                    <CopyButton
+                      value={activeMail.address}
+                      label="Copia email"
+                      copiedLabel="Copiata"
+                      showLabel
+                      confirmFill
+                      variant="outline"
+                      size="xs"
+                    />
                     <Badge variant="secondary">{activeMail.folder}</Badge>
                   </Cluster>
 
@@ -818,7 +827,13 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
                     <Cluster>
                       <Spacer />
                       <Button variant="ghost" size="sm" onClick={() => setReplyText('')}>Annulla</Button>
-                      <Button size="sm" onClick={sendReply}>
+                      <Button
+                        size="sm"
+                        disabled={!replyText.trim()}
+                        disabledReason="Scrivi prima una risposta"
+                        animated={animated}
+                        onClick={sendReply}
+                      >
                         Invia
                         <Icon name="send" />
                       </Button>
@@ -1010,22 +1025,33 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
                 <SettingRow
                   label="Riepilogo mattutino"
                   description="Una sintesi delle pratiche in scadenza alle 08:30"
-                  control={<Switch checked={settings.dailyDigest} onCheckedChange={(dailyDigest) => setSettings((s) => ({ ...s, dailyDigest }))} aria-label="Riepilogo mattutino" />}
+                  control={<Switch bouncy animated={animated} checked={settings.dailyDigest} onCheckedChange={(dailyDigest) => setSettings((s) => ({ ...s, dailyDigest }))} aria-label="Riepilogo mattutino" />}
                 />
                 <SettingRow
                   label="Ore di silenzio"
                   description="Sospende le notifiche fuori dall'orario di lavoro"
-                  control={<Switch checked={settings.quietHours} onCheckedChange={(quietHours) => setSettings((s) => ({ ...s, quietHours }))} aria-label="Ore di silenzio" />}
+                  control={<Switch bouncy animated={animated} checked={settings.quietHours} onCheckedChange={(quietHours) => setSettings((s) => ({ ...s, quietHours }))} aria-label="Ore di silenzio" />}
                 />
                 <SettingRow
                   label="Archivio automatico"
                   description="Sposta le conversazioni chiuse dopo 30 giorni"
-                  control={<Switch checked={settings.autoArchive} onCheckedChange={(autoArchive) => setSettings((s) => ({ ...s, autoArchive }))} aria-label="Archivio automatico" />}
+                  control={<Switch bouncy animated={animated} checked={settings.autoArchive} onCheckedChange={(autoArchive) => setSettings((s) => ({ ...s, autoArchive }))} aria-label="Archivio automatico" />}
                 />
               </Column>
               <Cluster>
                 <Spacer />
-                <Button variant="outline" onClick={() => notify('Impostazioni salvate.')}>Salva modifiche</Button>
+                <Button
+                  morph
+                  variant="outline"
+                  confirmText="Salvato"
+                  animated={animated}
+                  onAction={async () => {
+                    await new Promise((resolve) => setTimeout(resolve, 600))
+                    notify('Impostazioni salvate.')
+                  }}
+                >
+                  Salva modifiche
+                </Button>
               </Cluster>
             </Card>
             </Column>

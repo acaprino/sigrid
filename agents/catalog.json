@@ -2462,7 +2462,7 @@
         },
         {
          "name": "spring",
-         "type": "\"calm\" | \"lively\""
+         "type": "\"calm\" | \"lively\" | \"bouncy\""
         },
         {
          "name": "frequency",
@@ -4741,6 +4741,24 @@
          "required": true
         },
         {
+         "name": "slideConfirm",
+         "type": "{ readonly slide: string; readonly confirmed: string; readonly busy: string; readonly roleDescription: string; }",
+         "required": true,
+         "doc": "What `SlideToConfirm` says by itself when no custom labels are supplied."
+        },
+        {
+         "name": "speedDial",
+         "type": "{ readonly open: string; readonly close: string; }",
+         "required": true,
+         "doc": "What `SpeedDial` says by itself for its expandable `+` trigger."
+        },
+        {
+         "name": "pinInput",
+         "type": "{ readonly label: string; readonly digit: (position: number, total: number) => string; }",
+         "required": true,
+         "doc": "What `PinInput` says by itself for verification code cells."
+        },
+        {
          "name": "loading",
          "type": "{ readonly label: string; }",
          "required": true,
@@ -5150,6 +5168,21 @@
         {
          "name": "copy",
          "type": "Partial<{ readonly copy: string; readonly copied: string; readonly failed: string; }>"
+        },
+        {
+         "name": "slideConfirm",
+         "type": "Partial<{ readonly slide: string; readonly confirmed: string; readonly busy: string; readonly roleDescription: string; }>",
+         "doc": "What `SlideToConfirm` says by itself when no custom labels are supplied."
+        },
+        {
+         "name": "speedDial",
+         "type": "Partial<{ readonly open: string; readonly close: string; }>",
+         "doc": "What `SpeedDial` says by itself for its expandable `+` trigger."
+        },
+        {
+         "name": "pinInput",
+         "type": "Partial<{ readonly label: string; readonly digit: (position: number, total: number) => string; }>",
+         "doc": "What `PinInput` says by itself for verification code cells."
         },
         {
          "name": "loading",
@@ -5810,9 +5843,29 @@
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
         },
         {
+         "name": "holdText",
+         "type": "React.ReactNode",
+         "doc": "Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress (e.g. `\"Keep holding…\"`). Reserves width via `SwapLabel` so the button never shifts."
+        },
+        {
+         "name": "morph",
+         "type": "boolean",
+         "doc": "Opt-in async morphing feedback: smoothly compresses the button's visual capsule into a centered circle with a progress arc while `loading` or `onAction` is pending, then transitions to a success checkmark (and optional `confirmText`) without changing the button's outer layout box (R14). Static under reduced motion."
+        },
+        {
+         "name": "pop",
+         "type": "boolean",
+         "doc": "Opt-in tactile reaction pop and radial burst when `aria-pressed` flips to `true` (or on activation when not a toggle), emitting a `toggle` cue for audio/haptics. Pairs with `<Icon name=\"love\" filled={...} />` and `<Count rolling />`."
+        },
+        {
+         "name": "glass",
+         "type": "boolean | \"light\" | \"dark\"",
+         "doc": "Opt-in refractive Liquid Glass surface (`true` adapts to the active scheme; `'dark'` / `'light'` locks smoked or frosted glass for controls laid over rich media). Falls back cleanly under `prefers-reduced-transparency` and `forced-colors`."
+        },
+        {
          "name": "disabledReason",
          "type": "string",
-         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`), so the reason is read and shown as its hint; a press does nothing. Without `disabled` it is ignored."
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored."
         },
         {
          "name": "edge",
@@ -6210,6 +6263,11 @@
          "name": "animated",
          "type": "boolean",
          "doc": "Animate the window and backdrop together. Inherits the provider preference and respects reduced motion."
+        },
+        {
+         "name": "origin",
+         "type": "HTMLElement | null",
+         "doc": "Opt-in shared-element expansion (`screen-expand`): pass the tapped card or button element and the dialog grows directly from that element's visible geometry on Sigrid's calm spring."
         },
         {
          "name": "width",
@@ -8007,6 +8065,11 @@
          "doc": "Animate opening and closing at the configured edge. Inherits the provider preference and respects reduced motion."
         },
         {
+         "name": "origin",
+         "type": "HTMLElement | null",
+         "doc": "Opt-in shared-element expansion (`screen-expand`): pass the tapped card or button element and the sheet grows directly from that element's visible geometry on Sigrid's calm spring."
+        },
+        {
          "name": "tint",
          "type": "ComponentTint",
          "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
@@ -8235,6 +8298,16 @@
          "name": "animated",
          "type": "boolean",
          "doc": "The thumb slides to its new place (off by default, never with prefers-reduced-motion)."
+        },
+        {
+         "name": "bouncy",
+         "type": "boolean",
+         "doc": "Opt-in tactile bouncy spring and press squash-and-stretch thumb physics (`switch-bounce` movement). Automatically settles calmly when `Calm`/`Minimal` preset or `Bounce` effect is off, or under reduced motion."
+        },
+        {
+         "name": "size",
+         "type": "\"default\" | \"lg\"",
+         "doc": "Track size: `default` (40×20 px) or `lg` (52×28 px, for tactile hero or mobile room/device toggles)."
         },
         {
          "name": "color",
@@ -8698,6 +8771,11 @@
          "name": "feedback",
          "type": "string",
          "doc": "Immediate feedback announced separately by the control. An empty `label` leaves only this feedback."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Optional leading icon rendered beside the hint or feedback text (e.g. info icon for disabled-reason pills)."
         },
         {
          "name": "shortcut",
@@ -9718,6 +9796,11 @@
          "doc": "Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions)."
         },
         {
+         "name": "glass",
+         "type": "boolean | \"light\" | \"dark\"",
+         "doc": "Opt-in refractive Liquid Glass surface (`true` adapts to the active scheme; `'dark'` / `'light'` locks smoked or frosted glass for controls laid over rich media). Falls back cleanly under `prefers-reduced-transparency` and `forced-colors`."
+        },
+        {
          "name": "undo",
          "type": "InteractionUndo",
          "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
@@ -9726,6 +9809,11 @@
          "name": "cue",
          "type": "string",
          "doc": "Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue=\"...\" />`)."
+        },
+        {
+         "name": "pop",
+         "type": "boolean",
+         "doc": "Opt-in tactile reaction pop and radial burst when `aria-pressed` flips to `true` (or on activation when not a toggle), emitting a `toggle` cue for audio/haptics. Pairs with `<Icon name=\"love\" filled={...} />` and `<Count rolling />`."
         },
         {
          "name": "tone",
@@ -9796,9 +9884,19 @@
          "doc": "Brief confirmation label (\"Saved\") swapped into the button's fixed-width cell after `onAction` or `command` commits. Reserves width via `SwapLabel` so neighbouring controls never shift."
         },
         {
+         "name": "holdText",
+         "type": "React.ReactNode",
+         "doc": "Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress (e.g. `\"Keep holding…\"`). Reserves width via `SwapLabel` so the button never shifts."
+        },
+        {
+         "name": "morph",
+         "type": "boolean",
+         "doc": "Opt-in async morphing feedback: smoothly compresses the button's visual capsule into a centered circle with a progress arc while `loading` or `onAction` is pending, then transitions to a success checkmark (and optional `confirmText`) without changing the button's outer layout box (R14). Static under reduced motion."
+        },
+        {
          "name": "disabledReason",
          "type": "string",
-         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`), so the reason is read and shown as its hint; a press does nothing. Without `disabled` it is ignored."
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored."
         },
         {
          "name": "edge",
@@ -10080,6 +10178,11 @@
          "doc": "Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions)."
         },
         {
+         "name": "glass",
+         "type": "boolean | \"light\" | \"dark\"",
+         "doc": "Opt-in refractive Liquid Glass surface (`true` adapts to the active scheme; `'dark'` / `'light'` locks smoked or frosted glass for controls laid over rich media). Falls back cleanly under `prefers-reduced-transparency` and `forced-colors`."
+        },
+        {
          "name": "undo",
          "type": "InteractionUndo",
          "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
@@ -10088,6 +10191,11 @@
          "name": "cue",
          "type": "string",
          "doc": "Named target cue signaled on the interaction bridge when `onAction` commits (e.g. a `<Count cue=\"...\" />`)."
+        },
+        {
+         "name": "pop",
+         "type": "boolean",
+         "doc": "Opt-in tactile reaction pop and radial burst when `aria-pressed` flips to `true` (or on activation when not a toggle), emitting a `toggle` cue for audio/haptics. Pairs with `<Icon name=\"love\" filled={...} />` and `<Count rolling />`."
         },
         {
          "name": "tone",
@@ -10148,9 +10256,19 @@
          "doc": "Brief confirmation label (\"Saved\") swapped into the button's fixed-width cell after `onAction` or `command` commits. Reserves width via `SwapLabel` so neighbouring controls never shift."
         },
         {
+         "name": "holdText",
+         "type": "React.ReactNode",
+         "doc": "Optional label swapped into the button's fixed-width cell while a `hold` gesture is in progress (e.g. `\"Keep holding…\"`). Reserves width via `SwapLabel` so the button never shifts."
+        },
+        {
+         "name": "morph",
+         "type": "boolean",
+         "doc": "Opt-in async morphing feedback: smoothly compresses the button's visual capsule into a centered circle with a progress arc while `loading` or `onAction` is pending, then transitions to a success checkmark (and optional `confirmText`) without changing the button's outer layout box (R14). Static under reduced motion."
+        },
+        {
          "name": "disabledReason",
          "type": "string",
-         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`), so the reason is read and shown as its hint; a press does nothing. Without `disabled` it is ignored."
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored."
         },
         {
          "name": "edge",
@@ -10169,9 +10287,24 @@
          "doc": "The name of the action («Copy the link»): the accessible name, the hint, and the word with `showLabel`. Absent: the toolkit's word («Copy»)."
         },
         {
+         "name": "copiedLabel",
+         "type": "string",
+         "doc": "Custom confirmation text while copied. Absent: the toolkit's word («Copied»)."
+        },
+        {
          "name": "showLabel",
          "type": "boolean",
          "doc": "The word beside the icon. Without it the button shows the icon alone."
+        },
+        {
+         "name": "confirmFill",
+         "type": "boolean",
+         "doc": "Opt-in tactile success fill: while copied, smoothly transitions the button surface to Sigrid's contrast-verified `--color-success` / `--color-success-foreground` tokens for `duration` ms before reverting cleanly to rest."
+        },
+        {
+         "name": "duration",
+         "type": "number",
+         "doc": "How long the copied confirmation stays visible before reverting, in ms. Default `COPIED_MS` (2000 ms)."
         },
         {
          "name": "onCopied",
@@ -10849,6 +10982,11 @@
          "name": "width",
          "type": "DialogWidth",
          "doc": "How wide the centred window grows on a wide screen: `md` (a name, a confirmation; the default), `lg` (a form of several fields) or `xl` (a list or a table to choose from). Not used by a `drawer`, which has its own width."
+        },
+        {
+         "name": "origin",
+         "type": "HTMLElement | null",
+         "doc": "Opt-in shared-element expansion (`screen-expand`): pass the tapped card or button element and the opened dialog or drawer grows directly out of that element's visible geometry."
         },
         {
          "name": "animated",
@@ -11593,6 +11731,11 @@
          "name": "error",
          "type": "React.ReactNode",
          "doc": "What is wrong, in words. With it the control is invalid and the sentence takes the helper's place."
+        },
+        {
+         "name": "errorKey",
+         "type": "string | number",
+         "doc": "Optional monotonic key incremented on consecutive failed submissions to replay the error recoil shake."
         },
         {
          "name": "required",
@@ -13035,6 +13178,112 @@
      ]
     },
     {
+     "file": "src/components/pin-input.tsx",
+     "about": "A segmented verification code input built on Ark UI's `PinInput` (`@ark-ui/react/pin-input`): fixed monospace cells,\none-time-code autocomplete, full paste and backspace handling, 44px touch targets, and opt-in horizontal recoil shake\n(`reject` movement) with destructive highlighting and audio/haptic cue when an entered code is rejected.",
+     "components": [
+      {
+       "name": "PinInput",
+       "doc": "Segmented OTP / verification code input with paste support and opt-in horizontal shake on error.",
+       "props": [
+        {
+         "name": "length",
+         "type": "number",
+         "doc": "Number of code cells (clamped to 2–12). Default `6`."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "Controlled code string (e.g. `\"491307\"`)."
+        },
+        {
+         "name": "defaultValue",
+         "type": "string",
+         "doc": "Initial code string when uncontrolled."
+        },
+        {
+         "name": "onValueChange",
+         "type": "((value: string) => void)",
+         "doc": "Called as digits are entered or deleted."
+        },
+        {
+         "name": "onComplete",
+         "type": "((value: string) => unknown)",
+         "doc": "Called once every cell is filled. Returning `false` or rejecting a returned promise marks the input invalid, plays the horizontal error recoil (when `shakeOnError` is on), and emits `reject` on the interaction bridge."
+        },
+        {
+         "name": "type",
+         "type": "\"alphabetic\" | \"numeric\" | \"alphanumeric\"",
+         "doc": "Allowed character class: `numeric` (default), `alphanumeric`, or `alphabetic`."
+        },
+        {
+         "name": "otp",
+         "type": "boolean",
+         "doc": "Enables `autoComplete=\"one-time-code\"` for SMS/email code autofill. Default `true`."
+        },
+        {
+         "name": "mask",
+         "type": "boolean",
+         "doc": "Masks entered characters for secret PIN entry. Default `false`."
+        },
+        {
+         "name": "invalid",
+         "type": "boolean",
+         "doc": "Marks every cell invalid with destructive highlight."
+        },
+        {
+         "name": "error",
+         "type": "React.ReactNode",
+         "doc": "Optional inline error message rendered below the cells and announced (`role=\"alert\"`)."
+        },
+        {
+         "name": "errorKey",
+         "type": "string | number",
+         "doc": "Optional monotonic key incremented by the caller on repeated failures with the same `error` text so every wrong submission replays the horizontal recoil shake."
+        },
+        {
+         "name": "shakeOnError",
+         "type": "boolean",
+         "doc": "Opt-in horizontal shake recoil on validation error (`reject` movement). Default `true`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override for error recoil. Absent: inherits `MotionProvider`."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder glyph inside empty cells. Default empty."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible group label. Absent: the toolkit's word («Verification code»)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "name",
+         "type": "string"
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PinInputProps"
+     ]
+    },
+    {
      "file": "src/components/preview-card.tsx",
      "about": "A raised gallery tile that shows a visual preview over a clickable footer row: templates, plugins, themes, documents,\ncomponent catalogues. One crisp raised surface (`bg-raised shadow-xs`, R4) with no sunken grey box inside; a single\nhairline (`border-t border-line`) separates the preview area from the title strip («Lines and space, not boxes»).\nWhen `href` or `onClick` is given, the footer link/button stretches across the whole card (`before:inset-0`) so a\nclick anywhere opens the destination while keeping a single accessible stop and a clean focus ring around the card.\nThe preview area is decorative (`aria-hidden`, `inert`), marked `data-primary-free` and `data-surface-free` so live\nsamples inside a gallery never trigger screen-level primary-action or nested-card guards.",
      "components": [
@@ -13523,6 +13772,104 @@
      ]
     },
     {
+     "file": "src/components/slide-to-confirm.tsx",
+     "about": "A horizontal slide-to-confirm control for deliberate, high-stakes commitments (bookings, payments, releases) without\na modal dialog. Tracks the pointer 1:1 while dragging, emits a detent at the commit threshold, springs cleanly back\non early release, and transitions into a confirmed state (supporting async `onConfirm` with error recoil).\nFull keyboard and WCAG 2.5.1 support: `Enter`, `Space`, or `End` commits; `ArrowRight` (or `ArrowLeft` in RTL) steps\ntoward confirmation; `Home` or `Escape` resets. Respects RTL direction, reduced motion, and forced-colors.",
+     "components": [
+      {
+       "name": "SlideToConfirm",
+       "doc": "Horizontal slide-to-confirm pill with 1:1 drag tracking, detent feedback, async status, and keyboard confirmation.",
+       "props": [
+        {
+         "name": "label",
+         "type": "React.ReactNode",
+         "doc": "Prompt shown inside the track before confirmation. Absent: the toolkit's word («Slide to confirm»)."
+        },
+        {
+         "name": "confirmedLabel",
+         "type": "React.ReactNode",
+         "doc": "Label shown inside the track once confirmed. Absent: the toolkit's word («Confirmed»)."
+        },
+        {
+         "name": "busyLabel",
+         "type": "React.ReactNode",
+         "doc": "Label shown while an async `onConfirm` promise is pending. Absent: the toolkit's word («Confirming…»)."
+        },
+        {
+         "name": "onConfirm",
+         "type": "(() => unknown)",
+         "doc": "Called when the slide completes (or keyboard confirms). Return a promise for async confirmation; returning `false` or rejecting refuses the confirmation, recoils horizontally, and resets the thumb to the start."
+        },
+        {
+         "name": "confirmed",
+         "type": "boolean",
+         "doc": "Controlled confirmed state."
+        },
+        {
+         "name": "defaultConfirmed",
+         "type": "boolean",
+         "doc": "Initial confirmed state when uncontrolled. Default `false`."
+        },
+        {
+         "name": "onConfirmedChange",
+         "type": "((confirmed: boolean) => void)",
+         "doc": "Called whenever the confirmed state changes."
+        },
+        {
+         "name": "resetAfter",
+         "type": "number",
+         "doc": "Optional delay in milliseconds before automatically resetting to the unconfirmed state after committing."
+        },
+        {
+         "name": "variant",
+         "type": "\"default\" | \"destructive\"",
+         "doc": "Visual role: `default` (accent) or `destructive` (red, for irreversible deletions)."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "Optional semantic tint or `#rrggbb` colour override for the `default` variant."
+        },
+        {
+         "name": "cue",
+         "type": "string",
+         "doc": "Optional named cue emitted on the interaction bridge when confirmed."
+        },
+        {
+         "name": "undo",
+         "type": "InteractionUndo",
+         "doc": "Optional reversible undo handler emitted when confirmed (R12)."
+        },
+        {
+         "name": "tone",
+         "type": "InteractionTone",
+         "doc": "Optional interaction sound/haptic tone override."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override for spring snap-back and recoil. Absent: inherits `MotionProvider`."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible name when `label` is not a plain string."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "SlideToConfirmProps"
+     ]
+    },
+    {
      "file": "src/components/sparkline.tsx",
      "about": "A tiny inline trend line for a KPI or a table cell: pure SVG with zero external chart dependencies, styled purely\nthrough the theme's tokens (`currentColor`), with no gradients and no looping animations (DESIGN.md). When `area`\nis set, a flat translucent fill sits under the line; `highlightLast` marks the final point with a circular dot that\nstays round at any aspect ratio via `vectorEffect=\"non-scaling-stroke\"`.",
      "components": [
@@ -13582,6 +13929,120 @@
      "also": [
       "SparklineProps",
       "SparklineTone"
+     ]
+    },
+    {
+     "file": "src/components/speed-dial.tsx",
+     "about": "An expandable plus action menu (`SpeedDial`): one round trigger whose `+` icon rotates 45° into `×` (`MorphIcon`)\nwhile fanning 2–5 labelled pill actions vertically with staggered spring motion (`speed-dial` movement). Keeps\nprimary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,\nEscape focus return, optional backdrop scrim, and inline or floating placement.",
+     "components": [
+      {
+       "name": "SpeedDial",
+       "doc": "Expandable `+` → `×` quick-action menu that fans out labelled pill actions with staggered spring motion.",
+       "props": [
+        {
+         "name": "items",
+         "type": "readonly SpeedDialItem[]",
+         "required": true,
+         "doc": "Two to five secondary actions revealed when the plus trigger opens (ADHD cap of five)."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Controlled open state."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Initial open state when uncontrolled. Default `false`."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)",
+         "doc": "Called when the dial opens or closes."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Accessible name of the trigger while closed. Absent: the toolkit's word («Quick actions»)."
+        },
+        {
+         "name": "closeLabel",
+         "type": "string",
+         "doc": "Accessible name of the trigger while open. Absent: the toolkit's word («Close actions»)."
+        },
+        {
+         "name": "direction",
+         "type": "\"up\" | \"down\"",
+         "doc": "Direction items fan out relative to the trigger: `up` (default) or `down`."
+        },
+        {
+         "name": "placement",
+         "type": "\"inline\" | \"floating\"",
+         "doc": "`inline` (default, anchored within its container) or `floating` (pinned to bottom-end over a screen)."
+        },
+        {
+         "name": "backdrop",
+         "type": "boolean",
+         "doc": "Dim the surface behind the open dial. Defaults to `true` when `placement=\"floating\"`, `false` when `inline`."
+        },
+        {
+         "name": "variant",
+         "type": "\"default\" | \"outline\"",
+         "doc": "Trigger button variant: `default` (primary accent, counts under R3) or `outline` (neutral, when another solid primary exists)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override for icon morph and staggered item fan-out. Absent: inherits `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "SpeedDialItem",
+       "doc": "One secondary action revealed by `SpeedDial`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Short visible action label («Write», «Voice note», «Photo»)."
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "required": true,
+         "doc": "Sigrid semantic icon displayed beside the label."
+        },
+        {
+         "name": "onSelect",
+         "type": "() => void",
+         "required": true,
+         "doc": "Called when the user selects this action (closes the dial automatically)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "tone",
+         "type": "\"default\" | \"destructive\""
+        }
+       ]
+      }
+     ],
+     "also": [
+      "SpeedDialProps"
      ]
     },
     {
@@ -15256,6 +15717,16 @@
          "doc": "Asked to go back to this page: the app takes off the pages above it."
         },
         {
+         "name": "origin",
+         "type": "HTMLElement | null",
+         "doc": "Optional tapped card or button element that the top pushed page expands from (`screen-expand`)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Override page/expand motion for this stack. Absent: inherits `MotionProvider`."
+        },
+        {
          "name": "children",
          "type": "React.ReactNode",
          "doc": "The page shown."
@@ -15292,6 +15763,11 @@
          "type": "string",
          "required": true,
          "doc": "The title of the page: shown at its head, and in the name of the way back to it."
+        },
+        {
+         "name": "origin",
+         "type": "HTMLElement | null",
+         "doc": "Optional tapped card or button element this page grows from (`screen-expand`)."
         }
        ]
       }

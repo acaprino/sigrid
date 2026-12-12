@@ -60,7 +60,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'CopyButton', 'DayStrip', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DecisionInbox', 'DescriptionList', 'Dialog',
     'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'HoverCard', 'HubGrid', 'frameRect', 'FrameSurface', 'InlineMarkdown', 'InputGroup',
     'InputGroupButton', 'InputGroupPills', 'InputGroupText', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
-    'pastRangePicks', 'PermissionRequest', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'ResponseStream', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'Sparkline', 'Steps', 'Suggestions', 'Swatches', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup',
+    'pastRangePicks', 'PermissionRequest', 'PinInput', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'ResponseStream', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'SlideToConfirm', 'Sparkline', 'SpeedDial', 'Steps', 'Suggestions', 'Swatches', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup',
   ],
   '@acaprino/sigrid/layout': [
     'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'BottomTab', 'BottomTabs', 'brandInitial', 'ContentSplit',
@@ -125,6 +125,10 @@ const TYPE_WITH: Readonly<Record<string, string>> = {
   PalettePreset: 'PALETTE_PRESETS',
   PalettePresetGroup: 'PALETTE_PRESETS',
   PalettePresetId: 'PALETTE_PRESET_IDS',
+  PinInputProps: 'PinInput',
+  SlideToConfirmProps: 'SlideToConfirm',
+  SpeedDialItem: 'SpeedDial',
+  SpeedDialProps: 'SpeedDial',
 }
 
 /**

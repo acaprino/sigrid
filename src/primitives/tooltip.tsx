@@ -28,6 +28,8 @@ export type TooltipProps = {
   label: string
   /** Immediate feedback announced separately by the control. An empty `label` leaves only this feedback. */
   feedback?: string | undefined
+  /** Optional leading icon rendered beside the hint or feedback text (e.g. info icon for disabled-reason pills). */
+  icon?: React.ReactNode
   /** The key that does the same («Ctrl K»): plain text after the name, never a boxed key (R5). */
   shortcut?: string | undefined
   /** The button (a single element): it receives the hint's handlers via Ark's `asChild`, without an extra node. */
@@ -54,7 +56,7 @@ export type TooltipProps = {
  * The hint of an icon-only button: it repeats its name on pointer hover and on focus.
  * The button stays the same as before (same `aria-label`, same Tab), without `title`.
  */
-function Tooltip({ label, feedback, shortcut, children, side = "bottom", sideOffset = 6, delay = TOOLTIP_DELAY_MS, animated, triggerId: given, className }: TooltipProps) {
+function Tooltip({ label, feedback, icon, shortcut, children, side = "bottom", sideOffset = 6, delay = TOOLTIP_DELAY_MS, animated, triggerId: given, className }: TooltipProps) {
   const shared = React.useContext(SharedTriggerIdContext)
   const triggerId = given ?? shared
   const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => {
@@ -115,13 +117,14 @@ function Tooltip({ label, feedback, shortcut, children, side = "bottom", sideOff
             aria-hidden="true"
             ref={enter}
             className={cn(
-              "pointer-events-auto max-w-[min(--spacing(80),var(--available-width,100%))] rounded-md bg-ink px-3 py-1.5 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
+              "pointer-events-auto inline-flex max-w-[min(--spacing(80),var(--available-width,100%))] items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
               className,
             )}
           >
-            {feedback ?? label}
+            {icon ? <span aria-hidden="true" data-slot="tooltip-icon" className="inline-flex shrink-0 [&_svg]:size-3.5">{icon}</span> : null}
+            <span>{feedback ?? label}</span>
             {shortcut && feedback === undefined ? (
-              <span data-slot="tooltip-shortcut" className={cn("ms-2 font-medium opacity-80", KEY_CAP, KEY_CAP_IN_TEXT)}>
+              <span data-slot="tooltip-shortcut" className={cn("ms-0.5 font-medium opacity-80", KEY_CAP, KEY_CAP_IN_TEXT)}>
                 {shortcut}
               </span>
             ) : null}

@@ -120,6 +120,7 @@
   /* Status colours (theme-engine.ts `STATUS`): text colours with a soft background each, and the highlight of a match
      inside a text, with the ink on it. Meanings, never the only signal. */
   --color-success: #1c6b3f;
+  --color-success-foreground: #ffffff;
   --color-success-soft: #eef8f1;
   --color-warning: #855000;
   --color-warning-soft: #fdf4e3;
@@ -601,6 +602,7 @@
       --color-ring: #dedede;
       --color-destructive-foreground: #101010;
       --color-success: #8de0ae;
+      --color-success-foreground: #101010;
       --color-success-soft: #1c3326;
       --color-warning: #f0b85a;
       --color-warning-soft: #3a2c12;
@@ -1495,6 +1497,7 @@
     --color-destructive: var(--own-light, var(--tint-dest-l)) var(--own-dark, var(--tint-dest-d));
     --color-destructive-soft: var(--own-light, var(--tint-dest-soft-l)) var(--own-dark, var(--tint-dest-soft-d));
     --color-success: var(--own-light, var(--tint-ok-l)) var(--own-dark, var(--tint-ok-d));
+    --color-success-foreground: var(--own-light, #ffffff) var(--own-dark, #101010);
     --color-success-soft: var(--own-light, var(--tint-ok-soft-l)) var(--own-dark, var(--tint-ok-soft-d));
     --color-warning: var(--own-light, var(--tint-warn-l)) var(--own-dark, var(--tint-warn-d));
     --color-warning-soft: var(--own-light, var(--tint-warn-soft-l)) var(--own-dark, var(--tint-warn-soft-d));
@@ -2923,11 +2926,13 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-stagger: 32ms;
   --motion-follow: 45ms;
   --motion-swing: 6px;
-  /* The two springs (`MOTION_SPRINGS`) as a curve and its time: magnetic calm detent and energetic lively snap. */
+  /* The three springs (`MOTION_SPRINGS`) as curves and their times: calm detent, lively snap, and opt-in bouncy settle. */
   --motion-spring: linear(0, 0.038, 0.126, 0.239, 0.358, 0.472, 0.576, 0.666, 0.743, 0.805, 0.856, 0.895, 0.926, 0.949, 0.966, 0.979, 0.987, 0.993, 0.997, 1, 1);
   --motion-spring-ms: 265ms;
   --motion-spring-lively: linear(0, 0.061, 0.202, 0.374, 0.546, 0.698, 0.821, 0.913, 0.978, 1.018, 1.04, 1.048, 1.048, 1.042, 1.034, 1.025, 1.018, 1.011, 1.006, 1.002, 1);
   --motion-spring-lively-ms: 318ms;
+  --motion-spring-bouncy: linear(0, 0.081, 0.265, 0.482, 0.687, 0.854, 0.974, 1.049, 1.085, 1.094, 1.085, 1.068, 1.047, 1.028, 1.013, 1.002, 0.995, 0.992, 0.991, 0.992, 1);
+  --motion-spring-bouncy-ms: 318ms;
   /* Scales of what is pressed, stamped or cued, and of a surface that opens. */
   --motion-scale-press: 0.96;
   --motion-scale-press-small: 0.93;
@@ -2957,12 +2962,15 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-spotlight: 90ms;
   --motion-t-icon-morph: 280ms;
   --motion-t-button-expand: 265ms;
+  --motion-t-button-morph: 265ms;
   --motion-t-chip: 140ms;
   --motion-t-popup: 140ms;
+  --motion-t-speed-dial: 265ms;
   --motion-t-tooltip: 90ms;
   --motion-t-dialog: 140ms;
   --motion-t-drawer: 280ms;
   --motion-t-card-expand: 265ms;
+  --motion-t-screen-expand: 265ms;
   --motion-t-avatar-spin: 265ms;
   --motion-t-media-expand: 280ms;
   --motion-t-palette: 0ms;
@@ -2999,6 +3007,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-busy: 90ms;
   --motion-t-hold: 90ms;
   --motion-t-pop: 318ms;
+  --motion-t-pop-burst: 318ms;
+  --motion-t-switch-bounce: 318ms;
   --motion-t-peak: 318ms;
 }
 /* A divided list (`ItemList divided`): a hairline between one row and the next, on every list item after the first:
@@ -3084,6 +3094,29 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   0% { opacity: 0; scale: var(--motion-scale-stamp-from); }
   60% { opacity: 1; scale: var(--motion-scale-pop); }
   100% { opacity: 1; scale: 1; }
+}
+@keyframes button-morph-spin {
+  to { rotate: 360deg; }
+}
+@keyframes button-morph-check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes button-pop-icon {
+  0% { scale: 0.78; }
+  45% { scale: 1.24; }
+  78% { scale: 0.94; }
+  100% { scale: 1; }
+}
+@keyframes button-burst-ring {
+  0% { opacity: 0.85; scale: 0.35; }
+  70% { opacity: 0.35; scale: 1.15; }
+  100% { opacity: 0; scale: 1.35; }
+}
+@keyframes button-burst-dots {
+  0% { opacity: 0; scale: 0.45; }
+  25% { opacity: 1; scale: 0.95; }
+  100% { opacity: 0; scale: 1.32; }
 }
 @keyframes toast-countdown {
   from { scale: 1 1; }
@@ -3519,8 +3552,11 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="button"][data-interaction="reject"] {
   border-color: var(--color-destructive);
 }
-/* Hold-to-confirm progress fill inside `Button hold`: linear fill from the inline start while pressed, so the person
-   sees how long remains without a modal dialog (functional progress indicator, works with reduced motion too). */
+/* Hold-to-confirm progress fill inside `Button hold`: crisp progressive sweep from inline start while pressed, with
+   a bright leading edge so the person sees how long remains without a modal dialog (works with reduced motion too). */
+[data-slot="button"][data-hold] {
+  overflow: hidden;
+}
 [data-slot="button"][data-hold]::before {
   content: "";
   position: absolute;
@@ -3528,7 +3564,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   border-radius: inherit;
   pointer-events: none;
   background: currentColor;
-  opacity: 0.16;
+  opacity: 0.24;
   transform-origin: left center;
   transform: scaleX(0);
   transition: transform var(--motion-t-hold) var(--motion-ease-leave);
@@ -3538,7 +3574,287 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 [data-slot="button"][data-holding]::before {
   transform: scaleX(1);
+  border-inline-end: 2px solid color-mix(in oklab, currentColor 55%, transparent);
   transition: transform var(--hold-ms, 900ms) linear;
+}
+[data-slot="button"][data-hold][data-confirmed] {
+  background-color: var(--color-success);
+  color: var(--color-success-foreground);
+  border-color: transparent;
+}
+
+/* Opt-in async morphing button (`Button morph`): outer button keeps exact layout dimensions (0px R14 shift) while the
+   inner visual capsule smoothly compresses to a centered spinner disc and morphs to a semantic success confirmation. */
+[data-slot="button"][data-morph] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-slot="button"][data-morph]:hover,
+[data-slot="button"][data-morph]:active {
+  background-color: transparent;
+  border-color: transparent;
+}
+[data-slot="button"][data-morph] > [data-slot="button-morph-surface"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: var(--color-primary);
+}
+[data-slot="button"][data-morph][data-variant="default"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+  background-color: var(--color-accent-hover);
+}
+[data-slot="button"][data-morph][data-variant="default"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+  background-color: var(--color-accent-active);
+}
+[data-slot="button"][data-morph][data-variant="destructive"] > [data-slot="button-morph-surface"] {
+  background-color: var(--color-destructive);
+}
+[data-slot="button"][data-morph][data-variant="destructive"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+  background-color: var(--color-destructive-hover);
+}
+[data-slot="button"][data-morph][data-variant="outline"] > [data-slot="button-morph-surface"] {
+  background-color: var(--color-raised);
+  border: 1px solid var(--color-line);
+}
+[data-slot="button"][data-morph][data-variant="outline"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+  background-color: color-mix(in oklab, var(--color-ink) 4%, var(--color-raised));
+}
+[data-slot="button"][data-morph][data-variant="secondary"] > [data-slot="button-morph-surface"] {
+  background-color: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 6%, transparent);
+}
+[data-slot="button"][data-morph][data-variant="ghost"] > [data-slot="button-morph-surface"] {
+  background-color: transparent;
+}
+[data-slot="button"][data-morph][data-variant="ghost"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+  background-color: color-mix(in oklab, var(--color-ink) 6%, transparent);
+}
+[data-slot="button"][data-morph][data-morph-state="busy"] > [data-slot="button-morph-surface"] {
+  inset-inline: max(0px, calc((100% - var(--control-md)) / 2));
+  border-radius: 9999px;
+}
+[data-slot="button"][data-morph][data-size="sm"][data-morph-state="busy"] > [data-slot="button-morph-surface"] {
+  inset-inline: max(0px, calc((100% - var(--control-sm)) / 2));
+}
+[data-slot="button"][data-morph][data-size="xs"][data-morph-state="busy"] > [data-slot="button-morph-surface"] {
+  inset-inline: max(0px, calc((100% - var(--control-xs)) / 2));
+}
+[data-slot="button"][data-morph][data-morph-state="done"] {
+  color: var(--color-success-foreground);
+}
+[data-slot="button"][data-morph][data-morph-state="done"] > [data-slot="button-morph-surface"] {
+  background-color: var(--color-success);
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-slot="button"][data-morph][data-morph-state="done"]:not([data-morph-has-text]) > [data-slot="button-morph-surface"] {
+  inset-inline: max(0px, calc((100% - var(--control-md)) / 2));
+  border-radius: 9999px;
+}
+[data-slot="button"][data-morph][data-size="sm"][data-morph-state="done"]:not([data-morph-has-text]) > [data-slot="button-morph-surface"] {
+  inset-inline: max(0px, calc((100% - var(--control-sm)) / 2));
+}
+[data-slot="button"][data-morph][data-size="xs"][data-morph-state="done"]:not([data-morph-has-text]) > [data-slot="button-morph-surface"] {
+  inset-inline: max(0px, calc((100% - var(--control-xs)) / 2));
+}
+[data-slot="button"][data-morph] > [data-slot="button-morph-idle"] {
+  opacity: 1;
+}
+[data-slot="button"][data-morph]:not([data-morph-state="idle"]) > [data-slot="button-morph-idle"] {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-slot="button"][data-morph] > [data-slot="button-morph-spinner"],
+[data-slot="button"][data-morph] > [data-slot="button-morph-done"] {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.75;
+}
+[data-slot="button"][data-morph][data-morph-state="busy"] > [data-slot="button-morph-spinner"],
+[data-slot="button"][data-morph][data-morph-state="done"] > [data-slot="button-morph-done"] {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Opt-in reaction burst (`Button pop`): radial ring & micro-dots centered on the button icon (hidden at rest). */
+[data-slot="button"][data-pop] > [data-slot="button-pop-burst"] {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--color-accent-mark);
+}
+[data-slot="button"][data-pop][data-icon-side="start"] > [data-slot="button-pop-burst"] {
+  inset-inline-start: calc(var(--pad-md) - 0.1875rem + 0.5rem);
+}
+[data-slot="button"][data-pop]:dir(rtl) > [data-slot="button-pop-burst"] {
+  translate: 50% -50%;
+}
+[data-slot="button"][data-pop][data-own][aria-pressed="true"]:not([data-variant="default"]) {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+[data-slot="button"][data-pop][data-own][aria-pressed="true"]:not([data-variant="default"]) [data-icon] {
+  color: var(--color-accent-mark);
+}
+[data-slot="button"][data-pop][aria-pressed="true"] [data-icon][data-filled] svg {
+  fill: currentColor;
+}
+
+/* Opt-in Liquid Glass button surface (`Button glass`): translucent frosted blur + multi-layered specular rim over
+   media or clean canvases, with an opaque contrast-safe fallback under reduced transparency and forced-colors. */
+[data-slot="button"][data-glass] {
+  background-color: color-mix(in oklab, var(--color-raised) 88%, var(--color-paper));
+  color: var(--color-ink);
+  border: 0;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 75%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 14%, transparent),
+    0 2px 8px -2px color-mix(in oklab, var(--color-drop) 24%, transparent);
+}
+[data-slot="button"][data-glass="dark"] {
+  background-color: color-mix(in oklab, var(--color-picture-ink-dark) 82%, transparent);
+  color: var(--color-picture-ink-light);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 34%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, black 36%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, white 22%, transparent),
+    0 6px 20px -4px color-mix(in oklab, black 42%, transparent);
+}
+[data-slot="button"][data-glass="light"] {
+  background-color: color-mix(in oklab, var(--color-picture-ink-light) 84%, transparent);
+  color: var(--color-picture-ink-dark);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 88%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, black 10%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, black 12%, transparent),
+    0 6px 20px -4px color-mix(in oklab, black 22%, transparent);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+    [data-slot="button"][data-glass] {
+      background-color: color-mix(in oklab, var(--color-raised) 56%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(1.8) brightness(1.06);
+      backdrop-filter: blur(18px) saturate(1.8) brightness(1.06);
+      box-shadow:
+        inset 0 1px 0.5px color-mix(in oklab, white 72%, transparent),
+        inset 0 -1px 0.5px color-mix(in oklab, var(--color-ink) 10%, transparent),
+        inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 14%, transparent),
+        0 4px 16px -4px color-mix(in oklab, var(--color-drop) 28%, transparent);
+    }
+    [data-slot="button"][data-glass]:hover:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in oklab, var(--color-raised) 68%, transparent);
+      box-shadow:
+        inset 0 1px 1px color-mix(in oklab, white 84%, transparent),
+        inset 0 -1px 0.5px color-mix(in oklab, var(--color-ink) 12%, transparent),
+        inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 18%, transparent),
+        0 6px 20px -4px color-mix(in oklab, var(--color-drop) 34%, transparent);
+    }
+    [data-slot="button"][data-glass]:active:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in oklab, var(--color-raised) 74%, transparent);
+    }
+    :where([data-scheme="dark"]) [data-slot="button"][data-glass=""] {
+      background-color: color-mix(in oklab, var(--color-raised) 44%, transparent);
+      box-shadow:
+        inset 0 1px 0.5px color-mix(in oklab, white 26%, transparent),
+        inset 0 -1px 0.5px color-mix(in oklab, black 35%, transparent),
+        inset 0 0 0 1px color-mix(in oklab, white 18%, transparent),
+        0 6px 20px -4px color-mix(in oklab, black 48%, transparent);
+    }
+    [data-slot="button"][data-glass="dark"] {
+      background-color: color-mix(in oklab, var(--color-picture-ink-dark) 44%, transparent);
+      color: var(--color-picture-ink-light);
+      -webkit-backdrop-filter: blur(20px) saturate(1.85) brightness(1.04);
+      backdrop-filter: blur(20px) saturate(1.85) brightness(1.04);
+    }
+    [data-slot="button"][data-glass="dark"]:hover:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in oklab, var(--color-picture-ink-dark) 54%, transparent);
+    }
+    [data-slot="button"][data-glass="dark"]:active:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in oklab, var(--color-picture-ink-dark) 62%, transparent);
+    }
+    [data-slot="button"][data-glass="light"] {
+      background-color: color-mix(in oklab, var(--color-picture-ink-light) 56%, transparent);
+      color: var(--color-picture-ink-dark);
+      -webkit-backdrop-filter: blur(20px) saturate(1.85) brightness(1.06);
+      backdrop-filter: blur(20px) saturate(1.85) brightness(1.06);
+    }
+    [data-slot="button"][data-glass="light"]:hover:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in oklab, var(--color-picture-ink-light) 68%, transparent);
+    }
+    [data-slot="button"][data-glass="light"]:active:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in oklab, var(--color-picture-ink-light) 76%, transparent);
+    }
+  }
+}
+
+/* CopyButton opt-in success fill (`CopyButton confirmFill`). */
+[data-slot="copy-button"][data-confirm-fill][data-state="copied"] {
+  background-color: var(--color-success);
+  color: var(--color-success-foreground);
+  border-color: transparent;
+}
+[data-slot="copy-button"][data-confirm-fill][data-state="copied"]:hover {
+  background-color: var(--color-success);
+  color: var(--color-success-foreground);
+}
+
+/* SlideToConfirm geometry driven purely by container width and `--slide-ratio` (0..1). */
+[data-slot="slide-confirm"] {
+  container-type: inline-size;
+}
+[data-slot="slide-confirm-thumb"] {
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline-start: 0.25rem;
+  translate: calc(var(--slide-ratio, 0) * (100cqi - 3rem)) 0;
+}
+[data-slot="slide-confirm"]:dir(rtl) [data-slot="slide-confirm-thumb"] {
+  translate: calc(var(--slide-ratio, 0) * (100cqi - 3rem) * -1) 0;
+}
+[data-slot="slide-confirm-fill"] {
+  width: calc(var(--slide-ratio, 0) * (100cqi - 3rem) + 2.75rem);
+  opacity: min(1, calc(var(--slide-ratio, 0) * 8));
+}
+[data-slot="slide-confirm"][data-state="dragging"] [data-slot="slide-confirm-label"] {
+  opacity: max(0.15, calc(1 - var(--slide-ratio, 0) * 1.15));
+}
+[data-slot="slide-confirm"][data-armed] [data-slot="slide-confirm-thumb"] {
+  scale: 1.04;
+}
+
+/* Bouncy Switch (`Switch bouncy`): tactile press squash-and-stretch thumb (LTR & RTL, default & lg). */
+[data-slot="switch-control"][data-bouncy]:active:not([data-disabled]) [data-slot="switch-thumb"] {
+  width: 1.375rem;
+}
+[data-slot="switch-control"][data-bouncy][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
+  translate: 1rem 0;
+}
+[data-slot="switch-control"][data-bouncy][data-state="checked"]:active:not([data-disabled]):dir(rtl) [data-slot="switch-thumb"] {
+  translate: -1rem 0;
+}
+[data-slot="switch-control"][data-bouncy][data-size="lg"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
+  width: 1.875rem;
+}
+[data-slot="switch-control"][data-bouncy][data-size="lg"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
+  translate: 1.25rem 0;
+}
+[data-slot="switch-control"][data-bouncy][data-size="lg"][data-state="checked"]:active:not([data-disabled]):dir(rtl) [data-slot="switch-thumb"] {
+  translate: -1.25rem 0;
 }
 /* Everything below moves only where the app turned motion on (`MotionProvider` marks the root with `data-motion`) and
    the system allows motion. Zero specificity on the gate (`:where`), so a part's own rule still wins. */
@@ -3551,8 +3867,88 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   [data-slot="button"][data-interaction="reject"][data-interaction-motion],
   [data-slot="field"][data-error-recoil][data-error-motion],
   [data-slot="field-row"][data-error-recoil][data-error-motion],
+  [data-slot="pin-input"][data-error-recoil][data-error-motion] [data-slot="pin-input-control"],
+  [data-slot="slide-confirm"][data-reject][data-motion],
   :where(:root[data-motion]) [data-reject] {
     animation: button-recoil var(--motion-t-reject) var(--motion-ease-move);
+  }
+  /* Opt-in Button morph transitions (`button-morph` movement): capsule spring, arc spin, and checkmark draw. */
+  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-surface"] {
+    transition:
+      inset-inline var(--motion-t-button-morph) var(--motion-spring),
+      border-radius var(--motion-t-button-morph) var(--motion-spring),
+      background-color var(--motion-fast) var(--motion-ease-move),
+      border-color var(--motion-fast) var(--motion-ease-move);
+  }
+  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-idle"],
+  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-spinner"],
+  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-done"] {
+    transition:
+      opacity var(--motion-fast) var(--motion-ease-move),
+      scale var(--motion-fast) var(--motion-ease-enter);
+  }
+  [data-slot="button"][data-morph][data-morph-motion][data-morph-state="busy"] > [data-slot="button-morph-spinner"] svg {
+    animation: button-morph-spin 720ms linear infinite;
+  }
+  [data-slot="button"][data-morph][data-morph-motion][data-morph-state="done"] [data-slot="button-morph-check"] path {
+    stroke-dasharray: 24;
+    animation: button-morph-check-draw var(--motion-normal) var(--motion-ease-enter) both;
+  }
+  /* Opt-in Button pop reaction burst (`pop-burst` movement). */
+  [data-slot="button"][data-pop][data-pop-burst][data-pop-motion] [data-icon] {
+    animation: button-pop-icon var(--motion-t-pop-burst) var(--motion-spring-lively);
+  }
+  [data-slot="button"][data-pop][data-pop-burst][data-pop-motion] > [data-slot="button-pop-burst"] {
+    opacity: 1;
+  }
+  [data-slot="button"][data-pop][data-pop-burst][data-pop-motion] [data-burst-ring] {
+    transform-origin: center;
+    animation: button-burst-ring var(--motion-t-pop-burst) var(--motion-ease-enter) forwards;
+  }
+  [data-slot="button"][data-pop][data-pop-burst][data-pop-motion] [data-burst-dot] {
+    transform-origin: center;
+    animation: button-burst-dots var(--motion-t-pop-burst) var(--motion-ease-enter) forwards;
+  }
+  /* SlideToConfirm calm spring snap-back on cancel & confirmed check stamp. */
+  [data-slot="slide-confirm"][data-motion]:not([data-dragging]) [data-slot="slide-confirm-thumb"] {
+    transition:
+      translate var(--motion-t-rubber) var(--motion-spring),
+      scale var(--motion-t-detent) var(--motion-ease-enter);
+  }
+  [data-slot="slide-confirm"][data-motion]:not([data-dragging]) [data-slot="slide-confirm-fill"] {
+    transition:
+      width var(--motion-t-rubber) var(--motion-spring),
+      opacity var(--motion-fast) var(--motion-ease-move);
+  }
+  [data-slot="slide-confirm"][data-motion][data-state="confirmed"] [data-slot="slide-confirm-check"] {
+    animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
+  }
+  /* SpeedDial staggered spring fan-out (`speed-dial` movement). */
+  [data-slot="speed-dial"][data-motion] [data-slot="speed-dial-item"] {
+    transition:
+      opacity var(--motion-t-speed-dial) var(--motion-ease-enter),
+      translate var(--motion-t-speed-dial) var(--motion-spring),
+      scale var(--motion-t-speed-dial) var(--motion-spring),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+    transition-delay: calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), 0ms;
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.75rem;
+      scale: 0.9;
+    }
+  }
+  [data-slot="speed-dial"][data-motion][data-direction="down"] [data-slot="speed-dial-item"] {
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.75rem;
+      scale: 0.9;
+    }
+  }
+  [data-slot="speed-dial-backdrop"][data-motion] {
+    transition: opacity var(--motion-fast) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+    }
   }
   [data-slot="count"][data-cued][data-cue-motion] {
     display: inline-flex;
@@ -4187,6 +4583,15 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     --surface-exit-time: var(--motion-faster);
     &[data-slot="dialog-content"] { --surface-offset: 0 var(--motion-travel-card); }
   }
+  :where([data-surface-motion])[data-expand-origin][data-state="open"] {
+    --surface-offset: none;
+    --surface-scale-from: none;
+    @starting-style {
+      opacity: 1;
+      translate: none;
+      scale: none;
+    }
+  }
   :where([data-surface-motion="palette"]) {
     --surface-time: var(--motion-t-palette);
     --surface-exit-time: var(--motion-faster);
@@ -4440,6 +4845,15 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     transition:
       transform max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
       translate max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+  }
+  /* Opt-in bouncy Switch (`Switch bouncy`): elastic spring settle in both directions + smooth press stretch. */
+  [data-slot="switch-thumb"][data-bouncy],
+  [data-chrome="tactile"] [data-slot="switch-thumb"][data-bouncy] {
+    transition:
+      transform var(--motion-t-switch-bounce) var(--motion-spring-bouncy),
+      translate var(--motion-t-switch-bounce) var(--motion-spring-bouncy),
+      width var(--motion-fast) var(--motion-ease-move),
       background-color var(--motion-t-colour) var(--motion-ease-move);
   }
 }
@@ -4948,6 +5362,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   [data-slot="switch-control"][data-disabled] {
     border-color: GrayText;
     background: Canvas;
+  }
+  [data-slot="button"][data-morph] > [data-slot="button-morph-surface"],
+  [data-slot="button"][data-glass],
+  [data-slot="slide-confirm"],
+  [data-slot="speed-dial-item"] {
+    border: 1px solid ButtonText;
   }
   [data-slot="switch-control"][data-disabled] [data-slot="switch-thumb"],
   [data-slot="radio-group-item"][data-disabled] [data-slot="radio-group-indicator"] > span,

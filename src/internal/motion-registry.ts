@@ -49,12 +49,14 @@ export const MOTION_TIMING = {
 } as const
 
 /**
- * The two springs, for what changes place or size after a gesture. `calm` is critically damped (~0.3% overshoot) for
- * magnetic aerospace-like detents; `lively` adds a tight tactile snap (~2.8% overshoot) for rare completions and turns.
+ * The three springs, for what changes place or size after a gesture. `calm` is critically damped (~0.3% overshoot) for
+ * magnetic aerospace-like detents; `lively` adds a tight tactile snap (~2.8% overshoot) for rare completions and turns;
+ * `bouncy` adds an unmistakable elastic settle (~9.4% overshoot, still within 340 ms) for opt-in bouncy controls.
  */
 export const MOTION_SPRINGS = {
   calm: { stiffness: 460, damping: 36, mass: 0.9 },
   lively: { stiffness: 520, damping: 30, mass: 0.9 },
+  bouncy: { stiffness: 600, damping: 26, mass: 0.78 },
 } as const
 
 /** The name of a spring. */
@@ -134,12 +136,15 @@ export const MOVEMENTS = {
   spotlight: { label: 'Pointer light', group: 'press', time: 'faster', frequency: 'often', richOnly: true, tells: 'a soft neutral light follows the pointer on the card' },
   'icon-morph': { label: 'Icon transform', group: 'press', time: 'large', frequency: 'often', tells: 'the icon turns into its opposite state' },
   'button-expand': { label: 'Expanding button', group: 'press', time: 'normal', spring: 'calm', frequency: 'often', tells: 'an icon button reveals its label on hover or focus' },
+  'button-morph': { label: 'Async button morph', group: 'feedback', time: 'large', spring: 'calm', frequency: 'rare', tells: 'the button morphs into a spinner and confirmation' },
   chip: { label: 'Chips', group: 'press', time: 'fast', frequency: 'often', tells: 'a chip was added or pressed' },
   popup: { label: 'Menus and popovers', group: 'surfaces', time: 'fast', frequency: 'often', tells: 'where it came from' },
+  'speed-dial': { label: 'Quick-action fan', group: 'surfaces', time: 'normal', spring: 'calm', frequency: 'rare', tells: 'quick actions fan out from the plus button' },
   tooltip: { label: 'Hints', group: 'surfaces', time: 'faster', frequency: 'often', tells: 'the name of the control' },
   dialog: { label: 'Windows', group: 'surfaces', time: 'fast', frequency: 'rare', tells: 'answer this now' },
   drawer: { label: 'Drawers and sheets', group: 'surfaces', time: 'large', frequency: 'rare', tells: 'a layer that came from its edge' },
   'card-expand': { label: 'Expandable card', group: 'surfaces', time: 'large', spring: 'calm', frequency: 'rare', tells: 'the card expands from its place in the page' },
+  'screen-expand': { label: 'Screen expansion', group: 'surfaces', time: 'large', spring: 'calm', frequency: 'rare', tells: 'the tapped card grows into the opened screen' },
   'avatar-spin': { label: 'Avatar picker', group: 'moments', time: 'large', spring: 'calm', frequency: 'rare', tells: 'a different portrait was chosen' },
   'media-expand': { label: 'Image expansion', group: 'surfaces', time: 'large', frequency: 'rare', tells: 'the thumbnail and the open image are the same' },
   palette: { label: 'Command palette', group: 'surfaces', time: 'fast', frequency: 'keyboard', tells: 'the palette is open' },
@@ -176,6 +181,8 @@ export const MOVEMENTS = {
   busy: { label: 'Waiting', group: 'feedback', time: 'faster', frequency: 'often', essential: true, tells: 'it is working' },
   hold: { label: 'Hold to confirm', group: 'feedback', time: 'faster', frequency: 'rare', essential: true, tells: 'keep pressing to confirm' },
   pop: { label: 'Turned on', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', tells: 'it is on' },
+  'pop-burst': { label: 'Reaction burst', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', tells: 'a reaction pops with a brief burst' },
+  'switch-bounce': { label: 'Bouncy switch', group: 'moments', time: 'peak', spring: 'bouncy', frequency: 'often', richOnly: true, tells: 'a switch thumb settles with a tactile bounce' },
   peak: { label: 'End of a path', group: 'moments', time: 'peak', spring: 'lively', frequency: 'rare', tells: 'you finished' },
 } as const satisfies Record<string, MovementSpec>
 
@@ -297,7 +304,7 @@ export function movementMs(name: MovementName, settings: MotionSettings = DEFAUL
   if (!movementPlays(name, settings)) return 0
   const spec: MovementSpec = MOVEMENTS[name]
   const preset = MOTION_PRESETS[settings.preset]
-  const spring = spec.spring === 'lively' && !effectPlays('bounce', settings) ? 'calm' : spec.spring
+  const spring = (spec.spring === 'lively' || spec.spring === 'bouncy') && !effectPlays('bounce', settings) ? 'calm' : spec.spring
   const base = spring === undefined
     ? preset.times[spec.time]
     : Math.min(springEasing(MOTION_SPRINGS[spring]).ms, preset.times.peak)
@@ -321,6 +328,7 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
   const calm = springEasing(MOTION_SPRINGS.calm)
   const bounce = effectPlays('bounce', settings)
   const lively = bounce ? springEasing(MOTION_SPRINGS.lively) : calm
+  const bouncy = bounce ? springEasing(MOTION_SPRINGS.bouncy) : calm
   const vars: Record<string, string> = {
     '--motion-faster': ms(preset.times.faster),
     '--motion-fast': ms(preset.times.fast),
@@ -335,6 +343,8 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
     '--motion-spring-ms': ms(Math.min(calm.ms, preset.times.peak)),
     '--motion-spring-lively': lively.linear,
     '--motion-spring-lively-ms': ms(Math.min(lively.ms, preset.times.peak)),
+    '--motion-spring-bouncy': bouncy.linear,
+    '--motion-spring-bouncy-ms': ms(Math.min(bouncy.ms, preset.times.peak)),
     '--motion-scale-press': String(MOTION_SCALE.press),
     '--motion-scale-press-small': String(MOTION_SCALE.pressSmall),
     '--motion-scale-press-wide': String(MOTION_SCALE.pressWide),

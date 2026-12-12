@@ -14,7 +14,8 @@ import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"
 import { Switch as SwitchPrimitive } from "@ark-ui/react/switch"
 import { cn } from "../lib/utils"
-import { useMotionAllowed } from "../internal/motion"
+import { useMotionAllowed, useMotionSettings } from "../internal/motion"
+import { effectPlays, movementPlays } from "../internal/motion-registry"
 import { useToggleInteraction } from "../internal/toggle-interaction"
 
 export type SwitchProps = {
@@ -41,14 +42,23 @@ export type SwitchProps = {
   /** The thumb slides to its new place (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
   /**
+   * Opt-in tactile bouncy spring and press squash-and-stretch thumb physics (`switch-bounce` movement).
+   * Automatically settles calmly when `Calm`/`Minimal` preset or `Bounce` effect is off, or under reduced motion.
+   */
+  bouncy?: boolean | undefined
+  /** Track size: `default` (40×20 px) or `lg` (52×28 px, for tactile hero or mobile room/device toggles). */
+  size?: "default" | "lg" | undefined
+  /**
    * A colour of its own, in place of the accent: a tint of the toolkit's colour system by its name (`red`, `amber`, `blue`…, `HUE_NAMES`) or by its colour of the palette (`COLORS`), drawn in its Vivid scale, or any other `#rrggbb`, drawn as given. Absent, or not a colour: the accent.
    */
   color?: string | undefined
 }
 
-function Switch({ checked, defaultChecked, onCheckedChange, feedback, disabled, invalid, required, name, id, children, className, animated, color, ...aria }: SwitchProps) {
+function Switch({ checked, defaultChecked, onCheckedChange, feedback, disabled, invalid, required, name, id, children, className, animated, bouncy = false, size = "default", color, ...aria }: SwitchProps) {
   // The thumb moves with CSS alone: whether it may is all that is asked, and the Motion chunk is not loaded for it.
   const moving = useMotionAllowed(animated)
+  const motionSettings = useMotionSettings()
+  const bouncyOn = bouncy && moving && effectPlays("bounce", motionSettings) && movementPlays("switch-bounce", motionSettings)
   // Without a visible label Ark still points the input at its label part (`aria-labelledby`), which is not on the page:
   // the pointer is taken off, and the name is the caller's `aria-label` or the `<label htmlFor>` elsewhere.
   const input = React.useRef<HTMLInputElement>(null)
@@ -59,6 +69,8 @@ function Switch({ checked, defaultChecked, onCheckedChange, feedback, disabled, 
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
+      data-size={size !== "default" ? size : undefined}
+      data-bouncy={bouncyOn ? "" : undefined}
       {...ownColorAttrs(color)}
       className={cn("relative inline-flex items-center gap-3 align-middle data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50", className)}
       {...(checked !== undefined ? { checked } : {})}
@@ -77,12 +89,24 @@ function Switch({ checked, defaultChecked, onCheckedChange, feedback, disabled, 
       <SwitchPrimitive.HiddenInput ref={input} role="switch" onClick={toggle.activated} {...aria} />
       <SwitchPrimitive.Control
         data-slot="switch-control"
-        className="relative inline-flex h-5 w-10 shrink-0 items-center rounded-full bg-control-edge not-data-disabled:not-data-invalid:data-[state=unchecked]:hover:inset-ring not-data-disabled:not-data-invalid:data-[state=unchecked]:hover:inset-ring-ink-mute not-data-disabled:not-data-invalid:data-[state=unchecked]:active:inset-ring-2 not-data-disabled:not-data-invalid:data-[state=unchecked]:active:inset-ring-ink-mute not-data-disabled:data-[state=checked]:hover:bg-accent-mark-hover not-data-disabled:data-[state=checked]:active:bg-accent-mark-active outline-hidden after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 data-[disabled]:cursor-not-allowed data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring data-[invalid]:bg-destructive-soft data-[invalid]:inset-ring data-[invalid]:inset-ring-destructive data-[state=checked]:bg-accent-mark data-[invalid]:data-[state=checked]:bg-destructive"
+        data-size={size !== "default" ? size : undefined}
+        data-bouncy={bouncyOn ? "" : undefined}
+        className={cn(
+          "relative inline-flex shrink-0 items-center rounded-full bg-control-edge not-data-disabled:not-data-invalid:data-[state=unchecked]:hover:inset-ring not-data-disabled:not-data-invalid:data-[state=unchecked]:hover:inset-ring-ink-mute not-data-disabled:not-data-invalid:data-[state=unchecked]:active:inset-ring-2 not-data-disabled:not-data-invalid:data-[state=unchecked]:active:inset-ring-ink-mute not-data-disabled:data-[state=checked]:hover:bg-accent-mark-hover not-data-disabled:data-[state=checked]:active:bg-accent-mark-active outline-hidden after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3 data-[disabled]:cursor-not-allowed data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring data-[invalid]:bg-destructive-soft data-[invalid]:inset-ring data-[invalid]:inset-ring-destructive data-[state=checked]:bg-accent-mark data-[invalid]:data-[state=checked]:bg-destructive",
+          size === "lg" ? "h-7 w-13" : "h-5 w-10",
+        )}
       >
         <SwitchPrimitive.Thumb
           data-slot="switch-thumb"
+          data-size={size !== "default" ? size : undefined}
           data-moving={moving || undefined}
-          className={cn("size-4 translate-x-0.5 rounded-full bg-raised data-[state=checked]:translate-x-5.5 data-[state=checked]:bg-accent-mark-foreground rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-5.5")}
+          data-bouncy={bouncyOn ? "" : undefined}
+          className={cn(
+            "rounded-full bg-raised data-[state=checked]:bg-accent-mark-foreground",
+            size === "lg"
+              ? "size-6 translate-x-0.5 data-[state=checked]:translate-x-6.5 rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-6.5"
+              : "size-4 translate-x-0.5 data-[state=checked]:translate-x-5.5 rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-5.5",
+          )}
         />
       </SwitchPrimitive.Control>
       {children != null ? (

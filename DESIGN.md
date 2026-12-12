@@ -64,9 +64,9 @@ x-zsd:
       - Key hints as boxes unless `keys` is boxed.
       - Decorative sparkles, bolts or info icons.
       - Decorative gradients (only `--data-gradient` and Rich neutral `Card spotlight`).
-      - Blur on interface surfaces or glass outside `ThemeDef.material`.
+      - Blur on UI surfaces outside `ThemeDef.material` or media `Button glass`.
       - Emoji in the interface (R6).
-      - Looping animation except loading skeletons.
+      - Looping animation except skeletons and busy `Button morph`.
       - Colour values outside the theme engine.
       - Data colours as filled blocks.
       - Page duplicating sidebar; underlined `link` buttons outside prose.
@@ -144,6 +144,7 @@ x-zsd:
     easing-move: "cubic-bezier(0.22,1,0.36,1)"
     spring-calm: "stiffness 460, damping 36, mass 0.9 (265ms)"
     spring-lively: "stiffness 520, damping 30, mass 0.9 (318ms)"
+    spring-bouncy: "stiffness 600, damping 26, mass 0.78 (318ms)"
     tooltip-delay: 450ms
   icons:
     size-md: 16px
@@ -202,6 +203,7 @@ x-zsd:
         on-destructive: "#101010"
         destructive-soft: "#3D2420"
         success: "#8DE0AE"
+        on-success: "#101010"
         success-soft: "#1C3326"
         warning: "#F0B85A"
         warning-soft: "#3A2C12"
@@ -243,6 +245,7 @@ colors:
   on-destructive: "#FFFFFF"
   destructive-soft: "#FEF1EF"
   success: "#1C6B3F"
+  on-success: "#FFFFFF"
   success-soft: "#EEF8F1"
   warning: "#855000"
   warning-soft: "#FDF4E3"
@@ -485,9 +488,7 @@ components:
 
 ## Overview
 
-Shared design system for the owner's apps: Ark UI behaviour, Park UI form, `BASE_THEME` baseline values above, rules R1 to R14 in `x-zsd.preferences`.
-
-Follow [familiar interaction defaults](docs/patterns.md#familiar-interaction-defaults) across Sigrid apps.
+Shared design system for the owner's apps: Ark UI behaviour, Park UI form, `BASE_THEME` baseline, rules R1–R14 (`x-zsd.preferences`). Follow [interaction defaults](docs/patterns.md#familiar-interaction-defaults).
 
 ### Taxonomy
 
@@ -520,7 +521,7 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 - `text-soft`, `text-muted`: Secondary text, metadata, keys (4.5:1).
 - `divider`, `control-border`: Hairlines, field borders (1.65:1; 3:1 `strong`). `control-edge` holds 3:1 always.
 - `destructive`, `destructive-hover`, `destructive-active`, `on-destructive`, `destructive-soft`: Delete and errors.
-- `success`, `success-soft`, `warning`, `warning-soft`, `info`, `info-soft`, `highlight`: Status pairs and match.
+- `success`, `on-success`, `success-soft`, `warning`, `warning-soft`, `info`, `info-soft`, `highlight`: Status pairs, confirm fills, match.
 - `subtle-fill`, `backdrop`: Neutral fills, modal dim (`BACKDROP`, 40%).
 
 ### Data colours
@@ -536,7 +537,7 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 - `body-sm`, `reading`: Metadata (`body-sm`), long prose (`Column width="prose"`).
 - `label-md`, `label-sm`, `code-sm`: Labels, badges, key hints, inline code (`font-mono`).
 
-12 OFL faces via `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`. Weights 400/500/600 (700 bold tabs/`kinetic`); tabular counts.
+12 OFL faces (`applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`). Weights 400–600 (700 bold tabs/`kinetic`); tabular counts.
 
 ## Layout
 
@@ -544,11 +545,11 @@ Spacing `xs`–`section`; controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row
 
 ### Responsive behavior
 
-`AppShell` switches drawer (`shell-drawer`), rail (`shell-sidebar`), full, and docked inspector (`shell-inspector`). `md` opens phone sheets; `short-height` compacts bars; coarse pointers use `touch-target` and `body-lg`.
+`AppShell` switches drawer (`shell-drawer`), rail (`shell-sidebar`), full, inspector (`shell-inspector`). `md` phone sheets; `short-height` compact bars; coarse `touch-target`/`body-lg`.
 
 ## Elevation & Depth
 
-Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. No nested `Card` or sunken fills in raised cards (`surface-nesting`). Raised surfaces keep `1px solid CanvasText` in `forced-colors`.
+Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. No nested `Card` or sunken fills (`surface-nesting`). Raised surfaces keep `1px solid CanvasText` in `forced-colors`.
 
 - `xs`: Segment thumb, cards, field groups, tiles, metrics.
 - `sm`: Tooltips, graph nodes.
@@ -571,16 +572,16 @@ Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric c
 `surface-raised` (`xs` or hairline by direction; `variant="section"` flat); `PreviewCard` for tiles.
 
 ### Button
-`button-primary` (`-hover`, `-active`) for one solid action; `outline`/`secondary`/`ghost` for others; `destructive` deletes. `loading` holds size without spinner.
+`button-primary` (`-hover`, `-active`) for one solid action; `outline`/`secondary`/`ghost` for others; `destructive` deletes. `loading` holds size; opt-in `morph`, `hold`, `pop`, `glass`, `disabledReason`.
 
 ### Input
-`input` with label and `input-error` below; `FieldGroup` on mobile.
+`input` + label + `input-error` below; `FieldGroup` on phone.
 
 ### Select
-`invalid` draws `destructive` border; `disabled` dims half; bottom sheets on phones.
+`invalid` uses `destructive` border; `disabled` dims half; phone sheets.
 
 ### Checkbox
-`checkbox-checked` (`accent-mark`, `-hover`, `-active`) for checked controls, radios and switches.
+`checkbox-checked` (`accent-mark`, `-hover`, `-active`) for checks, radios, switches.
 
 ### Segment
 `segment-thumb` inset by `hairline`; slides with `animated`; bold `tabs` use 700.
@@ -592,13 +593,13 @@ Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric c
 `accent-link` for accent text; `accent-label` and `accent-spot` for today or unread.
 
 ### Selection
-`selection-row` with medium text (and `accent-mark` bar in Base/`dreamdiver`).
+`selection-row` with medium text (`accent-mark` bar in Base/`dreamdiver`).
 
 ### Description
 `description` under a title.
 
 ### Control
-`control-boundary` on fields/controls; `separator` on outline buttons unless `controls` is `strong`.
+`control-boundary` on fields; `separator` on outline buttons (`strong` uses border).
 
 ### Separator
 `separator` between groups.
@@ -630,18 +631,18 @@ Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-
 ## Do's and Don'ts
 
 - Do keep one primary action per region (R3) and monotonic elevation (R4).
-- Do compose screens with Sigrid components (`own-class`) and keep references recognizable.
-- Do give navigation icons (R6) and keep shared controls still (R14).
+- Do use Sigrid components (`own-class`) and keep references clear.
+- Do add nav icons (R6) and keep shared controls still (R14).
 - Do write plain key hints (R5).
-- Do not add colours or decorative gradients by hand.
+- Do not add manual colours or decorative gradients.
 
 ## Motion
 
-`MotionProvider` + `MotionChoice` (`premium`/`calm`/`quiet`); calm spring, Rich press rebound and `magnetic`/`spotlight`; instant under reduced motion ([motion.md](docs/motion.md)).
+`MotionProvider` + `MotionChoice` (`premium`/`calm`/`quiet`); calm/lively/bouncy springs; instant if reduced ([motion.md](docs/motion.md)).
 
 ## Iconography
 
-`DREAMDIVER_ICONS` (R6) or root `IconProvider` pack (no cross-pack fallback). Size via `x-zsd.icons`.
+`DREAMDIVER_ICONS` (R6) or root `IconProvider` pack (no fallback). Size via `x-zsd.icons`.
 
 ## Imagery
 
