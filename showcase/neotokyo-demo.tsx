@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
+  Attention,
   Badge,
   Button,
   Card,
@@ -641,9 +642,12 @@ function NeoTokyoDemoInner({
                           <Text variant="caption" mono>Opus 4.6 · atomic-checkpoint-v3</Text>
                           <Heading level={2} size="card">Active agent thread</Heading>
                         </Column>
-                        <Badge tone={streamStatus === 'streaming' ? 'spot' : 'success'}>
-                          {streamStatus === 'streaming' ? 'Streaming' : 'Verified'}
-                        </Badge>
+                        {/* The answer was verified: the theme's laser passes once over the badge, which stays as the still mark. */}
+                        <Attention trigger={streamStatus === 'done'} animated={animated}>
+                          <Badge tone={streamStatus === 'streaming' ? 'spot' : 'success'}>
+                            {streamStatus === 'streaming' ? 'Streaming' : 'Verified'}
+                          </Badge>
+                        </Attention>
                       </Cluster>
                       <Separator decorative />
                       <Conversation label="Relay engineering session" busy={streamStatus === 'streaming'}>

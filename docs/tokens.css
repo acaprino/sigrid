@@ -1449,6 +1449,7 @@
   --motion-t-stamp: 140ms;
   --motion-t-progress: 190ms;
   --motion-t-live: 90ms;
+  --motion-t-attention: 340ms;
   --motion-t-note: 190ms;
   --motion-t-note-transfer: 190ms;
   --motion-t-result-arrival: 140ms;
@@ -1458,6 +1459,8 @@
   --motion-t-pop-burst: 318ms;
   --motion-t-switch-bounce: 318ms;
   --motion-t-peak: 318ms;
+  --motion-attention-sheen: 1360ms;
+  --motion-attention-laser: 1020ms;
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="count"][data-rolling="down"] > [data-slot="count-value"] {
@@ -1580,6 +1583,21 @@
     --surface-ms: var(--motion-t-tooltip);
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="attention-light"] {
+    --attention-way: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="attention-light"][data-toward="end"], [data-slot="attention-light"]:dir(rtl):not([data-toward="end"]) {
+    --attention-way: -1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="attention-light"]:dir(rtl)[data-toward="end"] {
+    --attention-way: 1;
+  }
+}
 [data-slot="table-container"]:is([data-shade-start], [data-shade-end]) {
   --table-shade-start: 0px;
   --table-shade-end: 0px;
@@ -1641,7 +1659,7 @@
    Gestures: press 90ms, release 140ms, tooltip 90ms, follow 90ms, leave 90ms, turn 140ms, slide 140ms, enter 190ms, list 190ms.
    Travel: hint 4px, card 8px, row 8px, leave 8px, page 16px, notice 24px, sheet 32px, exit 36px, swipe 56px.
    Scales: press 0.96, pressSmall 0.93, pressWide 0.988, popupFrom 0.965, popupLeave 0.98, chipFrom 0.94, stampFrom 0.72, markFrom 0.55, cue 1.08, detent 1.12, pop 1.05. Resistance: rubber 0.35, edge 0.25.
-   Timing: stagger 32ms for the first 6, follow 45ms, words of a waiting button after 300ms and held 500ms, hold 900ms, hint opens 450ms and stays warm 260ms.
+   Timing: stagger 32ms for the first 6, follow 45ms, words of a waiting button after 300ms and held 500ms, hold 900ms, hint opens 450ms and stays warm 260ms, pass of light 1360ms as a sheen and 1020ms as a laser.
    Presets: premium, calm, quiet.
    Pressed scale: 0.96. Touch target: 44px.
    Movements, each with its time (the time of its spring when it has one) and how often a person meets it; a keyboard
@@ -1692,6 +1710,7 @@
    stamp          140ms  rare
    progress       190ms  often
    live            90ms  often
+   attention      340ms  rare
    note           190ms  rare
    note-transfer  190ms  often
    result-arrival 140ms  often

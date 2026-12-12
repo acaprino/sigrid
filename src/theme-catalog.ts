@@ -218,6 +218,12 @@ export interface ThemeDef {
    * compact). `tall`: 40px, so a 20px badge has room above and below it. The engine writes `data-status-strip="tall"`.
    */
   readonly statusStrip?: 'slim' | 'tall' | undefined
+  /**
+   * The form of the one pass of light that says «something new is here» (`Attention`). Absent, `sheen` or any other
+   * value: a soft oblique band in the accent, with a brighter middle. `laser`: one thin incandescent line with a tight
+   * glow behind it and nothing before it, for a theme of instruments. The engine writes `data-attention="laser"`.
+   */
+  readonly attention?: 'sheen' | 'laser' | undefined
   /** Surface elevation and control bevel recipe (`data-elevation`). Absent or `'layered'`: Sigrid default machined bevels and layered shadows. */
   readonly elevation?: ThemeElevation | undefined
   /** Inner spacing rhythm of pages, cards and panels (`data-room`). Absent or `'regular'`: default 16px cards and 24px pages. */

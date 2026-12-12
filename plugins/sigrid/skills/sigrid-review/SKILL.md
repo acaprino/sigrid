@@ -49,7 +49,8 @@ measurements after an interaction.
   counts limited to actionable queues, and extra controls folded away. Keep underlined links in prose.
 - Check that surfaces follow the chosen theme or palette. Use toolkit controls for opt-in interactions
   (`Button morph`, `hold`, `pop`, `glass` and `disabledReason`, `CopyButton confirmFill`, `Switch bouncy`,
-  `SlideToConfirm`, `PinInput`, `SpeedDial` and `origin`). Flag custom blurs, spinners and classes.
+  `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and `Attention`). Flag custom blurs, spinners, classes
+  and any highlight that loops or stands in for a still `Dot`, `Count` or `Badge`.
 - Check all five ADHD-first principles. Use test fixtures to check draft recovery, return anchors, one-field capture,
   five or fewer visible primary choices, previews before selection and one stage per walkthrough.
   Review opt-in feedback, concrete time cues, loading delays, neutral overdue states and validation timing.

@@ -36,6 +36,9 @@ export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
  * press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`:
  * how far a refusal swings, in pixels, in a calm and in a lively preset. `gap`: how long the place of a removed row
  * stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went.
+ * `attention`: how long the one pass of light of `Attention` takes to cross its part, by the form a theme asks for
+ * (`ThemeDef.attention`): the soft `sheen`, or the thin `laser` line, which is quicker. It is the one movement far
+ * longer than `peak`, because it is a thing to notice and not an answer to a gesture: it plays once and never loops.
  */
 export const MOTION_TIMING = {
   stagger: { gap: 32, max: 6 },
@@ -46,6 +49,7 @@ export const MOTION_TIMING = {
   reject: { calm: 3, lively: 6 },
   gap: { row: 240, quick: 160, table: 200 },
   magnetic: { maxPx: 10, strength: 0.25 },
+  attention: { sheen: 1360, laser: 1020 },
 } as const
 
 /**
@@ -175,6 +179,7 @@ export const MOVEMENTS = {
   stamp: { label: 'Check marks', group: 'feedback', time: 'fast', frequency: 'rare', tells: 'it is checked' },
   progress: { label: 'Progress and steps', group: 'feedback', time: 'normal', frequency: 'often', tells: 'how far it is' },
   live: { label: 'Live values', group: 'feedback', time: 'faster', frequency: 'often', tells: 'the value as it is now' },
+  attention: { label: 'Passing light', group: 'feedback', time: 'peak', frequency: 'rare', richOnly: true, tells: 'something new is here: one pass of light, never a loop' },
   note: { label: 'Notes appearing', group: 'feedback', time: 'normal', frequency: 'rare', tells: 'something to read arrived' },
   'note-transfer': { label: 'Notes applied to a step', group: 'feedback', time: 'normal', frequency: 'often', tells: 'which step received the queued note' },
   'result-arrival': { label: 'Preview ready', group: 'feedback', time: 'fast', frequency: 'often', tells: 'the preview is ready to read' },
@@ -319,7 +324,8 @@ export function movementVariable(name: MovementName): string {
 /**
  * Everything the stylesheet reads of the registry, as custom properties for the root, for these settings at a pace: the
  * times, the travel, the scales, the stagger and the follow-through, the swing of a refusal, the two springs and the
- * time of every named movement (`--motion-t-<name>`, 0 for one that does not play). The curves are `motionVariables`'.
+ * time of every named movement (`--motion-t-<name>`, 0 for one that does not play), and the time of the pass of light
+ * in each of its forms (`--motion-attention-sheen`, `--motion-attention-laser`). The curves are `motionVariables`'.
  */
 export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETTINGS, pace = 1): Record<string, string> {
   const preset = MOTION_PRESETS[settings.preset]
@@ -359,5 +365,9 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
   }
   for (const [name, value] of Object.entries(MOTION_TRAVEL)) vars[`--motion-travel-${name}`] = px(value)
   for (const name of MOVEMENT_NAMES) vars[movementVariable(name)] = ms(movementMs(name, settings))
+  // The pass of light keeps its own long time under every preset (it is not an answer to a gesture): only the pace and
+  // the person's speed for it stretch it, and it is 0 where it does not play.
+  const attention = movementPlays('attention', settings) ? (settings.speed.attention ?? 1) : 0
+  for (const [form, value] of Object.entries(MOTION_TIMING.attention)) vars[`--motion-attention-${form}`] = ms(value * attention)
   return vars
 }

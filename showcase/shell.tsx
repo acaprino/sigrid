@@ -113,6 +113,7 @@ import { Docks } from './dock'
 import { Typography } from './typography'
 import { ThemesAndColors } from './colors-generator'
 import {
+  AttentionDemo,
   HoverRows,
   HueScales,
   LookSettingsDemo,
@@ -616,6 +617,7 @@ export function ShowcaseShell({
       case 'motion-surfaces': return <MotionSurfaces animated={animated} />
       case 'motion-choices': return <MotionChoices animated={animated} />
       case 'hover': return <HoverRows animated={animated} />
+      case 'attention': return <AttentionDemo animated={animated} />
       case 'motion-pieces': return <MotionPieces animated={animated} />
     }
   }

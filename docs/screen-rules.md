@@ -74,7 +74,9 @@ timers or animations by hand:
   into a busy spinner capsule and settle in success green with a drawn check without shifting siblings (R14). For
   destructive or high-stakes actions that should not need a modal dialog, add `hold` (`<Button variant="destructive" hold holdText="Keep holding…" onAction={...}>Hold to delete</Button>`, 900 ms
   pointer or Space/Enter hold with progressive fill sweep) or use `<SlideToConfirm>` (`@acaprino/sigrid/components`,
-  1:1 thumb drag with detent and spring snap-back). Opt-in button and control micro-interactions stay strictly off until
+  1:1 thumb drag with detent and spring snap-back). To point at something new (an update behind a toolbar button, a row
+  just added), give `<Attention trigger={…}>` the thing that changed: one pass of light in the theme's form, once per
+  change and never in a loop, beside a still `Dot`, `Count` or `Badge` that stays until the person has seen it. Opt-in button and control micro-interactions stay strictly off until
   requested: `Button pop` (radial burst + filled icon on `aria-pressed="true"`), `Button disabled disabledReason="..."`
   (anchored info tooltip + `reject` feedback explaining why it is unavailable), `Button glass={true | 'light' | 'dark'}`
   (translucent frosted control over photos/media with opaque fallbacks), `CopyButton confirmFill`, `Switch bouncy` (elastic
@@ -246,7 +248,7 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   `ease-in-out`, `ease`, `ease-in`, `ease-out`) and the pace, with `applyMotionFeel` or `MotionProvider`'s `ease` and
   `pace`. No part writes a time, a distance, a scale or a curve of its own: every movement is named in the registry
   (`src/internal/motion-registry.ts`, `MOVEMENTS`, including opt-in `button-morph`, `pop-burst`, `switch-bounce`,
-  `speed-dial` and `screen-expand`) and reads `--motion-t-<name>`, so a person can turn it off or change
+  `speed-dial`, `screen-expand` and `attention`) and reads `--motion-t-<name>`, so a person can turn it off or change
   its speed; a new part names its movement there first. What changes place or size after a gesture (a sheet of a
   `SheetPile` rising, the pill under the chosen item) moves on the calm spring (`MOTION_SPRING`, in CSS
   `--motion-spring` and `--motion-spring-ms`), with no bounce to see. The owner's rule of 2026-12-02: times go up to

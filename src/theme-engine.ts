@@ -311,7 +311,8 @@ export interface ThemeTokens {
   /**
    * The root attributes that state the choices that are not numbers: `data-sidebar` always; `data-material="glass"` by
    * default (unless `material: 'solid'` or `'clear'`); `data-keys="boxed"`, `data-controls="strong"`, `data-tabs="bold"`
-   * and `data-status-strip="tall"` only when the theme asks for them (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `material`).
+   * `data-status-strip="tall"` and `data-attention="laser"` only when the theme asks for them (`ThemeDef.keys`, `controls`,
+   * `tabs`, `statusStrip`, `attention`, `material`).
    */
   readonly attributes: Readonly<Record<string, string>>
   /** The roles that the computation had to move to reach the contrast. */
@@ -1340,6 +1341,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   if (theme.selection === 'neutral') attributes['data-selection'] = 'neutral'
   if (theme.tabs === 'bold') attributes['data-tabs'] = 'bold'
   if (theme.statusStrip === 'tall') attributes['data-status-strip'] = 'tall'
+  if (theme.attention === 'laser') attributes['data-attention'] = 'laser'
   if (isThemeElevation(theme.elevation) && theme.elevation !== 'layered') attributes['data-elevation'] = theme.elevation
   if (isThemeRoom(theme.room) && theme.room !== 'regular') attributes['data-room'] = theme.room
   if (isThemeTypeScale(theme.typeScale) && theme.typeScale !== 'default') attributes['data-type-scale'] = theme.typeScale

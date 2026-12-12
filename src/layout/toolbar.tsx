@@ -98,7 +98,8 @@ function rowWidth(el: HTMLElement): number {
     if (!(child instanceof HTMLElement)) continue
     const own = getComputedStyle(child)
     // The menu of the folded tools is not one of the tools: room is kept for it apart.
-    if (own.display === "none" || child.dataset["slot"] === "toolbar-more") continue
+    // Nor is the pass of light of an `Attention` drawn over the bar: it lies over the row and takes no room in it.
+    if (own.display === "none" || child.dataset["slot"] === "toolbar-more" || child.dataset["slot"] === "attention-light") continue
     const slot = child.dataset["slot"]
     // A strip of views scrolls inside its box: what it needs is the width of its views.
     const drawn = slot === "toolbar-spacer" ? parseFloat(own.minWidth) || 0 : slot === "toolbar-tabs" ? Math.max(child.getBoundingClientRect().width, child.scrollWidth) : child.getBoundingClientRect().width
@@ -119,7 +120,7 @@ function tidyFolds(el: HTMLElement) {
   for (const child of children) {
     if (child.dataset["slot"] === "toolbar-group") child.toggleAttribute("data-folded", Array.from(child.children).every(gone))
   }
-  const parts = new Set(["toolbar-spacer", "toolbar-separator", "toolbar-more"])
+  const parts = new Set(["toolbar-spacer", "toolbar-separator", "toolbar-more", "attention-light"])
   let toolSince = false
   let kept: HTMLElement | null = null
   for (const child of children) {

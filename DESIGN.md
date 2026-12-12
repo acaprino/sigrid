@@ -63,7 +63,7 @@ x-zsd:
       - Hand-rolled surface classes where Sigrid ships a component.
       - Key hints as boxes unless `keys` is boxed.
       - Decorative sparkles, bolts or info icons.
-      - Decorative gradients (only `--data-gradient` and Rich neutral `Card spotlight`).
+      - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight` and the one pass of light of `Attention`).
       - Blur on UI surfaces outside `ThemeDef.material` or media `Button glass`.
       - Emoji in the interface (R6).
       - Looping animation except skeletons and busy `Button morph`.
