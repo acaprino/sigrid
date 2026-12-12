@@ -215,14 +215,14 @@ function AgentHandoff({
                   aria-label={agent.name}
                   tabIndex={-1}
                   className={cn(
-                    'flex min-w-0 flex-col gap-2.5 rounded-lg bg-raised p-3.5 shadow-xs transition-opacity',
+                    'flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 shadow-xs transition-opacity',
                     FOCUS_TARGET,
                     isDropEligible && 'ring-2 ring-ring',
                     isDragOver && 'bg-accent-soft/40',
                     isPassed && 'opacity-60',
                   )}
                 >
-                  <header className="flex min-w-0 items-start gap-2.5">
+                  <header className="flex min-w-0 items-start gap-3">
                     <span
                       data-slot="agent-handoff-avatar"
                       aria-hidden="true"
@@ -252,13 +252,13 @@ function AgentHandoff({
                     <div
                       data-slot="agent-handoff-task"
                       data-status={currentTask.status}
-                      className="flex min-w-0 flex-col gap-1 border-t border-line pt-2.5"
+                      className="flex min-w-0 flex-col gap-1 border-t border-line pt-3"
                     >
                       {upNext ? (
                         <span className="text-2xs font-medium text-ink-mute">{words.upNext}</span>
                       ) : null}
                       <div className="flex min-w-0 items-center justify-between gap-2">
-                        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium text-ink">
+                        <span className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-ink">
                           {currentTask.logo ? (
                             <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
                               {currentTask.logo}
@@ -318,7 +318,7 @@ function AgentHandoff({
                   aria-label={words.fromTo(agent.name, nextAgent.name)}
                   className="flex min-w-0 flex-col gap-2"
                 >
-                  <div data-slot="agent-handoff-connector" aria-hidden="true" className="flex items-center justify-center gap-1.5 py-1 text-ink-mute">
+                  <div data-slot="agent-handoff-connector" aria-hidden="true" className="flex items-center justify-center gap-2 py-1 text-ink-mute">
                     <span className="h-px flex-1 bg-line" />
                     <Icon name="moveRight" className="size-3.5 shrink-0 rtl:-scale-x-100" data-slot="agent-handoff-arrow-wide" />
                     <Icon name="moveDown" className="hidden size-3.5 shrink-0" data-slot="agent-handoff-arrow-narrow" />
@@ -326,7 +326,7 @@ function AgentHandoff({
                   </div>
 
                   {columnHandoffs.length > 0 ? (
-                    <ul role="list" aria-label={agent.name} className="m-0 flex list-none flex-col gap-2.5 p-0">
+                    <ul role="list" aria-label={agent.name} className="m-0 flex list-none flex-col gap-3 p-0">
                       {columnHandoffs.map((handoff) => {
                         const matchedTask = taskByTitle.get(handoff.task)
                         const destination = agents.find((receiver) => receiver.id === handoff.to)
@@ -366,7 +366,7 @@ function AgentHandoff({
                               >
                               {/* Handoff card header */}
                               <div className="flex min-w-0 items-start justify-between gap-2">
-                                <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                                <div className="flex min-w-0 flex-1 items-center gap-2">
                                   {matchedTask?.logo ? (
                                     <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
                                       {matchedTask.logo}
@@ -393,7 +393,7 @@ function AgentHandoff({
                               </div>
 
                               {/* Summary pills: passed vs left behind */}
-                              <div className="flex flex-wrap items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-2">
                                 {handoff.to !== nextAgent.id ? <Badge variant="outline">{words.fromTo(agent.name, destination?.name ?? handoff.to)}</Badge> : null}
                                 <Badge variant="secondary">{words.passedCount(passedCount)}</Badge>
                                 {lostItems.length > 0 ? (
@@ -424,7 +424,7 @@ function AgentHandoff({
 
                                     if (item.lost && !item.why && !onRestore) {
                                       return (
-                                        <li key={item.id} data-slot="agent-handoff-item" data-lost="" className="flex min-h-6 min-w-0 items-center gap-1.5 px-1 text-xs text-ink-mute">
+                                        <li key={item.id} data-slot="agent-handoff-item" data-lost="" className="flex min-h-6 min-w-0 items-center gap-2 px-1 text-xs text-ink-mute">
                                           <Icon name={KIND_ICON[kind]} aria-hidden="true" className="size-3.5 shrink-0 text-warning" />
                                           <span className="sr-only">{words.lostCount(1)}: </span>
                                           <span dir="auto" className="min-w-0 flex-1 line-through wrap-anywhere">{item.label}</span>
@@ -443,7 +443,7 @@ function AgentHandoff({
                                               setExpandedLost((prev) => ({ ...prev, [lostKey]: !prev[lostKey] }))
                                             }
                                             className={cn(
-                                              'flex min-h-7 w-full items-center gap-1.5 rounded-sm px-1 text-start text-xs text-ink-mute transition-colors hover:bg-ink/4 hover:text-ink pointer-coarse:min-h-11',
+                                              'flex min-h-7 w-full items-center gap-2 rounded-sm px-1 text-start text-xs text-ink-mute transition-colors hover:bg-ink/4 hover:text-ink pointer-coarse:min-h-11',
                                               FOCUS_RING,
                                             )}
                                           >
@@ -459,7 +459,7 @@ function AgentHandoff({
                                             />
                                           </button>
                                           {lostOpen ? (
-                                            <div data-slot="agent-handoff-lost-detail" className="flex flex-col gap-1.5 border-s-2 border-warning ps-2.5 py-1 ms-2">
+                                            <div data-slot="agent-handoff-lost-detail" className="flex flex-col gap-2 border-s-2 border-warning ps-3 py-1 ms-2">
                                               {item.why ? (
                                                 <p dir="auto" className="m-0 text-2xs text-ink-soft wrap-anywhere">
                                                   {item.why}
@@ -489,7 +489,7 @@ function AgentHandoff({
                                       <li
                                         key={item.id}
                                         data-slot="agent-handoff-item"
-                                        className="flex min-h-6 items-center gap-1.5 px-1 text-xs text-ink-soft"
+                                        className="flex min-h-6 items-center gap-2 px-1 text-xs text-ink-soft"
                                       >
                                         <Icon name={KIND_ICON[kind]} aria-hidden="true" className="size-3.5 shrink-0 text-ink-mute" />
                                         <span className="sr-only">{words.kinds[kind]}: </span>

@@ -154,7 +154,7 @@ export function Page({
 }) {
   return (
     <div data-showcase-page={title.toLowerCase()}>
-      <header className="flex flex-col gap-4 pt-6 pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 pt-6 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 flex-1">
           <Column gap="xs">
             <Heading id="showcase-title" tabIndex={-1} size="page">{title}</Heading>
@@ -232,7 +232,7 @@ export function Section({
         data-primary-free=""
         data-icon={icon}
         aria-labelledby={`${id}-title`}
-        className={isDetail ? 'min-w-0 space-y-5 pt-3 pb-6' : 'scroll-mt-4 border-t border-line py-10 first:border-t-0 first:pt-2'}
+        className={isDetail ? 'min-w-0 space-y-6 pt-3 pb-6' : 'scroll-mt-4 border-t border-line py-10 first:border-t-0 first:pt-2'}
       >
         <header className={isDetail ? 'space-y-4' : undefined}>
         <Column gap="xs">
@@ -242,7 +242,7 @@ export function Section({
               {title}
             </Heading>
             {isDetail ? (
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-2">
                 {detail.content}
                 <CopyButton size="sm" label="Copy link" value={detail.href} showLabel={!phone} />
               </div>
@@ -270,7 +270,7 @@ export function Section({
               data-showcase-example={id}
               className={cn(
                 'min-w-0 rounded-lg border border-(--line-subtle) bg-paper',
-                example ? 'p-5 sm:p-6' : 'p-2 sm:p-3',
+                example ? 'p-6 sm:p-6' : 'p-2 sm:p-3',
                 staged && 'flex min-h-56 flex-col justify-center',
               )}
             >
@@ -346,7 +346,7 @@ export function Cell({ label, className, children }: { label: string; className?
     <div data-cell={label} className={cn('flex max-w-full min-w-0 flex-col items-start gap-3 [&>*]:max-w-full', className)}>
       {children}
       {/* The showcase's caption of the sample, set apart by a hairline so it never reads as the part's own help text. */}
-      <span className="self-stretch border-t border-dashed border-line pt-1.5 text-2xs text-ink-mute">{label}</span>
+      <span className="self-stretch border-t border-dashed border-line pt-2 text-2xs text-ink-mute">{label}</span>
     </div>
   )
 }
@@ -414,7 +414,7 @@ export function ChoiceGallery<T extends string>({
             title={option.description}
             onClick={() => onValueChange(option.value)}
             className={cn(
-              'flex w-32 shrink-0 cursor-pointer snap-start flex-col gap-1.5 rounded-lg border p-1.5 text-start outline-hidden transition-colors',
+              'flex w-32 shrink-0 cursor-pointer snap-start flex-col gap-2 rounded-lg border p-2 text-start outline-hidden transition-colors',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-default disabled:opacity-50',
               chosen ? 'border-accent-mark bg-selected text-selected-ink' : 'border-line bg-raised text-ink hover:bg-ink/4',
             )}

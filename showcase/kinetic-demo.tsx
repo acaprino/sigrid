@@ -255,7 +255,7 @@ function KineticDemoInner({
   const mealsLoggedCount = lunchLogged ? 3 : 2
 
   const stickyMacros = (
-    <div className="grid w-full grid-cols-5 gap-1.5 text-center">
+    <div className="grid w-full grid-cols-5 gap-2 text-center">
       {[
         { label: 'Kcal', value: day.consumed, target: day.target, color: undefined },
         { label: 'P', value: day.p, target: 148, color: 'coral' },

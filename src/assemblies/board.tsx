@@ -581,7 +581,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         "data-[drop=before]:border-s-2 data-[drop=before]:border-ink data-[drop=after]:border-e-2 data-[drop=after]:border-ink",
       )}
     >
-      <div data-slot="board-column-heading" draggable={headingDrag ? true : undefined} onDragStart={headingDrag} className="flex min-h-(--control-xs) shrink-0 items-center gap-2 px-1.5 text-ink-mute pointer-coarse:min-h-11">
+      <div data-slot="board-column-heading" draggable={headingDrag ? true : undefined} onDragStart={headingDrag} className="flex min-h-(--control-xs) shrink-0 items-center gap-2 px-2 text-ink-mute pointer-coarse:min-h-11">
         {col.color ? <Dot color={col.color} /> : null}
         <Name id={id} className={cn("min-w-0 truncate", GROUP_LABEL)}>
           {col.title}

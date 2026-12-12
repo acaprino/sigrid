@@ -49,7 +49,9 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
    `ThemeShell`. Keep the same places and reference content across widths. Use `docs/mobile.md` for
    narrow layouts. Give each new route an address and add it to `sigrid-look.config.json`.
 2. Follow `DESIGN.md` and the screen rules in `AGENTS.md` and `docs/screen-rules.md` when present.
-   Keep one primary action per region, one page heading and stable controls. Preserve the toolkit's focus,
+   Keep one primary action per region, one page heading and stable controls. Take every space from the
+   scale (4, 8, 12, 16, 24, 32px through the `gap` of `Column`, `Cluster` and `Grid`) and keep three levels
+   on a screen: inside a group, between siblings, between sections. Preserve the toolkit's focus,
    text selection, touch and keyboard behaviour. Keep the extra settings in closed `Disclosure` sections.
 3. Use `useCommand` for shared actions and `Button onAction` for local ones. Return the write promise.
    Never add `onClick` beside `command` or `onAction`. Connect `useInteractionUndo` to `Toasts` once,

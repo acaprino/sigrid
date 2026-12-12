@@ -98,7 +98,7 @@ export function useMenubarVariant(): 'buttons' | 'flush' {
   return React.useContext(MenubarVariantContext)
 }
 
-const FLUSH_TRIGGER = 'inline-flex shrink-0 cursor-default items-center gap-1.5 self-stretch px-2.5 text-sm text-ink-soft outline-hidden select-none hover:bg-ink/6 hover:text-ink focus-visible:bg-ink/6 focus-visible:text-ink data-[disabled]:opacity-50 data-[state=open]:bg-selected data-[state=open]:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4'
+const FLUSH_TRIGGER = 'inline-flex shrink-0 cursor-default items-center gap-2 self-stretch px-3 text-sm text-ink-soft outline-hidden select-none hover:bg-ink/6 hover:text-ink focus-visible:bg-ink/6 focus-visible:text-ink data-[disabled]:opacity-50 data-[state=open]:bg-selected data-[state=open]:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4'
 
 /** F10, or Alt alone, moves the focus into the bar and back; Escape with no menu open gives it back too. */
 function useWindowKeys(on: boolean, bar: React.RefObject<HTMLDivElement | null>, firstTrigger: () => HTMLElement | undefined, menuOpen: boolean) {

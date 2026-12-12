@@ -1337,7 +1337,7 @@ function StepDots({ steps, words }: { steps: readonly number[]; words: Words['gr
         </span>
       ))}
       {folded ? (
-        <span data-slot="graph-steps-more" className="inline-flex h-5 items-center justify-center rounded-full bg-raised px-1.5 text-xs font-medium text-accent tabular-nums">
+        <span data-slot="graph-steps-more" className="inline-flex h-5 items-center justify-center rounded-full bg-raised px-2 text-xs font-medium text-accent tabular-nums">
           {words.moreSteps(steps.length - 1)}
         </span>
       ) : null}
@@ -1377,7 +1377,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
       className={cn(
         // The size of its box, which React Flow is given (`widthOf`, `heightOf`).
         'group relative flex size-full cursor-default items-center rounded-md bg-raised text-ink shadow-sm',
-        data.compact ? 'gap-1.5 px-2 text-xs' : 'gap-2 px-3 text-sm',
+        data.compact ? 'gap-2 px-2 text-xs' : 'gap-2 px-3 text-sm',
         tinted && 'bg-selected text-selected-ink',
         live && LIVE,
         data.chosen && 'font-semibold',
@@ -1480,7 +1480,7 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
         onDoubleClick={openLabel ? () => data.onOpen(node.id) : toggles ? () => data.onGroup(node.id) : undefined}
         className={cn(
           'flex size-full cursor-default items-center rounded-md bg-raised text-ink shadow-sm',
-          data.compact ? 'gap-1.5 ps-2 text-xs' : 'gap-2 ps-3 text-sm',
+          data.compact ? 'gap-2 ps-2 text-xs' : 'gap-2 ps-3 text-sm',
           // Room at the end for the buttons that lie over it, and more with a finger, where each is 44px.
           ends === 4 ? 'pe-34 pointer-coarse:pe-47' : ends === 3 ? 'pe-26 pointer-coarse:pe-36' : ends === 2 ? 'pe-18 pointer-coarse:pe-25' : ends === 1 ? 'pe-10 pointer-coarse:pe-14' : data.compact ? 'pe-2' : 'pe-3',
           tinted && 'bg-selected text-selected-ink',

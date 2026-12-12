@@ -948,7 +948,7 @@ function RichTextEditor({
         <div
           data-slot="rich-text-editor-clipboard-alert"
           role="alert"
-          className="flex items-center justify-between gap-2 border-b border-line bg-paper-2 px-3 py-1.5 text-xs text-ink-soft"
+          className="flex items-center justify-between gap-2 border-b border-line bg-paper-2 px-3 py-2 text-xs text-ink-soft"
         >
           <span>{clipboardError}</span>
           <Button variant="ghost" size="icon-xs" aria-label={edWords.cancel} onClick={() => setClipboardError(null)}>

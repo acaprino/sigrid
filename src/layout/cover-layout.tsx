@@ -94,7 +94,7 @@ function CoverLayout({ picture, alt, focus, ink = "light", name, start, end, tit
         </div>
       </div>
       {children != null ? (
-        <div data-slot="cover-layout-panel" className="relative flex shrink-0 flex-col gap-3 bg-raised px-4 pt-5 pb-4 text-ink shadow-lg @xl/cover:mx-4 @xl/cover:mb-4 @xl/cover:w-full @xl/cover:max-w-sm">
+        <div data-slot="cover-layout-panel" className="relative flex shrink-0 flex-col gap-3 bg-raised px-4 pt-6 pb-4 text-ink shadow-lg @xl/cover:mx-4 @xl/cover:mb-4 @xl/cover:w-full @xl/cover:max-w-sm">
           {children}
         </div>
       ) : null}

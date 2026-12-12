@@ -88,7 +88,7 @@ function Note({ tone = "info", announce = true, title, children, items, actions,
         </div>
         {hasBody ? <div data-slot="note-description">{children}</div> : null}
         {items && items.length > 0 ? (
-          <ul data-slot="note-items" className="list-disc space-y-1 ps-5">
+          <ul data-slot="note-items" className="list-disc space-y-1 ps-6">
             {items.map((item, index) => (
               <li key={index}>{item}</li>
             ))}

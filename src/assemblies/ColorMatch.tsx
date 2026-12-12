@@ -215,7 +215,7 @@ export function ColorMatch({
                   aria-checked={checked}
                   tabIndex={checked ? 0 : -1}
                   onClick={() => onTone(presetTone(preset))}
-                  className={cn('rounded-md border px-2.5 py-1 text-sm touch-area', FOCUS_RING, choiceBorder(checked))}
+                  className={cn('rounded-md border px-3 py-1 text-sm touch-area', FOCUS_RING, choiceBorder(checked))}
                 >
                   {toneLabels[preset]}
                 </button>
@@ -228,7 +228,7 @@ export function ColorMatch({
         <div className="flex w-1/3 flex-col gap-1 bg-sidebar-paper p-3 text-sm">
           <span className="flex items-center justify-between rounded-md bg-sidebar-selected px-2 py-1 font-medium text-sidebar-selected-ink">
             {text.sample.chosen}
-            <span className="rounded-full bg-sidebar-selected-accent px-1.5 py-0.5 text-2xs font-medium text-sidebar-selected-accent-ink">3</span>
+            <span className="rounded-full bg-sidebar-selected-accent px-2 py-0.5 text-2xs font-medium text-sidebar-selected-accent-ink">3</span>
           </span>
           <span className="px-2 py-1 text-sidebar-ink">{text.sample.row}</span>
         </div>
@@ -244,7 +244,7 @@ export function ColorMatch({
           </span>
           <span className="flex items-center gap-2">
             <span className="rounded-md bg-spot-soft px-2 py-1 text-xs font-semibold text-spot-ink">{text.sample.running}</span>
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-selected px-2 py-1 text-xs font-medium text-selected-ink">
+            <span className="inline-flex items-center gap-2 rounded-md bg-selected px-2 py-1 text-xs font-medium text-selected-ink">
               <span className="size-2 rounded-full bg-accent-mark" />
               {text.sample.chosen}
             </span>

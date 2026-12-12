@@ -177,7 +177,7 @@ function PickerPanel({
       <div className="flex items-center gap-2">
         <div
           className={cn(
-            "flex h-(--control-sm) min-w-0 flex-1 items-center gap-2 rounded-md border border-transparent bg-ink/6 ps-1.5 pe-1 hover:bg-ink/9 focus-within:bg-raised pointer-coarse:min-h-11",
+            "flex h-(--control-sm) min-w-0 flex-1 items-center gap-2 rounded-md border border-transparent bg-ink/6 ps-2 pe-1 hover:bg-ink/9 focus-within:bg-raised pointer-coarse:min-h-11",
             FOCUS_WITHIN_FIELD,
           )}
         >
@@ -229,7 +229,7 @@ function PickerPanel({
           className="flex items-center justify-between gap-2 px-0.5"
         >
           <span className="text-2xs font-medium text-ink-mute capitalize">{harmony}</span>
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-2">
             {harmonyPreview.map((hex, index) => (
               <span
                 key={`${harmony}-${index}`}
@@ -246,7 +246,7 @@ function PickerPanel({
         <ColorPickerPrimitive.SwatchGroup
           data-slot="color-picker-swatches"
           className={cn(
-            "border-t border-(--line-subtle) pt-2.5",
+            "border-t border-(--line-subtle) pt-3",
             inline
               ? "flex flex-wrap items-center gap-2"
               : "grid grid-cols-9 justify-items-center gap-x-1 gap-y-2 pointer-coarse:grid-cols-6 pointer-coarse:gap-2",
@@ -387,7 +387,7 @@ function ColorPicker({
                 "not-aria-invalid:data-[state=open]:border-ring",
                 disabled && FIELD_OFF_NOW,
                 FOCUS_FIELD,
-                size === "sm" ? cn(FIELD_HEIGHT_SM, "ps-2 pe-2.5") : cn(FIELD_HEIGHT, "ps-2.5 pe-(--pad-xs)"),
+                size === "sm" ? cn(FIELD_HEIGHT_SM, "ps-2 pe-3") : cn(FIELD_HEIGHT, "ps-3 pe-(--pad-xs)"),
               )}
             >
               <span className="flex min-w-0 items-center gap-2">

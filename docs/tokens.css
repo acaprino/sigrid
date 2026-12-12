@@ -542,10 +542,10 @@
   --page-gap: 0.5rem;
 }
 [data-room="snug"] {
-  --card-pad: 0.875rem;
-  --card-gap: 0.625rem;
+  --card-pad: 0.75rem;
+  --card-gap: 0.5rem;
   --page-pad: 1rem;
-  --page-gap: 0.875rem;
+  --page-gap: 1rem;
 }
 [data-room="compact"], [data-room="compact"] :where([data-scheme], [style*="--elevation-xs"]) {
   --card-pad: 1rem;
@@ -554,9 +554,9 @@
   --page-gap: 1rem;
 }
 [data-room="airy"] {
-  --card-pad: 1.25rem;
+  --card-pad: 1.5rem;
   --card-gap: 1rem;
-  --page-gap: 1.75rem;
+  --page-gap: 2rem;
 }
 @media (width >= 860px) {
   [data-room="airy"] {

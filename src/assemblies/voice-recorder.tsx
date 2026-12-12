@@ -902,7 +902,7 @@ function VoiceRecorder({
       className={cn(
         '@container/voice-recorder flex min-w-0 flex-col',
         compact ? 'gap-3' : 'items-center gap-3',
-        !plain && (compact ? 'rounded-lg bg-raised p-3 shadow-xs' : 'rounded-lg bg-raised px-6 py-5 shadow-xs'),
+        !plain && (compact ? 'rounded-lg bg-raised p-3 shadow-xs' : 'rounded-lg bg-raised px-6 py-6 shadow-xs'),
         'data-disabled:opacity-50 data-disabled:[&_button]:opacity-100',
         className,
       )}
@@ -947,7 +947,7 @@ function VoiceRecorder({
             {mainButton}
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div data-slot="voice-recorder-meta" className="flex min-w-0 items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-1.5">
+                <span className="flex min-w-0 items-center gap-2">
                   {recording ? (
                     <span aria-hidden="true" data-slot="voice-recorder-rec-dot" className="size-1.5 shrink-0 rounded-full bg-spot-mark" />
                   ) : null}
@@ -973,7 +973,7 @@ function VoiceRecorder({
         </>
       ) : (
         <>
-          <div data-slot="voice-recorder-stage" className="flex w-full min-w-0 flex-col items-center gap-2.5">
+          <div data-slot="voice-recorder-stage" className="flex w-full min-w-0 flex-col items-center gap-3">
             {mainButton}
             <span
               data-slot="voice-recorder-clock"

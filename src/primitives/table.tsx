@@ -246,7 +246,7 @@ function TableHead({ className, align = "start", sticky, scope = "col", ...props
       className={cn(
         // A cell of a table takes no `min-height`: its `height` is the floor, and the heading is one row tall, as the rows
         // that stay in sight under it count on (`DataTable`'s groups stick one row down).
-        "h-(--row-height) border-b border-line px-3 py-1.5 text-2xs font-medium whitespace-nowrap text-ink-mute",
+        "h-(--row-height) border-b border-line px-3 py-2 text-2xs font-medium whitespace-nowrap text-ink-mute",
         align === "end" ? "text-end" : "text-start",
         // The line of a heading that stays in sight is its own: the table's collapsed border scrolls away with the rows.
         sticky && "sticky top-0 z-10 bg-[var(--ground,var(--color-paper))] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:content-['']",
@@ -268,7 +268,7 @@ export type TableCellProps = Omit<React.ComponentProps<"td">, "align"> & {
 }
 
 function TableCell({ className, align = "start", grow = false, ...props }: TableCellProps) {
-  return <td data-slot="table-cell" className={cn("relative h-(--row-height) px-3 py-1.5 align-middle", align === "end" ? "text-end font-numeric whitespace-nowrap" : "text-start", grow && "w-full max-w-0", className)} {...props} />
+  return <td data-slot="table-cell" className={cn("relative h-(--row-height) px-3 py-2 align-middle", align === "end" ? "text-end font-numeric whitespace-nowrap" : "text-start", grow && "w-full max-w-0", className)} {...props} />
 }
 
 /** The name of the table, for everyone: above it, small and muted. A table can be named with `aria-label` instead. */

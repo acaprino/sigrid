@@ -133,7 +133,7 @@ function FormField({ label, help, error: given, errorKey, required, id, animated
       data-error-motion={recoiling && motionAllowed ? "" : undefined}
       // The note announces the error. Keep the outline border and the quiet/soft variants' transparent border.
       className={cn(
-        "flex flex-col gap-1.5 pointer-coarse:gap-2 [&[data-invalid]_[aria-invalid=true]]:border-input",
+        "flex flex-col gap-2 pointer-coarse:gap-2 [&[data-invalid]_[aria-invalid=true]]:border-input",
         "[&[data-invalid]_[data-variant=quiet][aria-invalid=true]]:border-transparent [&[data-invalid]_[data-variant=quiet]_[aria-invalid=true]]:border-transparent",
         "[&[data-invalid]_[data-variant=soft][aria-invalid=true]]:border-transparent [&[data-invalid]_[data-variant=soft]_[aria-invalid=true]]:border-transparent",
         className,

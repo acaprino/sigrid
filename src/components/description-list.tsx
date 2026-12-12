@@ -49,7 +49,7 @@ function DescriptionList({ items, values = "start", "aria-label": label }: Descr
       aria-label={label}
       data-slot="description-list"
       data-values={values}
-      className={cn("grid min-w-0 text-sm", end ? "items-baseline gap-x-3 gap-y-1.5" : "grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2", end && (notes ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]"))}
+      className={cn("grid min-w-0 text-sm", end ? "items-baseline gap-x-3 gap-y-2" : "grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2", end && (notes ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]"))}
     >
       {items.map((item, at) => {
         if (!item) return null

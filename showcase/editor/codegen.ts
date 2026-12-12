@@ -521,6 +521,8 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   and preserve the identifying reference when an item moves from a list to its detail view.
 - Set the look and providers in \`src/main.tsx\`. Keep \`src/app.css\` limited to the exported setup.
   Compose Sigrid parts without custom classes, inline styles or other UI libraries.
+- Take every space from the scale (4, 8, 12, 16, 24, 32px) through the \`gap\` of \`Column\`, \`Cluster\` and \`Grid\`.
+  Keep three levels on a screen: inside a group, between siblings, between sections.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
 - Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
   Find icons with \`npm exec --no -- sigrid-catalog --search-icons "scontrino"\` and preview a brand seed

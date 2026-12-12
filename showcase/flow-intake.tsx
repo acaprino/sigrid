@@ -164,7 +164,7 @@ export function FlowIntake({ storage, onSave }: { storage?: StudyStorage | undef
           <Select aria-label="Screen table" value={selection} placeholder="Choose a screen table" onValueChange={setTable}
             options={candidates.map((candidate, i) => ({ value: String(i), label: candidate.label + ' (' + candidate.screens.length + ' screens)' }))} />
         </FormField>}
-        {screens.length > 0 && <Column gap="xs"><Heading size="small" level={2}>Intake preview</Heading><ol className="list-decimal space-y-1 ps-5 text-sm">{screens.map((screen, i) => <li key={i}>{screen.title}</li>)}</ol></Column>}
+        {screens.length > 0 && <Column gap="xs"><Heading size="small" level={2}>Intake preview</Heading><ol className="list-decimal space-y-1 ps-6 text-sm">{screens.map((screen, i) => <li key={i}>{screen.title}</li>)}</ol></Column>}
         {error && <Text as="p" role="alert">{error}</Text>}
         <div><Button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save to gallery'}</Button></div>
       </form>

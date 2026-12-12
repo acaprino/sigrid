@@ -103,11 +103,11 @@ export const TonePreview = memo(
   function TonePreview({ pick }: { pick: ThemePick }) {
     return (
       <span aria-hidden="true" data-slot="tone-preview" style={themeVariables(pick) as CSSProperties} className="flex h-full">
-        <span className="flex w-2/5 flex-col justify-center gap-1.5 bg-sidebar-paper px-2">
+        <span className="flex w-2/5 flex-col justify-center gap-2 bg-sidebar-paper px-2">
           <span className="h-2.5 rounded-sm bg-sidebar-selected" />
           <span className="h-1 w-3/4 rounded-full bg-sidebar-mute" />
         </span>
-        <span className="flex flex-1 items-center gap-1.5 bg-paper px-2">
+        <span className="flex flex-1 items-center gap-2 bg-paper px-2">
           <span className="size-2 shrink-0 rounded-full bg-mark-1" />
           <span className="size-2 shrink-0 rounded-full bg-mark-5" />
           <span className="size-2 shrink-0 rounded-full bg-mark-11" />
@@ -333,7 +333,7 @@ export function ThemeCatalogChoice({ themes, chosen, scheme, tone, onTheme, text
               <span className="block h-16 w-full overflow-hidden border-b border-line">
                 <PaletteStrip pick={{ theme: t, scheme, tone }} />
               </span>
-              <span className="flex items-center gap-1.5 px-2.5 py-2">
+              <span className="flex items-center gap-2 px-3 py-2">
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">{t.label}</span>
                   <span className="block text-xs text-ink-mute">{text.notes[t.id] ?? ''}</span>
@@ -360,9 +360,9 @@ export interface DensityText {
 function DensityPreview({ density }: { density: DensityDef }) {
   const d = densityOf(density)
   return (
-    <span data-slot="density-preview" className="flex h-full flex-col justify-center px-2.5" style={{ gap: d.row.pad / 4 }}>
+    <span data-slot="density-preview" className="flex h-full flex-col justify-center px-3" style={{ gap: d.row.pad / 4 }}>
       {['w-10', 'w-14', 'w-8'].map((width) => (
-        <span key={width} className="flex shrink-0 items-center gap-1.5" style={{ height: d.row.height / 4 }}>
+        <span key={width} className="flex shrink-0 items-center gap-2" style={{ height: d.row.height / 4 }}>
           <span className="size-2 shrink-0 rounded-full border border-input" />
           <span className={cn('h-1 rounded-full bg-input', width)} />
         </span>
@@ -725,7 +725,7 @@ export function EaseCurveChoice({
           )}
           {defaultValue !== undefined ? (
             isCustom ? (
-              <span className="flex shrink-0 items-center gap-1.5">
+              <span className="flex shrink-0 items-center gap-2">
                 <span className="text-2xs font-medium text-accent">{words.custom ?? 'Custom'}</span>
                 <button
                   type="button"
@@ -757,7 +757,7 @@ export function EaseCurveChoice({
           aria-disabled={!allowed || undefined}
           onClick={() => playPreview(value)}
           className={cn(
-            'group flex w-full min-w-0 flex-col gap-2.5 p-3 text-start [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
+            'group flex w-full min-w-0 flex-col gap-3 p-3 text-start [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
             allowed ? 'cursor-pointer hover:bg-ink/2 active:bg-ink/4' : 'cursor-default',
             FOCUS_RING,
           )}
@@ -912,7 +912,7 @@ export function EaseCurveChoice({
           aria-labelledby={groupLabelId}
           aria-label={groupLabelId ? undefined : words.label}
           onKeyDown={radioArrows}
-          className="grid grid-cols-3 @[22rem]:grid-cols-5 gap-1 border-t border-(--line-subtle) bg-paper/60 p-1.5"
+          className="grid grid-cols-3 @[22rem]:grid-cols-5 gap-1 border-t border-(--line-subtle) bg-paper/60 p-2"
         >
           {MOTION_EASE_NAMES.map((ease) => {
             const selected = value === ease
@@ -939,7 +939,7 @@ export function EaseCurveChoice({
                   playPreview(ease)
                 }}
                 className={cn(
-                  'group flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1 py-1.5 text-center [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
+                  'group flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1 py-2 text-center [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
                   selected
                     ? 'border-accent-mark bg-selected'
                     : 'border-transparent hover:bg-raised/80 active:bg-ink/4',
@@ -990,7 +990,7 @@ function MotionPreview({ preset }: { preset: MotionPresetName }) {
   const { times } = MOTION_PRESETS[preset]
   const widest = MOTION_TIMES.peak
   return (
-    <span data-slot="motion-preview" className="flex h-full flex-col justify-center gap-1.5 px-2.5">
+    <span data-slot="motion-preview" className="flex h-full flex-col justify-center gap-2 px-3">
       {[times.fast, times.normal, times.peak].map((ms, index) => (
         <span key={index} className="h-1 rounded-full bg-input" style={{ width: `${Math.round((ms / widest) * 100)}%` }} />
       ))}

@@ -54,7 +54,8 @@ test.describe('on a phone', () => {
       sheet.textContent = [
         '.off-size { font-size: 15px }',
         '.off-weight { font-weight: 700 }',
-        '.off-space { padding: 7px }',
+        // 6px is on the old 2px half step and off the scale of space.
+        '.off-space { padding: 6px }',
         '.off-corner { border-radius: 30px; width: 120px; height: 120px }',
         '.off-ink { color: #bbb; background: #fff }',
         '.off-target { width: 20px; height: 20px; padding: 0; border: 0 }',
@@ -72,7 +73,7 @@ test.describe('on a phone', () => {
       host.innerHTML = [
         '<p class="off-size">Fifteen</p>',
         '<p class="off-weight">Bold</p>',
-        '<div class="off-space"><span>Seven</span></div>',
+        '<div class="off-space"><span>Six</span></div>',
         '<div class="off-corner"></div>',
         '<p class="off-ink">Faint</p>',
         '<button type="button" class="off-target" aria-label="Small"></button>',
@@ -91,6 +92,7 @@ test.describe('on a phone', () => {
     const after = await found(page, true)
     expect([...new Set(after.map((finding) => finding.rule))].sort()).toEqual(['clipped-content', 'clipped-text', 'contrast', 'inline-style', 'one-primary', 'overflow', 'overlap', 'radius', 'spacing', 'surface-order', 'target-size', 'type-size', 'type-weight'])
     expect(after.find((finding) => finding.rule === 'type-size')).toMatchObject({ text: '15px', where: expect.stringContaining('«Fifteen»') })
+    expect(after.find((finding) => finding.rule === 'spacing' && finding.where.includes('«Six»'))).toMatchObject({ text: 'padding-top: 6px' })
     // The one under is named, with the one on top; the cut is said in the box that makes it.
     expect(after.find((finding) => finding.rule === 'overlap')).toMatchObject({ where: expect.stringContaining('«Under»'), text: expect.stringContaining('«Over»') })
     expect(after.find((finding) => finding.rule === 'clipped-content')).toMatchObject({ where: expect.stringContaining('«Cut»'), text: expect.stringMatching(/^20px past/) })

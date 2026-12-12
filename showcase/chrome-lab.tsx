@@ -270,7 +270,7 @@ function Lab() {
   const controls = <WindowControls maximized={false} onMinimize={() => {}} onMaximizeToggle={() => {}} onClose={() => {}} />
   const titleBar = classic ? (
     <TitleBar size="compact" windowControls={controls} className="gap-0">
-      <span aria-hidden="true" className="ms-2.5 me-1 flex size-4 items-center justify-center bg-primary text-2xs leading-none font-semibold text-primary-foreground">F</span>
+      <span aria-hidden="true" className="ms-3 me-1 flex size-4 items-center justify-center bg-primary text-2xs leading-none font-semibold text-primary-foreground">F</span>
       <CommandMenubar aria-label="Application menu" variant="flush" windowKeys menus={MENUS} />
       <Toolbar aria-label="Window"><ToolbarSpacer /></Toolbar>
     </TitleBar>

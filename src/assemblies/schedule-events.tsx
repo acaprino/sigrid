@@ -179,8 +179,8 @@ export function ScheduleEventItem({
       onDragEnd={onDragEnd}
       onClick={onClick}
       className={cn(
-        '@container/schedule-item group flex w-full min-w-0 touch-manipulation select-none items-center gap-1.5 rounded-md text-start transition-none',
-        isCompact ? 'h-6 px-1.5 text-xs pointer-coarse:min-h-8' : 'min-h-10 px-2.5 py-2 text-sm pointer-coarse:min-h-11',
+        '@container/schedule-item group flex w-full min-w-0 touch-manipulation select-none items-center gap-2 rounded-md text-start transition-none',
+        isCompact ? 'h-6 px-2 text-xs pointer-coarse:min-h-8' : 'min-h-10 px-3 py-2 text-sm pointer-coarse:min-h-11',
         onDoneChange && (isCompact ? 'ps-7' : 'ps-9'),
         selected ? 'bg-selected text-selected-ink' : 'text-ink hover:bg-ink/6 active:bg-ink/10',
         FOCUS_RING_INSET,
@@ -298,9 +298,9 @@ export function ScheduleSpanBar({
       onDragEnd={onDragEnd}
       onClick={onClick}
       className={cn(
-        'flex h-6 w-full min-w-0 touch-manipulation select-none items-center gap-1.5 rounded-md px-2 text-start text-xs pointer-coarse:min-h-7',
-        continuesBefore && 'rounded-s-none ps-1.5',
-        continuesAfter && 'rounded-e-none pe-1.5',
+        'flex h-6 w-full min-w-0 touch-manipulation select-none items-center gap-2 rounded-md px-2 text-start text-xs pointer-coarse:min-h-7',
+        continuesBefore && 'rounded-s-none ps-2',
+        continuesAfter && 'rounded-e-none pe-2',
         onDoneChange && 'ps-7',
         markWhenNarrow && '@max-[4.5rem]:justify-center @max-[4.5rem]:px-0',
         selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
@@ -438,13 +438,13 @@ export function ScheduleTimeBlock({
         onClick={onClick}
         className={cn(
           'flex h-full w-full min-w-0 touch-manipulation select-none flex-col items-stretch overflow-hidden rounded-md text-start',
-          layout === 1 ? 'justify-center px-2 py-0' : layout === 2 ? 'justify-center gap-0.5 px-2 py-0.5 @max-[8rem]/time-block:justify-start' : 'gap-0.5 px-2 py-1.5',
+          layout === 1 ? 'justify-center px-2 py-0' : layout === 2 ? 'justify-center gap-0.5 px-2 py-0.5 @max-[8rem]/time-block:justify-start' : 'gap-0.5 px-2 py-2',
           selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
           FOCUS_RING_INSET,
         )}
       >
         {layout === 1 ? (
-          <span className="flex min-w-0 shrink-0 items-center gap-1.5 text-2xs leading-4">
+          <span className="flex min-w-0 shrink-0 items-center gap-2 text-2xs leading-4">
             <Dot color={color} tone={tone} />
             <span className={cn('min-w-0 truncate font-medium', done && 'line-through text-ink-mute')}>{title}</span>
             {/* Beside the title on its one line, the start time goes under 10rem: the block's place already says it. */}
@@ -454,29 +454,29 @@ export function ScheduleTimeBlock({
           </span>
         ) : layout === 2 ? (
           <>
-            <span className="flex min-w-0 shrink-0 items-start gap-1.5 text-xs leading-4">
+            <span className="flex min-w-0 shrink-0 items-start gap-2 text-xs leading-4">
               <span className="flex h-4 shrink-0 items-center">
                 <Dot color={color} tone={tone} />
               </span>
               <span className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
             </span>
-            <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
+            <span className={cn('shrink-0 truncate ps-4 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
               {meta ? <>{timeRange} · {meta}</> : timeRange}
             </span>
           </>
         ) : (
           <>
-            <span className="flex min-w-0 shrink-0 items-start gap-1.5 text-xs leading-4">
+            <span className="flex min-w-0 shrink-0 items-start gap-2 text-xs leading-4">
               <span className="flex h-4 shrink-0 items-center">
                 <Dot color={color} tone={tone} />
               </span>
               <span className={cn('min-w-0 truncate font-medium', titleWraps, done && 'line-through text-ink-mute')}>{title}</span>
             </span>
-            <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
+            <span className={cn('shrink-0 truncate ps-4 text-2xs leading-4 tabular-nums', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
               {timeRange}
             </span>
             {meta ? (
-              <span className={cn('shrink-0 truncate ps-3.5 text-2xs leading-4', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
+              <span className={cn('shrink-0 truncate ps-4 text-2xs leading-4', selected ? 'text-selected-ink' : 'text-ink-mute', secondary)}>
                 {meta}
               </span>
             ) : null}

@@ -24,7 +24,7 @@ import { useVirtualRows } from "./virtual-list"
 
 /** The room above the first message and under the last, in px: `p-4`, as `Conversation`. */
 const EDGE = 16
-/** The room between two messages, in px: `gap-6`, as `Conversation`. */
+/** The room between two messages, in px: 24px, as between two turns in `Conversation`. */
 const GAP = 24
 
 /** What the app can do to the thread, through its `ref`. */

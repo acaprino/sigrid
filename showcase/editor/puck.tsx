@@ -199,7 +199,7 @@ export const FIELD_CONTROLS = {
     const options = field.options ?? []
     const at = options.findIndex((option) => option.value === value)
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-ink">{field.label}</span>
         <ToggleGroup aria-label={field.label ?? 'Choice'} value={String(at)} onValueChange={(index) => set(onChange, options[Number(index)]?.value)} className="w-full flex-wrap">
           {options.map((option, index) => (

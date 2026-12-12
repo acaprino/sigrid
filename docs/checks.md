@@ -157,7 +157,7 @@ needed and stops only the server it started. Widths below 600px use touch input.
 |---|---|
 | `type-size` | text outside the base 12, 13, 14, 16, 18, 20 and 24px scale and any additional sizes allowed by the active theme or component |
 | `type-weight` | weights outside 400, 500 and 600, allowing 700 where the active theme or role declares it |
-| `spacing` | a padding or a gap off the 2px half step of the grid (7px, 15px); an even value off the scale is not found |
+| `spacing` | a padding or a gap off the scale of space (2, 4, 8, 12, 16, 24, 32, 48, 64px, and multiples of 8 from 32px): 6, 10, 14 or 20px between elements. A padding may also be the density's (`--pad-*`, `--row-pad`) or the room kept beside a control (its height and a step); inside a control the 2px half step is allowed, as for its height |
 | `radius` | a corner under the theme's smallest radius or over 6px more than its largest, that is not round |
 | `inline-style` | a colour, a size, a space, a radius or a shadow written by hand in a `style` (a `var(--…)` is not; a colour of the data up to 44px is a dot or a swatch) |
 | `contrast` | text under 4.5:1 on what is drawn behind it (3:1 from 24px; a label on a fill, 3:1 and APCA 65, as the engine holds it) |

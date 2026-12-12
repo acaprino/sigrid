@@ -95,7 +95,7 @@ function DayStrip({ "aria-label": label, items, value, onValueChange, days }: Da
   }, [reveal])
   return (
     // `-m-1 p-1`: the room of the days' focus rings inside the box that scrolls, at no cost to the layout around it.
-    <div ref={root} role="radiogroup" aria-label={label} data-slot="day-strip" data-days={days} data-scroll-x="" data-scroll-shade="x" onKeyDown={move} className="-m-1 flex min-w-0 gap-1.5 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none]">
+    <div ref={root} role="radiogroup" aria-label={label} data-slot="day-strip" data-days={days} data-scroll-x="" data-scroll-shade="x" onKeyDown={move} className="-m-1 flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none]">
       {items.map((item) => {
         const chosen = item.value === value
         const dotTone =
@@ -122,7 +122,7 @@ function DayStrip({ "aria-label": label, items, value, onValueChange, days }: Da
             data-dot={dotTone}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              "relative flex min-h-11 min-w-11 flex-1 basis-0 flex-col items-center justify-center rounded-md px-0.5 pt-2.5 pb-1.5 select-none disabled:pointer-events-none disabled:opacity-50",
+              "relative flex min-h-11 min-w-11 flex-1 basis-0 flex-col items-center justify-center rounded-md px-0.5 pt-3 pb-2 select-none disabled:pointer-events-none disabled:opacity-50",
               FOCUS_RING,
               chosen
                 ? "bg-primary text-primary-foreground [:where([data-selection=neutral])_&]:bg-ink [:where([data-selection=neutral])_&]:text-paper"

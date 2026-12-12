@@ -117,7 +117,7 @@ function Tooltip({ label, feedback, icon, shortcut, children, side = "bottom", s
             aria-hidden="true"
             ref={enter}
             className={cn(
-              "pointer-events-auto inline-flex max-w-[min(--spacing(80),var(--available-width,100%))] items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
+              "pointer-events-auto inline-flex max-w-[min(--spacing(80),var(--available-width,100%))] items-center gap-2 rounded-md bg-ink px-3 py-1 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
               className,
             )}
           >

@@ -325,7 +325,7 @@ export function ChartLegend({ payload, layout = 'horizontal', align = 'left', re
       data-slot="chart-legend"
       className={cn(
         'flex shrink-0 text-xs text-ink-soft',
-        layout === 'vertical' ? 'flex-col gap-1.5 ps-4' : cn('flex-row flex-wrap gap-3 pt-2', justify),
+        layout === 'vertical' ? 'flex-col gap-2 ps-4' : cn('flex-row flex-wrap gap-3 pt-2', justify),
         className,
       )}
     >

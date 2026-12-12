@@ -179,12 +179,12 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
           <p className="text-xs text-ink-mute">The toolkit's own theme: grays only, no accent hue. An app brings its colours; choose «Two colours» to try some.</p>
         ) : (
           <>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between text-xs">
                 <span className="text-ink-soft">Base: the page</span>
                 <span className="text-ink-mute tabular-nums">{pageTint(look.page)}</span>
               </div>
-              <div role="radiogroup" aria-label="Base colour" className="flex flex-wrap gap-1.5">
+              <div role="radiogroup" aria-label="Base colour" className="flex flex-wrap gap-2">
                 {[null, ...SEEDS].map((base) => (
                   <Swatch key={base ?? 'white'} label={base === null ? 'White' : ((COLOR_NAMES as Record<string, string>)[base] ?? base)} color={pageTint(base)} dot={base ?? undefined} chosen={look.page === base} onChoose={() => chooseBase(base)} />
                 ))}
@@ -192,12 +192,12 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
               </div>
               <p className="text-xs text-ink-mute">Any colour is brought to a very light tone: only its hue is left on the page.</p>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between text-xs">
                 <span className="text-ink-soft">Accent: suggested for this base</span>
                 <span className="text-ink-mute tabular-nums">{look.accent}</span>
               </div>
-              <div role="radiogroup" aria-label="Accent colour" className="grid grid-cols-2 gap-1.5">
+              <div role="radiogroup" aria-label="Accent colour" className="grid grid-cols-2 gap-2">
                 {suggestions.map((suggestion) => (
                   <button
                     key={suggestion.id}

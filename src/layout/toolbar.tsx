@@ -599,7 +599,7 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
     // has an equal share of the bar, with a narrow margin, as a phone's own tab bar.
     // The icon of a place at the foot is 20px, a step above the 16px of a tool: it is what the thumb aims at, and at
     // 16px over a 12px word a bar of places reads as a row of small tools. Lying down it is a tool's size again.
-    tabs?.layout === "stacked" ? "min-w-0 flex-1 flex-col justify-center gap-0.5 px-1 py-1.5 text-2xs [&_svg]:size-5 short:flex-row short:gap-1.5 short:py-0 short:[&_svg]:size-4" : cn("shrink-0 gap-2 px-3", tabs?.size === "sm" ? "text-2xs" : "text-sm"),
+    tabs?.layout === "stacked" ? "min-w-0 flex-1 flex-col justify-center gap-0.5 px-1 py-2 text-2xs [&_svg]:size-5 short:flex-row short:gap-2 short:py-0 short:[&_svg]:size-4" : cn("shrink-0 gap-2 px-3", tabs?.size === "sm" ? "text-2xs" : "text-sm"),
   )
   const onSelect = () => {
     if (current) {

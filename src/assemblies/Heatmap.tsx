@@ -666,7 +666,7 @@ export function Heatmap({
                 {detailCell ? readCell(detailCell) : null}
               </p>
               {showLegend ? (
-                <div data-slot="heatmap-legend" aria-hidden="true" className="ms-auto flex items-center gap-1.5 select-none">
+                <div data-slot="heatmap-legend" aria-hidden="true" className="ms-auto flex items-center gap-2 select-none">
                   <span>{words.less}</span>
                   <span className="flex items-center gap-0.5">
                     {LEVELS.map((level) => (

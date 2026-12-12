@@ -278,7 +278,7 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
                       showValue
                       valueText={a.stateLabel ?? (a.progress == null ? said.uploading : undefined)}
                       aria-label={a.title}
-                      className="mt-1.5"
+                      className="mt-2"
                     />
                   ) : a.state === 'failed' || a.state === 'overLimit' ? (
                     // A file over the limit is never sent: a failure, said as one, as an upload that failed.
@@ -326,7 +326,7 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
                 </div>
               </>
             )
-            const tileClass = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-lg bg-raised px-3 py-2.5 text-sm shadow-xs @sm:grid-cols-[auto_minmax(0,1fr)_auto]"
+            const tileClass = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-lg bg-raised px-3 py-3 text-sm shadow-xs @sm:grid-cols-[auto_minmax(0,1fr)_auto]"
             if (entry.exiting) {
               return (
                 <StagedExitBox key={`__exit__${entry.key}`} as="li" gapPx={8} onDone={() => staged.finish(entry.key)}>

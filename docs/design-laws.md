@@ -75,7 +75,7 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 | 3 | Recognition over recall | `CommandPalette` lists the commands before a letter is typed; `Combobox` and `ChipsInput` suggest; `ToolbarTitle` says where the person is | Puts recents first. Up to five choices are a `RadioGroup` or a `ToggleGroup`, never a closed `Select`. Never makes people carry a value from one screen to the next |
 | 3 | Paradox of the active user: nobody reads the manual | `Empty` says what to do first and offers it; `FormField`'s `help` sits by its control; `Tooltip` names an icon | No tour before the first action |
 | 3 | Parkinson: a task fills the time it is given | `Input` passes `autocomplete` to the field | Sets `autocomplete` on every field the system can fill; says how long a long task takes |
-| 4 | Proximity | `FormField` (6px from a label to its control), `SidebarGroup` (2px between rows, 20px before a group), `Section`, the `gap` steps of `Column` and `Cluster` | Leaves between two groups at least twice the gap inside one; uses at most three spacing sizes from the scale per screen (for example `sm` 8px, `lg` 16px and `2xl` 32px) so rhythm reads at a glance |
+| 4 | Proximity | `FormField` (8px from a label to its control), `SidebarGroup` (2px between rows, 20px before a group), `Conversation` (12px between the parts of one answer, 24px around a turn), `Section`, the `gap` steps of `Column` and `Cluster` | Leaves between two groups at least twice the gap inside one; keeps three levels of space on a screen (inside a group, between siblings, between sections), one step each, so rhythm reads at a glance |
 | 4 | Common region | `Panel`, the sheet, `Card`, `PreviewCard`, `ToolbarGroup`, `Inspector` | One region, one group, monotonic elevation. Never a box inside a box inside a box, and never a sunken `paper-2` tray inside a raised card (`window.__sigridSurfaces`) |
 | 4 | Uniform connectedness | `Steps` joins its dots with a line filled up to the current one | Draws no line between unrelated things |
 | 4 | Similarity | One look per role: the `Button` variants, `link` underlined at rest like a link in a text, `destructive` for a delete only | Uses one variant for one role on a screen: `outline` for the second action, `ghost` for the third |
@@ -121,10 +121,20 @@ corrections by itself, so an app writes nothing for them and none is undone by h
   balanced, so no word is left alone on the last one.
 - **Groups.** The room before a group is clearly more than the room inside it (`SidebarGroup`: 20px before a group,
   2px between its rows), so a group is told by its space before its label is read.
-- **At most three spacing sizes per screen.** Pick every gap and pad from Sigrid's single scale (`4, 8, 12, 16, 24, 32`
-  px), and cap each screen to at most three distinct steps (for example `sm` 8px inside a tight pair, `lg` 16px
-  between sibling items, `2xl` 32px between major sections) so spatial hierarchy is obvious without measuring. On airy
-  screens, picking `sm`/`lg`/`2xl` (8/16/32) aligns every edge to an 8px rhythm within Sigrid's 4px grid.
+- **One scale of space.** Every gap, margin and padding between elements and around a region is a step of one scale:
+  4, 8, 12, 16, 24 and 32px (`xs` to `2xl` of `Column`, `Cluster`, `Split`, `Grid` and `Section`), with 48 and 64px
+  (`3xl`, `4xl`) for a page that is read once. 6, 10, 14, 20 and 28px are not on it. The 2px hairline stands only
+  between the rows of one group. Inside a control (a button, a tab, a chip, a row that is pressed) its padding and the
+  gap between its glyph and its words are measures of the control, as its height is: the density sets them
+  (`--pad-*`, `--row-pad`), the toolkit draws them, and an app never writes them. `sigrid-look` finds a space off the
+  scale (rule `spacing`).
+- **Three levels of space on a screen.** One step for what belongs together inside a group (4 or 8px), one between
+  sibling items (12 or 16px) and one between sections (24 or 32px). A screen uses one step per level, so spatial
+  hierarchy reads without measuring; the measures inside controls do not count as levels.
+- **Multiples of 8 between groups.** The grid stays 4px: control heights (36, 32 and 28px at normal density) and the
+  44px a finger presses are not rounded, and 4 and 12px stay for what sits inside a group. The levels that separate
+  groups and sections are multiples of 8 (8, 16, 24, 32px), so the rhythm the eye reads across a screen is an 8px
+  one.
 - **More space around large text.** Give page titles (`Heading size="page"`), hero figures (`Metric size="lg"`) and
   section headings clearly more breathing room above and around them while keeping secondary lines and metadata tighter
   underneath, so each large title anchors its block instead of crowding what precedes it.

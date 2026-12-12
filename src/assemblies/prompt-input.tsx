@@ -104,7 +104,7 @@ export type PromptInputProps = {
 }
 
 /** The box's text and its padding, the same on the mirror under it. */
-const TEXT = cn("px-3 pt-2.5 pb-2", FIELD_TEXT)
+const TEXT = cn("px-3 pt-3 pb-2", FIELD_TEXT)
 
 /** The field a message is written in, with the button that sends it or stops the answer. */
 function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubmitNow, enter = "send", marks, sendLabel, busy = false, onStop, disabled = false, readOnly = false, label, describedBy, placeholder, maxLength, attachments, tools, autoFocus, ref, animated, variant, className }: PromptInputProps) {
@@ -207,7 +207,7 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
           {box}
         </MirroredText>
       )}
-      <div data-slot="prompt-input-row" className="flex items-center gap-1.5 border-t border-line/60 px-2.5 py-2">
+      <div data-slot="prompt-input-row" className="flex items-center gap-2 border-t border-line/60 px-3 py-2">
         <div data-slot="prompt-input-tools" className="flex min-w-0 flex-1 items-center gap-1">
           {tools}
         </div>

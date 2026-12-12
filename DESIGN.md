@@ -48,7 +48,7 @@ x-zsd:
       - "R4: monotonic elevation, no nested cards (shadows, hairline, or top-hairline+drop by direction)."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
       - "R6: nav rows, headings, menus, settings carry a Sigrid icon or empty slot, weight-matched."
-      - "R7: fixed sizes, weights, theme corners on 4px grid (Base 12-24px/400-600/4-6-10px)."
+      - "R7: fixed sizes, weights, theme corners on 4px grid (Base 12-24px/400-600/4-6-10px); space from one scale (4-8-12-16-24-32px), three levels a screen."
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
       - "R9: accent text >=4.5:1 on page surfaces (step 12 if step 11 falls short)."
       - "R10: user data colours appear as 8px dots."
@@ -332,7 +332,9 @@ spacing:
   md: 12px
   lg: 16px
   xl: 24px
-  section: 32px
+  2xl: 32px
+  3xl: 48px
+  4xl: 64px
   control-xs: 28px
   control-sm: 32px
   control-md: 36px
@@ -541,7 +543,7 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 
 ## Layout
 
-Spacing `xs`–`section`; controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row-height`, `row-pad`; `x-zsd.density` defines compact/large.
+Space is one scale: `xs`–`2xl` (4, 8, 12, 16, 24, 32px), `3xl`/`4xl` (48, 64px) for a page read once, `hairline` (2px) only between the rows of one group. A screen keeps three levels: inside a group (4 or 8px), between siblings (12 or 16px), between sections (24 or 32px); the levels between groups are multiples of 8 and the room between two groups is at least twice the room inside one. Controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row-height`, `row-pad`: measures of a control, set by the density (`x-zsd.density` defines compact/large), not spaces between elements.
 
 ### Responsive behavior
 
@@ -634,6 +636,7 @@ Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-
 - Do use Sigrid components (`own-class`) and keep references clear.
 - Do add nav icons (R6) and keep shared controls still (R14).
 - Do write plain key hints (R5).
+- Do take every space between elements from the scale (`Column`, `Cluster`, `Grid` `gap`), and give larger titles more room above than below (R7).
 - Do not add manual colours or decorative gradients.
 
 ## Motion

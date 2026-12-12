@@ -191,6 +191,8 @@ Consult [the detailed screen rules](docs/screen-rules.md#the-rules-that-are-brok
 you use. In particular, keep one clear visual priority and at most one solid action per region. Never nest
 raised cards. Keep navigation, shared tools and filters in place while content changes. Use `Count` on
 navigation only for actionable queues. Keep list rows aligned and group them with `ItemGroup`.
+Take every space from the scale (4, 8, 12, 16, 24, 32px through `Column`, `Cluster` and `Grid` `gap`), keep three
+levels on a screen (inside a group, between siblings, between sections) and more room above a large title than under it.
 Maintain one page heading and use the component's heading level when nesting sections.
 Return focus with `focusContent`, `focusCurrent` or `focusInvalid`. Use logical sides and the host's height.
 Do not query internal slots, bypass runtime guards or add app-specific CSS.

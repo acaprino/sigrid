@@ -286,7 +286,7 @@ function Picks({ picks, current, closes, onPick }: { picks: readonly ShellPick[]
     // The card is as wide as the calendar, never as wide as these: `w-0 min-w-full` keeps the row out of the card's
     // own width and then gives it all of it, so long names («Questo fine settimana») go on a second line instead of
     // stretching the card past a calendar that stays small. Each button grows to fill its line, so the lines end even.
-    <div data-slot="date-picks" className="flex w-0 min-w-full flex-wrap gap-1 border-b border-border px-4 py-2.5">
+    <div data-slot="date-picks" className="flex w-0 min-w-full flex-wrap gap-1 border-b border-border px-4 py-3">
       {picks.map((pick) => (
         <Button
           key={pick.label}
@@ -556,7 +556,7 @@ export function DateTimeField({ id, value, onChange, animated, placeholder, min,
       variant={variant}
       hideIcon={hideIcon}
     >
-      <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-2.5">
+      <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
         <Checkbox
           id={withTimeId}
           checked={withTime}

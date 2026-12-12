@@ -66,7 +66,7 @@ export function ThemeGallery<T extends ThemeDef>({ themes, scheme, tone, harmony
   const selectedPreset = themes.some((theme) => theme.id === selected)
   const customSelected = selected === null && Boolean(custom)
   return <div className="@container">
-    <div role="radiogroup" aria-label={label} onKeyDown={radioArrows} className="grid grid-cols-2 gap-2.5 @min-[22rem]:grid-cols-3">
+    <div role="radiogroup" aria-label={label} onKeyDown={radioArrows} className="grid grid-cols-2 gap-3 @min-[22rem]:grid-cols-3">
       {cards.map(({ theme, effectiveHarmony, isGlass, style }, index) => {
         const checked = theme.id === selected
         const dots = HARMONY_SLOTS[effectiveHarmony]
@@ -74,7 +74,7 @@ export function ThemeGallery<T extends ThemeDef>({ themes, scheme, tone, harmony
           tabIndex={checked || (!selectedPreset && !customSelected && index === 0) ? 0 : -1}
           onClick={() => onTheme(theme)} className={cn(TILE, FOCUS_RING, 'flex flex-col')}>
           <span style={style} className="flex flex-1 flex-col">
-            <span className="flex flex-1 items-center justify-between gap-1.5 bg-primary px-2.5 py-1.5 text-sm font-semibold text-primary-foreground">
+            <span className="flex flex-1 items-center justify-between gap-2 bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">
               <span className="min-w-0 wrap-break-word">{theme.label}</span>
               <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-0.5 rounded-full bg-paper/90 p-0.5">
                 {dots.map((slot, dotIdx) => (
@@ -113,7 +113,7 @@ export function ThemeGallery<T extends ThemeDef>({ themes, scheme, tone, harmony
         </button>
       })}
       {custom && <button type="button" role="radio" aria-checked={customSelected} tabIndex={customSelected || !cards.length ? 0 : -1}
-        onClick={custom.onChoose} className={cn(TILE, FOCUS_RING, 'flex flex-col justify-center gap-2 border-dashed bg-raised px-2.5 text-sm font-medium')}>
+        onClick={custom.onChoose} className={cn(TILE, FOCUS_RING, 'flex flex-col justify-center gap-2 border-dashed bg-raised px-3 text-sm font-medium')}>
         <span aria-hidden="true" className="flex"><i className="size-3 rounded-full bg-mark-5"/><i className="size-3 rounded-full bg-mark-8"/><i className="size-3 rounded-full bg-mark-11"/></span>
         {custom.label}
         {customSelected && <ChosenMark />}

@@ -456,7 +456,7 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
           aria-atomic="true"
           data-slot="scroll-area-refresh"
           data-state={refreshing ? "refreshing" : armed ? "armed" : "pulling"}
-          className="pointer-events-none sticky top-2 z-20 mx-auto -mb-8 flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-1.5 text-xs font-medium text-ink shadow-sm"
+          className="pointer-events-none sticky top-2 z-20 mx-auto -mb-8 flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-2 text-xs font-medium text-ink shadow-sm"
         >
           <span
             aria-hidden="true"
@@ -645,7 +645,7 @@ function TextList({ items, ordered = false, ...props }: TextListProps) {
   if (lines.length === 0) return null
   const Tag = ordered ? "ol" : "ul"
   return (
-    <Tag {...own(props)} data-slot="text-list" className={cn("min-w-0 space-y-1 ps-5", ordered ? "list-decimal" : "list-disc")}>
+    <Tag {...own(props)} data-slot="text-list" className={cn("min-w-0 space-y-1 ps-6", ordered ? "list-decimal" : "list-disc")}>
       {lines.map((item, at) => (
         <li key={at}>{item}</li>
       ))}
