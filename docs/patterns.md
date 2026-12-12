@@ -866,8 +866,12 @@ within a single desktop viewport instead of stacking multiple sections verticall
 - **Secondary detail folded by default (R13):** code snippets, token tables, and deep configuration start closed inside a
   `Disclosure`. Standalone follow-up links below the stage use `Button variant="ghost" edge="start"`, reserving
   `variant="link"` for inline links inside prose sentences.
-- **Spatially stable foot navigation (R14):** `Previous` (`outline`, or `ghost` back to Home on step 1) on the start edge
-  and the single primary `Next` button (`default`, R3) on the end edge. When the interactive stage itself holds a primary
+- **Keep the frame still (R14).** Use `Page fit` with progress and the step picker in `header` and navigation in
+  `footer`. Only the body scrolls or slides. Start each step at the top. Reserve enough room for the longest
+  label on each button, including the final action. With the window unchanged, a person should be able to
+  press Next repeatedly without moving their pointer, even after expanding a code example.
+- **Foot navigation.** Put `Previous` (`outline`, or `ghost` back to Home on step 1) on the start edge and the
+  single primary `Next` button (`default`, R3) on the end edge. When the interactive stage itself holds a primary
   action, isolate it with `data-primary-region=""` so both regions stay R3-clean.
 
 ## What to avoid

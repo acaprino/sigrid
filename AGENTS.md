@@ -197,6 +197,10 @@ Maintain one page heading and use the component's heading level when nesting sec
 Return focus with `focusContent`, `focusCurrent` or `focusInvalid`. Use logical sides and the host's height.
 Do not query internal slots, bypass runtime guards or add app-specific CSS.
 
+For [guided flows](docs/patterns.md#single-step-guided-flows), keep progress and navigation outside the
+scrolling step. At the same viewport, compare the position and size of each shared control before and after
+Next, Back and opening details. The same point must still hit the same control, even when its label changes (R14).
+
 For navigation and editing tools, see [the title bar and its toolbar](docs/patterns.md#the-title-bar-and-its-toolbar).
 Check the full keyboard path through a `Ribbon`, including Tab into the newly selected tools. In a `ToolRail`,
 verify that arrows cross closed menus. Use `primaryDisabled` on a `ToolbarSplitButton` when its other

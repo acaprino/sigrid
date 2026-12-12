@@ -205,3 +205,8 @@ expect(findings.filter((finding) => !finding.known)).toEqual([])
 
 Read `checked` and `notChecked` on the returned report for coverage. Verify hover, focus and pressed
 states, accent placement, navigation icons and the screen's hierarchy yourself.
+
+For R14, compare states in the same viewport. A single `auditPage` call measures one state. In Playwright,
+record each shared control's `boundingBox()` and check that it stays fully in view with the same position
+and size after each interaction. In a walkthrough, try a short step, a long one, expanded details, Back
+and the final action. Check that the body scrolls independently and each new step starts at the top.

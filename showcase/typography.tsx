@@ -68,6 +68,14 @@ function FaceSample({ font, stretch, className, ...props }: React.ComponentProps
   return <span ref={ref} className={cn('font-numeric', className)} {...props} />
 }
 
+export function QuickFontOptions() {
+  return QUICK_FONTS.map((id) => (
+    <ToggleGroupItem key={id} value={id}>
+      <FaceSample font={id}>{fontById(id).label}</FaceSample>
+    </ToggleGroupItem>
+  ))
+}
+
 export function Typography() {
   const [place, setPlace] = useState<'overview' | 'settings'>('overview')
   const [font, setFont] = useState<FontId>(DEFAULT_FONT)
@@ -93,11 +101,7 @@ export function Typography() {
               <Text variant="strong">Interface font</Text>
               <div className="max-w-full overflow-x-auto pb-1 [scrollbar-width:none]">
                 <ToggleGroup aria-label="Preview font" value={quickValue} onValueChange={(v) => v && setFont(v as FontId)} data-typography-font-choice="" className="w-max">
-                  {QUICK_FONTS.map((id) => (
-                    <ToggleGroupItem key={id} value={id}>
-                      <FaceSample font={id}>{fontById(id).label}</FaceSample>
-                    </ToggleGroupItem>
-                  ))}
+                  <QuickFontOptions />
                 </ToggleGroup>
               </div>
               <div className="w-64 max-w-full">

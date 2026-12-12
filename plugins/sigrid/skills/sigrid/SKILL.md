@@ -58,7 +58,9 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
    including retry on failure. Use the existing `CommandsProvider`, palette and cues. In Tauri keep a
    single `TauriNative` at the root.
 4. Save drafts and make resuming obvious. Allow capture with one field, show up to five primary choices,
-   preview visual options in place and keep walkthroughs to one stage. Respect opt-in motion and sound.
+   preview visual options in place and keep walkthroughs to one stage. Use `Page fit` with progress in
+   `header` and navigation in `footer`. Only the step body scrolls. Reserve room for changing button labels.
+   Respect opt-in motion and sound.
    Use concrete times, avoid brief loading flashes and let long jobs continue in the background. Keep
    overdue items neutral and validate after blur or submit.
 
@@ -78,4 +80,6 @@ Use `sigrid-audit` for one report covering the source and changed pages. Keep `o
 For Imago shell changes also run `npm exec --no -- imago-check --root .`.
 
 Try the changed task at 390px and desktop width, in light and dark. Follow one item across the transition.
+Check R14 by pressing Next twice without moving the pointer. Compare shared controls' positions and sizes
+after going back and opening details, as described in `docs/checks.md`.
 Report changes, checks, remaining findings and anything you could not verify.

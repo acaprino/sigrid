@@ -426,6 +426,7 @@ export function ShowcaseShell({
   const chapter = VIEWS.find((entry) => entry.id === view)!
   const activeLesson = view === 'tutorial' ? findTutorialLesson(id) : undefined
   const activeFlow = view === 'adhd-flows' ? findAdhdFlow(id) : undefined
+  const stepped = view === 'tutorial' || view === 'adhd-flows' || view === 'philosophy'
 
   // Track recent destinations for instant ADHD continuity ("Where you left off") on Overview.
   React.useEffect(() => {
@@ -804,9 +805,9 @@ export function ShowcaseShell({
           >
             {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
             <AppShellContext.Provider value={undefined}>
-              <div id="showcase-content" className="@container/showcase relative mx-auto w-full max-w-6xl px-4 pb-16 @2xl/showcase:px-8">
+              <div id="showcase-content" className={`@container/showcase relative mx-auto w-full max-w-6xl px-4 @2xl/showcase:px-8 ${stepped ? 'h-full' : 'pb-16'}`}>
                 <ViewBoundary resetKey={`${view}:${id}`}>
-                  <div key={view} data-reveal={revision > 0 && animated ? 'page' : undefined}>
+                  <div key={view} className={stepped ? 'h-full' : undefined} data-reveal={revision > 0 && animated ? 'page' : undefined}>
                     {content}
                   </div>
                 </ViewBoundary>

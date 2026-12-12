@@ -1,6 +1,41 @@
 // Product-like flows across the two-tier showcase: persistent top Theme selector on Tier 1,
 // flagship multi-place theme apps on Tier 2, Undo feedback, Wizard continuity, and R14 frame stability.
-import { expect, test } from 'playwright/test'
+import { expect, test, type Page } from 'playwright/test'
+
+async function checkTourFrame(page: Page) {
+  await page.goto('/?view=tutorial')
+  const jump = page.getByRole('combobox', { name: 'Jump to step in Guided tour' })
+  const progress = page.getByRole('progressbar', { name: 'Guided tour progress' })
+  const nav = page.getByRole('navigation', { name: 'Guided tour navigation' })
+  const back = nav.getByRole('button').first()
+  const next = nav.getByRole('button').last()
+  const frame = () => Promise.all([jump, progress, back, next].map((control) => control.boundingBox()))
+  await expect(nav).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await expect(nav).toBeInViewport({ ratio: 1 })
+  const initial = await frame()
+  const titleY = (await page.locator('#tutorial-color-title').boundingBox())!.y
+
+  const apply = page.getByRole('button', { name: 'Apply to showcase' })
+  const applyBox = await apply.boundingBox()
+  await apply.click()
+  expect(await page.getByRole('button', { name: 'Applied' }).boundingBox()).toEqual(applyBox)
+  await page.getByRole('button', { name: 'View theme setup code' }).click()
+  await page.getByRole('button', { name: 'Copy code' }).scrollIntoViewIfNeeded()
+  expect(await frame()).toEqual(initial)
+
+  for (const id of ['harmony', 'surfaces', 'fields', 'typography', 'motion', 'interaction', 'layout']) {
+    await next.click()
+    const heading = page.locator(`#tutorial-${id}-title`)
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport({ ratio: 1 })
+    expect((await heading.boundingBox())!.y).toBe(titleY)
+    expect(await frame()).toEqual(initial)
+  }
+  await back.press('Enter')
+  await expect(page.locator('#tutorial-interaction-title')).toBeFocused()
+  expect(await frame()).toEqual(initial)
+}
 
 test('action feedback supports Undo and an honest save retry', async ({ page }) => {
   await test.step('undo restores the completed task to the same list in Daodan Studio (Dreamdiver)', async () => {
@@ -92,6 +127,7 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
 })
 
 test('outer showcase shell stays neutral while isolated stages switch palettes, layouts, and themes and Venti Wizard preserves answers on Back', async ({ page }) => {
+  await test.step('the guided tour keeps both actions in place on desktop', () => checkTourFrame(page))
   await page.goto('/?view=primitives#button')
   await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
@@ -217,6 +253,7 @@ test.describe('phone flagship & R14 stability', () => {
 
   test('theme-lab redirect, narrow BottomTabs labels, PillBar, and R14 still-frame checks pass', async ({ page }) => {
     test.setTimeout(90_000)
+    await test.step('the guided tour keeps both actions in reach on a phone', () => checkTourFrame(page))
 
     await page.goto('/theme-lab.html?mode=neotokyo')
     await expect(page).toHaveURL(/view=theme-neotokyo/)

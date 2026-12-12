@@ -24,7 +24,6 @@ import {
   createInteractionBridge,
   densityVariables,
   effectPlays,
-  fontById,
   isDensityId,
   isMotionPreset,
   isThemeShape,
@@ -92,6 +91,7 @@ import { TUTORIAL_CHAPTERS, findTutorialLesson, type TutorialLessonId } from './
 import { CURATED_ACCENTS } from './look-state'
 import { Go, See } from './parts'
 import { StepExtras, StepStage, type StepMeta } from './step-stage'
+import { QuickFontOptions } from './typography'
 
 export type TutorialViewProps = {
   lessonId: string
@@ -142,7 +142,6 @@ function SeedStep({
   animated: boolean
 }) {
   const [seed, setSeed] = React.useState(initialColor)
-  const [applied, setApplied] = React.useState(false)
 
   const previewTheme = React.useMemo(
     () => colorPalette({ id: 'tutorial-seed', label: 'Preview', color: seed, harmony: 'monochromatic' }),
@@ -207,14 +206,11 @@ function SeedStep({
           <Button
             size="sm"
             variant="outline"
-            onClick={() => {
-              onApply({ color: seed, harmony: initialHarmony, tone: initialTone, scheme: initialScheme })
-              setApplied(true)
-              window.setTimeout(() => setApplied(false), 1600)
-            }}
+            onAction={() => onApply({ color: seed, harmony: initialHarmony, tone: initialTone, scheme: initialScheme })}
+            confirmText={<><Icon name="check" />Applied</>}
           >
-            <Icon name={applied ? 'check' : 'appearance'} />
-            {applied ? 'Applied' : 'Apply to showcase'}
+            <Icon name="appearance" />
+            Apply to showcase
           </Button>
         </Cluster>
 
@@ -623,11 +619,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
           <Column gap="xs">
             <Text variant="note">Typeface</Text>
             <ToggleGroup aria-label="Typeface" value={font} onValueChange={(v) => v && setFont(v as FontId)} animated={animated}>
-              <ToggleGroupItem value="instrument"><span style={{ fontFamily: fontById('instrument').stack }}>Instrument Sans</span></ToggleGroupItem>
-              <ToggleGroupItem value="figtree"><span style={{ fontFamily: fontById('figtree').stack }}>Figtree</span></ToggleGroupItem>
-              <ToggleGroupItem value="plex"><span style={{ fontFamily: fontById('plex').stack }}>IBM Plex Sans</span></ToggleGroupItem>
-              <ToggleGroupItem value="lexend"><span style={{ fontFamily: fontById('lexend').stack }}>Lexend</span></ToggleGroupItem>
-              <ToggleGroupItem value="nunito"><span style={{ fontFamily: fontById('nunito').stack }}>Nunito</span></ToggleGroupItem>
+              <QuickFontOptions />
             </ToggleGroup>
           </Column>
 

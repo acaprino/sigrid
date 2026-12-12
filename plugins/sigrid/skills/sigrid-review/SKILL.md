@@ -36,7 +36,9 @@ measurements after an interaction.
 
 - Follow one item from list to detail and back. Verify the reference survives navigation and resizing.
   Try non-persistent filters, sorting, search and scrolling. In isolation, complete a sample item.
-  Check that shared tools, filters and the bar at the foot stay put.
+  At a fixed viewport, compare the position and size of shared tools, filters and footer buttons (R14).
+  Step between short and long content, open details and go back. Report a moving target even if the
+  controls stay in the same order and each state passes its own audit.
   Compare aligned rows, grouping and sticky headers with `agents/examples/errands.tsx`.
 - Check the space: every gap is a step of the scale, a screen keeps three levels (inside a group, between
   siblings, between sections), the room between groups is at least twice the room inside one and a large

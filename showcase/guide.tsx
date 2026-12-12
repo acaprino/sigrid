@@ -437,7 +437,7 @@ const SCREEN_CHECKS = [
     items: [
       'Keep one solid primary action on each screen.',
       'Offer Undo for reversible actions; use opt-in Button morph, hold, disabledReason, SlideToConfirm or SpeedDial when an action needs friction, explanation or quick fan-out.',
-      'Keep shared controls in the same position across screens and states.',
+      'Check that shared controls keep their position and size. Try pressing Next twice without moving the pointer.',
       'Follow one item across a view change. Can you still identify it and see what changed?',
       'Write key hints as plain text unless the theme asks for boxed keys.',
     ],
@@ -724,7 +724,8 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             Every settings section shows only its essential choices; the rest sits under its own Advanced fold, closed by default.
           </Rule>
           <Rule id="R14" title="Controls keep their place" example={<StableDemo />} see={<See view="layouts" id="toolbar">See the Toolbar</See>}>
-            Controls every page shares keep their place, above all on a phone. A two-state switch stays where it is in both states, at the start of its row. A tool a view lacks keeps its place, empty: the tools beside it do not move.
+            Shared controls keep their position and size across pages and states, especially on a phone. A two-state switch stays at the start of its row. Leave space for a missing tool so its neighbours stay put.
+            In the guided tour, only the lesson scrolls. You can press Next repeatedly without moving the pointer.
           </Rule>
         </Rules>
       </Section>

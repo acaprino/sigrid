@@ -735,6 +735,7 @@ const scorecard = Object.fromEntries(
 const manualChecks = [
   'Visual hierarchy: one protagonist per screen and calm neutral ground (R1, R2)',
   'Reference continuity across view transitions and phone detail stacks',
+  'Shared controls keep their position and size as content, labels and steps change at the same viewport (R14)',
   'ADHD continuity: auto-saved drafts, return anchors, and visible prior wizard choices',
   'ADHD time & focus: human time anchors, 300 ms loading delay, post-gesture validation, and focus shield',
   'Unified sensory profile: MotionChoice, SoundSettings and colour Tone wired without hand-played sounds',
