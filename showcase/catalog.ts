@@ -480,6 +480,7 @@ const GROUPS = {
       { id: 'terminal', title: 'Terminal and OverviewStrip', description: 'Live xterm.js console that keeps app shortcuts intact', importSnippet: "import { Terminal } from '@acaprino/sigrid/terminal'", keywords: 'xterm shell console' },
       { id: 'code', title: 'CodeView', description: 'Syntax-highlighted CodeMirror file viewer and editor', importSnippet: "import { CodeView } from '@acaprino/sigrid/code'", keywords: 'codemirror syntax editor' },
       { id: 'code-box', title: 'CodeBox', description: 'Read-only syntax-highlighted snippet box with tabs, diff marks, line numbers, wrap and expand', importSnippet: "import { CodeBox } from '@acaprino/sigrid/code'", keywords: 'codebox codeblock syntax highlight snippet copy diff tabs line numbers lezer' },
+      { id: 'markdown-document', title: 'MarkdownDocument', description: 'Markdown document viewer with index, find in document, and a source editor with formatting tools and split preview', importSnippet: "import { MarkdownDocument } from '@acaprino/sigrid/markdown'", keywords: 'markdown md document viewer reader editor search find preview split outline handbook wiki readme' },
     ] },
   ],
   layouts: [

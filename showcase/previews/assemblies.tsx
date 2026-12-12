@@ -406,4 +406,13 @@ export const assemblyPreviews = {
       <Text as="div" variant="caption" mono pre>{'1  const theme = colorPalette(...)\n2  + applyTheme(root, { theme })'}</Text>
     </Card>
   ),
+  'markdown-document': (
+    <Column gap="sm">
+      <Split>
+        <Heading size="label" icon={<Icon name="file" />}>handbook.md</Heading>
+        <Badge>2 of 6</Badge>
+      </Split>
+      <Text as="div" variant="caption">Every release starts from develop. Check that the branch is green.</Text>
+    </Column>
+  ),
 } satisfies Record<string, ReactNode>

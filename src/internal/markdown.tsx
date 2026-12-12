@@ -1,13 +1,18 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, createContext, useContext, type ReactNode } from 'react'
+import { FOCUS_RING } from '../lib/focus'
 
 // A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes
 // React elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the
-// package does it): they are shown underlined, with the address as a hint.
+// package does it): they are shown underlined, with the address as a hint. Where the app says how a link is followed
+// (`MarkdownLinkContext`, `MarkdownBlocks onLink`) a link is a real anchor that hands its address to the app.
 //
-// Inline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url).
+// Inline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url). The
+// address of a link is http(s), mailto, or a place of the same set of documents: «#anchor», «/path», «./page.md»,
+// «../page.md», «page.md». Any other scheme («javascript:») leaves the marks as text.
 // In blocks (notes only): lines starting with «- », «* » or «1. » (lists), «- [ ] » and «- [x] » (checkboxes, read-only),
 // «# » (heading), «> » (quote), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to the end, so a
-// text still arriving shows as code from its first line); an empty line separates paragraphs. A «\*» stays an asterisk.
+// text still arriving shows as code from its first line), a table («| a | b |» over «| --- | :-: |», then its rows;
+// a colon in the second line sets the side of a column); an empty line separates paragraphs. A «\*» stays an asterisk.
 // The parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.
 
 type Inline = { kind: 'text'; text: string } | { kind: 'strong' | 'em' | 'del'; children: Inline[] } | { kind: 'code'; text: string } | { kind: 'link'; children: Inline[]; href: string }
@@ -19,6 +24,11 @@ const PAIRS: { open: string; kind: 'strong' | 'em' | 'del' }[] = [
   { open: '*', kind: 'em' },
   { open: '_', kind: 'em' },
 ]
+
+/** An address a link may carry: the web, a mail, or a place of the same documents (an anchor, a path, a file). Never another scheme. */
+const WEB_HREF = /^(https?:\/\/|mailto:)\S+$/i
+const LOCAL_HREF = /^(#\S+|\/(?!\/)\S*|\.{1,2}\/\S*|[\w-]+(\/[\w.-]+)*\.[a-z0-9]+(#\S*)?)$/i
+const isLinkHref = (href: string) => WEB_HREF.test(href) || (LOCAL_HREF.test(href) && !/^[a-z][a-z0-9+.-]*:/i.test(href))
 
 const isWordChar = (c: string | undefined) => c !== undefined && /[\p{L}\p{N}]/u.test(c)
 
@@ -52,7 +62,7 @@ export function parseInline(src: string): Inline[] {
       const end = close < 0 ? -1 : src.indexOf(')', close + 2)
       if (close > i + 1 && end > close + 2) {
         const href = src.slice(close + 2, end).trim()
-        if (/^(https?:\/\/|mailto:)\S+$/i.test(href)) {
+        if (isLinkHref(href)) {
           flush()
           out.push({ kind: 'link', href, children: parseInline(src.slice(i + 1, close)) })
           i = end + 1
@@ -106,6 +116,35 @@ export function hasMarkdown(src: string): boolean {
   return plainText(src) !== src
 }
 
+/**
+ * How a link is followed: the app's, given the address as written. Absent (the default), a link is shown and not
+ * followed. `MarkdownBlocks onLink` sets it for a text.
+ */
+export const MarkdownLinkContext = createContext<((href: string) => void) | null>(null)
+
+const LINK = 'underline decoration-ink-mute underline-offset-2'
+
+/** A link: shown with its address as a hint, or an anchor that hands the address to the app when it follows links. */
+function MarkdownLink({ href, children }: { href: string; children: ReactNode }) {
+  const follow = useContext(MarkdownLinkContext)
+  if (!follow) return <span data-slot="md-link" title={href} className={LINK}>{children}</span>
+  return (
+    <a
+      data-slot="md-link"
+      href={href}
+      className={`${LINK} rounded-sm hover:decoration-ink active:text-ink-soft ${FOCUS_RING}`}
+      onClick={(event) => {
+        // With a modifier the browser does what it does with every link (another tab, a download).
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        follow(href)
+      }}
+    >
+      {children}
+    </a>
+  )
+}
+
 function renderInline(nodes: Inline[], key = ''): ReactNode[] {
   return nodes.map((n, i) => {
     const k = `${key}${i}`
@@ -121,7 +160,7 @@ function renderInline(nodes: Inline[], key = ''): ReactNode[] {
       case 'code':
         return <code key={k} className="rounded-sm bg-paper-2 px-1 font-mono text-xs">{n.text}</code>
       case 'link':
-        return <span key={k} data-slot="md-link" title={n.href} className="underline decoration-ink-mute underline-offset-2">{renderInline(n.children, k + '.')}</span>
+        return <MarkdownLink key={k} href={n.href}>{renderInline(n.children, k + '.')}</MarkdownLink>
     }
   })
 }
@@ -181,6 +220,16 @@ export type MarkdownBlock =
   | { kind: 'hr' }
   | { kind: 'quote'; lines: string[] }
   | { kind: 'ul' | 'ol'; items: { text: string; check?: boolean }[] }
+  | { kind: 'table'; head: string[]; align: ('start' | 'center' | 'end' | null)[]; rows: string[][] }
+
+/** The second line of a table: a run of hyphens for each column, a colon at an end for its side. */
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
+
+/** The cells of a table's line: split at each «|» that is not escaped, the bars at the two ends dropped. */
+function tableCells(line: string): string[] {
+  const cells = line.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1').split(/(?<!\\)\|/)
+  return cells.map((cell) => cell.trim().replace(/\\\|/g, '|'))
+}
 
 /** The opening of a fenced block: three or more backticks or tildes, then the language (its first word) if any. */
 const FENCE = /^( {0,3})(`{3,}|~{3,})[ \t]*([^\s`]*)[^`]*$/
@@ -213,6 +262,22 @@ export function parseBlocks(src: string): MarkdownBlock[] {
       continue
     }
     let m: RegExpMatchArray | null
+    const before = last()
+    if (before?.kind === 'table' && line.includes('|')) {
+      // A row has as many cells as the head: the missing ones are empty, the extra ones dropped.
+      const cells = tableCells(line)
+      before.rows.push(before.head.map((_, at) => cells[at] ?? ''))
+      continue
+    }
+    if (before?.kind === 'p' && before.lines.length === 1 && before.lines[0]!.includes('|') && line.includes('|') && TABLE_RULE.test(line)) {
+      const head = tableCells(before.lines[0]!)
+      const rule = tableCells(line)
+      if (head.length === rule.length) {
+        const align = rule.map((cell) => (cell.startsWith(':') && cell.endsWith(':') ? 'center' : cell.endsWith(':') ? 'end' : cell.startsWith(':') ? 'start' : null))
+        blocks[blocks.length - 1] = { kind: 'table', head, align, rows: [] }
+        continue
+      }
+    }
     if ((m = line.match(/^\s*(#{1,6})\s+(.*)$/))) blocks.push({ kind: 'h', text: m[2]!, level: m[1]!.length as 1 | 2 | 3 | 4 | 5 | 6 })
     else if (/^\s*([-*_])\s*(?:\1\s*){2,}$/.test(line)) blocks.push({ kind: 'hr' })
     else if ((m = line.match(/^\s*>\s?(.*)$/))) {

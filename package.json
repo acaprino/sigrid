@@ -70,6 +70,10 @@
       "types": "./dist/code.d.ts",
       "import": "./dist/code.js"
     },
+    "./markdown": {
+      "types": "./dist/markdown.d.ts",
+      "import": "./dist/markdown.js"
+    },
     "./chart": {
       "types": "./dist/chart.d.ts",
       "import": "./dist/chart.js"

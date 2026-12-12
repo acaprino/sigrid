@@ -4,6 +4,8 @@
 // Two renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold
 // line; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each
 // with the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.
+// A table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links
+// real anchors that hand their address to the app; without it a link is shown and not followed.
 // A fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always
 // there (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic
 // colours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll
@@ -12,7 +14,7 @@ import { Fragment, useMemo, useRef } from 'react'
 import { cn } from '../lib/utils'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { useWords } from '../words'
-import { InlineMarkdown, headingAnchors, parseBlocks } from '../internal/markdown'
+import { InlineMarkdown, MarkdownLinkContext, headingAnchors, parseBlocks } from '../internal/markdown'
 import { highlightDiffLines, syntaxClassFor, useHighlightedLines } from '../internal/code-highlight'
 import { isDiffLanguage, resolveCodeLanguage } from '../internal/code-languages'
 import { CopyButton } from './copy-button'
@@ -26,8 +28,15 @@ export type MarkdownBlocksProps = {
   variant?: 'note' | 'article' | undefined
   /** With `article`, the size of the `Prose` it is drawn on: `md` (the default) or `lg`, for a page read whole. */
   size?: 'md' | 'lg' | undefined
+  /**
+   * Follows a link: the app's, given the address as written (`https://…`, `mailto:…`, `#anchor`, `./page.md`). With
+   * it the links are anchors in the Tab order; absent, a link is shown underlined with its address as a hint.
+   */
+  onLink?: ((href: string) => void) | undefined
   className?: string | undefined
 }
+
+const CELL_SIDE = { start: 'text-start', center: 'text-center', end: 'text-end' } as const
 
 /** Lines broken as written, with the inline marks inside. */
 function Lines({ lines }: { lines: string[] }) {
@@ -134,7 +143,7 @@ function MarkdownCodeBlock({ lang, text }: { lang: string; text: string }) {
 }
 
 /** The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and fenced code; `article` for a page of reading. */
-export function MarkdownBlocks({ text, variant = 'note', size = 'md', className }: MarkdownBlocksProps) {
+export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, className }: MarkdownBlocksProps) {
   // A paragraph or a title that opens with a quotation mark hangs it by half its width (internal/hang.ts); the
   // article's own ground (`Prose`) does the same for its blocks.
   const root = useRef<HTMLDivElement | null>(null)
@@ -176,6 +185,36 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', className 
         )
       case 'code':
         return <MarkdownCodeBlock key={i} lang={b.lang} text={b.text} />
+      case 'table': {
+        // The cells: the article's are `Prose`'s; a note's are drawn here, on its smaller scale.
+        const cell = (at: number) => cn(!article && 'border-b border-line py-1 pe-3 align-top', CELL_SIDE[b.align[at] ?? 'start'])
+        return (
+          <div key={i} data-slot="md-table" role="group" tabIndex={0} aria-label={b.head.join(', ')} className={cn('overflow-x-auto overscroll-x-contain rounded-sm', FOCUS_RING_INSET)}>
+            <table className={article ? undefined : 'w-full border-collapse'}>
+              <thead>
+                <tr>
+                  {b.head.map((text, at) => (
+                    <th key={at} scope="col" className={cn(!article && 'font-medium', cell(at))}>
+                      <InlineMarkdown text={text} />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {b.rows.map((row, r) => (
+                  <tr key={r}>
+                    {row.map((text, at) => (
+                      <td key={at} className={cell(at)}>
+                        <InlineMarkdown text={text} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
       case 'ul':
       case 'ol': {
         const List = b.kind === 'ul' ? 'ul' : 'ol'
@@ -216,15 +255,14 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', className 
       }
     }
   })
-  if (article)
-    return (
-      <Prose as="div" size={size} className={cn('break-words', className)}>
-        {children}
-      </Prose>
-    )
-  return (
+  const body = article ? (
+    <Prose as="div" size={size} className={cn('break-words [&_[data-slot=md-table]]:my-4 [&_[data-slot=md-table]_table]:my-0', className)}>
+      {children}
+    </Prose>
+  ) : (
     <div ref={root} data-slot="markdown" className={cn('space-y-2 text-sm break-words', className)}>
       {children}
     </div>
   )
+  return onLink ? <MarkdownLinkContext.Provider value={onLink}>{body}</MarkdownLinkContext.Provider> : body
 }

@@ -14,7 +14,7 @@ Sigrid is the UI system shared by a suite of React apps, ADHD first, in four lev
 3. **Assemblies** (`@acaprino/sigrid/assemblies`). Components that do a whole function together, with a state of
    their own: the command palette, a conversation and its field, a deck decided one card at a time, a tree, the
    attachments and their viewer, the look settings. Those that rest on a library an app may not need have entries of
-   their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`), so an app loads only what it uses.
+   their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/chart`), so an app loads only what it uses.
 4. **Applications, as examples** (`agents/examples`, and the showcase). Whole apps made of the three levels above and
    nothing else: a to-do app, a mail client, a workspace, a screen that fits. They are there to start from and to
    read; no app is part of the package's code.
@@ -678,7 +678,11 @@ a button somewhere the person can reach: a touch screen has no right button.
 
 `MarkdownBlocks` draws a fenced block of code («```ts» to «```», or «~~~»; unclosed it runs to the end, so an answer still
 arriving shows as code from its first line) as a quiet box in the mono face, with the language and a `CopyButton`, and no
-syntax colours.
+syntax colours. A table («| a | b |» over «| --- | :-: |», then its rows) is drawn with quiet lines under its rows; a colon
+in the second line sets the side of a column, and a table wider than its place scrolls sideways. A link is shown
+underlined and not followed, with its address as a hint; `onLink(href)` makes the links real anchors that hand their
+address to the app (http(s), mailto, and the places of the same documents: `#anchor`, `/path`, `./page.md`; any other
+scheme stays text).
 
 ## A message that stays in the page
 
@@ -1444,6 +1448,23 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     for numbers and meta, destructive for what is wrong); it is made again when the page's look changes (the scheme
     included: CodeMirror is told whether it is dark). The font and the size are the page's, written as variables, so a
     font or a density change moves the code. The focus ring is inside the edge.
+  - `./markdown`: `MarkdownDocument`, a Markdown document that is read, searched and edited in one place. `value` in,
+    `onChange(value)` out; with no `onChange` it is only read and has no views to choose. Three views (`mode`,
+    `defaultMode`, `onModeChange`): `read` draws the text as `MarkdownBlocks variant="article"` on a `ReadingLayout`,
+    with an `OnThisPage` of its sections where it has at least two (`outline`, on by default; `size` is the text's
+    scale); `edit` is the source in a `CodeView` under a bar of marks (bold Ctrl B, italic Ctrl I, code, link Ctrl K,
+    bulleted, numbered and check lists, quote) that write Markdown around the selection or before its lines and take
+    it away when it is already there; `split` is both side by side, offered from 720px of its own width (narrower, it
+    is the editor). One search in the bar serves every view: it finds the text as it is read in `read` (a match may
+    run through a bold word or a link, never from one block to the next) and the source wherever the editor is shown;
+    the matches are painted in the colours of every search, counted and read out («2 of 6»), and stepped through with
+    Enter, Shift+Enter or the two arrows, going round at the ends. Ctrl F inside the document goes to the field
+    (`ref.focusSearch()` for the app's own key), Esc empties and closes it. The matches of the drawn text are painted
+    with the CSS Custom Highlight API over the text's own nodes; a webview without it still counts and reaches them.
+    `onLink(href)` follows a link as on `MarkdownBlocks`, and a link to a heading of the document («#install») goes
+    there by itself. `tools` adds `ToolbarButton`s after the views (save, export); `docId` keeps the editor's undo
+    steps for each document; `fill` makes it as tall as its region, the bar fixed and the text scrolling under it
+    (absent, it is as tall as its text and the bar stays in sight while the page scrolls).
 
   ```tsx
   import { DataTable, type DataColumn } from '@acaprino/sigrid/table'

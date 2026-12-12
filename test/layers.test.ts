@@ -70,6 +70,7 @@ const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
   terminal: 'assemblies',
   dock: 'assemblies',
   code: 'assemblies',
+  markdown: 'assemblies',
   chart: 'assemblies',
 }
 const NON_GROUND_ROOTS = new Set([...LEVELS, ...Object.keys(SUBPATH_LEVELS)].map((name) => `src/${name}.ts`))

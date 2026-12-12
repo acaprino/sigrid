@@ -33,6 +33,7 @@ const ENTRIES = [
   ['@acaprino/sigrid/terminal', 'src/terminal.ts'],
   ['@acaprino/sigrid/dock', 'src/dock.ts'],
   ['@acaprino/sigrid/code', 'src/code.ts'],
+  ['@acaprino/sigrid/markdown', 'src/markdown.ts'],
   ['@acaprino/sigrid/chart', 'src/chart.ts'],
   ['@acaprino/sigrid/icons-lucide', 'src/icons-lucide.ts'],
   ['@acaprino/sigrid/icons-tabler', 'src/icons-tabler.ts'],
