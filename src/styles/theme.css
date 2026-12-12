@@ -3002,6 +3002,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-stamp: 140ms;
   --motion-t-progress: 190ms;
   --motion-t-live: 90ms;
+  --motion-t-attention: 340ms;
   --motion-t-note: 190ms;
   --motion-t-note-transfer: 190ms;
   --motion-t-result-arrival: 140ms;
@@ -3011,6 +3012,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-pop-burst: 318ms;
   --motion-t-switch-bounce: 318ms;
   --motion-t-peak: 318ms;
+  /* The one pass of light of `Attention`, by the form a theme asks for (`MOTION_TIMING.attention`). */
+  --motion-attention-sheen: 1360ms;
+  --motion-attention-laser: 1020ms;
 }
 /* A divided list (`ItemList divided`): a hairline between one row and the next, on every list item after the first:
    a row, a row with a control or a swipe (the list item holds the row), a row that is leaving while it holds its
@@ -3056,6 +3060,14 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 :where([data-slot="popover-content"], [data-slot="dialog-content"], [data-slot="command-palette"], [data-slot="sheet-content"], [data-slot="dialog-overlay"], [data-slot="sheet-overlay"])[data-state="closed"]:not([data-surface-motion]) {
   visibility: hidden;
+}
+/* An `Attention` around a tool the bar folded into its menu takes no room in the row, as the tool. */
+[data-slot="attention"]:has(> [data-folded]) {
+  display: none;
+}
+/* The pass of light of `Attention`: from beyond one edge of the part to beyond the other, once. */
+@keyframes attention-pass {
+  to { translate: calc(-110% * var(--attention-way)) 0; }
 }
 @keyframes button-pulse {
   0% { scale: 1; }
@@ -4802,6 +4814,87 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
   @media (forced-colors: active) {
     [data-slot="card"][data-spotlight]::after {
+      display: none;
+    }
+  }
+  /* One pass of light over a part (`Attention`): played once per change of its `trigger`, never a loop. The light is a
+     band that crosses the part obliquely, from the end to the start (the other way with `toward="end"`, and mirrored
+     where one reads from right to left). Its form is the theme's (`ThemeDef.attention`): the soft sheen below, or the
+     laser line under `data-attention="laser"`. What is behind the line is the glow and, in the sheen, nothing: a light
+     has no tail before it. */
+  [data-slot="attention-light"] {
+    --attention-way: 1;
+  }
+  [data-slot="attention-light"][data-toward="end"],
+  [data-slot="attention-light"]:dir(rtl):not([data-toward="end"]) {
+    --attention-way: -1;
+  }
+  [data-slot="attention-light"]:dir(rtl)[data-toward="end"] {
+    --attention-way: 1;
+  }
+  [data-slot="attention-light"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* Mirrored with the way it goes, so what trails the line stays behind it. */
+    scale: var(--attention-way) 1;
+    translate: calc(110% * var(--attention-way)) 0;
+    background: linear-gradient(
+      115deg,
+      transparent 32%,
+      color-mix(in oklch, var(--color-accent) 16%, transparent) 44%,
+      color-mix(in oklch, white 38%, transparent) 50%,
+      color-mix(in oklch, var(--color-accent) 16%, transparent) 56%,
+      transparent 68%
+    );
+    animation: attention-pass var(--motion-attention-sheen) cubic-bezier(0.4, 0, 0.2, 1) 1 both;
+  }
+  :where([data-scheme="dark"]) [data-slot="attention-light"]::before {
+    background: linear-gradient(
+      115deg,
+      transparent 32%,
+      color-mix(in oklch, var(--color-accent) 14%, transparent) 44%,
+      color-mix(in oklch, white 16%, transparent) 50%,
+      color-mix(in oklch, var(--color-accent) 14%, transparent) 56%,
+      transparent 68%
+    );
+  }
+  /* The laser: one line 2px wide, incandescent in the dark (the accent on a light page, where white would not show),
+     a tight glow that is wider behind it than before it, and no tail. In the dark its light adds to what is under it. */
+  :where([data-attention="laser"]) [data-slot="attention-light"]::before {
+    background:
+      linear-gradient(110deg, transparent calc(50% - 2px), var(--color-accent) calc(50% - 0.7px), var(--color-accent) calc(50% + 0.7px), transparent calc(50% + 2px)),
+      linear-gradient(
+        110deg,
+        transparent calc(50% - 6px),
+        color-mix(in oklch, var(--color-accent) 30%, transparent) calc(50% - 3px),
+        color-mix(in oklch, var(--color-accent) 70%, transparent) 50%,
+        color-mix(in oklch, var(--color-accent) 30%, transparent) calc(50% + 6px),
+        transparent calc(50% + 12px)
+      );
+    animation-duration: var(--motion-attention-laser);
+  }
+  :where([data-attention="laser"][data-scheme="dark"], [data-attention="laser"] [data-scheme="dark"], [data-scheme="dark"] [data-attention="laser"]) [data-slot="attention-light"]::before {
+    background:
+      linear-gradient(
+        110deg,
+        transparent calc(50% - 2px),
+        color-mix(in oklch, var(--color-accent) 25%, white) calc(50% - 0.7px),
+        color-mix(in oklch, var(--color-accent) 25%, white) calc(50% + 0.7px),
+        transparent calc(50% + 2px)
+      ),
+      linear-gradient(
+        110deg,
+        transparent calc(50% - 6px),
+        color-mix(in oklch, var(--color-accent) 30%, transparent) calc(50% - 3px),
+        color-mix(in oklch, var(--color-accent) 90%, transparent) 50%,
+        color-mix(in oklch, var(--color-accent) 30%, transparent) calc(50% + 6px),
+        transparent calc(50% + 12px)
+      );
+    mix-blend-mode: plus-lighter;
+  }
+  @media (forced-colors: active) {
+    [data-slot="attention-light"] {
       display: none;
     }
   }

@@ -211,7 +211,7 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     originApp: 'Relay HUD · industrial agent & code studio',
     // design-check-ignore-next-line color-value: documented theme surface hex
     surfacesSummary: 'Clinical ice-titanium (#edf2f7 / #ffffff) in light; abyssal blue-obsidian (#090e18 / #0e1625) in dark',
-    physicsSummary: 'Zero drop shadows on cards — 45° machined chamfers, inset steel hairlines with anodized top rim, tracked Chakra Petch uppercase headings, phosphor active/focus glow in dark',
+    physicsSummary: 'Zero drop shadows on cards — 45° machined chamfers, inset steel hairlines with anodized top rim, tracked Chakra Petch uppercase headings, phosphor active/focus glow in dark, a laser line as the passing light of what is new',
     cornersSummary: 'Machined 0 / 2 / 2 px edges with 45° card chamfers',
     selectionSummary: 'Complementary Electric Cyan × Amber 2049 vivid signal with luminous rail bar',
     defaultDevice: 'desktop',

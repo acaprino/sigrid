@@ -105,6 +105,11 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(themePresetById('ashfall').iconPack).toBe('lucide')
   expect(themeFrame('ashfall')).toMatchObject({ top: 'menu', nav: 'sidebar', bar: 'regular', searchBar: 'inset' })
 
+  // The form of the passing light is the theme's: Neo-Tokyo asks for the laser, the others keep the sheen.
+  expect(themeSpec({ theme: 'neotokyo' }).attention).toBe('laser')
+  expect(tokensFor(themeSpec({ theme: 'neotokyo' }), 'dark').attributes['data-attention']).toBe('laser')
+  expect(tokensFor(ashfall, 'light').attributes['data-attention']).toBeUndefined()
+
   const dd = themeSpec({ theme: 'dreamdiver' })
   expect(dd.keys).toBe('boxed')
   expect(dd.tabs).toBe('bold')

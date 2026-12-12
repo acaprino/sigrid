@@ -171,6 +171,9 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
   including retry on failure. Use `ConfirmDialog` before an irreversible action.
 - Keep micro-interactions opt-in. Use `Button morph` for async feedback, `hold` or `SlideToConfirm`
   for deliberate gestures and `Button glass` only over media. Respect reduced motion and transparency.
+- Point at something new with `Attention trigger={…}`: one pass of light when the trigger changes, around a
+  control or inside the `Toolbar`, row or `Card` it lights. Never loop it or use it to decorate. Keep a still
+  `Dot`, `Count` or `Badge` beside it. The theme chooses its form (`attention: 'sheen' | 'laser'`).
 - Reuse the built-in cues, touch gestures and selection behaviour. Follow the
   [implementation examples](docs/screen-rules.md#commands-and-undo) and [motion guide](docs/motion.md).
 

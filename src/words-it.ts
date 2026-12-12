@@ -94,6 +94,7 @@ const MOVEMENTS_IT: Readonly<Record<MovementName, string>> = {
   stamp: 'Segni di spunta',
   progress: 'Avanzamento e passaggi',
   live: 'Valori in tempo reale',
+  attention: 'Passata di luce',
   note: 'Note in arrivo',
   'note-transfer': 'Note applicate a un passaggio',
   'result-arrival': 'Anteprima pronta',

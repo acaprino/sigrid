@@ -5,7 +5,7 @@ import { ChoicePreview, DensityChoice, LOOK_TEXT_BY_LANGUAGE, PaletteStrip, Them
 import { Disclosure, ItemList, ItemRow, SettingRow } from '../../src/components'
 import { NavItem, NavList, ToolbarTab, ToolbarTabs } from '../../src/layout'
 import {
-  Badge, Button, Checkbox, Cluster, Column, Count, Heading, Icon, Input, Kbd,
+  Badge, Button, Checkbox, Cluster, Column, Count, Dot, Heading, Icon, Input, Kbd,
   Switch, Text, ToggleGroup, ToggleGroupItem,
 } from '../../src/primitives'
 
@@ -159,6 +159,12 @@ export const foundationPreviews = {
         <NavItem icon={<Icon name="archive" />}>Archive</NavItem>
       </NavList>
     </div>
+  ),
+  attention: (
+    <Cluster gap="sm">
+      <Button variant="outline" size="sm"><Icon name="download" />Updates</Button>
+      <Dot tone="accent" />
+    </Cluster>
   ),
   'motion-pieces': (
     <div className="w-full">

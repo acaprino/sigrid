@@ -6,7 +6,7 @@ import {
   type ColorHarmony, type DensityId, type MotionEase, type ThemeDef, type ThemeScheme, type ThemeTone, type TonePreset,
 } from '../../src/index'
 import {
-  Badge, Button, Card as SampleCard, Checkbox, Column, DropdownMenu,
+  Attention, Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Dot, DropdownMenu,
   DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, HoverFollow, Icon, Input,
   Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger,
   Select, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Shortcut,
@@ -194,6 +194,89 @@ export function HoverRows({ animated }: { animated: boolean }) {
 }
 
 
+/** The one pass of light that says something new is here (`Attention`): around a control, over a whole bar, over a card, and as the laser a theme asks for. */
+export function AttentionDemo({ animated }: { animated: boolean }) {
+  const [version, setVersion] = React.useState(0)
+  const [bar, setBar] = React.useState(0)
+  const [total, setTotal] = React.useState(1280)
+  const [laser, setLaser] = React.useState(0)
+  const news = (count: number) =>
+    count > 0 ? (
+      <Cluster gap="sm">
+        <Dot tone="accent" />
+        <Text variant="caption">Version 2.{count} is ready</Text>
+      </Cluster>
+    ) : (
+      <Text variant="caption">Up to date</Text>
+    )
+  return (
+    <Section id="attention" title="Passing light" note="One pass of light when something new arrives, then stillness: it never loops. The still mark beside it (a Dot, a Count) is the sign that stays, and the only one without motion. It plays with animations on and the Rich preset; its form is the theme's (attention: 'sheen' or 'laser'), so an app never chooses it.">
+      <Row label="one button of the bar: an update is ready">
+        <div className="flex w-full max-w-xl flex-col gap-2">
+          <Toolbar aria-label="Sample bar with an update button">
+            <ToolbarButton label="Search" icon={<Icon name="search" />} />
+            <ToolbarSpacer />
+            <Attention trigger={version} animated={animated}>
+              <ToolbarButton label="Updates" icon={<Icon name="download" />} keepWord>
+                Updates
+              </ToolbarButton>
+            </Attention>
+            <ToolbarButton label="Settings" icon={<Icon name="settings" />} />
+          </Toolbar>
+          <Cluster gap="md" justify="between">
+            {news(version)}
+            <Button variant="outline" size="sm" onClick={() => setVersion((count) => count + 1)}>An update arrives</Button>
+          </Cluster>
+        </div>
+      </Row>
+      <Row label="the whole bar, toward the start">
+        <div className="flex w-full max-w-xl flex-col gap-2">
+          <Toolbar aria-label="Sample bar lit edge to edge">
+            <Attention trigger={bar} animated={animated} />
+            <ToolbarButton label="Search" icon={<Icon name="search" />} />
+            <ToolbarSpacer />
+            <ToolbarButton label="Updates" icon={<Icon name="download" />} keepWord>
+              Updates
+            </ToolbarButton>
+            <ToolbarButton label="Settings" icon={<Icon name="settings" />} />
+          </Toolbar>
+          <Cluster gap="md" justify="between">
+            {news(bar)}
+            <Button variant="outline" size="sm" onClick={() => setBar((count) => count + 1)}>An update arrives</Button>
+          </Cluster>
+        </div>
+      </Row>
+      <Row label="a card whose figure changed, toward the end">
+        <div className="w-64">
+          <SampleCard>
+          <Attention trigger={total} toward="end" animated={animated} />
+          <Text variant="caption">Balance in December</Text>
+          <Text variant="strong">{total.toLocaleString('en-GB')} €</Text>
+        </SampleCard>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => setTotal((sum) => sum + 42)}>A payment arrives</Button>
+      </Row>
+      <Row label="the laser a theme asks for (attention: 'laser', Neo-Tokyo's)">
+        <div data-attention="laser" className="flex w-full max-w-xl flex-col gap-2">
+          <Toolbar aria-label="Sample bar lit by a laser line">
+            <Attention trigger={laser} animated={animated} />
+            <ToolbarButton label="Search" icon={<Icon name="search" />} />
+            <ToolbarSpacer />
+            <ToolbarButton label="Updates" icon={<Icon name="download" />} keepWord>
+              Updates
+            </ToolbarButton>
+            <ToolbarButton label="Settings" icon={<Icon name="settings" />} />
+          </Toolbar>
+          <Cluster gap="md" justify="between">
+            {news(laser)}
+            <Button variant="outline" size="sm" onClick={() => setLaser((count) => count + 1)}>An update arrives</Button>
+          </Cluster>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
 /** The motion an app builds its own lists with (`useMotion()`): none of the toolkit's components use these pieces. */
 export function MotionPieces({ animated }: { animated: boolean }) {
   const motion = useMotion(animated)
@@ -350,7 +433,7 @@ function BoldTabsSample({ animated }: { animated: boolean }) {
 /** The looks a theme asks for by name (2026-11-24), each drawn under its own attribute so it shows whatever the page's theme says. */
 export function ThemeHooks({ scheme, animated }: { scheme: ThemeScheme; animated: boolean }) {
   return (
-    <Section id="theme-hooks" title="Looks a theme asks for" note="Five looks that are off unless a theme asks for them by name: bold tabs (tabs), boxed keys (keys), a status tone on a badge, strong control borders (controls) and a control border the palette states (surfaces.input). Each sample below is drawn under its own attribute, so it shows the look whatever this page's theme asks for. A tall status strip (statusStrip) and the system's font are asked for the same way; the strip is seen in the frames of «Layout patterns». Glass (material: 'glass') lets what is behind the window show through the ground of a frame; material: 'solid', this page's, keeps every surface opaque.">
+    <Section id="theme-hooks" title="Looks a theme asks for" note="Five looks that are off unless a theme asks for them by name: bold tabs (tabs), boxed keys (keys), a status tone on a badge, strong control borders (controls) and a control border the palette states (surfaces.input). Each sample below is drawn under its own attribute, so it shows the look whatever this page's theme asks for. A tall status strip (statusStrip), the form of the passing light (attention: 'laser', seen in «Passing light») and the system's font are asked for the same way; the strip is seen in the frames of «Layout patterns». Glass (material: 'glass') lets what is behind the window show through the ground of a frame; material: 'solid', this page's, keeps every surface opaque.">
       <Row label="bold tabs">
         <BoldTabsSample animated={animated} />
       </Row>

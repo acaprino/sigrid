@@ -72,6 +72,8 @@ layout shift, `hold` with `holdText` for deliberate confirmation, `pop` for a pr
 `PinInput` with `FormField errorKey` for code entry and `SpeedDial` for two to five quick actions.
 `CopyButton confirmFill`, `Switch bouncy` (Rich with `effects.bounce`) and `origin` on `Dialog`,
 `DialogContent`, `SheetContent` or `NavPages` are opt-in. Use built-in error and detent feedback.
+To point at something new, give `Attention` the changed value as its `trigger`: one pass of light in the
+theme's form, never a loop, beside a still `Dot`, `Count` or `Badge`.
 
 ## Verify
 

@@ -23,6 +23,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   sheet: ['drawer', 'screen-expand'],
   badge: ['live', 'count-up', 'cue'],
   composition: ['card-expand', 'spotlight', 'count-up'],
+  attention: ['attention'],
   progress: ['progress', 'live'],
   table: ['row-exit', 'row-close'],
   'form-field': ['reject', 'note'],

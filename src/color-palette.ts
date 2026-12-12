@@ -67,6 +67,8 @@ export interface ColorPalettePick {
   readonly tabs?: ThemeDef['tabs'] | undefined
   /** Optional status strip height (`slim` or `tall`). */
   readonly statusStrip?: ThemeDef['statusStrip'] | undefined
+  /** Optional form of the pass of light of `Attention` (`sheen` or `laser`). */
+  readonly attention?: ThemeDef['attention'] | undefined
   /** Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`). */
   readonly elevation?: ThemeDef['elevation'] | undefined
   /** Optional inner room of pages, cards and panels (`tight`, `snug`, `compact`, `regular`, `airy`). */
@@ -213,6 +215,7 @@ export function colorPalette(pick: ColorPalettePick): ThemeDef {
     ...(pick.selection ? { selection: pick.selection } : {}),
     ...(pick.tabs ? { tabs: pick.tabs } : {}),
     ...(pick.statusStrip ? { statusStrip: pick.statusStrip } : {}),
+    ...(pick.attention ? { attention: pick.attention } : {}),
     ...(isThemeElevation(pick.elevation) ? { elevation: pick.elevation } : {}),
     ...(isThemeRoom(pick.room) ? { room: pick.room } : {}),
     ...(isThemeTypeScale(pick.typeScale) ? { typeScale: pick.typeScale } : {}),

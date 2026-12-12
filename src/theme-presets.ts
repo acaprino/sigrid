@@ -1,6 +1,6 @@
 // Generic complete themes built exclusively from Sigrid's base engine.
 // Every theme bundles base-engine dials with zero custom CSS and zero component branches:
-//   1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip).
+//   1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).
 //   2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).
 //   3. Typography, density, icons, sounds & motion.
 //   4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).
@@ -190,6 +190,7 @@ export const NEOTOKYO_THEME: ThemePreset = {
     room: 'snug',
     typeScale: 'telemetry',
     chrome: 'instrument',
+    attention: 'laser',
     surfaces: {
       // design-check-ignore-next-line color-value: clinical ice-titanium light surface ladder for Neo-Tokyo
       light: { paper: '#edf2f7', sidebar: '#e2eaf2', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#c4d3e2', input: '#7b93ad', ink: '#0d1622', mute: '#495d75' },

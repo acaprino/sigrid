@@ -906,6 +906,11 @@
          "doc": "Optional status strip height (`slim` or `tall`)."
         },
         {
+         "name": "attention",
+         "type": "\"sheen\" | \"laser\"",
+         "doc": "Optional form of the pass of light of `Attention` (`sheen` or `laser`)."
+        },
+        {
          "name": "elevation",
          "type": "ThemeElevation",
          "doc": "Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`)."
@@ -2351,7 +2356,7 @@
       {
        "name": "registryVariables",
        "call": "(settings?: MotionSettings, pace?: number) => Record<string, string>",
-       "doc": "Everything the stylesheet reads of the registry, as custom properties for the root, for these settings at a pace: the times, the travel, the scales, the stagger and the follow-through, the swing of a refusal, the two springs and the time of every named movement (`--motion-t-<name>`, 0 for one that does not play). The curves are `motionVariables`'."
+       "doc": "Everything the stylesheet reads of the registry, as custom properties for the root, for these settings at a pace: the times, the travel, the scales, the stagger and the follow-through, the swing of a refusal, the two springs and the time of every named movement (`--motion-t-<name>`, 0 for one that does not play), and the time of the pass of light in each of its forms (`--motion-attention-sheen`, `--motion-attention-laser`). The curves are `motionVariables`'."
       },
       {
        "name": "rubberBand",
@@ -2422,17 +2427,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"attention\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"attention\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
+         "type": "Readonly<Partial<Record<\"sidebar\" | \"drawer\" | \"attention\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnet…",
          "required": true
         },
         {
@@ -3526,6 +3531,11 @@
          "doc": "The height of the status strip of `AppShell`. Absent, `slim` or any other value: a dense control tall (28px at compact). `tall`: 40px, so a 20px badge has room above and below it. The engine writes `data-status-strip=\"tall\"`."
         },
         {
+         "name": "attention",
+         "type": "\"sheen\" | \"laser\"",
+         "doc": "The form of the one pass of light that says «something new is here» (`Attention`). Absent, `sheen` or any other value: a soft oblique band in the accent, with a brighter middle. `laser`: one thin incandescent line with a tight glow behind it and nothing before it, for a theme of instruments. The engine writes `data-attention=\"laser\"`."
+        },
+        {
          "name": "elevation",
          "type": "ThemeElevation",
          "doc": "Surface elevation and control bevel recipe (`data-elevation`). Absent or `'layered'`: Sigrid default machined bevels and layered shadows."
@@ -3868,7 +3878,7 @@
          "name": "attributes",
          "type": "Readonly<Record<string, string>>",
          "required": true,
-         "doc": "The root attributes that state the choices that are not numbers: `data-sidebar` always; `data-material=\"glass\"` by default (unless `material: 'solid'` or `'clear'`); `data-keys=\"boxed\"`, `data-controls=\"strong\"`, `data-tabs=\"bold\"` and `data-status-strip=\"tall\"` only when the theme asks for them (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `material`)."
+         "doc": "The root attributes that state the choices that are not numbers: `data-sidebar` always; `data-material=\"glass\"` by default (unless `material: 'solid'` or `'clear'`); `data-keys=\"boxed\"`, `data-controls=\"strong\"`, `data-tabs=\"bold\"` `data-status-strip=\"tall\"` and `data-attention=\"laser\"` only when the theme asks for them (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `attention`, `material`)."
         },
         {
          "name": "corrected",
@@ -3927,7 +3937,7 @@
     },
     {
      "file": "src/theme-presets.ts",
-     "about": "Generic complete themes built exclusively from Sigrid's base engine.\nEvery theme bundles base-engine dials with zero custom CSS and zero component branches:\n  1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip).\n  2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).\n  3. Typography, density, icons, sounds & motion.\n  4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).\nAny app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.",
+     "about": "Generic complete themes built exclusively from Sigrid's base engine.\nEvery theme bundles base-engine dials with zero custom CSS and zero component branches:\n  1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).\n  2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).\n  3. Typography, density, icons, sounds & motion.\n  4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).\nAny app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.",
      "functions": [
       {
        "name": "applyThemePreset",
@@ -4142,6 +4152,11 @@
          "name": "statusStrip",
          "type": "\"tall\" | \"slim\"",
          "doc": "Optional status strip height (`slim` or `tall`)."
+        },
+        {
+         "name": "attention",
+         "type": "\"sheen\" | \"laser\"",
+         "doc": "Optional form of the pass of light of `Attention` (`sheen` or `laser`)."
         },
         {
          "name": "elevation",
@@ -5670,6 +5685,47 @@
       "CheckboxProps",
       "InputProps",
       "TextareaProps"
+     ]
+    },
+    {
+     "file": "src/primitives/attention.tsx",
+     "about": "One pass of light over a part, to say «something new is here»: an update is ready behind a button of the toolbar, a\nrow was just added, a function is new. It answers an event, never a wish to decorate: the light crosses the part\nonce and is gone, and nothing loops (a thing that keeps moving takes the eye from the work). So it is never the only\nsign: what is new keeps a still mark beside it (a `Dot`, a `Count`, a `Badge`) until the person has seen it, and\nwithout motion (the setting off, a preset that is not Rich, the system asking for less) the still mark is all there is.\nIt has two uses. Around one control (`<Attention trigger={…}><Button … /></Attention>`) it is a wrapper the size of\nthe control, with its corners. With no children it lights the part it is drawn in (a `Toolbar`, a row, a `Card`):\nit covers that part edge to edge, takes its corners and adds nothing to its layout.\nThe form of the light is the theme's (`ThemeDef.attention`): a soft `sheen`, or a `laser` line (Neo-Tokyo). An app\nnever chooses it. The light is drawn by the stylesheet alone, takes no pointer and is hidden from screen readers.",
+     "components": [
+      {
+       "name": "Attention",
+       "doc": "One pass of light when `trigger` changes: around a control, or over the part it is drawn in. Never loops.",
+       "props": [
+        {
+         "name": "trigger",
+         "type": "string | number | boolean | null",
+         "required": true,
+         "doc": "What is new. The light passes once each time this changes to another value that is not `null`, `undefined` or `false`: the version of an update, the id of the row just added, `true` when something is waiting."
+        },
+        {
+         "name": "initial",
+         "type": "boolean",
+         "doc": "Also pass once when the part first appears with a `trigger`: for a part that is itself the news. Default `false`: the first render is still."
+        },
+        {
+         "name": "toward",
+         "type": "\"start\" | \"end\"",
+         "doc": "Where the light goes: toward the `start` edge (the default; from right to left where one reads left to right) or toward the `end`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The light passes (off by default, never with prefers-reduced-motion). Absent: what `MotionProvider` says."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "One control to light. Absent: the light covers the part it is drawn in."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AttentionProps"
      ]
     },
     {
@@ -8968,6 +9024,7 @@
     "PopoverPrimitive"
    ],
    "typeOnly": [
+    "AttentionProps",
     "AvatarGroupProps",
     "AvatarProps",
     "BadgeTone",
@@ -21808,7 +21865,7 @@
         },
         {
          "name": "movements",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"attention\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
         }
        ]

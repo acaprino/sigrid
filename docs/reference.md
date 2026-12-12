@@ -133,7 +133,8 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    `danger`, `info`) draws a status as a label with a 6px dot. Three more, the same day: `tabs: 'bold'` marks the
    chosen view of a bar and the chosen item of a segment by weight 700 and the accent (a square line that grows from
    its middle; a track whose chosen item has an accent tint and border), `statusStrip: 'tall'` makes the status strip
-   of `AppShell` 40px, and `applyFont(el, 'system')` sets the system's own font (Segoe UI on Windows, with its 700 and
+   of `AppShell` 40px, `attention: 'laser'` draws the one pass of light of `Attention` as a thin incandescent line
+   with a tight glow in place of the soft sheen (`data-attention="laser"`, Neo-Tokyo's), and `applyFont(el, 'system')` sets the system's own font (Segoe UI on Windows, with its 700 and
    the system's monospace). A curated palette can also state
    its muted text (`surfaces.<scheme>.mute`, held at 4.5:1 by the engine), and a `ToolbarButton variant="quiet"` is
    an outline with the muted ink that keeps its hairline under strong control borders. By default `material` is `'glass'`
@@ -177,7 +178,7 @@ Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherite
 
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
 look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, controls, keys, tabs,
-statusStrip), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
+statusStrip, attention), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
 sound pack, motion feel, and preferred structural navigation frame (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
 `applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the five built-in themes (`THEME_PRESETS`),
@@ -285,6 +286,9 @@ where it went, or that a press was felt. What moves:
 - the tint of the chosen row of a `Sidebar` or a `NavList` slides to the row chosen next, as one mark for the whole
   navigation; the hover background of an `ItemList` follows the pointer from row to row, and `HoverFollow` gives the
   same to a list whose rows are the app's own (it gets the element that holds them and a selector of a row);
+- one pass of light crosses a part when something new arrives there (`Attention trigger={…}`, in the `Rich` preset): around
+  one control, or over the `Toolbar`, row or `Card` it is drawn in. It plays once per change of `trigger`, never loops and
+  takes its form from the theme (`attention: 'sheen' | 'laser'`); a still `Dot`, `Count` or `Badge` stays beside it;
 - the pill under a tab or a choice, the thumb of a switch (calm by default, or elastic `--motion-spring-bouncy` with opt-in `Switch bouncy` in `Rich` when `effects.bounce` is enabled), the mark of a check, a button under the finger (plus opt-in `Button morph` busy-to-success morph, `Button hold` progressive fill, `Button pop` radial toggle burst, `CopyButton confirmFill`, `SlideToConfirm` snap-back, `PinInput`/`FormField errorKey` reject shake, `SpeedDial` staggered fan-out, and `origin` container-expand on `Dialog`/`SheetContent`/`NavPages`), the
   notices, a card of a deck thrown or let go, the things of a graph;
 - the fill, the border and the text of a control ease to the state under the pointer.
