@@ -86,7 +86,7 @@ function Table({ className, containerClassName, containerRef, columnLines = fals
       {...(scrolls ? { role: "region", tabIndex: 0, "aria-label": props["aria-label"] ?? words.region } : {})}
       data-shade-start={before && shade === true ? "" : undefined}
       data-shade-end={after && shade !== false ? "" : undefined}
-      className={cn("relative w-full overflow-auto overscroll-contain", scrolls && cn("isolate", FOCUS_RING_INSET), containerClassName)}
+      className={cn("relative w-full overflow-auto overscroll-x-contain", scrolls && cn("isolate", FOCUS_RING_INSET), containerClassName)}
     >
       <table data-slot="table" data-column-lines={columnLines ? "" : undefined} className={cn("w-full border-collapse text-sm text-ink-soft", scrolls && "relative -z-1", columnLines && COLUMN_LINES, className)} {...props} />
     </div>
