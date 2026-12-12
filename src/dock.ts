@@ -5,6 +5,7 @@
 export {
   DOCK_GROUP_ACTIONS,
   DOCK_LAYOUT_DELAY_MS,
+  DOCK_TABS_BELOW,
   Dock,
   DockGroupActions,
   DockTab,

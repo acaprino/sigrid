@@ -32,8 +32,10 @@
 // of views counts as wide as its views, not as the box it scrolls in). With `wrap`, a bar whose icons alone still do
 // not fit goes on to a second row instead of being cut; without it, the buttons that still do not fit fold, from the
 // end and the one solid action last, into a menu at the end of the bar («More actions»), and come back when there is
-// room; so do the views of `ToolbarTabs` other than the current one, which are never cut at the bar's edge. What the
-// user needs to act (the buttons) and the places of the app never go out of reach. In a `TitleBar` with the window's buttons the
+// room; so do the views of `ToolbarTabs`, which are never cut at the bar's edge. Which views fold does not depend on
+// which is current, so choosing one from the menu moves none of the others: the chosen view stays in the menu, marked
+// there, and the menu's button carries the mark of the current view. A menu that holds views alone is «More views».
+// What the user needs to act (the buttons) and the places of the app never go out of reach. In a `TitleBar` with the window's buttons the
 // bar is clipped at its end, so nothing of it ever lies over those buttons.
 // The tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that
 // a view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that
@@ -52,7 +54,7 @@ import { steadyLabel } from "../internal/steady-label"
 import { buttonVariants } from "../primitives/button"
 import { SearchField } from "../components/search-field"
 import { Tooltip } from "../primitives/tooltip"
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../primitives/dropdown-menu"
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../primitives/dropdown-menu"
 import { TitleBarDragContext, TitleBarSizeContext } from "./title-bar"
 import { ShellScrollContext } from "../internal/frame"
 import { trackPrimary } from "../internal/primary-actions"
@@ -131,7 +133,7 @@ function tidyFolds(el: HTMLElement) {
 }
 
 /** A button or a view of the bar as its menu of folded tools shows it, read at the menu's own render. */
-type FoldTool = { label: React.ReactNode; icon: React.ReactNode; pressed: boolean | undefined; disabled: boolean; run: () => void }
+type FoldTool = { label: React.ReactNode; icon: React.ReactNode; pressed: boolean | undefined; disabled: boolean; run: () => void; view?: { current: boolean } | undefined }
 
 /** Where the buttons of a bar make themselves known, so the bar can list in its menu those it folds. */
 const ToolbarFoldContext = React.createContext<((id: string, tool: { readonly current: FoldTool }) => () => void) | null>(null)
@@ -221,13 +223,13 @@ function Toolbar({ size, wrap = false, tint, className, children, ...props }: To
       const tight = rowWidth(el) > width + 0.5
       el.toggleAttribute("data-tight", tight)
       // Still too wide with the words gone, on one row: the buttons fold from the end (the one solid action last) into
-      // the menu at the end of the bar, until the others and that menu's button fit; the views that are not the current
-      // one with them, from the last. A button that opens something in place (a menu of its own, the search's
-      // magnifier), the pager's and the current view stay.
+      // the menu at the end of the bar, until the others and that menu's button fit; the views with them, from the last,
+      // the current one as any other (so choosing a folded view moves none of the others). A button that opens
+      // something in place (a menu of its own, the search's magnifier) and the pager's stay.
       const out: string[] = []
       if (tight && !wrap) {
         const own = Array.from(el.querySelectorAll<HTMLElement>("[data-toolbar-fold]")).filter(
-          (tool) => tool.closest('[data-slot="toolbar"]') === el && tool.closest('[data-slot="toolbar-pager"]') === null && !tool.hasAttribute("aria-haspopup") && !tool.hasAttribute("aria-expanded") && !tool.hasAttribute("aria-current"),
+          (tool) => tool.closest('[data-slot="toolbar"]') === el && tool.closest('[data-slot="toolbar-pager"]') === null && !tool.hasAttribute("aria-haspopup") && !tool.hasAttribute("aria-expanded") && (tool.dataset["slot"] === "toolbar-tab" || !tool.hasAttribute("aria-current")),
         )
         const candidates = [...own].reverse().sort((a, b) => Number(a.dataset["variant"] === "default") - Number(b.dataset["variant"] === "default"))
         const more = el.querySelector<HTMLElement>(':scope > [data-slot="toolbar-more"]')
@@ -310,24 +312,40 @@ function ToolbarMore({ ids, tools, small }: { ids: readonly string[]; tools: Rea
     const tool = tools.get(id)
     return tool ? [{ id, ...tool.current }] : []
   })
+  // The views first, as one choice (the current one marked), then the buttons.
+  const views = shown.filter((tool) => tool.view !== undefined)
+  const buttons = shown.filter((tool) => tool.view === undefined)
+  const current = views.find((tool) => tool.view?.current)
+  const name = buttons.length === 0 && views.length > 0 ? words.moreViews : words.more
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild hint={words.more}>
+      <DropdownMenuTrigger asChild hint={name}>
         <button
           type="button"
           data-slot="toolbar-more"
           data-toolbar-item="button"
           data-toolbar-nav=""
-          aria-label={words.more}
+          data-current={current ? "" : undefined}
+          aria-label={name}
           tabIndex={-1}
-          className={cn(buttonVariants({ variant: "ghost", size: small ? "icon-xs" : "icon-sm" }), ITEM)}
+          className={cn(buttonVariants({ variant: "ghost", size: small ? "icon-xs" : "icon-sm" }), ITEM, MORE_CURRENT)}
         >
           <Icon name="more" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        {views.length > 0 ? (
+          <DropdownMenuRadioGroup value={current?.id ?? ""} onValueChange={(id) => views.find((tool) => tool.id === id)?.run()}>
+            {views.map((tool) => (
+              <DropdownMenuRadioItem key={tool.id} value={tool.id} disabled={tool.disabled}>
+                {tool.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        ) : null}
+        {views.length > 0 && buttons.length > 0 ? <DropdownMenuSeparator /> : null}
         {/* A switch of the bar is a choice that is on or off here too. */}
-        {shown.map((tool) =>
+        {buttons.map((tool) =>
           tool.pressed === undefined ? (
             <DropdownMenuItem key={tool.id} disabled={tool.disabled} onSelect={tool.run}>
               {tool.icon}
@@ -343,6 +361,11 @@ function ToolbarMore({ ids, tools, small }: { ids: readonly string[]; tools: Rea
     </DropdownMenu>
   )
 }
+
+// The menu's button while the current view is folded into it: the short line of the current view under it, as a view
+// of the bar has it (drawn with `before`, as `after` is the button's wider target).
+const MORE_CURRENT =
+  "data-current:text-ink data-current:before:absolute data-current:before:inset-x-2 data-current:before:bottom-0 data-current:before:h-0.5 data-current:before:rounded-full data-current:before:bg-accent-mark [:where([data-selection=neutral])_&]:data-current:before:bg-ink data-current:before:content-['']"
 
 export type ToolbarButtonProps = Omit<React.ComponentProps<"button">, "aria-label" | "aria-pressed"> & {
   /** The name of the action: the accessible name, and the hint of a button that shows an icon alone. */
@@ -555,14 +578,14 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
   const current = tabs?.value === value
   const iconProps = current && activeIcon === undefined && React.isValidElement<{ name: string; filled?: boolean; className?: string }>(icon) && icon.type === Icon ? icon.props : null
   const glyph = current && activeIcon !== undefined ? activeIcon : icon
-  // In a bar short of room a view folds into its menu as a button does (never the current one, nor a stacked strip,
-  // whose views share the bar's width): there a choice presses this tab.
+  // In a bar short of room a view folds into its menu as a button does (never a stacked strip, whose views share the
+  // bar's width), the current one too: there a choice presses this tab.
   const element = React.useRef<HTMLButtonElement | null>(null)
   const fold = React.useContext(ToolbarFoldContext)
   const folds = fold !== null && tabs?.layout !== "stacked"
   const foldId = React.useId()
-  const tool = React.useRef<FoldTool>({ label: children, icon, pressed: undefined, disabled: Boolean(disabled), run: () => element.current?.click() })
-  tool.current = { label: children, icon, pressed: undefined, disabled: Boolean(disabled), run: () => element.current?.click() }
+  const tool = React.useRef<FoldTool>({ label: children, icon, pressed: undefined, disabled: Boolean(disabled), run: () => element.current?.click(), view: { current } })
+  tool.current = { label: children, icon, pressed: undefined, disabled: Boolean(disabled), run: () => element.current?.click(), view: { current } }
   React.useLayoutEffect(() => {
     if (!fold || !folds) return
     return fold(foldId, tool)
@@ -722,7 +745,7 @@ function ToolbarTitle({ className, children }: { className?: string | undefined;
 /** Empty room that pushes what follows to the end of the bar; in a `TitleBar` it moves the window. */
 function ToolbarSpacer({ className }: { className?: string | undefined }) {
   const drag = React.useContext(TitleBarDragContext)
-  return <span data-slot="toolbar-spacer" aria-hidden="true" {...drag} className={cn("min-w-2 flex-1 self-stretch", className)} />
+  return <span data-slot="toolbar-spacer" aria-hidden="true" {...drag} className={cn("min-w-2 flex-1 self-stretch group-data-[tight]/toolbar:min-w-0", className)} />
 }
 
 export type ToolbarPagerProps = {

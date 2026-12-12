@@ -82,7 +82,8 @@ export function auditPage(options) {
   //   small                  a mark as large as its datum (a tile of a treemap, an hour of a schedule)
   //   cuts                   the part cuts what it holds on purpose, and shows that it does
   //   beneath                a control laid under others on purpose, pressed where nothing lies on it (an hour of a
-  //                          schedule, under the events placed on it)
+  //                          schedule, under the events placed on it; an event of a schedule, under a later one that
+  //                          lies over its lower part while both titles stay in sight)
   //   mirrored               a text box whose own text is transparent over a mirror that draws it (a `PromptInput`
   //                          or a `LinesComposer` with marks): only its caret is drawn, so its text has no
   //                          contrast to measure
@@ -99,6 +100,11 @@ export function auditPage(options) {
     // The optical centre of a window over the page: a share of the height, not a step of the grid.
     'dialog-positioner': { spaces: true },
     'steady-label': { weights: [700] },
+    // Bold tabs (`ThemeDef.tabs: 'bold'`, `data-tabs="bold"` on the root; the owner's decision of 2026-11-24): the
+    // chosen view of a bar and the chosen item of a segment are marked by weight 700, an exception to R7 the theme
+    // asks for. The parts take 700 only under that attribute.
+    'toolbar-tab': { weights: [700] },
+    'toggle-group-item': { weights: [700] },
     // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
     'progress-ring': { sizes: [40] },
     metric: { sizes: [40] },
@@ -113,7 +119,7 @@ export function auditPage(options) {
     // A cell of a heatmap is as small as its datum, but one a person presses (a button, when the heatmap chooses a
     // day) is a control like any other, and is measured: so the cell is not one of these.
     'schedule-span-bar': { small: true },
-    'schedule-time-block-trigger': { small: true },
+    'schedule-time-block-trigger': { small: true, beneath: true },
     'schedule-hour-slot': { beneath: true },
     'prompt-input-body': { mirrored: true },
     'lines-composer-body': { mirrored: true },
@@ -133,12 +139,12 @@ export function auditPage(options) {
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended
   // and its line here goes.
   const KNOWN = [
-    ['[data-slot="schedule-day-header"]', 'target-size'],
     // The checkbox of an event is as tall as the event's row (28 to 32px): under a finger's 44px.
     ['[data-slot="schedule-event-done"]', 'target-size'],
     ['[data-slot="graph-add"]', 'target-size'],
     ['[data-slot="nav-pages-trail"]', 'target-size'],
-    // A day of a heatmap that chooses it is a button as small as the mark (12px, 16px with a finger).
+    // A day of a heatmap that chooses it is a 16px square pressed on 24px around it, the days 8px apart, with a mouse
+    // as with a finger (WCAG 2.5.8): 24px and not a finger's 36px, by the owner's decision.
     ['button[data-slot="heatmap-cell"]', 'target-size'],
   ]
   const partsAround = function* (el) {

@@ -7,9 +7,10 @@
 // On a phone the screen begins with its own name (`PageHead`) and the views are tabs at the foot; in a window the
 // projects are places of the sidebar and the tools are in the title bar.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { COLORS } from '@acaprino/sigrid'
-import { Button, Checkbox, Column, Dot, Icon, Text, type IconName } from '@acaprino/sigrid/primitives'
+import { COLORS, useInteraction } from '@acaprino/sigrid'
+import { Button, Checkbox, Column, Dot, Heading, Icon, Text, type IconName } from '@acaprino/sigrid/primitives'
 import { ChipStrip, DescriptionList, Empty, ItemGroup, ItemList, ItemRow, SearchField, Toasts, type ToastItem } from '@acaprino/sigrid/components'
+import { CommandsProvider, useInteractionUndo } from '@acaprino/sigrid/assemblies'
 import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSearch, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
 
 const APP_NAME = 'Errands'
@@ -48,12 +49,12 @@ const TASKS: readonly Task[] = [
   { id: 'mortgage', title: 'Transfer the mortgage instalment for the flat', day: 'today', today: true, when: 'soon', project: 'bills', repeats: true, note: 'From the joint account, before four.', minutes: 5, labels: 'bank' },
   { id: 'films', title: 'Renew the film subscription', day: 'today', today: true, when: 'soon', project: 'subs', repeats: true, note: 'The family plan went up this year: compare first.', minutes: 10, labels: 'compare' },
   { id: 'receipt', title: 'Send the receipt to the accountant', day: 'tomorrow', when: 'soon', project: 'work', note: 'The scan is in the folder of March.', minutes: 5, labels: 'email' },
-  { id: 'light', title: 'Pay the electricity bill', day: 'Thu 11', when: 'week', project: 'bills', repeats: true, note: 'Two months, read the meter first.', minutes: 10, labels: 'bank' },
-  { id: 'eyes', title: 'Book the eye test', day: 'Fri 12', when: 'week', project: 'health', note: 'Ask for a morning.', minutes: 10, labels: 'phone' },
-  { id: 'music', title: 'Renew the music subscription', day: 'Sat 13', when: 'week', project: 'subs', repeats: true, note: 'Six accounts, four in use.', minutes: 5, labels: 'compare' },
-  { id: 'plumber', title: 'Call the plumber about the boiler', day: 'Sat 13', when: 'week', project: 'home', note: 'It loses pressure overnight.', minutes: 15, labels: 'phone' },
-  { id: 'water', title: 'Pay the water bill', day: 'Sun 14', when: 'week', project: 'bills', repeats: true, note: 'Every three months.', minutes: 5, labels: 'bank' },
-  { id: 'slides', title: 'Prepare the slides for the client', day: 'Sun 14', when: 'week', project: 'work', note: 'Ten slides at most, the figures of the quarter first.', minutes: 90, labels: 'focus' },
+  { id: 'light', title: 'Pay the electricity bill', day: 'Thu 10', when: 'week', project: 'bills', repeats: true, note: 'Two months, read the meter first.', minutes: 10, labels: 'bank' },
+  { id: 'eyes', title: 'Book the eye test', day: 'Fri 11', when: 'week', project: 'health', note: 'Ask for a morning.', minutes: 10, labels: 'phone' },
+  { id: 'music', title: 'Renew the music subscription', day: 'Sat 12', when: 'week', project: 'subs', repeats: true, note: 'Six accounts, four in use.', minutes: 5, labels: 'compare' },
+  { id: 'plumber', title: 'Call the plumber about the boiler', day: 'Sat 12', when: 'week', project: 'home', note: 'It loses pressure overnight.', minutes: 15, labels: 'phone' },
+  { id: 'water', title: 'Pay the water bill', day: 'Sun 13', when: 'week', project: 'bills', repeats: true, note: 'Every three months.', minutes: 5, labels: 'bank' },
+  { id: 'slides', title: 'Prepare the slides for the client', day: 'Sun 13', when: 'week', project: 'work', note: 'Ten slides at most, the figures of the quarter first.', minutes: 90, labels: 'focus' },
   { id: 'gym', title: 'Renew the gym for the year', day: '17 Dec', when: 'later', project: 'health', repeats: true, note: 'The yearly price ends on the twentieth.', minutes: 10, labels: 'compare' },
   { id: 'car', title: 'Compare three quotes for the car insurance', day: '19 Dec', when: 'later', project: 'home', note: 'The current one expires in January.', minutes: 40, labels: 'compare' },
   { id: 'domain', title: 'Renew the domain and the hosting of the site', day: '21 Dec', when: 'later', project: 'work', repeats: true, note: 'Both in one payment this time.', minutes: 10, labels: 'bank' },
@@ -66,7 +67,16 @@ const TASKS: readonly Task[] = [
 ]
 const projectOf = (task: Task): Project => PROJECTS.find((item) => item.id === task.project) ?? PROJECTS[0]
 
+// The commands of the app, and with them Undo: Z, or the notice's button, takes back a tick (R12).
 export function App() {
+  return (
+    <CommandsProvider palette={false}>
+      <Errands />
+    </CommandsProvider>
+  )
+}
+
+function Errands() {
   const [view, setView] = useState<ViewId>('all')
   const [project, setProject] = useState<ProjectId | 'all'>('all')
   const [byProject, setByProject] = useState(false)
@@ -81,6 +91,27 @@ export function App() {
   const fieldRef = useRef<HTMLInputElement>(null)
   useEffect(() => { if (searching) fieldRef.current?.focus() }, [searching])
 
+  const interaction = useInteraction()
+  const dismiss = (id: string) => setNotices((list) => list.filter((item) => item.id !== id))
+  useInteractionUndo({
+    onOffer: (entry) => setNotices((list) => [...list, { id: entry.id, text: entry.label, undo: { hint: entry.hint, onClick: entry.undo } }]),
+    onConsumed: (entry) => dismiss(entry.id),
+    onFailed: ({ id, label, undo }) => setNotices((list) => {
+      const failure: ToastItem = { id, kind: 'error', text: `Could not undo “${label}”.`, undo: { label: 'Retry undo', onClick: undo } }
+      return list.some((notice) => notice.id === id) ? list.map((notice) => notice.id === id ? failure : notice) : [...list, failure]
+    }),
+  })
+  // The tick of each row, and the task whose tick takes the focus after the render: a ticked row leaves the list and
+  // would take the focus with it, so it goes to the row now at its place, and back to a row brought back by Undo.
+  const ticks = useRef(new Map<string, HTMLInputElement>())
+  const focusNext = useRef<{ id: string; back: boolean } | null>(null)
+  useEffect(() => {
+    const next = focusNext.current
+    if (next === null) return
+    focusNext.current = null
+    if (next.back || !document.activeElement || document.activeElement === document.body) ticks.current.get(next.id)?.focus()
+  })
+
   const open = (task: Task) => { setOpened(task); setDetail(true) }
   // Done at once, and the notice takes it back (R12): nothing is asked first.
   function tick(task: Task) {
@@ -88,8 +119,15 @@ export function App() {
       setDone((ids) => ids.filter((id) => id !== task.id))
       return
     }
+    const order = groups.flatMap((group) => group.tasks)
+    const at = order.findIndex((item) => item.id === task.id)
+    const after = order[at + 1] ?? order[at - 1]
+    focusNext.current = after ? { id: after.id, back: false } : null
     setDone((ids) => [...ids, task.id])
-    setNotices((list) => [...list, { id: `${task.id}-${Date.now()}`, text: `Done: ${task.title}`, undo: { onClick: () => setDone((ids) => ids.filter((id) => id !== task.id)) } }])
+    interaction.emit({
+      kind: 'commit', source: 'pointer', tone: 'commit', label: `Done: ${task.title}`,
+      undo: { label: `Done: ${task.title}`, run: () => { focusNext.current = { id: task.id, back: true }; setDone((ids) => ids.filter((id) => id !== task.id)) } },
+    })
   }
   // The search closes with its words: a field that is not in sight filters nothing.
   function search(on: boolean) {
@@ -127,13 +165,23 @@ export function App() {
         done={ticked}
         current={detail && opened.id === task.id}
         onClick={() => open(task)}
-        control={<Checkbox aria-label={`${ticked ? 'Not done' : 'Complete'}: ${task.title}`} checked={ticked} onCheckedChange={() => tick(task)} />}
+        control={(
+          <Checkbox
+            ref={(input: HTMLInputElement | null) => { if (input) ticks.current.set(task.id, input); else ticks.current.delete(task.id) }}
+            aria-label={`${ticked ? 'Not done' : 'Complete'}: ${task.title}`}
+            checked={ticked}
+            onCheckedChange={() => tick(task)}
+          />
+        )}
       />
     )
   }
 
+  const viewLabel = VIEWS.find((item) => item.id === view)?.label ?? APP_NAME
   const list = (
     <Column gap="lg" pad="lg" width="page">
+      {/* In a window the view's name opens the list; on a phone it is the screen's head (`PageHead`). */}
+      <ByWidth wide={<Heading size="page">{viewLabel}</Heading>} />
       {groups.length > 0 ? groups.map((group) => (
         // One card for a group, a hairline between its rows, and a heading that stays while they scroll.
         <ItemGroup key={group.id} title={group.title} count={group.tasks.length} icon={group.color ? <Dot color={group.color} /> : undefined} sticky prominent flush variant="raised">
@@ -172,7 +220,6 @@ export function App() {
     </>
   )
 
-  const viewLabel = VIEWS.find((item) => item.id === view)?.label ?? APP_NAME
   const place = projectOf(opened)
   return (
     <>

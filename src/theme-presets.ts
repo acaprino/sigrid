@@ -16,7 +16,6 @@ import type { InteractionSoundMap } from './internal/interaction-sound'
 import { applyThemeRegionTints, DEFAULT_THEME_TINTS, type ThemeRegionTints } from './internal/tint'
 import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
-import { SYSTEM_FONT } from './theme-catalog'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
 /** The five built-in complete generic themes offered by Sigrid. */
@@ -125,6 +124,10 @@ export const DREAMDIVER_THEME: ThemePreset = {
     tabs: 'bold',
     statusStrip: 'tall',
     room: 'compact',
+    surfaces: {
+      // design-check-ignore-next-line color-value: slate light surface ladder for Dreamdiver, so the sheet reads on its window ground
+      light: { paper: '#f7f9fd', sidebar: '#e2e7f0', line: '#d5dae3', ink: '#131823', mute: '#5b6474' },
+    },
   },
   palettes: [
     // design-check-ignore-next-line color-value: Dreamdiver cobalt palette seed
@@ -140,12 +143,12 @@ export const DREAMDIVER_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityById('compact'),
-  font: SYSTEM_FONT.id,
-  heading: null,
+  font: 'instrument',
+  heading: { font: 'instrument', weight: 600 },
   numeric: null,
   monoFont: null,
   iconPack: 'dreamdiver',
-  soundPack: 'corporate',
+  soundPack: 'precision',
   motion: { ease: 'fluent', pace: 0.9 },
   frame: {
     id: 'workspace',
@@ -213,13 +216,13 @@ export const NEOTOKYO_THEME: ThemePreset = {
   numeric: { font: 'mono' },
   monoFont: 'mono',
   iconPack: 'neotokyo',
-  soundPack: 'neotokyo',
+  soundPack: 'telemetry',
   motion: { ease: 'ease-out', pace: 0.75 },
   frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
-    sidebar: { role: 'primary', shade: 'soft', grade: -12, saturation: 70 },
+    sidebar: { role: 'primary', shade: 'soft', grade: -12, saturation: 45 },
     titleBar: 'classic',
-    menu: { role: 'primary', shade: 'soft', grade: -8, saturation: 65 },
+    menu: { role: 'primary', shade: 'soft', grade: -8, saturation: 45 },
     toolbar: 'classic',
     statusBar: 'classic',
     card: 'classic',
@@ -244,16 +247,16 @@ export const MARGIN_THEME: ThemePreset = {
     typeScale: 'dense',
     surfaces: {
       // design-check-ignore-next-line color-value: warm paper light surface ladder for Margin
-      light: { paper: '#fdfdfc', sidebar: '#f1eee9', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d6d1c9', ink: '#1f1e19', mute: '#5f5b4e' },
+      light: { paper: '#fdfcf9', sidebar: '#f1eee9', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#d6d1c9', ink: '#1f1e19', mute: '#5f5b4e' },
       // design-check-ignore-next-line color-value: terminal black dark surface ladder for Margin
-      dark: { paper: '#0a0a0a', sidebar: '#000000', raised: '#121211', overlay: '#171716', popover: '#1e1d1b', line: '#2e2c28', ink: '#f3f0e8', mute: '#a39d8f' },
+      dark: { paper: '#0b0a08', sidebar: '#000000', raised: '#131210', overlay: '#181714', popover: '#1e1d1a', line: '#2e2c28', ink: '#f3f0e8', mute: '#a39d8f' },
     },
   },
   palettes: [
     // design-check-ignore-next-line color-value: Margin terminal amber palette seed
     { id: 'amber', label: 'Terminal Amber', color: '#b86a00' },
-    // design-check-ignore-next-line color-value: Margin desk blue palette seed
-    { id: 'cobalt', label: 'Desk Blue', color: '#0b62c4' },
+    // design-check-ignore-next-line color-value: Margin cobalt palette seed
+    { id: 'cobalt', label: 'Cobalt', color: '#0b62c4' },
     // design-check-ignore-next-line color-value: Margin phosphor green palette seed
     { id: 'green', label: 'Phosphor Green', color: '#1f7a4d' },
     // design-check-ignore-next-line color-value: Margin violet palette seed
@@ -266,9 +269,9 @@ export const MARGIN_THEME: ThemePreset = {
   numeric: { font: 'mono' },
   monoFont: 'mono',
   iconPack: 'lucide',
-  soundPack: 'desk',
+  soundPack: 'mechanical',
   motion: { ease: 'ease-out', pace: 0.7 },
-  frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'soft', foot: 'both' },
+  frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: 'classic',
     titleBar: { role: 'surface', shade: 'soft', grade: -6, saturation: 45 },
@@ -300,7 +303,7 @@ export const KINETIC_THEME: ThemePreset = {
       // design-check-ignore-next-line color-value: cool near-white light surface ladder for Kinetic
       light: { paper: '#f4f5f7', sidebar: '#e9ecef', raised: '#ffffff', line: '#e1e4e8', ink: '#212529', mute: '#5c636a', input: '#adb1b7' },
       // design-check-ignore-next-line color-value: charcoal dark surface ladder for Kinetic
-      dark: { paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#212224', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83' },
+      dark: { paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#262729', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83' },
     },
     ownAccent: {
       // design-check-ignore-next-line color-value: curated default light accent and fill for Kinetic
@@ -328,7 +331,7 @@ export const KINETIC_THEME: ThemePreset = {
   numeric: null,
   monoFont: null,
   iconPack: 'phosphor',
-  soundPack: 'kinetic',
+  soundPack: 'chrono',
   motion: { ease: 'ease-out', pace: 1 },
   frame: { id: 'feed', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   tints: {
@@ -344,7 +347,7 @@ export const KINETIC_THEME: ThemePreset = {
 export const ASHFALL_THEME: ThemePreset = {
   id: 'ashfall',
   label: 'Ashfall',
-  description: 'Quiet editorial workspace: pure white/charcoal canvas, regular menu bar with inset search, sharp 3/4/6px corners, Inter',
+  description: 'Quiet editorial workspace: pure white/charcoal canvas, regular menu bar with inset search, soft 6/8/10px corners, Inter',
   // design-check-ignore-next-line color-value: default seed colour for the Ashfall theme
   color: '#3b6ef5',
   look: {
@@ -354,16 +357,16 @@ export const ASHFALL_THEME: ThemePreset = {
     material: 'solid',
     controls: 'divider',
     keys: 'plain',
-    radii: { sm: 3, md: 4, lg: 6, xl: 8, button: 4, chip: 4 },
+    radii: { sm: 6, md: 8, lg: 10, xl: 12, button: 8, chip: 6 },
     elevation: 'hairline',
     room: 'airy',
     typeScale: 'editorial',
     chrome: 'quiet',
     surfaces: {
       // design-check-ignore-next-line color-value: pure white light surface ladder for Ashfall
-      light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eceef2', ink: '#18191c', mute: '#636873' },
+      light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#e4e6ea', ink: '#18191c', mute: '#636873' },
       // design-check-ignore-next-line color-value: charcoal dark surface ladder for Ashfall
-      dark: { paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#18191d', popover: '#1e2025', line: '#23252a', ink: '#f4f5f7', mute: '#9ca0ab' },
+      dark: { paper: '#111214', sidebar: '#0c0d0f', raised: '#18191d', overlay: '#1b1d20', popover: '#1f2125', line: '#292b30', ink: '#f4f5f7', mute: '#9ca0ab' },
     },
   },
   palettes: [
@@ -385,7 +388,7 @@ export const ASHFALL_THEME: ThemePreset = {
   numeric: null,
   monoFont: null,
   iconPack: 'lucide',
-  soundPack: 'focus',
+  soundPack: 'felt',
   motion: { ease: 'ease-out', pace: 1.05 },
   frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'regular', searchBar: 'inset' },
   tints: {

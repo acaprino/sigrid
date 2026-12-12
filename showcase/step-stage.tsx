@@ -172,13 +172,14 @@ export function StepStage({
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 py-7">
       {/* Persistent orientation bar: progress glides smoothly across steps instead of remounting. */}
       <Column gap="sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* One layout at every step: on a phone the picker has its own row, on a wider frame a fixed width at the end. */}
+        <div className="flex flex-col gap-2 @xl/showcase:flex-row @xl/showcase:items-center @xl/showcase:justify-between @xl/showcase:gap-3">
           <Text variant="note" mono>
             {kicker} · {at + 1} / {steps.length}
           </Text>
-          <div className="shrink-0">
+          <div className="w-full @xl/showcase:w-64 @xl/showcase:shrink-0">
             <Select
-              size="sm"
+              className="w-full"
               aria-label={`Jump to step in ${kicker}`}
               value={step.id}
               options={options}
@@ -211,7 +212,8 @@ export function StepStage({
                 <p className="max-w-prose text-sm leading-6 text-ink-soft sm:text-base">{step.lead}</p>
               </Column>
 
-              <div className="min-w-0">{children}</div>
+              {/* The step's own demo is a region of its own (R3): its solid action is counted there, apart from Next. */}
+              <div className="min-w-0" data-primary-region="">{children}</div>
 
               <StepExtras
                 takeaway={takeaway}
@@ -225,27 +227,30 @@ export function StepStage({
         </div>
       </div>
 
-      {/* Spatially stable (R14) foot navigation with ONE primary action (R3) */}
-      <nav aria-label={`${kicker} navigation`} className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+      {/* Spatially stable (R14) foot navigation: on a phone Previous has the first row at the start and Next the second
+          at the end, on a wider frame one row; the same places at every step. Next is the one solid action of the
+          page at every step, so it keeps its weight from one step to the next (R14); a demo's own solid action is
+          counted in the demo's region (R3, docs/patterns.md «Single-step guided flows»). */}
+      <nav aria-label={`${kicker} navigation`} className="grid grid-cols-1 gap-3 border-t border-line pt-5 @xl/showcase:flex @xl/showcase:items-center @xl/showcase:justify-between">
         {prev ? (
-          <Button variant="outline" animated={animated} onClick={() => onSelect(prev.id)}>
+          <Button variant="ghost" edge="start" className="justify-self-start" animated={animated} onClick={() => onSelect(prev.id)}>
             <Icon name="moveLeft" className="rtl:rotate-180" />
             {prev.shortLabel}
           </Button>
         ) : (
-          <Button variant="ghost" animated={animated} onClick={() => go('overview')}>
+          <Button variant="ghost" edge="start" className="justify-self-start" animated={animated} onClick={() => go('overview')}>
             <Icon name="moveLeft" className="rtl:rotate-180" />
             Overview
           </Button>
         )}
 
         {next ? (
-          <Button animated={animated} onClick={() => onSelect(next.id)}>
+          <Button className="justify-self-end" animated={animated} onClick={() => onSelect(next.id)}>
             Next: {next.shortLabel}
             <Icon name="moveRight" className="rtl:rotate-180" />
           </Button>
         ) : (
-          <Button animated={animated} onClick={() => (onFinish ? onFinish() : go('components'))}>
+          <Button className="justify-self-end" animated={animated} onClick={() => (onFinish ? onFinish() : go('components'))}>
             {finishLabel}
             <Icon name="moveRight" className="rtl:rotate-180" />
           </Button>

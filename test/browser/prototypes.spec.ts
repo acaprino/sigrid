@@ -106,7 +106,7 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
   await page.getByRole('radio', { name: /HUD/ }).click()
   await expect(frameSample).toHaveAttribute('data-frame-preview', 'hud')
   await page.getByRole('combobox', { name: 'Preview stage theme' }).click()
-  await page.getByRole('option', { name: 'Theme: Neo-Tokyo' }).click()
+  await page.getByRole('option', { name: 'Neo-Tokyo', exact: true }).click()
   await expect(frameSample).toHaveAttribute('data-theme-preview', 'neotokyo')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
 
@@ -125,7 +125,7 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
   await expect(page.getByText('Ashfall native surfaces')).toBeVisible()
 
   const app = page.getByRole('group', { name: 'Venti Workspace live preview' })
-  await app.getByRole('button', { name: 'Impostazioni' }).click()
+  await app.getByRole('button', { name: 'Opzioni' }).click()
   const name = app.getByRole('textbox', { name: 'Nome reparto' })
   await name.fill('Harbor Studio')
   await app.getByRole('button', { name: 'Avanti' }).click()
@@ -140,7 +140,7 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
   // utilities) and hold WCAG >= 4.5:1.
   await page.goto('/?view=theme-dreamdiver')
   const anatomy = page.getByRole('group', { name: 'Dreamdiver desktop frame preview' })
-  await page.getByRole('button', { name: /Harmony, regional tonalities & sound overrides/ }).click()
+  await page.getByRole('button', { name: /Harmony, tints & sound/ }).click()
   const regionGroup = page.getByRole('group', { name: 'Theme region to tint' })
   const presetGroup = page.getByRole('group', { name: 'Region tonal preset' })
   await regionGroup.getByRole('button', { name: 'Status Bar', exact: true }).click()
@@ -267,6 +267,8 @@ test.describe('phone flagship & R14 stability', () => {
     await stage.getByRole('button', { name: 'Search', exact: true }).tap()
     await stage.getByRole('checkbox', { name: 'Complete: Book the eye test' }).press('Space')
     await expect(shift).toHaveAttribute('data-shift', '0')
+    // The row that was completed goes; the focus goes on to the next one, not to the page.
+    await expect(stage.getByRole('checkbox', { name: 'Complete: Renew the gym for the year' })).toBeFocused()
     await page.getByRole('button', { name: 'Moves', exact: true }).tap()
     await stage.getByRole('button', { name: 'Search', exact: true }).tap()
     await expect(shift).not.toHaveAttribute('data-shift', '0')
@@ -276,4 +278,31 @@ test.describe('phone flagship & R14 stability', () => {
     await page.getByRole('button', { name: 'Before', exact: true }).tap()
     await expect(heights).toHaveAttribute('data-heights', /^\d+( \d+)+$/)
   })
+})
+
+test('sound sets page auditions procedural Web Audio packs with zero recorded WAV sources or fetches', async ({ page }) => {
+  const pageErrors: string[] = []
+  const audioRequests: string[] = []
+  page.on('pageerror', (err) => pageErrors.push(err.message))
+  page.on('request', (req) => {
+    if (/\.wav\b|\/__sigrid\/sounds/i.test(req.url())) audioRequests.push(req.url())
+  })
+
+  await page.goto('/?view=sound')
+  await expect(page.getByRole('heading', { name: 'Sound sets' })).toBeVisible()
+  await expect(page.getByText('Web Audio', { exact: true })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Sound source' })).toHaveCount(0)
+  await expect(page.getByText(/Recorded|48 kHz WAV|Starter recordings|\(Dreamdiver\)|\(Margin\)|\(Ashfall\)/i)).toHaveCount(0)
+
+  await page.getByRole('combobox', { name: 'Sound set' }).click()
+  await expect(page.getByRole('option', { name: 'Precision', exact: true })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Telemetry', exact: true })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Mechanical', exact: true })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Chrono', exact: true })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'Felt', exact: true })).toBeVisible()
+  await page.getByRole('option', { name: 'Warm', exact: true }).click()
+  await page.locator('button[data-sound-cue="commit"]').click()
+
+  expect(audioRequests).toEqual([])
+  expect(pageErrors).toEqual([])
 })

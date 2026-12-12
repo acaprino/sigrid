@@ -27,43 +27,68 @@ export type TableProps = React.ComponentProps<"table"> & {
   containerRef?: React.Ref<HTMLDivElement> | undefined
   /** A hairline between the columns, as in a grid of figures a person compares across: every cell but the last of its row. */
   columnLines?: boolean | undefined
+  /**
+   * While the table scrolls sideways, its box fades out on each edge where it goes on (`data-shade-start`,
+   * `data-shade-end`), so a column cut by the edge reads as more to come. The fade follows the scroll and does not
+   * move by itself: it is there with motion off too. Default true; `"end"` for a table whose first column stays in
+   * place while the others scroll, which a fade at the start would cover; `false` for none.
+   */
+  shade?: boolean | "end" | undefined
 }
 
 const COLUMN_LINES = "[&_:is(td,th):not(:last-child)]:border-e [&_:is(td,th):not(:last-child)]:border-e-line"
 
+/** Whether the box scrolls sideways, and whether it goes on past its start and past its end. */
+type SidewaysScroll = { readonly scrolls: boolean; readonly before: boolean; readonly after: boolean }
+
+const STILL: SidewaysScroll = { scrolls: false, before: false, after: false }
+
 /**
- * Whether the box scrolls sideways, followed as its size or its content changes. A box that scrolls is a region with a
- * name that the keyboard reaches, so that the columns past its edge can be read without a pointer (WCAG 2.1.1); one
- * that fits is left out of the tab order.
+ * Whether the box scrolls sideways, followed as its size, its content or its scroll changes. A box that scrolls is a
+ * region with a name that the keyboard reaches, so that the columns past its edge can be read without a pointer (WCAG
+ * 2.1.1), and fades on each edge where it goes on; one that fits is left out of the tab order. Its focus ring, 2px inside
+ * its edge, is whole: the fade leaves that band alone (theme.css), and the table is laid under the box's own drawing.
  */
-function useScrollsSideways(box: React.RefObject<HTMLDivElement | null>) {
-  const [scrolls, setScrolls] = React.useState(false)
+function useScrollsSideways(box: React.RefObject<HTMLDivElement | null>): SidewaysScroll {
+  const [state, setState] = React.useState<SidewaysScroll>(STILL)
   React.useLayoutEffect(() => {
     const el = box.current
     if (!el || typeof ResizeObserver === "undefined") return
-    const measure = () => setScrolls(el.scrollWidth > el.clientWidth + 1)
+    const measure = () => {
+      const scrolls = el.scrollWidth > el.clientWidth + 1
+      // From the start whatever the direction: in a language written from the right `scrollLeft` runs below zero.
+      const from = Math.abs(el.scrollLeft)
+      const next = { scrolls, before: scrolls && from > 1, after: scrolls && from + el.clientWidth < el.scrollWidth - 1 }
+      setState((now) => (now.scrolls === next.scrolls && now.before === next.before && now.after === next.after ? now : next))
+    }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     if (el.firstElementChild) observer.observe(el.firstElementChild)
-    return () => observer.disconnect()
+    el.addEventListener("scroll", measure, { passive: true })
+    return () => {
+      observer.disconnect()
+      el.removeEventListener("scroll", measure)
+    }
   }, [box])
-  return scrolls
+  return state
 }
 
-function Table({ className, containerClassName, containerRef, columnLines = false, ...props }: TableProps) {
+function Table({ className, containerClassName, containerRef, columnLines = false, shade = true, ...props }: TableProps) {
   const words = useWords().table
   const box = React.useRef<HTMLDivElement | null>(null)
   const ref = useMergedRef(box, containerRef)
-  const scrolls = useScrollsSideways(box)
+  const { scrolls, before, after } = useScrollsSideways(box)
   return (
     <div
       ref={ref}
       data-slot="table-container"
       {...(scrolls ? { role: "region", tabIndex: 0, "aria-label": props["aria-label"] ?? words.region } : {})}
-      className={cn("relative w-full overflow-auto overscroll-contain", scrolls && FOCUS_RING_INSET, containerClassName)}
+      data-shade-start={before && shade === true ? "" : undefined}
+      data-shade-end={after && shade !== false ? "" : undefined}
+      className={cn("relative w-full overflow-auto overscroll-contain", scrolls && cn("isolate", FOCUS_RING_INSET), containerClassName)}
     >
-      <table data-slot="table" data-column-lines={columnLines ? "" : undefined} className={cn("w-full border-collapse text-sm text-ink-soft", columnLines && COLUMN_LINES, className)} {...props} />
+      <table data-slot="table" data-column-lines={columnLines ? "" : undefined} className={cn("w-full border-collapse text-sm text-ink-soft", scrolls && "relative -z-1", columnLines && COLUMN_LINES, className)} {...props} />
     </div>
   )
 }

@@ -1652,7 +1652,7 @@
       {
        "name": "focusCurrent",
        "call": "(region?: Element | null) => boolean",
-       "doc": "Puts the focus on the row `region` holds as current (a `Tree`, a `DataTable`, a list of rows): the one Tab reaches, else the chosen one. Returns whether there was one. `region` is the element of the list, or one around it; absent, the frame's content, where the list of a view is."
+       "doc": "Puts the focus on the row `region` holds as current (a `Tree`, a `DataTable`, an `ItemList`, a list of rows): the one Tab reaches, else the chosen one; in an `ItemList`, whose rows are all reached by Tab, the chosen row, else the first. Call it once the list is drawn again (after a row left it, the frame after). Returns whether there was one. `region` is the element of the list, or one around it; absent, the frame's content, where the list of a view is."
       },
       {
        "name": "focusInvalid",
@@ -1735,17 +1735,17 @@
     },
     {
      "file": "src/internal/interaction-sound-bank.ts",
-     "about": "The built-in Web Audio micro-acoustic bank: filtered tonal partials paired with short filtered impulse transients\nacross seven cohesive ambient banks (Corporate precision default, Focus studio felt, Neo-Tokyo HUD telemetry,\nDesk mechanical console, Warm organic marimba/ceramic, Editorial archival paper, and Kinetic stopwatch snap).",
+     "about": "The built-in Web Audio micro-acoustic bank: filtered tonal partials paired with short filtered impulse transients\nacross seven cohesive acoustic packs (Precision default, Felt studio damper, Telemetry optics, Mechanical keyswitch,\nWarm organic marimba/ceramic, Editorial archival paper, and Chrono stopwatch snap).",
      "functions": [
       {
        "name": "interactionSoundFor",
        "call": "(pack: InteractionSoundPackId | undefined, cue: SoundCueKey) => InteractionSoundName",
-       "doc": "Returns the default built-in sound for one cue in a given sound pack (or `'corporate'` when omitted)."
+       "doc": "Returns the default built-in sound for one cue in a given sound pack (or `'precision'` when omitted)."
       },
       {
        "name": "isInteractionSoundPackId",
        "call": "(value: unknown) => value is InteractionSoundPackId",
-       "doc": "True when `value` names one of Sigrid's built-in per-ambient sound packs."
+       "doc": "True when `value` names one of Sigrid's built-in acoustic sound packs."
       }
      ],
      "also": [
@@ -1780,14 +1780,9 @@
          "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
-         "name": "samples",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Replaces the procedural bank with the app's recorded sounds."
-        },
-        {
          "name": "onPlaybackError",
          "type": "(() => void)",
-         "doc": "Reports a sample that could not be loaded or played after playback was requested."
+         "doc": "Reports an audio context or synthesis failure after playback was requested."
         },
         {
          "name": "enabled",
@@ -1806,8 +1801,8 @@
         },
         {
          "name": "pack",
-         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\"",
-         "doc": "Ambient sound pack used for cues without an explicit override in `sounds`. Default `'corporate'`."
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\"",
+         "doc": "Acoustic sound pack used for cues without an explicit override in `sounds`. Default `'precision'`."
         }
        ]
       }
@@ -1825,7 +1820,7 @@
       },
       {
        "name": "useInteractionSound",
-       "call": "({ enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError, }?: InteractionSoundOptions) => void",
+       "call": "({ enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, onPlaybackError, }?: InteractionSoundOptions) => void",
        "doc": "Subscribes to the active `InteractionBridge` and plays subtle Web Audio feedback for user interactions. Opt-in (`enabled` defaults to `false`), respects `prefers-reduced-motion` and tab visibility, and rate-limits rapid bursts."
       }
      ],
@@ -1850,14 +1845,9 @@
          "doc": "Custom AudioContext factory (for tests or shared audio routing). Absent: lazy browser AudioContext singleton. The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call."
         },
         {
-         "name": "samples",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Replaces the procedural bank with the app's recorded sounds."
-        },
-        {
          "name": "onPlaybackError",
          "type": "(() => void)",
-         "doc": "Reports a sample that could not be loaded or played after playback was requested."
+         "doc": "Reports an audio context or synthesis failure after playback was requested."
         }
        ]
       }
@@ -1869,7 +1859,6 @@
       "InteractionSoundMap",
       "InteractionSoundOptions",
       "InteractionSoundProps",
-      "InteractionSoundSamples",
       "SOUND_COOLDOWN_MS"
      ]
     },
@@ -2347,7 +2336,7 @@
       {
        "name": "movementPlays",
        "call": "(name: MovementName, settings?: MotionSettings) => boolean",
-       "doc": "Whether a movement plays under these settings: it is not turned off, a keyboard one was turned on, and the preset keeps it."
+       "doc": "Whether a movement plays under these settings: it is not turned off, a keyboard or rich-only one was allowed, and the preset keeps it."
       },
       {
        "name": "movementsOf",
@@ -2433,17 +2422,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"t…",
+         "type": "Readonly<Partial<Record<\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
          "required": true
         },
         {
@@ -2483,6 +2472,11 @@
         {
          "name": "essential",
          "type": "true"
+        },
+        {
+         "name": "richOnly",
+         "type": "true",
+         "doc": "Plays by default only in the `premium` (Rich) preset; off in `calm` and `quiet` unless turned on explicitly."
         },
         {
          "name": "tells",
@@ -2835,7 +2829,7 @@
         },
         {
          "name": "PRESS_SCALE",
-         "type": "{ readonly hover: 1; readonly tap: 0.975; }",
+         "type": "{ readonly hover: 1; readonly tap: 0.96; }",
          "required": true,
          "doc": "A button goes down a little while pressed and comes back: 0.96 is about a pixel on each side of a 40px control, enough to be seen and too little to look like a bounce. Under the pointer it stays still by default (1), as desktop buttons do, in rows where many sit side by side. An app may ask for a hover scale."
         }
@@ -4286,7 +4280,7 @@
         },
         {
          "name": "soundPack",
-         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\" | null",
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\" | null",
          "required": true,
          "doc": "The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds."
         },
@@ -4392,7 +4386,7 @@
         },
         {
          "name": "soundPack",
-         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\" | null"
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\" | null"
         },
         {
          "name": "motion",
@@ -4882,7 +4876,7 @@
         },
         {
          "name": "terminal",
-         "type": "{ readonly label: string; readonly overview: string; readonly overviewAt: (line: number, total: number) => string; }",
+         "type": "{ readonly label: string; readonly overview: string; readonly overviewAt: (line: number, total: number) => string; readonly leave: string; }",
          "required": true
         },
         {
@@ -5021,7 +5015,7 @@
         },
         {
          "name": "toolbar",
-         "type": "{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; readonly more: string; }",
+         "type": "{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; readonly more: string; readonly moreViews: string; }",
          "required": true
         },
         {
@@ -5106,7 +5100,7 @@
         },
         {
          "name": "motionChoice",
-         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>; readonly …",
+         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Readonly<Reco…",
          "required": true,
          "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
         }
@@ -5268,7 +5262,7 @@
         },
         {
          "name": "terminal",
-         "type": "Partial<{ readonly label: string; readonly overview: string; readonly overviewAt: (line: number, total: number) => string; }>"
+         "type": "Partial<{ readonly label: string; readonly overview: string; readonly overviewAt: (line: number, total: number) => string; readonly leave: string; }>"
         },
         {
          "name": "code",
@@ -5382,7 +5376,7 @@
         },
         {
          "name": "toolbar",
-         "type": "Partial<{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; readonly more: string; }>"
+         "type": "Partial<{ readonly previous: string; readonly next: string; readonly count: (position: number, total: number) => string; readonly more: string; readonly moreViews: string; }>"
         },
         {
          "name": "nav",
@@ -5452,7 +5446,7 @@
         },
         {
          "name": "motionChoice",
-         "type": "Partial<{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>; r…",
+         "type": "Partial<{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Reado…",
          "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
         }
        ]
@@ -5761,6 +5755,16 @@
          "doc": "Override the default press scale (0.96 with at most 2px of travel per edge)."
         },
         {
+         "name": "magnetic",
+         "type": "number | boolean",
+         "doc": "Gentle desktop pointer attraction (`magnetic` movement, active in Rich motion, off on touch, Calm/Minimal and reduced motion): `true` pulls up to 10 px toward the pointer, or pass a custom max distance (2–16 px)."
+        },
+        {
+         "name": "expandLabel",
+         "type": "React.ReactNode",
+         "doc": "Label revealed smoothly beside the button's icon on hover or keyboard focus (`button-expand` movement). Keeps the button compact at rest on desktop fine pointers and always visible on touch screens."
+        },
+        {
          "name": "loading",
          "type": "boolean",
          "doc": "Waiting for the result of its action: the button keeps its size, is `aria-busy=\"true\"` and `aria-disabled=\"true\"`, keeps focus and ignores clicks. No spinner and no looping animation."
@@ -5897,6 +5901,36 @@
          "name": "onClick",
          "type": "React.MouseEventHandler<HTMLElement>",
          "doc": "The whole card is pressed. It needs a `title`, which is the button; with `href`, the link's own click."
+        },
+        {
+         "name": "expandable",
+         "type": "React.ReactNode",
+         "doc": "Secondary content (such as a project's task list) revealed in place from the card's position when expanded. Turns the card head into an accessible expand/collapse button with a turning chevron while keeping controls inside the expanded region directly interactive."
+        },
+        {
+         "name": "expanded",
+         "type": "boolean",
+         "doc": "Controlled expanded state for an `expandable` card."
+        },
+        {
+         "name": "defaultExpanded",
+         "type": "boolean",
+         "doc": "Initial expanded state when uncontrolled. Default `false`."
+        },
+        {
+         "name": "onExpandedChange",
+         "type": "((expanded: boolean) => void)",
+         "doc": "Called when the user toggles an `expandable` card."
+        },
+        {
+         "name": "spotlight",
+         "type": "boolean",
+         "doc": "Soft neutral `ink`-token light that follows a desktop pointer across the card surface when motion is enabled in the `Rich` preset. Automatically off on touch, in `Calm`/`Minimal`, under `prefers-reduced-motion` and `forced-colors`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override for `expandable` and `spotlight`. Absent: as `MotionProvider` says."
         },
         {
          "name": "tint",
@@ -6112,9 +6146,24 @@
          "doc": "Keep the room of a number when there is nothing to show, so a column of counts stays aligned."
         },
         {
+         "name": "showZero",
+         "type": "boolean",
+         "doc": "Display `0` instead of hiding it (for metrics, currency totals and KPI figures). Default `false`."
+        },
+        {
          "name": "rolling",
          "type": "boolean",
          "doc": "A number set by events rolls up on an increase and down on a decrease, with motion on (`animated` or `MotionProvider`) and not reduced. Formatted text and counts that become visible roll up. The new value is shown at once. Never on first appearance. Defaults to `true` when motion is allowed; pass `false` to opt out."
+        },
+        {
+         "name": "interpolate",
+         "type": "boolean",
+         "doc": "Smoothly count through intermediate numeric values (`count-up`) when a numeric `value` changes, keeping fixed-width tabular figures (`tabular-nums`) so digits never jitter. Never animates on first appearance or under reduced motion."
+        },
+        {
+         "name": "format",
+         "type": "((value: number) => string)",
+         "doc": "Optional formatter for numeric `value` (such as currency or locale grouping), also applied on each frame of `interpolate`."
         },
         {
          "name": "cue",
@@ -6479,6 +6528,10 @@
          "type": "number"
         },
         {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
          "name": "tint",
          "type": "ComponentTint"
         }
@@ -6557,7 +6610,7 @@
         {
          "name": "ref",
          "type": "React.Ref<HTMLHeadingElement>",
-         "doc": "The element, for a page that puts the focus on its title when it opens (give it `tabIndex={-1}`)."
+         "doc": "The element, for a page that puts the focus on its title when it opens (give it `tabIndex={-1}`: it then takes the focus without a ring, `FOCUS_TARGET`)."
         }
        ],
        "passesOn": true
@@ -6702,7 +6755,12 @@
         {
          "name": "grow",
          "type": "boolean",
-         "doc": "It takes the room the other parts leave: the width in a `Cluster`, the height in a `Column fill`. `Spacer` leaves that room empty; this fills it with a part. With two in one row they share it evenly."
+         "doc": "It takes the room the other parts leave: the width in a `Cluster`, the height in a `Column fill`. `Spacer` leaves that room empty; this fills it with a part. With two in one row they share it evenly. In a `Cluster` that wraps it keeps at least `min` beside the others, and goes to a line of its own when the row has less left."
+        },
+        {
+         "name": "min",
+         "type": "\"md\" | \"sm\" | \"lg\"",
+         "doc": "With `grow`, in a `Cluster` that wraps: the width it asks for before the row breaks, `sm` 12rem (the default), `md` 17rem, `lg` 24rem (the narrowest columns of a `Grid`). A row that keeps to one line, a pile and a grid ignore it."
         },
         {
          "name": "span",
@@ -7168,6 +7226,39 @@
      ],
      "also": [
       "LogoProps"
+     ]
+    },
+    {
+     "file": "src/primitives/morph-icon.tsx",
+     "about": "A geometric toggle icon that morphs smoothly between its resting and active states (`menu` three horizontal bars to\nan X with the outer bars rotating ±45°, or `plus` rotating 45° into an X). Uses Sigrid's shared icon stroke width\n(`--icon-stroke`) and follows the active icon pack's cap style; motion runs through the registry (`icon-morph`) only\nafter the first paint and respects reduced motion.",
+     "components": [
+      {
+       "name": "MorphIcon",
+       "doc": "Geometric toggle icon (`menu` to X or `plus` to X) driven by Sigrid's `icon-morph` motion token.",
+       "props": [
+        {
+         "name": "name",
+         "type": "\"menu\" | \"plus\"",
+         "doc": "Which toggle icon to draw: `menu` (three bars morphing into an X, default) or `plus` (rotating 45° into an X)."
+        },
+        {
+         "name": "active",
+         "type": "boolean",
+         "required": true,
+         "doc": "Active/open state: `true` draws the X, `false` draws the resting icon."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Override motion for this icon. Absent: as `MotionProvider` says."
+        }
+       ],
+       "passesOn": true
+      }
+     ],
+     "also": [
+      "MorphIconName",
+      "MorphIconProps"
      ]
     },
     {
@@ -7868,7 +7959,7 @@
       },
       {
        "name": "SheetBody",
-       "doc": "The part of a side sheet that scrolls, between a `SheetHeader` and a `SheetFooter` that stay still: an item's details, a form longer than the window. It takes the room they leave. Where the content goes on above or below what is seen, a hairline marks that edge, as the centred `Dialog` does under its title and over its buttons: the content is seen to pass under the head and the foot, and is never cut off in the open. The hairlines are as wide as the content, so they line up with the rows' own. It scrolls up and down only, and it keeps 16px of room on each side, past the content, inside the sheet's own padding (put it in a sheet padded at least that much, as `Dialog`'s drawer is): what stands on a row's line there (a button with `edge`, its press fill, its focus ring drawn outside it, 2px at an offset of 2px, its 44px touch area) is drawn whole and is not a sideways scroll. Above and below it keeps the room of that ring. Its `ref` and its props are the scrolling element's: to bring a section into view, scroll it, not the sheet.",
+       "doc": "The part of a side sheet that scrolls, between a `SheetHeader` and a `SheetFooter` that stay still: an item's details, a form longer than the window. It takes the room they leave. Where the content goes on above or below what is seen, a hairline marks that edge, as the centred `Dialog` does under its title and over its buttons: the content is seen to pass under the head and the foot, and is never cut off in the open. The hairlines are as wide as the content, so they line up with the rows' own. It scrolls up and down only, and it keeps 16px of room on each side of the content, so that what stands on a row's line there (a button with `edge`, its press fill, its focus ring drawn outside it, 2px at an offset of 2px, its 44px touch area) is drawn whole and is not a sideways scroll. In a plain `SheetContent`, which has no padding of its own, that room is the content's margin: the content starts on the line of the `SheetHeader`'s title. In a sheet that is padded itself by at least that much and says so with `data-padded` (as `Dialog`'s drawer does), the room is taken inside the sheet's padding and the content keeps the sheet's own line. Above and below it keeps the room of that ring. Its `ref` and its props are the scrolling element's: to bring a section into view, scroll it, not the sheet.",
        "passesOn": true
       },
       {
@@ -8178,6 +8269,11 @@
          "name": "columnLines",
          "type": "boolean",
          "doc": "A hairline between the columns, as in a grid of figures a person compares across: every cell but the last of its row."
+        },
+        {
+         "name": "shade",
+         "type": "boolean | \"end\"",
+         "doc": "While the table scrolls sideways, its box fades out on each edge where it goes on (`data-shade-start`, `data-shade-end`), so a column cut by the edge reads as more to come. The fade follows the scroll and does not move by itself: it is there with motion off too. Default true; `\"end\"` for a table whose first column stays in place while the others scroll, which a fade at the start would cover; `false` for none."
         }
        ],
        "passesOn": true
@@ -8990,7 +9086,7 @@
          "name": "title",
          "type": "React.ReactNode",
          "required": true,
-         "doc": "The name of the page: its `h1`."
+         "doc": "The name of the page: its `h1`, or the level `headingLevel` gives."
         },
         {
          "name": "lead",
@@ -9011,6 +9107,11 @@
          "name": "titleRef",
          "type": "React.Ref<HTMLHeadingElement>",
          "doc": "The name's element, to move the focus to it when the page changes (it takes the focus without a Tab stop)."
+        },
+        {
+         "name": "headingLevel",
+         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "doc": "The level of the name in the page's outline. Default 1: the article is the page; 2 or lower where it sits under a heading of the page (a preview, a card, a pane). The size stays the reading scale's."
         }
        ]
       },
@@ -9637,6 +9738,11 @@
          "doc": "The button goes down a little while pressed (off by default, never with prefers-reduced-motion)."
         },
         {
+         "name": "magnetic",
+         "type": "number | boolean",
+         "doc": "Gentle desktop pointer attraction (`magnetic` movement, active in Rich motion, off on touch, Calm/Minimal and reduced motion): `true` pulls up to 10 px toward the pointer, or pass a custom max distance (2–16 px)."
+        },
+        {
          "name": "hold",
          "type": "number | boolean",
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
@@ -9663,6 +9769,11 @@
          "name": "tapScale",
          "type": "number",
          "doc": "Override the default press scale (0.96 with at most 2px of travel per edge)."
+        },
+        {
+         "name": "expandLabel",
+         "type": "React.ReactNode",
+         "doc": "Label revealed smoothly beside the button's icon on hover or keyboard focus (`button-expand` movement). Keeps the button compact at rest on desktop fine pointers and always visible on touch screens."
         },
         {
          "name": "loadingText",
@@ -9989,6 +10100,11 @@
          "doc": "The button goes down a little while pressed (off by default, never with prefers-reduced-motion)."
         },
         {
+         "name": "magnetic",
+         "type": "number | boolean",
+         "doc": "Gentle desktop pointer attraction (`magnetic` movement, active in Rich motion, off on touch, Calm/Minimal and reduced motion): `true` pulls up to 10 px toward the pointer, or pass a custom max distance (2–16 px)."
+        },
+        {
          "name": "hold",
          "type": "number | boolean",
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
@@ -10010,6 +10126,11 @@
          "name": "tapScale",
          "type": "number",
          "doc": "Override the default press scale (0.96 with at most 2px of travel per edge)."
+        },
+        {
+         "name": "expandLabel",
+         "type": "React.ReactNode",
+         "doc": "Label revealed smoothly beside the button's icon on hover or keyboard focus (`button-expand` movement). Keeps the button compact at rest on desktop fine pointers and always visible on touch screens."
         },
         {
          "name": "command",
@@ -12548,9 +12669,19 @@
          "doc": "Roll the value in from below when it updates from live events (`Count rolling`)."
         },
         {
+         "name": "interpolate",
+         "type": "boolean",
+         "doc": "Smoothly count through intermediate numeric values (`Count interpolate`) when `value` is a number."
+        },
+        {
+         "name": "format",
+         "type": "((value: number) => string)",
+         "doc": "Optional formatter for numeric `value` (such as currency or locale grouping), also applied while interpolating."
+        },
+        {
          "name": "animated",
          "type": "boolean",
-         "doc": "Motion for `rolling` only, over `MotionProvider`."
+         "doc": "Motion for `rolling` and `interpolate` only, over `MotionProvider`."
         },
         {
          "name": "sparkline",
@@ -13455,7 +13586,7 @@
     },
     {
      "file": "src/components/steps.tsx",
-     "about": "The steps of a task as a path (a signup, an import, a lesson, a pipeline): numbered dots joined by a line. It shows\nwhat is done, where the user is and what is left, and the next step by its name: people finish when they know what\nremains. Two facts are kept apart: what became of a step (`status`: done, running, to do, skipped, failed; without\nit, what comes before `current` is done) and which step is on the screen (`current`). The accent is progress (R2):\na step done is a check on the accent tint, a running one a clock on it, the step on the screen is the one solid dot\n(with its number, or the mark of its status: a done step looked at keeps its check), the steps to come and the\nskipped ones (a dash) are a quiet fill, and the line is the accent after each step done. Round, as a dot may be (R7).\nNothing moves: the toolkit has no loop to reuse (a progress that does not know how far it is stands still too), so a\nrunning step is told by its mark and its word («in progress», shown at the end of its row in a column).\nWith `onStepSelect` a step that is done, running, skipped or failed is a button that goes to it; one to come only when\nthe app gave it a `status` itself; a `disabled` one never, and it shows why (`reason`). In a column the whole row is\nthe target and takes the focus ring.\nFor screen readers it is an ordered list; the step on the screen has `aria-current=\"step\"`, and each step says what\nbecame of it (`words.steps`, in any language).\nA step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.\nA row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state (a failure\nas its 16px glyph, never a red dot alone), the step on the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row\nnever sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,\na thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).\nA step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from\nhere», so a long task is not started over for its one part that went wrong.\nWith motion on, what a step gains (its bar, its content, the button of a failure) arrives as a note does: it fades in\nand comes down 4px, once (theme.css).",
+     "about": "The steps of a task as a path (a signup, an import, a lesson, a pipeline): numbered dots joined by a line. It shows\nwhat is done, where the user is and what is left, and the next step by its name: people finish when they know what\nremains. Two facts are kept apart: what became of a step (`status`: done, running, to do, skipped, failed; without\nit, what comes before `current` is done) and which step is on the screen (`current`). The accent is progress (R2):\na step done is a check on the accent tint, a running one a clock on it, the step on the screen is the one solid dot\n(with its number, or the mark of its status: a done step looked at keeps its check), the steps to come and the\nskipped ones (a dash) are a quiet fill, and the line is the accent after each step done. Round, as a dot may be (R7).\nNothing moves: the toolkit has no loop to reuse (a progress that does not know how far it is stands still too), so a\nrunning step is told by its mark and its word («in progress», shown at the end of its row in a column).\nWith `onStepSelect` a step that is done, running, skipped or failed is a button that goes to it; one to come only when\nthe app gave it a `status` itself; a `disabled` one never, and it shows why (`reason`). In a column the whole row is\nthe target and takes the focus ring.\nFor screen readers it is an ordered list; the step on the screen has `aria-current=\"step\"`, and each step says what\nbecame of it (`words.steps`, in any language).\nA step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.\nA row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state (a step done\nfilled, a running one a ring, a skipped one a dash, so they differ by their shape and not by colour alone; a failure as its 16px glyph,\nnever a red dot alone), the step on the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row\nnever sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,\na thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).\nA step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from\nhere», so a long task is not started over for its one part that went wrong.\nWith motion on, what a step gains (its bar, its content, the button of a failure) arrives as a note does: it fades in\nand comes down 4px, once (theme.css).",
      "components": [
       {
        "name": "Steps",
@@ -14603,7 +14734,12 @@
          "name": "title",
          "type": "React.ReactNode",
          "required": true,
-         "doc": "The one sentence over the picture: what the app is for. The page's `h1`."
+         "doc": "The one sentence over the picture: what the app is for. The page's `h1`, or the level `headingLevel` gives."
+        },
+        {
+         "name": "headingLevel",
+         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "doc": "The level of the title in the page's outline. Default 1: the cover is the screen; 2 or lower where it sits under a heading of the page (a preview, a frame in a gallery)."
         },
         {
          "name": "description",
@@ -14795,7 +14931,12 @@
          "name": "onOpen",
          "type": "() => void",
          "required": true,
-         "doc": "Opens the drawer: the app sets the `open` it passes to its `Sidebar` or `Drawer`."
+         "doc": "Opens (or toggles, when `open` is provided) the drawer: the app sets the `open` it passes to its `Sidebar` or `Drawer`."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Current open state for a persistent toggle button: when given, the button morphs smoothly between the three-line menu icon and an X (`MorphIcon`) and sets `aria-expanded`. Omit for a one-way opener covered by the drawer."
         },
         {
          "name": "label",
@@ -14810,7 +14951,7 @@
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "The hint fades in (off by default, never with prefers-reduced-motion)."
+         "doc": "The hint fades in and the icon morphs (off by default, never with prefers-reduced-motion)."
         }
        ]
       }
@@ -15123,6 +15264,11 @@
          "name": "actions",
          "type": "React.ReactNode",
          "doc": "What the page shown offers, at the end of the head (a button or two, never the way back)."
+        },
+        {
+         "name": "headingLevel",
+         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "doc": "The level of the title's heading: 1 (the default) where the stack is the screen, 2 or deeper where it is drawn inside a page that already has its own first heading, so the page keeps one `h1`."
         },
         {
          "name": "className",
@@ -16441,8 +16587,8 @@
         },
         {
          "name": "countLabel",
-         "type": "string",
-         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
+         "type": "string | ((value: number | string) => string)",
+         "doc": "What `count` counts, read after the number by screen readers: a word that holds for every number (`\"unread\"`), or a function of the value that gives the right form for it (`(n) => (n === 1 ? \"item\" : \"items\")`), as `Count`'s `label`."
         },
         {
          "name": "description",
@@ -16560,8 +16706,8 @@
         },
         {
          "name": "countLabel",
-         "type": "string",
-         "doc": "Accessible unit announced after `count` (e.g. `\"items\"`, `\"unread\"`)."
+         "type": "string | ((value: number | string) => string)",
+         "doc": "What `count` counts, read after the number by screen readers: a word that holds for every number (`\"unread\"`), or a function of the value that gives the right form for it (`(n) => (n === 1 ? \"item\" : \"items\")`), as `Count`'s `label`."
         },
         {
          "name": "description",
@@ -16717,7 +16863,7 @@
     },
     {
      "file": "src/layout/toolbar.tsx",
-     "about": "The toolbar: one row of actions that is a single Tab stop. Native WAI-ARIA roving tabindex carries the behaviour\n(the arrows move among the items, Home and End reach the ends, a disabled item stays reachable); the form is the toolkit's\n`Button` recipe at the dense height, so an item is the same control as everywhere else.\n- `ToolbarButton` is an action. With no children it is an icon alone: its `label` is its accessible name and the\n  hint under the pointer (with the `shortcut` after it, as plain text: R5). With children it is an icon and a word.\n  `pressed` makes it a switch (a filter that is on, a panel that is open): the selection tint, never the accent fill.\n  One item of a toolbar may be `variant=\"default\"`, the one solid action of the screen (R3); the rest stay quiet.\n- `ToolbarSearch` is a search box that takes no room until it is asked for: a magnifier that opens into the\n  toolkit's `SearchField` on a press (or when the app opens it from its own key), and closes again with Esc, or when\n  it is left empty. While it holds text it stays open, so what filters the page is always in sight.\n- `ToolbarBrand` is the app at the start of the bar, as in Imago's apps: a small square in the accent holding the\n  initial of the product's name, and the name beside it, or the name alone (`mark={false}`). With `page` the place\n  follows the name after a chevron («Daodan › Settings»). No drawn logo: the hue and the name tell the apps apart.\n- `ToolbarTabs` are the views of the app as words in the bar, after the brand, as in Xiox («Cleanup · Registry ·\n  Developers · Settings»): the view the user is in has the stronger text and a short bar in the accent under it. The\n  same tabs can sit in a toolbar of their own directly under the title bar (`AppShell`'s `tabs`), in a bar at the\n  foot of the window (`bottomBar`, with `edge=\"top\"` and, on a narrow window, `layout=\"stacked\"`: the icon over the\n  word), or small in the status bar (`size=\"sm\"` in the `footer`).\n- A button with a word shows its `shortcut` after the word, as plain text («Commands Ctrl K»): the way into the\n  command palette.\n- `ToolbarPager` is where the open item stands among the others («2 of 6») with the buttons to the one before and\n  the one after: a reader of messages, of results, of documents. At the ends the button that leads nowhere is\n  disabled (still in the arrows' path).\n- `ToolbarSeparator`, `ToolbarGroup`, `ToolbarTitle` and `ToolbarSpacer` lay the row out. Inside a `TitleBar` the\n  root, the title and the spacers also carry the bar's drag attributes, so the empty parts of the bar move the window.\nShort of room the bar gives way in fixed steps, measured on the toolbar itself and not on the screen (a container\nquery, as Imago's frame does: a window half-snapped is narrow on a wide screen). Under 448px a button with an icon\nand a word keeps the icon alone, and the search shown as a field is its magnifier; under 256px the title goes.\nWider than that, the bar also measures its tools: when they do not fit in its width (long words, a language with\nlonger ones, many tools) the words give way the same way, and come back when the bar is again as wide as they\nneed; so do the app's name in a `ToolbarBrand` and the words of the views in `ToolbarTabs` that have an icon (a strip\nof views counts as wide as its views, not as the box it scrolls in). With `wrap`, a bar whose icons alone still do\nnot fit goes on to a second row instead of being cut; without it, the buttons that still do not fit fold, from the\nend and the one solid action last, into a menu at the end of the bar («More actions»), and come back when there is\nroom; so do the views of `ToolbarTabs` other than the current one, which are never cut at the bar's edge. What the\nuser needs to act (the buttons) and the places of the app never go out of reach. In a `TitleBar` with the window's buttons the\nbar is clipped at its end, so nothing of it ever lies over those buttons.\nThe tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that\na view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that\nopens, the place in the brand) sits next to a `ToolbarSpacer`, so it takes the spacer's room and not a tool's place.\nTwo sizes, chosen with a parameter: `md`, and `sm` for the dense bars of a classic desktop program (28px items, a\n20px mark). A toolbar in a compact `TitleBar` is `sm` by itself. Text buttons that open a `DropdownMenu` («File»,\n«Edit», «View») make the menu bar of such a program out of the same parts.\nIcons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.",
+     "about": "The toolbar: one row of actions that is a single Tab stop. Native WAI-ARIA roving tabindex carries the behaviour\n(the arrows move among the items, Home and End reach the ends, a disabled item stays reachable); the form is the toolkit's\n`Button` recipe at the dense height, so an item is the same control as everywhere else.\n- `ToolbarButton` is an action. With no children it is an icon alone: its `label` is its accessible name and the\n  hint under the pointer (with the `shortcut` after it, as plain text: R5). With children it is an icon and a word.\n  `pressed` makes it a switch (a filter that is on, a panel that is open): the selection tint, never the accent fill.\n  One item of a toolbar may be `variant=\"default\"`, the one solid action of the screen (R3); the rest stay quiet.\n- `ToolbarSearch` is a search box that takes no room until it is asked for: a magnifier that opens into the\n  toolkit's `SearchField` on a press (or when the app opens it from its own key), and closes again with Esc, or when\n  it is left empty. While it holds text it stays open, so what filters the page is always in sight.\n- `ToolbarBrand` is the app at the start of the bar, as in Imago's apps: a small square in the accent holding the\n  initial of the product's name, and the name beside it, or the name alone (`mark={false}`). With `page` the place\n  follows the name after a chevron («Daodan › Settings»). No drawn logo: the hue and the name tell the apps apart.\n- `ToolbarTabs` are the views of the app as words in the bar, after the brand, as in Xiox («Cleanup · Registry ·\n  Developers · Settings»): the view the user is in has the stronger text and a short bar in the accent under it. The\n  same tabs can sit in a toolbar of their own directly under the title bar (`AppShell`'s `tabs`), in a bar at the\n  foot of the window (`bottomBar`, with `edge=\"top\"` and, on a narrow window, `layout=\"stacked\"`: the icon over the\n  word), or small in the status bar (`size=\"sm\"` in the `footer`).\n- A button with a word shows its `shortcut` after the word, as plain text («Commands Ctrl K»): the way into the\n  command palette.\n- `ToolbarPager` is where the open item stands among the others («2 of 6») with the buttons to the one before and\n  the one after: a reader of messages, of results, of documents. At the ends the button that leads nowhere is\n  disabled (still in the arrows' path).\n- `ToolbarSeparator`, `ToolbarGroup`, `ToolbarTitle` and `ToolbarSpacer` lay the row out. Inside a `TitleBar` the\n  root, the title and the spacers also carry the bar's drag attributes, so the empty parts of the bar move the window.\nShort of room the bar gives way in fixed steps, measured on the toolbar itself and not on the screen (a container\nquery, as Imago's frame does: a window half-snapped is narrow on a wide screen). Under 448px a button with an icon\nand a word keeps the icon alone, and the search shown as a field is its magnifier; under 256px the title goes.\nWider than that, the bar also measures its tools: when they do not fit in its width (long words, a language with\nlonger ones, many tools) the words give way the same way, and come back when the bar is again as wide as they\nneed; so do the app's name in a `ToolbarBrand` and the words of the views in `ToolbarTabs` that have an icon (a strip\nof views counts as wide as its views, not as the box it scrolls in). With `wrap`, a bar whose icons alone still do\nnot fit goes on to a second row instead of being cut; without it, the buttons that still do not fit fold, from the\nend and the one solid action last, into a menu at the end of the bar («More actions»), and come back when there is\nroom; so do the views of `ToolbarTabs`, which are never cut at the bar's edge. Which views fold does not depend on\nwhich is current, so choosing one from the menu moves none of the others: the chosen view stays in the menu, marked\nthere, and the menu's button carries the mark of the current view. A menu that holds views alone is «More views».\nWhat the user needs to act (the buttons) and the places of the app never go out of reach. In a `TitleBar` with the window's buttons the\nbar is clipped at its end, so nothing of it ever lies over those buttons.\nThe tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that\na view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that\nopens, the place in the brand) sits next to a `ToolbarSpacer`, so it takes the spacer's room and not a tool's place.\nTwo sizes, chosen with a parameter: `md`, and `sm` for the dense bars of a classic desktop program (28px items, a\n20px mark). A toolbar in a compact `TitleBar` is `sm` by itself. Text buttons that open a `DropdownMenu` («File»,\n«Edit», «View») make the menu bar of such a program out of the same parts.\nIcons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.",
      "components": [
       {
        "name": "Toolbar",
@@ -17992,6 +18138,11 @@
          "doc": "A line under the title: what signing up gives."
         },
         {
+         "name": "headingLevel",
+         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "doc": "The level of the title, and of the line that says the link was sent, in the page's outline. Default 1: the form is the page; 2 or lower where it sits under a heading of the page (in a dialog, a card, a step of a path)."
+        },
+        {
          "name": "placeholders",
          "type": "{ name?: string | undefined; email?: string | undefined; password?: string | undefined; }",
          "doc": "Optional input placeholders for name, email and password fields."
@@ -18131,6 +18282,11 @@
         {
          "name": "onColumnChange",
          "type": "((columnId: string) => void)"
+        },
+        {
+         "name": "headingLevel",
+         "type": "5 | 3 | 2 | 6 | 4",
+         "doc": "The level of each column's name in the page's outline. Default 3: the board sits under the page's title and a section heading; 2 where the board is the page's one section."
         },
         {
          "name": "animated",
@@ -18789,7 +18945,7 @@
     },
     {
      "file": "src/assemblies/command-palette-model.ts",
-     "about": "Pure command palette matching, flattening, grouping and section-building helpers (zero React).\nFuzzy subsequence scoring with word-start and camelCase priority adapted from Kokonut UI's Action Search Bar\n(NV-05, MIT) and extended with multi-word cross-field matching across labels, ancestor paths and keywords.",
+     "about": "Pure command palette matching, flattening, grouping and section-building helpers (zero React).\nFuzzy subsequence scoring with word-start and camelCase priority adapted from Kokonut UI's Action Search Bar\n(NV-05, MIT) and extended with multi-word cross-field matching across labels, ancestor paths and keywords.\nA query matches a text as one contiguous run (an exact name first, then a prefix, then a word start, then anywhere),\nor as runs that each begin at a word start: initials («gc» for GraphCanvas, «nd» for New document, «setrow» for\nSettingRow). Only the first word it enters may be shortened, letters skipped inside it («btn» for Button, «cmdpal» for\nCommandPalette). Never letters picked out of the middle of words, which in a long list of commands match almost\neverything.",
      "functions": [
       {
        "name": "filterCommands",
@@ -18799,7 +18955,7 @@
       {
        "name": "fuzzyMatch",
        "call": "(text: string, query: string) => FuzzyMatch | null",
-       "doc": "Fuzzy match against `text`. Returns the matched character indices and a score favouring contiguous runs, word starts (including camelCase boundaries) and early matches; `null` when `query` does not match."
+       "doc": "Fuzzy match against `text`. Returns the matched character indices and a score favouring an exact text, a prefix, contiguous runs, word starts (including camelCase boundaries) and early matches; `null` when `query` does not match, as one run or as runs that each begin at a word start."
       }
      ],
      "types": [
@@ -20062,7 +20218,7 @@
       },
       {
        "name": "MotionChoice",
-       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
+       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. While the system asks for reduced motion the choices keep what the person set and a line under the switch says that nothing moves. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
        "props": [
         {
          "name": "value",
@@ -20076,12 +20232,12 @@
         },
         {
          "name": "text",
-         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>; readonly …",
+         "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Readonly<Reco…",
          "doc": "The words of this choice, for this one place. Absent: the toolkit's words (`WordsProvider`, `motionChoice`)."
         },
         {
          "name": "movements",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"chip\" | \"popup\" | \"tooltip\" | \"ava…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
         }
        ]
@@ -20128,13 +20284,8 @@
         },
         {
          "name": "previewSound",
-         "type": "\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\" | \"hud-switch\" …",
+         "type": "\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"telemetry-lock\" | \"teleme…",
          "doc": "Sound to preview on enable. Defaults to `toggle`; null keeps the switch silent."
-        },
-        {
-         "name": "samples",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Recordings to use for the preview."
         },
         {
          "name": "respectReducedMotion",
@@ -20318,6 +20469,11 @@
          "type": "ChoiceWords",
          "required": true,
          "doc": "The switch that turns the interface's movement on and off: its name and what it does."
+        },
+        {
+         "name": "reducedMotion",
+         "type": "string",
+         "doc": "Said under that switch while it is on and the system asks for reduced motion, which wins: nothing moves."
         },
         {
          "name": "presets",
@@ -20822,7 +20978,7 @@
       },
       {
        "name": "ScheduleTimeBlock",
-       "doc": "Positioned timed event card inside a Week or Day hourly grid column.",
+       "doc": "Positioned timed event card inside a Week or Day hourly grid column. Narrower than 8rem it shows its title alone at its top, the time and the detail kept for screen readers.",
        "props": [
         {
          "name": "title",
@@ -20875,6 +21031,11 @@
          "name": "lines",
          "type": "3 | 1 | 2",
          "doc": "Line budget matching the block's height (`1` single compact line, `2` title over inline time and detail for 45–60 min slots, `3` stacked title, time and detail for 75+ min slots). Absent: `1` when `compact`, else `3`."
+        },
+        {
+         "name": "titleLines",
+         "type": "1 | 2",
+         "doc": "Lines the title may take where the block is narrower than 8rem and shows it alone (`lines` 2 or 3): `2` for a block tall enough for two and that no later block lies over. Default `1`, cut with an ellipsis."
         },
         {
          "name": "onClick",
@@ -21664,7 +21825,7 @@
     },
     {
      "file": "src/assemblies/schedule.tsx",
-     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.\n- With `onNavigate` the Today button and the two arrows tell the app which way to go and leave the date to it: for\n  an app whose periods and events come from a server, page by page, and which answers with the date it loaded.\n- With `unscheduled` a tray under the view, in every view, holds the events that have no date yet. They are dragged\n  onto a date or an hourly slot (`onEventMove`), and with `onEventUnschedule` a dated event dropped on the tray\n  loses its date.\n- With `onEventDoneChange` the events have a checkbox that marks them done, beside their button and never inside\n  it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly\n  blocks of Week and Day have none.\n- Timeline bars show the event's `meta` after its title, as Month's lists and Agenda do, and say it in their name.",
+     "about": "A full-screen event calendar in the style of Google Calendar: month, week, day, agenda and timeline views with\nsingle-day timed events, all-day events and multi-day spanning bars. Composable event primitives (`ScheduleEventItem`,\n`ScheduleSpanBar`, `ScheduleTimeBlock`) are exported alongside `Schedule` so apps can customize cells or build\ncompanion lists while keeping Sigrid's calm neutral surfaces, 8px data-colour dots (R10), spot markers for today and\nthe current time (R2), and single-action toolbar hygiene (R3).\n- Month view packs multi-day and all-day events into continuous horizontal lanes across each week row, lists\n  single-day timed events underneath per column, and opens a `Popover` for overflowing days (`+N more`).\n- Week and Day views pair a sticky all-day / multi-day spanning band with a scrollable hourly grid that resolves\n  overlapping timed events into side-by-side columns, draws a spot-coloured current-time indicator on today, and\n  supports desktop drag-to-move (`onEventMove`) and pointer/keyboard bottom-edge resize (`onEventResize`).\n- Timeline view (offered when `rows` is given) lays the same events on one row for each value of an axis the app\n  chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or\n  `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).\n- Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's\n  event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline. The chosen day is said\n  once (by the strip, or by the title in Day view, which is short there), more than three views are a menu, the tray\n  of events without a date is folded under its name and count, and the hours or the day's list keep a least height:\n  where the frame is shorter than that, the whole calendar scrolls instead.\n- With `onNavigate` the Today button and the two arrows tell the app which way to go and leave the date to it: for\n  an app whose periods and events come from a server, page by page, and which answers with the date it loaded.\n- With `unscheduled` a tray under the view, in every view, holds the events that have no date yet. They are dragged\n  onto a date or an hourly slot (`onEventMove`), and with `onEventUnschedule` a dated event dropped on the tray\n  loses its date.\n- With `onEventDoneChange` the events have a checkbox that marks them done, beside their button and never inside\n  it: in Month, Agenda, Timeline, the compact day list, the all-day band of Week and Day, and the tray. The hourly\n  blocks of Week and Day have none.\n- Timeline bars show the event's `meta` after its title, as Month's lists and Agenda do, and say it in their name.",
      "components": [
       {
        "name": "Schedule",
@@ -21780,7 +21941,7 @@
         {
          "name": "unscheduled",
          "type": "readonly T[]",
-         "doc": "Events that have no date yet, shown in a tray under the view in every view, in the order given; their `start` and `end` are not read (the type still asks for a `start`: `''` will do). Each is drawn as an event row and selected with `onEventSelect`. With `onEventMove`, on a wide screen without touch, one is dragged onto a date of Month or Timeline view or of the all-day band (`{ start: date, end: date, allDay: true }`, with `row` in Timeline), or onto an hourly slot of Week or Day (`start` at the slot, `end` 60 minutes later and at midnight at the latest, `allDay: false`). Given, even empty, the tray is drawn; absent, there is none."
+         "doc": "Events that have no date yet, shown in a tray under the view in every view, in the order given; their `start` and `end` are not read (the type still asks for a `start`: `''` will do). Each is drawn as an event row and selected with `onEventSelect`. With `onEventMove`, on a wide screen without touch, one is dragged onto a date of Month or Timeline view or of the all-day band (`{ start: date, end: date, allDay: true }`, with `row` in Timeline), or onto an hourly slot of Week or Day (`start` at the slot, `end` 60 minutes later and at midnight at the latest, `allDay: false`). Given, even empty, the tray is drawn; absent, there is none. On a narrow frame the tray is folded: its name and the number of its events are a button that opens it."
         },
         {
          "name": "unscheduledLabel",
@@ -21816,6 +21977,11 @@
          "name": "header",
          "type": "boolean",
          "doc": "`false`: no toolbar of its own (Today, the arrows, the title of the period, the views), and in Day view no head of the day's column. For a screen whose own head already says the date and moves it: a `PageHead` with a `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`."
+        },
+        {
+         "name": "headingLevel",
+         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "doc": "The level of the title of the period in its toolbar («March 2026»), in the page's outline. Default 2: the schedule sits under the page's title; 3 or lower where it is a section of a page, 1 where it is the page itself."
         },
         {
          "name": "weekStart",
@@ -21936,14 +22102,9 @@
          "doc": "The words of these settings, for this one place. Absent: the toolkit's words (`WordsProvider`, `soundSettings`)."
         },
         {
-         "name": "samples",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Recorded sound set, shared with the app's `InteractionSound`."
-        },
-        {
          "name": "pack",
-         "type": "\"focus\" | \"neotokyo\" | \"editorial\" | \"kinetic\" | \"desk\" | \"corporate\" | \"warm\"",
-         "doc": "Ambient sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'corporate'`."
+         "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\"",
+         "doc": "Acoustic sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'precision'`."
         },
         {
          "name": "respectReducedMotion",
@@ -22021,6 +22182,12 @@
          "doc": "The option that gives an event no sound."
         },
         {
+         "name": "packs",
+         "type": "Readonly<Record<\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\", string>>",
+         "required": true,
+         "doc": "The name of each acoustic sound pack (`INTERACTION_SOUND_PACK_IDS`)."
+        },
+        {
          "name": "events",
          "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
          "required": true,
@@ -22028,14 +22195,9 @@
         },
         {
          "name": "sounds",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"hud-lock\"…",
+         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\" | \"felt-rise\" | \"felt-click\" | \"felt-drop\" | \"felt-thud\" | \"felt-return\" | \"felt-tick\" | \"felt-ping\" | \"telemetry…",
          "required": true,
          "doc": "The name of each sound of the built-in library."
-        },
-        {
-         "name": "sampleSounds",
-         "type": "Readonly<Record<\"commit\" | \"toggle\" | \"delete\" | \"reject\" | \"undo\" | \"detent\" | \"cue\", string>>",
-         "doc": "Names for recordings. When absent, the event labels name the recordings."
         }
        ]
       }
@@ -22148,7 +22310,7 @@
     },
     {
      "file": "src/assemblies/swipe-pager.tsx",
-     "about": "Pages turned one at a time, up and down: the swipe itself is the way on (a feed of things looked at whole, one a\nscreen: a video, a card to read, a step of a walk-through). The pages are a real scrolling list that stops on each\npage, so the finger, the wheel, the keyboard and a screen reader all turn them the way the system does. Three ways\nto turn, all the same one: swipe; the arrows, Page Up and Down, Home and End with the pages in focus; and the two\nbuttons at the end side, which are always there and never move (R14), so nothing depends on a gesture.\nNot the sideways swipe between the steps of one flow: that is `useSwipePages`, behind a `PillBar`.\nThe app holds what the pages are and may hold which one is open (`index`); the pager keeps nothing else. A page is\nas tall as the pager, which is as tall as its place: give it one (`Page fit`, a `Column fill`).\nTurning with a button or a key glides only where motion is on; with it off the next page is simply there.",
+     "about": "Pages turned one at a time, up and down: the swipe itself is the way on (a feed of things looked at whole, one a\nscreen: a video, a card to read, a step of a walk-through). The pages are a real scrolling list that stops on each\npage, so the finger, the wheel, the keyboard and a screen reader all turn them the way the system does. Three ways\nto turn, all the same one: swipe; the arrows, Page Up and Down, Home and End with the pages in focus; and the two\nbuttons at the end side, which are always there and never move (R14), so nothing depends on a gesture. A page keeps\ntheir column free, so they never cover its words.\nNot the sideways swipe between the steps of one flow: that is `useSwipePages`, behind a `PillBar`.\nThe app holds what the pages are and may hold which one is open (`index`); the pager keeps nothing else. A page is\nas tall as the pager, which is as tall as its place: give it one (`Page fit`, a `Column fill`).\nTurning with a button or a key glides only where motion is on; with it off the next page is simply there.",
      "components": [
       {
        "name": "SwipePager",
@@ -22211,7 +22373,7 @@
     },
     {
      "file": "src/assemblies/ThemeGallery.tsx",
-     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 352px of its own width (a container query: it fits a narrow settings panel).",
+     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 352px of its own width (a container query: it fits a narrow settings panel). A name is always whole: in a\nnarrow tile it goes on to a second line, and the heads of a row grow together so their sketches stay level.",
      "components": [
       {
        "name": "ThemeGallery",
@@ -22764,7 +22926,7 @@
         {
          "name": "status",
          "type": "React.ReactNode",
-         "doc": "Status eyebrow beside the equalizer bars. Defaults to «Now playing» (localized); pass `null` to hide."
+         "doc": "Status eyebrow beside the equalizer bars. Defaults to «Now playing» while it plays and «Paused» while it rests (localized); pass `null` to hide."
         },
         {
          "name": "defaultTrack",
@@ -23337,7 +23499,7 @@
     },
     {
      "file": "src/assemblies/wizard.tsx",
-     "about": "A path of steps taken one at a time: a form too long for one screen, a setup, a signup. One question on the\nscreen, the path above it (`Steps`: where one is, what is done, what is left), and two persistent buttons at its foot\n(R14): «Back» at the start, off on the first step, and the one solid button at the end, «Continue»\nuntil the last step and then the app's own word («Create the account»).\nThe app holds where the person is (`current`) and what they answered; the wizard draws the step and asks to move.\nA step that is not answered yet keeps the person there: its button is off (`canContinue: false`), and the app says\nwhat is missing in the step itself. A step already done is a button of the path: going back never loses an answer,\nsince the answers are the app's. Enter in a field of the step goes on, as in any form.\nWhen the step changes, its title takes the focus. With motion on, the step enters from its side of the path\nand the body eases to its new height. When the host bounds the wizard, the body scrolls above fixed actions.",
+     "about": "A path of steps taken one at a time: a form too long for one screen, a setup, a signup. One question on the\nscreen, the path above it (`Steps`: where one is, what is done, what is left), and two persistent buttons at its foot\n(R14): «Back» at the start, its place kept but unseen on the first step, where there is nowhere to go back to, and\nthe one solid button at the end, «Continue» until the last step and then the app's own word («Create the account»).\nThe app holds where the person is (`current`) and what they answered; the wizard draws the step and asks to move.\nA step that is not answered yet keeps the person there: its button is off (`canContinue: false`), and the app says\nwhat is missing in the step itself, or in a quiet line beside the button (`blockedReason`). A step already done is a button of the path: going back never loses an answer,\nsince the answers are the app's. Enter in a field of the step goes on, as in any form.\nWhen the step changes, its title takes the focus. With motion on, the step enters from its side of the path\nand the body eases to its new height. When the host bounds the wizard, the body scrolls above fixed actions.",
      "components": [
       {
        "name": "Wizard",
@@ -23433,7 +23595,7 @@
         {
          "name": "blockedReason",
          "type": "string",
-         "doc": "Why the step cannot continue yet: shown quietly beside the disabled button when `canContinue` is `false`."
+         "doc": "Why the step cannot continue yet («Write a name to go on»), when `canContinue` is `false`: a quiet line beside the button that goes on, which stays reachable and says it as its description."
         }
        ]
       }
@@ -23532,7 +23694,7 @@
     },
     {
      "file": "src/assemblies/DataTable.tsx",
-     "about": "A table of data, ready to use: columns that sort when their heading is pressed, one row that can be chosen, and,\nfor thousands of rows, only the ones in sight in the page. The behaviour is TanStack's (`@tanstack/react-table` for\nthe columns and the sorting, `@tanstack/react-virtual` for the rows in sight: npm dependencies, pinned, see\nTHIRD_PARTY.md); the form is the toolkit's `Table` parts. It lives in its own entry of the package (`./table`), so\nan app without a table does not load either library.\n- A column says its heading, what a cell shows, and the value it sorts by. Without that value the heading is a\n  word and not a button. A press sorts up, a second down, a third puts the rows back as they were given. The\n  heading says how it is sorted with `aria-sort`, and with an arrow for the eye.\n- With `onRowPress` a row is pressed with the pointer or with Enter and Space; the arrows, Home and End move among\n  the rows, which are one Tab stop, as in a list: the row that had the focus last, or the chosen one, or the first\n  in sight (the check and the caret of a row are not Tab stops of their own, and give the focus back to the row\n  when pressed). A press on a control inside a cell (a button, a link, a field) is that control's and not the row's.\n  The chosen row (`current`) has the selection tint (R1).\n- With `virtual` the box needs a height (`className=\"h-96\"`): the rows outside it are not in the page, two spacer\n  rows keep the scrollbar honest, and each row is measured as it is drawn, so any density and a finger's 44px hold.\n  Home and End go to the first and the last row of the data. A row scrolled far out of sight is no longer in the\n  page, except the one that has the focus, which stays while the focus is in the table (so the keys do not fall to\n  the page after a turn of the wheel); once the focus leaves, Tab comes back to a row in sight. The box keeps clear of\n  the headings that stay in sight (and of a group's) when it scrolls to a row, whether the browser or the library does.\n- `columns` is best made once (outside the component, or with `useMemo`): a new array at every paint sorts the\n  rows again at every paint.\n- A tree and a choice (the list of things to clean up, a folder with what is in it): `rowLevel` gives a row its level\n  (1 is the first) and indents its first cell by it, `rowOpen` says of a row that holds others whether it is open\n  (`undefined`: it holds none) and puts a caret before its first cell, `onRowOpenChange` hears the caret and the keys\n  (Right opens a closed row and, on an open one, goes to its first row; Left closes an open row and, on any other, goes\n  to the row that holds it; they swap in a language written from the right); the app puts in `rows` only the rows in\n  sight, the children of an open row, in the order it wants them.\n  `isGroupRow` makes a row a group: one cell across every column, which stays in sight under the headings while its\n  rows scroll (`groupCell` is what it says: a name, a count, a size), foldable like any row that holds others; with\n  `virtual` the heading of the group in sight stays in the page even when its own row is far above. With any of them\n  the table is a `treegrid`: each row says its level, its place among its siblings (`aria-posinset`, `aria-setsize`),\n  whether it is open and, with `selection`, whether it is chosen (a row of which only some are chosen says nothing\n  of it, and its check says «mixed»).\n- A tree is ordered by the app, not by the table: with levels, folds or groups (or with `manualSort`) a press on a\n  heading still says how the app is asked to sort (the button, `aria-sort`, `onSortChange`) but the rows are shown as\n  given, so a child never leaves its parent.\n- `selection` adds a column of checks, one for each row, and in the heading one for all: `isSelected` says `true`,\n  `false` or `'mixed'` (a group of which some rows are chosen, shown as a dash), `onSelectedChange` hears the check, and\n  `selectAll` and `onSelectAll` are the heading's (the check that chooses all goes there, never in the `header` of a\n  column, where it would sit inside the sort button). It is the app that holds what is chosen.\n- `onRowKeyDown` is asked first about a key on a row: an app key (Enter opens a folder) is taken there and\n  `preventDefault()` keeps the table from taking it too; for every key the app leaves, the table does what it did\n  (Enter presses the row, Space too, or ticks it when there is a `selection`; the arrows, Home, End, PageUp and PageDown\n  move; none of them with Alt, Ctrl or Meta held). `containerRef` is the box that scrolls, for an app that reads its\n  scrolling.\n- A row may have no check (`isSelected` gives `null`: a sub-heading that cannot be chosen) or a check that cannot be\n  pressed now (`isDisabled`, `selectAllDisabled`: a blocked row, a job that holds the list). `fill` makes the box as tall\n  as the place that holds it, so that the table is the content of a panel and its headings stay in sight.\n- The columns a person sets (`data-table-columns.tsx`). `resizable` puts a handle at the end of each heading: it is\n  dragged, moved with the arrows (16px, 64px with Shift; Home and End for the least and the most) and pressed twice\n  to fit the column to what it holds (a column that grows goes back to taking the rest). The first width set makes\n  the table one laid out by its columns: each keeps its px, a cell cuts what does not fit on one line, and a table\n  wider than its box scrolls sideways. `columnWidths` holds them when the app keeps them (to store them); an empty\n  record is the table laid out by its content again. `hiddenColumns` takes columns out of sight (the rows are still\n  sorted by one of them, if they were), and `DataTableColumnsMenu` is the menu of checks an app puts in its own bar.\n  `pinFirst` keeps the first column, and the checks before it, in sight while the table scrolls sideways.\nAn app that needs more of a table (filters, columns the person moves, cells that are edited) drives TanStack Table\nitself and draws it with `Table`, `TableRow` and `TableCell`: this component is the common case, not a wall around\nthe library.",
+     "about": "A table of data, ready to use: columns that sort when their heading is pressed, one row that can be chosen, and,\nfor thousands of rows, only the ones in sight in the page. The behaviour is TanStack's (`@tanstack/react-table` for\nthe columns and the sorting, `@tanstack/react-virtual` for the rows in sight: npm dependencies, pinned, see\nTHIRD_PARTY.md); the form is the toolkit's `Table` parts. It lives in its own entry of the package (`./table`), so\nan app without a table does not load either library.\n- A column says its heading, what a cell shows, and the value it sorts by. Without that value the heading is a\n  word and not a button. A press sorts up, a second down, a third puts the rows back as they were given. The\n  heading says how it is sorted with `aria-sort`, and with an arrow for the eye.\n- With `onRowPress` a row is pressed with the pointer or with Enter and Space; the arrows, Home and End move among\n  the rows, which are one Tab stop, as in a list: the row that had the focus last, or the chosen one, or the first\n  in sight (the check and the caret of a row are not Tab stops of their own, and give the focus back to the row\n  when pressed). A press on a control inside a cell (a button, a link, a field) is that control's and not the row's.\n  The chosen row (`current`) has the selection tint (R1).\n- With `virtual` the box needs a height (`className=\"h-96\"`): the rows outside it are not in the page, two spacer\n  rows keep the scrollbar honest, and each row is measured as it is drawn, so any density and a finger's 44px hold.\n  Home and End go to the first and the last row of the data. A row scrolled far out of sight is no longer in the\n  page, except the one that has the focus, which stays while the focus is in the table (so the keys do not fall to\n  the page after a turn of the wheel); once the focus leaves, Tab comes back to a row in sight. The box keeps clear of\n  the headings that stay in sight (and of a group's) when it scrolls to a row, whether the browser or the library does.\n- `columns` is best made once (outside the component, or with `useMemo`): a new array at every paint sorts the\n  rows again at every paint.\n- A tree and a choice (the list of things to clean up, a folder with what is in it): `rowLevel` gives a row its level\n  (1 is the first) and indents its first cell by it, `rowOpen` says of a row that holds others whether it is open\n  (`undefined`: it holds none) and puts a caret before its first cell, `onRowOpenChange` hears the caret and the keys\n  (Right opens a closed row and, on an open one, goes to its first row; Left closes an open row and, on any other, goes\n  to the row that holds it; they swap in a language written from the right); the app puts in `rows` only the rows in\n  sight, the children of an open row, in the order it wants them.\n  `isGroupRow` makes a row a group: one cell across every column, which stays in sight under the headings while its\n  rows scroll (`groupCell` is what it says: a name, a count, a size), foldable like any row that holds others; with\n  `virtual` the heading of the group in sight stays in the page even when its own row is far above. With any of them\n  the table is a `treegrid`: each row says its level, its place among its siblings (`aria-posinset`, `aria-setsize`),\n  whether it is open and, with `selection`, whether it is chosen (a row of which only some are chosen says nothing\n  of it, and its check says «mixed»).\n- A tree is ordered by the app, not by the table: with levels, folds or groups (or with `manualSort`) a press on a\n  heading still says how the app is asked to sort (the button, `aria-sort`, `onSortChange`) but the rows are shown as\n  given, so a child never leaves its parent.\n- `selection` adds a column of checks, one for each row, and in the heading one for all: `isSelected` says `true`,\n  `false` or `'mixed'` (a group of which some rows are chosen, shown as a dash), `onSelectedChange` hears the check, and\n  `selectAll` and `onSelectAll` are the heading's (the check that chooses all goes there, never in the `header` of a\n  column, where it would sit inside the sort button). It is the app that holds what is chosen.\n- `onRowKeyDown` is asked first about a key on a row: an app key (Enter opens a folder) is taken there and\n  `preventDefault()` keeps the table from taking it too; for every key the app leaves, the table does what it did\n  (Enter presses the row, Space too, or ticks it when there is a `selection`; the arrows, Home, End, PageUp and PageDown\n  move; none of them with Alt, Ctrl or Meta held). `containerRef` is the box that scrolls, for an app that reads its\n  scrolling.\n- A row may have no check (`isSelected` gives `null`: a sub-heading that cannot be chosen) or a check that cannot be\n  pressed now (`isDisabled`, `selectAllDisabled`: a blocked row, a job that holds the list). `fill` makes the box as tall\n  as the place that holds it, so that the table is the content of a panel and its headings stay in sight.\n- The columns a person sets (`data-table-columns.tsx`). `resizable` puts a handle at the end of each heading: it is\n  dragged, moved with the arrows (16px, 64px with Shift; Home and End for the least and the most) and pressed twice\n  to fit the column to what it holds (a column that grows goes back to taking the rest). The first width set makes\n  the table one laid out by its columns: each keeps its px, a cell cuts what does not fit on one line, and a table\n  wider than its box scrolls sideways. `columnWidths` holds them when the app keeps them (to store them); an empty\n  record is the table laid out by its content again. `hiddenColumns` takes columns out of sight (the rows are still\n  sorted by one of them, if they were), and `DataTableColumnsMenu` is the menu of checks an app puts in its own bar.\n  `pinFirst` keeps the first column, and the checks before it, in sight while the table scrolls sideways.\n- A table laid out by its content keeps its first column (the names) on one line, so every row is one row tall: a\n  box too narrow for it scrolls sideways, as a region the keyboard reaches, faded on the edge where it goes on. A\n  first column that grows (`grow`, its text cut there) or says its least width (`minWidth`) is left to wrap.\nAn app that needs more of a table (filters, columns the person moves, cells that are edited) drives TanStack Table\nitself and draws it with `Table`, `TableRow` and `TableCell`: this component is the common case, not a wall around\nthe library.",
      "components": [
       {
        "name": "DataTable",
@@ -23674,6 +23836,11 @@
          "name": "columnLines",
          "type": "boolean",
          "doc": "A hairline between the columns (`Table`'s `columnLines`)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Animate visible rows to their new positions when sorting changes (ignored with `virtual` and reduced motion). Absent: as `MotionProvider` says."
         },
         {
          "name": "empty",
@@ -24812,7 +24979,7 @@
    "files": [
     {
      "file": "src/assemblies/GraphCanvas.tsx",
-     "about": "A canvas for a graph of things and what joins them (tasks and what they wait for, the parts of a project, notes\nthat lead to other notes, the calls between the parts of a program): the user moves over it, looks at one thing and\nwhat is joined to it, opens and closes what hangs from a thing and, where the app lets them, draws: adds a thing,\njoins two, takes one away. The canvas, its pan and zoom, the lines and the joining by hand are React Flow's\n(`@xyflow/react`), the places of the things are dagre's (`@dagrejs/dagre`): npm dependencies, pinned, see\nTHIRD_PARTY.md. The form is the toolkit's. It has its own entry of the package (`./graph`) and its own stylesheet\n(`./graph.css`), so an app without a graph loads neither.\n- The graph is laid out by itself, in ranks: from the start to the end of the line (`direction=\"right\"`) or from\n  the head to the foot (`\"down\"`). The user does not place things by hand, so nothing can be lost off the canvas.\n- Or the app lays it out, with a layout engine of its own (ELK in a worker) or by hand: a thing with an `x` and a\n  `y` is drawn there, a line with `points` follows that route, and nothing is laid out here. All or nothing: the app's places are read only when every thing it passes has one;\n  when one has none (a thing just added with the plus) dagre places them all again, until the app places it. A\n  thing's `width` and `height` are its size in both cases (dagre lays out with them); without them it is 208px\n  wide and 44px tall, 56px with a second line.\n- After a new layout of the app's (a new `layoutKey`) the view is fitted to the whole graph again; a draw on the\n  same key (another choice, new flags, the same places) keeps the view where the user moved it, and so does a change\n  of the box's size.\n- A thing is a raised surface with a shadow and no border (R4): an icon or a dot of its colour (R10), a name, a\n  line under it, and on a thing outside what the graph is about (`external`) the word «external», 12px in the muted\n  ink, never a dashed border; the name keeps some room and the word gives way first (the word, not the icon of that\n  name, which leaves the app: `icons.tsx`). The chosen one has the selection\n  tint (R1), or each of the several the app marks when it draws one of its things in several places; what is joined\n  to them stays as it is and the rest is dimmed, so the eye finds the neighbourhood. Of the several, one is the\n  choice: the first in the order of the things, which holds the Tab stop and is the one screen readers hear chosen;\n  the others say in their description that they are chosen with it. The app shows the details of the chosen thing\n  where it likes (the `Inspector` of the frame).\n- Two ways to read the lines (`model`). In the tree mode, the default, a line says that a thing hangs from another:\n  - A thing with others hanging from it has an arrow: closed, it says how many it hides, and the graph is laid out\n    again without them. What can be reached another way stays in sight.\n  - The keyboard is the one of a tree, and the things are one Tab stop: Down and Up go through what is in sight,\n    Right opens or goes to the first thing that hangs, Left closes or goes back to what it hangs from, Home and End\n    reach the ends, Enter chooses. Screen readers hear a tree: the name of a thing, its level, whether it is open,\n    how many it hides.\n- In the graph mode (`model=\"graph\"`) a line is a relation (a call, an import, data that flows), not «hangs from»:\n  - Nothing closes: every thing is in sight and none has an arrow. Opening a thing is the app's (going into it,\n    showing what it holds), and only for the things it says it opens: a thing with an `openLabel` («Open Orders»)\n    has a → button of that name, and a double press on it or its → calls `onOpen` with its id. Without `onOpen`,\n    or on a thing without `openLabel`, there is no → and nothing opens. A thing that holds others the app keeps out\n    of sight (a group it has not opened) says how many (`hiddenCount`), at its end as a closed thing of the tree does,\n    and in its name.\n  - The things are one Tab stop, and the → of the one that has it is the next. Along the ranks the arrows follow the\n    lines: with `direction=\"right\"` Right goes to what the thing's first line leads to and Left back to what its\n    first line comes from, while Down and Up go through the things in the order the app gave them; downwards the\n    axes swap. Home and End reach the first and the last thing of that order, Enter chooses. From the → the arrows,\n    Home and End move as from its thing. Screen readers hear a group called a graph, of buttons named by their name\n    and second line, described by where their lines lead and come from, the chosen one `aria-current`.\n- In both modes + (or =, the same key without Shift), − and 0 zoom in, out and fit the whole graph, as the buttons\n  at the head of the canvas do, and with `editable` Delete takes the thing away.\n- Two kinds of line. A `child` line (the default) is the one each mode reads as above: in the tree mode these lines\n  alone make the tree, what opens and closes, what a closed thing hides, the ranks and the keys. A `link` line joins\n  two things without any of that (one waits for the other, one refers to the other, the two never go together) and\n  is drawn only while both ends are in sight. A line may have words on it, a dash (`dashed`, `dotted`), a tone of the\n  theme (`accent`, `warning`, `destructive`) and an arrowhead (a `link` has one unless it goes both ways): what a\n  kind of line means is said by its dash and its words, never by its colour alone. Screen readers hear a thing's\n  `link` lines in its description, with their words and the thing at the other end; the lines are not read twice.\n  The words may be drawn only while one of the two things is chosen or has the focus, or while the line is the\n  path's (`labelShown: 'chosen'`), and are heard always.\n  Words are drawn on their line only where they have room: over no thing and over no other words (`wordsOf`). The\n  others are listed under the view's buttons, each with a sample of its line and the two things it joins\n  (`LineWords`). No room is made for them: the places are the same with a thing chosen or not, so a choice never\n  makes the layout jump, and the app's own places and routes are kept as they are.\n  An edge with an `id` is a line of its own: two between the same two things are two lines, each with its words. An\n  edge without one is one line with its exact copies (the same ends, kind, words, dash, tone and arrowhead, and no\n  route), and taking that line away takes them all; edges without ids that differ in any of those are lines of\n  their own, numbered after their ends. Without the app's routes, two lines or more between the same two things are\n  drawn side by side (a line type of the canvas's, `apart`), so the lines and their words do not lie on each\n  other; with the routes each follows its own.\n- A line the person chooses (`onSelectEdge`, `selectedEdge`): with `onSelectEdge` a press on a line or on its words\n  chooses it (the press is taken 12px from the line on each side, 22px with a finger), and the lines are one Tab stop\n  after the things: Down and Right go to the next line in the order of the edges, Up and Left to the one before,\n  Home and End to the ends, Enter or Space chooses, Escape gives the choice up, and with `editable` Delete takes the\n  line away. Each line is then a button named by its two things and its words («Client to Server, 2 calls»), the\n  chosen one `aria-current`; it is drawn in the accent (a tone of its own stays) and thicker than any other line,\n  with its words. One choice at a time: choosing a thing gives up the chosen line, choosing a line the chosen\n  things, a press on the ground both. Without `onSelectEdge` no line takes a press or the focus, as before.\n- With `steps` the app numbers a path through the graph (the steps of a plan, the answer to a question): each\n  thing on it has the selection tint and its numbers in small dots and in its name, one line between two of them\n  (the first in the order of the edges) is the path's, in the accent or in a tone of its own and thicker, what is\n  neither on the path nor joined to it is dimmed, and what hides a thing of the path opens.\n- The view is fitted at the first paint (on the path, when there is one), again whenever the box changes size, and\n  with the button or the key: never smaller than a name can be read (`minFitZoom`, about 11px names). With a\n  `layoutKey`, a view the user moved is not fitted again when the box changes size: it stays, panned only by what\n  brings the chosen thing back into it. A graph too\n  large for that starts at its top left, and the edges of the view fall between things wherever the layout leaves\n  a gap between the floor and 1.5 (a dense graph in a small box may still have one cut). The app\n  moves the view through a `ref`: `focus` (onto some things, opening what hides them), `fit`, `zoomTo`.\n- With `search` a field finds things by name; the others are dimmed, and Enter goes to the first one found,\n  opening what hides it.\n- The box is 384px tall, or with `fill` as tall as the region that holds it (the content of the frame, a pane, the\n  body of a `Page fit`, a `Column fill`), as `VirtualList fill` is: an app writes no class for it. Beside other parts\n  in a pile (a row of filters above it, its key under it) it takes what they leave, and gives way when the region\n  does; the view is fitted again. Never under 224px (232px with a finger): the field and the small map, one over the\n  other at the start, are both whole (`FILL`). In less than that the region scrolls, and the canvas covers nothing\n  that follows it (`Column fill`); in a region with no height of its own (a plain `Column`, a page that grows with\n  what it holds) the box is that tall.\n- With `editable` a thing shows its handles: drag from one to another thing to join them, press the plus on the\n  chosen thing (the first of several, alone) to hang a new one from it (in the graph mode, to add one after it).\n  Every change is asked of the app with `onChange`, which keeps the graph (and its undo, R12): nothing is kept here\n  but what is open and where the view is.\nThe cost is the layout, done again when the graph changes or a thing opens or closes: about 30ms for 200 things in\nsight, 200ms for a thousand, most of a second for three thousand (measured). In the tree mode a larger graph starts\nwith its branches closed (`defaultCollapsed`); in the graph mode every thing is in sight, so the whole graph is laid\nout at every change of the nodes, the edges or the direction (choosing a thing or moving the focus lays out\nnothing). With the app's places nothing is laid out here. Moving the view costs little: only what is in it is drawn.\n- Groups opened in place (the graph mode). A thing with `open: true` is a frame: its title (the thing's own face\n  and count), a button that closes it («Close Orders», `onToggle`), a line around it and a quiet fill, under the\n  things and the lines. A thing whose `group` is the id of an open group is drawn inside it (React Flow's\n  `parentId`): its `x` and `y` are then from the top left corner of the group, as a nested layout answers them; the\n  routes of the lines (`points`) stay in the canvas's own px. Without the app's places the canvas lays each open\n  group out by itself (dagre, the innermost first) and then the group as one box among the others. A group that is\n  not open (`open: false`) is a thing as ever, with a button that opens it («Open Orders»). `onOpen` and `openLabel`\n  are another thing: the app goes into the thing and shows something else; `onToggle` keeps the rest in sight.\n- Things that move (`movable`): a drag (after 4px, so a press is not one) puts a thing elsewhere, and so do Alt and\n  an arrow, 16px a step. The place is kept here until `layoutKey` changes or the person presses «Reset the layout»,\n  which is among the view's buttons only while something was moved. A group is dragged by its title (its ground lets\n  a press through to the canvas) and takes what it holds with it; a line to a moved thing leaves its route and goes\n  from side to side.\n- A flow that runs (a workflow, the states of a run). A thing says where it is with `state`: `running` (the dot of the\n  theme's second colour, what is going on now), `waiting` (it waits for the person: the icon `waiting`, the warning\n  colour), `failed` (the icon `error`, the destructive colour), `done` (the check, the success colour); each also by\n  its word in the thing's name, never by its colour alone. The thing that runs also has the tint of that second\n  colour, unless it is chosen: it is where the flow is now. Nothing loops: a thing that runs is still. The things that\n  wait and the ones that failed are counted at the head of the canvas, under the field, each count a button that goes\n  to the next of them (as the field's Enter goes to what it found); a row that is there only while there is one.\n  In the graph mode a thing with an `actionLabel` («Run the build», «Approve», «Stop») has a button of that name, with\n  `onAction`: the app starts, approves or stops, and passes the new states. The path that run takes is the app's to\n  mark, with `steps` or the lines' `path`.\n- The light of the path (with motion on: `animated`, or a `MotionProvider`; never with reduced motion). When a line\n  becomes the path's (a step hands over to the next, the person chooses another path) a light runs along it once,\n  from its start to its end, in 200ms: a piece of the line, thicker, in the theme's second colour. Of several lines\n  that become the path's together, each waits for the ones that lead to it, so the light goes down the path from\n  its start. Nothing runs at the first paint, by itself or twice, and a line that was the path's already stays still.\n- Motion (`animated`, or a `MotionProvider` around it, and never with reduced motion): after a gesture that changes\n  the places the things glide there in 200ms, the lines are hidden meanwhile and drawn again at the end, with what\n  is new, and the view goes where a gesture sends it in the same time. The gesture is the canvas's own (a group\n  opened or closed, the reset) that new places follow within a second, or a press or a key in the canvas\n  that a new `layoutKey` follows within a second. A new layout the app pushes by itself jumps. Nothing moves at the\n  first paint, while a thing is dragged, or by itself. Without it everything jumps.\nThe name of React Flow stays at the foot of the canvas, as its makers ask of whoever does not pay for it.",
+     "about": "A canvas for a graph of things and what joins them (tasks and what they wait for, the parts of a project, notes\nthat lead to other notes, the calls between the parts of a program): the user moves over it, looks at one thing and\nwhat is joined to it, opens and closes what hangs from a thing and, where the app lets them, draws: adds a thing,\njoins two, takes one away. The canvas, its pan and zoom, the lines and the joining by hand are React Flow's\n(`@xyflow/react`), the places of the things are dagre's (`@dagrejs/dagre`): npm dependencies, pinned, see\nTHIRD_PARTY.md. The form is the toolkit's. It has its own entry of the package (`./graph`) and its own stylesheet\n(`./graph.css`), so an app without a graph loads neither.\n- The graph is laid out by itself, in ranks: from the start to the end of the line (`direction=\"right\"`) or from\n  the head to the foot (`\"down\"`). The user does not place things by hand, so nothing can be lost off the canvas.\n- Or the app lays it out, with a layout engine of its own (ELK in a worker) or by hand: a thing with an `x` and a\n  `y` is drawn there, a line with `points` follows that route, and nothing is laid out here. All or nothing: the app's places are read only when every thing it passes has one;\n  when one has none (a thing just added with the plus) dagre places them all again, until the app places it. A\n  thing's `width` and `height` are its size in both cases (dagre lays out with them); without them it is 208px\n  wide and 44px tall, 56px with a second line.\n- After a new layout of the app's (a new `layoutKey`) the view is fitted to the whole graph again; a draw on the\n  same key (another choice, new flags, the same places) keeps the view where the user moved it, and so does a change\n  of the box's size.\n- A thing is a raised surface with a shadow and no border (R4): an icon or a dot of its colour (R10), a name, a\n  line under it, and on a thing outside what the graph is about (`external`) the word «external», 12px in the muted\n  ink, never a dashed border; the name keeps some room and the word gives way first (the word, not the icon of that\n  name, which leaves the app: `icons.tsx`). The chosen one has the selection\n  tint (R1), or each of the several the app marks when it draws one of its things in several places; what is joined\n  to them stays as it is and the rest is quiet (flat, a hairline, the muted ink: never a lowered opacity, so it is\n  still read), so the eye finds the neighbourhood. Of the several, one is the\n  choice: the first in the order of the things, which holds the Tab stop and is the one screen readers hear chosen;\n  the others say in their description that they are chosen with it. The app shows the details of the chosen thing\n  where it likes (the `Inspector` of the frame).\n- Two ways to read the lines (`model`). In the tree mode, the default, a line says that a thing hangs from another:\n  - A thing with others hanging from it has an arrow: closed, it says how many it hides, and the graph is laid out\n    again without them. What can be reached another way stays in sight.\n  - The keyboard is the one of a tree, and the things are one Tab stop: Down and Up go through what is in sight,\n    Right opens or goes to the first thing that hangs, Left closes or goes back to what it hangs from, Home and End\n    reach the ends, Enter chooses. Screen readers hear a tree: the name of a thing, its level, whether it is open,\n    how many it hides.\n- In the graph mode (`model=\"graph\"`) a line is a relation (a call, an import, data that flows), not «hangs from»:\n  - Nothing closes: every thing is in sight and none has an arrow. Opening a thing is the app's (going into it,\n    showing what it holds), and only for the things it says it opens: a thing with an `openLabel` («Open Orders»)\n    has a → button of that name, and a double press on it or its → calls `onOpen` with its id. Without `onOpen`,\n    or on a thing without `openLabel`, there is no → and nothing opens. A thing that holds others the app keeps out\n    of sight (a group it has not opened) says how many (`hiddenCount`), at its end as a closed thing of the tree does,\n    and in its name.\n  - The things are one Tab stop, and the → of the one that has it is the next. Along the ranks the arrows follow the\n    lines: with `direction=\"right\"` Right goes to what the thing's first line leads to and Left back to what its\n    first line comes from, while Down and Up go through the things in the order the app gave them; downwards the\n    axes swap. Home and End reach the first and the last thing of that order, Enter chooses. From the → the arrows,\n    Home and End move as from its thing. Screen readers hear a group called a graph, of buttons named by their name\n    and second line, described by where their lines lead and come from, the chosen one `aria-current`.\n- In both modes + (or =, the same key without Shift), − and 0 zoom in, out and fit the whole graph, as the buttons\n  at the head of the canvas do, and with `editable` Delete takes the thing away.\n- Two kinds of line. A `child` line (the default) is the one each mode reads as above: in the tree mode these lines\n  alone make the tree, what opens and closes, what a closed thing hides, the ranks and the keys. A `link` line joins\n  two things without any of that (one waits for the other, one refers to the other, the two never go together) and\n  is drawn only while both ends are in sight. A line may have words on it, a dash (`dashed`, `dotted`), a tone of the\n  theme (`accent`, `warning`, `destructive`) and an arrowhead (a `link` has one unless it goes both ways): what a\n  kind of line means is said by its dash and its words, never by its colour alone. Screen readers hear a thing's\n  `link` lines in its description, with their words and the thing at the other end; the lines are not read twice.\n  The words may be drawn only while one of the two things is chosen or has the focus, or while the line is the\n  path's (`labelShown: 'chosen'`), and are heard always.\n  Words are drawn on their line only where they have room: over no thing and over no other words (`wordsOf`). The\n  others are listed under the view's buttons, each with a sample of its line and the two things it joins\n  (`LineWords`). No room is made for them: the places are the same with a thing chosen or not, so a choice never\n  makes the layout jump, and the app's own places and routes are kept as they are.\n  An edge with an `id` is a line of its own: two between the same two things are two lines, each with its words. An\n  edge without one is one line with its exact copies (the same ends, kind, words, dash, tone and arrowhead, and no\n  route), and taking that line away takes them all; edges without ids that differ in any of those are lines of\n  their own, numbered after their ends. Without the app's routes, two lines or more between the same two things are\n  drawn side by side (a line type of the canvas's, `apart`), so the lines and their words do not lie on each\n  other; with the routes each follows its own.\n- A line the person chooses (`onSelectEdge`, `selectedEdge`): with `onSelectEdge` a press on a line or on its words\n  chooses it (the press is taken 12px from the line on each side, 22px with a finger), and the lines are one Tab stop\n  after the things: Down and Right go to the next line in the order of the edges, Up and Left to the one before,\n  Home and End to the ends, Enter or Space chooses, Escape gives the choice up, and with `editable` Delete takes the\n  line away. Each line is then a button named by its two things and its words («Client to Server, 2 calls»), the\n  chosen one `aria-current`; it is drawn in the accent (a tone of its own stays) and thicker than any other line,\n  with its words. One choice at a time: choosing a thing gives up the chosen line, choosing a line the chosen\n  things, a press on the ground both. Without `onSelectEdge` no line takes a press or the focus, as before.\n- With `steps` the app numbers a path through the graph (the steps of a plan, the answer to a question): each\n  thing on it has the selection tint and its numbers in small dots and in its name, one line between two of them\n  (the first in the order of the edges) is the path's, in the accent or in a tone of its own and thicker, what is\n  neither on the path nor joined to it is dimmed, and what hides a thing of the path opens.\n- The view is fitted at the first paint (on the path, when there is one), again whenever the box changes size, and\n  with the button or the key: never smaller than a name can be read (12px names, or `minFitZoom` above that), and\n  clear of the field and of the small map, which is drawn only on a canvas 600px wide or more. With a\n  `layoutKey`, a view the user moved is not fitted again when the box changes size: it stays, panned only by what\n  brings the chosen thing back into it. A graph too\n  large for that starts at its top left, and the edges of the view fall between things wherever the layout leaves\n  a gap between the floor and 1.5 (a dense graph in a small box may still have one cut). The app\n  moves the view through a `ref`: `focus` (onto some things, opening what hides them), `fit`, `zoomTo`.\n- With `search` a field finds things by name; the others are dimmed, and Enter goes to the first one found,\n  opening what hides it.\n- The box is 384px tall, or with `fill` as tall as the region that holds it (the content of the frame, a pane, the\n  body of a `Page fit`, a `Column fill`), as `VirtualList fill` is: an app writes no class for it. Beside other parts\n  in a pile (a row of filters above it, its key under it) it takes what they leave, and gives way when the region\n  does; the view is fitted again. Never under 224px (232px with a finger): the field and the small map, one over the\n  other at the start, are both whole (`FILL`). In less than that the region scrolls, and the canvas covers nothing\n  that follows it (`Column fill`); in a region with no height of its own (a plain `Column`, a page that grows with\n  what it holds) the box is that tall.\n- With `editable` a thing shows its handles: drag from one to another thing to join them, press the plus on the\n  chosen thing (the first of several, alone) to hang a new one from it (in the graph mode, to add one after it).\n  Every change is asked of the app with `onChange`, which keeps the graph (and its undo, R12): nothing is kept here\n  but what is open and where the view is.\nThe cost is the layout, done again when the graph changes or a thing opens or closes: about 30ms for 200 things in\nsight, 200ms for a thousand, most of a second for three thousand (measured). In the tree mode a larger graph starts\nwith its branches closed (`defaultCollapsed`); in the graph mode every thing is in sight, so the whole graph is laid\nout at every change of the nodes, the edges or the direction (choosing a thing or moving the focus lays out\nnothing). With the app's places nothing is laid out here. Moving the view costs little: only what is in it is drawn.\n- Groups opened in place (the graph mode). A thing with `open: true` is a frame: its title (the thing's own face\n  and count), a button that closes it («Close Orders», `onToggle`), a line around it and a quiet fill, under the\n  things and the lines. A thing whose `group` is the id of an open group is drawn inside it (React Flow's\n  `parentId`): its `x` and `y` are then from the top left corner of the group, as a nested layout answers them; the\n  routes of the lines (`points`) stay in the canvas's own px. Without the app's places the canvas lays each open\n  group out by itself (dagre, the innermost first) and then the group as one box among the others. A group that is\n  not open (`open: false`) is a thing as ever, with a button that opens it («Open Orders»). `onOpen` and `openLabel`\n  are another thing: the app goes into the thing and shows something else; `onToggle` keeps the rest in sight.\n- Things that move (`movable`): a drag (after 4px, so a press is not one) puts a thing elsewhere, and so do Alt and\n  an arrow, 16px a step. The place is kept here until `layoutKey` changes or the person presses «Reset the layout»,\n  which is among the view's buttons only while something was moved. A group is dragged by its title (its ground lets\n  a press through to the canvas) and takes what it holds with it; a line to a moved thing leaves its route and goes\n  from side to side.\n- A flow that runs (a workflow, the states of a run). A thing says where it is with `state`: `running` (the dot of the\n  theme's second colour, what is going on now), `waiting` (it waits for the person: the icon `waiting`, the warning\n  colour), `failed` (the icon `error`, the destructive colour), `done` (the check, the success colour); each also by\n  its word in the thing's name, never by its colour alone. The thing that runs also has the tint of that second\n  colour, unless it is chosen: it is where the flow is now. Nothing loops: a thing that runs is still. The things that\n  wait and the ones that failed are counted at the head of the canvas, under the field, each count a button that goes\n  to the next of them (as the field's Enter goes to what it found); a row that is there only while there is one.\n  In the graph mode a thing with an `actionLabel` («Run the build», «Approve», «Stop») has a button of that name, with\n  `onAction`: the app starts, approves or stops, and passes the new states. The path that run takes is the app's to\n  mark, with `steps` or the lines' `path`.\n- The light of the path (with motion on: `animated`, or a `MotionProvider`; never with reduced motion). When a line\n  becomes the path's (a step hands over to the next, the person chooses another path) a light runs along it once,\n  from its start to its end, in 200ms: a piece of the line, thicker, in the theme's second colour. Of several lines\n  that become the path's together, each waits for the ones that lead to it, so the light goes down the path from\n  its start. Nothing runs at the first paint, by itself or twice, and a line that was the path's already stays still.\n- Motion (`animated`, or a `MotionProvider` around it, and never with reduced motion): after a gesture that changes\n  the places the things glide there in 200ms, the lines are hidden meanwhile and drawn again at the end, with what\n  is new, and the view goes where a gesture sends it in the same time. The gesture is the canvas's own (a group\n  opened or closed, the reset) that new places follow within a second, or a press or a key in the canvas\n  that a new `layoutKey` follows within a second. A new layout the app pushes by itself jumps. Nothing moves at the\n  first paint, while a thing is dragged, or by itself. Without it everything jumps.\nThe name of React Flow stays at the foot of the canvas, as its makers ask of whoever does not pay for it.",
      "components": [
       {
        "name": "GraphCanvas",
@@ -24919,7 +25086,7 @@
         {
          "name": "minFitZoom",
          "type": "number",
-         "doc": "The smallest scale the view is fitted at (the first view, a change of size, the button, `fit`, `focus`): below it a name could not be read, so a graph too large starts at its top left instead. Default 0.8, names of about 11px; 0 fits the whole graph whatever its size, down to the smallest zoom (0.2): for a map that is read whole first (`minFitZoom={0}`). The user can still zoom out by hand."
+         "doc": "The smallest scale the view is fitted at (the first view, a change of size, the button, `fit`, `focus`), so a graph too large starts at its top left instead. Default 0.8. Whatever it is, a fit never draws a name under 12px (about 0.86 for names of 14px), nor, with a finger, a thing under 24px tall: a value under that changes nothing, a larger one keeps the things larger. The user can still zoom out by hand, down to 0.2."
         },
         {
          "name": "search",
@@ -24929,7 +25096,7 @@
         {
          "name": "minimap",
          "type": "boolean",
-         "doc": "A small map of the whole graph in a corner."
+         "doc": "A small map of the whole graph in the corner at the start of the foot, on a canvas at least 600px wide (on a narrower one it would cover much of the graph, and is not drawn). A fit keeps the things clear of it."
         },
         {
          "name": "compact",
@@ -25140,7 +25307,7 @@
         {
          "name": "dimmed",
          "type": "boolean",
-         "doc": "The thing is outside what the app's own filter keeps in focus (for example a filter that highlights matching things instead of hiding the rest): drawn dimmed (`opacity-40`, `data-dimmed`), together with the lines to it. Choosing the thing, putting it on the path (`steps`), or finding it with `search` keeps it at full strength so it stays readable."
+         "doc": "The thing is outside what the app's own filter keeps in focus (for example a filter that highlights matching things instead of hiding the rest): drawn quiet (`data-dimmed`): flat, with a hairline and no shadow, its name and its marks in the muted ink, which keeps its text readable (never a lowered opacity); the lines to it are fainter. Choosing the thing, putting it on the path (`steps`), or finding it with `search` keeps it at full strength so it stays readable."
         },
         {
          "name": "open",
@@ -25543,7 +25710,7 @@
     },
     {
      "file": "src/assemblies/Terminal.tsx",
-     "about": "A terminal: xterm.js on the toolkit's look. The emulation is xterm's (`@xterm/xterm` with its fit addon: npm\ndependencies, pinned, see THIRD_PARTY.md); the look is the toolkit's: the colours of the ground, the ink, the cursor,\nthe selection and the sixteen ANSI colours are made from the tokens as they resolve in the page (`terminalLook`),\nread again whenever the page's look changes (a theme, a scheme, a density), and the font is `--font-mono`, after the\nfamilies the app asks for (`fontFamily`), if any: the cells are measured again when the font changes and when a face that was not ready is. xterm's own\nstylesheet is put in the page by the part, so an app imports none. It has its own entry of the package\n(`./terminal`), with the strip that shows its lines in miniature: an app without a terminal does not load xterm.\n- The program is the app's: the part writes what it is given (`ref.write`) and says what the person typed (`onData`)\n  and how big the terminal is (`onResize`, at the first size and at every change: the size of the pseudo-terminal).\n- It fills the box it is in, as tall and as wide (a terminal has no height of its own): in a panel of a `Dock`, in a `Cluster fill`\n  beside its `OverviewStrip`, or in a box the app gives a size. It fits that box by itself (a `ResizeObserver` and the fit addon);\n  `ref.fit()` does it at once.\n- Keys. The terminal keeps every key that can go to the program, and stops it at itself (not even the screen reader's\n  view lets one through to the page's commands). The keys the app keeps for its own commands are named by `appKeys`:\n  for those the terminal leaves the key alone and does not stop it, so it reaches the document and the app's commands\n  (`CommandsProvider`) run. Do not put the terminal's place in `ownKeysIn` for that: `ownKeysIn` silences the app's\n  commands there, the keys of `appKeys` too. Paste (Ctrl or Command V, Shift Insert) is always left to the browser,\n  so the text arrives as a paste and not as a key.\n- Links: an address of the text, or a hyperlink the program wrote (OSC 8), opens through `onLinkOpen`: the app\n  decides what it opens. `linkFinder` says what in a line is a link (web addresses by default).\n- xterm's stylesheet paints its viewport black, outside the part's own colours: the part makes it clear, so the ground\n  of the terminal is the page's `paper` (or what is behind it, with `transparent`) all the way to the edge.\n- The screen reader's view of the screen is on (`screenReaderMode`), the part is named by `aria-label`.",
+     "about": "A terminal: xterm.js on the toolkit's look. The emulation is xterm's (`@xterm/xterm` with its fit addon: npm\ndependencies, pinned, see THIRD_PARTY.md); the look is the toolkit's: the colours of the ground, the ink, the cursor,\nthe selection and the sixteen ANSI colours are made from the tokens as they resolve in the page (`terminalLook`),\nread again whenever the page's look changes (a theme, a scheme, a density), and the font is `--font-mono`, after the\nfamilies the app asks for (`fontFamily`), if any: the cells are measured again when the font changes and when a face that was not ready is. xterm's own\nstylesheet is put in the page by the part, so an app imports none. It has its own entry of the package\n(`./terminal`), with the strip that shows its lines in miniature: an app without a terminal does not load xterm.\n- The program is the app's: the part writes what it is given (`ref.write`) and says what the person typed (`onData`)\n  and how big the terminal is (`onResize`, at the first size and at every change: the size of the pseudo-terminal).\n- It fills the box it is in, as tall and as wide (a terminal has no height of its own): in a panel of a `Dock`, in a `Cluster fill`\n  beside its `OverviewStrip`, or in a box the app gives a size. It fits that box by itself (a `ResizeObserver` and the fit addon);\n  `ref.fit()` does it at once.\n- Keys. The terminal keeps every key that can go to the program, and stops it at itself (not even the screen reader's\n  view lets one through to the page's commands). Tab goes to the program (a shell completes with it); the keyboard\n  leaves the terminal with Escape then Tab (forward), or Shift+Tab (back), which the program does not get, and a\n  screen reader is told so (the terminal's description). A terminal that takes no input (`readOnly`) leaves with\n  Tab. The box draws the focus ring while the keyboard is in it. The keys the app keeps for its own commands are named by `appKeys`:\n  for those the terminal leaves the key alone and does not stop it, so it reaches the document and the app's commands\n  (`CommandsProvider`) run. Do not put the terminal's place in `ownKeysIn` for that: `ownKeysIn` silences the app's\n  commands there, the keys of `appKeys` too. Paste (Ctrl or Command V, Shift Insert) is always left to the browser,\n  so the text arrives as a paste and not as a key.\n- Links: an address of the text, or a hyperlink the program wrote (OSC 8), opens through `onLinkOpen`: the app\n  decides what it opens. `linkFinder` says what in a line is a link (web addresses by default).\n- xterm's stylesheet paints its viewport black, outside the part's own colours: the part makes it clear, so the ground\n  of the terminal is the page's `paper` (or what is behind it, with `transparent`) all the way to the edge.\n- The screen reader's view of the screen is on (`screenReaderMode`), the part is named by `aria-label`.",
      "components": [
       {
        "name": "Terminal",
@@ -25809,7 +25976,7 @@
    "files": [
     {
      "file": "src/assemblies/Dock.tsx",
-     "about": "A dock: panels the person lays out, in groups of tabs they split, move, float, fill the dock with and close.\nThe docking is Dockview's (`dockview-react`: an npm dependency, pinned, see THIRD_PARTY.md), whole and as it is: the\ngrid, the floating groups, the windows of their own, the drags and their drop targets, the groups of tabs, the\nlayout saved and put back (`toJSON`/`fromJSON`), the announcements to a screen reader. The look and the words are the\ntoolkit's. It has its own entry of the package (`./dock`): an app without a dock does not load Dockview.\n- The look: a theme of Dockview (`sigrid-dock`, dock.css) whose variables are the toolkit's tokens, so the dock\n  follows the theme, the scheme, the shape (square corners under `square`) and the density, read live from the page.\n  Dockview's own stylesheet and the toolkit's are put in the page by the part: the app imports no CSS.\n- The tab is `DockTab`: the title (live), an icon or a colour, a count, the close button (and a middle press closes).\n  The app passes what a tab shows in the panel's `params` (`DockTabParams`), or makes its own tab around `DockTab`.\n- The bar of a group has its buttons (`groupActions`): float the group, put a floating group back in the layout,\n  fill the dock with the group and put it back, open it in a window of its own, close it. The menu of a tab (right\n  press, Menu key) closes it, the others or all, fills, floats, opens it in a window: in the app's words\n  (`useWords().dock`); `getTabContextMenuItems` replaces it, `dockTabMenu` gives it to an app that adds its own.\n- The layout is the app's to keep: `layout` is put back when the dock is made (checked first: `isDockLayout`; a\n  layout that cannot be put back gives way to `defaultLayout`), and `onLayoutChange` is told the layout once it\n  settles (`layoutDelay`), and when the dock goes away with a change not yet told.\n- Dragging works by pointer events (`dndStrategy=\"pointer\"`), which a desktop webview does not intercept; pass\n  `dndStrategy=\"html5\"` to take drops from outside the dock. Floating groups stay in the window. A window of its own\n  needs a page of the app to open (`popout`, its address): without one there is none.\n- What Dockview gives is all there: every other prop of `DockviewReact` passes through (`components`,\n  `tabComponents`, `onDidDrop`, `singleTabMode`, `locked`, ...), and `onReady` hands over Dockview's `DockviewApi`.",
+     "about": "A dock: panels the person lays out, in groups of tabs they split, move, float, fill the dock with and close.\nThe docking is Dockview's (`dockview-react`: an npm dependency, pinned, see THIRD_PARTY.md), whole and as it is: the\ngrid, the floating groups, the windows of their own, the drags and their drop targets, the groups of tabs, the\nlayout saved and put back (`toJSON`/`fromJSON`), the announcements to a screen reader. The look and the words are the\ntoolkit's. It has its own entry of the package (`./dock`): an app without a dock does not load Dockview.\n- The look: a theme of Dockview (`sigrid-dock`, dock.css) whose variables are the toolkit's tokens, so the dock\n  follows the theme, the scheme, the shape (square corners under `square`) and the density, read live from the page.\n  Dockview's own stylesheet and the toolkit's are put in the page by the part: the app imports no CSS.\n- The tab is `DockTab`: the title (live), an icon or a colour, a count, the close button (and a middle press closes).\n  The app passes what a tab shows in the panel's `params` (`DockTabParams`), or makes its own tab around `DockTab`.\n- The bar of a group has its buttons (`groupActions`): float the group, put a floating group back in the layout,\n  fill the dock with the group and put it back, open it in a window of its own, close it. The menu of a tab (right\n  press, Menu key) closes it, the others or all, moves it to another group or a new one, splits its group to the\n  right or below, fills, floats, opens it in a window: in the app's words (`useWords().dock`), and worked from the\n  keys as a menu is (the arrows, Enter, Escape); `getTabContextMenuItems` replaces it, `dockTabMenu` gives it to an\n  app that adds its own. So every move of a drag has a way without one.\n- A narrow dock (`tabsBelow`, a phone) shows its groups as the tabs of one group, each panel the whole width; the\n  person's layout comes back when it is wide again. Its tab menu offers no move or split while it is narrow.\n- The layout is the app's to keep: `layout` is put back when the dock is made (checked first: `isDockLayout`; a\n  layout that cannot be put back gives way to `defaultLayout`), and `onLayoutChange` is told the layout once it\n  settles (`layoutDelay`), and when the dock goes away with a change not yet told.\n- Dragging works by pointer events (`dndStrategy=\"pointer\"`), which a desktop webview does not intercept; pass\n  `dndStrategy=\"html5\"` to take drops from outside the dock. Floating groups stay in the window. A window of its own\n  needs a page of the app to open (`popout`, its address): without one there is none.\n- What Dockview gives is all there: every other prop of `DockviewReact` passes through (`components`,\n  `tabComponents`, `onDidDrop`, `singleTabMode`, `locked`, ...), and `onReady` hands over Dockview's `DockviewApi`.",
      "components": [
       {
        "name": "Dock",
@@ -25870,6 +26037,11 @@
          "doc": "The space between the groups, in px (0: they meet at a hairline)."
         },
         {
+         "name": "tabsBelow",
+         "type": "number | false",
+         "doc": "Under this width of the dock, in px, the groups of the grid are shown as the tabs of one group, so each panel has the whole width (a phone, a narrow window); the person's layout comes back when the dock is wide again, with what they closed or opened meanwhile, and it is that layout `onLayoutChange` is told. `DOCK_TABS_BELOW` when absent; `false`: never."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Motion for this dock only (the tabs sliding as one is dragged), over `MotionProvider`."
@@ -25893,8 +26065,8 @@
         },
         {
          "name": "countLabel",
-         "type": "string",
-         "doc": "What the count counts, for screen readers."
+         "type": "string | ((value: number | string) => string)",
+         "doc": "What the count counts, read after the number by screen readers: a word that holds for every number, or a function of the value that gives the right form for it (`(n) => (n === 1 ? 'line' : 'lines')`), as `Count`'s `label`."
         },
         {
          "name": "icon",
@@ -25916,8 +26088,8 @@
      "functions": [
       {
        "name": "dockTabMenu",
-       "call": "({ panel, group, api }: GetTabContextMenuItemsParams, words: Words[\"dock\"], options?: { floating?: boolean | undefined; popout?: boolean | undefined; }) => ReactContextMenuItemConfig[]",
-       "doc": "The menu of a tab, in the app's words: close it, close the others, close all (the tabs that can be closed); fill the dock with its group or put it back; float it or put its group back in the layout; open it in a window of its own (with `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`)."
+       "call": "({ panel, group, api }: GetTabContextMenuItemsParams, words: Words[\"dock\"], options?: { floating?: boolean | undefined; popout?: boolean | undefined; narrow?: boolean | undefined; }) => ReactContextMenuItemConfig[]",
+       "doc": "The menu of a tab, in the app's words: close it, close the others, close all (the tabs that can be closed); move it to another group or a new one, or split its group to the right or below (so nothing needs a drag); fill the dock with its group or put it back; float it or put its group back in the layout; open it in a window of its own (with `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`). While the dock shows its groups as the tabs of one (`tabsBelow`) it offers no move and no split, which the one group could not show; `narrow` says so where the dock cannot (by default, read from the dock around the group)."
       },
       {
        "name": "isDockLayout",
@@ -25991,6 +26163,7 @@
      "also": [
       "DOCK_GROUP_ACTIONS",
       "DOCK_LAYOUT_DELAY_MS",
+      "DOCK_TABS_BELOW",
       "DockGroupAction",
       "DockProps",
       "DockTabProps"
@@ -26018,7 +26191,7 @@
    "files": [
     {
      "file": "src/assemblies/code-theme.ts",
-     "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines, the selection and the\naccent are the page's own; the syntax uses the status colours the page already has: info for keywords, success for\nstrings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
+     "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines and the accent are the\npage's own, and the selection is the accent laid over the ground; the syntax uses the status colours the page already has: info for keywords, success for\nstrings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
      "functions": [
       {
        "name": "codeColors",
@@ -26817,7 +26990,7 @@
         {
          "name": "centerLabel",
          "type": "string",
-         "doc": "Supporting label drawn in the centre of a donut."
+         "doc": "Supporting label drawn in the centre of a donut, under `centerValue`. The two take the largest size that fits in the hole; where even the smallest does not, the figure stays in the hole and the label is written under the ring."
         },
         {
          "name": "formatValue",
@@ -26868,7 +27041,7 @@
         {
          "name": "centerLabel",
          "type": "string",
-         "doc": "Supporting label under `centerValue`."
+         "doc": "Supporting label under `centerValue`. The two take the largest size that fits in the middle of the rings; where even the smallest does not, the figure stays there and the label is written under the rings."
         },
         {
          "name": "formatValue",
@@ -26929,7 +27102,7 @@
         {
          "name": "label",
          "type": "string",
-         "doc": "Written inside the band, at its start."
+         "doc": "Written inside the band, at its start, above the series. Where the band is too narrow for it (a stretch of a few categories on a phone), it is written in the legend instead, beside a swatch of the band."
         },
         {
          "name": "along",
@@ -26955,7 +27128,8 @@
         {
          "name": "label",
          "type": "string",
-         "required": true
+         "required": true,
+         "doc": "Written over the line's start, above the series. Where the plot is too narrow for it (a phone), it is written in the legend instead, beside a sample of the dashed line, so it never runs onto the ticks of an axis."
         },
         {
          "name": "axis",
@@ -27068,7 +27242,7 @@
     },
     {
      "file": "src/assemblies/Heatmap.tsx",
-     "about": "A calendar heatmap: days laid out in columns of weeks, each day shaded by its intensity on a five-step scale (0 to 4),\nfor activity streaks, commit history, task completions, focus minutes or daily runs. It needs nothing of Recharts or\nMotion: the grid is a semantic HTML table (`role=\"grid\"`) with localized month and weekday headers (`Intl.DateTimeFormat`)\nand pure UTC date arithmetic (never shifted by time zones or daylight saving time).\nThe colours are Sigrid's (R2, R10, R11): by default the five steps follow the active theme's accent (`--heat-0` to\n`--heat-4` in `theme.css`, blending cleanly over any surface in light and dark); with `hue` they take four perceptually\neven steps of that tint's twelve-step scale (`heatmapColors`, steps 5, 7, 8 and 11 of `hueScale`) in the page's scheme\nand the chart's tone.\nKeyboard focus enters the grid once (roving `tabIndex`) and moves with the arrow keys (mirroring in RTL), Home, End,\nPageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`; without it each day is a focusable\ngridcell so keyboard users can still inspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,\nno border: R4) anchored cleanly inside the figure (dismissible with Escape), and a quiet line beside the Less-to-More\nlegend keeps the selected day visible (or the active day when `showTooltip` is false) without shifting layout.\nWith motion on, cell fills ease on colour changes (`colour`) and the tooltip enters smoothly (`tooltip`), never at first paint.",
+     "about": "A calendar heatmap: days laid out in columns of weeks, each day shaded by its intensity on a five-step scale (0 to 4),\nfor activity streaks, commit history, task completions, focus minutes or daily runs. It needs nothing of Recharts or\nMotion: the grid is a semantic HTML table (`role=\"grid\"`) with localized month and weekday headers (`Intl.DateTimeFormat`)\nand pure UTC date arithmetic (never shifted by time zones or daylight saving time).\nThe colours are Sigrid's (R2, R10, R11): by default the five steps follow the active theme's accent (`--heat-0` to\n`--heat-4` in `theme.css`, blending cleanly over any surface in light and dark); with `hue` they take four perceptually\neven steps of that tint's twelve-step scale (`heatmapColors`, steps 5, 7, 8 and 11 of `hueScale`) in the page's scheme\nand the chart's tone.\nKeyboard focus enters the grid once (roving `tabIndex`) and moves with the arrow keys (mirroring in RTL), Home, End,\nPageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`, pressed on 24px around its 16px\nsquare with the days 8px apart, with a mouse as with a finger (WCAG 2.5.8); without it each day is a focusable gridcell so keyboard users can still\ninspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,\nno border: R4) anchored cleanly inside the figure (dismissible with Escape), and a quiet line beside the Less-to-More\nlegend keeps the selected day visible (or the active day when `showTooltip` is false) without shifting layout.\nWith motion on, cell fills ease on colour changes (`colour`) and the tooltip enters smoothly (`tooltip`), never at first paint.",
      "components": [
       {
        "name": "Heatmap",
@@ -27149,7 +27323,7 @@
         {
          "name": "showLegend",
          "type": "boolean",
-         "doc": "Show the Less-to-More scale legend below the grid. Default true."
+         "doc": "Show the Less-to-More scale legend below the grid, its squares the size of a day. Default true."
         },
         {
          "name": "showTooltip",
@@ -27683,128 +27857,6 @@
      "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "XIOX_ICONS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds",
-   "files": [
-    {
-     "file": "src/sounds.ts",
-     "about": "Lazy loader for Sigrid's recorded per-pack and starter sound sets (`@acaprino/sigrid/sounds`).\nLoads only the requested sound pack chunk on demand so apps pay zero bytes for sound sets they do not use.",
-     "functions": [
-      {
-       "name": "loadSoundPackSamples",
-       "call": "(pack: InteractionSoundPackId) => Promise<InteractionSoundSamples>",
-       "doc": "Dynamically loads the seven recorded WAV cues for a given Sigrid sound pack."
-      },
-      {
-       "name": "loadStarterSoundSamples",
-       "call": "() => Promise<InteractionSoundSamples>",
-       "doc": "Dynamically loads the seven recorded starter WAV cues."
-      },
-      {
-       "name": "useSoundPackSamples",
-       "call": "(pack: InteractionSoundPackId | null) => InteractionSoundSamples | undefined",
-       "doc": "React hook that lazily loads the recorded WAV sample set for an active `InteractionSoundPackId` (or `undefined` when `null`)."
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-neotokyo",
-   "files": [
-    {
-     "file": "src/sounds-neotokyo.ts",
-     "about": "Optional recorded interaction sound samples for the Neo-Tokyo ambient (`@acaprino/sigrid/sounds-neotokyo`).",
-     "also": [
-      "NEOTOKYO_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-desk",
-   "files": [
-    {
-     "file": "src/sounds-desk.ts",
-     "about": "Optional recorded interaction sound samples for the Desk ambient (`@acaprino/sigrid/sounds-desk`).",
-     "also": [
-      "DESK_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-corporate",
-   "files": [
-    {
-     "file": "src/sounds-corporate.ts",
-     "about": "Optional recorded interaction sound samples for the Corporate ambient (`@acaprino/sigrid/sounds-corporate`).",
-     "also": [
-      "CORPORATE_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-warm",
-   "files": [
-    {
-     "file": "src/sounds-warm.ts",
-     "about": "Optional recorded interaction sound samples for the Warm ambient (`@acaprino/sigrid/sounds-warm`).",
-     "also": [
-      "WARM_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-focus",
-   "files": [
-    {
-     "file": "src/sounds-focus.ts",
-     "about": "Optional recorded interaction sound samples for the Focus ambient (`@acaprino/sigrid/sounds-focus`).",
-     "also": [
-      "FOCUS_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-editorial",
-   "files": [
-    {
-     "file": "src/sounds-editorial.ts",
-     "about": "Optional recorded interaction sound samples for the Editorial ambient (`@acaprino/sigrid/sounds-editorial`).",
-     "also": [
-      "EDITORIAL_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-kinetic",
-   "files": [
-    {
-     "file": "src/sounds-kinetic.ts",
-     "about": "Optional recorded interaction sound samples for the Kinetic ambient (`@acaprino/sigrid/sounds-kinetic`).",
-     "also": [
-      "KINETIC_SOUNDS"
-     ]
-    }
-   ]
-  },
-  {
-   "import": "@acaprino/sigrid/sounds-starter",
-   "files": [
-    {
-     "file": "src/sounds-starter.ts",
-     "about": "Optional recorded starter interaction sound samples (`@acaprino/sigrid/sounds-starter`).",
-     "also": [
-      "STARTER_SOUNDS"
      ]
     }
    ]

@@ -200,7 +200,7 @@ So the recommended form, for two to five places, has no drawer:
   joined to the tab shown, and the strip keeps its `+` and its arrow.
 - An app of six places or more keeps the drawer: it passes `sidebar` at every width and `onSidebarOpen`, and the row
   starts with the button that opens it, then the strip; it has no `bottomBar` then.
-- With a finger the tabs, the crosses and the `+` are 44px, by themselves.
+- With a finger the tabs, the crosses and the `+` are pressed on 44px, by themselves.
 
 For the sidebar outside this row, `Sidebar toggle="head-start"` is the same arrangement made by the sidebar itself:
 the button first, at a start offset that is the same in the column and on the rail, then a hairline and the header.
@@ -258,7 +258,7 @@ The same parts give a denser, older look by a parameter, with no second set of c
   The bar is one Tab stop and horizontal arrows move between menus. Use `Toolbar size="sm"` for the separate row of
   frequent actions.
 - The regular bar is still the recommendation for an app used with a finger, or by someone new to it: bigger targets,
-  fewer things in sight. With a coarse pointer every control is 44px in both.
+  fewer things in sight. With a coarse pointer every control is pressed on 44px in both.
 
 ## Views as tabs: in the bar, under it, or at the foot
 
@@ -589,7 +589,7 @@ practice» has both as a before and an after to operate, each with what it measu
 - Do not design a second app. The same regions give way in order: the inspector becomes a panel, the sidebar a rail
   and then a drawer, the words beside icons go (under 448px of toolbar), the title last.
 - What the user needs to act never gives way: the solid action and the window's buttons stay at every width.
-- With a finger every control is at least 44px (the toolkit does it); leave the key hints out on a phone.
+- With a finger every control is pressed on at least 44px (the toolkit does it: rows and fields are that tall, the other controls 36px with an area of 44px around them); leave the key hints out on a phone.
 
 - The height is the host's: the frame and `Page fit` take what is seen, a phone lying down (under 500px tall, `short:`)
   keeps the bars thin. `docs/mobile.md`, «Heights and orientation», says what each host does.

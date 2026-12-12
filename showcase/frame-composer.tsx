@@ -225,7 +225,7 @@ function Body({ content, phone, solid, onOpen }: { content: Content; phone: bool
     )
     case 'reading': return (
       <ReadingLayout
-        header={<ArticleHeader kicker="Notes" title="Comparing the electricity offers" lead="Three offers, one table, and what to ask before signing." meta="Updated today · 4 min" />}
+        header={<ArticleHeader headingLevel={2} kicker="Notes" title="Comparing the electricity offers" lead="Three offers, one table, and what to ask before signing." meta="Updated today · 4 min" />}
         index={<OnThisPage items={[{ id: 'composer-a', title: 'The three offers' }, { id: 'composer-b', title: 'What to ask' }]} currentId="composer-a" />}
       >
         <Prose size="lg">
@@ -423,6 +423,30 @@ export function FrameComposer({ animated, density }: { animated: boolean; densit
       note={`A frame is not one fixed layout: it is regions you fill or leave out. Put one together here, on a computer or on a phone. These choices alone make ${COUNT.toLocaleString('en')} frames, every one from the toolkit's own parts.`}
     >
       <div className="flex min-w-0 flex-col gap-6 @5xl/showcase:flex-row @5xl/showcase:items-start">
+        {/* The frame first, kept in sight on a wide page; its steps beside it at the end, below it on a phone. */}
+        <div className="flex min-w-0 flex-1 flex-col gap-3 @5xl/showcase:sticky @5xl/showcase:top-4">
+          <div className="max-w-full overflow-x-auto p-1 pb-2">
+            <div
+              ref={stage}
+              data-sample="composed-frame"
+              data-device={spec.device}
+              data-touch-text={phone ? '' : undefined}
+              style={{ '--app-height': '100%' } as React.CSSProperties}
+              className={cn('relative transform-gpu overflow-hidden rounded-lg bg-paper text-ink shadow-lg', phone ? 'mx-auto h-160 w-full max-w-97.5' : 'h-128 w-full min-w-220 @5xl/showcase:min-w-0')}
+            >
+              <PortalContainerProvider container={layer}>
+                <Frame key={spec.device} spec={spec} animated={animated} />
+              </PortalContainerProvider>
+              <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 *:pointer-events-auto" />
+            </div>
+          </div>
+          <Disclosure label="The code of this frame" animated={animated}>
+            <div className="flex items-start justify-between gap-3 rounded-lg bg-paper-2 p-3">
+              <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink"><code data-sample="composed-code">{code}</code></pre>
+              <CopyButton size="xs" label="Copy the code" value={code} />
+            </div>
+          </Disclosure>
+        </div>
         <div className="flex min-w-0 flex-col gap-6 @5xl/showcase:w-66 @5xl/showcase:shrink-0">
           <Step n={1} title="Where it runs" hint={phone ? 'A phone: a head with the screen’s name, the places at the foot or in a drawer.' : 'A computer: a bar, the places beside or in it, details docked.'}>
             <ToggleGroup aria-label="Device" value={spec.device} onValueChange={(value) => (value === 'computer' || value === 'phone') && set({ device: value })} animated={animated}>
@@ -454,29 +478,6 @@ export function FrameComposer({ animated, density }: { animated: boolean; densit
               <Switch checked={spec.footer} onCheckedChange={(footer) => set({ footer })} animated={animated}>Footer</Switch>
             </Column>
           </Step>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-3 @5xl/showcase:sticky @5xl/showcase:top-4">
-          <div className="max-w-full overflow-x-auto p-1 pb-2">
-            <div
-              ref={stage}
-              data-sample="composed-frame"
-              data-device={spec.device}
-              data-touch-text={phone ? '' : undefined}
-              style={{ '--app-height': '100%' } as React.CSSProperties}
-              className={cn('relative transform-gpu overflow-hidden rounded-lg bg-paper text-ink shadow-lg', phone ? 'mx-auto h-160 w-full max-w-97.5' : 'h-128 w-full min-w-220 @5xl/showcase:min-w-0')}
-            >
-              <PortalContainerProvider container={layer}>
-                <Frame key={spec.device} spec={spec} animated={animated} />
-              </PortalContainerProvider>
-              <div ref={setLayer} className="pointer-events-none absolute inset-0 z-40 *:pointer-events-auto" />
-            </div>
-          </div>
-          <Disclosure label="The code of this frame" animated={animated}>
-            <div className="flex items-start justify-between gap-3 rounded-lg bg-paper-2 p-3">
-              <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink"><code data-sample="composed-code">{code}</code></pre>
-              <CopyButton size="xs" label="Copy the code" value={code} />
-            </div>
-          </Disclosure>
         </div>
       </div>
     </Section>

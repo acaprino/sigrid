@@ -2,7 +2,7 @@
 // multi-day spanning events, rows by date, drag-to-move, bottom-edge resize and standalone event components, a tray
 // of events without a date (dragged onto the calendar and back) and a checkbox that marks an event done.
 import { useState } from 'react'
-import { COLORS, useWords } from '../src'
+import { COLORS, useLocale, useWords } from '../src'
 import {
   Schedule,
   ScheduleEventItem,
@@ -60,12 +60,27 @@ const INITIAL_STAYS: readonly ScheduleEvent[] = [
   { id: 'haddad', title: 'Haddad', start: '2026-12-06T15:00', end: '2026-12-12T10:00', color: COLORS[2], row: 'loft' },
 ]
 
+// When an event is, in words for people: «Thu 3 Dec, 10:00 – 11:30», «Wed 2 Dec – Fri 4 Dec», not the ISO strings
+// the events are kept in.
+function whenOf(event: ScheduleEvent, locale: string | undefined, unscheduled: string): string {
+  if (!event.start) return unscheduled
+  const dayOf = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' })
+  const day = (iso: string) => dayOf.format(new Date(`${iso.slice(0, 10)}T12:00`))
+  const time = (iso: string) => (iso.length > 10 ? iso.slice(11, 16) : '')
+  const end = event.end ?? event.start
+  const [startDay, endDay, startTime, endTime] = [day(event.start), day(end), time(event.start), time(end)]
+  if (!startTime) return startDay === endDay ? startDay : `${startDay} – ${endDay}`
+  if (startDay === endDay) return endTime && endTime !== startTime ? `${startDay}, ${startTime} – ${endTime}` : `${startDay}, ${startTime}`
+  return `${startDay}, ${startTime} – ${endDay}, ${endTime}`
+}
+
 export function ScheduleExample({ animated }: { animated: boolean }) {
   const [events, setEvents] = useState<readonly ScheduleEvent[]>(INITIAL_EVENTS)
   const [unscheduled, setUnscheduled] = useState<readonly ScheduleEvent[]>(INITIAL_UNSCHEDULED)
   const [selectedId, setSelectedId] = useState<string | null>('design')
   const [counter, setCounter] = useState(1)
   const words = useWords().schedule
+  const locale = useLocale()
 
   const selected = events.find((e) => e.id === selectedId) ?? unscheduled.find((e) => e.id === selectedId) ?? null
 
@@ -151,7 +166,7 @@ export function ScheduleExample({ animated }: { animated: boolean }) {
         <Card pad="sm">
           <Cluster justify="between" gap="sm">
             <Text variant="strong">{selected.title}</Text>
-            <Text variant="note">{selected.start || words.unscheduled}{selected.end && selected.end !== selected.start ? ` → ${selected.end}` : ''}</Text>
+            <Text variant="note" numeric>{whenOf(selected, locale, words.unscheduled)}</Text>
           </Cluster>
         </Card>
       ) : null}

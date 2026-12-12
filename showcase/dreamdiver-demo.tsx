@@ -103,7 +103,7 @@ type ReviewCard = {
 }
 
 const INITIAL_DECK: readonly ReviewCard[] = [
-  { id: 'd-1', who: 'Shinatama', title: 'Publish voice pack 48 kHz', note: '7 WAV cues · verified peak −3 dB' },
+  { id: 'd-1', who: 'Shinatama', title: 'Publish procedural sound pack', note: '7 Web Audio cues · calibrated peak' },
   { id: 'd-2', who: 'Muro', title: 'Enable zero-copy workspace clone', note: 'Cuts sub-agent boot from 1.9 s to 210 ms' },
   { id: 'd-3', who: 'Xiox', title: 'Pin Imago sheet corner radius', note: 'Matches Windows 11 native DWM frame' },
 ]
@@ -137,7 +137,7 @@ const INITIAL_LANES: readonly BoardColumn<BoardTask>[] = [
 const INITIAL_PRIORITIES = [
   { id: 'p-1', label: '1 · Native window drag & Snap Layouts', tag: 'Xiox' },
   { id: 'p-2', label: '2 · Zero-loss draft autosave', tag: 'Daodan' },
-  { id: 'p-3', label: '3 · Procedural + WAV audio fallback', tag: 'Shinatama' },
+  { id: 'p-3', label: '3 · Procedural Web Audio cues', tag: 'Shinatama' },
   { id: 'p-4', label: '4 · Sandboxed git worktree runner', tag: 'Muro' },
 ]
 
@@ -145,7 +145,7 @@ const VAULT_TREEMAP: readonly TreemapItem[] = [
   { id: 'v-weights', label: 'Spectral weights', value: 6800, group: 'Models', kind: 'Models' },
   { id: 'v-atlas', label: 'Aurora sky tiles', value: 2400, group: 'Media', kind: 'Media' },
   { id: 'v-renders', label: 'December survey renders', value: 1120, group: 'Media', kind: 'Media' },
-  { id: 'v-wavs', label: 'Recorded 48 kHz cues', value: 640, group: 'Audio', kind: 'Audio' },
+  { id: 'v-wavs', label: 'Voice note captures', value: 640, group: 'Audio', kind: 'Audio' },
   { id: 'v-cache', label: 'Stale build cache', value: 890, group: 'Cache', kind: 'Cache' },
   { id: 'v-index', label: 'Symbol & ephemeris index', value: 380, group: 'Cache', kind: 'Cache' },
 ]
@@ -389,6 +389,7 @@ function DreamdiverDemoInner({
     <>
       <ThemeShell
         {...shellTarget}
+        pageHead={{ level: 2 }}
         desktop={desktop}
         animated={animated}
         brand={{ name: 'Daodan Studio', page: [PLACES.find((p) => p.id === place)?.label ?? 'Triage'] }}
@@ -439,7 +440,7 @@ function DreamdiverDemoInner({
               <div className="grid gap-6 @3xl/content:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.95fr)]">
                 <div data-primary-region="" className="min-w-0">
                   <Column gap="lg">
-                    <Heading level={1} size="section">Today in Daodan</Heading>
+                    <Heading level={2} size="section">Today in Daodan</Heading>
 
                     <FocusCard
                       eyebrow="Next in focus"

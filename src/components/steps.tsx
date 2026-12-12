@@ -13,8 +13,9 @@
 // For screen readers it is an ordered list; the step on the screen has `aria-current="step"`, and each step says what
 // became of it (`words.steps`, in any language).
 // A step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.
-// A row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state (a failure
-// as its 16px glyph, never a red dot alone), the step on the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row
+// A row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state (a step done
+// filled, a running one a ring, a skipped one a dash, so they differ by their shape and not by colour alone; a failure as its 16px glyph,
+// never a red dot alone), the step on the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row
 // never sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,
 // a thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).
 // A step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from
@@ -108,15 +109,17 @@ const LABEL: Record<State, string> = {
   skipped: "text-ink-mute",
 }
 // The mark of a status in its dot; a step to do shows its number.
-// In a row too narrow for the names a step that is not on the screen is an 8px dot of its state, with no mark in it;
-// a failure keeps its glyph instead (below).
+// In a row too narrow for the names a step that is not on the screen is an 8px dot of its state, with no mark in it:
+// filled when done, a ring of the same accent while running, and a short dash when skipped (the minus of its mark),
+// beside the quiet dot of a step to come: their shapes tell them apart (WCAG 1.4.1); a failure keeps its glyph
+// instead (below).
 const SMALL: Record<State, string> = {
   done: "@max-md:bg-accent-mark",
   current: "",
   upcoming: "@max-md:bg-ink/20",
   error: "",
-  running: "@max-md:bg-accent-mark",
-  skipped: "@max-md:bg-ink/20",
+  running: "@max-md:border-2 @max-md:border-accent-mark @max-md:bg-transparent",
+  skipped: "@max-md:h-0.5 @max-md:w-2.5 @max-md:rounded-none @max-md:bg-ink/45",
 }
 const MARK = { done: "check", running: "clock", skipped: "minus", error: "error" } as const
 // In a column the button's target and its focus ring (R8) are the whole row: 8px over the row's own box at each end, so

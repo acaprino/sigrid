@@ -162,6 +162,36 @@ describe('DataTable with columns a person sets', () => {
     expect(cells[1]!.className).toContain('start-10.5')
     expect(cells[2]!.className).not.toContain('sticky')
   })
+
+  test('with `animated` sorting glides moved rows via FLIP translateY and stays still when off', () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, media: '', addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+    const { container, rerender } = table({ animated: true })
+    const rows = () => Array.from(container.querySelectorAll<HTMLTableRowElement>('tbody tr[data-row-id]'))
+    const calls: { id: string; frames: unknown }[] = []
+    rows().forEach((tr) => {
+      tr.getBoundingClientRect = () => {
+        const index = Array.from(tr.parentElement?.children ?? []).indexOf(tr)
+        const top = Math.max(0, index) * 40
+        return { left: 0, top, width: 400, height: 40, right: 400, bottom: top + 40, x: 0, y: top, toJSON: () => ({}) }
+      }
+      tr.animate = vi.fn((frames: Keyframe[] | PropertyIndexedKeyframes | null) => {
+        calls.push({ id: tr.dataset['rowId'] ?? '', frames })
+        return { cancel: vi.fn(), onfinish: null, oncancel: null } as unknown as Animation
+      })
+    })
+    const sortName = screen.getByRole('button', { name: /Name/ })
+    // First click sorts ascending (already Report, Survey); second click sorts descending so rows swap.
+    fireEvent.click(sortName)
+    fireEvent.click(sortName)
+    expect(calls.length).toBe(2)
+    expect(calls.some((call) => Array.isArray(call.frames) && String((call.frames[0] as { transform?: string })?.transform).includes('translateY('))).toBe(true)
+
+    calls.length = 0
+    rerender(<DataTable aria-label="Files" columns={COLUMNS} rows={FILES} rowId={(file) => file.id} animated={false} />)
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }))
+    expect(calls.length).toBe(0)
+    vi.unstubAllGlobals()
+  })
 })
 
 describe('DataTableColumnsMenu', () => {

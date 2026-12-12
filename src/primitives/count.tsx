@@ -13,6 +13,19 @@ import { MOTION_TIMES, movementPlays } from "../internal/motion-registry"
 type Roll = { direction: 'up' | 'down'; key: number }
 type CountState = { value: CountProps['value']; roll: Roll | null }
 
+function decimalsOf(n: number): number {
+  if (!Number.isFinite(n) || Number.isInteger(n)) return 0
+  const text = String(n)
+  const dot = text.indexOf('.')
+  return dot === -1 ? 0 : Math.min(4, text.length - dot - 1)
+}
+
+function formatNumeric(n: number, target: number, format?: (value: number) => string): string {
+  if (format) return format(n)
+  const decimals = decimalsOf(target)
+  return decimals === 0 ? String(Math.round(n)) : n.toFixed(decimals)
+}
+
 export type CountProps = {
   /** The number, or a text already formatted («99+»). */
   value: number | string | null | undefined
@@ -25,12 +38,21 @@ export type CountProps = {
   label?: string | ((value: number | string) => string) | undefined
   /** Keep the room of a number when there is nothing to show, so a column of counts stays aligned. */
   reserve?: boolean | undefined
+  /** Display `0` instead of hiding it (for metrics, currency totals and KPI figures). Default `false`. */
+  showZero?: boolean | undefined
   /**
    * A number set by events rolls up on an increase and down on a decrease, with motion on (`animated` or
    * `MotionProvider`) and not reduced. Formatted text and counts that become visible roll up. The new value is
    * shown at once. Never on first appearance. Defaults to `true` when motion is allowed; pass `false` to opt out.
    */
   rolling?: boolean | undefined
+  /**
+   * Smoothly count through intermediate numeric values (`count-up`) when a numeric `value` changes, keeping fixed-width
+   * tabular figures (`tabular-nums`) so digits never jitter. Never animates on first appearance or under reduced motion.
+   */
+  interpolate?: boolean | undefined
+  /** Optional formatter for numeric `value` (such as currency or locale grouping), also applied on each frame of `interpolate`. */
+  format?: ((value: number) => string) | undefined
   /**
    * Named interaction cue to react to (signaled by `useCommand`, `Button onAction` or `useInteraction().cue`).
    * Coalesced within `CUE_COOLDOWN_MS` (160 ms); gives a brief one-shot pulse when motion is allowed, and stays still under reduced motion.
@@ -41,10 +63,12 @@ export type CountProps = {
   className?: string | undefined
 }
 
-function Count({ value, label, reserve, rolling = true, cue, animated, className }: CountProps) {
+function Count({ value, label, reserve, showZero = false, rolling = true, interpolate = false, format, cue, animated, className }: CountProps) {
   const allowed = useMotionAllowed(animated)
   const settings = useMotionSettings()
-  const canRoll = rolling && allowed && movementPlays('live', settings)
+  const isNumeric = typeof value === "number" && Number.isFinite(value)
+  const canInterpolate = interpolate && isNumeric && allowed && movementPlays('count-up', settings)
+  const canRoll = !canInterpolate && rolling && allowed && movementPlays('live', settings)
   const [cued, setCued] = useState(false)
   const cueTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (cueTimer.current !== null) clearTimeout(cueTimer.current) }, [])
@@ -56,7 +80,57 @@ function Count({ value, label, reserve, rolling = true, cue, animated, className
       setCued(false)
     }, moveMs('cue') || MOTION_TIMES.normal)
   })
-  const empty = value == null || value === 0 || value === ""
+
+  // Smooth numeric interpolation (`interpolate`): interrupts seamlessly from the currently drawn value.
+  const [interpolated, setInterpolated] = useState<number | null>(() => (isNumeric ? value : null))
+  const currentNumericRef = useRef<number | null>(isNumeric ? value : null)
+  const targetNumericRef = useRef<number | null>(isNumeric ? value : null)
+  const rafRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (!isNumeric) {
+      currentNumericRef.current = null
+      targetNumericRef.current = null
+      setInterpolated(null)
+      return
+    }
+    const previousTarget = targetNumericRef.current
+    targetNumericRef.current = value
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
+    }
+    const from = currentNumericRef.current
+    const duration = canInterpolate ? moveMs('count-up') : 0
+    if (!canInterpolate || duration <= 0 || from === null || previousTarget === null || Object.is(from, value)) {
+      currentNumericRef.current = value
+      setInterpolated(value)
+      return
+    }
+    const started = performance.now()
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - started) / duration)
+      // Crisp ease-out cubic deceleration so the figure settles cleanly onto the exact target.
+      const eased = 1 - (1 - progress) ** 3
+      const next = progress >= 1 ? value : from + (value - from) * eased
+      currentNumericRef.current = next
+      setInterpolated(next)
+      if (progress < 1) {
+        rafRef.current = requestAnimationFrame(step)
+      } else {
+        rafRef.current = null
+      }
+    }
+    rafRef.current = requestAnimationFrame(step)
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current)
+        rafRef.current = null
+      }
+    }
+  }, [value, isNumeric, canInterpolate])
+
+  const empty = value == null || value === "" || (!showZero && value === 0)
   const [shown, setShown] = useState<CountState>(() => ({ value, roll: null }))
   // Keep the same element for a burst in one direction, so the latest value replaces its text mid-roll.
   if (!Object.is(shown.value, value)) {
@@ -73,11 +147,17 @@ function Count({ value, label, reserve, rolling = true, cue, animated, className
     return () => clearTimeout(timer)
   }, [roll])
   if (empty && !reserve) return null
+  const renderedValue = empty
+    ? 0
+    : isNumeric
+      ? (canInterpolate && interpolated !== null ? formatNumeric(interpolated, value, format) : format ? format(value) : value)
+      : value
   const spoken = empty ? undefined : typeof label === "function" ? label(value) : label
   return (
     <span
       data-slot="count"
       data-rolling={roll?.direction}
+      data-interpolating={canInterpolate && interpolated !== null && !Object.is(interpolated, value) ? "" : undefined}
       data-cue={cue}
       data-cued={cued ? "" : undefined}
       data-cue-motion={cued && allowed && movementPlays('cue', settings) ? "" : undefined}
@@ -86,12 +166,10 @@ function Count({ value, label, reserve, rolling = true, cue, animated, className
     >
       {roll ? (
         <span key={roll.key} data-slot="count-value">
-          {value}
+          {renderedValue}
         </span>
-      ) : empty ? (
-        0
       ) : (
-        value
+        renderedValue
       )}
       {spoken ? <span className="sr-only"> {spoken}</span> : null}
     </span>

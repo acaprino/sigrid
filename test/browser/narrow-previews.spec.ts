@@ -1,4 +1,6 @@
 // Schedule controls, attachments, inline notices and chart details must fit their narrow previews.
+// The parts are drawn on the showcase's own neutral shell: a theme is chosen only by its chapter (`?view=theme-<id>`),
+// and the shell no longer reads `?theme=`.
 import { expect, test, type Locator } from 'playwright/test'
 
 test.use({ viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true })
@@ -16,22 +18,29 @@ function clippedButtons(container: Locator) {
 }
 
 test('all schedule views and the new event action are reachable on a narrow phone', async ({ page }) => {
-  await page.goto('/?theme=blue-clean&view=assemblies#schedule')
+  await page.goto('/?view=assemblies#schedule')
   const schedule = page.getByRole('region', { name: 'Team schedule' })
   const header = schedule.locator('[data-slot="schedule-header"]')
   await expect(header.getByRole('button', { name: 'New event' })).toBeVisible()
   await expect.poll(() => clippedButtons(header)).toEqual([])
 
-  const agenda = header.getByRole('button', { name: 'Agenda' })
-  await agenda.tap()
-  await expect(agenda).toHaveAttribute('aria-pressed', 'true')
+  // Narrow, the five views are a menu on the row of the action, and the hours keep their room under the header.
+  const views = header.getByRole('combobox', { name: 'Calendar view' })
+  const chooseView = async (name: string) => {
+    await views.tap()
+    await page.getByRole('option', { name }).tap()
+    await expect(views).toHaveText(name)
+  }
+  const viewBox = (await views.boundingBox())!
+  const actionBox = (await header.getByRole('button', { name: 'New event' }).boundingBox())!
+  expect(Math.abs(viewBox.y + viewBox.height / 2 - (actionBox.y + actionBox.height / 2))).toBeLessThan(2)
+  expect((await schedule.locator('[data-slot="schedule-time-scroll"]').boundingBox())!.height).toBeGreaterThanOrEqual(160)
+  await chooseView('Agenda')
   await header.getByRole('button', { name: 'New event' }).tap()
   await expect(schedule.getByRole('button', { name: /New event 1/ })).toBeVisible()
 
   // Timeline: a row for each team, the row of events that name none, and today in sight after the row names.
-  const timeline = header.getByRole('button', { name: 'Timeline' })
-  await timeline.tap()
-  await expect(timeline).toHaveAttribute('aria-pressed', 'true')
+  await chooseView('Timeline')
   await expect.poll(() => clippedButtons(header)).toEqual([])
   const grid = schedule.getByRole('grid', { name: 'December 2026' })
   await expect(grid.getByRole('rowheader')).toHaveText(['Product', 'Design', 'Engineering', 'Unassigned'])
@@ -46,7 +55,7 @@ test('all schedule views and the new event action are reachable on a narrow phon
 })
 
 test('attachments, toast actions and chart details stay readable on a narrow phone', async ({ page }) => {
-  await page.goto('/?theme=blue-clean&view=assemblies#attachments')
+  await page.goto('/?view=assemblies#attachments')
   await page.getByRole('button', { name: 'Simulate upload error' }).tap()
   const attachments = page.getByRole('list', { name: 'Attachments', exact: true })
   const cover = attachments.getByRole('listitem').filter({ hasText: 'Cover photo.jpg' })
@@ -77,7 +86,7 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
   await expect(cover).toHaveCount(0)
   await expect(attachments.getByRole('button', { name: 'Remove: Meeting notes.pdf' })).toBeFocused()
 
-  await page.goto('/?theme=blue-clean&view=components#toasts')
+  await page.goto('/?view=components#toasts')
   const preview = page.getByRole('region', { name: 'Live preview' })
   const undo = preview.getByRole('button', { name: 'Undo' }).first()
   await expect(undo).toBeVisible()
@@ -105,35 +114,35 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
   await expect(liveNotice).toBeHidden()
 
   await page.setViewportSize({ width: 390, height: 900 })
-  await page.goto('/?view=assemblies&theme=blue-clean&scheme=light#statistical-charts')
-  const revenue = page.getByRole('figure', { name: 'Ricavi mensili' })
-  const chart = revenue.getByRole('application', { name: 'Ricavi mensili' })
-  const tick = chart.getByText(/^16\.000\s€$/)
+  await page.goto('/?view=assemblies&scheme=light#statistical-charts')
+  const revenue = page.getByRole('figure', { name: 'Monthly revenue' })
+  const chart = revenue.getByRole('application', { name: 'Monthly revenue' })
+  const tick = chart.getByText(/^€16,000$/)
   await expect(tick).toBeVisible()
   const axisLabel = (await tick.boundingBox())!
   const plot = (await chart.boundingBox())!
   expect(axisLabel.x).toBeGreaterThan(plot.x)
   expect(axisLabel.y).toBeGreaterThan(plot.y)
-  await expect(chart.getByText('Obiettivo del semestre')).toBeVisible()
-  await expect(revenue.getByRole('listitem')).toHaveText(['Ricavi effettivi', 'Previsione'])
+  await expect(chart.getByText('Half-year target')).toBeVisible()
+  await expect(revenue.getByRole('listitem')).toHaveText(['Actual revenue', 'Forecast'])
   const colors = await chart.locator('.recharts-line-curve').evaluateAll((paths) => paths.map((path) => getComputedStyle(path).stroke))
   expect(new Set(colors).size).toBe(2)
 
   await chart.focus()
   await chart.press('ArrowRight')
   const details = revenue.getByRole('status')
-  await expect(details).toContainText(/Feb.*Ricavi effettivi.*10\.840,00\s€.*Previsione/)
+  await expect(details).toContainText(/Feb.*Actual revenue.*€10,840\.00.*Forecast/)
   await chart.press('Escape')
   await expect(details).toBeHidden()
   await expect(chart).toBeFocused()
 
-  const donut = page.getByRole('figure', { name: 'Ripartizione di giugno' })
-  await expect(donut.getByText(/^16\.000\s€$/)).toBeVisible()
-  await expect(donut.getByRole('listitem')).toHaveText(['Vendite dirette', 'Abbonamenti', 'Partner'])
+  const donut = page.getByRole('figure', { name: 'June by channel' })
+  await expect(donut.getByText(/^€16,000$/)).toBeVisible()
+  await expect(donut.getByRole('listitem')).toHaveText(['Direct sales', 'Subscriptions', 'Partners'])
 })
 
 test('all layout pattern choices fit in the chapter on a narrow phone', async ({ page }) => {
-  await page.goto('/?theme=blue-clean&view=layouts')
+  await page.goto('/?view=layouts')
   await expect(page.getByRole('heading', { name: 'Layout patterns', exact: true })).toHaveCSS('text-wrap-style', 'balance')
   const pattern = page.locator('#patterns').getByRole('radiogroup', { name: 'Pattern', exact: true })
   const documents = pattern.getByRole('radio', { name: /^Documents/ })

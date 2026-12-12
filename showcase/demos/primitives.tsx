@@ -1,24 +1,24 @@
 // Live demos for @acaprino/sigrid/primitives.
 import * as React from 'react'
-import { COLOR_HARMONIES, COLORS, COLOR_NAMES, TAG_COLOR, TAG_HUES, TAG_PILL, cn, isColorHarmony, markHueAttrs, usePhone, type ColorHarmony } from '../../src/index'
+import { COLOR_HARMONIES, COLORS, COLOR_NAMES, TAG_COLOR, TAG_HUES, TAG_PILL, cn, harmonyColors, isColorHarmony, markHueAttrs, usePhone, type ColorHarmony } from '../../src/index'
 import {
-  Avatar, Badge, Button, Card as SampleCard, Checkbox, Cluster, ColorPicker, Column, Count, Dot,
+  Avatar, Badge, Button, Card as SampleCard, Cell as LayoutCell, Checkbox, Cluster, ColorPicker, Column, Count, Dot,
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader,
   DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
   DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent,
-  DropdownMenuSubTrigger, DropdownMenuTrigger, Grid, Heading, Icon, Input, Kbd, Loading, Logo,
+  DropdownMenuSubTrigger, DropdownMenuTrigger, Grid, Heading, Icon, Input, Kbd, Loading, Logo, MorphIcon,
   Picture, Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle,
   PopoverTrigger, Progress, ProgressRing, ProgressSegments, RadioGroup, RadioGroupItem, Select,
   Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut,
   Skeleton, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea,
   ToggleGroup, ToggleGroupItem, Tooltip,
 } from '../../src/primitives'
-import { DescriptionList, Empty, FormField, ItemList, ItemRow, SearchField } from '../../src/components'
+import { DescriptionList, Empty, FormField, ItemList, ItemRow, Metric, SearchField } from '../../src/components'
 import { StatusBar, StatusCell } from '../../src/layout'
 import { CommandsProvider, KeyHints, PALETTE_COMMAND, useCommand } from '../../src/assemblies'
 import { Cell, Code, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
-import { Forced, PIXEL, SAMPLE_PICTURE, SELECT_GROUPS, SELECT_OPTIONS, STATES, TONE_SAMPLES, stateProps, type State } from './shared'
+import { Forced, SAMPLE_FACE, SAMPLE_LOGO, SAMPLE_PICTURE, SELECT_GROUPS, SELECT_OPTIONS, STATES, TONE_SAMPLES, stateProps, type State } from './shared'
 
 const VARIANTS = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const
 const SIZES = ['xs', 'sm', 'default', 'lg'] as const
@@ -41,6 +41,8 @@ export function Buttons({ animated }: { animated: boolean }) {
   const [workspace, setWorkspace] = React.useState('Studio')
   const [draft, setDraft] = React.useState(workspace)
   const [deleted, setDeleted] = React.useState(false)
+  const [menuOpen, setMenuOpen] = React.useState(false)
+  const [plusOpen, setPlusOpen] = React.useState(false)
   return (
     <Section id="button" title="Button" note="One solid primary action per screen (R3), with outline, secondary, ghost, link, destructive, async loading, and press-and-hold confirmation built in." example={
         <Column gap="lg">
@@ -144,6 +146,44 @@ export function Buttons({ animated }: { animated: boolean }) {
           </Button>
         </Cell>
       </Row>
+      <Row label="tactile motion">
+        <Cell label="magnetic (Rich)">
+          <Button magnetic animated={animated} data-sample="button-magnetic">
+            Upgrade plan
+          </Button>
+        </Cell>
+        <Cell label="expandable">
+          <Button variant="outline" expandLabel="New project" animated={animated} data-sample="button-expandable">
+            <Icon name="plus" />
+          </Button>
+        </Cell>
+        <Cell label="menu morph">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            animated={animated}
+            data-sample="button-morph-menu"
+            onClick={() => setMenuOpen((was) => !was)}
+          >
+            <MorphIcon name="menu" active={menuOpen} animated={animated} />
+          </Button>
+        </Cell>
+        <Cell label="plus morph">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={plusOpen ? 'Close quick add' : 'Quick add'}
+            aria-expanded={plusOpen}
+            animated={animated}
+            data-sample="button-morph-plus"
+            onClick={() => setPlusOpen((was) => !was)}
+          >
+            <MorphIcon name="plus" active={plusOpen} animated={animated} />
+          </Button>
+        </Cell>
+      </Row>
     </Section>
   )
 }
@@ -212,7 +252,7 @@ export function Fields() {
       </Row>
       <Row label="Input types">
         <Cell label="time">
-          <Input aria-label="Sample time" type="time" defaultValue="09:00" className="w-32" />
+          <Input aria-label="Sample time" type="time" defaultValue="09:00" className="w-auto" />
         </Cell>
         <Cell label="number">
           <Input aria-label="Sample number" type="number" defaultValue={2} className="w-20" />
@@ -546,20 +586,22 @@ export function Logos() {
   return (
     <Section id="logo" title="Logo" note="Identify a connected service." example={
         <Cluster wrap={false}>
-          <Logo src="data:," icon="package" decorative size="md" />
+          <Logo src={SAMPLE_LOGO} icon="package" decorative size="md" />
           <Column gap="xs"><Text variant="strong">Package registry</Text><Text variant="caption">Connected service</Text></Column>
         </Cluster>
       }>
       <Row label="logo: a small square picture, with the icon it falls back to">
-        <Logo src={PIXEL} name="Sample service" />
-        <Logo src={PIXEL} name="Sample service, larger" size="md" />
-        <Logo src={PIXEL} name="Sample service, at the head of a card" size="lg" />
+        <Cell label="sm, 16px"><Logo src={SAMPLE_LOGO} name="Sample service" /></Cell>
+        <Cell label="md, 20px"><Logo src={SAMPLE_LOGO} name="Sample service, larger" size="md" /></Cell>
+        <Cell label="lg, 44px"><Logo src={SAMPLE_LOGO} name="Sample service, at the head of a card" size="lg" /></Cell>
         {/* An address that answers nothing: the icon stays in the box. */}
-        <Logo src="missing-logo.svg" icon="layers" name="A service whose picture is missing" />
-        <div className="flex items-center gap-2">
-          <Logo src={PIXEL} icon="package" decorative />
-          <span className="text-sm">Sample library</span>
-        </div>
+        <Cell label="missing picture"><Logo src="missing-logo.svg" icon="layers" name="A service whose picture is missing" /></Cell>
+        <Cell label="beside its name">
+          <div className="flex items-center gap-2">
+            <Logo src={SAMPLE_LOGO} icon="package" decorative />
+            <span className="text-sm">Sample library</span>
+          </div>
+        </Cell>
       </Row>
     </Section>
   )
@@ -573,15 +615,17 @@ export function Avatars() {
           <Column gap="xs"><Text variant="strong">Ada Lovelace</Text><Text variant="caption">Workspace owner</Text></Column>
         </Cluster>
       }>
-      <Row label="avatar">
-        <Avatar name="Ada Lovelace" />
-        <Avatar name="Alan Turing" size="sm" />
-        <Avatar name="Grace" size="xs" />
-        <Avatar name="Sample picture" src={PIXEL} />
-        <div className="flex items-center gap-2">
-          <Avatar name="Ada Lovelace" size="xs" decorative />
-          <span className="text-sm">Ada Lovelace</span>
-        </div>
+      <Row label="avatar: the height of a control of its size">
+        <Cell label="md"><Avatar name="Ada Lovelace" /></Cell>
+        <Cell label="sm"><Avatar name="Alan Turing" size="sm" /></Cell>
+        <Cell label="xs"><Avatar name="Grace" size="xs" /></Cell>
+        <Cell label="with a picture"><Avatar name="Sample picture" src={SAMPLE_FACE} /></Cell>
+        <Cell label="beside its name">
+          <div className="flex items-center gap-2">
+            <Avatar name="Ada Lovelace" size="xs" decorative />
+            <span className="text-sm">Ada Lovelace</span>
+          </div>
+        </Cell>
       </Row>
     </Section>
   )
@@ -602,7 +646,10 @@ export function Checkboxes({ animated }: { animated: boolean }) {
         <Row key={String(value)} label={value === 'indeterminate' ? 'indeterminate' : value ? 'checked' : 'unchecked'}>
           {states.map((state) => (
             <Cell key={state} label={state}>
-              <Checkbox aria-label={`Sample ${state}`} defaultChecked={value} animated={animated} data-sample={`checkbox-${String(value)}-${state}`} {...stateProps(state)} />
+              {/* The box draws the states, not the hidden input that takes the props: the forced state goes on the box. */}
+              <Forced state={state === 'hover' || state === 'focus' ? state : undefined} selector='[data-slot="checkbox-control"]'>
+                <Checkbox aria-label={`Sample ${state}`} defaultChecked={value} animated={animated} data-sample={`checkbox-${String(value)}-${state}`} {...(state === 'disabled' || state === 'invalid' ? stateProps(state) : {})} />
+              </Forced>
             </Cell>
           ))}
         </Row>
@@ -686,7 +733,8 @@ export function ColorPickers({ animated }: { animated: boolean }) {
         </Cell>
       </Row>
       <Row label="inline with harmony preview">
-        <div className="flex w-full max-w-xs flex-col gap-3">
+        <div className="flex w-full flex-col gap-3">
+          {/* Each harmony by its name, with the colours it gives the chosen colour (one for monochromatic). */}
           <ToggleGroup
             aria-label="ColorPicker harmony"
             value={harmony}
@@ -695,16 +743,21 @@ export function ColorPickers({ animated }: { animated: boolean }) {
           >
             {COLOR_HARMONIES.map((mode) => (
               <ToggleGroupItem key={mode} value={mode}>
-                {mode.slice(0, 4)}
+                {harmonyColors(color, mode).map((hex) => <Dot key={hex} color={hex} />)}
+                {HARMONY_WORDS[mode]}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <ColorPicker aria-label="Inline palette colour" inline value={color} harmony={harmony} onValueChange={setColor} />
+          <div className="w-full max-w-xs">
+            <ColorPicker aria-label="Inline palette colour" inline value={color} harmony={harmony} onValueChange={setColor} />
+          </div>
         </div>
       </Row>
     </Section>
   )
 }
+
+const HARMONY_WORDS: Record<ColorHarmony, string> = { monochromatic: 'Monochromatic', complementary: 'Complementary', analogous: 'Analogous', tetradic: 'Tetradic' }
 
 export function Toggles({ animated }: { animated: boolean }) {
   const [view, setView] = React.useState('list')
@@ -900,20 +953,22 @@ export function Menus({ animated }: { animated: boolean }) {
               <DropdownMenuGroup>
                 <Forced attrs={{ 'data-highlighted': '' }}>
                   <DropdownMenuItem data-sample="menu-item-highlighted">
+                    <Icon name="folderOpen" />
                     Open
                     <DropdownMenuShortcut>Enter</DropdownMenuShortcut>
                   </DropdownMenuItem>
                 </Forced>
                 <DropdownMenuItem data-sample="menu-item">
+                  <Icon name="move" />
                   Move to…
                   <DropdownMenuShortcut>M</DropdownMenuShortcut>
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled>Duplicate</DropdownMenuItem>
+                <DropdownMenuItem disabled><Icon name="copy" />Duplicate</DropdownMenuItem>
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>Share</DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger><Icon name="share" />Share</DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
-                    <DropdownMenuItem>Copy the link</DropdownMenuItem>
-                    <DropdownMenuItem>Send by email</DropdownMenuItem>
+                    <DropdownMenuItem><Icon name="link" />Copy the link</DropdownMenuItem>
+                    <DropdownMenuItem><Icon name="mail" />Send by email</DropdownMenuItem>
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
               </DropdownMenuGroup>
@@ -967,9 +1022,9 @@ function FieldPopover({ animated }: { animated: boolean }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor className="w-64">
-        <SearchField aria-label="Sample search with filters" placeholder="Search, then choose a filter" value={query} onValueChange={setQuery} onFocus={() => setOpen(true)} />
+        <SearchField aria-label="Sample search with filters" placeholder="Search and filter" value={query} onValueChange={setQuery} onFocus={() => setOpen(true)} />
       </PopoverAnchor>
-      <PopoverContent initialFocus={false} width="md" data-sample="popover-field" animated={animated}>
+      <PopoverContent initialFocus={false} width="md" align="start" data-sample="popover-field" animated={animated}>
         <PopoverHeader>
           <PopoverTitle>Filters</PopoverTitle>
           <PopoverDescription>The field keeps the focus while this is open; Esc or a press elsewhere closes it, with a fade.</PopoverDescription>
@@ -1024,7 +1079,7 @@ function KeyHintsSample() {
       </Switch>
       <CommandsProvider palette={false} keysIn="[data-sample='key-hints']">
         <KeyHintsCommands canArchive={canArchive} />
-        <div data-sample="key-hints" className="overflow-hidden rounded-lg border border-line bg-paper">
+        <div data-sample="key-hints" className="overflow-hidden rounded-lg border border-line bg-paper px-4">
           <StatusBar>
             <StatusCell>3 items</StatusCell>
             <StatusCell end>
@@ -1052,18 +1107,13 @@ export function Keys() {
             <Text variant="strong">Command palette</Text>
             <Shortcut keys={['Ctrl', 'K']} />
           </div>
-          {phone && <Text variant="caption">Keyboard hints are hidden on touch phones.</Text>}
+          {phone && <Text variant="caption">Keyboard hints are hidden on touch phones; a key named in a sentence stays.</Text>}
         </>
       }>
       {!phone && <>
+        {/* One key: `size` is deprecated and every size draws the same. */}
         <Row label="Kbd">
-          {(['sm', 'md', 'lg'] as const).map((size) => (
-            <Cell key={size} label={size}>
-              <Kbd size={size} data-sample={`kbd-${size}`}>
-                Ctrl K
-              </Kbd>
-            </Cell>
-          ))}
+          <Kbd data-sample="kbd">Ctrl K</Kbd>
         </Row>
         <Row label="Shortcut">
           <Cell label="held together">
@@ -1073,15 +1123,18 @@ export function Keys() {
             <Shortcut keys={['G', 'T']} separator="then" />
           </Cell>
         </Row>
-        <Row label="in a line">
-          <p className="text-sm text-ink-soft">
-            Press <Kbd inText>N</Kbd> to add an item, <Kbd inText>Z</Kbd> to undo.
-          </p>
-        </Row>
+      </>}
+      {/* `inText`: the key is a word of the sentence, so it stays on a phone too. */}
+      <Row label="in a line">
+        <p className="text-sm text-ink-soft">
+          Press <Kbd inText>N</Kbd> to add an item, <Kbd inText>Z</Kbd> to undo.
+        </p>
+      </Row>
+      {!phone && (
         <Row label="KeyHints (live footer shortcuts)">
           <KeyHintsSample />
         </Row>
-      </>}
+      )}
     </Section>
   )
 }
@@ -1094,7 +1147,9 @@ export function Keys() {
  */
 export function Composition({ animated }: { animated: boolean }) {
   const [when, setWhen] = React.useState('today')
-  const [reminders, setReminders] = React.useState(true)
+  const [revenue, setRevenue] = React.useState(48250)
+  const [tasksDone, setTasksDone] = React.useState<Record<string, boolean>>({ a: true, b: false, c: false })
+  const formatEuro = React.useCallback((n: number) => `€${Math.round(n).toLocaleString('en-US')}`, [])
   return (
     <Section id="composition" title="Card, Heading, Dot and Separator" note="Group related content on one surface." example={
         <>
@@ -1120,8 +1175,11 @@ export function Composition({ animated }: { animated: boolean }) {
           <Heading size="label" level={3}>
             Home
           </Heading>
-          <SampleCard pad="sm">Kitchen renovation</SampleCard>
-          <SampleCard pad="sm">Electricity contract</SampleCard>
+          {/* Rows inside a card are quiet rows with hairlines, never cards in a card (R4). */}
+          <ItemList aria-label="Home">
+            <ItemRow plain title="Kitchen renovation" />
+            <ItemRow plain title="Electricity contract" />
+          </ItemList>
         </SampleCard>
         <Column gap="xs">
           <Heading size="page" level={3}>
@@ -1140,12 +1198,17 @@ export function Composition({ animated }: { animated: boolean }) {
       </Row>
       <Row label="a card of a feed: its picture, its head, the whole card pressed">
         <Grid min="md" stretch={false}>
-          <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" ratio="wide" />} title="Lake at dawn" description="Two hours on foot from the hut, mostly flat" end={<Badge variant="secondary">6 km</Badge>} onClick={() => {}}>
-            <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '180 m' }, { name: 'Time', value: '2 h 10' }]} />
-          </SampleCard>
-          <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" />} mediaSide="start" title="Ridge path" description="Open ground, wind in the afternoon" end={<Badge variant="secondary">11 km</Badge>} onClick={() => {}}>
-            <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '640 m' }, { name: 'Time', value: '4 h 30' }]} />
-          </SampleCard>
+          {/* Each card at the top of its cell: a card with its picture at the side keeps its own height. */}
+          <LayoutCell align="start">
+            <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" ratio="wide" />} title="Lake at dawn" description="Two hours on foot from the hut, mostly flat" end={<Badge variant="secondary">6 km</Badge>} onClick={() => {}}>
+              <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '180 m' }, { name: 'Time', value: '2 h 10' }]} />
+            </SampleCard>
+          </LayoutCell>
+          <LayoutCell align="start">
+            <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" />} mediaSide="start" title="Ridge path" description="Open ground, wind in the afternoon" end={<Badge variant="secondary">11 km</Badge>} onClick={() => {}}>
+              <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '640 m' }, { name: 'Time', value: '4 h 30' }]} />
+            </SampleCard>
+          </LayoutCell>
         </Grid>
         <Column gap="sm">
           <Cluster gap="sm" align="end">
@@ -1156,6 +1219,47 @@ export function Composition({ animated }: { animated: boolean }) {
           </Cluster>
           <Text variant="caption">Picture: 40, 56 and 80px for a row, and its place with no file</Text>
         </Column>
+      </Row>
+      <Row label="expandable card, pointer light & fluid counter">
+        <Grid min="md" stretch={false}>
+          <SampleCard
+            as="article"
+            title="Mobile redesign"
+            description="3 tasks in this milestone"
+            end={<Badge variant="secondary">In progress</Badge>}
+            spotlight
+            animated={animated}
+            expandable={
+              <Column gap="xs">
+                <Checkbox label="Audit spacing scale" checked={tasksDone.a} onCheckedChange={(v) => setTasksDone((s) => ({ ...s, a: v === true }))} animated={animated} />
+                <Checkbox label="Refine expandable project card" checked={tasksDone.b} onCheckedChange={(v) => setTasksDone((s) => ({ ...s, b: v === true }))} animated={animated} />
+                <Checkbox label="Verify touch targets at 390px" checked={tasksDone.c} onCheckedChange={(v) => setTasksDone((s) => ({ ...s, c: v === true }))} animated={animated} />
+              </Column>
+            }
+          >
+            <Text variant="caption">Click the card title to expand its tasks in place; move the pointer across the surface in Rich motion.</Text>
+          </SampleCard>
+          <SampleCard spotlight animated={animated}>
+            <Metric
+              variant="plain"
+              label="Monthly revenue"
+              value={revenue}
+              interpolate
+              format={formatEuro}
+              animated={animated}
+              delta={{ value: '+14%', direction: 'up' }}
+              caption="vs last month"
+            />
+            <Cluster gap="xs">
+              <Button size="sm" variant="outline" animated={animated} onClick={() => setRevenue((n) => Math.max(0, n - 1450))}>
+                −€1,450
+              </Button>
+              <Button size="sm" variant="outline" animated={animated} onClick={() => setRevenue((n) => n + 2850)}>
+                +€2,850
+              </Button>
+            </Cluster>
+          </SampleCard>
+        </Grid>
       </Row>
       <Row label="dot and separator">
         <Column gap="sm">

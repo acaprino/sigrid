@@ -40,6 +40,8 @@ import {
 } from './schedule-events'
 
 const HOUR_HEIGHT_PX = 56
+// The type of an hour in the gutter, on one line: the labels and the gutter's unseen sizer share it.
+const HOUR_LABEL = 'whitespace-nowrap text-2xs tabular-nums'
 
 /** What ticking an event's checkbox calls, or nothing when the app does not mark events done. */
 function doneChangeOf<T extends ScheduleEvent>(
@@ -47,6 +49,35 @@ function doneChangeOf<T extends ScheduleEvent>(
   event: T,
 ): ((done: boolean) => void) | undefined {
   return onEventDoneChange ? (done) => onEventDoneChange(event, done) : undefined
+}
+
+// The least width of an hourly block that shares its time with others, when the titles allow it (`blockBoxes`).
+const MIN_BLOCK_WIDTH = '8rem'
+// The height of a block's title line, in minutes of the grid: a block that starts this much after another does not
+// cover its title.
+const TITLE_BAND_MINUTES = 25
+
+/**
+ * Where each hourly block of a day stands across its column (CSS lengths for `inset-inline-start` and `width`). Side by
+ * side, blocks that share their time split the column; a share narrower than `MIN_BLOCK_WIDTH` grows to it, laid over
+ * its neighbours, wherever no block it touches starts within a title line of it: the later block lies over the lower
+ * part of the earlier, both titles in sight (the earlier above the later). Blocks that start together keep their share.
+ */
+function blockBoxes<T extends ScheduleEvent>(placements: readonly ScheduleTimedPlacement<T>[]): Map<string, { start: string; width: string }> {
+  const boxes = new Map<string, { start: string; width: string }>()
+  for (const p of placements) {
+    const share = 100 / p.columns
+    const at = p.column * share
+    const meets = placements.filter((q) => q !== p && q.startMinutes < p.endMinutes && p.startMinutes < q.endMinutes)
+    const clear = meets.every((q) => Math.abs(q.startMinutes - p.startMinutes) >= TITLE_BAND_MINUTES)
+    if (p.columns > 1 && clear) {
+      const width = `min(100%, max(${share}%, ${MIN_BLOCK_WIDTH}))`
+      boxes.set(p.event.id, { start: `max(0%, min(${at}%, 100% - ${width}))`, width })
+    } else {
+      boxes.set(p.event.id, { start: `${at}%`, width: `${share}%` })
+    }
+  }
+  return boxes
 }
 
 function snapMinutes(rawMinutes: number, step: number, min: number, max: number): number {
@@ -107,7 +138,8 @@ export function MonthView<T extends ScheduleEvent>({
     const selectedBucket = layouts.flatMap((w) => w.days).find((d) => d.date === anchor)
     const dayEvents = selectedBucket?.allEvents ?? []
     return (
-      <div data-slot="schedule-month" data-compact="" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      // Never pressed under the dot grid and the least height of the day's list: the calendar around it scrolls instead.
+      <div data-slot="schedule-month" data-compact="" className="flex flex-1 flex-col">
         <div role="grid" aria-label={monthLabel} className="shrink-0 border-b border-line bg-paper">
           <div role="row" className="grid grid-cols-7 border-b border-line bg-paper-2">
             {headerDays.map((date) => (
@@ -161,7 +193,7 @@ export function MonthView<T extends ScheduleEvent>({
             </div>
           ))}
         </div>
-        <div data-slot="schedule-month-agenda" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+        <div data-slot="schedule-month-agenda" className="min-h-40 flex-1 overflow-y-auto overscroll-contain p-3 contain-size">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="text-sm font-heading text-ink">{fmt.fullDay.format(dateToLocalDate(anchor))}</h3>
             {onSlotSelect ? (
@@ -708,11 +740,28 @@ export function TimeGridView<T extends ScheduleEvent>({
   const nowInRange = nowMinutes >= minHour * 60 && nowMinutes <= maxHour * 60
   const nowTopPct = nowInRange ? ((nowMinutes - minHour * 60) / totalMinutes) * 100 : null
   const colStyle = { gridTemplateColumns: `repeat(${dates.length}, minmax(0, 1fr))` } as React.CSSProperties
+  // The hours' gutter is as wide as its longest hour on one line in the locale («10:00 AM»), and never narrower than
+  // 56px narrow or 64px wide. The day header and the all-day band hold the same unseen sizer, so their columns stay on
+  // the hours' columns.
+  const widestHour = hours.reduce((widest, hour) => {
+    const label = fmt.formatTime(hour * 60)
+    return label.length > widest.length ? label : widest
+  }, '')
+  const gutter = cn('flex shrink-0 flex-col border-e border-line', compact ? 'min-w-14' : 'min-w-16')
+  const gutterSizer = <span aria-hidden="true" className={cn('invisible block h-0 overflow-hidden ps-1.5 pe-2', HOUR_LABEL)}>{widestHour}</span>
+  // Narrow, the chosen day is said once: by the strip in Week view, by the header's title in Day view.
+  const strip = compact && view === 'week'
+  const showDayHeader = dayHeader && !compact
 
   return (
-    <div data-slot={`schedule-${view}`} data-compact={compact || undefined} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div
+      data-slot={`schedule-${view}`}
+      data-compact={compact || undefined}
+      // Narrow, the view is never pressed under the least height of its hours: the calendar around it scrolls instead.
+      className={cn('flex flex-1 flex-col', !compact && 'min-h-0 overflow-hidden')}
+    >
       {/* Compact mobile week strip when Week view is on a narrow screen. */}
-      {compact && view === 'week' ? (
+      {strip ? (
         <div role="group" aria-label={words.week} className="grid shrink-0 grid-cols-7 border-b border-line bg-paper-2 p-1">
           {allWeekDates.map((d) => {
             const parts = parseScheduleDate(d)
@@ -744,8 +793,8 @@ export function TimeGridView<T extends ScheduleEvent>({
 
       {/* Sticky day-header row. It and the all-day band reserve the scrollbar gutter of the hours under them (a classic
           scrollbar takes width), so their columns stay on the hours' columns. */}
-      {dayHeader ? <div className="flex shrink-0 overflow-hidden border-b border-line bg-paper-2 [scrollbar-gutter:stable]">
-        <div className={cn('shrink-0 border-e border-line', compact ? 'w-14' : 'w-16')} />
+      {showDayHeader ? <div className="flex shrink-0 overflow-hidden border-b border-line bg-paper-2 [scrollbar-gutter:stable]">
+        <div className={gutter}>{gutterSizer}</div>
         <div style={colStyle} className="grid min-w-0 flex-1">
           {dates.map((date) => {
             const parts = parseScheduleDate(date)
@@ -767,7 +816,7 @@ export function TimeGridView<T extends ScheduleEvent>({
                   aria-current={isToday ? 'date' : undefined}
                   onClick={() => onDayPress(date)}
                   className={cn(
-                    'inline-flex size-8 touch-manipulation items-center justify-center rounded-full text-base font-semibold tabular-nums',
+                    'touch-area inline-flex size-8 touch-manipulation items-center justify-center rounded-full text-base font-semibold tabular-nums',
                     isToday ? 'bg-spot text-spot-foreground' : 'text-ink hover:bg-ink/6 active:bg-ink/10',
                     FOCUS_RING,
                   )}
@@ -781,10 +830,11 @@ export function TimeGridView<T extends ScheduleEvent>({
       </div> : null}
 
       {/* Sticky all-day & multi-day spanning banner */}
-      <div data-slot="schedule-all-day" className={cn('flex shrink-0 overflow-hidden border-b border-line bg-paper [scrollbar-gutter:stable]', !dayHeader && 'border-t')}>
-        {/* A label longer than the gutter wraps, its lines on the end edge like the hours under it. */}
-        <div className={cn('flex shrink-0 items-center justify-end border-e border-line ps-1.5 pe-2 py-1.5 text-end text-2xs leading-tight text-ink-mute', compact ? 'w-14' : 'w-16')}>
-          {words.allDay}
+      <div data-slot="schedule-all-day" className={cn('flex shrink-0 overflow-hidden border-b border-line bg-paper [scrollbar-gutter:stable]', !dayHeader && !strip && 'border-t')}>
+        {/* A label longer than the gutter wraps (it does not widen it), its lines on the end edge like the hours under it. */}
+        <div className={cn(gutter, 'justify-center py-1.5')}>
+          {gutterSizer}
+          <span className="ps-1.5 pe-2 text-end text-2xs leading-tight text-ink-mute contain-inline-size">{words.allDay}</span>
         </div>
         <div className="relative min-h-8 min-w-0 flex-1 py-1">
           <div style={colStyle} className="absolute inset-0 grid">
@@ -874,13 +924,23 @@ export function TimeGridView<T extends ScheduleEvent>({
       </div>
 
       {/* Scrollable hourly timeline */}
-      <div ref={scrollRef} data-slot="schedule-time-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper [scrollbar-gutter:stable]">
+      {/* Narrow, the hours keep a least height and say none of their own to what is around them (`contain-size`), so
+          the view's least height is the strip, the band and that. */}
+      <div
+        ref={scrollRef}
+        data-slot="schedule-time-scroll"
+        className={cn(
+          'flex-1 overflow-y-auto overscroll-contain bg-paper [scrollbar-gutter:stable]',
+          compact ? 'min-h-40 contain-size' : 'min-h-0',
+        )}
+      >
         <div className="flex" style={{ height: `${gridHeightPx}px` }}>
-          <div aria-hidden="true" className={cn('relative shrink-0 select-none border-e border-line bg-paper', compact ? 'w-14' : 'w-16')}>
+          <div aria-hidden="true" className={cn(gutter, 'relative select-none bg-paper')}>
+            {gutterSizer}
             {hours.map((hour, index) => (
               <div key={hour} className="relative h-14">
                 {index > 0 ? (
-                  <span className="absolute top-0 end-2 -translate-y-1/2 text-2xs leading-none tabular-nums text-ink-mute">
+                  <span className={cn('absolute top-0 end-2 -translate-y-1/2 text-ink-mute', HOUR_LABEL, 'leading-none')}>
                     {fmt.formatTime(hour * 60)}
                   </span>
                 ) : null}
@@ -891,6 +951,7 @@ export function TimeGridView<T extends ScheduleEvent>({
           <div style={colStyle} className="grid min-w-0 flex-1">
             {dates.map((date) => {
               const dayPlacements = timedByDate.get(date) ?? []
+              const boxes = blockBoxes(dayPlacements)
               const isToday = date === today
               const isDropDay = dropCell?.date === date && dropCell.minutes !== null
               const dropTopPct = isDropDay && dropCell?.minutes !== null
@@ -953,16 +1014,24 @@ export function TimeGridView<T extends ScheduleEvent>({
                     />
                   ) : null}
 
+                  {/* The present time: its line passes under the events, so it never runs through their titles, and its
+                      dot at the column's start stays over them. */}
                   {isToday && nowTopPct !== null ? (
                     <div
                       aria-hidden="true"
                       data-slot="schedule-now-line"
                       style={{ '--sch-now': `${nowTopPct}%` } as React.CSSProperties}
-                      className="pointer-events-none absolute inset-x-0 top-(--sch-now) z-20 flex -translate-y-1/2 items-center"
+                      className="pointer-events-none absolute inset-x-0 top-(--sch-now) z-5 flex -translate-y-1/2 items-center"
                     >
-                      <span className="-ms-1 size-2 rounded-full bg-spot-mark" />
                       <span className="h-0.5 flex-1 bg-spot-mark" />
                     </div>
+                  ) : null}
+                  {isToday && nowTopPct !== null ? (
+                    <span
+                      aria-hidden="true"
+                      style={{ '--sch-now': `${nowTopPct}%` } as React.CSSProperties}
+                      className="pointer-events-none absolute start-0 top-(--sch-now) z-20 -ms-1 size-2 -translate-y-1/2 rounded-full bg-spot-mark"
+                    />
                   ) : null}
 
                   {dayPlacements.map((placement) => {
@@ -1009,14 +1078,15 @@ export function TimeGridView<T extends ScheduleEvent>({
                         }}
                       />
                     )
+                    const box = boxes.get(placement.event.id)
                     return (
                       <div
                         key={placement.event.id}
                         style={{
                           '--sch-top': `${placement.topPct}%`,
                           '--sch-h': `${liveHeightPct}%`,
-                          '--sch-start': `${(placement.column / placement.columns) * 100}%`,
-                          '--sch-w': `${100 / placement.columns}%`,
+                          '--sch-start': box?.start,
+                          '--sch-w': box?.width,
                         } as React.CSSProperties}
                         className="absolute start-(--sch-start) top-(--sch-top) z-10 h-(--sch-h) min-h-6 w-(--sch-w) p-0.5"
                       >
@@ -1223,7 +1293,8 @@ export type UnscheduledTrayProps<T extends ScheduleEvent> = {
  * The events that have no date yet, under the view in every view: a quiet sunken band with its name and the events
  * as rows of their own. It keeps one place and one look whether it holds events or none; it grows with them up to a
  * few rows and then scrolls. Its events are dragged onto a date or a slot of the view, and a dated event dropped on it
- * loses its date; while one is over it, it takes the tint of the other drop targets.
+ * loses its date; while one is over it, it takes the tint of the other drop targets. On a narrow frame it is folded:
+ * its name and how many it holds are a button that opens the rows, so the hours above keep their room.
  */
 export function UnscheduledTray<T extends ScheduleEvent>({
   label,
@@ -1236,9 +1307,12 @@ export function UnscheduledTray<T extends ScheduleEvent>({
   onDropEvent,
 }: UnscheduledTrayProps<T>) {
   const labelId = React.useId()
+  const listId = React.useId()
   const [dropping, setDropping] = React.useState(false)
+  const [open, setOpen] = React.useState(false)
   const accepts = canDrag && Boolean(onDropEvent)
   const inset = compact ? 'px-(--pad-xs)' : 'px-4'
+  const shown = !compact || open
 
   return (
     <div
@@ -1266,10 +1340,31 @@ export function UnscheduledTray<T extends ScheduleEvent>({
       }}
       className={cn('flex max-h-40 shrink-0 flex-col border-t border-line', dropping ? 'bg-selected/60' : 'bg-paper-2')}
     >
-      <div id={labelId} className={cn('truncate py-1.5 text-2xs font-medium uppercase tracking-wide text-ink-mute', inset)}>
-        {label}
-      </div>
-      <ul className={cn('flex min-h-0 flex-wrap gap-1 overflow-y-auto overscroll-contain pb-2', inset)}>
+      {compact ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen((value) => !value)}
+          className={cn(
+            'flex min-h-8 w-full touch-manipulation items-center gap-2 text-start text-2xs font-medium text-ink-mute hover:bg-ink/6 hover:text-ink active:bg-ink/9 pointer-coarse:min-h-11',
+            inset,
+            FOCUS_RING_INSET,
+          )}
+        >
+          {/* The arrow of every row that opens in place (`Disclosure`): a quarter turn when open. */}
+          <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
+            <Icon name="chevron" className={cn('size-3.5', open && 'rotate-90')} />
+          </span>
+          <span id={labelId} className="min-w-0 truncate uppercase tracking-wide">{label}</span>
+          <span className="ms-auto shrink-0 font-normal tabular-nums">{events.length}</span>
+        </button>
+      ) : (
+        <div id={labelId} className={cn('truncate py-1.5 text-2xs font-medium uppercase tracking-wide text-ink-mute', inset)}>
+          {label}
+        </div>
+      )}
+      <ul id={listId} hidden={!shown} className={cn('flex min-h-0 flex-wrap gap-1 overflow-y-auto overscroll-contain pb-2', inset)}>
         {events.map((event) => (
           <li key={event.id} className="w-full min-w-0 @[40rem]/schedule:w-64">
             <ScheduleEventItem

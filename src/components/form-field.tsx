@@ -74,14 +74,23 @@ function FormField({ label, help, error: given, required, id, animated, variant,
   const prevError = React.useRef<{ mounted: boolean; has: boolean; value: React.ReactNode }>({ mounted: false, has: hasError, value: error })
   const recoilTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  React.useEffect(() => () => {
-    if (recoilTimer.current !== null) clearTimeout(recoilTimer.current)
+  // An error the control reports while the field mounts (a chip already not valid) is shown at once, without the recoil
+  // of an error that follows a gesture: the field counts as settled from the frame after its first paint.
+  const settled = React.useRef(false)
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      settled.current = true
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      if (recoilTimer.current !== null) clearTimeout(recoilTimer.current)
+    }
   }, [])
 
   React.useEffect(() => {
     const prev = prevError.current
     prevError.current = { mounted: true, has: hasError, value: error }
-    if (!prev.mounted) return
+    if (!prev.mounted || !settled.current) return
     if (!hasError) {
       if (recoilTimer.current !== null) {
         clearTimeout(recoilTimer.current)

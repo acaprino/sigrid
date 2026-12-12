@@ -15,6 +15,7 @@
 // released early only when motion is on (`animated`, or `MotionProvider`).
 import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING } from "../lib/focus"
 import { Icon, type IconName } from "../icons"
 import { useWords } from "../words"
@@ -235,7 +236,7 @@ function SwipeDeck<T>({
     >
       <div data-slot="swipe-deck-stage" className={cn("grid min-w-0", stacked && items.length > 1 && "pb-4")}>
         {top === undefined ? (
-          <div ref={emptied} tabIndex={-1} data-slot="swipe-deck-empty" className="col-start-1 row-start-1 flex flex-col items-center justify-center p-4 text-sm text-ink-mute outline-hidden">
+          <div ref={emptied} tabIndex={-1} data-slot="swipe-deck-empty" className={cn("col-start-1 row-start-1 flex flex-col items-center justify-center p-4 text-sm text-ink-mute", FOCUS_TARGET)}>
             {isEmptyNode(empty) ? words.empty : empty}
           </div>
         ) : (

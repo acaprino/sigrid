@@ -133,7 +133,7 @@ describe('voice and audio', () => {
     const group = screen.getByRole('group', { name: 'Low Tide' })
     expect(group.getAttribute('data-surface')).toBe('raised')
     expect(group.hasAttribute('data-playing')).toBe(false)
-    expect(within(group).getByText('Now playing')).toBeTruthy()
+    expect(within(group).getByText('Paused')).toBeTruthy()
     expect(within(group).getByText('0 rpm')).toBeTruthy()
 
     const slider = within(group).getByRole('slider', { name: 'Position' })
@@ -145,6 +145,7 @@ describe('voice and audio', () => {
     expect(onPlayingChange).toHaveBeenLastCalledWith(true)
     expect(group.hasAttribute('data-playing')).toBe(true)
     expect(within(group).getByRole('button', { name: 'Pause' })).toBeTruthy()
+    expect(within(group).getByText('Now playing')).toBeTruthy()
 
     // Keyboard seek moves by 5s, 30s and bounds; Previous restarts when past 3 seconds.
     fireEvent.keyDown(slider, { key: 'PageUp' })
@@ -185,7 +186,7 @@ describe('voice and audio', () => {
         <TurntablePlayer tracks={tracks} />
       </WordsProvider>,
     )
-    expect(screen.getByText('In riproduzione')).toBeTruthy()
+    expect(screen.getByText('In pausa')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Riproduci' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Traccia precedente' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Traccia successiva' })).toBeTruthy()

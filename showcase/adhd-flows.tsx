@@ -18,7 +18,6 @@ import {
   useInteraction,
   type ColorHarmony,
   type InteractionSoundMap,
-  type InteractionSoundSamples,
   type MotionSettings,
   type ThemeScheme,
 } from '../src/index'
@@ -77,7 +76,6 @@ export type AdhdFlowsViewProps = {
   harmony: ColorHarmony
   scheme: ThemeScheme
   animated: boolean
-  soundSamples?: InteractionSoundSamples
 }
 
 /* ———— Shared mockup frame & takeaway strip ———— */
@@ -146,6 +144,8 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
   const editorRef = React.useRef<HTMLTextAreaElement>(null)
   const saveTimerRef = React.useRef<number | null>(null)
   const focusPendingRef = React.useRef(false)
+  // Where the caret was in the draft, so Resume puts it back mid-sentence and not at the end.
+  const caretRef = React.useRef<{ noteId: string; start: number; end: number } | null>(null)
 
   React.useEffect(() => {
     return () => {
@@ -159,8 +159,9 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
     const el = editorRef.current
     if (!el) return
     el.focus()
-    const end = el.value.length
-    el.setSelectionRange(end, end)
+    const length = el.value.length
+    const caret = caretRef.current?.noteId === editingId ? caretRef.current : null
+    el.setSelectionRange(Math.min(caret?.start ?? length, length), Math.min(caret?.end ?? length, length))
   }, [editingId, tab])
 
   const activeNote = notes.find((n) => n.id === editingId) ?? null
@@ -336,7 +337,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
                 {activeNote ? (
                   <>
                     <Split>
-                      <Heading level={3} size="small">{activeNote.title}</Heading>
+                      <Heading level={2} size="small">{activeNote.title}</Heading>
                       <Button size="xs" variant="ghost" onClick={() => setEditingId(null)}>
                         Close panel
                       </Button>
@@ -349,6 +350,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
                         ref={editorRef}
                         value={draft?.noteId === activeNote.id ? draft.text : activeNote.body}
                         onChange={(e) => updateDraft(e.target.value)}
+                        onSelect={(e) => { caretRef.current = { noteId: activeNote.id, start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd } }}
                         rows={3}
                       />
                     </FormField>
@@ -373,7 +375,7 @@ function ContinuityNotesMockup({ animated }: { animated: boolean }) {
                   <Empty
                     icon={<Icon name="file" />}
                     title="Select a note or resume your draft"
-                    description="Clicking Resume draft places focus directly back at the end of your sentence."
+                    description="Resume draft puts the focus and the caret back where you left them in your sentence."
                   />
                 )}
               </Column>
@@ -966,11 +968,9 @@ const SENSORY_TASKS = [
 function SensoryChecklistInner({
   profile,
   onProfileChange,
-  soundSamples,
 }: {
   profile: SensoryProfile
   onProfileChange: (next: SensoryProfile) => void
-  soundSamples?: InteractionSoundSamples
 }) {
   const cfg = PROFILE_CONFIG[profile]
   const bridge = useInteraction()
@@ -997,7 +997,7 @@ function SensoryChecklistInner({
     setRemaining((prev) => prev.filter((item) => item.id !== task.id))
     setDoneCount((c) => c + 1)
     if (cfg.soundEnabled) {
-      playInteractionSound(cfg.completeSound, { volume: cfg.volume, respectReducedMotion: false, samples: soundSamples })
+      playInteractionSound(cfg.completeSound, { volume: cfg.volume, respectReducedMotion: false })
     }
     bridge.emit({
       kind: 'commit',
@@ -1024,7 +1024,7 @@ function SensoryChecklistInner({
     setRemaining([])
     setDoneCount((c) => c + count)
     if (cfg.soundEnabled) {
-      playInteractionSound(cfg.completeSound, { volume: cfg.volume, respectReducedMotion: false, samples: soundSamples })
+      playInteractionSound(cfg.completeSound, { volume: cfg.volume, respectReducedMotion: false })
     }
     bridge.emit({
       kind: 'commit',
@@ -1047,7 +1047,7 @@ function SensoryChecklistInner({
   const saveRoutineNote = () => {
     setSaveState('saved')
     if (cfg.soundEnabled) {
-      playInteractionSound(cfg.saveSound, { volume: cfg.volume * 0.85, respectReducedMotion: false, samples: soundSamples })
+      playInteractionSound(cfg.saveSound, { volume: cfg.volume * 0.85, respectReducedMotion: false })
     }
     setLastFeedback(`Ordinary save → ${cfg.soundEnabled ? `quiet ${cfg.saveSound} tap` : 'silent'} (distinct from task completion)`)
   }
@@ -1134,7 +1134,7 @@ function SensoryChecklistInner({
               <Empty
                 icon={<Icon name="check" />}
                 title={`All ${SENSORY_TASKS.length} tasks closed`}
-                description="Calm completion: clear outcome, zero confetti loops, and press Z to undo."
+                description="Calm completion: clear outcome, zero confetti loops, and Undo in the notice (or Z on a keyboard)."
                 action={
                   <Button variant="outline" size="sm" onClick={resetChecklist}>
                     Reset demo
@@ -1159,7 +1159,7 @@ function SensoryChecklistInner({
 
           <div className="min-w-0 border-t border-line pt-4 @2xl:border-s @2xl:border-t-0 @2xl:ps-4 @2xl:pt-0">
             <Column gap="sm">
-              <Heading level={3} size="small">Compare: ordinary save vs. completion</Heading>
+              <Heading level={2} size="small">Compare: ordinary save vs. completion</Heading>
               <FormField label="Scratch note" help="Saving uses a softer micro-tap so finishing a task feels distinct.">
                 <Input
                   value={noteText}
@@ -1183,7 +1183,7 @@ function SensoryChecklistInner({
                 {lastFeedback}
               </Note>
               <Text variant="note">
-                Press <Kbd inText>Z</Kbd> anywhere inside this mockup to undo the newest completion.
+                Undo in the notice takes back the newest completion; on a keyboard, <Kbd inText>Z</Kbd> anywhere inside this mockup does the same.
               </Text>
             </Column>
           </div>
@@ -1206,12 +1206,10 @@ function SensoryProfileMockup({
   color,
   harmony,
   scheme,
-  soundSamples,
 }: {
   color: string
   harmony: ColorHarmony
   scheme: ThemeScheme
-  soundSamples?: InteractionSoundSamples
 }) {
   const [profile, setProfile] = React.useState<SensoryProfile>('balanced')
   const [bridge] = React.useState(createInteractionBridge)
@@ -1244,12 +1242,10 @@ function SensoryProfileMockup({
               sounds={cfg.sounds}
               kinds={['undo']}
               respectReducedMotion={false}
-              samples={soundSamples}
             />
             <SensoryChecklistInner
               profile={profile}
               onProfileChange={setProfile}
-              soundSamples={soundSamples}
             />
           </CommandsProvider>
         </InteractionProvider>
@@ -1260,14 +1256,15 @@ function SensoryProfileMockup({
 
 /* ———— 4. Concrete time & non-trapping waits ———— */
 
+// One now for the whole demo, Monday 7 December 2026 at 15:25: the anchors of the list and the end of the block.
+const BASE_CLOCK_MINUTES = 15 * 60 + 25
+
 const SCHEDULE_ITEMS = [
-  { id: 't1', title: 'Design critique with Leo', concrete: 'In 35 min · 16:00', raw: '2026-12-07 16:00', effort: '~25 min', soon: true },
+  { id: 't1', title: 'Design critique with Leo', concrete: `In ${16 * 60 - BASE_CLOCK_MINUTES} min · 16:00`, raw: '2026-12-07 16:00', effort: '~25 min', soon: true },
   { id: 't2', title: 'Submit quarterly VAT', concrete: 'Tomorrow morning · 09:30', raw: '2026-12-08 09:30', effort: '~10 min · 3 steps', soon: false },
   { id: 't3', title: 'Renew TLS certificate', concrete: 'In 4 days · Fri 11 Dec', raw: '2026-12-11', effort: '~5 min', soon: false },
   { id: 't4', title: 'Prep sprint retrospective', concrete: 'Next Monday · 14:00', raw: '2026-12-14 14:00', effort: '~15 min', soon: false },
 ] as const
-
-const BASE_CLOCK_MINUTES = 15 * 60 + 33
 
 function formatClockAnchor(minutesFromNow: number): string {
   const total = BASE_CLOCK_MINUTES + minutesFromNow
@@ -1279,7 +1276,14 @@ function formatClockAnchor(minutesFromNow: number): string {
 function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
   const [format, setFormat] = React.useState<'concrete' | 'raw'>('concrete')
   const [minutesLeft, setMinutesLeft] = React.useState(12)
+  // The end of the block, in minutes from the demo's now: fixed while the block runs (the time passes, the end does
+  // not), set again only when the person starts a new block.
+  const [endsAt, setEndsAt] = React.useState(12)
   const [running, setRunning] = React.useState(false)
+  const restart = () => {
+    setEndsAt(endsAt - minutesLeft + 15)
+    setMinutesLeft(15)
+  }
 
   React.useEffect(() => {
     if (!running || minutesLeft <= 0) return
@@ -1295,7 +1299,7 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
     return () => window.clearInterval(timer)
   }, [running, minutesLeft])
 
-  const endAnchor = formatClockAnchor(minutesLeft)
+  const endAnchor = formatClockAnchor(endsAt)
 
   return (
     <MockupWindow
@@ -1350,7 +1354,8 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
             <Column gap="xs">
               <Text variant="strong">
                 <span className="tabular-nums">
-                  {minutesLeft === 0 ? '15 min block complete' : `${minutesLeft} min left · ends at ${endAnchor}`}
+                  {/* The end comes first, so it stays in its place while the minutes before it count down. */}
+                  {minutesLeft === 0 ? `Block complete at ${endAnchor}` : `Ends at ${endAnchor} · ${minutesLeft} min left`}
                 </span>
               </Text>
               <Text variant="note">
@@ -1360,7 +1365,7 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
                 <Button
                   size="xs"
                   onClick={() => {
-                    if (minutesLeft === 0) setMinutesLeft(15)
+                    if (minutesLeft === 0) restart()
                     setRunning((prev) => !prev)
                   }}
                 >
@@ -1378,7 +1383,7 @@ function ConcreteScheduleMockup({ animated }: { animated: boolean }) {
                 <Button
                   size="xs"
                   variant="ghost"
-                  onClick={() => { setRunning(false); setMinutesLeft(15) }}
+                  onClick={() => { setRunning(false); restart() }}
                 >
                   Reset
                 </Button>
@@ -1527,7 +1532,7 @@ function NonTrappingWaitMockup({ animated }: { animated: boolean }) {
 
         <FormField
           label="Keep writing while it runs"
-          help="Even during a 5-second export, the workspace stays interactive. Click Background in the header to inspect progress again."
+          help="Even during a 5-second export, the workspace stays interactive. After Continue in background, the progress waits in the window's title bar: press it to see the steps again."
         >
           <Textarea
             value={scratchNotes}
@@ -1718,7 +1723,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
                 <Column gap="sm">
                   <Split>
                     <Cluster gap="xs" align="center">
-                      <Heading level={3} size="small">Today</Heading>
+                      <Heading level={2} size="small">Today</Heading>
                       <Badge variant="secondary">{todayItems.length} planned</Badge>
                     </Cluster>
                     <Button size="xs" variant="ghost" onClick={() => setNav('waiting')}>
@@ -1740,7 +1745,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
                 <Column gap="sm">
                   <Split>
                     <Cluster gap="xs" align="center">
-                      <Heading level={3} size="small">Inbox</Heading>
+                      <Heading level={2} size="small">Inbox</Heading>
                       <Badge variant="secondary">{inboxItems.length} updates</Badge>
                     </Cluster>
                     <Button size="xs" variant="ghost" onClick={() => setNav('waiting')}>
@@ -1758,7 +1763,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
                 <Column gap="sm">
                   <Split>
                     <Cluster gap="xs" align="center">
-                      <Heading level={3} size="small">From earlier</Heading>
+                      <Heading level={2} size="small">From earlier</Heading>
                       {backlog.length > 0 ? <Badge tone="spot">{backlog.length} waiting</Badge> : <Badge tone="success">Clear</Badge>}
                     </Cluster>
                     {backlog.length === 0 ? (
@@ -1806,7 +1811,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
               <form onSubmit={sendRecap}>
                 <Column gap="sm">
                   <Split>
-                    <Heading level={3} size="small">Post-gesture validation</Heading>
+                    <Heading level={2} size="small">Post-gesture validation</Heading>
                     <Badge variant="secondary">
                       {emailError ? 'Calm fix shown' : email ? 'Typing — validation paused' : 'Validates on blur or send'}
                     </Badge>
@@ -1843,7 +1848,7 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
               <Separator decorative />
 
               <Cluster justify="between" gap="sm" wrap align="center">
-                <Text variant="note">Red is kept exclusively for irreversible data loss (with hold-to-confirm):</Text>
+                <Text variant="note">Red is kept for real failures (an address that cannot be used) and for irreversible loss, held to confirm:</Text>
                 <Button
                   size="xs"
                   variant="destructive"
@@ -1880,9 +1885,9 @@ function ShameFreeFocusMockup({ animated }: { animated: boolean }) {
 
 const FRAME_TASKS = [
   { id: 'f1', title: 'Pay the electricity bill', day: 'today', place: 'Bills' },
-  { id: 'f2', title: 'Book the eye test', day: 'Fri 12', place: 'Health' },
-  { id: 'f3', title: 'Call the plumber about the boiler', day: 'Sat 13', place: 'Home' },
-  { id: 'f4', title: 'Pay the water bill', day: 'Sun 14', place: 'Bills' },
+  { id: 'f2', title: 'Book the eye test', day: 'Fri 11', place: 'Health' },
+  { id: 'f3', title: 'Call the plumber about the boiler', day: 'Sat 12', place: 'Home' },
+  { id: 'f4', title: 'Pay the water bill', day: 'Sun 13', place: 'Bills' },
   { id: 'f5', title: 'Renew the gym for the year', day: '17 Dec', place: 'Health' },
 ] as const
 const FRAME_PLACES = ['All', 'Bills', 'Health', 'Home'] as const
@@ -1902,11 +1907,33 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
   const start = React.useRef<number | null>(null)
   const [shift, setShift] = React.useState(0)
   const still = mode === 'still'
+  // Opening the search takes the focus into its field; closing it gives the focus back to the tool that opened it.
+  const searchField = React.useRef<HTMLInputElement>(null)
+  const searchButton = React.useRef<HTMLButtonElement>(null)
+  const focusAfter = React.useRef<'field' | 'tool' | null>(null)
+  React.useEffect(() => {
+    const target = focusAfter.current === 'field' ? searchField.current : focusAfter.current === 'tool' ? searchButton.current : null
+    focusAfter.current = null
+    target?.focus()
+  }, [searching])
+
+  // Completing a task takes its row away, and its checkbox with the focus: the focus goes on to the next row's
+  // checkbox (the one before where it was the last), or to the way out of an empty list, never to the page.
+  const checks = React.useRef(new Map<string, HTMLInputElement>())
+  const showAll = React.useRef<HTMLButtonElement>(null)
+  const focusAfterDone = React.useRef<string | 'empty' | null>(null)
+  React.useEffect(() => {
+    const target = focusAfterDone.current
+    focusAfterDone.current = null
+    if (target === 'empty') showAll.current?.focus()
+    else if (target !== null) checks.current.get(target)?.focus()
+  }, [done])
 
   const words = query.trim().toLowerCase()
   const shown = FRAME_TASKS.filter((task) => !done.includes(task.id) && (place === 'All' || task.place === place) && (words === '' || task.title.toLowerCase().includes(words)))
   const toggleSearch = () => {
     if (searching) setQuery('')
+    focusAfter.current = searching ? 'tool' : 'field'
     setSearching(!searching)
   }
   const reset = () => {
@@ -1934,13 +1961,29 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
   const chips = (
     <ChipStrip aria-label="Project" surface="sheet" items={FRAME_PLACES.map((value) => ({ value, label: value, pressed: place === value }))} onToggle={setPlace} animated={animated} />
   )
-  const field = <SearchField variant="quiet" aria-label="Search the tasks" placeholder="Search the tasks" value={query} onValueChange={setQuery} />
+  const field = (
+    <SearchField
+      ref={searchField}
+      variant="quiet"
+      aria-label={place === 'All' ? 'Search the tasks' : `Search the tasks in ${place}`}
+      placeholder={place === 'All' ? 'Search the tasks' : `Search in ${place}`}
+      value={query}
+      onValueChange={setQuery}
+      onKeyDown={(event) => { if (event.key === 'Escape' && query === '') toggleSearch() }}
+    />
+  )
   const searchTool = (
-    <Button variant={searching ? 'secondary' : 'ghost'} size="icon" aria-label="Search" aria-pressed={searching} onClick={toggleSearch}>
+    <Button ref={searchButton} variant={searching ? 'secondary' : 'ghost'} size="icon" aria-label="Search" aria-pressed={searching} onClick={toggleSearch}>
       <Icon name="search" />
     </Button>
   )
   const undo = () => setDone((ids) => ids.slice(0, -1))
+  const complete = (id: string) => {
+    const at = shown.findIndex((task) => task.id === id)
+    const next = shown[at + 1] ?? shown[at - 1]
+    focusAfterDone.current = next ? next.id : 'empty'
+    setDone((ids) => [...ids, id])
+  }
 
   return (
     <MockupWindow
@@ -1958,7 +2001,8 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <Column gap="xs">
-              <Heading level={3} size="card">All</Heading>
+              {/* The heading names the project in sight, so it stays named while the search covers the chips. */}
+              <Heading level={2} size="card">{place}</Heading>
               {still ? null : <Text variant="note">{shown.length} tasks{done.length > 0 ? ` · ${done.length} done` : ''}</Text>}
             </Column>
             <Cluster gap="xs" wrap={false}>
@@ -1996,13 +2040,21 @@ function StillFrameMockup({ animated }: { animated: boolean }) {
                     plain
                     title={task.title}
                     ledger={{ start: task.day === 'today' ? <Text tone="spot">{task.day}</Text> : task.day, text: task.place }}
-                    actions={<Checkbox aria-label={`Complete: ${task.title}`} checked={false} onCheckedChange={() => setDone((ids) => [...ids, task.id])} animated={animated} />}
+                    actions={
+                      <Checkbox
+                        ref={(node) => { if (node) checks.current.set(task.id, node); else checks.current.delete(task.id) }}
+                        aria-label={`Complete: ${task.title}`}
+                        checked={false}
+                        onCheckedChange={() => complete(task.id)}
+                        animated={animated}
+                      />
+                    }
                   />
                 ))}
               </ItemList>
             </Card>
           ) : (
-            <Empty title="Nothing here" description="No task matches the filter and the search." action={<Button variant="outline" onClick={reset}>Show all the tasks</Button>} />
+            <Empty title="Nothing here" description="No task matches the filter and the search." action={<Button ref={showAll} variant="outline" onClick={reset}>Show all the tasks</Button>} />
           )}
         </div>
         <p role="status" data-slot="still-frame-shift" data-shift={shift} className="text-xs leading-5 text-ink-mute">
@@ -2028,10 +2080,10 @@ const GLANCE_GROUPS: readonly { title: string; tasks: readonly GlanceTask[] }[] 
   {
     title: 'This week',
     tasks: [
-      { id: 'g4', title: 'Pay the electricity bill', day: 'Thu 11', place: 'Bills', labels: ['bank'], repeats: true },
-      { id: 'g5', title: 'Book the eye test and ask whether the old prescription is still on file', day: 'Fri 12', place: 'Health', labels: ['phone', 'morning', 'waiting'] },
-      { id: 'g6', title: 'Call the plumber about the boiler', day: 'Sat 13', place: 'Home', priority: 'P1', labels: ['phone'], steps: '0 of 2 steps' },
-      { id: 'g7', title: 'Prepare the slides for the client', day: 'Sun 14', place: 'Work', labels: ['focus', 'deep work'], steps: '2 of 6 steps' },
+      { id: 'g4', title: 'Pay the electricity bill', day: 'Thu 10', place: 'Bills', labels: ['bank'], repeats: true },
+      { id: 'g5', title: 'Book the eye test and ask whether the old prescription is still on file', day: 'Fri 11', place: 'Health', labels: ['phone', 'morning', 'waiting'] },
+      { id: 'g6', title: 'Call the plumber about the boiler', day: 'Sat 12', place: 'Home', priority: 'P1', labels: ['phone'], steps: '0 of 2 steps' },
+      { id: 'g7', title: 'Prepare the slides for the client', day: 'Sun 13', place: 'Work', labels: ['focus', 'deep work'], steps: '2 of 6 steps' },
     ],
   },
   {
@@ -2137,7 +2189,6 @@ export default function AdhdFlowsView({
   harmony,
   scheme,
   animated,
-  soundSamples,
 }: AdhdFlowsViewProps) {
   const go = React.useContext(Go)
   const [selectedId, setSelectedId] = React.useState<AdhdFlowId>(() => findAdhdFlow(activeId)?.id ?? ADHD_FLOWS[0]!.id)
@@ -2182,7 +2233,6 @@ export default function AdhdFlowsView({
           color={color}
           harmony={harmony}
           scheme={scheme}
-          soundSamples={soundSamples}
         />
       )
       takeaway = 'One Quiet / Balanced / Tactile profile coordinates colour tone, motion, and audio; rapid completions coalesce into one calm cue and Undo.'

@@ -35,8 +35,8 @@ import { animate, hover, press } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
 import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useIsPresent, type HTMLMotionProps } from 'motion/react'
 
-import { FLUENT_BY_KIND, MOTION_SPRING, motionCurve, motionMs, moveMs, moves, type MotionKind } from './motion'
-import { MOTION_SCALE, MOTION_TIMES, MOTION_TRAVEL, springEasing, type MovementName } from './motion-registry'
+import { FLUENT_BY_KIND, MOTION_SPRING, motionCurve, motionMs, motionSettings, moveMs, moves, type MotionKind } from './motion'
+import { MOTION_SCALE, MOTION_SPRINGS, MOTION_TIMES, MOTION_TRAVEL, effectPlays, springEasing, type MovementName } from './motion-registry'
 
 export { m }
 
@@ -132,6 +132,7 @@ export function spring(): { type: 'spring'; stiffness: number; damping: number; 
 }
 
 const calmEase = springEasing(MOTION_SPRING).ease
+const livelySpring = springEasing(MOTION_SPRINGS.lively)
 
 /**
  * How far a thing travels as it enters, in pixels on the 4px grid: the larger the surface, the longer the way, and
@@ -423,9 +424,17 @@ export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tap
   const idle = (target: Element) => target.matches(':disabled, [aria-disabled="true"]')
   let running: { stop: () => void } | null = null
   let previousStyle: { scale: string; transform: string } | undefined
-  const to = (scale: number, transition: Movement) => {
+  const to = (scale: number, transition: Movement | { duration: number; ease: (progress: number) => number }) => {
     previousStyle ??= { scale: el.style.scale, transform: el.style.transform }
     running = animate(el, { scale }, transition)
+  }
+  const releaseTransition = (): Movement | { duration: number; ease: (progress: number) => number } => {
+    if (!moves('press')) return { duration: 0, ease: [...motionCurve('enter')] }
+    // In Rich preset (or whenever bounce is enabled), release returns with a brief lively spring for tactile focus.
+    if (effectPlays('bounce', motionSettings())) {
+      return { duration: s(motionMs(Math.min(livelySpring.ms, MOTION_TIMES.peak))), ease: livelySpring.ease }
+    }
+    return tr('release')
   }
   let over = false
   const stopHover =
@@ -445,7 +454,7 @@ export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tap
     const size = Math.max(el.offsetWidth, el.offsetHeight, 1)
     to(tapScale ?? Math.max(PRESS_SCALE.tap, 1 - 4 / size), tr('press'))
   }
-  const up = () => to(over ? hoverScale : 1, tr('release'))
+  const up = () => to(over ? hoverScale : 1, releaseTransition())
   const stopPress = press(el, (target) => {
     if (idle(target)) return
     down()

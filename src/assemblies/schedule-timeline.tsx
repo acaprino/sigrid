@@ -6,7 +6,8 @@
 //   in the spot colour stands at the present time of today (R2).
 // - Bars sit on half-day columns: an event that ends in the morning and one that starts in the afternoon of the same
 //   day share one lane, and events that overlap on a row stack in lanes that make the row taller. A bar too narrow
-//   for its title keeps only its dot, and says its title in a hint.
+//   for its title keeps only its dot; it, and a bar whose title is cut short, say the title in a hint on hover and on
+//   focus. Every bar is named by its title (and detail).
 // - A bar shows the event's `meta` after its title, quieter, in the room the title leaves; its name says both.
 // - With `onEventDoneChange` a bar has the done checkbox at its start, but not a bar too narrow for its title.
 // - Rows that share a `group` are listed under its heading. Events that name no row go on one trailing row.
@@ -83,6 +84,47 @@ export type TimelineViewProps<T extends ScheduleEvent> = {
 type TimelineGroup<T extends ScheduleEvent> = {
   readonly group: string | undefined
   readonly rows: ScheduleTimelineRow<T>[]
+}
+
+/**
+ * A bar's place on its row, with its name as a hint (on pointer hover and on focus) while the bar does not show its
+ * title whole: cut short, or a bar too narrow for it that keeps only its dot. A bar the app draws (`renderEvent`) has
+ * the hint when it is a day wide or less.
+ */
+function TimelineBar({
+  name,
+  narrow,
+  style,
+  children,
+}: {
+  name: string
+  /** A day wide or less. */
+  narrow: boolean
+  style: React.CSSProperties
+  children: React.ReactNode
+}) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [cut, setCut] = React.useState(narrow)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => {
+      const texts = [...el.querySelectorAll<HTMLElement>('[data-slot="schedule-span-bar-title"], [data-slot="schedule-span-bar-meta"]')]
+      setCut(texts.length === 0 ? narrow : texts.some((text) => text.offsetWidth === 0 || text.scrollWidth > text.clientWidth + 1))
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [narrow, name])
+  return (
+    <Tooltip label={cut ? name : ''} side="top">
+      <div ref={ref} style={style} className="@container pointer-events-auto min-w-0 px-0.5">
+        {children}
+      </div>
+    </Tooltip>
+  )
 }
 
 /** Consecutive rows under the same heading, in the order given. */
@@ -389,14 +431,15 @@ export function TimelineView<T extends ScheduleEvent>({
                                 }}
                               />
                             )
-                            const bar = (
-                              <div
+                            return (
+                              <TimelineBar
                                 key={placement.event.id}
+                                name={name}
+                                narrow={placement.halves <= 2}
                                 style={{
                                   gridColumn: `${placement.startHalf + 1} / span ${placement.halves}`,
                                   gridRow: placement.lane + 1,
                                 }}
-                                className="@container pointer-events-auto min-w-0 px-0.5"
                               >
                                 {renderCustomOrDefault(renderEvent, {
                                   view: 'timeline',
@@ -408,14 +451,8 @@ export function TimelineView<T extends ScheduleEvent>({
                                   defaultNode,
                                   event: placement.event,
                                 })}
-                              </div>
+                              </TimelineBar>
                             )
-                            // A bar a day wide or less may keep only its dot: its title is then a hint.
-                            return placement.halves <= 2 ? (
-                              <Tooltip key={placement.event.id} label={name} side="top">
-                                {bar}
-                              </Tooltip>
-                            ) : bar
                           })}
                         </div>
                       </div>

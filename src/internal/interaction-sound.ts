@@ -5,13 +5,11 @@ import { useInteractionEvents, type InteractionEvent, type InteractionKind } fro
 import {
   interactionSoundFor,
   isInteractionSoundName,
-  recordedSoundName,
   SOUND_RECIPES,
   type InteractionSoundName,
   type InteractionSoundPackId,
   type SoundRecipe,
 } from './interaction-sound-bank'
-import { playSoundSample, preloadSoundSamples, SOUND_LATE_MS, whenContextRuns } from './interaction-sound-samples'
 
 /** Semantic UI events that can be assigned a sound. Each also names its default sound. */
 export const INTERACTION_SOUND_CUES = ['commit', 'toggle', 'delete', 'reject', 'undo', 'detent', 'cue'] as const
@@ -31,8 +29,8 @@ export const DEFAULT_SOUND_VOLUME = 0.18
  */
 export const SOUND_COOLDOWN_MS = 28
 
-/** App-supplied audio URLs, one per interaction cue. */
-export type InteractionSoundSamples = Readonly<Record<InteractionSoundCue, string>>
+/** A sound that could not start within this delay is dropped: it would no longer read as feedback for its action. */
+const SOUND_LATE_MS = 300
 
 /** Options for playing a single interaction sound. */
 export type PlayInteractionSoundOptions = {
@@ -45,9 +43,7 @@ export type PlayInteractionSoundOptions = {
    * The caller owns the context it returns: Sigrid never closes it. Return the same instance on every call.
    */
   createContext?: (() => AudioContext | null) | undefined
-  /** Replaces the procedural bank with the app's recorded sounds. */
-  samples?: InteractionSoundSamples | undefined
-  /** Reports a sample that could not be loaded or played after playback was requested. */
+  /** Reports an audio context or synthesis failure after playback was requested. */
   onPlaybackError?: (() => void) | undefined
 }
 
@@ -59,7 +55,7 @@ export type InteractionSoundOptions = PlayInteractionSoundOptions & {
   kinds?: readonly InteractionKind[] | undefined
   /** Sounds to use in place of each event's default. A null value mutes that event. */
   sounds?: InteractionSoundMap | undefined
-  /** Ambient sound pack used for cues without an explicit override in `sounds`. Default `'corporate'`. */
+  /** Acoustic sound pack used for cues without an explicit override in `sounds`. Default `'precision'`. */
   pack?: InteractionSoundPackId | undefined
 }
 
@@ -253,6 +249,28 @@ export function playInteractionSound(sound: InteractionSoundName, options?: Play
   return requestInteractionSound(sound, options)
 }
 
+/**
+ * Runs `play` now on a running context. Otherwise asks the context to resume and runs `play` once it does, unless
+ * that takes longer than `SOUND_LATE_MS`: sounds requested on a blocked context never pile up to start together.
+ * Returns `false` when the context is closed.
+ */
+function whenContextRuns(context: AudioContext, play: () => boolean | void, onBlocked?: () => void): boolean {
+  if (context.state === 'closed') return false
+  if (context.state === 'running' || typeof context.resume !== 'function') {
+    return play() !== false
+  }
+  const asked = Date.now()
+  try {
+    void Promise.resolve(context.resume()).then(() => {
+      const waited = Date.now() - asked
+      if (context.state === 'running' && waited >= 0 && waited < SOUND_LATE_MS) play()
+    }, () => onBlocked?.())
+    return true
+  } catch {
+    return false
+  }
+}
+
 function requestInteractionSound(
   sound: InteractionSoundName,
   options?: PlayInteractionSoundOptions,
@@ -263,15 +281,6 @@ function requestInteractionSound(
   if (!isInteractionSoundName(sound) || volume <= 0 || !canPlay()) return false
   const ctx = options?.createContext ? options.createContext() : getDefaultContext()
   if (!ctx) return false
-  if (options?.samples) {
-    return playSoundSample(
-      ctx,
-      options.samples[recordedSoundName(sound)],
-      volume,
-      () => canPlay() && (stillEnabled?.() ?? true),
-      options.onPlaybackError,
-    )
-  }
   return whenContextRuns(ctx, () => {
     if (!canPlay() || !(stillEnabled?.() ?? true)) return false
     const ok = synthesize(ctx, sound, volume)
@@ -292,12 +301,11 @@ export function useInteractionSound({
   sounds,
   pack,
   createContext,
-  samples,
   onPlaybackError,
 }: InteractionSoundOptions = {}): void {
-  const optsRef = useRef({ enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError })
+  const optsRef = useRef({ enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, onPlaybackError })
   useEffect(() => {
-    optsRef.current = { enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, samples, onPlaybackError }
+    optsRef.current = { enabled, volume, respectReducedMotion, kinds, sounds, pack, createContext, onPlaybackError }
   })
   const customCtxRef = useRef<{ factory: () => AudioContext | null; ctx: AudioContext | null } | null>(null)
   const lastPlayedAt = useRef(-Infinity)
@@ -312,10 +320,6 @@ export function useInteractionSound({
       customCtxRef.current = null
     }
   }, [])
-
-  useEffect(() => {
-    if (enabled && samples) preloadSoundSamples(Object.values(samples))
-  }, [enabled, samples])
 
   useInteractionEvents((event) => {
     const current = optsRef.current
@@ -344,11 +348,9 @@ export function useInteractionSound({
 
     const sound = assigned ?? interactionSoundFor(current.pack, cue)
     const requestedAt = Date.now()
-    const sampleUrl = (set: InteractionSoundSamples | undefined) => set?.[recordedSoundName(sound)]
     const played = requestInteractionSound(sound, {
       volume: current.volume,
       respectReducedMotion: current.respectReducedMotion,
-      samples: current.samples,
       onPlaybackError: current.onPlaybackError,
       ...(resolveContext ? { createContext: resolveContext } : {}),
     }, () => {
@@ -357,7 +359,7 @@ export function useInteractionSound({
       const waited = Date.now() - requestedAt
       return mounted.current && latest.enabled && clampSoundVolume(latest.volume) > 0 &&
         waited >= 0 && waited < SOUND_LATE_MS &&
-        sampleUrl(latest.samples) === sampleUrl(current.samples) && replacement !== null && (replacement ?? interactionSoundFor(latest.pack, cue)) === sound
+        replacement !== null && (replacement ?? interactionSoundFor(latest.pack, cue)) === sound
     })
     if (played) {
       lastPlayedAt.current = event.ts

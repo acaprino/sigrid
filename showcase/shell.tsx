@@ -12,6 +12,8 @@ import {
   applyTheme,
   applyThemePreset,
   presetTone,
+  useInteraction,
+  useInteractionEvents,
   type ColorHarmony,
   type MotionEase,
   type MotionSettings,
@@ -34,11 +36,12 @@ import {
   ToolbarButton,
   ToolbarSpacer,
 } from '../src/layout'
-import { CommandPalette, useCommandPalette, useKeptSound, type KeptMotion } from '../src/assemblies'
+import { CommandPalette, useCommandPalette, useKeptSound, useSchemeCommands, type KeptMotion, type SchemeChoice } from '../src/assemblies'
 import {
   DEFAULT_SHOWCASE_SEED,
   DEFAULT_SHOWCASE_SHAPE,
   INITIAL_LOOK,
+  SCHEME_STORAGE_KEY,
   SHOWCASE_BASE_THEME,
   buildShowcaseSearch,
   initialParams,
@@ -60,7 +63,6 @@ import { DemoPager, DemoSiblingSelect, ShowcaseCommands, ShowcaseIndex, useShowc
 import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } from './parts'
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { DemoSound } from './demo-sound'
-import { useLocalSoundSamples } from './local-sound-samples'
 import { SoundSetsSection } from './sound-sets'
 import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
@@ -300,9 +302,20 @@ export function ShowcaseShell({
   onLanguage?: (language: SigridLanguage) => void
 }) {
   const commandPalette = useCommandPalette()
-  const [scheme, setScheme] = React.useState<ThemeScheme>(INITIAL_LOOK.scheme)
+  // The scheme follows the system until the person chooses light, dark or the system's from Search (the toolkit's
+  // three commands, kept under SCHEME_STORAGE_KEY). A link's `?scheme=` overrides it until that choice.
+  const [linkScheme, setLinkScheme] = React.useState<ThemeScheme | null>(INITIAL_LOOK.scheme)
+  const kept = useSchemeCommands({ storageKey: SCHEME_STORAGE_KEY, theme: SHOWCASE_BASE_THEME })
+  const scheme = linkScheme ?? kept.scheme
+  const { bridge } = useInteraction()
+  const chooseScheme = React.useCallback((choice: SchemeChoice) => {
+    bridge?.runCommand(`sigrid.scheme.${choice}`, 'program')
+  }, [bridge])
+  // A choice from Search ends a link's override.
+  useInteractionEvents((event) => {
+    if (event.kind === 'commit' && event.commandId?.startsWith('sigrid.scheme.')) setLinkScheme(null)
+  })
   const [sound, setSound] = useKeptSound('sigrid.showcase.sound.global')
-  const soundSamples = useLocalSoundSamples()
 
   // Local isolated state for Guided Tour lessons and cross-page Theme stage jumps (never applied to the outer shell).
   const [tutorialLook, setTutorialLook] = React.useState<{
@@ -373,15 +386,16 @@ export function ShowcaseShell({
     window.open('builder.html', '_blank', 'noopener,noreferrer')
   }, [])
 
-  // The outer showcase shell stays strictly on the invariant neutral gray (light) and anthracite (dark) baseline.
+  // The outer showcase shell stays strictly on the invariant neutral gray (light) and anthracite (dark) baseline. It
+  // runs after the scheme commands' own effect, so a link's scheme wins over the kept choice.
   React.useLayoutEffect(() => {
     applyThemePreset(document.documentElement, null)
     applyTheme(document.documentElement, { theme: SHOWCASE_BASE_THEME, scheme })
     applyFont(document.documentElement, DEFAULT_FONT)
     applyDensity(document.documentElement, 'normal')
-  }, [scheme])
+  }, [scheme, kept.choice])
 
-  const lookSearch = buildShowcaseSearch({ scheme, animated, language })
+  const lookSearch = buildShowcaseSearch({ scheme: linkScheme, animated, language })
   const demoOpen = new URLSearchParams(lookSearch).get('open') ?? ''
   React.useLayoutEffect(() => {
     if (lookSearch !== location.search) {
@@ -389,8 +403,13 @@ export function ShowcaseShell({
     }
   }, [lookSearch])
 
-  // Trigger `?open=` gestures once after mount for Playwright and deep links.
+  // Trigger `?open=` gestures once after mount for Playwright and deep links. Once for each page and link: the trigger
+  // of a card toggles it, so a second press (React's strict mode runs an effect twice in development) would shut it.
+  const openedFor = React.useRef('')
   React.useEffect(() => {
+    const key = `${id}|${demoOpen}`
+    if (!demoOpen || openedFor.current === key) return
+    openedFor.current = key
     const press = (target: string) =>
       document.querySelector<HTMLElement>(`[data-open-target="${target}"] button, button[data-open-target="${target}"]`)
     for (const name of ['select', 'date', 'datetime', 'range', 'date-picks']) {
@@ -438,6 +457,11 @@ export function ShowcaseShell({
         : activeThemeChapter
           ? ['Themes', activeThemeChapter.label]
           : undefined
+  // The tab names the page in sight, the most particular first, so the browser's history and its tabs tell them apart.
+  const pageTitle = [...(breadcrumb ?? (view === 'overview' ? [] : [chapter.label]))].reverse().join(' · ')
+  React.useEffect(() => {
+    document.title = pageTitle ? `${pageTitle} · Sigrid UI showcase` : 'Sigrid UI showcase'
+  }, [pageTitle])
 
   // Only the active demo mounts so heavy assemblies stay off the initial render path.
   const renderDemo = (demoId: DemoId, shareUrl: string): React.ReactNode => {
@@ -637,10 +661,9 @@ export function ShowcaseShell({
                   harmony: next.harmony,
                   tone: next.tone,
                 })
-                setScheme(next.scheme)
+                chooseScheme(next.scheme)
               }}
               onChangeMotion={changeMotion}
-              soundSamples={soundSamples}
             />
           </React.Suspense>
         )
@@ -655,13 +678,12 @@ export function ShowcaseShell({
               harmony={DEFAULT_COLOR_HARMONY}
               scheme={scheme}
               animated={animated}
-              soundSamples={soundSamples}
             />
           </React.Suspense>
         )
         break
       case 'ux-flows':
-        content = <FlowGallery id={id} />
+        content = <FlowGallery id={id} animated={animated} />
         break
       case 'philosophy':
         content = (
@@ -691,7 +713,7 @@ export function ShowcaseShell({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<><FrameComposer animated={animated} density="normal" /><Shells animated={animated} scheme={scheme} onScheme={setScheme} /></>}
+            gallery={<><FrameComposer animated={animated} density="normal" /><Shells animated={animated} choice={linkScheme ?? kept.choice} onChoose={chooseScheme} /></>}
             phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density="normal" /></>}
             parts={<CatalogGroups view="layouts" />}
           />
@@ -706,7 +728,7 @@ export function ShowcaseShell({
               scheme={scheme}
               animated={animated}
               sound={sound}
-              onScheme={setScheme}
+              onScheme={chooseScheme}
               stagedLook={stagedThemeLook?.themeId === activeThemeChapter.theme ? stagedThemeLook : null}
             />
           </React.Suspense>
@@ -720,13 +742,11 @@ export function ShowcaseShell({
     <IconProvider pack={DREAMDIVER_ICONS}>
       <Go.Provider value={go}>
         <LookSearch.Provider value={lookSearch}>
-          <InteractionSound {...sound} samples={soundSamples} />
+          <InteractionSound {...sound} />
           <ShowcaseCommands
             route={{ view, id }}
-            scheme={scheme}
             animated={animated}
             onGo={go}
-            onScheme={setScheme}
             onToggleAnimated={() => setAnimated((prev) => !prev)}
             onOpenEditor={openEditor}
           />
@@ -751,12 +771,6 @@ export function ShowcaseShell({
                   >
                     Search
                   </ToolbarButton>
-                  <ToolbarButton
-                    label={scheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                    icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
-                    onClick={() => setScheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-                    animated={animated}
-                  />
                 </Toolbar>
               </TitleBar>
             }

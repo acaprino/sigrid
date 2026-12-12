@@ -257,15 +257,23 @@ function WidgetCell<Item extends WidgetGridItem>({
 
         <div data-slot="widget-body" className="relative min-h-0 flex-1 overflow-hidden">
           <AnimatePresence initial={false}>
+            {/* The body scrolls when its content is taller than the cell (a long list, a phone's narrow column, a large
+                text), and fades on the edge where it goes on. Its one row is at least the cell's height and grows with
+                the content, so content set to the foot (`h-full` with `justify-end`) grows downwards into the scroll
+                instead of upwards past the top, where nothing could reach it. The scroller reaches one step under the
+                body, which hides it, and keeps that step as padding: the pixel by which a tight line's letters stand
+                out of its line is not a scroll, and a body that fits shows no fade. */}
             <motion.div
               key={size}
+              data-slot="widget-scroll"
+              data-scroll-shade=""
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: crossfadeSec, ease: crossfadeEase }}
-              className="absolute inset-0 flex min-h-0 flex-col"
+              className="absolute inset-x-0 top-0 -bottom-1 grid grid-cols-1 grid-rows-[minmax(max-content,100%)] overflow-y-auto overscroll-contain pb-1"
             >
-              {renderItem(item, size)}
+              <div className="flex min-h-0 min-w-0 flex-col">{renderItem(item, size)}</div>
             </motion.div>
           </AnimatePresence>
         </div>

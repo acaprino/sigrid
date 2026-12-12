@@ -5,14 +5,14 @@
 // On a phone each screen begins with its own name (`PageHead`) and the views are tabs at the foot; in a window the app
 // keeps its title bar and its sidebar, with the turntable beside the track list.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Badge, Button, Cell, Cluster, Column, Heading, Icon, Picture, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '@acaprino/sigrid/primitives'
+import { Badge, Button, Cell, Column, Grid, Heading, Icon, Picture, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '@acaprino/sigrid/primitives'
 import { DescriptionList, ItemList, ItemRow, Metric } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
 import { TurntablePlayer, type AudioPlayerHandle, type TurntableTrack } from '@acaprino/sigrid/assemblies'
 
 const APP_NAME = 'Needle'
 const VIEWS = [
-  { id: 'now', label: 'Playing', icon: 'play' },
+  { id: 'now', label: 'Turntable', icon: 'play' },
   { id: 'library', label: 'Library', icon: 'layers' },
   { id: 'week', label: 'Week', icon: 'stats' },
 ] as const satisfies readonly { id: string; label: string; icon: IconName }[]
@@ -147,7 +147,7 @@ export function App() {
       title={disc.title}
       description={disc.artist}
       meta={meta}
-      end={disc === playing ? <Badge variant="secondary">Playing</Badge> : undefined}
+      end={disc === playing ? <Badge variant="secondary">{running ? 'Playing' : 'On the turntable'}</Badge> : undefined}
       onClick={() => { setOpened(disc); setDetail(true) }}
     />
   )
@@ -212,7 +212,7 @@ export function App() {
             </TitleBar>
           }
           narrow={
-            view === 'now' ? <PageHead title="Playing" description={`${playing.title} · track ${track + 1} of ${playing.tracks.length}`} />
+            view === 'now' ? <PageHead title="Turntable" description={`${running ? 'Playing' : 'Stopped'} · ${playing.title} · track ${track + 1} of ${playing.tracks.length}`} />
             : view === 'library' ? <PageHead title="Library" description={`${RECORDS.length} records`}>{orders}</PageHead>
             : <PageHead title="This week" description="30 November – 6 December" />
           }
@@ -267,12 +267,14 @@ function NowDeck({ player, tracklist }: { player: ReactNode; tracklist: ReactNod
   }
   return (
     <Column gap="lg" pad="lg" width="page">
-      <Heading size="page">Playing</Heading>
+      <Heading size="page">Turntable</Heading>
       {sidebar === 'full' ? (
-        <Cluster gap="xl" align="start" wrap={false}>
-          {player}
-          <Cell grow>{tracklist}</Cell>
-        </Cluster>
+        // Two columns of at least 17rem each where the width holds them, else one under the other: with large text
+        // the track list goes under the player instead of being crushed beside it.
+        <Grid min="md" gap="xl">
+          <Cell align="start">{player}</Cell>
+          {tracklist}
+        </Grid>
       ) : (
         <>
           {player}

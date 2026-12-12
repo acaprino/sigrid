@@ -20,7 +20,8 @@
 //   ink, never a dashed border; the name keeps some room and the word gives way first (the word, not the icon of that
 //   name, which leaves the app: `icons.tsx`). The chosen one has the selection
 //   tint (R1), or each of the several the app marks when it draws one of its things in several places; what is joined
-//   to them stays as it is and the rest is dimmed, so the eye finds the neighbourhood. Of the several, one is the
+//   to them stays as it is and the rest is quiet (flat, a hairline, the muted ink: never a lowered opacity, so it is
+//   still read), so the eye finds the neighbourhood. Of the several, one is the
 //   choice: the first in the order of the things, which holds the Tab stop and is the one screen readers hear chosen;
 //   the others say in their description that they are chosen with it. The app shows the details of the chosen thing
 //   where it likes (the `Inspector` of the frame).
@@ -78,7 +79,8 @@
 //   (the first in the order of the edges) is the path's, in the accent or in a tone of its own and thicker, what is
 //   neither on the path nor joined to it is dimmed, and what hides a thing of the path opens.
 // - The view is fitted at the first paint (on the path, when there is one), again whenever the box changes size, and
-//   with the button or the key: never smaller than a name can be read (`minFitZoom`, about 11px names). With a
+//   with the button or the key: never smaller than a name can be read (12px names, or `minFitZoom` above that), and
+//   clear of the field and of the small map, which is drawn only on a canvas 600px wide or more. With a
 //   `layoutKey`, a view the user moved is not fitted again when the box changes size: it stays, panned only by what
 //   brings the chosen thing back into it. A graph too
 //   large for that starts at its top left, and the edges of the view fall between things wherever the layout leaves
@@ -178,7 +180,8 @@ export type GraphNode = {
   color?: string | undefined
   /**
    * The thing is outside what the app's own filter keeps in focus (for example a filter that highlights matching
-   * things instead of hiding the rest): drawn dimmed (`opacity-40`, `data-dimmed`), together with the lines to it.
+   * things instead of hiding the rest): drawn quiet (`data-dimmed`): flat, with a hairline and no shadow, its name and
+   * its marks in the muted ink, which keeps its text readable (never a lowered opacity); the lines to it are fainter.
    * Choosing the thing, putting it on the path (`steps`), or finding it with `search` keeps it at full strength so it
    * stays readable.
    */
@@ -396,15 +399,18 @@ export type GraphCanvasProps = {
   defaultCollapsed?: readonly string[] | undefined
   onCollapsedChange?: ((ids: string[]) => void) | undefined
   /**
-   * The smallest scale the view is fitted at (the first view, a change of size, the button, `fit`, `focus`): below it
-   * a name could not be read, so a graph too large starts at its top left instead. Default 0.8, names of about 11px; 0
-   * fits the whole graph whatever its size, down to the smallest zoom (0.2): for a map that is read whole first
-   * (`minFitZoom={0}`). The user can still zoom out by hand.
+   * The smallest scale the view is fitted at (the first view, a change of size, the button, `fit`, `focus`), so a graph
+   * too large starts at its top left instead. Default 0.8. Whatever it is, a fit never draws a name under 12px (about
+   * 0.86 for names of 14px), nor, with a finger, a thing under 24px tall: a value under that changes nothing, a larger
+   * one keeps the things larger. The user can still zoom out by hand, down to 0.2.
    */
   minFitZoom?: number | undefined
   /** A field that finds things by name. */
   search?: boolean | undefined
-  /** A small map of the whole graph in a corner. */
+  /**
+   * A small map of the whole graph in the corner at the start of the foot, on a canvas at least 600px wide (on a
+   * narrower one it would cover much of the graph, and is not drawn). A fit keeps the things clear of it.
+   */
   minimap?: boolean | undefined
   /**
    * A compact face for the things: logo, icon or colour dot and name on one line, without the second line (`detail`),
@@ -683,7 +689,7 @@ function copyOf(edge: GraphEdge): string | null {
   const child = isChild(edge)
   return JSON.stringify([edge.from, edge.to, child, edge.label || '', edge.labelShown === 'chosen', edge.style ?? 'solid', edge.tone ?? 'default', edge.directed ?? !child, edge.path === true])
 }
-/** The zoom the user can reach with the buttons and the wheel, and the default floor of a fit: names of 14px stay about 11px. */
+/** The zoom the user can reach with the buttons and the wheel, and the default floor of a fit, under the one that keeps names 12px (`fitFloor`). */
 const MIN_ZOOM = 0.2
 const MAX_ZOOM = 1.5
 const READABLE = 0.8
@@ -929,6 +935,90 @@ export function viewFor(aim: readonly Box[], room: Room, minZoom: number, maxZoo
   return { x: -edgeOf(sides[0], base).want * base, y: -edgeOf(sides[1], base).want * base, zoom: base }
 }
 
+/** The least size of a thing's name in an automatic fit, in px, and the least height of a thing a finger presses. */
+const LEGIBLE_PX = 12
+const TOUCH_THING_PX = 24
+/** The size of a thing's name when none is drawn yet to read it from: `text-sm`. */
+const NAME_PX = 14
+/** The room kept between what lies over the canvas (the field, the small map) and what a fit brings into the view. */
+const OVERLAY_GAP = 8
+
+/**
+ * The smallest scale of an automatic fit (the first view, a change of size, the button, `fit`, `focus`): never under
+ * the app's `minFitZoom`, nor under the scale at which a thing's name is 12px (read from a thing drawn in `el`), nor,
+ * with a finger, under the one at which the shortest of `boxes` is 24px tall. The person can still zoom out by hand.
+ */
+function fitFloor(minFitZoom: number, el: HTMLElement | null, boxes: readonly Box[]): number {
+  const thing = el?.querySelector<HTMLElement>('[data-slot="graph-node"]')
+  const px = thing ? parseFloat(getComputedStyle(thing).fontSize) : Number.NaN
+  const legible = LEGIBLE_PX / (Number.isFinite(px) && px > 0 ? px : NAME_PX)
+  const coarse = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+  const shortest = boxes.length > 0 ? Math.min(...boxes.map((it) => it.height)) : 0
+  const reach = coarse && shortest > 0 ? TOUCH_THING_PX / shortest : 0
+  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.max(minFitZoom, legible, reach)))
+}
+
+/**
+ * The room a fit has in the canvas `el`, from `room`: under the field (and the counts under it) at the head, clear of
+ * the view's buttons and the words listed under them at the other end of the head, and clear of the small map at the
+ * foot. Where the buttons and their list reach lower than the field, two rooms: one under them, one beside them; with
+ * the map, two more ways round each: one beside it, one above it. The fit takes the one that leaves fewer things under
+ * what lies over the canvas, then the one where the graph is larger.
+ */
+function roomsBeside(room: Room, el: HTMLElement | null): Room[] {
+  if (!el) return [room]
+  const frame = el.getBoundingClientRect()
+  const head = el.querySelector('.react-flow__panel.top.left')
+  const base = head ? { ...room, top: Math.max(room.top, head.getBoundingClientRect().bottom - frame.top + OVERLAY_GAP) } : room
+  const bases = [base]
+  // The view's buttons, and the words with no room on their lines under them: on the right, or on the left where the
+  // canvas is written from the right.
+  const tools = el.querySelector('.react-flow__panel.top.right')
+  const reach = tools ? Array.from(tools.children, (it) => it.getBoundingClientRect()).filter((it) => it.height > 0) : []
+  if (reach.length > 0) {
+    const bottom = Math.max(...reach.map((it) => it.bottom)) - frame.top + OVERLAY_GAP
+    if (bottom > base.top) {
+      const start = Math.min(...reach.map((it) => it.left))
+      const end = Math.max(...reach.map((it) => it.right))
+      const side = start - frame.left <= frame.right - end
+        ? { ...base, left: Math.max(base.left, end - frame.left + OVERLAY_GAP) }
+        : { ...base, right: Math.max(base.right, frame.right - start + OVERLAY_GAP) }
+      bases.splice(0, 1, { ...base, top: bottom }, side)
+    }
+  }
+  const map = el.querySelector('.react-flow__minimap')
+  if (!map) return bases
+  const at = map.getBoundingClientRect()
+  // The map lies at the start of the foot: on the left, or on the right where the canvas is written from the right.
+  const left = at.left - frame.left <= frame.right - at.right
+  return bases.flatMap((it) => [
+    left ? { ...it, left: Math.max(it.left, at.right - frame.left + OVERLAY_GAP) } : { ...it, right: Math.max(it.right, frame.right - at.left + OVERLAY_GAP) },
+    { ...it, bottom: Math.max(it.bottom, frame.bottom - at.top + OVERLAY_GAP) },
+  ])
+}
+
+/** What lies over the canvas `el`, in its px: the field and the counts at its head, the view's buttons, the small map. */
+function overlaysOf(el: HTMLElement | null): DOMRect[] {
+  if (!el) return []
+  const frame = el.getBoundingClientRect()
+  return Array.from(el.querySelectorAll('.react-flow__panel.top > *, .react-flow__minimap'), (it) => {
+    const at = it.getBoundingClientRect()
+    return new DOMRect(at.left - frame.left, at.top - frame.top, at.width, at.height)
+  })
+}
+
+/** How many of `boxes` the `view` puts, even in part, under one of `over`. */
+function hiddenUnder(view: { x: number; y: number; zoom: number }, boxes: readonly Box[], over: readonly DOMRect[]): number {
+  if (over.length === 0) return 0
+  return boxes.filter((b) => {
+    const left = view.x + b.x * view.zoom
+    const top = view.y + b.y * view.zoom
+    const right = left + b.width * view.zoom
+    const bottom = top + b.height * view.zoom
+    return over.some((it) => left < it.right && it.left < right && top < it.bottom && it.top < bottom)
+  }).length
+}
+
 /** The words on a line, on the canvas's own ground so the line stops around them. */
 const wordsOn = (label: string) => ({ label, labelShowBg: true, labelBgPadding: [4, 2] as [number, number], labelBgBorderRadius: 4 })
 /**
@@ -1168,6 +1258,12 @@ const STATE_MARKS = {
  * tone, so the eye finds it among the others. A chosen thing, or one of the path the app numbers, keeps the selection tint.
  */
 const LIVE = 'bg-spot-soft text-spot-ink'
+/**
+ * A thing out of the question for now (`dimmed`, or away from the choice, the path or what the field found): flat on
+ * the canvas, a hairline and no shadow (R4), its name in the muted ink, which the theme holds at 4.5:1 on every surface,
+ * so it is still read and pressed; never a lowered opacity. The chosen thing and the path are never quiet.
+ */
+const QUIET = 'border border-line bg-paper text-ink-mute shadow-none'
 /** The state of a thing, when it is one the canvas knows (a value from JavaScript that is not is no state). */
 const stateOf = (node: GraphNode): GraphState | undefined => (typeof node.state === 'string' && Object.prototype.hasOwnProperty.call(STATE_MARKS, node.state) ? node.state : undefined)
 
@@ -1186,15 +1282,19 @@ function StateMark({ state, tinted = false }: { state: GraphState; tinted?: bool
   )
 }
 
-/** What a thing shows: its picture, its icon or the dot of its colour, its name and, when not compact, the line under it and «external». */
-function Face({ node, tinted, compact, words }: { node: GraphNode; tinted: boolean; compact: boolean; words: Words['graph'] }) {
+/**
+ * What a thing shows: its picture, its icon or the dot of its colour, its name and, when not compact, the line under it
+ * and «external». On a quiet thing (`dim`) the marks are muted: the dot of its colour is a ring of it, and the mark of
+ * its state takes the muted ink of the text.
+ */
+function Face({ node, tinted, compact, words, dim = false }: { node: GraphNode; tinted: boolean; compact: boolean; words: Words['graph']; dim?: boolean }) {
   const state = stateOf(node)
   const mark = node.icon ? (
     <span aria-hidden="true" className="inline-flex shrink-0 text-ink-mute [&_svg]:size-4">
       <Icon name={node.icon} />
     </span>
   ) : node.color ? (
-    <span {...markHueAttrs(node.color)} data-mark-dot="" aria-hidden="true" className="size-2 shrink-0 rounded-full bg-(--mark-dot)" />
+    <span {...markHueAttrs(node.color)} data-mark-dot="" aria-hidden="true" className={cn('size-2 shrink-0 rounded-full', dim ? 'ring-1 ring-(--mark-dot) ring-inset' : 'bg-(--mark-dot)')} />
   ) : null
   return (
     <>
@@ -1217,7 +1317,7 @@ function Face({ node, tinted, compact, words }: { node: GraphNode; tinted: boole
           {words.external}
         </span>
       ) : null}
-      {state ? <StateMark state={state} tinted={tinted} /> : null}
+      {state ? <StateMark state={state} tinted={tinted || dim} /> : null}
     </>
   )
 }
@@ -1257,7 +1357,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
   const has = data.children > 0
   const name = nameOf(node, steps, words)
   const tinted = data.chosen || steps !== undefined
-  const live = !tinted && stateOf(node) === 'running'
+  const live = !tinted && !data.dim && stateOf(node) === 'running'
   React.useEffect(() => onDrawn(node.id), [onDrawn, node.id])
   return (
     <div
@@ -1281,13 +1381,13 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
         tinted && 'bg-selected text-selected-ink',
         live && LIVE,
         data.chosen && 'font-semibold',
-        data.dim && 'opacity-40',
+        data.dim && !tinted && QUIET,
         FOCUS_RING,
       )}
     >
       {/* Where a line arrives and where it leaves: in sight only where the user may draw one. */}
       <Handle type="target" position={direction === 'right' ? Position.Left : Position.Top} isConnectable={editable} className={cn(HANDLE, !editable && 'opacity-0')} />
-      <Face node={node} tinted={tinted || live} compact={data.compact} words={words} />
+      <Face node={node} tinted={tinted || live} compact={data.compact} words={words} dim={data.dim && !tinted} />
       {steps ? <StepDots steps={steps} words={words} /> : null}
       {data.about ? (
         <span id={data.aboutId} hidden>
@@ -1336,7 +1436,8 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
   const described = React.useId()
   const { node, direction, editable, steps, onDrawn } = data
   const tinted = data.chosen || steps !== undefined
-  const live = !tinted && stateOf(node) === 'running'
+  const quiet = data.dim && !tinted
+  const live = !tinted && !quiet && stateOf(node) === 'running'
   // One clear action: the plus on the choice alone, not on each of the several chosen.
   const add = editable && data.primary
   // Only a thing the app says it opens has a →, under the app's name for the action, and opens on a double press.
@@ -1356,7 +1457,7 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
   const relations = [data.leadsTo.length > 0 ? words.leadsTo(data.leadsTo) : '', data.comesFrom.length > 0 ? words.comesFrom(data.comesFrom) : ''].filter(Boolean).join(' · ')
   return (
     // The size of its box, which React Flow is given (`widthOf`, `heightOf`).
-    <div data-thing={node.id} className={cn('relative size-full', data.dim && 'opacity-40')}>
+    <div data-thing={node.id} className="relative size-full">
       <Handle type="target" position={direction === 'right' ? Position.Left : Position.Top} isConnectable={editable} className={cn(HANDLE, !editable && 'opacity-0')} />
       <div
         role="button"
@@ -1385,10 +1486,11 @@ const Point = React.memo(function Point({ data }: NodeProps<Node<Drawn>>) {
           tinted && 'bg-selected text-selected-ink',
           live && LIVE,
           data.chosen && 'font-semibold',
+          quiet && QUIET,
           FOCUS_RING,
         )}
       >
-        <Face node={node} tinted={tinted || live} compact={data.compact} words={words} />
+        <Face node={node} tinted={tinted || live} compact={data.compact} words={words} dim={quiet} />
         {steps ? <StepDots steps={steps} words={words} /> : null}
         {/* The count of a closed thing of the tree mode, at the same place: read in the name. */}
         {!data.compact ? <Count value={hides} /> : null}
@@ -1530,11 +1632,12 @@ const Frame = React.memo(function Frame({ data }: NodeProps<Node<Drawn>>) {
           data.toggles ? 'pe-10 pointer-coarse:pe-14' : 'pe-3',
           tinted && 'bg-selected text-selected-ink',
           data.chosen && 'font-semibold',
-          data.dim && 'opacity-40',
+          // A quiet group: its title in the muted ink, on the frame's own ground.
+          data.dim && !tinted && 'text-ink-mute',
           FOCUS_RING,
         )}
       >
-        <Face node={node} tinted={tinted} compact={data.compact} words={words} />
+        <Face node={node} tinted={tinted} compact={data.compact} words={words} dim={data.dim && !tinted} />
         {steps ? <StepDots steps={steps} words={words} /> : null}
         <Count value={data.holds} />
       </div>
@@ -1836,6 +1939,8 @@ const NODE_TYPES = { thing: Thing, point: Point, frame: Frame }
 const EDGE_TYPES = { route: Route, apart: Apart, smoothstep: Step }
 /** Room around what is fitted, and at the head for the field and the buttons. */
 const PAD = { top: 64, right: 24, bottom: 24, left: 24 }
+/** The narrowest canvas that draws the small map (`minimap`): on a narrower one it would cover much of the graph. */
+const MAP_MIN_WIDTH = 600
 /**
  * The box with `fill`: the whole height of a region that is a block (`h-full`), what the other parts leave of one that
  * is a pile (`flex-1`), and the whole width of either (nothing in the box has a width of its own, so a pile that does
@@ -2141,16 +2246,38 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       const shown = ids.filter((id) => at.has(id)).map(boxOf)
       if (all.length === 0 || now.size.width === 0 || now.size.height === 0) return next
       const room = aim === 'all' || aim === 'path' ? { ...now.size, ...PAD } : { ...now.size, top: Math.max(PAD.top, padding), right: padding, bottom: padding, left: padding }
-      const floor = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, now.minFitZoom))
+      const floor = fitFloor(now.minFitZoom, box.current, all)
       // The first thing to read: the first of the things aimed at, or the first thing in sight.
       const leadId = ids.find((id) => at.has(id)) ?? now.sight.order.find((id) => at.has(id))
-      let fitted = viewFor(shown.length > 0 ? shown : all, room, floor, 1, all, leadId === undefined ? undefined : boxOf(leadId))
+      const lead = leadId === undefined ? undefined : boxOf(leadId)
+      // The room the field and the small map leave: of the two ways round the map, the one that leaves fewer things
+      // under what lies over the canvas (a graph larger than the view runs past the room's edges), then the larger.
+      // Where they do not fit, each way round is also tried held at the room's start: the far edge then cuts a thing, which
+      // the person pans to, rather than the map covering one.
+      const over = overlaysOf(box.current)
+      const fitIn = (aimed: readonly Box[], base: Room) => {
+        const rooms = roomsBeside(base, box.current)
+        const ways = rooms.map((space) => viewFor(aimed, space, floor, 1, all, aimed === all || aimed === shown ? lead : undefined))
+        if (rooms.length > 1) {
+          const startX = Math.min(...aimed.map((b) => b.x))
+          const startY = Math.min(...aimed.map((b) => b.y))
+          rooms.forEach((space, k) => {
+            const it = ways[k]!
+            const held = { x: it.x + Math.max(0, space.left - (it.x + startX * it.zoom)), y: it.y + Math.max(0, space.top - (it.y + startY * it.zoom)), zoom: it.zoom }
+            if (held.x !== it.x || held.y !== it.y) ways.push(held)
+          })
+        }
+        return ways
+          .map((it) => ({ it, hidden: hiddenUnder(it, all, over) }))
+          .reduce((best, now) => (now.hidden < best.hidden || (now.hidden === best.hidden && now.it.zoom > best.it.zoom + 0.001) ? now : best)).it
+      }
+      let fitted = fitIn(shown.length > 0 ? shown : all, room)
       // `keep` (the first chosen thing, when the box changes size) stays in sight: if the fit leaves it out, the view goes to it.
       const kept = keep !== null && at.has(keep) ? boxOf(keep) : null
       if (kept) {
         const left = fitted.x + kept.x * fitted.zoom
         const top = fitted.y + kept.y * fitted.zoom
-        if (left < 0 || top < 0 || left + kept.width * fitted.zoom > now.size.width || top + kept.height * fitted.zoom > now.size.height) fitted = viewFor([kept], { ...now.size, ...PAD }, floor, 1, all)
+        if (left < 0 || top < 0 || left + kept.width * fitted.zoom > now.size.width || top + kept.height * fitted.zoom > now.size.height) fitted = fitIn([kept], { ...now.size, ...PAD })
       }
       brought.current = fitted
       if (duration > 0) fitUntil.current = Date.now() + duration + 40
@@ -2410,6 +2537,17 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     setSaid(words.moved(byId.get(id)?.label ?? id, to.x, to.y))
   }
   const viewRow = React.useRef<HTMLDivElement>(null)
+  // The width of the view's buttons: the field beside them takes only the room they leave on a narrow canvas.
+  const [barWidth, setBarWidth] = React.useState(0)
+  React.useLayoutEffect(() => {
+    const el = viewRow.current
+    if (!el) return
+    const measure = () => setBarWidth(el.offsetWidth)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
   const reset = () => {
     // The button goes with what was moved: the focus it had goes to the next button of the row, not to the page.
     const row = viewRow.current
@@ -2927,9 +3065,14 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
       >
         <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
         {/* At the start of the foot: the end of the foot is the library's own name, which it asks to be left in sight. */}
-        {minimap ? <MiniMap position="bottom-left" pannable zoomable ariaLabel={words.map} nodeBorderRadius={4} nodeClassName={mapClass} /> : null}
+        {minimap && size.width >= MAP_MIN_WIDTH ? <MiniMap position="bottom-left" pannable zoomable ariaLabel={words.map} nodeBorderRadius={4} nodeClassName={mapClass} /> : null}
         {search || asking.length > 0 ? (
-          <Panel position="top-left" className="pointer-events-none flex flex-col items-start gap-2">
+          <Panel
+            position="top-left"
+            className="pointer-events-none flex flex-col items-start gap-2"
+            // The room the view's buttons leave: the two panels' margins of the library (15px each) and a gap of 8px.
+            style={size.width > 0 && barWidth > 0 ? ({ '--graph-find-room': `${Math.max(0, size.width - barWidth - 38)}px` } as React.CSSProperties) : undefined}
+          >
             {search ? (
             <SearchField
               aria-label={words.find}
@@ -2942,8 +3085,8 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
                 event.preventDefault()
                 reveal(found1.id)
               }}
-              // Narrower on a phone, where the view's buttons are beside it.
-              className="pointer-events-auto w-56 rounded-md bg-raised shadow-sm max-sm:w-48"
+              // Narrower on a phone, and never under the view's buttons beside it.
+              className="pointer-events-auto w-56 max-w-(--graph-find-room) rounded-md bg-raised shadow-sm max-sm:w-48"
             />
             ) : null}
             {/* Under the field, which stays where it is (R14): what waits for the person and what failed, each a button that goes to the next one. */}

@@ -10,7 +10,7 @@ import type { DemoId } from './catalog'
 import { DemoSettingsSection, Row, Section, See } from './parts'
 
 export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = {
-  button: ['press', 'colour', 'pulse', 'reject', 'busy', 'hold'],
+  button: ['press', 'colour', 'magnetic', 'button-expand', 'icon-morph', 'pulse', 'reject', 'busy', 'hold'],
   'toggle-group': ['press', 'colour', 'tab-pill'],
   checkbox: ['colour', 'stamp', 'pop'],
   switch: ['colour', 'pop'],
@@ -21,6 +21,8 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   menu: ['popup', 'stamp'],
   popover: ['popup', 'tooltip'],
   sheet: ['drawer'],
+  badge: ['live', 'count-up', 'cue'],
+  composition: ['card-expand', 'spotlight', 'count-up'],
   progress: ['progress', 'live'],
   table: ['row-exit', 'row-close'],
   'form-field': ['reject', 'note'],
@@ -52,7 +54,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'auth-form': ['press', 'popup', 'reject', 'busy'],
   'swipe-deck': ['deck', 'rubber', 'detent'],
   'swipe-pager': ['nav-page', 'swipe-page'],
-  'data-table': ['row-exit', 'row-close'],
+  'data-table': ['table-sort', 'row-exit', 'row-close'],
   tree: ['reveal', 'hover-follow'],
   reorder: ['reorder'],
   graph: ['graph'],
@@ -68,7 +70,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   sidebar: ['sidebar', 'reveal', 'tab-pill'],
   'sidebar-controls': ['reveal', 'drawer', 'tooltip'],
   rail: ['press', 'tooltip'],
-  drawer: ['drawer', 'reveal'],
+  drawer: ['drawer', 'reveal', 'icon-morph'],
   'nav-list': ['tab-pill', 'live', 'cue'],
   'toolbar-tabs': ['tab-pill', 'press'],
   'bottom-tabs': ['press', 'colour'],
@@ -81,7 +83,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
 }
 
 export function DemoMotionSettings({ demo, kept, onChange }: { demo: DemoId; kept: KeptMotion; onChange: (next: Partial<KeptMotion>) => void }) {
-  // The toolkit's words, in the language chosen in the Look panel, with the heading of an example's own settings.
+  // The toolkit's words, in the language of the page, with the heading of an example's own settings.
   const words = useWords().motionChoice
   const text = React.useMemo<MotionChoiceText>(() => ({
     ...words,
@@ -121,7 +123,8 @@ function PagesDemo() {
   const deeper = (page: NavPage) => setStack((now) => [...now, page])
   return (
     <div className="h-56 w-full max-w-sm overflow-hidden rounded-lg border border-line bg-paper">
-      <NavPages pages={stack} onBack={(to) => setStack((now) => now.slice(0, now.findIndex((page) => page.id === to.id) + 1))}>
+      {/* Drawn inside a page that has its own h1 and a «Live preview» h2: its title follows them in the outline. */}
+      <NavPages headingLevel={3} pages={stack} onBack={(to) => setStack((now) => now.slice(0, now.findIndex((page) => page.id === to.id) + 1))}>
         {stack.length === 1 ? (
           <Button variant="outline" onClick={() => deeper({ id: 'account', title: 'Account' })}>
             Account
@@ -174,7 +177,7 @@ export function MotionNavigation({ animated }: { animated: boolean }) {
     <Section
       id="motion-navigation"
       title="Moving around"
-      note="Each navigation keeps one direction: forward and a tab to the right come from the end, back and a tab to the left from the start (and the reverse where the page is written from the right). The panel of a tab is still by default, since it is changed from the keyboard many times a day: turn it on in Look, under Motion, each movement."
+      note="Each navigation keeps one direction: forward and a tab to the right come from the end, back and a tab to the left from the start (and the reverse where the page is written from the right). The panel of a tab is still by default, since it is changed from the keyboard many times a day: turn it on in Motion settings, under each movement."
     >
       <Row label="tabs">
         <TabsDemo animated={animated} />
@@ -188,7 +191,7 @@ export function MotionNavigation({ animated }: { animated: boolean }) {
       </Row>
       <Row label="sidebar and inspector">
         <span className="text-sm text-ink-soft">
-          The sidebar and its groups are in <See view="components" id="motion-open">What opens in place</See>. The inspector is the Look panel of this page: open it from the bar and shut it again.
+          The sidebar and its groups are in <See view="components" id="motion-open">What opens in place</See>. The inspector opens and shuts with Details in the bar of the <See view="layouts" id="theme-shell">FrameShell</See> sample.
         </span>
       </Row>
     </Section>
@@ -216,12 +219,12 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
         <Card pad="lg" gap="lg">
           <Column gap="xs">
             <Heading level={2} size="card">Test your settings live</Heading>
-            <Text variant="muted">Toggle presets, curves, or pace on the left, then interact below to feel the difference.</Text>
+            <Text variant="muted">Change the preset or a movement in the motion settings, then interact below to feel the difference.</Text>
           </Column>
           <Row label="Try a count change">
             <Cluster gap="sm" wrap>
               <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 1))}>Remove one</Button>
-              <Count value={count} label="items" reserve />
+              <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />
               <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 1)}>Add one</Button>
             </Cluster>
           </Row>

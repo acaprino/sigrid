@@ -162,7 +162,7 @@ export function Tables() {
       <Row label="static rows">
         <div className="w-full max-w-xl">
           <Table aria-label="Plans">
-            <TableCaption>Workspace plans and monthly costs.</TableCaption>
+            <TableCaption>Workspace plans and monthly costs. The marked row, Team, is your plan.</TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Plan</TableHead>
@@ -216,7 +216,7 @@ export function DataTables() {
       title="DataTable"
       note={
         <>
-          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted. Enable <Code>virtual</Code> to render only the rows near the viewport. With <Code>resizable</Code> each heading has a handle: drag it, use the arrow keys, or press it twice to fit the column. <Code>DataTableColumnsMenu</Code> chooses the columns in sight, and <Code>pinFirst</Code> keeps the first one while the table scrolls sideways. Import it from <Code>@acaprino/sigrid/table</Code>.
+          <Code>DataTable</Code> composes the table primitives with sorting, selection and optional virtualization. Press a sortable heading to cycle through ascending, descending and unsorted (with motion on, visible non-virtual rows glide smoothly to their new positions). Enable <Code>virtual</Code> to render only the rows near the viewport. With <Code>resizable</Code> each heading has a handle: drag it, use the arrow keys, or press it twice to fit the column. <Code>DataTableColumnsMenu</Code> chooses the columns in sight, and <Code>pinFirst</Code> keeps the first one while the table scrolls sideways. Import it from <Code>@acaprino/sigrid/table</Code>.
         </>
       }
     >
@@ -764,7 +764,6 @@ export function Graphs() {
             onSelect={setStep}
             onAction={(id) => setStates((now) => flowAction(id, now)?.next ?? now)}
             search
-            minFitZoom={0.5}
             className="h-80"
           />
           <div className="flex flex-wrap items-center gap-4">
@@ -786,7 +785,7 @@ export function Graphs() {
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <GraphCanvas aria-label="Ways of a request" model="graph" nodes={way.nodes} edges={way.edges} minFitZoom={0.5} className="h-80" />
+          <GraphCanvas aria-label="Ways of a request" model="graph" nodes={way.nodes} edges={way.edges} className="h-80" />
           <p className="text-xs text-ink-mute">
             Choose a route to see its new edges light up in order. Change Graph navigation and paths in Motion settings to try the same action at a different speed or with the light switched off.
           </p>

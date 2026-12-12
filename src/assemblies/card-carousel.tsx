@@ -413,7 +413,9 @@ export function CardCarousel<T>({
               animated={animated}
               onClick={() => goTo(active + 1, "pointer")}
             >
-              <Icon name="forward" />
+              {/* `chevron` is not in the stylesheet's list of glyphs mirrored under RTL (rotated disclosure chevrons and
+                  call sites that mirror it themselves would turn wrong), so it is mirrored here, as `back` is there. */}
+              <Icon name="chevron" className="rtl:-scale-x-100" />
             </Button>
           </Tooltip>
         </div>

@@ -15,7 +15,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { COLOR_NAMES } from './colors'
 import type { InteractionSoundCue } from './internal/interaction-sound'
-import type { InteractionSoundName } from './internal/interaction-sound-bank'
+import type { InteractionSoundName, InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { MotionEase } from './internal/motion'
 import { MOVEMENTS, MOVEMENT_NAMES, type MotionEffect, type MotionPresetName, type MovementGroup, type MovementName } from './internal/motion-registry'
 
@@ -152,6 +152,13 @@ export interface Words {
     readonly popout: string
     /** The button that closes a group with all its tabs. */
     readonly closeGroup: string
+    /** The entry of a tab's menu that opens the list of places to move the tab to: the other groups, then a new one. */
+    readonly moveTo: string
+    /** In that list: a group of its own for the tab, at the end of the dock. */
+    readonly newGroup: string
+    /** The entries of a tab's menu that put the tab in a new group beside its own, at the right or under it. */
+    readonly splitRight: string
+    readonly splitBelow: string
     /** Said after a change of the layout (a polite status). */
     readonly opened: (title: string) => string
     readonly closed: (title: string) => string
@@ -562,6 +569,8 @@ export interface Words {
     readonly overview: string
     /** What screen readers hear of the strip's position: the first line in sight and how many there are («Line 40 of 900»). */
     readonly overviewAt: (line: number, total: number) => string
+    /** Said with the terminal (its description): Tab goes to the program, so how the keyboard leaves it. */
+    readonly leave: string
   }
   readonly code: {
     /** The name of the code view when the app gives none. */
@@ -978,8 +987,9 @@ export interface Words {
     readonly speed: (rate: number) => string
     /** Fallback accessible name for an audio player region when no title or label is given. */
     readonly player?: string | undefined
-    /** Eyebrow status shown beside the level meter in `TurntablePlayer`. */
+    /** Eyebrow status shown beside the level meter in `TurntablePlayer`: while it plays, and while it rests. */
     readonly nowPlaying?: string | undefined
+    readonly paused?: string | undefined
     /** Transport buttons in `TurntablePlayer`. */
     readonly previous?: string | undefined
     readonly next?: string | undefined
@@ -1126,6 +1136,8 @@ export interface Words {
     readonly count: (position: number, total: number) => string
     /** The button at the end of a bar too narrow for its tools, which holds those that do not fit («More actions»). */
     readonly more: string
+    /** The same button when what it holds is only views of a `ToolbarTabs` («More views»). */
+    readonly moreViews: string
   }
   /** A stack of pages (`NavPages`). */
   readonly nav: {
@@ -1309,12 +1321,12 @@ export interface Words {
     readonly defaultSound: (name: string) => string
     /** The option that gives an event no sound. */
     readonly silent: string
+    /** The name of each acoustic sound pack (`INTERACTION_SOUND_PACK_IDS`). */
+    readonly packs: Readonly<Record<InteractionSoundPackId, string>>
     /** The name of each event that sounds. */
     readonly events: Readonly<Record<InteractionSoundCue, string>>
     /** The name of each sound of the built-in library. */
     readonly sounds: Readonly<Record<InteractionSoundName, string>>
-    /** Names for recordings. When absent, the event labels name the recordings. */
-    readonly sampleSounds?: Readonly<Record<InteractionSoundCue, string>> | undefined
   }
   /** What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins. */
   readonly motionChoice: {
@@ -1325,6 +1337,8 @@ export interface Words {
     readonly sharedLabel?: string | undefined
     /** The switch that turns the interface's movement on and off: its name and what it does. */
     readonly enabled: ChoiceWords
+    /** Said under that switch while it is on and the system asks for reduced motion, which wins: nothing moves. */
+    readonly reducedMotion?: string | undefined
     /** Each preset's name and note. */
     readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>
     /** The behaviours a person switches over what the preset says: the name of the group, and each one's name and note. */
@@ -1437,6 +1451,10 @@ export const DEFAULT_WORDS: Words = {
     dock: 'Put back in the layout',
     popout: 'Open in a new window',
     closeGroup: 'Close the group',
+    moveTo: 'Move to',
+    newGroup: 'New group',
+    splitRight: 'Split right',
+    splitBelow: 'Split below',
     opened: (title) => `${title} opened`,
     closed: (title) => `${title} closed`,
     maximized: (title) => `${title} fills the dock`,
@@ -1725,6 +1743,7 @@ export const DEFAULT_WORDS: Words = {
     label: 'Terminal',
     overview: 'Lines of the terminal',
     overviewAt: (line, total) => `Line ${line} of ${total}`,
+    leave: 'Tab goes to the program. To leave the terminal, press Escape then Tab, or Shift+Tab.',
   },
   code: {
     label: 'Code',
@@ -2086,6 +2105,7 @@ export const DEFAULT_WORDS: Words = {
     speed: (rate) => `Speed ${rate}×`,
     player: 'Audio player',
     nowPlaying: 'Now playing',
+    paused: 'Paused',
     previous: 'Previous track',
     next: 'Next track',
     spinToScrub: 'Spin to scrub',
@@ -2191,6 +2211,7 @@ export const DEFAULT_WORDS: Words = {
     next: 'Next',
     count: (position, total) => `${position} of ${total}`,
     more: 'More actions',
+    moreViews: 'More views',
   },
   navPages: { back: (to) => `Back to ${to}`, trail: 'You are in' },
   board: { columns: 'Columns', empty: 'Nothing here yet', move: 'Move card', moveCard: (card) => `Move ${card}`, moveUp: 'Move up', moveDown: 'Move down' },
@@ -2291,6 +2312,15 @@ export const DEFAULT_WORDS: Words = {
     playEvent: (event) => `Listen to ${event.toLowerCase()}`,
     defaultSound: (name) => `Default · ${name}`,
     silent: 'Silent',
+    packs: {
+      precision: 'Precision',
+      telemetry: 'Telemetry',
+      mechanical: 'Mechanical',
+      chrono: 'Chrono',
+      felt: 'Felt',
+      warm: 'Warm',
+      editorial: 'Editorial',
+    },
     events: {
       commit: 'Action completed',
       toggle: 'Switch or checkbox changed',
@@ -2299,15 +2329,6 @@ export const DEFAULT_WORDS: Words = {
       undo: 'Action undone',
       detent: 'Step or gesture threshold',
       cue: 'Feedback signal',
-    },
-    sampleSounds: {
-      commit: 'Confirm',
-      toggle: 'Switch',
-      delete: 'Delete',
-      reject: 'Error',
-      undo: 'Undo',
-      detent: 'Step',
-      cue: 'Signal',
     },
     sounds: {
       commit: 'Precision · Confirm',
@@ -2324,20 +2345,20 @@ export const DEFAULT_WORDS: Words = {
       'felt-return': 'Felt · Return',
       'felt-tick': 'Felt · Tick',
       'felt-ping': 'Felt · Ping',
-      'hud-lock': 'HUD · Lock',
-      'hud-switch': 'HUD · Relay',
-      'hud-purge': 'HUD · Purge',
-      'hud-deny': 'HUD · Deny',
-      'hud-revert': 'HUD · Revert',
-      'hud-notch': 'HUD · Notch',
-      'hud-ping': 'HUD · Telemetry',
-      'desk-commit': 'Desk · Actuate',
-      'desk-toggle': 'Desk · Microswitch',
-      'desk-delete': 'Desk · Release',
-      'desk-reject': 'Desk · Halt',
-      'desk-undo': 'Desk · Backstep',
-      'desk-detent': 'Desk · Encoder',
-      'desk-cue': 'Desk · Ticker',
+      'telemetry-lock': 'Telemetry · Lock',
+      'telemetry-switch': 'Telemetry · Relay',
+      'telemetry-purge': 'Telemetry · Purge',
+      'telemetry-deny': 'Telemetry · Deny',
+      'telemetry-revert': 'Telemetry · Revert',
+      'telemetry-notch': 'Telemetry · Notch',
+      'telemetry-ping': 'Telemetry · Ping',
+      'mechanical-commit': 'Mechanical · Actuate',
+      'mechanical-toggle': 'Mechanical · Microswitch',
+      'mechanical-delete': 'Mechanical · Release',
+      'mechanical-reject': 'Mechanical · Halt',
+      'mechanical-undo': 'Mechanical · Backstep',
+      'mechanical-detent': 'Mechanical · Encoder',
+      'mechanical-cue': 'Mechanical · Ticker',
       'warm-commit': 'Warm · Marimba pop',
       'warm-toggle': 'Warm · Pebble',
       'warm-delete': 'Warm · Hollow drop',
@@ -2352,19 +2373,20 @@ export const DEFAULT_WORDS: Words = {
       'editorial-undo': 'Editorial · Return',
       'editorial-detent': 'Editorial · Nib tick',
       'editorial-cue': 'Editorial · Bookmark',
-      'kinetic-commit': 'Kinetic · Split lock',
-      'kinetic-toggle': 'Kinetic · Bezel',
-      'kinetic-delete': 'Kinetic · Drop',
-      'kinetic-reject': 'Kinetic · Fault',
-      'kinetic-undo': 'Kinetic · Rewind',
-      'kinetic-detent': 'Kinetic · Ratchet',
-      'kinetic-cue': 'Kinetic · Split chime',
+      'chrono-commit': 'Chrono · Split lock',
+      'chrono-toggle': 'Chrono · Bezel',
+      'chrono-delete': 'Chrono · Drop',
+      'chrono-reject': 'Chrono · Fault',
+      'chrono-undo': 'Chrono · Rewind',
+      'chrono-detent': 'Chrono · Ratchet',
+      'chrono-cue': 'Chrono · Split chime',
     },
   },
   motionChoice: {
     label: 'Motion',
     hint: 'How the interface responds to gestures and visible changes. Your system’s reduced-motion preference takes priority.',
     enabled: { name: 'Animations', note: 'Show transitions when you act or when visible data changes.' },
+    reducedMotion: 'Your system asks for reduced motion, so animations stay paused.',
     sharedLabel: 'Presets, easing and pace',
     presets: {
       premium: { name: 'Rich', note: 'Full transitions up to 340 ms, subtle bounce and staggered lists' },

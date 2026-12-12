@@ -147,18 +147,22 @@ export const AS_CHOSEN: ThemeTone = { intensity: 'theme', light: 'theme' }
 const isLanguage = (value: string | null): value is SigridLanguage =>
   value !== null && Object.keys(WORDS_BY_LANGUAGE).includes(value)
 
+/** The key the person's light, dark or system choice is kept under (`useSchemeCommands`, `applyKeptScheme`). */
+export const SCHEME_STORAGE_KEY = 'sigrid.showcase.scheme'
+
 export const INITIAL_LOOK = {
-  scheme: (initialParams.get('scheme') === 'dark' ? 'dark' : 'light') as ThemeScheme,
+  /** A link's `?scheme=`: it overrides the kept choice until the person chooses one from Search. */
+  scheme: (initialParams.get('scheme') === 'dark' ? 'dark' : initialParams.get('scheme') === 'light' ? 'light' : null) as ThemeScheme | null,
   language: (isLanguage(initialParams.get('lang')) ? initialParams.get('lang') : 'en') as SigridLanguage,
   animated: initialParams.get('animated') !== '0',
 }
 
 /**
- * Serializes only the outer showcase's neutral shell flags (`scheme`, `animated`, `lang`) into the URL search string,
+ * Serializes only the outer showcase's neutral shell flags (`scheme` while a link asks for one, `animated`, `lang`) into the URL search string,
  * removing any legacy global `?theme=` / `?color=` params so the showcase shell stays strictly neutral gray/anthracite.
  */
 export function buildShowcaseSearch(
-  input: { scheme: ThemeScheme; animated: boolean; language: SigridLanguage },
+  input: { scheme: ThemeScheme | null; animated: boolean; language: SigridLanguage },
   currentSearch = location.search || initialParams.toString(),
 ): string {
   const search = new URLSearchParams(currentSearch)
@@ -181,7 +185,7 @@ export function buildShowcaseSearch(
     font: null,
     color: null,
     spot: null,
-    scheme: input.scheme !== 'light' ? input.scheme : null,
+    scheme: input.scheme,
     animated: !input.animated ? '0' : null,
     lang: input.language !== 'en' ? input.language : null,
   }

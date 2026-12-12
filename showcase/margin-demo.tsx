@@ -15,7 +15,7 @@ import { GraphCanvas, GraphLegend, type GraphEdge, type GraphNode } from '../src
 import { RichTextEditor } from '../src/rich-text'
 import '../src/styles/graph.css'
 
-export type DeskPlaceId = 'terminal' | 'board' | 'strategy' | 'playbook' | 'journal'
+export type MarginPlaceId = 'terminal' | 'board' | 'strategy' | 'playbook' | 'journal'
 
 type Quote = { symbol: string; name: string; last: number; change: number; bid: number; ask: number; volume: string; trend: readonly number[] }
 
@@ -305,7 +305,7 @@ function Board() {
   return (
     <div className="h-full overflow-auto p-2">
       <WidgetGrid
-        aria-label="Desk board"
+        aria-label="Margin board"
         items={items}
         onLayoutChange={setItems}
         rowHeight={272}
@@ -385,7 +385,7 @@ function Strategy() {
   const [selected, setSelected] = React.useState<string | null>(null)
   return (
     <Column fill gap="xs" pad="sm">
-      <GraphCanvas aria-label="Strategy as it runs" model="graph" direction="right" nodes={FLOW_NODES} edges={FLOW_EDGES} selected={selected} onSelect={setSelected} onAction={() => undefined} minFitZoom={0.4} search minimap fill />
+      <GraphCanvas aria-label="Strategy as it runs" model="graph" direction="right" nodes={FLOW_NODES} edges={FLOW_EDGES} selected={selected} onSelect={setSelected} onAction={() => undefined} search minimap fill />
       <GraphLegend
         aria-label="Lines of the strategy"
         entries={[
@@ -410,7 +410,7 @@ function Playbook() {
   return (
     <div className="h-full overflow-auto p-6">
       <ReadingLayout
-        header={<ArticleHeader kicker="Playbook · Momentum" title="Momentum 15m" lead="A breakout of the London range, taken only with the hourly trend and never inside thirty minutes of a high-impact release." meta="Reviewed 4 Dec 2026 · 4 min read" />}
+        header={<ArticleHeader headingLevel={2} kicker="Playbook · Momentum" title="Momentum 15m" lead="A breakout of the London range, taken only with the hourly trend and never inside thirty minutes of a high-impact release." meta="Reviewed 4 Dec 2026 · 4 min read" />}
         index={<OnThisPage items={SECTIONS} />}
         aside={
           <Infobox
@@ -468,7 +468,7 @@ function Journal() {
   )
 }
 
-const PLACES: readonly (ThemePlace & { id: DeskPlaceId; icon: IconName; keys: string })[] = [
+const PLACES: readonly (ThemePlace & { id: MarginPlaceId; icon: IconName; keys: string })[] = [
   { id: 'terminal', label: 'Terminal', icon: 'candlestick', keys: 'F1' },
   { id: 'board', label: 'Board', icon: 'stats', keys: 'F2' },
   { id: 'strategy', label: 'Strategy', icon: 'graph', keys: 'F3' },
@@ -476,9 +476,11 @@ const PLACES: readonly (ThemePlace & { id: DeskPlaceId; icon: IconName; keys: st
   { id: 'journal', label: 'Journal', icon: 'notebook', keys: 'F5' },
 ]
 
-const TAPE = QUOTES.slice(0, 8)
+// Seven quotes: the tape fits the foot of a 1440px window whole, the status bar never cuts a cell.
+// Four quotes: the tape fits a 740px window (the stage beside the theme page's controls) without a cut cell.
+const TAPE = QUOTES.slice(0, 4)
 
-function Workstation({ scheme, onToggleScheme, place, onPlaceChange, themePreset, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: DeskPlaceId; onPlaceChange: (place: DeskPlaceId) => void; themePreset: ThemePresetId | null; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
+function Workstation({ scheme, onToggleScheme, place, onPlaceChange, themePreset, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: MarginPlaceId; onPlaceChange: (place: MarginPlaceId) => void; themePreset: ThemePresetId | null; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
   const palette = useCommandPalette()
   const [muted, setMuted] = React.useState(false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -605,10 +607,11 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, themePreset
   return (
     <ThemeShell
       {...shellTarget}
+      pageHead={{ level: 2 }}
       brand={{ name: 'Margin', mark: <Icon name="candlestick" /> }}
       places={PLACES}
       place={place}
-      onPlaceChange={(id) => onPlaceChange(id as DeskPlaceId)}
+      onPlaceChange={(id) => onPlaceChange(id as MarginPlaceId)}
       menus={menus}
       menusLabel="Application menu"
       tools={
@@ -762,34 +765,34 @@ function PhoneBoard() {
 function Phone({
   themePreset,
   frame,
-  deskPlace,
-  onDeskPlaceChange,
+  marginPlace,
+  onMarginPlaceChange,
 }: {
   themePreset: ThemePresetId | null
   frame?: Partial<FrameDef> | undefined
-  deskPlace?: DeskPlaceId | undefined
-  onDeskPlaceChange?: ((place: DeskPlaceId) => void) | undefined
+  marginPlace?: MarginPlaceId | undefined
+  onMarginPlaceChange?: ((place: MarginPlaceId) => void) | undefined
 }) {
   const [place, setPlace] = React.useState<PhonePlace>(() =>
-    deskPlace && deskPlace !== 'terminal' ? 'more' : 'markets',
+    marginPlace && marginPlace !== 'terminal' ? 'more' : 'markets',
   )
   const [symbol, setSymbol] = React.useState('EURUSD')
   const [group, setGroup] = React.useState<(typeof CLASSES)[number]['id']>('all')
   const [range, setRange] = React.useState('1D')
   const [more, setMore] = React.useState<MorePage | null>(() =>
-    deskPlace && deskPlace !== 'terminal' ? deskPlace : null,
+    marginPlace && marginPlace !== 'terminal' ? marginPlace : null,
   )
 
   React.useEffect(() => {
-    if (!deskPlace) return
-    if (deskPlace === 'terminal') {
+    if (!marginPlace) return
+    if (marginPlace === 'terminal') {
       setPlace('markets')
       setMore(null)
     } else {
       setPlace('more')
-      setMore(deskPlace)
+      setMore(marginPlace)
     }
-  }, [deskPlace])
+  }, [marginPlace])
 
   const shellTarget = themePreset
     ? { theme: themePreset, frame }
@@ -811,12 +814,13 @@ function Phone({
       onPlaceChange={(id) => {
         setMore(null)
         setPlace(id as PhonePlace)
-        if (id === 'markets') onDeskPlaceChange?.('terminal')
+        if (id === 'markets') onMarginPlaceChange?.('terminal')
       }}
       swipePlaces={false}
       bottomAction={{ label: 'New order', icon: <Icon name="plus" />, onClick: () => setTicket(true), expanded: ticket }}
-      pageHead={
-        place === 'markets'
+      pageHead={{
+        level: 2,
+        ...(place === 'markets'
           ? {
               title: 'Markets',
               description: 'London open · CPI in 28 min',
@@ -828,8 +832,8 @@ function Phone({
               ? { title: 'Portfolio', description: 'Prime 01 · connected' }
               : page
                 ? { title: page.label, start: <Button variant="ghost" size="icon-sm" aria-label="Back to More" onClick={() => setMore(null)}><Icon name="back" /></Button> }
-                : { title: 'More' }
-      }
+                : { title: 'More' }),
+      }}
       overlays={
         <>
           <Sheet open={ticket} onOpenChange={(open) => setTicket(open)}>
@@ -957,7 +961,7 @@ function Phone({
               end={<Icon name="chevron" />}
               onClick={() => {
                 setMore(m.id)
-                if (m.id !== 'signals') onDeskPlaceChange?.(m.id)
+                if (m.id !== 'signals') onMarginPlaceChange?.(m.id)
               }}
             />
           ))}
@@ -967,7 +971,7 @@ function Phone({
   )
 }
 
-export function DeskDemo({
+export function MarginDemo({
   scheme,
   onToggleScheme,
   place,
@@ -981,8 +985,8 @@ export function DeskDemo({
 }: {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  place?: DeskPlaceId
-  onPlaceChange?: (place: DeskPlaceId) => void
+  place?: MarginPlaceId
+  onPlaceChange?: (place: MarginPlaceId) => void
   themePreset?: ThemePresetId | null
   frame?: Partial<FrameDef>
   phone?: boolean
@@ -991,7 +995,7 @@ export function DeskDemo({
   keysIn?: string
 }) {
   const resolvedPreset: ThemePresetId | null = themePreset === undefined ? 'margin' : themePreset
-  const [own, setOwn] = React.useState<DeskPlaceId>('terminal')
+  const [own, setOwn] = React.useState<MarginPlaceId>('terminal')
   const [ownExpanded, setOwnExpanded] = React.useState(false)
   const isExpanded = expandedToolbar ?? ownExpanded
   const setExpanded = onExpandedToolbarChange ?? setOwnExpanded
@@ -1004,8 +1008,8 @@ export function DeskDemo({
           <Phone
             themePreset={resolvedPreset}
             frame={frame}
-            deskPlace={activePlace}
-            onDeskPlaceChange={setActivePlace}
+            marginPlace={activePlace}
+            onMarginPlaceChange={setActivePlace}
           />
         ) : (
           <Workstation

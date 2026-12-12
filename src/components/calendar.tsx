@@ -195,8 +195,11 @@ function Calendar({ onPressSelected, className }: CalendarProps) {
         <DatePicker.TableHead aria-hidden={false}>
           <DatePicker.TableRow className="flex gap-1">
             {picker.weekDays.map((day) => (
-              <DatePicker.TableHeader key={day.long} scope="col" abbr={day.long} className="flex h-(--cell-size) flex-1 select-none items-center justify-center pointer-coarse:h-9 font-semibold text-sm text-ink-mute">
-                {day.short}
+              <DatePicker.TableHeader key={day.long} scope="col" abbr={day.long} className="flex h-(--cell-size) min-w-0 flex-1 select-none items-center justify-center pointer-coarse:h-9 font-semibold text-sm text-ink-mute">
+                {/* A day narrower than its short name (31px with a mouse, 36px with a finger, where the calendar is
+                    narrower than its days at their size) is headed by its one letter, so the row keeps to the days. */}
+                <span className={sideBySide ? '@max-[31rem]:hidden pointer-coarse:@max-[35.5rem]:hidden' : '@max-[15rem]:hidden pointer-coarse:@max-[17.25rem]:hidden'}>{day.short}</span>
+                <span className={sideBySide ? 'hidden @max-[31rem]:inline pointer-coarse:@max-[35.5rem]:inline' : 'hidden @max-[15rem]:inline pointer-coarse:@max-[17.25rem]:inline'}>{day.narrow}</span>
               </DatePicker.TableHeader>
             ))}
           </DatePicker.TableRow>

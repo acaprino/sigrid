@@ -72,7 +72,6 @@ test('every theme preset is pure declarative data over the base engine with zero
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))
-    .filter((rel) => rel !== 'src/sounds.ts')
     .filter((rel) => themeBranch.test(readFileSync(join(root, rel), 'utf8')))
   expect(branchOffenders).toEqual([])
 
@@ -113,7 +112,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(dd.room).toBe('compact')
   expect(dd.radii?.chip).toBe(4)
   expect(themePresetById('dreamdiver').density.control.md).toBe(32)
-  expect(themePresetById('dreamdiver').font).toBe('system')
+  expect(themePresetById('dreamdiver').font).toBe('instrument')
   expect(themeFrame('dreamdiver')).toMatchObject({ shell: 'sheet', secondaryDock: 'sidebar', tabSeparator: false, tabIcons: false })
   expect(themePresetById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9 })
 
@@ -285,7 +284,7 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   expect(extendTheme('ashfall', { palette: 'redline' }).look.sidebar).toBe(themePresetById('ashfall').look.sidebar)
   expect(latteNeo.font).toBe('exo')
   expect(latteNeo.iconPack).toBe('neotokyo')
-  expect(latteNeo.soundPack).toBe('neotokyo')
+  expect(latteNeo.soundPack).toBe('telemetry')
   expect(latteNeo.look.elevation).toBe('anodized')
   expect(latteNeo.look.chrome).toBe('instrument')
   expect(latteNeo.look.radii?.md).toBe(2)

@@ -8,7 +8,7 @@
 // calendar has its views (month, week, day, agenda).
 import { useState, type ReactNode } from 'react'
 import { COLORS } from '@acaprino/sigrid'
-import { Button, Column, Icon, Input, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives'
+import { Button, Cell, Column, Heading, Icon, Input, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives'
 import { DayStrip, DescriptionList, FormField, SearchField, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { AppShell, Inspector, PageHead, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
 import { CommandsProvider, Schedule, useInteractionUndo, type ScheduleEvent } from '@acaprino/sigrid/assemblies'
@@ -182,18 +182,24 @@ function Hours() {
       >
         <ByWidth
           wide={
-            <Schedule
-              aria-label="Calendar"
-              events={events}
-              date={date}
-              onDateChange={setDate}
-              today={TODAY}
-              nowMinutes={NOW}
-              scrollToHour={8}
-              locale="en-GB"
-              onEventSelect={(event) => { setOpened(event); setDetail(true) }}
-              actions={<Button onAction={() => setAdding(true)}><Icon name="plus" /> New event</Button>}
-            />
+            // In a window the month's name opens the content, the screen's one h1; on a phone it is the screen's head.
+            <Column fill gap="md" pad="lg">
+              <Heading size="page">November 2026</Heading>
+              <Cell grow>
+                <Schedule
+                  aria-label="Calendar"
+                  events={events}
+                  date={date}
+                  onDateChange={setDate}
+                  today={TODAY}
+                  nowMinutes={NOW}
+                  scrollToHour={8}
+                  locale="en-GB"
+                  onEventSelect={(event) => { setOpened(event); setDetail(true) }}
+                  actions={<Button onAction={() => setAdding(true)}><Icon name="plus" /> New event</Button>}
+                />
+              </Cell>
+            </Column>
           }
           narrow={
             <Schedule

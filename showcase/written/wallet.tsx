@@ -18,17 +18,25 @@ const HOME = { id: 'home', title: APP_NAME }
 const NOTIFICATIONS = { id: 'notifications', title: 'Notifications' }
 const PRIVACY = { id: 'privacy', title: 'Privacy' }
 
+// The dates are counted from today, so the bills to pay are always ahead and the payments made behind.
+const longDate = new Intl.DateTimeFormat('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })
+const fromToday = (days: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return longDate.format(date)
+}
+
 const BILLS = [
-  { id: 'power', title: 'Electricity', payee: 'Northstar Energy', due: '4 December 2026', cents: 6400, reference: 'NE-4821' },
-  { id: 'water', title: 'Water', payee: 'City Water', due: '12 December 2026', cents: 3100, reference: 'CW-7892' },
-  { id: 'internet', title: 'Internet', payee: 'Cedar Fibre', due: '20 December 2026', cents: 2900, reference: 'CF-1845' },
+  { id: 'power', title: 'Electricity', payee: 'Northstar Energy', due: fromToday(3), cents: 6400, reference: 'NE-4821' },
+  { id: 'water', title: 'Water', payee: 'City Water', due: fromToday(11), cents: 3100, reference: 'CW-7892' },
+  { id: 'internet', title: 'Internet', payee: 'Cedar Fibre', due: fromToday(19), cents: 2900, reference: 'CF-1845' },
 ] as const
 
 type Bill = typeof BILLS[number]
 type Entry = { id: string; title: string; description: string; reference: string; cents: number }
 const PAST_ENTRIES: readonly Entry[] = [
-  { id: 'top-up', title: 'Wallet top-up', description: '30 November 2026', reference: 'WL-7014', cents: 20000 },
-  { id: 'november-internet', title: 'Cedar Fibre', description: '20 November 2026', reference: 'CF-1732', cents: -2900 },
+  { id: 'top-up', title: 'Wallet top-up', description: fromToday(-11), reference: 'WL-7014', cents: 20000 },
+  { id: 'last-internet', title: 'Cedar Fibre', description: fromToday(-21), reference: 'CF-1732', cents: -2900 },
 ]
 
 const OPENING_BALANCE = 24800

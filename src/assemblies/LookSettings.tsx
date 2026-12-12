@@ -15,7 +15,7 @@ import { SettingRow } from '../components/setting-row'
 import { FLUENT_BY_KIND, MOTION_EASES, MOTION_EASE_NAMES, MOTION_PACE, presetEase, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
 import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, effectPlays, movementMs, movementPlays, movementsOf, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
 import type { KeptMotion } from './motion-commands'
-import { playInteractionSound, type InteractionSoundSamples } from '../internal/interaction-sound'
+import { playInteractionSound } from '../internal/interaction-sound'
 import type { InteractionSoundName } from '../internal/interaction-sound-bank'
 import type { ThemeDef } from '../theme-catalog'
 import { TONE_PRESETS, presetTone, tonePresetOf, type ThemeScheme, type ThemeTone, type TonePreset } from '../theme-engine'
@@ -415,7 +415,6 @@ export function SoundChoice({
   preview = true,
   volume,
   previewSound = 'toggle',
-  samples,
   respectReducedMotion,
 }: {
   enabled: boolean
@@ -427,8 +426,6 @@ export function SoundChoice({
   volume?: number | undefined
   /** Sound to preview on enable. Defaults to `toggle`; null keeps the switch silent. */
   previewSound?: InteractionSoundName | null | undefined
-  /** Recordings to use for the preview. */
-  samples?: InteractionSoundSamples | undefined
   /** Silences the preview when the system asks for reduced motion. Default `true`. */
   respectReducedMotion?: boolean | undefined
 }) {
@@ -444,7 +441,7 @@ export function SoundChoice({
           onCheckedChange={(next) => {
             onEnabled(next)
             if (next && preview && previewSound !== null) {
-              playInteractionSound(previewSound, { volume, samples, respectReducedMotion })
+              playInteractionSound(previewSound, { volume, respectReducedMotion })
             }
           }}
         />
@@ -1006,8 +1003,9 @@ function MotionPreview({ preset }: { preset: MotionPresetName }) {
  * to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the
  * curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and
  * at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that
- * changed; the app keeps it and puts it on the page. The words are the toolkit's (`WordsProvider`, `motionChoice`), or
- * the app's own for this one place (`text`).
+ * changed; the app keeps it and puts it on the page. While the system asks for reduced motion the choices keep what the
+ * person set and a line under the switch says that nothing moves. The words are the toolkit's (`WordsProvider`,
+ * `motionChoice`), or the app's own for this one place (`text`).
  */
 export function MotionChoice({ value, onChange, text: ownText, movements }: {
   value: KeptMotion
@@ -1033,9 +1031,10 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
   }
   const speedOf = (name: MovementName): MotionSpeedStep => MOTION_SPEED_STEPS.find((step) => Number(step) === settings.speed[name]) ?? '1'
   const setMovement = (name: MovementName, on: boolean) => {
-    const keyboard = (MOVEMENTS[name] as MovementSpec).frequency === 'keyboard'
+    const spec = MOVEMENTS[name] as MovementSpec
+    const optIn = spec.frequency === 'keyboard' || (spec.richOnly === true && settings.preset !== 'premium')
     const off = on ? settings.off.filter((n) => n !== name) : settings.off.includes(name) ? settings.off : [...settings.off, name]
-    const turnedOn = keyboard ? (on ? (settings.on.includes(name) ? settings.on : [...settings.on, name]) : settings.on.filter((n) => n !== name)) : settings.on
+    const turnedOn = optIn ? (on ? (settings.on.includes(name) ? settings.on : [...settings.on, name]) : settings.on.filter((n) => n !== name)) : settings.on
     onChange({ settings: { ...settings, off, on: turnedOn } })
   }
   const movementGroups = MOVEMENT_GROUPS.map((group) => ({
@@ -1130,6 +1129,11 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
         description={text.enabled.note}
         control={<Switch checked={value.enabled} aria-label={text.enabled.name} onCheckedChange={(enabled) => onChange({ enabled })} />}
       />
+      {/* On, and the system asks for reduced motion: the choices stay as the person set them, and a line says why
+          nothing moves (as `SoundSettings` says why its previews are off). */}
+      {value.enabled && !allowed ? (
+        <p data-slot="motion-choice-reduced" className="max-w-prose text-xs text-ink-mute">{text.reducedMotion ?? toolkit.reducedMotion}</p>
+      ) : null}
       {value.enabled ? (
         <>
           {movements && movementGroups.length > 0 ? individual : null}

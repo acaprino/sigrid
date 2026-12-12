@@ -5,7 +5,7 @@ import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, Heading, Icon,
   Input, RadioGroup, RadioGroupItem, Separator, Switch, Text, Thumbnail, ToggleGroup, ToggleGroupItem, Tooltip,
 } from '../../src/primitives'
-import { DescriptionList, Empty, FormField, ItemList, ItemRow, MarkdownBlocks, Message, Note, Reasoning, SearchField, Suggestions, ToolCall } from '../../src/components'
+import { DescriptionList, Empty, FormField, ItemList, ItemRow, MarkdownBlocks, Message, Note, Reasoning, SearchField, Suggestions, Toasts, ToolCall, type ToastItem } from '../../src/components'
 import {
   AgentSteering, AttachmentMarks, AttachmentViewer, AttachmentsSection, AuthForm, CardCarousel,
   Chat, ContactForm, Conversation, Lightbox, PromptInput, SwipeDeck, Tree, Wizard,
@@ -340,6 +340,8 @@ export function Deck({ animated }: { animated: boolean }) {
   const [left, setLeft] = React.useState(REQUESTS)
   const [last, setLast] = React.useState('')
   const [layout, setLayout] = React.useState<SwipeDeckLayout>('stack')
+  // Each decision is done at once and offers Undo in a notice, which puts the card back on top of the pile (R12).
+  const [notices, setNotices] = React.useState<ToastItem[]>([])
   return (
     <Section id="swipe-deck" title="SwipeDeck" note="A pile decided one card at a time, each to one of two sides. In stack layout (default), up to two upcoming cards peek cleanly below the top card and rise live as you drag; flat keeps them flush. Drag the card past the mark (or flick it), press the left or right arrow with the card in focus, or press one of the two fixed buttons below.">
       <Row label="requests to review">
@@ -362,8 +364,21 @@ export function Deck({ animated }: { animated: boolean }) {
             leftIcon="close"
             rightIcon="check"
             onSwipe={(item, direction) => {
+              const said = `${item.who}: ${direction === 'left' ? 'refused' : 'approved'}`
+              const id = `${item.id}-${Date.now()}`
               setLeft((all) => all.filter((other) => other.id !== item.id))
-              setLast(`${item.who}: ${direction === 'left' ? 'refused' : 'approved'}`)
+              setLast(said)
+              setNotices([{
+                id,
+                text: said,
+                undo: {
+                  onClick: () => {
+                    setLeft((all) => [item, ...all.filter((other) => other.id !== item.id)])
+                    setLast(`${item.who}: back in the pile`)
+                    setNotices((all) => all.filter((notice) => notice.id !== id))
+                  },
+                },
+              }])
             }}
             empty={<Empty title="All reviewed" action={<Button variant="outline" onClick={() => setLeft(REQUESTS)}>Start again</Button>} />}
           >
@@ -376,6 +391,7 @@ export function Deck({ animated }: { animated: boolean }) {
             )}
           </SwipeDeck>
           <Text variant="note">{last || 'Nothing decided yet.'}</Text>
+          {notices.length > 0 ? <Toasts items={notices} inline animated={animated} onDismiss={(id) => setNotices((all) => all.filter((notice) => notice.id !== id))} /> : null}
         </div>
       </Row>
     </Section>
@@ -449,75 +465,73 @@ export function CardCarousels({ animated }: { animated: boolean }) {
 
 
 const REVENUE = [
-  { month: 'Gen', recorded: 8200, planned: 9800 },
+  { month: 'Jan', recorded: 8200, planned: 9800 },
   { month: 'Feb', recorded: 10840, planned: 11000 },
   { month: 'Mar', recorded: 10150, planned: 11800 },
   { month: 'Apr', recorded: 13420, planned: 12500 },
-  { month: 'Mag', recorded: 13870, planned: 13200 },
-  { month: 'Giu', recorded: 16000, planned: 14600 },
+  { month: 'May', recorded: 13870, planned: 13200 },
+  { month: 'Jun', recorded: 16000, planned: 14600 },
 ]
 const BOOKINGS = [
-  { month: 'Gen', revenue: 8200, costs: 5100, occupancy: 41 },
+  { month: 'Jan', revenue: 8200, costs: 5100, occupancy: 41 },
   { month: 'Feb', revenue: 10840, costs: 5600, occupancy: 52 },
   { month: 'Mar', revenue: 10150, costs: 5900, occupancy: 49 },
   { month: 'Apr', revenue: 13420, costs: 6400, occupancy: 66 },
-  { month: 'Mag', revenue: 13870, costs: 6800, occupancy: 71 },
-  { month: 'Giu', revenue: 16000, costs: 7300, occupancy: 84 },
+  { month: 'May', revenue: 13870, costs: 6800, occupancy: 71 },
+  { month: 'Jun', revenue: 16000, costs: 7300, occupancy: 84 },
 ]
 const PERCENT = (value: number) => `${value}%`
 const CHANNELS = [
-  { name: 'Vendite dirette', value: 8400 },
-  { name: 'Abbonamenti', value: 5200 },
-  { name: 'Partner', value: 2400 },
+  { name: 'Direct sales', value: 8400 },
+  { name: 'Subscriptions', value: 5200 },
+  { name: 'Partners', value: 2400 },
 ]
-const COMPLETION = [{ name: 'Vendite', value: 80 }, { name: 'Assistenza', value: 58 }]
-const EURO = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format
-const EURO_PRECISE = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format
+const COMPLETION = [{ name: 'Sales', value: 80 }, { name: 'Support', value: 58 }]
+const EURO = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format
+const EURO_PRECISE = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' }).format
 
 export function StatisticalCharts() {
   return (
     <Section id="statistical-charts" title="Statistical charts" note="Compare series, mark a target and show how the total breaks down.">
-      <WordsProvider locale="it-IT">
-        <div className="grid w-full min-w-0 gap-4 min-[920px]:grid-cols-2">
-          <div className="min-w-0 p-4 min-[920px]:col-span-2">
-            <Column gap="md">
-              <Heading size="section">Ricavi mensili</Heading>
-              <LineChart aria-label="Ricavi mensili" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
-                series={[{ key: 'recorded', label: 'Ricavi effettivi' }, { key: 'planned', label: 'Previsione', dashed: true }]}
-                referenceLines={[{ value: 16000, label: 'Obiettivo del semestre' }]} />
-            </Column>
-          </div>
-          <div className="min-w-0 p-4 min-[920px]:col-span-2">
-            <Column gap="md">
-              <Heading size="section">Ricavi, costi e occupazione</Heading>
-              <ComboChart aria-label="Ricavi, costi e occupazione" data={BOOKINGS} xKey="month" height={264} formatAxis={EURO} formatEndAxis={PERCENT}
-                formatValue={(value, key) => key === 'occupancy' ? PERCENT(value) : EURO_PRECISE(value)}
-                series={[{ key: 'revenue', label: 'Ricavi' }, { key: 'costs', label: 'Costi' }, { key: 'occupancy', label: 'Occupazione', as: 'line', axis: 'end' }]}
-                referenceBands={[{ from: 'Mag', to: 'Giu', label: 'Alta stagione', along: 'category' }]}
-                referenceLines={[{ value: 60, label: 'Soglia di occupazione', axis: 'end' }]} />
-            </Column>
-          </div>
-          <div className="min-w-0 p-4">
-            <Column gap="md">
-              <Heading size="section">Ricavi per canale</Heading>
-              <BarChart aria-label="Ricavi per canale" data={CHANNELS} xKey="name" horizontal formatAxis={EURO} formatValue={EURO_PRECISE}
-                series={[{ key: 'value', label: 'Ricavi' }]} height={212} />
-            </Column>
-          </div>
-          <div className="min-w-0 p-4">
-            <Column gap="md">
-              <Heading size="section">Ripartizione di giugno</Heading>
-              <PieChart aria-label="Ripartizione di giugno" data={CHANNELS} centerValue={EURO(16000)} centerLabel="Ricavi totali" formatValue={EURO_PRECISE} height={212} />
-            </Column>
-          </div>
-          <div className="min-w-0 p-4">
-            <Column gap="md">
-              <Heading size="section">Avanzamento</Heading>
-              <RadialGauge aria-label="Avanzamento" data={COMPLETION} centerValue="80%" centerLabel="Vendite" formatValue={(value) => `${value}%`} height={212} />
-            </Column>
-          </div>
+      <div className="grid w-full min-w-0 gap-4 min-[920px]:grid-cols-2">
+        <div className="min-w-0 p-4 min-[920px]:col-span-2">
+          <Column gap="md">
+            <Heading size="section">Monthly revenue</Heading>
+            <LineChart aria-label="Monthly revenue" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
+              series={[{ key: 'recorded', label: 'Actual revenue' }, { key: 'planned', label: 'Forecast', dashed: true }]}
+              referenceLines={[{ value: 16000, label: 'Half-year target' }]} />
+          </Column>
         </div>
-      </WordsProvider>
+        <div className="min-w-0 p-4 min-[920px]:col-span-2">
+          <Column gap="md">
+            <Heading size="section">Revenue, costs and occupancy</Heading>
+            <ComboChart aria-label="Revenue, costs and occupancy" data={BOOKINGS} xKey="month" height={264} formatAxis={EURO} formatEndAxis={PERCENT}
+              formatValue={(value, key) => key === 'occupancy' ? PERCENT(value) : EURO_PRECISE(value)}
+              series={[{ key: 'revenue', label: 'Revenue' }, { key: 'costs', label: 'Costs' }, { key: 'occupancy', label: 'Occupancy', as: 'line', axis: 'end' }]}
+              referenceBands={[{ from: 'May', to: 'Jun', label: 'High season', along: 'category' }]}
+              referenceLines={[{ value: 60, label: 'Occupancy threshold', axis: 'end' }]} />
+          </Column>
+        </div>
+        <div className="min-w-0 p-4">
+          <Column gap="md">
+            <Heading size="section">Revenue by channel</Heading>
+            <BarChart aria-label="Revenue by channel" data={CHANNELS} xKey="name" horizontal formatAxis={EURO} formatValue={EURO_PRECISE}
+              series={[{ key: 'value', label: 'Revenue' }]} height={212} />
+          </Column>
+        </div>
+        <div className="min-w-0 p-4">
+          <Column gap="md">
+            <Heading size="section">June by channel</Heading>
+            <PieChart aria-label="June by channel" data={CHANNELS} centerValue={EURO(16000)} centerLabel="Total revenue" formatValue={EURO_PRECISE} height={212} />
+          </Column>
+        </div>
+        <div className="min-w-0 p-4">
+          <Column gap="md">
+            <Heading size="section">Progress</Heading>
+            <RadialGauge aria-label="Progress" data={COMPLETION} centerValue="80%" centerLabel="Sales" formatValue={(value) => `${value}%`} height={212} />
+          </Column>
+        </div>
+      </div>
     </Section>
   )
 }
@@ -748,6 +762,12 @@ export function Steering({ animated }: { animated: boolean }) {
   )
 }
 
+const GOALS = [
+  { value: 'plan', label: 'Plan my week' },
+  { value: 'team', label: 'Work with a team' },
+  { value: 'look', label: 'Just looking' },
+] as const
+
 export function Wizards({ animated }: { animated: boolean }) {
   const [at, setAt] = React.useState(0)
   const [name, setName] = React.useState('')
@@ -764,7 +784,7 @@ export function Wizards({ animated }: { animated: boolean }) {
             <Wizard
               label="Setup"
               animated={animated}
-              steps={SETUP_STEPS.map((step) => (step.id === 'who' ? { ...step, canContinue: name.trim() !== '' } : step))}
+              steps={SETUP_STEPS.map((step) => (step.id === 'who' ? { ...step, canContinue: name.trim() !== '', blockedReason: 'Write a name to go on' } : step))}
               current={at}
               onCurrentChange={setAt}
               finishLabel="Start"
@@ -781,12 +801,10 @@ export function Wizards({ animated }: { animated: boolean }) {
                   </FormField>
                 ) : step.id === 'what' ? (
                   <RadioGroup aria-label="Goal" value={goal} onValueChange={setGoal}>
-                    <RadioGroupItem value="plan">Plan my week</RadioGroupItem>
-                    <RadioGroupItem value="team">Work with a team</RadioGroupItem>
-                    <RadioGroupItem value="look">Just looking</RadioGroupItem>
+                    {GOALS.map((item) => <RadioGroupItem key={item.value} value={item.value}>{item.label}</RadioGroupItem>)}
                   </RadioGroup>
                 ) : (
-                  <DescriptionList aria-label="What you chose" items={[{ name: 'Name', value: name }, { name: 'Goal', value: goal }]} />
+                  <DescriptionList aria-label="What you chose" items={[{ name: 'Name', value: name }, { name: 'Goal', value: GOALS.find((item) => item.value === goal)?.label ?? goal }]} />
                 )
               }
             </Wizard>
@@ -796,6 +814,8 @@ export function Wizards({ animated }: { animated: boolean }) {
     </Section>
   )
 }
+
+const AUTH_PROVIDERS = [{ id: 'acme', name: 'Acme', icon: 'key' }, { id: 'globex', name: 'Globex', icon: 'globe' }] as const
 
 export function AuthForms({ animated }: { animated: boolean }) {
   const [mode, setMode] = React.useState<AuthMode>('signUp')
@@ -807,16 +827,18 @@ export function AuthForms({ animated }: { animated: boolean }) {
     <Section id="auth-form" title="AuthForm" note="The form a person signs in or signs up with, the same in every app, in three forms: an address and a password, the same with a name, or an address alone for a link that opens the account (the form then says where to look). The accounts kept elsewhere come first, each with its logo, then «or», then the fields. One solid button. What is wrong is said under its field when the form is sent, and the focus goes to the first; a refusal of the server is a note above the fields (sign in with wrong@example.com to see one). It asks for as little as it can: the rest is asked after, in a Wizard.">
       <Row label="the three forms">
         <div className="flex w-full flex-col gap-4">
+          {/* Under the page's h1 and the preview's h2: the form's title is an h3. */}
           <AuthForm
             mode={mode}
+            headingLevel={3}
             animated={animated}
             onModeChange={(next) => { setMode(next); setSentTo(undefined); setError(undefined) }}
             busy={busy}
             error={error}
             sentTo={sentTo}
             askName
-            providers={[{ id: 'acme', name: 'Acme', icon: 'key' }, { id: 'globex', name: 'Globex', icon: 'globe' }]}
-            onProvider={(id) => setLast(`Went on with ${id}.`)}
+            providers={AUTH_PROVIDERS}
+            onProvider={(id) => setLast(`Went on with ${AUTH_PROVIDERS.find((item) => item.id === id)?.name ?? id}.`)}
             onForgot={() => setMode('link')}
             onSubmit={(values, sent) => {
               setBusy(true)
@@ -825,7 +847,7 @@ export function AuthForms({ animated }: { animated: boolean }) {
                 setBusy(false)
                 if (sent === 'signIn' && values.email.startsWith('wrong')) setError('That address and password do not match')
                 else if (sent === 'link') setSentTo(values.email)
-                else setLast(`${sent}: ${values.email}${values.name ? `, ${values.name}` : ''}`)
+                else setLast(sent === 'signUp' ? `Account made for ${values.name ? `${values.name}, ` : ''}${values.email}.` : `Signed in as ${values.email}.`)
               }, 900)
             }}
           />

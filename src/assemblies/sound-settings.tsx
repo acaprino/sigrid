@@ -3,12 +3,11 @@ import { useState } from 'react'
 import { Disclosure } from '../components/disclosure'
 import { SettingRow } from '../components/setting-row'
 import { Icon } from '../icons'
-import { INTERACTION_SOUND_CUES, playInteractionSound, type InteractionSoundCue, type InteractionSoundSamples } from '../internal/interaction-sound'
+import { INTERACTION_SOUND_CUES, playInteractionSound, type InteractionSoundCue } from '../internal/interaction-sound'
 import {
   interactionSoundFor,
   INTERACTION_SOUNDS,
   isInteractionSoundName,
-  recordedSoundName,
   type InteractionSoundName,
   type InteractionSoundPackId,
 } from '../internal/interaction-sound-bank'
@@ -50,16 +49,14 @@ export type SoundSettingsProps = {
   onChange: (next: Partial<KeptSound>) => void
   /** The words of these settings, for this one place. Absent: the toolkit's words (`WordsProvider`, `soundSettings`). */
   text?: SoundSettingsText | undefined
-  /** Recorded sound set, shared with the app's `InteractionSound`. */
-  samples?: InteractionSoundSamples | undefined
-  /** Ambient sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'corporate'`. */
+  /** Acoustic sound pack used as the default for each cue, shared with the app's `InteractionSound`. Default `'precision'`. */
   pack?: InteractionSoundPackId | undefined
   /** Pauses previews when the system asks for reduced motion. Default `true`. Pass the app's `InteractionSound` value. */
   respectReducedMotion?: boolean | undefined
 }
 
 /** Opt-in switch, output volume, on-demand audio previews, and a sound or silence for each UI event. */
-export function SoundSettings({ value, onChange, text: ownText, samples, pack, respectReducedMotion = true }: SoundSettingsProps) {
+export function SoundSettings({ value, onChange, text: ownText, pack, respectReducedMotion = true }: SoundSettingsProps) {
   const words = useWords().soundSettings
   const text = ownText ?? words
   const [pickedSample, setPickedSample] = useState<InteractionSoundName | null>(null)
@@ -67,17 +64,15 @@ export function SoundSettings({ value, onChange, text: ownText, samples, pack, r
   const [unavailable, setUnavailable] = useState(false)
   const reduce = useMedia('(prefers-reduced-motion: reduce)') && respectReducedMotion
   const previewDisabled = reduce ? text.reducedMotion : value.volume === 0 ? text.muted : undefined
-  const soundNames = samples ? INTERACTION_SOUND_CUES : INTERACTION_SOUNDS
-  const library = soundNames.map((name) => ({
+  const library = INTERACTION_SOUNDS.map((name) => ({
     value: name,
-    label: samples ? text.sampleSounds?.[recordedSoundName(name)] ?? text.events[recordedSoundName(name)] : text.sounds[name],
+    label: text.sounds[name],
   }))
   const percentage = Math.round(value.volume * 100)
 
   function listen(sound: InteractionSoundName) {
     setUnavailable(false)
     if (!playInteractionSound(sound, {
-      samples,
       volume: value.volume,
       respectReducedMotion,
       onPlaybackError: () => setUnavailable(true),
@@ -100,7 +95,6 @@ export function SoundSettings({ value, onChange, text: ownText, samples, pack, r
         onEnabled={(enabled) => onChange({ enabled })}
         text={text.enabled}
         volume={value.volume}
-        samples={samples}
         respectReducedMotion={respectReducedMotion}
         previewSound={value.sounds.toggle === undefined ? interactionSoundFor(pack, 'toggle') : value.sounds.toggle}
       />
@@ -128,7 +122,7 @@ export function SoundSettings({ value, onChange, text: ownText, samples, pack, r
             <Select
               aria-label={text.library}
               options={library}
-              value={samples ? recordedSoundName(sample) : sample}
+              value={sample}
               onValueChange={(name) => {
                 if (!isInteractionSoundName(name)) return
                 setPickedSample(name)
@@ -162,11 +156,11 @@ export function SoundSettings({ value, onChange, text: ownText, samples, pack, r
                   <Select
                     aria-label={eventLabel}
                     options={[
-                      { value: 'default', label: text.defaultSound(samples ? text.sampleSounds?.[cue] ?? eventLabel : text.sounds[fallbackSound]) },
+                      { value: 'default', label: text.defaultSound(text.sounds[fallbackSound]) },
                       { value: 'silent', label: text.silent },
                       ...library,
                     ]}
-                    value={assigned === null ? 'silent' : samples && assigned ? recordedSoundName(assigned) : assigned ?? 'default'}
+                    value={assigned === null ? 'silent' : assigned ?? 'default'}
                     onValueChange={(name) => assign(cue, name)}
                   />
                   {text.playEvent && (

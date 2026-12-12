@@ -11,6 +11,7 @@ import { formatTrailDuration, windowSubsteps, type TrailStepState, type TrailSub
 import { useMotionAllowed } from '../internal/motion'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
+import { FOCUS_TARGET } from '../internal/focus-target'
 import { Button } from '../primitives/button'
 import { Dot } from '../primitives/dot'
 import { useWords } from '../words'
@@ -243,6 +244,7 @@ function AgentTrail({
       aria-label={listLabel}
       className={cn(
         'w-full min-w-0 text-ink',
+        FOCUS_TARGET,
         variant === 'raised' && 'overflow-hidden rounded-lg bg-raised shadow-xs',
         className,
       )}

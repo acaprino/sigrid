@@ -28,7 +28,6 @@ import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { Toasts, type ToastItem } from '../src/components'
 import { TitleBar, Toolbar, WindowControls } from '../src/layout'
-import { useLocalSoundPackSamples } from './local-sound-samples'
 import { touchDensity } from './phone'
 
 export const THEME_ICON_PACKS: Readonly<Record<IconPackId, IconPack>> = {
@@ -149,7 +148,6 @@ export function Host({ app, device, host, animated, theme, look, address, densit
   const [foot, setFoot] = React.useState(0)
   const phone = device === 'phone'
   const preset = look.themePreset ? themePresetById(look.themePreset) : null
-  const packSamples = useLocalSoundPackSamples(preset?.soundPack ?? null)
   const [hostBridge] = React.useState(() => createInteractionBridge())
   const activeDensity: DensityId | DensityDef = preset ? preset.density : density
   const measures: DensityDef = phone ? touchDensity(activeDensity) : densityOf(activeDensity)
@@ -217,7 +215,6 @@ export function Host({ app, device, host, animated, theme, look, address, densit
         volume={look.sound?.volume}
         sounds={look.sound?.sounds}
         pack={preset.soundPack ?? undefined}
-        samples={packSamples}
       />
       <IconProvider pack={THEME_ICON_PACKS[preset.iconPack]}>{children}</IconProvider>
     </InteractionProvider>

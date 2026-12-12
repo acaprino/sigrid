@@ -1,15 +1,16 @@
 // A path of steps taken one at a time: a form too long for one screen, a setup, a signup. One question on the
 // screen, the path above it (`Steps`: where one is, what is done, what is left), and two persistent buttons at its foot
-// (R14): «Back» at the start, off on the first step, and the one solid button at the end, «Continue»
-// until the last step and then the app's own word («Create the account»).
+// (R14): «Back» at the start, its place kept but unseen on the first step, where there is nowhere to go back to, and
+// the one solid button at the end, «Continue» until the last step and then the app's own word («Create the account»).
 // The app holds where the person is (`current`) and what they answered; the wizard draws the step and asks to move.
 // A step that is not answered yet keeps the person there: its button is off (`canContinue: false`), and the app says
-// what is missing in the step itself. A step already done is a button of the path: going back never loses an answer,
+// what is missing in the step itself, or in a quiet line beside the button (`blockedReason`). A step already done is a button of the path: going back never loses an answer,
 // since the answers are the app's. Enter in a field of the step goes on, as in any form.
 // When the step changes, its title takes the focus. With motion on, the step enters from its side of the path
 // and the body eases to its new height. When the host bounds the wizard, the body scrolls above fixed actions.
 import * as React from 'react'
 import { cn } from '../lib/utils'
+import { FOCUS_TARGET } from '../internal/focus-target'
 import { motionCurve, moveMs, onMotionChange, springEasing, useMotionAllowed } from '../internal/motion'
 import { useWords } from '../words'
 import { Button } from '../primitives/button'
@@ -26,7 +27,10 @@ export type WizardStep = {
   description?: string | undefined
   /** `false` while the step is not answered: the button that goes on is off. Default `true`. */
   canContinue?: boolean | undefined
-  /** Why the step cannot continue yet: shown quietly beside the disabled button when `canContinue` is `false`. */
+  /**
+   * Why the step cannot continue yet («Write a name to go on»), when `canContinue` is `false`: a quiet line beside the
+   * button that goes on, which stays reachable and says it as its description.
+   */
   blockedReason?: string | undefined
 }
 
@@ -124,6 +128,7 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
   }, [measure])
   if (step === undefined) return null
   const ready = step.canContinue !== false && !busy
+  const blocked = step.canContinue === false && step.blockedReason?.trim() ? step.blockedReason : undefined
   const go = () => {
     if (!ready) return
     if (last) onFinish()
@@ -147,26 +152,26 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
               <div key={step.id} data-slot="wizard-body" data-reveal={from ? 'page' : undefined} data-from={from} className="flex min-w-0 flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   {/* The section title takes the focus when the step changes. */}
-                  <h2 ref={title} tabIndex={-1} data-slot="wizard-title" className="min-w-0 text-xl font-heading text-ink outline-hidden">
+                  <h2 ref={title} tabIndex={-1} data-slot="wizard-title" className={cn("min-w-0 text-xl font-heading text-ink", FOCUS_TARGET)}>
                     {step.title ?? step.label}
                   </h2>
                   {step.description ? <p className="text-sm text-ink-mute">{step.description}</p> : null}
                 </div>
                 {children(step, at)}
               </div>
-              {step.canContinue === false && step.blockedReason ? (
-                <p data-slot="wizard-blocked-reason" className="text-end text-xs text-ink-mute">
-                  {step.blockedReason}
-                </p>
-              ) : null}
             </div>
           </div>
         </div>
-        <div data-slot="wizard-actions" className="flex shrink-0 items-center justify-between gap-2">
-          <Button type="button" variant="outline" disabled={at === 0 || busy} animated={animated} onClick={() => onCurrentChange(at - 1)}>
+        <div data-slot="wizard-actions" className="flex shrink-0 items-center gap-2">
+          {/* On the first step Back keeps its place, unseen and out of reach, so Continue does not move (R14). */}
+          <Button type="button" variant="outline" disabled={at === 0 || busy} animated={animated} className={at === 0 ? 'invisible' : undefined} onClick={() => onCurrentChange(at - 1)}>
             {words.back}
           </Button>
-          <Button type="submit" disabled={step.canContinue === false} loading={busy} animated={animated}>
+          {/* The reason is the button's description; the line beside it is the same words for the eye. */}
+          <p data-slot="wizard-blocked-reason" aria-hidden="true" className="min-w-0 flex-1 text-end text-xs text-balance text-ink-mute">
+            {blocked}
+          </p>
+          <Button type="submit" disabled={step.canContinue === false} disabledReason={blocked} loading={busy} animated={animated}>
             {last ? (finishLabel ?? words.finish) : words.next}
           </Button>
         </div>

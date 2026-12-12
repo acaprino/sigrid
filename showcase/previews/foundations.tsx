@@ -99,7 +99,7 @@ export const foundationPreviews = {
   'sound-sets': (
     <div className="w-full">
       <Column gap="sm">
-        <Cluster gap="sm"><Badge variant="secondary">Warm</Badge><Badge variant="outline">48 kHz WAV</Badge></Cluster>
+        <Cluster gap="sm"><Badge variant="secondary">Warm</Badge><Badge variant="outline">Web Audio</Badge></Cluster>
         <SettingRow label="Action completed" control={<Button variant="outline" size="sm" tabIndex={-1}><Icon name="play" /> Listen</Button>} />
       </Column>
     </div>

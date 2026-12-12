@@ -135,7 +135,7 @@ export function NavPatterns({ animated }: { animated: boolean }) {
           <Sidebar aria-label="Places" open={menu} onOpenChange={setMenu} animated={animated}>
             <SidebarGroup>
               {PLACES.map((p) => (
-                <NavItem key={p.id} current={place === p.id} onClick={() => { setPlace(p.id); setMenu(false) }} icon={<Icon name={p.icon} />} end={p.count ? <Count value={p.count} label="orders" reserve /> : undefined}>
+                <NavItem key={p.id} current={place === p.id} onClick={() => { setPlace(p.id); setMenu(false) }} icon={<Icon name={p.icon} />} end={p.count ? <Count value={p.count} label={(n) => (n === 1 ? 'order' : 'orders')} reserve /> : undefined}>
                   {p.label}
                 </NavItem>
               ))}
@@ -220,7 +220,7 @@ export function NavPatterns({ animated }: { animated: boolean }) {
       </AppShell>
     ) : (
       <AppShell className="h-full" contentLabel={top.title}>
-        <NavPages pages={stack} onBack={(to) => setStack(stack.slice(0, stack.findIndex((p) => p.id === to.id) + 1))}>
+        <NavPages headingLevel={2} pages={stack} onBack={(to) => setStack(stack.slice(0, stack.findIndex((p) => p.id === to.id) + 1))}>
           {page.rows.length > 0 ? (
             page.rows.map((row) => <SettingRow key={row} label={row} onClick={() => setStack([...stack, { id: row, title: row }])} />)
           ) : (

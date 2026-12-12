@@ -18,6 +18,9 @@
 //   card has one name and one stop for the keyboard; what else is in the card is then read, not pressed.
 import * as React from "react"
 import { cn } from "../lib/utils"
+import { ChevronRight } from "../internal/chrome-glyphs"
+import { useMotionAllowed, useMotionSettings } from "../internal/motion"
+import { movementPlays } from "../internal/motion-registry"
 import { trackSurface } from "../internal/surfaces"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import type { LayoutAttributes, Space } from "./layout"
@@ -64,31 +67,156 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   href?: string | undefined
   /** The whole card is pressed. It needs a `title`, which is the button; with `href`, the link's own click. */
   onClick?: React.MouseEventHandler<HTMLElement> | undefined
+  /**
+   * Secondary content (such as a project's task list) revealed in place from the card's position when expanded.
+   * Turns the card head into an accessible expand/collapse button with a turning chevron while keeping controls inside
+   * the expanded region directly interactive.
+   */
+  expandable?: React.ReactNode
+  /** Controlled expanded state for an `expandable` card. */
+  expanded?: boolean | undefined
+  /** Initial expanded state when uncontrolled. Default `false`. */
+  defaultExpanded?: boolean | undefined
+  /** Called when the user toggles an `expandable` card. */
+  onExpandedChange?: ((expanded: boolean) => void) | undefined
+  /**
+   * Soft neutral `ink`-token light that follows a desktop pointer across the card surface when motion is enabled in
+   * the `Rich` preset. Automatically off on touch, in `Calm`/`Minimal`, under `prefers-reduced-motion` and `forced-colors`.
+   */
+  spotlight?: boolean | undefined
+  /** Motion override for `expandable` and `spotlight`. Absent: as `MotionProvider` says. */
+  animated?: boolean | undefined
   /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
   tint?: ComponentTint | undefined
   children?: React.ReactNode
 }
 
 /** A group of content on a raised surface of its own (`raised`), or a flat hairline-separated section (`section`). */
-function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "top", title, level = 3, description, end, href, onClick, tint, children, ...props }: CardProps) {
+function Card({
+  variant = "raised",
+  pad,
+  gap,
+  as = "div",
+  media,
+  mediaSide = "top",
+  title,
+  level = 3,
+  description,
+  end,
+  href,
+  onClick,
+  expandable,
+  expanded: expandedProp,
+  defaultExpanded = false,
+  onExpandedChange,
+  spotlight = false,
+  animated,
+  tint,
+  children,
+  ...props
+}: CardProps) {
   const Tag = as
   const ref = React.useRef<HTMLElement>(null)
   const raised = variant !== "section"
+  const motionAllowed = useMotionAllowed(animated)
+  const motionSettings = useMotionSettings()
+  const hasExpandable = expandable !== undefined
+  const [ownExpanded, setOwnExpanded] = React.useState(defaultExpanded)
+  const isExpanded = hasExpandable ? (expandedProp ?? ownExpanded) : false
+  const [expandTouched, setExpandTouched] = React.useState(false)
+  const prevExpanded = React.useRef(isExpanded)
+  if (prevExpanded.current !== isExpanded) {
+    prevExpanded.current = isExpanded
+    if (!expandTouched) setExpandTouched(true)
+  }
+  const expandMotion = hasExpandable && motionAllowed && expandTouched && movementPlays("card-expand", motionSettings)
+  const spotlightOn = spotlight && motionAllowed && movementPlays("spotlight", motionSettings)
+  const uid = React.useId()
+  const titleId = hasExpandable ? `${uid}-title` : undefined
+  const panelId = hasExpandable ? `${uid}-panel` : undefined
+
   React.useEffect(() => {
     const el = ref.current
     if (!el || !raised) return
     return trackSurface(el)
   }, [raised])
-  const { className: _class, style: _style, ...rest } = props as LayoutAttributes & { className?: unknown; style?: unknown }
+
+  React.useEffect(() => {
+    const el = ref.current
+    if (!el || spotlightOn) return
+    el.removeAttribute("data-spotlight-active")
+    el.style.removeProperty("--spotlight-x")
+    el.style.removeProperty("--spotlight-y")
+  }, [spotlightOn])
+
+  const {
+    className: _class,
+    style: _style,
+    onPointerMove: userPointerMove,
+    onPointerLeave: userPointerLeave,
+    onPointerCancel: userPointerCancel,
+    ...rest
+  } = props as LayoutAttributes & { className?: unknown; style?: unknown }
+
+  const handlePointerMove: React.PointerEventHandler<HTMLElement> | undefined =
+    spotlightOn || userPointerMove
+      ? (event) => {
+          userPointerMove?.(event)
+          if (!spotlightOn || event.pointerType === "touch") return
+          const el = event.currentTarget
+          const rect = el.getBoundingClientRect()
+          el.style.setProperty("--spotlight-x", `${Math.round(event.clientX - rect.left)}px`)
+          el.style.setProperty("--spotlight-y", `${Math.round(event.clientY - rect.top)}px`)
+          el.setAttribute("data-spotlight-active", "")
+        }
+      : undefined
+  const clearSpotlight = (el: HTMLElement) => {
+    el.removeAttribute("data-spotlight-active")
+  }
+  const handlePointerLeave: React.PointerEventHandler<HTMLElement> | undefined =
+    spotlightOn || userPointerLeave
+      ? (event) => {
+          userPointerLeave?.(event)
+          if (spotlightOn) clearSpotlight(event.currentTarget)
+        }
+      : undefined
+  const handlePointerCancel: React.PointerEventHandler<HTMLElement> | undefined =
+    spotlightOn || userPointerCancel
+      ? (event) => {
+          userPointerCancel?.(event)
+          if (spotlightOn) clearSpotlight(event.currentTarget)
+        }
+      : undefined
+
   const Title = `h${level}` as "h2" | "h3" | "h4"
-  const pressed = title != null && (href !== undefined || onClick !== undefined)
+  const pressed = !hasExpandable && title != null && (href !== undefined || onClick !== undefined)
+  const toggleExpanded: React.MouseEventHandler<HTMLButtonElement> = (event) => {
+    onClick?.(event)
+    if (event.defaultPrevented) return
+    const next = !isExpanded
+    setExpandTouched(true)
+    if (expandedProp === undefined) setOwnExpanded(next)
+    onExpandedChange?.(next)
+  }
+
   const head =
-    title != null || description != null || end != null ? (
-      <div data-slot="card-head" className="flex min-w-0 flex-col gap-0.5">
+    title != null || description != null || end != null || hasExpandable ? (
+      <div data-slot="card-head" className={cn("flex min-w-0 flex-col gap-0.5", hasExpandable && "relative")}>
         <div className="flex min-w-0 items-center gap-2">
           {title != null ? (
-            <Title data-slot="card-title" className={TITLE}>
-              {href !== undefined ? (
+            <Title id={titleId} data-slot="card-title" className={TITLE}>
+              {hasExpandable ? (
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-controls={panelId}
+                  onClick={toggleExpanded}
+                  data-slot="card-expand-trigger"
+                  className={cn(PRESS, "-m-1 rounded-md p-1")}
+                >
+                  {title}
+                </button>
+              ) : href !== undefined ? (
                 <a href={href} onClick={onClick} data-slot="card-action" className={PRESS}>{title}</a>
               ) : onClick ? (
                 <button type="button" onClick={onClick} data-slot="card-action" className={PRESS}>{title}</button>
@@ -97,43 +225,97 @@ function Card({ variant = "raised", pad, gap, as = "div", media, mediaSide = "to
               )}
             </Title>
           ) : null}
-          {end != null ? <div data-slot="card-end" className="ms-auto flex shrink-0 items-center gap-2 text-xs text-ink-mute">{end}</div> : null}
+          {end != null || hasExpandable ? (
+            <div data-slot="card-end" className="ms-auto flex shrink-0 items-center gap-2 text-xs text-ink-mute">
+              {end}
+              {hasExpandable ? (
+                <span aria-hidden="true" data-slot="card-chevron" data-expanded={isExpanded ? "" : undefined} className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute">
+                  <ChevronRight className="size-3.5" />
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         {description != null ? <p data-slot="card-description" className="m-0 line-clamp-2 text-(length:--card-description-size) leading-(--card-description-leading) text-ink-mute">{description}</p> : null}
       </div>
     ) : null
+
+  const expandableRegion = hasExpandable ? (
+    <div
+      id={panelId}
+      role="region"
+      aria-labelledby={titleId}
+      aria-hidden={!isExpanded || undefined}
+      inert={!isExpanded || undefined}
+      hidden={!isExpanded && !expandMotion ? true : undefined}
+      data-slot="card-expandable"
+      data-state={isExpanded ? "open" : "closed"}
+      data-expandable-motion={expandMotion ? "" : undefined}
+    >
+      <div data-slot="card-expandable-inner">
+        <div data-slot="card-expandable-content" className="mt-3 flex min-w-0 flex-col gap-2 border-t border-line pt-3">
+          {expandable}
+        </div>
+      </div>
+    </div>
+  ) : null
+
   const surface = raised
-    ? cn("min-w-0 rounded-lg bg-raised shadow-xs", pressed && "relative")
-    : cn("min-w-0 rounded-none border-t border-line bg-transparent shadow-none", pressed && "relative")
+    ? cn("min-w-0 rounded-lg bg-raised shadow-xs", (pressed || spotlightOn) && "relative", isExpanded && "shadow-sm")
+    : cn("min-w-0 rounded-none border-t border-line bg-transparent shadow-none", (pressed || spotlightOn) && "relative")
   const paddingClass = pad ? PAD[pad] : raised ? "p-(--card-pad)" : "px-0.5 pt-4 pb-0"
+  const gapClass = gap ? GAP[gap] : "gap-(--card-gap)"
   const tintProps = tintAttrs(tint, { region: raised ? "card" : undefined })
-  if (media == null) {
-    return (
-      <Tag ref={ref as React.Ref<never>} {...rest} {...tintProps} data-slot="card" data-variant={variant} data-pad={pad ?? "auto"} data-head={head ? "" : undefined} data-pressed={pressed ? "" : undefined} className={cn(surface, "flex flex-col", paddingClass, gap ? GAP[gap] : "gap-(--card-gap)")}>
+  const sharedAttrs = {
+    ...rest,
+    ...tintProps,
+    onPointerMove: handlePointerMove,
+    onPointerLeave: handlePointerLeave,
+    onPointerCancel: handlePointerCancel,
+    "data-slot": "card" as const,
+    "data-variant": variant,
+    "data-pad": pad ?? "auto",
+    "data-head": head ? "" : undefined,
+    "data-pressed": pressed ? "" : undefined,
+    "data-expandable": hasExpandable ? "" : undefined,
+    "data-expanded": isExpanded ? "" : undefined,
+    "data-expandable-motion": expandMotion ? "" : undefined,
+    "data-spotlight": spotlightOn ? "" : undefined,
+  }
+  const innerContent = hasExpandable ? (
+    <>
+      <div data-slot="card-summary" className={cn("flex min-w-0 flex-col", gapClass)}>
         {head}
         {children}
+      </div>
+      {expandableRegion}
+    </>
+  ) : (
+    <>
+      {head}
+      {children}
+    </>
+  )
+
+  if (media == null) {
+    return (
+      <Tag ref={ref as React.Ref<never>} {...sharedAttrs} className={cn(surface, "flex flex-col", paddingClass, !hasExpandable && gapClass)}>
+        {innerContent}
       </Tag>
     )
   }
   return (
     <Tag
       ref={ref as React.Ref<never>}
-      {...rest}
-      {...tintProps}
-      data-slot="card"
-      data-variant={variant}
-      data-pad={pad ?? "auto"}
+      {...sharedAttrs}
       data-media={mediaSide}
-      data-head={head ? "" : undefined}
-      data-pressed={pressed ? "" : undefined}
       className={cn(surface, "flex overflow-hidden", mediaSide === "top" ? "flex-col" : "flex-row")}
     >
       <div data-slot="card-media" className={cn("shrink-0", mediaSide === "start" && "relative w-1/3 max-w-40 self-stretch")}>
         <CardMediaContext.Provider value={mediaSide}>{media}</CardMediaContext.Provider>
       </div>
-      <div data-slot="card-body" className={cn("flex min-w-0 flex-1 flex-col", paddingClass, gap ? GAP[gap] : "gap-(--card-gap)")}>
-        {head}
-        {children}
+      <div data-slot="card-body" className={cn("flex min-w-0 flex-1 flex-col", paddingClass, !hasExpandable && gapClass)}>
+        {innerContent}
       </div>
     </Tag>
   )

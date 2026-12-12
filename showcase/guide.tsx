@@ -74,7 +74,7 @@ function AccentDemo() {
         <div className="grid gap-4 @md:grid-cols-[13rem_minmax(0,1fr)]">
           <NavList aria-label="Sample views">
             {places.map((p) => (
-              <NavItem key={p.id} current={place === p.id} onClick={() => setPlace(p.id)} icon={<Icon name={p.icon} />} end={<Count value={p.count} label="items" reserve />}>
+              <NavItem key={p.id} current={place === p.id} onClick={() => setPlace(p.id)} icon={<Icon name={p.icon} />} end={<Count value={p.count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />}>
                 {p.label}
               </NavItem>
             ))}
@@ -118,7 +118,7 @@ const PRINCIPLES: readonly { icon: IconName; title: string; refs: string; text: 
   { icon: 'tag', title: 'Draw anchors, not decoration', refs: 'R6', text: "Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set, the same in every app. The icon and label read together when their visual weight is balanced. Sparkles, bolts and info icons as decoration are out." },
   { icon: 'animations', title: 'Move physically, only on a gesture', refs: 'Motion', text: 'Short Fluent 2 tweens for fades and states, a calm spring for direct gestures (sheets, edge-swipe back, sliding pills) and a lively spring for rare moments up to 400 ms. No loops except loading skeletons; everything works with motion off.' },
   { icon: 'settings', title: 'Offer few choices first', refs: 'R11, R13', text: 'Each settings section shows its essential choices and keeps the rest under an Advanced fold, closed by default. Calm, Balanced and Vivid move all the accents at once.' },
-  { icon: 'check', title: 'Stay readable and reachable', refs: 'R8, R9, R12', text: 'Text keeps 4.5:1 and borders and rings 3:1 in every theme, with opaque pressed fill tokens on touchdown. The focus ring is 2px in the accent. With a finger every control is at least 44px. Z undoes the newest action.' },
+  { icon: 'check', title: 'Stay readable and reachable', refs: 'R8, R9, R12', text: 'Text keeps 4.5:1 and borders and rings 3:1 in every theme, with opaque pressed fill tokens on touchdown. The focus ring is 2px in the accent. With a finger every control is pressed on at least 44px: rows and fields are that tall, the other controls are drawn 36px with an area of 44px around them. Z undoes the newest action.' },
 ]
 
 /** The idea on a phone (docs/mobile.md): the six principles with room for one thing, controls that never move, and the five native tests. */
@@ -486,10 +486,13 @@ function ChecklistCard({ icon, title, items }: { icon: IconName; title: string; 
   )
 }
 
+/** The height a control is drawn at with a finger (theme.css's `--touch-control`); its area to press is `TOUCH_TARGET`. */
+const TOUCH_CONTROL = 36
+
 /** What the toolkit does by itself on a phone (docs/mobile.md): facts of the code, with the figures read from it. */
 const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['A phone', <>Narrow and with a finger: <Code>{NARROW}</Code> and <Code>{COARSE}</Code>, together <Code>usePhone()</Code>. The frame is a measure of its own: AppShell reads its own width, not the screen's.</>],
-  ['Controls and rows', `At least ${TOUCH_TARGET}px tall with a coarse pointer, at every density (the approved exception to R7). A density that asks for more gets more.`],
+  ['Controls and rows', `With a coarse pointer, at every density, a row is at least ${TOUCH_TARGET}px tall and every other control is drawn at least ${TOUCH_CONTROL}px with an area of ${TOUCH_TARGET}px to press laid around it (the owner, 2026-11-28). A density that asks for more gets more.`],
   ['Text', 'With a coarse pointer the two sizes that are read step up: rows, buttons, menus and paragraphs from 14px to 16px, the line under a title from 13px to 14px. Labels, counts, the words of the tabs and the titles stay.'],
   ['Fields', 'Every input and picker rises to 44px and 16px text on a coarse pointer, so heights stay uniform and iOS never zooms on focus while desktop windows keep 14px.'],
   ['Press', 'Every control and row reacts on touchdown with opaque pressed colour tokens, no 300ms tap delay and no accidental iOS long-press callout.'],
@@ -510,18 +513,20 @@ const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['Tauri mobile', <>Platform detection (<Code>readPlatform</Code>), root markers (<Code>useNativeHost</Code>), Android hardware back stack (<Code>useBackNavigation</Code>) and automatic interaction haptics (<Code>useHaptics</Code>).</>],
 ]
 
-/** The sizes a finger gets from a density: what theme.css does with a coarse pointer, written on a preview. */
-const TOUCH = densityWith('normal', { id: 'normal-touch', control: { md: TOUCH_TARGET, sm: TOUCH_TARGET, xs: TOUCH_TARGET }, row: { height: TOUCH_TARGET } })
+/** The heights a finger gets from a density: what theme.css does with a coarse pointer, written on a preview. */
+const TOUCH = densityWith('normal', { id: 'normal-touch', control: { md: TOUCH_CONTROL, sm: TOUCH_CONTROL, xs: TOUCH_CONTROL }, row: { height: TOUCH_TARGET } })
 
 /** The same controls with a mouse and with a finger, side by side at the normal density. */
 function TouchDemo() {
-  const controls = (
+  // With a coarse pointer a field rises to the touch target by itself (`pointer-coarse:min-h-11`); under a mouse the
+  // preview of a finger gives it that height, so the two halves show what each pointer gets.
+  const controls = (finger: boolean) => (
     <>
       <Button>Save</Button>
       <Button variant="outline" size="sm">
         Skip
       </Button>
-      <Input aria-label="Sample field" placeholder="Search by name" className="w-40" />
+      <Input aria-label={finger ? 'Sample field with a finger' : 'Sample field'} placeholder="Search by name" className={finger ? 'w-40 min-h-11' : 'w-40'} />
     </>
   )
   return (
@@ -530,13 +535,13 @@ function TouchDemo() {
         <div data-sample="pointer-fine" data-density="normal" style={densityVariables('normal')}>
           <SurfaceCard pad="md" gap="sm">
             <Text variant="kicker">With a mouse: {DENSITIES.find((d) => d.id === 'normal')?.control.md}px and {DENSITIES.find((d) => d.id === 'normal')?.control.sm}px</Text>
-            <Cluster gap="md">{controls}</Cluster>
+            <Cluster gap="md">{controls(false)}</Cluster>
           </SurfaceCard>
         </div>
         <div data-sample="pointer-coarse" data-density={TOUCH.id} data-touch-text="" style={densityVariables(TOUCH)}>
           <SurfaceCard pad="md" gap="sm">
-            <Text variant="kicker">With a finger: {TOUCH_TARGET}px, whatever the size asked</Text>
-            <Cluster gap="md">{controls}</Cluster>
+            <Text variant="kicker">With a finger: buttons {TOUCH_CONTROL}px with a {TOUCH_TARGET}px area, fields {TOUCH_TARGET}px</Text>
+            <Cluster gap="md">{controls(true)}</Cluster>
           </SurfaceCard>
         </div>
       </div>
@@ -913,7 +918,7 @@ const BAR_ADVICE = [
 const NARROW_ADVICE = [
   'Do not design a second app. The same regions give way in order: the inspector becomes a panel, the sidebar a rail and then a drawer, the words beside icons go (under 448px of toolbar), the title last.',
   "What the user needs to act never gives way: the solid action and the window's buttons stay at every width.",
-  'With a finger every control is at least 44px (the toolkit does it); leave the key hints out on a phone.',
+  'With a finger every control is pressed on at least 44px (the toolkit does it: rows and fields are that tall, the other controls 36px with an area of 44px around them); leave the key hints out on a phone.',
 ]
 
 /** What an app adds on a phone (docs/mobile.md): recommendations. */

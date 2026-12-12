@@ -15,7 +15,7 @@ import { Check as CheckIcon, ChevronRight as ChevronRightIcon, Circle as CircleI
 import { cn } from "../lib/utils"
 import { KEY_CAP } from "./kbd"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, ROW_POPUP_OPEN } from "../lib/rows"
-import { useEntrance } from "../internal/motion"
+import { useMotionAllowed } from "../internal/motion"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useMergedRef } from "../lib/refs"
 import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
@@ -54,6 +54,8 @@ type MenuHeaderIds = { title: string; lines: string | undefined }
 const MenuHeaderContext = React.createContext<((ids: MenuHeaderIds | null) => void) | null>(null)
 /** Propagates an explicit `tint` (such as `Menubar menuTint`) from a menu popup down to its submenus unless overridden. */
 const MenuTintContext = React.createContext<ComponentTint | undefined>(undefined)
+/** Propagates `animated` from `DropdownMenuContent` down to nested submenus unless overridden. */
+const MenuAnimatedContext = React.createContext<boolean | undefined>(undefined)
 
 function placementOf(side: Side, align: Align): `${Side}` | `${Side}-start` | `${Side}-end` {
   return align === "center" ? side : `${side}-${align}`
@@ -220,11 +222,6 @@ function DropdownMenuTrigger({ asChild, children, hint, hintShortcut, animated, 
  */
 const CARD = cn(LIST_CARD, "max-h-(--available-height) min-w-[min(--spacing(40),var(--available-width,100%))] origin-(--transform-origin) overflow-x-hidden rounded-lg outline-hidden")
 
-/** A short entrance of the card (a fade, a few pixels from the side of its button), only with `animated`. */
-function useEnter(animated: boolean | undefined) {
-  return useEntrance<HTMLElement>(animated, (motion, el) => motion.enterPopup(el))
-}
-
 type DropdownMenuContentProps = React.ComponentProps<"div"> & {
   align?: Align | undefined
   alignOffset?: number | undefined
@@ -280,12 +277,12 @@ function DropdownMenuContent({
   }, [setConfig, side, align, sideOffset, alignOffset, collisionPadding, anchor, finalFocus])
 
   const localRef = React.useRef<HTMLDivElement | null>(null)
-  const enter = useEnter(animated)
+  const motion = useMotionAllowed(animated)
   // A `DropdownMenuHeader` names the menu by its title and describes it by its lines, unless the app named it itself.
   const [header, setHeader] = React.useState<MenuHeaderIds | null>(null)
   const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined
   const headed = header && !named ? { "aria-labelledby": header.title, ...(header.lines && props["aria-describedby"] === undefined ? { "aria-describedby": header.lines } : {}) } : {}
-  const refs = useMergedRef<HTMLDivElement>(localRef, setContentEl, enter, ref)
+  const refs = useMergedRef<HTMLDivElement>(localRef, setContentEl, ref)
 
   // Triggerless menus (such as `ContextMenu`) carry `aria-label` without a rendered trigger element; remove Ark's
   // dangling `aria-labelledby` IDREF so screen readers and a11y audits see a clean label.
@@ -303,6 +300,8 @@ function DropdownMenuContent({
         <Menu.Content
           data-slot="dropdown-menu-content"
           data-picker-surface=""
+          data-surface-motion={motion ? "popup" : undefined}
+          data-anchor-side={motion ? side : undefined}
           ref={refs}
           className={cn(CARD, className)}
           {...props}
@@ -320,9 +319,11 @@ function DropdownMenuContent({
             }
           }}
         >
-          <MenuTintContext.Provider value={tint}>
-            <MenuHeaderContext.Provider value={setHeader}>{children}</MenuHeaderContext.Provider>
-          </MenuTintContext.Provider>
+          <MenuAnimatedContext.Provider value={animated}>
+            <MenuTintContext.Provider value={tint}>
+              <MenuHeaderContext.Provider value={setHeader}>{children}</MenuHeaderContext.Provider>
+            </MenuTintContext.Provider>
+          </MenuAnimatedContext.Provider>
         </Menu.Content>
       </Menu.Positioner>
     </PresentOverlayPortal>
@@ -602,13 +603,16 @@ function DropdownMenuSubContent({
   className,
   style,
   sideOffset = 2,
+  animated,
   tint,
   children,
   ...props
-}: React.ComponentProps<"div"> & { sideOffset?: number | undefined; tint?: ComponentTint | undefined }) {
+}: React.ComponentProps<"div"> & { sideOffset?: number | undefined; animated?: boolean | undefined; tint?: ComponentTint | undefined }) {
   const ctx = React.useContext(MenuStateContext)
   const inheritedTint = React.useContext(MenuTintContext)
+  const inheritedAnimated = React.useContext(MenuAnimatedContext)
   const effectiveTint = tint ?? inheritedTint
+  const motion = useMotionAllowed(animated ?? inheritedAnimated)
   const setConfig = ctx?.setConfig
   React.useLayoutEffect(() => {
     setConfig?.({ side: "right", align: "start", sideOffset })
@@ -619,6 +623,8 @@ function DropdownMenuSubContent({
         <Menu.Content
           data-slot="dropdown-menu-sub-content"
           data-picker-surface=""
+          data-surface-motion={motion ? "popup" : undefined}
+          data-anchor-side={motion ? "right" : undefined}
           className={cn(CARD, className)}
           {...props}
           {...tintAttrs(effectiveTint, { region: "menu", style })}
@@ -629,9 +635,11 @@ function DropdownMenuSubContent({
         >
           {/* The submenu is in the menu's tree: without this, a header in it would name the menu it opened from, and
               clear that menu's own name when it closes. Here it is drawn and names nothing. */}
-          <MenuTintContext.Provider value={effectiveTint}>
-            <MenuHeaderContext.Provider value={null}>{children}</MenuHeaderContext.Provider>
-          </MenuTintContext.Provider>
+          <MenuAnimatedContext.Provider value={animated ?? inheritedAnimated}>
+            <MenuTintContext.Provider value={effectiveTint}>
+              <MenuHeaderContext.Provider value={null}>{children}</MenuHeaderContext.Provider>
+            </MenuTintContext.Provider>
+          </MenuAnimatedContext.Provider>
         </Menu.Content>
       </Menu.Positioner>
     </PresentOverlayPortal>

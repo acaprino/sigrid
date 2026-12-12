@@ -161,7 +161,7 @@ export const assemblyPreviews = {
       </Split>
     </Column>
   ),
-  'auth-form': <AuthForm mode="link" animated={false} onSubmit={noAction} title="Sign in by email" />,
+  'auth-form': <AuthForm mode="link" animated={false} onSubmit={noAction} title="Sign in by email" headingLevel={3} />,
   'contact-form': <ContactForm animated={false} onSubmit={noAction} />,
   'swipe-deck': (
     <SwipeDeck

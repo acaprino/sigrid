@@ -112,7 +112,9 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
    (`tenue`, `piena`, `scura`) and an optional `ground` tint (`null`/`'neutral'` for pure grays or `#rrggbb`);
    `colorPalette`'s `accentAt: 'scheme'` takes only the hue of the colour given and puts it where each scheme reads it
    best (one colour per app, a suite that reads alike). Primary interactive controls (`primary`, `accent-mark`, `accent`,
-   `ring`) stay anchored on the brand hue `H`, `selected*` stays anchored on brand hue `H`, `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
+   `ring`) stay anchored on the brand hue `H`, `selected*` stays anchored on brand hue `H` (where `H` lies inside the
+   error red band, 3° to 51°, the action hue is turned to the nearer edge of the band, at least 24° from the error
+   hue, so a primary action never reads as a delete; destructive stays red), `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
    analogous, `H` in mono) and `--color-harmony-1..4` expose 3:1 contrast-solved role marks consumed by `LookPanel`,
    `ColorMatch` and categorical charts (`Chart` adds dashes, marker shapes and bar/slice textures in mono and comp for
    WCAG 1.4.1, while `Heatmap` stays a single-hue intensity scale). `TONE_PRESETS` (`calm`, `balanced`, `vivid`) scale
@@ -190,16 +192,17 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
-| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | System UI, `DREAMDIVER_ICONS`, `corporate` |
+| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `corporate` |
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 14px inside, 14px title | Exo 2 + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `neotokyo` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `desk` |
 | `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
-| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 3/4/6px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `focus` |
+| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `focus` |
 
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
 `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'`), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'`),
 `bar` (`'low'`, `'regular'` or `'tall'`), `searchBar` (`'inset'` or `'icon'`), `window` (`'square'`, `'soft'` 8px or
-`'round'` 14px) and `foot` (`'none'`, `'status'`, `'keys'`, or `'both'`). An app overrides any field in `extendTheme`
+`'round'` 14px, never rounder than the theme's corners: square under a square theme) and `foot` (`'none'`,
+`'status'`, `'keys'`, or `'both'`). An app overrides any field in `extendTheme`
 or directly on `<ThemeShell frame={…}>`.
 
 An app configures its complete theme and brand colour once in `src/look.ts`:
@@ -259,8 +262,9 @@ default, a 4px step under Park UI's md form (Park's md is `large` here).
   `--control-xs`, `--pad-md`, `--pad-sm`, `--pad-xs`, `--row-height` and `--row-pad` (`h-(--control-md)`,
   `px-(--pad-sm)`, `min-h-(--row-height)`…). Before any script runs they are `normal`.
 - Two rules sit above every definition: each measure is brought inside `DENSITY_LIMITS` (a control is never shorter
-  than 24px), and with a coarse pointer every control height and the row height are at least `--touch-target`, 44px
-  (a density that asks for more gets more on touch too).
+  than 24px), and with a coarse pointer the row height is at least `--touch-target`, 44px, and every control height at least
+  `--touch-control`, 36px, with an area of `--touch-target` to press laid around a control (`.touch-area`); a text field
+  is 44px tall (`FIELD_HEIGHT`). A density that asks for more gets more on touch too.
 - `DensityChoice` is the settings control, of the same family as the other look settings; the app stores the choice.
 
 ## Motion
@@ -484,15 +488,10 @@ coupling to notices or platform APIs:
   passes `useKeptSound(storageKey, { defaultEnabled: true })`, and a choice the person made is kept either way. The [settings example](../agents/examples/settings.tsx) runs at `/settings.html`
   when the showcase is running (`npm run showcase`). Each component demo in the catalog also has a **Sound settings**
   panel. The panel keeps settings for that demo and lets you audition each assignment or try it on the live controls.
-  To use recordings in an app, pass the same `samples` map to `InteractionSound` and `SoundSettings`. Its seven
-  keys are `commit`, `toggle`, `delete`, `reject`, `undo`, `detent` and `cue`; the values are URLs or inline `data:`
-  audio URLs (decoded directly without `fetch` so strict Tauri CSPs need no extra `connect-src` rule). Apps can import
-  Sigrid's recorded per-pack WAV sets with zero bundle cost for unused sets via `@acaprino/sigrid/sounds-<pack>`
-  (`NEOTOKYO_SOUNDS`, `DESK_SOUNDS`, `CORPORATE_SOUNDS`, `WARM_SOUNDS`, `FOCUS_SOUNDS`, `EDITORIAL_SOUNDS`,
-  `KINETIC_SOUNDS`), `@acaprino/sigrid/sounds-starter` (`STARTER_SOUNDS`), or lazy `loadSoundPackSamples` /
-  `useSoundPackSamples` from `@acaprino/sigrid/sounds`. Raw WAV files are also available under `@acaprino/sigrid/sounds/*`.
-  This set supplies both previews and live playback. Previously saved procedural assignments resolve to the equivalent
-  recordings. The [sound provenance](component-provenance.md#interaction-sounds) records the source files and processing.
+  Pass `pack={THEME.soundPack}` (or any `InteractionSoundPackId`: `'precision'`, `'telemetry'`, `'mechanical'`, `'chrono'`,
+  `'felt'`, `'warm'`, `'editorial'`) to `InteractionSound` and `SoundSettings` to select one of Sigrid's seven
+  procedural Web Audio packs — every interaction sound is synthesized at playback with zero bundled audio files.
+  The [sound provenance](component-provenance.md#interaction-sounds) documents the synthesis bank.
 - **Typed command & cue registries (`SigridCommands`, `SigridCues`) and `command-with-onclick` lint**: optionally augment
   `SigridCommands` and `SigridCues` via `declare module '@acaprino/sigrid'` to turn `useCommand`, `<Button command cue />`,
   `<Count cue />`, `KeyHints`, `useInteractionCue` and `useInteraction().cue` into strictly typed unions with IDE

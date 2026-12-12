@@ -11,7 +11,7 @@
 // What a phone gets by itself is of two kinds, and only one can be shown in a wide browser window:
 // - what follows the width of the frame (`AppShell` measures itself): the sidebar as a drawer, the words of the bar
 //   that give way. These are true here at any size of the window;
-// - what follows the screen and the pointer (`(pointer: coarse)`, `(width < 860px)`): the 44px sizes, the 16px fields,
+// - what follows the screen and the pointer (`(pointer: coarse)`, `(width < 860px)`): the 44px fields, the 16px text,
 //   the hidden key hints, the date card as a sheet. A media query cannot be set on one element, so the frame is drawn
 //   with the touch density (`touchDensity`: the same floor theme.css applies with a finger), and the rest shows when
 //   the showcase is opened on a phone, or in the browser's device mode. The text of a finger (16px rows) is drawn the
@@ -82,14 +82,19 @@ const TASKS: readonly Task[] = [
 const WHENS = ['Today', 'Tomorrow', 'No date'] as const
 type When = (typeof WHENS)[number]
 
+/** The height a control is drawn at with a finger (theme.css's `--touch-control`); its area to press is `TOUCH_TARGET`. */
+const TOUCH_CONTROL = 36
+
 /**
- * What a finger gets from a density: every control and every row at least the touch target. theme.css does this by
- * itself with a coarse pointer; here it is written on the frame, so a wide window with a mouse draws the same sizes.
+ * What a finger gets from a density (the owner, 2026-11-28): every row at least the touch target (44px), every other
+ * control drawn at least 36px, with an area of 44px to press laid around it. theme.css does this by itself with a
+ * coarse pointer; here it is written on the frame, so a wide window with a mouse draws the same heights. A text field
+ * rises to 44px with a coarse pointer only (`pointer-coarse:min-h-11`), so under a mouse it keeps the control's height.
  */
 export function touchDensity(density: Density): DensityDef {
   const d = densityOf(density)
-  const up = (px: number) => Math.max(TOUCH_TARGET, px)
-  return densityWith(d, { id: `${d.id}-touch`, control: { md: up(d.control.md), sm: up(d.control.sm), xs: up(d.control.xs) }, row: { height: up(d.row.height) } })
+  const control = (px: number) => Math.max(TOUCH_CONTROL, px)
+  return densityWith(d, { id: `${d.id}-touch`, control: { md: control(d.control.md), sm: control(d.control.sm), xs: control(d.control.xs) }, row: { height: Math.max(TOUCH_TARGET, d.row.height) } })
 }
 
 /** When a task is due: today is one of the accent's places (R2). */
@@ -433,7 +438,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
       id="practices-phone"
       icon="column"
       title="Phone layouts"
-      note="One small app in a frame as wide as a phone, made only of the toolkit's parts: recommendations, not rules (docs/mobile.md). The frame is drawn with the sizes a finger gets (every control and row at least 44px). What follows the screen and the pointer themselves (16px fields, hidden key hints, the date card as a sheet) shows when this page is opened on a phone, or in the browser's device mode."
+      note="One small app in a frame as wide as a phone, made only of the toolkit's parts: recommendations, not rules (docs/mobile.md). The frame is drawn with the heights a finger gets (rows at least 44px, the other controls 36px with an area of 44px to press around them). What follows the screen and the pointer themselves (fields 44px tall with 16px text, hidden key hints, the date card as a sheet) shows when this page is opened on a phone, or in the browser's device mode."
     >
       <div className="flex flex-wrap items-center gap-3">
         <ToggleGroup aria-label="Phone layout" value={layout} onValueChange={show} animated={animated} className="max-w-full flex-wrap">
@@ -497,7 +502,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
                       <Sidebar aria-label="Views" open={menu} onOpenChange={setMenu} animated={animated}>
                         <SidebarGroup>
                           {VIEWS.map((v) => (
-                            <NavItem key={v.id} current={view === v.id} onClick={() => go(v.id)} icon={<Icon name={v.icon} />} end={v.id === 'today' ? <Count value={open.length} label="tasks" reserve /> : undefined}>
+                            <NavItem key={v.id} current={view === v.id} onClick={() => go(v.id)} icon={<Icon name={v.icon} />} end={v.id === 'today' ? <Count value={open.length} label={(n) => (n === 1 ? 'task' : 'tasks')} reserve /> : undefined}>
                               {v.label}
                             </NavItem>
                           ))}

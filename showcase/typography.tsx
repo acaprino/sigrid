@@ -6,6 +6,7 @@ import { BUNDLED_FONT_IDS, DEFAULT_FONT, applyFont, applyNumericFont, fontById, 
 import { NavItem, NavList } from '../src/layout'
 import { Cluster, Column, Grid, Heading, Icon, Input, ProgressRing, Section, Select, Separator, Text, ToggleGroup, ToggleGroupItem, type SelectOption } from '../src/primitives'
 import { Section as ShowcaseSection } from './parts'
+import { cn } from '../src/lib/utils'
 
 const QUICK_FONTS: readonly FontId[] = ['instrument', 'figtree', 'plex', 'lexend', 'nunito']
 
@@ -31,18 +32,17 @@ const BUNDLED_OPTIONS: FontSelectOption[] = BUNDLED_FONT_IDS.map((id) => ({
   fontId: id,
   label: fontById(id).label,
   description: FONT_ROLES[id],
-  style: { fontFamily: fontById(id).stack },
 }))
 
 type NumericSelectOption = SelectOption & { fontId: FontId | null; stretch?: string }
 
 const NUMERIC_OPTIONS: NumericSelectOption[] = [
   { value: 'inherit', fontId: null, label: 'Inherit interface font', description: 'Follows --font-sans' },
-  { value: 'archivo', fontId: 'archivo', stretch: '108%', label: 'Archivo (108%)', description: 'Athletic extended figures', style: { fontFamily: fontById('archivo').stack, fontStretch: '108%' } },
-  { value: 'mono', fontId: 'mono', label: 'JetBrains Mono', description: 'Monospace telemetry', style: { fontFamily: fontById('mono').stack } },
-  { value: 'chakra', fontId: 'chakra', label: 'Chakra Petch', description: 'Angular HUD digits', style: { fontFamily: fontById('chakra').stack } },
-  { value: 'plex', fontId: 'plex', label: 'IBM Plex Sans', description: 'Crisp financial tabular', style: { fontFamily: fontById('plex').stack } },
-  { value: 'figtree', fontId: 'figtree', label: 'Figtree', description: 'Clean geometric figures', style: { fontFamily: fontById('figtree').stack } },
+  { value: 'archivo', fontId: 'archivo', stretch: '108%', label: 'Archivo (108%)', description: 'Athletic extended figures' },
+  { value: 'mono', fontId: 'mono', label: 'JetBrains Mono', description: 'Monospace telemetry' },
+  { value: 'chakra', fontId: 'chakra', label: 'Chakra Petch', description: 'Angular HUD digits' },
+  { value: 'plex', fontId: 'plex', label: 'IBM Plex Sans', description: 'Crisp financial tabular' },
+  { value: 'figtree', fontId: 'figtree', label: 'Figtree', description: 'Clean geometric figures' },
 ]
 
 const SCALE_ROWS = [
@@ -55,13 +55,25 @@ const SCALE_ROWS = [
   { label: '12 px · 500', role: 'Label & shortcut', prop: 'Text variant="note"', cls: 'text-2xs font-medium text-ink-mute', sample: 'SHORTCUT · CTRL K' },
 ] as const
 
+/**
+ * A sample drawn in one face, set as an app sets it: `applyNumericFont` on the element (it writes the face and its
+ * stretch as tokens, and holds the face even where it is the default one), read by the `font-numeric` utility. Never
+ * a `fontFamily` written in a style.
+ */
+function FaceSample({ font, stretch, className, ...props }: React.ComponentProps<'span'> & { font: FontId; stretch?: string | undefined }) {
+  const ref = React.useRef<HTMLSpanElement>(null)
+  React.useLayoutEffect(() => {
+    if (ref.current) applyNumericFont(ref.current, font, stretch ? { stretch } : undefined)
+  }, [font, stretch])
+  return <span ref={ref} className={cn('font-numeric', className)} {...props} />
+}
+
 export function Typography() {
   const [place, setPlace] = useState<'overview' | 'settings'>('overview')
   const [font, setFont] = useState<FontId>(DEFAULT_FONT)
   const [numericFont, setNumericFont] = useState<'inherit' | FontId>('archivo')
   const [stroke, setStroke] = useState('1.5')
   const quickValue = QUICK_FONTS.includes(font) ? font : ''
-  const activeStack = fontById(font).stack
   const previewRef = React.useRef<HTMLDivElement>(null)
   const scaleRef = React.useRef<HTMLDivElement>(null)
   React.useLayoutEffect(() => {
@@ -73,16 +85,17 @@ export function Typography() {
   }, [font, numericFont, stroke])
   return (
     <ShowcaseSection id="typography" title="Typography" icon="font" unframed note="Instrument Sans is the default for interface text, titles, and reading prose across a 7-step type scale (12–24 px) and 3 weights (400, 500, 600). Twelve OFL families ship bundled in fonts.css, and applyNumericFont pairs a dedicated numeric face with tabular figures independently from body copy and code.">
-      <Grid min="md" gap="xl">
+      {/* The choices first, in one row over what they change; the specimens below them, side by side on a wide page. */}
+      <Column gap="xl">
         <Section title="Interface & numeric pairing" icon={<Icon name="layout" />} gap="md">
-          <Column gap="sm">
+          <Cluster gap="xl" align="start" wrap>
             <Column gap="xs" align="start">
               <Text variant="strong">Interface font</Text>
               <div className="max-w-full overflow-x-auto pb-1 [scrollbar-width:none]">
                 <ToggleGroup aria-label="Preview font" value={quickValue} onValueChange={(v) => v && setFont(v as FontId)} data-typography-font-choice="" className="w-max">
                   {QUICK_FONTS.map((id) => (
                     <ToggleGroupItem key={id} value={id}>
-                      <span style={{ fontFamily: fontById(id).stack }}>{fontById(id).label}</span>
+                      <FaceSample font={id}>{fontById(id).label}</FaceSample>
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
@@ -94,22 +107,23 @@ export function Typography() {
                   onValueChange={(v) => setFont(v as FontId)}
                   options={BUNDLED_OPTIONS}
                   renderMark={(o) => (
-                    <span
+                    <FaceSample
+                      font={o.fontId}
                       aria-hidden="true"
-                      style={{ fontFamily: fontById(o.fontId).stack }}
                       className="inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-sm bg-ink/6 text-xs font-semibold text-ink"
                     >
                       Aa
-                    </span>
+                    </FaceSample>
                   )}
                   renderPreview={(o) => (
-                    <div
-                      style={{ fontFamily: fontById(o.fontId).stack, ...(o.fontId === 'archivo' ? { fontStretch: '108%' } : {}) }}
+                    <FaceSample
+                      font={o.fontId}
+                      stretch={o.fontId === 'archivo' ? '108%' : undefined}
                       className="flex flex-col items-center gap-0.5 text-center"
                     >
                       <span className="text-xl leading-6 font-semibold text-ink">Aa Bb</span>
                       <span className="text-2xs leading-4 text-ink-mute tabular-nums">Il1 · O0 · 123</span>
-                    </div>
+                    </FaceSample>
                   )}
                 />
               </div>
@@ -123,22 +137,24 @@ export function Typography() {
                   onValueChange={(v) => setNumericFont((v || 'inherit') as 'inherit' | FontId)}
                   options={NUMERIC_OPTIONS}
                   renderMark={(o) => (
-                    <span
+                    <FaceSample
+                      font={o.fontId ?? font}
+                      stretch={o.stretch}
                       aria-hidden="true"
-                      style={{ fontFamily: o.fontId ? fontById(o.fontId).stack : activeStack, ...(o.stretch ? { fontStretch: o.stretch } : {}) }}
                       className="inline-flex h-5 w-8 shrink-0 items-center justify-center rounded-sm bg-ink/6 text-2xs font-semibold text-ink tabular-nums"
                     >
                       123
-                    </span>
+                    </FaceSample>
                   )}
                   renderPreview={(o) => (
-                    <div
-                      style={{ fontFamily: o.fontId ? fontById(o.fontId).stack : activeStack, ...(o.stretch ? { fontStretch: o.stretch } : {}) }}
+                    <FaceSample
+                      font={o.fontId ?? font}
+                      stretch={o.stretch}
                       className="flex flex-col items-center gap-0.5 text-center tabular-nums"
                     >
                       <span className="text-xl leading-6 font-semibold text-ink">1,701</span>
                       <span className="text-2xs leading-4 text-ink-mute">4&apos;58&quot; · €42.90</span>
-                    </div>
+                    </FaceSample>
                   )}
                 />
               </div>
@@ -151,40 +167,9 @@ export function Typography() {
                 <ToggleGroupItem value="2">2 px</ToggleGroupItem>
               </ToggleGroup>
             </Column>
-            <div ref={previewRef} className="flex min-w-0 flex-col gap-5">
-              <Column gap="sm">
-                <NavList aria-label="Icon and label pairing">
-                  <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>
-                    Overview
-                  </NavItem>
-                  <NavItem current={place === 'settings'} icon={<Icon name="settings" />} onClick={() => setPlace('settings')}>
-                    Settings
-                  </NavItem>
-                </NavList>
-                <Cluster gap="md" align="center" wrap>
-                  <ProgressRing size="md" aria-label="Daily target" value={1701} max={2200} showValue />
-                  <Metric label="Calories left" value="1,701 kcal" delta={{ value: '+14 g protein', direction: 'up' }} variant="plain" />
-                </Cluster>
-                <Text variant="caption">
-                  Glyph check ({fontById(font).label}): Il1 · O0 · rn m · bd pq · <Text variant="strong" numeric>€ 1.240,50</Text>
-                </Text>
-              </Column>
-              <Text variant="muted">
-                Interface text uses {fontById(font).label}; figures (<code className="font-mono text-2xs text-ink-soft">Metric</code>,{' '}
-                <code className="font-mono text-2xs text-ink-soft">ProgressRing</code>,{' '}
-                <code className="font-mono text-2xs text-ink-soft">Count</code>,{' '}
-                <code className="font-mono text-2xs text-ink-soft">Text numeric</code>, numeric table cells) use{' '}
-                {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.
-              </Text>
-              <ItemList aria-label="Project files">
-                <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />
-              </ItemList>
-              <FormField label="Project name">
-                <Input defaultValue="Field notes" />
-              </FormField>
-            </div>
-          </Column>
+          </Cluster>
         </Section>
+        <Grid min="md" gap="xl">
         <div ref={scaleRef} className="min-w-0">
           <Column gap="md" width="prose">
             <Prose>
@@ -206,7 +191,40 @@ export function Typography() {
             </Column>
           </Column>
         </div>
-      </Grid>
+        <div ref={previewRef} className="flex min-w-0 flex-col gap-5">
+          <Column gap="sm">
+            <NavList aria-label="Icon and label pairing">
+              <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>
+                Overview
+              </NavItem>
+              <NavItem current={place === 'settings'} icon={<Icon name="settings" />} onClick={() => setPlace('settings')}>
+                Settings
+              </NavItem>
+            </NavList>
+            <Cluster gap="md" align="center" wrap>
+              <ProgressRing size="md" aria-label="Daily target" value={1701} max={2200} showValue />
+              <Metric label="Calories left" value="1,701 kcal" delta={{ value: '+14 g protein', direction: 'up' }} variant="plain" />
+            </Cluster>
+            <Text variant="caption">
+              Glyph check ({fontById(font).label}): Il1 · O0 · rn m · bd pq · <Text variant="strong" numeric>€ 1.240,50</Text>
+            </Text>
+          </Column>
+          <Text variant="muted">
+            Interface text uses {fontById(font).label}; figures (<code className="font-mono text-2xs text-ink-soft">Metric</code>,{' '}
+            <code className="font-mono text-2xs text-ink-soft">ProgressRing</code>,{' '}
+            <code className="font-mono text-2xs text-ink-soft">Count</code>,{' '}
+            <code className="font-mono text-2xs text-ink-soft">Text numeric</code>, numeric table cells) use{' '}
+            {numericFont === 'inherit' ? 'the interface font' : fontById(numericFont).label}. Icons are 16 px with a {stroke} px stroke.
+          </Text>
+          <ItemList aria-label="Project files">
+            <ItemRow title="Release notes" description="Updated today" leading={<Icon name="file" />} />
+          </ItemList>
+          <FormField label="Project name">
+            <Input defaultValue="Field notes" />
+          </FormField>
+        </div>
+        </Grid>
+      </Column>
     </ShowcaseSection>
   )
 }

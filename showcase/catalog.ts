@@ -156,14 +156,14 @@ export const BASE_PARTS_CHAPTERS = [
   { id: 'components', label: 'Components', icon: 'layers', description: 'Primitives composed for one task: form fields, date pickers, dialogs, and lists.' },
   { id: 'layouts', label: 'Layouts', icon: 'layout', description: 'AppShell frames, responsive navigation recipes, and phone patterns.' },
   { id: 'assemblies', label: 'Assemblies', icon: 'structure', description: 'Complete features: chat, agent steering, data tables, kanban, schedules, charts, graphs, and terminal.' },
-  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Explore original Sigrid examples, guided studies and imported screen sequences.' },
+  { id: 'ux-flows', label: 'UX flow gallery', icon: 'layers', description: 'Interactive mobile & desktop UX flows across Sigrid themes, palettes, motion, and sound, grounded in Stringers studies.' },
 ] as const satisfies readonly Chapter[]
 
 /** Tier 1 · Interactive engines (Color & Palettes, Motion, Sound, Typography, Icons — capped at 5 items). */
 export const BASE_ENGINES_CHAPTERS = [
   { id: 'foundations', label: 'Color & Palettes', icon: 'colors', description: 'OKLCH palette generator, colour harmonies, curated palettes, semantic tokens, and hue scales.' },
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
-  { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural and recorded 48 kHz WAV interaction sound packs, cue by cue.' },
+  { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural Web Audio interaction sound packs, cue by cue.' },
   { id: 'typography', label: 'Typography', icon: 'font', description: '7-step UI type scale, 12 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
   { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
@@ -518,16 +518,16 @@ const GROUPS = {
       { id: 'motion-settings', title: 'Motion settings', description: 'Presets, curves, pace, and per-movement controls', importSnippet: "import { MotionChoice, useKeptMotion } from '@acaprino/sigrid/assemblies'", keywords: 'MotionChoice preset premium calm quiet bounce stagger speed useKeptMotion' },
       { id: 'motion-feel', title: 'Curve and pace', description: 'Compare easing curves and global speed scaling', importSnippet: "import { MotionProvider, applyMotionFeel } from '@acaprino/sigrid'", keywords: 'MotionProvider easing fluent pace' },
       { id: 'motion-navigation', title: 'Moving around', description: 'Directional transitions for tabs and drawers', importSnippet: "import { MotionProvider } from '@acaprino/sigrid'", keywords: 'tabs pages drawer sidebar inspector direction' },
-      { id: 'motion-open', title: 'Opening in place', description: 'Height reveals for disclosures and panels', importSnippet: "import { Disclosure } from '@acaprino/sigrid/components'", keywords: 'disclosure popover accordion' },
-      { id: 'motion-surfaces', title: 'Surfaces in and out', description: 'Enter/exit motion for dialogs, sheets, toasts', importSnippet: "import { Sheet, DialogRoot } from '@acaprino/sigrid/primitives'", keywords: 'dialog sheet drawer toast' },
+      { id: 'motion-open', title: 'What opens in place', description: 'Height reveals for disclosures and panels', importSnippet: "import { Disclosure } from '@acaprino/sigrid/components'", keywords: 'disclosure popover accordion' },
+      { id: 'motion-surfaces', title: 'Opening and closing', description: 'Enter/exit motion for dialogs, sheets, toasts', importSnippet: "import { Sheet, DialogRoot } from '@acaprino/sigrid/primitives'", keywords: 'dialog sheet drawer toast' },
       { id: 'motion-choices', title: 'Choosing and pressing', description: 'Press scale, sliding pills, and check pops', importSnippet: "import { ToggleGroup, Switch, Checkbox } from '@acaprino/sigrid/primitives'", keywords: 'tabs nav highlight switch checkbox' },
       { id: 'hover', title: 'Hover background', description: 'Pointer-following highlight on dense lists', importSnippet: "import { HoverFollow } from '@acaprino/sigrid/primitives'", keywords: 'HoverFollow pointer glide' },
-      { id: 'motion-pieces', title: 'List, row and card motion', description: 'Rolling counts, list exits, and swipe resistance', importSnippet: "import { Count } from '@acaprino/sigrid/primitives'", keywords: 'Count rolling ItemList SwipeDeck' },
+      { id: 'motion-pieces', title: 'List, row, arrow and card motion', description: 'New entries, row exits, a turning arrow and cards landing', importSnippet: "import { useMotion } from '@acaprino/sigrid'", keywords: 'useMotion presence list item row exit turn arrow card land' },
     ] },
   ],
   sound: [
     { label: 'Sound engine', icon: 'volume', items: [
-      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 interaction sound packs across Sigrid themes, synthesized or recorded, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets theme neotokyo margin desk corporate warm focus editorial kinetic starter wav recorded web audio cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
+      { id: 'sound-sets', title: 'Sound sets', description: 'Listen to all 7 procedural Web Audio interaction sound packs, cue by cue', importSnippet: "import { InteractionSound } from '@acaprino/sigrid'", keywords: 'sound sounds audio system packs sets precision telemetry mechanical chrono felt warm editorial web audio procedural cue listen play volume InteractionSound SoundSettings useKeptSound suoni' },
     ] },
   ],
   typography: [

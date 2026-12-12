@@ -5,11 +5,19 @@
 // a few large parts, told apart by the large steps of the scale.
 import { useState } from 'react'
 import { Avatar, Badge, Button, Card, Cell, Cluster, Grid, Icon, Input, Column, Page as LayoutPage, ScrollArea, Section as LayoutSection, Spacer, Split, Text, TextList, Textarea } from '../src/primitives'
+import { useMedia } from '../src/index'
 import { Code, Row, Section } from './parts'
 
 const FILES = ['src/retry.ts', 'src/charge.ts', 'src/webhooks.ts', 'src/dunning.ts', 'test/retry.spec.ts', 'test/charge.spec.ts', 'test/webhooks.spec.ts', 'README.md']
 
 export function LayoutParts() {
+  // On a phone the button goes under the words: beside them it would leave the message a narrow column.
+  const narrow = useMedia('(width < 640px)')
+  const reply = (
+    <Button variant="outline" size="sm">
+      Reply
+    </Button>
+  )
   const [query, setQuery] = useState('')
   const files = FILES.filter(file => file.toLowerCase().includes(query.trim().toLowerCase()))
   return (
@@ -168,15 +176,12 @@ export function LayoutParts() {
                   <Text variant="strong">Ada Moretti</Text>
                   <Text as="p" variant="soft">
                     The row lines its parts up at the top, so the picture stays beside the name however long the message runs. The words take the room
-                    the picture and the button leave, and the button alone sits at the foot of the row.
+                    the picture and the button leave, and the button alone sits at the foot of the row; on a phone it goes under the words.
                   </Text>
+                  {narrow ? <div>{reply}</div> : null}
                 </Column>
               </Cell>
-              <Cell align="end">
-                <Button variant="outline" size="sm">
-                  Reply
-                </Button>
-              </Cell>
+              {narrow ? null : <Cell align="end">{reply}</Cell>}
             </Cluster>
           </LayoutPage>
         </div>

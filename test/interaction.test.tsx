@@ -2,11 +2,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { DEFAULT_MOTION_SETTINGS, MOTION_EASE_NAMES, MOTION_TIMES, useInteractionBridge, useInteractionEvents, type InteractionEvent, type MotionEase } from '../src'
+import { DEFAULT_MOTION_SETTINGS, MOTION_EASE_NAMES, MOTION_TIMES, applyMotionSettings, movementPlays, useInteractionBridge, useInteractionEvents, type InteractionEvent, type MotionEase } from '../src'
 import { CommandsProvider, CommandPalette, EaseCurveChoice, MotionChoice, filterCommands, fuzzyMatch, useCommand, useInteractionUndo, type Command, type UndoEntry } from '../src/assemblies'
+import { Metric } from '../src/components'
 import { primaryConflicts } from '../src/internal/primary-actions'
-import { Toolbar, ToolbarButton } from '../src/layout'
-import { Button } from '../src/primitives'
+import { DrawerButton, Toolbar, ToolbarButton } from '../src/layout'
+import { Button, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, MorphIcon, Select } from '../src/primitives'
 import { flush } from './helpers'
 
 function deferred<T = void>() {
@@ -20,6 +21,7 @@ function deferred<T = void>() {
 }
 
 afterEach(() => {
+  applyMotionSettings(DEFAULT_MOTION_SETTINGS)
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -187,6 +189,8 @@ describe('useInteractionUndo (R12)', () => {
         <>
           <button type="button" onClick={() => undoLast()}>Undo last</button>
           <button type="button" onClick={clear}>Clear undo</button>
+          <input aria-label="Name" />
+          <input type="checkbox" aria-label="Pick" />
           {failed && <p role="alert">Could not undo</p>}
           {offer && <button type="button" onClick={offer.undo}>{failed ? 'Try undo again' : 'Undo'}</button>}
         </>
@@ -199,7 +203,10 @@ describe('useInteractionUndo (R12)', () => {
       </CommandsProvider>,
     )
 
-    fireEvent.keyDown(document.body, { key: 'x' })
+    // A letter typed in a field is the field's; on a checkbox it is the command's.
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Name' }), { key: 'x' })
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+    fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Pick' }), { key: 'x' })
     fireEvent.click(screen.getByRole('button', { name: 'Undo last' }))
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(calls).toBe(1)
@@ -218,7 +225,7 @@ describe('useInteractionUndo (R12)', () => {
     expect(screen.getByRole('button', { name: 'Try undo again' })).toBeTruthy()
 
     nextResult = deferred<void | boolean>()
-    fireEvent.keyDown(document.body, { key: 'z' })
+    fireEvent.keyDown(screen.getByRole('checkbox', { name: 'Pick' }), { key: 'z' })
     expect(calls).toBe(3)
     await act(async () => nextResult.resolve())
     expect(events.at(-1)).toMatchObject({ kind: 'undo', source: 'keyboard', commandId: 'doc.delete' })
@@ -394,6 +401,8 @@ describe('EaseCurveChoice', () => {
     const initials = fuzzyMatch('New document', 'nd')
     expect(initials?.matches).toEqual([0, 4])
     expect(fuzzyMatch('Settings', 'xyz')).toBeNull()
+    // Letters picked out of the middle of words (t, o of «Description», s, t of «Setting») are no match.
+    expect(fuzzyMatch('DescriptionList and SettingRow', 'toast')).toBeNull()
 
     const list: Command[] = [
       { id: 'inbox', group: 'Go to', label: 'Go to Inbox', keywords: ['mail', 'messages'] },
@@ -402,6 +411,13 @@ describe('EaseCurveChoice', () => {
     ]
     expect(filterCommands(list, 'mail inbox').map((c) => c.id)).toEqual(['inbox'])
     expect(filterCommands(list, 'gc').map((c) => c.id)).toEqual(['graph'])
+    // Keywords match as words or contiguous runs: a short query no longer matches letters scattered across them.
+    const scattered: Command[] = [
+      { id: 'sheet', label: 'Sheet', keywords: ['theme', 'overlay', 'accessibility', 'stack'] },
+      { id: 'toasts', label: 'Notices', keywords: ['toast', 'snackbar'] },
+    ]
+    expect(filterCommands(scattered, 'toast').map((c) => c.id)).toEqual(['toasts'])
+    expect(filterCommands(scattered, 'snack').map((c) => c.id)).toEqual(['toasts'])
 
     // Interactive nested pages, deep search with ancestor prefix, recents, footer labels, and async/refusal flows.
     let pending = deferred<void | boolean>()
@@ -509,5 +525,100 @@ describe('EaseCurveChoice', () => {
     await flush()
     expect(screen.getAllByRole('option')[0]?.textContent).toContain('Sync workspace')
     unmount()
+  })
+})
+
+describe('tactile materiality microinteractions', () => {
+  test('magnetic & expandable Button, MorphIcon/DrawerButton, fluid Count/Metric, and interruptible menu/select popups follow motion settings', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, media: '', addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+    applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'premium' })
+
+    // Rich-only movements play in premium and stay off in calm/quiet unless explicitly opted in.
+    expect(movementPlays('magnetic', { ...DEFAULT_MOTION_SETTINGS, preset: 'premium' })).toBe(true)
+    expect(movementPlays('spotlight', { ...DEFAULT_MOTION_SETTINGS, preset: 'premium' })).toBe(true)
+    expect(movementPlays('magnetic', { ...DEFAULT_MOTION_SETTINGS, preset: 'calm' })).toBe(false)
+    expect(movementPlays('spotlight', { ...DEFAULT_MOTION_SETTINGS, preset: 'calm' })).toBe(false)
+    expect(movementPlays('magnetic', { ...DEFAULT_MOTION_SETTINGS, preset: 'calm', on: ['magnetic'] })).toBe(true)
+    expect(movementPlays('magnetic', { ...DEFAULT_MOTION_SETTINGS, preset: 'quiet' })).toBe(false)
+
+    function Harness() {
+      const [drawerOpen, setDrawerOpen] = useState(false)
+      const [revenue, setRevenue] = useState(1000)
+      const [choice, setChoice] = useState('a')
+      return (
+        <div>
+          <Button magnetic={8} animated>Upgrade plan</Button>
+          <Button variant="outline" expandLabel="New project" animated>
+            <Icon name="plus" />
+          </Button>
+          <DrawerButton always open={drawerOpen} onOpen={() => setDrawerOpen((v) => !v)} animated />
+          <MorphIcon name="plus" active={drawerOpen} animated />
+          <Metric label="Revenue" value={revenue} interpolate format={(n) => `€${Math.round(n)}`} animated={false} />
+          <Count value={0} showZero />
+          <button type="button" onClick={() => setRevenue(2500)}>Bump revenue</button>
+          <DropdownMenu defaultOpen>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">Actions</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent animated>
+              <DropdownMenuItem>Duplicate</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Select
+            aria-label="Kind"
+            animated
+            value={choice}
+            onValueChange={setChoice}
+            options={[{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }]}
+          />
+        </div>
+      )
+    }
+
+    const { container } = render(<Harness />)
+
+    // Magnetic button tracks desktop pointer within max distance, ignores touch, and resets on leave.
+    const upgrade = screen.getByRole('button', { name: 'Upgrade plan' })
+    upgrade.getBoundingClientRect = () => ({ left: 100, top: 100, width: 100, height: 40, right: 200, bottom: 140, x: 100, y: 100, toJSON: () => ({}) })
+    expect(upgrade.hasAttribute('data-magnetic')).toBe(true)
+    fireEvent.pointerMove(upgrade, { pointerType: 'touch', clientX: 200, clientY: 120 })
+    expect(upgrade.style.translate).toBe('')
+    fireEvent.pointerMove(upgrade, { pointerType: 'mouse', clientX: 200, clientY: 120 })
+    expect(upgrade.hasAttribute('data-magnetic-active')).toBe(true)
+    expect(upgrade.style.translate).toBe('8px 0px')
+    fireEvent.pointerLeave(upgrade)
+    expect(upgrade.hasAttribute('data-magnetic-active')).toBe(false)
+    expect(upgrade.style.translate).toBe('')
+
+    // Expandable button exposes accessible label even when visually collapsed.
+    const expandBtn = screen.getByRole('button', { name: 'New project' })
+    expect(expandBtn.hasAttribute('data-expandable')).toBe(true)
+    expect(expandBtn.querySelector('[data-slot="button-expand-label"]')?.textContent).toBe('New project')
+
+    // MorphIcon inside DrawerButton and standalone toggles active state cleanly.
+    const drawerBtn = screen.getByRole('button', { name: /menu/i })
+    expect(drawerBtn.getAttribute('aria-expanded')).toBe('false')
+    expect(drawerBtn.querySelector('[data-slot="morph-icon"]')?.hasAttribute('data-active')).toBe(false)
+    fireEvent.click(drawerBtn)
+    expect(drawerBtn.getAttribute('aria-expanded')).toBe('true')
+    expect(drawerBtn.querySelector('[data-slot="morph-icon"]')?.hasAttribute('data-active')).toBe(true)
+    expect(container.querySelector('[data-slot="morph-icon"][data-name="plus"]')?.hasAttribute('data-active')).toBe(true)
+
+    // Formatted Metric + Count showZero render exact values immediately when motion is off.
+    expect(screen.getByText('€1000')).toBeTruthy()
+    expect(screen.getByText('0')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Bump revenue' }))
+    expect(screen.getByText('€2500')).toBeTruthy()
+
+    // DropdownMenuContent uses interruptible CSS surface motion (`data-surface-motion="popup"`).
+    const menuContent = document.querySelector('[data-slot="dropdown-menu-content"]')
+    expect(menuContent?.getAttribute('data-surface-motion')).toBe('popup')
+    expect(menuContent?.getAttribute('data-anchor-side')).toBe('bottom')
+
+    // Switching to Calm preset disables magnetic pull.
+    act(() => {
+      applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'calm' })
+    })
+    expect(upgrade.hasAttribute('data-magnetic')).toBe(false)
   })
 })

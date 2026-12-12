@@ -12,7 +12,10 @@
 //   chooses (a calendar, a room, a person) against one column for each date: the month of the anchor date, or
 //   `timelineDays` dates from it. A bar is dragged to another date or row (`onEventMove`).
 // - Narrow frames (< 640px) adapt without horizontal squeezing: Month pairs a compact dot grid with the chosen day's
-//   event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline.
+//   event list; Week pairs an interactive 7-day strip with the chosen day's hourly timeline. The chosen day is said
+//   once (by the strip, or by the title in Day view, which is short there), more than three views are a menu, the tray
+//   of events without a date is folded under its name and count, and the hours or the day's list keep a least height:
+//   where the frame is shorter than that, the whole calendar scrolls instead.
 // - With `onNavigate` the Today button and the two arrows tell the app which way to go and leave the date to it: for
 //   an app whose periods and events come from a server, page by page, and which answers with the date it loaded.
 // - With `unscheduled` a tray under the view, in every view, holds the events that have no date yet. They are dragged
@@ -28,6 +31,7 @@ import { COARSE, NARROW, useMedia } from '../internal/media'
 import { weekStartOf, type WeekDay } from '../internal/week-start'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
+import { Select } from '../primitives/select'
 import { ToggleGroup, ToggleGroupItem } from '../primitives/toggle-group'
 import { useLocale, useWords } from '../words'
 import {
@@ -66,6 +70,8 @@ const DEFAULT_VIEWS: readonly ScheduleView[] = ['month', 'week', 'day', 'agenda'
 const DEFAULT_VIEWS_WITH_ROWS: readonly ScheduleView[] = [...DEFAULT_VIEWS, 'timeline']
 const NO_ROWS: readonly ScheduleRow[] = []
 const COMPACT_SCHEDULE_WIDTH = 640
+// On a narrow frame, more views than this are offered in a menu instead of a row of segments.
+const COMPACT_VIEW_SEGMENTS = 3
 
 export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
   /** Accessible name of the calendar region («Team schedule»). */
@@ -127,7 +133,8 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
    * with `onEventSelect`. With `onEventMove`, on a wide screen without touch, one is dragged onto a date of Month or
    * Timeline view or of the all-day band (`{ start: date, end: date, allDay: true }`, with `row` in Timeline), or onto
    * an hourly slot of Week or Day (`start` at the slot, `end` 60 minutes later and at midnight at the latest,
-   * `allDay: false`). Given, even empty, the tray is drawn; absent, there is none.
+   * `allDay: false`). Given, even empty, the tray is drawn; absent, there is none. On a narrow frame the tray is
+   * folded: its name and the number of its events are a button that opens it.
    */
   unscheduled?: readonly T[] | undefined
   /** Name of the tray of `unscheduled` events. Absent: «No date» (`words.schedule.unscheduled`). */
@@ -161,6 +168,11 @@ export type ScheduleProps<T extends ScheduleEvent = ScheduleEvent> = {
    * `DayStrip` over the hours of one day, on a phone. The app then shows one view and drives `date`. Default `true`.
    */
   header?: boolean | undefined
+  /**
+   * The level of the title of the period in its toolbar («March 2026»), in the page's outline. Default 2: the schedule
+   * sits under the page's title; 3 or lower where it is a section of a page, 1 where it is the page itself.
+   */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
   /** First day of the week, `0` Sunday … `6` Saturday. Absent: the locale's (Monday in Italy, Sunday in the United States), Monday when no locale is given or the browser cannot say. */
   weekStart?: WeekDay | undefined
   /** BCP 47 locale for month, weekday and time labels. Absent: the app's (`WordsProvider locale`), else the browser's. */
@@ -230,6 +242,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   renderEvent,
   actions,
   header = true,
+  headingLevel = 2,
   weekStart: ownWeekStart,
   locale: ownLocale,
   startHour = 0,
@@ -242,6 +255,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
   className,
 }: ScheduleProps<T>) {
   const locale = useLocale(ownLocale)
+  const Title = `h${headingLevel}` as const
   const weekStart = ownWeekStart ?? weekStartOf(locale)
   const words = useWords().schedule
   const narrowWindow = useMedia(NARROW)
@@ -295,9 +309,11 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
 
   const fmt = React.useMemo(() => makeScheduleFormatters(locale), [locale])
   const title = React.useMemo(
-    () => fmt.formatPeriodTitle(anchor, view, weekStart, agendaDays, timelineDays),
-    [anchor, view, weekStart, agendaDays, timelineDays, fmt],
+    () => fmt.formatPeriodTitle(anchor, view, weekStart, agendaDays, timelineDays, compact),
+    [anchor, view, weekStart, agendaDays, timelineDays, fmt, compact],
   )
+  // On a narrow frame more views than fit beside the actions are a menu, so the header keeps one row for them.
+  const viewMenu = compact && activeViews.length > COMPACT_VIEW_SEGMENTS
 
   const eventById = React.useMemo(() => new Map(events.map((e) => [e.id, e])), [events])
   // The events without a date, looked up first by every drop: they have no start to shift.
@@ -421,7 +437,12 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
       data-slot="schedule"
       data-view={view}
       data-compact={compact || undefined}
-      className={cn('@container/schedule flex h-full min-h-0 w-full flex-col overflow-hidden bg-paper text-ink', className)}
+      className={cn(
+        '@container/schedule flex h-full min-h-0 w-full flex-col bg-paper text-ink',
+        // Narrow, a view keeps a least height for its hours or its list: a frame shorter than that scrolls whole.
+        compact ? 'overflow-x-hidden overflow-y-auto overscroll-contain' : 'overflow-hidden',
+        className,
+      )}
     >
       {header ? <header
         data-slot="schedule-header"
@@ -453,13 +474,22 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
               </Button>
             </div>
           </div>
-          <h2 data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere font-heading text-ink', compact ? 'text-base' : 'text-lg')}>
+          <Title data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere font-heading text-ink', compact ? 'text-base' : 'text-lg')}>
             {title}
-          </h2>
+          </Title>
         </div>
 
         <div className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-2', compact && 'w-full justify-between')}>
-          {activeViews.length > 1 ? (
+          {activeViews.length > 1 && viewMenu ? (
+            <Select
+              size="sm"
+              aria-label={words.views}
+              options={activeViews.map((v) => ({ value: v, label: viewLabels[v] }))}
+              value={view}
+              onValueChange={(next) => setView(next as ScheduleView)}
+              animated={animated}
+            />
+          ) : activeViews.length > 1 ? (
             <ToggleGroup
               aria-label={words.views}
               value={view}
@@ -473,7 +503,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
                   key={v}
                   value={v}
                   className={cn(
-                    'h-auto min-h-(--segment-size) max-w-full wrap-anywhere text-center',
+                    'h-auto min-h-(--segment-size) max-w-full text-center',
                     compact && 'px-(--pad-xs) pointer-coarse:min-h-[max(var(--segment-size),var(--touch-target))]',
                   )}
                 >

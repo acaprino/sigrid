@@ -10,6 +10,7 @@
 import * as React from "react"
 
 import { cn } from "../lib/utils"
+import { FOCUS_TARGET } from "../internal/focus-target"
 import { GROUP_LABEL } from "../lib/rows"
 import { FOCUS_RING } from "../lib/focus"
 import { useInteraction } from "../internal/interaction"
@@ -35,6 +36,11 @@ export type NavPagesProps = {
   children?: React.ReactNode
   /** What the page shown offers, at the end of the head (a button or two, never the way back). */
   actions?: React.ReactNode
+  /**
+   * The level of the title's heading: 1 (the default) where the stack is the screen, 2 or deeper where it is drawn
+   * inside a page that already has its own first heading, so the page keeps one `h1`.
+   */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
   className?: string | undefined
 }
 
@@ -54,7 +60,8 @@ type EdgeSwipe = {
 }
 
 /** A stack of pages: go a level deeper, then step back with 1:1 edge-swipe tracking and spring settle. */
-function NavPages({ pages, onBack, children, actions, className }: NavPagesProps) {
+function NavPages({ pages, onBack, children, actions, headingLevel = 1, className }: NavPagesProps) {
+  const Title = `h${headingLevel}` as const
   const words = useWords()
   const interaction = useInteraction()
   const allowed = useMotionAllowed()
@@ -241,9 +248,9 @@ function NavPages({ pages, onBack, children, actions, className }: NavPagesProps
               </ol>
             </nav>
           ) : null}
-          <h1 ref={title} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className="text-2xl font-heading text-balance text-ink outline-none">
+          <Title ref={title} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className={cn("text-2xl font-heading text-balance text-ink", FOCUS_TARGET)}>
             {top.title}
-          </h1>
+          </Title>
         </header>
         {/* A new element for each page, so it comes in (theme.css, `data-reveal="fade"`) and its scroll starts at the top. */}
         <div key={top.id} data-slot="nav-pages-page" data-reveal={from ? "fade" : undefined} data-from={from} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-1 pb-4 scroll-py-1">

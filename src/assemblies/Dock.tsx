@@ -10,8 +10,12 @@
 //   The app passes what a tab shows in the panel's `params` (`DockTabParams`), or makes its own tab around `DockTab`.
 // - The bar of a group has its buttons (`groupActions`): float the group, put a floating group back in the layout,
 //   fill the dock with the group and put it back, open it in a window of its own, close it. The menu of a tab (right
-//   press, Menu key) closes it, the others or all, fills, floats, opens it in a window: in the app's words
-//   (`useWords().dock`); `getTabContextMenuItems` replaces it, `dockTabMenu` gives it to an app that adds its own.
+//   press, Menu key) closes it, the others or all, moves it to another group or a new one, splits its group to the
+//   right or below, fills, floats, opens it in a window: in the app's words (`useWords().dock`), and worked from the
+//   keys as a menu is (the arrows, Enter, Escape); `getTabContextMenuItems` replaces it, `dockTabMenu` gives it to an
+//   app that adds its own. So every move of a drag has a way without one.
+// - A narrow dock (`tabsBelow`, a phone) shows its groups as the tabs of one group, each panel the whole width; the
+//   person's layout comes back when it is wide again. Its tab menu offers no move or split while it is narrow.
 // - The layout is the app's to keep: `layout` is put back when the dock is made (checked first: `isDockLayout`; a
 //   layout that cannot be put back gives way to `defaultLayout`), and `onLayoutChange` is told the layout once it
 //   settles (`layoutDelay`), and when the dock goes away with a change not yet told.
@@ -31,6 +35,7 @@ import {
   type DockviewTabGroupColorEntry,
   type DockviewTheme,
   type GetTabContextMenuItemsParams,
+  type IContextMenuItemComponentProps,
   type IDockviewHeaderActionsProps,
   type IDockviewPanel,
   type IDockviewPanelHeaderProps,
@@ -44,12 +49,13 @@ import { COLORS, COLOR_NAMES } from '../colors'
 import { Empty } from '../components/empty'
 import { Icon, type IconName } from '../icons'
 import { useChartScheme } from '../internal/chart-scheme'
+import { ChevronRight } from '../internal/chrome-glyphs'
 import { ensureStyle } from '../internal/look'
 import { useMotionAllowed } from '../internal/motion'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
-import { Count } from '../primitives/count'
+import { Count, type CountProps } from '../primitives/count'
 import { Dot } from '../primitives/dot'
 import { Tooltip } from '../primitives/tooltip'
 import { useWords, type Words } from '../words'
@@ -79,6 +85,9 @@ export const DOCK_GROUP_ACTIONS: readonly DockGroupAction[] = ['float', 'maximiz
 /** How long the layout must stay still before `onLayoutChange` is told, in ms. */
 export const DOCK_LAYOUT_DELAY_MS = 400
 
+/** The width of the dock, in px, under which its groups are shown as the tabs of one group (`tabsBelow`). */
+export const DOCK_TABS_BELOW = 480
+
 export type DockProps = Omit<IDockviewReactProps, 'onReady' | 'theme' | 'className' | 'popoutUrl'> & {
   /** The name of the dock's region (`aria-label`); the words' «Panels» when absent. */
   label?: string | undefined
@@ -101,6 +110,13 @@ export type DockProps = Omit<IDockviewReactProps, 'onReady' | 'theme' | 'classNa
   empty?: React.ReactNode
   /** The space between the groups, in px (0: they meet at a hairline). */
   gap?: number | undefined
+  /**
+   * Under this width of the dock, in px, the groups of the grid are shown as the tabs of one group, so each panel has
+   * the whole width (a phone, a narrow window); the person's layout comes back when the dock is wide again, with what
+   * they closed or opened meanwhile, and it is that layout `onLayoutChange` is told. `DOCK_TABS_BELOW` when absent;
+   * `false`: never.
+   */
+  tabsBelow?: number | false | undefined
   /** Motion for this dock only (the tabs sliding as one is dragged), over `MotionProvider`. */
   animated?: boolean | undefined
 }
@@ -174,6 +190,75 @@ export function restoreDockLayout(api: DockviewApi, value: unknown, options: Doc
   return false
 }
 
+type GridNode = SerializedDockview['grid']['root']
+type GroupState = Exclude<GridNode['data'], unknown[]>
+type Leaf = GridNode & { type: 'leaf'; data: GroupState }
+
+function leavesOf(node: GridNode): Leaf[] {
+  return Array.isArray(node.data) ? node.data.flatMap(leavesOf) : [node as Leaf]
+}
+
+/**
+ * The groups of the grid as the tabs of one group, the active group's, in reading order: what a narrow dock shows.
+ * `null` when the grid has one group already.
+ */
+function asTabs(layout: SerializedDockview): SerializedDockview | null {
+  const { root, ...grid } = layout.grid
+  const leaves = leavesOf(root)
+  if (leaves.length < 2) return null
+  const active = leaves.find((leaf) => leaf.data.id === layout.activeGroup) ?? leaves[0]!
+  const views = leaves.flatMap((leaf) => leaf.data.views)
+  const tabGroups = leaves.flatMap((leaf) => leaf.data.tabGroups ?? [])
+  const activeView = active.data.activeView ?? views[0]
+  const one: Leaf = {
+    type: 'leaf',
+    data: { ...active.data, views, ...(activeView !== undefined && { activeView }), ...(tabGroups.length > 0 && { tabGroups }) },
+    size: (grid.orientation as string) === 'HORIZONTAL' ? grid.width : grid.height,
+  }
+  return { ...layout, grid: { width: grid.width, height: grid.height, orientation: grid.orientation, root: { type: 'branch', data: [one], size: root.size } }, activeGroup: active.data.id }
+}
+
+/**
+ * The person's layout from before the dock was narrow, with what changed since (`now`): the panels closed are taken
+ * out of their groups (a group left empty goes), the ones opened join the group being worked in, the tab shown is
+ * shown again, and the floating groups and the panels' state are today's.
+ */
+function backFromTabs(wide: SerializedDockview, now: SerializedDockview): SerializedDockview {
+  const nowLeaves = leavesOf(now.grid.root)
+  const shown = nowLeaves.flatMap((leaf) => leaf.data.views)
+  const placed = new Set<string>()
+  const prune = (node: GridNode): GridNode | null => {
+    if (Array.isArray(node.data)) {
+      const data = node.data.map(prune).filter((child): child is GridNode => child !== null)
+      return data.length > 0 ? { ...node, data } : null
+    }
+    const views = node.data.views.filter((id) => shown.includes(id))
+    if (views.length === 0) return null
+    views.forEach((id) => placed.add(id))
+    const tabGroups = node.data.tabGroups?.map((tabs) => ({ ...tabs, panelIds: tabs.panelIds.filter((id) => views.includes(id)) })).filter((tabs) => tabs.panelIds.length > 0)
+    const activeView = node.data.activeView !== undefined && views.includes(node.data.activeView) ? node.data.activeView : views[0]
+    const { tabGroups: _was, ...data } = node.data
+    return { ...node, data: { ...data, views, ...(activeView !== undefined && { activeView }), ...(tabGroups && tabGroups.length > 0 && { tabGroups }) } }
+  }
+  const root = prune(wide.grid.root)
+  if (!root || !Array.isArray(root.data)) return now
+  const leaves = leavesOf(root)
+  const working = nowLeaves.find((leaf) => leaf.data.id === now.activeGroup) ?? nowLeaves[0]
+  const home = leaves.find((leaf) => leaf.data.id === working?.data.id) ?? leaves[0]!
+  home.data.views.push(...shown.filter((id) => !placed.has(id)))
+  const showing = working?.data.activeView
+  const holder = showing === undefined ? undefined : leaves.find((leaf) => leaf.data.views.includes(showing))
+  if (holder) holder.data.activeView = showing
+  // The group being worked in stays so; a floating one too.
+  const activeGroup = working && working.data.id === now.activeGroup ? (holder ?? home).data.id : now.activeGroup
+  return { ...now, grid: { width: wide.grid.width, height: wide.grid.height, orientation: wide.grid.orientation, root }, ...(activeGroup !== undefined && { activeGroup }) }
+}
+
+/** A layout as text, in one form whether it was read wide or put back from narrow: what tells two layouts apart. */
+function layoutText(layout: SerializedDockview): string {
+  return JSON.stringify(backFromTabs(layout, layout))
+}
+
 /** Whether a panel is on screen (its tab shown, its group not hidden behind a filled one): live. */
 export function useDockPanelVisible(api: DockviewPanelApi): boolean {
   return React.useSyncExternalStore(
@@ -207,16 +292,88 @@ function dockGroup(group: DockviewGroupPanel): void {
   group.api.moveTo({ position: 'right' })
 }
 
+/** The groups a tab can be moved into from its menu: the other groups of the grid and the floating ones. */
+function moveTargets(api: DockviewApi, group: DockviewGroupPanel): DockviewGroupPanel[] {
+  return api.groups.filter((other) => other !== group && (other.api.location.type === 'grid' || other.api.location.type === 'floating'))
+}
+
+/** A group named by what it holds: the titles of its tabs. */
+function groupName(group: DockviewGroupPanel): string {
+  return group.panels.map((panel) => panel.title ?? panel.id).join(', ')
+}
+
 /**
- * The menu of a tab, in the app's words: close it, close the others, close all (the tabs that can be closed); fill the
- * dock with its group or put it back; float it or put its group back in the layout; open it in a window of its own
- * (with `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`).
+ * The «Move to» entry of a tab's menu: it opens, under itself, the list of the other groups and a new group, so a tab
+ * goes anywhere without a drag. Its words come in `componentProps` (`{ words }`), as the menu's.
+ */
+function DockMoveItem({ panel, group, api, close, componentProps }: IContextMenuItemComponentProps) {
+  const { words } = componentProps as { words: Words['dock'] }
+  const [open, setOpen] = React.useState(false)
+  const list = React.useId()
+  const first = React.useRef<HTMLDivElement>(null)
+  const self = React.useRef<HTMLDivElement>(null)
+  // The list opened or closed: the menu, taller or shorter, is kept inside the dock, and the list's first entry takes
+  // the focus, so the keys go on from there.
+  React.useLayoutEffect(() => {
+    const menu = self.current?.closest<HTMLElement>('.dv-context-menu')
+    if (menu) keepMenuInView(menu)
+    if (open) focusMenuItem(first.current)
+  }, [open])
+  const move = (to: DockviewGroupPanel | null) => {
+    close()
+    panel.api.moveTo({ group: to ?? api.addGroup({ direction: 'right' }) })
+  }
+  const targets = moveTargets(api, group)
+  return (
+    <div ref={self} role="none" data-slot="dock-move">
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events -- the menu's keys are the menu's own (`keyboardMenu`). */}
+      <div
+        role="menuitem"
+        tabIndex={-1}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? list : undefined}
+        className="dv-context-menu-item gap-2"
+        onClick={() => setOpen((was) => !was)}
+      >
+        <span className="min-w-0 flex-1 truncate">{words.moveTo}</span>
+        <ChevronRight aria-hidden className={cn('size-3.5 shrink-0 text-ink-mute', open ? 'rotate-90' : 'rtl:rotate-180')} />
+      </div>
+      {open ? (
+        <div id={list} role="menu" aria-label={words.moveTo} data-slot="dock-move-targets">
+          {[...targets, null].map((to, index) => (
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- the menu's keys are the menu's own (`keyboardMenu`).
+            <div
+              key={to?.id ?? 'new'}
+              ref={index === 0 ? first : undefined}
+              role="menuitem"
+              tabIndex={-1}
+              className="dv-context-menu-item"
+              onClick={() => move(to)}
+            >
+              <span className="min-w-0 truncate">{to ? groupName(to) : words.newGroup}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * The menu of a tab, in the app's words: close it, close the others, close all (the tabs that can be closed); move it
+ * to another group or a new one, or split its group to the right or below (so nothing needs a drag); fill the dock with
+ * its group or put it back; float it or put its group back in the layout; open it in a window of its own (with
+ * `popout`). For an app that adds its own entries to it (`getTabContextMenuItems`). While the dock shows its groups as
+ * the tabs of one (`tabsBelow`) it offers no move and no split, which the one group could not show; `narrow` says so
+ * where the dock cannot (by default, read from the dock around the group).
  */
 export function dockTabMenu(
   { panel, group, api }: GetTabContextMenuItemsParams,
   words: Words['dock'],
-  options: { floating?: boolean | undefined; popout?: boolean | undefined } = {},
+  options: { floating?: boolean | undefined; popout?: boolean | undefined; narrow?: boolean | undefined } = {},
 ): ReactContextMenuItemConfig[] {
+  const narrow = options.narrow ?? group.element.closest('[data-slot="dock"]')?.hasAttribute('data-narrow') ?? false
   const others = group.panels.filter((other) => other !== panel && closable(other))
   const all = group.panels.filter(closable)
   const where = group.api.location.type
@@ -226,6 +383,18 @@ export function dockTabMenu(
     { label: words.closeAll, action: () => all.forEach((other) => other.api.close()), disabled: all.length === 0 },
     { element: separator() },
   ]
+  if (!narrow && (where === 'grid' || where === 'floating')) {
+    items.push({ label: words.moveTo, component: DockMoveItem, componentProps: { words } })
+    if (where === 'grid') {
+      // A tab alone in its group has nothing to split from.
+      const alone = group.panels.length < 2
+      items.push(
+        { label: words.splitRight, action: () => panel.api.moveTo({ group, position: 'right' }), disabled: alone },
+        { label: words.splitBelow, action: () => panel.api.moveTo({ group, position: 'bottom' }), disabled: alone },
+      )
+    }
+    items.push({ element: separator() })
+  }
   if (where === 'grid') {
     items.push(
       group.api.isMaximized()
@@ -238,6 +407,96 @@ export function dockTabMenu(
   }
   if (options.popout && where !== 'popout') items.push({ label: words.popout, action: () => void api.addPopoutGroup(panel) })
   return items
+}
+
+/** The room a tab's menu keeps from the edges of the dock, in px. */
+const MENU_MARGIN = 8
+
+/**
+ * Keeps an open tab's menu inside the dock: never taller than it (the entries scroll), and moved in from an edge it
+ * would pass. Again whenever the menu grows or shrinks (the list under «Move to»).
+ */
+function keepMenuInView(menu: HTMLElement): void {
+  const wrapper = menu.parentElement
+  const root = wrapper?.parentElement?.parentElement
+  if (!wrapper || !root) return
+  const room = root.getBoundingClientRect()
+  menu.style.setProperty('--dock-menu-room', `${Math.max(0, room.height - 2 * MENU_MARGIN)}px`)
+  wrapper.style.transform = ''
+  const box = wrapper.getBoundingClientRect()
+  const shift = (start: number, end: number, from: number, to: number) => {
+    const move = end > to - MENU_MARGIN ? to - MENU_MARGIN - end : 0
+    return start + move < from + MENU_MARGIN ? from + MENU_MARGIN - start : move
+  }
+  const x = shift(box.left, box.right, room.left, room.right)
+  const y = shift(box.top, box.bottom, room.top, room.bottom)
+  if (x !== 0 || y !== 0) wrapper.style.transform = `translate(${x}px, ${y}px)`
+}
+
+/** Puts the focus on an entry of a tab's menu, the menu scrolled to show it. */
+function focusMenuItem(item: HTMLElement | null): void {
+  if (!item) return
+  item.tabIndex = -1
+  item.focus({ preventScroll: true })
+  const menu = item.closest<HTMLElement>('.dv-context-menu')
+  if (!menu) return
+  const seen = menu.getBoundingClientRect()
+  const at = item.getBoundingClientRect()
+  if (at.top < seen.top) menu.scrollTop -= seen.top - at.top
+  else if (at.bottom > seen.bottom) menu.scrollTop += at.bottom - seen.bottom
+}
+
+/**
+ * Makes a tab's menu, as Dockview opens it, work from the keys as a menu does: its first entry takes the focus; the
+ * arrows, Home and End go through the entries in sight; Enter and Space choose; the arrow toward the end opens a list
+ * under an entry («Move to»), the one toward the start and Escape close it; Tab and Escape close the menu. When the
+ * menu goes away the focus goes back to what had it, or to the tab of the panel where it was moved, if nothing else
+ * took it.
+ */
+function keyboardMenu(menu: HTMLElement, opener: HTMLElement | null, panel: IDockviewPanel): void {
+  const doc = menu.ownerDocument
+  const items = () => Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]')).filter((item) => item.getClientRects().length > 0)
+  const focus = (item: HTMLElement | undefined) => focusMenuItem(item ?? null)
+  const dismiss = () => doc.defaultView?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  menu.addEventListener('keydown', (event) => {
+    const list = items()
+    const current = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>('[role="menuitem"]') : null
+    const at = current ? list.indexOf(current) : -1
+    const inner = current?.parentElement?.closest<HTMLElement>('[role="menu"]')
+    const sub = inner && inner !== menu ? inner : null
+    const owner = sub ? list.find((item) => item.getAttribute('aria-controls') === sub.id) ?? null : null
+    const rtl = getComputedStyle(menu).direction === 'rtl'
+    const toEnd = rtl ? 'ArrowLeft' : 'ArrowRight'
+    const toStart = rtl ? 'ArrowRight' : 'ArrowLeft'
+    if (event.key === 'ArrowDown') focus(list[(at + 1) % list.length])
+    else if (event.key === 'ArrowUp') focus(list[(at - 1 + list.length) % list.length])
+    else if (event.key === 'Home') focus(list[0])
+    else if (event.key === 'End') focus(list[list.length - 1])
+    else if (event.key === 'Enter' || event.key === ' ') {
+      if (current && current.getAttribute('aria-disabled') !== 'true') current.click()
+    } else if (event.key === toEnd && current?.getAttribute('aria-haspopup') === 'menu') {
+      if (current.getAttribute('aria-expanded') !== 'true') current.click()
+    } else if ((event.key === toStart || event.key === 'Escape') && owner) {
+      owner.click()
+      focus(owner)
+    } else if (event.key === 'Tab') dismiss()
+    else return
+    event.preventDefault()
+    event.stopPropagation()
+  })
+  const host = menu.parentElement?.parentElement
+  if (host) {
+    const watch = new MutationObserver(() => {
+      if (menu.isConnected) return
+      watch.disconnect()
+      if (doc.activeElement !== null && doc.activeElement !== doc.body) return
+      const back = opener?.isConnected ? opener : panel.view.tab.element.closest<HTMLElement>('.dv-tab')
+      if (back?.isConnected) back.focus({ preventScroll: true })
+    })
+    watch.observe(host, { childList: true })
+  }
+  keepMenuInView(menu)
+  focus(items()[0])
 }
 
 function separator(): HTMLElement {
@@ -320,8 +579,11 @@ export function DockGroupActions({ api, containerApi, group }: IDockviewHeaderAc
 export type DockTabProps = IDockviewPanelHeaderProps & {
   /** A count after the title (things in the panel); nothing, or zero, shows nothing. */
   count?: number | string | null | undefined
-  /** What the count counts, for screen readers. */
-  countLabel?: string | undefined
+  /**
+   * What the count counts, read after the number by screen readers: a word that holds for every number, or a function
+   * of the value that gives the right form for it (`(n) => (n === 1 ? 'line' : 'lines')`), as `Count`'s `label`.
+   */
+  countLabel?: CountProps['label']
   /** In place of the panel's `params` (`DockTabParams`). */
   icon?: IconName | undefined
   color?: string | undefined
@@ -428,6 +690,7 @@ export function Dock({
   groupActions = DOCK_GROUP_ACTIONS,
   empty,
   gap = 0,
+  tabsBelow = DOCK_TABS_BELOW,
   animated,
   components,
   tabComponents,
@@ -449,8 +712,8 @@ export function Dock({
 
   // What the callbacks read when they run: the latest props, never the ones of the first render.
   const floating = rest.disableFloatingGroups !== true
-  const latest = React.useRef({ onReady, layout, defaultLayout, onLayoutChange, layoutDelay, components, tabComponents, floating, popout, words })
-  latest.current = { onReady, layout, defaultLayout, onLayoutChange, layoutDelay, components, tabComponents, floating, popout, words }
+  const latest = React.useRef({ onReady, layout, defaultLayout, onLayoutChange, layoutDelay, components, tabComponents, floating, popout, words, getTabContextMenuItems })
+  latest.current = { onReady, layout, defaultLayout, onLayoutChange, layoutDelay, components, tabComponents, floating, popout, words, getTabContextMenuItems }
 
   // The api, once the dock is made. Dockview keeps its instance when React only pretends to take the dock away
   // (StrictMode, a hidden Activity) and calls `onReady` once: what listens to it lives in an effect on the api, which
@@ -458,6 +721,9 @@ export function Dock({
   const [api, setApi] = React.useState<DockviewApi | null>(null)
   // What was last told (or put in place): the app is told a layout only where it differs.
   const told = React.useRef<string | null>(null)
+  // The person's layout while the dock is narrow and shows its groups as the tabs of one (`tabsBelow`).
+  const wide = React.useRef<SerializedDockview | null>(null)
+  const kept = React.useCallback((made: DockviewApi) => (wide.current ? backFromTabs(wide.current, made.toJSON()) : made.toJSON()), [])
 
   const ready = React.useCallback((event: { api: DockviewApi }) => {
     const { api: made } = event
@@ -466,7 +732,7 @@ export function Dock({
       now.layout !== undefined &&
       restoreDockLayout(made, now.layout, { components: now.components, tabComponents: now.tabComponents, floating: now.floating, popout: now.popout !== undefined })
     if (!restored) now.defaultLayout?.(made)
-    told.current = JSON.stringify(made.toJSON())
+    told.current = layoutText(made.toJSON())
     setApi(made)
     now.onReady?.(made)
   }, [])
@@ -477,8 +743,8 @@ export function Dock({
     let timer: ReturnType<typeof setTimeout> | undefined
     const tell = () => {
       timer = undefined
-      const layout = api.toJSON()
-      const text = JSON.stringify(layout)
+      const layout = kept(api)
+      const text = layoutText(layout)
       if (text === told.current) return
       told.current = text
       latest.current.onLayoutChange?.(layout)
@@ -499,7 +765,46 @@ export function Dock({
         // The dock is already taken apart: the last change is lost, as a change made while closing.
       }
     }
-  }, [api])
+  }, [api, kept])
+
+  // Narrow or not: the dock's own width, not the window's.
+  const [narrow, setNarrow] = React.useState(false)
+  React.useEffect(() => {
+    const el = box.current
+    if (!el || tabsBelow === false || typeof ResizeObserver === 'undefined') {
+      setNarrow(false)
+      return
+    }
+    const read = () => {
+      const width = el.getBoundingClientRect().width
+      setNarrow(width > 0 && width < tabsBelow)
+    }
+    read()
+    const observer = new ResizeObserver(read)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [tabsBelow])
+
+  // A narrow dock shows its groups as the tabs of one group; a wide one the person's layout again. The panels are the
+  // same ones, moved (`reuseExistingPanels`): nothing in them starts again. Not with windows of their own open, which
+  // putting a layout back would open again.
+  React.useEffect(() => {
+    if (!api) return
+    if (narrow && !wide.current) {
+      const layout = api.toJSON()
+      const tabs = (layout.popoutGroups?.length ?? 0) === 0 ? asTabs(layout) : null
+      if (!tabs) return
+      wide.current = layout
+      api.fromJSON(tabs, { reuseExistingPanels: true })
+    } else if (!narrow && wide.current) {
+      const now = api.toJSON()
+      const back = backFromTabs(wide.current, now)
+      wide.current = null
+      if ((now.popoutGroups?.length ?? 0) === 0) api.fromJSON(back, { reuseExistingPanels: true })
+    }
+    // The menu of a tab reads it (`dockTabMenu`): no move or split while the groups are the tabs of one.
+    box.current?.toggleAttribute('data-narrow', wide.current !== null)
+  }, [api, narrow])
 
   const theme = React.useMemo<DockviewTheme>(
     () => ({
@@ -533,10 +838,24 @@ export function Dock({
     [words, appMessages],
   )
 
-  const tabMenu = React.useCallback(
-    (params: GetTabContextMenuItemsParams) => dockTabMenu(params, latest.current.words, { floating: latest.current.floating, popout: latest.current.popout !== undefined }),
-    [],
-  )
+  // The menu of a tab: the app's (`getTabContextMenuItems`) or the toolkit's, made to work from the keys once Dockview
+  // has opened it (in the same task, before anything else runs).
+  const tabMenu = React.useCallback((params: GetTabContextMenuItemsParams) => {
+    const now = latest.current
+    const items = now.getTabContextMenuItems ? now.getTabContextMenuItems(params) : dockTabMenu(params, now.words, { floating: now.floating, popout: now.popout !== undefined })
+    const doc = params.group.element.ownerDocument
+    const opener = doc.activeElement instanceof HTMLElement ? doc.activeElement : null
+    if (items.length > 0) {
+      queueMicrotask(() => {
+        const menus = doc.querySelectorAll<HTMLElement>('.dv-context-menu')
+        const menu = menus[menus.length - 1]
+        if (!menu || menu.dataset.keys !== undefined) return
+        menu.dataset.keys = ''
+        keyboardMenu(menu, opener, params.panel)
+      })
+    }
+    return items
+  }, [])
 
   const settings = React.useMemo<DockSettings>(
     () => ({ groupActions: groupActions === false ? [] : groupActions, floating, popout: popout !== undefined, empty }),
@@ -553,7 +872,7 @@ export function Dock({
           defaultTabComponent={DockTab}
           rightHeaderActionsComponent={DockGroupActions}
           watermarkComponent={DockEmpty}
-          getTabContextMenuItems={getTabContextMenuItems ?? tabMenu}
+          getTabContextMenuItems={tabMenu}
           {...rest}
           components={components}
           tabComponents={tabComponents}

@@ -8,17 +8,21 @@ with `useKeptMotion`. The operating system's reduced-motion preference takes pri
 
 | Component | Trigger and behavior | Registry movement |
 |---|---|---|
-| `Popover`, `Dialog`, `Sheet` | A surface can change direction when it is reopened or closed mid-transition. The surface retains its dismissal and focus behavior. | `popup`, `dialog`, `drawer` |
+| `Button` | Press compresses to 96% (max 2 px per edge) and returns on the lively spring in `Rich` (flat in `Calm`). Optional `magnetic` gently pulls toward a desktop pointer (up to 10 px); optional `expandLabel` reveals the label on hover or keyboard focus (always shown on touch). | `press`, `magnetic`, `button-expand` |
+| `MorphIcon`, `DrawerButton` | Three horizontal menu lines morph into an X (outer lines rotate ±45°) or a plus turns 45° into an X when toggled. | `icon-morph` |
+| `Card` | Optional `expandable` opens its detail region in place from the card's position with follow-through; optional `spotlight` moves a subtle neutral `ink`-token light under a desktop pointer in `Rich`. | `card-expand`, `spotlight` |
+| `Popover`, `DropdownMenu`, `Select`, `Dialog`, `Sheet` | A surface reverses cleanly from its current mid-flight position when reopened or closed mid-transition. The surface retains its dismissal and focus behavior. | `popup`, `dialog`, `drawer` |
 | `ContentSplit` | A change from list to detail moves toward the start in one-pane mode. Returning reverses the direction and keeps the list's scroll position. Direction follows the writing mode. | `nav-page` |
 | `Wizard` | An explicit step change brings in the new step and adapts the height of its body. The new title takes focus. | `nav-page`, `reveal` |
 | `ItemList` | Undo can restore the same keyed row while it is still leaving. The restored row starts from its current visible geometry. | `row-exit`, `row-close`, `row-restore` |
 | `ReorderList` | The dragged row follows the pointer. The other rows settle where the drop will put them. Keyboard reordering and cancellation use the same order. | `reorder` |
+| `DataTable` | With `animated` (and without `virtual`), changing the sort glides visible rows from their prior positions to their new rows using interruptible FLIP geometry. | `table-sort` |
 | `Lightbox` | A visible source thumbnail can expand into the same image. The source must still be visible and match the current image for the reverse transition. | `media-expand` |
 | `AgentSteering` | A queued note is matched to the receiving step by its ID after the step receives it. When the source is out of sight, the destination gets a local cue. | `note-transfer` |
 | `ResponseStream` | Newly arriving words fade in across a bounded 48-word tail window without blur or loops, mid-stream steer/queued chips rise in after first paint, the 3×3 agent pixel mark steps diagonally strictly as live chunks arrive, and Dismiss fades the stopped answer out before unmounting. | `note`, `chip`, `live`, `row-exit` |
 | `AttachmentsSection` | The first visible additions from a batch selected together can arrive in sequence. | `row-enter`, stagger |
 | `AttachmentViewer` | Ready content replaces a displayed waiting state inside the same viewer. | `result-arrival` |
-| `Count` | A discrete numeric change moves in the direction of the change. The latest value is available immediately. | `live` |
+| `Count`, `Metric` | A discrete numeric change rolls in the direction of the change (`rolling`), or smoothly counts through intermediate values (`interpolate` with optional `format`) while keeping tabular digits (`tabular-nums`). | `live`, `count-up` |
 | `Waveform`, `Dictation` | A live wave draws the newest levels at its end, and the halo behind the microphone takes the size of the newest level. Both rest with motion off; the words and the time say what is going on. | `live` |
 | `OnThisPage` | Optional reading progress reflects the position of the article's scroll container as the user scrolls. | Direct value |
 | `GraphCanvas` | A layout change moves the nodes to their new places. When a path changes, newly active edges light in sequence. | `graph` |

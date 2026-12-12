@@ -163,7 +163,7 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
                 <NavItem
                   current={place === 'home'}
                   icon={PLACES.home.icon}
-                  end={<Count value={left.length} label="steps left" reserve cue="steps-left" />}
+                  end={<Count value={left.length} label={(n) => (n === 1 ? 'step left' : 'steps left')} reserve cue="steps-left" />}
                   onClick={() => go('home')}
                 >
                   {PLACES.home.label}
@@ -178,7 +178,7 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
         footer={
           !narrow ? (
             <>
-              <Text>{left.length} steps left</Text>
+              <Text>{left.length === 1 ? '1 step left' : `${left.length} steps left`}</Text>
               <ToolbarSpacer />
               <KeyHints ids={['step.done', UNDO_COMMAND, PALETTE_COMMAND]} />
             </>

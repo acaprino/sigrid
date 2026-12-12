@@ -40,9 +40,13 @@
   stroke-linecap: var(--sigrid-line-cap, butt);
 }
 
-/* With a path or an app-dimmed thing, a line to a dimmed thing is dimmed as the thing is. */
-.react-flow__edge.sigrid-graph-dim {
+/* With a path or an app-dimmed thing, a line to a quiet thing is quiet as the thing is: its stroke and its arrowhead
+   fainter, its words in the muted ink, which stays readable (text is never faded). */
+.react-flow__edge.sigrid-graph-dim .react-flow__edge-path {
   opacity: 0.4;
+}
+.react-flow__edge.sigrid-graph-dim .react-flow__edge-text {
+  fill: var(--color-ink-mute);
 }
 
 /* The words of a line: 12px in the soft ink, on the canvas's own ground so the line stops around them. */

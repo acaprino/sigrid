@@ -130,8 +130,8 @@ describe('Schedule', () => {
 
     rerender(<WordsProvider locale="it-IT"><Schedule {...props} locale={undefined} view="month" /></WordsProvider>)
     expect(screen.getByRole('heading', { name: /dicembre 2026/i })).toBeTruthy()
-    rerender(<WordsProvider locale="it-IT"><Schedule {...props} view="month" /></WordsProvider>)
-    expect(screen.getByRole('heading', { name: 'December 2026' })).toBeTruthy()
+    rerender(<WordsProvider locale="it-IT"><Schedule {...props} view="month" headingLevel={3} /></WordsProvider>)
+    expect(screen.getByRole('heading', { name: 'December 2026', level: 3 })).toBeTruthy()
 
     // Timed blocks match their line budget to slot duration (<=35m: 1 line, 36..74m: 2 lines, >=75m: 3 lines) so text never clips.
     const timed: readonly ScheduleEvent[] = [

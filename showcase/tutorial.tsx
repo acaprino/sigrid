@@ -13,7 +13,9 @@ import {
   MOTION_PRESETS,
   MOTION_TIMING,
   SHAPE_RADII,
+  THEME_PRESET_IDS,
   THEME_SHAPES,
+  useMedia,
   TOUCH_TARGET,
   apca,
   applyFont,
@@ -34,7 +36,6 @@ import {
   type DensityId,
   type FontId,
   type IconPack,
-  type InteractionSoundSamples,
   type MotionEase,
   type MotionPresetName,
   type MotionSettings,
@@ -114,7 +115,6 @@ export type TutorialViewProps = {
     scheme: ThemeScheme
   }) => void
   onChangeMotion: (next: Partial<KeptMotion>) => void
-  soundSamples?: InteractionSoundSamples
 }
 
 const STEPS: readonly StepMeta[] = TUTORIAL_CHAPTERS.map((lesson) => ({
@@ -220,7 +220,7 @@ function SeedStep({
 
         <Separator decorative />
 
-        <div style={vars as React.CSSProperties} className="rounded-lg bg-paper p-4 text-ink">
+        <div style={vars as React.CSSProperties} className="text-ink">
           <Column gap="md">
             <Split>
               <Cluster gap="sm" align="center">
@@ -321,7 +321,8 @@ function HarmonyStep({
 
   return (
     <Column gap="lg">
-      <Card pad="lg" gap="lg" data-primary-region="">
+      {/* The preview draws in its own scheme, so it is a frame of its own on the page, not a panel inside a card (R4). */}
+      <Column gap="md" data-primary-region="">
         <Cluster justify="between" gap="md" wrap align="center">
           <div role="radiogroup" aria-label="Colour harmony" onKeyDown={radioArrows} className="flex flex-wrap gap-2">
             {COLOR_HARMONIES.map((mode) => {
@@ -363,7 +364,7 @@ function HarmonyStep({
           </ToggleGroup>
         </Cluster>
 
-        <div style={vars as React.CSSProperties} className="overflow-hidden rounded-lg bg-paper text-ink">
+        <div style={vars as React.CSSProperties} className="overflow-hidden rounded-lg border border-line bg-paper text-ink">
           <div className="grid sm:grid-cols-[11rem_minmax(0,1fr)]">
             <div className="bg-sidebar-paper p-3">
               <NavList aria-label="Sample navigation" tone="sidebar" animated={false}>
@@ -375,7 +376,7 @@ function HarmonyStep({
             <div className="flex flex-col gap-3 p-4">
               <Split>
                 <Cluster gap="xs" align="center">
-                  <Heading level={3} size="small">Release checklist</Heading>
+                  <Heading level={2} size="small">Release checklist</Heading>
                   <Badge tone="spot">Due today</Badge>
                 </Cluster>
                 <Button size="xs">Publish</Button>
@@ -404,7 +405,7 @@ function HarmonyStep({
             </div>
           </div>
         </div>
-      </Card>
+      </Column>
 
       <StepExtras
         code={code}
@@ -505,7 +506,7 @@ function SurfacesStep({
       <StepExtras
         code={code}
         codeTitle="View shape & density code"
-        takeaway={`Control height: ${densityDef.control.md}px on desktop, automatically floored at ${TOUCH_TARGET}px for touch pointers.`}
+        takeaway={`Control height: ${densityDef.control.md}px on desktop. With a finger, rows and fields are floored at ${TOUCH_TARGET}px; other controls are drawn at least 36px with a ${TOUCH_TARGET}px area to press around them.`}
         footerLink={<See view="primitives" id="composition">See Card &amp; surfaces</See>}
         animated={animated}
       />
@@ -666,7 +667,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
             className="grid gap-6 sm:grid-cols-2"
           >
             <Column gap="sm">
-              <Heading level={3} size="section">Quarterly review</Heading>
+              <Heading level={2} size="section">Quarterly review</Heading>
               <Text as="p" variant="soft">
                 Calm neutral surfaces keep long work sessions readable without eye strain.
               </Text>
@@ -840,7 +841,7 @@ function MotionStep({
 
         <Separator decorative />
 
-        <div className="rounded-md border border-line bg-paper p-4">
+        <div>
           <Column gap="md">
             <Column gap="xs">
               <Text variant="note">1. Page slide, completion pop &amp; progress glide</Text>
@@ -849,7 +850,7 @@ function MotionStep({
                   key={run}
                   data-reveal={animated && run > 0 ? 'page' : undefined}
                   data-from={run % 2 === 1 ? 'end' : 'start'}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-paper px-3 py-2.5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line px-3 py-2.5"
                 >
                   <div className="flex flex-col">
                     <Text variant="strong">{stageCard.title}</Text>
@@ -901,7 +902,7 @@ function MotionStep({
 
                 <Cluster gap="xs" align="center">
                   <Button size="xs" variant="outline" animated={animated} onClick={() => setCount((c) => Math.max(0, c - 1))}>− 1</Button>
-                  <Count value={count} label="items" reserve />
+                  <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />
                   <Button size="xs" variant="outline" animated={animated} onClick={() => setCount((c) => c + 1)}>+ 1</Button>
                 </Cluster>
               </Cluster>
@@ -970,7 +971,7 @@ function InteractionSandbox({
           <Cluster gap="xs" align="center" wrap={false}>
             <Icon name="archive" className="size-3.5 text-ink-mute" />
             <Text variant="caption">Archived</Text>
-            <Count value={archived} cue="tut-archive" label="archived items" reserve />
+            <Count value={archived} cue="tut-archive" label={(n) => (n === 1 ? 'archived item' : 'archived items')} reserve />
           </Cluster>
         </Cluster>
         <Switch checked={soundEnabled} onCheckedChange={onSoundEnabled} animated={animated}>
@@ -1021,10 +1022,8 @@ function InteractionSandbox({
 
 function InteractionStep({
   animated,
-  soundSamples,
 }: {
   animated: boolean
-  soundSamples?: InteractionSoundSamples
 }) {
   const [bridge] = React.useState(createInteractionBridge)
   const [soundEnabled, setSoundEnabled] = React.useState(false)
@@ -1040,7 +1039,7 @@ function InteractionStep({
     <Column gap="lg">
       <InteractionProvider bridge={bridge}>
         <CommandsProvider palette={false} keysIn="[data-tutorial-interaction]">
-          <InteractionSound enabled={soundEnabled} volume={0.45} samples={soundSamples} />
+          <InteractionSound enabled={soundEnabled} volume={0.45} />
           <div data-tutorial-interaction="">
             <InteractionSandbox soundEnabled={soundEnabled} onSoundEnabled={setSoundEnabled} animated={animated} />
           </div>
@@ -1062,7 +1061,11 @@ function InteractionStep({
 
 function LayoutStep({ animated }: { animated: boolean }) {
   const [frame, setFrame] = React.useState<'line' | 'sheet' | 'unified'>('sheet')
-  const [viewport, setViewport] = React.useState<'desktop' | 'compact' | 'phone'>('desktop')
+  // Where the showcase's own frame has a drawer (under its sidebar step, shell.tsx) the sample starts as a phone: the
+  // frame the person is looking at.
+  const onPhone = useMedia(`(width < ${APP_SHELL_STEPS.sidebar}px)`)
+  const [chosen, setViewport] = React.useState<'desktop' | 'compact' | 'phone' | null>(null)
+  const viewport = chosen ?? (onPhone ? 'phone' : 'desktop')
 
   const sidebarMode = viewport === 'desktop' ? 'Sidebar' : viewport === 'compact' ? 'Icon rail' : 'Drawer'
   const inspectorMode = viewport === 'desktop' ? 'Docked' : viewport === 'compact' ? 'Overlay' : 'Full page'
@@ -1077,7 +1080,9 @@ function LayoutStep({ animated }: { animated: boolean }) {
 
   return (
     <Column gap="lg">
-      <Card pad="lg" gap="lg">
+      {/* The stage lies on the page, not in a card: the window drawn in it has the page's own surfaces (the sidebar's
+          ground, the sheet, the inspector), and a page inside a raised card would turn the ladder upside down (R4). */}
+      <Column gap="lg">
         <Cluster justify="between" gap="md" wrap>
           <Column gap="xs">
             <Text variant="note">Viewport size</Text>
@@ -1141,7 +1146,7 @@ function LayoutStep({ animated }: { animated: boolean }) {
             ) : null}
           </div>
         </div>
-      </Card>
+      </Column>
 
       <StepExtras
         code={code}
@@ -1150,7 +1155,7 @@ function LayoutStep({ animated }: { animated: boolean }) {
         footerLink={
           <>
             <See view="layouts">Explore Layouts</See>
-            <See view="theme-neotokyo">Explore the 5 built-in themes</See>
+            <See view="theme-neotokyo">Explore the {THEME_PRESET_IDS.length} built-in themes</See>
           </>
         }
         animated={animated}
@@ -1177,7 +1182,6 @@ export default function TutorialView({
   motionSettings,
   onApplyColorTheme,
   onChangeMotion,
-  soundSamples,
 }: TutorialViewProps) {
   const go = React.useContext(Go)
   const [initialFallbackId] = React.useState<TutorialLessonId>(() => {
@@ -1243,7 +1247,7 @@ export default function TutorialView({
       )
       break
     case 'tutorial-interaction':
-      body = <InteractionStep animated={animated} soundSamples={soundSamples} />
+      body = <InteractionStep animated={animated} />
       break
     case 'tutorial-layout':
       body = <LayoutStep animated={animated} />
