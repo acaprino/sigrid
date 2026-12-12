@@ -207,7 +207,7 @@ export function TimelineView<T extends ScheduleEvent>({
   const isEmpty = rows.length === 0 && layout.every((item) => item.placements.length === 0)
   if (dayCount === 0 || isEmpty) {
     return (
-      <div data-slot="schedule-timeline" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+      <div data-slot="schedule-timeline" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held">
         <Empty fill icon={<Icon name="date" />} title={words.empty} />
       </div>
     )
@@ -235,7 +235,7 @@ export function TimelineView<T extends ScheduleEvent>({
         aria-rowcount={layout.length + 1}
         aria-colcount={dayCount + 1}
         data-slot="schedule-timeline-scroll"
-        className="min-h-0 flex-1 overflow-auto overscroll-contain bg-paper"
+        className="min-h-0 flex-1 overflow-auto overscroll-x-contain overscroll-held bg-paper"
       >
         <div style={frameStyle} className="flex w-full flex-col">
           <div role="row" className="sticky top-0 z-30 flex border-b border-line bg-paper-2">

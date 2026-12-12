@@ -92,7 +92,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
       </span>
       {typeof children === "string" ? (
         // It scrolls when long, so the keyboard has to reach it.
-        <pre tabIndex={0} aria-label={title} className={cn("max-h-64 overflow-auto overscroll-contain rounded-md bg-paper-2 p-3 font-mono text-xs break-words whitespace-pre-wrap text-ink", FOCUS_RING_INSET)}>
+        <pre tabIndex={0} aria-label={title} className={cn("max-h-64 overflow-auto overscroll-x-contain overscroll-held rounded-md bg-paper-2 p-3 font-mono text-xs break-words whitespace-pre-wrap text-ink", FOCUS_RING_INSET)}>
           {children}
         </pre>
       ) : (

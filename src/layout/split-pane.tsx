@@ -179,7 +179,7 @@ function SplitPane({ start, startLabel, endLabel, label, size, defaultSize = 320
         data-slot="split-pane-start"
         hidden={one && show !== "start"}
         style={one ? undefined : ({ "--split-start": `${current}px` } as React.CSSProperties)}
-        className={cn("relative min-h-0 overflow-y-auto overscroll-contain", one ? "min-w-0 flex-1" : "w-(--split-start) shrink-0")}
+        className={cn("relative min-h-0 overflow-y-auto overscroll-held", one ? "min-w-0 flex-1" : "w-(--split-start) shrink-0")}
       >
         {start}
       </div>
@@ -218,7 +218,7 @@ function SplitPane({ start, startLabel, endLabel, label, size, defaultSize = 320
         role="region"
         aria-label={endLabel}
         hidden={one && show !== "end"}
-        className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain"
+        className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-held"
       >
         {children}
       </div>

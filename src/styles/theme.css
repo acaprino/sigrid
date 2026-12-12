@@ -3250,7 +3250,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 [data-slot="tool-call-card-code"][data-scroll] {
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
+  animation: overscroll-hold linear both;
+  animation-timeline: scroll(self);
 }
 [data-slot="code-box-body"][data-capped] {
   max-height: var(--code-box-max);
@@ -5226,6 +5228,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   [data-scroll-shade="x"]:dir(rtl) {
     mask-image: linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
   }
+  [data-scroll-shade=""].overscroll-held {
+    animation: scroll-shade linear both, overscroll-hold linear both;
+    animation-timeline: scroll(self), scroll(self);
+  }
   /* A box that fades and has the keyboard keeps its focus ring whole: the ring is drawn 2px inside its edge
      (`FOCUS_RING_INSET`), and that band is left out of the fade (the other layers add it back, opaque). */
   [data-scroll-shade]:focus-visible {
@@ -5583,7 +5589,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 @custom-variant short (@media (height < 500px));
 
 /* A page that fits one screen (`Page fit`), a full-screen or desktop `AppShell`, or a native host (`data-native-host`)
-   locks document overscroll so the page never rubber-bands into empty canvas while inner panes keep `overscroll-contain`. */
+   locks document overscroll so the page never rubber-bands into empty canvas while inner panes keep `overscroll-held`. */
 @layer base {
   html:has([data-slot="page"][data-fit]) {
     overscroll-behavior-y: none;
@@ -5594,6 +5600,20 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   html[data-native-host] {
     overscroll-behavior: none;
   }
+}
+
+/* A box that scrolls keeps the wheel when it reaches its end, but only while it has more than it shows: Chromium
+   stops the wheel at a box with `overscroll-behavior: contain` even when it has nothing to scroll, and a
+   short list, tree, table or pane in a page that scrolls froze the page under the pointer. The hold follows the box's
+   own scroll timeline, which a box with nothing to scroll does not have: there the wheel goes on to the page. Overlays
+   (a dialog, a popover, a sheet) keep `overscroll-contain`, as the page behind them must not move. A box that also fades
+   (`data-scroll-shade`) runs both animations below. */
+@keyframes overscroll-hold {
+  from, to { overscroll-behavior-y: contain; }
+}
+@utility overscroll-held {
+  animation: overscroll-hold linear both;
+  animation-timeline: scroll(self);
 }
 
 /* Read overrides at each title so applyHeadingFont can set the role for a whole region. */

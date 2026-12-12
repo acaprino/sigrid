@@ -149,7 +149,7 @@ export function SidebarNav({ "aria-label": label, rail, query, animated, navSlot
       // not a row drawn in half. That fade already says the list goes on, so the list draws no scrollbar of its own (a
       // bar beside the rows is noise in the app's chrome): the wheel, a finger, the keys and focus still scroll it.
       data-scroll-shade=""
-      className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain [scrollbar-width:none]"
+      className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]"
       onClick={(e) => {
         if (!onItemSelect || e.defaultPrevented || !(e.target instanceof Element)) return
         const item = e.target.closest('[data-slot="nav-item"]')

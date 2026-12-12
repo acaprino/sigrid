@@ -115,7 +115,7 @@ function Transcript({ segments, speakers, label, time, onSeek, follow = true, em
       aria-label={label}
       tabIndex={onSeek === undefined ? 0 : undefined}
       data-slot="transcript"
-      className={cn("min-h-0 min-w-0 overflow-y-auto overscroll-contain", FOCUS_RING_INSET, className)}
+      className={cn("min-h-0 min-w-0 overflow-y-auto overscroll-held", FOCUS_RING_INSET, className)}
       onPointerEnter={() => (held.current = true)}
       onPointerLeave={() => (held.current = false)}
       onFocus={() => (held.current = true)}

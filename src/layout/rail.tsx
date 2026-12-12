@@ -51,7 +51,7 @@ function Rail({ "aria-label": label, header, footer, animated, tint, className, 
           {header}
         </div>
       ) : null}
-      <nav aria-label={label} data-slot="rail-nav" className="relative flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-contain">
+      <nav aria-label={label} data-slot="rail-nav" className="relative flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-held">
         <ul ref={setList} role="list" className="relative flex flex-col gap-0.5">
           <NavContext.Provider value={rows}>
             <ToneContext.Provider value="sidebar">{children}</ToneContext.Provider>

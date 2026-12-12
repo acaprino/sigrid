@@ -147,7 +147,7 @@ function Conversation({ label, busy = false, empty, animated, className, childre
         aria-busy={busy || undefined}
         tabIndex={0}
         onScroll={onScroll}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain", FOCUS_RING_INSET)}
+        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-held", FOCUS_RING_INSET)}
       >
         {/* Proximity: the parts of one answer (its reasoning, its tools, its words) stand 12px apart, and a turn of the
             person stands 24px from what comes before and after it, so a turn is told by its room before it is read. */}

@@ -144,7 +144,7 @@ function VirtualList({ count, children, rowKey, estimateSize = 44, variable = fa
     })
   })
   return (
-    <div ref={box} data-slot="virtual-list" data-fill={fill || undefined} data-variable={variable || undefined} className={cn("relative overflow-y-auto overscroll-contain", fill && "h-full min-h-0 flex-1", pad && PAD[pad], className)}>
+    <div ref={box} data-slot="virtual-list" data-fill={fill || undefined} data-variable={variable || undefined} className={cn("relative overflow-y-auto overscroll-held", fill && "h-full min-h-0 flex-1", pad && PAD[pad], className)}>
       <ul ref={list} role="list" {...props} className="flex flex-col gap-0.5" style={room}>
         {drawn.map((item) => (
           <React.Fragment key={rowKey ? rowKey(item.index) : item.index}>{children(item.index)}</React.Fragment>

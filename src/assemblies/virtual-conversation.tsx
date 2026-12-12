@@ -87,7 +87,7 @@ function VirtualConversation({ label, busy = false, empty, animated, className, 
         aria-live={away ? "off" : undefined}
         tabIndex={0}
         onScroll={onScroll}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain", FOCUS_RING_INSET)}
+        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-held", FOCUS_RING_INSET)}
       >
         <div ref={list} data-slot="conversation-content" className={cn("mx-auto flex w-full max-w-3xl flex-col gap-6 px-4", count === 0 && "py-4")} style={count === 0 ? undefined : room}>
           {count === 0 && !isEmptyNode(empty)

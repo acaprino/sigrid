@@ -193,7 +193,7 @@ export function MonthView<T extends ScheduleEvent>({
             </div>
           ))}
         </div>
-        <div data-slot="schedule-month-agenda" className="min-h-40 flex-1 overflow-y-auto overscroll-contain p-3 contain-size">
+        <div data-slot="schedule-month-agenda" className="min-h-40 flex-1 overflow-y-auto overscroll-held p-3 contain-size">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="text-sm font-heading text-ink">{fmt.fullDay.format(dateToLocalDate(anchor))}</h3>
             {onSlotSelect ? (
@@ -233,7 +233,7 @@ export function MonthView<T extends ScheduleEvent>({
           </div>
         ))}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held [scrollbar-gutter:stable]">
         {layouts.map((week) => (
           <div
             key={week.dates[0]}
@@ -587,7 +587,7 @@ function DayOverflowPopover<T extends ScheduleEvent>({
         <PopoverHeader>
           <PopoverTitle>{fmt.fullDay.format(dateToLocalDate(date))}</PopoverTitle>
         </PopoverHeader>
-        <div className="mt-2 flex max-h-64 flex-col gap-1 overflow-y-auto overscroll-contain">
+        <div className="mt-2 flex max-h-64 flex-col gap-1 overflow-y-auto overscroll-held">
           {allEvents.map((item) =>
             renderNormalizedListItem(item, 'month', selectedEventId, fmt, words, onEventSelect, renderEvent, () => setOpen(false), onEventDoneChange),
           )}
@@ -930,7 +930,7 @@ export function TimeGridView<T extends ScheduleEvent>({
         ref={scrollRef}
         data-slot="schedule-time-scroll"
         className={cn(
-          'flex-1 overflow-y-auto overscroll-contain bg-paper [scrollbar-gutter:stable]',
+          'flex-1 overflow-y-auto overscroll-held bg-paper [scrollbar-gutter:stable]',
           compact ? 'min-h-40 contain-size' : 'min-h-0',
         )}
       >
@@ -1146,14 +1146,14 @@ export function AgendaView<T extends ScheduleEvent>({
 
   if (days.length === 0) {
     return (
-      <div data-slot="schedule-agenda" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+      <div data-slot="schedule-agenda" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held">
         <Empty fill icon={<Icon name="date" />} title={words.empty} />
       </div>
     )
   }
 
   return (
-    <div data-slot="schedule-agenda" className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper">
+    <div data-slot="schedule-agenda" className="min-h-0 flex-1 overflow-y-auto overscroll-held bg-paper">
       <div className="mx-auto flex max-w-4xl flex-col divide-y divide-line px-4 py-2">
         {days.map((day) => {
           const parts = parseScheduleDate(day.date)
@@ -1364,7 +1364,7 @@ export function UnscheduledTray<T extends ScheduleEvent>({
           {label}
         </div>
       )}
-      <ul id={listId} hidden={!shown} className={cn('flex min-h-0 flex-wrap gap-1 overflow-y-auto overscroll-contain pb-2', inset)}>
+      <ul id={listId} hidden={!shown} className={cn('flex min-h-0 flex-wrap gap-1 overflow-y-auto overscroll-held pb-2', inset)}>
         {events.map((event) => (
           <li key={event.id} className="w-full min-w-0 @[40rem]/schedule:w-64">
             <ScheduleEventItem

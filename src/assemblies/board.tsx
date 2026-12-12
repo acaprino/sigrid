@@ -590,7 +590,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         {col.actions ? <span className="ms-auto flex shrink-0 items-center">{col.actions}</span> : null}
       </div>
       {/* Leave room for the focus ring and for a card settling above its final position. */}
-      <div data-slot="board-items" data-scroll-shade="" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-0.5 pt-2 pb-0.5">
+      <div data-slot="board-items" data-scroll-shade="" className="min-h-0 flex-1 overflow-y-auto overscroll-held px-0.5 pt-2 pb-0.5">
         <ul role="list" aria-labelledby={id} aria-hidden={col.items.length === 0 || undefined} className="peer space-y-2 empty:hidden">
           {children}
         </ul>

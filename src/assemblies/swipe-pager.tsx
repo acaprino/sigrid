@@ -80,7 +80,7 @@ function SwipePager<T>({ "aria-label": label, items, getKey, renderPage, index: 
         ref={pages}
         data-slot="swipe-pager-pages"
         tabIndex={0}
-        className={cn("h-full snap-y snap-mandatory overflow-y-auto overscroll-contain", FOCUS_RING_INSET)}
+        className={cn("h-full snap-y snap-mandatory overflow-y-auto overscroll-held", FOCUS_RING_INSET)}
         onScroll={(event) => {
           const el = event.currentTarget
           if (el.clientHeight <= 0) return
