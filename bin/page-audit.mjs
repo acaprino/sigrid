@@ -172,13 +172,8 @@ export function auditPage(options) {
   // cannot mend these, so they are found and marked `known`, apart from the app's findings, until the part is mended
   // and its line here goes.
   const KNOWN = [
-    // The checkbox of an event is as tall as the event's row (28 to 32px): under a finger's 44px.
-    ['[data-slot="schedule-event-done"]', 'target-size'],
+    // A user can zoom the graph out below its automatic fit, scaling its 44px control with the node.
     ['[data-slot="graph-add"]', 'target-size'],
-    ['[data-slot="nav-pages-trail"]', 'target-size'],
-    // A day of a heatmap that chooses it is a 16px square pressed on 24px around it, the days 8px apart, with a mouse
-    // as with a finger (WCAG 2.5.8): 24px and not a finger's 36px, by the owner's decision.
-    ['button[data-slot="heatmap-cell"]', 'target-size'],
   ]
   const partsAround = function* (el) {
     for (let part = el.closest('[data-slot]'); part; part = part.parentElement?.closest('[data-slot]') ?? null) yield part.getAttribute('data-slot')

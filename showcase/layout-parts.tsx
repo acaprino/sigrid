@@ -3,11 +3,12 @@
 // The frame around it (the showcase's `Section`, `Row`) is the showcase's. Under the page, the three things one part
 // asks for itself (`Cell`): two columns of a grid, its own line in a row and the room the others leave; and a page of
 // a few large parts, told apart by the large steps of the scale.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Avatar, Badge, Button, Card, Cell, Cluster, Grid, Icon, Input, Column, Page as LayoutPage, ScrollArea, Section as LayoutSection, Spacer, Split, Text, TextList, Textarea } from '../src/primitives'
 import { useMedia } from '../src/index'
 import { Code, Row, Section } from './parts'
 
+const pluginName = 'a-plugin-with-a-very-long-name-that-does-not-fit-on-one-line-of-this-card'
 const FILES = ['src/retry.ts', 'src/charge.ts', 'src/webhooks.ts', 'src/dunning.ts', 'test/retry.spec.ts', 'test/charge.spec.ts', 'test/webhooks.spec.ts', 'README.md']
 
 export function LayoutParts() {
@@ -18,6 +19,12 @@ export function LayoutParts() {
       Reply
     </Button>
   )
+  const folderInput = useRef<HTMLInputElement>(null)
+  const [folder, setFolder] = useState('C:/work/billing-service')
+  const chooseFolder = (name: string) => {
+    setFolder('C:/work/' + name)
+    folderInput.current?.focus()
+  }
   const [query, setQuery] = useState('')
   const files = FILES.filter(file => file.toLowerCase().includes(query.trim().toLowerCase()))
   return (
@@ -121,15 +128,15 @@ export function LayoutParts() {
           <Column pad="lg" gap="md">
             <Text as="p" variant="soft">
               Built from{' '}
-              <Button variant="link" size="inline" className="touch-area">
+              <Button variant="link" size="inline" className="touch-area pointer-coarse:min-h-(--touch-target)" onClick={() => chooseFolder('billing-service')}>
                 billing-service
               </Button>{' '}
               this morning.
             </Text>
-            <Button variant="link" size="inline" className="touch-area">
-              <Text truncate>a-plugin-with-a-very-long-name-that-does-not-fit-on-one-line-of-this-card</Text>
+            <Button variant="link" size="inline" className="touch-area pointer-coarse:min-h-(--touch-target)" onClick={() => chooseFolder(pluginName)}>
+              <Text truncate>{pluginName}</Text>
             </Button>
-            <Input mono aria-label="Folder" defaultValue="C:/work/billing-service" />
+            <Input ref={folderInput} mono aria-label="Folder" value={folder} onChange={(event) => setFolder(event.target.value)} />
             <Input short="xs" inputMode="decimal" aria-label="Budget" defaultValue="250" />
             <Textarea mono maxRows={4} aria-label="Changelog" defaultValue={'1.2.0\n- retries with backoff\n- a webhook for failed charges\n1.1.0\n- dunning\n1.0.0\n- first release'} />
           </Column>

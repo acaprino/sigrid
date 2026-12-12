@@ -1,7 +1,7 @@
 // The dock (`./dock`): the check of a saved layout, putting one back or the default in its place, the layout told
 // once it settles, the tab and the menu of a tab in the toolkit's words.
 import * as React from 'react'
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { Dock, dockTabMenu, isDockLayout, type DockviewApi, type IDockviewPanelProps, type SerializedDockview } from '../src/dock'
 import { DEFAULT_WORDS } from '../src/words'
@@ -70,9 +70,19 @@ describe('Dock', () => {
     // The shown panel of each group is on screen (Dockview takes a hidden one out of the page, mounted).
     expect(screen.getAllByText('body of notes')).toHaveLength(1)
     expect(screen.getByText('body of log')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Close Build' })).toBeTruthy()
-    // A panel that cannot be closed has no close button.
-    expect(screen.queryByRole('button', { name: 'Close Notes' })).toBeNull()
+    const build = screen.getByRole('tab', { name: 'Build' })
+    const notes = screen.getByRole('tab', { name: 'Notes' })
+    expect(build.getAttribute('aria-description')).toBe('Close Build')
+    expect(build.getAttribute('aria-keyshortcuts')).toBe('Delete Backspace')
+    expect(build.querySelector('button')).toBeNull()
+    expect(build.querySelector('[data-slot="dock-tab-close"]')?.getAttribute('title')).toBe('Close Build')
+    expect(notes.querySelector('[data-slot="dock-tab-close"]')).toBeNull()
+    expect(notes.hasAttribute('aria-keyshortcuts')).toBe(false)
+    for (const key of ['Delete', 'Backspace']) fireEvent.keyDown(notes, { key })
+    expect(notes.isConnected).toBe(true)
+    fireEvent.keyDown(build, { key: 'Delete' })
+    expect(build.isConnected).toBe(false)
+    expect(document.activeElement).toBe(notes)
   })
 
   test('puts a saved layout back in place of the default one', () => {
@@ -163,7 +173,7 @@ describe('Dock', () => {
     expect(narrow.map((item) => item.label).filter(Boolean)).not.toContain('Move to')
     expect(narrow.map((item) => item.label).filter(Boolean)).not.toContain('Split right')
     // Revealing an active tab adjusts scrollLeft by viewport delta (works in both LTR and RTL).
-    const buildTab = screen.getByRole('button', { name: 'Close Build' }).closest<HTMLElement>('.dv-tab')!
+    const buildTab = screen.getByRole('tab', { name: 'Build' })
     const strip = buildTab.closest<HTMLElement>('.dv-tabs-container')!
     vi.spyOn(strip, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 0, 200, 36))
     vi.spyOn(buildTab, 'getBoundingClientRect').mockReturnValue(new DOMRect(60, 0, 80, 36))

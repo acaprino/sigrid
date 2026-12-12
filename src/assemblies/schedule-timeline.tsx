@@ -164,6 +164,7 @@ export function TimelineView<T extends ScheduleEvent>({
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const cornerRef = React.useRef<HTMLDivElement>(null)
   const todayRef = React.useRef<HTMLDivElement>(null)
+  const [cursor, setCursor] = React.useState<{ row: string; date: string } | null>(null)
   const [dropCell, setDropCell] = React.useState<{ row: string; date: string } | null>(null)
 
   const layout = React.useMemo(() => layoutTimelineRows(dates, rows, events, rowOf), [dates, rows, events, rowOf])
@@ -222,6 +223,26 @@ export function TimelineView<T extends ScheduleEvent>({
   const afterNames = compact ? 'start-28' : 'start-36'
   const weekday = dayCount > SHORT_WEEKDAY_DAYS ? fmt.weekdayNarrow : fmt.weekdayShort
   const todayIndex = dates.indexOf(today)
+  // One stop for the date grid, even for a whole month of resources.
+  const cursorRow = layout.find((item) => (item.row?.id ?? NO_ROW) === cursor?.row) ?? layout[0]
+  const cursorDate = cursor && dates.includes(cursor.date) ? cursor.date : dates[Math.max(todayIndex, 0)]
+  const moveCell = (event: React.KeyboardEvent<HTMLDivElement>, column: number) => {
+    const grid = scrollRef.current
+    if (!grid || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
+    const cell = event.currentTarget
+    const rtl = getComputedStyle(cell).direction === 'rtl'
+    const delta: Record<string, number> = {
+      ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1,
+      ArrowUp: -dayCount, ArrowDown: dayCount,
+      Home: -column, End: dayCount - 1 - column,
+    }
+    const step = delta[event.key]
+    if (step === undefined) return
+    event.preventDefault()
+    if (Math.abs(step) < dayCount && (column + step < 0 || column + step >= dayCount)) return
+    const cells = [...grid.querySelectorAll<HTMLElement>('[data-slot="schedule-timeline-cell"]')]
+    cells[cells.indexOf(cell) + step]?.focus()
+  }
   const nowAt = todayIndex < 0
     ? null
     : (todayIndex + Math.max(0, Math.min(DAY_MINUTES, nowMinutes)) / DAY_MINUTES) / dayCount
@@ -359,7 +380,7 @@ export function TimelineView<T extends ScheduleEvent>({
                       <div className="relative min-w-0 flex-1 border-b border-line">
                         {/* Background day cells: borders, today, drop targets, click-to-add slots */}
                         <div style={dayCols} className="absolute inset-0 grid">
-                          {dates.map((date) => {
+                          {dates.map((date, column) => {
                             const isToday = date === today
                             const isWeekend = fmt.weekend.has(dayOfWeek(date))
                             const isDropTarget = dropCell?.row === rowKey && dropCell.date === date
@@ -368,6 +389,15 @@ export function TimelineView<T extends ScheduleEvent>({
                                 key={date}
                                 role="gridcell"
                                 data-slot="schedule-timeline-cell"
+                                tabIndex={onSlotSelect ? (cursorRow === item && date === cursorDate ? 0 : -1) : undefined}
+                                aria-label={onSlotSelect ? words.addAt(`${rowLabel}, ${fmt.fullDay.format(dateToLocalDate(date))}`) : undefined}
+                                onFocus={() => setCursor({ row: rowKey, date })}
+                                onKeyDown={(e) => {
+                                  if (!onSlotSelect || e.nativeEvent.isComposing) return
+                                  if (e.key !== 'Enter' && e.key !== ' ') return moveCell(e, column)
+                                  e.preventDefault()
+                                  if (!e.repeat) onSlotSelect({ date, allDay: true, row: rowId })
+                                }}
                                 data-date={date}
                                 data-today={isToday || undefined}
                                 data-weekend={isWeekend || undefined}
@@ -391,7 +421,9 @@ export function TimelineView<T extends ScheduleEvent>({
                                   onDropOnRow(id, date, rowId)
                                 }}
                                 className={cn(
-                                  'border-e border-line last:border-e-0',
+                                  'border-e border-line last:border-e-0 scroll-mt-24 focus-visible:z-10',
+                                  compact ? 'scroll-ms-28' : 'scroll-ms-36',
+                                  FOCUS_RING_INSET,
                                   isWeekend && 'bg-paper-2/60',
                                   isDropTarget && 'bg-selected/60',
                                 )}

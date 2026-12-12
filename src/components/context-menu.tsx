@@ -114,7 +114,7 @@ function ContextMenu({ items, label, disabled = false, onOpenChange, animated, c
   const [opened, setOpened] = React.useState<Opened | null>(null)
   // Where the focus was, to give it back when the menu closes.
   const before = React.useRef<HTMLElement | null>(null)
-  const anchor = React.useMemo(() => (opened ? pointAt(opened.x, opened.y) : undefined), [opened?.x, opened?.y])
+  const anchor = React.useMemo(() => (opened ? pointAt(opened.x, opened.y) : undefined), [opened])
 
   const open = (x: number, y: number, target: Element) => {
     const entries = typeof items === "function" ? items(target) : items

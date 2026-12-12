@@ -10,6 +10,7 @@
 //   the height of the strip and not the length of the text; at most once every 200ms, however fast the lines change.
 // - The geometry is pure (`overviewGeometry`, `lineAt`, `holdAt`, `archivedLineAt`) and exported for what draws another way.
 import * as React from 'react'
+import { captureSwipe, releaseSwipe, usePinchCancel } from '../internal/gesture-target'
 import { readColor, watchLook, type Hex } from '../internal/look'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
@@ -44,6 +45,8 @@ export interface OverviewMark {
 export type OverviewExtent = (index: number) => readonly [start: number, end: number] | null
 
 export type OverviewStripProps = {
+  /** Id of the scrolling region. Without a linked region this is a standalone line slider. */
+  'aria-controls'?: string | undefined
   /** The name of the strip for screen readers; «Lines of the terminal» by default (`words.terminal.overview`). */
   'aria-label'?: string | undefined
   /** How many live lines there are. */
@@ -135,7 +138,7 @@ const BASELINE = themeTokens(BASE_THEME, 'light').colors
 
 const heightOf = (el: Element) => el.getBoundingClientRect().height || (el as HTMLElement).clientHeight || 0
 
-function OverviewStrip({ 'aria-label': ariaLabel, count, extent, viewport, columns = OVERVIEW_COLUMNS, marks, archive, revision, onSeek, onArchiveSeek, className }: OverviewStripProps) {
+function OverviewStrip({ 'aria-controls': controls, 'aria-label': ariaLabel, count, extent, viewport, columns = OVERVIEW_COLUMNS, marks, archive, revision, onSeek, onArchiveSeek, className }: OverviewStripProps) {
   const words = useWords().terminal
   const strip = React.useRef<HTMLDivElement>(null)
   const canvas = React.useRef<HTMLCanvasElement>(null)
@@ -144,7 +147,8 @@ function OverviewStrip({ 'aria-label': ariaLabel, count, extent, viewport, colum
   const state = React.useRef({ count, extent, viewport, columns, marks, archive, height })
   state.current = { count, extent, viewport, columns, marks, archive, height }
   /** While a drag lasts: where the pointer holds the frame, in lines below its top. */
-  const hold = React.useRef<number | null>(null)
+  const hold = React.useRef<{ id: number; offset: number } | null>(null)
+  const watchPinch = usePinchCancel()
   const ink = React.useRef<Record<keyof typeof INK, Hex> | null>(null)
 
   const archived = archive?.count ?? 0
@@ -230,12 +234,12 @@ function OverviewStrip({ 'aria-label': ariaLabel, count, extent, viewport, colum
   const seekTo = (y: number) => {
     const now = state.current
     const geometry = overviewGeometry(strip.current ? heightOf(strip.current) : now.height, now.archive?.count ?? 0, now.count, now.viewport.start, now.viewport.size)
-    onSeek(lineAt(y, geometry, now.count, now.viewport.size, hold.current ?? undefined))
+    onSeek(lineAt(y, geometry, now.count, now.viewport.size, hold.current?.offset))
   }
   const pointerY = (event: React.PointerEvent) => event.clientY - (strip.current?.getBoundingClientRect().top ?? 0)
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || !strip.current) return
+    if (event.button !== 0 || event.isPrimary === false || !strip.current) return
     const now = state.current
     const geometry = overviewGeometry(heightOf(strip.current), now.archive?.count ?? 0, now.count, now.viewport.start, now.viewport.size)
     const y = pointerY(event)
@@ -245,21 +249,23 @@ function OverviewStrip({ 'aria-label': ariaLabel, count, extent, viewport, colum
     }
     // On the frame the drag holds it where it was taken; elsewhere the frame jumps to the pointer.
     const onFrame = y >= geometry.frameTop && y <= geometry.frameTop + geometry.frameHeight
-    hold.current = onFrame ? holdAt(y, geometry, now.viewport.start) : geometry.frameHeight / 2 / geometry.pitch
+    const offset = onFrame ? holdAt(y, geometry, now.viewport.start) : geometry.frameHeight / 2 / geometry.pitch
+    hold.current = { id: event.pointerId, offset }
+    watchPinch(event, () => { hold.current = null })
+    captureSwipe(event.currentTarget, event.pointerId)
     seekTo(y)
-    strip.current.setPointerCapture?.(event.pointerId)
     strip.current.focus({ preventScroll: true })
   }
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (hold.current !== null) seekTo(pointerY(event))
+    if (hold.current && hold.current.id === event.pointerId) seekTo(pointerY(event))
   }
   const onPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (hold.current === null) return
+    if (!hold.current || hold.current.id !== event.pointerId) return
     hold.current = null
-    strip.current?.releasePointerCapture?.(event.pointerId)
+    releaseSwipe(event.currentTarget, event.pointerId)
   }
   const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
-    if (event.deltaY === 0) return
+    if (event.deltaY === 0 || event.ctrlKey || event.metaKey) return
     onSeek(Math.max(0, Math.min(last, viewport.start + Math.sign(event.deltaY) * WHEEL_LINES)))
   }
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -281,7 +287,8 @@ function OverviewStrip({ 'aria-label': ariaLabel, count, extent, viewport, colum
     <div
       ref={strip}
       data-slot="overview-strip"
-      role="scrollbar"
+      role={controls ? 'scrollbar' : 'slider'}
+      aria-controls={controls}
       aria-orientation="vertical"
       aria-label={ariaLabel ?? words.overview}
       aria-valuemin={0}
@@ -289,11 +296,12 @@ function OverviewStrip({ 'aria-label': ariaLabel, count, extent, viewport, colum
       aria-valuenow={Math.min(last, viewport.start)}
       aria-valuetext={words.overviewAt(viewport.start + 1, count)}
       tabIndex={0}
-      className={cn('relative w-5 shrink-0 touch-none select-none overflow-hidden', FOCUS_RING, className)}
+      className={cn('relative w-5 shrink-0 touch-pinch-zoom pointer-coarse:w-11 select-none overflow-hidden', FOCUS_RING, className)}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
+      onLostPointerCapture={onPointerEnd}
       onWheel={onWheel}
       onKeyDown={onKeyDown}
     >

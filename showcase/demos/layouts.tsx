@@ -1173,6 +1173,7 @@ function useOpenDocs(titles: readonly string[]) {
  * tint of a selection; in the sheet frame's one top row it is cut from the sheet below it.
  */
 export function DocumentTabsSample({ animated }: { animated: boolean }) {
+  const panelId = React.useId()
   const plain = useOpenDocs(['Trip to Lisbon', 'Ideas', 'Kitchen quote'])
   const long = useOpenDocs(['Trip to Lisbon', 'Packing list', 'Hotels in Porto', 'Ideas', 'Kitchen quote', 'Plants to repot', 'Minutes', 'Price list'])
   const joined = useOpenDocs(['Trip to Lisbon', 'Ideas', 'Kitchen quote'])
@@ -1182,13 +1183,18 @@ export function DocumentTabsSample({ animated }: { animated: boolean }) {
   return (
     <Section id="document-tabs" collapsible title="DocumentTabs" note="The strip of open documents: tabs the person opens, closes and moves between, as in a browser or an editor. A tab closes with its cross, a middle press or Delete, and the focus goes to the tab beside it; the plus opens a new one. After the tabs stand, always in this order and never moving (R14), the arrows of a row too long for its room, a hairline and the plus. Outside a frame the chosen tab has the tint of a selection, as Tabs; in the sheet frame's one top row (AppShell frame=&quot;sheet&quot; top=&quot;unified&quot;) it rises from the sheet as one piece with it. Under what it opens (edge=&quot;top&quot;: open drafts at the foot of a window) the chosen tab hangs from the panel above it, and pressed again it puts the panel away. A whole app in that frame is in Examples, «Notes».">
       <Row label="open, close, add">
-        <DocumentTabs aria-label="Open notes" value={plain.value} onValueChange={plain.setValue} onAdd={plain.add} addLabel="New note" animated={animated}>
+        <DocumentTabs aria-label="Open notes" ids={{ trigger: (id) => panelId + id, content: () => panelId }} value={plain.value} onValueChange={plain.setValue} onAdd={plain.add} addLabel="New note" animated={animated}>
           {plain.docs.map((doc) => (
             <DocumentTab key={doc.id} value={doc.id} onClose={() => plain.close(doc.id)}>
               {doc.title}
             </DocumentTab>
           ))}
         </DocumentTabs>
+        {plain.value ? (
+          <div id={panelId} role="tabpanel" aria-labelledby={panelId + plain.value} tabIndex={0} className="rounded-md bg-paper-2 p-4">
+            <Text>{plain.docs.find((doc) => doc.id === plain.value)?.title}</Text>
+          </div>
+        ) : null}
       </Row>
       <Row label="an icon, a colour, one that stays, one off">
         <DocumentTabs aria-label="Kinds of tab" value={kept} onValueChange={setKept}>
@@ -1260,13 +1266,14 @@ export function DocumentTabsSample({ animated }: { animated: boolean }) {
             piece with it, and pressed again it closes the panel (no tab is then chosen). */}
         <div data-sample="document-tabs-under" className="flex h-56 w-180 max-w-full flex-col justify-end rounded-lg bg-paper-2 px-3">
           {under.value ? (
-            <div data-sample="document-tabs-panel" className={cn('min-w-0 flex-1 rounded-lg border border-line bg-raised p-4 shadow-md', under.value === under.docs[0]?.id && 'rounded-es-none')}>
+            <div role="tabpanel" id={panelId + '-draft'} aria-labelledby={panelId + '-draft-' + under.value} data-sample="document-tabs-panel" className={cn('min-w-0 flex-1 rounded-lg border border-line bg-raised p-4 shadow-md', under.value === under.docs[0]?.id && 'rounded-es-none')}>
               <Text variant="muted">{under.docs.find((doc) => doc.id === under.value)?.title}: the panel and its tab are one surface. Press the tab again to put the panel away.</Text>
             </div>
           ) : null}
           <div className="flex h-12 shrink-0 items-start">
             <DocumentTabs
               aria-label="Open drafts"
+              ids={{ trigger: (id) => panelId + '-draft-' + id, content: () => panelId + '-draft' }}
               value={under.value}
               onValueChange={under.setValue}
               onReselect={() => under.setValue(null)}

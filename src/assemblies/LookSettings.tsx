@@ -360,9 +360,13 @@ export interface DensityText {
 function DensityPreview({ density }: { density: DensityDef }) {
   const d = densityOf(density)
   return (
-    <span data-slot="density-preview" className="flex h-full flex-col justify-center px-3" style={{ gap: d.row.pad / 4 }}>
+    <span
+      data-slot="density-preview"
+      className="flex h-full flex-col justify-center gap-(--preview-gap) px-3"
+      style={{ '--preview-gap': `${d.row.pad / 4}px`, '--preview-height': `${d.row.height / 4}px` } as CSSProperties}
+    >
       {['w-10', 'w-14', 'w-8'].map((width) => (
-        <span key={width} className="flex shrink-0 items-center gap-2" style={{ height: d.row.height / 4 }}>
+        <span key={width} className="flex h-(--preview-height) shrink-0 items-center gap-2">
           <span className="size-2 shrink-0 rounded-full border border-input" />
           <span className={cn('h-1 rounded-full bg-input', width)} />
         </span>

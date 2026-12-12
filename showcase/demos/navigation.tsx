@@ -116,7 +116,7 @@ export function MenuSample({ application }: { application: boolean }) {
 }
 
 const formatting = [
-  ['bold', 'Bold', 'font-bold'], ['italic', 'Italic', 'italic'], ['underline', 'Underline', 'underline'],
+  ['bold', 'Bold', 'font-semibold'], ['italic', 'Italic', 'italic'], ['underline', 'Underline', 'underline'],
 ] as const
 const sizes = [['sm', 'Small', 'text-sm'], ['md', 'Medium', 'text-base'], ['lg', 'Large', 'text-lg']] as const
 

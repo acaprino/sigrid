@@ -227,11 +227,11 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
     return style.direction === "rtl" ? bounds.right - frame.right + padding : bounds.left - frame.left - padding
   }
 
-  const scrollToLane = (id: string) => {
+  const scrollToLane = React.useCallback((id: string) => {
     const lane = lanes.current.get(id)
     const box = row.current
     if (lane && box) box.scrollBy?.({ left: laneOffset(box, lane), behavior: "instant" })
-  }
+  }, [])
   const goTo = (id: string) => {
     scrollSelection.current = undefined
     if (heldColumn === undefined || heldColumn === id) scrollToLane(id)
@@ -243,7 +243,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
     const fromScroll = scrollSelection.current === shown
     scrollSelection.current = undefined
     if (!fromScroll) scrollToLane(shown)
-  }, [heldColumn, narrow, shown])
+  }, [heldColumn, narrow, shown, scrollToLane])
 
   const onScroll = () => {
     const box = row.current

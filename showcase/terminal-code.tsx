@@ -37,6 +37,7 @@ const OUTPUT = Array.from({ length: 80 }, (_, i) => (i % 17 === 5 ? `${sgr(31)}e
 
 export function Terminals() {
   const terminal = React.useRef<TerminalHandle>(null)
+  const terminalId = React.useId()
   const typed = React.useRef('')
   const [size, setSize] = React.useState('')
   const [opened, setOpened] = React.useState('')
@@ -104,6 +105,7 @@ export function Terminals() {
           <div className="flex h-96 gap-1 rounded-md bg-paper">
             <Terminal
               ref={terminal}
+              id={terminalId}
               aria-label="Shell of the app"
               className="min-w-0 flex-1"
               readOnly={readOnly}
@@ -120,6 +122,7 @@ export function Terminals() {
             />
             {buffer ? (
               <OverviewStrip
+                aria-controls={terminalId}
                 count={buffer.length}
                 extent={(index) => textExtent(buffer.line(index))}
                 viewport={{ start: buffer.viewportY, size: buffer.rows }}

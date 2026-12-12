@@ -85,6 +85,7 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
   // Direct keyboard resize across 2..6 columns without an Arrange mode toggle.
   const revenueResize = widgets.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' })
   await revenueResize.focus()
+  await expect(widgets.locator('[data-dimmed]').first()).toHaveCSS('opacity', '1')
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')

@@ -15,6 +15,7 @@
 // released early only when motion is on (`animated`, or `MotionProvider`).
 import * as React from "react"
 import { cn, isEmptyNode } from "../lib/utils"
+import { captureSwipe, releaseSwipe, usePinchCancel } from "../internal/gesture-target"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING } from "../lib/focus"
 import { Icon, type IconName } from "../icons"
@@ -75,7 +76,7 @@ const CARD = "col-start-1 row-start-1 flex min-w-0 flex-col gap-3 rounded-lg bg-
 const SIDE_WORD = "pointer-events-none absolute top-3 rounded-md bg-ink px-2 py-2 text-2xs font-semibold text-paper"
 const INTERACTIVE = "button, a, input, textarea, select, summary, [role='button'], [contenteditable='true']"
 
-type Drag = { id: number; x0: number; y0: number; t: number; x: number; speed: number }
+type Drag = { id: number; touchPending: boolean; x0: number; y0: number; t: number; x: number; speed: number }
 
 /** Interpolates vertical peek, scale and opacity for a background card (`depth` 1 or 2) as the front card is dragged. */
 function stackStyle(depth: 1 | 2, progress: number): React.CSSProperties {
@@ -128,7 +129,7 @@ function SwipeDeck<T>({
   const [offset, setOffset] = React.useState<{ x: number; y: number } | null>(null)
   // Nothing is announced before the first decision.
   const [decided, setDecided] = React.useState(false)
-  const [, redraw] = React.useState(0)
+  const [revision, redraw] = React.useState(0)
   const busy = React.useRef(false)
   const release = React.useRef<(() => void) | null>(null)
   const hadFocus = React.useRef(false)
@@ -141,13 +142,25 @@ function SwipeDeck<T>({
   }, [])
   // The card on top as it is now, for a decision that ends after a movement.
   const now = React.useRef({ topKey, onSwipe })
-  now.current = { topKey, onSwipe }
+  React.useLayoutEffect(() => { now.current = { topKey, onSwipe } }, [topKey, onSwipe])
 
   // Once the deck is drawn again after a decision, the thrown card (gone, or left in by the app) is let go of.
   React.useLayoutEffect(() => {
     release.current?.()
     release.current = null
   })
+  const watchPinch = usePinchCancel()
+  const cancelDrag = React.useCallback(() => {
+    const held = drag.current
+    if (!held) return
+    drag.current = null
+    crossedSide.current = null
+    if (card.current) releaseSwipe(card.current, held.id)
+    setOffset(null)
+  }, [])
+  React.useLayoutEffect(() => {
+    if (disabled) cancelDrag()
+  }, [disabled, cancelDrag])
   // Another card on top (decided, or put there by the app while one was held): a drag in hand was of the card
   // before, and ends here. The new card takes the focus the decided one had; with none left, the place where the
   // cards were takes it, so the keyboard is not left nowhere. A card the app left in keeps what it had.
@@ -165,7 +178,7 @@ function SwipeDeck<T>({
     if (!hadFocus.current) return
     hadFocus.current = false
     ;(card.current ?? emptied.current)?.focus()
-  })
+  }, [topKey, revision])
 
   const rest = (el: HTMLElement | null) => {
     // Back to its place: with motion on, from where the finger left it.
@@ -209,7 +222,7 @@ function SwipeDeck<T>({
     if (!held || held.id !== event.pointerId) return
     drag.current = null
     crossedSide.current = null
-    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+    releaseSwipe(event.currentTarget, event.pointerId)
     const far = Math.abs(held.x) >= SWIPE_DISTANCE_PX
     // A throw is judged by the last move only if the finger left right after it: held still, the card is not thrown.
     const speed = event.timeStamp - held.t <= SWIPE_FLICK.within ? held.speed : 0
@@ -276,7 +289,7 @@ function SwipeDeck<T>({
               tabIndex={0}
               className={cn(
                 CARD,
-                "relative z-20 touch-pan-y select-none",
+                "relative z-20 touch-pan-y touch-pinch-zoom select-none",
                 dragging ? "cursor-grabbing shadow-float" : stacked ? "cursor-grab shadow-sm" : "cursor-grab",
                 disabled && "cursor-default opacity-50",
                 FOCUS_RING,
@@ -293,15 +306,24 @@ function SwipeDeck<T>({
               }}
               onPointerDown={(event) => {
                 if (disabled || busy.current || drag.current || event.button !== 0) return
+                const touch = event.pointerType === "touch"
+                if (touch && event.isPrimary === false) return
                 if (event.target instanceof Element && event.target.closest(INTERACTIVE)) return
                 crossedSide.current = null
-                drag.current = { id: event.pointerId, x0: event.clientX, y0: event.clientY, t: event.timeStamp, x: 0, speed: 0 }
-                event.currentTarget.setPointerCapture?.(event.pointerId)
+                drag.current = { id: event.pointerId, touchPending: touch, x0: event.clientX, y0: event.clientY, t: event.timeStamp, x: 0, speed: 0 }
+                watchPinch(event, cancelDrag)
+                captureSwipe(event.currentTarget, event.pointerId)
               }}
               onPointerMove={(event) => {
                 const now = drag.current
                 if (!now || now.id !== event.pointerId) return
                 const x = event.clientX - now.x0
+                const y = event.clientY - now.y0
+                if (now.touchPending) {
+                  if (Math.max(Math.abs(x), Math.abs(y)) < 8) return
+                  if (Math.abs(y) >= Math.abs(x)) return cancelDrag()
+                  now.touchPending = false
+                }
                 const elapsed = event.timeStamp - now.t
                 if (elapsed > 0) now.speed = (x - now.x) / elapsed
                 now.x = x
@@ -322,7 +344,7 @@ function SwipeDeck<T>({
                   }
                 }
                 // Up and down it gives a little, so the throw has an arc and the card does not leave its row.
-                setOffset({ x, y: (event.clientY - now.y0) / 5 })
+                setOffset({ x, y: y / 5 })
               }}
               onPointerUp={(event) => end(event, true)}
               onPointerCancel={(event) => end(event, false)}

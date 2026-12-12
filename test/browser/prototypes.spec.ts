@@ -340,6 +340,18 @@ test('sound sets page auditions procedural Web Audio packs with zero recorded WA
   await page.getByRole('option', { name: 'Warm', exact: true }).click()
   await page.locator('button[data-sound-cue="commit"]').click()
 
+  // A sequence already started must stop on mute, even if volume is restored immediately.
+  const volume = page.locator('[data-showcase-example="sound-sets"] [role=slider]').first()
+  await page.clock.install()
+  await page.getByRole('button', { name: 'Play all seven' }).click()
+  const playing = page.getByText('Playing', { exact: true })
+  await expect(playing).toBeVisible()
+  await volume.press('Home')
+  await expect(volume).toHaveAttribute('aria-valuenow', '0')
+  await expect(playing).toHaveCount(0)
+  await volume.press('ArrowRight')
+  await page.clock.fastForward(1100)
+  await expect(playing).toHaveCount(0)
   expect(audioRequests).toEqual([])
   expect(pageErrors).toEqual([])
 })

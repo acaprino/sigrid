@@ -8740,6 +8740,11 @@
          "doc": "After the tab, in the same item: a button that acts on it (closing it). It is not a tab: it keeps its own Tab stop, and the arrows still move from tab to tab. With it the tab and the button sit in one `data-slot=\"tabs-item\"` element."
         },
         {
+         "name": "standalone",
+         "type": "boolean",
+         "doc": "A strip without associated TabsContent panels. Omit the automatic aria-controls link."
+        },
+        {
          "name": "itemClassName",
          "type": "string",
          "doc": "The class of that item (only with `end`)."
@@ -23637,6 +23642,11 @@
          "doc": "Keyboard resize step (`-1` shorter, `+1` longer) on ArrowUp/ArrowDown of the resize separator."
         },
         {
+         "name": "duration",
+         "type": "{ minutes: number; min: number; max: number; }",
+         "doc": "Live duration and limits in minutes for a resizable block."
+        },
+        {
          "name": "resizeLabel",
          "type": "string",
          "doc": "Accessible label for the bottom resize handle."
@@ -28165,6 +28175,11 @@
        "name": "OverviewStrip",
        "props": [
         {
+         "name": "aria-controls",
+         "type": "string",
+         "doc": "Id of the scrolling region. Without a linked region this is a standalone line slider."
+        },
+        {
          "name": "aria-label",
          "type": "string",
          "doc": "The name of the strip for screen readers; «Lines of the terminal» by default (`words.terminal.overview`)."
@@ -28436,6 +28451,11 @@
       {
        "name": "Terminal",
        "props": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Id of the terminal region, for controls such as an OverviewStrip."
+        },
         {
          "name": "ref",
          "type": "React.Ref<TerminalHandle>"
@@ -30166,7 +30186,7 @@
     },
     {
      "file": "src/assemblies/Heatmap.tsx",
-     "about": "A calendar heatmap: days laid out in columns of weeks, each day shaded by its intensity on a five-step scale (0 to 4),\nfor activity streaks, commit history, task completions, focus minutes or daily runs. It needs nothing of Recharts or\nMotion: the grid is a semantic HTML table (`role=\"grid\"`) with localized month and weekday headers (`Intl.DateTimeFormat`)\nand pure UTC date arithmetic (never shifted by time zones or daylight saving time).\nThe colours are Sigrid's (R2, R10, R11): by default the five steps follow the active theme's accent (`--heat-0` to\n`--heat-4` in `theme.css`, blending cleanly over any surface in light and dark); with `hue` they take four perceptually\neven steps of that tint's twelve-step scale (`heatmapColors`, steps 5, 7, 8 and 11 of `hueScale`) in the page's scheme\nand the chart's tone.\nKeyboard focus enters the grid once (roving `tabIndex`) and moves with the arrow keys (mirroring in RTL), Home, End,\nPageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`, pressed on 24px around its 16px\nsquare with the days 8px apart, with a mouse as with a finger (WCAG 2.5.8); without it each day is a focusable gridcell so keyboard users can still\ninspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,\nno border: R4) anchored cleanly inside the figure (dismissible with Escape), and a quiet line beside the Less-to-More\nlegend keeps the selected day visible (or the active day when `showTooltip` is false) without shifting layout.\nWith motion on, cell fills ease on colour changes (`colour`) and the tooltip enters smoothly (`tooltip`), never at first paint.",
+     "about": "A calendar heatmap: days laid out in columns of weeks, each day shaded by its intensity on a five-step scale (0 to 4),\nfor activity streaks, commit history, task completions, focus minutes or daily runs. It needs nothing of Recharts or\nMotion: the grid is a semantic HTML table (`role=\"grid\"`) with localized month and weekday headers (`Intl.DateTimeFormat`)\nand pure UTC date arithmetic (never shifted by time zones or daylight saving time).\nThe colours are Sigrid's (R2, R10, R11): by default the five steps follow the active theme's accent (`--heat-0` to\n`--heat-4` in `theme.css`, blending cleanly over any surface in light and dark); with `hue` they take four perceptually\neven steps of that tint's twelve-step scale (`heatmapColors`, steps 5, 7, 8 and 11 of `hueScale`) in the page's scheme\nand the chart's tone.\nKeyboard focus enters the grid once (roving `tabIndex`) and moves with the arrow keys (mirroring in RTL), Home, End,\nPageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`, with a 24px mouse or 44px touch target.\nWithout it each day is a focusable gridcell so keyboard users can still\ninspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,\nno border: R4) anchored cleanly inside the figure (dismissible with Escape), and a quiet line beside the Less-to-More\nlegend keeps the selected day visible (or the active day when `showTooltip` is false) without shifting layout.\nWith motion on, cell fills ease on colour changes (`colour`) and the tooltip enters smoothly (`tooltip`), never at first paint.",
      "components": [
       {
        "name": "Heatmap",

@@ -150,9 +150,9 @@ export function HueScales({ scheme, animated }: { scheme: ThemeScheme; animated:
           return (
             <div key={hue} data-hue={hue} className={columns}>
               <span className="truncate text-2xs text-ink-soft">{COLOR_NAMES[COLORS[at]!]}</span>
-              <div className="grid grid-cols-12 gap-0.5">
+              <div className="grid grid-cols-12 gap-0.5 text-(color:--scale-on)" style={{ '--scale-on': scale.on } as React.CSSProperties}>
                 {scale.steps.map((hex, i) => (
-                  <span key={i} data-step={i + 1} title={`${i + 1}: ${hex}`} style={{ background: hex, color: scale.on }} className="grid h-6 place-items-center rounded-sm text-2xs font-medium">
+                  <span key={i} data-step={i + 1} title={`${i + 1}: ${hex}`} style={{ '--scale-step': hex } as React.CSSProperties} className="grid h-6 place-items-center rounded-sm bg-(--scale-step) text-2xs font-medium">
                     {i === 8 ? 'Aa' : null}
                   </span>
                 ))}

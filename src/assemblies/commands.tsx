@@ -75,7 +75,7 @@ type Registry = {
   changed: () => void
   subscribe: (listener: () => void) => () => void
   version: () => number
-  allEntries: () => Entry[]
+  allEntries: () => readonly Entry[]
   get: (id: string) => Entry | undefined
 }
 
@@ -87,15 +87,19 @@ const useIsomorphicLayoutEffect = typeof document !== "undefined" ? React.useLay
 function createRegistry(): Registry {
   const entries = new Set<Entry>()
   const listeners = new Set<() => void>()
+  let snapshot: readonly Entry[] | undefined
   let version = 0
   const changed = () => {
+    snapshot = undefined
     version += 1
     for (const listener of listeners) listener()
   }
-  const allEntries = (): Entry[] => {
+  const allEntries = (): readonly Entry[] => {
+    if (snapshot) return snapshot
     const sorted = [...entries].sort((a, b) => a.order - b.order)
     const last = new Map(sorted.map((entry) => [entry.command.id, entry]))
-    return sorted.filter((entry) => last.get(entry.command.id) === entry)
+    snapshot = sorted.filter((entry) => last.get(entry.command.id) === entry)
+    return snapshot
   }
   return {
     put: (entry) => {
@@ -413,7 +417,7 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
   React.useEffect(() => {
     const listen = (event: KeyboardEvent) => {
       if (event.isComposing || isBackEscape(event) || (ownKeysIn && within(event, ownKeysIn)) || (keysIn && !within(event, keysIn))) return
-      for (const entry of registry.allEntries().reverse()) {
+      for (const entry of [...registry.allEntries()].reverse()) {
         const { command } = entry
         if (!command.keys || command.when === false) continue
         const want = combination(command.keys)
@@ -461,12 +465,12 @@ function useCommands(): readonly (CommandDeclaration & { shortcut: string | unde
   const context = React.useContext(CommandsContext)
   const names = useWords().keys
   const registry = context?.registry ?? NONE
-  const version = React.useSyncExternalStore(registry.subscribe, registry.version, registry.version)
+  const entries = React.useSyncExternalStore(registry.subscribe, registry.allEntries, registry.allEntries)
   const mac = context?.mac ?? false
   const run = context?.run
   return React.useMemo(
     () =>
-      registry.allEntries().map((entry) => ({
+      entries.map((entry) => ({
         ...entry.command,
         run: () => {
           if (run) run(entry.command.id, "program")
@@ -474,7 +478,7 @@ function useCommands(): readonly (CommandDeclaration & { shortcut: string | unde
         },
         shortcut: entry.command.keys ? formatKeys(entry.command.keys, mac, names) : undefined,
       })),
-    [registry, version, mac, names, run],
+    [entries, mac, names, run],
   )
 }
 

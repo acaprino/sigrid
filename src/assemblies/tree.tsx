@@ -631,14 +631,14 @@ function Tree({
   const frozen = (id: string) => tree.index.get(id)?.source?.disabled === true
 
   /** The row the focus is to go to, if it is drawn now. */
-  const takeFocus = () => {
+  const takeFocus = React.useCallback(() => {
     const el = box.current
     if (wanted.current === null || !el) return
     const row = Array.from(el.querySelectorAll<HTMLElement>("[role=treeitem]")).find((candidate) => candidate.dataset.value === wanted.current)
     if (!row) return
     wanted.current = null
     if (row !== document.activeElement) row.focus()
-  }
+  }, [])
   // `virtual`: the box is as tall as it is, and a row as tall as the first one drawn: read where they are drawn.
   React.useLayoutEffect(() => {
     if (!virtual) return
@@ -647,8 +647,10 @@ function Tree({
     const first = holder.current?.children[0]
     const height = first instanceof HTMLElement ? first.offsetHeight : 0
     if (height > 0 && height !== rowSize) setRowSize(height)
-    // A row reached out of sight takes the focus once it is drawn.
-    takeFocus()
+  }, [virtual, visible, viewport, rowSize, rows])
+  // A row reached out of sight takes the focus once it is drawn.
+  React.useLayoutEffect(() => {
+    if (virtual) takeFocus()
   })
 
   React.useEffect(() => {

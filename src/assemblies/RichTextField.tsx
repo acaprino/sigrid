@@ -133,11 +133,12 @@ function RichTextField({ value, onChange, suggestReplacement, id, required = fal
       latest.current(html)
     },
   })
+  const ariaLabel = aria['aria-label']
   // What a label, a helper and an error say about a field goes on the text itself, which is what takes the focus.
   React.useEffect(() => {
     if (!editor) return
     // The label that points at the field (`FormField`'s): its words are the name, and a press on it is a press here.
-    const label = id && aria['aria-label'] === undefined ? document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(id)}"]`) : null
+    const label = id && ariaLabel === undefined ? document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(id)}"]`) : null
     if (label && id) {
       if (!label.id) label.id = `${id}-label`
       setFieldLabel({ control: id, label: label.id })
@@ -147,7 +148,7 @@ function RichTextField({ value, onChange, suggestReplacement, id, required = fal
     const focus = () => editor.commands.focus()
     label.addEventListener('click', focus)
     return () => label.removeEventListener('click', focus)
-  }, [editor, id, disabled, aria['aria-label']])
+  }, [editor, id, disabled, ariaLabel])
   // A value from outside takes the place of the text; the field's own value is already there.
   React.useEffect(() => {
     if (!editor) return
