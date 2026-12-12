@@ -2,7 +2,7 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Meridian) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import type { ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -223,6 +223,15 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     origin: 'Quiet editorial office workspace',
     icon: 'mail',
     description: 'Pure white/charcoal office theme with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & onboarding.',
+  },
+  {
+    id: 'theme-meridian',
+    theme: 'meridian',
+    label: 'Meridian',
+    appName: 'Meridian Console',
+    origin: 'Executive dashboard and reporting console',
+    icon: 'stats',
+    description: 'Boardroom report theme: navy title bar over labelled keys, ivory paper, flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
   },
 ] as const
 

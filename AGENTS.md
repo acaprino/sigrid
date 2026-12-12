@@ -44,7 +44,8 @@ in every app), the same keys and gestures, the same rules (R1 to R14). Every app
 looks the same: the same surfaces, shadows, spacing, type, icons, motion and preferred window frame (the title bar and
 its height, where the places stand, the corners of the window, the foot). From one theme to the next the look and the
 frame differ (the owner's rule of 2026-12-10): `margin` is a dense square desktop terminal with menus and workspace tabs,
-`kinetic` is a roomy consumer phone look, `ashfall` is a quiet hairline workspace. A theme only chooses among the parts
+`kinetic` is a roomy consumer phone look, `ashfall` is a quiet hairline workspace, `meridian` is a boardroom report
+console with a navy title bar, ivory paper and serif figures. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
 Sigrid lacks is added to Sigrid, generic, and then chosen. Inside a theme, what differs from one app to the next is the
 layout, which follows what the app does, its brand colour (palette) and its app mark. An app's icon is its
@@ -106,7 +107,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 ## The look of an app
 
 Read [the theme and provider guide](docs/screen-rules.md#the-look-of-an-app) before changing appearance.
-Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic` or `ashfall` with `extendTheme`. Use `defineTheme` for a
+Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall` or `meridian` with `extendTheme`. Use `defineTheme` for a
 complete generic preset or `colorPalette` for a standalone palette. Preview a seed in both schemes with
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.

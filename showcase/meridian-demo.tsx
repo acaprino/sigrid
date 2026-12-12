@@ -1,0 +1,559 @@
+// Live Meridian (Executive Dashboard Console) example: quarter overview with KPI figures and charts, a sortable
+// accounts table with an inspector, a staged pipeline, scheduled reports and alert settings, using only Sigrid's
+// `ThemeShell theme="meridian"` and standard parts.
+import * as React from 'react'
+import { ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import {
+  Badge,
+  Button,
+  Card,
+  Cluster,
+  Column,
+  Heading,
+  Icon,
+  Input,
+  Page,
+  Progress,
+  Select,
+  Separator,
+  Spacer,
+  Split,
+  Switch,
+  Text,
+  ToggleGroup,
+  ToggleGroupItem,
+} from '../src/primitives'
+import { ConfirmDialog, FormField, ItemGroup, ItemList, ItemRow, Metric, SearchField, SettingRow, Toasts, type ToastItem } from '../src/components'
+import { BarChart, ComboChart, PieChart } from '../src/chart'
+import { DataTable, type DataColumn } from '../src/table'
+import { Inspector, SidebarAccount, ThemeShell, ToolbarButton, type ThemePlace } from '../src/layout'
+import { CommandPalette, CommandsProvider, formatKeys, useCommand } from '../src/assemblies'
+
+export type MeridianPlaceId = 'overview' | 'accounts' | 'pipeline' | 'reports' | 'settings'
+type PlaceId = MeridianPlaceId
+
+const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+const compactEuro = new Intl.NumberFormat('it-IT', { notation: 'compact', maximumFractionDigits: 1 })
+const percent = new Intl.NumberFormat('it-IT', { style: 'percent', maximumFractionDigits: 1 })
+
+const MONTHS = [
+  { month: 'Lug', revenue: 1_380_000, margin: 0.214 },
+  { month: 'Ago', revenue: 1_120_000, margin: 0.198 },
+  { month: 'Set', revenue: 1_540_000, margin: 0.221 },
+  { month: 'Ott', revenue: 1_610_000, margin: 0.226 },
+  { month: 'Nov', revenue: 1_570_000, margin: 0.229 },
+  { month: 'Dic', revenue: 1_640_000, margin: 0.231 },
+] as const
+
+const AREAS = [
+  { name: 'Nord', value: 2_050_000 },
+  { name: 'Centro', value: 1_340_000 },
+  { name: 'Sud', value: 860_000 },
+  { name: 'Estero', value: 570_000 },
+] as const
+
+type Health = 'solid' | 'watch' | 'risk'
+type Account = {
+  readonly id: string
+  readonly name: string
+  readonly sector: string
+  readonly owner: string
+  readonly revenue: number
+  readonly change: number
+  readonly health: Health
+  readonly renewal: string
+  /** Share of the yearly contract already invoiced, 0 to 100. */
+  readonly invoiced: number
+}
+
+const ACCOUNTS: readonly Account[] = [
+  { id: 'a1', name: 'Northline Logistica', sector: 'Trasporti', owner: 'E. Conti', revenue: 612_000, change: 0.124, health: 'solid', renewal: '14 mar 2027', invoiced: 82 },
+  { id: 'a2', name: 'Gruppo Ferrante', sector: 'Manifattura', owner: 'M. Rinaldi', revenue: 548_000, change: -0.061, health: 'watch', renewal: '02 feb 2027', invoiced: 64 },
+  { id: 'a3', name: 'Banca del Litorale', sector: 'Finanza', owner: 'G. Ferri', revenue: 497_000, change: 0.038, health: 'solid', renewal: '30 giu 2027', invoiced: 71 },
+  { id: 'a4', name: 'Atelier Santoro', sector: 'Retail', owner: 'E. Conti', revenue: 318_000, change: -0.183, health: 'risk', renewal: '19 gen 2027', invoiced: 43 },
+  { id: 'a5', name: 'Cantieri Aurelia', sector: 'Edilizia', owner: 'L. Greco', revenue: 286_000, change: 0.092, health: 'solid', renewal: '11 set 2027', invoiced: 77 },
+  { id: 'a6', name: 'Farmacie Riunite', sector: 'Sanità', owner: 'M. Rinaldi', revenue: 241_000, change: 0.017, health: 'watch', renewal: '27 apr 2027', invoiced: 58 },
+  { id: 'a7', name: 'Vetrerie Montale', sector: 'Manifattura', owner: 'L. Greco', revenue: 198_000, change: -0.094, health: 'risk', renewal: '08 gen 2027', invoiced: 39 },
+  { id: 'a8', name: 'Studio Legale Brera', sector: 'Servizi', owner: 'G. Ferri', revenue: 164_000, change: 0.211, health: 'solid', renewal: '21 lug 2027', invoiced: 88 },
+]
+
+const HEALTH: Readonly<Record<Health, { readonly label: string; readonly tone: 'success' | 'warning' | 'danger' }>> = {
+  solid: { label: 'Solido', tone: 'success' },
+  watch: { label: 'Da seguire', tone: 'warning' },
+  risk: { label: 'A rischio', tone: 'danger' },
+}
+
+type Deal = { readonly id: string; readonly name: string; readonly account: string; readonly amount: number; readonly close: string; readonly chance: number }
+const STAGES: readonly { readonly id: string; readonly label: string; readonly deals: readonly Deal[] }[] = [
+  {
+    id: 'qualified',
+    label: 'Qualificate',
+    deals: [
+      { id: 'd1', name: 'Rinnovo flotta 2027', account: 'Northline Logistica', amount: 240_000, close: '20 gen', chance: 35 },
+      { id: 'd2', name: 'Estensione sedi Sud', account: 'Farmacie Riunite', amount: 96_000, close: '03 feb', chance: 30 },
+    ],
+  },
+  {
+    id: 'proposal',
+    label: 'In proposta',
+    deals: [
+      { id: 'd3', name: 'Piattaforma tesoreria', account: 'Banca del Litorale', amount: 410_000, close: '15 gen', chance: 55 },
+      { id: 'd4', name: 'Contratto quadro triennale', account: 'Gruppo Ferrante', amount: 520_000, close: '28 gen', chance: 50 },
+    ],
+  },
+  {
+    id: 'negotiation',
+    label: 'In trattativa',
+    deals: [{ id: 'd5', name: 'Nuovo lotto cantieri', account: 'Cantieri Aurelia', amount: 180_000, close: '22 dic', chance: 80 }],
+  },
+]
+const STAGE_TOTALS = STAGES.map((stage) => ({ stage: stage.label, amount: stage.deals.reduce((sum, deal) => sum + deal.amount, 0) }))
+
+type Report = { readonly id: string; readonly name: string; readonly cadence: string; readonly audience: string; readonly active: boolean }
+const INITIAL_REPORTS: readonly Report[] = [
+  { id: 'r1', name: 'Sintesi direzionale', cadence: 'Ogni lunedì, 08:00', audience: 'Comitato di direzione', active: true },
+  { id: 'r2', name: 'Margine per area', cadence: 'Il primo del mese', audience: 'Responsabili di area', active: true },
+  { id: 'r3', name: 'Clienti a rischio', cadence: 'Ogni giorno, 07:30', audience: 'Customer success', active: false },
+]
+
+type Segment = 'all' | 'risk' | 'growth'
+
+export type MeridianDemoProps = {
+  scheme: ThemeScheme
+  onToggleScheme: () => void
+  themePreset?: ThemePresetId | null
+  useThemeFrame?: boolean
+  desktop?: boolean
+  initialPlace?: PlaceId
+  place?: PlaceId
+  onPlaceChange?: (place: PlaceId) => void
+  animated?: boolean
+  keysIn?: string
+}
+
+function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: MeridianDemoProps) {
+  const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
+  const place = controlledPlace ?? internalPlace
+  const setPlace = React.useCallback((next: PlaceId) => {
+    setInternalPlace(next)
+    onPlaceChange?.(next)
+  }, [onPlaceChange])
+
+  const [query, setQuery] = React.useState('')
+  const [segment, setSegment] = React.useState<Segment>('all')
+  const [selectedId, setSelectedId] = React.useState<string | null>(null)
+  const [reports, setReports] = React.useState<readonly Report[]>(INITIAL_REPORTS)
+  const [nextAction, setNextAction] = React.useState('call')
+  const [removing, setRemoving] = React.useState<Report | null>(null)
+  const [settings, setSettings] = React.useState({ currency: 'eur', threshold: '15', digest: true, riskAlerts: true, weekend: false })
+  const [notices, setNotices] = React.useState<ToastItem[]>([])
+
+  const notify = React.useCallback((text: string) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    setNotices((list) => [...list.slice(-2), { id, text }])
+  }, [])
+
+  const atRisk = ACCOUNTS.filter((account) => account.health === 'risk')
+  const places: readonly ThemePlace[] = [
+    { id: 'overview', label: 'Sintesi', icon: 'stats' },
+    { id: 'accounts', label: 'Clienti', icon: 'contacts', count: atRisk.length, countLabel: 'a rischio' },
+    { id: 'pipeline', label: 'Pipeline', icon: 'branch' },
+    { id: 'reports', label: 'Report', icon: 'file' },
+    { id: 'settings', label: 'Opzioni', icon: 'settings' },
+  ]
+
+  useCommand({ id: 'meridian.overview', label: 'Vai a Sintesi', group: 'Viste', icon: <Icon name="stats" />, run: () => setPlace('overview') })
+  useCommand({ id: 'meridian.accounts', label: 'Vai a Clienti', group: 'Viste', icon: <Icon name="contacts" />, run: () => setPlace('accounts') })
+  useCommand({ id: 'meridian.pipeline', label: 'Vai a Pipeline', group: 'Viste', icon: <Icon name="branch" />, run: () => setPlace('pipeline') })
+  useCommand({ id: 'meridian.reports', label: 'Vai a Report', group: 'Viste', icon: <Icon name="file" />, run: () => setPlace('reports') })
+
+  const visibleAccounts = React.useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return ACCOUNTS.filter((account) => {
+      if (segment === 'risk' && account.health === 'solid') return false
+      if (segment === 'growth' && account.change <= 0) return false
+      return !q || account.name.toLowerCase().includes(q) || account.sector.toLowerCase().includes(q) || account.owner.toLowerCase().includes(q)
+    })
+  }, [query, segment])
+  const selected = ACCOUNTS.find((account) => account.id === selectedId) ?? null
+
+  const columns = React.useMemo<readonly DataColumn<Account>[]>(() => {
+    const name: DataColumn<Account> = { id: 'name', header: 'Cliente', grow: true, hideable: false, sortValue: (row) => row.name, cell: (row) => <Text truncate>{row.name}</Text> }
+    const revenue: DataColumn<Account> = { id: 'revenue', header: 'Ricavi', align: 'end', sortValue: (row) => row.revenue, cell: (row) => euro.format(row.revenue) }
+    const health: DataColumn<Account> = { id: 'health', header: 'Stato', sortValue: (row) => row.health, cell: (row) => <Badge tone={HEALTH[row.health].tone}>{HEALTH[row.health].label}</Badge> }
+    if (!desktop) return [name, revenue, health]
+    return [
+      name,
+      { id: 'sector', header: 'Settore', sortValue: (row) => row.sector, cell: (row) => row.sector },
+      { id: 'owner', header: 'Referente', sortValue: (row) => row.owner, cell: (row) => row.owner },
+      revenue,
+      { id: 'change', header: 'Su anno', align: 'end', sortValue: (row) => row.change, cell: (row) => percent.format(row.change) },
+      health,
+    ]
+  }, [desktop])
+
+  const shellTarget = useThemeFrame && themePreset ? { theme: themePreset } : { frame: themeFrame('meridian') }
+
+  return (
+    <>
+      <ThemeShell
+        {...shellTarget}
+        desktop={desktop}
+        animated={animated}
+        brand="Meridian Console"
+        search={{
+          label: 'Cerca clienti',
+          placeholder: 'Cerca clienti, settori, referenti…',
+          shortcut: formatKeys('Ctrl+K'),
+          value: query,
+          onValueChange: (next) => {
+            setQuery(next)
+            if (next && place !== 'accounts') setPlace('accounts')
+          },
+        }}
+        places={places}
+        place={place}
+        onPlaceChange={(id) => setPlace(id as PlaceId)}
+        pageHead={{ collapse: true, level: 2 }}
+        tools={
+          <ToolbarButton
+            label={scheme === 'dark' ? 'Passa al tema chiaro' : 'Passa al tema scuro'}
+            icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
+            variant="quiet"
+            onClick={onToggleScheme}
+          />
+        }
+        sidebarFooter={<SidebarAccount name="Alfio Caprino" description="Direzione commerciale" />}
+        inspector={
+          place === 'accounts' ? (
+            <Inspector
+              title={selected ? selected.name : 'Cliente'}
+              open={selected !== null}
+              onOpenChange={(open) => {
+                if (!open) setSelectedId(null)
+              }}
+              footer={
+                selected ? (
+                  <>
+                    <Text variant="note">{`Rinnovo ${selected.renewal}`}</Text>
+                    <Spacer />
+                    <Button size="sm" onClick={() => notify(`Revisione pianificata con ${selected.name}.`)}>Pianifica revisione</Button>
+                  </>
+                ) : undefined
+              }
+            >
+              {selected ? (
+                <Column gap="lg">
+                  <Cluster gap="sm" align="center" wrap>
+                    <Badge tone={HEALTH[selected.health].tone}>{HEALTH[selected.health].label}</Badge>
+                    <Text variant="note">{`${selected.sector} · ${selected.owner}`}</Text>
+                  </Cluster>
+                  <Metric
+                    variant="plain"
+                    label="Ricavi dell'anno"
+                    value={euro.format(selected.revenue)}
+                    delta={{ value: percent.format(selected.change), direction: selected.change > 0 ? 'up' : selected.change < 0 ? 'down' : 'flat' }}
+                    caption="sull'anno scorso"
+                  />
+                  <Separator />
+                  <Column gap="sm">
+                    <Text variant="note">Contratto annuale fatturato</Text>
+                    <Progress value={selected.invoiced} aria-label="Contratto fatturato" showValue />
+                  </Column>
+                  <FormField label="Prossima azione">
+                    <Select
+                      aria-label="Prossima azione"
+                      value={nextAction}
+                      onValueChange={(next) => next && setNextAction(next)}
+                      options={[
+                        { value: 'call', label: 'Chiamata di allineamento' },
+                        { value: 'visit', label: 'Visita in sede' },
+                        { value: 'offer', label: 'Proposta di rinnovo' },
+                      ]}
+                    />
+                  </FormField>
+                </Column>
+              ) : null}
+            </Inspector>
+          ) : undefined
+        }
+      >
+        {place === 'overview' ? (
+          <Page>
+            <div className="@container/meridian flex min-w-0 flex-col gap-6">
+              {desktop ? (
+                <Split>
+                  <Column gap="xs">
+                    <Heading size="page" level={2}>Andamento del trimestre</Heading>
+                    <Text variant="note">Quarto trimestre 2026 · aggiornato alle 09:40</Text>
+                  </Column>
+                  <Cluster gap="sm" wrap>
+                    <Button variant="outline" size="sm" onClick={() => notify('Esportazione avviata: la trovi in Report.')}>Esporta</Button>
+                    <Button size="sm" onClick={() => setPlace('reports')}>
+                      <Icon name="plus" />
+                      Nuovo report
+                    </Button>
+                  </Cluster>
+                </Split>
+              ) : null}
+
+              <div className="grid grid-cols-2 gap-4 @3xl/meridian:grid-cols-4">
+                <Metric label="Ricavi" value="4,82 M€" delta={{ value: '+8,4%', direction: 'up' }} caption="sul trimestre scorso" sparkline={MONTHS.map((m) => m.revenue)} />
+                <Metric label="Margine operativo" value="23,1%" delta={{ value: '+1,2 pt', direction: 'up' }} caption="obiettivo 22%" sparkline={MONTHS.map((m) => m.margin)} />
+                <Metric label="Nuovi contratti" value={37} delta={{ value: '-5%', direction: 'down' }} caption="39 il trimestre scorso" />
+                <Metric label="Clienti a rischio" value={atRisk.length} delta={{ value: '0', direction: 'flat' }} caption="rinnovi entro gennaio" />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 @3xl/meridian:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <Card title="Ricavi e margine" description="Ultimi sei mesi, con l'obiettivo mensile">
+                  <ComboChart
+                    aria-label="Ricavi e margine operativo per mese"
+                    data={MONTHS}
+                    xKey="month"
+                    height={260}
+                    series={[
+                      { key: 'revenue', label: 'Ricavi' },
+                      { key: 'margin', label: 'Margine', as: 'line', axis: 'end', hue: 'amber' },
+                    ]}
+                    formatAxis={(value) => compactEuro.format(value)}
+                    formatEndAxis={(value) => percent.format(value)}
+                    formatValue={(value, key) => (key === 'margin' ? percent.format(value) : euro.format(value))}
+                    referenceLines={[{ value: 1_500_000, label: 'Obiettivo' }]}
+                  />
+                </Card>
+                <Card title="Ricavi per area" description="Quota sul trimestre">
+                  <PieChart
+                    aria-label="Ricavi per area"
+                    data={AREAS}
+                    height={200}
+                    centerValue="4,82 M€"
+                    centerLabel="Totale"
+                    formatValue={(value) => euro.format(value)}
+                  />
+                </Card>
+              </div>
+
+              <Card title="Rinnovi da presidiare" description="I clienti con stato a rischio e rinnovo più vicino" end={<Button variant="ghost" size="sm" onClick={() => { setSegment('risk'); setPlace('accounts') }}>Vedi tutti</Button>}>
+                <ItemList aria-label="Rinnovi da presidiare" divided flush>
+                  {atRisk.map((account) => (
+                    <ItemRow
+                      key={account.id}
+                      title={account.name}
+                      description={`${account.sector} · rinnovo ${account.renewal}`}
+                      meta={euro.format(account.revenue)}
+                      end={<Badge tone="danger">{percent.format(account.change)}</Badge>}
+                      onClick={() => { setSelectedId(account.id); setPlace('accounts') }}
+                    />
+                  ))}
+                </ItemList>
+              </Card>
+            </div>
+          </Page>
+        ) : place === 'accounts' ? (
+          <Page>
+            <Column gap="lg">
+              {desktop ? (
+                <Column gap="xs">
+                  <Heading size="page" level={2}>Clienti</Heading>
+                  <Text variant="note">{`${visibleAccounts.length} di ${ACCOUNTS.length} clienti · ricavi dell'anno in corso`}</Text>
+                </Column>
+              ) : null}
+              <Cluster gap="sm" wrap align="center">
+                <ToggleGroup aria-label="Segmento" value={segment} onValueChange={(next) => next && setSegment(next as Segment)} animated={animated}>
+                  <ToggleGroupItem value="all">Tutti</ToggleGroupItem>
+                  <ToggleGroupItem value="risk">Da seguire</ToggleGroupItem>
+                  <ToggleGroupItem value="growth">In crescita</ToggleGroupItem>
+                </ToggleGroup>
+                {desktop ? null : <SearchField aria-label="Cerca clienti" placeholder="Cerca clienti…" value={query} onValueChange={setQuery} />}
+              </Cluster>
+              <Card pad="xs">
+                <DataTable
+                  aria-label="Clienti"
+                  columns={columns}
+                  rows={visibleAccounts}
+                  rowId={(row) => row.id}
+                  defaultSort={{ column: 'revenue', descending: true }}
+                  current={selectedId}
+                  onRowPress={(row) => setSelectedId(row.id)}
+                  surface="raised"
+                  animated={animated}
+                  empty={<Text variant="note">Nessun cliente corrisponde alla ricerca. Togli un filtro per rivederli.</Text>}
+                />
+              </Card>
+            </Column>
+          </Page>
+        ) : place === 'pipeline' ? (
+          <Page>
+            <Column gap="lg">
+              {desktop ? (
+                <Column gap="xs">
+                  <Heading size="page" level={2}>Pipeline</Heading>
+                  <Text variant="note">Cinque trattative aperte, 1,45 M€ in valore</Text>
+                </Column>
+              ) : null}
+              <Card title="Valore per fase" description="Somma delle trattative aperte in ogni fase">
+                <BarChart
+                  aria-label="Valore delle trattative per fase"
+                  data={STAGE_TOTALS}
+                  xKey="stage"
+                  horizontal
+                  height={170}
+                  series={[{ key: 'amount', label: 'Valore' }]}
+                  formatAxis={(value) => compactEuro.format(value)}
+                  formatValue={(value) => euro.format(value)}
+                  showLegend={false}
+                />
+              </Card>
+              <Card pad="sm">
+                <ItemList aria-label="Trattative per fase" divided>
+                  {STAGES.map((stage) => (
+                    <ItemGroup key={stage.id} title={stage.label} count={stage.deals.length}>
+                      {stage.deals.map((deal) => (
+                        <ItemRow
+                          key={deal.id}
+                          title={deal.name}
+                          description={`${deal.account} · chiusura ${deal.close}`}
+                          meta={euro.format(deal.amount)}
+                          end={<Badge variant="secondary">{`${deal.chance}%`}</Badge>}
+                          onClick={() => notify(`${deal.name}: ${deal.chance}% di probabilità, chiusura ${deal.close}.`)}
+                        />
+                      ))}
+                    </ItemGroup>
+                  ))}
+                </ItemList>
+              </Card>
+            </Column>
+          </Page>
+        ) : place === 'reports' ? (
+          <Page>
+            <Column gap="lg">
+              {desktop ? (
+                <Split>
+                  <Column gap="xs">
+                    <Heading size="page" level={2}>Report</Heading>
+                    <Text variant="note">Inviati per email a chi li segue, all'orario indicato</Text>
+                  </Column>
+                  <Button
+                    morph
+                    size="sm"
+                    confirmText="Generato"
+                    animated={animated}
+                    onAction={async () => {
+                      await new Promise((resolve) => setTimeout(resolve, 700))
+                      notify('Sintesi direzionale generata e inviata.')
+                    }}
+                  >
+                    Genera ora
+                  </Button>
+                </Split>
+              ) : null}
+              <Card title="Report pianificati" description="Attiva o sospendi un invio: il report resta salvato">
+                <Column gap="xs">
+                  {reports.map((report) => (
+                    <SettingRow
+                      key={report.id}
+                      label={report.name}
+                      description={`${report.cadence} · ${report.audience}`}
+                      control={
+                        <Cluster gap="sm" align="center">
+                          <Button variant="ghost" size="sm" onClick={() => setRemoving(report)}>Elimina</Button>
+                          <Switch
+                            checked={report.active}
+                            aria-label={`Invio di ${report.name}`}
+                            onCheckedChange={(active) => setReports((list) => list.map((item) => (item.id === report.id ? { ...item, active } : item)))}
+                          />
+                        </Cluster>
+                      }
+                    />
+                  ))}
+                  {reports.length === 0 ? (
+                    <Column gap="sm" align="start">
+                      <Text variant="note">Nessun report pianificato.</Text>
+                      <Button variant="outline" size="sm" onClick={() => setReports(INITIAL_REPORTS)}>Ripristina i report di esempio</Button>
+                    </Column>
+                  ) : null}
+                </Column>
+              </Card>
+            </Column>
+          </Page>
+        ) : (
+          <Page>
+            <Column gap="lg">
+              {desktop ? <Heading size="page" level={2}>Opzioni</Heading> : null}
+              <Card title="Avvisi" description="Quando Meridian ti scrive">
+                <Column gap="xs">
+                  <SettingRow label="Sintesi del lunedì" description="Un riepilogo per email all'inizio della settimana" control={<Switch checked={settings.digest} aria-label="Sintesi del lunedì" onCheckedChange={(digest) => setSettings((s) => ({ ...s, digest }))} />} />
+                  <SettingRow label="Clienti a rischio" description="Un avviso quando un cliente cambia stato" control={<Switch checked={settings.riskAlerts} aria-label="Clienti a rischio" onCheckedChange={(riskAlerts) => setSettings((s) => ({ ...s, riskAlerts }))} />} />
+                  <SettingRow label="Anche nel fine settimana" description="Spento: gli avvisi arrivano il lunedì mattina" control={<Switch checked={settings.weekend} aria-label="Anche nel fine settimana" onCheckedChange={(weekend) => setSettings((s) => ({ ...s, weekend }))} />} />
+                </Column>
+              </Card>
+              <Card title="Misure" description="Come sono scritti gli importi e le soglie">
+                <div className="grid grid-cols-1 gap-4 @xl/content:grid-cols-2">
+                  <FormField label="Valuta">
+                    <Select
+                      aria-label="Valuta"
+                      value={settings.currency}
+                      onValueChange={(currency) => currency && setSettings((s) => ({ ...s, currency }))}
+                      options={[
+                        { value: 'eur', label: 'Euro (€)' },
+                        { value: 'usd', label: 'Dollaro (US$)' },
+                        { value: 'chf', label: 'Franco svizzero (CHF)' },
+                      ]}
+                    />
+                  </FormField>
+                  <FormField label="Soglia di calo" help="Percentuale sull'anno oltre la quale un cliente è a rischio">
+                    <Input inputMode="numeric" value={settings.threshold} onChange={(event) => setSettings((s) => ({ ...s, threshold: event.target.value }))} />
+                  </FormField>
+                </div>
+                <Cluster>
+                  <Spacer />
+                  <Button
+                    morph
+                    variant="outline"
+                    confirmText="Salvato"
+                    animated={animated}
+                    onAction={async () => {
+                      await new Promise((resolve) => setTimeout(resolve, 600))
+                      notify('Opzioni salvate.')
+                    }}
+                  >
+                    Salva modifiche
+                  </Button>
+                </Cluster>
+              </Card>
+            </Column>
+          </Page>
+        )}
+      </ThemeShell>
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null)
+        }}
+        title={removing ? `Eliminare «${removing.name}»?` : 'Eliminare il report?'}
+        description="Il report e la sua pianificazione vengono eliminati. Non si può annullare."
+        confirmLabel="Elimina report"
+        destructive
+        animated={animated}
+        onConfirm={() => {
+          if (!removing) return
+          setReports((list) => list.filter((item) => item.id !== removing.id))
+          notify(`Report «${removing.name}» eliminato.`)
+          setRemoving(null)
+        }}
+      />
+      <CommandPalette animated={animated} />
+      <Toasts items={notices} inline onDismiss={(id) => setNotices((list) => list.filter((n) => n.id !== id))} animated={animated} />
+    </>
+  )
+}
+
+export function MeridianDemo(props: MeridianDemoProps) {
+  return (
+    <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
+      <CommandsProvider palette={false} keysIn={props.keysIn}>
+        <MeridianDemoInner {...props} />
+      </CommandsProvider>
+    </WordsProvider>
+  )
+}

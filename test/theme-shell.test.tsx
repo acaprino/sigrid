@@ -1,4 +1,4 @@
-// Verifies ThemeShell across all five built-in themes plus custom drawer/quiet/prose frames (wide and narrow 390px),
+// Verifies ThemeShell across all six built-in themes plus custom drawer/quiet/prose frames (wide and narrow 390px),
 // status placement, per-place ground/measure overrides, >5-place tabs fallback, and consistent sidebarExtra drawer reachability.
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
@@ -137,6 +137,21 @@ describe('ThemeShell', () => {
           fireEvent.click(within(drawer).getByRole('button', { name: 'Kitchen renovation' }))
           expect(onExtraPick).toHaveBeenCalledWith('project:kitchen')
         }
+      } else if (def.nav === 'keys') {
+        // Labelled keys under the bar hold the places; the same DrawerButton gesture reaches sidebarHeader & sidebarExtra.
+        expect(container.querySelector('[data-slot="sidebar"]'), label).toBeNull()
+        for (const p of FOUR_PLACES) expect(within(container).getByRole('button', { name: new RegExp(p.label) })).toBeTruthy()
+        fireEvent.click(within(container).getByRole('button', { name: /Inbox/ }))
+        expect(onPlaceChange).toHaveBeenCalledWith('inbox')
+        fireEvent.click(within(container).getByRole('button', { name: 'Workspace projects' }))
+        const drawer = await waitFor(() => {
+          const found = document.querySelector<HTMLElement>('[data-slot="drawer"]')
+          expect(found, `${label} drawer`).not.toBeNull()
+          return found!
+        })
+        expect(drawer.querySelector('[data-test="account-switcher"]'), `${label} drawer header`).not.toBeNull()
+        fireEvent.click(within(drawer).getByRole('button', { name: 'Kitchen renovation' }))
+        expect(onExtraPick).toHaveBeenCalledWith('project:kitchen')
       } else {
         // `nav: 'drawer'`: DrawerButton opens Drawer holding sidebarHeader, primary places, and sidebarExtra.
         expect(container.querySelector('[data-slot="sidebar"]')).toBeNull()

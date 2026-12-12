@@ -181,7 +181,7 @@ look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corne
 statusStrip, attention, the colours of code `syntax`), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
 sound pack, motion feel, and preferred structural navigation frame (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
-`applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the five built-in themes (`THEME_PRESETS`),
+`applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the six built-in themes (`THEME_PRESETS`),
 override only its brand colour or frame with `extendTheme`, or define a brand-new generic theme with `defineTheme`.
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
@@ -191,6 +191,7 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
+| `meridian` (Meridian) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, labelled keys for the places, flat ruled cards, plain keys, bold tabs | 36px, 2/3/4px | 16px inside, serif title | Archivo + Source Serif 4 titles and figures, `TABLER_ICONS`, `editorial` |
 
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
 `top` (`'bar'`, `'unified'`, `'none'`, `'menu'` or `'app-menu'`),
@@ -241,7 +242,7 @@ wins.
 With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPalette`). A theme can also be scoped to
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
-its own geometry. Preview all five built-in themes and switch live examples across themes in **Themes**
+its own geometry. Preview all six built-in themes and switch live examples across themes in **Themes**
 (`?view=theme-ashfall`).
 
 ## Density

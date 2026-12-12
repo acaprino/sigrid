@@ -44,6 +44,7 @@ export default defineConfig({
         settings: fileURLToPath(new URL('./settings.html', import.meta.url)),
         chromeLab: fileURLToPath(new URL('./chrome-lab.html', import.meta.url)),
         themeLab: fileURLToPath(new URL('./theme-lab.html', import.meta.url)),
+        themeBench: fileURLToPath(new URL('./theme-bench.html', import.meta.url)),
         progressStudy: fileURLToPath(new URL('./progress-study.html', import.meta.url)),
       },
     },

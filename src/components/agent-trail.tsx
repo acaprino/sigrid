@@ -460,7 +460,7 @@ function AgentTrail({
 
                         {step.state === 'running' ? (
                           <span className="inline-flex min-w-0 items-center gap-2 text-2xs text-ink-soft">
-                            <span className="truncate font-medium text-spot">{step.status ?? words.running}</span>
+                            <span className="truncate font-medium text-spot-ink">{step.status ?? words.running}</span>
                             <StepRowLiveTimer active={step.state === 'running'} startedAt={step.startedAt} />
                           </span>
                         ) : null}

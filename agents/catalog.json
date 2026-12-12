@@ -4442,7 +4442,7 @@
        "fields": [
         {
          "name": "theme",
-         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\"",
          "required": true
         },
         {
@@ -4491,6 +4491,7 @@
       "DREAMDIVER_THEME",
       "KINETIC_THEME",
       "MARGIN_THEME",
+      "MERIDIAN_THEME",
       "NEOTOKYO_THEME",
       "THEME_PRESET_IDS",
       "THEME_PRESETS",
@@ -6841,7 +6842,7 @@
         },
         {
          "name": "level",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "6 | 3 | 1 | 2 | 4 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -9450,7 +9451,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "6 | 3 | 1 | 2 | 4 | 5",
          "doc": "The level of the name in the page's outline. Default 1: the article is the page; 2 or lower where it sits under a heading of the page (a preview, a card, a pane). The size stays the reading scale's."
         }
        ]
@@ -16384,7 +16385,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "6 | 3 | 1 | 2 | 4 | 5",
          "doc": "The level of the title in the page's outline. Default 1: the cover is the screen; 2 or lower where it sits under a heading of the page (a preview, a frame in a gallery)."
         },
         {
@@ -17118,7 +17119,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "6 | 3 | 1 | 2 | 4 | 5",
          "doc": "The level of the title's heading: 1 (the default) where the stack is the screen, 2 or deeper where it is drawn inside a page that already has its own first heading, so the page keeps one `h1`."
         },
         {
@@ -18635,7 +18636,7 @@
         },
         {
          "name": "theme",
-         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\"",
          "doc": "Built-in theme id or custom `ThemePreset` whose preferred `frame` drives the shell unless overridden by `frame`."
         },
         {
@@ -20462,7 +20463,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "6 | 3 | 1 | 2 | 4 | 5",
          "doc": "The level of the title, and of the line that says the link was sent, in the page's outline. Default 1: the form is the page; 2 or lower where it sits under a heading of the page (in a dialog, a card, a step of a path)."
         },
         {
@@ -20608,7 +20609,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 2 | 6 | 4",
+         "type": "6 | 3 | 2 | 4 | 5",
          "doc": "The level of each column's name in the page's outline. Default 3: the board sits under the page's title and a section heading; 2 where the board is the page's one section."
         },
         {
@@ -21829,7 +21830,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "6 | 3 | 1 | 2 | 4 | 5",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {
@@ -24552,7 +24553,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "6 | 3 | 1 | 2 | 4 | 5",
          "doc": "The level of the title of the period in its toolbar («March 2026»), in the page's outline. Default 2: the schedule sits under the page's title; 3 or lower where it is a section of a page, 1 where it is the page itself."
         },
         {

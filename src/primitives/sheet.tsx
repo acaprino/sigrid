@@ -248,7 +248,8 @@ function Sheet({
 }
 
 function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
+  // As a child it stays the part it is (a `Button` keeps `data-slot="button"`, and with it the theme's button chrome).
+  return <SheetPrimitive.Trigger {...(props.asChild ? {} : { 'data-slot': 'sheet-trigger' })} {...props} />
 }
 
 function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.CloseTrigger>) {
