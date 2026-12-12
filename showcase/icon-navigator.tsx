@@ -370,7 +370,7 @@ export default function IconNavigator() {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
           <ChipStrip
             aria-label="Icon pack"
             surface="sheet"

@@ -160,7 +160,7 @@ function PillBar({ "aria-label": label, items, value, onValueChange, onReselect,
                 onValueChange(item.value)
               }}
               className={cn(
-                "relative isolate flex h-12 min-w-0 flex-auto items-center justify-center gap-1 rounded-full px-2 text-xs font-semibold whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0",
+                "relative isolate flex h-12 min-w-0 flex-auto items-center justify-center gap-1 rounded-full px-1.5 text-xs font-semibold whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0",
                 FOCUS_RING,
                 active ? "text-primary-foreground" : "text-ink-soft hover:text-ink active:bg-ink/8 active:text-ink",
               )}

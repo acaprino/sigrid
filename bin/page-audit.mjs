@@ -75,7 +75,7 @@ export function auditPage(options) {
   const CONTROL_ROOMS = []
   for (const token of ['--control-md', '--control-sm', '--control-xs']) {
     const px = lengthOf('padding-top', `var(${token}, 0px)`)
-    if (px > 0) for (const step of SPACE_STEPS) CONTROL_ROOMS.push(unit(px) + step)
+    if (px > 0) for (const step of [4, 8, 12, 16]) CONTROL_ROOMS.push(unit(px) + step)
   }
   const onSpace = (px, padding) => SPACE_STEPS.some((step) => near(step, px)) ||
     (padding && [...CONTROL_PADS, ...CONTROL_ROOMS].some((step) => near(step, px))) ||
@@ -133,6 +133,8 @@ export function auditPage(options) {
     metric: { sizes: [40] },
     button: { spaces: true },
     'agent-steering-now': { spaces: true },
+    // A count is a mark as wide as its digits: its 6px sides keep one digit round.
+    count: { spaces: true },
     // A row of a tree starts at the density's row padding and one indent (20px) per level, the width of a chevron and
     // its gap, so a child's chevron stands under its parent's name.
     'tree-row': { spaces: true },
@@ -487,7 +489,8 @@ export function auditPage(options) {
       }
     }
 
-    if (on('spacing') && style.display !== 'inline' && !OWN_PARTS[el.getAttribute('data-slot')]?.spaces) {
+    // A `Button` keeps its optical padding (3px less beside its icon) under any slot a part names it with.
+    if (on('spacing') && style.display !== 'inline' && !OWN_PARTS[el.getAttribute('data-slot')]?.spaces && !el.hasAttribute('data-icon-side')) {
       const inControl = el.closest(CONTROLS) !== null
       for (const [space, border] of SPACES) {
         const px = parseFloat(style.getPropertyValue(space))

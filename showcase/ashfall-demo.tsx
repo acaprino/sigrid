@@ -600,7 +600,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
               ) : null}
 
               {/* Bento row 1: container-responsive 4 KPI tiles on wide viewports, 2x2 on narrow phones */}
-              <div className="grid grid-cols-2 gap-3 @2xl/venti:grid-cols-4 @2xl/venti:gap-3">
+              <div className="grid grid-cols-2 gap-3 @2xl/venti:grid-cols-4">
                 <Card pad="md" gap="xs">
                   <Text variant="note">Pratiche aperte</Text>
                   <Cluster wrap align="center" justify="between" gap="xs">

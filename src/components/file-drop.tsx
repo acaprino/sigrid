@@ -97,7 +97,7 @@ export function useFileChoice({ maxFiles, maxFileBytes, accept, disabled, onFile
 
 /**
  * The zone, from Park's `file-upload` recipe: the raised sheet with l3 corners and a 2px dashed border in the control
- * colour, and 6px around the button inside it. While something is dragged over it, `DROP_ZONE_ACTIVE`.
+ * colour, and 8px around the button inside it (Park's 6px, here a step of the scale of space). While something is dragged over it, `DROP_ZONE_ACTIVE`.
  */
 export const DROP_ZONE = 'rounded-lg border-2 border-dashed border-input bg-raised p-2'
 

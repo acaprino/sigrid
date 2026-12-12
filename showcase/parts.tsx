@@ -270,7 +270,7 @@ export function Section({
               data-showcase-example={id}
               className={cn(
                 'min-w-0 rounded-lg border border-(--line-subtle) bg-paper',
-                example ? 'p-6 sm:p-6' : 'p-2 sm:p-3',
+                example ? 'p-6' : 'p-2 sm:p-3',
                 staged && 'flex min-h-56 flex-col justify-center',
               )}
             >
