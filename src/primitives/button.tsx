@@ -315,6 +315,7 @@ export type ButtonProps = React.ComponentProps<"button"> &
      * Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in
      * the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an
      * anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored.
+     * A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button.
      */
     disabledReason?: string | undefined
     /**
@@ -532,13 +533,24 @@ function Button({
     },
     [motion]
   )
-  // The one solid action of a region (R3): counted while the app is made (internal/primary-actions.ts).
   const element = React.useRef<HTMLButtonElement | null>(null)
-  const ref = useMergedRef(gestures, element, outer)
-  React.useEffect(() => {
-    if (variant !== "default" || !element.current) return
-    return trackPrimary(element.current)
-  }, [variant])
+  // A disabled reason that starts or stops applying wraps the button in its hint or takes it out, so React draws the
+  // button anew: the focus the old one had at that moment goes to the new one once the change is in place.
+  const focusLeft = React.useRef(false)
+  const keepFocus = React.useCallback((node: HTMLButtonElement | null) => {
+    if (!node) return
+    return () => {
+      if (node.ownerDocument.activeElement === node) focusLeft.current = true
+    }
+  }, [])
+  const ref = useMergedRef(keepFocus, gestures, element, outer)
+  React.useLayoutEffect(() => {
+    if (!focusLeft.current) return
+    focusLeft.current = false
+    const node = element.current
+    const active = node?.ownerDocument.activeElement
+    if (node?.isConnected && (!active || active === node.ownerDocument.body)) node.focus({ preventScroll: true })
+  })
   React.useEffect(() => {
     if (!motion || !el) return
     return motion.pressable(el, { ...(hoverScale === undefined ? {} : { hoverScale }), ...(tapScale === undefined ? {} : { tapScale }) })
@@ -562,6 +574,12 @@ function Button({
   React.useEffect(() => {
     if (!explained) hideDisabledReason()
   }, [explained, hideDisabledReason])
+  // The one solid action of a region (R3): counted while the app is made (internal/primary-actions.ts), and counted
+  // again when a reason redraws the button, so the node counted is the one on the page.
+  React.useEffect(() => {
+    if (variant !== "default" || !element.current) return
+    return trackPrimary(element.current)
+  }, [variant, explained])
 
   const content = children === undefined && snapshot ? snapshot.label : children
   const hasExpandLabel = expandLabel !== undefined && !asChild
