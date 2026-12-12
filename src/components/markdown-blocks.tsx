@@ -15,7 +15,7 @@ import { Fragment, useMemo, useRef } from 'react'
 import { cn } from '../lib/utils'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { useWords } from '../words'
-import { InlineMarkdown, MarkdownLinkContext, headingAnchors, parseBlocks, type MarkdownPlugin } from '../internal/markdown'
+import { InlineMarkdown, MarkdownLinkContext, headingAnchors, parseBlocks, plainText, type MarkdownPlugin } from '../internal/markdown'
 import { highlightDiffLines, syntaxClassFor, useHighlightedLines } from '../internal/code-highlight'
 import { isDiffLanguage, resolveCodeLanguage } from '../internal/code-languages'
 import { CopyButton } from './copy-button'
@@ -200,7 +200,7 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, pl
         // The cells: the article's are `Prose`'s; a note's are drawn here, on its smaller scale.
         const cell = (at: number) => cn(!article && 'border-b border-line py-1 pe-3 align-top', CELL_SIDE[b.align[at] ?? 'start'])
         return (
-          <div key={i} data-slot="md-table" role="group" tabIndex={0} aria-label={b.head.join(', ')} className={cn('overflow-x-auto overscroll-x-contain rounded-sm', FOCUS_RING_INSET)}>
+          <div key={i} data-slot="md-table" role="group" tabIndex={0} aria-label={b.head.map(plainText).join(', ')} className={cn('overflow-x-auto overscroll-x-contain rounded-sm', FOCUS_RING_INSET)}>
             <table className={article ? undefined : 'w-full border-collapse'}>
               <thead>
                 <tr>

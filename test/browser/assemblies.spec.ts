@@ -576,6 +576,12 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await mdDoc.getByRole('button', { name: 'Bold' }).click()
   await mdDoc.getByRole('button', { name: 'Numbered list' }).click()
   await expect(mdDoc.locator('.cm-line').last()).toHaveText('1. last words')
+  // The editor keeps its undo steps through the other views: Read and back, then Ctrl+Z takes the last step away.
+  await mdDoc.getByRole('button', { name: 'Read' }).click()
+  await mdDoc.getByRole('button', { name: 'Edit' }).click()
+  await mdDoc.locator('.cm-content').focus()
+  await page.keyboard.press('Control+z')
+  await expect(mdDoc.locator('.cm-line').last()).not.toHaveText('1. last words')
   // A text that is no diagram shows its source under a line that says so; an app's own plugin draws its fence.
   await page.goto('/?view=assemblies#mermaid-diagram')
   const wrongDiagram = page.locator('[data-sample="mermaid-diagram-wrong"] [data-slot="mermaid-diagram"]')

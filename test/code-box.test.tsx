@@ -221,14 +221,16 @@ describe('MarkdownBlocks fenced syntax highlighting, tables, links and document 
     const doc = [
       '# Guide',
       '',
-      '| Key | Does |',
+      '| **Key** | Does |',
       '| :-- | --: |',
       '| Ctrl F | Finds **text** |',
       '| a \\| b |',
       '',
+      '## After | the table',
+      '',
       'Not | a table',
       '',
-      'See [the web](https://example.com), [a page](./page.md), [the top](#guide) and [bad](javascript:alert(1)).',
+      'See [the web](https://example.com), [a page](./page.md), [the top](#guide) and [bad](javascript:alert(1)) [away](/\\evil.com).',
     ].join('\n')
     const followed: string[] = []
     const table = render(<MarkdownBlocks variant="article" text={doc} onLink={(href) => followed.push(href)} />)
@@ -240,6 +242,9 @@ describe('MarkdownBlocks fenced syntax highlighting, tables, links and document 
     const links = [...table.container.querySelectorAll('a[data-slot="md-link"]')]
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://example.com', './page.md', '#guide'])
     expect(table.container.textContent).toContain('[bad](javascript:alert(1))')
+    expect(table.container.textContent).toContain('[away](/\\evil.com)')
+    // A heading right after a table ends it, even with a «|» in its words.
+    expect(table.container.querySelector('h2')?.textContent).toBe('After | the table')
     fireEvent.click(links[1]!)
     fireEvent.click(links[0]!, { ctrlKey: true })
     expect(followed).toEqual(['./page.md'])

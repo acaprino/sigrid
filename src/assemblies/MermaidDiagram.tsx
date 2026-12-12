@@ -88,8 +88,15 @@ function diagramTheme(el: Element): Record<string, string | boolean> {
 
 type Mermaid = (typeof import('mermaid'))['default']
 let library: Promise<Mermaid> | null = null
-/** Mermaid, loaded once, when the first diagram asks for it. */
-const loadMermaid = (): Promise<Mermaid> => (library ??= import('mermaid').then((module) => module.default))
+/** Mermaid, loaded once, when the first diagram asks for it; a load that failed (the network) is tried again by the next diagram. */
+const loadMermaid = (): Promise<Mermaid> =>
+  (library ??= import('mermaid').then(
+    (module) => module.default,
+    (error: unknown) => {
+      library = null
+      throw error
+    },
+  ))
 
 /** Mermaid keeps one configuration for the page: the diagrams are drawn one after the other, each with its own colours. */
 let line: Promise<unknown> = Promise.resolve()

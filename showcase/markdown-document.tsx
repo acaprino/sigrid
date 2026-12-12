@@ -98,8 +98,9 @@ const METRIC_PLUGIN: MarkdownPlugin = {
   render: ({ code }) => (
     <div className="flex flex-wrap gap-6">
       {code.split('\n').filter((line) => line.includes(':')).map((line) => {
-        const [label, value] = line.split(':')
-        return <Metric key={line} label={label!.trim()} value={value!.trim()} />
+        // At the first colon only: a value may hold one of its own («Build time: 12:30»).
+        const at = line.indexOf(':')
+        return <Metric key={line} label={line.slice(0, at).trim()} value={line.slice(at + 1).trim()} />
       })}
     </div>
   ),

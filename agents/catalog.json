@@ -28213,7 +28213,7 @@
         {
          "name": "docId",
          "type": "string",
-         "doc": "Which document this is: the editor keeps the undo steps and the selection of each one (`CodeView docId`)."
+         "doc": "Which document this is: the editor keeps the undo steps and the selection of each one (`CodeView docId`), across the views."
         },
         {
          "name": "outline",

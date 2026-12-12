@@ -60,7 +60,7 @@ export type MarkdownDocumentProps = {
   onModeChange?: ((mode: MarkdownDocumentMode) => void) | undefined
   /** The name of the document for screen readers («Release notes»). Default: the toolkit's word («Document»). */
   'aria-label'?: string | undefined
-  /** Which document this is: the editor keeps the undo steps and the selection of each one (`CodeView docId`). */
+  /** Which document this is: the editor keeps the undo steps and the selection of each one (`CodeView docId`), across the views. */
   docId?: string | undefined
   /** The index of the sections beside the drawn text (`OnThisPage`), where the document has at least two. On by default. */
   outline?: boolean | undefined
@@ -126,6 +126,13 @@ function toggleMark(view: EditorView, mark: string, empty = ''): boolean {
       const around = star ? (size === 2 ? run >= 2 : run % 2 === 1) : view.state.sliceDoc(range.from - size, range.from) === mark && view.state.sliceDoc(range.to, range.to + size) === mark
       if (around) {
         return { changes: [{ from: range.from - size, to: range.from }, { from: range.to, to: range.to + size }], range: EditorSelection.range(range.from - size, range.to - size) }
+      }
+      // The selection may hold the marks themselves («*word*» selected whole): they are taken away from inside it.
+      const long = range.to - range.from > 2 * size
+      const inner = star && long ? Math.min(runOf(view, range.from, 1, '*'), runOf(view, range.to, -1, '*')) : 0
+      const within = star ? (size === 2 ? inner >= 2 : inner % 2 === 1) : long && view.state.sliceDoc(range.from, range.from + size) === mark && view.state.sliceDoc(range.to - size, range.to) === mark
+      if (within) {
+        return { changes: [{ from: range.from, to: range.from + size }, { from: range.to - size, to: range.to }], range: EditorSelection.range(range.from, range.to - 2 * size) }
       }
       const insert = range.empty ? empty : ''
       return {
@@ -348,6 +355,9 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
       Prec.highest(
         keymap.of([
           { key: 'Mod-f', run: () => (focusSearch(), true) },
+          // CodeMirror's «find next» keys would open its own panel: they go to the document's search too.
+          { key: 'Mod-g', run: () => (focusSearch(), true), shift: () => (focusSearch(), true) },
+          { key: 'F3', run: () => (focusSearch(), true), shift: () => (focusSearch(), true) },
           { key: 'Mod-b', run: (view) => toggleMark(view, '**') },
           { key: 'Mod-i', run: (view) => toggleMark(view, '*') },
           { key: 'Mod-k', run: (view) => insertLink(view, linkText) },
@@ -414,7 +424,8 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
       className={cn('flex min-w-0 flex-col bg-paper text-ink', fill && 'h-full min-h-0 w-full flex-1', className)}
       onKeyDown={(event) => {
         if (event.defaultPrevented) return
-        const field = event.target instanceof HTMLInputElement && event.target.type === 'search'
+        // The document's own field: a search the app put among its `tools` keeps its Enter.
+        const field = event.target instanceof HTMLInputElement && event.target.type === 'search' && event.target.closest('[data-slot="markdown-document-find"]') !== null
         if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'f') {
           event.preventDefault()
           focusSearch()
@@ -450,22 +461,31 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
           </div>
         </Toolbar>
       </div>
+      {/*
+        The editor stays in the same place of the tree in every view, hidden while the document is read: going from one
+        view to another (or the place growing narrow under `split`) keeps its undo steps, its selection and its keys.
+      */}
+      {canEdit ? (
+        <div
+          data-slot={shown === 'split' ? 'markdown-document-split' : 'markdown-document-edit'}
+          hidden={shown === 'read'}
+          className={cn(shown === 'split' ? 'grid min-w-0 grid-cols-2 divide-x divide-line' : 'flex min-w-0 flex-col', fill && 'min-h-0 flex-1')}
+        >
+          {source}
+          {shown === 'split' ? (
+            <div data-slot="markdown-document-text" role="group" aria-label={words.preview} {...(fill ? { tabIndex: 0 } : {})} className={cn('min-w-0 p-6', fill && 'min-h-0 overflow-y-auto overscroll-contain', fill && FOCUS_RING_INSET)}>
+              <div ref={text}>{drawn}</div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {shown === 'read' ? (
         <div data-slot="markdown-document-text" {...(fill ? { tabIndex: 0, role: 'group', 'aria-label': label } : {})} className={cn(fill && 'min-h-0 flex-1 overflow-y-auto overscroll-contain', fill && FOCUS_RING_INSET)}>
           <ReadingLayout index={sections.length > 1 ? <OnThisPage items={sections} /> : undefined}>
             <div ref={text}>{drawn}</div>
           </ReadingLayout>
         </div>
-      ) : shown === 'edit' ? (
-        source
-      ) : (
-        <div data-slot="markdown-document-split" className={cn('grid min-w-0 grid-cols-2 divide-x divide-line', fill && 'min-h-0 flex-1')}>
-          {source}
-          <div data-slot="markdown-document-text" role="group" aria-label={words.preview} {...(fill ? { tabIndex: 0 } : {})} className={cn('min-w-0 p-6', fill && 'min-h-0 overflow-y-auto overscroll-contain', fill && FOCUS_RING_INSET)}>
-            <div ref={text}>{drawn}</div>
-          </div>
-        </div>
-      )}
+      ) : null}
     </section>
   )
 }

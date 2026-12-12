@@ -27,7 +27,8 @@ const PAIRS: { open: string; kind: 'strong' | 'em' | 'del' }[] = [
 
 /** An address a link may carry: the web, a mail, or a place of the same documents (an anchor, a path, a file). Never another scheme. */
 const WEB_HREF = /^(https?:\/\/|mailto:)\S+$/i
-const LOCAL_HREF = /^(#\S+|\/(?!\/)\S*|\.{1,2}\/\S*|[\w-]+(\/[\w.-]+)*\.[a-z0-9]+(#\S*)?)$/i
+// «//host» and «/\host» are another site (a browser reads a backslash as a slash), never a path of the same documents.
+const LOCAL_HREF = /^(#\S+|\/(?![\/\\])\S*|\.{1,2}\/\S*|[\w-]+(\/[\w.-]+)*\.[a-z0-9]+(#\S*)?)$/i
 const isLinkHref = (href: string) => WEB_HREF.test(href) || (LOCAL_HREF.test(href) && !/^[a-z][a-z0-9+.-]*:/i.test(href))
 
 const isWordChar = (c: string | undefined) => c !== undefined && /[\p{L}\p{N}]/u.test(c)
@@ -241,6 +242,9 @@ export type MarkdownBlock =
 /** The second line of a table: a run of hyphens for each column, a colon at an end for its side. */
 const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
 
+/** What opens another block: a line that starts one ends a table even when it holds a «|». */
+const TABLE_BREAK = /^\s*(#{1,6}\s|>|[-*+]\s|\d+[.)]\s|([-*_])\s*(?:\2\s*){2,}$)/
+
 /** The cells of a table's line: split at each «|» that is not escaped, the bars at the two ends dropped. */
 function tableCells(line: string): string[] {
   const cells = line.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1').split(/(?<!\\)\|/)
@@ -279,7 +283,8 @@ export function parseBlocks(src: string): MarkdownBlock[] {
     }
     let m: RegExpMatchArray | null
     const before = last()
-    if (before?.kind === 'table' && line.includes('|')) {
+    // A table runs to an empty line or the start of another block (a heading, a quote, a list, a rule).
+    if (before?.kind === 'table' && line.includes('|') && !TABLE_BREAK.test(line)) {
       // A row has as many cells as the head: the missing ones are empty, the extra ones dropped.
       const cells = tableCells(line)
       before.rows.push(before.head.map((_, at) => cells[at] ?? ''))
