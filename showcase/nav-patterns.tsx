@@ -1,32 +1,38 @@
-// Seven ways to move around an app on a phone, each shown live in a frame as wide as one and built only with the
+// Ten ways to move around an app on a phone, each shown live in a frame as wide as one and built only with the
 // toolkit's parts: tabs at the foot, the drawer, tabs at the top, a sheet from the foot, a hub, pages turned by a
-// swipe, a stack of pages. The picker above the frame chooses the pattern; under it the table says when each one fits
-// and which parts make it (docs/patterns.md, «Seven ways to move around»). The overlays of the frame (the drawer, the
+// swipe, a stack of pages, a dock, a section strip and a switcher. The picker above the frame chooses the pattern; under it the table says when each one fits
+// and which parts make it (docs/patterns.md, «Ten ways to move around»). The overlays of the frame (the drawer, the
 // sheet) mount into a layer of the frame, so they open inside it.
 import * as React from 'react'
 import { PortalContainerProvider } from '../src/index'
 import { Button, Card, Column, Count, Heading, Icon, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { HubGrid, ItemList, ItemRow, SettingRow } from '../src/components'
-import { AppShell, DrawerButton, NavItem, NavPages, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab, ToolbarTabs, type NavPage } from '../src/layout'
+import { AppShell, NavDock, NavStrip, PlaceSwitcher, DrawerButton, NavItem, NavPages, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab, ToolbarTabs, type NavPage } from '../src/layout'
 import { SwipePager } from '../src/assemblies'
 import { Section, See } from './parts'
 
 const PATTERNS = [
   { id: 'tabs', name: 'Tabs at the foot', componentId: 'bottom-tabs', componentName: 'BottomTabs', line: 'The key screens, one tap away.', when: 'Two to five places of the same weight, each used every day.', not: 'Six places or more, or places inside places.', parts: 'BottomTabs (and BottomTab) in AppShell bottomBar; PillBar for the steps of one flow' },
   { id: 'drawer', name: 'Drawer', componentId: 'drawer', componentName: 'Drawer', line: 'The extras, tucked away.', when: 'Six places or more, places with counts, or places the person makes (folders, lists).', not: 'The two or three places used all day: out of sight, they are used less.', parts: 'Drawer (or Sidebar with open), DrawerButton, NavItem, SidebarGroup' },
-  { id: 'top', name: 'Tabs at the top', componentId: 'toolbar-tabs', componentName: 'ToolbarTabs', line: 'Other views of the same page.', when: 'Two to four views of one set of things: for you, charts, all; list, board.', not: 'Places of the app: those are the foot or the drawer. Never both rows on one screen.', parts: 'ToggleGroup fill (up to four); Tabs for panels; ToolbarTabs in AppShell tabs' },
-  { id: 'sheet', name: 'Sheet from the foot', componentId: 'overlays', componentName: 'Sheet', line: 'Make a pick, keep the page.', when: 'A choice or a short form that belongs to what is behind it: a ride on a map, a new task on a list.', not: 'A whole task of several steps, or a text to read: that is a page.', parts: 'Sheet, SheetContent side="bottom"; with modal={false} and disablePointerDismissal the page behind stays in use; ItemList of choices' },
+  { id: 'top', name: 'Tabs at the top', componentId: 'toolbar-tabs', componentName: 'ToolbarTabs', line: 'Other views of the same page.', when: 'Two to four views of one set of things: for you, charts, all; list, board.', not: 'Primary destinations already accessible in the frame.', parts: 'ToggleGroup fill (up to four); Tabs for panels; ToolbarTabs in AppShell tabs' },
+  { id: 'sheet', name: 'Sheet from the foot', componentId: 'sheet', componentName: 'Sheet', line: 'Make a pick, keep the page.', when: 'A choice or a short form that belongs to what is behind it: a ride on a map, a new task on a list.', not: 'A whole task of several steps, or a text to read: that is a page.', parts: 'Sheet, SheetContent side="bottom"; with modal={false} and disablePointerDismissal the page behind stays in use; ItemList of choices' },
   { id: 'hub', name: 'Hub', componentId: 'hub-grid', componentName: 'HubGrid', line: 'One home that leads to every part.', when: 'Many small parts of equal weight, each opened, used and left: a wallet, a bank, a set of tools.', not: 'An app with one main list: start on the list. More than twelve tiles: group them.', parts: 'HubGrid; each place a page of a NavPages' },
   { id: 'swipe', name: 'Pages by a swipe', componentId: 'swipe-pager', componentName: 'SwipePager', line: 'The swipe itself is the way on.', when: 'Things looked at whole, one a screen, in an order that matters little: clips, cards, a walk-through.', not: 'Things compared or searched: a list shows many at once.', parts: 'SwipePager; SwipeDeck when each card is a decision' },
   { id: 'stack', name: 'Stack', componentId: 'nav-pages', componentName: 'NavPages', line: 'Go a level deeper, then step back.', when: 'Places inside places: settings, a mailbox and its message, a folder and its files.', not: 'More than three levels: flatten, or search.', parts: 'NavPages; SettingRow or ItemRow as the rows that go deeper' },
+  { id: 'dock', name: 'Navigation dock', componentId: 'nav-dock', componentName: 'NavDock', line: 'Keep a small set together.', when: 'Two to five frequent destinations near the thumb.', not: 'Queues that need counts or long names.', parts: 'NavDock in AppShell bottomBar' },
+  { id: 'strip', name: 'Section strip', componentId: 'nav-strip', componentName: 'NavStrip', line: 'Browse sections horizontally.', when: 'Related sections with summaries or counts.', not: 'A deep hierarchy.', parts: 'NavStrip in AppShell tabs' },
+  { id: 'switcher', name: 'Place switcher', componentId: 'place-switcher', componentName: 'PlaceSwitcher', line: 'One place in view at a time.', when: 'Occasional switches in a busy workspace.', not: 'Frequent switching between two places.', parts: 'PlaceSwitcher in a Toolbar' },
 ] as const
 /** Where the places of an app live on each kind of window: the same words as docs/patterns.md, «Choosing how to move around». */
 const WHERE: readonly (readonly [string, string, string])[] = [
   ['Two to five places of the same weight', 'ToolbarTabs in the title bar, right after the app', 'Tabs at the foot (bottomBar)'],
   ['Six places or more, places with counts, places the person makes', 'Sidebar (a rail by itself when the width is short)', 'The drawer (Sidebar with open, DrawerButton)'],
+  ['A short set at the foot', 'NavDock', 'NavDock or BottomTabs'],
+  ['Sections with summaries', 'NavStrip under the title bar', 'NavStrip with horizontal scrolling'],
+  ['Occasional switches', 'PlaceSwitcher in the toolbar', 'PlaceSwitcher in the head'],
   ['Many small parts, each opened, used and left', 'A Sidebar of the parts, or a HubGrid as the first page', 'HubGrid as the home'],
   ['Things opened, closed and kept side by side', 'DocumentTabs in the one top row; Dock when groups are split', 'One thing at a time, and a list to choose it from'],
-  ['A place inside a place', 'Beside the list: Inspector, ContentSplit, SplitPane', 'Over it: a page with the way back (NavPages)'],
+  ['A place inside a place', 'Beside the list: Inspector, ContentSplit, SplitPane, MultiPane', 'Over it: a page with the way back (NavPages)'],
 ]
 type PatternId = (typeof PATTERNS)[number]['id']
 
@@ -81,6 +87,7 @@ const Rows = ({ of }: { of: string }) => (
 export function NavPatterns({ animated }: { animated: boolean }) {
   const [pattern, setPattern] = React.useState<PatternId>('tabs')
   const [place, setPlace] = React.useState('home')
+  const [service, setService] = React.useState('')
   const [menu, setMenu] = React.useState(false)
   const [view, setView] = React.useState('for-you')
   const [picking, setPicking] = React.useState(true)
@@ -104,8 +111,19 @@ export function NavPatterns({ animated }: { animated: boolean }) {
     </TitleBar>
   )
 
+  const navigation = { 'aria-label': 'Places', places: pattern === 'dock' ? FOOT : PLACES, value: place, onValueChange: setPlace }
   const shell =
-    pattern === 'tabs' ? (
+    pattern === 'dock' || pattern === 'strip' || pattern === 'switcher' ? (
+      <AppShell
+        className="h-full"
+        contentLabel={placeLabel}
+        titleBar={pattern === 'switcher' ? <TitleBar><Toolbar aria-label="Shop"><ToolbarBrand name="Shop" /><PlaceSwitcher {...navigation} /></Toolbar></TitleBar> : bar('Shop', placeLabel)}
+        tabs={pattern === 'strip' ? <NavStrip {...navigation} /> : undefined}
+        bottomBar={pattern === 'dock' ? <NavDock {...navigation} /> : undefined}
+      >
+        <Column pad="lg"><Rows of={placeLabel} /></Column>
+      </AppShell>
+    ) : pattern === 'tabs' ? (
       <AppShell
         className="h-full"
         contentLabel={placeLabel}
@@ -191,10 +209,10 @@ export function NavPatterns({ animated }: { animated: boolean }) {
     ) : pattern === 'hub' ? (
       <AppShell className="h-full" contentLabel="Home" titleBar={bar('Wallet', 'Home')}>
         <Column pad="lg" gap="xl">
-          <HubGrid aria-label="Services" items={HUB.map((h) => ({ id: h.id, label: h.label, icon: <Icon name={h.icon} /> }))} onSelect={(id) => { setStack([{ id: 'settings', title: 'Settings' }]); setPlace(id) }} />
+          <HubGrid aria-label="Services" items={HUB.map((h) => ({ id: h.id, label: h.label, icon: <Icon name={h.icon} /> }))} onSelect={setService} />
           <Card>
             <Heading size="label">Last opened</Heading>
-            <Text>{HUB.find((h) => h.id === place)?.label ?? 'Nothing yet'}</Text>
+            <Text>{HUB.find((h) => h.id === service)?.label ?? 'Nothing yet'}</Text>
           </Card>
         </Column>
       </AppShell>
@@ -231,7 +249,7 @@ export function NavPatterns({ animated }: { animated: boolean }) {
     )
 
   return (
-    <Section id="practices-nav-patterns" icon="structure" title="Seven ways to move around" note="The seven patterns of navigation on a phone, each live and built with the toolkit's parts. Choose one place for the places of an app: tabs at the foot, the drawer or a hub, never two of them on one screen. The other four work inside any of the three.">
+    <Section id="practices-nav-patterns" icon="structure" title="Ten ways to move around" note="Try each pattern in a phone frame. For primary navigation, choose tabs at the foot, a drawer, a hub, a dock, a strip or a switcher.">
       <div className="max-w-4xl overflow-x-auto">
         <table data-sample="nav-places" className="w-full text-sm">
           <caption className="sr-only">Where the places of an app live</caption>
@@ -259,7 +277,10 @@ export function NavPatterns({ animated }: { animated: boolean }) {
       </div>
       <div className="flex flex-wrap gap-2">
         {PATTERNS.map((p, i) => (
-          <Button key={p.id} variant={p.id === pattern ? 'secondary' : 'ghost'} size="sm" aria-pressed={p.id === pattern} onClick={() => setPattern(p.id)}>
+          <Button key={p.id} variant={p.id === pattern ? 'secondary' : 'ghost'} size="sm" aria-pressed={p.id === pattern} onClick={() => {
+            if ((p.id === 'dock' || p.id === 'tabs') && !FOOT.some((item) => item.id === place)) setPlace('home')
+            setPattern(p.id)
+          }}>
             {i + 1}. {p.name}
           </Button>
         ))}
@@ -268,7 +289,7 @@ export function NavPatterns({ animated }: { animated: boolean }) {
         <p data-sample="nav-pattern-advice" className="max-w-3xl text-sm text-ink-soft">
           <span className="font-semibold text-ink">{chosen.line}</span> Use it for: {chosen.when} Not for: {chosen.not} Built with: {chosen.parts}.
         </p>
-        <See view="components" id={chosen.componentId}>
+        <See view={pattern === 'swipe' ? 'assemblies' : pattern === 'sheet' ? 'primitives' : pattern === 'hub' ? 'components' : 'layouts'} id={chosen.componentId}>
           {chosen.componentName}
         </See>
       </div>

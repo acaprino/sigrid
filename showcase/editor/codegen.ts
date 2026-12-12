@@ -7,7 +7,7 @@ import { DEFAULT_SHAPE, DENSITIES, themePresetById, type IconPackId } from '../.
 import { byEntry } from './entries'
 import { TAURI_PERMISSIONS } from '../../tauri/permissions'
 import { openDocs } from './catalog'
-import { isEl, isExpr, isJson, isSlot, isWhen, h, lit, name, not, slug, type Child, type El, type Expr, type Val, type When } from './ir'
+import { isEl, isExpr, isGroups, isJson, isSlot, isWhen, h, lit, name, not, slug, type Child, type El, type Expr, type Val, type When } from './ir'
 import type { AppModel, Vis } from './model'
 import { DETAILS_PROPS, JOB_STEP, JOB_TICK_MS, NEW_DOC, SCREEN_NAME, footBar, planOf, screenBody, type Plan } from './plan'
 
@@ -57,6 +57,7 @@ function attrInline(id: string, value: Val | When): string | null {
     return then === null ? null : `${id}={${value.$when.$expr} ? ${then} : undefined}`
   }
   if (isExpr(value)) return value.$expr.includes('\n') ? null : `${id}={${value.$expr}}`
+  if (isGroups(value)) return null
   if (isJson(value)) return `${id}={${literal(value.$json)}}`
   const drawn = inline(value)
   return drawn === null ? null : `${id}={${drawn}}`
@@ -70,6 +71,14 @@ function attrLines(id: string, value: Val | When, depth: number): string[] {
   if (isExpr(value)) {
     const lines = value.$expr.split('\n')
     return lines.map((line, at) => `${pad(depth)}${at === 0 ? `${id}={` : ''}${line}${at === lines.length - 1 ? '}' : ''}`)
+  }
+  if (isGroups(value)) {
+    const rows = value.rows.flatMap((row) => [
+      `${pad(depth + 1)}{ id: ${lit(row.id)}, label: ${lit(row.label)}, ${value.$groups}: (`,
+      ...elLines(row.content, depth + 2),
+      `${pad(depth + 1)}) },`,
+    ])
+    return [`${pad(depth)}${id}={[`, ...rows, `${pad(depth)}]}`]
   }
   if (isJson(value)) {
     const lines = literalLines(value.$json, depth, 0)
@@ -137,6 +146,7 @@ export function elLines(el: El, depth: number): string[] {
 function tagsIn(children: readonly (Child | Val | When)[], into: Set<string>): Set<string> {
   for (const child of children) {
     if (isWhen(child)) tagsIn([child.then], into)
+    else if (isGroups(child)) tagsIn(child.rows.map((row) => row.content), into)
     else if (isEl(child)) {
       into.add(child.tag)
       tagsIn(Object.values(child.props), into)
@@ -241,7 +251,8 @@ export function appSource(app: AppModel): string {
 
   // What the component declares: only what its regions use.
   const head: string[] = [`  const [screen${used('go') ? ', setScreen' : ''}] = useState<Screen>(${lit(plan.start)})`]
-  const menu = used('menu') || used('setMenu')
+  // A label like “File menu” needs no drawer state. The sidebar or its opener owns that state.
+  const menu = plan.uses.menu || used('setMenu')
   if (menu) head.push('  const [menu, setMenu] = useState(false)')
   if (plan.uses.details) head.push('  // The details start open only where they are docked beside the content: on a narrow frame they would cover it.', "  const [details, setDetails] = useState(() => window.matchMedia('(min-width: 1000px)').matches)")
   if (plan.uses.say) head.push('  const [notices, setNotices] = useState<ToastItem[]>([])')
@@ -553,13 +564,13 @@ const LOOK_CONFIG = `{
 }
 `
 
-function readme(app: AppModel, id: string): string {
+function readme(app: AppModel, id: string, bundled: boolean): string {
   return `# ${app.name}
 
 Made with the Sigrid app editor. \`src/App.tsx\` is the whole app: one component built from the parts of
 \`@acaprino/sigrid\`. Nothing in it is generated at run time, so change it as any source.
 
-## In a browser
+${bundled ? 'Keep `sigrid.tgz` beside `package.json`. The archive contains the toolkit build used by this editor.\n\n' : ''}## In a browser
 
 \`\`\`
 npm install && npm run dev
@@ -613,8 +624,9 @@ press around it. The toolkit does both; \`${id}\` only says which region is ther
 }
 
 /** The files of a project that runs the app: in a browser as it is, in Tauri after the steps of its README. */
-export function exportFiles(app: AppModel, toolkit: { version: string }): ExportFile[] {
+export function exportFiles(app: AppModel, toolkit: { version: string } | { bundled: true }): ExportFile[] {
   const id = slug(app.name, 'app')
+  const bundled = 'bundled' in toolkit
   const pkg = {
     name: id,
     private: true,
@@ -622,7 +634,7 @@ export function exportFiles(app: AppModel, toolkit: { version: string }): Export
     type: 'module',
     scripts: { dev: 'vite', build: 'tsc && vite build', preview: 'vite preview', check: 'sigrid-check', look: 'sigrid-look', audit: 'sigrid-audit', tauri: 'tauri' },
     dependencies: {
-      '@acaprino/sigrid': `https://github.com/acaprino/sigrid/releases/download/v${toolkit.version}/acaprino-sigrid-${toolkit.version}.tgz`,
+      '@acaprino/sigrid': bundled ? 'file:./sigrid.tgz' : `https://github.com/acaprino/sigrid/releases/download/v${toolkit.version}/acaprino-sigrid-${toolkit.version}.tgz`,
       '@tauri-apps/api': '^2.0.0',
       react: '^19.2.0',
       'react-dom': '^19.2.0',
@@ -637,7 +649,7 @@ export function exportFiles(app: AppModel, toolkit: { version: string }): Export
     { path: 'package.json', text: `${JSON.stringify(pkg, null, 2)}\n` },
     { path: 'vite.config.ts', text: VITE },
     { path: 'tsconfig.json', text: TSCONFIG },
-    { path: 'README.md', text: readme(app, 'src/App.tsx') },
+    { path: 'README.md', text: readme(app, 'src/App.tsx', bundled) },
     // What makes the project ready for a coding agent: the instructions it reads first, and the source and browser configurations.
     { path: 'AGENTS.md', text: AGENTS },
     { path: 'CLAUDE.md', text: '@AGENTS.md\n' },
@@ -666,7 +678,7 @@ function crc32(bytes: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0
 }
 
-export function zip(files: readonly ExportFile[], folder: string): Uint8Array {
+export function zip(files: readonly (ExportFile | { path: string; bytes: Uint8Array })[], folder: string): Uint8Array {
   const encoder = new TextEncoder()
   // The day and the time the files carry, as a zip writes them: now.
   const now = new Date()
@@ -677,7 +689,7 @@ export function zip(files: readonly ExportFile[], folder: string): Uint8Array {
   let offset = 0
   for (const file of files) {
     const path = encoder.encode(`${folder}/${file.path}`)
-    const data = encoder.encode(file.text)
+    const data = 'bytes' in file ? file.bytes : encoder.encode(file.text)
     const crc = crc32(data)
     const local = new DataView(new ArrayBuffer(30))
     local.setUint32(0, 0x04034b50, true)

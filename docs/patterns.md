@@ -207,6 +207,36 @@ So the recommended form, for two to five places, has no drawer:
 For the sidebar outside this row, `Sidebar toggle="head-start"` is the same arrangement made by the sidebar itself:
 the button first, at a start offset that is the same in the column and on the rail, then a hairline and the header.
 
+## Picking a frame (`FrameShell`)
+
+Pass a preset id to `FrameShell` from `@acaprino/sigrid/layout`. The app holds `place` and supplies the same
+`places` and `onPlaceChange` for every frame. Changing the frame keeps the route intact. Try these in Layouts → FrameShell.
+
+| Frame | When it fits | Wide navigation and commands |
+|---|---|---|
+| `canvas` | Artwork, maps or a board that needs the full width | `NavDock` at the foot and one `AppMenu` for the supplied `menus` |
+| `studio` | A workspace where the user stays in one section for a while | `PlaceSwitcher` beside the brand, inset `search` when supplied and a status row |
+| `sections` | Queues with short descriptions or counts | `NavStrip` below the title bar and a page-width column |
+
+Use `extendFrame` from `@acaprino/sigrid` to combine these choices. For instance, keep the section strip and put
+the application commands behind one button. The same array of `MenubarMenu` groups also works with `top: 'menu'`.
+
+```tsx
+<FrameShell
+  frame={extendFrame('sections', { top: 'app-menu' })}
+  brand="Studio" menus={menus} menusLabel="Studio commands"
+  places={places} place={place} onPlaceChange={setPlace}
+>
+  {page}
+</FrameShell>
+```
+
+For a custom `AppShell`, pass `places`, `value`, `onValueChange` and an `aria-label` directly to `NavDock`,
+`NavStrip` or `PlaceSwitcher`. Use `onReselect` to handle another press on the active place. Set
+`scrollTopOnReselect={false}` to keep its scroll position. In a dock or strip, Tab enters on the current
+place. Arrows explore other places without changing the route. Enter or Space chooses the focused place.
+When the route changes outside a strip, the new place scrolls into view without moving the page.
+
 ## Theme frames (`ThemeShell`)
 
 Each Sigrid complete theme (`THEME_PRESETS`, `themeFrame(theme)` from `@acaprino/sigrid`) pairs its visual look with a
@@ -226,11 +256,45 @@ switching an app's theme changes its frame while keeping every destination and c
 - **No hidden default.** Pass either `theme` (a built-in id or a `ThemePreset` from `defineTheme` / `extendTheme`, with optional partial `frame` overrides) or a complete `frame` `FrameDef`.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).
 - **Per-place `measure` and `ground`.** `FrameDef.measure` (`'full'`, `'page'`, `'prose'`, matching `Column`) and `FrameDef.ground` (`'paper'`, `'quiet'`) are defaults; each `ThemePlace` may override them so a Kanban board or split pane stays `full` width on `paper` and `quiet` applies only to card feeds (R4).
-- **Tab cap.** When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
-- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`ashfall`, `kinetic`, and `dreamdiver` via `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `drawer` and narrow frames.
+- **Short navigation rows.** When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
+- **Account only.** A tabbed frame with just a `sidebarFooter` keeps the work area full width. Open the drawer to reach the account. Supplying a header or secondary group enables the configured secondary sidebar.
+- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`ashfall`, `kinetic`, and `dreamdiver` via `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
 - **Narrow frames (`useAppShell().sidebar === 'drawer'`).** Every theme converges to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
 
 ## The title bar and its toolbar
+
+- For one set of commands, put `DropdownMenuItem` children in a `ToolbarMenu`. If one action is frequent, use
+  `ToolbarSplitButton` inside a `Toolbar`. Give the main button a verb such as “Export” and the disclosure a
+  separate `menuLabel` such as “Other formats”. Leave enough room for both buttons or use `wrap`.
+  Use `primaryDisabled` if only the default action is unavailable, `menuDisabled` for just the arrow,
+  or `disabled` for the whole pair.
+- Use a `ToolRail` beside the work for persistent tools. Up and Down step between tools, including
+  menu buttons. Enter or Space opens a menu and Escape returns to its button.
+- A `Ribbon` switches whole toolbars with tabs. Keep stable ids when renaming tabs and put shared commands
+  in `end`. Left and Right change the tab. Tab moves through the shared commands into the visible toolbar.
+- A `SelectionToolbar` shows the actions that apply to the current selection. Pass a localised `summary`
+  or `null` to hide the bar. The clear button and Escape inside the bar call `onClear` and return focus
+  to the element named by `returnFocus`. Pass the bar directly to `AppShell actions` to reclaim its
+  space when the selection is empty.
+- Use `Breadcrumbs` for ancestors, root first. The last entry is the current page. For the order in which the
+  person visited pages, put `HistoryButtons` in the toolbar. Keep the visit index in the app so a repeated visit
+  to the same folder remains a separate step. After a jump that removes the focused button, the new path
+  receives focus. An app can instead move focus to the destination heading.
+
+For example, the default export needs a selection, while a full report is always available.
+
+```tsx
+<Toolbar aria-label="Reports">
+  <ToolbarSplitButton
+    label="Export selection"
+    menuLabel="Other reports"
+    primaryDisabled={selected.length === 0}
+    onClick={exportSelection}
+  >
+    <DropdownMenuItem onSelect={exportAll}>Export all rows</DropdownMenuItem>
+  </ToolbarSplitButton>
+</Toolbar>
+```
 
 - Start the bar with the app (`ToolbarBrand`): a square in the accent with the initial of its name, and the name. It
   is how a user tells one window of the suite from another at a glance. The name alone (`mark={false}`) is as good where the app has no colour of its own. A drawn logo is not needed.
@@ -324,8 +388,23 @@ open). In the inspector, Escape on a field that holds text, or with a list open,
 Where the thing chosen is the work itself and not its details (a message to read, a file to edit), it needs the
 width the inspector does not have: the content is two panes, `ContentSplit`, the list a column of a fixed width and
 the thing chosen in the room that is left. The split measures itself as the frame does and, where the two do not fit,
-shows one at a time (`show`); the app then puts its way back to the list in the bar. Where the person should give each pane the width it needs (a list and a transcript), the split is a `SplitPane`: the same two panes with a divider that moves with the pointer and the arrow keys, its size kept by the app or under a `storageKey`. The inspector stays for the
-details. A thing one both ticks and opens (a task) keeps its box beside the row's button: `ItemRow control`.
+shows one at a time (`show`). The app puts a way back to the list in the bar. With `SplitPane` the person can move
+the divider between the two panes using the pointer or the arrow keys. The app can keep the width itself or
+supply a `storageKey`. The inspector stays for the details.
+
+For a workspace with a changing number of columns, use `MultiPane` from `@acaprino/sigrid/layout`. Give each
+column a stable `id`, a `label` and its `children`. For example, put places first, a live queue with search
+and `AgentSteering` next, then the document (`grow: true`) and an optional outline. Set `active` to the document
+id so it stays in view. Higher `priority` values keep a column beside it for longer. Supply a `rail` for places
+to use when the full list no longer fits. Each column scrolls independently. F6 and Shift+F6 move between them.
+
+Use `onVisibleColumnsChange` to offer a button for each missing column. Set `drawer` to its id and pass the
+setter as `onDrawerChange`. Opening the sheet keeps the same fields, including any unfinished draft.
+Give the workspace a `storageKey` to remember the widths locally, or control them with `widths` and
+`onWidthsChange`. A double click on a divider resets that width. For the forms of each column at a given
+width, call `solveMultiPane(columns, width, active, widths)`. See the [working example](../showcase/demos/layouts.tsx).
+
+A thing one both ticks and opens (a task) keeps its box beside the row's button: `ItemRow control`.
 A list that can hold thousands of rows (a mail folder, a log) is a `VirtualList` (`@acaprino/sigrid/virtual`): the
 same rows, of which only the ones in sight are drawn. Things with several facts to compare and sort by (files, records,
 invoices) are a `DataTable` (`@acaprino/sigrid/table`); on a phone a table keeps two or three columns (`hiddenColumns`), keeps its first in sight while the others scroll (`pinFirst`), or is a list. A
@@ -387,13 +466,16 @@ do not change, only the part that shows them. Choose in this order, and stop at 
    | The app has | On a computer | On a phone |
    |---|---|---|
    | Two to five places of the same weight | `ToolbarTabs` in the title bar, right after the app | Tabs at the foot (`bottomBar`) |
+   | A short set at the foot | `NavDock` | `NavDock` or `BottomTabs` |
+   | Sections with summaries | `NavStrip` under the title bar | `NavStrip` with horizontal scrolling |
+   | Occasional switches | `PlaceSwitcher` in the toolbar | `PlaceSwitcher` in the head |
    | Six places or more, places with counts, places the person makes | `Sidebar` (a rail by itself when the width is short) | The drawer (`Sidebar` with `open`, `DrawerButton`) |
    | Many small parts, each opened, used and left | A `Sidebar` of the parts, or a `HubGrid` as the first page | `HubGrid` as the home |
    | Things the person opens, closes and keeps side by side | `DocumentTabs` in the one top row; `Dock` when groups are split | One thing at a time, and a list to choose it from |
    | A tree of the person's things (folders, a wiki) | `Tree` in the sidebar | `Tree` in the drawer, or `NavPages` level by level |
 
 3. **How does one go deeper?** On a computer deeper is *beside*: the list stays and the thing chosen opens next to
-   it (`Inspector`, `ContentSplit`, `SplitPane`), so the person never loses the list. On a phone deeper is *over*:
+   it (`Inspector`, `ContentSplit`, `SplitPane`, `MultiPane`), so the person never loses the list. On a phone deeper is *over*:
    the thing chosen is a page with the way back (`NavPages`). The same data, the same order; `ToolbarPager` moves to
    the one before and after without going back to the list.
 4. **Other views of the same things?** `ToggleGroup` (up to four) or `ToolbarTabs` under the bar (`AppShell tabs`),
@@ -409,23 +491,26 @@ R1); a shared control keeps its place (R14); every gesture and every key has a b
 leads. What an app never does: two parts that list the same places (a sidebar and tabs, tabs at the foot and a
 drawer); places hidden behind a gesture alone; a modal over the list the person was choosing from.
 
-## Seven ways to move around
+## Ten ways to move around
 
-How a person gets from one part of an app to another, on a phone first. Three of the seven are where the **places**
-of an app live, and an app takes one of them: tabs at the foot, the drawer or a hub, never two on one screen. The
-other four work inside any of the three. Each is live in the showcase (Practices, «Seven ways to move around»).
+Choose one home for the app's primary places. Tabs at the foot, a drawer, a hub, a dock, a strip or a switcher
+can each serve that purpose. The other four patterns work within a place. Try them in the showcase under
+Layouts → Mobile & nav → Ten ways to move around.
 
 | Pattern | Use it for | Not for | Built with |
 |---|---|---|---|
 | **Tabs at the foot.** The key screens, one tap away | Two to five places of the same weight, each used every day (re-tapping the active tab scrolls to top) | Six places or more; places inside places | `BottomTabs` and `BottomTab` (standalone or in `AppShell bottomBar`); `PillBar` for the steps of one flow |
 | **Drawer.** The extras, tucked away | Six places or more, places with counts, places the person makes (folders, lists) | The two or three places used all day: out of sight, they are used less | `Drawer` with `DrawerButton always`, or `Sidebar` (a drawer by itself under 860px) with `DrawerButton`, `NavItem`, `SidebarGroup` |
 | **Hub.** One home that leads to every part | Many small parts of equal weight, each opened, used and left: a wallet, a bank, a set of tools | An app with one main list (start on the list); more than twelve tiles (group them under headings) | `HubGrid`; each place a page of a `NavPages` |
-| **Tabs at the top.** Other views of the same page | Two to four views of one set of things: for you, charts, all; list, board | The places of the app: those are one of the three above | `ToggleGroup fill` (up to four); `Tabs` for panels; `ToolbarTabs` in `AppShell tabs` |
+| **Navigation dock** | Two to five frequent destinations with short labels | Long labels or queues with counts | `NavDock` in `AppShell bottomBar` |
+| **Section strip** | Comparing sections by summary or count | A deep hierarchy | `NavStrip` in `AppShell tabs` |
+| **Place switcher** | Occasional switches in a busy workspace | Repeatedly moving between two sections | `PlaceSwitcher` in `Toolbar` |
+| **Tabs at the top.** Other views of the same page | Two to four views of one set of things: for you, charts, all; list, board | The primary places of the app | `ToggleGroup fill` (up to four); `Tabs` for panels; `ToolbarTabs` in `AppShell tabs` |
 | **Sheet from the foot.** Make a pick, keep the page | A choice or a short form that belongs to what is behind it: a ride on a map, a new task on a list (grabber handle, spring settle, optional `snapPoints`) | A task of several steps, or a text to read: that is a page | `Sheet`, `SheetContent side="bottom"`, an `ItemList` of choices, one solid action; with `modal={false}` and `disablePointerDismissal` the page behind stays in use (a map under the choice) |
 | **Pages by a swipe.** The swipe itself is the way on | Things looked at whole, one a screen, in an order that matters little: clips, cards, a walk-through | Things compared or searched: a list shows many at once | `SwipePager` (up and down, one page a screen); `SwipeDeck` when each card is a decision. A sideways swipe between the steps of one flow is another thing: `useSwipePages`, behind a `PillBar` |
 | **Stack.** Go a level deeper, then step back | Places inside places: settings, a mailbox and its message, a folder and its files (1:1 leading-edge swipe back with spring settle) | More than three levels: flatten, or search | `NavPages`, with `SettingRow` or `ItemRow` as the rows that go deeper |
 
-What holds for all seven:
+All ten patterns follow the same rules.
 
 - **A gesture is never the only way.** Every swipe has a button that does the same and never moves (R14): the two
   arrows of a `SwipePager`, the way back of a `NavPages`, the × of a sheet. A key does it too (the arrows and Page
@@ -781,8 +866,12 @@ within a single desktop viewport instead of stacking multiple sections verticall
 - **Secondary detail folded by default (R13):** code snippets, token tables, and deep configuration start closed inside a
   `Disclosure`. Standalone follow-up links below the stage use `Button variant="ghost" edge="start"`, reserving
   `variant="link"` for inline links inside prose sentences.
-- **Spatially stable foot navigation (R14):** `Previous` (`outline`, or `ghost` back to Home on step 1) on the start edge
-  and the single primary `Next` button (`default`, R3) on the end edge. When the interactive stage itself holds a primary
+- **Keep the frame still (R14).** Use `Page fit` with progress and the step picker in `header` and navigation in
+  `footer`. Only the body scrolls or slides. Start each step at the top. Reserve enough room for the longest
+  label on each button, including the final action. With the window unchanged, a person should be able to
+  press Next repeatedly without moving their pointer, even after expanding a code example.
+- **Foot navigation.** Put `Previous` (`outline`, or `ghost` back to Home on step 1) on the start edge and the
+  single primary `Next` button (`default`, R3) on the end edge. When the interactive stage itself holds a primary
   action, isolate it with `data-primary-region=""` so both regions stay R3-clean.
 
 ## What to avoid

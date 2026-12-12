@@ -173,7 +173,7 @@ export function ResizeHandle({ edge, label, controls, slot, state, className }: 
   }
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || press.current) return
     event.preventDefault()
     event.currentTarget.setPointerCapture?.(event.pointerId)
     const origin = state.startDrag()
@@ -192,9 +192,10 @@ export function ResizeHandle({ edge, label, controls, slot, state, className }: 
     const from = press.current
     if (!from || from.id !== event.pointerId) return
     press.current = null
-    event.currentTarget.releasePointerCapture?.(event.pointerId)
-    if (event.type === "pointercancel") state.cancelDrag()
-    else state.endDrag(from.size)
+    if (event.type === "pointerup") {
+      event.currentTarget.releasePointerCapture?.(event.pointerId)
+      state.endDrag(from.size)
+    } else state.cancelDrag()
   }
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -228,6 +229,7 @@ export function ResizeHandle({ edge, label, controls, slot, state, className }: 
       onPointerMove={onPointerMove}
       onPointerUp={release}
       onPointerCancel={release}
+      onLostPointerCapture={release}
       onKeyDown={onKeyDown}
       onDoubleClick={state.reset}
       className={cn(

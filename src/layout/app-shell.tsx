@@ -76,12 +76,13 @@
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
-import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
+import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, ShellTabsContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
+import { cycleRegions, SURFACES, visible } from "../internal/region-focus"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { useAppHeight, visibleHeight } from "../internal/app-height"
@@ -109,9 +110,6 @@ const REGIONS_INSPECTOR_FIRST: readonly Region[] = [TITLE_BAR_REGION, SIDEBAR_RE
 
 /** Where the docked inspector stands: at the `end` of the frame, or beside the `sidebar`, before the content. */
 const InspectorAtContext = React.createContext<"end" | "sidebar">("end")
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex], [contenteditable=""], [contenteditable="true"]'
-// An open surface that is not a region of the round keeps F6 (a menu, a list of options, a dialog other than the inspector).
-const SURFACES = '[role="dialog"]:not([data-inspector-form]), [role="alertdialog"], [role="menu"], [role="listbox"], [data-slot="date-field-content"][data-state="open"]'
 const SCROLL_PANES = '[data-slot="nav-pages-page"], [data-slot="sheet-pile-page"], [data-slot="page-body"], [data-slot="panel-body"], [data-slot="scroll-area"], [data-slot="table-container"], [data-slot="virtual-list"]'
 // Inside the inspector, an open list, menu or dialog keeps its Escape, and so does the field or button whose list is
 // open; a row that is only opened in place (a `Disclosure`, a branch of a tree) does not.
@@ -138,15 +136,6 @@ function keepsEscape(target: EventTarget | null, region: Element | null, text = 
 }
 /** Whether the focus is nowhere: on no element, or on the page itself. */
 const nowhere = (doc: Document) => doc.activeElement === null || doc.activeElement === doc.body || doc.activeElement === doc.documentElement
-const visible = (el: Element) => el.closest("[hidden], [inert], [aria-hidden=\"true\"]") === null
-const takes = (el: HTMLElement) => el.tabIndex >= 0 && visible(el) && !el.matches(":disabled")
-
-/** Where the focus may land in a region, in order: the place the user is in, the things that take the focus, the region itself if it takes it. */
-function entriesOf(region: HTMLElement): HTMLElement[] {
-  const current = Array.from(region.querySelectorAll<HTMLElement>('[aria-current="page"], [aria-current="true"]')).filter(takes)
-  const focusable = Array.from(region.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(takes)
-  return [...current, ...focusable, ...(region.hasAttribute("tabindex") ? [region] : [])]
-}
 
 /** The widths, in px of the frame, at which the layout changes: the recommended ones, which an app can replace. */
 // The actions at the foot of a frame as narrow as a phone: the buttons share its width, so each is as wide as a thumb
@@ -205,12 +194,12 @@ export type AppShellProps = {
    * one that is a drawer) it is at the end; as a drawer, under the inspector's step, it covers the end of the content.
    */
   inspectorAt?: "end" | "sidebar" | undefined
-  /** Under the content: the actions on it, the primary one last (R3: one). */
+  /** Under the content: the actions on it (including a contextual SelectionToolbar), the primary one last (R3: one). */
   actions?: React.ReactNode
   /** The foot: the state of the service, counts, the keys that work now. */
   footer?: React.ReactNode
   /**
-   * Under everything, across the whole window: the places of the app as tabs at the foot (`BottomTabs`, with a
+   * Under everything, across the whole window: a centred NavDock or the places of the app as tabs at the foot (`BottomTabs`, with a
    * `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge="top"`
    * and `layout="stacked"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height
    * (with the actions and the footer above it) is written to `--bottom-bar-room`. A bar that draws nothing takes no
@@ -405,29 +394,24 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     const own = (region: Element) => region.closest('[data-slot="app-shell"]') === el
     const listen = (event: KeyboardEvent) => {
       if (event.key !== "F6" || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
-      const found = regionOrder.current.map(({ inside, page }) => Array.from(el.querySelectorAll<HTMLElement>(inside)).find(own) ?? (page ? doc.querySelector<HTMLElement>(page) : null))
+      const found = regionOrder.current.flatMap<HTMLElement | null>(({ inside, page }) => {
+        const region = Array.from(el.querySelectorAll<HTMLElement>(inside)).find(own) ?? (page ? doc.querySelector<HTMLElement>(page) : null)
+        if (region && inside === CONTENT_REGION.inside) {
+          const panes = Array.from(region.querySelectorAll<HTMLElement>('[data-slot="multi-pane-column"]')).filter((pane) => own(pane) && visible(pane))
+          if (panes.length > 0) {
+            // Inline examples must not displace the rest of the page from the round.
+            return region.firstElementChild?.matches('[data-slot="multi-pane"]') ? panes : [region, ...panes]
+          }
+        }
+        return [region]
+      })
       const active = doc.activeElement
       const nowhere = active === null || active === doc.body || active === doc.documentElement
       // With the focus nowhere, the outermost frame answers; with it somewhere, the frame it is in (or one of its
       // regions in a layer of the page); an open surface that is not a region keeps F6.
       if (nowhere ? el.parentElement?.closest('[data-slot="app-shell"]') : !(active.closest('[data-slot="app-shell"]') === el || found.some((region) => region?.contains(active)))) return
       if (!nowhere && active.closest(SURFACES) && !found.some((region) => region?.contains(active))) return
-      const step = event.shiftKey ? -1 : 1
-      const at = found.findIndex((region) => region !== null && active !== null && region.contains(active))
-      const from = at === -1 ? (step === 1 ? -1 : 0) : at
-      for (let k = 1; k <= found.length; k += 1) {
-        const region = found[(((from + step * k) % found.length) + found.length) % found.length]
-        if (!region || !visible(region)) continue
-        // The first place that really takes the focus: one hidden by a style does not, and the next is tried.
-        for (const entry of entriesOf(region)) {
-          entry.focus()
-          if (doc.activeElement !== entry) continue
-          // Answered here and no further: an app's command on F6 does not run too.
-          event.preventDefault()
-          event.stopPropagation()
-          return
-        }
-      }
+      cycleRegions(found, doc, event)
     }
     doc.addEventListener("keydown", listen, { capture: true })
     return () => doc.removeEventListener("keydown", listen, { capture: true })
@@ -572,7 +556,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       {tabs && !unified ? (
         // The views of the app are where one goes: a navigation landmark, so that every part of the window is in one.
         <nav data-slot="app-shell-tabs" aria-label={words.shell.views} className={cn("flex min-h-(--control-md) shrink-0 items-stretch px-2 select-none", !sheet && "border-b border-line")}>
-          {tabs}
+          <ShellTabsContext.Provider value={true}>{tabs}</ShellTabsContext.Provider>
         </nav>
       ) : null}
       <div data-slot="app-shell-body" className="flex min-h-0 flex-1">
@@ -601,7 +585,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
             </InspectorAtContext.Provider>
           </div>
           {actions ? (
-            <div ref={actionsBox} data-slot="app-shell-actions" className={cn("flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-2", layout.sidebar === "drawer" && FOOT_OF_A_PHONE)}>
+            <div ref={actionsBox} data-slot="app-shell-actions" className={cn("flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-2 empty:hidden", layout.sidebar === "drawer" && FOOT_OF_A_PHONE)}>
               {actions}
             </div>
           ) : null}

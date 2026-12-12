@@ -631,7 +631,7 @@ export const EditorInlineToolbar = React.memo(function EditorInlineToolbar({
   })
 
   const barRef = React.useRef<HTMLDivElement | null>(null)
-  const { onFocusCapture, onKeyDown } = useToolbarRoving(barRef)
+  const roving = useToolbarRoving(barRef)
   const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null)
 
   const updatePosition = React.useCallback(() => {
@@ -681,8 +681,7 @@ export const EditorInlineToolbar = React.memo(function EditorInlineToolbar({
       role="toolbar"
       aria-orientation="horizontal"
       aria-label={ed.inlineToolbar}
-      onFocusCapture={onFocusCapture}
-      onKeyDown={onKeyDown}
+      {...roving}
       onMouseDown={(e) => {
         // Keep text selection alive when clicking formatting controls.
         const target = e.target as HTMLElement

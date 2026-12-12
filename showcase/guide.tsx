@@ -437,7 +437,7 @@ const SCREEN_CHECKS = [
     items: [
       'Keep one solid primary action on each screen.',
       'Offer Undo for reversible actions; use opt-in Button morph, hold, disabledReason, SlideToConfirm or SpeedDial when an action needs friction, explanation or quick fan-out.',
-      'Keep shared controls in the same position across screens and states.',
+      'Check that shared controls keep their position and size. Try pressing Next twice without moving the pointer.',
       'Follow one item across a view change. Can you still identify it and see what changed?',
       'Write key hints as plain text unless the theme asks for boxed keys.',
     ],
@@ -497,7 +497,7 @@ const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['Fields', 'Every input and picker rises to 44px and 16px text on a coarse pointer, so heights stay uniform and iOS never zooms on focus while desktop windows keep 14px.'],
   ['Press', 'Every control and row reacts on touchdown with opaque pressed colour tokens, no 300ms tap delay and no accidental iOS long-press callout.'],
   ['Direct drag', 'NavPages, SheetPile and SlideToConfirm follow the thumb 1:1, fire a detent at threshold, and settle smoothly on the calm spring if cancelled.'],
-  ['Active tab', 'Tapping the already-active tab in BottomTabs, ToolbarTabs or PillBar calls onReselect and scrolls the current view back to top.'],
+  ['Active tab', 'Choosing the active place again in BottomTabs, ToolbarTabs, PillBar, NavDock, NavStrip or PlaceSwitcher calls onReselect and scrolls the current view back to the top.'],
   ['Key hints', 'Hidden on a phone: Kbd, the shortcuts of a menu, and the shortcuts and footer hints of the command palette (R5).'],
   ['Sidebar', `A drawer when the frame is under ${APP_SHELL_STEPS.rail}px (outside a frame, when the screen is under 860px). A swipe towards its edge closes it.`],
   ['Inspector', `Under ${APP_SHELL_STEPS.rail}px a page that covers the frame, with the way back at the start of its head. From there to ${APP_SHELL_STEPS.inspector}px a panel over the end of the content, three quarters of the frame wide, not modal.`],
@@ -724,7 +724,8 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             Every settings section shows only its essential choices; the rest sits under its own Advanced fold, closed by default.
           </Rule>
           <Rule id="R14" title="Controls keep their place" example={<StableDemo />} see={<See view="layouts" id="toolbar">See the Toolbar</See>}>
-            Controls every page shares keep their place, above all on a phone. A two-state switch stays where it is in both states, at the start of its row. A tool a view lacks keeps its place, empty: the tools beside it do not move.
+            Shared controls keep their position and size across pages and states, especially on a phone. A two-state switch stays at the start of its row. Leave space for a missing tool so its neighbours stay put.
+            In the guided tour, only the lesson scrolls. You can press Next repeatedly without moving the pointer.
           </Rule>
         </Rules>
       </Section>
@@ -840,23 +841,26 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
 
 /* ———— Practices ———— */
 
-/** The seven regions of the frame, with when each one belongs there (docs/patterns.md). */
+/** The regions of the frame, with when each one belongs there (docs/patterns.md). */
 const REGIONS: readonly (readonly [string, string, string])[] = [
   ['titleBar', "The name of the place, the toolbar, the window's buttons", 'Never: it is where the user finds where they are'],
+  ['tabs', 'Open documents, a NavStrip or a Ribbon', 'The title bar already holds these views or tools'],
   ['status', 'The last result, one line', 'The app has notices for it (Toasts)'],
   ['sidebar', 'The places of the app, as rows with an icon', 'The app has one place, or three or four views (use tabs in the bar)'],
   ['content', 'What the app is for', 'Never'],
   ['inspector', 'The details or the form of the one thing selected', 'Nothing is ever selected'],
   ['actions', 'What can be done to the content, the main action last', 'The actions fit in the toolbar'],
   ['footer', 'The state of the service, counts, the keys that work now', 'There is nothing to say'],
+  ['bottomBar', 'BottomTabs or a NavDock for frequent destinations', 'The same places are already in view'],
 ]
 
 /** The frame drawn as a diagram: its regions as quiet boxes, in the order they sit. */
 function Anatomy() {
   const box = 'flex items-center justify-center text-2xs text-ink-mute'
   return (
-    <div role="img" aria-label="The frame: a title bar on top, a sidebar at the start, the content with an inspector at its end, and the actions, then the footer, under it" data-sample="frame" className="flex h-64 w-full max-w-xl flex-col overflow-hidden rounded-lg border border-line bg-paper">
+    <div role="img" aria-label="The frame has a title bar and tabs above the workspace, a sidebar at the start, an inspector at the end, actions and a footer below the content and a bottom bar across the window" data-sample="frame" className="flex h-64 w-full max-w-xl flex-col overflow-hidden rounded-lg border border-line bg-paper">
       <div className={cn(box, 'h-9 shrink-0 border-b border-line')}>titleBar</div>
+      <div className={cn(box, 'h-6 shrink-0 border-b border-line')}>tabs</div>
       <div className="flex min-h-0 flex-1">
         <div className={cn(box, 'w-24 shrink-0 bg-sidebar-paper')}>sidebar</div>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -869,6 +873,7 @@ function Anatomy() {
           <div className={cn(box, 'h-6 shrink-0 border-t border-line')}>footer</div>
         </div>
       </div>
+      <div className={cn(box, 'h-7 shrink-0 border-t border-line')}>bottomBar</div>
     </div>
   )
 }
@@ -912,6 +917,9 @@ const BAR_ADVICE = [
   'Two actions in one bar never share an icon. The magnifier is the search; the button that opens the command palette has another drawing (a prompt), or its word alone.',
   'A switch that is on says so with the selection tint. Do not use the solid variant for a switch.',
   'At most seven items in sight. More than that, group them or move the rare ones to a menu.',
+  <>Use <See view="layouts" id="app-menu">AppMenu</See> for grouped commands or <See view="layouts" id="toolbar-menu">ToolbarMenu</See> for a single list. On a <Code>ToolbarSplitButton</Code>, use <Code>primaryDisabled</Code> to leave the alternatives available.</>,
+  <>In a <See view="layouts" id="tool-rail">ToolRail</See>, Up and Down move between tools and Enter opens a menu. In a <See view="layouts" id="ribbon">Ribbon</See>, Left and Right switch groups and Tab leads into the tools.</>,
+  <>Show bulk actions in <See view="layouts" id="selection-toolbar">SelectionToolbar</See>. Use a null summary when nothing is selected. The shell releases the action area and the clear button returns focus to the list via <Code>returnFocus</Code>.</>,
 ]
 
 const NARROW_ADVICE = [
@@ -938,6 +946,9 @@ const PHONE_ADVICE = [
 /** Which navigation on a phone (docs/mobile.md). */
 const PHONE_NAVIGATION: readonly (readonly [string, string, string])[] = [
   ['Two to five views of the same weight', 'Tabs at the foot, an icon over a word', 'BottomTabs with a BottomTab each, in bottomBar'],
+  ['A few frequently used places', 'A centred dock at the foot', 'NavDock in bottomBar'],
+  ['Related sections with summaries', 'A scrollable row under the head', 'NavStrip in tabs'],
+  ['Occasional switches', 'A menu with the current name', 'PlaceSwitcher in PageHead'],
   ['Six places or more, or places with counts', 'The drawer, opened from the first button of the bar', "Sidebar with open; the button where useAppShell().sidebar === 'drawer'"],
   ['A place inside a place (a task of a list)', 'A page, with the way back in the bar by its name', 'Swap the content; ToolbarButton keepWord'],
 ]
@@ -954,7 +965,7 @@ type LayoutTab = 'recipes' | 'parts' | 'mobile' | 'rules'
 
 function layoutTabForHash(hash: string): LayoutTab {
   if (hash === 'practices-parts') return 'parts'
-  if (hash === 'practices-phone' || hash === 'practices-navigation' || hash === 'practices-phone-advice') return 'mobile'
+  if (hash === 'practices-nav-patterns' || hash === 'practices-phone' || hash === 'practices-navigation' || hash === 'practices-phone-advice') return 'mobile'
   if (hash === 'practices-bar' || hash === 'practices-narrow' || hash === 'practices-avoid') return 'rules'
   return 'recipes'
 }
@@ -1055,7 +1066,7 @@ export function PracticesView({
                   'Whole sidebar',
                   'Five places or more, or places with counts',
                   <span key="sidebar" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <See view="components" id="sidebar">Sidebar</See>
+                    <See view="layouts" id="sidebar">Sidebar</See>
                     <span>(<Code>SidebarGroup</Code>, <Code>NavItem</Code>)</span>
                   </span>,
                 ],
@@ -1063,7 +1074,7 @@ export function PracticesView({
                   'Rail of icons',
                   'The same places, when the content needs the width',
                   <span key="rail" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <See view="components" id="rail">Rail</See>
+                    <See view="layouts" id="rail">Rail</See>
                     <span>(or <Code>Sidebar collapsed</Code>, automatic {APP_SHELL_STEPS.rail}–{APP_SHELL_STEPS.sidebar}px)</span>
                   </span>,
                 ],
@@ -1071,24 +1082,28 @@ export function PracticesView({
                   'Drawer',
                   'A narrow window, a phone, or hidden desktop navigation',
                   <span key="drawer" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <See view="components" id="drawer">Drawer</See>
+                    <See view="layouts" id="drawer">Drawer</See>
                     <span>(or <Code>Sidebar open</Code>, automatic under {APP_SHELL_STEPS.rail}px)</span>
                   </span>,
                 ],
                 [
                   'Top or status tabs',
                   'Up to five views of the same weight',
-                  <See key="toolbar-tabs" view="components" id="toolbar-tabs">ToolbarTabs</See>,
+                  <See key="toolbar-tabs" view="layouts" id="toolbar-tabs">ToolbarTabs</See>,
                 ],
                 [
                   'Bottom tabs',
                   'Two to five primary places at the foot on narrow windows',
-                  <See key="bottom-tabs" view="components" id="bottom-tabs">BottomTabs</See>,
+                  <See key="bottom-tabs" view="layouts" id="bottom-tabs">BottomTabs</See>,
                 ],
+                ['Navigation dock', 'Two to five short labels at the foot', <See key="nav-dock" view="layouts" id="nav-dock">NavDock</See>],
+                ['Section strip', 'Compare summaries and queue counts', <See key="nav-strip" view="layouts" id="nav-strip">NavStrip</See>],
+                ['Place switcher', 'Occasional switches in a busy workspace', <See key="place-switcher" view="layouts" id="place-switcher">PlaceSwitcher</See>],
+                ['Path and history', 'Go up a hierarchy or revisit a page', <See key="breadcrumbs" view="layouts" id="breadcrumbs">Breadcrumbs and HistoryButtons</See>],
                 [
                   'Document tabs',
                   'Things the person opens, closes and moves between: notes, files, pages',
-                  <See key="document-tabs" view="components" id="document-tabs">DocumentTabs</See>,
+                  <See key="document-tabs" view="layouts" id="document-tabs">DocumentTabs</See>,
                 ],
                 [
                   'Hub grid',
@@ -1098,22 +1113,22 @@ export function PracticesView({
                 [
                   'Page stack',
                   'Places inside places, with a named way back',
-                  <See key="nav-pages" view="components" id="nav-pages">NavPages</See>,
+                  <See key="nav-pages" view="layouts" id="nav-pages">NavPages</See>,
                 ],
                 [
                   'Floating pill bar',
                   'Two to four steps of one mobile flow',
-                  <See key="pill-bar" view="components" id="pill-bar">PillBar</See>,
+                  <See key="pill-bar" view="layouts" id="pill-bar">PillBar</See>,
                 ],
                 [
                   'Stacked sheets',
                   'Two to four pages of a mobile flow stacked at the foot',
-                  <See key="sheet-pile" view="components" id="sheet-pile">SheetPile</See>,
+                  <See key="sheet-pile" view="layouts" id="sheet-pile">SheetPile</See>,
                 ],
                 [
                   'Swipe pages',
                   'Full-screen items browsed one at a time',
-                  <See key="swipe-pager" view="components" id="swipe-pager">SwipePager</See>,
+                  <See key="swipe-pager" view="assemblies" id="swipe-pager">SwipePager</See>,
                 ],
                 [
                   'In-page index',
@@ -1123,29 +1138,29 @@ export function PracticesView({
                 [
                   'Command palette',
                   'Jump to any place or action by name (Ctrl K) with fuzzy search, nested pages, recents and async row status',
-                  <See key="command-palette" view="components" id="command-palette">CommandPalette</See>,
+                  <See key="command-palette" view="assemblies" id="command-palette">CommandPalette</See>,
                 ],
                 [
                   'Sequential pager',
                   'Step to the previous or next item without leaving the reader',
-                  <See key="toolbar-pager" view="components" id="toolbar-pager">ToolbarPager</See>,
+                  <See key="toolbar-pager" view="layouts" id="toolbar-pager">ToolbarPager</See>,
                 ],
                 [
                   'Navigation list & tree',
                   'Standalone lists or nested folder/wiki hierarchies',
                   <span key="list-tree" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <See view="components" id="nav-list">NavList</See>
+                    <See view="layouts" id="nav-list">NavList</See>
                     <span>·</span>
-                    <See view="components" id="tree">Tree</See>
+                    <See view="assemblies" id="tree">Tree</See>
                   </span>,
                 ],
                 [
                   'In-page views & bottom sheet',
                   'Views of the same data or a quick pick over the current page',
                   <span key="views-sheet" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <See view="components" id="tabs">Tabs</See>
+                    <See view="primitives" id="tabs">Tabs</See>
                     <span>·</span>
-                    <See view="components" id="toggle-group">ToggleGroup</See>
+                    <See view="primitives" id="toggle-group">ToggleGroup</See>
                     <span>·</span>
                     <See view="primitives" id="sheet">Sheet</See>
                   </span>,

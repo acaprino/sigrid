@@ -1178,7 +1178,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\"",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\"",
          "required": true
         },
         {
@@ -4721,7 +4721,7 @@
         },
         {
          "name": "splitPane",
-         "type": "{ readonly hint: string; }",
+         "type": "{ readonly hint: string; readonly resize?: ((label: string) => string) | undefined; }",
          "required": true
         },
         {
@@ -5154,7 +5154,7 @@
         },
         {
          "name": "splitPane",
-         "type": "Partial<{ readonly hint: string; }>"
+         "type": "Partial<{ readonly hint: string; readonly resize?: ((label: string) => string) | undefined; }>"
         },
         {
          "name": "dock",
@@ -5940,7 +5940,7 @@
         {
          "name": "disabledReason",
          "type": "string",
-         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored."
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
         },
         {
          "name": "edge",
@@ -10039,7 +10039,7 @@
         {
          "name": "disabledReason",
          "type": "string",
-         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored."
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
         },
         {
          "name": "edge",
@@ -10411,7 +10411,7 @@
         {
          "name": "disabledReason",
          "type": "string",
-         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored."
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
         },
         {
          "name": "edge",
@@ -14900,6 +14900,200 @@
      ]
     },
     {
+     "file": "src/layout/action-bars.tsx",
+     "about": "Action bars for three working contexts: a vertical tool palette, a tabbed ribbon and a temporary selection.\nToolbarButton, ToolbarMenu and ToolbarSplitButton keep their usual actions, states and hints in each.",
+     "components": [
+      {
+       "name": "Ribbon",
+       "doc": "A controlled, scrollable tab list. If the selected tab disappears, show the first available toolbar.",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Name of the toolbar for screen readers («Message actions»)."
+        },
+        {
+         "name": "onKeyDown",
+         "type": "React.KeyboardEventHandler<HTMLDivElement>",
+         "doc": "Handle keys from the tools. Prevent the default to take over an arrow key."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"sm\"",
+         "doc": "`md` (the default): 32px items at normal density. `sm`: 28px items, for the dense bars of a classic desktop program. Absent: `sm` in a compact `TitleBar`, `md` elsewhere."
+        },
+        {
+         "name": "wrap",
+         "type": "boolean",
+         "doc": "The last step short of room: when the tools do not fit even with their words gone, the row goes on to a second one instead of being cut (a reader's bar on a narrow window). Off: one row, always."
+        },
+        {
+         "name": "tint",
+         "type": "ComponentTint",
+         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+        },
+        {
+         "name": "tabs",
+         "type": "readonly RibbonTab[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "end",
+         "type": "React.ReactNode",
+         "doc": "A persistent action beside the tab list, independent of the selected tools."
+        }
+       ]
+      },
+      {
+       "name": "SelectionToolbar",
+       "doc": "Contextual actions with a live selection summary and Escape to clear while focus is in the bar.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Name of the toolbar for screen readers («Message actions»)."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"sm\"",
+         "doc": "`md` (the default): 32px items at normal density. `sm`: 28px items, for the dense bars of a classic desktop program. Absent: `sm` in a compact `TitleBar`, `md` elsewhere."
+        },
+        {
+         "name": "wrap",
+         "type": "boolean",
+         "doc": "The last step short of room: when the tools do not fit even with their words gone, the row goes on to a second one instead of being cut (a reader's bar on a narrow window). Off: one row, always."
+        },
+        {
+         "name": "onKeyDown",
+         "type": "React.KeyboardEventHandler<HTMLDivElement>",
+         "doc": "Handle keys from the tools. Prevent the default to take over an arrow key."
+        },
+        {
+         "name": "tint",
+         "type": "ComponentTint",
+         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "summary",
+         "type": "string | null",
+         "required": true,
+         "doc": "Localised summary such as “3 files selected”. Null hides the bar."
+        },
+        {
+         "name": "clearLabel",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onClear",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "returnFocus",
+         "type": "React.RefObject<HTMLElement | null>",
+         "doc": "Focus destination after clearing the selection from the toolbar."
+        }
+       ]
+      },
+      {
+       "name": "ToolRail",
+       "doc": "Up/Down, Home and End move between tools, including closed menus. Enter or Space opens a menu.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Name of the toolbar for screen readers («Message actions»)."
+        },
+        {
+         "name": "onKeyDown",
+         "type": "React.KeyboardEventHandler<HTMLDivElement>",
+         "doc": "Handle keys from the tools. Prevent the default to take over an arrow key."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"sm\"",
+         "doc": "`md` (the default): 32px items at normal density. `sm`: 28px items, for the dense bars of a classic desktop program. Absent: `sm` in a compact `TitleBar`, `md` elsewhere."
+        },
+        {
+         "name": "tint",
+         "type": "ComponentTint",
+         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "RibbonTab",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "tools",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Toolbar buttons, menus, groups and separators belonging to this tab."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "RibbonProps",
+      "SelectionToolbarProps",
+      "ToolRailProps"
+     ]
+    },
+    {
      "file": "src/layout/app-shell.tsx",
      "about": "The frame of an app: one layout with seven regions, after Imago's `im-shell`, so every app of the suite is laid out\nalike and an app fills in only the regions it needs.\n\n  ┌ title bar: app · views · toolbar · window buttons ───────┐\n  ├ tabs: the views, when they are not in the bar ───────────┤\n  ├ status: the last result · a summary ────────────────────┤\n  │ sidebar │ content                    │ inspector         │\n  │         ├ actions: the primary one at the end ───────────┤\n  ├─────────┴ footer: service · counts · keys ───────────────┤\n  └ bottom bar: the views, when they are at the foot ────────┘\n\nThe frame measures its own width, not the screen's, so a window half-snapped on a wide screen is laid out as the\nnarrow window it is. Three steps, Imago's:\n- 1000px or more: the inspector is docked at the end and pushes the content (or, with `inspectorAt=\"sidebar\"`, beside\n  the sidebar, before the content); under it, it covers the end of the content as a panel with no backdrop (the page\n  beside it keeps working); under 620px, with the sidebar a drawer, it is a page that covers the frame, with the way\n  back at the start of its head, and the buttons at the foot of the frame share its width (a phone);\n- 850px or more: the sidebar is whole, or a rail if the user shrank it; from 620px to 850px it is the rail, whatever\n  the user chose; under 620px it is out of the layout and opens as a drawer from a button of the title bar.\nThe steps are a recommendation, not a rule: an app with a narrower sidebar or a wider inspector passes its own\n(`steps`), and a step set to 0 never happens (`steps={{ rail: 0, sidebar: 0 }}` keeps the sidebar whole at any width).\nIn a browser tab, chrome stays unselectable while the content area and inspector body stay selectable.\nWith `desktop` (or `html[data-native-host]`), the frame is the window of a native program and not a web page:\n- the whole shell stays non-selectable with the arrow cursor, leaving selection only on text-bearing components\n  (fields, editors, prose, markdown, messages, transcripts, dictation, reasoning) and explicit opt-ins (`Text selectable`,\n  `Text mono`, `Column selectable`, `DescriptionList` items with `code`/`selectable`, or `data-selectable`, theme.css);\n- what opens over the window (dialogs, sheets, menus, the command palette) opens under the title bar and not over\n  it, so the window can still be moved, minimized and closed while a dialog is open: the overlays of the frame mount\n  into a layer that starts under the bar.\nThe keys and menus of the browser engine are a separate switch, `useDesktopGuard`, since a page in a tab keeps them.\nTwo forms, chosen with `frame`, with the same regions and steps:\n- `line` (the default): one surface, the page, with a line between the regions;\n- `sheet` (Xiox's frame, Imago's Smooth look; its glass is a theme's `material`): the title bar and the sidebar sit on the window's\n  ground with no line and no fill of their own, and the work area (status, content, inspector, actions, footer) is\n  one sheet of the page's surface with a line at its top and, where a sidebar lies beside it, at its start, with the\n  large corner there. The ground is the sidebar's surface, so a light sidebar and the ground are one; a theme with a\n  sidebar of its own colours (`data-sidebar=\"own\"`, a dark or solid column) keeps its column on the lanes' surface.\n  Where the sidebar is a drawer (under 620px) the sheet reaches the window's edge and has no corner.\nThe top of the sheet frame has two forms, chosen with `top`:\n- `bar` (the default): the title bar across the window, the tabs under it, as in the line frame;\n- `unified`: one row, flush above the sheet. At its start, over the sidebar and as wide, the button that shrinks and\n  widens the sidebar (always at the same place, column or rail; disabled where the width forces the rail), a hairline\n  and the app (`sidebarHead`, not on the rail); under 620px, where the sidebar is a drawer, a button that opens it.\n  Then the tabs (a `DocumentTabs`, which rise from the sheet's top line as one piece with it, so the sheet has no\n  corner under them), room that moves the window, the app's tools and the window's buttons. The row is the title bar\n  of the window: as tall, moving the window from its empty parts, clear of the system's own buttons, above the layer\n  of the overlays and first in the F6 round. The frame owns the sidebar's button and its form there\n  (`UnifiedShellContext`): the `Sidebar` keeps no button or head of its own and follows `sidebarCollapsed`.\n  The line frame has no such row: there `unified` is `bar`.\nThe `Sidebar` and the `Inspector` read the step from the frame (`useAppShell`), so the app passes them as they are.\nF6 moves the focus to the next region (title bar, sidebar, content, inspector, the notices) and Shift+F6 to the one\nbefore, round again, skipping a region that is absent, closed or has nothing to focus: always, with nothing for the\napp to write (after Imago's `regions`). The frame answers F6 before anything else does (the notices' own F6 among\nthem), so the round is one. In a region the focus goes to the place the user is in (`aria-current`), else to the first\nthing that takes it; the content takes it itself when it holds nothing that does.\nThe inspector leaves the rest of the window working, docked and as a panel: a press outside it does not close it (a\nrow, a node of a canvas, the search field are still the person's), opening it does not move the focus, and closing it\ngives the focus back only when the focus was in it: to what last had it outside, or to the content when that is gone.\nAs a page that covers the frame (a phone) nothing else is in sight: the frame under it is inert while it is open, and\nopening it puts the focus on its way back (or its title), which closing gives back to what opened it.\nIts button closes it, and so does Escape with the focus in it, in both forms (not on a field that holds text or on\nan open list or menu, whose key it is); as a drawer a swipe towards its edge does too. Escape with the focus\nelsewhere is not the inspector's: it goes to what has the focus and to the app's commands.\nWithout a way to measure (a server, a test) the frame is the wide one.\nIts height is the host's, never a guess (docs/mobile.md, «Heights and orientation»):\n- it is as tall as what the person sees (`--app-height`, which it keeps up to date itself with `useAppHeight`: the\n  browser's bars, the keyboard, a rotation), and never taller than the box it is put in, so a frame in a box of the\n  app's keeps to the box (in a box taller than the window, `className=\"h-full\"` makes it fill the box); the app adds\n  no `h-dvh`;\n- where it is the whole screen (as tall as what is seen: `data-screen`), it keeps clear of the device's edges (the\n  notch, the status bar, the gesture bar: `env(safe-area-inset-*)`, the foot with its maximum, which does not change\n  while the page scrolls), and it writes how much it keeps at its foot (the actions, the footer, the bottom bar) to\n  `--bottom-bar-room` on the root, so the notices sit above it;\n- under 500px of height (`short:`, a phone lying down) the bottom bar is 44px and its views put the word beside the\n  icon, so the bar does not eat the screen.",
      "components": [
@@ -14939,7 +15133,7 @@
         {
          "name": "actions",
          "type": "React.ReactNode",
-         "doc": "Under the content: the actions on it, the primary one last (R3: one)."
+         "doc": "Under the content: the actions on it (including a contextual SelectionToolbar), the primary one last (R3: one)."
         },
         {
          "name": "footer",
@@ -14949,7 +15143,7 @@
         {
          "name": "bottomBar",
          "type": "React.ReactNode",
-         "doc": "Under everything, across the whole window: the places of the app as tabs at the foot (`BottomTabs`, with a `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge=\"top\"` and `layout=\"stacked\"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height (with the actions and the footer above it) is written to `--bottom-bar-room`. A bar that draws nothing takes no room: a component that reads `useAppShell()` and returns null on a wide frame, where the places are in the sidebar."
+         "doc": "Under everything, across the whole window: a centred NavDock or the places of the app as tabs at the foot (`BottomTabs`, with a `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge=\"top\"` and `layout=\"stacked\"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height (with the actions and the footer above it) is written to `--bottom-bar-room`. A bar that draws nothing takes no room: a component that reads `useAppShell()` and returns null on a wide frame, where the places are in the sidebar."
         },
         {
          "name": "desktop",
@@ -15831,6 +16025,201 @@
      ]
     },
     {
+     "file": "src/layout/multi-pane-solution.ts",
+     "about": "The width calculation is independent of the renderer. A divider reserves 6px, a rail only a hairline.",
+     "functions": [
+      {
+       "name": "solveMultiPane",
+       "call": "(columns: readonly MultiPaneColumn[], containerWidth: number, active?: string, keptWidths?: Readonly<Record<string, number | null | undefined>>) => MultiPaneSolution",
+       "doc": "Fit the active pane first, then higher priorities. A zero width is the unmeasured (wide) form."
+      }
+     ]
+    },
+    {
+     "file": "src/layout/multi-pane.tsx",
+     "about": "One or more independently scrolling columns, with a draggable hairline between fixed and flexible panes.\nThe active column stays full. Others give way by priority, to a rail when supplied, then to a drawer.\nF6 and Shift+F6 move between the visible columns, including in an AppShell.",
+     "components": [
+      {
+       "name": "MultiPane",
+       "doc": "Vertical workspace with priority collapse, F6 navigation and a sheet for a tucked column.",
+       "props": [
+        {
+         "name": "columns",
+         "type": "readonly MultiPaneColumn[]",
+         "required": true,
+         "doc": "Ordered vertical columns (`1..N`), separated by 1px hairlines."
+        },
+        {
+         "name": "active",
+         "type": "string",
+         "doc": "Column id to keep visible as `full` unless explicitly collapsed when width cannot hold all columns (defaults to the first `grow` column, or the first non-collapsed column)."
+        },
+        {
+         "name": "widths",
+         "type": "Readonly<Record<string, number | null | undefined>>",
+         "doc": "Controlled map of resized column widths in px (`null` resets a column to its `defaultWidth`)."
+        },
+        {
+         "name": "onWidthsChange",
+         "type": "((widths: Record<string, number | null>) => void)",
+         "doc": "Called once when a drag finishes, on keyboard resize, or with `null` on double-press reset."
+        },
+        {
+         "name": "storageKey",
+         "type": "string",
+         "doc": "Optional `localStorage` key where user-resized column widths persist when `widths` is uncontrolled."
+        },
+        {
+         "name": "drawer",
+         "type": "string | null",
+         "doc": "Id of a tucked or rail column currently opened as a slide-over `Sheet` drawer (`null` closes it)."
+        },
+        {
+         "name": "onDrawerChange",
+         "type": "((id: string | null) => void)",
+         "doc": "Called when the slide-over `Sheet` drawer asks to close or change."
+        },
+        {
+         "name": "onVisibleColumnsChange",
+         "type": "((visibleIds: readonly string[]) => void)",
+         "doc": "Called whenever the ordered list of visible docked column ids (`full` or `rail`) changes."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Enable drawer motion when `MotionProvider` allows it."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "MultiPaneColumn",
+       "doc": "Declarative definition of one vertical column inside `MultiPane`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Unique, stable identifier of the column, used for widths, active selection, drawers and visibility callbacks."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the column's region (`aria-label`) and header title when opened as a drawer."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Content rendered inside the column; scrolls independently along the vertical axis."
+        },
+        {
+         "name": "defaultWidth",
+         "type": "number",
+         "doc": "Initial width in px when docked and not flexible (`grow`). Restored on double press. Default 280."
+        },
+        {
+         "name": "minWidth",
+         "type": "number",
+         "doc": "Minimum width in px required for this column to fit side by side. Default 200 (280 when `grow` is true)."
+        },
+        {
+         "name": "maxWidth",
+         "type": "number",
+         "doc": "Maximum width in px when resized by pointer or keyboard. Default 640."
+        },
+        {
+         "name": "grow",
+         "type": "boolean",
+         "doc": "Shares remaining room with the other flexible columns after allowing for their minimums. When omitted on all visible columns, the last visible full column grows."
+        },
+        {
+         "name": "resizable",
+         "type": "boolean",
+         "doc": "Allow moving this column's divider with pointer drag or keyboard arrows. Default `true`."
+        },
+        {
+         "name": "resizeLabel",
+         "type": "string",
+         "doc": "Accessible label for this column's resize separator. Defaults to localized «Resize <label>»."
+        },
+        {
+         "name": "collapsed",
+         "type": "boolean",
+         "doc": "Controlled collapsed state: steps down to `rail` when supplied, or tucks out of the row while preserving mounted state."
+        },
+        {
+         "name": "rail",
+         "type": "React.ReactNode",
+         "doc": "Compact rail element (such as `<Rail>`) rendered at `railWidth` when `collapsed` is true or when `minWidth` no longer fits."
+        },
+        {
+         "name": "railWidth",
+         "type": "number",
+         "doc": "Width in px reserved for `rail` when shown. Default 60."
+        },
+        {
+         "name": "priority",
+         "type": "number",
+         "doc": "Responsive retention priority as width shrinks: higher numbers remain docked longer. Default: 100 for `grow`, else descending from 50."
+        },
+        {
+         "name": "surface",
+         "type": "MultiPaneSurface",
+         "doc": "Background surface of the column: `paper` (default), `sidebar` (`bg-sidebar-paper`), or `quiet` (`bg-paper-2`)."
+        }
+       ]
+      },
+      {
+       "name": "MultiPaneSolution",
+       "doc": "Computed layout state of all columns for a measured container width.",
+       "fields": [
+        {
+         "name": "forms",
+         "type": "Readonly<Record<string, MultiPaneColumnForm>>",
+         "required": true,
+         "doc": "Form (`full`, `rail`, or `hidden`) chosen for each column id."
+        },
+        {
+         "name": "visibleIds",
+         "type": "readonly string[]",
+         "required": true,
+         "doc": "Ordered ids of columns currently visible in the docked row (`full` or `rail`)."
+        },
+        {
+         "name": "growIds",
+         "type": "ReadonlySet<string>",
+         "required": true,
+         "doc": "Ids of visible `full` columns that expand to fill remaining width."
+        },
+        {
+         "name": "effectiveWidths",
+         "type": "Readonly<Record<string, number>>",
+         "required": true,
+         "doc": "Clamped pixel widths of visible non-growing `full` columns."
+        },
+        {
+         "name": "maxWidths",
+         "type": "Readonly<Record<string, number>>",
+         "required": true,
+         "doc": "Maximum allowed width in px for each resizable non-growing `full` column given sibling minimums."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MultiPaneColumnForm",
+      "MultiPaneProps",
+      "MultiPaneSurface"
+     ]
+    },
+    {
      "file": "src/layout/nav-list.tsx",
      "about": "The rows of a navigation (R1 and R6 of the owner's rules): a list of places, each a row with an icon slot, a name\nand, at the end, whatever the caller adds (a `Count`). The row of the place the user is in carries\n`aria-current=\"page\"`, the selection tint, stronger text and a short accent bar at its left edge (R1). The icon slot is always there,\n16px wide, so a row without an icon stays aligned with the others (R6). A row is as tall as the density's row, and\nat least 44px with a coarse pointer.\nA row may have a second line under its name (`description`) and, beside it, controls of its own (`actions`: a button\nthat adds to the place, a menu). The controls sit outside the row, which is itself a button or a link; the rail shows\nneither.\nTwo tones: `page` (the default) for a list on the page or on a raised sheet, `sidebar` for a list on the app's\nsidebar, where the theme has its own ink and its own selection (`sidebar-*`, the solid sidebar among them).\nWith motion on (`animated` on the `NavList` or the `Sidebar`, or `MotionProvider`) the tint and the bar of the chosen\nrow are one mark for the whole navigation, which slides from the row the user left to the row they chose, as the\ntint of `Tabs` does (`Highlight` in `motion-impl`): one place is current, so there is one mark, and it crosses the\ngroups. It moves only when the current row changes; a row that is not shown (a closed group, a search) has no mark,\nso the mark never comes from, or goes to, a place that is not seen.",
      "components": [
@@ -16014,6 +16403,112 @@
      "also": [
       "NAV_PAGES_SWIPE",
       "NavPagesProps"
+     ]
+    },
+    {
+     "file": "src/layout/navigation-trail.tsx",
+     "about": "Navigation within a hierarchy and through a chronological history. Both take their location from the app,\nso pressing a control, using a deep link and changing the route externally stay in sync.",
+     "components": [
+      {
+       "name": "Breadcrumbs",
+       "doc": "After a local jump, focus the new current page if navigation removed the focused control.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string"
+        },
+        {
+         "name": "items",
+         "type": "readonly Breadcrumb[]",
+         "required": true,
+         "doc": "Root first. The last entry names the current page."
+        },
+        {
+         "name": "onNavigate",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "maxVisible",
+         "type": "number",
+         "doc": "Keep the root and the most recent levels visible. Defaults to three, minimum two."
+        },
+        {
+         "name": "moreLabel",
+         "type": "string"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "HistoryButtons",
+       "doc": "Back, forward and a jump menu in a Toolbar. Each visit keeps its index, even on a return to the same place.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Name of the group and its jump menu."
+        },
+        {
+         "name": "entries",
+         "type": "readonly string[]",
+         "required": true,
+         "doc": "Each visit in chronological order. Duplicate names are allowed."
+        },
+        {
+         "name": "index",
+         "type": "number",
+         "required": true,
+         "doc": "Zero-based index of the current visit."
+        },
+        {
+         "name": "onNavigate",
+         "type": "(index: number) => void",
+         "required": true
+        },
+        {
+         "name": "backLabel",
+         "type": "string"
+        },
+        {
+         "name": "forwardLabel",
+         "type": "string"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "Breadcrumb",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "BreadcrumbsProps",
+      "HistoryButtonsProps"
      ]
     },
     {
@@ -16287,6 +16782,154 @@
      ],
      "also": [
       "PillBarProps"
+     ]
+    },
+    {
+     "file": "src/layout/place-navigation.tsx",
+     "about": "Three controlled ways to reach the same places as a FrameShell. A compact switcher for the title bar,\na horizontal index with descriptions and queue counts, or a centred dock at the foot of the window.",
+     "components": [
+      {
+       "name": "NavDock",
+       "doc": "A raised, content-sized row of labelled icons for two to five destinations in AppShell bottomBar.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "places",
+         "type": "readonly ThemePlace[]",
+         "required": true,
+         "doc": "The same ordered destinations as FrameShell, with stable ids."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "onReselect",
+         "type": "((id: string) => void)"
+        },
+        {
+         "name": "scrollTopOnReselect",
+         "type": "boolean",
+         "doc": "Pressing the current place scrolls its AppShell content back to the top by default."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "tint",
+         "type": "ComponentTint"
+        }
+       ]
+      },
+      {
+       "name": "NavStrip",
+       "doc": "A scrollable row of section names, supporting descriptions and actionable counts, for AppShell tabs.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "places",
+         "type": "readonly ThemePlace[]",
+         "required": true,
+         "doc": "The same ordered destinations as FrameShell, with stable ids."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "onReselect",
+         "type": "((id: string) => void)"
+        },
+        {
+         "name": "scrollTopOnReselect",
+         "type": "boolean",
+         "doc": "Pressing the current place scrolls its AppShell content back to the top by default."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "tint",
+         "type": "ComponentTint"
+        }
+       ]
+      },
+      {
+       "name": "PlaceSwitcher",
+       "doc": "The active destination opens a menu of all destinations, including queues and unavailable places.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "places",
+         "type": "readonly ThemePlace[]",
+         "required": true,
+         "doc": "The same ordered destinations as FrameShell, with stable ids."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "onReselect",
+         "type": "((id: string) => void)"
+        },
+        {
+         "name": "scrollTopOnReselect",
+         "type": "boolean",
+         "doc": "Pressing the current place scrolls its AppShell content back to the top by default."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "menuTint",
+         "type": "ComponentTint"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "NavDockProps",
+      "NavStripProps",
+      "PlaceNavigationProps",
+      "PlaceSwitcherProps"
      ]
     },
     {
@@ -16848,7 +17491,7 @@
     },
     {
      "file": "src/layout/theme-shell.tsx",
-     "about": "A theme-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to a `FrameDef` — either looked up from a Sigrid `theme` preset (or custom\n`ThemePreset`, with optional partial overrides) or passed directly as `frame`. Every part is composed from Sigrid's\nexisting layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,\n`Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar`, `unified`, `none`, or `menu`), primary navigation (`sidebar`, `rail`, `tabs`, `drawer`, or `keys`),\n  whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or\n  `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all themes converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
+     "about": "A theme-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to a `FrameDef` — either looked up from a Sigrid `theme` preset (or custom\n`ThemePreset`, with optional partial overrides) or passed directly as `frame`. Every part is composed from Sigrid's\nexisting layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,\n`Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar`, `unified`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),\n  whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or\n  `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) whenever the sidebar is absent.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all themes converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
      "components": [
       {
        "name": "FrameShell",
@@ -16881,7 +17524,7 @@
         {
          "name": "onPlaceReselect",
          "type": "((id: string) => void)",
-         "doc": "Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`."
+         "doc": "Called when the current tab, dock item, strip item or switcher entry is chosen again."
         },
         {
          "name": "navLabel",
@@ -16901,7 +17544,7 @@
         {
          "name": "menus",
          "type": "readonly MenubarMenu[]",
-         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
+         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them), or behind one button with `top=\"app-menu\"`. Each entry is also a command."
         },
         {
          "name": "menusLabel",
@@ -16951,12 +17594,12 @@
         {
          "name": "sidebarHeader",
          "type": "React.ReactNode",
-         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`, `drawer` and narrow frames (e.g. an account or workspace switcher)."
+         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (e.g. an account or workspace switcher)."
         },
         {
          "name": "sidebarExtra",
          "type": "React.ReactNode",
-         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without duplicating primary `places`."
+         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture on other frames without duplicating primary `places`."
         },
         {
          "name": "sidebarExtraLabel",
@@ -16966,7 +17609,7 @@
         {
          "name": "sidebarFooter",
          "type": "React.ReactNode",
-         "doc": "Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`)."
+         "doc": "Footer for Sidebar, Rail or Drawer. A footer alone opens in a drawer on a tabbed frame."
         },
         {
          "name": "drawerOpen",
@@ -17044,7 +17687,7 @@
         },
         {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | FrameDef",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
          "required": true,
          "doc": "Named `FrameId` preset or custom `FrameDef` driving the layout independently of any theme."
         }
@@ -17077,7 +17720,7 @@
         {
          "name": "onPlaceReselect",
          "type": "((id: string) => void)",
-         "doc": "Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`."
+         "doc": "Called when the current tab, dock item, strip item or switcher entry is chosen again."
         },
         {
          "name": "navLabel",
@@ -17097,7 +17740,7 @@
         {
          "name": "menus",
          "type": "readonly MenubarMenu[]",
-         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command."
+         "doc": "The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop program: F10 or Alt takes the focus to them), or behind one button with `top=\"app-menu\"`. Each entry is also a command."
         },
         {
          "name": "menusLabel",
@@ -17147,12 +17790,12 @@
         {
          "name": "sidebarHeader",
          "type": "React.ReactNode",
-         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`, `drawer` and narrow frames (e.g. an account or workspace switcher)."
+         "doc": "Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (e.g. an account or workspace switcher)."
         },
         {
          "name": "sidebarExtra",
          "type": "React.ReactNode",
-         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without duplicating primary `places`."
+         "doc": "Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and reachable via the same `DrawerButton` → `Drawer` gesture on other frames without duplicating primary `places`."
         },
         {
          "name": "sidebarExtraLabel",
@@ -17162,7 +17805,7 @@
         {
          "name": "sidebarFooter",
          "type": "React.ReactNode",
-         "doc": "Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`)."
+         "doc": "Footer for Sidebar, Rail or Drawer. A footer alone opens in a drawer on a tabbed frame."
         },
         {
          "name": "drawerOpen",
@@ -17245,7 +17888,7 @@
         },
         {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | Partial<FrameDef>",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | Partial<FrameDef>",
          "doc": "Optional `FrameId` preset or partial overrides applied on top of `themeFrame(theme)`."
         }
        ]
@@ -17293,12 +17936,12 @@
         {
          "name": "activeIcon",
          "type": "React.ReactNode",
-         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`."
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip` or `PlaceSwitcher`."
         },
         {
          "name": "count",
          "type": "number",
-         "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
+         "doc": "Optional actionable queue count shown in the sidebar, drawer, section strip and switcher (R5: unread, inbox, due — never static totals)."
         },
         {
          "name": "countLabel",
@@ -17308,7 +17951,7 @@
         {
          "name": "description",
          "type": "React.ReactNode",
-         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead`."
+         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead` and wide `NavStrip`."
         },
         {
          "name": "measure",
@@ -17412,12 +18055,12 @@
         {
          "name": "activeIcon",
          "type": "React.ReactNode",
-         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`."
+         "doc": "Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip` or `PlaceSwitcher`."
         },
         {
          "name": "count",
          "type": "number",
-         "doc": "Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals)."
+         "doc": "Optional actionable queue count shown in the sidebar, drawer, section strip and switcher (R5: unread, inbox, due — never static totals)."
         },
         {
          "name": "countLabel",
@@ -17427,7 +18070,7 @@
         {
          "name": "description",
          "type": "React.ReactNode",
-         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead`."
+         "doc": "Optional quiet subtitle shown under the title in narrow `PageHead` and wide `NavStrip`."
         },
         {
          "name": "measure",
@@ -17577,6 +18220,156 @@
      ]
     },
     {
+     "file": "src/layout/toolbar-menu.tsx",
+     "about": "A menu in a toolbar, a default action with alternatives, and the menus of an application behind one trigger.\nEach uses the regular DropdownMenu items, keyboard behaviour, focus restoration and overlay layer.",
+     "components": [
+      {
+       "name": "AppMenu",
+       "doc": "One application menu, with each menu of a desktop Menubar available as a submenu.",
+       "props": [
+        {
+         "name": "icon",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The trigger's accessible name and, by default, its visible text."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "menuTint",
+         "type": "ComponentTint"
+        },
+        {
+         "name": "menus",
+         "type": "readonly MenubarMenu[]",
+         "required": true,
+         "doc": "Reuse the same groups and items as Menubar."
+        }
+       ]
+      },
+      {
+       "name": "ToolbarMenu",
+       "doc": "A persistent trigger that takes part in the bar's arrow navigation and stays out of its overflow menu.",
+       "props": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The trigger's accessible name and, by default, its visible text."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "iconOnly",
+         "type": "boolean",
+         "doc": "With an icon, show only the icon and give the trigger a hint."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "align",
+         "type": "\"center\" | \"start\" | \"end\""
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "menuTint",
+         "type": "ComponentTint"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "DropdownMenu items, groups, separators and submenus."
+        }
+       ]
+      },
+      {
+       "name": "ToolbarSplitButton",
+       "doc": "Two joined controls inside a Toolbar. The default action and the menu always stay together.",
+       "props": [
+        {
+         "name": "icon",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "The trigger's accessible name and, by default, its visible text."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "DropdownMenu items, groups, separators and submenus."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "menuTint",
+         "type": "ComponentTint"
+        },
+        {
+         "name": "primaryDisabled",
+         "type": "boolean",
+         "doc": "Disable only the default action. Use disabled to disable both controls."
+        },
+        {
+         "name": "menuDisabled",
+         "type": "boolean",
+         "doc": "Disable just the disclosure. An empty menu is always disabled."
+        },
+        {
+         "name": "menuLabel",
+         "type": "string",
+         "required": true,
+         "doc": "A separate name for the disclosure, such as “Other export formats”."
+        },
+        {
+         "name": "onClick",
+         "type": "React.MouseEventHandler<HTMLButtonElement>",
+         "required": true,
+         "doc": "Run the default action immediately."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AppMenuProps",
+      "ToolbarMenuProps",
+      "ToolbarSplitButtonProps"
+     ]
+    },
+    {
      "file": "src/layout/toolbar.tsx",
      "about": "The toolbar: one row of actions that is a single Tab stop. Native WAI-ARIA roving tabindex carries the behaviour\n(the arrows move among the items, Home and End reach the ends, a disabled item stays reachable); the form is the toolkit's\n`Button` recipe at the dense height, so an item is the same control as everywhere else.\n- `ToolbarButton` is an action. With no children it is an icon alone: its `label` is its accessible name and the\n  hint under the pointer (with the `shortcut` after it, as plain text: R5). With children it is an icon and a word.\n  `pressed` makes it a switch (a filter that is on, a panel that is open): the selection tint, never the accent fill.\n  One item of a toolbar may be `variant=\"default\"`, the one solid action of the screen (R3); the rest stay quiet.\n- `ToolbarSearch` is a search box that takes no room until it is asked for: a magnifier that opens into the\n  toolkit's `SearchField` on a press (or when the app opens it from its own key), and closes again with Esc, or when\n  it is left empty. While it holds text it stays open, so what filters the page is always in sight.\n- `ToolbarBrand` is the app at the start of the bar, as in Imago's apps: a small square in the accent holding the\n  initial of the product's name, and the name beside it, or the name alone (`mark={false}`). With `page` the place\n  follows the name after a chevron («Daodan › Settings»). No drawn logo: the hue and the name tell the apps apart.\n- `ToolbarTabs` are the views of the app as words in the bar, after the brand, as in Xiox («Cleanup · Registry ·\n  Developers · Settings»): the view the user is in has the stronger text and a short bar in the accent under it. The\n  same tabs can sit in a toolbar of their own directly under the title bar (`AppShell`'s `tabs`), in a bar at the\n  foot of the window (`bottomBar`, with `edge=\"top\"` and, on a narrow window, `layout=\"stacked\"`: the icon over the\n  word), or small in the status bar (`size=\"sm\"` in the `footer`).\n- A button with a word shows its `shortcut` after the word, as plain text («Commands Ctrl K»): the way into the\n  command palette.\n- `ToolbarPager` is where the open item stands among the others («2 of 6») with the buttons to the one before and\n  the one after: a reader of messages, of results, of documents. At the ends the button that leads nowhere is\n  disabled (still in the arrows' path).\n- `ToolbarSeparator`, `ToolbarGroup`, `ToolbarTitle` and `ToolbarSpacer` lay the row out. Inside a `TitleBar` the\n  root, the title and the spacers also carry the bar's drag attributes, so the empty parts of the bar move the window.\nShort of room the bar gives way in fixed steps, measured on the toolbar itself and not on the screen (a container\nquery, as Imago's frame does: a window half-snapped is narrow on a wide screen). Under 448px a button with an icon\nand a word keeps the icon alone, and the search shown as a field is its magnifier; under 256px the title goes.\nWider than that, the bar also measures its tools: when they do not fit in its width (long words, a language with\nlonger ones, many tools) the words give way the same way, and come back when the bar is again as wide as they\nneed; so do the app's name in a `ToolbarBrand` and the words of the views in `ToolbarTabs` that have an icon (a strip\nof views counts as wide as its views, not as the box it scrolls in). With `wrap`, a bar whose icons alone still do\nnot fit goes on to a second row instead of being cut; without it, the buttons that still do not fit fold, from the\nend and the one solid action last, into a menu at the end of the bar («More actions»), and come back when there is\nroom; so do the views of `ToolbarTabs`, which are never cut at the bar's edge. Which views fold does not depend on\nwhich is current, so choosing one from the menu moves none of the others: the chosen view stays in the menu, marked\nthere, and the menu's button carries the mark of the current view. A menu that holds views alone is «More views».\nWhat the user needs to act (the buttons) and the places of the app never go out of reach. In a `TitleBar` with the window's buttons the\nbar is clipped at its end, so nothing of it ever lies over those buttons.\nThe tools keep their places from one page or state to the next (the owner's rule, above all on a phone): a tool that\na view lacks keeps its place, empty (`absent`), and a view's word is as wide chosen as not. What grows (a search that\nopens, the place in the brand) sits next to a `ToolbarSpacer`, so it takes the spacer's room and not a tool's place.\nTwo sizes, chosen with a parameter: `md`, and `sm` for the dense bars of a classic desktop program (28px items, a\n20px mark). A toolbar in a compact `TitleBar` is `sm` by itself. Text buttons that open a `DropdownMenu` («File»,\n«Edit», «View») make the menu bar of such a program out of the same parts.\nIcons are the app's (an `Icon`, or any 16px drawing); the magnifier is functional chrome, as in `SearchField`.",
      "components": [
@@ -17598,6 +18391,11 @@
          "name": "wrap",
          "type": "boolean",
          "doc": "The last step short of room: when the tools do not fit even with their words gone, the row goes on to a second one instead of being cut (a reader's bar on a narrow window). Off: one row, always."
+        },
+        {
+         "name": "onKeyDown",
+         "type": "React.KeyboardEventHandler<HTMLDivElement>",
+         "doc": "Handle keys from the tools. Prevent the default to take over an arrow key."
         },
         {
          "name": "tint",
@@ -17978,9 +18776,11 @@
     }
    ],
    "typeOnly": [
+    "AppMenuProps",
     "AppShellProps",
     "BottomTabProps",
     "BottomTabsProps",
+    "BreadcrumbsProps",
     "ContentSplitProps",
     "CoverLayoutProps",
     "DocumentTabProps",
@@ -17988,16 +18788,26 @@
     "DrawerButtonProps",
     "DrawerProps",
     "FrameShellProps",
+    "HistoryButtonsProps",
     "InspectorProps",
     "MenubarProps",
+    "MultiPaneColumnForm",
+    "MultiPaneProps",
+    "MultiPaneSurface",
+    "NavDockProps",
     "NavItemProps",
     "NavListProps",
     "NavPagesProps",
+    "NavStripProps",
     "PageHeadProps",
     "PanelProps",
     "PillBarProps",
+    "PlaceNavigationProps",
+    "PlaceSwitcherProps",
     "RailProps",
     "ReadingLayoutProps",
+    "RibbonProps",
+    "SelectionToolbarProps",
     "SheetPileProps",
     "SheetPileTone",
     "SidebarAccountProps",
@@ -18013,11 +18823,14 @@
     "ToolbarBrandProps",
     "ToolbarButtonProps",
     "ToolbarGroupProps",
+    "ToolbarMenuProps",
     "ToolbarPagerProps",
     "ToolbarProps",
     "ToolbarSearchProps",
+    "ToolbarSplitButtonProps",
     "ToolbarTabProps",
     "ToolbarTabsProps",
+    "ToolRailProps",
     "WindowControlsProps"
    ]
   },
@@ -19588,9 +20401,9 @@
          "doc": "`buttons` (the default): each menu is a small ghost button. `flush`: the menus of a classic desktop program, each as tall as the bar it sits in, side by side with no gap and no corner, and its popup hangs from the bar's edge."
         },
         {
-         "name": "windowKeys",
-         "type": "boolean",
-         "doc": "The keys a desktop program gives its menus: F10, or Alt pressed and let go alone, takes the focus to the bar, and the same key (or Escape with no menu open) gives it back to where it was. Off by default: a page in a browser tab leaves Alt and F10 to the browser."
+         "name": "menuTint",
+         "type": "ComponentTint",
+         "doc": "Chromatic variant forwarded to each menu popup (`DropdownMenuContent`) opened from this bar."
         },
         {
          "name": "tint",
@@ -19598,9 +20411,9 @@
          "doc": "Chromatic variant for the menubar strip itself, derived strictly from the active Palette & Harmony."
         },
         {
-         "name": "menuTint",
-         "type": "ComponentTint",
-         "doc": "Chromatic variant forwarded to each menu popup (`DropdownMenuContent`) opened from this bar."
+         "name": "windowKeys",
+         "type": "boolean",
+         "doc": "The keys a desktop program gives its menus: F10, or Alt pressed and let go alone, takes the focus to the bar, and the same key (or Escape with no menu open) gives it back to where it was. Off by default: a page in a browser tab leaves Alt and F10 to the browser."
         },
         {
          "name": "menus",

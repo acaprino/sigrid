@@ -15,7 +15,7 @@ import {
 import { DescriptionList, Disclosure, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
 import {
   AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
-  FrameShell, Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
+  FrameShell, Inspector, MultiPane, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
   ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type FramePlace,
 } from '../../src/layout'
@@ -36,6 +36,9 @@ const FRAME_META: Readonly<Record<FrameId, { label: string; description: string 
   feed: { label: 'Feed', description: 'Line · frameless sidebar' },
   focus: { label: 'Focus', description: 'Line · drawer + centered page' },
   reading: { label: 'Reading', description: 'Line · sidebar + prose measure' },
+  canvas: { label: 'Canvas', description: 'Application menu and bottom dock' },
+  studio: { label: 'Studio', description: 'Sheet with a place switcher and inset search' },
+  sections: { label: 'Sections', description: 'Scrollable index with descriptions' },
   scoreboard: { label: 'Scoreboard', description: 'Line · labelled keys + quiet ground' },
 }
 
@@ -67,9 +70,11 @@ function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<st
     >
       {/* Top bar / unified row */}
       <div className={cn('flex h-3.5 shrink-0 items-center gap-1 px-2', !isSheet && 'border-b border-line')}>
-        {frame.nav === 'drawer' ? <span className="size-1.5 rounded-sm bg-ink/35" /> : null}
+        {frame.nav === 'drawer' || frame.top === 'app-menu' ? <span className="size-1.5 rounded-sm bg-ink/35" /> : null}
         <span className="size-2 rounded-sm bg-primary" />
-        {frame.nav === 'tabs' ? (
+        {frame.nav === 'switcher' ? (
+          <span className="flex items-center gap-1 rounded-sm bg-selected px-1 py-0.5"><span className="h-1 w-3 bg-selected-ink" /><Icon name="chevronDown" className="size-1.5" /></span>
+        ) : frame.nav === 'tabs' ? (
           <div className="flex items-center gap-1 ps-1">
             <span className="h-1 w-4 rounded-sm bg-accent-mark" />
             <span className="h-1 w-3 rounded-sm bg-ink/25" />
@@ -80,6 +85,7 @@ function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<st
         ) : null}
         <span className="ms-auto h-1.5 w-3 rounded-sm bg-ink/20" />
       </div>
+      {frame.nav === 'strip' && <div className="flex shrink-0 gap-1 border-b border-line px-1 py-0.5"><span className="h-2 flex-1 rounded-sm bg-selected" /><span className="flex-1 rounded-sm bg-paper-2" /><span className="flex-1 rounded-sm bg-paper-2" /></div>}
       {/* Body */}
       <div className="flex min-h-0 flex-1">
         {frame.nav === 'sidebar' ? (
@@ -154,6 +160,7 @@ function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<st
           </div>
         </div>
       </div>
+      {frame.nav === 'dock' && <span className="mx-auto mb-0.5 flex shrink-0 gap-1 rounded-sm border border-line bg-raised p-0.5 shadow-xs"><span className="size-1.5 rounded-sm bg-accent-mark" /><span className="size-1.5 rounded-sm bg-ink/25" /><span className="size-1.5 rounded-sm bg-ink/25" /></span>}
     </div>
   )
 }
@@ -172,6 +179,8 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
     new URLSearchParams(location.search).get('width') === '390' ? '390' : '1440',
   )
   const [place, setPlace] = React.useState<string>('today')
+  const [drawerOpen, setDrawerOpen] = React.useState(false)
+  const [query, setQuery] = React.useState('')
   const [selectedId, setSelectedId] = React.useState<string>(AMBIENT_SAMPLE_ROWS[0].id)
   const [detailsOpen, setDetailsOpen] = React.useState(() => viewport === '1440')
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
@@ -224,8 +233,8 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
   }, [themeChoice, scheme, phone])
 
   const places: readonly FramePlace[] = [
-    { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due today', description: '2 tasks due today' },
-    { id: 'inbox', label: 'Inbox', icon: 'inbox', count: 3, countLabel: 'items', description: '3 items waiting', ground: 'paper' },
+    { id: 'today', label: 'Today', icon: 'now', count: 2, countLabel: 'due today', description: frame.nav === 'strip' && !phone ? 'Due today' : '2 tasks due today' },
+    { id: 'inbox', label: 'Inbox', icon: 'inbox', count: 3, countLabel: 'items', description: frame.nav === 'strip' && !phone ? 'Waiting for review' : '3 items waiting', ground: 'paper' },
     { id: 'projects', label: 'Projects', icon: 'folder', description: '2 active projects', ground: 'paper' },
     { id: 'activity', label: 'Activity', icon: 'activity', description: 'Live split log', measure: 'full', ground: 'paper' },
   ]
@@ -239,7 +248,11 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
     setDetailsOpen(true)
   }
 
+  const rows = frame.searchBar === 'inset' && !phone
+    ? AMBIENT_SAMPLE_ROWS.filter((row) => [row.title, row.project].some((text) => text.toLowerCase().includes(query.trim().toLowerCase())))
+    : AMBIENT_SAMPLE_ROWS
   const body =
+    !rows.length ? <Column pad="lg"><Text role="status">No matching tasks</Text><Button variant="outline" onClick={() => setQuery('')}>Clear search</Button></Column> :
     place === 'activity' ? (
       <SplitPane
         startLabel="Recent events"
@@ -247,9 +260,9 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
         label="Resize event list"
         defaultSize={280}
         start={
-          <Panel title="Events" subtitle={`${AMBIENT_SAMPLE_ROWS.length}`}>
+          <Panel title="Events" subtitle={`${rows.length}`}>
             <ItemList aria-label="Events">
-              {AMBIENT_SAMPLE_ROWS.map((row) => (
+              {rows.map((row) => (
                 <ItemRow key={row.id} title={row.title} description={row.project} meta={row.when} current={row.id === selected.id} onClick={() => setSelectedId(row.id)} />
               ))}
             </ItemList>
@@ -266,7 +279,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
     ) : place === 'today' && frame.ground === 'quiet' ? (
       <Column gap="md" pad="lg">
         {phone ? null : <Heading size="page" level={3}>Today</Heading>}
-        {AMBIENT_SAMPLE_ROWS.map((row) => (
+        {rows.map((row) => (
           <SampleCard
             key={row.id}
             title={row.title}
@@ -280,7 +293,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
       <Column gap="lg" pad="lg">
         {phone ? null : <Heading size="page" level={3}>{activeTitle}</Heading>}
         <ItemList aria-label={activeTitle} flush divided>
-          {AMBIENT_SAMPLE_ROWS.filter((row) => !activeProject || row.project === activeProject.label).map((row) => (
+          {rows.filter((row) => !activeProject || row.project === activeProject.label).map((row) => (
             <ItemRow
               key={row.id}
               title={row.title}
@@ -361,14 +374,22 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
               <FrameShell
                 frame={frameId}
                 brand="Workspace"
+                search={frame.searchBar === 'inset' ? { label: 'Search tasks', value: query, onValueChange: setQuery } : undefined}
+                menusLabel="Workspace menu"
+                menus={[
+                  { id: 'go', label: 'Go to', icon: 'folder', items: places.map((item) => <DropdownMenuItem key={item.id} onSelect={() => setPlace(item.id)}>{item.label}</DropdownMenuItem>) },
+                  { id: 'view', label: 'View', icon: 'layout', items: <DropdownMenuItem onSelect={() => setDetailsOpen(!detailsOpen)}>{detailsOpen ? 'Hide details' : 'Show details'}</DropdownMenuItem> },
+                ]}
                 places={places}
                 place={place}
                 onPlaceChange={setPlace}
+                drawerOpen={drawerOpen}
+                onDrawerOpenChange={setDrawerOpen}
                 sidebarExtraLabel="Workspace projects"
                 sidebarExtra={
                   <SidebarGroup label="Projects" icon={<Icon name="folder" />} collapsible>
                     {AMBIENT_SAMPLE_PROJECTS.map((item) => (
-                      <NavItem key={item.id} current={place === item.id} icon={<Dot color={item.color} />} onClick={() => setPlace(item.id)}>
+                      <NavItem key={item.id} current={place === item.id} icon={<Dot color={item.color} />} onClick={() => { setPlace(item.id); setDrawerOpen(false) }}>
                         {item.label}
                       </NavItem>
                     ))}
@@ -1335,6 +1356,101 @@ export function SidebarControls({ animated }: { animated: boolean }) {
 
 
 
+export function MultiPaneSample({ animated }: { animated: boolean }) {
+  const [extraCol, setExtraCol] = React.useState(false)
+  const [multiDrawer, setMultiDrawer] = React.useState<string | null>(null)
+  const [visibleMulti, setVisibleMulti] = React.useState<readonly string[]>(['places', 'queue', 'work'])
+  const { rows, task } = useSampleTaskRows(animated, true, () => setMultiDrawer(null))
+  const [place, setPlace] = React.useState('Queue')
+  const go = (next: string) => {
+    setPlace(next)
+    setMultiDrawer(null)
+  }
+  const multiColumns = [
+    {
+      id: 'places',
+      label: 'Places',
+      surface: 'sidebar' as const,
+      defaultWidth: 168,
+      minWidth: 148,
+      priority: 20,
+      children: (
+        <Column pad="sm">
+          <NavList aria-label="Places">
+            <NavItem icon={<Icon name="inbox" />} current={place === 'Queue'} onClick={() => go('Queue')} end={<Count value={3} label="items" reserve />}>Queue</NavItem>
+            <NavItem icon={<Icon name="archive" />} current={place === 'Archive'} onClick={() => go('Archive')}>Archive</NavItem>
+          </NavList>
+        </Column>
+      ),
+    },
+    {
+      id: 'queue',
+      label: 'Status and steering',
+      defaultWidth: 236,
+      minWidth: 196,
+      priority: 30,
+      children: (
+        <Panel title={place} subtitle={place === 'Queue' ? '3 active' : undefined}>
+          <Column pad="sm">{place === 'Queue' ? rows : <Text>No archived tasks.</Text>}</Column>
+        </Panel>
+      ),
+    },
+    {
+      id: 'work',
+      label: 'Main content',
+      grow: true,
+      minWidth: 240,
+      priority: 100,
+      children: (
+        <Column gap="md" pad="lg">
+          <Cluster>
+            {!visibleMulti.includes('places') ? (
+              <Button variant="outline" size="sm" onClick={() => setMultiDrawer('places')}>Places</Button>
+            ) : null}
+            {!visibleMulti.includes('queue') ? (
+              <Button variant="outline" size="sm" onClick={() => setMultiDrawer('queue')}>Queue</Button>
+            ) : null}
+            {extraCol && !visibleMulti.includes('facts') && (
+              <Button variant="outline" size="sm" onClick={() => setMultiDrawer('facts')}>Facts</Button>
+            )}
+            <Button variant="outline" size="sm" onClick={() => setExtraCol((on) => !on)}>
+              {extraCol ? '3 columns' : '4 columns'}
+            </Button>
+          </Cluster>
+          <Heading size="card" level={3}>{place === 'Queue' ? task?.title : 'Archive'}</Heading>
+          <Text as="p" variant="soft">
+            Drag a divider to resize a column. Narrow the window to open it in a drawer.
+          </Text>
+        </Column>
+      ),
+    },
+    ...(extraCol
+      ? [{
+          id: 'facts',
+          label: 'Facts',
+          defaultWidth: 192,
+          minWidth: 168,
+          priority: 10,
+          children: (
+            <Column pad="md" gap="sm">
+                {multiDrawer !== 'facts' && <Heading level={3} size="card">Facts</Heading>}
+              <DescriptionList items={[{ name: 'Folder', value: place }, { name: 'Task', value: place === 'Queue' ? task?.title : 'None' }]} />
+            </Column>
+          ),
+        }]
+      : []),
+  ]
+  return (
+    <MultiPane
+      columns={multiColumns}
+      drawer={multiDrawer}
+      onDrawerChange={setMultiDrawer}
+      onVisibleColumnsChange={setVisibleMulti}
+      animated={animated}
+    />
+  )
+}
+
 export function CompositionPanes({ animated }: { animated: boolean }) {
   const [show, setShow] = React.useState<'aside' | 'main'>('main')
   const [panes, setPanes] = React.useState<1 | 2>(2)
@@ -1343,8 +1459,8 @@ export function CompositionPanes({ animated }: { animated: boolean }) {
   return (
     <Section
       id="composition-panes"
-      title="ContentSplit and SplitPane"
-      note="Keep a list beside its detail. ContentSplit shows one pane when both cannot fit. SplitPane adds a divider the user can resize with a pointer or the arrow keys."
+      title="ContentSplit, SplitPane and MultiPane"
+      note="Keep a list beside its detail, or compose N vertical columns that resize by pointer or keyboard and tuck away in priority order when space runs short."
     >
       <Row label="two panes">
         <div data-sample="content-split" className="h-72 w-full max-w-3xl overflow-hidden rounded-lg border border-line">
@@ -1380,6 +1496,11 @@ export function CompositionPanes({ animated }: { animated: boolean }) {
               </Text>
             </Column>
           </SplitPane>
+        </div>
+      </Row>
+      <Row label="adaptive columns">
+        <div data-sample="multi-pane" className="h-64 w-full max-w-4xl overflow-hidden rounded-lg border border-line">
+          <MultiPaneSample animated={animated} />
         </div>
       </Row>
       <Row label="a long list that fills">

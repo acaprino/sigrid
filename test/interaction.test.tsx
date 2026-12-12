@@ -633,10 +633,13 @@ describe('opt-in button and micro-interaction patterns', () => {
     const morphPending = deferred<void>()
     const holdCommitted = vi.fn()
     const disabledClicked = vi.fn()
+    let restart = () => {}
 
     function Harness() {
       useInteractionEvents((event) => events.push(event))
       const [liked, setLiked] = useState(false)
+      const [running, setRunning] = useState(true)
+      restart = () => setRunning(true)
       return (
         <div>
           <Button morph animated confirmText="Table booked" onAction={() => morphPending.promise}>Book table</Button>
@@ -645,6 +648,7 @@ describe('opt-in button and micro-interaction patterns', () => {
             <Icon name="love" filled={liked} /> Like
           </Button>
           <Button variant="outline" disabled disabledReason="Pick a time first" onClick={disabledClicked}>Book class</Button>
+          <Button variant="ghost" disabled={!running} disabledReason={running ? undefined : 'Not running'} onClick={() => setRunning(false)}>Stop</Button>
           <Button variant="outline" glass="dark">Play media</Button>
           <Button variant="outline">Plain button</Button>
           <Switch bouncy size="lg" animated aria-label="Living room" />
@@ -710,6 +714,15 @@ describe('opt-in button and micro-interaction patterns', () => {
     expect(disabledClicked).not.toHaveBeenCalled()
     expect(screen.getAllByText('Pick a time first').length).toBeGreaterThanOrEqual(1)
     expect(events.some((e) => e.kind === 'reject')).toBe(true)
+    // A reason that starts or stops applying keeps the keyboard focus on the button (its hint wraps it in and out).
+    const stop = screen.getByRole('button', { name: 'Stop' })
+    act(() => stop.focus())
+    fireEvent.click(stop)
+    expect(screen.getByRole('button', { name: 'Stop' }).getAttribute('aria-disabled')).toBe('true')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Stop' }))
+    act(() => restart())
+    expect(screen.getByRole('button', { name: 'Stop' }).hasAttribute('aria-disabled')).toBe(false)
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Stop' }))
 
     // 11. Liquid glass is opt-in only
     expect(screen.getByRole('button', { name: 'Play media' }).getAttribute('data-glass')).toBe('dark')

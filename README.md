@@ -117,6 +117,10 @@ git clone https://github.com/acaprino/sigrid.git &&
 
 Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons, and interactive prototypes. Open the [visual editor](http://127.0.0.1:5180/builder.html) to compose a screen and export a React project. [For agents](http://127.0.0.1:5180/?view=agents) has prompts and installation commands for each supported host.
 
+Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher. In the editor, start with **Canvas**, **Sections** or **Studio** and try the same project at phone and desktop widths.
+
+The editor includes its own toolkit build in the project ZIP, so components are available before the next release. Extract the entire ZIP, keep `sigrid.tgz` beside `package.json`, then run `npm install` and `npm run dev`. The first download from a local server builds the package. A static showcase build includes the archive in `showcase/dist/`.
+
 ## Documentation
 
 | Task | Guide |

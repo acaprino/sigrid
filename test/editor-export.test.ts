@@ -241,7 +241,7 @@ test('data of any origin is made into an app that draws: a look, a region and an
   expect(kept.look).not.toHaveProperty('icons')
 })
 
-test('the zip of an export holds every file, stored, with its checksum', () => {
+function checkExportZip() {
   const files = exportFiles(STARTERS[0]!.make(), { version: '1.2.3' })
   const bytes = zip(files, 'tasks')
   const view = new DataView(bytes.buffer)
@@ -255,9 +255,10 @@ test('the zip of an export holds every file, stored, with its checksum', () => {
   const text = new TextDecoder().decode(bytes.subarray(30 + name.length, 30 + name.length + view.getUint32(18, true)))
   expect(text).toBe(files[0]!.text)
   expect(files.find((file) => file.path === 'package.json')!.text).toContain('/v1.2.3/acaprino-sigrid-1.2.3.tgz')
-})
+}
 
 test('an exported project passes the check it comes with, and shares the starter\'s project files', () => {
+  checkExportZip()
   const dir = mkdtempSync(join(tmpdir(), 'sigrid-export-'))
   try {
     const themedStarter = STARTERS[0]!.make()

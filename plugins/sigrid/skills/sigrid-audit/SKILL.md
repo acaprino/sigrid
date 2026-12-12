@@ -29,6 +29,8 @@ when startup is safe. For a requested implementation, use a trusted development 
 Read `root`, `files`, `source`, `scorecard`, `themesChecked`, `findings`, `browser` and `manualChecks`.
 Confirm the expected files and visible views, including URLs, widths and schemes. Inspect coverage
 gaps and known issues. Include measured ratios for each seed. Dynamic values need visual review.
+Report R14 as unverified unless you compared shared controls before and after the interaction at
+the same viewport. Follow “Measure a state after an interaction” in `docs/checks.md`.
 
 Flag hand-written blurs and spinners in app code. Allow toolkit-managed `Thumbnail` previews,
 `ThemeDef.material` and opt-in `Button glass` over media. Only `Button morph` may show a busy

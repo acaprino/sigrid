@@ -171,6 +171,7 @@ export const ITALIAN_WORDS: Words = {
   },
   splitPane: {
     hint: 'Trascina o usa le frecce per ridimensionare · doppio clic per ripristinare',
+    resize: (label) => `Ridimensiona ${label}`,
   },
   dock: {
     label: 'Pannelli',

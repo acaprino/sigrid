@@ -64,6 +64,9 @@ export type ShellResizeState = {
 
 export const ShellResizeContext = createContext<ShellResizeState | undefined>(undefined)
 
+/** The strip beneath the title already provides a navigation landmark for its children. */
+export const ShellTabsContext = createContext(false)
+
 /**
  * Scroll the active main content pane back to the top (Native Test 2: tapping the already-active tab).
  * Provided by `AppShell`; finds the deepest scrolled content container or falls back to `app-shell-content`.

@@ -62,7 +62,7 @@ import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useWords } from "../words"
 
 /** The size of the toolbar around: its buttons, its search and its brand read it. */
-const ToolbarSizeContext = React.createContext<"md" | "sm">("md")
+export const ToolbarSizeContext = React.createContext<"md" | "sm" | null>(null)
 
 export type ToolbarProps = {
   /** Name of the toolbar for screen readers («Message actions»). */
@@ -77,6 +77,8 @@ export type ToolbarProps = {
    * one instead of being cut (a reader's bar on a narrow window). Off: one row, always.
    */
   wrap?: boolean | undefined
+  /** Handle keys from the tools. Prevent the default to take over an arrow key. */
+  onKeyDown?: React.KeyboardEventHandler<HTMLDivElement> | undefined
   /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
   tint?: ComponentTint | undefined
   className?: string | undefined
@@ -142,41 +144,52 @@ const NAV_SELECTOR = "[data-toolbar-nav]"
 
 function navItems(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(NAV_SELECTOR)).filter(
-    (item) => item.closest("[hidden], [inert], [data-folded]") === null && (item.checkVisibility?.({ visibilityProperty: true }) ?? true),
+    (item) => item.closest("[data-roving]") === root && !item.matches(":disabled") && item.closest("[hidden], [inert], [data-folded]") === null && (item.checkVisibility?.({ visibilityProperty: true }) ?? true),
   )
 }
 
-/** Single-Tab-stop roving horizontal arrow/Home/End focus shared by `Toolbar` and `BottomTabs`. */
-export function useToolbarRoving<T extends HTMLElement>(ref: React.RefObject<T | null>) {
+function syncTabStop(el: HTMLElement, preferPage = false, active = el.ownerDocument.activeElement) {
+  const items = navItems(el)
+  const current = items.find((item) => item === active)
+    ?? (preferPage ? items.find((item) => item.getAttribute("aria-current") === "page") : undefined)
+    ?? items.find((item) => item.tabIndex === 0) ?? items[0]
+  for (const item of items) {
+    const index = item === current ? 0 : -1
+    if (item.tabIndex !== index) item.tabIndex = index
+  }
+}
+
+/** Single-Tab-stop arrow/Home/End focus shared by toolbars, navigation rows and vertical tool rails. */
+export function useToolbarRoving<T extends HTMLElement>(ref: React.RefObject<T | null>, {
+  vertical = false, preferPage = false, onKeyDown: onKey,
+}: { vertical?: boolean; preferPage?: boolean; onKeyDown?: React.KeyboardEventHandler<T> | undefined } = {}) {
   React.useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const items = navItems(el)
-    if (items.length === 0) return
-    const active = el.ownerDocument.activeElement
-    const current = items.find((item) => item === active) ?? items.find((item) => item.tabIndex === 0) ?? items[0]
-    for (const item of items) item.tabIndex = item === current ? 0 : -1
+    if (ref.current) syncTabStop(ref.current, preferPage)
   })
 
   const onFocusCapture = (event: React.FocusEvent<T>) => {
     const target = (event.target as Element).closest?.(NAV_SELECTOR) as HTMLElement | null
-    if (!target || !ref.current?.contains(target)) return
-    for (const item of navItems(ref.current)) {
-      item.tabIndex = item === target ? 0 : -1
-    }
+    if (!target || !ref.current || target.closest("[data-roving]") !== ref.current) return
+    syncTabStop(ref.current, preferPage, target)
+  }
+
+  const onBlurCapture = (event: React.FocusEvent<T>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return
+    syncTabStop(event.currentTarget, true, null)
   }
 
   const onKeyDown = (event: React.KeyboardEvent<T>) => {
+    onKey?.(event)
     if (event.defaultPrevented) return
     const key = event.key
-    if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return
+    if (key !== "Home" && key !== "End" && !(vertical ? key === "ArrowUp" || key === "ArrowDown" : key === "ArrowRight" || key === "ArrowLeft")) return
     const el = ref.current
     if (!el) return
     const items = navItems(el)
     const current = items.indexOf(el.ownerDocument.activeElement as HTMLElement)
     if (current === -1 || items.length === 0) return
     const rtl = getComputedStyle(el).direction === "rtl"
-    const forward = rtl ? "ArrowLeft" : "ArrowRight"
+    const forward = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight"
     let next: HTMLElement | undefined
     if (key === "Home") next = items[0]
     else if (key === "End") next = items[items.length - 1]
@@ -188,10 +201,20 @@ export function useToolbarRoving<T extends HTMLElement>(ref: React.RefObject<T |
     next.focus()
   }
 
-  return { onFocusCapture, onKeyDown }
+  // A closed menu normally consumes Up/Down itself. In a vertical palette these keys belong
+  // to the palette. Enter and Space still open it, and its own list keeps all its keys.
+  const onKeyDownCapture = (event: React.KeyboardEvent<T>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
+    const target = event.target as HTMLElement
+    if (!target.matches('[data-toolbar-nav][aria-haspopup="menu"][aria-expanded="false"]') || target.closest("[data-roving]") !== event.currentTarget) return
+    onKeyDown(event)
+    if (event.defaultPrevented) event.stopPropagation()
+  }
+
+  return { "data-roving": "", onFocusCapture, onKeyDown, ...(vertical && { onKeyDownCapture }), ...(preferPage && { onBlurCapture }) }
 }
 
-function Toolbar({ size, wrap = false, tint, className, children, ...props }: ToolbarProps) {
+function Toolbar({ size, wrap = false, tint, className, children, onKeyDown, ...props }: ToolbarProps) {
   const drag = React.useContext(TitleBarDragContext)
   const bar = React.useContext(TitleBarSizeContext)
   const own = size ?? (bar === "compact" ? "sm" : "md")
@@ -229,7 +252,7 @@ function Toolbar({ size, wrap = false, tint, className, children, ...props }: To
       const out: string[] = []
       if (tight && !wrap) {
         const own = Array.from(el.querySelectorAll<HTMLElement>("[data-toolbar-fold]")).filter(
-          (tool) => tool.closest('[data-slot="toolbar"]') === el && tool.closest('[data-slot="toolbar-pager"]') === null && !tool.hasAttribute("aria-haspopup") && !tool.hasAttribute("aria-expanded") && (tool.dataset["slot"] === "toolbar-tab" || !tool.hasAttribute("aria-current")),
+          (tool) => tool.closest('[data-slot="toolbar"]') === el && tool.closest('[data-slot="toolbar-pager"], [data-slot="toolbar-split-button"], [data-slot="history-buttons"]') === null && !tool.hasAttribute("aria-haspopup") && !tool.hasAttribute("aria-expanded") && (tool.dataset["slot"] === "toolbar-tab" || !tool.hasAttribute("aria-current")),
         )
         const candidates = [...own].reverse().sort((a, b) => Number(a.dataset["variant"] === "default") - Number(b.dataset["variant"] === "default"))
         const more = el.querySelector<HTMLElement>(':scope > [data-slot="toolbar-more"]')
@@ -247,6 +270,9 @@ function Toolbar({ size, wrap = false, tint, className, children, ...props }: To
         const order = own.map((tool) => tool.dataset["toolbarFold"] ?? "")
         out.sort((a, b) => order.indexOf(a) - order.indexOf(b))
       }
+      // A toolbar in a hidden tab may become visible without another render of its own.
+      // Re-establish its Tab stop after measuring the tools that actually fit.
+      syncTabStop(el)
       setFolded((now) => (now.length === out.length && now.every((id, i) => id === out[i]) ? now : out))
     }
     const schedule = () => {
@@ -272,7 +298,7 @@ function Toolbar({ size, wrap = false, tint, className, children, ...props }: To
     }
   }, [wrap])
 
-  const { onFocusCapture, onKeyDown } = useToolbarRoving(root)
+  const roving = useToolbarRoving(root, { onKeyDown })
 
   return (
     <div
@@ -281,8 +307,7 @@ function Toolbar({ size, wrap = false, tint, className, children, ...props }: To
       aria-orientation="horizontal"
       data-slot="toolbar"
       data-size={own}
-      onFocusCapture={onFocusCapture}
-      onKeyDown={onKeyDown}
+      {...roving}
       {...drag}
       {...props}
       {...tintAttrs(tint, { region: "toolbar" })}

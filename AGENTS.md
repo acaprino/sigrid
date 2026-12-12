@@ -125,7 +125,7 @@ source for the reference in each view. Before finishing, follow one item through
 you can still identify it. See [Keep a reference across views](docs/patterns.md#keep-a-reference-across-views)
 and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 
-1. Start from `AppShell` — or `ThemeShell` (`@acaprino/sigrid/layout`) when an app follows a theme's preferred frame (`theme: ThemePresetId | ThemePreset`, or an explicit `frame: FrameDef`, no hidden default) — and fill only the regions the screen needs (`docs/patterns.md` says what goes where). `ThemeShell` takes brand, places, tools, status (placed in `AppShell status` under the bar), inspector and content once, allows overriding any `FrameDef` field as well as per-place `measure`/`ground`, falls back from `tabs` to `sidebar` above five places, keeps `sidebarExtra` reachable with the same `DrawerButton` → `Drawer` gesture across `rail`/`tabs`/`drawer`, and converges on narrow frames (`useAppShell().sidebar === 'drawer'`) to `PageHead` + `BottomTabs` (up to five places) or `Drawer`. Choose
+1. Start from `AppShell` — or `ThemeShell` (`@acaprino/sigrid/layout`) when an app follows a theme's preferred frame (`theme: ThemePresetId | ThemePreset`, or an explicit `frame: FrameDef`, no hidden default) — and fill only the regions the screen needs (`docs/patterns.md` says what goes where). `ThemeShell` takes brand, places, tools, status (placed in `AppShell status` under the bar), inspector and content once, allows overriding any `FrameDef` field as well as per-place `measure`/`ground`, falls back from `tabs` or `dock` to `sidebar` above five places, keeps `sidebarExtra` reachable with the same `DrawerButton` → `Drawer` gesture across `rail`/`tabs`/`drawer`/`keys`/`dock`/`strip`/`switcher`, and converges on narrow frames (`useAppShell().sidebar === 'drawer'`) to `PageHead` + `BottomTabs` (up to five places) or `Drawer`. Choose
    the navigation before the screens (`docs/patterns.md`, «Choosing how to move around»): one part holds the places of
    the app, the same places on a computer and on a phone. The
    frame measures its own width and gives way by itself: do not write breakpoints for the sidebar or the inspector.
@@ -196,6 +196,15 @@ levels on a screen (inside a group, between siblings, between sections) and more
 Maintain one page heading and use the component's heading level when nesting sections.
 Return focus with `focusContent`, `focusCurrent` or `focusInvalid`. Use logical sides and the host's height.
 Do not query internal slots, bypass runtime guards or add app-specific CSS.
+
+For [guided flows](docs/patterns.md#single-step-guided-flows), keep progress and navigation outside the
+scrolling step. At the same viewport, compare the position and size of each shared control before and after
+Next, Back and opening details. The same point must still hit the same control, even when its label changes (R14).
+
+For navigation and editing tools, see [the title bar and its toolbar](docs/patterns.md#the-title-bar-and-its-toolbar).
+Check the full keyboard path through a `Ribbon`, including Tab into the newly selected tools. In a `ToolRail`,
+verify that arrows cross closed menus. Use `primaryDisabled` on a `ToolbarSplitButton` when its other
+actions remain available. On a fresh editor export, keep the supplied `sigrid.tgz` beside the manifest.
 
 ## Check your work
 

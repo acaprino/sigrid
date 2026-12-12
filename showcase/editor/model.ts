@@ -81,7 +81,7 @@ export type AppModel = { version: 1; name: string; look: Look; settings: Setting
 /* ———— Making components and screens ———— */
 
 let serial = 0
-const uid = (kind: string) => `${kind}-${Date.now().toString(36)}${(serial++).toString(36)}`
+export const uid = (kind: string) => `${kind}-${Date.now().toString(36)}${(serial++).toString(36)}`
 
 /** A component as the list of components gives it, with some of its fields set. */
 export function make(kind: Kind, set: Record<string, unknown> = {}): Node {
@@ -369,6 +369,28 @@ function tabsOnly(): AppModel {
   }
 }
 
+/** The same screens under three different ways of getting around. */
+function navigationLayout(form: 'canvas' | 'studio' | 'sections'): AppModel {
+  const app = tabsOnly()
+  const dock = form === 'canvas'
+  const switcher = form === 'studio'
+  app.settings.frame = switcher ? 'sheet' : 'line'
+  app.settings.tabs = form === 'sections' ? 'wide' : 'off'
+  app.shared.tabs = form === 'sections' ? [make('NavStrip')] : []
+  app.shared.bar = [
+    ...(dock ? [make('AppMenu')] : []),
+    make('Brand', { page: 'none' }),
+    ...(switcher ? [make('PlaceSwitcher', { show: 'wide' })] : []),
+    make('Spacer'),
+    make('ToolbarSplitButton'),
+  ]
+  if (dock) {
+    app.settings.bottom = 'always'
+    app.shared.bottom = [make('NavDock')]
+  }
+  return app
+}
+
 function tabsDetails(): AppModel {
   return {
     version: 1,
@@ -511,6 +533,9 @@ export const STARTERS: readonly Starter[] = [
     about: 'A notes app in the sheet frame with its one top row: the places in a sidebar, the open notes as tabs joined to the sheet (a plus adds one, a cross closes it), the search at the row’s end, a note with its details; on a phone the places are tabs at the foot.',
     make: notes,
   },
+  { id: 'canvas', name: 'Canvas', kind: 'layout', about: 'A dock below the workspace with a compact application menu and split action above it.', make: () => navigationLayout('canvas') },
+  { id: 'studio', name: 'Studio', kind: 'layout', about: 'A sheet with a screen switcher in the title bar and bottom tabs on a phone.', make: () => navigationLayout('studio') },
+  { id: 'sections', name: 'Sections', kind: 'layout', about: 'A section strip under the title bar and bottom tabs on a phone.', make: () => navigationLayout('sections') },
   { id: 'tabs', name: 'Tabs', kind: 'layout', about: 'No sidebar: three screens as tabs under the bar, at the foot on a phone.', make: tabsOnly },
   { id: 'tabs-details', name: 'Tabs and details', kind: 'layout', about: 'No sidebar: views as tabs under the bar, a list, and the details of the row chosen beside it.', make: tabsDetails },
   { id: 'list-details', name: 'List and details', kind: 'layout', about: 'No sidebar and no tabs: one list, the details of the row chosen beside it, the actions under it.', make: listDetails },

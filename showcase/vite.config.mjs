@@ -9,12 +9,14 @@ import { fileURLToPath } from 'node:url'
 import tailwind from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { exportPackage } from './export-package.mjs'
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [
     react(),
     tailwind(),
+    exportPackage(),
   ],
   // The example apps written by hand (showcase/written) import the package as an app does: here its entries are the source.
   resolve: {
