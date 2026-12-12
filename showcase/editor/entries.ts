@@ -54,6 +54,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/avatar-picker': ['AvatarPicker', 'GeneratedAvatar', 'avatarSeed'],
   '@acaprino/sigrid/components': [
+    'Citation', 'CitedAnswer', 'ContextMeter', 'ContextPicker', 'DocumentSearch', 'ExtractionField', 'ModelSelector', 'PromptTemplate', 'RedactionPreview', 'ResponseBranches', 'ResponseFeedback', 'SourceExcerpt', 'SourceList', 'TextDiff', 'TokenAlternatives', 'redactText',
     'SaveStatus',
     'AgentTrail', 'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',
     'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChangeSummary', 'ChipStrip', 'ChipsInput', 'Combobox', 'ConfirmButton', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
@@ -71,6 +72,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'WindowControls',
   ],
   '@acaprino/sigrid/assemblies': [
+    'DocumentAssistant', 'ExtractionReview', 'RedactionReview', 'RevisionReview', 'applyDocumentEdits', 'searchPassages',
     'AgentHandoff', 'AgentSteering', 'applyKeptScheme', 'AudioPlayer', 'TurntablePlayer', 'Dictation', 'Transcript', 'useDictation', 'VoiceRecorder', 'useVoiceRecorder', 'AttachmentMarks', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
     'Board', 'BOARD_COLUMN_TYPE', 'BOARD_ITEM_TYPE', 'BoardCard',
     'BaseColorChoice', 'CardCarousel', 'carouselVisibleCards', 'Chat', 'ChoiceCard', 'ChoiceCards', 'ChoiceGroup', 'ChoicePreview', 'ColorMatch',

@@ -15,6 +15,8 @@ Paths start at the installed package root. From the app workspace, locate it wit
 
 ## Choose a screen example
 
+- [Document desk](agents/examples/document-desk.tsx) and [AI tools](docs/ai-documents.md) for cited answers, field verification, edit decisions and text masking
+
 - [Tasks](agents/examples/tasks.tsx) and [Mail](agents/examples/mail.tsx) for lists and detail views in the line frame
 - [Workspace](agents/examples/workspace.tsx) and [Notes](agents/examples/notes.tsx) for the sheet frame and unified document tabs
 - [Triage](agents/examples/triage.tsx) for one item at a time in a page that fits

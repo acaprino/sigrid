@@ -756,6 +756,12 @@ action of its screen (R3).
 </Note>
 ```
 
+## AI tools and documents
+
+The [AI and document guide](ai-documents.md) covers model and context selection, named prompts, response variants,
+verifiable citations, local search and host model adapters. The [Document desk app](../agents/examples/document-desk.tsx)
+shows the four document assemblies together. All use the shared English and Italian words.
+
 ## A conversation with an assistant
 
 `Chat` (from `/assemblies`) is the whole of it, drawn from data: the app holds the messages (`ChatMessage`: who it
@@ -1115,11 +1121,14 @@ list below goes by what a part is for, and names parts of every level):
   `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
   `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
+  AI and document tools include `ModelSelector`, `ContextMeter`, `ContextPicker`, `PromptTemplate`,
+  `ResponseBranches`, `ResponseFeedback`, `TokenAlternatives`, `Citation`, `CitedAnswer`, `SourceList`,
+  `SourceExcerpt`, `DocumentSearch`, `TextDiff`, `ExtractionField`, `RedactionPreview` and `redactText`.
 - `/layout`: `AppShell`, `FrameShell`, `ThemeShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
   `DrawerButton`, `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`, `Breadcrumbs`, `HistoryButtons`,
   `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`, `MultiPane` (`solveMultiPane`).
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
-  `Lightbox`, `Chat`, `Conversation`,
+  `Lightbox`, `Chat`, `Conversation`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
   `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 

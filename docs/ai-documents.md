@@ -1,0 +1,145 @@
+# AI tools and document review
+
+Start with [Document desk](../agents/examples/document-desk.tsx) for a working four-screen app.
+In the showcase, open **Components → AI and documents** for the individual controls or **Assemblies → AI and documents** for complete tasks. The app editor exports the same parts as React code. Use fictional data in editor fields because the editor saves and exports its inputs.
+
+The running example keeps drafts, selected passages, the last answer, verified fields and revision decisions in app state.
+Switching tabs preserves them. Reloading the app discards changes made while it was running.
+
+## Search and verify
+
+Supply one `DocumentSource` per passage with a unique, stable ID. A title names the document and an optional location names the page or heading. Keep the text short enough to inspect alongside the answer.
+
+```tsx
+import { DocumentAssistant } from '@acaprino/sigrid/assemblies'
+
+const sources = [
+  { id: 'estimate-2', title: 'Print estimate', location: 'p. 2', text: 'The print budget is €4,800.' },
+  { id: 'delivery-1', title: 'Delivery note', location: 'p. 1', text: 'Shipping costs €320.' },
+]
+
+export function Brief() {
+  return <DocumentAssistant sources={sources} defaultQuestion="budget" />
+}
+```
+
+With no provider, `searchPassages(question, sources, limit = 3)` returns matching passages verbatim.
+It counts distinct words shared with the title or passage, ignoring case and accents. Ties follow source order.
+Empty or unmatched queries return an empty array. There is no network request, model inference, file parsing or OCR.
+The host supplies extracted text from documents it can access.
+
+Local search starts with the initial passages selected. Passing `onAsk` connects a provider and starts with an empty selection.
+Choose sources before sending. Use `defaultSelectedIds` to initialize an explicit selection, for example when restoring an earlier choice.
+Keep credentials and document authorization on the server.
+This example sends the selected IDs to a service that already holds the passages.
+
+```tsx
+import type { DocumentQuestion } from '@acaprino/sigrid/assemblies'
+import type { AnswerPart } from '@acaprino/sigrid/components'
+
+async function ask({ question, sources, signal }: DocumentQuestion): Promise<AnswerPart[]> {
+  const response = await fetch('/api/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal,
+    body: JSON.stringify({ question, sourceIds: sources.map(source => source.id) }),
+  })
+  if (!response.ok) throw new Error('Request failed')
+  return response.json()
+}
+
+// In Brief
+// <DocumentAssistant sources={sources} onAsk={ask} />
+```
+
+Return an array like `[{ text: 'Printing costs €4,800.', cite: ['estimate-2'] }]`.
+Each item becomes a paragraph. A blank list means no matches. A thrown error offers a retry without displaying the server error.
+Stop aborts the request. Late replies are ignored even if a provider disregards the signal.
+Adding a passage keeps the draft and existing choices. The new passage starts unchecked.
+Changing the selection or changing a selected passage cancels pending work and clears answers tied to the old selection.
+Editing an excluded passage leaves the current answer alone. Use immutable passage objects and a new ID for a different document.
+Change `revision` to invalidate an answer when the provider or document version changes. Offer only authorized sources and start a fresh session per user.
+
+To keep work across screens, hold these pairs of props in the parent, as in [Document desk](../agents/examples/document-desk.tsx).
+
+| State in the parent | Props on the assembly |
+| --- | --- |
+| Current question | `DocumentAssistant` with `draft` and `onDraftChange` |
+| Chosen passage IDs | `DocumentAssistant` with `selectedIds` and `onSelectedIdsChange` |
+| Completed answer and its source snapshot | `DocumentAssistant` with `result` and `onResultChange`, initially `null` |
+| Decisions keyed by edit ID | `RevisionReview` with `decisions` and `onDecisionsChange` |
+| Values and verification flags by field ID | `ExtractionReview` with `value` and `onChange` |
+| Original text, exact terms and both detection switches | `RedactionReview` with `value` and `onValueChange` |
+
+Reset controlled values when switching users or documents. A `DocumentResult` contains the selected text and a
+`RedactionDraft` contains the unmasked original. Keep both out of logs and persistent storage unless your app explicitly needs to retain them.
+
+`CitedAnswer` resolves IDs against the passages for that request. It flags missing, ambiguous or absent citations.
+A matching ID only identifies a passage. The reader still needs to check whether the passage supports the claim.
+Use `Citation` for one preview, `SourceExcerpt` for a visible quote and `SourceList` for the numbered collection.
+Give the answer and list the same source array in the same order. Supply `onOpenSource` to navigate to a document or page.
+Copying an answer copies its paragraphs as plain text. Preserve the structured response separately if attribution is required.
+
+## Compose prompts and compare answers
+
+| Control | Host responsibility |
+| --- | --- |
+| `ModelSelector` | Provide unique model values and optional reasoning efforts ordered from low to high. Up to five choices appear directly, with radios for descriptions. Store `{ model, effort }` from `onValueChange`. The control keeps a matching effort or the closest relative level. |
+| `ContextPicker` | Store the selected passage IDs and include only those passages in the request. |
+| `ContextMeter` | Pass the model limit and token counts per segment, including any reserved output. Measure with the provider’s tokenizer. The meter shows an overrun and delegates compaction to `onCompact`. Enforce limits in your request code. |
+| `PromptTemplate` | Write names in double braces, for example `Summarize {{Document}} for {{Audience}}.` Repeated names share a field. Substitution runs once and treats values as literal text. Use `onUse` to fill a draft. |
+| `ResponseBranches` | Store sibling replies by ID, the selected ID and any per-branch votes. `ResponseFeedback` shares the `Message` vote contract of `up`, `down` or `null`. |
+| `TokenAlternatives` | Supply literal strings and named slots with candidate words. The first choice is the original. Optional probabilities are fractions from 0 to 1. `onValueChange` returns the chosen indices and composed text. Include spaces in the pieces. |
+
+For a streamed response, use [ResponseStream](reference.md#a-conversation-with-an-assistant) while writing and show the cited parts when your provider finishes.
+
+## Review a document
+
+`DocumentSearch` finds literal, case-insensitive matches. Enter and Shift+Enter cycle through them.
+`onMatch` gives the original string’s start and exclusive end offsets, or `null` when a typed query has no result.
+`TextDiff` compares drafts with semantic insertions and deletions. A large rewrite falls back to one replacement between the shared ends to bound memory.
+
+```tsx
+import { RevisionReview } from '@acaprino/sigrid/assemblies'
+
+const original = 'Launch on 14 May.'
+const edits = [
+  { id: 'date', start: original.indexOf('14'), before: '14', after: '16', reason: 'Confirm the event date.' },
+]
+
+export function Review() {
+  return <RevisionReview original={original} edits={edits} />
+}
+```
+
+All offsets are UTF-16 indices in the same immutable original. Keep IDs unique and starts distinct.
+`applyDocumentEdits(original, edits, decisions)` validates every suggestion before returning the text with accepted changes.
+It returns `null` for stale, overlapping or out-of-range edits and for offsets that split a surrogate pair.
+Keep the original immutable while reviewing. `onChange(text, decisions)` reports a draft after each decision, including Undo.
+Persist it only when the user commits. Replacing the original or changing edit IDs, offsets or replacement text resets local decisions.
+Rebuilding equivalent data preserves local work. Pass a new `revision` to `RevisionReview` or `ExtractionReview` to reset local state even for identical inputs.
+
+`ExtractionField` pairs a value with its optional evidence and confidence. `ExtractionReview` collects fields with unique IDs.
+A correction clears verification, and the original confidence is hidden for a changed value. Verify every non-empty field to enable JSON copy.
+The JSON object maps field IDs to strings, preserving currency symbols, leading zeros and original formatting.
+The app receives interim values and verification flags through `onChange`.
+
+## Prepare text for sharing
+
+`RedactionReview` keeps an editable original beside a separate preview. `RedactionPreview` and
+`redactText(text, { email, phone, terms })` replace common email addresses, international phone numbers beginning with + and exact case-sensitive terms.
+The helper returns `{ text, count }`. Equal values share a numbered placeholder. Overlaps merge.
+The copy button uses only the resulting string. Changing the text clears the previous copy confirmation.
+Dots can separate number groups. A full stop followed by a space ends the number, so a date in the next sentence stays intact.
+
+Detection is heuristic. Check missed spellings, local number formats and identifying details manually.
+The original remains in the input and application memory. The tool does not modify a file, PDF layers, metadata or images.
+Never forward the original to a model when the user chose to share a masked copy.
+
+## Accessibility and language
+
+Escape closes an open citation and returns focus to its button. Votes are toggle buttons.
+At either end of a set of replies, focus moves to the reverse arrow. Compacting context moves focus to the token total.
+Each verification checkbox includes its field name in the accessible label.
+The document actions use the host theme and `WordsProvider` for English and Italian. Translate application content such as titles, reasons, model names and field labels separately.
+See [sources and licensing](component-provenance.md#code-and-assets-adapted-into-sigrid) for the Kokonut UI adaptations.

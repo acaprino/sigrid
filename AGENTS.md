@@ -32,6 +32,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Task | Read in the installed package |
 |---|---|
 | Pick an app example by task | [Example index](llms.txt) and [starter](agents/starter/src/App.tsx) |
+| Build an AI interface, cite sources or review extracted text | [AI tools and document review](docs/ai-documents.md) and [Document desk](agents/examples/document-desk.tsx) |
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
 | Review an interface | [Design rules R1–R14](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |

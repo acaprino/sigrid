@@ -93,6 +93,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
+import { ModelDemo, TemplateDemo, BranchDemo, AlternativeDemo, CitedDemo, SearchDemo, DiffDemo, FieldDemo, MaskDemo, AssistantDemo, RevisionDemo, ExtractionDemo, RedactionDemo } from './demos/ai-documents'
 import { ResponseStreamShowcase } from './response-stream'
 import {
   AgentHandoffShowcase,
@@ -580,6 +581,19 @@ export function ShowcaseShell({
       case 'decision-inbox': return <DecisionInboxShowcase animated={animated} />
       case 'tool-call-card': return <ToolCallCardShowcase animated={animated} />
       case 'agent-trail': return <AgentTrailShowcase animated={animated} />
+      case 'model-selector': return <ModelDemo />
+      case 'prompt-template': return <TemplateDemo />
+      case 'response-branches': return <BranchDemo />
+      case 'token-alternatives': return <AlternativeDemo />
+      case 'cited-answer': return <CitedDemo />
+      case 'document-search': return <SearchDemo />
+      case 'text-diff': return <DiffDemo />
+      case 'extraction-field': return <FieldDemo />
+      case 'redaction-preview': return <MaskDemo />
+      case 'document-assistant': return <AssistantDemo />
+      case 'revision-review': return <RevisionDemo />
+      case 'extraction-review': return <ExtractionDemo />
+      case 'redaction-review': return <RedactionDemo />
       case 'response-stream': return <ResponseStreamShowcase animated={animated} />
       case 'wizard': return <Wizards animated={animated} />
       case 'auth-form': return <AuthForms animated={animated} />

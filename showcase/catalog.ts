@@ -429,6 +429,17 @@ const GROUPS = {
       { id: 'agent-trail', title: 'AgentTrail', description: 'Vertical execution trail with branching substeps and inline approval gates', importSnippet: "import { AgentTrail } from '@acaprino/sigrid/components'", keywords: 'agent trail phases steps substeps approval gate waiting' },
       { id: 'response-stream', title: 'ResponseStream', description: 'Streamed agent answer across writing, stopped, failed, and done states with steer/queued chips', importSnippet: "import { ResponseStream } from '@acaprino/sigrid/components'", keywords: 'response stream agent ai streaming stop continue retry dismiss steer queued bend code' },
     ] },
+    { label: 'AI and documents', icon: 'ai', items: [
+      { id: 'model-selector', title: 'ModelSelector and sources', description: 'Choose a model, reasoning level and sources within a token budget', importSnippet: "import { ModelSelector, ContextMeter, ContextPicker } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut ModelSelector ContextMeter ContextPicker' },
+      { id: 'prompt-template', title: 'PromptTemplate', description: 'Fill named variables once and reuse the expanded prompt', importSnippet: "import { PromptTemplate } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut PromptTemplate' },
+      { id: 'response-branches', title: 'ResponseBranches, ResponseFeedback', description: 'Compare drafts and keep a separate vote for each response', importSnippet: "import { ResponseBranches, ResponseFeedback } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut ResponseBranches ResponseFeedback' },
+      { id: 'token-alternatives', title: 'TokenAlternatives', description: 'Pick alternate words with model probabilities and copy the result', importSnippet: "import { TokenAlternatives } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut TokenAlternatives' },
+      { id: 'cited-answer', title: 'CitedAnswer and sources', description: 'Inspect the passages behind each claim and open the source list', importSnippet: "import { CitedAnswer, Citation, SourceList, SourceExcerpt } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut CitedAnswer Citation SourceList SourceExcerpt' },
+      { id: 'document-search', title: 'DocumentSearch', description: 'Find literal matches in a document and step through the excerpts', importSnippet: "import { DocumentSearch } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut DocumentSearch' },
+      { id: 'text-diff', title: 'TextDiff', description: 'Compare two versions of prose with inline insertions and deletions', importSnippet: "import { TextDiff } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut TextDiff' },
+      { id: 'extraction-field', title: 'ExtractionField', description: 'Verify a field against its source and correct an extraction error', importSnippet: "import { ExtractionField } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut ExtractionField' },
+      { id: 'redaction-preview', title: 'RedactionPreview', description: 'Replace detected personal data with numbered placeholders in plain text', importSnippet: "import { RedactionPreview } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut RedactionPreview' },
+    ] },
     { label: 'Content and navigation', icon: 'structure', items: [
       { id: 'item-rows', title: 'ItemRow, ItemList and SwipeRow', description: 'Grouped scannable rows with facts, badges, and touch swipe', importSnippet: "import { ItemList, ItemRow, ItemGroup, SwipeRow } from '@acaprino/sigrid/components'", keywords: 'rows grouped sections list swipe SwipeRow' },
       { id: 'hover-card', title: 'HoverCard', description: 'Preview popovers for people, links, or records on hover/focus', importSnippet: "import { HoverCard } from '@acaprino/sigrid/components'", keywords: 'interactive preview contact popover hover focus touch' },
@@ -442,6 +453,12 @@ const GROUPS = {
     ] },
   ],
   assemblies: [
+    { label: 'AI and documents', icon: 'ai', items: [
+      { id: 'document-assistant', title: 'DocumentAssistant', description: 'Search selected passages locally or connect an abortable model adapter', importSnippet: "import { DocumentAssistant } from '@acaprino/sigrid/assemblies'", keywords: 'AI document Kokonut DocumentAssistant' },
+      { id: 'revision-review', title: 'RevisionReview', description: 'Accept, reject and undo suggestions against an original document', importSnippet: "import { RevisionReview } from '@acaprino/sigrid/assemblies'", keywords: 'AI document Kokonut RevisionReview' },
+      { id: 'extraction-review', title: 'ExtractionReview', description: 'Check extracted fields against evidence and copy verified JSON', importSnippet: "import { ExtractionReview } from '@acaprino/sigrid/assemblies'", keywords: 'AI document Kokonut ExtractionReview' },
+      { id: 'redaction-review', title: 'RedactionReview', description: 'Review and mask plain text locally before sharing it', importSnippet: "import { RedactionReview } from '@acaprino/sigrid/assemblies'", keywords: 'AI document Kokonut RedactionReview' },
+    ] },
     { label: 'Workflows and communication', icon: 'inbox', items: [
       { id: 'chat', title: 'Chat and AI', description: 'Conversation threads, PromptInput, Reasoning, ToolCall, and ResponseStream', importSnippet: "import { Chat, Conversation, PromptInput } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall ResponseStream streaming' },
       { id: 'agent-steering', title: 'AgentSteering', description: 'Live agent plan steps, queued notes, and pause/steer controls', importSnippet: "import { AgentSteering } from '@acaprino/sigrid/assemblies'", keywords: 'agent run plan steps queue note interrupt pause steer' },

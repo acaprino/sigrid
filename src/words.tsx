@@ -796,6 +796,66 @@ export interface Words {
     readonly toolInput: string
     readonly toolOutput: string
   }
+  readonly aiDocuments: {
+    readonly unique: string
+    readonly model: string
+    readonly effort: string
+    readonly context: string
+    readonly tokens: string
+    readonly remaining: string
+    readonly over: string
+    readonly compact: string
+    readonly noModels: string
+    readonly sources: string
+    readonly empty: string
+    readonly none: string
+    readonly question: string
+    readonly search: string
+    readonly missing: string
+    readonly unverified: string
+    readonly open: string
+    readonly citation: string
+    readonly noResults: string
+    readonly searching: string
+    readonly failed: string
+    readonly stopped: string
+    readonly retry: string
+    readonly use: string
+    readonly reset: string
+    readonly previous: string
+    readonly next: string
+    readonly version: string
+    readonly removed: string
+    readonly added: string
+    readonly unchanged: string
+    readonly accept: string
+    readonly reject: string
+    readonly accepted: string
+    readonly rejected: string
+    readonly undo: string
+    readonly review: string
+    readonly invalid: string
+    readonly result: string
+    readonly corrected: string
+    readonly verify: string
+    readonly confidence: string
+    readonly checked: string
+    readonly masked: string
+    readonly mask: string
+    readonly maskHelp: string
+    readonly email: string
+    readonly phone: string
+    readonly custom: string
+    readonly noMatches: string
+    readonly original: string
+    readonly find: string
+    readonly prevMatch: string
+    readonly nextMatch: string
+    readonly matches: string
+    readonly answer: string
+    readonly local: string
+    readonly ask: string
+  }
   /** What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements. */
   readonly responseStream: {
     /** Accessible name of the streamed answer article («Atlas answer»). */
@@ -2008,6 +2068,66 @@ export const DEFAULT_WORDS: Words = {
     toolError: 'failed',
     toolInput: 'Input',
     toolOutput: 'Output',
+  },
+  aiDocuments: {
+    unique: 'Each item needs a unique identifier.',
+    model: 'Model',
+    effort: 'Reasoning effort',
+    context: 'Context window',
+    tokens: 'Tokens',
+    remaining: 'Available',
+    over: 'Over limit',
+    compact: 'Compact context',
+    noModels: 'No models available',
+    sources: 'Sources',
+    empty: 'No sources available',
+    none: 'Select at least one source',
+    question: 'Ask about these sources',
+    search: 'Search passages',
+    missing: 'Source unavailable',
+    unverified: 'No citation',
+    open: 'Open source',
+    citation: 'Citation',
+    noResults: 'No matching passages',
+    searching: 'Searching sources…',
+    failed: 'Could not retrieve an answer',
+    stopped: 'Request stopped',
+    retry: 'Retry',
+    use: 'Use prompt',
+    reset: 'Reset',
+    previous: 'Previous version',
+    next: 'Next version',
+    version: 'Version',
+    removed: 'Removed',
+    added: 'Added',
+    unchanged: 'No changes',
+    accept: 'Accept',
+    reject: 'Reject',
+    accepted: 'Accepted',
+    rejected: 'Rejected',
+    undo: 'Undo',
+    review: 'Review changes',
+    invalid: 'Changes conflict or the original has changed. Request a fresh review.',
+    result: 'Revised text',
+    corrected: 'Corrected',
+    verify: 'Verify',
+    confidence: 'Confidence',
+    checked: 'Fields verified',
+    masked: 'Masked text',
+    mask: 'Mask',
+    maskHelp: 'Check the output before sharing. Only detected matches in this text are masked.',
+    email: 'Email address',
+    phone: 'Phone number',
+    custom: 'Exact terms, one per line',
+    noMatches: 'No matches detected',
+    original: 'Original text',
+    find: 'Find in document',
+    prevMatch: 'Previous match',
+    nextMatch: 'Next match',
+    matches: 'Matches',
+    answer: 'Answer',
+    local: 'Local passage search',
+    ask: 'Ask',
   },
   responseStream: {
     answerOf: (agent) => `${agent} answer`,

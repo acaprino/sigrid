@@ -1,4 +1,7 @@
 // Compact visual examples for the assemblies in the showcase catalog.
+import { edits, fields, original, passages } from '../demos/document-data'
+import { DocumentAssistant, ExtractionReview, RevisionReview } from '../../src/assemblies'
+import { RedactionPreview } from '../../src/components'
 import { WidgetGridExample } from '../widget-grid'
 import type { ReactNode } from 'react'
 import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ContactForm, LinesComposer, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, TraceWaterfall, Tree } from '../../src/assemblies'
@@ -54,6 +57,10 @@ const storage = [
 const hill = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAD1BMVEXT4+zqyW95k5NQd2mzx7rLQUGQAAAAUklEQVR4nOXKQQqAUAgAURu7/5lLKDD1K7SLZjtP5M9t1vQ78Q4wAKAFkEX6XoSgF9ALKIQu/iXUqr8JvSs/6stAQ9LvAPJ+gGo7UO8T7EOfAAdmVAXskQ3RYQAAAABJRU5ErkJggg=='
 
 export const assemblyPreviews = {
+  'document-assistant': <DocumentAssistant sources={passages.slice(0, 1)} defaultQuestion="budget" />,
+  'revision-review': <RevisionReview original={original} edits={edits.slice(0, 1)} />,
+  'extraction-review': <ExtractionReview fields={fields.slice(0, 1)} />,
+  'redaction-review': <RedactionPreview text="Send a proof to dana@example.org" />,
   chat: (
     <Column gap="sm">
       <Message from="user">What changed?</Message>

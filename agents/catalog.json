@@ -4933,6 +4933,11 @@
          "required": true
         },
         {
+         "name": "aiDocuments",
+         "type": "{ readonly unique: string; readonly model: string; readonly effort: string; readonly context: string; readonly tokens: string; readonly remaining: string; readonly over: string; readonly compact: str…",
+         "required": true
+        },
+        {
          "name": "responseStream",
          "type": "{ readonly answerOf: (agent: string) => string; readonly writing: string; readonly waiting: string; readonly stopped: string; readonly failed: string; readonly stop: string; readonly continue: string…",
          "required": true,
@@ -5339,6 +5344,10 @@
         {
          "name": "chat",
          "type": "Partial<{ readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; readonly retry: string; readonly good: string; readonly bad: string; readonly mess…"
+        },
+        {
+         "name": "aiDocuments",
+         "type": "Partial<{ readonly unique: string; readonly model: string; readonly effort: string; readonly context: string; readonly tokens: string; readonly remaining: string; readonly over: string; readonly comp…"
         },
         {
          "name": "responseStream",
@@ -9868,6 +9877,153 @@
      ]
     },
     {
+     "file": "src/components/cited-answer.tsx",
+     "about": "Passages by stable id. Choose the context, cite a passage inline or read the supporting excerpts together.\nAdapted from Kokonut UI AI Inline Citations and AI Sources (MIT, see THIRD_PARTY.md).",
+     "components": [
+      {
+       "name": "Citation",
+       "props": [
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        },
+        {
+         "name": "source",
+         "type": "DocumentSource",
+         "required": true
+        },
+        {
+         "name": "number",
+         "type": "number"
+        }
+       ]
+      },
+      {
+       "name": "CitedAnswer",
+       "props": [
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "parts",
+         "type": "readonly AnswerPart[]",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ContextPicker",
+       "props": [
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(ids: string[]) => void",
+         "required": true
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "SourceExcerpt",
+       "props": [
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        },
+        {
+         "name": "source",
+         "type": "DocumentSource",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "SourceList",
+       "props": [
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "AnswerPart",
+       "fields": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "cite",
+         "type": "readonly string[]"
+        }
+       ]
+      },
+      {
+       "name": "DocumentSource",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "location",
+         "type": "string",
+         "doc": "A page, heading or other locator supplied by the app."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "CitationProps",
+      "CitedAnswerProps",
+      "ContextPickerProps",
+      "SourceExcerptProps",
+      "SourceListProps"
+     ]
+    },
+    {
      "file": "src/components/combobox.tsx",
      "about": "Park UI (MIT) combobox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/combobox.ts)\nFrom Park's `combobox` recipe comes the form (its md size, its outline variant): the field is the toolkit's input\n(40px, l2 corners, the 3:1 border) with the chevron at its end, and the list is the select's (l2 corners, the md\nelevation, 4px of padding, a 2px gap, rows at least 40px tall with 8px of side padding and l1 corners). The row\nunder the pointer or the arrows is the quiet fill; the chosen one carries a check, in the ink (Park's is its accent).\nBehaviour: Ark UI's Combobox: typing filters, the arrows move, Enter chooses, Esc closes the list first (and only\nthe list: a dialog, sheet or popover that holds the field stays, see `KeepsEscape`). The text must end as one of the\noptions: on leaving, a text that is none goes back to the chosen one.\nOurs: the options are filtered here by their label, ignoring case, unless the caller answers `onQuery` with a new\nlist (people from a server); the list mounts in `OverlayPortal` so `@container` or scrolling sheets never clip or bury it. No animation.",
      "components": [
@@ -11280,6 +11436,33 @@
      ]
     },
     {
+     "file": "src/components/document-search.tsx",
+     "about": "Find literal matches, move through them without losing keyboard focus and report exact UTF-16 offsets.",
+     "components": [
+      {
+       "name": "DocumentSearch",
+       "props": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "defaultQuery",
+         "type": "string"
+        },
+        {
+         "name": "onMatch",
+         "type": "((match: { start: number; end: number; } | null) => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DocumentSearchProps"
+     ]
+    },
+    {
      "file": "src/components/DurationField.tsx",
      "about": "A duration field: hours and minutes in two number inputs, four shortcuts and\n«None». The field does not add, convert or check the total: it sends hours and minutes as they are and the app decides\n(up to 24 hours, minutes from 0 to 59; zero and zero means «None»). Two inputs have no syntax to get wrong, and the\nshortcuts cover the frequent cases with one click.",
      "components": [
@@ -11370,6 +11553,81 @@
      ],
      "also": [
       "EmptyProps"
+     ]
+    },
+    {
+     "file": "src/components/extraction-field.tsx",
+     "about": "Correct one extracted value against its evidence. A correction always clears the previous verification.",
+     "components": [
+      {
+       "name": "ExtractionField",
+       "props": [
+        {
+         "name": "field",
+         "type": "ExtractedField",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "ExtractedValue",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: ExtractedValue) => void",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ExtractedField",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "confidence",
+         "type": "number",
+         "doc": "Original extraction confidence between 0 and 1, hidden once the value is corrected."
+        },
+        {
+         "name": "source",
+         "type": "DocumentSource"
+        }
+       ]
+      },
+      {
+       "name": "ExtractedValue",
+       "fields": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "verified",
+         "type": "boolean",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ExtractionFieldProps"
      ]
     },
     {
@@ -13001,11 +13259,31 @@
          "type": "string"
         }
        ]
+      },
+      {
+       "name": "ResponseFeedback",
+       "doc": "The same retractable vote in a chat message or a standalone answer.",
+       "props": [
+        {
+         "name": "value",
+         "type": "MessageVote | null"
+        },
+        {
+         "name": "onValueChange",
+         "type": "(vote: MessageVote | null) => void",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
       }
      ],
      "also": [
       "MessageProps",
-      "MessageVote"
+      "MessageVote",
+      "ResponseFeedbackProps"
      ]
     },
     {
@@ -13119,6 +13397,95 @@
       "MetricDeltaDirection",
       "MetricDeltaTone",
       "MetricProps"
+     ]
+    },
+    {
+     "file": "src/components/model-selector.tsx",
+     "about": "Model and reasoning controls, with a token breakdown for the active context window.\nAdapted from Kokonut UI AI Model Selector and AI Context Meter (MIT, see THIRD_PARTY.md).",
+     "components": [
+      {
+       "name": "ContextMeter",
+       "props": [
+        {
+         "name": "segments",
+         "type": "readonly ContextSegment[]",
+         "required": true
+        },
+        {
+         "name": "limit",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        },
+        {
+         "name": "onCompact",
+         "type": "(() => void)"
+        }
+       ]
+      },
+      {
+       "name": "ModelSelector",
+       "props": [
+        {
+         "name": "models",
+         "type": "readonly ModelOption[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "ModelSelection",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(selection: ModelSelection) => void",
+         "required": true
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ContextSegment",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "tokens",
+         "type": "number",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ModelSelection",
+       "fields": [
+        {
+         "name": "model",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "effort",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ContextMeterProps",
+      "ModelOption",
+      "ModelSelectorProps"
      ]
     },
     {
@@ -13574,6 +13941,34 @@
      ]
     },
     {
+     "file": "src/components/prompt-template.tsx",
+     "about": "Fill each named prompt variable once. Values remain literal, including dollar signs and further placeholders.",
+     "components": [
+      {
+       "name": "PromptTemplate",
+       "props": [
+        {
+         "name": "template",
+         "type": "string",
+         "required": true,
+         "doc": "A variable between double braces, e.g. {{Language}}, becomes a required field."
+        },
+        {
+         "name": "defaults",
+         "type": "Readonly<Record<string, string>>"
+        },
+        {
+         "name": "onUse",
+         "type": "((prompt: string) => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PromptTemplateProps"
+     ]
+    },
+    {
      "file": "src/components/prose.tsx",
      "about": "The reading ground of a long text: an article, a wiki page, help, notes kept as pages. Inside it plain written\nelements (headings, paragraphs, lists, quotes, tables, figures, rules) take the reading scale of DESIGN.md\n(Typography): a 16px body with a reading line, the headings of `Heading`'s sizes in the flow with the room of their\nlevel, and every colour from the tokens. It is the one place an app writes bare elements: only the written kinds,\nnever a control (a control sits outside it, or the text is a `MarkdownBlocks variant=\"article\"`). It sets no width:\na column of reading is its place's (`Column width=\"prose\"`, `ReadingLayout`, or a pane). A paragraph or a title that\nopens with a quotation mark hangs it into the margin by half its width, so the edge of the text reads straight\n(internal/hang.ts). Two sizes: `md` (the default) for a note, a message, a page of help inside an app; `lg` for a page\nread whole under an `ArticleHeader` (an article, a page of a wiki): an 18px body, the headings one step up (30, 24,\n20, 18) with more room above them, since a long text is found again by its headings. What stands apart in the flow\nis a part of its own, placed between the written elements: a `PullQuote`, a `TextColumns`, a `Note`, `Footnotes`.",
      "components": [
@@ -13701,6 +14096,178 @@
       "ReasoningProps",
       "ToolCallProps",
       "ToolCallStatus"
+     ]
+    },
+    {
+     "file": "src/components/redaction-preview.tsx",
+     "about": "Replace matches before rendering or copying plain text. Adapted from Kokonut UI AI Redact (MIT, THIRD_PARTY.md).",
+     "components": [
+      {
+       "name": "RedactionPreview",
+       "props": [
+        {
+         "name": "email",
+         "type": "boolean",
+         "doc": "Common email addresses and international phone numbers are enabled by default."
+        },
+        {
+         "name": "phone",
+         "type": "boolean"
+        },
+        {
+         "name": "terms",
+         "type": "readonly string[]",
+         "doc": "Exact, case-sensitive strings such as a customer name or contract code."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "redactText",
+       "call": "(text: string, { email, phone, terms }?: RedactionOptions) => { text: string; count: number; }",
+       "doc": "Mask overlapping matches as a single unit. Equal matches get the same placeholder."
+      }
+     ],
+     "types": [
+      {
+       "name": "RedactionOptions",
+       "fields": [
+        {
+         "name": "email",
+         "type": "boolean",
+         "doc": "Common email addresses and international phone numbers are enabled by default."
+        },
+        {
+         "name": "phone",
+         "type": "boolean"
+        },
+        {
+         "name": "terms",
+         "type": "readonly string[]",
+         "doc": "Exact, case-sensitive strings such as a customer name or contract code."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "RedactionPreviewProps"
+     ]
+    },
+    {
+     "file": "src/components/response-branches.tsx",
+     "about": "Compare sibling replies, record a vote and choose alternate words supplied by the model.\nAdapted from Kokonut UI AI Conversation Branches and AI Token Alternatives (MIT, see THIRD_PARTY.md).",
+     "components": [
+      {
+       "name": "ResponseBranches",
+       "props": [
+        {
+         "name": "branches",
+         "type": "readonly ResponseBranch[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "onFeedback",
+         "type": "((id: string, vote: MessageVote | null) => void)"
+        }
+       ]
+      },
+      {
+       "name": "TokenAlternatives",
+       "props": [
+        {
+         "name": "pieces",
+         "type": "readonly TokenPiece[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "Readonly<Record<string, number>>",
+         "required": true,
+         "doc": "Option indices keyed by slot id. Missing slots use the original (first) choice."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(choices: Record<string, number>, text: string) => void",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ResponseBranch",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "vote",
+         "type": "MessageVote | null"
+        }
+       ]
+      },
+      {
+       "name": "TokenChoice",
+       "fields": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "probability",
+         "type": "number"
+        }
+       ]
+      },
+      {
+       "name": "TokenPiece",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "options",
+         "type": "readonly TokenChoice[]"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ResponseBranchesProps",
+      "TokenAlternativesProps"
      ]
     },
     {
@@ -14481,6 +15048,30 @@
      ]
     },
     {
+     "file": "src/components/text-diff.tsx",
+     "about": "Inline differences preserve whitespace and identify additions and deletions in the accessibility tree.",
+     "components": [
+      {
+       "name": "TextDiff",
+       "props": [
+        {
+         "name": "before",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "after",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TextDiffProps"
+     ]
+    },
+    {
      "file": "src/components/Toasts.tsx",
      "about": "SmoothUI (MIT) toast 4.0.0 — adapted for @acaprino/sigrid (https://smoothui.dev/r/base-nova/toast.json)\nPark UI (MIT) toast 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/toast.ts)\n\nFrom SmoothUI the surface of a notice is left: the dark card (the ink, with the paper as its text, as in the approved\npreview), with the text, the action and the close button on one row, the quick choices on a second one. Park's\ntoast recipe is a light surface card: of it we take the form (l3 corners, the lg elevation, 16px of side padding, the\naction in semibold) and the keys as outline keys, not its colors. Everything it does rests on Ark UI's Toast (`@ark-ui/react/toast`): a\ntoaster store, the `Toaster` region and one toast machine per notice (its time, its leaving). What Ark gives and what\nstays ours:\n- Ark: the region (Alt+T moves focus to it, Ark's own key; in an `AppShell` F6 reaches it in the round of the frame), the life of a notice (its timer, the \"dismissing\" phase that keeps it in\n  the DOM while it leaves, `removeDelay`), the root and title parts, and the region as a branch of Ark's dismissable\n  layers (a click on a notice is not \"outside\" an Ark popover).\n- Ours: the list is the caller's (`items`); an effect carries it into the store (adds the new ones, closes the removed\n  ones). The column: at most `COLUMN_MAX` notices one above the other, all readable, the newest at the bottom; one\n  more pushes the oldest out from the top (Ark's `max` would keep the new one waiting instead) and the others move\n  up one place. Ark's own layouts are not used (`overlap` off): its places follow its own list, which still holds a\n  notice while it leaves, so the others would wait for it to be gone before closing the gap.\n- the region is `role=\"status\"` and announces added notices and text updates such as a failure on an existing Undo;\n  a notice is not a `status`\n  with `tabIndex=0` of its own: no extra Tab stop per notice;\n- the time is Ark's, but it starts over: while the pointer is on the column or focus is inside it no notice counts\n  down (`duration` Infinity), and when it is left each one is rearmed from the start;\n- Esc does not close a notice on its own: only `durationMs` (which calls `onDismiss`), a notice past `COLUMN_MAX` or the caller.\n- the column floats in the layer of the overlays (`OverlayPortal`), not inside the page: a modal window hides the page\n  from assistive technology and leaves a live region of that layer alone, so a notice told while it is open is read.\nMotion: with `animated` the notices move with the list transition (`NOTICES` in `motion-impl`); without it, or with\nprefers-reduced-motion, the same places are plain styles and nothing moves.",
      "components": [
@@ -14891,10 +15482,14 @@
     "ChangeTone",
     "ChipsInputProps",
     "ChipStripProps",
+    "CitationProps",
+    "CitedAnswerProps",
     "ComboboxProps",
     "ConfirmButtonProps",
     "ConfirmDialogProps",
     "ContextMenuProps",
+    "ContextMeterProps",
+    "ContextPickerProps",
     "CopyButtonProps",
     "DateFieldProps",
     "DateRangeFieldProps",
@@ -14905,8 +15500,10 @@
     "DescriptionListProps",
     "DialogProps",
     "DisclosureProps",
+    "DocumentSearchProps",
     "DurationFieldProps",
     "EmptyProps",
+    "ExtractionFieldProps",
     "FieldDefaultsProps",
     "FieldGroupProps",
     "FieldRowProps",
@@ -14942,6 +15539,8 @@
     "MetricDeltaDirection",
     "MetricDeltaTone",
     "MetricProps",
+    "ModelOption",
+    "ModelSelectorProps",
     "NoteProps",
     "NoteTone",
     "OnThisPageProps",
@@ -14950,9 +15549,13 @@
     "PermissionRequestProps",
     "PinInputProps",
     "PreviewCardProps",
+    "PromptTemplateProps",
     "ProseProps",
     "PullQuoteProps",
     "ReasoningProps",
+    "RedactionPreviewProps",
+    "ResponseBranchesProps",
+    "ResponseFeedbackProps",
     "ResponseSteerKind",
     "ResponseStreamProps",
     "ResponseStreamStatus",
@@ -14961,6 +15564,8 @@
     "SearchFieldProps",
     "SettingRowProps",
     "SlideToConfirmProps",
+    "SourceExcerptProps",
+    "SourceListProps",
     "SparklineProps",
     "SparklineTone",
     "SpeedDialProps",
@@ -14969,7 +15574,9 @@
     "SwatchesProps",
     "SwipeRowProps",
     "TextColumnsProps",
+    "TextDiffProps",
     "ToastsProps",
+    "TokenAlternativesProps",
     "ToolCallCardProps",
     "ToolCallCardStatus",
     "ToolCallGroupProps",
@@ -21381,6 +21988,157 @@
      ]
     },
     {
+     "file": "src/assemblies/document-assistant.tsx",
+     "about": "Ask over selected passages. Local keyword retrieval is the default, with an abortable adapter for a host model.",
+     "components": [
+      {
+       "name": "DocumentAssistant",
+       "props": [
+        {
+         "name": "revision",
+         "type": "string | number"
+        },
+        {
+         "name": "draft",
+         "type": "string"
+        },
+        {
+         "name": "onDraftChange",
+         "type": "((draft: string) => void)"
+        },
+        {
+         "name": "selectedIds",
+         "type": "readonly string[]",
+         "doc": "Selected passage ids. Providers start empty unless the app supplies a selection."
+        },
+        {
+         "name": "defaultSelectedIds",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "onSelectedIdsChange",
+         "type": "((ids: string[]) => void)"
+        },
+        {
+         "name": "result",
+         "type": "DocumentResult | null",
+         "doc": "The last completed answer, for restoring a workspace after navigation."
+        },
+        {
+         "name": "onResultChange",
+         "type": "((result: DocumentResult | null) => void)"
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "defaultQuestion",
+         "type": "string"
+        },
+        {
+         "name": "onAsk",
+         "type": "((request: DocumentQuestion) => Promise<readonly AnswerPart[]>)",
+         "doc": "Without a provider, retrieve matching passages locally and quote them verbatim."
+        },
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "searchPassages",
+       "call": "(question: string, sources: readonly DocumentSource[], limit?: number) => AnswerPart[]",
+       "doc": "Rank by distinct matching words. Keep source order for ties. Never synthesize an answer."
+      }
+     ],
+     "types": [
+      {
+       "name": "DocumentQuestion",
+       "fields": [
+        {
+         "name": "question",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "signal",
+         "type": "AbortSignal",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "DocumentResult",
+       "fields": [
+        {
+         "name": "question",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "parts",
+         "type": "readonly AnswerPart[]",
+         "required": true
+        },
+        {
+         "name": "revision",
+         "type": "string | number"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DocumentAssistantProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/extraction-review.tsx",
+     "about": "Verify extracted fields individually. Only a fully verified set can be copied as JSON.",
+     "components": [
+      {
+       "name": "ExtractionReview",
+       "props": [
+        {
+         "name": "fields",
+         "type": "readonly ExtractedField[]",
+         "required": true
+        },
+        {
+         "name": "revision",
+         "type": "string | number"
+        },
+        {
+         "name": "value",
+         "type": "Readonly<Record<string, ExtractedValue>>",
+         "doc": "Corrected values and verification flags by field id. Missing entries use the extracted value."
+        },
+        {
+         "name": "onChange",
+         "type": "((values: Readonly<Record<string, ExtractedValue>>) => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ExtractionReviewProps"
+     ]
+    },
+    {
      "file": "src/assemblies/kept-sound.ts",
      "about": "The sound preferences shared by the root listener and sound settings, kept under one storage key per app. Until the\nperson has chosen, sound is what the app starts with: off, unless the app passes `defaultEnabled`.",
      "functions": [
@@ -22473,6 +23231,104 @@
      ],
      "also": [
       "PromptInputProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/redaction-review.tsx",
+     "about": "Prepare a plain-text copy locally. The editable original and the masked output stay separate.",
+     "components": [
+      {
+       "name": "RedactionReview",
+       "props": [
+        {
+         "name": "value",
+         "type": "RedactionDraft"
+        },
+        {
+         "name": "onValueChange",
+         "type": "((draft: RedactionDraft) => void)"
+        },
+        {
+         "name": "defaultText",
+         "type": "string"
+        },
+        {
+         "name": "defaultTerms",
+         "type": "readonly string[]"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "RedactionDraft",
+       "fields": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "terms",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "email",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "phone",
+         "type": "boolean",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "RedactionReviewProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/revision-review.tsx",
+     "about": "Review individual edits and copy the accepted text. Adapted from the decision and undo flow\nof Kokonut UI AI Diff Review (MIT, see THIRD_PARTY.md), here applied to prose.",
+     "components": [
+      {
+       "name": "RevisionReview",
+       "props": [
+        {
+         "name": "revision",
+         "type": "string | number",
+         "doc": "A new revision resets local decisions even if the text is identical."
+        },
+        {
+         "name": "decisions",
+         "type": "Readonly<Record<string, EditDecision>>"
+        },
+        {
+         "name": "onDecisionsChange",
+         "type": "((decisions: Record<string, EditDecision>) => void)"
+        },
+        {
+         "name": "original",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "edits",
+         "type": "readonly DocumentEdit[]",
+         "required": true
+        },
+        {
+         "name": "onChange",
+         "type": "((text: string, decisions: Readonly<Record<string, EditDecision>>) => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "RevisionReviewProps"
      ]
     },
     {
@@ -25293,6 +26149,52 @@
      ]
     },
     {
+     "file": "src/internal/document-edits.ts",
+     "about": "Compare plain text and validate edits against a single immutable UTF-16 snapshot.",
+     "functions": [
+      {
+       "name": "applyDocumentEdits",
+       "call": "(original: string, edits: readonly DocumentEdit[], decisions: Readonly<Record<string, EditDecision>>) => string | null",
+       "doc": "Apply only accepted edits. Return null if any suggestion is stale, overlapping or ambiguous."
+      }
+     ],
+     "types": [
+      {
+       "name": "DocumentEdit",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "start",
+         "type": "number",
+         "required": true,
+         "doc": "Offset into the original JavaScript string."
+        },
+        {
+         "name": "before",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "after",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "reason",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "EditDecision"
+     ]
+    },
+    {
      "file": "src/internal/text-mirror.tsx",
      "about": "The pieces of a text box's text that an app recognized (a date, a place, a name), coloured under the words while\nthey are written: the `marks` of `PromptInput` and of `LinesComposer`, drawn here once for both. A text box cannot\ncolour part of its text, so the box is made transparent over a mirror of it: the same text in the same font,\npadding, line height and wrapping, which draws each piece on the soft ground of its colour with the ink that reads\non it, and scrolls with the box. The caret, the selection and every key stay the box's own; the mirror is hidden\nfrom screen readers and from the pointer. The part that uses it names its slots (`<slot>-body`, `<slot>-mirror`,\n`<slot>-mark`) and gives the classes of its text and its padding: the same constant it puts on its box, or the words\nof the two would sit apart.",
      "types": [
@@ -25350,7 +26252,10 @@
     "ContactFormProps",
     "ConversationProps",
     "DictationProps",
+    "DocumentAssistantProps",
     "EaseCurveChoiceProps",
+    "EditDecision",
+    "ExtractionReviewProps",
     "HandoffItemKind",
     "HandoffTaskStatus",
     "KeyHintsProps",
@@ -25358,6 +26263,8 @@
     "LinesComposerProps",
     "MotionSpeedStep",
     "PromptInputProps",
+    "RedactionReviewProps",
+    "RevisionReviewProps",
     "ScheduleEventItemProps",
     "ScheduleEventTone",
     "ScheduleProps",

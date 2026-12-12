@@ -10,6 +10,14 @@ The app editor of the showcase (`/builder.html`) is these patterns as a tool: an
 regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
 source.
 
+## Build a document workspace
+
+Start with [Document desk](../agents/examples/document-desk.tsx) in the editor. Its four tabs hold local passage
+search, field verification, revision decisions and plain-text masking. Each task stays in a reading column.
+Keep drafts, selections and review decisions in the parent so switching tabs preserves work until the app closes.
+Keep the source IDs stable between the selection, the answer and its numbered references.
+See [AI tools and document review](ai-documents.md) for provider wiring, cancellation and safe offsets.
+
 ## Start from the one frame
 
 Use `AppShell` for explicit regions or [`ThemeShell`](#theme-frames-themeshell) to follow a theme’s frame.

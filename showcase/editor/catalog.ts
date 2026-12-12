@@ -68,7 +68,7 @@ export type BuildCtx = {
   readonly current: (action: unknown) => Expr | undefined
 }
 
-export type Group = 'Bar' | 'Navigation' | 'Layout' | 'Text' | 'Actions' | 'Fields' | 'Data' | 'Status'
+export type Group = 'Bar' | 'Navigation' | 'Layout' | 'Text' | 'Actions' | 'Fields' | 'Data' | 'Status' | 'AI and documents'
 
 export type Def = {
   readonly label: string
@@ -204,6 +204,13 @@ function groupedControl(menu: boolean): Def {
     },
   }
 }
+
+const ESTIMATE = { title: 'Print estimate', text: 'The first edition of Night Atlas contains 800 copies. The print budget is €4,800.' }
+const PASSAGES: FieldSpec = {
+  kind: 'rows', label: 'Sources', named: 'title', fresh: { title: 'Document', text: 'Passage' },
+  of: { title: { kind: 'text', label: 'Document' }, text: { kind: 'area', label: 'Passage' } },
+}
+const sourceRows = (p: Props) => list(p['sources']).map((row, i) => ({ id: String(i), title: text(row['title']), text: text(row['text']) }))
 
 export const CATALOG = {
   // The model has flat screens. Hierarchies, visit histories and live selections are app state,
@@ -1053,6 +1060,144 @@ export const CATALOG = {
       return h('Fragment', null, { $when: busy, then: running }, { $when: not(busy), then: h('Text', { variant: 'soft' }, text(p['result'], 'Done')) })
     },
   },
+// A passage or field owns its citation and a review owns its controls. Server adapters, token
+  // measurement and per-answer vote persistence belong to the app that receives the export.
+  ModelSelector: {
+    label: 'Model selector', icon: 'ai', group: 'AI and documents', into: ['content'],
+    about: 'Choose a model and a reasoning level.',
+    fields: { models: { kind: 'rows', label: 'Models', named: 'label', fresh: { label: 'Model', levels: 'Low, High' },
+      of: { label: { kind: 'text', label: 'Name' }, levels: { kind: 'text', label: 'Effort levels, comma separated' } } } },
+    fresh: { models: [{ label: 'Reader', levels: 'Fast, Thorough' }, { label: 'Editor', levels: 'Quick, Balanced, Deep' }] },
+    build: (p, ctx) => {
+      const rows = list(p['models'])
+      const models = named(rows).map((model, i) => ({ ...model, efforts: named(text(rows[i]?.['levels']).split(',').map(s => s.trim()).filter(Boolean).map(label => ({ label }))) }))
+      const model = ctx.state('model', { model: models[0]?.value ?? '', effort: models[0]?.efforts[0]?.value }, '{ model: string; effort?: string }')
+      return h('ModelSelector', { models: json(models), value: model.value, onValueChange: model.set })
+    },
+  },
+  ContextMeter: {
+    label: 'Context meter', icon: 'layers', group: 'AI and documents', into: ['content'],
+    about: 'Show a model’s context limit and token consumption.',
+    fields: { limit: { kind: 'number', label: 'Token limit', min: 1 }, segments: { kind: 'rows', label: 'Segments', named: 'label',
+      fresh: { label: 'Documents', tokens: 100 }, of: { label: { kind: 'text', label: 'Name' }, tokens: { kind: 'number', label: 'Tokens', min: 0 } } } },
+    fresh: { limit: 8192, segments: [{ label: 'Messages', tokens: 3200 }, { label: 'Documents', tokens: 1920 }] },
+    build: p => h('ContextMeter', { limit: number(p['limit']), segments: json(list(p['segments']).map(row => ({ label: text(row['label']), tokens: number(row['tokens']) }))) }),
+  },
+  PromptTemplate: {
+    label: 'Prompt template', icon: 'penTool', group: 'AI and documents', into: ['content'],
+    about: 'Turn names in double braces into fields for a copyable prompt.',
+    fields: { template: { kind: 'area', label: 'Template' } },
+    fresh: { template: 'Summarize {{Document}} for {{Audience}}. Quote {{Document}} when giving figures.' },
+    build: p => h('PromptTemplate', { template: text(p['template']) }),
+  },
+  ResponseBranches: {
+    label: 'Response branches', icon: 'branch', group: 'AI and documents', into: ['content'],
+    about: 'Step through alternate drafts and copy a version.',
+    fields: { drafts: { kind: 'rows', label: 'Drafts', named: 'label', fresh: { label: 'Draft', text: 'New version' },
+      of: { label: { kind: 'text', label: 'Name' }, text: { kind: 'area', label: 'Response' } } } },
+    fresh: { drafts: [{ label: 'Short', text: 'Night Atlas launches on 16 May.' }, { label: 'Invitation', text: 'Join us on 16 May for Night Atlas.' }] },
+    build: (p, ctx) => {
+      const branches = list(p['drafts']).map((row, i) => ({ id: String(i), label: text(row['label']), text: text(row['text']) }))
+      const branch = ctx.state('branch', '0')
+      return h('ResponseBranches', { branches: json(branches), value: branch.value, onValueChange: branch.set })
+    },
+  },
+  TokenAlternatives: {
+    label: 'Token alternatives', icon: 'swap', group: 'AI and documents', into: ['content'],
+    about: 'Choose a different word within a sentence.',
+    fields: { start: { kind: 'text', label: 'Before' }, choices: { kind: 'text', label: 'Words, comma separated' }, end: { kind: 'text', label: 'After' } },
+    fresh: { start: 'Our first edition', choices: 'includes, contains', end: '800 copies.' },
+    build: (p, ctx) => {
+      const choices = ctx.state('word', {}, 'Record<string, number>')
+      const options = text(p['choices']).split(',').map(s => s.trim()).filter(Boolean).map(word => ({ text: word }))
+      return h('TokenAlternatives', { pieces: json([text(p['start']) + ' ', { id: 'word', label: 'Word', options }, ' ' + text(p['end'])]), value: choices.value, onValueChange: choices.set })
+    },
+  },
+  CitedAnswer: {
+    label: 'Cited answer', icon: 'quote', group: 'AI and documents', into: ['content'],
+    about: 'Attach numbered sources to a claim.',
+    fields: { answer: { kind: 'area', label: 'Claim' }, sources: PASSAGES },
+    fresh: { answer: 'The first edition contains 800 copies.', sources: [ESTIMATE] },
+    build: p => {
+      const sources = sourceRows(p)
+      return h('CitedAnswer', { parts: json([{ text: text(p['answer']), cite: sources.map(source => source.id) }]), sources: json(sources) })
+    },
+  },
+  DocumentSearch: {
+    label: 'Document search', icon: 'search', group: 'AI and documents', into: ['content'],
+    about: 'Step through literal matches in a document.',
+    fields: { text: { kind: 'area', label: 'Document' }, query: { kind: 'text', label: 'Initial query' } },
+    fresh: { text: ESTIMATE.text, query: 'budget' },
+    build: p => h('DocumentSearch', { text: text(p['text']), defaultQuery: text(p['query']) }),
+  },
+  TextDiff: {
+    label: 'Text differences', icon: 'split', group: 'AI and documents', into: ['content'],
+    about: 'Highlight deletions and insertions between drafts.',
+    fields: { before: { kind: 'area', label: 'Before' }, after: { kind: 'area', label: 'After' } },
+    fresh: { before: 'The launch is on 14 May.', after: 'The launch is on 16 May.' },
+    build: p => h('TextDiff', { before: text(p['before']), after: text(p['after']) }),
+  },
+  DocumentAssistant: {
+    label: 'Document assistant', icon: 'library', group: 'AI and documents', into: ['content'],
+    about: 'Choose sources and retrieve matching passages locally.',
+    fields: { question: { kind: 'text', label: 'Initial search' }, sources: PASSAGES },
+    fresh: { question: 'budget', sources: [ESTIMATE, { title: 'Delivery note', text: 'The shipping budget is €320. Deliver by 14 May.' }] },
+    build: (p, ctx) => {
+      const sources = sourceRows(p)
+      const question = ctx.state('question', text(p['question']))
+      const selected = ctx.state('selectedSources', sources.map(source => source.id), 'string[]')
+      const result = ctx.state('sourceResult', null, "import('@acaprino/sigrid/assemblies').DocumentResult | null")
+      return h('DocumentAssistant', {
+        sources: json(sources), draft: question.value, onDraftChange: question.set,
+        selectedIds: selected.value, onSelectedIdsChange: selected.set, result: result.value, onResultChange: result.set,
+      })
+    },
+  },
+  RevisionReview: {
+    label: 'Revision review', icon: 'rename', group: 'AI and documents', into: ['content'],
+    about: 'Accept or reject one change per paragraph.',
+    fields: { paragraphs: { kind: 'rows', label: 'Paragraphs', named: 'before', fresh: { before: 'Draft', after: 'Revision' },
+      of: { before: { kind: 'area', label: 'Original' }, after: { kind: 'area', label: 'Suggestion' } } } },
+    fresh: { paragraphs: [{ before: 'The launch is on 14 May.', after: 'The launch is on 16 May.' }, { before: 'Come early.', after: 'Doors open at 18:30.' }] },
+    build: (p, ctx) => {
+      const decisions = ctx.state('decisions', {}, "Record<string, import('@acaprino/sigrid/assemblies').EditDecision>")
+      const rows = list(p['paragraphs'])
+      let offset = 0
+      const edits = rows.map((row, i) => {
+        const before = text(row['before'])
+        const start = offset
+        offset += before.length + 2
+        return { id: String(i), start, before, after: text(row['after']) }
+      })
+      return h('RevisionReview', { original: edits.map(edit => edit.before).join('\n\n'), edits: json(edits), decisions: decisions.value, onDecisionsChange: decisions.set })
+    },
+  },
+  ExtractionReview: {
+    label: 'Extraction review', icon: 'verifiedUser', group: 'AI and documents', into: ['content'],
+    about: 'Check extracted values against a passage before copying JSON.',
+    fields: { fields: { kind: 'rows', label: 'Fields', named: 'label', fresh: { label: 'Name', value: '', source: '' },
+      of: { label: { kind: 'text', label: 'Name' }, value: { kind: 'text', label: 'Extracted value' }, source: { kind: 'area', label: 'Source passage' } } } },
+    fresh: { fields: [{ label: 'Copies', value: '800', source: ESTIMATE.text }, { label: 'Budget', value: '€4,800', source: ESTIMATE.text }] },
+    build: (p, ctx) => {
+      const values = ctx.state('extracted', {}, "Readonly<Record<string, import('@acaprino/sigrid/components').ExtractedValue>>")
+      const rows = list(p['fields'])
+      return h('ExtractionReview', { value: values.value, onChange: values.set, fields: json(named(rows).map(({ label, value: id }, i) => ({
+        id, label, value: text(rows[i]?.['value']), source: rows[i]?.['source'] ? { id, title: label, text: text(rows[i]?.['source']) } : undefined,
+      }))) })
+    },
+  },
+  RedactionReview: {
+    label: 'Redaction review', icon: 'lock', group: 'AI and documents', into: ['content'],
+    about: 'Mask contact details and exact terms in a plain-text copy.',
+    fields: { text: { kind: 'area', label: 'Sample text' }, terms: { kind: 'area', label: 'Exact terms, one per line' } },
+    fresh: { text: 'Send proof AT-042 to dana@example.org.', terms: 'AT-042' },
+    build: (p, ctx) => {
+      const draft = ctx.state('redaction', {
+        text: text(p['text']), terms: text(p['terms']).split('\n'), email: true, phone: true,
+      }, "import('@acaprino/sigrid/assemblies').RedactionDraft")
+      return h('RedactionReview', { value: draft.value, onValueChange: draft.set })
+    },
+  },
 } as const satisfies Record<string, Def>
 
 export type Kind = keyof typeof CATALOG
@@ -1061,7 +1206,7 @@ export const isKind = (value: unknown): value is Kind => typeof value === 'strin
 export const defOf = (kind: Kind): Def => CATALOG[kind]
 /** The components a region takes. */
 export const takenBy = (region: Region): Kind[] => KINDS.filter((kind) => (CATALOG[kind].into as readonly Region[]).includes(region))
-export const GROUPS: readonly Group[] = ['Bar', 'Navigation', 'Layout', 'Text', 'Actions', 'Fields', 'Data', 'Status']
+export const GROUPS: readonly Group[] = ['Bar', 'Navigation', 'Layout', 'Text', 'Actions', 'Fields', 'Data', 'Status', 'AI and documents']
 
 /* ———— Builders shared by two components ———— */
 

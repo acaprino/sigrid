@@ -26,6 +26,12 @@ The showcase cites the [Stringers repository](https://github.com/komako-workshop
 
 ## Kokonut UI design reference
 
+The [Kokonut UI repository at c167324](https://github.com/kokonut-labs/kokonutui/tree/c167324402ed74ef644d2bd66530a9c38ea744e6/components/kokonutui)
+supplies the AI Model Selector and Context Meter, AI Inline Citations and Sources, AI Conversation Branches,
+AI Token Alternatives, AI Diff Review and AI Redact interactions adapted for Sigrid. The
+[provenance register](docs/component-provenance.md#code-and-assets-adapted-into-sigrid) lists the exact versions
+and implementation files. The same MIT notice below applies.
+
 Sigrid’s `WidgetGrid` adapts Kokonut UI’s [Widget Grid 3.0.0 (CD-05)](https://kokonutui.com/docs/cards/bento-grid) ([registry source](https://kokonutui.com/r/bento-grid.json)) by Dorian Baffier: the 120 Hz spring physics engine (`GridEngine`), 3D lift and velocity-driven tilt, distance-staggered FLIP reflow, long-press lift, live 2-to-6 column corner resize, cutting-mat slot dots, spotlight dimming, size cross-fade and keyboard navigation. Sigrid supplies its theme tokens, icons, focus rings, RTL gestures, motion preferences and localized words. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).
 
 The [Avatar Picker 2.0.0 registry source](https://kokonutui.com/r/avatar-picker.json) by Dorian Baffier supplies the seeded SVG portraits, morphing and coin gestures in Sigrid’s avatar picker. The [Action Search Bar 2.0.0 registry source](https://kokonutui.com/r/action-search-bar.json) supplies the fuzzy subsequence scoring, nested command pages, recent section, in-row async confirmation and keyboard hints footer adapted into Sigrid’s `CommandPalette`. The [Now Playing 2.0.0 (`liquid-glass-card`) registry source](https://kokonutui.com/r/liquid-glass-card.json) supplies the spinning scrubbable vinyl physics, geometric label art, pivoting tonearm, value-noise level bars, odometer time roll and rubber-band scrubber adapted into Sigrid’s `TurntablePlayer`. The [AI Voice 2.1.0 (`ai-voice`) registry source](https://kokonutui.com/r/ai-voice.json) supplies the stationary morphing capture button, scrolling live waveform, voice-reactive halo, condensed review waveform with playhead sweep, and discard/send flow adapted into Sigrid’s `VoiceRecorder`. Sigrid adapts the controls, native audio recording and playback, interactive seeking, responsive mobile layout, tokens, motion preferences and text. The upstream licence follows.

@@ -366,6 +366,15 @@ Places:
   page, or at the foot on every page, never one and then the other.
 - Tabs keep their order on every page; a tab that does not apply is disabled, not taken away.
 
+### Checking a document on a phone
+
+Keep the document workflow in a scrolling reading column. `ModelSelector` wraps its effort control onto a new row.
+Short groups of choices stack when the labels need more room. Keep the question above the results so it stays in sight after a long answer.
+Press a citation to read its source without leaving the answer. Keep `SourceList` available for longer passages.
+`DocumentSearch` keeps the arrows at least 44 px apart on touch screens. Enter and Shift+Enter also move between matches.
+Review the [Document desk](ai-documents.md) example with the keyboard open and make sure the active input, its
+source and the action to verify it remain reachable.
+
 ### Recommended: a screen that has to fit
 
 A screen where the user decides about one item at a time (sort, triage) does not scroll: the item, its fields and the

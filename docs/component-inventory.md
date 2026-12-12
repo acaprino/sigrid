@@ -112,6 +112,19 @@ Behaviour: Ark UI carries Calendar/DateField/DateTimeField (DatePicker), ChipsIn
 Each section: purpose; variants and sizes; states; tokens; composition; accessibility; Ark parity (parts, data
 attributes, keyboard); Park parity (recipe, sizes, variants, states, radius level, shadow level); do and don't.
 
+### AI tools and document review
+
+The [implementation guide](ai-documents.md) and [Document desk](../agents/examples/document-desk.tsx) cover these
+parts. The [provenance register](component-provenance.md#code-and-assets-adapted-into-sigrid) records the Kokonut UI sources.
+
+| Need | Parts | Interaction |
+| --- | --- | --- |
+| Prepare a request | `ModelSelector`, `ContextMeter`, `ContextPicker`, `PromptTemplate` | Select a model, inspect consumption, limit the documents and fill a prompt. |
+| Review wording | `ResponseBranches`, `ResponseFeedback`, `TokenAlternatives` | Step through alternatives, vote with the same buttons as a message or substitute a candidate in place. |
+| Check evidence | `Citation`, `CitedAnswer`, `SourceExcerpt`, `SourceList`, `DocumentAssistant` | Inspect numbered passages on hover or press. Choose sources before sending to a provider. Abort and retry an asynchronous request. |
+| Edit prose | `DocumentSearch`, `TextDiff`, `RevisionReview` | Navigate literal matches, compare words and reverse a decision. |
+| Check data | `ExtractionField`, `ExtractionReview`, `RedactionPreview`, `RedactionReview` | Verify each value before copying structured data or check a masked plain-text copy. |
+
 ### Button
 
 - **Purpose**: an action. One solid button per screen (R3); the others outline, plain (`ghost`) or text (`link`).

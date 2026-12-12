@@ -93,3 +93,8 @@ export { TraceWaterfall, type TraceSpan, type TraceSpanKind, type TraceSpanStatu
 export { Tree, type TreeNode, type TreeProps } from './assemblies/tree'
 export { Lightbox, type LightboxImage, type LightboxProps } from './assemblies/lightbox'
 export { Wizard, type WizardProps, type WizardStep } from './assemblies/wizard'
+export { searchPassages, DocumentAssistant, type DocumentQuestion, type DocumentResult, type DocumentAssistantProps } from './assemblies/document-assistant'
+export { ExtractionReview, type ExtractionReviewProps } from './assemblies/extraction-review'
+export { RevisionReview, type RevisionReviewProps } from './assemblies/revision-review'
+export { RedactionReview, type RedactionDraft, type RedactionReviewProps } from './assemblies/redaction-review'
+export { applyDocumentEdits, type DocumentEdit, type EditDecision } from './internal/document-edits'
