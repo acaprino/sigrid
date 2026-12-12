@@ -192,7 +192,8 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
 
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
-`top` (`'bar'`, `'unified'`, `'none'`, or `'menu'`), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'`),
+`top` (`'bar'`, `'unified'`, `'none'`, `'menu'` or `'app-menu'`),
+`nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, `'keys'`, `'dock'`, `'strip'` or `'switcher'`),
 `bar` (`'low'`, `'regular'` or `'tall'`), `searchBar` (`'inset'` or `'icon'`), `window` (`'square'`, `'soft'` 8px or
 `'round'` 14px, never rounder than the theme's corners: square under a square theme) and `foot` (`'none'`,
 `'status'`, `'keys'`, or `'both'`). An app overrides any field in `extendTheme`
@@ -353,6 +354,24 @@ See [Motion patterns](motion.md) for the controls, settings, and verification of
   `tabs`), in a bar at the foot of the window beside a tool (`bottomBar`, with `edge="top"` and `layout="stacked"`;
   the places alone at the foot are `BottomTabs`, the part made for them) or small in the
   status bar (`footer`, with `size="sm"`). A `ToolbarButton` with a word shows its `shortcut` after it («Commands Ctrl K»).
+- `ToolbarMenu` and `ToolbarSplitButton` take `DropdownMenu` items. On a split button, `primaryDisabled`
+  disables the `onClick` action, `menuDisabled` disables the arrow and `disabled` disables both. An empty
+  menu always disables the arrow. Give the two buttons distinct names with `label` and `menuLabel`.
+  `AppMenu` opens the same groups as `Menubar` through one labelled button.
+- `ToolRail` arranges tools vertically. Up and Down move over closed menu triggers. Enter or Space opens
+  a menu and the arrows then move through its items. Escape returns focus to the trigger.
+- `Ribbon` takes tabs with stable `id`, `label` and `tools`. Control it with `value` and `onValueChange`.
+  If the current tab disappears or becomes disabled, the first enabled tab is shown. Tab passes through
+  any shared controls in `end` before reaching the active toolbar.
+- `SelectionToolbar` announces its `summary` and calls `onClear` from its clear button or Escape.
+  Supply a `returnFocus` ref to a control that stays mounted. A null summary hides the bar and an
+  otherwise empty `AppShell actions` region releases its space.
+- `NavDock`, `NavStrip` and `PlaceSwitcher` share `FramePlace[]`, `value` and `onValueChange`. The
+  [frame presets](patterns.md#picking-a-frame-frameshell) are `canvas`, `sections` and `studio` respectively.
+  `NavStrip` uses the existing navigation landmark inside `AppShell tabs` and supplies its own elsewhere.
+- `Breadcrumbs` takes an ordered path and calls `onNavigate` with an ancestor id. When the activated
+  control disappears, the new current item receives focus unless the app has already moved it.
+  `HistoryButtons` in a toolbar takes visit labels and calls `onNavigate` with a zero-based visit index.
 - `ToolbarTitle`, `ToolbarSpacer`, `ToolbarGroup`, `ToolbarSeparator` lay the row out.
 
 `TitleBar` is the bar that holds it at the top of a window. On a web page it is a top bar and nothing more. It becomes
@@ -1085,8 +1104,9 @@ list below goes by what a part is for, and names parts of every level):
   `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
   `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
-- `/layout`: `AppShell`, `ThemeShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
-  `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
+- `/layout`: `AppShell`, `FrameShell`, `ThemeShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
+  `DrawerButton`, `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`, `Breadcrumbs`, `HistoryButtons`,
+  `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
   `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,

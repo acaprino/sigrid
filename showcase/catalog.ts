@@ -484,7 +484,7 @@ const GROUPS = {
   ],
   layouts: [
     { label: 'Frame and regions', icon: 'layout', items: [
-      { id: 'theme-shell', title: 'FrameShell', description: 'Structural shell preset (Workspace, Suite, Workstation, HUD, Feed, Focus, Reading, Scoreboard) orthogonal to any theme', importSnippet: "import { FrameShell } from '@acaprino/sigrid/layout'", keywords: 'FrameShell ThemeShell FRAME_PRESETS frame layout suite hud workstation workspace feed focus reading scoreboard responsive AppShell' },
+      { id: 'theme-shell', title: 'FrameShell', description: 'Structural shell preset (Workspace, Suite, Workstation, HUD, Feed, Focus, Reading, Scoreboard, Canvas, Studio, Sections) orthogonal to any theme', importSnippet: "import { FrameShell } from '@acaprino/sigrid/layout'", keywords: 'FrameShell ThemeShell FRAME_PRESETS frame layout suite hud workstation workspace feed focus reading scoreboard canvas studio sections responsive AppShell' },
       { id: 'cover-layout', title: 'CoverLayout', description: 'Full-bleed first screen with focal photo, headline, and bottom action sheet', importSnippet: "import { CoverLayout } from '@acaprino/sigrid/layout'", keywords: 'cover welcome splash onboarding hero photo first screen mobile' },
       { id: 'toolbar', title: 'Toolbar and TitleBar', description: 'Brand, breadcrumbs, actions, and window buttons', importSnippet: "import { TitleBar, Toolbar, ToolbarBrand, ToolbarButton } from '@acaprino/sigrid/layout'", keywords: 'ToolbarButton ToolbarBrand WindowControls' },
       { id: 'menubar', title: 'Menubar', description: 'Desktop File/Edit/View strip with arrow keys', importSnippet: "import { Menubar } from '@acaprino/sigrid/layout'", keywords: 'desktop file edit view commands keyboard' },
@@ -494,7 +494,18 @@ const GROUPS = {
       { id: 'rail', title: 'Rail', description: 'Compact vertical icon strip with tooltips', importSnippet: "import { Rail } from '@acaprino/sigrid/layout'", keywords: 'icon rail vertical navigation compact sidebar' },
       { id: 'drawer', title: 'Drawer', description: 'Slide-over navigation sheet for narrow windows', importSnippet: "import { Drawer } from '@acaprino/sigrid/layout'", keywords: 'slide over menu DrawerButton navigation sheet' },
     ] },
+    { label: 'Menus and tools', icon: 'more', items: [
+      { id: 'app-menu', title: 'AppMenu', description: 'One trigger for grouped application menus', importSnippet: "import { AppMenu } from '@acaprino/sigrid/layout'", keywords: 'compact nested desktop submenu Menubar' },
+      { id: 'toolbar-menu', title: 'ToolbarMenu and ToolbarSplitButton', description: 'A default action and alternatives with independent availability', importSnippet: "import { ToolbarMenu, ToolbarSplitButton } from '@acaprino/sigrid/layout'", keywords: 'split button dropdown overflow primaryDisabled menuDisabled' },
+      { id: 'tool-rail', title: 'ToolRail', description: 'Use the arrow keys to move between vertical tools and menus', importSnippet: "import { ToolRail, ToolbarButton, ToolbarMenu } from '@acaprino/sigrid/layout'", keywords: 'editing vertical actions toolbar keyboard menu' },
+      { id: 'ribbon', title: 'Ribbon', description: 'Tabbed groups of editing tools', importSnippet: "import { Ribbon } from '@acaprino/sigrid/layout'", keywords: 'format tabs toolbar' },
+      { id: 'selection-toolbar', title: 'SelectionToolbar', description: 'Contextual actions for a selection', importSnippet: "import { SelectionToolbar } from '@acaprino/sigrid/layout'", keywords: 'bulk multiselect clear escape' },
+    ] },
     { label: 'Navigation controls', icon: 'structure', items: [
+      { id: 'nav-dock', title: 'NavDock', description: 'Compact row of places at the foot of a window', importSnippet: "import { NavDock } from '@acaprino/sigrid/layout'", keywords: 'floating bottom navigation icons' },
+      { id: 'nav-strip', title: 'NavStrip', description: 'Scrollable section index with descriptions and queues', importSnippet: "import { NavStrip } from '@acaprino/sigrid/layout'", keywords: 'horizontal navigation counts' },
+      { id: 'place-switcher', title: 'PlaceSwitcher', description: 'Switch screens from a single title bar menu', importSnippet: "import { PlaceSwitcher } from '@acaprino/sigrid/layout'", keywords: 'workspace switch navigation dropdown' },
+      { id: 'breadcrumbs', title: 'Breadcrumbs and HistoryButtons', description: 'Folder path, overflow and visit history', importSnippet: "import { Breadcrumbs, HistoryButtons } from '@acaprino/sigrid/layout'", keywords: 'back forward jump trail navigation' },
       { id: 'nav-list', title: 'NavList', description: 'Vertical nav rows with selection and counts', importSnippet: "import { NavList, NavItem } from '@acaprino/sigrid/layout'", keywords: 'NavItem Count navigation pill' },
       { id: 'toolbar-tabs', title: 'ToolbarTabs', description: 'Horizontal view tabs for bars and footers', importSnippet: "import { ToolbarTabs, ToolbarTab } from '@acaprino/sigrid/layout'", keywords: 'ToolbarTab views tabs bar footer navigation' },
       { id: 'bottom-tabs', title: 'BottomTabs', description: 'Thumb-reach mobile tab bar with scroll-to-top', importSnippet: "import { BottomTabs, BottomTab } from '@acaprino/sigrid/layout'", keywords: 'BottomTab bottomBar mobile foot tabs navigation' },

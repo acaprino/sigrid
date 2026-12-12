@@ -138,6 +138,9 @@ const FRAME_META: Readonly<Record<FrameId, { readonly label: string; readonly de
   feed: { label: 'Feed', description: 'Frameless sidebar' },
   focus: { label: 'Focus', description: 'Centered page' },
   reading: { label: 'Reading', description: 'Prose measure' },
+  canvas: { label: 'Canvas', description: 'App menu and dock' },
+  studio: { label: 'Studio', description: 'Title bar switcher' },
+  sections: { label: 'Sections', description: 'Section index' },
   scoreboard: { label: 'Scoreboard', description: 'Labelled keys' },
 }
 
@@ -429,7 +432,9 @@ function FrameAnatomyShell({
   const [query, setQuery] = React.useState('')
   const sampleMenus = React.useMemo(
     () =>
-      frame.top === 'menu'
+      frame.top === 'app-menu'
+        ? [{ id: 'go', label: 'Go to', items: places.map((place) => <DropdownMenuItem key={place.id} disabled={place.disabled} onSelect={() => onPlaceChange(place.id)}>{place.label}</DropdownMenuItem>) }]
+        : frame.top === 'menu'
         ? [
             {
               id: 'file',
@@ -455,7 +460,7 @@ function FrameAnatomyShell({
             },
           ]
         : undefined,
-    [frame.top],
+    [frame.top, places, onPlaceChange],
   )
 
   return (
@@ -464,7 +469,7 @@ function FrameAnatomyShell({
       pageHead={{ level: 2 }}
       desktop={desktop}
       animated={animated}
-      brand={{ name: frame.nav === 'tabs' ? themeLabel : appName, page: frame.nav === 'tabs' ? undefined : [current.label] }}
+      brand={{ name: frame.nav === 'tabs' ? themeLabel : appName, page: frame.nav === 'tabs' || frame.nav === 'switcher' ? undefined : [current.label] }}
       menus={sampleMenus}
       search={
         frame.searchBar === 'inset'

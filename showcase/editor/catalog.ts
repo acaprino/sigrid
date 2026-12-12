@@ -43,6 +43,7 @@ export type Props = Readonly<Record<string, unknown>>
 /** What a component is given to describe itself. The canvas, the run page and the export each provide their own. */
 export type BuildCtx = {
   readonly appName: string
+  readonly menu: boolean
   /** Some screen of the app has details: only then is there a `details` to read. */
   readonly details: boolean
   /** The app has a job (a «Job» in the status row of a screen): only then are there `job`, `busy` and `runJob` to read. */
@@ -125,7 +126,127 @@ export const BOX = 'flex min-w-0 flex-col'
 
 /* ———— The components ———— */
 
+const GO_SCREEN: Expr = { $expr: '(next) => go(next as Screen)', run: (scope) => scope['go'] }
+function placeControl(tag: 'NavStrip' | 'NavDock' | 'PlaceSwitcher', label: string, icon: IconName, region: Region, about: string): Def {
+  return {
+    label, icon, group: 'Navigation', about, into: [region],
+    fields: { label: { kind: 'text', label: 'Navigation name' } },
+    fresh: { label: 'Places' },
+    box: () => tag === 'PlaceSwitcher' ? 'flex min-w-0 items-center' : 'flex min-w-0 flex-1 items-center',
+    build: (p, ctx) => h(tag, {
+      'aria-label': text(p['label']) || 'Places', value: name('screen'), onValueChange: GO_SCREEN,
+      places: json(ctx.screens.map((screen) => ({ id: screen.id, label: screen.name, icon: screen.icon }))),
+    }),
+  }
+}
+
+const freshAction = { label: 'Action', icon: 'plus', action: 'none', said: '' }
+const fileActions = [
+  { group: 'File', label: 'New file', icon: 'file', action: 'say', said: 'New file' },
+  { group: 'File', label: 'New folder', icon: 'newFolder', action: 'say', said: 'New folder' },
+  { group: 'View', label: 'Refresh', icon: 'refresh', action: 'say', said: 'Refreshed' },
+]
+const actionRows = (grouped: boolean): FieldSpec => ({
+  kind: 'rows', label: 'Actions', named: 'label',
+  of: {
+    ...(grouped ? { group: { kind: 'text' as const, label: 'Group name' } } : {}),
+    label: { kind: 'text', label: 'Name' }, icon: { kind: 'icon', label: 'Icon' }, action: ACTION, said: SAID,
+  },
+  fresh: grouped ? { ...freshAction, group: 'File' } : freshAction,
+})
+// A target can disappear when a screen, sidebar, inspector or job is removed in the editor.
+// The canvas cannot infer availability from an event handler because it never runs actions.
+function actionDisabled(row: Props, ctx: BuildCtx): Expr | true | undefined {
+  const action = row['action']
+  if (typeof action !== 'string') return true
+  if (action.startsWith('go:')) return !ctx.screens.some((s) => s.id === action.slice(3)) || undefined
+  if (action === 'details' || action === 'show') return ctx.details ? ctx.noDetails : true
+  if (action === 'job') return waits(row, ctx) ?? true
+  if (action === 'menu') return !ctx.menu || undefined
+  return action !== 'say' || undefined
+}
+function drawAction(row: Props, ctx: BuildCtx, menu: boolean): El {
+  const label = text(row['label']) || 'Action'
+  const run = handler(ctx.act(row['action'], row['said']))
+  const disabled = actionDisabled(row, ctx)
+  const glyph = icon(row['icon'])
+  return menu
+    ? h('DropdownMenuItem', { onSelect: run, disabled }, glyph, label)
+    : h('ToolbarButton', { label, icon: glyph, onClick: run, disabled, pressed: ctx.current(row['action']) }, glyph ? null : label)
+}
+
+function groupedControl(menu: boolean): Def {
+  return {
+    label: menu ? 'Application menu' : 'Ribbon', icon: menu ? 'all' : 'layout', group: 'Bar',
+    about: menu ? 'A single button with one submenu per group.' : 'One toolbar for each named tab.',
+    into: menu ? ['bar'] : ['tabs', 'content'],
+    fields: { label: { kind: 'text', label: 'Name' }, choices: actionRows(true) },
+    fresh: { label: menu ? 'Application actions' : 'Tools', choices: fileActions.map((row) => ({ ...row, actionId: slug(row.label) })) },
+    box: () => menu ? 'flex shrink-0 items-center' : 'flex min-w-0 flex-1 items-center',
+    build: (p, ctx) => {
+      // The first command identifies its group across edits to the group name. Older
+      // projects have only command labels, which named() also disambiguates.
+      const choices = list(p['choices'])
+      const ids = named(choices.map((row) => ({ label: text(row['actionId']) || text(row['label']) })))
+      const groups = new Map<string, { id: string; tools: El[] }>()
+      for (const [index, row] of choices.entries()) {
+        const label = text(row['group']).trim() || 'Actions'
+        const group = groups.get(label) ?? { id: ids[index]!.value, tools: [] }
+        group.tools.push(drawAction(row, ctx, menu))
+        groups.set(label, group)
+      }
+      const rows = Array.from(groups, ([label, { id, tools }]) => ({ id, label, content: h('Fragment', null, tools) }))
+      const label = text(p['label']) || 'Actions'
+      if (menu) return h('AppMenu', { label, menus: { $groups: 'items', rows } })
+      if (!rows.length) return h('Text', { variant: 'muted' }, label)
+      const active = ctx.state('toolTab', rows[0]!.id)
+      return h('Ribbon', { 'aria-label': label, tabs: { $groups: 'tools', rows }, value: active.value, onValueChange: active.set })
+    },
+  }
+}
+
 export const CATALOG = {
+  // The model has flat screens. Hierarchies, visit histories and live selections are app state,
+  // so Breadcrumbs, HistoryButtons and SelectionToolbar belong in the exported app.
+  PlaceSwitcher: placeControl('PlaceSwitcher', 'Place switcher', 'chevronDown', 'bar', 'Open the list of screens from the current screen name.'),
+  NavStrip: placeControl('NavStrip', 'Section strip', 'column', 'tabs', 'Screen names and icons in a scrolling row below the title bar.'),
+  NavDock: placeControl('NavDock', 'Navigation dock', 'moveDown', 'bottom', 'A centred dock at the foot for up to five screens.'),
+  AppMenu: groupedControl(true),
+  Ribbon: groupedControl(false),
+  ToolbarMenu: {
+    label: 'Toolbar menu', icon: 'more', group: 'Bar', about: 'A named menu of actions in a toolbar.',
+    into: ['bar', 'tabs', 'bottom'],
+    fields: { label: { kind: 'text', label: 'Name' }, compact: { kind: 'toggle', label: 'Icon only' }, choices: actionRows(false) },
+    fresh: { label: 'More', compact: false, choices: fileActions },
+    box: () => 'flex min-w-0 items-center',
+    build: (p, ctx) => {
+      const choices = list(p['choices'])
+      return h('ToolbarMenu', { label: text(p['label']) || 'More', icon: icon('more'), iconOnly: flag(p['compact']), disabled: !choices.length || undefined }, choices.map((row) => drawAction(row, ctx, true)))
+    },
+  },
+  ToolbarSplitButton: {
+    label: 'Split button', icon: 'chevronDown', group: 'Bar', about: 'A default action and a menu that stays available when the default cannot run.',
+    into: ['bar', 'tabs', 'bottom'],
+    fields: {
+      label: { kind: 'text', label: 'Default action' }, icon: { kind: 'icon', label: 'Icon' }, action: ACTION, said: SAID,
+      primaryDisabled: { kind: 'toggle', label: 'Disable default action' },
+      menuLabel: { kind: 'text', label: 'Menu name' }, menuDisabled: { kind: 'toggle', label: 'Disable menu' }, choices: actionRows(false),
+    },
+    fresh: { label: 'New', icon: 'plus', action: 'say', said: 'New document', primaryDisabled: false, menuLabel: 'Other formats', menuDisabled: false, choices: fileActions.slice(0, 2) },
+    box: () => 'flex shrink-0 items-center',
+    build: (p, ctx) => h('ToolbarSplitButton', {
+      label: text(p['label']) || 'New', icon: icon(p['icon']), menuLabel: text(p['menuLabel']) || 'More options',
+      onClick: handler(ctx.act(p['action'], p['said'])) ?? NOTHING,
+      primaryDisabled: flag(p['primaryDisabled']) || actionDisabled(p, ctx), menuDisabled: flag(p['menuDisabled']) || undefined,
+    }, list(p['choices']).map((row) => drawAction(row, ctx, true))),
+  },
+  ToolRail: {
+    label: 'Tool rail', icon: 'column', group: 'Actions', about: 'Vertical tools for an editor or canvas.',
+    into: ['content'], fields: { label: { kind: 'text', label: 'Name' }, choices: actionRows(false) },
+    fresh: { label: 'Tools', choices: fileActions },
+    build: (p, ctx) => own(h('ToolRail', { 'aria-label': text(p['label']) || 'Tools' }, list(p['choices']).map((row) => drawAction(row, ctx, false)))),
+  },
+
   /* ——— The bar at the head ——— */
   Brand: {
     label: 'App and place',
@@ -963,8 +1084,7 @@ function tabs(p: Props, ctx: BuildCtx, placing: { edge?: 'top'; layout?: 'stacke
   const stacked = placing.layout === 'stacked'
   const look = { ...placing, size: !stacked && p['size'] === 'sm' ? 'sm' : undefined }
   if (p['source'] !== 'custom') {
-    const go: Expr = { $expr: '(next) => go(next as Screen)', run: (scope) => scope['go'] }
-    return h('ToolbarTabs', { 'aria-label': 'Views', value: name('screen'), onValueChange: go, ...look }, ctx.screens.map((screen) => h('ToolbarTab', { value: screen.id, icon: stacked ? h('Icon', { name: screen.icon }) : undefined }, screen.name)))
+    return h('ToolbarTabs', { 'aria-label': 'Views', value: name('screen'), onValueChange: GO_SCREEN, ...look }, ctx.screens.map((screen) => h('ToolbarTab', { value: screen.id, icon: stacked ? h('Icon', { name: screen.icon }) : undefined }, screen.name)))
   }
   const views = list(p['tabs'])
   const options = named(views)

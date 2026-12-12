@@ -1,12 +1,13 @@
 // Compact thumbnails of the shell parts and navigation controls in their resting states.
 import type { ReactNode } from 'react'
 import {
+  AppMenu, Breadcrumbs, HistoryButtons, NavDock, NavStrip, PlaceSwitcher, Ribbon, SelectionToolbar, ToolbarMenu, ToolbarSplitButton, ToolRail,
   AppShellContext, BottomTab, BottomTabs, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
   NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup, SidebarRow,
   SplitPane, ThemeShell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
   ToolbarTab, ToolbarTabs, WindowControls,
 } from '../../src/layout'
-import { Button, Card, Cluster, Column, Count, Heading, Icon, Text } from '../../src/primitives'
+import { Button, Card, Cluster, Column, Count, DropdownMenuItem, Heading, Icon, Text } from '../../src/primitives'
 import { SAMPLE_PICTURE } from '../demos/shared'
 import { DayStrip } from '../../src/components'
 import { DocumentMenus } from '../interaction-examples'
@@ -28,7 +29,20 @@ const message = (
   </Column>
 )
 
+const nav = { 'aria-label': 'Folders', places: destinations.map(({ value, ...place }) => ({ ...place, id: value })), value: 'inbox', onValueChange: noop }
+const marks = <><ToolbarButton label="Bold" icon={<Icon name="bold" />} pressed /><ToolbarButton label="Italic" icon={<Icon name="italic" />} /></>
+const options = <DropdownMenuItem>New folder</DropdownMenuItem>
+
 export const layoutPreviews = {
+  'app-menu': <Toolbar aria-label="Files"><AppMenu label="File manager" menus={[{ id: 'new', label: 'New', items: options }]} /><ToolbarBrand name="Files" /></Toolbar>,
+  'toolbar-menu': <Toolbar aria-label="File actions"><ToolbarMenu label="Sort">{options}</ToolbarMenu><ToolbarSpacer /><ToolbarSplitButton label="New" menuLabel="Other formats" onClick={noop}>{options}</ToolbarSplitButton></Toolbar>,
+  'tool-rail': <Cluster align="center"><ToolRail aria-label="Formatting">{marks}<ToolbarMenu label="Text size" icon={<Icon name="more" />} iconOnly><DropdownMenuItem>Large</DropdownMenuItem></ToolbarMenu></ToolRail>{message}</Cluster>,
+  ribbon: <Ribbon aria-label="Text tools" value="format" onValueChange={noop} tabs={[{ id: 'format', label: 'Format', tools: marks }, { id: 'size', label: 'Size', tools: null }]} />,
+  'selection-toolbar': <SelectionToolbar aria-label="Files" summary="2 selected" clearLabel="Clear selection" onClear={noop}><ToolbarButton label="Pin" icon={<Icon name="pin" />} /></SelectionToolbar>,
+  'nav-dock': <NavDock {...nav} />,
+  'nav-strip': <NavStrip {...nav} places={nav.places.slice(0, 2)} />,
+  'place-switcher': <Toolbar aria-label="Studio"><PlaceSwitcher {...nav} /></Toolbar>,
+  breadcrumbs: <Column gap="xs"><Toolbar aria-label="Folders"><HistoryButtons aria-label="Visit history" entries={['Files', 'Artwork']} index={1} onNavigate={noop} /></Toolbar><Breadcrumbs items={[{ id: 'files', label: 'Files' }, { id: 'print', label: 'Artwork' }]} onNavigate={noop} /></Column>,
   'theme-shell': (
     <div className="h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
       <ThemeShell

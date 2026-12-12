@@ -1,0 +1,66 @@
+// Exercise the live editor and type-check the downloaded project against its own npm archive.
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { expect, test } from 'playwright/test'
+import { readZipEntries } from '../read-zip'
+
+test('a live ribbon survives group edits and the editor ships the same tools in its download', async ({ context, page }, info) => {
+  const editor = await context.newPage()
+  await editor.goto('/run.html')
+  const save = (group: string | null) => editor.evaluate((name) => {
+    localStorage.setItem('sigrid-app-editor-1', JSON.stringify({
+      name: 'Studio',
+      settings: { sidebar: 'off', tabs: 'always', bottom: 'off', foot: 'off' },
+      screens: [{ name: 'Home', details: 'on' }, { name: 'Activity' }],
+      shared: {
+        bar: [
+          { type: 'PlaceSwitcher', props: { id: 'places' } },
+          { type: 'ToolbarSplitButton', props: { id: 'details', label: 'Details', action: 'details' } },
+        ],
+        tabs: [{ type: 'Ribbon', props: { id: 'tools', choices: [
+          { group: 'File', label: 'Open', action: 'say' },
+          ...(name ? [{ group: name, label: 'Refresh', action: 'say' }] : []),
+        ] } }],
+      },
+    }))
+  }, group)
+  await save('View')
+  await page.goto('/run.html?screen=activity')
+  await expect(page.getByRole('button', { name: 'Details', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: 'Other formats' }).click()
+  await page.getByRole('menuitem', { name: 'New file' }).click()
+  await expect(page.getByText('New file')).toBeVisible()
+  await page.getByRole('tab', { name: 'View' }).click()
+  await save('Update')
+  await expect(page.getByRole('tab', { name: 'Update', selected: true })).toBeVisible()
+  await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Refresh' })).toBeVisible()
+  await save(null)
+  await expect(page.getByRole('tab', { name: 'File', selected: true })).toBeVisible()
+  await expect(page.getByRole('tab')).toHaveCount(1)
+  await expect(page.getByRole('tabpanel').locator('[data-toolbar-nav][tabindex="0"]')).toHaveCount(1)
+
+  await save('Update')
+  await editor.goto('/builder.html')
+  await editor.getByRole('button', { name: 'Export the app as source' }).click()
+  const button = editor.getByRole('button', { name: 'Download the project' })
+  await editor.route('**/sigrid.tgz', (route) => route.fulfill({ status: 503 }), { times: 1 })
+  await button.click()
+  await expect(editor.getByText(/Could not load the toolkit/)).toBeVisible()
+  const pending = editor.waitForEvent('download')
+  await button.click()
+  const files = readZipEntries(readFileSync(await (await pending).path()))
+  const dir = info.outputPath('studio')
+  mkdirSync(join(dir, 'src'), { recursive: true })
+  for (const path of ['src/main.tsx', 'src/App.tsx', 'src/app.css', 'tsconfig.json', 'package.json', 'sigrid.tgz']) {
+    writeFileSync(join(dir, path), files[`studio/${path}`]!)
+  }
+  const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+  expect(pkg.dependencies['@acaprino/sigrid']).toBe('file:./sigrid.tgz')
+  // Extract only the locally built package. The project's other dependencies are already
+  // installed at the repository root, so this check works without access to the registry.
+  const installation = join(dir, 'node_modules', '@acaprino', 'sigrid')
+  mkdirSync(installation, { recursive: true })
+  execFileSync('tar', ['-xzf', 'sigrid.tgz', '--strip-components=1', '-C', installation], { cwd: dir })
+  execFileSync(process.execPath, [join(process.cwd(), 'node_modules/typescript/bin/tsc'), '--noEmit'], { cwd: dir, stdio: 'inherit' })
+})

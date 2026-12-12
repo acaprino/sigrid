@@ -18,7 +18,6 @@ import './builder.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Puck, createUsePuck, type Data } from '@puckeditor/core'
-import pkg from '../package.json'
 import { BASE_THEME, applyTheme, cn } from '../src/index'
 import { Button, Icon, Input, Select, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { FormField, SearchField } from '../src/components'
@@ -228,15 +227,15 @@ function AppPanel({ app, onApp, onSettings, onReplace, onSay }: { app: AppModel;
         {isUnified(s) ? null : <Choice label="The bar at the head" value={s.barSize} options={[['default', 'Regular'], ['compact', 'Compact']]} onChange={(barSize) => onSettings({ barSize })} />}
       </Group>
       <Group label="Regions">
-        <p className="text-xs text-ink-mute">What every screen shares, besides the bar. Each one is a choice; the content is always there, and the details, the actions and the status row are each screen’s own.</p>
+        <p className="text-xs text-ink-mute">Drop a place switcher or application menu in the title bar. These regions appear on every screen. Each one is a choice; the content is always there, and the details, the actions and the status row are each screen’s own.</p>
         <RegionSetting label="Sidebar" about="The places of the app, at the start." value={s.sidebar} fresh="always" where={['always', 'wide']} help="Always: a rail on a tablet, a drawer on a phone (give the bar a menu button). Wide only: on a phone it is gone, and the tabs at the foot take its place." onChange={(sidebar) => onSettings({ sidebar })}>
           <OnOff label="A search box in the sidebar" checked={s.sidebarSearch} onChange={(sidebarSearch) => onSettings({ sidebarSearch })} />
           <FormField label="Account at its foot" help="A name, with its avatar. Empty: nothing there.">
             <Input value={s.account} onChange={(event) => onSettings({ account: event.target.value })} autoComplete="off" />
           </FormField>
         </RegionSetting>
-        <RegionSetting label="Tabs under the bar" about="The views, across the window." value={s.tabs} fresh="always" where={['always', 'wide', 'narrow']} onChange={(tabs) => onSettings({ tabs })} />
-        <RegionSetting label="Bar at the foot" about="Where the thumb reaches: the views of a phone, up to five." value={s.bottom} fresh="narrow" where={['always', 'narrow', 'wide']} onChange={(bottom) => onSettings({ bottom })} />
+        <RegionSetting label="Tabs under the bar" about="Add view tabs, a section strip or a ribbon here." value={s.tabs} fresh="always" where={['always', 'wide', 'narrow']} onChange={(tabs) => onSettings({ tabs })} />
+        <RegionSetting label="Bar at the foot" about="Add bottom tabs or a navigation dock for up to five screens." value={s.bottom} fresh="narrow" where={['always', 'narrow', 'wide']} onChange={(bottom) => onSettings({ bottom })} />
         <RegionSetting label="Strip at the foot" about="The state of the service, counts, keys." value={s.foot} fresh="wide" where={['always', 'wide']} help="With a finger it is as tall as a control: leave it to wide frames." onChange={(foot) => onSettings({ foot })} />
       </Group>
       <Group label="Start again from">
@@ -293,17 +292,35 @@ function AppPanel({ app, onApp, onSettings, onReplace, onSay }: { app: AppModel;
 /* ———— The export ———— */
 
 function ExportSheet({ app, open, onOpenChange }: { app: AppModel; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const files = React.useMemo(() => (open ? exportFiles(app, { version: pkg.version }) : []), [app, open])
+  const files = React.useMemo(() => (open ? exportFiles(app, { bundled: true }) : []), [app, open])
+  const [packing, setPacking] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const [path, setPath] = React.useState('src/App.tsx')
   const [copied, setCopied] = React.useState(false)
   const file = files.find((f) => f.path === path) ?? files[0]
   const id = slug(app.name, 'app')
+  const downloadProject = async () => {
+    setPacking(true)
+    setFailed(false)
+    try {
+      const response = await fetch('./sigrid.tgz', { cache: 'no-store' })
+      if (!response.ok) throw new Error('Missing toolkit package')
+      const bytes = new Uint8Array(await response.arrayBuffer())
+      // A static host can serve index.html with HTTP 200 for a missing asset.
+      if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) throw new Error('Invalid toolkit package')
+      download(`${id}.zip`, zip([...files, { path: 'sigrid.tgz', bytes }], id), 'application/zip')
+    } catch {
+      setFailed(true)
+    } finally {
+      setPacking(false)
+    }
+  }
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full gap-0 sm:max-w-4xl" data-export="">
         <SheetHeader>
           <SheetTitle>Export «{app.name}»</SheetTitle>
-          <SheetDescription>A project that runs in a browser as it is, and as a native app in Tauri after the steps of its README. The app is one component made of the toolkit's parts.</SheetDescription>
+          <SheetDescription>The ZIP includes this editor’s toolkit build in sigrid.tgz. Keep it beside package.json, then run npm install and npm run dev. The README covers Tauri.</SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 pb-4 sm:flex-row">
           <ul role="list" aria-label="Files" className="flex max-h-36 w-full shrink-0 flex-col gap-0.5 overflow-y-auto sm:max-h-none sm:w-48">
@@ -329,7 +346,7 @@ function ExportSheet({ app, open, onOpenChange }: { app: AppModel; open: boolean
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-3">
           <span role="status" className="me-auto text-xs text-ink-mute">
-            {copied ? `${file?.path} is on the clipboard.` : `${files.length} files`}
+            {packing ? 'Preparing the toolkit…' : failed ? 'Could not load the toolkit. Retry the download.' : copied ? `${file?.path} is on the clipboard.` : `${files.length} files + sigrid.tgz`}
           </span>
           <Button
             variant="outline"
@@ -346,7 +363,7 @@ function ExportSheet({ app, open, onOpenChange }: { app: AppModel; open: boolean
             <Icon name="copy" />
             Copy this file
           </Button>
-          <Button onClick={() => download(`${id}.zip`, zip(files, id), 'application/zip')}>
+          <Button loading={packing} onClick={downloadProject}>
             <Icon name="download" />
             Download the project
           </Button>

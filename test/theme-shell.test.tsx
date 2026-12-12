@@ -362,6 +362,7 @@ describe('ThemeShell', () => {
     for (const frameId of FRAME_IDS) {
       const def = frameById(frameId)
       const onPlaceChange = vi.fn()
+      const onReselect = vi.fn()
       const view = render(
         <FrameShell
           frame={frameId}
@@ -369,6 +370,7 @@ describe('ThemeShell', () => {
           places={places}
           place="today"
           onPlaceChange={onPlaceChange}
+          onPlaceReselect={onReselect}
           status={<span>Frame status ready</span>}
         >
           <h1>Work area</h1>
@@ -382,7 +384,22 @@ describe('ThemeShell', () => {
         expect(within(view.container).queryByText('Frame status ready')).toBeNull()
       }
 
-      if (def.nav === 'drawer') {
+      if (def.nav === 'dock' || def.nav === 'strip') {
+        const active = within(view.container).getByRole('button', { name: /Today/ })
+        if (def.nav === 'strip') {
+          expect(within(view.container).getAllByRole('navigation')).toHaveLength(1)
+          expect(active.closest('[data-slot="nav-strip"]')?.getAttribute('role')).toBe('group')
+        }
+        expect(active.getAttribute('aria-current')).toBe('page')
+        fireEvent.click(active)
+        expect(onReselect).toHaveBeenCalledWith('today')
+        expect(onPlaceChange).not.toHaveBeenCalled()
+      }
+      if (def.nav === 'switcher') {
+        fireEvent.click(within(view.container).getByRole('button', { name: 'Today' }))
+        const inbox = await within(document.body).findByRole('menuitem', { name: /Inbox/ })
+        fireEvent.click(inbox)
+      } else if (def.nav === 'drawer') {
         fireEvent.click(within(view.container).getByRole('button', { name: 'Open the menu' }))
         const inboxBtn = await waitFor(() => {
           const dialogs = document.querySelectorAll<HTMLElement>('[role="dialog"]')
@@ -398,6 +415,15 @@ describe('ThemeShell', () => {
       view.unmount()
     }
 
+    const many = render(
+      <FrameShell frame="canvas" brand="Studio" places={SIX_PLACES} place="today" onPlaceChange={() => {}}>
+        <h1>Many places</h1>
+      </FrameShell>,
+    )
+    expect(many.container.querySelector('[data-slot="nav-dock"]')).toBeNull()
+    expect(within(many.container.querySelector<HTMLElement>('[data-slot="sidebar"]')!).getByRole('button', { name: 'Settings' })).toBeTruthy()
+    many.unmount()
+
     const quietSuite = render(
       <FrameShell
         frame={extendFrame('suite', { statusBar: false })}
@@ -406,12 +432,17 @@ describe('ThemeShell', () => {
         place="today"
         onPlaceChange={() => {}}
         status={<span>Hidden suite status</span>}
+        sidebarFooter={<button>Account settings</button>}
+        sidebarExtraLabel="Account menu"
       >
         <h1>Custom suite</h1>
       </FrameShell>,
     )
     expect(within(quietSuite.container).getByRole('heading', { name: 'Custom suite', level: 1 })).toBeTruthy()
     expect(within(quietSuite.container).queryByText('Hidden suite status')).toBeNull()
+    expect(quietSuite.container.querySelector('[data-slot="sidebar"]')).toBeNull()
+    fireEvent.click(within(quietSuite.container).getByRole('button', { name: 'Account menu' }))
+    expect(await within(document.body).findByRole('button', { name: 'Account settings' })).toBeTruthy()
     quietSuite.unmount()
   })
 })

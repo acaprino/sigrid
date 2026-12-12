@@ -64,6 +64,7 @@ import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } 
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { DemoSound } from './demo-sound'
 import { SoundSetsSection } from './sound-sets'
+import { FormatSample, MenuSample, PlacesSample, SelectionSample, TrailSample } from './demos/navigation'
 import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
 import { GuidelinesView, PhilosophyView, PracticesView } from './guide'
@@ -533,6 +534,15 @@ export function ShowcaseShell({
       case 'overflow-list': return <OverflowLists />
       case 'markdown': return <Content />
       case 'hub-grid': return <HubGridSample />
+      case 'nav-dock': return <PlacesSample id="nav-dock" />
+      case 'nav-strip': return <PlacesSample id="nav-strip" />
+      case 'place-switcher': return <PlacesSample id="place-switcher" />
+      case 'breadcrumbs': return <TrailSample />
+      case 'app-menu': return <MenuSample application />
+      case 'toolbar-menu': return <MenuSample application={false} />
+      case 'tool-rail': return <FormatSample vertical animated={animated} />
+      case 'ribbon': return <FormatSample vertical={false} animated={animated} />
+      case 'selection-toolbar': return <SelectionSample />
       case 'theme-shell': return <ThemeShellSample animated={animated} scheme={scheme} />
       case 'cover-layout': return <CoverLayouts animated={animated} />
       case 'nav-list': return <Navigation />

@@ -76,7 +76,7 @@
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
-import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
+import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, ShellTabsContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
@@ -205,12 +205,12 @@ export type AppShellProps = {
    * one that is a drawer) it is at the end; as a drawer, under the inspector's step, it covers the end of the content.
    */
   inspectorAt?: "end" | "sidebar" | undefined
-  /** Under the content: the actions on it, the primary one last (R3: one). */
+  /** Under the content: the actions on it (including a contextual SelectionToolbar), the primary one last (R3: one). */
   actions?: React.ReactNode
   /** The foot: the state of the service, counts, the keys that work now. */
   footer?: React.ReactNode
   /**
-   * Under everything, across the whole window: the places of the app as tabs at the foot (`BottomTabs`, with a
+   * Under everything, across the whole window: a centred NavDock or the places of the app as tabs at the foot (`BottomTabs`, with a
    * `BottomTab` each; a bar that also holds a tool is a `Toolbar`, and the tabs in it `ToolbarTabs` with `edge="top"`
    * and `layout="stacked"`). Where the frame is the whole screen it keeps clear of the gesture bar, and its height
    * (with the actions and the footer above it) is written to `--bottom-bar-room`. A bar that draws nothing takes no
@@ -572,7 +572,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       {tabs && !unified ? (
         // The views of the app are where one goes: a navigation landmark, so that every part of the window is in one.
         <nav data-slot="app-shell-tabs" aria-label={words.shell.views} className={cn("flex min-h-(--control-md) shrink-0 items-stretch px-2 select-none", !sheet && "border-b border-line")}>
-          {tabs}
+          <ShellTabsContext.Provider value={true}>{tabs}</ShellTabsContext.Provider>
         </nav>
       ) : null}
       <div data-slot="app-shell-body" className="flex min-h-0 flex-1">
@@ -601,7 +601,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
             </InspectorAtContext.Provider>
           </div>
           {actions ? (
-            <div ref={actionsBox} data-slot="app-shell-actions" className={cn("flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-2", layout.sidebar === "drawer" && FOOT_OF_A_PHONE)}>
+            <div ref={actionsBox} data-slot="app-shell-actions" className={cn("flex shrink-0 items-center justify-end gap-2 border-t border-line px-4 py-2 empty:hidden", layout.sidebar === "drawer" && FOOT_OF_A_PHONE)}>
               {actions}
             </div>
           ) : null}

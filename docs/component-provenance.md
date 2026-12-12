@@ -87,6 +87,10 @@ See the [icon licence notices](../THIRD_PARTY.md#icons).
 | [`Disclosure`](../src/components/disclosure.tsx) | — | [Collapsible][ark-collapse] |
 | [`DropdownMenu` parts](../src/primitives/dropdown-menu.tsx) · [`ContextMenu`](../src/components/context-menu.tsx) | [Menu][park-menu] | [Menu][ark-menu]. `ContextMenu` composes Sigrid's menu parts. |
 | [`Menubar`](../src/layout/menubar.tsx) | Sigrid's toolbar and menu rows | Sigrid's [DropdownMenu](../src/primitives/dropdown-menu.tsx) over Ark UI 5.39.3 |
+| [`ToolbarMenu`, `ToolbarSplitButton`, `AppMenu`](../src/layout/toolbar-menu.tsx) | Sigrid's button variants and toolbar | Sigrid's [DropdownMenu](../src/primitives/dropdown-menu.tsx) over [Menu][ark-menu] |
+| [`NavDock`, `NavStrip`, `PlaceSwitcher`](../src/layout/place-navigation.tsx) | Sigrid's place model, navigation rows and counts | Sigrid's toolbar keyboard navigation and `ToolbarMenu` |
+| [`Breadcrumbs`, `HistoryButtons`](../src/layout/navigation-trail.tsx) | Sigrid's buttons, path and visit controls | Native navigation and Sigrid's `ToolbarMenu` |
+| [`ToolRail`, `Ribbon`, `SelectionToolbar`](../src/layout/action-bars.tsx) | Sigrid's toolbar and tab surfaces | Sigrid's [Toolbar](../src/layout/toolbar.tsx) and [Tabs](../src/primitives/tabs.tsx) over Ark UI 5.39.3 |
 | [`FileDrop`](../src/components/file-drop.tsx) | [File Upload][park-upload] | [File Upload][ark-upload] |
 | [`FormField`](../src/components/form-field.tsx) | [Field][park-field] | — |
 | [`Input`](../src/primitives/input.tsx), [`InputGroup`](../src/components/input-group.tsx), [`Textarea`](../src/primitives/textarea.tsx) | [Input][park-input] and [Textarea][park-textarea] | [Field][ark-field] |

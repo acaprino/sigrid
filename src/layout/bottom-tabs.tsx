@@ -69,7 +69,7 @@ function BottomTab(props: BottomTabProps) {
 /** Bottom navigation bar for two to five primary places on narrow windows and phones. */
 function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scrollTopOnReselect = true, mark, action, tint, className, children }: BottomTabsProps) {
   const root = React.useRef<HTMLElement>(null)
-  const { onFocusCapture, onKeyDown } = useToolbarRoving(root)
+  const roving = useToolbarRoving(root)
   const context = React.useMemo(
     () => ({ value, onValueChange, onReselect, scrollTopOnReselect, edge: "top" as const, size: "md" as const, layout: "stacked" as const }),
     [value, onValueChange, onReselect, scrollTopOnReselect],
@@ -112,8 +112,7 @@ function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scr
       data-edge="top"
       data-tabs-mark={mark}
       data-has-action={action ? "" : undefined}
-      onFocusCapture={onFocusCapture}
-      onKeyDown={onKeyDown}
+      {...roving}
       {...tintAttrs(tint, { region: "toolbar" })}
       className={cn(
         "flex min-h-12 w-full shrink-0 items-stretch border-t border-line bg-paper px-2 select-none short:min-h-11",

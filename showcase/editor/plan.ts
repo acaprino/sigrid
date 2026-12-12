@@ -78,6 +78,8 @@ export const overSidebar = (s: Pick<Settings, 'frame' | 'top' | 'sidebar'>): boo
 export const FRAME_OWN: readonly string[] = ['Brand', 'MenuButton']
 /** The title of a document opened with the plus of the tabs. */
 export const NEW_DOC = 'Untitled'
+// Each already owns its tab stops, so no enclosing Toolbar.
+export const STANDALONE_TABS = ['DocTabs', 'NavStrip', 'Ribbon']
 const VIEWS = { 'aria-label': 'Views' } as const
 
 export const SCREEN_NAME: Expr = { $expr: 'SCREENS[screen]', run: (scope) => (scope['SCREENS'] as Record<string, string> | undefined)?.[scope['screen'] as string] }
@@ -141,7 +143,7 @@ export function planOf(app: AppModel): Plan {
     nodes.flatMap((node): Child[] => {
       if (!isKind(node.type)) return []
       const inside = (slot: string) => build(Array.isArray(node.props[slot]) ? (node.props[slot] as Node[]) : [])
-      const ctx: BuildCtx = { appName: app.name, details: uses.details, job: uses.job, noDetails, screens, screenName: SCREEN_NAME, state, act, current, box: (slot, tag, props) => h(tag, props, tag === 'Cluster' ? inside(slot) : piled(inside(slot))), spread: (slot) => inside(slot) }
+      const ctx: BuildCtx = { appName: app.name, menu: uses.menu, details: uses.details, job: uses.job, noDetails, screens, screenName: SCREEN_NAME, state, act, current, box: (slot, tag, props) => h(tag, props, tag === 'Cluster' ? inside(slot) : piled(inside(slot))), spread: (slot) => inside(slot) }
       const drawn = CATALOG[node.type].build(node.props, ctx)
       const when = shownWhen(node.props['show'])
       return [when ? { $when: when, then: drawn } : drawn]
@@ -159,16 +161,15 @@ export function planOf(app: AppModel): Plan {
     while (tools[last]!.type === 'Spacer') last -= 1
     return build(tools.slice(first, last + 1))
   }
-  // The tabs: a «Document tabs» as it is (Ark UI's tabs are a tablist of their own, never inside a toolbar's roving
-  // keys), the other parts in a toolbar of views, in the order they come. Each part is built once, in order, and told
-  // apart by its kind (a part shown at some widths only is wrapped in its condition).
+  // Standalone controls own their keyboard navigation. Group adjacent tools into a toolbar between them.
+  // Build once in order and use the original node type even when a width condition wraps the result.
   const tabs = (nodes: readonly Node[]): Child[] => {
-    const parts = nodes.map((node) => ({ doc: node.type === 'DocTabs', drawn: build([node]) }))
-    if (!parts.some((part) => part.doc)) return [h('Toolbar', VIEWS, parts.flatMap((part) => part.drawn))]
+    const parts = nodes.map((node) => ({ standalone: STANDALONE_TABS.includes(node.type), drawn: build([node]) }))
+    if (!parts.some((part) => part.standalone)) return [h('Toolbar', VIEWS, parts.flatMap((part) => part.drawn))]
     const out: Child[] = []
     let run: Child[] = []
     for (const part of parts) {
-      if (!part.doc) {
+      if (!part.standalone) {
         run.push(...part.drawn)
         continue
       }
@@ -251,6 +252,7 @@ export const visible = (vis: Settings['sidebar'], narrow: boolean): boolean => v
  */
 export function footBar(children: readonly Child[]): El {
   const only = children.length === 1 ? children[0] : null
+  if (isEl(only) && only.tag === 'NavDock') return only
   if (isEl(only) && only.tag === 'ToolbarTabs' && only.props['edge'] === 'top' && only.props['layout'] === 'stacked') {
     const props = Object.fromEntries(Object.entries(only.props).filter(([prop]) => prop !== 'edge' && prop !== 'layout'))
     return h('BottomTabs', props, only.children.map((tab) => (isEl(tab) && tab.tag === 'ToolbarTab' ? { ...tab, tag: 'BottomTab' } : tab)))

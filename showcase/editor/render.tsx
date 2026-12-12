@@ -8,7 +8,7 @@ import { Avatar, Column } from '../../src/primitives'
 import { Toasts, type ToastItem } from '../../src/components'
 import { AppShell, AppShellContext, Inspector, Sidebar, SidebarRow, TitleBar, Toolbar, ToolbarBrand, WindowControls, type AppShellLayout } from '../../src/layout'
 import { openDocs, type Doc } from './catalog'
-import { isEl, isExpr, isJson, isSlot, isWhen, type Child, type Scope, type Val } from './ir'
+import { isEl, isExpr, isGroups, isJson, isSlot, isWhen, type Child, type Scope, type Val } from './ir'
 import type { AppModel, Settings } from './model'
 import { DETAILS_PROPS, JOB_STEP, JOB_TICK_MS, NEW_DOC, footBar, isUnified, overSidebar, planOf, screenBody, visible, type ScreenPlan } from './plan'
 
@@ -22,7 +22,10 @@ function tagOf(tag: string): React.ElementType | null {
   return (Sigrid as unknown as Record<string, React.ElementType | undefined>)[tag] ?? null
 }
 
-const valueOf = (value: Val, scope: Scope): unknown => (isEl(value) ? draw(value, scope) : isExpr(value) ? value.run(scope) : isJson(value) ? value.$json : value)
+function valueOf(value: Val, scope: Scope): unknown {
+  if (isGroups(value)) return value.rows.map(({ id, label, content }) => ({ id, label, [value.$groups]: draw(content, scope) }))
+  return isEl(value) ? draw(value, scope) : isExpr(value) ? value.run(scope) : isJson(value) ? value.$json : value
+}
 
 /** An element, an expression or a word, as React draws it. */
 export function draw(child: Child, scope: Scope, key?: React.Key): React.ReactNode {
@@ -275,9 +278,9 @@ export function RunApp({ app, host, screen: asked, onScreen }: RunAppProps) {
   const region = (slot: 'tabs' | 'nav' | 'foot' | 'bottom', vis: Settings['sidebar']) => (visible(vis, narrow) ? <>{drawAll(plan.shared[slot], scope)}</> : null)
   // In the one top row a bar with no tools is no tools at its end (plan.ts).
   const bar = plan.shared.bar.length > 0 ? drawAll(plan.shared.bar, scope) : null
-  // The bar at the foot as the export writes it (codegen.ts): the places alone are a `BottomTabs`.
+  // The bar at the foot as the export writes it (codegen.ts): a `NavDock` or `BottomTabs` can stand alone.
   const foot = footBar(plan.shared.bottom)
-  const footWhole = foot.tag === 'BottomTabs'
+  const footWhole = foot.tag !== 'Toolbar'
   return (
     <div ref={root} className="h-full">
       <Frame

@@ -155,11 +155,20 @@ Navigation:
 | The app has | Use | Built with |
 |---|---|---|
 | Two to five views of the same weight | Tabs at the foot, an icon over a word | `BottomTabs` with a `BottomTab` each, in `AppShell`'s `bottomBar` (with a tool beside them, a `Toolbar` of `ToolbarTabs` with `edge="top"` and `layout="stacked"`) |
+| A compact row of short names and icons | A centred dock at the foot | `NavDock` in `AppShell bottomBar` |
+| Sections with descriptions or counts | A row that scrolls horizontally | `NavStrip` in `AppShell tabs` |
+| A section changed only occasionally | The current place opens a list | `PlaceSwitcher` in the head |
 | Six places or more, or places with counts | The drawer, opened from the first button of the bar | `Sidebar` with `open`; show the button where `useAppShell().sidebar === 'drawer'` |
 | Things kept open as tabs (notes, files), and two to five places | The open things in the row at the head, the places as tabs at the foot, no drawer | `AppShell frame="sheet" top="unified"` with no `sidebar` under 620px, `DocumentTabs`, `bottomBar` (`docs/patterns.md`, «The sheet with one top row, and document tabs») |
 | A place inside a place (a task of a list) | A page, with the way back in the bar by its name | Swap the content; `ToolbarButton keepWord` with the `back` icon, or `NavPages`, which draws its own |
 
-One place for the views on one screen: never tabs at the foot and a drawer that list the same places.
+Choose one control for the primary places. The table covers custom `AppShell` layouts. On narrow screens
+`FrameShell` uses `BottomTabs` for up to five places and a drawer for six or more, including in the
+`canvas`, `studio` and `sections` presets.
+
+Keep selection actions in `AppShell actions`. Give `SelectionToolbar` a null `summary` when the last
+item is cleared. The space above the bottom navigation and the offset for notices shrink automatically.
+Keep the first selectable row mounted and pass its ref as `returnFocus` for hardware keyboard users.
 
 The bar at the head:
 
@@ -441,8 +450,8 @@ tall, the text at 100, 130 or 160%, the keyboard open, the phone lying down.
 foot; the one solid action (add) is last in the bar. Today is in the accent (R2). An empty list says so and names the
 way to add (`Empty`).
 
-The seven ways to move around an app on a phone, when each fits and the parts that make it, are in
-`docs/patterns.md`, «Seven ways to move around».
+The ten ways to move around an app on a phone, when each fits and the parts that make it, are in
+`docs/patterns.md`, «Ten ways to move around».
 
 **Detail as a page.** What a wide window shows in the inspector is a page of its own on a phone: the title, the
 facts, the text, the few controls. The bar says the way back by its name. The actions are at the foot, the solid one

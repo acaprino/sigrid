@@ -23,7 +23,10 @@ export type When = { readonly $when: Expr; readonly then: Child }
 /** The place of a slot on the canvas, where components are dropped. Only the canvas makes these. */
 export type SlotPlace = { readonly $slot: React.ComponentType<Record<string, unknown>>; readonly props: Readonly<Record<string, unknown>> }
 
-export type Val = string | number | boolean | null | undefined | El | Expr | Json
+/** An application menu or ribbon has named groups, each containing actual controls. */
+export type Groups = { readonly $groups: 'items' | 'tools'; readonly rows: readonly { id: string; label: string; content: El }[] }
+export const isGroups = (value: unknown): value is Groups => typeof value === 'object' && value !== null && '$groups' in value
+export type Val = Groups | string | number | boolean | null | undefined | El | Expr | Json
 export type Child = El | string | number | Expr | When | SlotPlace | null | undefined | false
 
 export const isExpr = (value: unknown): value is Expr => typeof value === 'object' && value !== null && '$expr' in value

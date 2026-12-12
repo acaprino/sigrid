@@ -63,6 +63,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'pastRangePicks', 'PermissionRequest', 'PinInput', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'ResponseStream', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'SlideToConfirm', 'Sparkline', 'SpeedDial', 'Steps', 'Suggestions', 'Swatches', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup',
   ],
   '@acaprino/sigrid/layout': [
+    'AppMenu', 'Breadcrumbs', 'HistoryButtons', 'NavDock', 'NavStrip', 'PlaceSwitcher', 'Ribbon', 'SelectionToolbar', 'ToolbarMenu', 'ToolbarSplitButton', 'ToolRail',
     'APP_SHELL_STEPS', 'AppShell', 'AppShellContext', 'appShellLayout', 'BottomTab', 'BottomTabs', 'brandInitial', 'ContentSplit',
     'DocumentTab', 'DocumentTabs', 'Drawer', 'DrawerButton', 'FrameShell', 'Inspector', 'MENUBAR_FLUSH_POPUP', 'Menubar', 'NAV_PAGES_SWIPE', 'NavItem', 'NavList', 'NavPages', 'PageHead', 'Panel', 'CoverLayout', 'ReadingLayout', 'PillBar', 'Rail', 'SheetPile', 'Sidebar', 'SidebarAccount', 'SidebarGroup', 'SidebarRow', 'SplitPane', 'StatusBar', 'StatusCell', 'ThemeShell', 'TitleBar',
     'TitleBarDragContext', 'TitleBarSizeContext', 'Toolbar', 'ToolbarBrand', 'ToolbarButton', 'ToolbarGroup',

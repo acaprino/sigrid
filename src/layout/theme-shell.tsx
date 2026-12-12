@@ -4,14 +4,14 @@
 // existing layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,
 // `Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.
 // - On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),
-//   top row (`bar`, `unified`, `none`, or `menu`), primary navigation (`sidebar`, `rail`, `tabs`, `drawer`, or `keys`),
+//   top row (`bar`, `unified`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),
 //   whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or
 //   `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).
 // - Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on
 //   `paper` while a card feed uses `quiet`, R4).
-// - When `nav` is `'tabs'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
+// - When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
 // - Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture
-//   (`DrawerButton` opening `Drawer`, without duplicating primary places) across `rail`, `tabs`, `drawer` and narrow frames.
+//   (`DrawerButton` opening `Drawer`, without duplicating primary places) whenever the sidebar is absent.
 // - On narrow frames (`useAppShell().sidebar === 'drawer'`), all themes converge to the same mobile layout
 //   (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six
 //   or more, with `status` and `footer` strips omitted.
@@ -19,7 +19,7 @@ import * as React from "react"
 import { frameById, isFrameId, type FrameDef, type FrameGround, type FrameId, type FrameMeasure, type FrameNav } from "../frame"
 import { themeFrame, type ThemePreset, type ThemePresetId } from "../theme-presets"
 import type { ThemeRegionTints } from "../internal/tint"
-import { Icon, isIconName, type IconName } from "../icons"
+import { Icon, type IconName } from "../icons"
 import { useSwipePages } from "../internal/swipe-pages"
 import { Button } from "../primitives/button"
 import { Count, type CountProps } from "../primitives/count"
@@ -29,6 +29,8 @@ import { BottomTab, BottomTabs, type BottomTabsAction } from "./bottom-tabs"
 import { Drawer } from "./drawer"
 import { DrawerButton } from "./drawer-button"
 import { NavItem } from "./nav-list"
+import { AppMenu } from "./toolbar-menu"
+import { NavDock, NavStrip, PlaceSwitcher, renderPlaceIcon } from "./place-navigation"
 import { PageHead, type PageHeadProps } from "./page-head"
 import { Rail } from "./rail"
 import { Sidebar, SidebarGroup } from "./sidebar"
@@ -71,16 +73,16 @@ export type ThemePlace = {
   readonly label: string
   /** Semantic `IconName` or 16px glyph drawn beside the label (R6). */
   readonly icon: IconName | React.ReactNode
-  /** Optional filled or emphasized icon drawn when this place is active in `BottomTabs`. */
+  /** Optional filled or emphasized icon drawn when this place is active in `BottomTabs`, `NavDock`, `NavStrip` or `PlaceSwitcher`. */
   readonly activeIcon?: IconName | React.ReactNode | undefined
-  /** Optional actionable queue count shown on sidebar and drawer rows (R5: unread, inbox, due — never static totals). */
+  /** Optional actionable queue count shown in the sidebar, drawer, section strip and switcher (R5: unread, inbox, due — never static totals). */
   readonly count?: number | undefined
   /**
    * What `count` counts, read after the number by screen readers: a word that holds for every number (`"unread"`), or
    * a function of the value that gives the right form for it (`(n) => (n === 1 ? "item" : "items")`), as `Count`'s `label`.
    */
   readonly countLabel?: CountProps["label"]
-  /** Optional quiet subtitle shown under the title in narrow `PageHead`. */
+  /** Optional quiet subtitle shown under the title in narrow `PageHead` and wide `NavStrip`. */
   readonly description?: React.ReactNode | undefined
   /** Overrides the active frame's `measure` for this destination (e.g. `'full'` for a board or split pane). */
   readonly measure?: FrameMeasure | undefined
@@ -99,7 +101,7 @@ type ThemeShellBaseProps = {
   place: string
   /** Called when the user selects another destination. */
   onPlaceChange: (id: string) => void
-  /** Called when the user taps the already-active tab in `ToolbarTabs` or `BottomTabs`. */
+  /** Called when the current tab, dock item, strip item or switcher entry is chosen again. */
   onPlaceReselect?: ((id: string) => void) | undefined
   /** Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`. */
   navLabel?: string | undefined
@@ -109,7 +111,7 @@ type ThemeShellBaseProps = {
   search?: ThemeSearch | undefined
   /**
    * The app's menus (File, View, …), drawn flush in the title bar where the frame's `top` is `'menu'` (a classic desktop
-   * program: F10 or Alt takes the focus to them). Another frame does not draw them: every entry is also a command.
+   * program: F10 or Alt takes the focus to them), or behind one button with `top="app-menu"`. Each entry is also a command.
    */
   menus?: readonly MenubarMenu[] | undefined
   /** Accessible name of the menu bar. Absent: the brand's name. */
@@ -134,19 +136,18 @@ type ThemeShellBaseProps = {
   /** Optional `DocumentTabs` (in `top="unified"`) or view tabs strip under the title bar. */
   tabs?: React.ReactNode | undefined
   /**
-   * Optional header placed above primary places in `Sidebar` when docked and in `Drawer` across `rail`, `tabs`,
-   * `drawer` and narrow frames (e.g. an account or workspace switcher).
+   * Optional header placed above primary places in `Sidebar` when docked and in `Drawer` on other frames (e.g. an account or workspace switcher).
    */
   sidebarHeader?: React.ReactNode | undefined
   /**
    * Optional secondary sidebar groups (e.g. projects, folders, labels). Shown inside `Sidebar` when docked and
-   * reachable via the same `DrawerButton` → `Drawer` gesture in `rail`, `tabs`, `drawer` and narrow frames without
+   * reachable via the same `DrawerButton` → `Drawer` gesture on other frames without
    * duplicating primary `places`.
    */
   sidebarExtra?: React.ReactNode | undefined
   /** Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`. */
   sidebarExtraLabel?: string | undefined
-  /** Optional footer for `Sidebar`, `Rail` or `Drawer` (e.g. `SidebarAccount`). */
+  /** Footer for Sidebar, Rail or Drawer. A footer alone opens in a drawer on a tabbed frame. */
   sidebarFooter?: React.ReactNode | undefined
   /** Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state. */
   drawerOpen?: boolean | undefined
@@ -193,7 +194,7 @@ export type ThemeShellProps = ThemeShellBaseProps &
       }
     | {
         theme?: undefined
-        /** Direct `FrameId` preset (`'workspace'`, `'suite'`, `'workstation'`, `'hud'`, `'feed'`, `'focus'`, `'reading'`, `'scoreboard'`) or `FrameDef` driving the shell independently of any theme. */
+        /** Direct `FrameId` preset from `FRAME_IDS` or `FrameDef` driving the shell independently of any theme. */
         frame: FrameId | FrameDef
       }
   )
@@ -213,10 +214,6 @@ const MEASURE: Readonly<Record<Exclude<FrameMeasure, "full">, string>> = {
 }
 
 const MAX_BAR_PLACES = 5
-
-function renderPlaceIcon(icon: IconName | React.ReactNode): React.ReactNode {
-  return typeof icon === "string" && isIconName(icon) ? <Icon name={icon} /> : icon
-}
 
 /** Reads `AppShell`'s measured sidebar form synchronously before paint without adding DOM nodes. */
 function ShellSidebarSync({ onChange }: { onChange: (mode: "full" | "rail" | "drawer") => void }) {
@@ -295,7 +292,7 @@ function ThemeShell({
     throw new Error('ThemeShell requires either a `theme` or an explicit `frame` prop.')
   }
   // More than five places never fit as horizontal bar tabs: fall back to a full sidebar on wide frames too.
-  const effectiveNav: FrameNav = resolved.nav === "tabs" && places.length > MAX_BAR_PLACES ? "sidebar" : resolved.nav
+  const effectiveNav: FrameNav = (resolved.nav === "tabs" || resolved.nav === "dock") && places.length > MAX_BAR_PLACES ? "sidebar" : resolved.nav
 
   const brandName = typeof brand === "string" ? brand : brand.name
   const brandMark = typeof brand === "string" ? undefined : brand.mark
@@ -306,10 +303,12 @@ function ThemeShell({
   const effectiveMeasure: FrameMeasure = activePlace?.measure ?? resolved.measure
 
   const navAriaLabel = navLabel ?? words.shell.views
+  const navigation = { "aria-label": navAriaLabel, places, value: place, onValueChange: onPlaceChange, onReselect: onPlaceReselect }
   const extraAriaLabel = sidebarExtraLabel ?? words.sidebar.open
   const hasHeader = sidebarHeader !== undefined && sidebarHeader !== null && sidebarHeader !== false
   const hasExtra = sidebarExtra !== undefined && sidebarExtra !== null && sidebarExtra !== false
-  const hasSecondary = hasHeader || hasExtra
+  const hasFooter = sidebarFooter !== undefined && sidebarFooter !== null && sidebarFooter !== false
+  const hasSecondary = hasHeader || hasExtra || (hasFooter && (narrow || effectiveNav !== "rail"))
   const resolvedContentLabel = contentLabel ?? activePlace?.label ?? brandName
 
   const useUnifiedTop = !narrow && resolved.shell === "sheet" && resolved.top === "unified" && effectiveNav === "sidebar"
@@ -330,8 +329,8 @@ function ThemeShell({
   // `Rail`, `ToolbarTabs`, or narrow `BottomTabs`, the same drawer gesture exposes `sidebarHeader`/`sidebarExtra` without duplicating them.
   // When `frame.secondaryDock === 'sidebar'` on a wide `sheet` + `tabs` frame, secondary navigation docks as a
   // collapsible left `Sidebar` on the window ground beside the rounded work sheet.
-  const sheetTabsDockSidebar = !narrow && resolved.secondaryDock === "sidebar" && resolved.shell === "sheet" && effectiveNav === "tabs" && hasSecondary
-  const wideNeedsExtraDrawer = !narrow && hasSecondary && (effectiveNav === "rail" || (effectiveNav === "tabs" && !sheetTabsDockSidebar))
+  const sheetTabsDockSidebar = !narrow && resolved.secondaryDock === "sidebar" && resolved.shell === "sheet" && effectiveNav === "tabs" && (hasHeader || hasExtra)
+  const wideNeedsExtraDrawer = !narrow && hasSecondary && effectiveNav !== "sidebar" && effectiveNav !== "drawer" && !sheetTabsDockSidebar
   const narrowNeedsExtraDrawer = narrowUsesBottomTabs && hasSecondary
   const drawerIncludesPlaces = (!narrow && effectiveNav === "drawer") || narrowUsesPlacesDrawer
   const hasDrawer = drawerIncludesPlaces || wideNeedsExtraDrawer || narrowNeedsExtraDrawer
@@ -356,7 +355,7 @@ function ThemeShell({
     </NavItem>
   ))
 
-  const brandPage = brandPageProp ?? (effectiveNav === "tabs" ? undefined : activePlace?.label)
+  const brandPage = brandPageProp ?? (effectiveNav === "tabs" || effectiveNav === "switcher" ? undefined : activePlace?.label)
   const wideDrawerTrigger =
     !narrow && (effectiveNav === "drawer" || wideNeedsExtraDrawer) ? (
       <DrawerButton
@@ -429,11 +428,13 @@ function ThemeShell({
     />
   ) : null
 
+  const placeSwitcher = effectiveNav === "switcher" ? <PlaceSwitcher {...navigation} animated={animated} menuTint={tints?.menu} /> : null
   const wideTitleStart = useMenuTop ? (
     <>
       {wideDrawerTrigger}
       <ToolbarBrand name={brandName} mark={brandMark} page={menus?.length ? undefined : brandPage} />
       {menus?.length ? <Menubar aria-label={menusLabel ?? brandName} variant={bar === "low" ? "flush" : "buttons"} windowKeys menus={menus} menuTint={tints?.menu} /> : null}
+      {placeSwitcher}
       {effectiveNav === "tabs" ? (
         <>
           <ToolbarSeparator />
@@ -450,7 +451,11 @@ function ThemeShell({
   ) : (
     <>
       {wideDrawerTrigger}
+      {resolved.top === "app-menu" && menus?.length ? (
+        <AppMenu label={menusLabel ?? brandName} menus={menus} menuTint={tints?.menu} animated={animated} />
+      ) : null}
       <ToolbarBrand name={brandName} mark={brandMark} page={brandPage} />
+      {placeSwitcher}
       {effectiveNav === "tabs" ? (
         <>
           {resolved.tabSeparator === false ? null : <ToolbarSeparator />}
@@ -604,7 +609,7 @@ function ThemeShell({
       animated={animated}
       tint={tints?.sidebar}
       header={sidebarHeader ?? <SidebarRow>{drawerIncludesPlaces ? brandName : (sidebarExtraLabel ?? brandName)}</SidebarRow>}
-      footer={drawerIncludesPlaces || effectiveNav === "tabs" || narrow ? sidebarFooter : undefined}
+      footer={narrow || effectiveNav !== "rail" ? sidebarFooter : undefined}
     >
       {drawerIncludesPlaces ? <SidebarGroup>{placeNavItems}</SidebarGroup> : null}
       {sidebarExtra}
@@ -646,10 +651,15 @@ function ThemeShell({
       dragProps={useUnifiedTop ? dragProps : undefined}
       windowControls={useUnifiedTop ? windowControls : undefined}
       topActions={useUnifiedTop && (tools || searchControl) ? <Toolbar aria-label={brandName}>{searchControl}{tools}</Toolbar> : undefined}
-      tabs={narrow ? undefined : keysRow ? <>{keysRow}{tabs}</> : tabs}
+      tabs={narrow ? undefined : effectiveNav === "strip" ? (
+        <>
+          <NavStrip {...navigation} tint={tints?.toolbar} />
+          {tabs}
+        </>
+      ) : keysRow ? <>{keysRow}{tabs}</> : tabs}
       status={!narrow && resolved.statusBar ? status : undefined}
       footer={narrow ? undefined : wideFooter}
-      bottomBar={narrowBottomBar}
+      bottomBar={!narrow && effectiveNav === "dock" ? <NavDock {...navigation} tint={tints?.toolbar} /> : narrowBottomBar}
       className={windowClass ? (className ? `${windowClass} ${className}` : windowClass) : className}
     >
       <ShellSidebarSync onChange={setSidebarMode} />

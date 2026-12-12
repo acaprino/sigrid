@@ -188,7 +188,7 @@ export function AgentsView({ activeHash = '' }: { activeHash?: string }) {
                         <Snippet label="Create the starter app (Bash)" text={NEW_APP} />
                         <Snippet label="Copy-ready prompt for your agent" text={PROMPT_NEW} />
                         <Text as="p" variant="soft">
-                          The <a className="text-accent underline" href="builder.html" target="_blank" rel="noreferrer">app editor</a> exports a project with the look in <Code>src/main.tsx</Code> and state-driven screens in <Code>src/App.tsx</Code>.
+                          The <a className="text-accent underline" href="builder.html" target="_blank" rel="noreferrer">app editor</a> exports the look in <Code>src/main.tsx</Code> and screens in <Code>src/App.tsx</Code>. Keep the included <Code>sigrid.tgz</Code> beside <Code>package.json</Code> to install the toolkit used in the preview.
                         </Text>
                       </>
                     ) : (

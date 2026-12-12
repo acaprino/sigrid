@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { inflateRawSync } from 'node:zlib'
+import { readZipEntries } from './read-zip'
 import { afterEach, describe, expect, test } from 'vitest'
 // @ts-expect-error the release scripts are plain ESM JavaScript without declarations
 import { manifestOf, PLUGIN_MANIFESTS, provenanceOf, zipDirectory } from '../scripts/release-files.mjs'
@@ -20,31 +20,6 @@ const temp = () => {
   const dir = mkdtempSync(join(tmpdir(), 'sigrid-release-files-'))
   dirs.push(dir)
   return dir
-}
-
-/** Parse a ZIP buffer's local file entries and verify its Central Directory + EOCD records. */
-function readZipEntries(buf: Buffer) {
-  const entries: Record<string, Buffer> = {}
-  let offset = 0
-  while (offset + 4 <= buf.length && buf.readUInt32LE(offset) === 0x04034b50) {
-    const method = buf.readUInt16LE(offset + 8)
-    const compSize = buf.readUInt32LE(offset + 18)
-    const nameLen = buf.readUInt16LE(offset + 26)
-    const extraLen = buf.readUInt16LE(offset + 28)
-    const name = buf.subarray(offset + 30, offset + 30 + nameLen).toString('utf8')
-    const dataStart = offset + 30 + nameLen + extraLen
-    const raw = buf.subarray(dataStart, dataStart + compSize)
-    entries[name] = method === 8 ? inflateRawSync(raw) : raw
-    offset = dataStart + compSize
-  }
-  const eocdOffset = buf.length - 22
-  expect(buf.readUInt32LE(eocdOffset)).toBe(0x06054b50)
-  const count = Object.keys(entries).length
-  expect(buf.readUInt16LE(eocdOffset + 8)).toBe(count)
-  expect(buf.readUInt16LE(eocdOffset + 10)).toBe(count)
-  expect(buf.readUInt32LE(eocdOffset + 16)).toBe(offset)
-  if (count > 0) expect(buf.readUInt32LE(offset)).toBe(0x02014b50)
-  return entries
 }
 
 afterEach(() => {

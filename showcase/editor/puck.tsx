@@ -19,8 +19,8 @@ import { touchDensity } from '../phone'
 import { BOX, CATALOG, GROUPS, ICON_OPTIONS, KINDS, defOf, docTitles, openDocs, takenBy, type BuildCtx, type FieldSpec, type Kind, type Props } from './catalog'
 import { equals, flag, h, type Child, type Expr } from './ir'
 import { applyLook } from './look'
-import { hasRegion, type AppModel, type Node, type Screen } from './model'
-import { DETAILS_PROPS, FRAME_OWN, bodyProps, isUnified, shownWhen, visible } from './plan'
+import { hasRegion, uid, type AppModel, type Node, type Screen } from './model'
+import { DETAILS_PROPS, FRAME_OWN, STANDALONE_TABS, bodyProps, isUnified, shownWhen, visible } from './plan'
 import { Frame, draw, type HostKind } from './render'
 
 /* ———— What the canvas is told by the editor around it ———— */
@@ -134,7 +134,7 @@ function fieldOf(spec: FieldSpec, screens: AppModel['screens']): Field {
         type: 'array',
         label: spec.label,
         arrayFields: Object.fromEntries(Object.entries(spec.of).map(([key, of]) => [key, fieldOf(of, screens)])),
-        defaultItemProps: { ...spec.fresh },
+        defaultItemProps: spec.of['group'] ? () => ({ ...spec.fresh, actionId: uid('action') }) : { ...spec.fresh },
         getItemSummary: (item: Record<string, unknown>, index?: number) => (typeof item[spec.named] === 'string' && item[spec.named] ? (item[spec.named] as string) : `${spec.label} ${(index ?? 0) + 1}`),
       }
     case 'slot':
@@ -233,6 +233,7 @@ function Part({ kind, puck, ...props }: Props & { kind: Kind; puck: { dragRef: (
   const narrow = env.width < APP_SHELL_STEPS.rail
   const ctx: BuildCtx = {
     appName: env.app.name,
+    menu: env.app.settings.sidebar !== 'off',
     details: env.app.screens.some((screen) => screen.details === 'on'),
     job: env.app.screens.some((screen) => screen.statusOn && screen.statusItems.some((node) => node.type === 'Job')),
     noDetails: env.app.screens.some((screen) => screen.details !== 'on') ? fixed(env.screen.details !== 'on') : undefined,
@@ -275,7 +276,7 @@ function Root({ Bar, Tabs, Sidebar: Nav, Footer: Foot, Bottom, Content, Status, 
   const row = 'flex min-w-0 flex-1 items-center self-stretch'
   // The tabs are one place to drop into: in a toolbar of views, as the app has them, unless it holds document tabs,
   // which are a tablist of their own and never in a toolbar.
-  const docTabs = app.shared.tabs.some((node) => node.type === 'DocTabs')
+  const standalone = app.shared.tabs.some((node) => STANDALONE_TABS.includes(node.type))
   // In the one top row the tabs and the tools at its end are as wide as what they hold: empty, they keep some room to
   // drop into.
   const roomy = isUnified(app.settings) ? 'min-w-16' : undefined
@@ -291,10 +292,11 @@ function Root({ Bar, Tabs, Sidebar: Nav, Footer: Foot, Bottom, Content, Status, 
         host={env.host}
         narrow={narrow}
         bar={Bar ? <Bar className={cn(row, 'gap-1', roomy)} minEmptyHeight={32} /> : null}
-        tabs={tabs && !docTabs ? <Toolbar aria-label="Views">{tabs}</Toolbar> : tabs}
+        tabs={tabs && !standalone ? <Toolbar aria-label="Views">{tabs}</Toolbar> : tabs}
         status={Status && screen.statusOn ? <Status className={cn(row, 'gap-3')} minEmptyHeight={24} /> : null}
         nav={Nav && visible(app.settings.sidebar, narrow) ? <Nav className="flex flex-col" minEmptyHeight={64} /> : null}
         foot={Foot && visible(app.settings.foot, narrow) ? <Foot className={cn(row, 'gap-3')} minEmptyHeight={20} /> : null}
+        bottomWhole={app.shared.bottom.length === 1 && app.shared.bottom[0]?.type === 'NavDock'}
         bottom={Bottom && visible(app.settings.bottom, narrow) ? <Bottom className={cn(row, 'gap-1')} minEmptyHeight={40} /> : null}
         content={
           Content ? (
