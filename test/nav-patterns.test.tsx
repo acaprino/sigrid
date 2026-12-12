@@ -1,7 +1,7 @@
-// An interrupted or unrelated pointer must not trigger Back in NavPages.
-import { fireEvent, render } from '@testing-library/react'
+// An interrupted or unrelated pointer must not trigger Back in NavPages, and MultiPane solves and drives 1..N vertical columns cleanly.
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
-import { NavPages, type NavPage } from '../src/layout'
+import { AppShell, MultiPane, NavPages, TitleBar, Toolbar, ToolbarBrand, solveMultiPane, type MultiPaneColumn, type NavPage } from '../src/layout'
 
 const PAGES: readonly NavPage[] = [
   { id: 'settings', title: 'Settings' },
@@ -9,10 +9,48 @@ const PAGES: readonly NavPage[] = [
   { id: 'email', title: 'Email' },
 ]
 
-describe('NavPages', () => {
-  test('another pointer cannot release an edge drag, and lost capture restores the page', () => {
+const FOUR_COLUMNS: readonly MultiPaneColumn[] = [
+  {
+    id: 'menu',
+    label: 'Navigation',
+    surface: 'sidebar',
+    defaultWidth: 220,
+    minWidth: 180,
+    rail: <button type="button">Menu rail</button>,
+    railWidth: 60,
+    priority: 20,
+    children: <button type="button">Menu action</button>,
+  },
+  {
+    id: 'steering',
+    label: 'Progress and steering',
+    defaultWidth: 300,
+    minWidth: 240,
+    priority: 30,
+    children: <input aria-label="Steering note" defaultValue="Check page 4" />,
+  },
+  {
+    id: 'main',
+    label: 'Main content',
+    grow: true,
+    minWidth: 320,
+    priority: 100,
+    children: <button type="button">Open bundle</button>,
+  },
+  {
+    id: 'outline',
+    label: 'Bundle outline',
+    defaultWidth: 240,
+    minWidth: 200,
+    priority: 10,
+    children: <button type="button">Section 1</button>,
+  },
+]
+
+describe('NavPages and MultiPane', () => {
+  test('navigation survives interrupted drags and responsive pane changes', async () => {
     const back = vi.fn()
-    const { container, getByRole } = render(<NavPages pages={PAGES} onBack={back}><input aria-label="Search" /></NavPages>)
+    const { container, getByRole, unmount } = render(<NavPages pages={PAGES} onBack={back}><input aria-label="Search" /></NavPages>)
     const section = container.querySelector('[data-slot="nav-pages"]')!
     const surface = container.querySelector<HTMLElement>('[data-slot="nav-pages-surface"]')!
     const first = { pointerId: 1, pointerType: 'touch', isPrimary: true }
@@ -26,5 +64,135 @@ describe('NavPages', () => {
     fireEvent.lostPointerCapture(section, first)
     expect(surface.hasAttribute('data-swiping')).toBe(false)
     expect(back).not.toHaveBeenCalled()
+    unmount()
+    cleanup()
+
+    // Pure N-column responsive solver: 4 columns -> 3 columns -> rail + 2 columns -> 1 column.
+    const wide = solveMultiPane(FOUR_COLUMNS, 1280, undefined, { menu: 500, steering: 520, outline: 480 })
+    expect(wide.visibleIds).toEqual(['menu', 'steering', 'main', 'outline'])
+    expect(wide.forms).toEqual({ menu: 'full', steering: 'full', main: 'full', outline: 'full' })
+    const wideFixedSum = (wide.effectiveWidths.menu ?? 0) + (wide.effectiveWidths.steering ?? 0) + (wide.effectiveWidths.outline ?? 0)
+    expect(wideFixedSum).toBeLessThanOrEqual(1280 - 320 - 18)
+
+    const three = solveMultiPane(FOUR_COLUMNS, 800, undefined)
+    expect(three.visibleIds).toEqual(['menu', 'steering', 'main'])
+    expect(three.forms.outline).toBe('hidden')
+
+    const railed = solveMultiPane(FOUR_COLUMNS, 640, undefined)
+    expect(railed.forms).toEqual({ menu: 'rail', steering: 'full', main: 'full', outline: 'hidden' })
+
+    expect(solveMultiPane(FOUR_COLUMNS, 390, 'steering').forms.menu).toBe('rail')
+    const narrow = solveMultiPane(FOUR_COLUMNS, 300, 'steering')
+    expect(narrow.visibleIds).toEqual(['steering'])
+    expect(narrow.growIds.has('steering')).toBe(true)
+
+    // Interactive MultiPane inside AppShell: accessible regions, separators, keyboard/pointer resize, persistence, F6 round, and drawer sheet.
+    window.localStorage.removeItem('test.multipane.widths')
+    const onWidthsChange = vi.fn()
+    const onDrawerChange = vi.fn()
+    const view = render(
+      <AppShell
+        contentLabel="Workspace"
+        titleBar={
+          <TitleBar>
+            <Toolbar aria-label="Workspace tools">
+              <ToolbarBrand name="Archive" />
+            </Toolbar>
+          </TitleBar>
+        }
+      >
+        <MultiPane
+          columns={FOUR_COLUMNS}
+          storageKey="test.multipane.widths"
+          onWidthsChange={onWidthsChange}
+        />
+      </AppShell>,
+    )
+
+    expect(screen.getByRole('region', { name: 'Navigation' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Progress and steering' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Main content' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Bundle outline' })).toBeTruthy()
+
+    const steeringDivider = screen.getByRole('separator', { name: 'Resize Progress and steering' })
+    expect(steeringDivider.getAttribute('aria-valuenow')).toBe('300')
+    fireEvent.keyDown(steeringDivider, { key: 'ArrowRight' })
+    expect(steeringDivider.getAttribute('aria-valuenow')).toBe('316')
+    fireEvent.keyDown(steeringDivider, { key: 'ArrowRight', shiftKey: true })
+    expect(steeringDivider.getAttribute('aria-valuenow')).toBe('380')
+    expect(JSON.parse(window.localStorage.getItem('test.multipane.widths') ?? '{}').steering).toBe(380)
+
+    // Pointer drag on trailing column after `grow` (edge="start": dragging left widens `outline`).
+    const outlineDivider = screen.getByRole('separator', { name: 'Resize Bundle outline' })
+    expect(outlineDivider.getAttribute('aria-valuenow')).toBe('240')
+    fireEvent.pointerDown(outlineDivider, { button: 0, pointerId: 7, clientX: 900 })
+    fireEvent.pointerMove(outlineDivider, { pointerId: 7, clientX: 860 })
+    fireEvent.pointerUp(outlineDivider, { pointerId: 7, clientX: 860 })
+    expect(outlineDivider.getAttribute('aria-valuenow')).toBe('280')
+
+    fireEvent.pointerDown(outlineDivider, { button: 0, pointerId: 8, clientX: 860 })
+    fireEvent.pointerMove(outlineDivider, { pointerId: 8, clientX: 820 })
+    fireEvent.lostPointerCapture(outlineDivider, { pointerId: 8 })
+    expect(outlineDivider.getAttribute('aria-valuenow')).toBe('280')
+    expect(onWidthsChange).toHaveBeenCalledTimes(3)
+
+    // Double click resets width to defaultWidth.
+    fireEvent.doubleClick(steeringDivider)
+    expect(steeringDivider.getAttribute('aria-valuenow')).toBe('300')
+
+    // AppShell F6 walks each visible MultiPane column in reading order.
+    const menuBtn = screen.getByRole('button', { name: 'Menu action' })
+    const steeringInput = screen.getByRole('textbox', { name: 'Steering note' })
+    const mainBtn = screen.getByRole('button', { name: 'Open bundle' })
+    const outlineBtn = screen.getByRole('button', { name: 'Section 1' })
+    menuBtn.focus()
+    expect(document.activeElement).toBe(menuBtn)
+    fireEvent.keyDown(document, { key: 'F6' })
+    expect(document.activeElement).toBe(steeringInput)
+    fireEvent.keyDown(document, { key: 'F6' })
+    expect(document.activeElement).toBe(mainBtn)
+    fireEvent.keyDown(document, { key: 'F6' })
+    expect(document.activeElement).toBe(outlineBtn)
+    fireEvent.keyDown(document, { key: 'F6', shiftKey: true })
+    expect(document.activeElement).toBe(mainBtn)
+
+    // Collapsed column opens on demand as a slide-over Sheet drawer and closes cleanly.
+    const collapsedCols = FOUR_COLUMNS.map((c) => (c.id === 'steering' ? { ...c, collapsed: true, rail: <button>Notes</button> } : c))
+    const workspace = (drawer: string | null, columns = collapsedCols) => (
+      <AppShell contentLabel="Workspace">
+        <MultiPane columns={columns} drawer={drawer} onDrawerChange={onDrawerChange} />
+      </AppShell>
+    )
+    fireEvent.change(steeringInput, { target: { value: 'Unsent' } })
+    view.rerender(workspace(null))
+    view.rerender(workspace('steering'))
+    const dialog = await screen.findByRole('dialog', { name: 'Progress and steering' })
+    expect(dialog.contains(steeringInput)).toBe(true)
+    expect((steeringInput as HTMLInputElement).value).toBe('Unsent')
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(onDrawerChange).toHaveBeenCalledWith(null))
+    view.rerender(workspace(null))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    view.rerender(workspace(null, [...FOUR_COLUMNS]))
+    expect(screen.getByRole('textbox', { name: 'Steering note' })).toBe(steeringInput)
+    const logs = { ...FOUR_COLUMNS[3]!, id: 'events', label: 'Events' }
+    view.rerender(workspace(null, [...FOUR_COLUMNS, logs]))
+    expect(screen.getAllByRole('separator').map(el => el.getAttribute('aria-label'))).toEqual([
+      'Resize Navigation', 'Resize Progress and steering', 'Resize Bundle outline', 'Resize Events',
+    ])
+    const controlled = vi.fn()
+    view.rerender(
+      <MultiPane columns={FOUR_COLUMNS} widths={{ steering: 312 }} storageKey="test.multipane.widths" onWidthsChange={controlled} />,
+    )
+    const divider = screen.getByRole('separator', { name: 'Resize Progress and steering' })
+    fireEvent.keyDown(divider, { key: 'Home' })
+    expect(controlled).toHaveBeenCalledWith({ steering: 240 })
+    expect(divider.getAttribute('aria-valuenow')).toBe('312')
+    expect(JSON.parse(window.localStorage.getItem('test.multipane.widths') ?? '{}').steering).toBeUndefined()
+    const menu = screen.getByRole('button', { name: 'Menu action' })
+    menu.focus()
+    fireEvent.keyDown(menu, { key: 'F6', shiftKey: true })
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Section 1' }))
+    window.localStorage.removeItem('test.multipane.widths')
   })
 })

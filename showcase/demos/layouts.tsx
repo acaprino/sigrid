@@ -15,7 +15,7 @@ import {
 import { DescriptionList, Disclosure, Empty, FormField, ItemList, ItemRow, Note, SearchField, SettingRow } from '../../src/components'
 import {
   AppShell, AppShellContext, BottomTab, BottomTabs, ContentSplit, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
-  FrameShell, Inspector, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
+  FrameShell, Inspector, MultiPane, NavItem, NavList, Panel, Sidebar, SidebarGroup, SidebarRow, SplitPane, StatusBar, StatusCell, TitleBar,
   Toolbar, ToolbarBrand, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator,
   ToolbarSpacer, ToolbarTab, ToolbarTabs, ToolbarTitle, WindowControls, type FramePlace,
 } from '../../src/layout'
@@ -1356,6 +1356,101 @@ export function SidebarControls({ animated }: { animated: boolean }) {
 
 
 
+export function MultiPaneSample({ animated }: { animated: boolean }) {
+  const [extraCol, setExtraCol] = React.useState(false)
+  const [multiDrawer, setMultiDrawer] = React.useState<string | null>(null)
+  const [visibleMulti, setVisibleMulti] = React.useState<readonly string[]>(['places', 'queue', 'work'])
+  const { rows, task } = useSampleTaskRows(animated, true, () => setMultiDrawer(null))
+  const [place, setPlace] = React.useState('Queue')
+  const go = (next: string) => {
+    setPlace(next)
+    setMultiDrawer(null)
+  }
+  const multiColumns = [
+    {
+      id: 'places',
+      label: 'Places',
+      surface: 'sidebar' as const,
+      defaultWidth: 168,
+      minWidth: 148,
+      priority: 20,
+      children: (
+        <Column pad="sm">
+          <NavList aria-label="Places">
+            <NavItem icon={<Icon name="inbox" />} current={place === 'Queue'} onClick={() => go('Queue')} end={<Count value={3} label="items" reserve />}>Queue</NavItem>
+            <NavItem icon={<Icon name="archive" />} current={place === 'Archive'} onClick={() => go('Archive')}>Archive</NavItem>
+          </NavList>
+        </Column>
+      ),
+    },
+    {
+      id: 'queue',
+      label: 'Status and steering',
+      defaultWidth: 236,
+      minWidth: 196,
+      priority: 30,
+      children: (
+        <Panel title={place} subtitle={place === 'Queue' ? '3 active' : undefined}>
+          <Column pad="sm">{place === 'Queue' ? rows : <Text>No archived tasks.</Text>}</Column>
+        </Panel>
+      ),
+    },
+    {
+      id: 'work',
+      label: 'Main content',
+      grow: true,
+      minWidth: 240,
+      priority: 100,
+      children: (
+        <Column gap="md" pad="lg">
+          <Cluster>
+            {!visibleMulti.includes('places') ? (
+              <Button variant="outline" size="sm" onClick={() => setMultiDrawer('places')}>Places</Button>
+            ) : null}
+            {!visibleMulti.includes('queue') ? (
+              <Button variant="outline" size="sm" onClick={() => setMultiDrawer('queue')}>Queue</Button>
+            ) : null}
+            {extraCol && !visibleMulti.includes('facts') && (
+              <Button variant="outline" size="sm" onClick={() => setMultiDrawer('facts')}>Facts</Button>
+            )}
+            <Button variant="outline" size="sm" onClick={() => setExtraCol((on) => !on)}>
+              {extraCol ? '3 columns' : '4 columns'}
+            </Button>
+          </Cluster>
+          <Heading size="card" level={3}>{place === 'Queue' ? task?.title : 'Archive'}</Heading>
+          <Text as="p" variant="soft">
+            Drag a divider to resize a column. Narrow the window to open it in a drawer.
+          </Text>
+        </Column>
+      ),
+    },
+    ...(extraCol
+      ? [{
+          id: 'facts',
+          label: 'Facts',
+          defaultWidth: 192,
+          minWidth: 168,
+          priority: 10,
+          children: (
+            <Column pad="md" gap="sm">
+                {multiDrawer !== 'facts' && <Heading level={3} size="card">Facts</Heading>}
+              <DescriptionList items={[{ name: 'Folder', value: place }, { name: 'Task', value: place === 'Queue' ? task?.title : 'None' }]} />
+            </Column>
+          ),
+        }]
+      : []),
+  ]
+  return (
+    <MultiPane
+      columns={multiColumns}
+      drawer={multiDrawer}
+      onDrawerChange={setMultiDrawer}
+      onVisibleColumnsChange={setVisibleMulti}
+      animated={animated}
+    />
+  )
+}
+
 export function CompositionPanes({ animated }: { animated: boolean }) {
   const [show, setShow] = React.useState<'aside' | 'main'>('main')
   const [panes, setPanes] = React.useState<1 | 2>(2)
@@ -1364,8 +1459,8 @@ export function CompositionPanes({ animated }: { animated: boolean }) {
   return (
     <Section
       id="composition-panes"
-      title="ContentSplit and SplitPane"
-      note="Keep a list beside its detail. ContentSplit shows one pane when both cannot fit. SplitPane adds a divider the user can resize with a pointer or the arrow keys."
+      title="ContentSplit, SplitPane and MultiPane"
+      note="Keep a list beside its detail, or compose N vertical columns that resize by pointer or keyboard and tuck away in priority order when space runs short."
     >
       <Row label="two panes">
         <div data-sample="content-split" className="h-72 w-full max-w-3xl overflow-hidden rounded-lg border border-line">
@@ -1401,6 +1496,11 @@ export function CompositionPanes({ animated }: { animated: boolean }) {
               </Text>
             </Column>
           </SplitPane>
+        </div>
+      </Row>
+      <Row label="adaptive columns">
+        <div data-sample="multi-pane" className="h-64 w-full max-w-4xl overflow-hidden rounded-lg border border-line">
+          <MultiPaneSample animated={animated} />
         </div>
       </Row>
       <Row label="a long list that fills">

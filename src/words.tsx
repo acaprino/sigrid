@@ -128,8 +128,10 @@ export interface Words {
     readonly label: string
   }
   readonly splitPane: {
-    /** The hint of the divider between two panes (`SplitPane`): how it moves and how it goes back. */
+    /** The hint of the divider between two panes (`SplitPane` and `MultiPane`): how it moves and how it goes back. */
     readonly hint: string
+    /** Default accessible name for a pane divider (`MultiPane`) when no custom `resizeLabel` is given. */
+    readonly resize?: ((label: string) => string) | undefined
   }
   /** What a `Dock` says by itself (its buttons, the menu of a tab, and what it announces to a screen reader). */
   readonly dock: {
@@ -1455,6 +1457,7 @@ export const DEFAULT_WORDS: Words = {
   },
   splitPane: {
     hint: 'Drag or use the arrow keys to resize · double press to reset',
+    resize: (label) => `Resize ${label}`,
   },
   dock: {
     label: 'Panels',

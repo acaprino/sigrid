@@ -12,13 +12,14 @@ import {
 } from '../src/layout'
 import { cn } from '../src/lib/utils'
 import { ChoiceGallery, Section, Step } from './parts'
+import { MultiPaneSample } from './demos/layouts'
 import { touchDensity } from './phone'
 
 type Device = 'computer' | 'phone'
 type Form = 'line' | 'sheet' | 'unified'
 type Nav = 'sidebar' | 'rail' | 'tabs-bar' | 'tabs-under' | 'switcher' | 'strip' | 'dock' | 'none'
 type PhoneNav = 'dock' | 'strip' | 'switcher' | 'bottom' | 'pill' | 'drawer'
-type Content = 'list' | 'details' | 'board' | 'page' | 'focus' | 'feed' | 'figure' | 'reading' | 'panels'
+type Content = 'list' | 'details' | 'board' | 'page' | 'focus' | 'feed' | 'figure' | 'reading' | 'panels' | 'columns'
 type Extras = { status: boolean; actions: boolean; footer: boolean }
 type Spec = { appMenu: boolean; device: Device; form: Form; nav: Nav; phoneNav: PhoneNav; content: Content } & Extras
 
@@ -54,6 +55,7 @@ const CONTENTS: Record<Content, { name: string; use: string }> = {
   feed: { name: 'Feed of cards', use: 'A card each, on the quiet ground' },
   figure: { name: 'One figure', use: 'A number the screen is about' },
   reading: { name: 'Reading', use: 'Long text on a measure, its index beside' },
+  columns: { name: 'Adaptive columns', use: 'Places, queue, work and optional facts' },
   panels: { name: 'Two panels', use: 'A list and its work, side by side' },
 }
 
@@ -101,6 +103,7 @@ function FrameMini({ spec }: { spec: Spec }) {
           {spec.device === 'computer' ? <div className="flex w-1/5 flex-col gap-1 py-2 pe-1"><span className="h-1 rounded-sm bg-accent-mark" /><span className="h-1 rounded-sm bg-ink/15" /></div> : null}
         </>
       )
+      case 'columns': return <div className="grid flex-1 grid-cols-[1fr_2fr_3fr] divide-x divide-line"><div className="bg-sidebar-paper" /><div className="p-1"><span className={cn('block h-1.5', bar)} /></div><div className="bg-paper-2" /></div>
       case 'panels': return <div className="grid flex-1 grid-cols-[2fr_3fr] divide-x divide-line"><div className="flex flex-col gap-1 p-1"><span className="h-1.5 rounded-sm bg-selected" /><span className={cn('h-1.5', bar)} /></div><div className="p-1"><span className="block h-full rounded-sm bg-paper-2" /></div></div>
     }
   })()
@@ -249,6 +252,7 @@ function Body({ place, content, phone, solid, onOpen }: { place: string; content
         </Prose>
       </ReadingLayout>
     )
+    case 'columns': return <MultiPaneSample animated={false} />
     case 'panels': return phone ? (
       <Panel title="Queue" subtitle="5"><List label="Queue" onOpen={onOpen} /></Panel>
     ) : (
@@ -393,6 +397,7 @@ const CONTENT_CODE: Record<Content, string> = {
   feed: '<Column pad="lg" width="prose">{cards}</Column>',
   figure: '<Column pad="lg" width="page"><ProgressRing size="lg" … />{metrics}</Column>',
   reading: '<ReadingLayout header={<ArticleHeader … />} index={<OnThisPage … />}><Prose size="lg">…</Prose></ReadingLayout>',
+  columns: '<MultiPane columns={columns} drawer={drawerId} onDrawerChange={setDrawerId} onVisibleColumnsChange={setVisible} />',
   panels: '<SplitPane start={<Panel title="Queue">…</Panel>} …><Panel title="…">…</Panel></SplitPane>',
 }
 

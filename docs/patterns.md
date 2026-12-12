@@ -388,8 +388,23 @@ open). In the inspector, Escape on a field that holds text, or with a list open,
 Where the thing chosen is the work itself and not its details (a message to read, a file to edit), it needs the
 width the inspector does not have: the content is two panes, `ContentSplit`, the list a column of a fixed width and
 the thing chosen in the room that is left. The split measures itself as the frame does and, where the two do not fit,
-shows one at a time (`show`); the app then puts its way back to the list in the bar. Where the person should give each pane the width it needs (a list and a transcript), the split is a `SplitPane`: the same two panes with a divider that moves with the pointer and the arrow keys, its size kept by the app or under a `storageKey`. The inspector stays for the
-details. A thing one both ticks and opens (a task) keeps its box beside the row's button: `ItemRow control`.
+shows one at a time (`show`). The app puts a way back to the list in the bar. With `SplitPane` the person can move
+the divider between the two panes using the pointer or the arrow keys. The app can keep the width itself or
+supply a `storageKey`. The inspector stays for the details.
+
+For a workspace with a changing number of columns, use `MultiPane` from `@acaprino/sigrid/layout`. Give each
+column a stable `id`, a `label` and its `children`. For example, put places first, a live queue with search
+and `AgentSteering` next, then the document (`grow: true`) and an optional outline. Set `active` to the document
+id so it stays in view. Higher `priority` values keep a column beside it for longer. Supply a `rail` for places
+to use when the full list no longer fits. Each column scrolls independently. F6 and Shift+F6 move between them.
+
+Use `onVisibleColumnsChange` to offer a button for each missing column. Set `drawer` to its id and pass the
+setter as `onDrawerChange`. Opening the sheet keeps the same fields, including any unfinished draft.
+Give the workspace a `storageKey` to remember the widths locally, or control them with `widths` and
+`onWidthsChange`. A double click on a divider resets that width. For the forms of each column at a given
+width, call `solveMultiPane(columns, width, active, widths)`. See the [working example](../showcase/demos/layouts.tsx).
+
+A thing one both ticks and opens (a task) keeps its box beside the row's button: `ItemRow control`.
 A list that can hold thousands of rows (a mail folder, a log) is a `VirtualList` (`@acaprino/sigrid/virtual`): the
 same rows, of which only the ones in sight are drawn. Things with several facts to compare and sort by (files, records,
 invoices) are a `DataTable` (`@acaprino/sigrid/table`); on a phone a table keeps two or three columns (`hiddenColumns`), keeps its first in sight while the others scroll (`pinFirst`), or is a list. A
@@ -460,7 +475,7 @@ do not change, only the part that shows them. Choose in this order, and stop at 
    | A tree of the person's things (folders, a wiki) | `Tree` in the sidebar | `Tree` in the drawer, or `NavPages` level by level |
 
 3. **How does one go deeper?** On a computer deeper is *beside*: the list stays and the thing chosen opens next to
-   it (`Inspector`, `ContentSplit`, `SplitPane`), so the person never loses the list. On a phone deeper is *over*:
+   it (`Inspector`, `ContentSplit`, `SplitPane`, `MultiPane`), so the person never loses the list. On a phone deeper is *over*:
    the thing chosen is a page with the way back (`NavPages`). The same data, the same order; `ToolbarPager` moves to
    the one before and after without going back to the list.
 4. **Other views of the same things?** `ToggleGroup` (up to four) or `ToolbarTabs` under the bar (`AppShell tabs`),

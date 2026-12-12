@@ -4721,7 +4721,7 @@
         },
         {
          "name": "splitPane",
-         "type": "{ readonly hint: string; }",
+         "type": "{ readonly hint: string; readonly resize?: ((label: string) => string) | undefined; }",
          "required": true
         },
         {
@@ -5154,7 +5154,7 @@
         },
         {
          "name": "splitPane",
-         "type": "Partial<{ readonly hint: string; }>"
+         "type": "Partial<{ readonly hint: string; readonly resize?: ((label: string) => string) | undefined; }>"
         },
         {
          "name": "dock",
@@ -16025,6 +16025,201 @@
      ]
     },
     {
+     "file": "src/layout/multi-pane-solution.ts",
+     "about": "The width calculation is independent of the renderer. A divider reserves 6px, a rail only a hairline.",
+     "functions": [
+      {
+       "name": "solveMultiPane",
+       "call": "(columns: readonly MultiPaneColumn[], containerWidth: number, active?: string, keptWidths?: Readonly<Record<string, number | null | undefined>>) => MultiPaneSolution",
+       "doc": "Fit the active pane first, then higher priorities. A zero width is the unmeasured (wide) form."
+      }
+     ]
+    },
+    {
+     "file": "src/layout/multi-pane.tsx",
+     "about": "One or more independently scrolling columns, with a draggable hairline between fixed and flexible panes.\nThe active column stays full. Others give way by priority, to a rail when supplied, then to a drawer.\nF6 and Shift+F6 move between the visible columns, including in an AppShell.",
+     "components": [
+      {
+       "name": "MultiPane",
+       "doc": "Vertical workspace with priority collapse, F6 navigation and a sheet for a tucked column.",
+       "props": [
+        {
+         "name": "columns",
+         "type": "readonly MultiPaneColumn[]",
+         "required": true,
+         "doc": "Ordered vertical columns (`1..N`), separated by 1px hairlines."
+        },
+        {
+         "name": "active",
+         "type": "string",
+         "doc": "Column id to keep visible as `full` unless explicitly collapsed when width cannot hold all columns (defaults to the first `grow` column, or the first non-collapsed column)."
+        },
+        {
+         "name": "widths",
+         "type": "Readonly<Record<string, number | null | undefined>>",
+         "doc": "Controlled map of resized column widths in px (`null` resets a column to its `defaultWidth`)."
+        },
+        {
+         "name": "onWidthsChange",
+         "type": "((widths: Record<string, number | null>) => void)",
+         "doc": "Called once when a drag finishes, on keyboard resize, or with `null` on double-press reset."
+        },
+        {
+         "name": "storageKey",
+         "type": "string",
+         "doc": "Optional `localStorage` key where user-resized column widths persist when `widths` is uncontrolled."
+        },
+        {
+         "name": "drawer",
+         "type": "string | null",
+         "doc": "Id of a tucked or rail column currently opened as a slide-over `Sheet` drawer (`null` closes it)."
+        },
+        {
+         "name": "onDrawerChange",
+         "type": "((id: string | null) => void)",
+         "doc": "Called when the slide-over `Sheet` drawer asks to close or change."
+        },
+        {
+         "name": "onVisibleColumnsChange",
+         "type": "((visibleIds: readonly string[]) => void)",
+         "doc": "Called whenever the ordered list of visible docked column ids (`full` or `rail`) changes."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Enable drawer motion when `MotionProvider` allows it."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "MultiPaneColumn",
+       "doc": "Declarative definition of one vertical column inside `MultiPane`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Unique, stable identifier of the column, used for widths, active selection, drawers and visibility callbacks."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the column's region (`aria-label`) and header title when opened as a drawer."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true,
+         "doc": "Content rendered inside the column; scrolls independently along the vertical axis."
+        },
+        {
+         "name": "defaultWidth",
+         "type": "number",
+         "doc": "Initial width in px when docked and not flexible (`grow`). Restored on double press. Default 280."
+        },
+        {
+         "name": "minWidth",
+         "type": "number",
+         "doc": "Minimum width in px required for this column to fit side by side. Default 200 (280 when `grow` is true)."
+        },
+        {
+         "name": "maxWidth",
+         "type": "number",
+         "doc": "Maximum width in px when resized by pointer or keyboard. Default 640."
+        },
+        {
+         "name": "grow",
+         "type": "boolean",
+         "doc": "Shares remaining room with the other flexible columns after allowing for their minimums. When omitted on all visible columns, the last visible full column grows."
+        },
+        {
+         "name": "resizable",
+         "type": "boolean",
+         "doc": "Allow moving this column's divider with pointer drag or keyboard arrows. Default `true`."
+        },
+        {
+         "name": "resizeLabel",
+         "type": "string",
+         "doc": "Accessible label for this column's resize separator. Defaults to localized «Resize <label>»."
+        },
+        {
+         "name": "collapsed",
+         "type": "boolean",
+         "doc": "Controlled collapsed state: steps down to `rail` when supplied, or tucks out of the row while preserving mounted state."
+        },
+        {
+         "name": "rail",
+         "type": "React.ReactNode",
+         "doc": "Compact rail element (such as `<Rail>`) rendered at `railWidth` when `collapsed` is true or when `minWidth` no longer fits."
+        },
+        {
+         "name": "railWidth",
+         "type": "number",
+         "doc": "Width in px reserved for `rail` when shown. Default 60."
+        },
+        {
+         "name": "priority",
+         "type": "number",
+         "doc": "Responsive retention priority as width shrinks: higher numbers remain docked longer. Default: 100 for `grow`, else descending from 50."
+        },
+        {
+         "name": "surface",
+         "type": "MultiPaneSurface",
+         "doc": "Background surface of the column: `paper` (default), `sidebar` (`bg-sidebar-paper`), or `quiet` (`bg-paper-2`)."
+        }
+       ]
+      },
+      {
+       "name": "MultiPaneSolution",
+       "doc": "Computed layout state of all columns for a measured container width.",
+       "fields": [
+        {
+         "name": "forms",
+         "type": "Readonly<Record<string, MultiPaneColumnForm>>",
+         "required": true,
+         "doc": "Form (`full`, `rail`, or `hidden`) chosen for each column id."
+        },
+        {
+         "name": "visibleIds",
+         "type": "readonly string[]",
+         "required": true,
+         "doc": "Ordered ids of columns currently visible in the docked row (`full` or `rail`)."
+        },
+        {
+         "name": "growIds",
+         "type": "ReadonlySet<string>",
+         "required": true,
+         "doc": "Ids of visible `full` columns that expand to fill remaining width."
+        },
+        {
+         "name": "effectiveWidths",
+         "type": "Readonly<Record<string, number>>",
+         "required": true,
+         "doc": "Clamped pixel widths of visible non-growing `full` columns."
+        },
+        {
+         "name": "maxWidths",
+         "type": "Readonly<Record<string, number>>",
+         "required": true,
+         "doc": "Maximum allowed width in px for each resizable non-growing `full` column given sibling minimums."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MultiPaneColumnForm",
+      "MultiPaneProps",
+      "MultiPaneSurface"
+     ]
+    },
+    {
      "file": "src/layout/nav-list.tsx",
      "about": "The rows of a navigation (R1 and R6 of the owner's rules): a list of places, each a row with an icon slot, a name\nand, at the end, whatever the caller adds (a `Count`). The row of the place the user is in carries\n`aria-current=\"page\"`, the selection tint, stronger text and a short accent bar at its left edge (R1). The icon slot is always there,\n16px wide, so a row without an icon stays aligned with the others (R6). A row is as tall as the density's row, and\nat least 44px with a coarse pointer.\nA row may have a second line under its name (`description`) and, beside it, controls of its own (`actions`: a button\nthat adds to the place, a menu). The controls sit outside the row, which is itself a button or a link; the rail shows\nneither.\nTwo tones: `page` (the default) for a list on the page or on a raised sheet, `sidebar` for a list on the app's\nsidebar, where the theme has its own ink and its own selection (`sidebar-*`, the solid sidebar among them).\nWith motion on (`animated` on the `NavList` or the `Sidebar`, or `MotionProvider`) the tint and the bar of the chosen\nrow are one mark for the whole navigation, which slides from the row the user left to the row they chose, as the\ntint of `Tabs` does (`Highlight` in `motion-impl`): one place is current, so there is one mark, and it crosses the\ngroups. It moves only when the current row changes; a row that is not shown (a closed group, a search) has no mark,\nso the mark never comes from, or goes to, a place that is not seen.",
      "components": [
@@ -18596,6 +18791,9 @@
     "HistoryButtonsProps",
     "InspectorProps",
     "MenubarProps",
+    "MultiPaneColumnForm",
+    "MultiPaneProps",
+    "MultiPaneSurface",
     "NavDockProps",
     "NavItemProps",
     "NavListProps",

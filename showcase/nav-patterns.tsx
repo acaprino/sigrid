@@ -32,7 +32,7 @@ const WHERE: readonly (readonly [string, string, string])[] = [
   ['Occasional switches', 'PlaceSwitcher in the toolbar', 'PlaceSwitcher in the head'],
   ['Many small parts, each opened, used and left', 'A Sidebar of the parts, or a HubGrid as the first page', 'HubGrid as the home'],
   ['Things opened, closed and kept side by side', 'DocumentTabs in the one top row; Dock when groups are split', 'One thing at a time, and a list to choose it from'],
-  ['A place inside a place', 'Beside the list: Inspector, ContentSplit, SplitPane', 'Over it: a page with the way back (NavPages)'],
+  ['A place inside a place', 'Beside the list: Inspector, ContentSplit, SplitPane, MultiPane', 'Over it: a page with the way back (NavPages)'],
 ]
 type PatternId = (typeof PATTERNS)[number]['id']
 

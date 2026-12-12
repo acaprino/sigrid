@@ -4,7 +4,7 @@ import {
   AppMenu, Breadcrumbs, HistoryButtons, NavDock, NavStrip, PlaceSwitcher, Ribbon, SelectionToolbar, ToolbarMenu, ToolbarSplitButton, ToolRail,
   AppShellContext, BottomTab, BottomTabs, CoverLayout, DocumentTab, DocumentTabs, DrawerButton,
   NavItem, NavList, NavPages, PageHead, PillBar, Rail, SheetPile, Sidebar, SidebarAccount, SidebarGroup, SidebarRow,
-  SplitPane, ThemeShell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
+  MultiPane, ThemeShell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarPager, ToolbarSpacer,
   ToolbarTab, ToolbarTabs, WindowControls,
 } from '../../src/layout'
 import { Button, Card, Cluster, Column, Count, DropdownMenuItem, Heading, Icon, Text } from '../../src/primitives'
@@ -86,12 +86,11 @@ export const layoutPreviews = {
   ),
   'composition-panes': (
     <div className="h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
-      <SplitPane
-        start={<NavList aria-label="Files"><NavItem icon={<Icon name="file" />} current>Brief</NavItem><NavItem icon={<Icon name="file" />}>Notes</NavItem></NavList>}
-        startLabel="Files" endLabel="Document" label="Resize panes" defaultSize={84} minStart={72} minEnd={80}
-      >
-        <Column pad="sm">{message}</Column>
-      </SplitPane>
+      <MultiPane columns={[
+        { id: 'files', label: 'Files', defaultWidth: 96, minWidth: 84, children: <NavList aria-label="Files"><NavItem icon={<Icon name="file" />} current>Brief</NavItem><NavItem icon={<Icon name="file" />}>Notes</NavItem></NavList> },
+        { id: 'document', label: 'Document', grow: true, minWidth: 96, children: <Column pad="sm">{message}</Column> },
+        { id: 'info', label: 'Details', defaultWidth: 88, minWidth: 80, children: <Column pad="sm"><Text variant="note">Today</Text></Column> },
+      ]} />
     </div>
   ),
   sidebar: (
