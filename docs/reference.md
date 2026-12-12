@@ -88,12 +88,12 @@ to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at you
 1. **Behaviour: one headless library.** **Ark UI** (`@ark-ui/react`, pinned to 5.39.3), imported component by component,
    carries state, keyboard navigation, focus management and ARIA across all primitives and components: dialog, sheet (drawer),
    select, popover, menu, tooltip, checkbox, radio group, toggle group, field, collapsible, notices, date picker, tags input,
-   file upload, combobox, slider, switch, tabs, tree and avatar; `Collapsible`, `Field` and `PopoverPrimitive` are re-exported
+   file upload, combobox, pin input, slider, switch, tabs, tree and avatar; `Collapsible`, `Field` and `PopoverPrimitive` are re-exported
    so an app composes them with the toolkit's single copy. `Toolbar` uses native WAI-ARIA roving tabindex.
 2. **Form: Park UI's recipes**, translated by hand to Tailwind classes (Park is not installed): sizes, variants, corner
    levels and elevation of every primitive in `src/primitives/`.
 3. **Motion on the registry tokens**: short tactile tweens (`90`, `140`, `190`, `280`, `340` ms with custom role-based
-   cubic-beziers — entering decelerates, leaving accelerates, moving eases — plus `calm` and `lively` springs), every movement named in one
+   cubic-beziers — entering decelerates, leaving accelerates, moving eases — plus `calm`, `lively` and opt-in `bouncy` springs), every movement named in one
    registry (`src/internal/motion-registry.ts`), enabled app-wide with `<MotionProvider animated={true}>` or per control with the `animated` prop, never
    with `prefers-reduced-motion`, only in answer to a gesture. `motion` (14.6.0) is imported by
    `src/internal/motion-impl.tsx` alone, a chunk loaded lazily (`useMotion`, `preloadMotion`): with animations off it
@@ -286,7 +286,7 @@ where it went, or that a press was felt. What moves:
 - the tint of the chosen row of a `Sidebar` or a `NavList` slides to the row chosen next, as one mark for the whole
   navigation; the hover background of an `ItemList` follows the pointer from row to row, and `HoverFollow` gives the
   same to a list whose rows are the app's own (it gets the element that holds them and a selector of a row);
-- the pill under a tab or a choice, the thumb of a switch, the mark of a check, a button under the finger, the
+- the pill under a tab or a choice, the thumb of a switch (calm by default, or elastic `--motion-spring-bouncy` with opt-in `Switch bouncy` in `Rich` when `effects.bounce` is enabled), the mark of a check, a button under the finger (plus opt-in `Button morph` busy-to-success morph, `Button hold` progressive fill, `Button pop` radial toggle burst, `CopyButton confirmFill`, `SlideToConfirm` snap-back, `PinInput`/`FormField errorKey` reject shake, `SpeedDial` staggered fan-out, and `origin` container-expand on `Dialog`/`SheetContent`/`NavPages`), the
   notices, a card of a deck thrown or let go, the things of a graph;
 - the fill, the border and the text of a control ease to the state under the pointer.
 
@@ -308,7 +308,7 @@ choice at each movement; what the stylesheet moves reads it from variables on th
 `--motion-ease-move`…: `motionVariables`). A part added to the toolkit takes its time and its curve from there and
 writes none of its own. Where a browser cannot ease a height to and from `auto`, what opens in place only fades.
 
-Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `drawer`, `nav-page`, `row-enter`, `reject`…)
+Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `drawer`, `nav-page`, `screen-expand`, `button-morph`, `pop-burst`, `switch-bounce`, `speed-dial`, `row-enter`, `reject`…)
 and its own variable (`--motion-t-drawer`), 0 when it does not play. A movement swept from the keyboard many times a
 day (the command palette, the panel of a tab) is still until it is turned on. What a person may choose is
 `MotionSettings`: a preset (`premium` at first, `calm`, `quiet`), each movement on or off and at its own speed, and

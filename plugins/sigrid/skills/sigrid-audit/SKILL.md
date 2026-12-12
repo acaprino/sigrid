@@ -23,9 +23,9 @@ npx --no sigrid-audit --url http://localhost:5173/ --serve "npm run dev"
 
 Use `--json` for structured output. `sigrid-audit` runs four automated pillars plus optional browser measurements:
 
-1. **Tokens & surfaces (`sigrid-check`)**: hardcoded hex/rgb/oklch, Tailwind palette classes, off-scale arbitrary sizes, gradients, blurs, emojis, `own-class`, `command-with-onclick`, and `surface-nesting` (R4).
+1. **Tokens & surfaces (`sigrid-check`)**: hardcoded hex/rgb/oklch, Tailwind palette classes, off-scale arbitrary sizes, gradients, hand-written blurs (toolkit-owned `Thumbnail` previews, `ThemeDef.material` and opt-in media `Button glass` are allowed), emojis, `own-class`, `command-with-onclick`, and `surface-nesting` (R4).
 2. **OKLCH theme & colour system**: verifies every `extendTheme` / `defineTheme` / `colorPalette` seed through Sigrid's real OKLCH engine in both light and dark, flags direct `--color-*` overrides, hand-drawn light/dark switches, and external icon libraries.
-3. **Scale, layout & RTL hygiene**: flags off-scale named classes (`rounded-xl`+, `text-3xl`+, `font-bold`, `shadow-xl`+, `blur-*`, `animate-*`), hardcoded viewport heights (`100vh`/`h-screen`/`h-dvh`), physical sides (`pl-`/`mr-`/`left-`/`text-left`), internal `[data-slot=...]` queries, and `data-primary-free` / `data-surface-free` escapes in app code.
+3. **Scale, layout & RTL hygiene**: flags off-scale named classes (`rounded-xl`+, `text-3xl`+, `font-bold`, `shadow-xl`+, `blur-*`, `animate-*` — toolkit-owned opt-in `Button morph` is the only allowed busy spinner and stays static under reduced motion), hardcoded viewport heights (`100vh`/`h-screen`/`h-dvh`), physical sides (`pl-`/`mr-`/`left-`/`text-left`), internal `[data-slot=...]` queries, and `data-primary-free` / `data-surface-free` escapes in app code.
 4. **ADHD-first flow heuristics**: flags blocking discard modals / `window.confirm()`, overdue/backlog items styled in destructive red, and primary choice groups (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`) exceeding 5 items.
 5. **Runtime browser audit (`sigrid-look`)**: computed type scale/weights, spacing grid, radii, inline styles, contrast (4.5:1 / APCA |Lc| ≥ 65), 390px touch targets, horizontal overflow, one primary CTA per region (R3), and surface elevation order (R4).
 

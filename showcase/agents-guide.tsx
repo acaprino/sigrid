@@ -93,7 +93,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['AGENTS.md', 'How to start an app, how to set its look, how to build a screen, the rules broken most often, the two checks. Written for the version installed.'],
   ['agents/catalog.json', 'Every component with its props, every function and hook with how it is called, every icon name: written from the source, so it cannot fall behind it.'],
   ['agents/starter', 'A whole project, wired: the look in one file, the frame, the commands, light and dark, motion, sound, Undo. It is what sigrid-new writes.'],
-  ['agents/examples', 'Whole apps to start from. In wallet.tsx, follow a payment from review to receipt. In trails.tsx, select different days while the week stays in view. In errands.tsx, filter, search and tick: the rows change and the frame holds still.'],
+  ['agents/examples', 'Whole apps to start from. In wallet.tsx, follow a payment with SlideToConfirm and Button morph from review to receipt. In trails.tsx and farther.tsx, see media Button glass, pop toggles and SpeedDial. In signup.tsx, see PinInput recoil. In errands.tsx, filter, search and tick while the frame holds still.'],
   ['DESIGN.md, docs/', 'The rules R1 to R14 and the tokens; how to lay out a screen, what changes on a phone, how to review a design.'],
   ['llms.txt', 'The index of all of it, for a tool that reads one.'],
 ]
@@ -111,7 +111,7 @@ const LOOK: readonly (readonly [string, React.ReactNode])[] = [
   ['Light and dark', <>Three commands of the palette, the same in every app: <Code>applyKeptScheme</Code> in the entry file, <Code>useSchemeCommands</Code> inside <Code>CommandsProvider</Code>. No switch is drawn.</>],
   ['Typography', <>Seven sizes and three weights, through <Code>Text</Code> and <Code>Heading</Code>. The fonts are <Code>applyFont</Code> and <Code>applyHeadingFont</Code>.</>],
   ['Spacing and corners', <>A 4px grid through the layout parts (<Code>Column</Code>, <Code>Cluster</Code>, <Code>Grid</Code>); the density is <Code>applyDensity</Code>, the corners the theme’s <Code>shape</Code>.</>],
-  ['Motion', <>Off until the person turns it on, kept between visits: <Code>useKeptMotion</Code>, <Code>MotionProvider</Code>, <Code>MotionChoice</Code>.</>],
+  ['Motion', <>Off until the person turns it on, kept between visits: <Code>useKeptMotion</Code>, <Code>MotionProvider</Code>, <Code>MotionChoice</Code>. Opt-in tactile cues (<Code>Button morph</Code>/<Code>pop</Code>, <Code>Switch bouncy</Code>, <Code>SpeedDial</Code>, <Code>origin</Code> expand) follow the same registry and settle calmly in Calm/Minimal and reduced motion.</>],
   ['Sound', <>Off until the person turns it on: <Code>useKeptSound</Code>, <Code>InteractionSound</Code>, <Code>SoundSettings</Code>. Sounds answer what a command does; none is played by hand.</>],
 ]
 

@@ -205,12 +205,21 @@ timers or animations by hand:
   and nested `children` pages with breadcrumbs and `Backspace`), surfaces recent picks (`defaultRecent`, `recentLimit`),
   and shows calm non-looping in-row progress for async `run`/`onSelect` promises (staying open with an error mark on
   refusal/rejection). For local actions that are not global commands, prefer `<Button onAction={...} cue="..." undo={...} confirmText="Saved">`
-  over manual `loading` state and `try/catch` boilerplate. For destructive or high-stakes actions that should not need
-  a modal dialog, add `hold` (`<Button variant="destructive" hold onAction={...}>Hold to delete</Button>`, 900 ms
-  pointer or Space/Enter hold with linear progress fill). `CommandsProvider` emits typed lifecycle events (`start`,
+  over manual `loading` state and `try/catch` boilerplate, and opt into `morph` when an async button should contract
+  into a busy spinner capsule and settle in success green with a drawn check without shifting siblings (R14). For
+  destructive or high-stakes actions that should not need a modal dialog, add `hold` (`<Button variant="destructive" hold holdText="Keep holding…" onAction={...}>Hold to delete</Button>`, 900 ms
+  pointer or Space/Enter hold with progressive fill sweep) or use `<SlideToConfirm>` (`@acaprino/sigrid/components`,
+  1:1 thumb drag with detent and spring snap-back). Opt-in button and control micro-interactions stay strictly off until
+  requested: `Button pop` (radial burst + filled icon on `aria-pressed="true"`), `Button disabled disabledReason="..."`
+  (anchored info tooltip + `reject` feedback explaining why it is unavailable), `Button glass={true | 'light' | 'dark'}`
+  (translucent frosted control over photos/media with opaque fallbacks), `CopyButton confirmFill`, `Switch bouncy` (elastic
+  spring in `Rich` when `effects.bounce` is on), `PinInput` (segmented OTP/PIN with `FormField errorKey` shake recoil),
+  `SpeedDial` (`+` → `×` fanned 2–5 quick actions), and `origin` on `Dialog`/`DialogContent`/`SheetContent`/`NavPages`
+  for FLIP container-transform expansion from the trigger element. `CommandsProvider` emits typed lifecycle events (`start`,
   `commit`, `reject`, `undo`, `cue`, `detent`) with the true `source` (`keyboard`, `palette`, `pointer`, `program`) and
   an auto-derived `tone`, and blocks duplicate triggers while an async action is busy. `FormField` error changes,
-  `Slider` step/boundary moves and `SwipeDeck` threshold crossings emit `reject`/`detent`/`commit` automatically.
+  `PinInput` recoil, `Slider` step/boundary moves, `SlideToConfirm` and `SwipeDeck` threshold crossings emit
+  `reject`/`detent`/`commit` automatically.
 - **Undo (R12)**. Attach `undo: { label, run }` to `useCommand` or `Button onAction` for reversible actions. At the app
   or shell root, connect `useInteractionUndo` to `Toasts` with `onOffer`, `onConsumed` and `onFailed`. The hook keeps
   up to ten entries, leaves refused reversals available and binds `Z` outside text fields and `ownKeysIn`.
@@ -346,20 +355,25 @@ The whole list is in `DESIGN.md`. These are the ones an agent breaks first.
   `Waveform`, `AudioPlayer`, `Dictation`, `Sparkline` and `Steps` take it), never through a class or a style.
 - Radii default to `soft` 4/6/10px through the tokens (a theme may choose `square` 0/0/0, `sharp` 2/4/6 or `round` 6/10/14); a 4px spacing grid; interface text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
-- Keep interface surfaces clear. Blur belongs inside `Thumbnail` image previews. No gradient, emoji in the interface,
-  decorative icon or looping animation. Glass comes only from a
-  theme's `material` (`'glass'` by default; `'solid'` opts out; the window's own material behind the page's ground), never drawn by a part.
+- Keep interface surfaces clear. Blur belongs inside `Thumbnail` image previews and opt-in `Button glass` controls placed
+  over photos or media (which fall back to opaque surfaces under `prefers-reduced-transparency` and `forced-colors`). No
+  gradient, emoji in the interface, decorative icon or idle looping animation; the only toolkit-owned busy loop is an
+  explicit opt-in `Button morph` while its promise runs (static under reduced motion). Window glass comes from a theme's
+  `material` (`'glass'` by default; `'solid'` opts out; the window's own material behind the page's ground), never drawn by
+  hand in an app.
 - Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, a live
-  `Waveform`, the wave and the halo of a `Dictation`, the arriving words and pixel mark of a `ResponseStream`, the new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never a
+  `Waveform`, the wave and the halo of a `Dictation`, the arriving words and pixel mark of a `ResponseStream`, the new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never an idle
   loop; everything works with it off. How it moves is the app's choice, once for the whole page: the curve (`fluent` at first, or
   `ease-in-out`, `ease`, `ease-in`, `ease-out`) and the pace, with `applyMotionFeel` or `MotionProvider`'s `ease` and
   `pace`. No part writes a time, a distance, a scale or a curve of its own: every movement is named in the registry
-  (`src/internal/motion-registry.ts`, `MOVEMENTS`) and reads `--motion-t-<name>`, so a person can turn it off or change
+  (`src/internal/motion-registry.ts`, `MOVEMENTS`, including opt-in `button-morph`, `pop-burst`, `switch-bounce`,
+  `speed-dial` and `screen-expand`) and reads `--motion-t-<name>`, so a person can turn it off or change
   its speed; a new part names its movement there first. What changes place or size after a gesture (a sheet of a
   `SheetPile` rising, the pill under the chosen item) moves on the calm spring (`MOTION_SPRING`, in CSS
   `--motion-spring` and `--motion-spring-ms`), with no bounce to see. The owner's rule of 2026-12-02: times go up to
-  400 ms for rare moments, and the lively spring (`--motion-spring-lively`) is only for a thing turned on, a completion
-  and the end of a path. A movement swept from the keyboard many times a day is still until the person turns it on.
+  400 ms for rare moments, the lively spring (`--motion-spring-lively`) is only for a thing turned on, a completion
+  and the end of a path, and the opt-in bouncy spring (`--motion-spring-bouncy`, `switch-bounce`) plays only on `Switch bouncy`
+  in the `Rich` preset when `effects.bounce` is enabled (settling calmly otherwise). A movement swept from the keyboard many times a day is still until the person turns it on.
   What appears, leaves or changes colour stays on the short tweens. An app offers the person's choice with
   `MotionChoice` (a preset, each movement, each behaviour), kept with `useKeptMotion` and `applyKeptMotion`: it draws
   no motion switch of its own.

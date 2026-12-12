@@ -53,6 +53,7 @@ package, in `agents/examples/`) and keep its structure:
 | One navigation on a computer and on a phone | `wallet.tsx` | the same places as a sidebar or as a hub with the way back |
 | A screen that must fit | `triage.tsx` | `Page fit`, one item at a time, nothing to scroll |
 | The person's sensory profile (ADHD-first 3) | `settings.tsx` | `MotionChoice` and `SoundSettings`, kept between visits |
+| Opt-in button & flow micro-interactions | `wallet.tsx`, `trails.tsx`, `farther.tsx`, `signup.tsx` | `SlideToConfirm`, `Button morph`/`hold`/`pop`/`glass`/`disabledReason`, `CopyButton confirmFill`, `PinInput` (`errorKey` recoil), `SpeedDial`, `Switch bouncy` and `origin` container-expand — all off by default, opted in only where the gesture earns them |
 
 Concrete time and waits that do not trap (ADHD-first 4) and shame-free flows (ADHD-first 5) have no example in the
 package yet: they are shown only in the toolkit's showcase. Every principle above also has a live before and after to
@@ -94,11 +95,16 @@ transition. See `docs/patterns.md`, “Keep a reference across views”, and the
   `CommandsProvider`, and `applyKeptScheme` in the entry file. Draw no switch for the scheme.
 - Declare user actions once with `useCommand` (sync or async `run`, optional `keywords`, `href`, `cue` and `undo`) inside `CommandsProvider`,
   which mounts the semantic `InteractionProvider` bridge automatically, and wire triggers with `<Button command="..." />`
-  (or `<Button onAction={...} cue="..." undo={...} confirmText="..." />` for local actions, plus `hold` for hold-to-confirm
-  destructive buttons) and distant counters with `<Count cue="..." />`. `CommandPalette` reads the registry (or explicit
+  (or `<Button onAction={...} cue="..." undo={...} confirmText="..." />` for local actions, plus opt-in `morph` for
+  zero-shift busy-to-success pill feedback, `hold` + `holdText` for hold-to-confirm destructive actions, `pop` for radial
+  toggle bursts, `disabledReason="..."` for anchored unavailability tooltips, and `glass={true | 'light' | 'dark'}` for
+  frosted controls over photos/media) and distant counters with `<Count cue="..." />`. For high-stakes drags, OTP codes,
+  or fanned quick actions use the toolkit's opt-in components directly: `SlideToConfirm`, `PinInput` (with `FormField errorKey`
+  shake recoil), `SpeedDial` (2–5 actions), `CopyButton confirmFill`, `Switch bouncy` (`Rich` preset + `effects.bounce`),
+  and `origin` on `Dialog`/`DialogContent`/`SheetContent`/`NavPages` for FLIP expansion. `CommandPalette` reads the registry (or explicit
   `commands` with nested `children` pages and `defaultRecent`/`recentLimit`), fuzzy-matches across pages, and shows calm
-  non-looping in-row progress for async `run`/`onSelect` promises (staying open on refusal/rejection). `FormField` error recoil, `Checkbox` stroke draw,
-  and `Slider`/`SwipeDeck` detent events are built in and respect reduced motion automatically. Never build ad-hoc event buses or manual `Z` undo listeners: call `useInteractionUndo` once at
+  non-looping in-row progress for async `run`/`onSelect` promises (staying open on refusal/rejection). `FormField` / `PinInput` error recoil, `Checkbox` stroke draw,
+  and `Slider`/`SlideToConfirm`/`SwipeDeck` detent events are built in and respect reduced motion automatically. Never build ad-hoc event buses or manual `Z` undo listeners: call `useInteractionUndo` once at
   the app/shell root to connect undoable commits to `Toasts` (R12), use `useInteractionCue` for custom distant targets,
   mount `<InteractionSound enabled={...} />` with `SoundSettings` in look settings for opt-in procedural Web Audio cues,
   mount `<TauriNative />` from `@acaprino/sigrid/tauri` once at the app root for automatic Tauri host markers,

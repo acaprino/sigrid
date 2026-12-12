@@ -38,7 +38,10 @@ prints how each is called and the entry it is imported from. Do not guess an arg
   `applyHeadingFont`, `applyNumericFont` for targeted scopes). Twelve bundled OFL faces (`BUNDLED_FONT_IDS`) ship in
   `fonts.css`. Never write custom radii, paddings, font sizes or weights.
 - **Sensory profile (`PROFILES`: `calm`, `balanced`, `vivid`).** Coordinate colour `tone`, motion (`applyKeptMotion`,
-  `useKeptMotion` into `MotionProvider`, `MotionChoice` in settings — no custom or looping animations), and sound
+  `useKeptMotion` into `MotionProvider`, `MotionChoice` in settings — no custom or idle looping animations; opt-in
+  tactile interactions such as `Button morph`/`pop`, `Switch bouncy`, `SpeedDial`, and `origin` container-expand obey the
+  active preset and `MotionSettings`, settling calmly in `Calm`/`Minimal` and reduced motion, while opt-in `Button glass`
+  over media falls back to opaque fills under `prefers-reduced-transparency` and `forced-colors`), and sound
   (`useKeptSound` into `<InteractionSound {...sound} pack={THEME.soundPack} />`, `<SoundSettings pack={THEME.soundPack} />`
   in settings — sounds answer commands/controls, never played by hand; all seven packs are synthesized in Web Audio with
   zero audio files).
