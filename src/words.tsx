@@ -1373,6 +1373,15 @@ export interface Words {
     readonly preview: string
     /** The words a new link is written with until the person types its own («[text](url)»). */
     readonly linkText: string
+    /** The tool that puts an image in the text (the app keeps the file and gives its address). */
+    readonly image: string
+  }
+  /** What a Markdown text (`MarkdownBlocks`) says by itself. */
+  readonly markdown: {
+    /** The title of a callout without one of its own («> [!NOTE]»), by its kind. */
+    readonly callouts: { readonly note: string; readonly tip: string; readonly important: string; readonly warning: string; readonly caution: string }
+    /** Read before the words of an image that is not shown (an address it may not be drawn from, a file not found). */
+    readonly imageMissing: string
   }
   /** What the tab strip of a `DocumentTabs` says by itself. */
   readonly documentTabs: {
@@ -2454,6 +2463,11 @@ export const DEFAULT_WORDS: Words = {
     source: 'Markdown source',
     preview: 'Preview',
     linkText: 'text',
+    image: 'Image',
+  },
+  markdown: {
+    callouts: { note: 'Note', tip: 'Tip', important: 'Important', warning: 'Warning', caution: 'Caution' },
+    imageMissing: 'Image not shown',
   },
   article: { notes: 'Notes', back: (number) => `Back to the text, note ${number}`, mark: (number) => `Note ${number}`, turn: 'More pages', previous: 'Previous', next: 'Next' },
   checklist: { done: 'Done: ', todo: 'To do: ' },

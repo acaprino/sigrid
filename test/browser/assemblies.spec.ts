@@ -494,6 +494,12 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await expect(wrapBtn).toHaveAttribute('aria-pressed', 'true')
   await expect(mainBox.locator('[data-slot="code-box-body"]')).toHaveAttribute('data-wrap', '')
 
+  // A theme's own colours of code (`look.syntax`) colour its keywords; a role it leaves out (properties) stays the toolkit's.
+  const ownSyntax = page.locator('[data-sample="code-box-own-syntax"]')
+  await expect(ownSyntax.locator('[data-slot="code-box"]')).toHaveAttribute('data-highlighted', '')
+  await expect(ownSyntax.locator('[data-token="keyword"]').first()).toHaveCSS('color', 'rgb(124, 58, 237)')
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--color-syntax-keyword'))).toBe('')
+
   const diffSample = page.locator('[data-sample="code-box-diff"]')
   await expect(diffSample.locator('[data-line="20"]')).toHaveAttribute('data-line-state', 'removed')
   await expect(diffSample.locator('[data-line="21"]')).toHaveAttribute('data-line-state', 'added')
@@ -541,6 +547,12 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await expect(mdDoc).toHaveAttribute('data-mode', 'read')
   await expect(mdDoc.locator('table')).toHaveCount(1)
   await expect(mdDoc.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(5)
+  // A callout is a Note in its tone, never an alert; a list under an item is the item's; an image the app keeps is drawn
+  // from where its resolver says, as a figure with its caption.
+  await expect(mdDoc.locator('[data-callout="warning"][data-tone="warning"]:not([role])')).toContainText('Never move a tag')
+  await expect(mdDoc.locator('[data-slot="markdown-document-text"] ol > li > ul > li')).toHaveCount(2)
+  await expect(mdDoc.locator('figure[data-slot="md-figure"] img')).toHaveAttribute('src', '/photos/faroe.jpg')
+  await expect(mdDoc.locator('figure[data-slot="md-figure"] figcaption')).toHaveText('The cover of the note, an image the app keeps')
   // The «```mermaid» fence is drawn by its plugin, in the page's ink, and left out of the search of the drawn text.
   const diagram = mdDoc.locator('[data-slot="mermaid-diagram"]')
   await expect(diagram).toHaveAttribute('data-state', 'drawn', { timeout: 20_000 })
@@ -582,6 +594,14 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await mdDoc.locator('.cm-content').focus()
   await page.keyboard.press('Control+z')
   await expect(mdDoc.locator('.cm-line').last()).not.toHaveText('1. last words')
+  // An image chosen with the Image tool goes to the app, and the text takes the address it gives, where the caret is.
+  await page.keyboard.press('Control+End')
+  await page.keyboard.press('Enter')
+  await mdDoc.locator('[data-slot="markdown-document-source"] input[type="file"]').setInputFiles({ name: 'route map.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') })
+  await expect(mdDoc.locator('.cm-line').last()).toHaveText('- ![route map](attachments/route-map.png)')
+  await mdDoc.getByRole('button', { name: 'Read' }).click()
+  await expect(mdDoc.locator('[data-slot="markdown-document-text"] li img[alt="route map"]')).toHaveAttribute('src', /^blob:/)
+  await mdDoc.getByRole('button', { name: 'Edit' }).click()
   // A text that is no diagram shows its source under a line that says so; an app's own plugin draws its fence.
   await page.goto('/?view=assemblies#mermaid-diagram')
   const wrongDiagram = page.locator('[data-sample="mermaid-diagram-wrong"] [data-slot="mermaid-diagram"]')

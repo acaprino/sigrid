@@ -35,8 +35,9 @@ describe('code language aliases and lazy Lezer highlighter', () => {
     expect(diff.marks.get(1)).toBe('removed')
     expect(diff.marks.get(2)).toBe('added')
     expect(diff.marks.has(3)).toBe(false)
-    expect(syntaxClassFor('keyword')).toBe('text-info')
-    expect(syntaxClassFor('comment')).toBe('text-ink-mute italic')
+    // The theme's own colour of a role where it sets one (`--color-syntax-*`), else the toolkit's.
+    expect(syntaxClassFor('keyword')).toBe('text-[color:var(--color-syntax-keyword,var(--color-info))]')
+    expect(syntaxClassFor('comment')).toBe('text-[color:var(--color-syntax-comment,var(--color-ink-mute))] italic')
     expect(syntaxClassFor('string invalid')).toBe('text-destructive')
 
     const lines = await highlightCodeAsync('const count = 42 // ok', 'typescript')
@@ -268,6 +269,64 @@ describe('MarkdownBlocks fenced syntax highlighting, tables, links and document 
     expect(drawn.container.querySelectorAll('[data-slot="md-plugin"]')).toHaveLength(1)
     expect(drawn.container.querySelectorAll('[data-slot="md-code"]')).toHaveLength(2)
     drawn.unmount()
+
+    // Callouts drawn as notes (never announced), quotes and list items holding blocks, lists under items and their first
+    // number, images drawn from what the app resolves (alone in a paragraph: a figure), never from another scheme.
+    const rich = render(
+      <MarkdownBlocks
+        variant="article"
+        resolveImage={(src) => (src.startsWith('upload:') ? `blob:https://app.test/${src.slice(7)}` : src === 'hidden.png' ? null : src)}
+        text={[
+          '> [!WARNING]',
+          '> Back up **first**.',
+          '> - one',
+          '',
+          '> [!tip] Faster',
+          '',
+          '> [!UNKNOWN]',
+          '> stays a quote',
+          '',
+          '1. Install',
+          '   - npm',
+          '   - pnpm',
+          '     1. lockfile',
+          '2. Run',
+          '   on a new line',
+          '',
+          '3. Ship',
+          '',
+          'Then:',
+          '',
+          '5. Later',
+          '',
+          '![Plan](upload:42 "The plan")',
+          '',
+          'Badge [![build](https://ci.test/b.svg)](https://ci.test), ![x](javascript:alert(1)) and ![gone](hidden.png).',
+        ].join('\n')}
+      />,
+    )
+    const callouts = [...rich.container.querySelectorAll('[data-callout]')]
+    expect(callouts.map((note) => [note.getAttribute('data-callout'), note.getAttribute('data-tone'), note.getAttribute('role'), note.querySelector('[data-slot="note-title"]')?.textContent])).toEqual([
+      ['warning', 'warning', null, 'Warning: Warning'],
+      ['tip', 'success', null, 'Success: Faster'],
+    ])
+    expect(callouts[0]!.querySelector('strong')?.textContent).toBe('first')
+    expect(callouts[0]!.querySelector('li')?.textContent).toBe('one')
+    expect(rich.container.querySelector('blockquote')?.textContent).toBe('[!UNKNOWN]stays a quote')
+    const [steps, later] = [...rich.container.querySelectorAll(':scope ol:not(li ol)')]
+    expect([...steps!.querySelectorAll(':scope > li')]).toHaveLength(3)
+    expect([...steps!.querySelectorAll(':scope > li:first-child > ul > li')].map((li) => li.firstChild?.textContent)).toEqual(['npm', 'pnpm'])
+    expect(steps!.querySelector('ul > li:last-child > ol > li')?.textContent).toBe('lockfile')
+    expect(steps!.querySelector(':scope > li:nth-child(2) br')).not.toBeNull()
+    expect(later!.getAttribute('start')).toBe('5')
+    const figure = rich.container.querySelector('figure[data-slot="md-figure"]')!
+    expect([figure.querySelector('img')?.getAttribute('src'), figure.querySelector('img')?.getAttribute('alt'), figure.querySelector('figcaption')?.textContent]).toEqual(['blob:https://app.test/42', 'Plan', 'The plan'])
+    expect(rich.container.querySelector('[data-slot="md-link"] img')?.getAttribute('alt')).toBe('build')
+    expect([...rich.container.querySelectorAll('[data-slot="md-image-missing"]')].map((chip) => chip.textContent)).toEqual(['Image not shown: x', 'Image not shown: gone'])
+    // An image that does not load is its words, not a broken picture.
+    fireEvent.error(figure.querySelector('img')!)
+    expect(figure.querySelector('[data-slot="md-image-missing"]')?.textContent).toBe('Image not shown: Plan')
+    rich.unmount()
 
     // The finder reads the text as it is read: through a bold word, never across blocks or into words for screen readers.
     const found = findTextRanges(table.container, 'finds text')

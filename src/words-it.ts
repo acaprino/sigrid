@@ -1074,6 +1074,11 @@ export const ITALIAN_WORDS: Words = {
     source: 'Sorgente Markdown',
     preview: 'Anteprima',
     linkText: 'testo',
+    image: 'Immagine',
+  },
+  markdown: {
+    callouts: { note: 'Nota', tip: 'Suggerimento', important: 'Importante', warning: 'Avviso', caution: 'Attenzione' },
+    imageMissing: 'Immagine non mostrata',
   },
   article: { notes: 'Note', back: (number) => `Torna al testo, nota ${number}`, mark: (number) => `Nota ${number}`, turn: 'Altre pagine', previous: 'Precedente', next: 'Successiva' },
   checklist: { done: 'Fatto: ', todo: 'Da fare: ' },

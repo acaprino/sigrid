@@ -906,6 +906,11 @@
          "doc": "Optional status strip height (`slim` or `tall`)."
         },
         {
+         "name": "syntax",
+         "type": "{ readonly light?: SyntaxColors | undefined; readonly dark?: SyntaxColors | undefined; }",
+         "doc": "Optional colours of code, by role and scheme (`ThemeDef.syntax`): absent, the toolkit's from the theme."
+        },
+        {
          "name": "attention",
          "type": "\"sheen\" | \"laser\"",
          "doc": "Optional form of the pass of light of `Attention` (`sheen` or `laser`)."
@@ -1714,13 +1719,13 @@
         },
         {
          "name": "icons",
-         "type": "Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" …",
+         "type": "Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | …",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
         },
         {
          "name": "filled",
-         "type": "Partial<Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" |…",
+         "type": "Partial<Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"e…",
          "doc": "Optional solid/filled variants of semantic icons from the same pack (e.g. active bottom-tab icons)."
         },
         {
@@ -2260,7 +2265,7 @@
     },
     {
      "file": "src/internal/markdown.tsx",
-     "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint. Where the app says how a link is followed\n(`MarkdownLinkContext`, `MarkdownBlocks onLink`) a link is a real anchor that hands its address to the app.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url). The\naddress of a link is http(s), mailto, or a place of the same set of documents: «#anchor», «/path», «./page.md»,\n«../page.md», «page.md». Any other scheme («javascript:») leaves the marks as text.\nIn blocks (notes only): lines starting with «- », «* » or «1. » (lists), «- [ ] » and «- [x] » (checkboxes, read-only),\n«# » (heading), «> » (quote), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to the end, so a\ntext still arriving shows as code from its first line), a table («| a | b |» over «| --- | :-: |», then its rows;\na colon in the second line sets the side of a column); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
+     "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint. Where the app says how a link is followed\n(`MarkdownLinkContext`, `MarkdownBlocks onLink`) a link is a real anchor that hands its address to the app.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url) and\n![words for the image](address \"caption\"). The address of a link is http(s), mailto, or a place of the same set of\ndocuments: «#anchor», «/path», «./page.md», «../page.md», «page.md». Any other scheme («javascript:») leaves the\nmarks as text. The address of an image is kept as written: what it is drawn from is decided where it is drawn\n(`MarkdownImageContext`, the app's resolver for an image it keeps, such as one uploaded), and only from the web, an\nimage in the text itself (`data:image/…`), a file the page holds (`blob:`) or a path of the same documents.\nIn blocks (notes only): lines starting with «- », «* », «+ » or «1. » (lists; indented by two spaces or more under an\nitem, a list of that item; an indented line goes on with the item; the first number is where the count starts), «- [ ] »\nand «- [x] » (checkboxes, read-only), «# » (heading), «> » (quote, holding blocks of its own), «> [!NOTE]» and the\nother kinds of GitHub (`TIP`, `IMPORTANT`, `WARNING`, `CAUTION`, and the names other editors give them: a callout,\nits own words after the mark as its title), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to\nthe end, so a text still arriving shows as code from its first line), a table («| a | b |» over «| --- | :-: |», then\nits rows; a colon in the second line sets the side of a column); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
      "functions": [
       {
        "name": "hasMarkdown",
@@ -3599,6 +3604,11 @@
          "name": "surfaces",
          "type": "{ readonly light: Surfaces; readonly dark: Surfaces; }",
          "doc": "A curated palette: the theme's own surfaces, ink and accents in each scheme, as `#rrggbb`, instead of the common lightness ladder. The engine still corrects text, accents and borders until they hold the contrast thresholds."
+        },
+        {
+         "name": "syntax",
+         "type": "{ readonly light?: SyntaxColors | undefined; readonly dark?: SyntaxColors | undefined; }",
+         "doc": "The colours of code, when the theme wants its own: by role (`SyntaxRole`) and by scheme. Absent, and for each role it leaves out: the toolkit's, made from the theme (info for keywords, success for strings, warning for numbers and meta, the accent for functions and tags, the spot for types, the muted ink for comments and punctuation, the secondary ink for properties), so they follow the theme, the scheme and a toned region by themselves. A colour given is moved, as little as it takes, until it reads at 4.5:1 on the page, the quiet ground of a code box and the sheets; the engine writes it as `--color-syntax-<role>`."
         }
        ]
       },
@@ -3662,6 +3672,9 @@
       "SHAPE_RADII",
       "SIDEBAR_KINDS",
       "SidebarKind",
+      "SYNTAX_ROLES",
+      "SyntaxColors",
+      "SyntaxRole",
       "SYSTEM_FONT",
       "THEME_CHARTS",
       "THEME_CHROMES",
@@ -4152,6 +4165,11 @@
          "name": "statusStrip",
          "type": "\"tall\" | \"slim\"",
          "doc": "Optional status strip height (`slim` or `tall`)."
+        },
+        {
+         "name": "syntax",
+         "type": "{ readonly light?: SyntaxColors | undefined; readonly dark?: SyntaxColors | undefined; }",
+         "doc": "Optional colours of code, by role and scheme (`ThemeDef.syntax`): absent, the toolkit's from the theme."
         },
         {
          "name": "attention",
@@ -5131,6 +5149,12 @@
          "doc": "What a `MarkdownDocument` says by itself: its bar, its search and the tools of its editor."
         },
         {
+         "name": "markdown",
+         "type": "{ readonly callouts: { readonly note: string; readonly tip: string; readonly important: string; readonly warning: string; readonly caution: string; }; readonly imageMissing: string; }",
+         "required": true,
+         "doc": "What a Markdown text (`MarkdownBlocks`) says by itself."
+        },
+        {
          "name": "documentTabs",
          "type": "{ readonly tabs: string; readonly newTab: string; readonly close: (title: string) => string; readonly scrollNext: string; readonly scrollPrev: string; }",
          "required": true,
@@ -5509,6 +5533,11 @@
          "doc": "What a `MarkdownDocument` says by itself: its bar, its search and the tools of its editor."
         },
         {
+         "name": "markdown",
+         "type": "Partial<{ readonly callouts: { readonly note: string; readonly tip: string; readonly important: string; readonly warning: string; readonly caution: string; }; readonly imageMissing: string; }>",
+         "doc": "What a Markdown text (`MarkdownBlocks`) says by itself."
+        },
+        {
          "name": "documentTabs",
          "type": "Partial<{ readonly tabs: string; readonly newTab: string; readonly close: (title: string) => string; readonly scrollNext: string; readonly scrollPrev: string; }>",
          "doc": "What the tab strip of a `DocumentTabs` says by itself."
@@ -5598,6 +5627,8 @@
     "SigridCueId",
     "SigridCues",
     "SigridLanguage",
+    "SyntaxColors",
+    "SyntaxRole",
     "ThemeCharts",
     "ThemeChrome",
     "ThemeElevation",
@@ -5676,7 +5707,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "required": true
         },
         {
@@ -7429,7 +7460,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -9369,7 +9400,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         }
        ]
       }
@@ -10433,7 +10464,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -10470,7 +10501,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -10525,7 +10556,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         },
         {
          "name": "disabled",
@@ -13117,7 +13148,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -13147,11 +13178,11 @@
     },
     {
      "file": "src/components/markdown-blocks.tsx",
-     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links\nreal anchors that hand their address to the app; without it a link is shown and not followed.\n`plugins` draw a fenced block of their language in place of the code box (a diagram, a formula): see `MarkdownPlugin`.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic\ncolours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll\nsideways and the box is a Tab stop so the keyboard can scroll it.",
+     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links\nreal anchors that hand their address to the app; without it a link is shown and not followed.\n`plugins` draw a fenced block of their language in place of the code box (a diagram, a formula): see `MarkdownPlugin`.\nA callout («> [!NOTE]», «> [!WARNING]»…) is a `Note` in the tone of its kind, its title its own words or the kind's\nname, its body the blocks under it; it is a part of the text, so it is never announced as an alert. A quote holds\nblocks too (a list, a quote in a quote). A list holds the lists indented under its items, and starts at its first number.\nAn image is drawn lazily, never wider than its place; alone in its paragraph it is a figure, its title the caption.\nWhere it is drawn from is the app's when it says (`resolveImage`, for an image it keeps: one uploaded, a file of the\nproject), and one that may not be drawn or does not load is its words beside the mark of an image.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic\ncolours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll\nsideways and the box is a Tab stop so the keyboard can scroll it.",
      "components": [
       {
        "name": "MarkdownBlocks",
-       "doc": "The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and fenced code; `article` for a page of reading.",
+       "doc": "The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, callouts, images, rules and fenced code; `article` for a page of reading.",
        "props": [
         {
          "name": "text",
@@ -13178,6 +13209,11 @@
          "name": "plugins",
          "type": "readonly MarkdownPlugin[]",
          "doc": "What draws a fenced block of its language in place of the code box (`mermaidPlugin` from `@acaprino/sigrid/mermaid`, or the app's own). A constant: the same list at every render."
+        },
+        {
+         "name": "resolveImage",
+         "type": "((src: string) => string | null | undefined)",
+         "doc": "Where an image is drawn from: given the address as written («attachments/plan.png», an id the app gave an uploaded file), the address to draw it from (an object URL, its server's address), or nothing to leave the image out (its words are shown instead). Absent, an image is drawn from its address as written. Only the web, `data:image/…`, `blob:` and paths of the same documents are ever drawn."
         },
         {
          "name": "className",
@@ -13645,7 +13681,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -14819,7 +14855,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "required": true,
          "doc": "Sigrid semantic icon displayed beside the label."
         },
@@ -15004,7 +15040,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -15342,7 +15378,7 @@
     },
     {
      "file": "src/internal/markdown.tsx",
-     "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint. Where the app says how a link is followed\n(`MarkdownLinkContext`, `MarkdownBlocks onLink`) a link is a real anchor that hands its address to the app.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url). The\naddress of a link is http(s), mailto, or a place of the same set of documents: «#anchor», «/path», «./page.md»,\n«../page.md», «page.md». Any other scheme («javascript:») leaves the marks as text.\nIn blocks (notes only): lines starting with «- », «* » or «1. » (lists), «- [ ] » and «- [x] » (checkboxes, read-only),\n«# » (heading), «> » (quote), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to the end, so a\ntext still arriving shows as code from its first line), a table («| a | b |» over «| --- | :-: |», then its rows;\na colon in the second line sets the side of a column); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
+     "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint. Where the app says how a link is followed\n(`MarkdownLinkContext`, `MarkdownBlocks onLink`) a link is a real anchor that hands its address to the app.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url) and\n![words for the image](address \"caption\"). The address of a link is http(s), mailto, or a place of the same set of\ndocuments: «#anchor», «/path», «./page.md», «../page.md», «page.md». Any other scheme («javascript:») leaves the\nmarks as text. The address of an image is kept as written: what it is drawn from is decided where it is drawn\n(`MarkdownImageContext`, the app's resolver for an image it keeps, such as one uploaded), and only from the web, an\nimage in the text itself (`data:image/…`), a file the page holds (`blob:`) or a path of the same documents.\nIn blocks (notes only): lines starting with «- », «* », «+ » or «1. » (lists; indented by two spaces or more under an\nitem, a list of that item; an indented line goes on with the item; the first number is where the count starts), «- [ ] »\nand «- [x] » (checkboxes, read-only), «# » (heading), «> » (quote, holding blocks of its own), «> [!NOTE]» and the\nother kinds of GitHub (`TIP`, `IMPORTANT`, `WARNING`, `CAUTION`, and the names other editors give them: a callout,\nits own words after the mark as its title), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to\nthe end, so a text still arriving shows as code from its first line), a table («| a | b |» over «| --- | :-: |», then\nits rows; a colon in the second line sets the side of a column); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
      "components": [
       {
        "name": "InlineMarkdown",
@@ -16718,7 +16754,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -20469,7 +20505,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -21177,7 +21213,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         },
         {
          "name": "items",
@@ -22383,7 +22419,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -24802,12 +24838,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         },
         {
          "name": "layout",
@@ -25395,12 +25431,12 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -26968,7 +27004,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         },
         {
          "name": "span",
@@ -27970,7 +28006,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -28020,7 +28056,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -28760,7 +28796,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -28834,7 +28870,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "An icon before the title."
         },
         {
@@ -28899,7 +28935,7 @@
    "files": [
     {
      "file": "src/assemblies/code-theme.ts",
-     "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines and the accent are the\npage's own, and the selection is the accent laid over the ground; the syntax uses the status colours the page already has: info for keywords, success for\nstrings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
+     "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines and the accent are the\npage's own, and the selection is the accent laid over the ground; the syntax uses the theme's own syntax colours\n(`--color-syntax-<role>`, written only when a theme sets them, `ThemeDef.syntax`) and otherwise the status colours the\npage already has: info for keywords, success for strings, warning for numbers, destructive for what is wrong;\ncomments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
      "functions": [
       {
        "name": "codeColors",
@@ -29332,7 +29368,7 @@
    "files": [
     {
      "file": "src/assemblies/MarkdownDocument.tsx",
-     "about": "A Markdown document that is read, searched and edited in one place: a page of a handbook, a note kept as a file, the\nREADME of a project. It puts together what the toolkit already has: the drawn text is `MarkdownBlocks\nvariant=\"article\"` on a `ReadingLayout` with its index (`OnThisPage`, from the same headings), the source is a\n`CodeView` in Markdown, and the bar over them is a `Toolbar`. It has its own entry of the package (`./markdown`)\nbecause the editor is CodeMirror's: an app that only shows Markdown takes `MarkdownBlocks` and loads none of it.\n- The text is the app's: `value` in, `onChange` out at every change the person makes. With no `onChange` the\n  document is only read: no views to choose, no editor.\n- Three views: `read` (the drawn text), `edit` (the source, with a bar of marks over it) and `split` (the source\n  and the drawn text side by side, offered where there is room for both: in a narrow place it is the editor alone).\n- One search for all of them, in the bar: it finds the text as it is read in `read` (a match may run through a bold\n  word or a link) and in the source wherever the editor is shown. What is found is painted in the colours of every\n  search of the toolkit, counted («2 of 6», read out), and stepped through with Enter and Shift+Enter or the two\n  arrows; at the last match it goes back to the first. Ctrl F (⌘F) inside the document goes to the field, Esc\n  empties and closes it.\n- The marks of the editor write Markdown around the selection or before its lines, and take it away when it is\n  already there: bold (Ctrl B), italic (Ctrl I), code, link (Ctrl K), the three lists and the quote.\n- `onLink` says how a link is followed, as on `MarkdownBlocks`; a link to a heading of the document («#install»)\n  goes there by itself. Without it links are shown and not followed.\n- `plugins` draw fenced blocks of their language in the drawn text (`mermaidPlugin`, the app's own), as on\n  `MarkdownBlocks`; the source keeps them as the text they are.\n- `fill` makes it as tall as the region that holds it (a pane, the body of a `Page fit`): the bar stays and the\n  text scrolls under it. Absent, it is as tall as its text and the bar stays in sight while the page scrolls.",
+     "about": "A Markdown document that is read, searched and edited in one place: a page of a handbook, a note kept as a file, the\nREADME of a project. It puts together what the toolkit already has: the drawn text is `MarkdownBlocks\nvariant=\"article\"` on a `ReadingLayout` with its index (`OnThisPage`, from the same headings), the source is a\n`CodeView` in Markdown, and the bar over them is a `Toolbar`. It has its own entry of the package (`./markdown`)\nbecause the editor is CodeMirror's: an app that only shows Markdown takes `MarkdownBlocks` and loads none of it.\n- The text is the app's: `value` in, `onChange` out at every change the person makes. With no `onChange` the\n  document is only read: no views to choose, no editor.\n- Three views: `read` (the drawn text), `edit` (the source, with a bar of marks over it) and `split` (the source\n  and the drawn text side by side, offered where there is room for both: in a narrow place it is the editor alone).\n- One search for all of them, in the bar: it finds the text as it is read in `read` (a match may run through a bold\n  word or a link) and in the source wherever the editor is shown. What is found is painted in the colours of every\n  search of the toolkit, counted («2 of 6», read out), and stepped through with Enter and Shift+Enter or the two\n  arrows; at the last match it goes back to the first. Ctrl F (⌘F) inside the document goes to the field, Esc\n  empties and closes it.\n- The marks of the editor write Markdown around the selection or before its lines, and take it away when it is\n  already there: bold (Ctrl B), italic (Ctrl I), code, link (Ctrl K), the three lists and the quote.\n- `onLink` says how a link is followed, as on `MarkdownBlocks`; a link to a heading of the document («#install»)\n  goes there by itself. Without it links are shown and not followed.\n- `plugins` draw fenced blocks of their language in the drawn text (`mermaidPlugin`, the app's own), as on\n  `MarkdownBlocks`; the source keeps them as the text they are.\n- Images: `resolveImage` says where an image the app keeps is drawn from, as on `MarkdownBlocks`. With\n  `onUploadImage` (the same as `RichTextEditor`'s) an image pasted in the editor, dropped on it or chosen with the\n  Image tool of its bar is handed to the app, which keeps it and gives its address: the editor writes\n  «![name](address)» where the image was put. A promise rejected writes nothing (the app says why).\n- `fill` makes it as tall as the region that holds it (a pane, the body of a `Page fit`): the bar stays and the\n  text scrolls under it. Absent, it is as tall as its text and the bar stays in sight while the page scrolls.",
      "components": [
       {
        "name": "MarkdownDocument",
@@ -29396,6 +29432,16 @@
          "name": "plugins",
          "type": "readonly MarkdownPlugin[]",
          "doc": "What draws a fenced block of its language in place of the code box (`MarkdownBlocks plugins`). A constant: the same list at every render."
+        },
+        {
+         "name": "resolveImage",
+         "type": "((src: string) => string | null | undefined)",
+         "doc": "Where an image is drawn from, given its address as written (`MarkdownBlocks resolveImage`): an image the app keeps, such as one uploaded."
+        },
+        {
+         "name": "onUploadImage",
+         "type": "((file: File) => string | Promise<string>)",
+         "doc": "Keeps an image the person puts in the text (pasted, dropped on the editor, chosen with the Image tool) and gives the address it is written with, as `RichTextEditor`'s: «![name](address)» goes where the image was put. Rejected, nothing is written. Absent: no Image tool, and an image pasted or dropped is not taken."
         },
         {
          "name": "tools",

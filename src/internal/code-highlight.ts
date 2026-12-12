@@ -38,18 +38,22 @@ export type HighlightedLine = readonly HighlightedSpan[]
 /** Line diff classification for unified diffs and explicit `addedLines` / `removedLines` marks. */
 export type DiffLineKind = 'added' | 'removed'
 
-/** Color token class for each semantic kind (all guaranteed >= 4.5:1 on paper/paper-2/raised in light and dark). */
+/**
+ * Color token class for each semantic kind (all guaranteed >= 4.5:1 on paper/paper-2/raised in light and dark). The
+ * roles a theme can set (`ThemeDef.syntax`) read `--color-syntax-<role>` first and fall back, where it is not set, to
+ * the toolkit's token at the element itself, so a scoped theme or a toned region still gives its own colour.
+ */
 const COLOR_CLASS: Readonly<Record<SyntaxTokenKind, string>> = {
-  keyword: 'text-info',
-  string: 'text-success',
-  number: 'text-warning',
-  comment: 'text-ink-mute',
-  function: 'text-accent',
-  type: 'text-spot-ink',
-  property: 'text-ink-soft',
-  tag: 'text-accent',
-  meta: 'text-warning',
-  punctuation: 'text-ink-mute',
+  keyword: 'text-[color:var(--color-syntax-keyword,var(--color-info))]',
+  string: 'text-[color:var(--color-syntax-string,var(--color-success))]',
+  number: 'text-[color:var(--color-syntax-number,var(--color-warning))]',
+  comment: 'text-[color:var(--color-syntax-comment,var(--color-ink-mute))]',
+  function: 'text-[color:var(--color-syntax-function,var(--color-accent))]',
+  type: 'text-[color:var(--color-syntax-type,var(--color-spot-ink))]',
+  property: 'text-[color:var(--color-syntax-property,var(--color-ink-soft))]',
+  tag: 'text-[color:var(--color-syntax-tag,var(--color-accent))]',
+  meta: 'text-[color:var(--color-syntax-meta,var(--color-warning))]',
+  punctuation: 'text-[color:var(--color-syntax-punctuation,var(--color-ink-mute))]',
   strong: 'text-ink',
   emphasis: '',
   link: 'text-info',

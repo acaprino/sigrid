@@ -18,6 +18,10 @@
 //   goes there by itself. Without it links are shown and not followed.
 // - `plugins` draw fenced blocks of their language in the drawn text (`mermaidPlugin`, the app's own), as on
 //   `MarkdownBlocks`; the source keeps them as the text they are.
+// - Images: `resolveImage` says where an image the app keeps is drawn from, as on `MarkdownBlocks`. With
+//   `onUploadImage` (the same as `RichTextEditor`'s) an image pasted in the editor, dropped on it or chosen with the
+//   Image tool of its bar is handed to the app, which keeps it and gives its address: the editor writes
+//   «![name](address)» where the image was put. A promise rejected writes nothing (the app says why).
 // - `fill` makes it as tall as the region that holds it (a pane, the body of a `Page fit`): the bar stays and the
 //   text scrolls under it. Absent, it is as tall as its text and the bar stays in sight while the page scrolls.
 import * as React from 'react'
@@ -70,6 +74,14 @@ export type MarkdownDocumentProps = {
   onLink?: ((href: string) => void) | undefined
   /** What draws a fenced block of its language in place of the code box (`MarkdownBlocks plugins`). A constant: the same list at every render. */
   plugins?: readonly MarkdownPlugin[] | undefined
+  /** Where an image is drawn from, given its address as written (`MarkdownBlocks resolveImage`): an image the app keeps, such as one uploaded. */
+  resolveImage?: ((src: string) => string | null | undefined) | undefined
+  /**
+   * Keeps an image the person puts in the text (pasted, dropped on the editor, chosen with the Image tool) and gives
+   * the address it is written with, as `RichTextEditor`'s: «![name](address)» goes where the image was put. Rejected,
+   * nothing is written. Absent: no Image tool, and an image pasted or dropped is not taken.
+   */
+  onUploadImage?: ((file: File) => string | Promise<string>) | undefined
   /** More tools for the bar, after the views (`ToolbarButton`s: save, export, a `SaveStatus`). */
   tools?: React.ReactNode
   /** As tall as the region that holds it: the bar stays and the text scrolls under it. */
@@ -147,6 +159,56 @@ function toggleMark(view: EditorView, mark: string, empty = ''): boolean {
 }
 
 /** Writes the selection as a link, its address selected so the next keys type it. */
+/** The kinds of image the editor takes, as `RichTextEditor`'s dialog does. */
+const IMAGE_TYPES = 'image/png,image/jpeg,image/gif,image/webp,image/avif'
+const isImageFile = (file: File) => IMAGE_TYPES.split(',').includes(file.type)
+
+/** The places where images are being kept by the app, carried through the edits made meanwhile. */
+const addPlace = StateEffect.define<{ id: number; pos: number }>()
+const dropPlace = StateEffect.define<number>()
+const imagePlaces = StateField.define<readonly { id: number; pos: number }[]>({
+  create: () => [],
+  update(places, tr) {
+    let next = tr.docChanged ? places.map((place) => ({ id: place.id, pos: tr.changes.mapPos(place.pos, 1) })) : places
+    for (const effect of tr.effects) {
+      if (effect.is(addPlace)) next = [...next, effect.value]
+      else if (effect.is(dropPlace)) next = next.filter((place) => place.id !== effect.value)
+    }
+    return next
+  },
+})
+let placeIds = 0
+
+/**
+ * Hands each image to the app and writes «![name](address)» for those it kept, where they were put (`at`, carried
+ * through the edits made while the app kept them). The name is the file's without its extension; an address with a
+ * space or a parenthesis is written in «<…>». The editor showing another document by then writes nothing.
+ */
+function putImages(view: EditorView, files: readonly File[], at: number, upload: (file: File) => string | Promise<string>) {
+  const id = (placeIds += 1)
+  view.dispatch({ effects: addPlace.of({ id, pos: at }) })
+  void Promise.allSettled(files.map((file) => Promise.resolve().then(() => upload(file)))).then((results) => {
+    if (!view.dom.isConnected) return
+    const place = view.state.field(imagePlaces, false)?.find((each) => each.id === id)
+    if (!place) return
+    const written = results.flatMap((result, n) => {
+      if (result.status !== 'fulfilled' || typeof result.value !== 'string' || !result.value.trim()) return []
+      const name = files[n]!.name.replace(/\.[^.]+$/, '').replace(/[[\]\\]/g, '')
+      const address = result.value.trim()
+      return [`![${name}](${/[\s()<>]/.test(address) ? `<${address.replace(/[<>]/g, encodeURIComponent)}>` : address})`]
+    })
+    const insert = written.join('\n')
+    view.dispatch(
+      insert
+        ? { changes: { from: place.pos, insert }, selection: { anchor: place.pos + insert.length }, effects: dropPlace.of(id), userEvent: 'input', scrollIntoView: true }
+        : { effects: dropPlace.of(id) },
+    )
+  })
+}
+
+/** The images among files pasted or dropped. */
+const imagesIn = (data: DataTransfer | null) => [...(data?.files ?? [])].filter(isImageFile)
+
 function insertLink(view: EditorView, text: string): boolean {
   view.dispatch(
     view.state.changeByRange((range) => {
@@ -210,7 +272,7 @@ function outlineOf(text: string): OnThisPageItem[] {
 }
 
 /** A Markdown document: read with its index, searched, and edited as source with a bar of marks. */
-function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 'read', onModeChange, 'aria-label': ariaLabel, docId, outline = true, size = 'md', onLink, plugins, tools, fill = false, className }: MarkdownDocumentProps) {
+function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 'read', onModeChange, 'aria-label': ariaLabel, docId, outline = true, size = 'md', onLink, plugins, resolveImage, onUploadImage, tools, fill = false, className }: MarkdownDocumentProps) {
   const words = useWords().markdownDocument
   const root = React.useRef<HTMLElement>(null)
   const text = React.useRef<HTMLDivElement>(null)
@@ -347,11 +409,38 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
     view.dispatch({ effects: [setFound.of({ matches, current }), ...(scroll ? [EditorView.scrollIntoView(here.from, { y: 'center' })] : [])] })
   }, [inSource, matches, current, docId, move])
 
+  // The images the person puts in the text go to the app (the latest `onUploadImage`, read when one is put).
+  const upload = React.useRef(onUploadImage)
+  upload.current = onUploadImage
+  const takesImages = onUploadImage !== undefined
+  const picker = React.useRef<HTMLInputElement>(null)
+
   // The editor's own keys: the search of the document in place of CodeMirror's panel, and the marks.
   const linkText = words.linkText
   const extensions = React.useMemo<readonly Extension[]>(
     () => [
       foundField(() => found.current),
+      ...(takesImages
+        ? [
+            imagePlaces,
+            EditorView.domEventHandlers({
+              paste: (event, view) => {
+                const files = imagesIn(event.clipboardData)
+                if (files.length === 0 || !upload.current) return false
+                event.preventDefault()
+                putImages(view, files, view.state.selection.main.head, upload.current)
+                return true
+              },
+              drop: (event, view) => {
+                const files = imagesIn(event.dataTransfer)
+                if (files.length === 0 || !upload.current) return false
+                event.preventDefault()
+                putImages(view, files, view.posAtCoords({ x: event.clientX, y: event.clientY }) ?? view.state.selection.main.head, upload.current)
+                return true
+              },
+            }),
+          ]
+        : []),
       Prec.highest(
         keymap.of([
           { key: 'Mod-f', run: () => (focusSearch(), true) },
@@ -364,7 +453,7 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
         ]),
       ),
     ],
-    [focusSearch, linkText],
+    [focusSearch, linkText, takesImages],
   )
   const withEditor = (run: (view: EditorView) => void) => () => {
     const view = editor.current?.view
@@ -394,7 +483,7 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
   const sections = React.useMemo(() => (outline ? outlineOf(value) : []), [outline, value])
   const label = ariaLabel ?? words.label
   // Under a bar that stays in sight a heading lands clear of it.
-  const drawn = <MarkdownBlocks variant="article" size={size} text={value} onLink={follow} plugins={plugins} className={fill ? undefined : '[&_:is(h1,h2,h3,h4,h5,h6)]:scroll-mt-16'} />
+  const drawn = <MarkdownBlocks variant="article" size={size} text={value} onLink={follow} plugins={plugins} resolveImage={resolveImage} className={fill ? undefined : '[&_:is(h1,h2,h3,h4,h5,h6)]:scroll-mt-16'} />
   const source = (
     <div data-slot="markdown-document-source" className={cn('flex min-w-0 flex-col', fill && 'min-h-0 flex-1')}>
       <div className="border-b border-line px-(--pad-sm) py-1">
@@ -408,7 +497,33 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
           <ToolbarButton label={words.numberedList} icon={<Icon name="listOrdered" />} onClick={withEditor((view) => toggleLines(view, 'ordered'))} />
           <ToolbarButton label={words.checklist} icon={<Icon name="tasks" />} onClick={withEditor((view) => toggleLines(view, 'check'))} />
           <ToolbarButton label={words.quote} icon={<Icon name="quote" />} onClick={withEditor((view) => toggleLines(view, 'quote'))} />
+          {takesImages ? (
+            <>
+              <ToolbarSeparator />
+              <ToolbarButton label={words.image} icon={<Icon name="image" />} onClick={() => picker.current?.click()} />
+            </>
+          ) : null}
         </Toolbar>
+        {takesImages ? (
+          <input
+            ref={picker}
+            type="file"
+            accept={IMAGE_TYPES}
+            multiple
+            tabIndex={-1}
+            aria-hidden="true"
+            className="sr-only"
+            onChange={(event) => {
+              const files = [...(event.currentTarget.files ?? [])].filter(isImageFile)
+              event.currentTarget.value = ''
+              const view = editor.current?.view
+              if (view && files.length > 0 && upload.current) {
+                putImages(view, files, view.state.selection.main.head, upload.current)
+                view.focus()
+              }
+            }}
+          />
+        ) : null}
       </div>
       <CodeView ref={editor} value={value} onChange={onChange} language="markdown" docId={docId} lineNumbers={false} wrap fill={fill} extensions={extensions} aria-label={words.source} />
     </div>
