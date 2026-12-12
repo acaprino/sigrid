@@ -455,15 +455,127 @@ export const CATALOG = {
       size: { kind: 'choice', label: 'Size', options: [['default', 'Regular'], ['sm', 'Small']] },
       icon: { kind: 'icon', label: 'Icon' },
       wide: { kind: 'toggle', label: 'As wide as its place' },
+      effect: { kind: 'choice', label: 'Feedback', options: [['none', 'Standard'], ['morph', 'Morph'], ['hold', 'Hold to confirm']] },
+      glass: { kind: 'choice', label: 'Glass (over media)', options: [['none', 'Off'], ['light', 'Light'], ['dark', 'Dark']] },
+      disabledReason: { kind: 'text', label: 'Disabled reason', placeholder: 'Optional tooltip explaining why' },
       action: ACTION,
       said: SAID,
     },
-    fresh: { label: 'Save', variant: 'default', size: 'default', icon: NO_ICON, wide: false, action: 'none', said: '' },
+    fresh: { label: 'Save', variant: 'default', size: 'default', icon: NO_ICON, wide: false, effect: 'none', glass: 'none', disabledReason: '', action: 'none', said: '' },
     box: (p) => (flag(p['wide']) ? BOX : `${BOX} w-fit`),
     build: (p, ctx) => {
       const variant = oneOf(p['variant'], ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const)
-      const button = h('Button', { variant: variant === 'default' ? undefined : variant, size: p['size'] === 'sm' ? 'sm' : undefined, disabled: waits(p, ctx), onClick: handler(ctx.act(p['action'], p['said'])) }, icon(p['icon']), text(p['label'], 'Button'))
+      const effect = oneOf(p['effect'], ['none', 'morph', 'hold'] as const)
+      const glass = oneOf(p['glass'], ['none', 'light', 'dark'] as const)
+      const disabledReason = text(p['disabledReason']) || undefined
+      const trigger = handler(ctx.act(p['action'], p['said']))
+      const button = h(
+        'Button',
+        {
+          variant: variant === 'default' ? undefined : variant,
+          size: p['size'] === 'sm' ? 'sm' : undefined,
+          morph: effect === 'morph' ? true : undefined,
+          hold: effect === 'hold' ? true : undefined,
+          glass: glass === 'none' ? undefined : glass,
+          disabled: disabledReason ? true : waits(p, ctx),
+          disabledReason,
+          onAction: effect === 'none' ? undefined : trigger,
+          onClick: effect === 'none' ? trigger : undefined,
+        },
+        icon(p['icon']),
+        text(p['label'], 'Button'),
+      )
       return flag(p['wide']) ? button : own(button)
+    },
+  },
+  SlideConfirm: {
+    label: 'Slide to confirm',
+    icon: 'moveRight',
+    group: 'Actions',
+    about: 'A slide-to-confirm track for deliberate commitments without a modal dialog.',
+    into: ['content', 'actions'],
+    fields: {
+      label: { kind: 'text', label: 'Prompt' },
+      confirmedLabel: { kind: 'text', label: 'After confirming' },
+      variant: { kind: 'choice', label: 'Look', options: [['default', 'Accent'], ['destructive', 'Delete']] },
+      action: ACTION,
+      said: SAID,
+    },
+    fresh: { label: 'Slide to confirm', confirmedLabel: 'Confirmed', variant: 'default', action: 'say', said: 'Confirmed' },
+    build: (p, ctx) => {
+      const variant = oneOf(p['variant'], ['default', 'destructive'] as const)
+      return h('SlideToConfirm', {
+        label: text(p['label'], 'Slide to confirm'),
+        confirmedLabel: text(p['confirmedLabel']) || undefined,
+        variant: variant === 'default' ? undefined : variant,
+        onConfirm: handler(ctx.act(p['action'], p['said'])),
+      })
+    },
+  },
+  SpeedDial: {
+    label: 'Speed dial',
+    icon: 'plus',
+    group: 'Actions',
+    about: 'An expandable + button that fans out 2–5 quick actions.',
+    into: ['content'],
+    fields: {
+      label: { kind: 'text', label: 'Accessible name' },
+      variant: { kind: 'choice', label: 'Look', options: [['outline', 'Outline'], ['default', 'Solid']] },
+      direction: { kind: 'choice', label: 'Opens', options: [['up', 'Up'], ['down', 'Down']] },
+      entries: {
+        kind: 'rows',
+        label: 'Actions (2–5)',
+        named: 'label',
+        of: {
+          label: { kind: 'text', label: 'Label' },
+          icon: { kind: 'icon', label: 'Icon' },
+          action: ACTION,
+          said: SAID,
+        },
+        fresh: { label: 'New note', icon: 'rename', action: 'say', said: 'Opened' },
+      },
+    },
+    fresh: {
+      label: 'Quick actions',
+      variant: 'outline',
+      direction: 'up',
+      entries: [
+        { label: 'Write note', icon: 'rename', action: 'say', said: 'New note' },
+        { label: 'Attach file', icon: 'attach', action: 'say', said: 'Attach file' },
+      ],
+    },
+    box: () => `${BOX} w-fit`,
+    build: (p, ctx) => {
+      const variant = oneOf(p['variant'], ['outline', 'default'] as const)
+      const direction = oneOf(p['direction'], ['up', 'down'] as const)
+      const seen = new Set<string>()
+      const built = list(p['entries'])
+        .slice(0, 5)
+        .map((row, at) => {
+          const lbl = text(row['label'], 'Action')
+          const base = slug(lbl, `action-${at + 1}`)
+          let id = base
+          for (let n = 2; seen.has(id); n++) id = `${base}-${n}`
+          seen.add(id)
+          const rawIcon = row['icon']
+          const iconId: IconName = typeof rawIcon === 'string' && rawIcon !== NO_ICON && (ICON_NAMES as readonly string[]).includes(rawIcon) ? (rawIcon as IconName) : 'plus'
+          const onSelect = handler(ctx.act(row['action'], row['said'])) ?? NOTHING
+          return { id, label: lbl, icon: iconId, onSelect }
+        })
+      const itemsExpr: Expr = built.length === 0
+        ? { $expr: '[]', run: () => [] }
+        : {
+            $expr: `[\n${built.map((item) => `  { id: ${lit(item.id)}, label: ${lit(item.label)}, icon: ${lit(item.icon)}, onSelect: ${item.onSelect.$expr} },`).join('\n')}\n]`,
+            run: (scope) => built.map((item) => ({ id: item.id, label: item.label, icon: item.icon, onSelect: item.onSelect.run(scope) as () => void })),
+          }
+      return own(
+        h('SpeedDial', {
+          label: text(p['label'], 'Quick actions'),
+          variant: variant === 'default' ? undefined : variant,
+          direction: direction === 'up' ? undefined : direction,
+          items: itemsExpr,
+        }),
+      )
     },
   },
 
@@ -560,10 +672,11 @@ export const CATALOG = {
       about: { kind: 'text', label: 'Line under it' },
       control: { kind: 'choice', label: 'Control', options: [['switch', 'A switch'], ['segment', 'A few choices'], ['more', 'Opens more']] },
       on: { kind: 'toggle', label: 'On at the start', only: (p) => (p['control'] ?? 'switch') === 'switch' },
+      bouncy: { kind: 'toggle', label: 'Bouncy spring (Rich motion)', only: (p) => (p['control'] ?? 'switch') === 'switch' },
       options: { kind: 'rows', label: 'Choices', named: 'label', of: { label: { kind: 'text', label: 'Name' } }, fresh: { label: 'Choice' }, only: (p) => p['control'] === 'segment' },
       action: { ...ACTION, only: (p) => p['control'] === 'more' },
     },
-    fresh: { label: 'Reminders', about: '', control: 'switch', on: true, options: [{ label: 'Light' }, { label: 'Dark' }], action: 'none' },
+    fresh: { label: 'Reminders', about: '', control: 'switch', on: true, bouncy: false, options: [{ label: 'Light' }, { label: 'Dark' }], action: 'none' },
     build: (p, ctx) => {
       const label = text(p['label'], 'Setting')
       const about = text(p['about'])
@@ -576,7 +689,34 @@ export const CATALOG = {
         const chosen = ctx.state('setting', options[0]?.value ?? '')
         return h('SettingRow', { label, description, control: h('ToggleGroup', { 'aria-label': label, value: chosen.value, onValueChange: chosen.set }, options.map((option) => h('ToggleGroupItem', { value: option.value }, option.label))) })
       }
-      return h('SettingRow', { label, description, control: h('Switch', { 'aria-label': label, defaultChecked: flag(p['on']) ? true : undefined }) })
+      return h('SettingRow', { label, description, control: h('Switch', { 'aria-label': label, defaultChecked: flag(p['on']) ? true : undefined, bouncy: flag(p['bouncy']) ? true : undefined }) })
+    },
+  },
+  PinCode: {
+    label: 'Verification code',
+    icon: 'lock',
+    group: 'Fields',
+    about: 'Segmented code cells for SMS/email OTP or PIN entry with shake-on-error recoil.',
+    into: ['content'],
+    fields: {
+      label: { kind: 'text', label: 'Label' },
+      length: { kind: 'choice', label: 'Digits', options: [['4', '4'], ['6', '6'], ['8', '8']] },
+      mask: { kind: 'toggle', label: 'Mask digits (PIN)' },
+      action: ACTION,
+      said: SAID,
+    },
+    fresh: { label: 'Verification code', length: '6', mask: false, action: 'say', said: 'Code verified' },
+    build: (p, ctx) => {
+      const len = Number(oneOf(p['length'], ['6', '4', '8'] as const))
+      const code = ctx.state('code', '')
+      return h('PinInput', {
+        label: text(p['label'], 'Verification code'),
+        length: len === 6 ? undefined : len,
+        mask: flag(p['mask']) ? true : undefined,
+        value: code.value,
+        onValueChange: code.set,
+        onComplete: handler(ctx.act(p['action'], p['said'])),
+      })
     },
   },
 

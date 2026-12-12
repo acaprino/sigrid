@@ -22,13 +22,16 @@ import {
 import {
   AgentTrail,
   ChangeSummary,
+  CopyButton,
   DecisionInbox,
   Message,
   Metric,
   PermissionRequest,
+  PinInput,
   Reasoning,
   ResponseStream,
   SaveStatus,
+  SlideToConfirm,
   Suggestions,
   Toasts,
   ToolCallCard,
@@ -416,6 +419,11 @@ function NeoTokyoDemoInner({
   const [netScope, setNetScope] = React.useState('session')
   const [fsDecision, setFsDecision] = React.useState<{ allowed: boolean; text: string } | undefined>(undefined)
   const [decisionLog, setDecisionLog] = React.useState<string>('2 open gates awaiting operator decision')
+  const [schemaLive, setSchemaLive] = React.useState(false)
+  const [operatorPin, setOperatorPin] = React.useState('')
+  const [pinError, setPinError] = React.useState<string | null>(null)
+  const [pinAttempts, setPinAttempts] = React.useState(0)
+  const [pinVerified, setPinVerified] = React.useState(false)
   const toolTimerRef = React.useRef<number | null>(null)
   const saveTimerRef = React.useRef<number | null>(null)
 
@@ -879,6 +887,15 @@ function NeoTokyoDemoInner({
                         saveTimerRef.current = window.setTimeout(() => setSaveState('saved'), 280)
                       }}
                     />
+                    <CopyButton
+                      value={files[selectedFile] ?? ''}
+                      label="Copy file"
+                      copiedLabel="Copied"
+                      showLabel
+                      confirmFill
+                      variant="outline"
+                      size="xs"
+                    />
                   </Cluster>
                   <ToggleGroup
                     aria-label="Workspace panes"
@@ -1039,6 +1056,83 @@ function NeoTokyoDemoInner({
                     }}
                   />
                 </Column>
+
+                <div className="grid items-start gap-3 @2xl:grid-cols-2">
+                  <Card title="Production rollout gate" description="High-stakes confirmation before writing schema v3 across 8 workers" gap="md">
+                    <SlideToConfirm
+                      label="Slide to publish schema v3"
+                      confirmedLabel="Schema v3 live"
+                      confirmed={schemaLive}
+                      animated={animated}
+                      onConfirm={async () => {
+                        await new Promise((resolve) => setTimeout(resolve, 450))
+                        setSchemaLive(true)
+                        setDecisionLog('Published checkpoint schema v3 across cluster neotokyo-eu-1')
+                      }}
+                    />
+                    <Cluster justify="between" align="center" wrap>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        hold
+                        holdText="Holding worker recycle…"
+                        confirmText="Workers recycled"
+                        animated={animated}
+                        onAction={() => setDecisionLog('Recycled 8 cluster workers cleanly')}
+                      >
+                        Hold to recycle workers
+                      </Button>
+                      {schemaLive ? (
+                        <Button variant="link" size="sm" onClick={() => setSchemaLive(false)}>Reset gate</Button>
+                      ) : null}
+                    </Cluster>
+                  </Card>
+
+                  <Card title="Operator 2FA token" description="Enter 491307 to authorize signed receipt release — wrong codes shake" gap="md">
+                    <PinInput
+                      label="Operator authorization code"
+                      length={6}
+                      otp
+                      value={operatorPin}
+                      onValueChange={(next) => {
+                        setOperatorPin(next)
+                        if (pinVerified) setPinVerified(false)
+                        if (pinError && next.length < 6) setPinError(null)
+                      }}
+                      onComplete={(code) => {
+                        if (code === '491307') {
+                          setPinVerified(true)
+                          setPinError(null)
+                          setDecisionLog('Operator hardware token verified')
+                          return true
+                        }
+                        setPinVerified(false)
+                        setPinAttempts((n) => n + 1)
+                        setPinError('Invalid token. Demo code: 491307.')
+                        return false
+                      }}
+                      invalid={Boolean(pinError)}
+                      error={pinError ?? undefined}
+                      errorKey={pinAttempts}
+                      animated={animated}
+                    />
+                    <Cluster gap="xs" wrap align="center">
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        onClick={() => {
+                          setOperatorPin('111111')
+                          setPinVerified(false)
+                          setPinAttempts((n) => n + 1)
+                          setPinError('Invalid token. Demo code: 491307.')
+                        }}
+                      >
+                        Test wrong token
+                      </Button>
+                      {pinVerified ? <Badge tone="success">Authorized</Badge> : null}
+                    </Cluster>
+                  </Card>
+                </div>
                 </Column>
               </div>
             </Page>

@@ -369,10 +369,10 @@ type DemoGroup<Id extends string = string> = {
 const GROUPS = {
   primitives: [
     { label: 'Actions and selection', icon: 'check', items: [
-      { id: 'button', title: 'Button', description: 'Primary, outline, ghost, destructive, loading, and hold actions', importSnippet: "import { Button } from '@acaprino/sigrid/primitives'", keywords: 'primary outline secondary ghost destructive loading' },
+      { id: 'button', title: 'Button', description: 'Primary, outline, ghost, destructive, morph, hold-to-fill, pop, glass, and explained disabled actions', importSnippet: "import { Button } from '@acaprino/sigrid/primitives'", keywords: 'primary outline secondary ghost destructive loading morph hold pop heart glass disabledReason' },
       { id: 'toggle-group', title: 'ToggleGroup', description: 'Segmented switches with sliding active pill', importSnippet: "import { ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives'", keywords: 'segmented control toggle' },
       { id: 'checkbox', title: 'Checkbox', description: 'Checked, unchecked, and indeterminate selection boxes', importSnippet: "import { Checkbox } from '@acaprino/sigrid/primitives'", keywords: 'check indeterminate' },
-      { id: 'switch', title: 'Switch', description: 'Immediate boolean toggles for preferences', importSnippet: "import { Switch } from '@acaprino/sigrid/primitives'", keywords: 'toggle boolean' },
+      { id: 'switch', title: 'Switch', description: 'Immediate boolean toggles with optional bouncy spring physics and large tactile track', importSnippet: "import { Switch } from '@acaprino/sigrid/primitives'", keywords: 'toggle boolean bouncy spring large' },
       { id: 'tabs', title: 'Tabs', description: 'In-page view switcher with animated indicator', importSnippet: "import { Tabs, TabsList, TabsTrigger, TabsContent } from '@acaprino/sigrid/primitives'", keywords: 'TabsList TabsTrigger TabsContent' },
     ] },
     { label: 'Fields', icon: 'rename', items: [
@@ -409,8 +409,11 @@ const GROUPS = {
       { id: 'swatches', title: 'Swatches', description: 'Accessible radio swatch grid for choosing a colour', importSnippet: "import { Swatches } from '@acaprino/sigrid/components'", keywords: 'color colour picker palette' },
       { id: 'date', title: 'Calendar and dates', description: 'Locale-aware Calendar, DateField, DateTimeField, and DateRangeField', importSnippet: "import { Calendar, DateField, DateTimeField, DateRangeField } from '@acaprino/sigrid/components'", keywords: 'Calendar DateField DateTimeField DateRangeField' },
       { id: 'fields', title: 'Chips and duration', description: 'Multi-value ChipsInput and structured DurationField', importSnippet: "import { ChipsInput, DurationField } from '@acaprino/sigrid/components'", keywords: 'ChipsInput DurationField tags' },
+      { id: 'pin-input', title: 'PinInput', description: 'Segmented OTP and PIN verification code input with shake-on-error recoil', importSnippet: "import { PinInput } from '@acaprino/sigrid/components'", keywords: 'otp pin code verification 2fa shake error recoil' },
     ] },
     { label: 'Feedback and decisions', icon: 'tasks', items: [
+      { id: 'slide-to-confirm', title: 'SlideToConfirm', description: 'Drag-to-confirm pill with spring snap-back and keyboard commit for high-stakes actions', importSnippet: "import { SlideToConfirm } from '@acaprino/sigrid/components'", keywords: 'slide swipe confirm drag checkout payment destructive' },
+      { id: 'speed-dial', title: 'SpeedDial', description: 'Expandable plus-to-close trigger fanning 2 to 5 labelled quick actions with staggered spring motion', importSnippet: "import { SpeedDial } from '@acaprino/sigrid/components'", keywords: 'fab plus menu quick add actions speed dial' },
       { id: 'steps', title: 'Steps', description: 'Vertical and responsive horizontal progress paths', importSnippet: "import { Steps } from '@acaprino/sigrid/components'", keywords: 'stepper progress pipeline' },
       { id: 'save-status', title: 'Save status', description: 'Honest autosave indicator with retry on failure', importSnippet: "import { SaveStatus } from '@acaprino/sigrid/components'", keywords: 'saved document retry autosave error' },
       { id: 'avatar-picker', title: 'Avatar picker', description: 'Deterministic portrait generator with shuffle coin', importSnippet: "import { AvatarPicker } from '@acaprino/sigrid/avatar-picker'", keywords: 'portrait generated face profile name coin shuffle' },

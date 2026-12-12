@@ -14,7 +14,7 @@ import {
   DateTimeField, DescriptionList, Dialog, Disclosure, DurationField, Empty, FieldDefaults,
   FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, FormField, FrameSurface, InlineMarkdown, InputGroup, InputGroupButton,
   InputGroupPills, InputGroupText, ItemList, ItemRow, MarkdownBlocks, Note, OverflowList,
-  PermissionRequest, SearchField, SearchableSelect, SettingRow, Steps, Swatches, SwipeRow, Toasts,
+  PermissionRequest, PinInput, SearchField, SearchableSelect, SettingRow, SlideToConfirm, SpeedDial, Steps, Swatches, SwipeRow, Toasts,
   calendarWords, dayPicks, rangePicks,
   type DateRange, type FileDropRefusal, type FilterField, type FilterRule, type FrameSize, type FrameSurfaceHandle, type StepItem, type ToastItem,
 } from '../../src/components'
@@ -439,6 +439,7 @@ export function Pickers() {
       <Row label="copy">
         <CopyButton value="SIGRID-2026" label="Copy the code" />
         <CopyButton value="SIGRID-2026" label="Copy the code" showLabel variant="outline" />
+        <CopyButton value="POUR-7Q4K" label="Copy code" copiedLabel="Copied" showLabel confirmFill variant="default" shape="pill" data-sample="copy-confirm-fill" />
         <CopyButton value="SIGRID-2026" label="Copy the code" showLabel disabled />
       </Row>
       <Row label="disclosure">
@@ -1068,13 +1069,19 @@ function ThemedDialogExample() {
   )
 }
 
+const EXPAND_CARDS = [
+  { id: 'kyoto', title: 'Kyoto autumn rail pass', meta: 'Nozomi 24 · 3 stops', summary: 'Reserved car 7, seat 16A. Platform and boarding pass update live before departure.' },
+  { id: 'budget', title: 'Q4 studio equipment', meta: '€2,480 · 4 quotes', summary: 'Audio interface, two desk arms, and acoustic panels approved for Friday order.' },
+] as const
+
 export function Dialogs() {
   const [dialog, setDialog] = React.useState(isOpenDemo('dialog'))
   const [drawer, setDrawer] = React.useState(isOpenDemo('drawer'))
   const [wide, setWide] = React.useState<DialogWidth | null>(null)
   const [long, setLong] = React.useState(false)
+  const [expanded, setExpanded] = React.useState<{ item: (typeof EXPAND_CARDS)[number]; origin: HTMLElement } | null>(null)
   return (
-    <Section id="overlays" collapsible title="Dialog" note="Open a focused form in a centered dialog or a drawer. Dimming overlays share the same backdrop token.">
+    <Section id="overlays" collapsible title="Dialog" note="Open a focused form in a centered dialog or a drawer. Pass origin to expand smoothly from the tapped card or button. Dimming overlays share the same backdrop token.">
       <Row label="open">
         <Button variant="outline" onClick={() => setDialog(true)}>
           Dialog
@@ -1091,6 +1098,25 @@ export function Dialogs() {
         <Button variant="outline" onClick={() => setLong(true)}>
           Dialog with a long message
         </Button>
+      </Row>
+      <Row label="grows from origin (opt-in)">
+        <Cluster gap="sm" wrap>
+          {EXPAND_CARDS.map((card) => (
+            <div key={card.id} className="w-60">
+              <SampleCard
+                pad="sm"
+                gap="xs"
+                title={card.title}
+                description={card.meta}
+                data-sample={`dialog-origin-${card.id}`}
+                onClick={(event) => {
+                  const host = event.currentTarget.closest<HTMLElement>('[data-slot="card"]') ?? event.currentTarget
+                  setExpanded({ item: card, origin: host })
+                }}
+              />
+            </div>
+          ))}
+        </Cluster>
       </Row>
       <Row label="backdrop">
         <Cell label="the one backdrop, inline">
@@ -1168,6 +1194,16 @@ export function Dialogs() {
           <Input placeholder="Name" aria-label="Name" />
           <Swatches value={COLORS[10]} onChange={() => {}} />
         </div>
+      </Dialog>
+      <Dialog
+        open={expanded !== null}
+        onOpenChange={(open) => { if (!open) setExpanded(null) }}
+        origin={expanded?.origin}
+        title={expanded?.item.title ?? ''}
+        description={expanded?.item.meta}
+        footer={<Button onClick={() => setExpanded(null)}>Done</Button>}
+      >
+        <Text>{expanded?.item.summary}</Text>
       </Dialog>
       <NonModalDialogExample />
       <ThemedDialogExample />
@@ -1348,4 +1384,242 @@ export function FileDrops() {
     </Section>
   )
 }
+
+export function SlideToConfirms({ animated }: { animated: boolean }) {
+  const [booked, setBooked] = React.useState(false)
+  const [wiped, setWiped] = React.useState(false)
+  const [rejectedNote, setRejectedNote] = React.useState('Slide to simulate a rejected server check.')
+  return (
+    <Section
+      id="slide-to-confirm"
+      title="SlideToConfirm"
+      note="High-stakes confirmation where a stray tap must never commit. Drag the thumb across the track (or focus the track and press End / Enter) to commit, release early to spring back."
+    >
+      <Row label="ticket booking">
+        <div className="w-full max-w-sm">
+          <SampleCard pad="md" gap="md">
+            <Cluster justify="between" align="center">
+              <Column gap="xs">
+                <Text variant="kicker">Nozomi 24 · Car 7</Text>
+                <Heading size="card">Kyoto → Tokyo</Heading>
+              </Column>
+              <Badge variant={booked ? undefined : 'secondary'} tone={booked ? 'success' : undefined}>{booked ? 'Seat 16A' : '€89'}</Badge>
+            </Cluster>
+            <SlideToConfirm
+              label="Slide to confirm"
+              confirmedLabel="Confirmed"
+              confirmed={booked}
+              animated={animated}
+              data-sample="slide-confirm-booking"
+              onConfirm={async () => {
+                await new Promise((resolve) => setTimeout(resolve, 450))
+                setBooked(true)
+              }}
+            />
+            {booked ? (
+              <Cluster justify="between" align="center">
+                <Text variant="caption">Boarding pass saved to Wallet.</Text>
+                <Button variant="link" size="sm" onClick={() => setBooked(false)}>Reset</Button>
+              </Cluster>
+            ) : null}
+          </SampleCard>
+        </div>
+      </Row>
+      <Row label="destructive & refusal">
+        <div className="flex w-full max-w-sm flex-col gap-3">
+          <SlideToConfirm
+            variant="destructive"
+            label="Slide to purge cache"
+            confirmedLabel="Cache purged"
+            confirmed={wiped}
+            animated={animated}
+            data-sample="slide-confirm-destructive"
+            onConfirm={() => setWiped(true)}
+          />
+          {wiped ? <Button variant="link" size="sm" className="self-start" onClick={() => setWiped(false)}>Reset purge</Button> : null}
+        </div>
+        <div className="flex w-full max-w-sm flex-col gap-2">
+          <SlideToConfirm
+            label="Slide to test server refusal"
+            animated={animated}
+            onConfirm={async () => {
+              await new Promise((resolve) => setTimeout(resolve, 300))
+              setRejectedNote('Server declined the transfer — track snapped back.')
+              return false
+            }}
+          />
+          <Text variant="caption" role="status">{rejectedNote}</Text>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+const DEMO_OTP = '491307'
+
+export function PinInputs({ animated }: { animated: boolean }) {
+  const [value, setValue] = React.useState('')
+  const [attempts, setAttempts] = React.useState(0)
+  const [error, setError] = React.useState<string | null>(null)
+  const [verified, setVerified] = React.useState(false)
+  const [shortPin, setShortPin] = React.useState('12')
+
+  const verifyCode = (code: string) => {
+    if (code === DEMO_OTP) {
+      setVerified(true)
+      setError(null)
+      return true
+    }
+    setVerified(false)
+    setAttempts((n) => n + 1)
+    setError('Wrong code. Try 491307.')
+    return false
+  }
+
+  return (
+    <Section
+      id="pin-input"
+      title="PinInput"
+      note="Segmented verification code input with paste, Backspace, arrow navigation, and horizontal recoil shake on every failed attempt. Valid demo code: 491307."
+    >
+      <Row label="6-digit OTP with shake on error">
+        <div className="w-full max-w-md">
+          <SampleCard pad="md" gap="md">
+            <Column gap="xs">
+              <Heading size="card">Verify your sign-in</Heading>
+              <Text variant="soft">Enter the 6-digit code sent to your device (demo code: 491307).</Text>
+            </Column>
+            <PinInput
+              label="Verification code"
+              length={6}
+              otp
+              value={value}
+              onValueChange={(next) => {
+                setValue(next)
+                if (verified) setVerified(false)
+                if (error && next.length < 6) setError(null)
+              }}
+              onComplete={verifyCode}
+              invalid={Boolean(error)}
+              error={error ?? undefined}
+              errorKey={attempts}
+              animated={animated}
+              data-sample="pin-input-otp"
+            />
+            <Cluster gap="xs" wrap align="center">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setValue('000000')
+                  verifyCode('000000')
+                }}
+              >
+                Try wrong code
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setValue(DEMO_OTP)
+                  verifyCode(DEMO_OTP)
+                }}
+              >
+                Fill valid code
+              </Button>
+              {value || error || verified ? (
+                <Button
+                  size="sm"
+                  variant="link"
+                  onClick={() => {
+                    setValue('')
+                    setError(null)
+                    setVerified(false)
+                  }}
+                >
+                  Reset
+                </Button>
+              ) : null}
+            </Cluster>
+            {verified ? <Note tone="success" title="Device verified" /> : null}
+          </SampleCard>
+        </div>
+      </Row>
+      <Row label="4-digit masked & disabled">
+        <PinInput
+          label="Vault PIN"
+          length={4}
+          mask
+          value={shortPin}
+          onValueChange={setShortPin}
+          animated={animated}
+          data-sample="pin-input-masked"
+        />
+        <PinInput label="Locked code" length={4} value="8204" disabled />
+      </Row>
+    </Section>
+  )
+}
+
+export function SpeedDials({ animated }: { animated: boolean }) {
+  const [entries, setEntries] = React.useState<readonly { id: string; kind: string; text: string }[]>([
+    { id: 'j1', kind: 'Write', text: 'Morning coffee on the balcony before stand-up.' },
+    { id: 'j2', kind: 'Voice note', text: '0:42 · Ideas for the autumn trip itinerary.' },
+  ])
+  const [lastDown, setLastDown] = React.useState('Pick an action from the menu.')
+  const addEntry = (kind: string, text: string) => {
+    setEntries((prev) => [{ id: `j-${Date.now()}`, kind, text }, ...prev.slice(0, 3)])
+  }
+  return (
+    <Section
+      id="speed-dial"
+      title="SpeedDial"
+      note="Expandable round plus trigger that morphs into a close icon and fans 2 to 5 labelled quick actions out with staggered spring motion and full menu keyboard navigation."
+    >
+      <Row label="journal quick-add (opens up)">
+        <div className="relative flex min-h-72 w-full max-w-md flex-col justify-between rounded-lg border border-line bg-paper p-4">
+          <Column gap="sm">
+            <Cluster justify="between" align="center">
+              <Heading size="card">Today’s journal</Heading>
+              <Badge variant="secondary">{`${entries.length} entries`}</Badge>
+            </Cluster>
+            <ItemList aria-label="Journal entries" divided animated={animated}>
+              {entries.map((entry) => (
+                <ItemRow key={entry.id} plain title={entry.text} description={entry.kind} />
+              ))}
+            </ItemList>
+          </Column>
+          <div className="flex justify-end pt-4">
+            <SpeedDial
+              label="New journal entry"
+              animated={animated}
+              data-sample="speed-dial-journal"
+              items={[
+                { id: 'write', label: 'Write', icon: 'penTool', onSelect: () => addEntry('Write', 'Quick note captured from SpeedDial.') },
+                { id: 'voice', label: 'Voice note', icon: 'mic', onSelect: () => addEntry('Voice note', '0:18 · Recorded a fresh voice memo.') },
+                { id: 'photo', label: 'Photo', icon: 'camera', onSelect: () => addEntry('Photo', 'Attached a photo from today’s walk.') },
+              ]}
+            />
+          </div>
+        </div>
+      </Row>
+      <Row label="opens down (outline trigger)">
+        <div className="flex min-h-48 w-full max-w-sm flex-col items-end gap-3 rounded-lg border border-line bg-paper p-4">
+          <SpeedDial
+            label="Quick actions"
+            direction="down"
+            variant="outline"
+            animated={animated}
+            items={[
+              { id: 'task', label: 'New task', icon: 'tasks', onSelect: () => setLastDown('Created a new task.') },
+              { id: 'note', label: 'Quick note', icon: 'stickyNote', onSelect: () => setLastDown('Opened a blank note.') },
+            ]}
+          />
+          <Text variant="caption" role="status">{lastDown}</Text>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
 

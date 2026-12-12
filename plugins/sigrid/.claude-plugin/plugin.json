@@ -1,7 +1,7 @@
 {
   "name": "sigrid",
   "version": "0.0.34",
-  "description": "Start, build, theme and review apps with the @acaprino/sigrid UI system: its starter, its components, its frame and layouts, its look, its Tauri window, its rules and its two checks",
+  "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid using the installed toolkit’s catalogue and checks.",
   "icon": "./assets/icon.png",
   "author": {
     "name": "acaprino"

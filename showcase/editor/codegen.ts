@@ -511,45 +511,28 @@ const TSCONFIG = `{
 }
 `
 
-/** What a coding agent reads first in the project: the same file as `agents/starter/AGENTS.md`. */
-const AGENTS = `# Instructions for coding agents
+/** The editor exports one state-driven App and puts its look in main.tsx. */
+const AGENTS = `# Working on this Sigrid editor export
 
-The interface of this app is built with \`@acaprino/sigrid\` and with nothing else: no component, class or stylesheet
-of the app's own, and no other component library.
+Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. On a fresh export run
+\`npm install\` first. Use the installed package's instructions, examples and catalogue.
 
-Before writing or changing anything of the interface, read \`node_modules/@acaprino/sigrid/AGENTS.md\` and follow it.
-It is written from the toolkit's code at the version installed here, so it wins over what you remember of it. If
-\`node_modules\` is not there yet, run \`npm install\` first.
+- Edit the screens, navigation and actions directly in \`src/App.tsx\`. Keep shared controls in place
+  and preserve the identifying reference when an item moves from a list to its detail view.
+- Set the look and providers in \`src/main.tsx\`. Keep \`src/app.css\` limited to the exported setup.
+  Compose Sigrid parts without custom classes, inline styles or other UI libraries.
+- \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
+- Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
+  Find icons with \`npm exec --no -- sigrid-catalog --search-icons "scontrino"\` and preview a brand seed
+  with \`npm exec --no -- sigrid-colors\` followed by the quoted colour.
 
-## Where things are
+## Verify the change
 
-When a view changes, keep the content people use as a reference recognizable. Follow one item across the change
-and check that its name, relative order or scale still helps you find or compare it.
-
-| | |
-|---|---|
-| \`src/look.ts\` | The look: the colour, the spot, the corners, the density, the fonts, and the keys the person's choices are kept under. Nothing else sets them |
-| \`src/main.tsx\` | The entry file: puts the look on the page before the first paint |
-| \`src/App.tsx\` | The frame, the places, the commands and the wiring every app has (palette, light and dark, motion, sound, Undo) |
-| \`src/Settings.tsx\` | The person's choice of sound, motion and the language of the toolkit's words (English or Italian) |
-| \`src/app.css\` | Tailwind and the toolkit's theme. Nothing is added to it |
-
-An app made with the Sigrid app editor has the same project around one \`src/App.tsx\`, and its look in \`src/main.tsx\`.
-
-## Commands
-
-\`\`\`bash
-npm run dev                          # the app at http://localhost:5173/
-npm run build                        # the types, then dist/
-npm run check                        # sigrid-check: the sources against the toolkit's rules
-npm run look                         # sigrid-look: starts the app, opens its pages at 390px and 1440px in light and in dark, and measures them
-npm run audit                        # sigrid-audit: unified adherence scorecard (tokens, OKLCH theme contrast, scale/RTL, ADHD flow rules)
-npx --no sigrid-catalog Button       # a component or a function of the toolkit: its entry, its props, its comment
-npx --no sigrid-colors '#3f6dd7'     # what a colour gives as the app's colour, in light and in dark
-\`\`\`
-
-A change to the interface is done when \`npm run build\`, \`npm run audit\` (\`npm run check\`) and \`npm run look\` all pass, and you have
-said what you could not verify.
+Run \`npm run build\`, \`npm run audit\` (includes \`npm run check\`) and \`npm run look\`.
+The browser check starts or reuses the app on port 5173. It measures the initial screen at 390px
+and 1440px in light and dark. Navigation lives in React state. Exercise other screens and dialogs
+with disposable test data in a local preview or open them in Playwright and run \`auditPage\` from \`@acaprino/sigrid/page-audit\`.
+Add new addressable pages to \`sigrid-look.config.json\`. Report findings, fixes and unverified states.
 `
 
 const CHECK_CONFIG = `{
@@ -577,18 +560,17 @@ Made with the Sigrid app editor. \`src/App.tsx\` is the whole app: one component
 ## In a browser
 
 \`\`\`
-npm install
-npm run dev
+npm install && npm run dev
 \`\`\`
 
 \`npm run build\` checks the types and writes \`dist/\`.
 
 ## With a coding agent
 
-\`AGENTS.md\` (and \`CLAUDE.md\`, which reads it) tells an agent that opens this folder how the app is made and
-where the toolkit's own instructions are. \`npm run check\` reads the sources against the toolkit's rules, and
-\`npm run look\` starts the app, opens its pages at the width of a phone and of a computer, in light and in dark, and
-measures what was drawn.
+\`AGENTS.md\` points to the installed Sigrid instructions and \`CLAUDE.md\` imports it.
+Run \`npm run audit\` for source, colour, layout and flow checks. Run \`npm run look\` to measure the initial
+screen at phone and desktop widths in light and dark. Use isolated test data to exercise other screens.
+The exported \`app.json\` can be reopened in the editor. The app runs from the files in \`src/\`.
 
 ## As a native app, in Tauri
 
@@ -654,7 +636,7 @@ export function exportFiles(app: AppModel, toolkit: { version: string }): Export
     { path: 'vite.config.ts', text: VITE },
     { path: 'tsconfig.json', text: TSCONFIG },
     { path: 'README.md', text: readme(app, 'src/App.tsx') },
-    // What makes the project ready for a coding agent: the instructions it reads first, and the two checks set up.
+    // What makes the project ready for a coding agent: the instructions it reads first, and the source and browser configurations.
     { path: 'AGENTS.md', text: AGENTS },
     { path: 'CLAUDE.md', text: '@AGENTS.md\n' },
     { path: 'sigrid-check.config.json', text: CHECK_CONFIG },

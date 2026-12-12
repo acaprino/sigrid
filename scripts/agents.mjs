@@ -44,6 +44,8 @@ const ENTRIES = [
   ['@acaprino/sigrid/icons-xiox', 'src/icons-xiox.ts'],
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
+  // The browser audit ships as JavaScript with a public TypeScript declaration alongside it.
+  ['@acaprino/sigrid/page-audit', 'bin/page-audit.d.mts'],
 ]
 
 const config = ts.readConfigFile(`${root}tsconfig.json`, ts.sys.readFile)
@@ -164,14 +166,18 @@ function catalog() {
     const source = program.getSourceFile(`${root}${file}`)
     const files = new Map()
     const libraries = []
+    // Keep the compact lists of names, but distinguish type-only imports even for a re-exported class.
+    const typeOnly = []
     for (const exported of checker.getExportsOfModule(checker.getSymbolAtLocation(source))) {
       const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported
       const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0]
       if (!declaration) continue
       const from = declaration.getSourceFile()
+      const isTypeOnly = !(symbol.flags & ts.SymbolFlags.Value) || exported.declarations?.some(ts.isTypeOnlyExportDeclaration)
       // A part of a library the toolkit hands on as it is (the headless `Field`, `Collapsible`): named, not described.
       if (!own(from.fileName)) {
         libraries.push(exported.name)
+        if (isTypeOnly) typeOnly.push(exported.name)
         continue
       }
       const path = from.fileName.slice(root.length)
@@ -186,7 +192,10 @@ function catalog() {
       else {
         const call = symbol.flags & ts.SymbolFlags.Value ? callOf(symbol) : null
         if (call) files.get(path).functions.push({ name: exported.name, call, ...(doc ? { doc } : {}) })
-        else files.get(path).also.push(exported.name)
+        else {
+          files.get(path).also.push(exported.name)
+          if (isTypeOnly) typeOnly.push(exported.name)
+        }
       }
     }
     const list = [...files.values()].sort((a, b) => a.file.localeCompare(b.file, 'en'))
@@ -200,11 +209,16 @@ function catalog() {
       if (item.also.length === 0) delete item.also
       if (item.components.length === 0) delete item.components
     }
-    entries.push({ import: name, files: list, ...(libraries.length > 0 ? { fromLibraries: libraries.sort((a, b) => a.localeCompare(b, 'en')) } : {}) })
+    entries.push({
+      import: name,
+      files: list,
+      ...(libraries.length > 0 ? { fromLibraries: libraries.sort((a, b) => a.localeCompare(b, 'en')) } : {}),
+      ...(typeOnly.length > 0 ? { typeOnly: typeOnly.sort((a, b) => a.localeCompare(b, 'en')) } : {}),
+    })
   }
   const { categories, categoryMeta } = iconCategoryData()
   return {
-    about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
+    about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` lists library re-exports. Among `also` and `fromLibraries`, use `import type` for the names in `typeOnly`. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
     rules: 'DESIGN.md',
     icons: iconNames(),
     iconPacks: [

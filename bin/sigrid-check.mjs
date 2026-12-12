@@ -131,6 +131,15 @@ if (config.rules['avoid-gradient'] !== 'off') {
   report.warnings += found.filter((f) => f.severity === 'warning').length
 }
 
+// A bad root or overbroad ignore pattern must not produce a clean check.
+if (report.files === 0) {
+  const message = 'No eligible source files. Check the source folder, extensions and ignore patterns.'
+  report.findings.push({ rule: 'no-source-files', severity: 'error', file: relative(process.cwd(), root) || '.', line: 1, column: 1, text: '', message })
+  report.errors += 1
+  report.coverage.checked = []
+  report.coverage.notChecked.unshift(message)
+}
+
 if (flags.includes('--json')) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
 else {
   // The form of zero-slop-design's own report, so a finding reads the same whichever rule found it.

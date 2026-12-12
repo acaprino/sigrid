@@ -1,6 +1,6 @@
 // The app: the frame every screen stands in, the places a person moves between, and the wiring every app has (the
 // commands and their palette, light and dark, motion, sound, the language of the toolkit's words, Undo in a notice).
-// The first screen is a placeholder: replace `Home` with the app's own screens, add a place for each, and keep the rest.
+// The first screen is a placeholder: replace the `home` view with the app's own screens, add a place for each, and keep the rest.
 import { useEffect, useState, type ReactNode } from 'react'
 import { IconProvider, InteractionSound, LOCALE_BY_LANGUAGE, MotionProvider, WORDS_BY_LANGUAGE, WordsProvider, useMedia, type SigridLanguage } from '@acaprino/sigrid'
 import { LUCIDE_ICONS } from '@acaprino/sigrid/icons-lucide'
@@ -202,8 +202,8 @@ function Screens({ language, onLanguage }: { language: SigridLanguage; onLanguag
 
 // The placeholder's content: what to do first in a new app. It goes when the first real screen comes.
 const STEPS = [
-  { id: 'read', title: 'Read the toolkit’s instructions', how: 'node_modules/@acaprino/sigrid/AGENTS.md, then the catalogue for every part before it is used.' },
-  { id: 'look', title: 'Choose the theme', how: 'src/look.ts: pick one of Sigrid’s five themes and set your brand colour (plus optional harmony, density, fonts or frame).' },
-  { id: 'screen', title: 'Replace this screen', how: 'Start from docs/patterns.md and one of agents/examples, and add a place for each screen.' },
-  { id: 'check', title: 'Run the two checks', how: 'npm run check reads the sources; npm run look opens the pages and measures them.' },
+  { id: 'read', title: 'Read the toolkit’s instructions', how: 'Start with AGENTS.md in this app. Use sigrid-catalog to check imports and props.' },
+  { id: 'look', title: 'Choose the theme', how: 'Set the brand colour in src/look.ts. If you change the theme, check the icon pack and frame in src/App.tsx.' },
+  { id: 'screen', title: 'Replace this screen', how: 'Pick a layout in the toolkit’s docs/patterns.md and an example in agents/examples. Add a route for each screen.' },
+  { id: 'check', title: 'Check the app', how: 'Run npm run build and npm run audit, then npm run look to measure the pages in a browser.' },
 ]

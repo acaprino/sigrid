@@ -436,7 +436,7 @@ const SCREEN_CHECKS = [
     title: 'Actions and controls',
     items: [
       'Keep one solid primary action on each screen.',
-      'Offer Undo for reversible actions.',
+      'Offer Undo for reversible actions; use opt-in Button morph, hold, disabledReason, SlideToConfirm or SpeedDial when an action needs friction, explanation or quick fan-out.',
       'Keep shared controls in the same position across screens and states.',
       'Follow one item across a view change. Can you still identify it and see what changed?',
       'Write key hints as plain text unless the theme asks for boxed keys.',
@@ -450,7 +450,7 @@ const SCREEN_CHECKS = [
       'Keep elevation monotonic: never place bg-paper-2 or a nested Card inside a raised card; use PreviewCard for gallery tiles.',
       'Use outline fields for standalone forms, soft (or FieldDefaults) for lighter mobile stacks, and FieldGroup (raised on pages, quiet flush inside Sheet/Dialog/Card) for dense metadata.',
       'Reserve accent bars for selected rows and compose screens with Sigrid components only (own-class).',
-      'Take colours from the theme engine, show user colours as 8px dots, and draw no gradients or blur.',
+      'Take colours from the theme engine, show user colours as 8px dots, and draw no gradients or hand-written blur (only ThemeDef.material, Thumbnail previews and opt-in media Button glass).',
     ],
   },
   {
@@ -461,7 +461,7 @@ const SCREEN_CHECKS = [
       'Use icons to identify destinations, actions or sections.',
       'Check the icon and label together at their rendered size in light and dark.',
       'Keep decorative icons and emoji out of the interface.',
-      'Reserve looping animation for loading skeletons.',
+      'Avoid idle loops; reserve motion for gestures, live data and opt-in tactile cues (Button morph/pop, Switch bouncy, PinInput recoil, SpeedDial, origin expand) that settle calmly under reduced motion.',
     ],
   },
 ] as const
@@ -496,7 +496,7 @@ const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['Text', 'With a coarse pointer the two sizes that are read step up: rows, buttons, menus and paragraphs from 14px to 16px, the line under a title from 13px to 14px. Labels, counts, the words of the tabs and the titles stay.'],
   ['Fields', 'Every input and picker rises to 44px and 16px text on a coarse pointer, so heights stay uniform and iOS never zooms on focus while desktop windows keep 14px.'],
   ['Press', 'Every control and row reacts on touchdown with opaque pressed colour tokens, no 300ms tap delay and no accidental iOS long-press callout.'],
-  ['Edge swipe', 'NavPages and SheetPile follow the thumb 1:1, fire a detent at threshold, and settle smoothly on the calm spring if cancelled.'],
+  ['Direct drag', 'NavPages, SheetPile and SlideToConfirm follow the thumb 1:1, fire a detent at threshold, and settle smoothly on the calm spring if cancelled.'],
   ['Active tab', 'Tapping the already-active tab in BottomTabs, ToolbarTabs or PillBar calls onReselect and scrolls the current view back to top.'],
   ['Key hints', 'Hidden on a phone: Kbd, the shortcuts of a menu, and the shortcuts and footer hints of the command palette (R5).'],
   ['Sidebar', `A drawer when the frame is under ${APP_SHELL_STEPS.rail}px (outside a frame, when the screen is under 860px). A swipe towards its edge closes it.`],
@@ -551,12 +551,11 @@ function TouchDemo() {
 
 /** The checks that keep the rules, with what each one reads. */
 const CHECKS: readonly (readonly [string, string])[] = [
-  ['npx --no sigrid-audit', 'Unified compliance scorecard: tokens, OKLCH contrast in light & dark, scale/RTL hygiene, ADHD flow rules, plus optional browser checks (--url).'],
-  ['npm run design:lint', 'DESIGN.md is a valid, strict design file (format, tokens, contrast pairs, prose limits).'],
-  ['npm run design:check', 'The code in src uses no colour value, palette class, arbitrary size, font or effect that DESIGN.md does not permit.'],
-  ['npx --no sigrid-check', 'Checks an app against DESIGN.md plus command-with-onclick, surface-nesting (no sunken bg-paper-2 or nested Cards inside raised cards) and optional own-class.'],
-  ['npx --no sigrid-look <url>', 'Opens the running app at 390px and 1440px, in light and in dark, and measures the page as drawn: text sizes and weights, spaces, corners, inline styles, contrast, touch targets and parts that leave the window.'],
-  ['npm test', 'design-rules checks scales, R4 border-or-shadow, forced-colors shadow parity, R5 keys, effects and contrast across every theme; dev guards watch primary actions (__sigridPrimaryActions) and surfaces (__sigridSurfaces).'],
+  ['npm exec --no -- sigrid-audit', 'Check source rules, theme seeds, layout and flow patterns. Add --look --json for configured pages. Verify the source count and measured views.'],
+  ['npm exec --no -- sigrid-check', 'Check app sources for off-scale values, conflicting command handlers, nested surfaces and custom classes when own-class is enabled.'],
+  ['npm exec --no -- sigrid-look', 'Measure configured pages or pass a URL. Check contrast, spacing, text, touch targets and overflow at 390px and 1440px in light and dark.'],
+  ['npm run design:check', 'Check the toolkit sources against the design rules in the Sigrid repository.'],
+  ['npm test', 'Run the toolkit’s Vitest regressions and Playwright interactions in the built showcase.'],
 ]
 
 type GuidelinesTab = 'rules' | 'checklist' | 'specs'

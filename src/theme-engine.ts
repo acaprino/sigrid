@@ -294,8 +294,8 @@ export const FIXED = {
  * background and on their soft one; 7:1 for the ink on the highlight).
  */
 export const STATUS = {
-  light: { success: '#1c6b3f', 'success-soft': '#eef8f1', warning: '#855000', 'warning-soft': '#fdf4e3', info: '#2b4a80', 'info-soft': '#e1e6ed', highlight: '#ffe38a' },
-  dark: { success: '#8de0ae', 'success-soft': '#1c3326', warning: '#f0b85a', 'warning-soft': '#3a2c12', info: '#9db8ea', 'info-soft': '#2c3547', highlight: '#4f3f08' },
+  light: { success: '#1c6b3f', 'success-foreground': '#ffffff', 'success-soft': '#eef8f1', warning: '#855000', 'warning-soft': '#fdf4e3', info: '#2b4a80', 'info-soft': '#e1e6ed', highlight: '#ffe38a' },
+  dark: { success: '#8de0ae', 'success-foreground': '#101010', 'success-soft': '#1c3326', warning: '#f0b85a', 'warning-soft': '#3a2c12', info: '#9db8ea', 'info-soft': '#2c3547', highlight: '#4f3f08' },
 } as const
 
 export type ThemeScheme = 'light' | 'dark'

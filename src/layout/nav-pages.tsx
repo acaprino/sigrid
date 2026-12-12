@@ -16,6 +16,7 @@ import { FOCUS_RING } from "../lib/focus"
 import { useInteraction } from "../internal/interaction"
 import { captureSwipe, ownsSwipe, releaseSwipe } from "../internal/gesture-target"
 import { moveMs, useMotionAllowed } from "../internal/motion"
+import { useContainerExpand } from "../internal/container-expand"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { Button } from "../primitives/button"
@@ -25,6 +26,8 @@ export type NavPage = {
   id: string
   /** The title of the page: shown at its head, and in the name of the way back to it. */
   title: string
+  /** Optional tapped card or button element this page grows from (`screen-expand`). */
+  origin?: HTMLElement | null | undefined
 }
 
 export type NavPagesProps = {
@@ -32,6 +35,10 @@ export type NavPagesProps = {
   pages: readonly NavPage[]
   /** Asked to go back to this page: the app takes off the pages above it. */
   onBack: (to: NavPage) => void
+  /** Optional tapped card or button element that the top pushed page expands from (`screen-expand`). */
+  origin?: HTMLElement | null | undefined
+  /** Override page/expand motion for this stack. Absent: inherits `MotionProvider`. */
+  animated?: boolean | undefined
   /** The page shown. */
   children?: React.ReactNode
   /** What the page shown offers, at the end of the head (a button or two, never the way back). */
@@ -60,11 +67,11 @@ type EdgeSwipe = {
 }
 
 /** A stack of pages: go a level deeper, then step back with 1:1 edge-swipe tracking and spring settle. */
-function NavPages({ pages, onBack, children, actions, headingLevel = 1, className }: NavPagesProps) {
+function NavPages({ pages, onBack, origin, animated, children, actions, headingLevel = 1, className }: NavPagesProps) {
   const Title = `h${headingLevel}` as const
   const words = useWords()
   const interaction = useInteraction()
-  const allowed = useMotionAllowed()
+  const allowed = useMotionAllowed(animated)
   const titleId = React.useId()
   const title = React.useRef<HTMLHeadingElement>(null)
   const surface = React.useRef<HTMLDivElement>(null)
@@ -76,6 +83,8 @@ function NavPages({ pages, onBack, children, actions, headingLevel = 1, classNam
   const depth = React.useRef(pages.length)
   const shown = React.useRef(top?.id)
   const [from, setFrom] = React.useState<"start" | "end" | undefined>(undefined)
+  const pageOrigin = top?.origin ?? origin
+  const expandedOrigin = useContainerExpand(surface, pageOrigin, from === "end" && Boolean(pageOrigin), animated, top?.id)
 
   const clearSwipeVisual = React.useCallback(() => {
     if (settleTimer.current !== null) {
@@ -216,6 +225,7 @@ function NavPages({ pages, onBack, children, actions, headingLevel = 1, classNam
       <div
         ref={surface}
         data-slot="nav-pages-surface"
+        data-expand-origin={expandedOrigin ? "" : undefined}
         onTransitionEnd={(event) => {
           if (event.target === surface.current && event.propertyName === "transform" && surface.current?.getAttribute("data-swiping") === "settle") {
             clearSwipeVisual()
@@ -253,7 +263,7 @@ function NavPages({ pages, onBack, children, actions, headingLevel = 1, classNam
           </Title>
         </header>
         {/* A new element for each page, so it comes in (theme.css, `data-reveal="fade"`) and its scroll starts at the top. */}
-        <div key={top.id} data-slot="nav-pages-page" data-reveal={from ? "fade" : undefined} data-from={from} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-1 pb-4 scroll-py-1">
+        <div key={top.id} data-slot="nav-pages-page" data-reveal={from && !expandedOrigin ? "fade" : undefined} data-from={from} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-1 pb-4 scroll-py-1">
           {children}
         </div>
       </div>

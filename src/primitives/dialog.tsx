@@ -18,6 +18,7 @@ import { BACKDROP, TOASTS_ATTR, inFloatingOverlay, inTitleBar, inToasts, keepWin
 import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
 import { usePortalContainer } from "../internal/portal-container"
 import { useMotionAllowed } from "../internal/motion"
+import { useContainerExpand } from "../internal/container-expand"
 import { useMergedRef } from "../lib/refs"
 
 type FocusConfig = {
@@ -307,6 +308,7 @@ function DialogContent({
   initialFocus,
   finalFocus,
   movable = false,
+  origin,
   style,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
@@ -318,6 +320,11 @@ function DialogContent({
   movable?: boolean | undefined
   /** Animate the window and backdrop together. Inherits the provider preference and respects reduced motion. */
   animated?: boolean | undefined
+  /**
+   * Opt-in shared-element expansion (`screen-expand`): pass the tapped card or button element and the dialog grows
+   * directly from that element's visible geometry on Sigrid's calm spring.
+   */
+  origin?: HTMLElement | null | undefined
   /** How wide the window grows on a wide screen: `md` by default (see `DialogWidth`). */
   width?: DialogWidth | undefined
   initialFocus?: FocusConfig["initialFocus"]
@@ -353,6 +360,7 @@ function DialogContent({
   }, [open, first])
   const popupRef = useMergedRef(panel, first, ref)
   const { offset, start } = useMovable(panel, open, movable)
+  const expandedOrigin = useContainerExpand(panel, origin, open, animated)
   useNonModalFocus(!modal && open, panel, dialog.getTriggerProps().id, finalFocus)
   return (
     <PresentOverlayPortal>
@@ -365,6 +373,7 @@ function DialogContent({
           ref={popupRef}
           data-slot="dialog-content"
           data-surface-motion={motion ? surfaceMotion : undefined}
+          data-expand-origin={expandedOrigin ? "" : undefined}
           className={cn(
             // Centred without a translation: a translated window would be the containing block of what is `fixed` inside it (the date card), and its scrolling would clip it.
             "pointer-events-auto relative grid h-fit max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] gap-6 overflow-y-auto overscroll-contain rounded-lg bg-overlay p-4 text-sm shadow-lg outline-none md:p-6",

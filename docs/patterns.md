@@ -1,12 +1,10 @@
 # Layout patterns
 
-How to put the toolkit's parts together into a whole screen. These are recommendations, drawn from what works in the
-suite's apps (Imago's frame is their source): nothing here is checked by a program, and an app that has a reason does
-otherwise. The owner's rules R1 to R14 (`DESIGN.md`) are a separate matter: those are checked.
+Use these patterns to compose screens that adapt to their container. The [design rules](../DESIGN.md) apply
+across patterns. The [app checks](checks.md) cover a subset of those rules. Review the flow in a browser too.
 
-The gallery shows every pattern live, at the widths where the frame changes: `npm run showcase`, view
-Practices, section «Layout patterns». Its last pattern, «Documents», is the sheet with one top row. The parts are
-optimized for these layouts, and work outside them too.
+Run `npm run showcase` in the toolkit checkout and open the Layouts chapter to try the patterns at different
+widths. For working React examples, start with the [example index](../llms.txt).
 
 The app editor of the showcase (`/builder.html`) is these patterns as a tool: an app is made by dragging parts into the
 regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
@@ -14,7 +12,10 @@ source.
 
 ## Start from the one frame
 
-Use `AppShell` for the window of an app, and fill in only the regions the app needs.
+Use `AppShell` for explicit regions or [`ThemeShell`](#theme-frames-themeshell) to follow a theme’s frame.
+Keep one page heading. If a parent already supplies the page title, use `level={2}` on `PageHead` or
+`headingLevel={2}` on `NavPages`, `ArticleHeader`, `CoverLayout` or `AuthForm` for a nested title.
+Check both widths, since a mobile header can replace a desktop toolbar.
 
 | Region | Put there | Leave out when |
 |---|---|---|
@@ -25,6 +26,7 @@ Use `AppShell` for the window of an app, and fill in only the regions the app ne
 | `inspector` | The details or the form of the one thing selected | Nothing is ever selected |
 | `actions` | What can be done to the content, the main action last | The actions fit in the toolbar |
 | `footer` | The state of the service, counts, the keys that work now | There is nothing to say |
+| `bottomBar` | Primary destinations in `BottomTabs` on a narrow frame | Another region already provides navigation |
 
 Recommended:
 
@@ -669,9 +671,9 @@ Use the pattern that fits the task on both touch and desktop. Review the waiting
 | Stable digits | Use `Count`, `Metric` and end-aligned numeric table cells for values that change or are compared. Reserve width where the digit count itself can change. |
 | Consistent corners | Use the theme's shape presets and concentric inner and outer radii from R7. Shared controls and surfaces carry the corner geometry. |
 | Swipe to dismiss | Use `Sheet` for a dismissible bottom panel. Keep its explicit close action and focus restoration for keyboard and assistive technology. |
-| Continuity between views | Use `SheetPile` for a sheet that grows into a page and `Lightbox` with an `origin` for a photo that grows from its thumbnail. Use `NavPages` for the whole-screen hub-to-detail transition. Destinations and focus behaviour work with motion disabled, reduced motion and without View Transitions support. See [Motion patterns](motion.md). |
-| Verification code autofill | Use one labelled `Input` with `type="text"` and `autoComplete="one-time-code"`. For digit-only codes add `inputMode="numeric"`. Support both paste and manual entry. The browser or device supplies autofill where supported. |
-| Undo | Attach `undo` to a command or `Button onAction` when an action can be restored. With `useInteractionUndo`, show the action in `Toasts` on `onOffer`, dismiss it on `onConsumed` and show a retry using the same `entry.undo` on `onFailed`. Use `ConfirmDialog` for significant irreversible effects. See the [starter](../agents/starter/src/App.tsx). |
+| Continuity between views | Use `SheetPile` for a sheet that grows into a page, `Lightbox` with an `origin` for a photo that grows from its thumbnail, and opt-in `origin` (`DOMRect` / `HTMLElement` / ref) on `Dialog`, `DialogContent`, `SheetContent` or `NavPages` for FLIP container-transform expansion from a tapped card or button (`screen-expand`). Destinations and focus behaviour work with motion disabled, reduced motion and without View Transitions support. See [Motion patterns](motion.md). |
+| Verification code autofill | Use `PinInput` (`@acaprino/sigrid/components`, Ark UI) when the code belongs in segmented cells (paste, SMS/device autofill, optional `mask`, and `errorKey` shake recoil), or one labelled `Input` with `type="text"` and `autoComplete="one-time-code"` (`inputMode="numeric"` for digits) when a single field reads cleaner. Support both paste and manual entry. |
+| Undo and intentional confirmation | Attach `undo` to a command or `Button onAction` when an action can be restored (`morph` and `confirmText` confirm in place without layout shift; `CopyButton confirmFill` confirms a copy in success green). With `useInteractionUndo`, show the action in `Toasts` on `onOffer`, dismiss it on `onConsumed` and show a retry using the same `entry.undo` on `onFailed`. For irreversible or high-stakes actions, use `Button hold` (with optional `holdText`), `SlideToConfirm` (1:1 slide-to-confirm track) or `ConfirmDialog`. Explain unavailable buttons with `Button disabled disabledReason="…"`, and fan 2–5 contextual quick actions with `SpeedDial`. See the [starter](../agents/starter/src/App.tsx). |
 | Balanced titles | Use `Heading` for short multi-line titles and let it balance the lines, including beside an icon. Keep body copy in its normal reading flow. |
 | Image previews | Give `Thumbnail` a small `previewSrc` for the same image, or pass `thumbnailPreviews` by attachment ID to `AttachmentsSection`. A decoded preview or neutral icon holds the space until the final image is ready. Both sources use validated JPEG or PNG data URLs, and the frame keeps the same size and outline. |
 

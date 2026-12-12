@@ -55,12 +55,15 @@ const MOVEMENTS_IT: Readonly<Record<MovementName, string>> = {
   spotlight: 'Luce sotto il puntatore',
   'icon-morph': "Trasformazione dell'icona",
   'button-expand': 'Pulsante espandibile',
+  'button-morph': 'Trasformazione del pulsante',
   chip: 'Chip',
   popup: 'Menu e riquadri a comparsa',
+  'speed-dial': 'Menu azioni rapide',
   tooltip: 'Suggerimenti',
   dialog: 'Finestre',
   drawer: 'Cassetti e pannelli',
   'card-expand': 'Scheda espandibile',
+  'screen-expand': 'Espansione a schermo',
   'avatar-spin': "Scelta dell'avatar",
   'media-expand': "Apertura dell'immagine",
   palette: 'Palette dei comandi',
@@ -97,6 +100,8 @@ const MOVEMENTS_IT: Readonly<Record<MovementName, string>> = {
   busy: 'Attesa',
   hold: 'Tieni premuto per confermare',
   pop: 'Attivazione',
+  'pop-burst': 'Reazione vivace',
+  'switch-bounce': 'Interruttore elastico',
   peak: 'Fine di un percorso',
 }
 
@@ -198,6 +203,20 @@ export const ITALIAN_WORDS: Words = {
     copy: 'Copia',
     copied: 'Copiato',
     failed: 'Impossibile copiare',
+  },
+  slideConfirm: {
+    slide: 'Scorri per confermare',
+    confirmed: 'Confermato',
+    busy: 'Conferma in corso…',
+    roleDescription: 'scorri per confermare',
+  },
+  speedDial: {
+    open: 'Azioni rapide',
+    close: 'Chiudi azioni',
+  },
+  pinInput: {
+    label: 'Codice di verifica',
+    digit: (position, total) => `Carattere ${position} di ${total}`,
   },
   loading: {
     label: 'Caricamento',

@@ -12,6 +12,7 @@ import { FOCUS_TARGET } from "../internal/focus-target"
 import { useWords } from "../words"
 import { Button, QUIET_ICON } from "./button"
 import { useMotionAllowed } from "../internal/motion"
+import { useContainerExpand } from "../internal/container-expand"
 import { useInteraction } from "../internal/interaction"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { BACKDROP, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
@@ -270,6 +271,11 @@ type SheetContentProps = React.ComponentProps<typeof SheetPrimitive.Content> & {
   onCloseAutoFocus?: ((event: Event) => void) | undefined
   /** Animate opening and closing at the configured edge. Inherits the provider preference and respects reduced motion. */
   animated?: boolean | undefined
+  /**
+   * Opt-in shared-element expansion (`screen-expand`): pass the tapped card or button element and the sheet grows
+   * directly from that element's visible geometry on Sigrid's calm spring.
+   */
+  origin?: HTMLElement | null | undefined
   /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
   tint?: ComponentTint | undefined
 }
@@ -285,6 +291,7 @@ function SheetContent({
   initialFocus,
   onCloseAutoFocus,
   animated,
+  origin,
   tint,
   ref,
   ...props
@@ -361,6 +368,7 @@ function SheetContent({
     else entered.current = null
   }, [showing, open, focusOnOpen])
   const popupRef = useMergedRef(register, ref, surface)
+  const expandedOrigin = useContainerExpand(popup, origin, showing && open, animated)
 
   return (
     <PresentOverlayPortal>
@@ -375,6 +383,7 @@ function SheetContent({
           ref={popupRef}
           data-slot="sheet-content"
           data-surface-motion={motion}
+          data-expand-origin={expandedOrigin ? "" : undefined}
           data-side={side}
           data-cover={cover ? "" : undefined}
           className={cn(

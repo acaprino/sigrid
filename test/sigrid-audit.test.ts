@@ -19,7 +19,29 @@ const audit = (cwd: string, ...args: string[]) =>
   spawnSync(process.execPath, [`${root}bin/sigrid-audit.mjs`, ...args], { cwd, encoding: 'utf8' })
 
 describe('sigrid-audit', () => {
-  test('passes on agents/starter and verifies its OKLCH extendTheme seed in light and dark', () => {
+  test('distinguishes verified starter sources, an empty root and an unavailable requested browser check', () => {
+    const empty = audit(app, '--json')
+    expect(empty.status).toBe(1)
+    expect(JSON.parse(empty.stdout)).toMatchObject({
+      passed: false, files: 0, findings: [{ rule: 'no-source-files' }],
+      scorecard: { tokens: { status: 'fail' }, 'layout-scale': { status: 'skipped' } },
+    })
+    writeFileSync(join(app, 'src', 'data.ts'), 'export const name = "Test"')
+    const unavailable = audit(app, '--look', '--json')
+    expect(unavailable.status).toBe(2)
+    expect(JSON.parse(unavailable.stdout)).toMatchObject({
+      passed: false, browser: null,
+      scorecard: { 'browser-look': { status: 'skipped', note: expect.stringContaining('no page') } },
+    })
+
+    // --no-serve makes the configured start command irrelevant even if it is malformed.
+    writeFileSync(join(app, 'sigrid-look.config.json'), JSON.stringify({
+      pages: ['http://127.0.0.1:9/'], serve: ['npm', 'run', 'dev'], rules: { invalid: 'error' },
+    }))
+    const safe = audit(app, '--look', '--no-serve', '--json')
+    expect(safe.status).toBe(2)
+    expect(JSON.parse(safe.stdout).scorecard['browser-look'].note).toContain('no rule "invalid"')
+
     const starterDir = join(root, 'agents', 'starter')
     const run = audit(starterDir, '--json')
     expect(run.status, `${run.stdout}${run.stderr}`).toBe(0)
@@ -27,6 +49,9 @@ describe('sigrid-audit', () => {
     expect(report.passed).toBe(true)
     expect(report.errors).toBe(0)
     expect(report.warnings).toBe(0)
+    expect(report.scorecard['browser-look'].status).toBe('skipped')
+    expect(report.browser).toBeNull()
+    expect(report.source.coverage.checked).toContainEqual(expect.stringContaining('own-class'))
     expect(report.scorecard.tokens.status).toBe('pass')
     expect(report.scorecard['theme-color'].status).toBe('pass')
     expect(report.scorecard['layout-scale'].status).toBe('pass')

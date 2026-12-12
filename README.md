@@ -39,13 +39,30 @@ Sigrid provides React 19 components, a responsive app frame, and tools that chec
 
 ## Quick start
 
-Use Node.js 24 with npm. The starter includes React 19, Vite, Tailwind CSS 4, and the theme and command providers.
+Use Node.js 24 and npm. The starter includes React 19, Vite, Tailwind CSS 4 and the theme and command
+providers. Choose a new or empty destination. These Bash commands stop on the first failure.
+
+### From a release
+
+Copy the `acaprino-sigrid-<version>.tgz` URL from the [release you want](https://github.com/acaprino/sigrid/releases)
+and set `TARBALL` to that URL. Use that release's installed instructions and catalogue.
 
 ```bash
-npx --yes --package https://github.com/acaprino/sigrid/releases/download/v0.0.30/acaprino-sigrid-0.0.30.tgz sigrid-new my-app --name "My app" --color '#00857a'
-cd my-app
-npm install
-npm run dev
+npm exec --yes --package="${TARBALL:?Set TARBALL to the Sigrid release URL}" -- sigrid-new my-app --name "My app" --color '#00857a' &&
+  cd ./my-app && npm install && npm run dev
+```
+
+### From this checkout
+
+To use the changes in this branch before publication, run from the Sigrid repository root. This packs
+the local build so the generated app and its tools come from the same sources. Keep the resulting
+`.tgz` beside the new app for future installs.
+
+```bash
+npm ci && npm run build &&
+  archive=$(npm pack --silent --pack-destination ..) &&
+  node bin/sigrid-new.mjs ../my-app --name "My app" --toolkit "file:../$archive" &&
+  cd ../my-app && npm install && npm run dev
 ```
 
 Open [localhost:5173](http://localhost:5173). Select **Done** to complete a step, press **Z** to undo it, or use **Ctrl+K** to open the command palette. Edit `src/look.ts` to change the theme.
@@ -54,7 +71,7 @@ Open [localhost:5173](http://localhost:5173). Select **Done** to complete a step
 <summary><strong>Add Sigrid to an existing React 19 app</strong></summary>
 
 ```bash
-npm install https://github.com/acaprino/sigrid/releases/download/v0.0.30/acaprino-sigrid-0.0.30.tgz
+npm install "${TARBALL:?Set TARBALL to the Sigrid release URL}"
 ```
 
 Add the stylesheet and Tailwind source configuration from the starter, then put this component in a themed screen.
@@ -73,26 +90,32 @@ export function ReadyButton({ onReady }: { onReady: () => void }) {
 
 ## Use with a coding agent
 
-The starter already points agents to the installed package's `AGENTS.md`. In an existing app, point your agent to `node_modules/@acaprino/sigrid/AGENTS.md` before UI work. It describes the design rules and the commands available in that release. For host-specific installation, see the [agent plugin guide](plugins/sigrid/README.md).
+The starter and the visual editor export both include `AGENTS.md` and `CLAUDE.md`. In an existing app,
+point the agent to `node_modules/@acaprino/sigrid/AGENTS.md`. In a workspace, run
+`node -p "require.resolve('@acaprino/sigrid/package.json')"` to locate the installed copy.
+
+Look up imports and icons in the app workspace.
 
 ```bash
-npx --no sigrid-catalog Button
-npx --no sigrid-check
-npx --no sigrid-look http://localhost:5173/
+npm exec --no -- sigrid-catalog Button useCommand ToastItem
+npm exec --no -- sigrid-catalog --search-icons "scontrino"
 ```
 
-`sigrid-check` inspects source. `sigrid-look` uses an available browser to measure rendered pages, including contrast, spacing, touch targets, and overflow. `sigrid-audit` combines source, theme, and browser checks. Run the browser checks with the app running. [Tooling reference](AGENTS.md)
+Use [the verification guide](docs/checks.md) for build, audit and browser commands.
+[Release differences](docs/checks.md#release-differences) cover the older v0.0.34 catalogue and report.
+
+The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) supplies five skills
+for creating, building, theming, reviewing and auditing apps. The package includes the [agent instructions](AGENTS.md)
+and [example index](llms.txt) independently of the plugin.
 
 ## Run the showcase
 
 ```bash
-git clone https://github.com/acaprino/sigrid.git
-cd sigrid
-npm ci
-npm run showcase
+git clone https://github.com/acaprino/sigrid.git &&
+  cd ./sigrid && npm ci && npm run showcase
 ```
 
-Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons, and interactive prototypes. Open the [visual editor](http://127.0.0.1:5180/builder.html) to compose a screen and export a React project.
+Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons, and interactive prototypes. Open the [visual editor](http://127.0.0.1:5180/builder.html) to compose a screen and export a React project. [For agents](http://127.0.0.1:5180/?view=agents) has prompts and installation commands for each supported host.
 
 ## Documentation
 
@@ -101,6 +124,7 @@ Open the [component showcase](http://127.0.0.1:5180) to explore components, them
 | Look up a component, prop, or import | [Component catalogue](agents/catalog.json) · [Examples](agents/examples) |
 | Compose desktop and mobile layouts | [Layout patterns](docs/patterns.md) · [Mobile layouts](docs/mobile.md) |
 | Configure the theme, motion, sound, or icons | [Technical reference](docs/reference.md) · [Icon packs](docs/icons/README.md) |
+| Implement actions, Undo and accessible interactions | [Screen rules](docs/screen-rules.md) · [Motion](docs/motion.md) |
 | Review interface decisions | [Design specification](DESIGN.md) · [Design laws](docs/design-laws.md) |
 
 ## Contributing

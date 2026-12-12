@@ -6,7 +6,7 @@
     {
       "name": "sigrid",
       "source": "./plugins/sigrid",
-      "description": "Start, build, theme and review apps with the @acaprino/sigrid UI system: four skills (sigrid, sigrid-new-app, sigrid-theme, sigrid-review) that send the agent to the toolkit's own instructions, catalogue, starter and checks"
+      "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid using the installed toolkit’s catalogue and checks."
     }
   ]
 }

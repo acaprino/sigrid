@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { DEFAULT_MOTION_SETTINGS, MOTION_EASE_NAMES, MOTION_TIMES, applyMotionSettings, movementPlays, useInteractionBridge, useInteractionEvents, type InteractionEvent, type MotionEase } from '../src'
 import { CommandsProvider, CommandPalette, EaseCurveChoice, MotionChoice, filterCommands, fuzzyMatch, useCommand, useInteractionUndo, type Command, type UndoEntry } from '../src/assemblies'
-import { Metric } from '../src/components'
+import { CopyButton, Dialog, FormField, Metric, PinInput, SlideToConfirm, SpeedDial } from '../src/components'
 import { primaryConflicts } from '../src/internal/primary-actions'
-import { DrawerButton, Toolbar, ToolbarButton } from '../src/layout'
-import { Button, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, MorphIcon, Select } from '../src/primitives'
+import { DrawerButton, NavPages, Toolbar, ToolbarButton, type NavPage } from '../src/layout'
+import { Button, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Input, MorphIcon, Select, Sheet, SheetContent, SheetTitle, Switch } from '../src/primitives'
 import { flush } from './helpers'
 
 function deferred<T = void>() {
@@ -620,5 +620,300 @@ describe('tactile materiality microinteractions', () => {
       applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'calm' })
     })
     expect(upgrade.hasAttribute('data-magnetic')).toBe(false)
+  })
+})
+
+describe('opt-in button and micro-interaction patterns', () => {
+  test('Button morph, holdText, pop, disabledReason, glass, and Switch bouncy work strictly opt-in', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, media: '', addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+    applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'premium' })
+
+    const events: InteractionEvent[] = []
+    const morphPending = deferred<void>()
+    const holdCommitted = vi.fn()
+    const disabledClicked = vi.fn()
+
+    function Harness() {
+      useInteractionEvents((event) => events.push(event))
+      const [liked, setLiked] = useState(false)
+      return (
+        <div>
+          <Button morph animated confirmText="Table booked" onAction={() => morphPending.promise}>Book table</Button>
+          <Button variant="destructive" hold={300} holdText="Keep holding…" confirmText="Sent" animated onAction={holdCommitted}>Hold to send</Button>
+          <Button variant="ghost" color="red" pop animated aria-pressed={liked} onClick={() => setLiked((v) => !v)}>
+            <Icon name="love" filled={liked} /> Like
+          </Button>
+          <Button variant="outline" disabled disabledReason="Pick a time first" onClick={disabledClicked}>Book class</Button>
+          <Button variant="outline" glass="dark">Play media</Button>
+          <Button variant="outline">Plain button</Button>
+          <Switch bouncy size="lg" animated aria-label="Living room" />
+          <Switch aria-label="Plain switch" />
+        </div>
+      )
+    }
+
+    render(
+      <CommandsProvider palette={false}>
+        <Harness />
+      </CommandsProvider>,
+    )
+
+    // 1. Spinner -> check morph
+    const morphBtn = screen.getByRole('button', { name: 'Book table' })
+    expect(morphBtn.hasAttribute('data-morph')).toBe(true)
+    fireEvent.click(morphBtn)
+    expect(morphBtn.getAttribute('data-morph-state')).toBe('busy')
+    await act(async () => {
+      morphPending.resolve()
+      await morphPending.promise
+    })
+    expect(morphBtn.getAttribute('data-morph-state')).toBe('done')
+    expect(morphBtn.textContent).toContain('Table booked')
+
+    // 2. Hold to fill with holdText swap and early-release cancel
+    const holdBtn = screen.getByRole('button', { name: 'Hold to send' })
+    fireEvent.pointerDown(holdBtn, { pointerId: 1, button: 0, clientX: 20, clientY: 20 })
+    expect(holdBtn.hasAttribute('data-holding')).toBe(true)
+    expect(holdBtn.textContent).toContain('Keep holding…')
+    act(() => vi.advanceTimersByTime(120))
+    fireEvent.pointerUp(holdBtn, { pointerId: 1 })
+    expect(holdCommitted).not.toHaveBeenCalled()
+    expect(holdBtn.textContent).toContain('Hold to send')
+
+    fireEvent.pointerDown(holdBtn, { pointerId: 2, button: 0, clientX: 20, clientY: 20 })
+    act(() => vi.advanceTimersByTime(320))
+    expect(holdCommitted).toHaveBeenCalledTimes(1)
+    expect(holdBtn.textContent).toContain('Sent')
+
+    // 5. Heart pop triggers burst + toggle cue only on false -> true
+    const likeBtn = screen.getByRole('button', { name: 'Like' })
+    await act(async () => {
+      fireEvent.click(likeBtn)
+      await Promise.resolve()
+    })
+    expect(likeBtn.getAttribute('aria-pressed')).toBe('true')
+    expect(likeBtn.hasAttribute('data-pop-burst')).toBe(true)
+    expect(events.some((e) => e.kind === 'commit' && e.tone === 'toggle')).toBe(true)
+    act(() => vi.advanceTimersByTime(500))
+    expect(likeBtn.hasAttribute('data-pop-burst')).toBe(false)
+    await act(async () => {
+      fireEvent.click(likeBtn)
+      await Promise.resolve()
+    })
+    expect(likeBtn.getAttribute('aria-pressed')).toBe('false')
+    expect(likeBtn.hasAttribute('data-pop-burst')).toBe(false)
+
+    // 8. Says why gray pops anchored reason + status + reject cue, never invokes onClick
+    const blocked = screen.getByRole('button', { name: 'Book class' })
+    fireEvent.click(blocked)
+    expect(disabledClicked).not.toHaveBeenCalled()
+    expect(screen.getAllByText('Pick a time first').length).toBeGreaterThanOrEqual(1)
+    expect(events.some((e) => e.kind === 'reject')).toBe(true)
+
+    // 11. Liquid glass is opt-in only
+    expect(screen.getByRole('button', { name: 'Play media' }).getAttribute('data-glass')).toBe('dark')
+    expect(screen.getByRole('button', { name: 'Plain button' }).hasAttribute('data-glass')).toBe(false)
+
+    // 10. Bouncy switch + size="lg" are opt-in and respect Calm preset
+    const bouncyRoot = screen.getByRole('switch', { name: 'Living room' }).closest('[data-slot="switch"]')!
+    const plainRoot = screen.getByRole('switch', { name: 'Plain switch' }).closest('[data-slot="switch"]')!
+    expect(bouncyRoot.hasAttribute('data-bouncy')).toBe(true)
+    expect(bouncyRoot.getAttribute('data-size')).toBe('lg')
+    expect(plainRoot.hasAttribute('data-bouncy')).toBe(false)
+    act(() => applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'calm' }))
+    expect(bouncyRoot.hasAttribute('data-bouncy')).toBe(false)
+  })
+
+  test('SlideToConfirm, PinInput + FormField errorKey, SpeedDial, CopyButton confirmFill, and container expand work cleanly', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, media: '', addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+    applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'premium' })
+
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), finish: vi.fn(), finished: Promise.resolve(), onfinish: null }))
+    vi.stubGlobal('Element', Element)
+    const origAnimate = Element.prototype.animate
+    Element.prototype.animate = animateSpy as unknown as typeof Element.prototype.animate
+
+    try {
+      const events: InteractionEvent[] = []
+      const dialPicked = vi.fn()
+      let allowSlide = false
+
+      function Harness() {
+        useInteractionEvents((event) => events.push(event))
+        const [pinErr, setPinErr] = useState<string | undefined>(undefined)
+        const [pinKey, setPinKey] = useState(0)
+        const [fieldKey, setFieldKey] = useState(0)
+        const [dialogOrigin, setDialogOrigin] = useState<HTMLElement | null>(null)
+        const [sheetOrigin, setSheetOrigin] = useState<HTMLElement | null>(null)
+        const [pages, setPages] = useState<readonly NavPage[]>([{ id: 'root', title: 'Home' }])
+        const [pageOrigin, setPageOrigin] = useState<HTMLElement | null>(null)
+
+        return (
+          <div>
+            <SlideToConfirm
+              label="Slide to confirm"
+              confirmedLabel="Ticket confirmed"
+              animated
+              onConfirm={() => allowSlide}
+            />
+            <PinInput
+              label="OTP code"
+              length={4}
+              animated
+              invalid={Boolean(pinErr)}
+              error={pinErr}
+              errorKey={pinKey}
+              onComplete={(code) => {
+                if (code === '4913') {
+                  setPinErr(undefined)
+                  return true
+                }
+                setPinErr('Wrong code')
+                setPinKey((n) => n + 1)
+                return false
+              }}
+            />
+            <FormField label="Email" error="Invalid email" errorKey={fieldKey} animated>
+              <Input defaultValue="bad" />
+            </FormField>
+            <button type="button" onClick={() => setFieldKey((n) => n + 1)}>Re-validate</button>
+            <SpeedDial
+              label="Quick add"
+              animated
+              items={[
+                { id: 'write', label: 'Write', icon: 'penTool', onSelect: () => dialPicked('write') },
+                { id: 'voice', label: 'Voice note', icon: 'mic', onSelect: () => dialPicked('voice') },
+              ]}
+            />
+            <CopyButton value="POUR-7Q4K" label="Copy code" copiedLabel="Copied!" showLabel confirmFill />
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.getBoundingClientRect = () => ({ left: 20, top: 20, width: 120, height: 40, right: 140, bottom: 60, x: 20, y: 20, toJSON: () => ({}) })
+                setDialogOrigin(e.currentTarget)
+              }}
+            >
+              Open growing dialog
+            </button>
+            <Dialog open={dialogOrigin !== null} onOpenChange={(o) => { if (!o) setDialogOrigin(null) }} origin={dialogOrigin} title="Expanded card" animated>
+              <p>Dialog body</p>
+            </Dialog>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.getBoundingClientRect = () => ({ left: 20, top: 200, width: 120, height: 40, right: 140, bottom: 240, x: 20, y: 200, toJSON: () => ({}) })
+                setSheetOrigin(e.currentTarget)
+              }}
+            >
+              Open growing sheet
+            </button>
+            <Sheet open={sheetOrigin !== null} onOpenChange={(o) => { if (!o) setSheetOrigin(null) }}>
+              <SheetContent side="bottom" origin={sheetOrigin} animated>
+                <SheetTitle>Expanded sheet</SheetTitle>
+              </SheetContent>
+            </Sheet>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.getBoundingClientRect = () => ({ left: 40, top: 80, width: 140, height: 48, right: 180, bottom: 128, x: 40, y: 80, toJSON: () => ({}) })
+                setPageOrigin(e.currentTarget)
+                setPages([{ id: 'root', title: 'Home' }, { id: 'detail', title: 'Detail' }])
+              }}
+            >
+              Open growing page
+            </button>
+            <NavPages pages={pages} onBack={() => setPages([{ id: 'root', title: 'Home' }])} origin={pageOrigin} animated>
+              <p>Page content</p>
+            </NavPages>
+          </div>
+        )
+      }
+
+      render(
+        <CommandsProvider palette={false}>
+          <Harness />
+        </CommandsProvider>,
+      )
+
+      // 3. SlideToConfirm refusal -> recoil, then commit -> confirmedLabel
+      const slider = screen.getByRole('slider', { name: 'Slide to confirm' })
+      const slideTrack = slider.closest('[data-slot="slide-confirm"]')!
+      fireEvent.keyDown(slider, { key: 'End' })
+      await flush()
+      expect(events.at(-1)?.kind).toBe('reject')
+      expect(slideTrack.getAttribute('data-state')).not.toBe('confirmed')
+
+      allowSlide = true
+      fireEvent.keyDown(slider, { key: 'End' })
+      await flush()
+      expect(slideTrack.getAttribute('data-state')).toBe('confirmed')
+      expect(screen.getByText('Ticket confirmed')).toBeTruthy()
+      expect(events.at(-1)?.kind).toBe('commit')
+
+      // 4. PinInput wrong code triggers recoil + reject; FormField errorKey re-triggers recoil
+      const pinInputs = screen.getAllByRole('textbox', { name: /character \d+ of 4/i })
+      expect(pinInputs).toHaveLength(4)
+      act(() => {
+        pinInputs[0]!.focus()
+        fireEvent.paste(pinInputs[0]!, { clipboardData: { getData: () => '0000' } })
+      })
+      await flush()
+      expect(screen.getByText('Wrong code')).toBeTruthy()
+      expect(events.some((e) => e.kind === 'reject')).toBe(true)
+
+      const formField = screen.getByLabelText('Email').closest('[data-slot="field"]')!
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Re-validate' }))
+        await Promise.resolve()
+      })
+      expect(formField.hasAttribute('data-error-recoil')).toBe(true)
+
+      // 9. SpeedDial opens, navigates with arrows, selects item, and closes
+      const dialTrigger = screen.getByRole('button', { name: 'Quick add' })
+      fireEvent.click(dialTrigger)
+      expect(dialTrigger.getAttribute('aria-expanded')).toBe('true')
+      const menuItems = screen.getAllByRole('menuitem')
+      expect(menuItems.map((m) => m.textContent)).toEqual(['Voice note', 'Write'])
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Voice note' }))
+      expect(dialPicked).toHaveBeenCalledWith('voice')
+      expect(dialTrigger.getAttribute('aria-expanded')).toBe('false')
+
+      // 7. CopyButton confirmFill writes clipboard, sets data-confirm-fill + data-state="copied", and swaps label
+      const copyBtn = screen.getByRole('button', { name: 'Copy code' })
+      expect(copyBtn.hasAttribute('data-confirm-fill')).toBe(true)
+      await act(async () => {
+        fireEvent.click(copyBtn)
+        await Promise.resolve()
+      })
+      expect(writeText).toHaveBeenCalledWith('POUR-7Q4K')
+      expect(copyBtn.getAttribute('data-state')).toBe('copied')
+      expect(copyBtn.textContent).toContain('Copied!')
+
+      // 6. Grows to screen (origin FLIP on Dialog, Sheet, NavPages)
+      fireEvent.click(screen.getByRole('button', { name: 'Open growing dialog' }))
+      await flush()
+      expect(document.querySelector('[data-slot="dialog-content"]')?.hasAttribute('data-expand-origin')).toBe(true)
+      fireEvent.keyDown(document, { key: 'Escape' })
+      await flush()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open growing sheet' }))
+      await flush()
+      expect(document.querySelector('[data-slot="sheet-content"]')?.hasAttribute('data-expand-origin')).toBe(true)
+      fireEvent.keyDown(document, { key: 'Escape' })
+      await flush()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open growing page' }))
+      await flush()
+      expect(document.querySelector('[data-slot="nav-pages-surface"]')?.hasAttribute('data-expand-origin')).toBe(true)
+    } finally {
+      Element.prototype.animate = origAnimate
+    }
   })
 })

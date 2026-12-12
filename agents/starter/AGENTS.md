@@ -1,39 +1,35 @@
-# Instructions for coding agents
+# Working on this Sigrid app
 
-The interface of this app is built with `@acaprino/sigrid` and with nothing else: no component, class or stylesheet
-of the app's own, and no other component library.
+Read `node_modules/@acaprino/sigrid/AGENTS.md` before changing the interface. Use the installed
+version's catalogue and examples. For implementation in a trusted checkout, install the project's dependencies first.
+If the dependency is hoisted, locate its folder with `node -p "require.resolve('@acaprino/sigrid/package.json')"`.
 
-Before writing or changing anything of the interface, read `node_modules/@acaprino/sigrid/AGENTS.md` and follow it.
-It is written from the toolkit's code at the version installed here, so it wins over what you remember of it. If
-`node_modules` is not there yet, run `npm install` first.
+## Before editing
 
-## Where things are
+- Look up imports and props with `npm exec --no -- sigrid-catalog Button useCommand ToastItem`.
+  Find an icon by meaning with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`.
+- Compose Sigrid parts and wire them to app data. Keep `src/app.css` limited to the starter setup.
+  Add no custom classes, inline styling, replacement controls or other UI library.
+- Keep shared controls in place. Follow one item across a view change and preserve the name,
+  amount, date or other reference that lets a person recognize it.
 
-When a view changes, keep the content people use as a reference recognizable. Follow one item across the change
-and check that its name, relative order or scale still helps you find or compare it.
+## Where to make a change
 
-| | |
+| Task | File |
 |---|---|
-| `src/look.ts` | The theme: one `extendTheme(...)` object (base theme, brand colour, optional harmony/spot/density/fonts/frame) and the storage keys. Nothing else sets them |
-| `src/main.tsx` | The entry file: puts the look on the page before the first paint |
-| `src/App.tsx` | The frame, the places, the commands and the wiring every app has (palette, light and dark, motion, sound, Undo) |
-| `src/Settings.tsx` | The person's choice of sound, motion and the language of the toolkit's words (English or Italian) |
-| `src/app.css` | Tailwind and the toolkit's theme. Nothing is added to it |
+| Choose the theme, brand seed and storage keys | `src/look.ts`. Preview a seed with `npm exec --no -- sigrid-colors '#00857a'`. |
+| Apply the saved scheme and motion before paint | `src/main.tsx` |
+| Replace the sample steps and add a destination | `src/App.tsx`. Keep the routes, commands, palette, Undo and providers. Add the new URL to `sigrid-look.config.json`. |
+| Change the base theme | Check the explicit `AppShell` layout and `IconProvider` import in `src/App.tsx` too. The starter uses Ashfall with Lucide. |
+| Edit motion, sound and language preferences | `src/Settings.tsx`. Keep the same keys as the root. |
 
-An app made with the Sigrid app editor has the same project around one `src/App.tsx`, and its look in `src/main.tsx`.
-
-## Commands
+## Verify the change
 
 ```bash
-npm run dev                          # the app at http://localhost:5173/
-npm run build                        # the types, then dist/
-npm run check                        # sigrid-check: the sources against the toolkit's rules
-npm run look                         # sigrid-look: starts the app, opens its pages at 390px and 1440px in light and in dark, and measures them
-npm run audit                        # sigrid-audit: unified adherence scorecard (tokens, OKLCH theme contrast, scale/RTL, ADHD flow rules)
-npx --no sigrid-catalog Button       # a component or a function of the toolkit: its entry, its props, its comment
-npx --no sigrid-catalog --search-icons "scontrino"  # find an icon by meaning in English or Italian
-npx --no sigrid-colors '#3f6dd7'     # what a colour gives as the app's colour, in light and in dark
+npm run build && npm run audit && npm run look
 ```
 
-A change to the interface is done when `npm run build`, `npm run audit` (`npm run check`) and `npm run look` all pass, and you have
-said what you could not verify.
+The initial browser targets are `/` and `/#settings` on port 5173. Confirm that the server belongs
+to this project. Follow `docs/checks.md` in the installed package for coverage and exit codes.
+For a review, keep files and real data unchanged. Test writes and Undo only with isolated test data.
+Report findings, fixes and any pages or states you could not verify.

@@ -1,0 +1,207 @@
+# Checking a Sigrid app
+
+Run commands in the app workspace where the dependency and check configurations belong.
+Use `npm exec --no --` to run the local tools. The final `--` passes flags such as `--json` to Sigrid. The toolkit repository has its own [maintainer commands](../AGENTS.md#work-on-the-toolkit-itself).
+
+## Before running a review
+
+Follow the [read-only review rules](../AGENTS.md#read-only-reviews). Inspect the configured URLs and
+`serve` command first. Even with explicit URLs the project can still supply `serve`. When a trusted
+preview is already running, check `npm exec --no -- sigrid-audit --help` for `--no-serve` before using it.
+
+```bash
+npm exec --no -- sigrid-audit --url http://localhost:5173/ --no-serve --json
+```
+
+`--no-serve` works with `sigrid-look` too. It suppresses the server command only. Loading a page can
+still trigger app behaviour. Use disposable data and isolated services for state changes.
+
+## Choose the coverage
+
+| Goal | Command | What it covers |
+|---|---|---|
+| Check a new starter or an editor export | `npm run build && npm run audit && npm run look` | Types and build, static audit, then browser checks with a separate exit status |
+| Inspect the source rules alone | `npm exec --no -- sigrid-check` | Tokens, commands and surfaces, plus `own-class` when enabled |
+| Audit an existing app | `npm exec --no -- sigrid-audit --json` | Source rules plus theme, layout and flow checks. The browser step is skipped by default. |
+| Include all configured pages | `npm exec --no -- sigrid-audit --look --json` | Reads `pages` and optional `serve` from `sigrid-look.config.json` |
+| Inspect a rendered page directly | `npm exec --no -- sigrid-look http://localhost:5173/` | Measures that URL at 390px and 1440px in light and dark by default |
+| Inspect a dialog or later step | [Run `auditPage` in Playwright](#measure-a-state-after-an-interaction) | Measures the state you reach in the test |
+
+For implementation work in a trusted project without a browser configuration, provide its actual URLs and dev command.
+Repeat `--url` for each page. Explicit URLs replace the configured list. Omit `--serve` if the server is already running.
+
+```bash
+npm exec --no -- sigrid-audit --url http://localhost:5173/ --url http://localhost:5173/#settings --serve 'npm run dev' --json
+```
+
+The starter measures Start and Settings. An editor export initially has a single URL because navigation uses
+React state. Keep `pages` current as routes are added. To measure only one combination, use `--width 390 --scheme dark`.
+`--width`, `--scheme`, `--wait` and `--browser` alone do not enable browser checks in `sigrid-audit`.
+
+## Read the audit report
+
+- `scorecard` has five entries. `tokens` comes from `sigrid-check`. `theme-color` checks recognized literal seeds
+  and palette IDs, direct token overrides, external icon imports and scheme switches. `layout-scale` checks
+  named classes, viewport heights, physical sides, internal DOM queries and guard escapes. `adhd-flows` flags
+  patterns such as discard prompts, red overdue labels and oversized choice groups. `browser-look` runs
+  `sigrid-look` when requested.
+- Review `themesChecked` for the seeds the tool actually resolved from `colorPalette`, `extendTheme`,
+  `defineTheme` or `paletteDef`. It reports primary label/fill and accent/paper contrast in light and dark.
+  Dynamic values, indirect configuration and additional theme overrides need review in the running app.
+  An empty list gives no evidence about seed contrast.
+- Check `files` and `root` for the intended scope. A positional folder overrides `root` in `sigrid-check.config.json`
+  (default `src`). The config's `rules` covers source checks and `auditRules` covers the extra static checks.
+  The browser has its own config and rules.
+- `source` carries the source checker’s file count, coverage, known findings and resolved exceptions.
+  `browser` is `null` when the browser did not run. Otherwise `browser.views` records each URL, width,
+  scheme, touch mode, measured element count, HTTP status when available, and rules checked.
+  Check every expected combination. Confirm that the intended screen actually loaded.
+- `browser.coverage` lists rules checked in at least one view, disabled rules and remaining gaps.
+  `browser.knownFindings` keeps toolkit issues separate. The top-level `findings` list includes `where` and
+  `views` for browser issues. Use this evidence directly. No second browser run is needed.
+- Follow `manualChecks` with a [screen review](design-laws.md#the-procedure). Report the file and line
+  or page, element and affected views for each issue. Separate remaining gaps from verified results.
+
+### Exit codes
+
+| Exit | Meaning | What to do |
+|---|---|---|
+| `0` | All requested checks completed without new findings | If browser coverage is required, confirm `scorecard["browser-look"].status` is `pass` and inspect `browser.views`. A source-only run leaves the browser `skipped`. |
+| `1` | Errors or warnings | Fix the source or page. `no-source-files` means no eligible files. `http-status` flags an unsuccessful HTTP response and `empty-page` flags a view with no measurable content or applicable rules. |
+| `2` | Invalid setup or requested check unavailable | Inspect stderr. Inspect `scorecard["browser-look"].note` for startup failures. If navigation or readiness failed, `browser.incomplete` is true and the other views are retained. Both cases make `passed` false. |
+
+For a blank view, verify the URL and set `wait` to a visible element that identifies the screen.
+An HTTP success alone cannot distinguish the intended app from a login page or another local server.
+
+### Release differences
+
+Use the installed command's `--help` and its report fields. The published v0.0.34 package predates
+`--no-serve` and the combined `browser` details. With that version, inspect the configured server command
+before any browser check, run `sigrid-look --json` for the view details, and independently verify the
+source count, HTTP response and visible content. A skipped or empty run could exit successfully.
+
+That release exports `auditPage` from `@acaprino/sigrid/page-audit` but omits it from the catalogue.
+Read `bin/page-audit.d.mts` for the types. In a checkout or package with the updated catalogue,
+`npm exec --no -- sigrid-catalog auditPage AuditOptions` also shows the imports. To test unpublished
+changes, follow [the local build instructions](../README.md#from-this-checkout).
+
+## Source rules
+
+```bash
+npm exec --no -- sigrid-check            # the sources in ./src against DESIGN.md
+npm exec --no -- sigrid-check app/ui     # another folder
+npm exec --no -- sigrid-check --json     # for a tool
+```
+
+`--no` declines installation of missing commands. With local dependencies the direct equivalent is
+`node node_modules/@acaprino/sigrid/bin/sigrid-check.mjs`. The checker reads files without building the app.
+
+Enable the app-specific class rule in `sigrid-check.config.json` alongside `package.json`. The starter and
+editor export already include it.
+
+```json
+{
+  "rules": {
+    "own-class": "error"
+  }
+}
+```
+
+| Check | What to fix |
+|---|---|
+| Token and effect rules | Replace literal colours, Tailwind palette classes, arbitrary off-scale sizes, gradients, backdrop blur, emoji and custom CSS fonts with Sigrid parts and tokens. |
+| `command-with-onclick` | Give a `Button` one action. Remove the parallel `onClick` when using `command` or `onAction`. |
+| `surface-nesting` | Remove nested cards, quiet cards and sunken surfaces such as `bg-paper-2` or a quiet `Metric` inside a card. |
+| `own-class` | Compose the layout with toolkit parts. This rule flags hand-written classes, class-setting code and app stylesheets. It defaults to off in the CLI. |
+
+Use `sigrid-audit` for additional patterns, including named classes such as `rounded-xl` and `font-bold`.
+Review inline styles and combinations such as a border plus a shadow by hand. Check the rendered result
+for focus, contrast and layout.
+
+### Keep exceptions narrow
+
+The scanner reads comments and string literals. If a number like an invoice ID resembles a hex colour,
+preserve the actual content and annotate the line above with the rule and reason. For example, use
+`// design-check-ignore-next-line color-value: invoice identifier` or the JSX equivalent
+`{/* design-check-ignore-next-line color-value: invoice identifier */}`.
+
+Keep the starter's exceptions for the brand seed and the Tailwind entry stylesheet. The seed has a
+`color-value` annotation on the preceding line. The stylesheet uses
+`/* design-check-ignore own-class: imports Tailwind and the toolkit fonts and theme */`.
+Keep the stylesheet limited to the setup in [the starter](../agents/starter/src/app.css).
+Never disable a rule to clear a finding.
+
+## The page as drawn
+
+`sigrid-look` measures the rendered page, including computed styles and the rectangles of visible elements.
+Pass the URLs directly or keep them in `sigrid-look.config.json`.
+
+```bash
+npm exec --no -- sigrid-look http://localhost:5173/            # that page at 390px and 1440px, in light and in dark
+npm exec --no -- sigrid-look http://localhost:5173/ http://localhost:5173/#settings --width 390 --scheme dark
+# The next commands use pages from sigrid-look.config.json
+npm exec --no -- sigrid-look --wait '[data-slot="app-shell"]'  # wait for the frame before measuring
+npm exec --no -- sigrid-look --serve 'npm run dev'             # starts the app with that command, and stops it at the end
+npm exec --no -- sigrid-look --json                            # for a tool
+```
+
+Sigrid includes the Playwright driver. It looks for a browser already installed by Playwright, Chrome
+or Edge. Select a channel with `--browser chrome` or give an executable path with `--browser` or
+`SIGRID_LOOK_BROWSER`. If no browser is available, the command exits with code 2 and prints setup
+instructions. Report that gap before claiming coverage. Get permission before installing a browser.
+
+With `--serve` or a configured `serve` command, the tool checks the first URL, starts the app only when
+needed and stops only the server it started. Widths below 600px use touch input.
+
+| Rule | What it finds on the page |
+|---|---|
+| `type-size` | text outside the base 12, 13, 14, 16, 18, 20 and 24px scale and any additional sizes allowed by the active theme or component |
+| `type-weight` | weights outside 400, 500 and 600, allowing 700 where the active theme or role declares it |
+| `spacing` | a padding or a gap off the 2px half step of the grid (7px, 15px); an even value off the scale is not found |
+| `radius` | a corner under the theme's smallest radius or over 6px more than its largest, that is not round |
+| `inline-style` | a colour, a size, a space, a radius or a shadow written by hand in a `style` (a `var(--…)` is not; a colour of the data up to 44px is a dot or a swatch) |
+| `contrast` | text under 4.5:1 on what is drawn behind it (3:1 from 24px; a label on a fill, 3:1 and APCA 65, as the engine holds it) |
+| `clipped-text` | text cut by a box that hides what overflows it, with no ellipsis or clamp to show the cut, and a label wider or taller than its control (a label on two lines in a 36px segment) |
+| `target-size` | in a phone's view, a control that answers a finger on less than 36px, counting the area the toolkit lays around it |
+| `overlap` | two controls drawn over each other, neither inside the other (a chip's remove button under a button beside the field); the one underneath is named |
+| `overflow` | a part that leaves the window or the frame sideways, and a page that scrolls sideways |
+| `clipped-content` | a control, a label or a line of text cut by a box that hides what overflows it and does not scroll (a task cut by its widget); what is wholly hidden, inert or `aria-hidden` is not |
+| `one-primary` | multiple solid primary actions in a region, including the centre action of `BottomTabs` (R3), where the page is not a production build |
+| `surface-order` | a sunken tray or a card inside a raised card (R4), where the page is not a production build |
+
+A finding includes the page, affected views, element, nearby text and rule. Find the component using
+the text and its surrounding region. `known` identifies issues already recorded against the toolkit.
+Report them separately and avoid workarounds in app code.
+
+### Configure the browser
+
+The starter uses this `sigrid-look.config.json` in the app root.
+
+```json
+{
+  "serve": "npm run dev",
+  "pages": ["http://localhost:5173/", "http://localhost:5173/#settings"],
+  "wait": "[data-slot=\"app-shell\"]"
+}
+```
+
+Use `widths` and `schemes` to set the combinations and `wait` to select an element that signals readiness.
+`rules` maps a rule to `"off"`, `"warning"` or `"error"`. For external content such as a third-party map,
+`ignore` takes entries with a `selector`, a `reason` and an optional `rule`. Omitting `rule` skips every
+rule for the selector. The command rejects an entry without a reason.
+
+### Measure a state after an interaction
+
+Use the app's Playwright setup to open a dialog, reach a later step or fill a list. In the test,
+measure the state after it is ready. Pass `touch: true` for a touch context.
+
+```ts
+import { auditPage } from '@acaprino/sigrid/page-audit'
+
+const { elements, findings } = await page.evaluate(auditPage, { touch: true })
+expect(elements).toBeGreaterThan(0)
+expect(findings.filter((finding) => !finding.known)).toEqual([])
+```
+
+Read `checked` and `notChecked` on the returned report for coverage. Verify hover, focus and pressed
+states, accent placement, navigation icons and the screen's hierarchy yourself.

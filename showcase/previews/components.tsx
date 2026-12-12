@@ -5,7 +5,7 @@ import { COLORS } from '../../src/index'
 import {
   AgentTrail, SaveStatus, ArticleHeader, ChangeSummary, ChipsInput, DateField, DateRangeField, DecisionInbox, DescriptionList, DurationField, Empty,
   FileDrop, FilterBar, FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Note, OnThisPage,
-  OverflowList, PermissionRequest, ResponseStream, SearchField, SettingRow, Steps, Swatches, Toasts, ToolCallCard, ToolCallGroup,
+  OverflowList, PermissionRequest, PinInput, ResponseStream, SearchField, SettingRow, SlideToConfirm, SpeedDial, Steps, Swatches, Toasts, ToolCallCard, ToolCallGroup,
 } from '../../src/components'
 import { Badge, Button, Card, Checkbox, Cluster, Column, Heading, Icon, Input, Skeleton, Switch, Text } from '../../src/primitives'
 import { ContactPreview, ProjectPicker } from '../interaction-examples'
@@ -59,6 +59,18 @@ export const componentPreviews = {
     </Column>
   ),
   swatches: <Swatches label="Project colour" colors={swatchColors} value={swatchColors[0]!} onChange={noop} />,
+  'pin-input': <PinInput label="Code" length={4} value="49" animated={false} onValueChange={noop} />,
+  'slide-to-confirm': <div className="w-full"><SlideToConfirm label="Slide to confirm" animated={false} onConfirm={noop} /></div>,
+  'speed-dial': (
+    <SpeedDial
+      label="New entry"
+      animated={false}
+      items={[
+        { id: 'write', label: 'Write', icon: 'penTool', onSelect: noop },
+        { id: 'voice', label: 'Voice', icon: 'mic', onSelect: noop },
+      ]}
+    />
+  ),
   steps: (
     <Steps
       aria-label="Project setup"

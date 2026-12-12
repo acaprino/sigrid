@@ -179,6 +179,23 @@ export interface Words {
     /** Said when the system refused the clipboard. */
     readonly failed: string
   }
+  /** What `SlideToConfirm` says by itself when no custom labels are supplied. */
+  readonly slideConfirm: {
+    readonly slide: string
+    readonly confirmed: string
+    readonly busy: string
+    readonly roleDescription: string
+  }
+  /** What `SpeedDial` says by itself for its expandable `+` trigger. */
+  readonly speedDial: {
+    readonly open: string
+    readonly close: string
+  }
+  /** What `PinInput` says by itself for verification code cells. */
+  readonly pinInput: {
+    readonly label: string
+    readonly digit: (position: number, total: number) => string
+  }
   /** What `Loading` says by itself. */
   readonly loading: {
     /** What screen readers hear of an area that is loading, when the app names none. */
@@ -1470,6 +1487,20 @@ export const DEFAULT_WORDS: Words = {
     copy: 'Copy',
     copied: 'Copied',
     failed: 'Could not copy',
+  },
+  slideConfirm: {
+    slide: 'Slide to confirm',
+    confirmed: 'Confirmed',
+    busy: 'Confirming…',
+    roleDescription: 'slide to confirm',
+  },
+  speedDial: {
+    open: 'Quick actions',
+    close: 'Close actions',
+  },
+  pinInput: {
+    label: 'Verification code',
+    digit: (position, total) => `Character ${position} of ${total}`,
   },
   loading: {
     label: 'Loading',

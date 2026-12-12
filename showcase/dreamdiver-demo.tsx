@@ -22,6 +22,7 @@ import {
 } from '../src/primitives'
 import {
   ConfirmDialog,
+  CopyButton,
   DescriptionList,
   Empty,
   FocusCard,
@@ -705,10 +706,26 @@ function DreamdiverDemoInner({
                       description="Select any tile to inspect its footprint"
                       end={
                         !cachePurged ? (
-                          <Button variant="outline" size="sm" onClick={() => setConfirmPurge(true)}>
-                            <Icon name="trash" />
-                            Reclaim 890 MB cache
-                          </Button>
+                          <Cluster gap="xs">
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              hold
+                              holdText="Holding purge…"
+                              confirmText="Cache reclaimed"
+                              animated={animated}
+                              onAction={() => {
+                                setCachePurged(true)
+                                setSelectedTile('v-weights')
+                              }}
+                            >
+                              Hold to purge
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => setConfirmPurge(true)}>
+                              <Icon name="trash" />
+                              Reclaim 890 MB cache
+                            </Button>
+                          </Cluster>
                         ) : (
                           <Badge tone="success">Cache reclaimed</Badge>
                         )
@@ -742,13 +759,29 @@ function DreamdiverDemoInner({
                         <Card
                           key={img.id}
                           title={img.caption}
-                          media={<Picture src={img.src} alt={img.alt} ratio="wide" />}
-                          onClick={() => {
-                            setLightboxIndex(idx)
-                            setLightboxOpen(true)
-                          }}
+                          media={
+                            <div className="relative">
+                              <Picture src={img.src} alt={img.alt} ratio="wide" />
+                              <div className="absolute right-2.5 bottom-2.5">
+                                <Button
+                                  variant="outline"
+                                  size="xs"
+                                  shape="pill"
+                                  glass="dark"
+                                  animated={animated}
+                                  onClick={() => {
+                                    setLightboxIndex(idx)
+                                    setLightboxOpen(true)
+                                  }}
+                                >
+                                  <Icon name="zoomIn" />
+                                  Inspect
+                                </Button>
+                              </div>
+                            </div>
+                          }
                         >
-                          <Text variant="caption">Click to inspect full frame in Lightbox</Text>
+                          <Text variant="caption">Open full frame in Lightbox</Text>
                         </Card>
                       ))}
                     </Grid>
@@ -777,6 +810,7 @@ function DreamdiverDemoInner({
                       description="Keep window drag regions and rounded work sheet synced"
                       control={
                         <Switch
+                          bouncy
                           aria-label="Native Snap Layouts"
                           checked={prefs.nativeSnap}
                           onCheckedChange={(v) => setPrefs((p) => ({ ...p, nativeSnap: v }))}
@@ -790,6 +824,7 @@ function DreamdiverDemoInner({
                       description="Hold non-urgent suite pings in Triage"
                       control={
                         <Switch
+                          bouncy
                           aria-label="Focus shield"
                           checked={prefs.focusShield}
                           onCheckedChange={(v) => setPrefs((p) => ({ ...p, focusShield: v }))}
@@ -803,6 +838,7 @@ function DreamdiverDemoInner({
                       description="Run scans without locking the active sheet"
                       control={
                         <Switch
+                          bouncy
                           aria-label="Background indexing"
                           checked={prefs.backgroundIndex}
                           onCheckedChange={(v) => setPrefs((p) => ({ ...p, backgroundIndex: v }))}
@@ -813,7 +849,7 @@ function DreamdiverDemoInner({
                   </Column>
                 </Card>
 
-                <Card title="Theme profile" description="Generic Dreamdiver theme specification">
+                <Card title="Theme profile" description="Generic Dreamdiver theme specification" gap="md">
                   <DescriptionList
                     values="end"
                     items={[
@@ -823,6 +859,28 @@ function DreamdiverDemoInner({
                       { name: 'Undo depth', value: '10 actions (press Z outside fields)' },
                     ]}
                   />
+                  <Cluster justify="end" gap="xs" wrap>
+                    <CopyButton
+                      value="IMAGO-24-DAODAN"
+                      label="Copy host ID"
+                      copiedLabel="Copied"
+                      showLabel
+                      confirmFill
+                      variant="outline"
+                      size="sm"
+                    />
+                    <Button
+                      morph
+                      size="sm"
+                      confirmText="Host synced"
+                      animated={animated}
+                      onAction={async () => {
+                        await new Promise((resolve) => setTimeout(resolve, 750))
+                      }}
+                    >
+                      Sync host
+                    </Button>
+                  </Cluster>
                 </Card>
               </div>
             </Page>

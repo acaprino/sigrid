@@ -30,6 +30,8 @@ export type FormFieldProps = {
   help?: React.ReactNode
   /** What is wrong, in words. With it the control is invalid and the sentence takes the helper's place. */
   error?: React.ReactNode
+  /** Optional monotonic key incremented on consecutive failed submissions to replay the error recoil shake. */
+  errorKey?: string | number | undefined
   required?: boolean | undefined
   /** The id of the control, when the caller needs to choose it. */
   id?: string | undefined
@@ -52,7 +54,7 @@ const shown = (text: React.ReactNode) => !isEmptyNode(text)
  */
 export const FieldErrorContext = React.createContext<((error: React.ReactNode) => void) | null>(null)
 
-function FormField({ label, help, error: given, required, id, animated, variant, className, children }: FormFieldProps) {
+function FormField({ label, help, error: given, errorKey, required, id, animated, variant, className, children }: FormFieldProps) {
   // What the control found wrong by itself, said when the caller has nothing to say.
   const [found, setFound] = React.useState<React.ReactNode>(null)
   const error = shown(given) ? given : found
@@ -71,17 +73,20 @@ function FormField({ label, help, error: given, required, id, animated, variant,
   const bridge = useInteractionBridge()
   const motionAllowed = useMotionAllowed(animated)
   const [recoiling, setRecoiling] = React.useState(false)
-  const prevError = React.useRef<{ mounted: boolean; has: boolean; value: React.ReactNode }>({ mounted: false, has: hasError, value: error })
+  const prevError = React.useRef<{ mounted: boolean; has: boolean; value: React.ReactNode; key: string | number | undefined }>({ mounted: false, has: hasError, value: error, key: errorKey })
   const recoilTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const mountedRef = React.useRef(true)
 
   // An error the control reports while the field mounts (a chip already not valid) is shown at once, without the recoil
   // of an error that follows a gesture: the field counts as settled from the frame after its first paint.
   const settled = React.useRef(false)
   React.useEffect(() => {
+    mountedRef.current = true
     const frame = requestAnimationFrame(() => {
       settled.current = true
     })
     return () => {
+      mountedRef.current = false
       cancelAnimationFrame(frame)
       if (recoilTimer.current !== null) clearTimeout(recoilTimer.current)
     }
@@ -89,8 +94,8 @@ function FormField({ label, help, error: given, required, id, animated, variant,
 
   React.useEffect(() => {
     const prev = prevError.current
-    prevError.current = { mounted: true, has: hasError, value: error }
-    if (!prev.mounted || !settled.current) return
+    prevError.current = { mounted: true, has: hasError, value: error, key: errorKey }
+    if (!prev.mounted || (!settled.current && prev.key === errorKey)) return
     if (!hasError) {
       if (recoilTimer.current !== null) {
         clearTimeout(recoilTimer.current)
@@ -99,9 +104,9 @@ function FormField({ label, help, error: given, required, id, animated, variant,
       setRecoiling(false)
       return
     }
-    if (!prev.has || prev.value !== error) {
+    if (!prev.has || prev.value !== error || prev.key !== errorKey) {
       if (recoilTimer.current !== null) clearTimeout(recoilTimer.current)
-      setRecoiling(true)
+      setRecoiling(false)
       bridge?.emit({
         kind: "reject",
         source: "program",
@@ -109,12 +114,16 @@ function FormField({ label, help, error: given, required, id, animated, variant,
         ...(typeof label === "string" ? { label } : {}),
         error,
       })
-      recoilTimer.current = setTimeout(() => {
-        recoilTimer.current = null
-        setRecoiling(false)
-      }, RECOIL_MS)
+      queueMicrotask(() => {
+        if (!mountedRef.current) return
+        setRecoiling(true)
+        recoilTimer.current = setTimeout(() => {
+          recoilTimer.current = null
+          if (mountedRef.current) setRecoiling(false)
+        }, RECOIL_MS)
+      })
     }
-  }, [hasError, error, bridge, label])
+  }, [hasError, error, errorKey, bridge, label])
 
   return (
     <div

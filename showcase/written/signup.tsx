@@ -99,7 +99,7 @@ export function App() {
   const plan = PLANS[draftPlan]
   const workspace = savedWorkspace ?? EXISTING_WORKSPACE
   const steps: readonly WizardStep[] = [
-    { id: 'name', label: 'Workspace', title: 'Name your workspace', description: 'This name appears at the top of your projects.', canContinue: name !== '' },
+    { id: 'name', label: 'Workspace', title: 'Name your workspace', description: 'This name appears at the top of your projects.', canContinue: name !== '', blockedReason: 'Enter a workspace name first.' },
     { id: 'plan', label: 'Plan', title: 'Choose a plan', description: 'Both plans are available to try in this demo.' },
     { id: 'review', label: 'Review', title: 'Review your workspace', description: 'Check the details before you create it.' },
   ]
@@ -128,7 +128,7 @@ export function App() {
           </WordsProvider>
           {mode === 'link' ? (
             <Cluster>
-              {linkReady ? <Button ref={sampleLink} onAction={() => enterAccount('signIn')}>Open sample link</Button> : null}
+              {linkReady ? <Button ref={sampleLink} morph confirmText="Opening…" onAction={async () => { await new Promise((resolve) => setTimeout(resolve, 400)); enterAccount('signIn') }}>Open sample link</Button> : null}
               <Button variant="ghost" onAction={() => changeMode('signIn')}>Back to sign in</Button>
             </Cluster>
           ) : null}
