@@ -50,7 +50,7 @@ export { Suggestions, type Suggestion, type SuggestionsProps } from './component
 export { Swatches, type SwatchesProps } from './components/Swatches'
 export { Toasts, type ToastAction, type ToastItem, type ToastsProps } from './components/Toasts'
 export { ToolCallCard, ToolCallGroup, type ToolCallCardProps, type ToolCallCardStatus, type ToolCallGroupProps } from './components/tool-call-card'
-export { InlineMarkdown, markdownHeadings } from './internal/markdown'
+export { InlineMarkdown, markdownHeadings, type MarkdownPlugin } from './internal/markdown'
 export { MarkdownBlocks, type MarkdownBlocksProps } from './components/markdown-blocks'
 export { OnThisPage, type OnThisPageItem, type OnThisPageProps } from './components/on-this-page'
 export { Prose, type ProseProps } from './components/prose'

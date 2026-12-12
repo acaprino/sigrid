@@ -541,6 +541,11 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await expect(mdDoc).toHaveAttribute('data-mode', 'read')
   await expect(mdDoc.locator('table')).toHaveCount(1)
   await expect(mdDoc.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(5)
+  // The «```mermaid» fence is drawn by its plugin, in the page's ink, and left out of the search of the drawn text.
+  const diagram = mdDoc.locator('[data-slot="mermaid-diagram"]')
+  await expect(diagram).toHaveAttribute('data-state', 'drawn', { timeout: 20_000 })
+  await expect(diagram.getByRole('img', { name: 'Diagram' }).locator('svg')).toContainText('Release workflow')
+  expect(await page.evaluate(() => document.querySelectorAll('body > [id^="dsigrid-diagram"]').length)).toBe(0)
   await mdDoc.getByRole('button', { name: 'Find in document' }).click()
   await page.keyboard.type('release')
   await expect(mdCount).toHaveText('1 of 17')
@@ -552,7 +557,7 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   // The same words in the source: the count is the source's, the marks are the editor's.
   await mdDoc.getByRole('button', { name: 'Side by side' }).click()
   await expect(mdDoc).toHaveAttribute('data-mode', 'split')
-  await expect(mdCount).toHaveText('17 of 19')
+  await expect(mdCount).toHaveText('17 of 20')
   await expect(mdDoc.locator('.cm-searchMatch-selected')).toHaveCount(1)
   expect(await page.evaluate(() => CSS.highlights.has('sigrid-find'))).toBe(false)
   // Esc empties the search; the marks write Markdown around the selection and take it away again.
@@ -571,6 +576,14 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await mdDoc.getByRole('button', { name: 'Bold' }).click()
   await mdDoc.getByRole('button', { name: 'Numbered list' }).click()
   await expect(mdDoc.locator('.cm-line').last()).toHaveText('1. last words')
+  // A text that is no diagram shows its source under a line that says so; an app's own plugin draws its fence.
+  await page.goto('/?view=assemblies#mermaid-diagram')
+  const wrongDiagram = page.locator('[data-sample="mermaid-diagram-wrong"] [data-slot="mermaid-diagram"]')
+  await expect(wrongDiagram).toHaveAttribute('data-state', 'failed', { timeout: 20_000 })
+  await expect(wrongDiagram.locator('[data-slot="mermaid-diagram-failed"]')).toHaveText('This diagram could not be drawn')
+  await expect(wrongDiagram.locator('[data-slot="md-code"]')).toContainText('flowchart LR')
+  await expect(page.locator('[data-sample="markdown-plugins"] [data-slot="md-plugin"][data-lang="metric"]')).toContainText('Open issues')
+  await page.goto('/?view=assemblies#markdown-document')
   // A link to another page is the app's; one to a heading of the document is followed in place.
   await mdDoc.getByRole('button', { name: 'Read' }).click()
   await mdDoc.getByRole('link', { name: 'release guide' }).click()

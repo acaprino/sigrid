@@ -105,7 +105,7 @@ import {
 import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeBoxes, CodeViews, Terminals } from './terminal-code'
-import { MarkdownDocuments } from './markdown-document'
+import { MarkdownDocuments, MermaidDiagrams } from './markdown-document'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
 import { ArticleSample } from './reading'
@@ -606,6 +606,7 @@ export function ShowcaseShell({
       case 'code': return <CodeViews />
       case 'code-box': return <CodeBoxes animated={animated} />
       case 'markdown-document': return <MarkdownDocuments />
+      case 'mermaid-diagram': return <MermaidDiagrams />
       case 'sound-sets': return <SoundSetsSection sound={sound} onSound={setSound} animated={animated} />
       case 'motion-navigation': return <MotionNavigation animated={animated} />
       case 'motion-settings': return <MotionSettingsSection kept={{ enabled: animated, settings: motionSettings, ease, pace }} onChange={changeMotion} />

@@ -16,6 +16,8 @@
 //   already there: bold (Ctrl B), italic (Ctrl I), code, link (Ctrl K), the three lists and the quote.
 // - `onLink` says how a link is followed, as on `MarkdownBlocks`; a link to a heading of the document («#install»)
 //   goes there by itself. Without it links are shown and not followed.
+// - `plugins` draw fenced blocks of their language in the drawn text (`mermaidPlugin`, the app's own), as on
+//   `MarkdownBlocks`; the source keeps them as the text they are.
 // - `fill` makes it as tall as the region that holds it (a pane, the body of a `Page fit`): the bar stays and the
 //   text scrolls under it. Absent, it is as tall as its text and the bar stays in sight while the page scrolls.
 import * as React from 'react'
@@ -23,7 +25,7 @@ import { EditorSelection, Prec, StateEffect, StateField, type ChangeSpec, type E
 import { Decoration, EditorView, keymap, type DecorationSet } from '@codemirror/view'
 import { Icon } from '../icons'
 import { ChevronDown, ChevronUp } from '../internal/chrome-glyphs'
-import { markdownHeadings } from '../internal/markdown'
+import { markdownHeadings, type MarkdownPlugin } from '../internal/markdown'
 import { findInText, findTextRanges, paintFound } from '../internal/text-find'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
@@ -66,6 +68,8 @@ export type MarkdownDocumentProps = {
   size?: 'md' | 'lg' | undefined
   /** Follows a link, given its address as written. A link to a heading of this document is followed here. */
   onLink?: ((href: string) => void) | undefined
+  /** What draws a fenced block of its language in place of the code box (`MarkdownBlocks plugins`). A constant: the same list at every render. */
+  plugins?: readonly MarkdownPlugin[] | undefined
   /** More tools for the bar, after the views (`ToolbarButton`s: save, export, a `SaveStatus`). */
   tools?: React.ReactNode
   /** As tall as the region that holds it: the bar stays and the text scrolls under it. */
@@ -199,7 +203,7 @@ function outlineOf(text: string): OnThisPageItem[] {
 }
 
 /** A Markdown document: read with its index, searched, and edited as source with a bar of marks. */
-function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 'read', onModeChange, 'aria-label': ariaLabel, docId, outline = true, size = 'md', onLink, tools, fill = false, className }: MarkdownDocumentProps) {
+function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 'read', onModeChange, 'aria-label': ariaLabel, docId, outline = true, size = 'md', onLink, plugins, tools, fill = false, className }: MarkdownDocumentProps) {
   const words = useWords().markdownDocument
   const root = React.useRef<HTMLElement>(null)
   const text = React.useRef<HTMLDivElement>(null)
@@ -380,7 +384,7 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
   const sections = React.useMemo(() => (outline ? outlineOf(value) : []), [outline, value])
   const label = ariaLabel ?? words.label
   // Under a bar that stays in sight a heading lands clear of it.
-  const drawn = <MarkdownBlocks variant="article" size={size} text={value} onLink={follow} className={fill ? undefined : '[&_:is(h1,h2,h3,h4,h5,h6)]:scroll-mt-16'} />
+  const drawn = <MarkdownBlocks variant="article" size={size} text={value} onLink={follow} plugins={plugins} className={fill ? undefined : '[&_:is(h1,h2,h3,h4,h5,h6)]:scroll-mt-16'} />
   const source = (
     <div data-slot="markdown-document-source" className={cn('flex min-w-0 flex-col', fill && 'min-h-0 flex-1')}>
       <div className="border-b border-line px-(--pad-sm) py-1">

@@ -406,6 +406,15 @@ export const assemblyPreviews = {
       <Text as="div" variant="caption" mono pre>{'1  const theme = colorPalette(...)\n2  + applyTheme(root, { theme })'}</Text>
     </Card>
   ),
+  'mermaid-diagram': (
+    <Cluster>
+      <Badge>develop</Badge>
+      <Icon name="arrowRight" />
+      <Badge>main</Badge>
+      <Icon name="arrowRight" />
+      <Badge>release</Badge>
+    </Cluster>
+  ),
   'markdown-document': (
     <Column gap="sm">
       <Split>

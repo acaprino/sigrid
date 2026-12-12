@@ -1435,7 +1435,7 @@
     },
     {
      "file": "src/index.ts",
-     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,\n`/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
+     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,\n`/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
      "also": [
       "SigridCommands",
       "SigridCues"
@@ -5099,6 +5099,12 @@
          "doc": "What a chart says when it has no data or describes itself to screen readers."
         },
         {
+         "name": "diagram",
+         "type": "{ readonly label: string; readonly failed: string; }",
+         "required": true,
+         "doc": "What a `MermaidDiagram` says by itself."
+        },
+        {
          "name": "markdownDocument",
          "type": "{ readonly label: string; readonly tools: string; readonly view: string; readonly read: string; readonly edit: string; readonly split: string; readonly find: string; readonly count: (current: number,…",
          "required": true,
@@ -5467,6 +5473,11 @@
          "name": "chart",
          "type": "Partial<{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; readonly other: string; readonly share: (name: string, value: string, percent: string) => string;…",
          "doc": "What a chart says when it has no data or describes itself to screen readers."
+        },
+        {
+         "name": "diagram",
+         "type": "Partial<{ readonly label: string; readonly failed: string; }>",
+         "doc": "What a `MermaidDiagram` says by itself."
         },
         {
          "name": "markdownDocument",
@@ -12821,7 +12832,7 @@
     },
     {
      "file": "src/components/markdown-blocks.tsx",
-     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links\nreal anchors that hand their address to the app; without it a link is shown and not followed.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic\ncolours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll\nsideways and the box is a Tab stop so the keyboard can scroll it.",
+     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links\nreal anchors that hand their address to the app; without it a link is shown and not followed.\n`plugins` draw a fenced block of their language in place of the code box (a diagram, a formula): see `MarkdownPlugin`.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic\ncolours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll\nsideways and the box is a Tab stop so the keyboard can scroll it.",
      "components": [
       {
        "name": "MarkdownBlocks",
@@ -12847,6 +12858,11 @@
          "name": "onLink",
          "type": "((href: string) => void)",
          "doc": "Follows a link: the app's, given the address as written (`https://…`, `mailto:…`, `#anchor`, `./page.md`). With it the links are anchors in the Tab order; absent, a link is shown underlined with its address as a hint."
+        },
+        {
+         "name": "plugins",
+         "type": "readonly MarkdownPlugin[]",
+         "doc": "What draws a fenced block of its language in place of the code box (`mermaidPlugin` from `@acaprino/sigrid/mermaid`, or the app's own). A constant: the same list at every render."
         },
         {
          "name": "className",
@@ -14697,6 +14713,26 @@
        "name": "markdownHeadings",
        "call": "(src: string) => { id: string; text: string; level: 1 | 2 | 3 | 4 | 5 | 6; }[]",
        "doc": "The headings of a Markdown text, each with the anchor it takes in an article (`MarkdownBlocks variant=\"article\"`): what an `OnThisPage` is given, from the same source."
+      }
+     ],
+     "types": [
+      {
+       "name": "MarkdownPlugin",
+       "doc": "A plugin for a text of Markdown: a kind of fenced block that is drawn instead of shown as code («```mermaid» as a diagram, «```math» as a formula, a chart from its data). `MarkdownBlocks plugins` and `MarkdownDocument plugins` take a list; the first one that names the fence's language draws it.",
+       "fields": [
+        {
+         "name": "languages",
+         "type": "readonly string[]",
+         "required": true,
+         "doc": "The languages of the fences it draws, as written after the fence («mermaid»); case is ignored."
+        },
+        {
+         "name": "render",
+         "type": "(block: { code: string; lang: string; source: ReactNode; }) => ReactNode",
+         "required": true,
+         "doc": "Draws the block. `code` is the text between the fences and `lang` the language as written; `source` is the block as the toolkit shows code (the box with its `CopyButton`), for a plugin that cannot draw this text (a diagram still being typed) or that shows the source beside its drawing."
+        }
+       ]
       }
      ]
     },
@@ -28134,7 +28170,7 @@
    "files": [
     {
      "file": "src/assemblies/MarkdownDocument.tsx",
-     "about": "A Markdown document that is read, searched and edited in one place: a page of a handbook, a note kept as a file, the\nREADME of a project. It puts together what the toolkit already has: the drawn text is `MarkdownBlocks\nvariant=\"article\"` on a `ReadingLayout` with its index (`OnThisPage`, from the same headings), the source is a\n`CodeView` in Markdown, and the bar over them is a `Toolbar`. It has its own entry of the package (`./markdown`)\nbecause the editor is CodeMirror's: an app that only shows Markdown takes `MarkdownBlocks` and loads none of it.\n- The text is the app's: `value` in, `onChange` out at every change the person makes. With no `onChange` the\n  document is only read: no views to choose, no editor.\n- Three views: `read` (the drawn text), `edit` (the source, with a bar of marks over it) and `split` (the source\n  and the drawn text side by side, offered where there is room for both: in a narrow place it is the editor alone).\n- One search for all of them, in the bar: it finds the text as it is read in `read` (a match may run through a bold\n  word or a link) and in the source wherever the editor is shown. What is found is painted in the colours of every\n  search of the toolkit, counted («2 of 6», read out), and stepped through with Enter and Shift+Enter or the two\n  arrows; at the last match it goes back to the first. Ctrl F (⌘F) inside the document goes to the field, Esc\n  empties and closes it.\n- The marks of the editor write Markdown around the selection or before its lines, and take it away when it is\n  already there: bold (Ctrl B), italic (Ctrl I), code, link (Ctrl K), the three lists and the quote.\n- `onLink` says how a link is followed, as on `MarkdownBlocks`; a link to a heading of the document («#install»)\n  goes there by itself. Without it links are shown and not followed.\n- `fill` makes it as tall as the region that holds it (a pane, the body of a `Page fit`): the bar stays and the\n  text scrolls under it. Absent, it is as tall as its text and the bar stays in sight while the page scrolls.",
+     "about": "A Markdown document that is read, searched and edited in one place: a page of a handbook, a note kept as a file, the\nREADME of a project. It puts together what the toolkit already has: the drawn text is `MarkdownBlocks\nvariant=\"article\"` on a `ReadingLayout` with its index (`OnThisPage`, from the same headings), the source is a\n`CodeView` in Markdown, and the bar over them is a `Toolbar`. It has its own entry of the package (`./markdown`)\nbecause the editor is CodeMirror's: an app that only shows Markdown takes `MarkdownBlocks` and loads none of it.\n- The text is the app's: `value` in, `onChange` out at every change the person makes. With no `onChange` the\n  document is only read: no views to choose, no editor.\n- Three views: `read` (the drawn text), `edit` (the source, with a bar of marks over it) and `split` (the source\n  and the drawn text side by side, offered where there is room for both: in a narrow place it is the editor alone).\n- One search for all of them, in the bar: it finds the text as it is read in `read` (a match may run through a bold\n  word or a link) and in the source wherever the editor is shown. What is found is painted in the colours of every\n  search of the toolkit, counted («2 of 6», read out), and stepped through with Enter and Shift+Enter or the two\n  arrows; at the last match it goes back to the first. Ctrl F (⌘F) inside the document goes to the field, Esc\n  empties and closes it.\n- The marks of the editor write Markdown around the selection or before its lines, and take it away when it is\n  already there: bold (Ctrl B), italic (Ctrl I), code, link (Ctrl K), the three lists and the quote.\n- `onLink` says how a link is followed, as on `MarkdownBlocks`; a link to a heading of the document («#install»)\n  goes there by itself. Without it links are shown and not followed.\n- `plugins` draw fenced blocks of their language in the drawn text (`mermaidPlugin`, the app's own), as on\n  `MarkdownBlocks`; the source keeps them as the text they are.\n- `fill` makes it as tall as the region that holds it (a pane, the body of a `Page fit`): the bar stays and the\n  text scrolls under it. Absent, it is as tall as its text and the bar stays in sight while the page scrolls.",
      "components": [
       {
        "name": "MarkdownDocument",
@@ -28195,6 +28231,11 @@
          "doc": "Follows a link, given its address as written. A link to a heading of this document is followed here."
         },
         {
+         "name": "plugins",
+         "type": "readonly MarkdownPlugin[]",
+         "doc": "What draws a fenced block of its language in place of the code box (`MarkdownBlocks plugins`). A constant: the same list at every render."
+        },
+        {
          "name": "tools",
          "type": "React.ReactNode",
          "doc": "More tools for the bar, after the views (`ToolbarButton`s: save, export, a `SaveStatus`)."
@@ -28240,6 +28281,50 @@
    "typeOnly": [
     "MarkdownDocumentMode",
     "MarkdownDocumentProps"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/mermaid",
+   "files": [
+    {
+     "file": "src/assemblies/MermaidDiagram.tsx",
+     "about": "A diagram written as text and drawn by Mermaid (flowcharts, sequences, states, Gantt charts…), and the plugin that\ndraws a «```mermaid» fence of a Markdown text with it (`mermaidPlugin`, for `MarkdownBlocks plugins` and\n`MarkdownDocument plugins`). It has its own entry of the package (`./mermaid`), and Mermaid is the app's to install\n(an optional peer dependency: `npm install mermaid`): it is loaded when the first diagram is drawn, so an app\nwithout diagrams carries none of it.\n- The colours and the font are the page's: Mermaid's `base` theme is given the tokens as they resolve where the\n  diagram is (the ground, the ink, the lines, the quiet fills), and the diagram is drawn again when the look changes.\n- Mermaid draws in its `strict` security level: the text of a diagram is never run as HTML or script, and a click\n  in a diagram does nothing. Its drawing is the one place the toolkit puts markup it did not make into the page.\n- A text that is no diagram (still being typed, or wrong) shows `fallback` (the plugin passes the source as a code\n  box) under a line that says so; the last good drawing is not kept, so what is seen is what is written.\n- The drawing is an image for screen readers (`aria-label`, or the title the diagram gives itself); it scrolls\n  sideways when it is wider than its place, and it is left out of a `MarkdownDocument`'s search, which finds the\n  source.",
+     "components": [
+      {
+       "name": "MermaidDiagram",
+       "doc": "A diagram written in Mermaid's language, drawn in the page's colours.",
+       "props": [
+        {
+         "name": "code",
+         "type": "string",
+         "required": true,
+         "doc": "The diagram, in Mermaid's language («flowchart LR\\n a --> b»)."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "The name of the drawing for screen readers. Default: the toolkit's word («Diagram»)."
+        },
+        {
+         "name": "fallback",
+         "type": "React.ReactNode",
+         "doc": "Shown when the text is no diagram, under a line that says so: the source, as the app shows code."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MermaidDiagramProps",
+      "mermaidPlugin"
+     ]
+    }
+   ],
+   "typeOnly": [
+    "MermaidDiagramProps"
    ]
   },
   {

@@ -4,7 +4,7 @@
 // the ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`
 // (the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the
 // assemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,
-// `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example
+// `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example
 // applications are in `agents/examples`).
 export { FRAME_IDS, FRAME_PRESETS, extendFrame, frameById, isFrameId, type FrameBar, type FrameDef, type FrameFoot, type FrameGround, type FrameId, type FrameMeasure, type FrameNav, type FrameShell, type FrameTop, type FrameWindow, type IconPackId } from './frame'
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, PALETTE_PRESETS, PALETTE_PRESET_IDS, colorPalette, harmonyColors, isColorHarmony, isPalettePresetId, paletteDef, palettePresetById, spotFor, spotOf, type ColorHarmony, type ColorPalettePick, type PalettePreset, type PalettePresetGroup, type PalettePresetId } from './color-palette'

@@ -6,6 +6,7 @@
 // with the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.
 // A table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links
 // real anchors that hand their address to the app; without it a link is shown and not followed.
+// `plugins` draw a fenced block of their language in place of the code box (a diagram, a formula): see `MarkdownPlugin`.
 // A fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always
 // there (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic
 // colours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll
@@ -14,7 +15,7 @@ import { Fragment, useMemo, useRef } from 'react'
 import { cn } from '../lib/utils'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { useWords } from '../words'
-import { InlineMarkdown, MarkdownLinkContext, headingAnchors, parseBlocks } from '../internal/markdown'
+import { InlineMarkdown, MarkdownLinkContext, headingAnchors, parseBlocks, type MarkdownPlugin } from '../internal/markdown'
 import { highlightDiffLines, syntaxClassFor, useHighlightedLines } from '../internal/code-highlight'
 import { isDiffLanguage, resolveCodeLanguage } from '../internal/code-languages'
 import { CopyButton } from './copy-button'
@@ -33,6 +34,8 @@ export type MarkdownBlocksProps = {
    * it the links are anchors in the Tab order; absent, a link is shown underlined with its address as a hint.
    */
   onLink?: ((href: string) => void) | undefined
+  /** What draws a fenced block of its language in place of the code box (`mermaidPlugin` from `@acaprino/sigrid/mermaid`, or the app's own). A constant: the same list at every render. */
+  plugins?: readonly MarkdownPlugin[] | undefined
   className?: string | undefined
 }
 
@@ -143,7 +146,7 @@ function MarkdownCodeBlock({ lang, text }: { lang: string; text: string }) {
 }
 
 /** The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and fenced code; `article` for a page of reading. */
-export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, className }: MarkdownBlocksProps) {
+export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, plugins, className }: MarkdownBlocksProps) {
   // A paragraph or a title that opens with a quotation mark hangs it by half its width (internal/hang.ts); the
   // article's own ground (`Prose`) does the same for its blocks.
   const root = useRef<HTMLDivElement | null>(null)
@@ -183,8 +186,16 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, cl
             <Lines lines={b.lines} />
           </blockquote>
         )
-      case 'code':
-        return <MarkdownCodeBlock key={i} lang={b.lang} text={b.text} />
+      case 'code': {
+        const lang = b.lang.toLowerCase()
+        const plugin = lang ? plugins?.find((each) => each.languages.some((name) => name.toLowerCase() === lang)) : undefined
+        if (!plugin) return <MarkdownCodeBlock key={i} lang={b.lang} text={b.text} />
+        return (
+          <div key={i} data-slot="md-plugin" data-lang={b.lang}>
+            {plugin.render({ code: b.text, lang: b.lang, source: <MarkdownCodeBlock lang={b.lang} text={b.text} /> })}
+          </div>
+        )
+      }
       case 'table': {
         // The cells: the article's are `Prose`'s; a note's are drawn here, on its smaller scale.
         const cell = (at: number) => cn(!article && 'border-b border-line py-1 pe-3 align-top', CELL_SIDE[b.align[at] ?? 'start'])
@@ -256,7 +267,7 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, cl
     }
   })
   const body = article ? (
-    <Prose as="div" size={size} className={cn('break-words [&_[data-slot=md-table]]:my-4 [&_[data-slot=md-table]_table]:my-0', className)}>
+    <Prose as="div" size={size} className={cn('break-words [&_[data-slot=md-table]]:my-4 [&_[data-slot=md-table]_table]:my-0 [&_[data-slot=md-plugin]]:my-4 [&_[data-slot=md-plugin]_[data-slot=md-code]]:my-0', className)}>
       {children}
     </Prose>
   ) : (

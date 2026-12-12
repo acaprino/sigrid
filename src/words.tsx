@@ -1270,6 +1270,13 @@ export interface Words {
     readonly heatmapDay: (date: string, value: string) => string
     readonly heatmapSummary: (activeDays: number, totalDays: number) => string
   }
+  /** What a `MermaidDiagram` says by itself. */
+  readonly diagram: {
+    /** The name of a diagram for screen readers when the app gives none. */
+    readonly label: string
+    /** Said over the source of a diagram that could not be drawn. */
+    readonly failed: string
+  }
   /** What a `MarkdownDocument` says by itself: its bar, its search and the tools of its editor. */
   readonly markdownDocument: {
     /** The name of the document when the app gives none. */
@@ -2299,6 +2306,7 @@ export const DEFAULT_WORDS: Words = {
     cardRoleDescription: 'slide',
   },
   onThisPage: { label: 'On this page', progress: 'Reading progress' },
+  diagram: { label: 'Diagram', failed: 'This diagram could not be drawn' },
   markdownDocument: {
     label: 'Document',
     tools: 'Document tools',

@@ -248,6 +248,22 @@ describe('MarkdownBlocks fenced syntax highlighting, tables, links and document 
     expect(shown.container.querySelector('a')).toBeNull()
     expect(shown.container.querySelector('span[data-slot="md-link"]')?.getAttribute('title')).toBe('./page.md')
 
+    // A plugin draws the fence of its language (case ignored) and is handed the source box; other fences stay code.
+    const drawn = render(
+      <MarkdownBlocks
+        text={'```Shout\nhello\n```\n\n```sh\necho hi\n```'}
+        plugins={[{ languages: ['shout'], render: ({ code, lang, source }) => <figure data-lang-seen={lang}><b>{code.toUpperCase()}</b>{source}</figure> }]}
+      />,
+    )
+    const plugged = drawn.container.querySelector('[data-slot="md-plugin"]')!
+    expect(plugged.getAttribute('data-lang')).toBe('Shout')
+    expect(plugged.querySelector('figure')?.getAttribute('data-lang-seen')).toBe('Shout')
+    expect(plugged.querySelector('b')?.textContent).toBe('HELLO')
+    expect(plugged.querySelector('[data-slot="md-code"] code')?.textContent).toBe('hello')
+    expect(drawn.container.querySelectorAll('[data-slot="md-plugin"]')).toHaveLength(1)
+    expect(drawn.container.querySelectorAll('[data-slot="md-code"]')).toHaveLength(2)
+    drawn.unmount()
+
     // The finder reads the text as it is read: through a bold word, never across blocks or into words for screen readers.
     const found = findTextRanges(table.container, 'finds text')
     expect(found.map((range) => range.toString())).toEqual(['Finds text'])

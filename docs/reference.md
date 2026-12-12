@@ -14,7 +14,7 @@ Sigrid is the UI system shared by a suite of React apps, ADHD first, in four lev
 3. **Assemblies** (`@acaprino/sigrid/assemblies`). Components that do a whole function together, with a state of
    their own: the command palette, a conversation and its field, a deck decided one card at a time, a tree, the
    attachments and their viewer, the look settings. Those that rest on a library an app may not need have entries of
-   their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/chart`), so an app loads only what it uses.
+   their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`), so an app loads only what it uses.
 4. **Applications, as examples** (`agents/examples`, and the showcase). Whole apps made of the three levels above and
    nothing else: a to-do app, a mail client, a workspace, a screen that fits. They are there to start from and to
    read; no app is part of the package's code.
@@ -682,7 +682,10 @@ syntax colours. A table («| a | b |» over «| --- | :-: |», then its rows) is
 in the second line sets the side of a column, and a table wider than its place scrolls sideways. A link is shown
 underlined and not followed, with its address as a hint; `onLink(href)` makes the links real anchors that hand their
 address to the app (http(s), mailto, and the places of the same documents: `#anchor`, `/path`, `./page.md`; any other
-scheme stays text).
+scheme stays text). `plugins` (a list of `MarkdownPlugin`: `languages` and `render({ code, lang, source })`) draw a
+fenced block of their language in place of the code box: `mermaidPlugin` (`@acaprino/sigrid/mermaid`) draws a
+«```mermaid» fence as a diagram, and an app writes its own the same way, out of the toolkit's parts (a «```metric»
+fence drawn with `Metric`); `source` is the block as code, for a plugin that cannot draw the text it was given.
 
 ## A message that stays in the page
 
@@ -1464,7 +1467,27 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     `onLink(href)` follows a link as on `MarkdownBlocks`, and a link to a heading of the document («#install») goes
     there by itself. `tools` adds `ToolbarButton`s after the views (save, export); `docId` keeps the editor's undo
     steps for each document; `fill` makes it as tall as its region, the bar fixed and the text scrolling under it
-    (absent, it is as tall as its text and the bar stays in sight while the page scrolls).
+    (absent, it is as tall as its text and the bar stays in sight while the page scrolls). `plugins` draw fenced
+    blocks of their language in the drawn text, as on `MarkdownBlocks`.
+  - `./mermaid`: `MermaidDiagram` draws a diagram written in Mermaid's language (`code`; `aria-label` names the
+    drawing, `fallback` is shown under a line that says so when the text is no diagram), and `mermaidPlugin` draws the
+    «```mermaid» fences of a Markdown text with it. Mermaid is an optional peer dependency the app installs
+    (`npm install mermaid`); it is loaded when the first diagram is drawn. Its `base` theme is given the page's tokens
+    where the diagram is (the ground, the ink, the lines, the quiet fills, the page's font) and the diagram is drawn
+    again when the look changes. It runs in Mermaid's `strict` security level: the text of a diagram is never run as
+    HTML or script and a click in a diagram does nothing. A text that changes rests 200ms before it is drawn again;
+    the drawing is an image for screen readers, scrolls sideways when wider than its place, and is left out of a
+    `MarkdownDocument`'s search (which finds the source).
+
+  ```tsx
+  import { MarkdownBlocks, type MarkdownPlugin } from '@acaprino/sigrid/components'
+  import { mermaidPlugin } from '@acaprino/sigrid/mermaid'
+
+  // A constant outside the component: the same list at every render.
+  const PLUGINS: readonly MarkdownPlugin[] = [mermaidPlugin]
+
+  <MarkdownBlocks variant="article" text={source} plugins={PLUGINS} />
+  ```
 
   ```tsx
   import { DataTable, type DataColumn } from '@acaprino/sigrid/table'

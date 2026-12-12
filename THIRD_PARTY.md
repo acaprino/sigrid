@@ -557,6 +557,18 @@ outside `src/`: the toolkit itself knows no shell (`test/no-shell.test.ts`).
 - The ways of the window's buttons, of the zoom and of Snap Layouts are those of Imago's windows (the owner's own
   app), written again for the entry.
 
+## Mermaid
+
+The `./mermaid` entry draws diagrams written as text (`MermaidDiagram`, and `mermaidPlugin` for the «```mermaid» fences
+of a Markdown text).
+
+- **Mermaid**: `mermaid` 12.4.1 (**MIT**, Copyright (c) 2014 - 2022 Knut Sveidqvist, https://github.com/mermaid-js/mermaid).
+  Not a dependency: an optional peer (`^12.0.0`), which an app installs only if it imports `@acaprino/sigrid/mermaid`,
+  and a development dependency pinned to the exact version, for the types, the showcase and the tests. Installed and
+  unmodified, never copied. `src/assemblies/MermaidDiagram.tsx` imports it with `import()` when the first diagram is
+  drawn, and the build keeps it out of the bundle. It is run in its `strict` security level and given the toolkit's
+  tokens as the variables of its `base` theme.
+
 ## Browser tests
 
 The showcase scenarios in `test/browser/` use [Playwright](https://github.com/microsoft/playwright) 1.65.2

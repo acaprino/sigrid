@@ -987,6 +987,7 @@ export const ITALIAN_WORDS: Words = {
     cardRoleDescription: 'diapositiva',
   },
   onThisPage: { label: 'In questa pagina', progress: 'Avanzamento della lettura' },
+  diagram: { label: 'Diagramma', failed: 'Non è stato possibile disegnare questo diagramma' },
   markdownDocument: {
     label: 'Documento',
     tools: 'Strumenti del documento',

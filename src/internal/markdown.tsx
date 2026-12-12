@@ -213,6 +213,22 @@ export function markdownHeadings(src: string): { id: string; text: string; level
   return out
 }
 
+/**
+ * A plugin for a text of Markdown: a kind of fenced block that is drawn instead of shown as code («```mermaid» as a
+ * diagram, «```math» as a formula, a chart from its data). `MarkdownBlocks plugins` and `MarkdownDocument plugins`
+ * take a list; the first one that names the fence's language draws it.
+ */
+export type MarkdownPlugin = {
+  /** The languages of the fences it draws, as written after the fence («mermaid»); case is ignored. */
+  readonly languages: readonly string[]
+  /**
+   * Draws the block. `code` is the text between the fences and `lang` the language as written; `source` is the block
+   * as the toolkit shows code (the box with its `CopyButton`), for a plugin that cannot draw this text (a diagram
+   * still being typed) or that shows the source beside its drawing.
+   */
+  readonly render: (block: { code: string; lang: string; source: ReactNode }) => ReactNode
+}
+
 export type MarkdownBlock =
   | { kind: 'p'; lines: string[] }
   | { kind: 'code'; lang: string; text: string }
