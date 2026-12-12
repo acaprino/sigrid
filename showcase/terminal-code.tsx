@@ -4,6 +4,7 @@ import * as React from 'react'
 import { Button, Cluster, Select, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { OverviewStrip, Terminal, findWebLinks, textExtent, type OverviewMark, type TerminalBufferView, type TerminalHandle } from '../src/terminal'
 import { CodeBox, CodeView, codeLanguageOf, type CodeBoxItem, type CodeViewHandle } from '../src/code'
+import { applyTheme, extendTheme, themeSpec, type ThemeDef, type ThemeScheme } from '../src'
 import { Code, Row, Section } from './parts'
 
 const ESC = String.fromCharCode(27)
@@ -327,6 +328,53 @@ const BOX_LONG = [
   ),
 ].join('\n')
 
+/** A theme's own colours of code (`look.syntax`), by scheme: the roles it leaves out keep the toolkit's. */
+const OWN_SYNTAX: NonNullable<ThemeDef['syntax']> = {
+  // design-check-ignore-next-line color-value: a theme's own colours of code, the example of `look.syntax`
+  light: { keyword: '#7c3aed', string: '#0f766e', number: '#b45309', comment: '#64748b', function: '#2563eb', type: '#be185d' },
+  // design-check-ignore-next-line color-value: a theme's own colours of code, the example of `look.syntax`
+  dark: { keyword: '#c4b5fd', string: '#5eead4', number: '#fcd34d', comment: '#94a3b8', function: '#93c5fd', type: '#f9a8d4' },
+}
+const OWN_SYNTAX_THEME = themeSpec(extendTheme('ashfall', { id: 'ashfall-own-code', label: 'Ashfall, own code colours', look: { syntax: OWN_SYNTAX } }))
+const OWN_SYNTAX_SNIPPET = `import { extendTheme } from '@acaprino/sigrid'
+
+// The colours of code are the theme's: absent, made from it (info, success, warning, the accent, the muted ink).
+// Given, each role is moved as little as it takes to read at 4.5:1 on the page and on the ground of code.
+export const THEME = extendTheme('ashfall', {
+  id: 'studio',
+  label: 'Studio',
+  look: {
+    syntax: ${JSON.stringify(OWN_SYNTAX, null, 2).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'").replace(/\n/g, '\n    ')},
+  },
+})
+`
+
+/** The scheme of the page, followed when it changes. */
+function usePageScheme(): ThemeScheme {
+  const read = (): ThemeScheme => (document.documentElement.getAttribute('data-scheme') === 'dark' ? 'dark' : 'light')
+  const [scheme, setScheme] = React.useState<ThemeScheme>(read)
+  React.useEffect(() => {
+    const observer = new MutationObserver(() => setScheme(read()))
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] })
+    return () => observer.disconnect()
+  }, [])
+  return scheme
+}
+
+/** A code box under a theme with its own colours of code, in the page's scheme. */
+function OwnSyntaxBox({ animated }: { animated: boolean }) {
+  const stage = React.useRef<HTMLDivElement>(null)
+  const scheme = usePageScheme()
+  React.useLayoutEffect(() => {
+    if (stage.current) applyTheme(stage.current, { theme: OWN_SYNTAX_THEME, scheme })
+  }, [scheme])
+  return (
+    <div ref={stage} data-sample="code-box-own-syntax" className="w-full max-w-3xl rounded-md bg-paper p-3 text-ink">
+      <CodeBox fileName="src/theme.ts" code={OWN_SYNTAX_SNIPPET} lineNumbers animated={animated} />
+    </div>
+  )
+}
+
 export function CodeBoxes({ animated = false }: { animated?: boolean }) {
   return (
     <Section
@@ -338,7 +386,9 @@ export function CodeBoxes({ animated = false }: { animated?: boolean }) {
           grammars and semantic token palette as <Code>CodeView</Code>), header chrome with always-visible{' '}
           <Code>CopyButton</Code>, optional line numbers, highlighted lines, diff marks (<Code>addedLines</Code> /{' '}
           <Code>removedLines</Code> or unified <Code>diff</Code>), multi-file tabs (<Code>items</Code>), soft-wrap
-          toggle and expandable <Code>maxHeight</Code>.
+          toggle and expandable <Code>maxHeight</Code>. The colours of the syntax are the theme's: made from its tokens,
+          or its own where it sets them (<Code>look.syntax</Code> in <Code>extendTheme</Code>, <Code>syntax</Code> in{' '}
+          <Code>colorPalette</Code> or a <Code>ThemeDef</Code>), the same in a Markdown fence and in <Code>CodeView</Code>.
         </>
       }
     >
@@ -377,6 +427,9 @@ export function CodeBoxes({ animated = false }: { animated?: boolean }) {
         <div data-sample="code-box-tabs" className="w-full max-w-3xl">
           <CodeBox items={BOX_TABS} lineNumbers animated={animated} />
         </div>
+      </Row>
+      <Row label="a theme's own colours of code (look.syntax)">
+        <OwnSyntaxBox animated={animated} />
       </Row>
       <Row label="expandable maxHeight">
         <div data-sample="code-box-capped" className="w-full max-w-3xl">

@@ -233,7 +233,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   el.remove()
 })
 
-test('extendTheme drops stale ownAccent on color change and fixed surfaces on ground override; isThemePreset rejects malformed shapes', () => {
+test('extendTheme drops stale ownAccent on color change and fixed surfaces on ground override, sets its own colours of code; isThemePreset rejects malformed shapes', () => {
   const tealKinetic = extendTheme('kinetic', { id: 'teal-kinetic', label: 'Teal Kinetic', color: '#00857a' })
   expect(tealKinetic.look.ownAccent).toBeUndefined()
   const tkLight = tokensFor(themeSpec(tealKinetic), 'light').colors
@@ -247,6 +247,21 @@ test('extendTheme drops stale ownAccent on color change and fixed surfaces on gr
   expect(tintedAshfall.look.surfaces).toBeUndefined()
   const taLight = tokensFor(themeSpec(tintedAshfall), 'light').colors
   expect(taLight['paper']).not.toBe('#ffffff')
+
+  // Own colours of code: only the roles given are written, a faint one is moved until it reads on the grounds of code,
+  // and a theme without them takes away what an earlier one wrote (the toolkit's colours come back by fallback).
+  const coded = extendTheme('ashfall', { id: 'coded', label: 'Coded', look: { syntax: { light: { keyword: '#7c3aed', string: '#fff5c2' }, dark: { comment: '#8b949e' } } } })
+  const codedLight = tokensFor(themeSpec(coded), 'light').colors
+  expect(codedLight['syntax-keyword']).toBe('#7c3aed')
+  expect(codedLight['syntax-string']).not.toBe('#fff5c2')
+  for (const ground of ['paper', 'paper-2', 'raised']) expect(contrast(codedLight['syntax-string']!, codedLight[ground]!)).toBeGreaterThanOrEqual(4.5)
+  expect(Object.keys(codedLight).filter((key) => key.startsWith('syntax-')).sort()).toEqual(['syntax-keyword', 'syntax-string'])
+  expect(Object.keys(tokensFor(themeSpec(coded), 'dark').colors).filter((key) => key.startsWith('syntax-'))).toEqual(['syntax-comment'])
+  const codeStage = document.createElement('div')
+  applyTheme(codeStage, { theme: themeSpec(coded), scheme: 'light' })
+  expect(codeStage.style.getPropertyValue('--color-syntax-keyword')).toBe('#7c3aed')
+  applyTheme(codeStage, { theme: themeSpec({ theme: 'ashfall' }), scheme: 'light' })
+  expect(codeStage.style.getPropertyValue('--color-syntax-keyword')).toBe('')
 
   expect(isThemePreset(tealKinetic)).toBe(true)
   expect(isThemePreset([])).toBe(false)

@@ -561,7 +561,10 @@ its headings are real (`h2`, `h3`…) and anchored, and `markdownHeadings` reads
 `MarkdownDocument` (`@acaprino/sigrid/markdown`): the same drawn text and index, one search for the text and its
 source, and the source editor with its marks, in one part. A diagram in such a text is a «```mermaid» fence drawn by
 `mermaidPlugin` (`@acaprino/sigrid/mermaid`, given to `plugins`); any other kind of fence an app wants drawn is a
-`MarkdownPlugin` of its own. The page scrolls as one (`Page`, never `fit`); the actions on the page (edit, history, share)
+`MarkdownPlugin` of its own. A remark the reader must not miss (a warning, a tip) is a callout of the text
+(«> [!WARNING]»), drawn as a `Note`, not a `Note` the app sets beside it; an image kept by the app (one the person
+uploaded, a file of the project) is written by its address and drawn through `resolveImage`, and the person puts one in
+the text by pasting it, dropping it or choosing it with the Image tool (`onUploadImage`). The page scrolls as one (`Page`, never `fit`); the actions on the page (edit, history, share)
 are the toolbar's, not buttons in the text; a width wider than the column stays empty at both sides, since the
 measure is for reading. Under 1000px the inspector covers the text when opened from the bar; a page that wants its
 index always at hand puts it above the text in a `Disclosure` instead.

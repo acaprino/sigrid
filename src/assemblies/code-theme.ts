@@ -2,8 +2,10 @@
 // style rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours
 // the tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view
 // reconfigures its theme compartment with the new extension). The ink, the ground, the lines and the accent are the
-// page's own, and the selection is the accent laid over the ground; the syntax uses the status colours the page already has: info for keywords, success for
-// strings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.
+// page's own, and the selection is the accent laid over the ground; the syntax uses the theme's own syntax colours
+// (`--color-syntax-<role>`, written only when a theme sets them, `ThemeDef.syntax`) and otherwise the status colours the
+// page already has: info for keywords, success for strings, warning for numbers, destructive for what is wrong;
+// comments and punctuation are the muted ink.
 // The font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a
 // density change moves the code with everything else; the room around the text is the page's (`--pad-sm`).
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
@@ -12,6 +14,7 @@ import { EditorView } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
 import { isDarkColor, readColor, type Hex } from '../internal/look'
 import { contrast, over, themeTokens } from '../theme-engine'
+import type { SyntaxRole } from '../theme-catalog'
 import { BASE_THEME } from '../themes'
 
 /** The tokens a code view reads, as the names of the colours of the theme engine (`--color-<name>`). */
@@ -35,7 +38,7 @@ const TOKENS = {
 const BASELINE = themeTokens(BASE_THEME, 'light').colors
 
 /** The colours a code view is drawn in, resolved, as `#rrggbb`. */
-export type CodeColors = { readonly [Name in keyof typeof TOKENS]: Hex } & { readonly dark: boolean; readonly type: Hex; readonly activeLine: Hex; readonly selection: Hex; readonly match: Hex; readonly matchChosen: Hex; readonly selectionMatch: Hex }
+export type CodeColors = { readonly [Name in keyof typeof TOKENS]: Hex } & { readonly dark: boolean; readonly type: Hex; readonly activeLine: Hex; readonly selection: Hex; readonly match: Hex; readonly matchChosen: Hex; readonly selectionMatch: Hex; readonly syntax: Readonly<Record<SyntaxRole, Hex>> }
 
 /** The accent over the ground at the least share, in steps of 2%, that stands 1.3:1 from it; at most two fifths. */
 function selectionOver(accent: string, ground: string): Hex {
@@ -64,11 +67,26 @@ export function codeColors(el: Element): CodeColors {
   const c = Object.fromEntries(Object.entries(TOKENS).map(([key, name]) => [key, readColor(el, `--color-${name}`, BASELINE[name] as Hex)])) as Record<keyof typeof TOKENS, Hex>
   const ground = c.paper.slice(0, 7)
   const blend = (color: Hex, share: number): Hex => over(color.slice(0, 7), ground, share) as Hex
+  // Types sit between a keyword and a string.
+  const type = over(c.info.slice(0, 7), c.success.slice(0, 7), 0.55) as Hex
+  // The theme's own colour for a role where it sets one, else the toolkit's.
+  const role = (name: SyntaxRole, fallback: Hex): Hex => readColor(el, `--color-syntax-${name}`, fallback)
   return {
     ...c,
     dark: isDarkColor(ground),
-    // Types sit between a keyword and a string.
-    type: over(c.info.slice(0, 7), c.success.slice(0, 7), 0.55) as Hex,
+    type,
+    syntax: {
+      keyword: role('keyword', c.info),
+      string: role('string', c.success),
+      number: role('number', c.warning),
+      comment: role('comment', c.mute),
+      function: role('function', c.accent),
+      type: role('type', type),
+      property: role('property', c.soft),
+      tag: role('tag', c.accent),
+      meta: role('meta', c.warning),
+      punctuation: role('punctuation', c.mute),
+    },
     // Translucent, so the selection (drawn in a layer under the lines) still shows on the active line.
     activeLine: translucentOver(c.sunken.slice(0, 7), ground),
     // The selected text: the accent over the ground, at the least share that stands 1.3:1 from it, in every theme and
@@ -85,16 +103,16 @@ export function codeColors(el: Element): CodeColors {
 export function codeHighlight(c: CodeColors): Extension {
   return syntaxHighlighting(
     HighlightStyle.define([
-      { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.modifier, t.definitionKeyword, t.moduleKeyword], color: c.info },
-      { tag: [t.string, t.special(t.string), t.regexp, t.character], color: c.success },
-      { tag: [t.number, t.bool, t.null, t.atom, t.unit], color: c.warning },
-      { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: c.mute, fontStyle: 'italic' },
-      { tag: [t.function(t.variableName), t.function(t.propertyName), t.definition(t.function(t.variableName))], color: c.accent },
-      { tag: [t.typeName, t.className, t.namespace, t.definition(t.typeName)], color: c.type },
-      { tag: [t.propertyName, t.attributeName], color: c.soft },
-      { tag: [t.tagName, t.angleBracket], color: c.accent },
-      { tag: [t.macroName, t.annotation, t.meta, t.processingInstruction], color: c.warning },
-      { tag: [t.punctuation, t.separator, t.bracket, t.operator], color: c.mute },
+      { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.modifier, t.definitionKeyword, t.moduleKeyword], color: c.syntax.keyword },
+      { tag: [t.string, t.special(t.string), t.regexp, t.character], color: c.syntax.string },
+      { tag: [t.number, t.bool, t.null, t.atom, t.unit], color: c.syntax.number },
+      { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: c.syntax.comment, fontStyle: 'italic' },
+      { tag: [t.function(t.variableName), t.function(t.propertyName), t.definition(t.function(t.variableName))], color: c.syntax.function },
+      { tag: [t.typeName, t.className, t.namespace, t.definition(t.typeName)], color: c.syntax.type },
+      { tag: [t.propertyName, t.attributeName], color: c.syntax.property },
+      { tag: [t.tagName, t.angleBracket], color: c.syntax.tag },
+      { tag: [t.macroName, t.annotation, t.meta, t.processingInstruction], color: c.syntax.meta },
+      { tag: [t.punctuation, t.separator, t.bracket, t.operator], color: c.syntax.punctuation },
       { tag: [t.heading, t.strong], color: c.ink, fontWeight: '600' },
       { tag: t.emphasis, fontStyle: 'italic' },
       { tag: [t.link, t.url], color: c.info, textDecoration: 'underline' },

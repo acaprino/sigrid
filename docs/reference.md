@@ -178,7 +178,7 @@ Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherite
 
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
 look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, controls, keys, tabs,
-statusStrip, attention), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
+statusStrip, attention, the colours of code `syntax`), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
 sound pack, motion feel, and preferred structural navigation frame (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
 `applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the five built-in themes (`THEME_PRESETS`),
@@ -681,8 +681,8 @@ It is `DropdownMenu`'s card and rows, so it moves with the arrows and gives the 
 a button somewhere the person can reach: a touch screen has no right button.
 
 `MarkdownBlocks` draws a fenced block of code («```ts» to «```», or «~~~»; unclosed it runs to the end, so an answer still
-arriving shows as code from its first line) as a quiet box in the mono face, with the language and a `CopyButton`, and no
-syntax colours. A table («| a | b |» over «| --- | :-: |», then its rows) is drawn with quiet lines under its rows; a colon
+arriving shows as code from its first line) as a quiet box in the mono face, with the language and a `CopyButton`, in
+the theme's colours of code (below). A table («| a | b |» over «| --- | :-: |», then its rows) is drawn with quiet lines under its rows; a colon
 in the second line sets the side of a column, and a table wider than its place scrolls sideways. A link is shown
 underlined and not followed, with its address as a hint; `onLink(href)` makes the links real anchors that hand their
 address to the app (http(s), mailto, and the places of the same documents: `#anchor`, `/path`, `./page.md`; any other
@@ -690,6 +690,32 @@ scheme stays text). `plugins` (a list of `MarkdownPlugin`: `languages` and `rend
 fenced block of their language in place of the code box: `mermaidPlugin` (`@acaprino/sigrid/mermaid`) draws a
 «```mermaid» fence as a diagram, and an app writes its own the same way, out of the toolkit's parts (a «```metric»
 fence drawn with `Metric`); `source` is the block as code, for a plugin that cannot draw the text it was given.
+
+A quote that opens with «[!NOTE]», «[!TIP]», «[!IMPORTANT]», «[!WARNING]» or «[!CAUTION]» (GitHub's callouts; the names
+other editors of notes give them, such as «[!info]» or «[!danger]», are read as the nearest of the five) is a callout:
+a `Note` in the tone of its kind (a note and an important one `info`, a tip `success`, a warning `warning`, a caution
+`error`), its title the words after the mark or else the kind's name (`useWords().markdown.callouts`), its body the
+blocks under it. It is a part of the text, so it is never announced as an alert. A quote holds blocks too: a list, a
+quote in a quote. A list item indented by two spaces or more under another is a list of that item, to any depth, and
+an indented line under an item goes on with it after a line break; an empty line between two items keeps them in one
+list, and an ordered list starts at its first number. An image («![words](address "title")») is drawn lazily and never
+wider than its place; alone in its paragraph it is a figure, its title the caption, and inside a link (the badges of a
+README) it is the link. Where it is drawn from is the app's when it says: `resolveImage(src)` is given the address as
+written («attachments/plan.png», an id the app gave an uploaded file) and returns the address to draw (an object URL,
+its server's) or nothing to leave the image out. Only the web, `data:image/…`, `blob:` and paths of the same documents
+are ever drawn; an image that may not be drawn or does not load is its words beside the mark of an image, read after
+«Image not shown» (`useWords().markdown.imageMissing`).
+
+The colours of code (a Markdown fence, `CodeBox`, `CodeView`) are the theme's. By default they are made from its tokens,
+so they follow the theme, the scheme and a toned region: info for keywords, success for strings, warning for numbers and
+meta, the accent for functions and tags, the spot for types, the secondary ink for properties and the muted ink for
+comments and punctuation. A theme that wants its own sets them by role and by scheme: `syntax: { light, dark }` on a
+`ThemeDef`, in `colorPalette`, or in a preset's `look` (`extendTheme('ashfall', { look: { syntax: { light: { keyword:
+'#7c3aed' } } } })`). The roles are `SYNTAX_ROLES` (`keyword`, `string`, `number`, `comment`, `function`, `type`,
+`property`, `tag`, `meta`, `punctuation`); a role left out keeps the toolkit's, and each colour given is moved, as
+little as it takes, until it reads at 4.5:1 on the page, the quiet ground of a code box and the sheets. The engine
+writes them as `--color-syntax-<role>`. What carries a meaning of its own stays the toolkit's: a line added or removed,
+what is wrong, a link.
 
 ## A message that stays in the page
 
@@ -1459,9 +1485,10 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     `tabIndents` (Tab moves the focus on, as on every page, unless it is set), `phrases` (the words of CodeMirror's search
     panel, by its phrases), `autoFocus`, and a `ref` with `focus`, `forget` and `view` (CodeMirror's own). The theme is
     made from the tokens as they resolve where the view is (`codeColors`, `codeTheme`): the ground, the ink, the muted ink
-    for the gutter, the comments and the punctuation, the lines, the selection (`selected`), the accent for the caret
-    and for functions and tags, and the status colours for the syntax (info for keywords, success for strings, warning
-    for numbers and meta, destructive for what is wrong); it is made again when the page's look changes (the scheme
+    for the gutter, the lines, the selection (`selected`), the accent for the caret, and the theme's colours of code for
+    the syntax (its own `syntax` where it sets them, else info for keywords, success for strings, warning for numbers
+    and meta, the accent for functions and tags, the muted ink for comments and punctuation; destructive for what is
+    wrong); it is made again when the page's look changes (the scheme
     included: CodeMirror is told whether it is dark). The font and the size are the page's, written as variables, so a
     font or a density change moves the code. The focus ring is inside the edge.
   - `./markdown`: `MarkdownDocument`, a Markdown document that is read, searched and edited in one place. `value` in,
@@ -1481,7 +1508,11 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     there by itself. `tools` adds `ToolbarButton`s after the views (save, export); `docId` keeps the editor's undo
     steps for each document; `fill` makes it as tall as its region, the bar fixed and the text scrolling under it
     (absent, it is as tall as its text and the bar stays in sight while the page scrolls). `plugins` draw fenced
-    blocks of their language in the drawn text, as on `MarkdownBlocks`.
+    blocks of their language in the drawn text, and `resolveImage` says where an image the app keeps is drawn from,
+    as on `MarkdownBlocks`. `onUploadImage(file)` (the same as `RichTextEditor`'s) takes the images the person puts in
+    the text, pasted in the editor, dropped on it or chosen with the Image tool it adds to the bar, and returns the
+    address to write (or a promise of it): «![name](address)» goes where the image was put, carried through what was
+    typed meanwhile; a promise rejected writes nothing, and the app says why.
   - `./mermaid`: `MermaidDiagram` draws a diagram written in Mermaid's language (`code`; `aria-label` names the
     drawing, `fallback` is shown under a line that says so when the text is no diagram), and `mermaidPlugin` draws the
     «```mermaid» fences of a Markdown text with it. Mermaid is an optional peer dependency the app installs

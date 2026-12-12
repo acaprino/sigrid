@@ -11,7 +11,7 @@
  * light or the dark one, whichever reads better on it, and the accent as text stays a separate, readable tone.
  */
 import { COLORS } from './colors'
-import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeCharts, isThemeChrome, isThemeElevation, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeCharts, isThemeChrome, isThemeElevation, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef, SYNTAX_ROLES } from './theme-catalog'
 
 export interface Oklch {
   readonly L: number
@@ -1313,6 +1313,20 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const inkHolds = (h: string) => contrast(ink, h) >= 7 + MARGIN
   const highlight = inkHolds(status.highlight) ? status.highlight : hex(settle(fromHex(status.highlight), light ? 1 : -1, inkHolds).c)
 
+  // The theme's own colours of code, where it gives them: each moved until it reads on the grounds code is drawn on.
+  // A role it leaves out is not written, so it stays the toolkit's colour from the theme (`--color-syntax-*` unset).
+  const syntax: Record<string, string> = {}
+  const ownSyntax = theme.syntax?.[scheme]
+  if (ownSyntax) {
+    const codeHolds = (h: string) => [paper, paper2, raised].every((bg) => contrast(h, bg) >= 4.5 + MARGIN)
+    for (const role of SYNTAX_ROLES) {
+      const given = ownSyntax[role]
+      if (typeof given !== 'string' || !/^#[0-9a-f]{6}$/i.test(given)) continue
+      const color = given.toLowerCase()
+      syntax[`syntax-${role}`] = codeHolds(color) ? color : hex(settle(fromHex(color), dir, codeHolds).c)
+    }
+  }
+
   // The user's colors on the content backgrounds; beside a solid bar they also hold on it.
   const marks: Record<string, string> = {}
   const solidBar = theme.sidebar === 'piena' ? [sidebar] : []
@@ -1327,7 +1341,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     primary, 'primary-foreground': onFill, 'accent-mark': accentMark, 'accent-mark-foreground': accentMarkForeground, 'accent-mark-hover': accentMarkHover, 'accent-mark-active': accentMarkActive, 'muted-foreground': inkMute,
     // The focus ring is the accent as text (R8): 2px, offset 2px, at least 3:1 on every background and on the selection.
     ...fixed, destructive, 'destructive-hover': destructiveHover, 'destructive-active': destructiveActive, 'destructive-foreground': onDestructive, ...status, success: statusText('success'), warning: statusText('warning'), info: statusText('info'), highlight, border: line, input, 'control-edge': controlEdge, ring: accent,
-    selected, 'selected-ink': selectedInk, ...spot, ...harmonySlots, ...tintTokens, ...bar, ...marks,
+    selected, 'selected-ink': selectedInk, ...spot, ...harmonySlots, ...tintTokens, ...bar, ...marks, ...syntax,
   }
   const attributes: Record<string, string> = {
     // The solid sidebar has its own colors: the CSS redefines the ink there.

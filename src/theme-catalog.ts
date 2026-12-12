@@ -163,6 +163,16 @@ export function themeDark(value: unknown): ThemeDark | null {
   return { ...(depth ? { depth } : {}), ...(tint ? { tint } : {}) }
 }
 
+/**
+ * The roles of the colours of code (`MarkdownBlocks`' fenced blocks, `CodeBox`, `CodeView`): what a theme's own
+ * syntax colours (`ThemeDef.syntax`) can set. What carries a meaning of its own stays the toolkit's: a line added or
+ * removed (success, destructive), what is wrong (destructive), a link, the bold and italic of prose.
+ */
+export const SYNTAX_ROLES = ['keyword', 'string', 'number', 'comment', 'function', 'type', 'property', 'tag', 'meta', 'punctuation'] as const
+export type SyntaxRole = (typeof SYNTAX_ROLES)[number]
+/** A theme's own colours of code in one scheme, as `#rrggbb`, each one optional: a role left out keeps the toolkit's. */
+export type SyntaxColors = Partial<Readonly<Record<SyntaxRole, string>>>
+
 /** How the 18 free colors (marks and their icons) adapt to the theme's character. */
 export type PaletteProfile = 'mono' | 'calm' | 'crisp' | 'soft'
 
@@ -286,6 +296,15 @@ export interface ThemeDef {
    * lightness ladder. The engine still corrects text, accents and borders until they hold the contrast thresholds.
    */
   readonly surfaces?: { readonly light: Surfaces; readonly dark: Surfaces }
+  /**
+   * The colours of code, when the theme wants its own: by role (`SyntaxRole`) and by scheme. Absent, and for each role
+   * it leaves out: the toolkit's, made from the theme (info for keywords, success for strings, warning for numbers and
+   * meta, the accent for functions and tags, the spot for types, the muted ink for comments and punctuation, the
+   * secondary ink for properties), so they follow the theme, the scheme and a toned region by themselves. A colour
+   * given is moved, as little as it takes, until it reads at 4.5:1 on the page, the quiet ground of a code box and
+   * the sheets; the engine writes it as `--color-syntax-<role>`.
+   */
+  readonly syntax?: { readonly light?: SyntaxColors | undefined; readonly dark?: SyntaxColors | undefined } | undefined
 }
 
 export interface Surfaces {

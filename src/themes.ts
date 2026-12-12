@@ -6,7 +6,7 @@
 import { DENSITY_VARIABLES } from './density'
 import { groundSurfacesFor } from './color-palette'
 import { THEME_REGION_TINT_ATTR, THEME_REGION_TINT_VARIABLES } from './internal/tint'
-import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYSTEM_FONT, isColorHarmony, isSidebarKind } from './theme-catalog'
+import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYNTAX_ROLES, SYSTEM_FONT, isColorHarmony, isSidebarKind } from './theme-catalog'
 import type { ColorHarmony, FontDef, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
 import { GLASS_VARIABLES, fromHex, isAccentColor, presetTone, themeTokens } from './theme-engine'
 import type { OwnTheme, ThemeScheme, ThemeTokens, ThemeTone } from './theme-engine'
@@ -161,6 +161,8 @@ export function applyTheme(el: HTMLElement, pick: ThemePick): void {
   const t = tokensOf(pick)
   holdTransitions(el)
   for (const [k, v] of Object.entries(t.colors)) el.style.setProperty(`--color-${k}`, v)
+  // A theme without its own colours of code leaves the toolkit's: those of a theme put here before are taken away.
+  for (const role of SYNTAX_ROLES) if (!(`syntax-${role}` in t.colors)) el.style.removeProperty(`--color-syntax-${role}`)
   for (const [k, v] of Object.entries(t.shape)) el.style.setProperty(k, v)
   el.setAttribute('data-theme', t.theme)
   el.setAttribute('data-scheme', t.scheme)
