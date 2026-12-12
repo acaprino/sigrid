@@ -5797,5 +5797,15 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="rich-text-editor-content"] .ProseMirror [data-search-match="active"] {
   border-radius: 2px;
   background-color: var(--color-accent-mark);
-  color: var(--color-accent-mark-ink);
+  color: var(--color-accent-mark-foreground);
+}
+/* What a search found in a drawn text (src/internal/text-find.ts, `MarkdownDocument`): the same two colours, painted
+   over the text's own nodes. */
+::highlight(sigrid-find) {
+  background-color: var(--color-highlight);
+  color: var(--color-ink);
+}
+::highlight(sigrid-find-current) {
+  background-color: var(--color-accent-mark);
+  color: var(--color-accent-mark-foreground);
 }

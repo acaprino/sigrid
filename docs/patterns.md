@@ -409,7 +409,7 @@ A list that can hold thousands of rows (a mail folder, a log) is a `VirtualList`
 same rows, of which only the ones in sight are drawn. Things with several facts to compare and sort by (files, records,
 invoices) are a `DataTable` (`@acaprino/sigrid/table`); on a phone a table keeps two or three columns (`hiddenColumns`), keeps its first in sight while the others scroll (`pinFirst`), or is a list. A
 list whose order is the user's (the columns of a board, a queue) is a `ReorderList` (`@acaprino/sigrid/reorder`). Where the person lays out the work itself, as groups of tabs they split, move, float and close (terminals beside code, a log under a file, a trading desk of tables and charts), the content is a `Dock` (`@acaprino/sigrid/dock`, Dockview): the app keeps its layout (`onLayoutChange`, put back with `layout`) and each panel's content stays mounted whatever is moved; on a phone it is one group of tabs, with no floating groups (`disableFloatingGroups`). A menu on a row, a tab or a file is a `ContextMenu`, never the only way to its actions.
-A program's output and input is a `Terminal` (`@acaprino/sigrid/terminal`), with an `OverviewStrip` beside it for a long scrollback, in the content or a pane; a file's text, to read or to edit, is a `CodeView` (`@acaprino/sigrid/code`). A terminal keeps the keys the program can take; the app's own chords are the ones `appKeys` names. A font the person chose for the terminal is its `fontFamily`, which goes before the toolkit's monospace stack. Text with a little form (a message, a note) is written in a `RichTextField` (`@acaprino/sigrid/rich-text`). A message
+A program's output and input is a `Terminal` (`@acaprino/sigrid/terminal`), with an `OverviewStrip` beside it for a long scrollback, in the content or a pane; a file's text, to read or to edit, is a `CodeView` (`@acaprino/sigrid/code`), and a Markdown file read as a page, searched and edited is a `MarkdownDocument` (`@acaprino/sigrid/markdown`). A terminal keeps the keys the program can take; the app's own chords are the ones `appKeys` names. A font the person chose for the terminal is its `fontFamily`, which goes before the toolkit's monospace stack. Text with a little form (a message, a note) is written in a `RichTextField` (`@acaprino/sigrid/rich-text`). A message
 of mail, with its addresses and its subject, is an `EmailComposer`, from the same entry. Things
 that hang from one another (tasks and what they wait for, the parts of a project) are a `GraphCanvas`
 (`@acaprino/sigrid/graph`) in the content, with the chosen thing's details in the inspector; things joined by
@@ -549,7 +549,11 @@ is written as plain elements — headings, paragraphs, lists, quotes, tables, fi
 scale (a 16px body on a reading line; the headings `Heading`'s sizes; a line that opens with a quotation mark hangs it into the margin) with no class; it is the one place bare elements are written,
 and it holds only the written kinds, never a control. Text kept as Markdown is a `MarkdownBlocks variant="article"`:
 its headings are real (`h2`, `h3`…) and anchored, and `markdownHeadings` reads from the same source the sections an
-`OnThisPage` is given. The page scrolls as one (`Page`, never `fit`); the actions on the page (edit, history, share)
+`OnThisPage` is given. A Markdown file the person also searches or edits (a handbook, a note, a README) is a
+`MarkdownDocument` (`@acaprino/sigrid/markdown`): the same drawn text and index, one search for the text and its
+source, and the source editor with its marks, in one part. A diagram in such a text is a «```mermaid» fence drawn by
+`mermaidPlugin` (`@acaprino/sigrid/mermaid`, given to `plugins`); any other kind of fence an app wants drawn is a
+`MarkdownPlugin` of its own. The page scrolls as one (`Page`, never `fit`); the actions on the page (edit, history, share)
 are the toolbar's, not buttons in the text; a width wider than the column stays empty at both sides, since the
 measure is for reading. Under 1000px the inspector covers the text when opened from the bar; a page that wants its
 index always at hand puts it above the text in a `Disclosure` instead.

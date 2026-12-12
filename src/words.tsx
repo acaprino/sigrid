@@ -1272,6 +1272,48 @@ export interface Words {
     readonly heatmapDay: (date: string, value: string) => string
     readonly heatmapSummary: (activeDays: number, totalDays: number) => string
   }
+  /** What a `MermaidDiagram` says by itself. */
+  readonly diagram: {
+    /** The name of a diagram for screen readers when the app gives none. */
+    readonly label: string
+    /** Said over the source of a diagram that could not be drawn. */
+    readonly failed: string
+  }
+  /** What a `MarkdownDocument` says by itself: its bar, its search and the tools of its editor. */
+  readonly markdownDocument: {
+    /** The name of the document when the app gives none. */
+    readonly label: string
+    /** The name of the bar over the document. */
+    readonly tools: string
+    /** The name of the group that chooses how the document is shown, and its three choices. */
+    readonly view: string
+    readonly read: string
+    readonly edit: string
+    readonly split: string
+    /** The name of the search and what its field shows while empty. */
+    readonly find: string
+    /** Where the search stands among what it found («2 of 6»), read out when it changes. */
+    readonly count: (current: number, total: number) => string
+    /** Said when the text searched for is nowhere in the document. */
+    readonly none: string
+    readonly previous: string
+    readonly next: string
+    /** The name of the editor's bar of marks, and its tools. */
+    readonly format: string
+    readonly bold: string
+    readonly italic: string
+    readonly code: string
+    readonly link: string
+    readonly bulletList: string
+    readonly numberedList: string
+    readonly checklist: string
+    readonly quote: string
+    /** The name of the editor (the source) and of the drawn text beside it. */
+    readonly source: string
+    readonly preview: string
+    /** The words a new link is written with until the person types its own («[text](url)»). */
+    readonly linkText: string
+  }
   /** What the tab strip of a `DocumentTabs` says by itself. */
   readonly documentTabs: {
     /** The name of the strip of open tabs. */
@@ -2267,6 +2309,32 @@ export const DEFAULT_WORDS: Words = {
     cardRoleDescription: 'slide',
   },
   onThisPage: { label: 'On this page', progress: 'Reading progress' },
+  diagram: { label: 'Diagram', failed: 'This diagram could not be drawn' },
+  markdownDocument: {
+    label: 'Document',
+    tools: 'Document tools',
+    view: 'View',
+    read: 'Read',
+    edit: 'Edit',
+    split: 'Side by side',
+    find: 'Find in document',
+    count: (current, total) => `${current} of ${total}`,
+    none: 'No matches',
+    previous: 'Previous match',
+    next: 'Next match',
+    format: 'Format',
+    bold: 'Bold',
+    italic: 'Italic',
+    code: 'Code',
+    link: 'Link',
+    bulletList: 'Bulleted list',
+    numberedList: 'Numbered list',
+    checklist: 'Checklist',
+    quote: 'Quote',
+    source: 'Markdown source',
+    preview: 'Preview',
+    linkText: 'text',
+  },
   article: { notes: 'Notes', back: (number) => `Back to the text, note ${number}`, mark: (number) => `Note ${number}`, turn: 'More pages', previous: 'Previous', next: 'Next' },
   checklist: { done: 'Done: ', todo: 'To do: ' },
   filters: {
