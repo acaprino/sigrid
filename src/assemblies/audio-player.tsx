@@ -24,6 +24,7 @@ import { loadPeaks } from "../internal/audio-peaks"
 import { Button } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
 import { Waveform } from "../primitives/waveform"
+import { useTrackSeek } from "../internal/gesture-target"
 import { AudioPlayerRecord } from "./audio-player-record"
 
 /** What an app does to a player from outside, through its `ref`. */
@@ -201,6 +202,7 @@ function AudioPlayer({ src, label, title, subtitle, variant = "waveform", artwor
   const progress = seekable ? position / total : 0
   const elapsed = formatClock(time)
   const lengthText = formatClock(total)
+  const scrubbing = useTrackSeek(seekable, (el, x) => seek(secondAt(el, x)))
   const slider = {
     role: "slider",
     tabIndex: 0,
@@ -290,15 +292,8 @@ function AudioPlayer({ src, label, title, subtitle, variant = "waveform", artwor
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div
               {...slider}
-              className={cn("flex min-w-0 touch-pan-y items-center rounded-sm pointer-coarse:min-h-11", seekable && "cursor-pointer", FOCUS_RING)}
-              onPointerDown={(event) => {
-                if (!seekable || event.button !== 0) return
-                event.currentTarget.setPointerCapture(event.pointerId)
-                seek(secondAt(event.currentTarget, event.clientX))
-              }}
-              onPointerMove={(event) => {
-                if (seekable && event.currentTarget.hasPointerCapture(event.pointerId)) seek(secondAt(event.currentTarget, event.clientX))
-              }}
+              className={cn("flex min-w-0 touch-pan-y touch-pinch-zoom items-center rounded-sm pointer-coarse:min-h-11", seekable && "cursor-pointer", FOCUS_RING)}
+              {...scrubbing}
             >
               <Waveform peaks={wave} label={label} progress={progress} />
             </div>

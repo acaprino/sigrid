@@ -119,9 +119,18 @@ export function useVirtualRows<Holder extends HTMLElement = HTMLElement>({ count
       return
     }
     // The height of the layout, not the one drawn: a list in a preview that is scaled down has rows as tall as ever.
-    const height = rows[0]?.offsetHeight ?? 0
-    if (height > 0 && height !== size) setSize(height)
-  })
+    const row = rows[0]
+    if (!row) return
+    const measure = () => {
+      const height = row.offsetHeight
+      if (height > 0) setSize(height)
+    }
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(measure)
+    observer.observe(row)
+    return () => observer.disconnect()
+  }, [drawn, variable, virtualizer])
   React.useLayoutEffect(() => {
     if (!variable) virtualizer.measure()
   }, [size, variable, virtualizer])

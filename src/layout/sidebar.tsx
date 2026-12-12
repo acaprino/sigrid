@@ -137,8 +137,8 @@ export function SidebarNav({ "aria-label": label, rail, query, animated, navSlot
   const followed = motion !== null
   const markId = React.useId()
   const rows = React.useMemo(
-    () => ({ rail, query, mark: motion ? { Highlight: motion.Highlight, id: `${markId}${markSuffix}` } : null, followed }),
-    [rail, query, motion, markId, markSuffix, followed],
+    () => ({ rail, query, onItemSelect, mark: motion ? { Highlight: motion.Highlight, id: `${markId}${markSuffix}` } : null, followed }),
+    [rail, query, motion, markId, markSuffix, followed, onItemSelect],
   )
   return (
     <nav
@@ -150,12 +150,6 @@ export function SidebarNav({ "aria-label": label, rail, query, animated, navSlot
       // bar beside the rows is noise in the app's chrome): the wheel, a finger, the keys and focus still scroll it.
       data-scroll-shade=""
       className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]"
-      onClick={(e) => {
-        if (!onItemSelect || e.defaultPrevented || !(e.target instanceof Element)) return
-        const item = e.target.closest('[data-slot="nav-item"]')
-        if (!item || item.hasAttribute("disabled") || item.getAttribute("aria-disabled") === "true") return
-        onItemSelect()
-      }}
     >
       <SidebarContext.Provider value={context}>
         <NavContext.Provider value={rows}>
@@ -224,12 +218,12 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   const showResize = canResize && !rail && !narrow
   const autoWidth = !rail && !narrow && sizing.auto
   const customWidth = !rail && !narrow && !autoWidth && (canResize || resolvedWidth !== undefined || resolvedDefault !== SIDEBAR_DEFAULT_WIDTH)
+  const shellWidth = autoWidth && sizing.measured !== null
+    ? sizing.clamp(sizing.measured)
+    : customWidth ? sizing.current : null
   React.useLayoutEffect(() => {
-    if (!shellResize) return
-    if (rail || narrow) shellResize.syncSidebarWidth(null)
-    else if (sizing.auto) shellResize.syncSidebarWidth(sizing.measured !== null ? sizing.clamp(sizing.measured) : null)
-    else shellResize.syncSidebarWidth(customWidth ? sizing.current : null)
-  }, [shellResize, rail, narrow, sizing.auto, sizing.measured, sizing.current, sizing.min, sizing.max, customWidth])
+    shellResize?.syncSidebarWidth(shellWidth)
+  }, [shellResize, shellWidth])
   React.useLayoutEffect(() => () => shellResize?.syncSidebarWidth(null), [shellResize])
   const [typed, setTyped] = React.useState("")
   React.useEffect(() => {

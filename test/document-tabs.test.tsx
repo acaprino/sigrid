@@ -25,6 +25,7 @@ describe('DocumentTabs', () => {
   test('attached over its sheet by default: the edge, the surface and the first tab flush with the sheet', () => {
     const { container } = render(<Strip appearance="attached" />)
     const root = container.querySelector('[data-slot="document-tabs"]')!
+    expect(screen.getByRole('tab', { name: 'Reply' }).hasAttribute('aria-controls')).toBe(false)
     expect(root.getAttribute('data-edge')).toBe('bottom')
     expect(root.getAttribute('data-surface')).toBe('paper')
     expect(itemOf('Reply').className).toContain('rounded-t-lg')

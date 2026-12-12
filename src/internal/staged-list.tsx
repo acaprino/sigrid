@@ -29,7 +29,7 @@ export function useStagedItems<T>(
       ? entries.filter((entry) => entry.key !== key || !entry.exiting)
       : entries)
   }, [])
-  const live = items.map((item) => ({ key: getKey(item), item, exiting: false }))
+  const live = React.useMemo(() => items.map((item) => ({ key: getKey(item), item, exiting: false })), [items, getKey])
   const entries = enabled ? mergeStagedItems(committed, live) : live
   React.useLayoutEffect(() => {
     setCommitted((previous) => {
@@ -40,7 +40,7 @@ export function useStagedItems<T>(
         return before.key === entry.key && before.item === entry.item && before.exiting === entry.exiting
       }) ? previous : next
     })
-  })
+  }, [enabled, live])
   return { entries, finish }
 }
 

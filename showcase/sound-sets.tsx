@@ -39,14 +39,20 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
     timers.current = []
     setPlaying(null)
   }, [])
-  React.useEffect(() => stop, [stop])
+  React.useLayoutEffect(() => stop, [stop])
   // Another pack: a running sequence would go on in the old one.
-  React.useEffect(stop, [pack, stop])
+  React.useLayoutEffect(stop, [pack, stop])
+  const currentVolume = React.useRef(volume)
+  React.useLayoutEffect(() => {
+    currentVolume.current = volume
+    if (volume === 0) stop()
+  }, [volume, stop])
 
   function listen(cue: InteractionSoundCue) {
+    if (currentVolume.current === 0) return
     setUnavailable(false)
     const requested = playInteractionSound(interactionSoundFor(pack, cue), {
-      volume,
+      volume: currentVolume.current,
       respectReducedMotion: false,
       onPlaybackError: () => setUnavailable(true),
     })

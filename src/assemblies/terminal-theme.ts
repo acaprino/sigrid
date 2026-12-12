@@ -63,7 +63,6 @@ function familyNames(list: string): { name: string; quoted: boolean }[] {
   let quoted = false
   const push = () => {
     // A control character (a new line) ends a string of CSS: it is a blank here, and blanks count once.
-    // eslint-disable-next-line no-control-regex
     const clean = name.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()
     if (clean) names.push({ name: clean, quoted })
     name = ''

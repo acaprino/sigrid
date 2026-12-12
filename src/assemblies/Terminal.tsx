@@ -82,6 +82,8 @@ export type TerminalHandle = {
 }
 
 export type TerminalProps = {
+  /** Id of the terminal region, for controls such as an OverviewStrip. */
+  id?: string | undefined
   ref?: React.Ref<TerminalHandle> | undefined
   /** The name of the terminal for screen readers; «Terminal» by default (`words.terminal.label`). */
   'aria-label'?: string | undefined
@@ -176,7 +178,7 @@ function wrappedRows(term: XTerm, y: number): { first: number; rows: TerminalCel
   return { first, rows }
 }
 
-function Terminal({ ref, 'aria-label': ariaLabel, onData, onResize, onLinkOpen, onLinkHover, linkFinder, onBufferChange, appKeys, fontFamily, fontSize, lineHeight = 1.15, scrollback = 5000, cursorStyle = 'block', readOnly = false, transparent = false, tone, screenReaderMode = true, autoFocus = false, className }: TerminalProps) {
+function Terminal({ id, ref, 'aria-label': ariaLabel, onData, onResize, onLinkOpen, onLinkHover, linkFinder, onBufferChange, appKeys, fontFamily, fontSize, lineHeight = 1.15, scrollback = 5000, cursorStyle = 'block', readOnly = false, transparent = false, tone, screenReaderMode = true, autoFocus = false, className }: TerminalProps) {
   const words = useWords().terminal
   const label = ariaLabel ?? words.label
   const leaveId = React.useId()
@@ -404,7 +406,7 @@ function Terminal({ ref, 'aria-label': ariaLabel, onData, onResize, onLinkOpen, 
 
   return (
     // The ring of the keyboard's focus is on the box: the focus itself is on xterm's hidden text box inside it.
-    <div data-slot="terminal" data-readonly={readOnly ? '' : undefined} className={cn('relative size-full min-h-0 min-w-0', transparent ? '' : 'bg-paper', FOCUS_TEXTAREA_INSET, className)}>
+    <div id={id} data-slot="terminal" data-readonly={readOnly ? '' : undefined} className={cn('relative size-full min-h-0 min-w-0', transparent ? '' : 'bg-paper', FOCUS_TEXTAREA_INSET, className)}>
       <div ref={box} data-slot="terminal-screen" className="absolute inset-0 overflow-hidden [&_.xterm]:h-full [&_.xterm]:ps-2 [&_.xterm]:pt-1 [&_.xterm-viewport]:bg-transparent!" />
       <span id={leaveId} hidden>
         {readOnly ? '' : words.leave}

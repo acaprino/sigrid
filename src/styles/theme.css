@@ -1907,9 +1907,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"][aria-expanded="true"] svg {
   rotate: 45deg;
 }
-:where(:root[data-motion]) [data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"] svg {
-  transition: rotate 220ms cubic-bezier(0.32, 0.72, 0, 1);
-}
 @media (height < 500px) {
   [data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"] {
     width: 40px;
@@ -1983,9 +1980,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   stroke-width: 0.45;
   stroke-linejoin: round;
   paint-order: stroke fill;
-}
-:where(:root[data-motion]) :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] {
-  transition: background-color 200ms cubic-bezier(0.32, 0.72, 0, 1), color 200ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 @media (height < 500px) {
   :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab"] {
@@ -2326,9 +2320,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-chrome="tactile"][dir="rtl"] [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"],
 [data-chrome="tactile"] [dir="rtl"] [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
   translate: -13px 0;
-}
-[data-chrome="tactile"] [data-slot="switch-thumb"][data-moving] {
-  transition: translate 180ms cubic-bezier(0.32, 0.72, 0, 1), width 140ms ease, background-color 200ms ease;
 }
 
 /* Tactile choice chips, pill-segmented ToggleGroup, Badges, round Checkboxes & muted-pill Sidebar (`data-chrome="tactile"`). */
@@ -3790,17 +3781,18 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
         inset 0 0 0 1px color-mix(in oklab, white 18%, transparent),
         0 6px 20px -4px color-mix(in oklab, black 48%, transparent);
     }
+    /* Keep white text above 4.5:1 even over a white patch of the picture. */
     [data-slot="button"][data-glass="dark"] {
-      background-color: color-mix(in oklab, var(--color-picture-ink-dark) 44%, transparent);
+      background-color: color-mix(in oklab, var(--color-picture-ink-dark) 64%, transparent);
       color: var(--color-picture-ink-light);
       -webkit-backdrop-filter: blur(20px) saturate(1.85) brightness(1.04);
       backdrop-filter: blur(20px) saturate(1.85) brightness(1.04);
     }
     [data-slot="button"][data-glass="dark"]:hover:not(:disabled, [data-disabled]) {
-      background-color: color-mix(in oklab, var(--color-picture-ink-dark) 54%, transparent);
+      background-color: color-mix(in oklab, var(--color-picture-ink-dark) 70%, transparent);
     }
     [data-slot="button"][data-glass="dark"]:active:not(:disabled, [data-disabled]) {
-      background-color: color-mix(in oklab, var(--color-picture-ink-dark) 62%, transparent);
+      background-color: color-mix(in oklab, var(--color-picture-ink-dark) 76%, transparent);
     }
     [data-slot="button"][data-glass="light"] {
       background-color: color-mix(in oklab, var(--color-picture-ink-light) 56%, transparent);
@@ -3874,6 +3866,19 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 /* Everything below moves only where the app turned motion on (`MotionProvider` marks the root with `data-motion`) and
    the system allows motion. Zero specificity on the gate (`:where`), so a part's own rule still wins. */
 @media (prefers-reduced-motion: no-preference) {
+  :where(:root[data-motion]) [data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"] svg {
+    transition: rotate var(--motion-t-icon-morph) var(--motion-ease-move);
+  }
+  :where(:root[data-motion]) :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] {
+    transition: background-color var(--motion-t-colour) var(--motion-ease-move), color var(--motion-t-colour) var(--motion-ease-move);
+  }
+  [data-chrome="tactile"] [data-slot="switch-thumb"][data-moving] {
+    transition:
+      translate var(--motion-t-press) var(--motion-ease-move),
+      width var(--motion-t-press) var(--motion-ease-move),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+  }
+
   /* Visceral one-shot feedback on buttons (`command` / `onAction`), field validation (`FormField`), and distant cued
      counts (`Count cue`): never loops, always under 250 ms, gated on motion allowed. */
   [data-slot="button"][data-interaction="pulse"][data-interaction-motion] {

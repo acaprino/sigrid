@@ -620,6 +620,28 @@ export function DockTab({ api, params, tabLocation, count, countLabel, icon, col
     const subscription = api.onDidVisibilityChange(reveal)
     return () => subscription.dispose()
   }, [api, tabLocation])
+  // Dockview owns the tab and moves focus after Delete/Backspace, but its
+  // keyboard handler does not know about the toolkit's closable flag.
+  React.useLayoutEffect(() => {
+    const tab = root.current?.closest<HTMLElement>('.dv-tab[role="tab"]')
+    if (!tab) return
+    if (canClose) {
+      tab.setAttribute('aria-keyshortcuts', 'Delete Backspace')
+      tab.setAttribute('aria-description', words.close(title))
+      return () => {
+        tab.removeAttribute('aria-keyshortcuts')
+        tab.removeAttribute('aria-description')
+      }
+    }
+    const preventClose = (event: KeyboardEvent) => {
+      if (event.target !== tab || (event.key !== 'Delete' && event.key !== 'Backspace')) return
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    tab.addEventListener('keydown', preventClose)
+    return () => tab.removeEventListener('keydown', preventClose)
+  }, [canClose, title, words])
+  // The cross is a pointer shortcut for the same action, also available in the tab menu.
   return (
     <div
       ref={root}
@@ -643,13 +665,11 @@ export function DockTab({ api, params, tabLocation, count, countLabel, icon, col
       <span className="min-w-0 truncate">{title}</span>
       <Count value={count} label={countLabel} />
       {canClose ? (
-        <button
-          type="button"
+        <span
           data-slot="dock-tab-close"
-          aria-label={words.close(title)}
-          // The tab is the one stop of the strip: the menu (Menu key) closes it from the keyboard.
-          tabIndex={-1}
-          className="grid size-(--control-xs) shrink-0 place-items-center rounded-sm text-ink-mute opacity-0 hover:bg-selected hover:text-ink in-[.dv-active-tab]:opacity-100 in-[.dv-tab:hover]:opacity-100 pointer-coarse:opacity-100"
+          aria-hidden="true"
+          title={words.close(title)}
+          className="grid cursor-pointer size-(--control-xs) shrink-0 place-items-center rounded-sm text-ink-mute opacity-0 hover:bg-selected hover:text-ink in-[.dv-active-tab]:opacity-100 in-[.dv-tab:hover]:opacity-100 pointer-coarse:opacity-100"
           // Not the start of a drag of the tab.
           onPointerDown={(event) => event.preventDefault()}
           onClick={(event) => {
@@ -658,7 +678,7 @@ export function DockTab({ api, params, tabLocation, count, countLabel, icon, col
           }}
         >
           <Icon name="close" className="size-3" />
-        </button>
+        </span>
       ) : (
         <span aria-hidden className="w-1" />
       )}

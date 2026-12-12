@@ -56,11 +56,9 @@ export type ScheduleRenderContext<T extends ScheduleEvent = ScheduleEvent> = {
 }
 
 /**
- * The checkbox that marks an event done, laid over the start of its row or bar. Its box is exactly the room the row
- * keeps for it (`wide`: the 36px of a comfortable row, else 28px), the full height of the row, and the checkbox's
- * enlarged target stays inside it: with a mouse the target is the box and 2px around it (22px, inside the shortest
- * row's 24px), with a finger the larger target is cut to that room. A press on the edge of an event never ticks the
- * event above, below or before it. Its clicks stop here: the cell or the row under the event never hears them.
+ * The checkbox that marks an event done occupies the leading edge of its row.
+ * On a phone the row reserves a 44px square and clips the extended hit area to it,
+ * so the next row and the event itself still receive their own presses.
  */
 function ScheduleDoneCheck({
   done,
@@ -82,6 +80,7 @@ function ScheduleDoneCheck({
       className={cn(
         'absolute inset-y-0 start-0 z-10 flex select-none items-center justify-center pointer-coarse:overflow-hidden',
         wide ? 'w-9' : 'w-7',
+        'pointer-coarse:w-11',
         className,
       )}
     >
@@ -182,6 +181,7 @@ export function ScheduleEventItem({
         '@container/schedule-item group flex w-full min-w-0 touch-manipulation select-none items-center gap-2 rounded-md text-start transition-none',
         isCompact ? 'h-6 px-2 text-xs pointer-coarse:min-h-8' : 'min-h-10 px-3 py-2 text-sm pointer-coarse:min-h-11',
         onDoneChange && (isCompact ? 'ps-7' : 'ps-9'),
+        onDoneChange && 'pointer-coarse:min-h-11 pointer-coarse:ps-11',
         selected ? 'bg-selected text-selected-ink' : 'text-ink hover:bg-ink/6 active:bg-ink/10',
         FOCUS_RING_INSET,
         className,
@@ -301,7 +301,7 @@ export function ScheduleSpanBar({
         'flex h-6 w-full min-w-0 touch-manipulation select-none items-center gap-2 rounded-md px-2 text-start text-xs pointer-coarse:min-h-7',
         continuesBefore && 'rounded-s-none ps-2',
         continuesAfter && 'rounded-e-none pe-2',
-        onDoneChange && 'ps-7',
+        onDoneChange && 'ps-7 pointer-coarse:min-h-11 pointer-coarse:ps-11',
         markWhenNarrow && '@max-[4.5rem]:justify-center @max-[4.5rem]:px-0',
         selected ? 'bg-selected text-selected-ink shadow-xs' : 'bg-raised text-ink shadow-xs hover:bg-paper-2 active:bg-selected',
         FOCUS_RING_INSET,
@@ -378,6 +378,8 @@ export type ScheduleTimeBlockProps = {
   onResizeStart?: ((e: React.PointerEvent<HTMLDivElement>) => void) | undefined
   /** Keyboard resize step (`-1` shorter, `+1` longer) on ArrowUp/ArrowDown of the resize separator. */
   onResizeStep?: ((deltaSteps: -1 | 1) => void) | undefined
+  /** Live duration and limits in minutes for a resizable block. */
+  duration?: { minutes: number; min: number; max: number } | undefined
   /** Accessible label for the bottom resize handle. */
   resizeLabel?: string | undefined
   'aria-label'?: string | undefined
@@ -406,6 +408,7 @@ export function ScheduleTimeBlock({
   onDragEnd,
   onResizeStart,
   onResizeStep,
+  duration,
   resizeLabel,
   'aria-label': ariaLabel,
   className,
@@ -485,10 +488,15 @@ export function ScheduleTimeBlock({
       </button>
       {showResize ? (
         <div
-          role="separator"
-          tabIndex={0}
-          aria-orientation="horizontal"
-          aria-label={resizeLabel}
+          role={duration ? 'separator' : 'group'}
+          tabIndex={onResizeStep ? 0 : undefined}
+          aria-orientation={duration ? 'horizontal' : undefined}
+          aria-valuemin={duration?.min}
+          aria-valuemax={duration?.max}
+          aria-valuenow={duration?.minutes}
+          aria-valuetext={duration ? timeRange : undefined}
+          aria-keyshortcuts={onResizeStep ? 'ArrowUp ArrowDown' : undefined}
+          aria-label={resizeLabel ?? timeRange}
           data-slot="schedule-resize-handle"
           onPointerDown={(e) => {
             e.stopPropagation()
@@ -505,7 +513,7 @@ export function ScheduleTimeBlock({
             }
           }}
           className={cn(
-            'absolute inset-x-1 bottom-0 z-10 h-2 cursor-ns-resize touch-none rounded-b-md hover:bg-ink/10',
+            'absolute inset-x-1 bottom-0 z-10 h-2 cursor-ns-resize touch-pinch-zoom rounded-b-md hover:bg-ink/10',
             FOCUS_RING_INSET,
           )}
         />

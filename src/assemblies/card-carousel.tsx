@@ -14,7 +14,7 @@ import * as React from "react"
 import { Icon } from "../icons"
 import { useInteractionBridge, type InteractionSource } from "../internal/interaction"
 import { useMotionAllowed } from "../internal/motion"
-import { captureSwipe, ownsSwipe, releaseSwipe } from "../internal/gesture-target"
+import { captureSwipe, ownsSwipe, releaseSwipe, usePinchCancel } from "../internal/gesture-target"
 import { MOTION_RESIST, rubberBand } from "../internal/motion-registry"
 import { FOCUS_RING } from "../lib/focus"
 import { cn, isEmptyNode } from "../lib/utils"
@@ -214,6 +214,7 @@ export function CardCarousel<T>({
     [active, bridge, controlled, getLabel, items, loop, onIndexChange, total],
   )
 
+  const watchPinch = usePinchCancel()
   const finishDrag = (event: React.PointerEvent<HTMLDivElement>, commit: boolean) => {
     const held = dragRef.current
     if (!held || held.id !== event.pointerId) return
@@ -331,6 +332,11 @@ export function CardCarousel<T>({
                   if (total <= 1 || dragRef.current || event.isPrimary === false || event.button !== 0) return
                   if (ownsSwipe(event.target) || (event.target instanceof Element && event.target.closest("summary, [role='button']"))) return
                   armedRef.current = null
+                  watchPinch(event, () => {
+                    dragRef.current = null
+                    armedRef.current = null
+                    setOffset(null)
+                  })
                   const dirSign = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1
                   dragRef.current = { id: event.pointerId, x0: event.clientX, y0: event.clientY, t: event.timeStamp, x: 0, speed: 0, locked: false, dirSign }
                 }}

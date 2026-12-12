@@ -250,7 +250,7 @@ function NavPages({ pages, onBack, origin, animated, children, actions, headingL
                 {pages.slice(0, -1).map((page, i) => (
                   <li key={page.id} className="flex min-w-0 items-center gap-x-2">
                     {i > 0 ? <span aria-hidden="true">/</span> : null}
-                    <button type="button" onClick={() => onBack(page)} className={cn("touch-area min-w-0 truncate rounded-sm uppercase hover:text-ink active:text-ink", GROUP_LABEL, FOCUS_RING)}>
+                    <button type="button" onClick={() => onBack(page)} className={cn("touch-area min-w-0 truncate rounded-sm uppercase hover:text-ink active:text-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11", GROUP_LABEL, FOCUS_RING)}>
                       {page.title}
                     </button>
                   </li>

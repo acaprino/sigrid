@@ -44,6 +44,7 @@ type Flush = "first" | "chosen" | "none"
 
 /** What the strip shares with its tabs: its look, the chosen tab, and where the focus goes when one closes. */
 type Strip = {
+  readonly hasPanels: boolean
   readonly look: Look
   readonly value: string | null
   /** The edge of the strip its sheet lies on. */
@@ -332,7 +333,7 @@ function DocumentTabs({
     }
   })
 
-  const strip = React.useMemo<Strip>(() => ({ look, value: chosen, edge, surface, flush, onReselect, closing }), [look, chosen, edge, surface, flush, onReselect, closing])
+  const strip = React.useMemo<Strip>(() => ({ hasPanels: !!ids?.content, look, value: chosen, edge, surface, flush, onReselect, closing }), [ids?.content, look, chosen, edge, surface, flush, onReselect, closing])
   const addName = addLabel ?? words.newTab
   return (
     <div
@@ -502,6 +503,7 @@ function DocumentTab({ value, icon, color, closable, onClose, closeLabel, closeD
     >
       {attached && selected ? <span aria-hidden="true" data-slot="document-tab-accent" className={cn("pointer-events-none absolute inset-x-3 h-0.5 rounded-full bg-accent-mark", top ? "bottom-0" : "top-0")} /> : null}
       <TabsTrigger
+        standalone={!strip?.hasPanels && !rest["aria-controls"]}
         value={value}
         disabled={disabled}
         // The caller's own attributes and handlers on the tab (`aria-expanded` for a tab that opens a panel, a `title`).

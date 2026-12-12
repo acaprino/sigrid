@@ -255,7 +255,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
         if (typeof next === "string" && next !== value) onValueChange(next)
       }}
     >
-      <SelectPrimitive.Control className={size === "sm" ? "inline-flex min-w-0" : "w-full min-w-0"}>
+      <SelectPrimitive.Control className={size === "sm" ? "inline-flex min-w-0 max-w-full" : "w-full min-w-0"}>
         {nativeForm ? <SelectPrimitive.HiddenSelect /> : null}
         <SelectPrimitive.Trigger
           ref={trigger}

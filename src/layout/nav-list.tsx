@@ -37,7 +37,7 @@ export const NavContext = React.createContext<NavRows>({ rail: false, query: "" 
  * navigation share, so it goes from one of them to another. Absent or `null`: the chosen row draws its own tint.
  */
 export type NavMark = { Highlight: MotionImpl["Highlight"]; id: string }
-type NavRows = { rail: boolean; query: string; mark?: NavMark | null | undefined; followed?: boolean | undefined }
+type NavRows = { onItemSelect?: (() => void) | undefined; rail: boolean; query: string; mark?: NavMark | null | undefined; followed?: boolean | undefined }
 
 export type NavListProps = {
   /** Name of the navigation for screen readers («Mail folders»). */
@@ -167,7 +167,7 @@ export type NavItemProps = NavItemOwnProps &
 function NavItem({ current = false, icon, end, description, actions, level = 0, expanded, onExpandedChange, expandLabel, drop, className, children, ...props }: NavItemProps) {
   const words = useWords()
   const tone = React.useContext(ToneContext)
-  const { rail, query, mark, followed } = React.useContext(NavContext)
+  const { rail, query, mark, followed, onItemSelect } = React.useContext(NavContext)
   // The name of the row as text, for the search and for the hint of the rail: a row whose name is not plain text is
   // never hidden by a search, and has no hint.
   const name = typeof children === "string" ? children : undefined
@@ -206,13 +206,19 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
       {rail ? null : end}
     </>
   )
+  // Follow the native control's activation, including Enter/Space. A row action or
+  // a cancelled navigation must leave the drawer open.
+  const selected = (event: React.MouseEvent<HTMLElement>) => {
+    if (event.defaultPrevented || event.isPropagationStopped() || event.currentTarget.getAttribute("aria-disabled") === "true") return
+    onItemSelect?.()
+  }
   const row =
     props.href !== undefined ? (
-      <a {...props} {...shared}>
+      <a {...props} {...shared} href={props.href} onClick={(event) => { props.onClick?.(event); selected(event) }}>
         {content}
       </a>
     ) : (
-      <button type="button" {...props} {...shared}>
+      <button type="button" {...props} {...shared} onClick={(event) => { props.onClick?.(event); selected(event) }}>
         {content}
       </button>
     )

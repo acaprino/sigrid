@@ -410,6 +410,7 @@ function NeoTokyoDemoInner({
   const [saveState, setSaveState] = React.useState<'saved' | 'saving' | 'unsaved'>('saved')
   const [codePane, setCodePane] = React.useState<'split' | 'editor' | 'terminal'>('split')
   const terminalRef = React.useRef<TerminalHandle>(null)
+  const terminalId = React.useId()
   const typedRef = React.useRef('')
   const [termBuffer, setTermBuffer] = React.useState<TerminalBufferView | null>(null)
   const [termTick, setTermTick] = React.useState(0)
@@ -949,6 +950,7 @@ function NeoTokyoDemoInner({
                       <div className={codePane === 'split' ? 'flex h-48 gap-1 border border-line bg-paper p-1' : 'flex h-112 gap-1 border border-line bg-paper p-1'}>
                         <Terminal
                           ref={terminalRef}
+                          id={terminalId}
                           aria-label="Relay HUD shell"
                           className="min-w-0 flex-1"
                           onData={handleTerminalData}
@@ -959,6 +961,7 @@ function NeoTokyoDemoInner({
                         />
                         {termBuffer ? (
                           <OverviewStrip
+                            aria-controls={terminalId}
                             count={termBuffer.length}
                             extent={(index) => textExtent(termBuffer.line(index))}
                             viewport={{ start: termBuffer.viewportY, size: termBuffer.rows }}
