@@ -991,7 +991,13 @@ An app that used the `Inspector` before 2026-11-24 meets four changes:
 - An inspector taken out of the page (`inspector={undefined}`) with the focus in it gives the focus back as on closing.
 
 `Sheet` has `closesOnEscape` for the same need: a function asked at each Esc, whose `false` leaves the sheet open and
-the key to what has the focus and to the app's commands.
+the key to what has the focus and to the app's commands. It gets the key event, and it is not asked for an Esc pressed
+in an overlay opened above the sheet (a dialog, a menu, a select's list): that overlay closes alone. A field of the sheet
+whose list is open (`Combobox`) still asks the sheet first; Android Back closes only the list. Android Back
+(`useBackNavigation`) offers the top overlay an Esc too: when a sheet answers `false` and is modal or holds the focus,
+Back stays with it and does nothing, so the page under it does not move. The inspector drawn as a drawer closes on
+Back with the focus in it, from a field that holds text too: Back leaves the inspector, not the field. A field that
+answers Esc itself still does so on the same press (`ToolbarSearch` empties its search).
 
 ```tsx
 <AppShell

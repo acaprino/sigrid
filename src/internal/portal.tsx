@@ -15,6 +15,8 @@ type OverlayPortalProps = {
 const INHERITED_ATTRIBUTES = new Set(['data-font', 'data-font-heading', 'data-font-numeric', 'data-density'])
 const WATCHED_ATTRIBUTES = ['style', 'class', 'dir', ...THEME_ATTRIBUTES]
 const LAYER_INDEX = '--sigrid-layer-index'
+/** Where an overlay's portal host stands in Zag's stack of layers (NaN before Zag registers it): higher is above. */
+export const layerOrder = (host: HTMLElement): number => Number(host.style.getPropertyValue(LAYER_INDEX) || Number.NaN)
 
 function parentScope(element: Element): Element | null {
   const root = element.getRootNode()
