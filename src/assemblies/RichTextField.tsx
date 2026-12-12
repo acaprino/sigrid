@@ -47,7 +47,7 @@ export type RichTextFieldProps = {
 
 const TEXT = cn(
   'min-h-24 px-(--pad-sm) py-2 text-sm pointer-coarse:text-base text-ink outline-none',
-  '[&_p+p]:mt-2 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:ps-5 [&_li+li]:mt-1 [&_ul]:my-2 [&_ol]:my-2',
+  '[&_p+p]:mt-2 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:list-decimal [&_ol]:ps-6 [&_li+li]:mt-1 [&_ul]:my-2 [&_ol]:my-2',
   '[&_blockquote]:my-2 [&_blockquote]:border-s-2 [&_blockquote]:border-line [&_blockquote]:ps-3 [&_blockquote]:text-ink-soft',
 )
 
@@ -164,7 +164,7 @@ function RichTextField({ value, onChange, suggestReplacement, id, required = fal
   return (
     <div data-slot="rich-text" data-disabled={disabled ? '' : undefined} data-invalid={aria['aria-invalid'] === true || aria['aria-invalid'] === 'true' ? '' : undefined} className={cn('flex flex-col', FIELD_SURFACE, FIELD_HOVER_DATA, 'data-disabled:opacity-50', FOCUS_WITHIN_FIELD, className)}>
       {disabled || !editor ? null : <Bar editor={editor} />}
-      <EditorContent editor={editor} data-slot="rich-text-content" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain" />
+      <EditorContent editor={editor} data-slot="rich-text-content" className="relative min-h-0 flex-1 overflow-y-auto overscroll-held" />
       {editor && !disabled && suggestReplacement && <SelectionReview editor={editor} suggest={suggestReplacement} />}
     </div>
   )

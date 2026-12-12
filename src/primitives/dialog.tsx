@@ -411,7 +411,7 @@ function DialogHeader({ className, onPointerDown, ...props }: React.ComponentPro
     <div
       data-slot="dialog-header"
       data-movable={move ? "" : undefined}
-      className={cn("flex flex-col gap-1.5 text-start", className)}
+      className={cn("flex flex-col gap-2 text-start", className)}
       onPointerDown={(event) => {
         onPointerDown?.(event)
         if (!event.defaultPrevented) move?.(event)

@@ -59,8 +59,8 @@ export function isThemeElevation(value: unknown): value is ThemeElevation {
 }
 
 /**
- * Inner room of pages, cards and panels (`ThemeDef.room`): `tight` (8px), `snug` (14px cards / 16px pages),
- * `compact` (16px cards and pages), `regular` (default: 16px cards / 24px pages), or `airy` (20px cards / 32px wide pages).
+ * Inner room of pages, cards and panels (`ThemeDef.room`): `tight` (8px), `snug` (12px cards / 16px pages),
+ * `compact` (16px cards and pages), `regular` (default: 16px cards / 24px pages), or `airy` (24px cards / 32px wide pages).
  */
 export type ThemeRoom = 'tight' | 'snug' | 'compact' | 'regular' | 'airy'
 export const THEME_ROOMS = ['tight', 'snug', 'compact', 'regular', 'airy'] as const satisfies readonly ThemeRoom[]

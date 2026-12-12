@@ -326,7 +326,7 @@ export function PhilosophyView({
           <SurfaceCard pad="lg">
             <ol role="list" className="flex flex-col">
               {LEVELS.map((level) => (
-                <li key={level.name} className="grid gap-1 border-t border-line py-3.5 first:border-t-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+                <li key={level.name} className="grid gap-1 border-t border-line py-4 first:border-t-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
                   <Text variant="strong">{level.name}</Text>
                   <Column gap="xs">
                     <Text as="p" variant="soft">{level.text}</Text>
@@ -679,7 +679,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
             Every navigation item, section heading, menu entry and settings group has an icon from the app's official Sigrid icon pack (Dreamdiver by default, or another pack chosen once via root IconProvider). An empty slot keeps the alignment. Use the shared stroke and match the icon's apparent weight to the label at its rendered size.
           </Rule>
           <Rule id="R7" title="One scale" see={<See view="foundations" id="tokens">See the tokens</See>}>
-            Radii default to soft 4/6/10px, with theme shapes square 0/0/0, sharp 2/4/6 or round 6/10/14. Round shapes only for avatars, dots and switches. A 4px spacing grid, heights 36, 32 and 28px at normal density, icons 16 or 14px, weights 400, 500 and 600, text sizes from the tokens.
+            Radii default to soft 4/6/10px, with theme shapes square 0/0/0, sharp 2/4/6 or round 6/10/14. Round shapes only for avatars, dots and switches. A 4px grid, with every space between elements a step of one scale (4, 8, 12, 16, 24, 32px) and three levels on a screen, heights 36, 32 and 28px at normal density, icons 16 or 14px, weights 400, 500 and 600, text sizes from the tokens.
           </Rule>
           <Rule
             id="R10"

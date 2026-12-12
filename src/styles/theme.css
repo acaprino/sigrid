@@ -427,7 +427,8 @@
     --surface-field-dark: var(--flat);
   }
 
-  /* Room: inner padding and rhythm of cards and pages (`data-room`). */
+  /* Room: inner padding and rhythm of cards and pages (`data-room`). Every value is a step of the space scale
+     (4, 8, 12, 16, 24, 32px), and the room between the parts of a card stays under the room between cards. */
   [data-room="tight"] {
     --card-pad: 0.5rem;
     --card-gap: 0.5rem;
@@ -435,10 +436,10 @@
     --page-gap: 0.5rem;
   }
   [data-room="snug"] {
-    --card-pad: 0.875rem;
-    --card-gap: 0.625rem;
+    --card-pad: 0.75rem;
+    --card-gap: 0.5rem;
     --page-pad: 1rem;
-    --page-gap: 0.875rem;
+    --page-gap: 1rem;
   }
   [data-room="compact"],
   [data-room="compact"] :where([data-scheme], [style*="--elevation-xs"]) {
@@ -448,9 +449,9 @@
     --page-gap: 1rem;
   }
   [data-room="airy"] {
-    --card-pad: 1.25rem;
+    --card-pad: 1.5rem;
     --card-gap: 1rem;
-    --page-gap: 1.75rem;
+    --page-gap: 2rem;
   }
   @media (width >= 860px) {
     [data-room="airy"] { --page-pad: 2rem; }
@@ -2429,7 +2430,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-weight: 600;
 }
 [data-room="airy"] [data-slot="panel-header"] {
-  padding: 1rem 1.25rem 0.5rem;
+  padding: 1rem 1.5rem 0.5rem;
 }
 [data-type-scale="editorial"] [data-slot="panel-title"] {
   font-size: 1.125rem;
@@ -2438,7 +2439,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   letter-spacing: -0.02em;
 }
 [data-room="airy"] [data-slot="panel-tools"] {
-  padding-inline: 1.25rem;
+  padding-inline: 1.5rem;
   padding-bottom: 0.75rem;
 }
 [data-chrome="quiet"] [data-slot="panel-tools"] :is([data-slot="input"], [data-slot="search-field-input"]) {
@@ -3249,7 +3250,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 [data-slot="tool-call-card-code"][data-scroll] {
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
+  animation: overscroll-hold linear both;
+  animation-timeline: scroll(self);
 }
 [data-slot="code-box-body"][data-capped] {
   max-height: var(--code-box-max);
@@ -3357,7 +3360,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
   [data-slot="trace-waterfall-row"] {
     grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 0.375rem;
+    row-gap: 0.5rem;
     padding-block: 0.5rem;
   }
   [data-slot="trace-waterfall-track"] {
@@ -5005,7 +5008,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   container-type: inline-size;
   padding-left: max(0.75rem, var(--safe-area-inset-left, 0px));
   padding-right: max(0.75rem, var(--safe-area-inset-right, 0px));
-  padding-bottom: calc(0.625rem + var(--safe-area-max-inset-bottom, 0px));
+  padding-bottom: calc(0.75rem + var(--safe-area-max-inset-bottom, 0px));
 }
 [data-slot="pill-bar"][data-in-shell] {
   padding-top: 0.5rem;
@@ -5171,10 +5174,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   color: var(--color-raised);
 }
 [data-slot="focus-card"] [data-slot="chip-strip"] {
-  margin-inline: -1.25rem;
-  padding-inline: 1.25rem;
-}
-[data-density="large"] [data-slot="focus-card"] [data-slot="chip-strip"] {
   margin-inline: -1.5rem;
   padding-inline: 1.5rem;
 }
@@ -5228,6 +5227,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
   [data-scroll-shade="x"]:dir(rtl) {
     mask-image: linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
+  }
+  [data-scroll-shade=""].overscroll-held {
+    animation: scroll-shade linear both, overscroll-hold linear both;
+    animation-timeline: scroll(self), scroll(self);
   }
   /* A box that fades and has the keyboard keeps its focus ring whole: the ring is drawn 2px inside its edge
      (`FOCUS_RING_INSET`), and that band is left out of the fade (the other layers add it back, opaque). */
@@ -5586,7 +5589,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 @custom-variant short (@media (height < 500px));
 
 /* A page that fits one screen (`Page fit`), a full-screen or desktop `AppShell`, or a native host (`data-native-host`)
-   locks document overscroll so the page never rubber-bands into empty canvas while inner panes keep `overscroll-contain`. */
+   locks document overscroll so the page never rubber-bands into empty canvas while inner panes keep `overscroll-held`. */
 @layer base {
   html:has([data-slot="page"][data-fit]) {
     overscroll-behavior-y: none;
@@ -5597,6 +5600,20 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   html[data-native-host] {
     overscroll-behavior: none;
   }
+}
+
+/* A box that scrolls keeps the wheel when it reaches its end, but only while it has more than it shows: Chromium
+   stops the wheel at a box with `overscroll-behavior: contain` even when it has nothing to scroll, and a
+   short list, tree, table or pane in a page that scrolls froze the page under the pointer. The hold follows the box's
+   own scroll timeline, which a box with nothing to scroll does not have: there the wheel goes on to the page. Overlays
+   (a dialog, a popover, a sheet) keep `overscroll-contain`, as the page behind them must not move. A box that also fades
+   (`data-scroll-shade`) runs both animations below. */
+@keyframes overscroll-hold {
+  from, to { overscroll-behavior-y: contain; }
+}
+@utility overscroll-held {
+  animation: overscroll-hold linear both;
+  animation-timeline: scroll(self);
 }
 
 /* Read overrides at each title so applyHeadingFont can set the role for a whole region. */
@@ -5646,14 +5663,14 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-size: var(--text-2xl);
   line-height: var(--text-2xl--line-height);
   font-weight: var(--font-weight-semibold);
-  margin-top: 1rem;
+  margin-top: 1.5rem;
 }
 [data-slot="rich-text-editor-content"] .ProseMirror h2 {
   font-family: var(--font-heading, var(--font-sans));
   font-size: var(--text-xl);
   line-height: var(--text-xl--line-height);
   font-weight: var(--font-weight-semibold);
-  margin-top: 0.875rem;
+  margin-top: 1rem;
 }
 [data-slot="rich-text-editor-content"] .ProseMirror h3 {
   font-family: var(--font-heading, var(--font-sans));
@@ -5669,7 +5686,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-size: var(--text-base);
   line-height: var(--text-base--line-height);
   font-weight: var(--font-weight-semibold);
-  margin-top: 0.625rem;
+  margin-top: 0.5rem;
 }
 [data-slot="rich-text-editor-content"] .ProseMirror a {
   color: var(--color-accent);
@@ -5739,7 +5756,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   position: relative;
   min-width: 3rem;
   border: 1px solid var(--color-line);
-  padding: 0.375rem 0.625rem;
+  padding: 0.5rem 0.75rem;
   vertical-align: top;
 }
 [data-slot="rich-text-editor-content"] .ProseMirror th {

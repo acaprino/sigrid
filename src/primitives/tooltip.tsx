@@ -1,6 +1,6 @@
 // Park UI (MIT) tooltip 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tooltip.ts)
 // From Park's `tooltip` recipe comes the form: a solid ink card with l2 corners, the sm elevation, 12px semibold text,
-// 8px by 6px of padding.
+// 12px by 4px of padding.
 // Behaviour: Ark UI's Tooltip (`@ark-ui/react/tooltip`: Root, Trigger with `asChild`, Positioner, Content). Adapted to
 // icon-only buttons: the text is the button's accessible name (`label`, the same as its `aria-label`), not free
 // content; initial hover waits 500 ms (`TOOLTIP_DELAY_MS`) with a 300 ms close/warm-handoff grace window (`closeDelay`). With `animated` true (off by default, never with
@@ -117,7 +117,7 @@ function Tooltip({ label, feedback, icon, shortcut, children, side = "bottom", s
             aria-hidden="true"
             ref={enter}
             className={cn(
-              "pointer-events-auto inline-flex max-w-[min(--spacing(80),var(--available-width,100%))] items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
+              "pointer-events-auto inline-flex max-w-[min(--spacing(80),var(--available-width,100%))] items-center gap-2 rounded-md bg-ink px-3 py-1 text-xs leading-4 font-medium text-paper shadow-sm wrap-anywhere outline-none select-none",
               className,
             )}
           >

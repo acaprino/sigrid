@@ -910,7 +910,7 @@ function NeoTokyoDemoInner({
                 </Cluster>
 
                 <div className="grid gap-3 @2xl:grid-cols-[15.5rem_minmax(0,1fr)]">
-                  <div className="flex h-64 flex-col border border-line bg-raised p-1.5 @2xl:h-116">
+                  <div className="flex h-64 flex-col border border-line bg-raised p-2 @2xl:h-116">
                     <Tree
                       aria-label="Repository files"
                       nodes={REPO_TREE}

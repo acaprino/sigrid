@@ -1035,7 +1035,7 @@ function TurntablePlayer({
             aria-valuetext={words.timeOf(elapsedText, lengthText)}
             aria-disabled={seekable ? undefined : true}
             className={cn(
-              'group/seek -my-1.5 flex min-h-6 touch-none items-center rounded-sm outline-hidden pointer-coarse:-my-4 pointer-coarse:min-h-11',
+              'group/seek -my-2 flex min-h-6 touch-none items-center rounded-sm outline-hidden pointer-coarse:-my-4 pointer-coarse:min-h-11',
               seekable && 'cursor-pointer',
               FOCUS_RING,
             )}

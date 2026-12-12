@@ -197,7 +197,7 @@ function SpeedDial({
                   data-tone={item.tone === "destructive" ? "destructive" : undefined}
                   style={{ "--i": staggerOrder } as React.CSSProperties}
                   className={cn(
-                    "inline-flex h-10 shrink-0 items-center gap-2.5 rounded-full bg-raised px-4 text-sm font-medium whitespace-nowrap text-ink shadow-md hover:bg-paper-2 active:bg-ink/8 disabled:pointer-events-none disabled:opacity-50 touch-area",
+                    "inline-flex h-10 shrink-0 items-center gap-3 rounded-full bg-raised px-4 text-sm font-medium whitespace-nowrap text-ink shadow-md hover:bg-paper-2 active:bg-ink/8 disabled:pointer-events-none disabled:opacity-50 touch-area",
                     item.tone === "destructive" && "text-destructive hover:bg-destructive-soft",
                     FOCUS_RING,
                   )}

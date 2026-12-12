@@ -630,7 +630,7 @@ export function OnThisPageSample() {
           data-sample="on-this-page"
           className="grid w-full max-w-2xl grid-cols-1 gap-4 rounded-lg bg-paper p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_12rem]"
         >
-          <div ref={pane} className="max-h-64 overflow-auto overscroll-contain sm:order-first" tabIndex={0} role="region" aria-label="Sample article" data-sample="reading-pane">
+          <div ref={pane} className="max-h-64 overflow-auto overscroll-x-contain overscroll-held sm:order-first" tabIndex={0} role="region" aria-label="Sample article" data-sample="reading-pane">
             <Column gap="lg" pad="sm">
               {ARTICLE_SECTIONS.map(({ id, title, body }) => (
                 <Column key={id} gap="xs">

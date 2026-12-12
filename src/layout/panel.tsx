@@ -70,7 +70,7 @@ function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, le
           {tools}
         </div>
       ) : null}
-      <div data-slot="panel-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div data-slot="panel-body" className="relative min-h-0 flex-1 overflow-y-auto overscroll-held">
         {children}
       </div>
       {footer ? (

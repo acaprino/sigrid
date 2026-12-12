@@ -617,7 +617,7 @@ const FACT_CONTROL = cn(
   FOCUS_RING,
 )
 
-const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-start text-sm text-ink-soft pointer-coarse:min-h-11"
+const ROW_SHAPE = "relative flex min-h-(--row-height) w-full cursor-default items-center gap-3 rounded-md px-3 py-2 text-start text-sm text-ink-soft pointer-coarse:min-h-11"
 const ROW_STATES = cn(ROW_CHOSEN, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
 // The one look of a row of things, shared with `Tree` (`lib/rows.ts`).
 const ROW = cn(ROW_SHAPE, ROW_HOVER, ROW_STATES)
@@ -634,7 +634,7 @@ const ROW_BOX_CHOSEN =
 const ROW_BOX = cn(ROW_BOX_SHAPE, ROW_HOVER, ROW_BOX_CHOSEN)
 const ROW_BOX_FOLLOWED = cn(ROW_BOX_SHAPE, ROW_HOVER_FOLLOWED, ROW_BOX_CHOSEN)
 const ROW_BUTTON = cn(
-  "flex min-w-0 flex-1 cursor-default items-center gap-3 rounded-md px-3 py-1.5 text-start",
+  "flex min-w-0 flex-1 cursor-default items-center gap-3 rounded-md px-3 py-2 text-start",
   "disabled:pointer-events-none disabled:opacity-50",
   FOCUS_RING_INSET,
 )
@@ -842,7 +842,7 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   const doc = event.currentTarget.ownerDocument
   const badge = doc.createElement("div")
   badge.setAttribute("aria-hidden", "true")
-  badge.className = "pointer-events-none fixed -top-full start-0 w-max rounded-md bg-raised px-3 py-1.5 text-sm font-medium text-ink shadow-md"
+  badge.className = "pointer-events-none fixed -top-full start-0 w-max rounded-md bg-raised px-3 py-2 text-sm font-medium text-ink shadow-md"
   badge.textContent = drag.label
   doc.body.append(badge)
   transfer.setDragImage(badge, 12, 12)
@@ -888,7 +888,7 @@ function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading
             <span data-slot="item-row-ledger-start" className="w-18 shrink-0 truncate pe-2 tabular-nums">
               {ledger.start ?? <span aria-hidden="true">—</span>}
             </span>
-            <span data-slot="item-row-ledger-text" className="flex min-w-0 flex-1 items-center gap-1.5">
+            <span data-slot="item-row-ledger-text" className="flex min-w-0 flex-1 items-center gap-2">
               {ledger.color ? <Dot color={ledger.color} /> : null}
               <span className="truncate">{ledger.text}</span>
             </span>
@@ -954,7 +954,7 @@ function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading
   // The actions close the row, after a control at its end: each keeps its own size, a step in from the row's edge (a row
   // that is a button has its own 12px before them; a `plain` one has the list item's).
   const acts = hasActions ? (
-    <span data-slot="item-row-actions" className={cn("flex shrink-0 items-center gap-1", !plain && "pe-1.5")}>
+    <span data-slot="item-row-actions" className={cn("flex shrink-0 items-center gap-1", !plain && "pe-2")}>
       {actions}
     </span>
   ) : null
@@ -1027,7 +1027,7 @@ function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading
       pressed.length > 0 ? (
         <span data-slot="item-row-main" className="flex min-w-0 flex-1 flex-col">
           {pressable}
-          <span data-slot="item-row-fact-controls" className="flex min-w-0 flex-wrap items-center gap-x-2 px-3 pb-1.5 text-xs">
+          <span data-slot="item-row-fact-controls" className="flex min-w-0 flex-wrap items-center gap-x-2 px-3 pb-2 text-xs">
             {pressed.map((fact, at) => (
               <button key={at} type="button" data-slot="item-row-fact" aria-label={fact.label} disabled={disabled} onClick={fact.onClick} className={cn(FACT_CONTROL, fact.numeric && "tabular-nums", fact.tone === "strong" && "font-medium")}>
                 {fact.color ? <Dot color={fact.color} /> : null}
@@ -1212,7 +1212,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
           )}
         </Heading>
         {actions === undefined || actions === null || actions === false ? null : (
-          <span data-slot="item-group-actions" className="flex shrink-0 items-center gap-1 pe-1.5">
+          <span data-slot="item-group-actions" className="flex shrink-0 items-center gap-1 pe-2">
             {actions}
           </span>
         )}

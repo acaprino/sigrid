@@ -537,7 +537,9 @@ Space is a step of one scale. `xs` to `xl` (4 to 24px) is the whole of it for a 
 form, a panel, a board. `2xl`, `3xl` and `4xl` (32, 48 and 64px) are for a page of a few large parts that is read
 once, such as a welcome or a first run, where the room is what tells the parts apart. More room on a working screen
 only spreads out what the eye has to gather; and a region with nothing in it yet is an `Empty`, not a pile with a
-large gap.
+large gap. A screen keeps three levels of it: one step inside a group (`xs` or `sm`), one between sibling items (`md`
+or `lg`) and one between sections (`xl` or `2xl`), and the room between two groups is at least twice the room inside
+one. 6, 10, 14 and 20px are not steps: a value between two steps is the next step, never a class of the app's own.
 
 Title, tools and content in the same column share a logical gutter. The frame inset places the controls and inner surfaces. Content padding places the label or text within each control. When matching concentric corners, count the border and any frame margin in the inset between the two edges. For an anchored surface, keep its gap from the trigger separate from the clearance at the viewport edge.
 

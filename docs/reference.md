@@ -186,10 +186,10 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
 | `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
-| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 14px inside, 14px title | Exo 2 + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
+| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | Exo 2 + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `chrono` |
-| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
+| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
 
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
 `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'`), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'`),
@@ -991,7 +991,13 @@ An app that used the `Inspector` before 2026-11-24 meets four changes:
 - An inspector taken out of the page (`inspector={undefined}`) with the focus in it gives the focus back as on closing.
 
 `Sheet` has `closesOnEscape` for the same need: a function asked at each Esc, whose `false` leaves the sheet open and
-the key to what has the focus and to the app's commands.
+the key to what has the focus and to the app's commands. It gets the key event, and it is not asked for an Esc pressed
+in an overlay opened above the sheet (a dialog, a menu, a select's list): that overlay closes alone. A field of the sheet
+whose list is open (`Combobox`) still asks the sheet first; Android Back closes only the list. Android Back
+(`useBackNavigation`) offers the top overlay an Esc too: when a sheet answers `false` and is modal or holds the focus,
+Back stays with it and does nothing, so the page under it does not move. The inspector drawn as a drawer closes on
+Back with the focus in it, from a field that holds text too: Back leaves the inspector, not the field. A field that
+answers Esc itself still does so on the same press (`ToolbarSearch` empties its search).
 
 ```tsx
 <AppShell

@@ -18,7 +18,7 @@ import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { BACKDROP, inFloatingOverlay, inTitleBar, inToasts, keepWindowOpen, leaveEscape } from "../internal/overlay"
 import { useMergedRef } from "../lib/refs"
 import { useScrollEdges } from "../internal/scroll-edges"
-import { PresentOverlayPortal } from "../internal/portal"
+import { layerOrder, PresentOverlayPortal } from "../internal/portal"
 
 type SheetSide = "top" | "right" | "bottom" | "left"
 
@@ -78,10 +78,14 @@ type SheetProps = Omit<React.ComponentProps<typeof SheetPrimitive.Root>, "onOpen
   /** Keep the sheet open on a press outside it (for a side panel that stays while clicking the page). */
   disablePointerDismissal?: boolean | undefined
   /**
-   * Asked at each Esc: false leaves the sheet open and the key to what has the focus and to the app's commands (the
-   * `Inspector` beside the page answers it so, when the focus is not in it). Absent: Esc always closes the sheet.
+   * Asked at each Esc, with its key event: false leaves the sheet open and the key to what has the focus and to the
+   * app's commands (the `Inspector` beside the page answers it so, when the focus is not in it). Absent: Esc always
+   * closes the sheet. Not asked for an Esc pressed in an overlay opened above the sheet (a dialog, a menu, a select's
+   * list): that one closes alone; a field of the sheet whose list is open (`Combobox`) still asks it first. Android
+   * Back asks it too: when it answers false and the sheet is modal or holds the focus, Back stays with the sheet and
+   * does nothing, so the page beneath does not move.
    */
-  closesOnEscape?: (() => boolean) | undefined
+  closesOnEscape?: ((event: KeyboardEvent) => boolean) | undefined
 }
 
 /**
@@ -146,7 +150,12 @@ function Sheet({
     if (!open || !latest.current.closesOnEscape) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return
-      if (!latest.current.closesOnEscape?.()) return
+      // An Esc pressed in an overlay opened above the sheet (a dialog, a menu, a select's list) is that overlay's: Zag
+      // gives it to the top layer, and one Esc (or one Android Back) closes one layer. The hosts carry Zag's order.
+      const layer = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-sigrid-portal="overlay"]') : null
+      const own = surface.current?.closest<HTMLElement>('[data-sigrid-portal="overlay"]')
+      if (layer && own && layer !== own && layerOrder(layer) > layerOrder(own)) return
+      if (!latest.current.closesOnEscape?.(event)) return
       event.preventDefault()
       if (!latest.current.controlled) setInner(false)
       latest.current.onOpenChange?.(false, "escape")
@@ -184,7 +193,7 @@ function Sheet({
           onEscapeKeyDown?.(event)
           // Asked, and the answer was no (an answer yes closed the sheet in the listener above, and marked the key
           // handled): Ark marks the key handled all the same, so the app's commands are told it is theirs.
-          if (closesOnEscape !== undefined && !event.defaultPrevented && !latest.current.closesOnEscape?.()) leaveEscape(event)
+          if (closesOnEscape !== undefined && !event.defaultPrevented && !latest.current.closesOnEscape?.(event)) leaveEscape(event)
           if (closesOnEscape === undefined && !event.defaultPrevented) {
             reasonRef.current = "escape"
             // Zag dispatches `onOpenChange` in a microtask; clear only on the next macrotask if it did not close.
@@ -439,7 +448,7 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 p-4", className)} {...props} />
+  return <div data-slot="sheet-header" className={cn("flex flex-col gap-2 p-4", className)} {...props} />
 }
 
 /** The height of a line of a `SheetBar`: a small field's (`--control-sm`, 44px with a finger, as `Select size="sm"`). */

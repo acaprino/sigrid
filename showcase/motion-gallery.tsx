@@ -215,7 +215,7 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
       unframed
       note="Change the preset or turn individual movements on and off. The examples use the same settings across the showcase. Your system's reduced-motion preference takes priority."
     >
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Card pad="lg" gap="md">
           <MotionChoice value={kept} onChange={onChange} />
         </Card>

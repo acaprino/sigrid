@@ -551,7 +551,7 @@ function ImageNodeView({ node, selected, editor, updateAttributes }: NodeViewPro
         ) : null}
       </span>
       {!inlineMode && attrs.caption ? (
-        <figcaption className="mt-1.5 text-center text-xs text-ink-mute">{attrs.caption}</figcaption>
+        <figcaption className="mt-2 text-center text-xs text-ink-mute">{attrs.caption}</figcaption>
       ) : null}
     </NodeViewWrapper>
   )

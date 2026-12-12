@@ -220,7 +220,7 @@ export default function IconNavigator() {
         value,
         pressed: value === packId,
         label: (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-2">
             <IconProvider pack={item.pack}>
               <Icon name="settings" className="size-4" />
             </IconProvider>
@@ -332,11 +332,11 @@ export default function IconNavigator() {
   const packSnippet = `import { ${selectedPack.symbol} } from '${selectedPack.entry}'\n\n<IconProvider pack={${selectedPack.symbol}}>`
 
   return (
-    <div className="flex min-w-0 flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-6">
       <div
         ref={toolbarRef}
         data-icon-toolbar=""
-        className="sticky top-0 z-10 flex flex-col gap-2.5 border-b border-(--line-subtle) bg-paper pt-1 pb-3"
+        className="sticky top-0 z-10 flex flex-col gap-3 border-b border-(--line-subtle) bg-paper pt-1 pb-3"
       >
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-0 flex-1 basis-56">
@@ -370,7 +370,7 @@ export default function IconNavigator() {
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
           <ChipStrip
             aria-label="Icon pack"
             surface="sheet"
@@ -379,7 +379,7 @@ export default function IconNavigator() {
             className="min-w-0 w-full flex-1 -ms-1 @md/showcase:flex-wrap @md/showcase:overflow-visible"
           />
 
-          <div className="flex shrink-0 items-center justify-between gap-1.5 sm:justify-end">
+          <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
             <span role="status" className="text-xs whitespace-nowrap text-ink-mute tabular-nums">
               {ordered.length === 0
                 ? '0 results'
@@ -396,7 +396,7 @@ export default function IconNavigator() {
         </div>
 
         {packId !== 'dreamdiver' ? (
-          <div className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-(--line-subtle) bg-raised px-3 py-1.5">
+          <div className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-(--line-subtle) bg-raised px-3 py-2">
             <code className="min-w-0 truncate font-mono text-2xs text-ink-soft">
               {`import { ${selectedPack.symbol} } from '${selectedPack.entry}'`}
             </code>
@@ -413,7 +413,7 @@ export default function IconNavigator() {
         {ordered.length > 0 ? (
           <section aria-label="Icon results" data-icon-results="" className="flex min-w-0 flex-col gap-6">
             {sections.map((section) => (
-              <div key={section.id} className="flex min-w-0 scroll-mt-36 flex-col gap-2.5">
+              <div key={section.id} className="flex min-w-0 scroll-mt-36 flex-col gap-3">
                 {groupByArea || category !== 'all' ? (
                   <div className="flex items-center gap-2">
                     <h2 className="text-sm font-medium text-ink">{section.title}</h2>
@@ -434,7 +434,7 @@ export default function IconNavigator() {
               </div>
             ))}
 
-            <div ref={sentinelRef} data-icon-progress="" className="flex flex-col items-center gap-2.5 py-6">
+            <div ref={sentinelRef} data-icon-progress="" className="flex flex-col items-center gap-3 py-6">
               {hasMore ? (
                 <>
                   <span className="text-xs text-ink-mute tabular-nums">
@@ -480,7 +480,7 @@ export default function IconNavigator() {
             data-icon-tray=""
             role="region"
             aria-label="Selected icon"
-            className="sticky bottom-3 z-20 mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised px-3 py-2.5 shadow-lg"
+            className="sticky bottom-3 z-20 mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised px-3 py-3 shadow-lg"
           >
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-paper text-ink outline-1 -outline-offset-1 outline-(--image-outline)">
@@ -494,7 +494,7 @@ export default function IconNavigator() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               <CopyButton
                 value={`<Icon name="${picked.name}" />`}
                 label="Copy JSX"

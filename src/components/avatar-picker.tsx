@@ -1003,7 +1003,7 @@ export function AvatarPicker({
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
       <div data-slot="avatar-picker"
         className={cn(
-          "mx-auto w-full max-w-sm rounded-lg bg-raised p-5 text-ink shadow-xs",
+          "mx-auto w-full max-w-sm rounded-lg bg-raised p-6 text-ink shadow-xs",
           className
         )}
         ref={rootRef}
@@ -1016,7 +1016,7 @@ export function AvatarPicker({
         </div>
 
         <LayoutGroup id={uid}>
-          <div className="mt-5 flex flex-col items-center">
+          <div className="mt-6 flex flex-col items-center">
             <div
               className="relative grid place-items-center"
               style={{ width: BEZEL, height: BEZEL }}
@@ -1069,7 +1069,7 @@ export function AvatarPicker({
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
             <div
               aria-label={words.options}
               className="flex flex-wrap gap-1"
@@ -1138,7 +1138,7 @@ export function AvatarPicker({
           </div>
         </LayoutGroup>
 
-        <div className="mt-5 space-y-2">
+        <div className="mt-6 space-y-2">
           <label
             className="block font-medium text-sm"
             htmlFor={`${uid}-display-name`}

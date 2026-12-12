@@ -222,7 +222,7 @@ function DecisionInbox({
               <div data-slot="decision-inbox-row-inner" className="min-h-0 overflow-hidden">
                 <div
                   data-slot="decision-inbox-item"
-                  className={cn('min-w-0', isOpen ? 'px-4 pt-3.5 pb-4' : 'p-0')}
+                  className={cn('min-w-0', isOpen ? 'px-4 pt-4 pb-4' : 'p-0')}
                 >
                   {isOpen ? (
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -277,7 +277,7 @@ function DecisionInbox({
                           <span
                             data-slot="decision-inbox-done"
                             role="status"
-                            className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-md bg-success-soft px-2.5 py-1 text-xs font-medium text-success"
+                            className="inline-flex min-h-8 max-w-full items-center gap-2 rounded-md bg-success-soft px-3 py-1 text-xs font-medium text-success"
                           >
                             <Icon name="checkCircle" aria-hidden="true" className="size-3.5 shrink-0" />
                             <span dir="auto" className="min-w-0 wrap-anywhere">
@@ -316,7 +316,7 @@ function DecisionInbox({
         })}
 
         {allClear ? (
-          <p data-slot="decision-inbox-empty" className="m-0 px-4 py-3.5 text-sm text-ink-mute">
+          <p data-slot="decision-inbox-empty" className="m-0 px-4 py-4 text-sm text-ink-mute">
             {emptyText ?? words.empty}
           </p>
         ) : null}

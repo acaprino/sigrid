@@ -425,7 +425,7 @@ function Notice({ id }: { id: string }) {
         ) : null}
       </div>
       {item.actions?.length ? (
-        <div inert={covered} aria-hidden={covered || undefined} data-slot="toast-actions" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-1">
+        <div inert={covered} aria-hidden={covered || undefined} data-slot="toast-actions" className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-1">
           {item.actions.map((group) => (
             <div key={group.label} role="group" aria-label={group.label} className="flex max-w-full flex-wrap items-center gap-1 pointer-coarse:gap-2">
               {group.items.map((action) => (

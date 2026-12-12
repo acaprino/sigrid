@@ -207,7 +207,7 @@ export function TimelineView<T extends ScheduleEvent>({
   const isEmpty = rows.length === 0 && layout.every((item) => item.placements.length === 0)
   if (dayCount === 0 || isEmpty) {
     return (
-      <div data-slot="schedule-timeline" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+      <div data-slot="schedule-timeline" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held">
         <Empty fill icon={<Icon name="date" />} title={words.empty} />
       </div>
     )
@@ -218,7 +218,7 @@ export function TimelineView<T extends ScheduleEvent>({
   const frameStyle = { minWidth: `${labelRem + dayCount * dayRem}rem` } as React.CSSProperties
   const dayCols = { gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` } as React.CSSProperties
   const halfCols = { gridTemplateColumns: `repeat(${dayCount * 2}, minmax(0, 1fr))` } as React.CSSProperties
-  const nameWidth = compact ? 'w-28 gap-1.5 px-(--pad-xs)' : 'w-36 gap-2 px-(--pad-sm)'
+  const nameWidth = compact ? 'w-28 gap-2 px-(--pad-xs)' : 'w-36 gap-2 px-(--pad-sm)'
   const afterNames = compact ? 'start-28' : 'start-36'
   const weekday = dayCount > SHORT_WEEKDAY_DAYS ? fmt.weekdayNarrow : fmt.weekdayShort
   const todayIndex = dates.indexOf(today)
@@ -235,7 +235,7 @@ export function TimelineView<T extends ScheduleEvent>({
         aria-rowcount={layout.length + 1}
         aria-colcount={dayCount + 1}
         data-slot="schedule-timeline-scroll"
-        className="min-h-0 flex-1 overflow-auto overscroll-contain bg-paper"
+        className="min-h-0 flex-1 overflow-auto overscroll-x-contain overscroll-held bg-paper"
       >
         <div style={frameStyle} className="flex w-full flex-col">
           <div role="row" className="sticky top-0 z-30 flex border-b border-line bg-paper-2">
@@ -243,7 +243,7 @@ export function TimelineView<T extends ScheduleEvent>({
               ref={cornerRef}
               role="columnheader"
               className={cn(
-                'sticky start-0 z-10 flex shrink-0 items-end border-e border-line bg-paper-2 py-1.5 text-2xs font-medium text-ink-mute',
+                'sticky start-0 z-10 flex shrink-0 items-end border-e border-line bg-paper-2 py-2 text-2xs font-medium text-ink-mute',
                 nameWidth,
               )}
             >
@@ -302,14 +302,14 @@ export function TimelineView<T extends ScheduleEvent>({
                           aria-label={fmt.fullDay.format(local)}
                           onClick={() => onDayPress(date)}
                           className={cn(
-                            'flex w-full touch-manipulation flex-col items-center justify-center gap-0.5 py-1.5 hover:bg-ink/6 active:bg-ink/10 pointer-coarse:min-h-11',
+                            'flex w-full touch-manipulation flex-col items-center justify-center gap-0.5 py-2 hover:bg-ink/6 active:bg-ink/10 pointer-coarse:min-h-11',
                             FOCUS_RING_INSET,
                           )}
                         >
                           {face}
                         </button>
                       ) : (
-                        <div className="flex w-full flex-col items-center justify-center gap-0.5 py-1.5">
+                        <div className="flex w-full flex-col items-center justify-center gap-0.5 py-2">
                           {face}
                         </div>
                       )}
@@ -345,7 +345,7 @@ export function TimelineView<T extends ScheduleEvent>({
                       <div
                         role="rowheader"
                         className={cn(
-                          'sticky start-0 z-20 flex shrink-0 items-center border-b border-e border-line bg-paper py-1.5',
+                          'sticky start-0 z-20 flex shrink-0 items-center border-b border-e border-line bg-paper py-2',
                           nameWidth,
                         )}
                       >

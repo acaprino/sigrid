@@ -162,7 +162,7 @@ function PageHead({
       data-collapsed={isCollapsed ? "" : undefined}
       className={cn(
         "flex shrink-0 flex-col gap-3 bg-paper px-4 pt-3 pb-3 text-ink",
-        isCollapsed && "gap-1.5 border-b border-line py-2",
+        isCollapsed && "gap-2 border-b border-line py-2",
       )}
     >
       <div className={description != null && !isCollapsed ? "flex min-w-0 items-start gap-2" : "flex min-w-0 items-center gap-2"}>

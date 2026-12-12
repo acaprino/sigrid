@@ -349,7 +349,7 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
 
   if (!onRefresh) {
     return (
-      <div role="region" tabIndex={0} {...own(props)} data-slot="scroll-area" className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-contain", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}>
+      <div role="region" tabIndex={0} {...own(props)} data-slot="scroll-area" className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-held", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}>
         {children}
       </div>
     )
@@ -447,7 +447,7 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchCancel}
-      className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-contain", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}
+      className={cn("relative min-h-0 min-w-0 overflow-auto overscroll-x-contain overscroll-held", fill && "h-full flex-1", bounded && "max-h-(--scroll-bounded)", pad && PAD[pad], FOCUS_RING_INSET)}
     >
       {showIndicator ? (
         <div
@@ -456,7 +456,7 @@ function ScrollArea({ bounded = false, fill = false, pad, onRefresh, refreshThre
           aria-atomic="true"
           data-slot="scroll-area-refresh"
           data-state={refreshing ? "refreshing" : armed ? "armed" : "pulling"}
-          className="pointer-events-none sticky top-2 z-20 mx-auto -mb-8 flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-1.5 text-xs font-medium text-ink shadow-sm"
+          className="pointer-events-none sticky top-2 z-20 mx-auto -mb-8 flex w-fit items-center gap-2 rounded-full bg-raised px-3 py-2 text-xs font-medium text-ink shadow-sm"
         >
           <span
             aria-hidden="true"
@@ -519,7 +519,7 @@ function Page({ fit = false, header, footer, children, ...props }: PageProps) {
           {header}
         </div>
       ) : null}
-      <div data-slot="page-body" className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain">
+      <div data-slot="page-body" className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held">
         {children}
       </div>
       {footer ? (
@@ -645,7 +645,7 @@ function TextList({ items, ordered = false, ...props }: TextListProps) {
   if (lines.length === 0) return null
   const Tag = ordered ? "ol" : "ul"
   return (
-    <Tag {...own(props)} data-slot="text-list" className={cn("min-w-0 space-y-1 ps-5", ordered ? "list-decimal" : "list-disc")}>
+    <Tag {...own(props)} data-slot="text-list" className={cn("min-w-0 space-y-1 ps-6", ordered ? "list-decimal" : "list-disc")}>
       {lines.map((item, at) => (
         <li key={at}>{item}</li>
       ))}

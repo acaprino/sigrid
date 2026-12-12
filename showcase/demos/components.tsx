@@ -474,7 +474,7 @@ export function Pickers() {
         <DirectoryPicker />
       </Row>
       <Row label="labels with suggestions">
-        <div className="flex w-80 flex-col gap-1.5">
+        <div className="flex w-80 flex-col gap-2">
           <label htmlFor="suggested-labels" className="text-sm font-medium">
             Labels
           </label>
@@ -547,7 +547,7 @@ export function ItemRows({ animated }: { animated: boolean }) {
               start={{ label: 'Done', icon: 'check', tone: 'accent', onAction: () => setSwipeNote('Marked done via start swipe.') }}
               end={{ label: 'Archive', icon: 'archive', tone: 'destructive', onAction: () => setSwipeNote('Archived via end swipe.') }}
             >
-              <div className="flex items-center justify-between gap-3 bg-raised px-3.5 py-3">
+              <div className="flex items-center justify-between gap-3 bg-raised px-4 py-3">
                 <Column gap="xs">
                   <Text variant="strong">Send signed NDA to partner</Text>
                   <Text variant="caption">Swipe right for Done, left to Archive</Text>

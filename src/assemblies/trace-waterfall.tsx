@@ -284,7 +284,7 @@ function TraceWaterfall({
       {/* Summary bar */}
       <header
         data-slot="trace-waterfall-head"
-        className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5"
+        className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3"
       >
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <h3 className="m-0 shrink-0 text-sm font-medium text-ink">{heading}</h3>
@@ -299,7 +299,7 @@ function TraceWaterfall({
           <span
             data-slot="trace-waterfall-state"
             className={cn(
-              'inline-flex items-center gap-1.5 font-medium',
+              'inline-flex items-center gap-2 font-medium',
               runState === 'live' && 'text-spot',
               runState === 'done' && 'text-success',
               runState === 'failed' && 'text-destructive',
@@ -330,7 +330,7 @@ function TraceWaterfall({
       <div
         data-slot="trace-waterfall-axis"
         aria-hidden="true"
-        className="border-b border-line px-4 py-1.5 text-2xs text-ink-mute"
+        className="border-b border-line px-4 py-2 text-2xs text-ink-mute"
       >
         <span />
         <div data-slot="trace-waterfall-scale" className="font-numeric relative flex items-center justify-between tabular-nums">
@@ -391,7 +391,7 @@ function TraceWaterfall({
               onKeyDown={(event) => handleRowKeyDown(event, index)}
               onClick={() => setOpenSpan(span)}
               className={cn(
-                'min-h-10 cursor-pointer px-4 py-1.5 transition-colors hover:bg-ink/4 pointer-coarse:min-h-11',
+                'min-h-10 cursor-pointer px-4 py-2 transition-colors hover:bg-ink/4 pointer-coarse:min-h-11',
                 isOpen && 'bg-selected text-selected-ink',
                 FOCUS_RING_INSET,
               )}
@@ -400,7 +400,7 @@ function TraceWaterfall({
               <div
                 data-slot="trace-waterfall-label"
                 style={{ '--wf-depth': String(row.level - 1) } as React.CSSProperties}
-                className="flex min-w-0 items-center gap-1.5"
+                className="flex min-w-0 items-center gap-2"
               >
                 {row.hasChildren ? (
                   <button
@@ -573,7 +573,7 @@ function TraceWaterfall({
                   tabIndex={0}
                   aria-label={words.input}
                   className={cn(
-                    'm-0 max-h-48 overflow-auto overscroll-contain rounded-md bg-paper-2 p-3 font-mono text-2xs text-ink whitespace-pre-wrap wrap-anywhere',
+                    'm-0 max-h-48 overflow-auto overscroll-x-contain overscroll-held rounded-md bg-paper-2 p-3 font-mono text-2xs text-ink whitespace-pre-wrap wrap-anywhere',
                     FOCUS_RING_INSET,
                   )}
                 >
@@ -592,7 +592,7 @@ function TraceWaterfall({
                   tabIndex={0}
                   aria-label={words.output}
                   className={cn(
-                    'm-0 max-h-48 overflow-auto overscroll-contain rounded-md bg-paper-2 p-3 font-mono text-2xs text-ink whitespace-pre-wrap wrap-anywhere',
+                    'm-0 max-h-48 overflow-auto overscroll-x-contain overscroll-held rounded-md bg-paper-2 p-3 font-mono text-2xs text-ink whitespace-pre-wrap wrap-anywhere',
                     FOCUS_RING_INSET,
                   )}
                 >

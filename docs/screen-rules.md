@@ -125,7 +125,8 @@ timers or animations by hand:
   the finger 1:1 and settle on the calm spring without jumping; tapping the active tab of `BottomTabs`, `ToolbarTabs`
   or `PillBar` calls `onReselect` and scrolls the view back to top; text fields step up to 16px (`pointer-coarse:text-base`)
   on touch so iOS WKWebView never zooms; full-screen and desktop shells lock document overscroll while keeping
-  `overscroll-contain` on inner panes.
+  `overscroll-held` on inner panes. A pane keeps the wheel only while it has more than it shows: a short list, tree,
+  table or pane in a page that scrolls lets the wheel go on to the page. Only overlays keep `overscroll-contain`.
 - **Text selection (web vs native shells)**: chrome (`TitleBar`, `Sidebar`, `Toolbar`, `StatusBar`, `Footer`,
   `BottomTabs`) and interactive controls (`Button`, `Tabs`, `Select`, `Tree`, `Checkbox`, `RadioGroup`, `Switch`, menus)
   stay non-selectable everywhere. In a browser tab (`AppShell` without `desktop` or `html[data-native-host]`), the work
@@ -223,6 +224,11 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   itself gives to a part goes through that part's `color` prop (the owner's rule of 2026-12-02; `Button`,
   `Badge`, `Checkbox`, `Switch`, `RadioGroup`, `Slider`, `Progress`, `ProgressRing`, `ProgressSegments`, `LevelMeter`,
   `Waveform`, `AudioPlayer`, `Dictation`, `Sparkline` and `Steps` take it), never through a class or a style.
+- Space between elements is one scale: 4, 8, 12, 16, 24, 32px (`Column`, `Cluster`, `Split`, `Grid` and `Section`
+  `gap`, `xs` to `2xl`). Keep three levels on a screen (inside a group, between siblings, between sections), the room
+  between two groups at least twice the room inside one, and more room above a large title than under it. The padding
+  of a control and the gap between its glyph and its words are the density's, not the app's (R7,
+  [design laws](design-laws.md#what-the-eye-corrects)).
 - On the base scale, radii default to `soft` 4/6/10px through the tokens (a theme may choose `square` 0/0/0, `sharp` 2/4/6 or `round` 6/10/14); a 4px spacing grid; interface text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
 - Keep interface surfaces clear. Blur belongs inside `Thumbnail` image previews and opt-in `Button glass` controls placed

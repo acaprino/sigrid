@@ -35,7 +35,7 @@ function TransferReadout({ study, percent }: { study: Study; percent: number }) 
 
   if (study === 'instrument') {
     return (
-      <div className="grid min-w-0 items-center gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid min-w-0 items-center gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className={`grid min-h-32 place-items-center ${METER_WELL}`}>
           <ProgressRing aria-label="Transfer progress" value={percent} className="scale-125">
             <Text mono variant="strong">{percent}%</Text>

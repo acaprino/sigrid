@@ -58,7 +58,7 @@ export type TranscriptProps = {
 }
 
 /** The moment of a passage: a small quiet pill at the end of its line. */
-const STAMP = "inline-flex h-5 min-w-10 shrink-0 items-center justify-center rounded-full bg-ink/6 px-1.5 text-2xs text-ink-soft tabular-nums"
+const STAMP = "inline-flex h-5 min-w-10 shrink-0 items-center justify-center rounded-full bg-ink/6 px-2 text-2xs text-ink-soft tabular-nums"
 
 type Voice = { name: string; color: string; avatar: string | undefined }
 
@@ -115,7 +115,7 @@ function Transcript({ segments, speakers, label, time, onSeek, follow = true, em
       aria-label={label}
       tabIndex={onSeek === undefined ? 0 : undefined}
       data-slot="transcript"
-      className={cn("min-h-0 min-w-0 overflow-y-auto overscroll-contain", FOCUS_RING_INSET, className)}
+      className={cn("min-h-0 min-w-0 overflow-y-auto overscroll-held", FOCUS_RING_INSET, className)}
       onPointerEnter={() => (held.current = true)}
       onPointerLeave={() => (held.current = false)}
       onFocus={() => (held.current = true)}
@@ -137,13 +137,13 @@ function Transcript({ segments, speakers, label, time, onSeek, follow = true, em
                 data-segment={segment.id}
                 data-interim={segment.interim ? "" : undefined}
                 aria-current={here ? "true" : undefined}
-                className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-md px-2 py-1.5 hover:bg-ink/4 aria-current:bg-selected", turn && at > 0 && "mt-3")}
+                className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 rounded-md px-2 py-2 hover:bg-ink/4 aria-current:bg-selected", turn && at > 0 && "mt-3")}
               >
                 {/* The speaker's picture where the voice changes; the passages of the turn keep its column. */}
                 <span className="flex w-(--control-xs) justify-center">{turn && voice !== undefined ? <Avatar name={voice.name} src={voice.avatar} size="xs" decorative /> : null}</span>
                 <div className="min-w-0">
                   {turn && voice !== undefined ? (
-                    <div data-slot="transcript-speaker" className="flex items-center gap-1.5 pb-0.5 text-xs font-medium text-ink">
+                    <div data-slot="transcript-speaker" className="flex items-center gap-2 pb-0.5 text-xs font-medium text-ink">
                       <Dot color={voice.color} />
                       <span className="truncate">{voice.name}</span>
                     </div>

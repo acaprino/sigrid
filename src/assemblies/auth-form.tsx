@@ -187,7 +187,7 @@ function AuthForm({ mode, onModeChange, onSubmit, busy = false, error, sentTo, a
         <Input type="email" inputMode="email" value={email} placeholder={placeholders?.email} autoComplete="email" disabled={busy} onChange={(event) => { setEmail(event.target.value); setWrong((now) => ({ ...now, email: undefined })) }} />
       </FormField>
       {withPassword ? (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <FormField id={`${id}-password`} label={words.password} error={wrong.password} required>
             <InputGroup
               type={shown ? 'text' : 'password'}

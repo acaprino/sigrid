@@ -39,7 +39,7 @@ function StatusCell({ tone = "neutral", mono = false, end = false, className, ..
     <div
       data-slot="status-cell"
       data-tone={tone}
-      className={cn("flex shrink-0 items-center gap-1.5 border-e border-line px-2.5 whitespace-nowrap last:border-e-0", end && "ms-auto border-s", mono && "font-mono tabular-nums", TONE[tone], className)}
+      className={cn("flex shrink-0 items-center gap-2 border-e border-line px-3 whitespace-nowrap last:border-e-0", end && "ms-auto border-s", mono && "font-mono tabular-nums", TONE[tone], className)}
       {...props}
     />
   )

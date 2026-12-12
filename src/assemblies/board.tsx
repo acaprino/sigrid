@@ -581,7 +581,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         "data-[drop=before]:border-s-2 data-[drop=before]:border-ink data-[drop=after]:border-e-2 data-[drop=after]:border-ink",
       )}
     >
-      <div data-slot="board-column-heading" draggable={headingDrag ? true : undefined} onDragStart={headingDrag} className="flex min-h-(--control-xs) shrink-0 items-center gap-2 px-1.5 text-ink-mute pointer-coarse:min-h-11">
+      <div data-slot="board-column-heading" draggable={headingDrag ? true : undefined} onDragStart={headingDrag} className="flex min-h-(--control-xs) shrink-0 items-center gap-2 px-2 text-ink-mute pointer-coarse:min-h-11">
         {col.color ? <Dot color={col.color} /> : null}
         <Name id={id} className={cn("min-w-0 truncate", GROUP_LABEL)}>
           {col.title}
@@ -590,7 +590,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         {col.actions ? <span className="ms-auto flex shrink-0 items-center">{col.actions}</span> : null}
       </div>
       {/* Leave room for the focus ring and for a card settling above its final position. */}
-      <div data-slot="board-items" data-scroll-shade="" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-0.5 pt-2 pb-0.5">
+      <div data-slot="board-items" data-scroll-shade="" className="min-h-0 flex-1 overflow-y-auto overscroll-held px-0.5 pt-2 pb-0.5">
         <ul role="list" aria-labelledby={id} aria-hidden={col.items.length === 0 || undefined} className="peer space-y-2 empty:hidden">
           {children}
         </ul>

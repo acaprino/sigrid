@@ -155,7 +155,7 @@ function CodeSection({
   const maxHeightVar = capped ? `${expanded ? Math.min(naturalHeight, OPEN_CODE_MAX_PX) : cap}px` : undefined
 
   return (
-    <div data-slot="tool-call-card-section" className="flex min-w-0 flex-col gap-1.5">
+    <div data-slot="tool-call-card-section" className="flex min-w-0 flex-col gap-2">
       <div className="flex min-h-7 items-center justify-between gap-2">
         <span data-slot="tool-call-card-label" className="text-2xs font-medium text-ink-mute">
           {label}
@@ -171,7 +171,7 @@ function CodeSection({
         data-scroll={capped && expanded && naturalHeight > OPEN_CODE_MAX_PX ? '' : undefined}
         style={maxHeightVar ? ({ '--tc-code-max': maxHeightVar } as React.CSSProperties) : undefined}
         className={cn(
-          'm-0 overflow-hidden rounded-md bg-ink/4 px-3 py-2.5 font-mono text-2xs leading-relaxed text-ink whitespace-pre-wrap wrap-anywhere',
+          'm-0 overflow-hidden rounded-md bg-ink/4 px-3 py-3 font-mono text-2xs leading-relaxed text-ink whitespace-pre-wrap wrap-anywhere',
           FOCUS_RING_INSET,
         )}
       >
@@ -284,7 +284,7 @@ function ToolCallCard({
           setOpen(!open)
         }}
         className={cn(
-          'flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-start transition-colors hover:bg-ink/4',
+          'flex min-h-11 w-full items-center gap-3 rounded-lg px-4 py-2 text-start transition-colors hover:bg-ink/4',
           FOCUS_RING_INSET,
         )}
       >
@@ -308,7 +308,7 @@ function ToolCallCard({
           ) : null}
         </span>
 
-        <span data-slot="tool-call-card-status" className="font-numeric inline-flex shrink-0 items-center gap-1.5 text-2xs whitespace-nowrap text-ink-mute tabular-nums">
+        <span data-slot="tool-call-card-status" className="font-numeric inline-flex shrink-0 items-center gap-2 text-2xs whitespace-nowrap text-ink-mute tabular-nums">
           {status === 'pending' ? <Icon name="clock" aria-hidden="true" className="size-3.5 text-ink-mute" /> : null}
           {status === 'running' ? <Dot tone="spot" /> : null}
           {status === 'success' ? <Icon name="checkCircle" aria-hidden="true" className="size-3.5 text-success" /> : null}
@@ -330,7 +330,7 @@ function ToolCallCard({
         data-slot="tool-call-card-body"
         hidden={!open}
         inert={!open}
-        className="border-t border-line px-3.5 py-3"
+        className="border-t border-line px-4 py-3"
       >
         <div className="flex min-w-0 flex-col gap-3">
           {status === 'error' ? (
@@ -483,7 +483,7 @@ function ToolCallGroup({
           </span>
         ) : null}
 
-        <span data-slot="tool-call-group-title" className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <span data-slot="tool-call-group-title" className="flex min-w-0 flex-wrap items-center gap-2">
           {running ? <Dot tone="spot" /> : null}
           <span className="truncate">{title}</span>
           {failed > 0 ? (

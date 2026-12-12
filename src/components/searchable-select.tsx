@@ -211,7 +211,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
               size === 'sm' ? 'min-w-[min(var(--available-width,100%),max(var(--reference-width,0px),12rem))]' : 'w-(--reference-width)',
               'overflow-hidden rounded-lg',
               PHONE_SHEET_SURFACE,
-              'max-md:pointer-coarse:gap-1.5 max-md:pointer-coarse:p-2',
+              'max-md:pointer-coarse:gap-2 max-md:pointer-coarse:p-2',
             )}
             onKeyDown={(event) => {
               // The input handles choosing first. Even with nothing highlighted, Enter belongs to this popup.

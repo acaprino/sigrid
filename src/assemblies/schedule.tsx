@@ -440,7 +440,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
       className={cn(
         '@container/schedule flex h-full min-h-0 w-full flex-col bg-paper text-ink',
         // Narrow, a view keeps a least height for its hours or its list: a frame shorter than that scrolls whole.
-        compact ? 'overflow-x-hidden overflow-y-auto overscroll-contain' : 'overflow-hidden',
+        compact ? 'overflow-x-hidden overflow-y-auto overscroll-held' : 'overflow-hidden',
         className,
       )}
     >
@@ -449,7 +449,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
         className={cn('flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line bg-paper py-2', compact ? 'px-(--pad-xs)' : 'px-4')}
       >
         <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
-          <div className="flex max-w-full flex-wrap items-center gap-1.5 pointer-coarse:gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" className="h-auto min-h-(--control-sm) max-w-full whitespace-normal wrap-anywhere" onClick={() => navigate('today')}>
               {words.today}
             </Button>

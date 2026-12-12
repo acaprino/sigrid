@@ -147,9 +147,11 @@ function Conversation({ label, busy = false, empty, animated, className, childre
         aria-busy={busy || undefined}
         tabIndex={0}
         onScroll={onScroll}
-        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-contain", FOCUS_RING_INSET)}
+        className={cn("relative min-h-0 flex-1 overflow-y-auto overscroll-held", FOCUS_RING_INSET)}
       >
-        <div ref={content} data-slot="conversation-content" data-entering={(allowed && shown) || undefined} className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+        {/* Proximity: the parts of one answer (its reasoning, its tools, its words) stand 12px apart, and a turn of the
+            person stands 24px from what comes before and after it, so a turn is told by its room before it is read. */}
+        <div ref={content} data-slot="conversation-content" data-entering={(allowed && shown) || undefined} className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4 [&>[data-from=user]:not(:first-child)]:mt-3 [&>[data-from=user]+*]:mt-3">
           {none && !isEmptyNode(empty) ? empty : children}
         </div>
       </div>

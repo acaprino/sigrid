@@ -421,7 +421,7 @@ function SchemePreviewPanel({
 
       <div
         {...topBarTint}
-        className={`relative z-10 flex items-center justify-between gap-2 border-b border-line px-4 py-2.5 text-ink ${
+        className={`relative z-10 flex items-center justify-between gap-2 border-b border-line px-4 py-3 text-ink ${
           glass && topBarTint['data-tint'] !== 'toned' ? 'bg-(--glass-ground,var(--color-paper))' : 'bg-paper'
         }`}
       >
@@ -469,7 +469,7 @@ function SchemePreviewPanel({
       <div className="relative z-10 grid min-w-0 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
         <div
           {...sidebarTint}
-          className={`flex flex-col gap-1 border-b border-line p-2.5 text-sidebar-ink sm:border-e sm:border-b-0 ${
+          className={`flex flex-col gap-1 border-b border-line p-3 text-sidebar-ink sm:border-e sm:border-b-0 ${
             glass && sidebarTint['data-tint'] !== 'toned' ? 'bg-(--glass-ground,var(--color-sidebar-paper))' : 'bg-sidebar-paper'
           }`}
         >
@@ -485,7 +485,7 @@ function SchemePreviewPanel({
         <div className={`flex min-w-0 flex-col gap-3 p-3 ${glass ? 'bg-(--glass-sheet,var(--color-paper))' : 'bg-paper'}`}>
           <div
             {...cardTint}
-            className={`flex flex-col gap-2.5 rounded-lg p-3 text-ink shadow-xs ${
+            className={`flex flex-col gap-3 rounded-lg p-3 text-ink shadow-xs ${
               cardTint['data-tint'] === 'toned'
                 ? 'bg-paper'
                 : glass
@@ -512,19 +512,19 @@ function SchemePreviewPanel({
           <div
             {...menuTint}
             data-sample="preview-menu-surface"
-            className={`flex flex-col gap-0.5 rounded-lg p-1.5 text-popover-foreground shadow-md ${
+            className={`flex flex-col gap-0.5 rounded-lg p-2 text-popover-foreground shadow-md ${
               glass && menuTint['data-tint'] !== 'toned' ? 'bg-(--glass-float,var(--color-popover))' : 'bg-popover'
             }`}
           >
             <span className="px-2 py-1 text-2xs font-medium uppercase tracking-overline text-ink-mute">Menu surface</span>
-            <span className="flex items-center justify-between rounded-md bg-selected px-2 py-1.5 text-xs font-medium text-selected-ink">
+            <span className="flex items-center justify-between rounded-md bg-selected px-2 py-2 text-xs font-medium text-selected-ink">
               <span className="inline-flex items-center gap-2">
                 <Icon name="layers" className="size-3.5" />
                 <span>Duplicate view</span>
               </span>
               <span className="text-2xs text-ink-mute">Ctrl D</span>
             </span>
-            <span className="flex items-center justify-between rounded-md px-2 py-1.5 text-xs text-ink-soft">
+            <span className="flex items-center justify-between rounded-md px-2 py-2 text-xs text-ink-soft">
               <span className="inline-flex items-center gap-2">
                 <Icon name="archive" className="size-3.5 text-ink-mute" />
                 <span>Archive completed</span>
@@ -1037,12 +1037,12 @@ export function ThemesAndColors({
                         >
                           <span
                             style={{ '--sw-bg': sw.hex, '--sw-fg': ink } as React.CSSProperties}
-                            className="flex h-11 w-full items-end justify-between bg-(--sw-bg) px-2 py-1.5 font-mono text-2xs font-medium uppercase text-(--sw-fg) tabular-nums"
+                            className="flex h-11 w-full items-end justify-between bg-(--sw-bg) px-2 py-2 font-mono text-2xs font-medium uppercase text-(--sw-fg) tabular-nums"
                           >
                             <span className="truncate">{sw.hex}</span>
                             <Icon name="moveRight" className="size-3 shrink-0 opacity-70 transition-opacity group-hover:opacity-100 rtl:rotate-180" />
                           </span>
-                          <span className="flex min-w-0 flex-col px-2 py-1.5">
+                          <span className="flex min-w-0 flex-col px-2 py-2">
                             <span className="truncate text-xs font-medium text-ink">{sw.label}</span>
                             <span className="truncate text-2xs text-ink-mute">{sw.role}</span>
                           </span>
@@ -1380,7 +1380,7 @@ export function ThemesAndColors({
                 </Column>
 
                 {/* Promote the analyzed colour into the active palette */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised p-4">
                   <div className="flex min-w-0 flex-col">
                     <span className="text-sm font-medium text-ink">{analyzedLabel}</span>
                     <span className="font-mono text-2xs uppercase text-ink-mute tabular-nums">
@@ -1562,15 +1562,15 @@ export function ThemesAndColors({
                       type="button"
                       aria-label={`Copy ${card.label} colour ${card.hex}`}
                       onClick={() => announceCopy(`role-${card.key}`, card.hex, card.label)}
-                      className="flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg border border-line bg-raised p-2.5 text-start touch-area transition-colors outline-hidden hover:border-input focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                      className="flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg border border-line bg-raised p-3 text-start touch-area transition-colors outline-hidden hover:border-input focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                     >
                       <span
                         style={{ '--role-bg': card.bg, '--role-fg': card.fg } as React.CSSProperties}
-                        className={`flex items-center justify-between gap-2 rounded-md bg-(--role-bg) px-2.5 py-1.5 text-xs font-medium text-(--role-fg) ${
+                        className={`flex items-center justify-between gap-2 rounded-md bg-(--role-bg) px-3 py-2 text-xs font-medium text-(--role-fg) ${
                           card.bordered ? 'border border-line' : ''
                         }`}
                       >
-                        <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                        <span className="inline-flex min-w-0 items-center gap-2 truncate">
                           {card.dot ? (
                             <span
                               aria-hidden="true"

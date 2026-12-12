@@ -124,7 +124,7 @@ function ContentSplit({ aside, asideLabel, width = "md", show = "aside", step, o
         onFocusCapture={(event) => {
           if (event.currentTarget.contains(event.target)) focus.current.aside = event.target
         }}
-        className={cn("relative min-h-0 overflow-y-auto overscroll-contain", FOCUS_TARGET, one ? "min-w-0 flex-1" : cn(WIDTH[width], "shrink-0 border-e border-line"))}
+        className={cn("relative min-h-0 overflow-y-auto overscroll-held", FOCUS_TARGET, one ? "min-w-0 flex-1" : cn(WIDTH[width], "shrink-0 border-e border-line"))}
       >
         {aside}
       </div>
@@ -138,7 +138,7 @@ function ContentSplit({ aside, asideLabel, width = "md", show = "aside", step, o
         onFocusCapture={(event) => {
           if (event.currentTarget.contains(event.target)) focus.current.main = event.target
         }}
-        className={cn("relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain", FOCUS_TARGET)}
+        className={cn("relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-held", FOCUS_TARGET)}
       >
         {children}
       </div>

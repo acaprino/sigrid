@@ -143,7 +143,7 @@ export function MonthView<T extends ScheduleEvent>({
         <div role="grid" aria-label={monthLabel} className="shrink-0 border-b border-line bg-paper">
           <div role="row" className="grid grid-cols-7 border-b border-line bg-paper-2">
             {headerDays.map((date) => (
-              <div key={date} role="columnheader" className="py-1.5 text-center text-2xs font-medium text-ink-mute">
+              <div key={date} role="columnheader" className="py-2 text-center text-2xs font-medium text-ink-mute">
                 {fmt.weekdayShort.format(dateToLocalDate(date))}
               </div>
             ))}
@@ -193,7 +193,7 @@ export function MonthView<T extends ScheduleEvent>({
             </div>
           ))}
         </div>
-        <div data-slot="schedule-month-agenda" className="min-h-40 flex-1 overflow-y-auto overscroll-contain p-3 contain-size">
+        <div data-slot="schedule-month-agenda" className="min-h-40 flex-1 overflow-y-auto overscroll-held p-3 contain-size">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="text-sm font-heading text-ink">{fmt.fullDay.format(dateToLocalDate(anchor))}</h3>
             {onSlotSelect ? (
@@ -206,7 +206,7 @@ export function MonthView<T extends ScheduleEvent>({
           {dayEvents.length === 0 ? (
             <Empty title={words.empty} className="py-6" />
           ) : (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               {dayEvents.map((item) =>
                 renderNormalizedListItem(item, 'month', selectedEventId, fmt, words, onEventSelect, renderEvent, undefined, onEventDoneChange),
               )}
@@ -233,7 +233,7 @@ export function MonthView<T extends ScheduleEvent>({
           </div>
         ))}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held [scrollbar-gutter:stable]">
         {layouts.map((week) => (
           <div
             key={week.dates[0]}
@@ -292,7 +292,7 @@ export function MonthView<T extends ScheduleEvent>({
                 const isToday = bucket.date === today
                 const dayLabel = fmt.fullDay.format(dateToLocalDate(bucket.date))
                 return (
-                  <div key={bucket.date} className="group/day flex items-center justify-between gap-1 px-1.5 py-1">
+                  <div key={bucket.date} className="group/day flex items-center justify-between gap-1 px-2 py-1">
                     <button
                       type="button"
                       aria-label={dayLabel}
@@ -576,7 +576,7 @@ function DayOverflowPopover<T extends ScheduleEvent>({
           data-slot="schedule-more-trigger"
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'h-6 w-full truncate rounded-md px-1.5 text-start text-2xs font-medium text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10',
+            'h-6 w-full truncate rounded-md px-2 text-start text-2xs font-medium text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10',
             FOCUS_RING_INSET,
           )}
         >
@@ -587,7 +587,7 @@ function DayOverflowPopover<T extends ScheduleEvent>({
         <PopoverHeader>
           <PopoverTitle>{fmt.fullDay.format(dateToLocalDate(date))}</PopoverTitle>
         </PopoverHeader>
-        <div className="mt-2 flex max-h-64 flex-col gap-1 overflow-y-auto overscroll-contain">
+        <div className="mt-2 flex max-h-64 flex-col gap-1 overflow-y-auto overscroll-held">
           {allEvents.map((item) =>
             renderNormalizedListItem(item, 'month', selectedEventId, fmt, words, onEventSelect, renderEvent, () => setOpen(false), onEventDoneChange),
           )}
@@ -748,7 +748,7 @@ export function TimeGridView<T extends ScheduleEvent>({
     return label.length > widest.length ? label : widest
   }, '')
   const gutter = cn('flex shrink-0 flex-col border-e border-line', compact ? 'min-w-14' : 'min-w-16')
-  const gutterSizer = <span aria-hidden="true" className={cn('invisible block h-0 overflow-hidden ps-1.5 pe-2', HOUR_LABEL)}>{widestHour}</span>
+  const gutterSizer = <span aria-hidden="true" className={cn('invisible block h-0 overflow-hidden ps-2 pe-2', HOUR_LABEL)}>{widestHour}</span>
   // Narrow, the chosen day is said once: by the strip in Week view, by the header's title in Day view.
   const strip = compact && view === 'week'
   const showDayHeader = dayHeader && !compact
@@ -832,9 +832,9 @@ export function TimeGridView<T extends ScheduleEvent>({
       {/* Sticky all-day & multi-day spanning banner */}
       <div data-slot="schedule-all-day" className={cn('flex shrink-0 overflow-hidden border-b border-line bg-paper [scrollbar-gutter:stable]', !dayHeader && !strip && 'border-t')}>
         {/* A label longer than the gutter wraps (it does not widen it), its lines on the end edge like the hours under it. */}
-        <div className={cn(gutter, 'justify-center py-1.5')}>
+        <div className={cn(gutter, 'justify-center py-2')}>
           {gutterSizer}
-          <span className="ps-1.5 pe-2 text-end text-2xs leading-tight text-ink-mute contain-inline-size">{words.allDay}</span>
+          <span className="ps-2 pe-2 text-end text-2xs leading-tight text-ink-mute contain-inline-size">{words.allDay}</span>
         </div>
         <div className="relative min-h-8 min-w-0 flex-1 py-1">
           <div style={colStyle} className="absolute inset-0 grid">
@@ -930,7 +930,7 @@ export function TimeGridView<T extends ScheduleEvent>({
         ref={scrollRef}
         data-slot="schedule-time-scroll"
         className={cn(
-          'flex-1 overflow-y-auto overscroll-contain bg-paper [scrollbar-gutter:stable]',
+          'flex-1 overflow-y-auto overscroll-held bg-paper [scrollbar-gutter:stable]',
           compact ? 'min-h-40 contain-size' : 'min-h-0',
         )}
       >
@@ -1146,14 +1146,14 @@ export function AgendaView<T extends ScheduleEvent>({
 
   if (days.length === 0) {
     return (
-      <div data-slot="schedule-agenda" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+      <div data-slot="schedule-agenda" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held">
         <Empty fill icon={<Icon name="date" />} title={words.empty} />
       </div>
     )
   }
 
   return (
-    <div data-slot="schedule-agenda" className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-paper">
+    <div data-slot="schedule-agenda" className="min-h-0 flex-1 overflow-y-auto overscroll-held bg-paper">
       <div className="mx-auto flex max-w-4xl flex-col divide-y divide-line px-4 py-2">
         {days.map((day) => {
           const parts = parseScheduleDate(day.date)
@@ -1173,7 +1173,7 @@ export function AgendaView<T extends ScheduleEvent>({
                 aria-current={isToday ? 'date' : undefined}
                 onClick={() => onDayPress(day.date)}
                 className={cn(
-                  'flex w-36 shrink-0 touch-manipulation items-center gap-2.5 rounded-md p-1 text-start hover:bg-ink/6 active:bg-ink/10',
+                  'flex w-36 shrink-0 touch-manipulation items-center gap-3 rounded-md p-1 text-start hover:bg-ink/6 active:bg-ink/10',
                   FOCUS_RING,
                 )}
               >
@@ -1195,7 +1195,7 @@ export function AgendaView<T extends ScheduleEvent>({
                 </span>
               </button>
 
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
                 {day.items.map((item) => {
                   const selected = item.event.id === selectedEventId
                   if (item.allDay || item.multiDay) {
@@ -1360,11 +1360,11 @@ export function UnscheduledTray<T extends ScheduleEvent>({
           <span className="ms-auto shrink-0 font-normal tabular-nums">{events.length}</span>
         </button>
       ) : (
-        <div id={labelId} className={cn('truncate py-1.5 text-2xs font-medium uppercase tracking-wide text-ink-mute', inset)}>
+        <div id={labelId} className={cn('truncate py-2 text-2xs font-medium uppercase tracking-wide text-ink-mute', inset)}>
           {label}
         </div>
       )}
-      <ul id={listId} hidden={!shown} className={cn('flex min-h-0 flex-wrap gap-1 overflow-y-auto overscroll-contain pb-2', inset)}>
+      <ul id={listId} hidden={!shown} className={cn('flex min-h-0 flex-wrap gap-1 overflow-y-auto overscroll-held pb-2', inset)}>
         {events.map((event) => (
           <li key={event.id} className="w-full min-w-0 @[40rem]/schedule:w-64">
             <ScheduleEventItem

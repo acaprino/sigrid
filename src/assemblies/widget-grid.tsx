@@ -271,7 +271,7 @@ function WidgetCell<Item extends WidgetGridItem>({
               animate={{ opacity: 1 }}
               exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: crossfadeSec, ease: crossfadeEase }}
-              className="absolute inset-x-0 top-0 -bottom-1 grid grid-cols-1 grid-rows-[minmax(max-content,100%)] overflow-y-auto overscroll-contain pb-1"
+              className="absolute inset-x-0 top-0 -bottom-1 grid grid-cols-1 grid-rows-[minmax(max-content,100%)] overflow-y-auto overscroll-held pb-1"
             >
               <div className="flex min-h-0 min-w-0 flex-col">{renderItem(item, size)}</div>
             </motion.div>
@@ -286,7 +286,7 @@ function WidgetCell<Item extends WidgetGridItem>({
           data-no-press=""
           aria-label={words.resize(item.title, shownSpan, columns)}
           className={cn(
-            'absolute end-0 bottom-0 flex size-7 cursor-ew-resize touch-none touch-area items-end justify-end rounded-ee-lg p-1.5 text-ink-mute',
+            'absolute end-0 bottom-0 flex size-7 cursor-ew-resize touch-none touch-area items-end justify-end rounded-ee-lg p-2 text-ink-mute',
             'opacity-0 focus-visible:opacity-100 group-hover/cell:opacity-100 [@media(hover:none)]:opacity-70',
             !reduceMotion && 'motion-safe:transition-opacity motion-safe:duration-(--motion-t-colour)',
             'hover:text-ink focus-visible:text-accent',

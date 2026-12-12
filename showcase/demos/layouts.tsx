@@ -66,7 +66,7 @@ function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<st
       )}
     >
       {/* Top bar / unified row */}
-      <div className={cn('flex h-3.5 shrink-0 items-center gap-1 px-1.5', !isSheet && 'border-b border-line')}>
+      <div className={cn('flex h-3.5 shrink-0 items-center gap-1 px-2', !isSheet && 'border-b border-line')}>
         {frame.nav === 'drawer' ? <span className="size-1.5 rounded-sm bg-ink/35" /> : null}
         <span className="size-2 rounded-sm bg-primary" />
         {frame.nav === 'tabs' ? (
@@ -104,7 +104,7 @@ function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<st
           )}
         >
           {frame.statusBar ? <div className="h-1.5 shrink-0 border-b border-line bg-paper-2/60" /> : null}
-          <div className={cn('flex min-h-0 flex-1 items-stretch gap-1 p-1.5', frame.measure !== 'full' && 'justify-center')}>
+          <div className={cn('flex min-h-0 flex-1 items-stretch gap-1 p-2', frame.measure !== 'full' && 'justify-center')}>
             {frame.id === 'hud' ? (
               <>
                 <span className="w-1/3 rounded-sm border border-line bg-paper" />
@@ -135,7 +135,7 @@ function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<st
                 <span className="h-1 w-5/6 rounded-sm bg-ink/15" />
               </div>
             ) : frame.id === 'scoreboard' ? (
-              <div className="flex w-4/5 items-center gap-1.5">
+              <div className="flex w-4/5 items-center gap-2">
                 <span className="size-5 shrink-0 rounded-full border-2 border-accent-mark" />
                 <div className="flex flex-1 flex-col gap-1">
                   <span className="h-1.5 w-full rounded-sm bg-ink/25" />
@@ -606,7 +606,7 @@ const WIDTH_SAYS: Record<string, string> = {
 /** A small drawing of a pattern's regions, shown inside its option before it is chosen. */
 function PatternMiniPreview({ id }: { id: PatternId }) {
   const side = (
-    <div className="flex w-7 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-1.5">
+    <div className="flex w-7 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-2">
       <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
       <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/25" />
       <span className="h-1 w-2/3 rounded-sm bg-sidebar-ink/20" />
@@ -614,7 +614,7 @@ function PatternMiniPreview({ id }: { id: PatternId }) {
   )
   return (
     <div className="flex h-16 w-full flex-col overflow-hidden rounded-md bg-paper outline-1 -outline-offset-1 outline-(--image-outline)">
-      <div className="flex h-3 shrink-0 items-end gap-1 border-b border-line px-1.5">
+      <div className="flex h-3 shrink-0 items-end gap-1 border-b border-line px-2">
         <span className="mb-0.5 size-1.5 rounded-sm bg-primary" />
         {id === 'documents' ? <span className="ms-3 h-2 w-7 rounded-t-sm border-x border-t border-line bg-raised" /> : null}
         {id === 'board' ? <span className="mb-0.5 ms-1 h-1 w-4 rounded-sm bg-accent-mark" /> : null}
@@ -623,29 +623,29 @@ function PatternMiniPreview({ id }: { id: PatternId }) {
         {id === 'focus' ? null : side}
         {id === 'list-detail' ? (
           <>
-            <div className="flex min-w-0 flex-1 flex-col gap-1 p-1.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 p-2">
               <span className="h-2 rounded-sm bg-selected" />
               <span className="h-2 rounded-sm bg-ink/10" />
               <span className="h-2 rounded-sm bg-ink/10" />
             </div>
-            <div className="flex w-8 shrink-0 flex-col gap-1 border-s border-line p-1.5">
+            <div className="flex w-8 shrink-0 flex-col gap-1 border-s border-line p-2">
               <span className="h-1.5 w-full rounded-sm bg-ink/30" />
               <span className="h-1 w-3/4 rounded-sm bg-ink/15" />
             </div>
           </>
         ) : id === 'board' ? (
-          <div className="grid min-w-0 flex-1 grid-cols-3 gap-1 p-1.5">
+          <div className="grid min-w-0 flex-1 grid-cols-3 gap-1 p-2">
             <span className="rounded-sm bg-paper-2" />
             <span className="rounded-sm bg-paper-2" />
             <span className="rounded-sm bg-paper-2" />
           </div>
         ) : id === 'focus' ? (
-          <div className="m-auto flex w-16 flex-col gap-1 rounded-sm border border-line bg-raised p-1.5">
+          <div className="m-auto flex w-16 flex-col gap-1 rounded-sm border border-line bg-raised p-2">
             <span className="h-1.5 w-full rounded-sm bg-ink/30" />
             <span className="h-2 w-8 rounded-sm bg-primary" />
           </div>
         ) : (
-          <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-1.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2">
             <span className="h-1.5 w-1/2 rounded-sm bg-ink/30" />
             <span className="h-1 w-full rounded-sm bg-ink/15" />
             <span className="h-1 w-full rounded-sm bg-ink/15" />

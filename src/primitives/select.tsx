@@ -89,8 +89,8 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
 const ITEM_CLASS = cn(LIST_ROW, "pe-8 max-md:pointer-coarse:text-base")
 const CARD_ITEM_CLASS =
   "group relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-md border border-line bg-popover text-start text-sm text-ink select-none outline-hidden motion-safe:transition-[border-color] motion-safe:duration-(--motion-t-hover) motion-safe:ease-(--motion-ease-hover) data-highlighted:border-ring data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ring data-[state=checked]:border-accent-mark data-[disabled]:pointer-events-none data-[disabled]:opacity-50 pointer-coarse:min-h-11"
-const CARD_GRID_ONE = "grid grid-cols-1 gap-1.5"
-const CARD_GRID_TWO = "grid grid-cols-1 @xs:grid-cols-2 gap-1.5"
+const CARD_GRID_ONE = "grid grid-cols-1 gap-2"
+const CARD_GRID_TWO = "grid grid-cols-1 @xs:grid-cols-2 gap-2"
 
 const POSITIONING = { placement: "bottom-start", gutter: 4, overflowPadding: 8 } as const
 
@@ -145,11 +145,11 @@ function OptionItem<O extends SelectOption>({
           data-surface-free=""
           aria-hidden="true"
           inert
-          className="flex min-h-16 w-full min-w-0 items-center justify-center overflow-hidden border-b border-line bg-paper p-1.5"
+          className="flex min-h-16 w-full min-w-0 items-center justify-center overflow-hidden border-b border-line bg-paper p-2"
         >
           {renderPreview(o)}
         </div>
-        <div className="flex min-w-0 flex-1 items-start gap-1.5 px-2.5 py-2 motion-safe:transition-colors motion-safe:duration-(--motion-t-hover) motion-safe:ease-(--motion-ease-hover) group-data-highlighted:bg-selected/60 group-data-highlighted:text-ink group-active:bg-selected group-active:text-selected-ink group-data-[state=checked]:bg-selected! group-data-[state=checked]:text-selected-ink!">
+        <div className="flex min-w-0 flex-1 items-start gap-2 px-3 py-2 motion-safe:transition-colors motion-safe:duration-(--motion-t-hover) motion-safe:ease-(--motion-ease-hover) group-data-highlighted:bg-selected/60 group-data-highlighted:text-ink group-active:bg-selected group-active:text-selected-ink group-data-[state=checked]:bg-selected! group-data-[state=checked]:text-selected-ink!">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <SelectPrimitive.ItemText style={o.style} title={o.label} className="truncate text-xs leading-4 font-medium">
               {o.label}
@@ -171,7 +171,7 @@ function OptionItem<O extends SelectOption>({
     )
   }
   return (
-    <SelectPrimitive.Item item={o} data-slot="select-item" className={cn(ITEM_CLASS, o.description && "h-auto py-1.5")}>
+    <SelectPrimitive.Item item={o} data-slot="select-item" className={cn(ITEM_CLASS, o.description && "h-auto py-2")}>
       {renderMark ? renderMark(o) : null}
       {o.description ? (
         <span className="flex min-w-0 flex-1 flex-col">

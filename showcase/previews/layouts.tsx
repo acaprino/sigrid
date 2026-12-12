@@ -159,7 +159,7 @@ export const layoutPreviews = {
   ),
   'nav-pages': (
     <div className="flex h-28 w-full flex-col overflow-hidden rounded-lg border border-line bg-paper">
-      <div className="flex items-center gap-1.5 border-b border-line px-3 py-2 text-xs text-ink-soft">
+      <div className="flex items-center gap-2 border-b border-line px-3 py-2 text-xs text-ink-soft">
         <Icon name="back" className="size-3.5 text-ink-mute" />
         <span>Projects</span>
       </div>
