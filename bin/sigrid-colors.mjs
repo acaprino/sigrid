@@ -2,11 +2,11 @@
 // The colours that go with a colour, by the toolkit's own colorimetry: for an app's one colour, the four colour-wheel
 // harmonies (`monochromatic`, `complementary`, `analogous`, `tetradic`), and what each token becomes once the engine
 // has held its contrast, in light and in dark across tones (`calm`, `balanced`, `vivid`). Reads dist/ and writes nothing.
-//   npx --no sigrid-colors '#00857a'                              complementary harmony and theme tokens
-//   npx --no sigrid-colors '#00857a' --harmony tetradic           choose one of the 4 wheel harmonies
-//   npx --no sigrid-colors '#00857a' --tone vivid                 preview under calm | balanced | vivid
-//   npx --no sigrid-colors '#00857a' '#ff8a00'                    use a custom spot colour
-//   npx --no sigrid-colors --base '#e8f0ff'                       accents that go with a base page colour
+//   npm exec --no -- sigrid-colors '#00857a'                              default harmony and theme tokens
+//   npm exec --no -- sigrid-colors '#00857a' --harmony tetradic           choose one of the 4 wheel harmonies
+//   npm exec --no -- sigrid-colors '#00857a' --tone vivid                 preview under calm | balanced | vivid
+//   npm exec --no -- sigrid-colors '#00857a' '#ff8a00'                    use a custom spot colour
+//   npm exec --no -- sigrid-colors --base '#e8f0ff'                       accents that go with a base page colour
 //   --json                                                        machine-readable output
 
 import { existsSync } from 'node:fs'

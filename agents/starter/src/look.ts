@@ -1,6 +1,6 @@
 // The look of the app and where the person's choices are kept: one complete generic ThemePreset, read by the entry file
 // (which puts it on the page before the first paint) and by the app (which wires light/dark, icons and sounds).
-// Change the values here, nowhere else.
+// App.tsx selects the matching icon pack and lays out AppShell explicitly. Review both when changing the base theme.
 import { extendTheme } from '@acaprino/sigrid'
 import type { SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
 
@@ -11,7 +11,7 @@ export const APP = { id: 'sigrid-app', name: 'Sigrid app' }
  * The complete theme of the app: pick one of Sigrid's five built-in themes (`dreamdiver`, `neotokyo`, `margin`,
  * `kinetic`, `ashfall`) and override only what is yours — typically `color` (the single brand seed colour from which
  * the OKLCH engine computes light & dark tokens), optional `harmony` (`monochromatic`, `complementary`, `analogous`,
- * `tetradic`), `spot`, `density`, `font`, or `frame`. Preview any hex before choosing it with `npx --no sigrid-colors`.
+ * `tetradic`), `spot`, `density`, `font`, or `frame`. Preview a seed with `npm exec --no -- sigrid-colors` followed by the quoted colour.
  */
 export const THEME = extendTheme('ashfall', {
   id: APP.id,

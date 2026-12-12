@@ -27,9 +27,9 @@ patterns of `docs/patterns.md` and `docs/mobile.md`) and the wiring of a Tauri w
 from one after it (`test/layers.test.ts`), and in the source each is a folder: `src/primitives`, `src/components`,
 `src/layout`, `src/assemblies`.
 
-All of it is made for coding agents: `AGENTS.md`, a catalogue written from the source (`agents/`), whole example apps,
-two checks (`sigrid-check` on the sources, `sigrid-look` on the page as drawn) and an agent plugin for Claude Code,
-Antigravity, OpenCode and Codex.
+The installed package includes [agent instructions](../AGENTS.md), a source-derived catalogue, examples and
+[app checks](checks.md). The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid)
+is distributed separately.
 
 It knows nothing of any app: no app's name, concepts or product components. The toolkit's source (`src/`) knows no
 window API of a desktop shell (its title bar is plain web, and a shell drives it from outside: see
@@ -40,30 +40,30 @@ their licences, are listed in `THIRD_PARTY.md`.
 
 ## Use it
 
-It is not on npm. Clone it next to your app, build it, and depend on the folder:
+For a new project, use the [quick start](../README.md#quick-start). In an existing React 19 app, install the
+[release tarball](#use-a-release) with npm. For local toolkit development you can instead build a sibling checkout.
 
 ```bash
-git clone https://github.com/acaprino/sigrid.git
-cd sigrid && npm ci && npm run build
+git clone https://github.com/acaprino/sigrid.git &&
+  cd ./sigrid && npm ci && npm run build
 ```
 
-```jsonc
-// your app's package.json
-"dependencies": { "@acaprino/sigrid": "file:../sigrid" }
+From the app folder use `npm install ../sigrid` for that local build. Rebuild the toolkit when you change its
+sources. Keep the starter's [Tailwind 4 setup](../agents/starter/vite.config.ts) and
+[stylesheet](../agents/starter/src/app.css). For a stylesheet in `src/` with app-local dependencies, the imports are
+
+```css
+/* design-check-ignore own-class: the app entry imports Tailwind and Sigrid only */
+@import "tailwindcss";
+@import "@acaprino/sigrid/fonts.css";
+@import "@acaprino/sigrid/theme.css";
+@source "../node_modules/@acaprino/sigrid/src";
+@source not "../node_modules/@acaprino/sigrid/src/internal/motion-impl.tsx";
 ```
 
-```tsx
-import '@acaprino/sigrid/theme.css'   // in your Tailwind entry, with an @source on the toolkit's src
-import { BASE_THEME, applyTheme, applyDensity } from '@acaprino/sigrid'
-import { Button } from '@acaprino/sigrid/primitives'
-
-applyTheme(document.documentElement, { theme: BASE_THEME, scheme: 'light' })
-applyDensity(document.documentElement, 'normal') // or 'compact', 'large', or your own DensityDef
-```
-
-The `@source` is how Tailwind finds the classes the toolkit's components use. After the package is updated, restart
-the dev server: Tailwind's watch does not scan `node_modules` again, so the CSS stays the old one and misses the
-classes of the new version (a dialog that is not centred, for one).
+Resolve both `@source` paths relative to the stylesheet, adjusting for hoisted dependencies. Restart the dev server
+after an upgrade so Tailwind scans the new classes. Import the app stylesheet in [the entry file](../agents/starter/src/main.tsx)
+and apply the saved [theme](#themes) before the first render. Use the same options for the command palette.
 
 On a phone, give the page `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`
 and put `AppShell` in it as it is: the frame is as tall as what is seen and keeps clear of the notch and the gesture
@@ -72,16 +72,9 @@ bar by itself, so no `h-dvh`, `h-screen` or `100vh` goes around it (`docs/mobile
 To depend on a published version instead of a checkout, see [Use a release](#use-a-release) below. To start a new
 app with all of this already in place, see `sigrid-new` in [For coding agents](#for-coding-agents).
 
-**From 5.x to 6.** What draws is no longer exported by the main entry: each name is imported from the entry of its
-level (`/primitives`, `/components`, `/layout`, `/assemblies`), and `@acaprino/sigrid` keeps what does not draw
-(themes, density, words, motion, helpers). `agents/catalog.json` says which entry exports each name; the names and
-the props are the same. The source moved with it: `src/components/ui/*` is now `src/primitives`, `src/components`,
-`src/layout` or `src/assemblies`, for an app that reads a file by its path (`./src/*`). React 19 is needed (the peer is
-`^19.0.0`): the parts take `ref` as a prop and use `inert`, which React 18 does not have.
-
-To migrate from `@acaprino/toolkit`, update the dependency name and all imports, including stylesheet imports,
-to `@acaprino/sigrid`. Point local dependencies and Tailwind source paths at your checkout. Releases through
-`v1.0.1` carry the original package and tarball names.
+Use React 19 (`^19.0.0`). Components take `ref` as a prop and use `inert`. Import parts from
+[their public entries](#what-it-exports). When migrating from `@acaprino/toolkit`, update the dependency,
+TypeScript and stylesheet imports and Tailwind source paths together.
 
 ## What the toolkit rests on
 
@@ -167,7 +160,7 @@ versions and licences.
 Instrument Sans is the shared interface default. The stylesheet uses weight 400 for body text and weight 500 for
 titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
 `styles.css` includes the bundled faces (`BUNDLED_FONT_IDS`): `instrument` (default), `plex` (IBM Plex Sans), `inter`
-(fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `serif` (Source Serif 4),
+(fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `figtree` (Figtree), `archivo` (Archivo), `serif` (Source Serif 4),
 `exo` (Exo 2), `chakra` (Chakra Petch) and `mono` (JetBrains Mono). When compiling Tailwind, import
 `@acaprino/sigrid/fonts.css` alongside the theme stylesheet to load the faces locally; browsers download a `.woff2`
 only when a face is rendered. Inter and the system stack supply missing glyphs.
@@ -192,11 +185,11 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
-| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `corporate` |
-| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 14px inside, 14px title | Exo 2 + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `neotokyo` |
-| `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `desk` |
-| `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `kinetic` |
-| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `focus` |
+| `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
+| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 14px inside, 14px title | Exo 2 + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
+| `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `mechanical` |
+| `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `chrono` |
+| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 16px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
 
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
 `top` (`'bar'`, `'unified'`, `'none'`, or `'menu'`), `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, or `'keys'`),
@@ -205,28 +198,33 @@ A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) c
 `'status'`, `'keys'`, or `'both'`). An app overrides any field in `extendTheme`
 or directly on `<ThemeShell frame={…}>`.
 
-An app configures its complete theme and brand colour once in `src/look.ts`:
+In the [starter](../agents/starter/src/look.ts) the theme and scheme options are defined together.
 
 ```ts
 import { extendTheme } from '@acaprino/sigrid'
-import { applyKeptScheme } from '@acaprino/sigrid/assemblies'
 
 export const THEME = extendTheme('ashfall', {
   id: 'my-app',
   label: 'My app',
-  // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from
+  // design-check-ignore-next-line color-value: the app's brand seed
   color: '#00857a',
 })
-
-applyKeptScheme({ theme: THEME, storageKey: 'my-app.scheme' })
+export const LOOK = { theme: THEME, storageKey: 'my-app.scheme' }
 ```
 
-Passing a `ThemePreset` to `applyKeptScheme` (and `useSchemeCommands`) calls `applyThemePreset` automatically, writing
-every base-engine dial (`data-elevation`, `data-room`, `data-type-scale`, `data-chrome`, `data-charts`), palette
-tokens, fonts, density and motion feel in one call. Every rule in `theme.css` reads only those generic base attributes,
-so switching themes requires zero extra CSS. The same `THEME` object supplies `THEME.iconPack` (for `IconProvider`),
-`THEME.soundPack` (for `InteractionSound` and `SoundSettings`), `THEME.motion` (for `MotionProvider`), and
-`THEME.frame` (consumed automatically by `<ThemeShell theme={THEME}>`).
+Call `applyKeptScheme(LOOK)` in the entry file and `useSchemeCommands(LOOK)` inside `CommandsProvider`.
+Both come from `@acaprino/sigrid/assemblies`. They apply the preset's palette, geometry, fonts, density and
+motion feel. Use `look: { shape: 'round', radii: undefined }` in `extendTheme` to replace custom preset radii
+with a base shape.
+
+The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
+
+- `THEME.iconPack` is an ID. Use `npm exec --no -- sigrid-catalog --packs` to find the matching pack object.
+  For Ashfall, import `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide` and pass it to `IconProvider`.
+- Pass `pack={THEME.soundPack ?? undefined}` to both `InteractionSound` and `SoundSettings`.
+  Keep the person's motion and sound choices across visits.
+- `ThemeShell` takes `theme={THEME}` to use the preferred frame. The starter explicitly composes
+  `AppShell` regions. Review those regions and the icon import when changing presets.
 
 ### Profiles
 
@@ -488,7 +486,7 @@ coupling to notices or platform APIs:
   passes `useKeptSound(storageKey, { defaultEnabled: true })`, and a choice the person made is kept either way. The [settings example](../agents/examples/settings.tsx) runs at `/settings.html`
   when the showcase is running (`npm run showcase`). Each component demo in the catalog also has a **Sound settings**
   panel. The panel keeps settings for that demo and lets you audition each assignment or try it on the live controls.
-  Pass `pack={THEME.soundPack}` (or any `InteractionSoundPackId`: `'precision'`, `'telemetry'`, `'mechanical'`, `'chrono'`,
+  Pass `pack={THEME.soundPack ?? undefined}` (or any `InteractionSoundPackId`: `'precision'`, `'telemetry'`, `'mechanical'`, `'chrono'`,
   `'felt'`, `'warm'`, `'editorial'`) to `InteractionSound` and `SoundSettings` to select one of Sigrid's seven
   procedural Web Audio packs — every interaction sound is synthesized at playback with zero bundled audio files.
   The [sound provenance](component-provenance.md#interaction-sounds) documents the synthesis bank.
@@ -1081,12 +1079,14 @@ list below goes by what a part is for, and names parts of every level):
   `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
   `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
-- `/layout`: `AppShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
+- `/layout`: `AppShell`, `ThemeShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
   `DrawerButton`, `NavList`/`NavItem`, `Panel`, `ContentSplit`, `SplitPane`.
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`,
   `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
+
+- `/page-audit` supplies `auditPage`, `RULES` and the report types for [rendered-state tests](checks.md#the-page-as-drawn).
 
 What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Textarea`,
   `Checkbox`, `Select`, `Sheet*`, `DialogRoot`/`Dialog*`, `DropdownMenu*`, `Popover*`, `RadioGroup*`, `ToggleGroup*`,
@@ -1097,7 +1097,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   (`Conversation`, `Message`, `ResponseStream`, `PromptInput`, `Suggestions`, `Reasoning`, `ToolCall`), `SwipeDeck`, and the Motion loader.
   Where a piece needs an app's word or default, it takes a parameter (`Select`'s `renderMark`, the date fields'
   `placeholder`, `AttachmentsSection`'s `textNotice`).
-- Seven entries of their own, each on a library that an app loads only if it imports the entry (the versions are
+- Optional entries, each on a library that an app loads only if it imports the entry (the versions are
   pinned and listed in `THIRD_PARTY.md`; the form, the words and the rules are the toolkit's):
   - `./table`: `DataTable`, on TanStack Table and TanStack Virtual. Columns say their heading, their cell and the
     value they sort by; a press on a heading sorts up, then down, then puts the rows back (`aria-sort`). One row can
@@ -1554,7 +1554,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   falling back to `DREAMDIVER_ICONS` or another pack. Packs are chosen once by the app at its root, not by the user.
   All 261 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
   `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
-  `npx --no sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
+  `npm exec --no -- sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
   and browsable across all 8 packs in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
   sheets (visual DNA, distinctive signatures, grid/stroke/cutout rules and extension guidelines) live in
   [docs/icons/README.md](icons/README.md). See [icon credits](../THIRD_PARTY.md#icons).
@@ -1603,10 +1603,9 @@ When a view or state changes, keep the content people use to orient themselves r
 the payee, amount and reference together from bill review to receipt. Ridge keeps the week in view while the person
 explores different days. See [layout patterns](patterns.md#keep-a-reference-across-views).
 
-- `DESIGN.md`: the design file (zero-slop-design format): the tokens of the default theme in light and dark, the
-  owner's rules R1 to R14, from 2026-11-20 on (the accent only where to look and what to press, one solid button,
-  border or shadow, plain key hints and tabular counts, icons from the one set, radii 2/4/6 (a theme may be `soft` 4/6/10 or `round` 6/10/14: `ThemeDef.shape`), text sizes 12 to 16px for the controls and 18, 20 and 24px for an app's titles, heights 36/32/28 at normal density, 2px accent focus ring, data colours as dots, the Vivid tone by default, undo in time order, an Advanced fold in each settings section, shared controls that never move…), the approved
-  references (Ark UI for behaviour, Park UI for form) and the open questions. Read it before a UI change.
+- [DESIGN.md](../DESIGN.md) specifies R1–R14 and the base tokens. The base uses soft 4/6/10px corners and
+  Balanced tone. Presets can set different measures, typography and tone. Follow the [screen rules](screen-rules.md)
+  when choosing controls and arranging surfaces.
 - `docs/patterns.md`: how to put the parts together into a whole screen (the frame and its regions, the title bar,
   which form of navigation, five screens to start from, narrow windows). Recommendations, not rules: the showcase
   shows each one live under «Layout patterns», in the Layouts chapter.
@@ -1619,16 +1618,11 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   with each deviation approved (and why) or fixed; the tokens with the file each one comes from.
 - `docs/mui-reference.md`: Sigrid against MUI Core and MUI X (tokens, rendering, components, Data Grid, pickers,
   charts, tree), with the gaps ranked and what is left out on purpose. A reference for the owner, nothing adopted.
-- `showcase/`: the design system shown with its own frame (`AppShell`). Tier 1 covers Foundations (Color & Palettes,
-  Typography, Icons, Motion, Sound, ADHD), Primitives, Components, Assemblies and Layouts, dressed in place by the top
-  Theme picker. Tier 2 showcases the five built-in complete themes (`Dreamdiver`, `Neo-Tokyo`, `Margin`, `Kinetic`,
-  `Ashfall`), each with its spec, preferred desktop/phone window frames, switchable interactive example apps and
-  side-by-side theme comparison. `npm run showcase`
-  serves it (Vite, development only, not part of the package);
-  `?view=primitives&theme=amber-bold&scheme=dark&density=compact&open=menu&animated=1` picks the view, the theme (`base`,
-  or a palette built from one colour, `<colour>-<combination>`) and the density (`compact`, `normal` or `large`;
-  «Look» in the bar has a switch for it too, with the shape and the animations), opens what opens on a gesture and
-  turns motion on. An address that opens something, or ends in `#<section>`, starts in the view that holds it.
+- Run `npm run showcase` in the checkout to explore the system and its interactive examples. The showcase
+  keeps its own frame neutral while previews apply their selected theme, palette and layout.
+  Open `?view=foundations#themes-colors` for the colour generator, `?view=agents` for setup and plugin
+  instructions, or `?view=agents#agents-checks` for the verification commands. The showcase is a development
+  tool in the repository.
 - `showcase/builder.html` (the same `npm run showcase`, at `/builder.html`): the app editor. A whole app is made by
   dragging the toolkit's parts into the regions of the one frame (`AppShell`): the bar at the head, the tabs under it,
   the sidebar, the content, the details, the actions, the strip and the bar at the foot. A region takes only what
@@ -1648,117 +1642,33 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
     fixture covering the component catalogue. The app can also be saved as data and opened again.
   - The inspector holds the component chosen, the screen, the app and the look: everything the toolkit lets an app
     configure (scheme, the theme's two colours, the tone of the accents, the corner shape, the font, the density and
-    each of its measures, motion; the icons are Sigrid's one set, not a choice). What is made is kept in the browser.
+    each of its measures, motion; the selected preset supplies its icon pack). What is made is kept in the browser.
   - Development only. The dragging, the selection, the outline and the history are Puck's (`@puckeditor/core`, MIT, a
     development dependency, pinned; with it come, for the showcase only, the packages it depends on, TipTap and one
     Radix popover among them: none of it is in the package). Everything it draws is the toolkit's, and the editor
     is itself an app in the one frame. Its pieces are in `showcase/editor/`.
-- Checks: `npm run design:lint` (DESIGN.md is valid) and `npm run design:check` (the code uses no colour, palette
-  class, arbitrary size, font or effect that DESIGN.md does not permit; config `design-check.config.json`, accepted
-  findings in `design-check.known.json`) use the copy of the tool in `tools/zero-slop-design/` (v0.2.1, MIT).
-  CI runs both (`.github/workflows/ci.yml`, job `toolkit`). An exception needs a
-  `design-check-ignore-next-line <rule>: <cause>` comment.
+- `npm run design:check` checks the toolkit sources against the design rules using `design-check.config.json`
+  and `design-check.known.json`. The CI job also runs the type checks, Vitest and Playwright.
 
 ## For coding agents
 
-The package is ready for a coding agent (Claude Code and others) that builds an app with it. What the agent needs
-comes with the package, at the version the app has installed, and most of it is written from the code:
+Start with [AGENTS.md](../AGENTS.md) in the installed package. The [index](../llms.txt) links the examples
+by task, including the editor-generated apps and the hand-written examples from `showcase/written/`.
+In the toolkit checkout, `npm run agents` writes `agents/catalog.json` and `agents/examples/`.
+`npm run agents:check` verifies both against their sources. The starter is maintained separately.
 
-- `AGENTS.md`: how to start an app, how to set its look (colours, type, density, motion, sounds), how to build a
-  screen with the toolkit, the rules an agent breaks most often, the two checks to run.
-  `llms.txt` is the index of what to read.
-- `sigrid-new`: a new app from nothing, ready to run and to be checked. `npx --no sigrid-new ../my-app --name "My app"
-  --color '#00857a'` from a project that has the toolkit, or
-  `npx --yes --package <the URL of a release's .tgz> sigrid-new my-app` from nothing, writes `agents/starter`: the look
-  in one file (`src/look.ts`), the frame with two places, the commands and their palette, light and dark, motion and
-  sound as the person's choice, Undo in a notice, `npm run check` and `npm run look` set up, and an `AGENTS.md` with a
-  `CLAUDE.md` that send the agent that opens the folder to the toolkit's instructions. The app editor's export is the
-  same project around the app laid out there.
-- `sigrid-catalog`: one name looked up in the catalogue. `npx --no sigrid-catalog Button applyKeptScheme ToastItem`
-  prints the entry each is imported from, its props or how it is called, and its comment; a word that is no name
-  lists the names that hold it, and `--icons` the names `Icon` draws.
-- `agents/catalog.json`: every component of every entry, with the props the toolkit declares and their comments,
-  every function and hook an app calls with how it is called, and every name `Icon` draws.
-  `agents/examples/`: five whole apps in the toolkit's frame, written by the code export of the showcase's app editor,
-  which take where they run and their window from `@acaprino/sigrid/tauri`; they pass `sigrid-check`. `tasks.tsx` and
-  `mail.tsx` are in the frame with lines, `workspace.tsx` in the sheet frame (laid out as Xiox), `notes.tsx` in the
-  sheet frame with one top row and document tabs, and `triage.tsx` is a screen that fits (`Page fit`).
-  The catalogue also has the object types the props are made of (a column of the table, a notice, an option).
-  `npm run agents` writes both from the source; a test fails when they fall behind it.
-- `DESIGN.md`, `docs/patterns.md`, `docs/mobile.md`, `docs/design-laws.md`: the rules and the guides, inside the
-  package.
-- `sigrid-check`: the design check, as a command of the package. In an app, `npx --no sigrid-check` checks `./src`
-  against `DESIGN.md` and exits with 1 when it finds something, so an agent can run it and correct itself. It finds
-  values written by hand where a token belongs (colours, palette classes, sizes in square brackets, gradients,
-  `backdrop-blur`, emoji, fonts in CSS); it does not see named classes off the scale, inline styles, or anything of
-  the layout: `AGENTS.md` lists what is left to read and to look at. An app keeps its own choices in a
-  `sigrid-check.config.json`, whose `rules` are laid over the toolkit's. It reads files and builds nothing. One rule is
-  the app's to turn on, `own-class`: it reports every class written by hand and every stylesheet of the app, for an
-  app laid out with the layout parts alone (off by default).
-- `sigrid-look`: the same rules on the page as a browser draws it. With the app running,
-  `npx --no sigrid-look http://localhost:5173/` opens each page at 390px and 1440px, in light and in dark, and
-  measures what was computed: the sizes and weights of the text, the spaces, the corners, a value in a `style`
-  attribute, the contrast of the text on what is behind it, the room a finger has, a part that leaves the window, and
-  what the toolkit counts by itself while an app is made (two solid buttons in a region, a card inside a card). It
-  exits with 1 when it finds something. It asks for nothing in the app: the driver (`playwright-core`) comes with the
-  toolkit, and the browser is Playwright's own where it was ever installed, or else the Chrome or the Edge of the
-  machine (`--browser` names another); it downloads none. `--serve 'npm run dev'` starts the app where it is not
-  running and stops it at the end. An
-  app keeps its pages, the command that starts it and its exceptions (each with its reason) in a `sigrid-look.config.json`. The measures are one
-  function, `auditPage` from `@acaprino/sigrid/page-audit`, which a Playwright test of the app runs on a screen behind
-  an interaction. `AGENTS.md`, «The page as drawn», has the rules and what is still left to look at.
-- An agent plugin (`plugins/sigrid/`) compatible with Claude Code, Antigravity, OpenCode and Codex, with four short
-  skills sending the agent to those files at the version installed: `sigrid` (build or change a screen),
-  `sigrid-new-app` (start an app or a mockup from nothing), `sigrid-theme` (colours, light and dark, type, density,
-  motion, sounds) and `sigrid-review` (the two checks and a design review):
+[Start a project](../README.md#quick-start) with the release or a packed checkout. Use the
+[agent guide](../AGENTS.md#read-before-you-write) for catalogue queries and the [verification guide](checks.md)
+for commands, report fields and [release differences](checks.md#release-differences).
 
-  **Claude Code:**
+### Optional plugin
 
-  ```text
-  /plugin marketplace add acaprino/sigrid
-  /plugin install sigrid@sigrid
-  ```
-
-  Or, for everyone who works on an app, in the app's `.claude/settings.json`:
-
-  ```json
-  {
-    "extraKnownMarketplaces": { "sigrid": { "source": { "source": "github", "repo": "acaprino/sigrid" } } },
-    "enabledPlugins": { "sigrid@sigrid": true }
-  }
-  ```
-
-  **Antigravity:**
-
-  ```bash
-  # download and extract sigrid-plugin-<version>.zip from the GitHub Release, then install:
-  agy plugin install ./sigrid
-  # or from a local clone of this repository:
-  agy plugin install ./plugins/sigrid
-  ```
-
-  **Codex:**
-
-  ```bash
-  codex plugin marketplace add acaprino/sigrid
-  codex plugin add sigrid@sigrid
-  ```
-
-  Pass `--ref v<version>` to `codex plugin marketplace add` to pin a release tag.
-
-  **OpenCode:**
-
-  ```bash
-  opencode plugin add 'github:acaprino/sigrid#main::path:plugins/sigrid'
-  ```
-
-  Replace `#main` with `#v<version>` to pin a release tag, or add the same specifier under `"plugins"` in `opencode.json`.
-
-Without the plugin, one line in the app's own `AGENTS.md` or `CLAUDE.md` does the same: «For any interface work read
-`node_modules/@acaprino/sigrid/AGENTS.md` first, and run `npx --no sigrid-check` after, then `npx --no sigrid-look`
-on the pages you changed». An app written by `sigrid-new` or exported from the app editor has that file already, so
-any agent that reads `AGENTS.md` (or `CLAUDE.md`) is sent there with nothing installed. The showcase has the same
-steps as a page, «For agents», with the commands to copy.
+The [installation guide](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid) covers Claude Code,
+Antigravity, Codex, OpenCode, Pi, DeepSeek Harness and Hermes Agent. Use `sigrid-new-app` for scaffolding,
+`sigrid` for screens, `sigrid-theme` for appearance, `sigrid-review` for a design review and `sigrid-audit`
+for a report of measured findings and remaining manual checks. The showcase's **For agents** page has
+copyable prompts and host-specific commands. The generated apps also work with agents that read project
+instructions directly.
 
 ## Use a release
 
@@ -1766,31 +1676,35 @@ Every merge of `develop` into `main` publishes a [GitHub Release](https://github
 `v<version>`). The repository is public: no login is needed to download. Each release holds four files:
 
 - `acaprino-sigrid-<version>.tgz`: the package, with what `files` in `package.json` lists: `dist/`, `src/` (Tailwind's
-  `@source` and the `./theme.css`, `./fonts.css` and `./src/*` exports need it), `tauri/`, `bin/` (`sigrid-new`, `sigrid-catalog`, `sigrid-check`, `sigrid-look`, `sigrid-colors`),
+  `@source` and the `./theme.css`, `./fonts.css` and `./src/*` exports need it), `tauri/`, `bin/` (`sigrid-new`, `sigrid-catalog`, `sigrid-check`, `sigrid-audit`, `sigrid-look`, `sigrid-colors`),
   `agents/`, `docs/`, `tools/zero-slop-design/`, `AGENTS.md`, `DESIGN.md`, `llms.txt`, `LICENSE`, `THIRD_PARTY.md`,
   `README.md` and `provenance.json`, with `package.json` itself.
-- `sigrid-plugin-<version>.zip`: the self-contained agent plugin bundle (`plugins/sigrid/`), ready for Antigravity,
-  Claude Code, Codex and OpenCode, with its manifests aligned to `<version>`.
+- `sigrid-plugin-<version>.zip`: the self-contained agent plugin bundle (`plugins/sigrid/`), with its
+  host adapters, five skills and manifests aligned to `<version>`.
 - `manifest.json`: `{ "version", "packages": [{ "name", "file", "sha256" }], "plugin": { "name", "file", "sha256" } }`,
   the SHA-256 of the package and of the plugin bundle.
 - `SHA256SUMS`: `<sha256>  <file>` for every other file of the release.
 
 ```bash
-# once for each file, or take them from the release page
-curl -LO https://github.com/acaprino/sigrid/releases/download/v<version>/<file>
-sha256sum -c SHA256SUMS                                   # PowerShell: Get-FileHash -Algorithm SHA256 <file>
-npm i ./acaprino-sigrid-<version>.tgz
+# Use a single version for the package, plugin and checksums.
+version="${SIGRID_VERSION:?Set SIGRID_VERSION to the release number without the v prefix}"
+base="https://github.com/acaprino/sigrid/releases/download/v$version"
+(
+  for file in "acaprino-sigrid-$version.tgz" "sigrid-plugin-$version.zip" manifest.json SHA256SUMS
+  do
+    curl -fLO "$base/$file" || exit 1
+  done
+  sha256sum -c SHA256SUMS && npm install "./acaprino-sigrid-$version.tgz"
+)
 ```
 
-If you are signed in to the GitHub CLI (`gh auth login`), `gh release download v<version> --repo acaprino/sigrid`
-fetches all four files at once.
+With the GitHub CLI, `gh release download "v$version" --repo acaprino/sigrid` downloads all four files.
 
-`sha256sum -c` has to say `OK` for the package and for `manifest.json`. Inside the package, `provenance.json` is
-`{ "package": "@acaprino/sigrid", "version", "commit", "files": { "<path>": "<sha256>" } }`: the source commit the
-release was built from and the SHA-256 of every file of the package except itself, so an installed copy can be checked
-file by file. `commit` is the commit the `v<version>` tag points to: each merge into `main` is a release with a new version (a patch, or
-a minor or major step by the pull request's label), written on `main` by the release workflow; a published version is
-never replaced.
+`sha256sum -c` should report `OK` for the package, plugin archive and `manifest.json`. Inside the package,
+`provenance.json` records the package name, version, source commit and SHA-256 of every package file
+except itself. The build reads `git rev-parse HEAD` before the workflow commits the version bump.
+The tag points to that later version commit. A published version and its tag are immutable.
+
 The release is built by `npm run release` (`scripts/release.mjs`: build, the checks CI runs, tests, then pack). To try it
 locally, `npm run release -- --skip-test` fills `release/` (not committed) without the tests.
 
@@ -1798,13 +1712,13 @@ locally, `npm run release -- --skip-test` fills `release/` (not committed) witho
 
 ```bash
 npm ci
-npm run design:lint          # DESIGN.md is a valid zero-slop-design file
+npm run agents:check         # generated catalogue and example apps
 npm run design:check         # the sources against DESIGN.md
 npm run typecheck            # tsc --noEmit, the sources and tauri/
 npm run showcase:typecheck   # the showcase
 npm run typecheck:test       # the sources and the tests together
 npm run build                # dist/index.js (+ chunks/, Motion separate), dist/index.d.ts, dist/styles.css, dist/fonts/
-npx --no playwright install chromium
+npm exec --no -- playwright install chromium
 npm test                     # Vitest and Playwright
 ```
 

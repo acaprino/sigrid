@@ -2,12 +2,12 @@
 // Builds, checks, then packs the toolkit and its multi-agent plugin into release/ with the proof of what is in it.
 // Usage: npm run release [-- --skip-test]     (--skip-test is for trying it locally: the release workflow runs the tests)
 //   release/acaprino-sigrid-<version>.tgz   the npm package, installable with `npm i ./file.tgz` or from any URL
-//   release/sigrid-plugin-<version>.zip     the plugin bundle (Claude Code, Antigravity, Codex, OpenCode)
+//   release/sigrid-plugin-<version>.zip     the plugin bundle with its host adapters and five skills
 //   release/manifest.json                    the version, and the file name and SHA-256 of the package and plugin zip
 //   release/SHA256SUMS                       `<sha256>  <file>` for every other file here (`sha256sum -c SHA256SUMS`)
 // Inside the package, provenance.json holds the commit and the SHA-256 of every other file of the package.
-// The commit is the source commit that the v<version> tag points to: the release workflow reads the version from
-// package.json without bumping it, builds, and sets/replaces the v<version> tag and GitHub Release on that commit.
+// The workflow bumps the version before the build. After a successful build it publishes the new
+// version commit, v<version> tag and GitHub Release once. Existing tags and releases stay unchanged.
 // release/ always holds only the current release (it is wiped first) and only files, because the workflow
 // publishes the files at its top level.
 import { execFileSync, execSync } from 'node:child_process'

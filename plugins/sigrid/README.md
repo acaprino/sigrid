@@ -1,28 +1,50 @@
 # Sigrid UI plugin
 
-Start, build, theme and review React apps built with [`@acaprino/sigrid`](https://github.com/acaprino/sigrid).
+Sigrid's optional plugin guides coding agents working on React apps with
+[`@acaprino/sigrid`](https://github.com/acaprino/sigrid). It ships separately from the UI package.
+Install it in the agent host. Install the toolkit in the app. A project can also use its own
+`AGENTS.md` or `CLAUDE.md` to point agents to `node_modules/@acaprino/sigrid/AGENTS.md`.
 
-The plugin bundles five short skills that send the coding agent to the toolkit's own instructions, component catalogue, starter and checks at the version installed in the project:
+| Task | Skill | Example request |
+|---|---|---|
+| Start in an empty folder | [`sigrid-new-app`](skills/sigrid-new-app/SKILL.md) | Create a Sigrid app for tracking invoices with a list and a detail screen. |
+| Change an existing screen | [`sigrid`](skills/sigrid/SKILL.md) | Add an Archive command and offer Undo from the notice. |
+| Change appearance or preferences | [`sigrid-theme`](skills/sigrid-theme/SKILL.md) | Apply Ashfall and preview the brand colour in light and dark. |
+| Review usability | [`sigrid-review`](skills/sigrid-review/SKILL.md) | Review the payment flow at phone and desktop widths without editing it. |
+| Report measured coverage | [`sigrid-audit`](skills/sigrid-audit/SKILL.md) | Audit the configured pages and list any skipped checks. |
 
-- `sigrid` — build or edit screens with `AppShell`, Sigrid primitives, components, assemblies, `Icon` and the 5 ADHD-first flow principles.
-- `sigrid-new-app` — scaffold a new React + Vite + Tailwind 4 app or UI mockup with `sigrid-new`.
-- `sigrid-theme` — configure OKLCH single-seed colours, harmony, light and dark scheme, corners, density, typography, sensory profile (tone, motion, sounds) and language.
-- `sigrid-review` — run `sigrid-audit` / `sigrid-check` / `sigrid-look`, fix findings in code and review screens against Sigrid's design laws.
-- `sigrid-audit` — audit an app's full adherence to Sigrid's design rules (R1–R14), OKLCH colour/theme system, scale/RTL hygiene and the 5 ADHD-first flow principles with a pass/fail scorecard.
+## In the app
+
+Run `node -p "require.resolve('@acaprino/sigrid/package.json')"` in the workspace that depends on Sigrid.
+The installed package supplies `AGENTS.md`, `llms.txt`, the examples and the local commands. For an older
+release, use its own command help and available options.
+
+```bash
+npm exec --no -- sigrid-catalog Button useCommand ToastItem
+npm exec --no -- sigrid-catalog --search-icons "scontrino"
+npm exec --no -- sigrid-audit --help
+```
+
+Follow [the audit skill](skills/sigrid-audit/SKILL.md) and the installed `docs/checks.md` when available.
+Use a trusted preview and isolated test data. Review and audit requests leave the project and real data unchanged.
+Older versions such as v0.0.34 need the separate browser report and lack `--no-serve`.
 
 ## Install
 
 ### Claude Code
 
 ```text
-/plugin install sigrid --marketplace acaprino/sigrid
-```
-
-Or add the marketplace and install in two steps:
-
-```text
 /plugin marketplace add acaprino/sigrid
 /plugin install sigrid@sigrid
+```
+
+To enable the plugin for a Claude Code project, merge these keys into `.claude/settings.json`.
+
+```json
+{
+  "extraKnownMarketplaces": { "sigrid": { "source": { "source": "github", "repo": "acaprino/sigrid" } } },
+  "enabledPlugins": { "sigrid@sigrid": true }
+}
 ```
 
 ### Antigravity
@@ -42,8 +64,8 @@ agy plugin install ./plugins/sigrid
 ### Codex
 
 ```bash
-codex plugin marketplace add acaprino/sigrid
-codex plugin add sigrid@sigrid
+codex plugin marketplace add acaprino/sigrid &&
+  codex plugin add sigrid@sigrid
 ```
 
 To pin a specific release tag, pass `--ref v<version>` to `codex plugin marketplace add`.

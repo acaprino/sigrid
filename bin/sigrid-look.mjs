@@ -22,7 +22,7 @@
 // none is named), `serve`, `widths`, `schemes`, `wait`, `rules` ({ "contrast": "off" | "warning" | "error" }) and `ignore`, a
 // list of { "selector", "rule" (none: every rule), "reason" } for what is not the app's to mend (a map, a chart of a
 // third party). An entry without its reason is refused.
-// Exit code: 0 clean, 1 findings, 2 a wrong argument, no browser, or a page that does not answer.
+// Exit code: 0 clean, 1 findings (including HTTP errors and empty views), 2 invalid setup or unavailable browser/server.
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -30,9 +30,10 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { RULES, auditPage } from './page-audit.mjs'
 
-const USE = `sigrid-look [URL ...] [--serve COMMAND] [--width 390,1440] [--scheme light,dark] [--wait SELECTOR] [--browser CHANNEL|PATH] [--json]
+const USE = `sigrid-look [URL ...] [--serve COMMAND | --no-serve] [--width 390,1440] [--scheme light,dark] [--wait SELECTOR] [--browser CHANNEL|PATH] [--json]
 Looks at each page as drawn, against the rules of @acaprino/sigrid (DESIGN.md). The app must be running, or
---serve names the command that starts it. With no URL it takes \`pages\` of ./sigrid-look.config.json.`
+--serve names the command that starts it. --no-serve disables the configured start command.
+With no URL it takes \`pages\` of ./sigrid-look.config.json.`
 const SEVERITIES = ['off', 'warning', 'error']
 const stop = (message) => {
   console.error(`sigrid-look: ${message}`)
@@ -48,11 +49,13 @@ const VALUED = new Set(['--width', '--scheme', '--wait', '--browser', '--serve']
 const given = {}
 const urls = []
 let json = false
+let noServe = false
 for (let i = 0; i < args.length; i += 1) {
   const arg = args[i]
   if (arg === '--json') json = true
+  else if (arg === '--no-serve') noServe = true
   else if (VALUED.has(arg)) {
-    if (args[i + 1] === undefined) stop(`${arg} needs a value\n${USE}`)
+    if (!args[i + 1] || args[i + 1].startsWith('--')) stop(`${arg} needs a value\n${USE}`)
     given[arg] = args[(i += 1)]
   } else if (arg.startsWith('-')) stop(`unknown option ${arg}\n${USE}`)
   else urls.push(arg)
@@ -78,13 +81,15 @@ if (widths.length === 0 || widths.some((w) => !Number.isInteger(w) || w < 240 ||
 const schemes = given['--scheme'] ? given['--scheme'].split(',') : (own.schemes ?? ['light', 'dark'])
 if (schemes.length === 0 || schemes.some((s) => s !== 'light' && s !== 'dark')) stop('a scheme is light or dark, as in --scheme light,dark')
 const wait = given['--wait'] ?? own.wait
-const serve = given['--serve'] ?? own.serve
+if (noServe && given['--serve'] !== undefined) stop('choose --serve or --no-serve')
+const serve = noServe ? undefined : given['--serve'] ?? own.serve
 if (serve !== undefined && (typeof serve !== 'string' || serve.trim() === '')) stop('`serve` is the command that starts the app, as in --serve "npm run dev"')
 const rules = { ...Object.fromEntries(Object.keys(RULES).map((rule) => [rule, 'error'])), ...(own.rules ?? {}) }
 for (const [rule, severity] of Object.entries(rules)) {
   if (!(rule in RULES)) stop(`no rule ${JSON.stringify(rule)}: the rules are ${Object.keys(RULES).join(', ')}`)
   if (!SEVERITIES.includes(severity)) stop(`the rule ${rule} is "off", "warning" or "error", not ${JSON.stringify(severity)}`)
 }
+if (Object.values(rules).every((severity) => severity === 'off')) stop('no browser rules enabled')
 const ignore = own.ignore ?? []
 if (!Array.isArray(ignore)) stop('`ignore` is a list of { "selector", "rule", "reason" }')
 for (const entry of ignore) {
@@ -169,6 +174,16 @@ const PHONE = 600
 const views = []
 const found = new Map()
 const notChecked = new Set()
+const checked = new Set()
+let incomplete = false
+
+function record(url, view, finding) {
+  const key = JSON.stringify([url, finding.rule, finding.where, finding.text, Boolean(finding.known)])
+  const kept = found.get(key) ?? { ...finding, severity: rules[finding.rule] ?? 'error', page: url, views: [] }
+  kept.views.push(view)
+  found.set(key, kept)
+}
+
 try {
   for (const url of pages) {
     for (const width of widths) {
@@ -178,10 +193,27 @@ try {
         const context = await browser.newContext({ viewport: { width, height: touch ? 844 : 900 }, hasTouch: touch, isMobile: touch, colorScheme: scheme, reducedMotion: 'reduce' })
         try {
           const page = await context.newPage()
+          const view = `${width}px ${scheme}`
+          const measured = { page: url, width, scheme, touch, elements: 0, checked: [] }
+          views.push(measured)
+          const rejectView = (rule, reason) => {
+            measured.error = reason
+            notChecked.add(`${url} (${view}): ${reason}`)
+            record(url, view, { rule, where: 'document', text: reason, message: 'No usable page. Check the URL, app and readiness selector.' })
+          }
+          let response
           try {
-            await page.goto(url, { waitUntil: 'load', timeout: 30_000 })
+            response = await page.goto(url, { waitUntil: 'load', timeout: 30_000 })
           } catch (error) {
-            stop(`${url} does not answer: ${String(error.message).split('\n')[0]}\nThe app must be running: start it, or name the command that starts it with --serve (\`serve\` in sigrid-look.config.json).`)
+            incomplete = true
+            rejectView('page-load', String(error.message).split('\n')[0])
+            continue
+          }
+          // Playwright resolves goto() even on a 404 or 500. Check it before waiting for a selector.
+          if (response) measured.httpStatus = response.status()
+          if (response && !response.ok()) {
+            rejectView('http-status', `HTTP ${response.status()}`)
+            continue
           }
           // A dev server keeps a connection open: wait for quiet, but not for ever.
           await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {})
@@ -189,20 +221,23 @@ try {
             try {
               await page.waitForSelector(wait, { state: 'visible', timeout: 15_000 })
             } catch {
-              stop(`${url} never showed ${JSON.stringify(wait)} (--wait) at ${width}px, ${scheme}`)
+              incomplete = true
+              rejectView('page-ready', `Timed out waiting for ${JSON.stringify(wait)}`)
+              continue
             }
           }
           await page.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))))
           const report = await page.evaluate(auditPage, { rules, ignore, touch })
-          const view = `${width}px ${scheme}`
-          views.push({ page: url, width, scheme, touch, elements: report.elements })
-          for (const note of report.notChecked) notChecked.add(note)
-          for (const finding of report.findings) {
-            const key = `${url}|${finding.rule}|${finding.where}|${finding.text}`
-            const kept = found.get(key) ?? { ...finding, severity: rules[finding.rule], page: url, views: [] }
-            kept.views.push(view)
-            found.set(key, kept)
+          measured.elements = report.elements
+          if (report.elements === 0 || !report.checked.length) {
+            rejectView('empty-page', report.elements === 0 ? 'No visible elements to measure.' : 'No applicable browser rules.')
+            continue
           }
+          measured.checked = report.checked
+          if (report.theme) measured.theme = report.theme
+          for (const rule of report.checked) checked.add(rule)
+          for (const note of report.notChecked) notChecked.add(note)
+          for (const finding of report.findings) record(url, view, finding)
         } finally {
           await context.close()
         }
@@ -215,18 +250,23 @@ try {
 }
 
 // Seen in a view as narrow as a phone, `target-size` was measured: the note of the wider views does not hold.
-if (views.some((view) => view.touch)) for (const note of notChecked) if (note.includes('target-size')) notChecked.delete(note)
+if (checked.has('target-size')) for (const note of notChecked) if (note.startsWith('the room a finger has (target-size)')) notChecked.delete(note)
 const order = Object.keys(RULES)
 const findings = [...found.values()].sort((a, b) => pages.indexOf(a.page) - pages.indexOf(b.page) || order.indexOf(a.rule) - order.indexOf(b.rule) || a.where.localeCompare(b.where))
 const counted = findings.filter((f) => !f.known)
 const report = {
   pages: pages.length,
+  incomplete,
   views,
   findings,
   errors: counted.filter((f) => f.severity === 'error').length,
   warnings: counted.filter((f) => f.severity === 'warning').length,
   known: findings.length - counted.length,
-  coverage: { checked: order.filter((rule) => rules[rule] !== 'off').map((rule) => `${RULES[rule]} (${rule})`), notChecked: [...notChecked] },
+  coverage: {
+    checked: order.filter((rule) => checked.has(rule)).map((rule) => `${RULES[rule]} (${rule})`),
+    disabled: order.filter((rule) => rules[rule] === 'off'),
+    notChecked: [...notChecked],
+  },
 }
 
 if (json) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
@@ -237,4 +277,4 @@ else {
   process.stdout.write(`Not checked: ${report.coverage.notChecked.join('; ')}\n`)
 }
 // Not `process.exit`: a long report written to a pipe is let out whole before the command ends.
-process.exitCode = report.errors > 0 || report.warnings > 0 ? 1 : 0
+process.exitCode = incomplete ? 2 : report.errors > 0 || report.warnings > 0 ? 1 : 0

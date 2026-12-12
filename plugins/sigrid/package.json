@@ -1,7 +1,7 @@
 {
   "name": "@acaprino/sigrid-plugin",
   "version": "0.0.34",
-  "description": "Sigrid UI agent plugin: four skills that guide coding agents through @acaprino/sigrid's starter, components, look and checks.",
+  "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid using the installed toolkit’s catalogue and checks.",
   "type": "module",
   "license": "MIT",
   "repository": "github:acaprino/sigrid",

@@ -1,12 +1,10 @@
 # Layout patterns
 
-How to put the toolkit's parts together into a whole screen. These are recommendations, drawn from what works in the
-suite's apps (Imago's frame is their source): nothing here is checked by a program, and an app that has a reason does
-otherwise. The owner's rules R1 to R14 (`DESIGN.md`) are a separate matter: those are checked.
+Use these patterns to compose screens that adapt to their container. The [design rules](../DESIGN.md) apply
+across patterns. The [app checks](checks.md) cover a subset of those rules. Review the flow in a browser too.
 
-The gallery shows every pattern live, at the widths where the frame changes: `npm run showcase`, view
-Practices, section «Layout patterns». Its last pattern, «Documents», is the sheet with one top row. The parts are
-optimized for these layouts, and work outside them too.
+Run `npm run showcase` in the toolkit checkout and open the Layouts chapter to try the patterns at different
+widths. For working React examples, start with the [example index](../llms.txt).
 
 The app editor of the showcase (`/builder.html`) is these patterns as a tool: an app is made by dragging parts into the
 regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
@@ -14,7 +12,10 @@ source.
 
 ## Start from the one frame
 
-Use `AppShell` for the window of an app, and fill in only the regions the app needs.
+Use `AppShell` for explicit regions or [`ThemeShell`](#theme-frames-themeshell) to follow a theme’s frame.
+Keep one page heading. If a parent already supplies the page title, use `level={2}` on `PageHead` or
+`headingLevel={2}` on `NavPages`, `ArticleHeader`, `CoverLayout` or `AuthForm` for a nested title.
+Check both widths, since a mobile header can replace a desktop toolbar.
 
 | Region | Put there | Leave out when |
 |---|---|---|
@@ -25,6 +26,7 @@ Use `AppShell` for the window of an app, and fill in only the regions the app ne
 | `inspector` | The details or the form of the one thing selected | Nothing is ever selected |
 | `actions` | What can be done to the content, the main action last | The actions fit in the toolbar |
 | `footer` | The state of the service, counts, the keys that work now | There is nothing to say |
+| `bottomBar` | Primary destinations in `BottomTabs` on a narrow frame | Another region already provides navigation |
 
 Recommended:
 

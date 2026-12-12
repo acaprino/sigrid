@@ -5,7 +5,7 @@
 //   2. OKLCH colour/theme adherence (single-seed `colorPalette`/`extendTheme`/`defineTheme` contrast in light & dark via `tokensFor`,
 //      no direct `--color-*` overrides, no hand-drawn scheme switches, no external icon libraries)
 //   3. Scale, layout & architecture rules (`scale-class`, `viewport-height`, `physical-side`, `dom-slot-query`, `guard-escape`)
-//   4. ADHD-first flow principles (`discard-modal`, `shame-red-overdue`, `raw-loop-spinner`, `choice-overload`)
+//   4. ADHD-first flow principles (`discard-modal`, `shame-red-overdue`, `choice-overload`)
 // Plus optional runtime browser audit via `sigrid-look` when `--url` or `--serve` is supplied (or `--look` with
 // `sigrid-look.config.json`).
 //   sigrid-audit [FOLDER] [--url URL ...] [--serve CMD] [--width 390,1440] [--scheme light,dark] [--look] [--json]
@@ -18,9 +18,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const home = fileURLToPath(new URL('../', import.meta.url))
 const USE = [
-  'sigrid-audit [FOLDER] [--url URL ...] [--serve COMMAND] [--width 390,1440] [--scheme light,dark] [--look] [--json]',
+  'sigrid-audit [FOLDER] [--look] [--url URL ...] [--serve COMMAND | --no-serve] [--json]',
+  '             [--width 390,1440] [--scheme light,dark] [--wait SELECTOR] [--browser CHANNEL|PATH]',
   'Verifies an app in FOLDER (default: src, or `root` of ./sigrid-check.config.json) against Sigrid design,',
   'OKLCH colour/theme, scale/layout, and ADHD-first flow principles.',
+  'Use --look for configured pages or repeat --url for each page. --serve starts the app if needed.',
+  'Use --no-serve with --look or --url to prevent startup from the project configuration.',
+  'The browser is optional by default. A requested browser check that cannot run exits 2.',
+  'Use --json for measured views, coverage gaps and known issues. No eligible source files fails the audit.',
 ].join('\n')
 
 const stop = (message) => {
@@ -47,9 +52,10 @@ for (let i = 0; i < args.length; i += 1) {
   const arg = args[i]
   if (arg === '--json') json = true
   else if (arg === '--look') runLook = true
+  else if (arg === '--no-serve') lookFlags.push(arg)
   else if (VALUED.has(arg)) {
     const val = args[i + 1]
-    if (val === undefined) stop(`${arg} needs a value\n${USE}`)
+    if (!val || val.startsWith('--')) stop(`${arg} needs a value\n${USE}`)
     i += 1
     if (arg === '--url') {
       urls.push(val)
@@ -62,6 +68,10 @@ for (let i = 0; i < args.length; i += 1) {
   else folders.push(arg)
 }
 
+if (lookFlags.includes('--no-serve')) {
+  if (lookFlags.includes('--serve')) stop('choose --serve or --no-serve')
+  if (!runLook) stop('--no-serve needs --look or --url')
+}
 if (folders.length > 1) stop(`one folder at a time, not ${folders.length}: run it once for each`)
 
 const ownCheckPath = resolve('sigrid-check.config.json')
@@ -202,6 +212,7 @@ function hasIgnoreComment(lines, lineNumber, rule) {
 const checkArgs = [`${home}bin/sigrid-check.mjs`, root, '--json']
 const checkRun = spawnSync(process.execPath, checkArgs, { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024 })
 if (checkRun.error) stop(`sigrid-check did not run: ${checkRun.error.message}`)
+if (checkRun.status === 2) stop(checkRun.stderr.trim() || 'sigrid-check could not run')
 let checkReport = null
 try {
   checkReport = JSON.parse(checkRun.stdout)
@@ -280,6 +291,10 @@ if (existsSync(distEntry)) {
 /* ———— Pillars 2, 3, 4: Static adherence checks across source files ———— */
 
 const files = walkFiles(root, ownCheck)
+if (files.length === 0 && checkReport.files > 0) {
+  addFinding('layout-scale', 'no-source-files', 'error', relative(process.cwd(), root) || '.', 1, 1, '',
+    'No eligible source files for the static audit. Check the source folder and ignore patterns.')
+}
 const themesChecked = []
 
 const EXTERNAL_ICON_RE = /from\s+['"](?:lucide-react|@tabler\/icons-react|@phosphor-icons\/react|@heroicons\/react(?:\/[^'"]+)?|react-icons(?:\/[^'"]+)?|@remixicon\/react|@hugeicons\/react)['"]/g
@@ -652,23 +667,27 @@ for (const rel of files) {
 
 let lookReport = null
 let lookSkippedReason = null
-const hasLookConfig = existsSync(resolve('sigrid-look.config.json'))
 if (runLook) {
   const lookArgs = [`${home}bin/sigrid-look.mjs`, ...urls, ...lookFlags, '--json']
   const lookRun = spawnSync(process.execPath, lookArgs, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   if (lookRun.error) stop(`sigrid-look did not run: ${lookRun.error.message}`)
-  if (lookRun.status === 2) {
+  // A navigation failure can still leave useful measurements from other pages.
+  if (lookRun.status === 2 && !lookRun.stdout.trim()) {
     lookSkippedReason = (lookRun.stderr || lookRun.stdout || 'sigrid-look exited with code 2').trim()
   } else {
     try {
-      lookReport = JSON.parse(lookRun.stdout)
-      for (const f of lookReport.findings ?? []) {
+      const result = JSON.parse(lookRun.stdout)
+      if (!result.views?.length || !Array.isArray(result.findings)) throw new Error('incomplete browser report')
+      lookReport = result
+      for (const f of lookReport.findings) {
         if (f.known) continue
         findings.push({
           pillar: 'browser-look',
           rule: f.rule,
           severity: f.severity ?? 'error',
           file: f.page ?? 'browser',
+          where: f.where,
+          views: f.views,
           line: 1,
           column: 1,
           text: f.text ?? '',
@@ -677,7 +696,7 @@ if (runLook) {
       }
     } catch (err) {
       const detail = (lookRun.stderr || lookRun.stdout || (err instanceof Error ? err.message : String(err))).trim().slice(0, 240)
-      lookReport = { findings: [] }
+      lookReport = null
       findings.push({
         pillar: 'browser-look',
         rule: 'browser-look-parse',
@@ -700,10 +719,13 @@ const warnings = findings.filter((f) => f.severity === 'warning').length
 const PILLARS = ['tokens', 'theme-color', 'layout-scale', 'adhd-flows', 'browser-look']
 const scorecard = Object.fromEntries(
   PILLARS.map((pillar) => {
-    if (pillar === 'browser-look' && !lookReport) {
+    if (pillar === 'browser-look' && lookSkippedReason) {
       return [pillar, { status: 'skipped', errors: 0, warnings: 0, note: lookSkippedReason }]
     }
     const items = findings.filter((f) => f.pillar === pillar)
+    if (files.length === 0 && !items.length && ['theme-color', 'layout-scale', 'adhd-flows'].includes(pillar)) {
+      return [pillar, { status: 'skipped', errors: 0, warnings: 0, note: 'No eligible source files' }]
+    }
     const e = items.filter((f) => f.severity === 'error').length
     const w = items.filter((f) => f.severity === 'warning').length
     return [pillar, { status: e > 0 ? 'fail' : w > 0 ? 'warn' : 'pass', errors: e, warnings: w }]
@@ -718,13 +740,23 @@ const manualChecks = [
   'Unified sensory profile: MotionChoice, SoundSettings and colour Tone wired without hand-played sounds',
 ]
 
+// Keep actionable findings in the existing flat list. Known issues and coverage travel with
+// their original check, so a consumer need not launch the browser a second time.
+const evidence = (result) => ({
+  coverage: result.coverage,
+  known: result.known,
+  knownFindings: result.findings.filter((finding) => finding.known),
+})
+const browserIncomplete = runLook && (!lookReport || lookReport.incomplete)
 const report = {
   root: relative(process.cwd(), root) || '.',
   files: files.length,
-  passed: errors === 0 && warnings === 0,
+  passed: !browserIncomplete && errors === 0 && warnings === 0,
   errors,
   warnings,
   scorecard,
+  source: { files: checkReport.files, ...evidence(checkReport), fixedKnown: checkReport.fixedKnown },
+  browser: lookReport ? { pages: lookReport.pages, views: lookReport.views, incomplete: browserIncomplete, ...evidence(lookReport) } : null,
   themesChecked,
   findings,
   manualChecks,
@@ -734,7 +766,19 @@ if (json) {
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`)
 } else {
   for (const f of findings) {
-    process.stdout.write(`${f.file}:${f.line}:${f.column} ${f.severity} [${f.pillar}] ${f.rule} ${JSON.stringify(f.text)}: ${f.message}\n`)
+    const at = f.views ? `${f.file} (${f.views.join(', ')})` : `${f.file}:${f.line}:${f.column}`
+    process.stdout.write(`${at} ${f.severity} [${f.pillar}] ${f.rule} ${JSON.stringify(f.text)}: ${f.message}\n`)
+  }
+  if (report.browser) {
+    const { pages, views, known, coverage } = report.browser
+    process.stdout.write(`Browser: ${pages} pages, ${views.length} views, ${known} known issues\n`)
+    for (const view of views) {
+      process.stdout.write(`  ${view.page} (${view.width}px ${view.scheme}) — ${view.error ?? `${view.elements} elements`}\n`)
+    }
+    for (const f of report.browser.knownFindings) {
+      process.stdout.write(`  known ${f.rule} at ${f.where} on ${f.page} (${f.views.join(', ')})\n`)
+    }
+    process.stdout.write(`Not checked: ${[...coverage.disabled, ...coverage.notChecked].join('; ')}\n`)
   }
   if (themesChecked.length > 0) {
     process.stdout.write('\nVerified OKLCH theme seeds:\n')
@@ -755,4 +799,4 @@ if (json) {
   process.stdout.write(`Manual review remaining: ${manualChecks.join('; ')}\n`)
 }
 
-process.exitCode = errors > 0 || warnings > 0 ? 1 : 0
+process.exitCode = browserIncomplete ? 2 : report.passed ? 0 : 1

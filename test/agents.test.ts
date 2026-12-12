@@ -2,11 +2,23 @@
 // The catalogue tracks the source, and the published examples and the starter (agents/starter, what `sigrid-new`
 // writes) pass the same check as an app.
 import { execFileSync, spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { root } from './helpers'
 
 test('the published agent catalogue matches the source and finds icons by meaning', () => {
   execFileSync(process.execPath, [`${root}scripts/agents.mjs`, '--check'], { stdio: 'pipe' })
+  const pkg = JSON.parse(readFileSync(`${root}package.json`, 'utf8'))
+  const catalog = JSON.parse(readFileSync(`${root}agents/catalog.json`, 'utf8'))
+  const typed = Object.keys(pkg.exports).filter((key) => pkg.exports[key].types)
+  expect(catalog.entries.map((entry: { import: string }) => entry.import).sort())
+    .toEqual(typed.map((key) => pkg.name + key.slice(1)).sort())
+  const lookup = execFileSync(process.execPath, [`${root}bin/sigrid-catalog.mjs`, 'auditPage', 'AuditOptions', 'AuditRule', 'RULES', 'DockviewApi'], { encoding: 'utf8' })
+  expect(lookup).toContain("import { auditPage } from '@acaprino/sigrid/page-audit'")
+  expect(lookup).toContain("import type { AuditOptions } from '@acaprino/sigrid/page-audit'")
+  expect(lookup).toContain("import type { AuditRule } from '@acaprino/sigrid/page-audit'")
+  expect(lookup).toContain("import { RULES } from '@acaprino/sigrid/page-audit'")
+  expect(lookup).toContain("import type { DockviewApi } from '@acaprino/sigrid/dock'")
   const search = (query: string) => spawnSync(process.execPath, [`${root}bin/sigrid-catalog.mjs`, '--search-icons', query, '--json'], { encoding: 'utf8' })
   const meanings = {
     'camera da letto': 'bed', 'proof of payment': 'receipt', borsellino: 'wallet', spiccioli: 'coins',

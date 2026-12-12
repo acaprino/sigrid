@@ -30,6 +30,24 @@ test.describe('on a phone', () => {
     await expect(main).toBeVisible()
     expect(await found(page, true)).toEqual([])
 
+    // The starter uses Ashfall. Its quiet controls must follow the preset's radii, also in a scoped theme.
+    await main.evaluate((node) => {
+      const group = document.createElement('div')
+      group.dataset.chrome = 'quiet'
+      group.style.setProperty('--radius-sm', '6px')
+      group.style.setProperty('--radius-md', '8px')
+      group.style.setProperty('--radius-lg', '10px')
+      group.innerHTML = '<button data-slot="nav-item">Start</button><button data-slot="item-row">Step</button>' +
+        '<div data-slot="toggle-group"><button data-slot="toggle-group-item">English</button></div>'
+      node.append(group)
+    })
+    const controls = main.locator('[data-chrome="quiet"]').last()
+    await expect(controls.locator('[data-slot="nav-item"]')).toHaveCSS('border-radius', '8px')
+    await expect(controls.locator('[data-slot="item-row"]')).toHaveCSS('border-radius', '8px')
+    await expect(controls.locator('[data-slot="toggle-group"]')).toHaveCSS('border-radius', '8px')
+    await expect(controls.locator('[data-slot="toggle-group-item"]')).toHaveCSS('border-radius', '6px')
+    await controls.evaluate((element) => element.remove())
+
     // Named classes off the scale (what `text-[15px]`, `font-bold` or `rounded-3xl` compute to), and one inline style.
     await main.evaluate((node) => {
       const sheet = document.createElement('style')
@@ -101,16 +119,59 @@ test('sigrid-look reports the views of a page, ends by what it found, and starts
   const report = JSON.parse(run.stdout)
   expect(report.views).toMatchObject([{ width: 390, scheme: 'light', touch: true }, { width: 390, scheme: 'dark', touch: true }])
   expect(report).toMatchObject({ pages: 1, errors: 0, warnings: 0 })
-  expect(report.coverage.checked).toHaveLength(13)
+  expect(report.views[0].checked).toContain('target-size')
+  expect(report.coverage.checked).toContainEqual(expect.stringContaining('(target-size)'))
+  expect(report.coverage.disabled).toEqual([])
 
   // With `--serve` it starts the app itself where the page does not answer yet, and stops what it started.
   const port = 5391
   const served = `http://127.0.0.1:${port}/`
-  const serve = `"${process.execPath}" -e "require('node:http').createServer((q, s) => s.setHeader('content-type', 'text/html').end('<!doctype html><title>t</title><p>Served</p>')).listen(${port}, '127.0.0.1')"`
+  const fixture = [
+    "require('node:http').createServer((q, s) => {",
+    "  s.setHeader('content-type', 'text/html')",
+    "  if (q.url === '/missing') return s.writeHead(404).end('<p>Not found</p>')",
+    "  if (q.url === '/empty') return s.end('<body></body>')",
+    "  if (q.url === '/small') return s.end('<style>button{font-size:15px}</style><button data-slot=heatmap-cell>1</button>')",
+    "  s.end('<!doctype html><title>t</title><p>Served</p>')",
+    `}).listen(${port}, '127.0.0.1')`,
+  ].join(';')
+  const serve = `"${process.execPath}" -e "${fixture}"`
   const own = spawnSync(process.execPath, [look, served, '--serve', serve, '--width', '1440', '--scheme', 'light', '--json', ...(browser ? ['--browser', browser] : [])], { encoding: 'utf8' })
   expect(own.status, own.stdout + own.stderr).toBe(0)
   expect(JSON.parse(own.stdout).views).toMatchObject([{ page: served, width: 1440 }])
   await expect(fetch(served)).rejects.toThrow()
+  // A view with known and new findings, a missing route and a blank render must remain distinguishable in one audit.
+  const audit = fileURLToPath(new URL('../../bin/sigrid-audit.mjs', import.meta.url))
+  const combined = spawnSync(process.execPath, [
+    audit, 'agents/starter/src', '--url', `${served}small`, '--url', `${served}missing`, '--url', `${served}empty`,
+    '--serve', serve, '--width', '390', '--scheme', 'light', '--json', ...(browser ? ['--browser', browser] : []),
+  ], { encoding: 'utf8' })
+  expect(combined.status, combined.stdout + combined.stderr).toBe(1)
+  const result = JSON.parse(combined.stdout)
+  expect(result.passed).toBe(false)
+  expect(result.scorecard['browser-look'].status).toBe('fail')
+  expect(result.browser.views).toMatchObject([
+    { httpStatus: 200, elements: 1 }, { httpStatus: 404, elements: 0, checked: [] }, { httpStatus: 200, elements: 0, checked: [] },
+  ])
+  expect(result.browser.knownFindings).toContainEqual(expect.objectContaining({ rule: 'target-size', views: ['390px light'] }))
+  expect(result.browser.coverage.notChecked).toContainEqual(expect.stringContaining('HTTP 404'))
+  expect(result.findings).toEqual([
+    expect.objectContaining({ rule: 'type-size', where: expect.stringContaining('heatmap-cell'), views: ['390px light'] }),
+    expect.objectContaining({ rule: 'http-status', views: ['390px light'] }),
+    expect.objectContaining({ rule: 'empty-page', views: ['390px light'] }),
+  ])
+  await expect(fetch(served)).rejects.toThrow()
+  // One unreachable page must not erase the measurements from the reachable one.
+  const partial = spawnSync(process.execPath, [
+    audit, 'agents/starter/src', '--url', `${baseURL}/settings.html`, '--url', served, '--no-serve',
+    '--width', '390', '--scheme', 'dark', '--json', ...(browser ? ['--browser', browser] : []),
+  ], { encoding: 'utf8' })
+  expect(partial.status, partial.stdout + partial.stderr).toBe(2)
+  const interrupted = JSON.parse(partial.stdout)
+  expect(interrupted).toMatchObject({ passed: false, browser: { incomplete: true } })
+  expect(interrupted.browser.views[0].elements).toBeGreaterThan(0)
+  expect(interrupted.findings).toContainEqual(expect.objectContaining({ file: served, rule: 'page-load' }))
+
   // A command that ends before the page answers is said, with what it wrote.
   const dead = spawnSync(process.execPath, [look, served, '--serve', `"${process.execPath}" -e "console.error('no such script'); process.exit(3)"`, ...(browser ? ['--browser', browser] : [])], { encoding: 'utf8' })
   expect(dead).toMatchObject({ status: 2, stderr: expect.stringMatching(/ended \(code 3\)[^]*no such script/) })

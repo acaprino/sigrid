@@ -551,12 +551,11 @@ function TouchDemo() {
 
 /** The checks that keep the rules, with what each one reads. */
 const CHECKS: readonly (readonly [string, string])[] = [
-  ['npx --no sigrid-audit', 'Unified compliance scorecard: tokens, OKLCH contrast in light & dark, scale/RTL hygiene, ADHD flow rules, plus optional browser checks (--url).'],
-  ['npm run design:lint', 'DESIGN.md is a valid, strict design file (format, tokens, contrast pairs, prose limits).'],
-  ['npm run design:check', 'The code in src uses no colour value, palette class, arbitrary size, font or effect that DESIGN.md does not permit.'],
-  ['npx --no sigrid-check', 'Checks an app against DESIGN.md plus command-with-onclick, surface-nesting (no sunken bg-paper-2 or nested Cards inside raised cards) and optional own-class.'],
-  ['npx --no sigrid-look <url>', 'Opens the running app at 390px and 1440px, in light and in dark, and measures the page as drawn: text sizes and weights, spaces, corners, inline styles, contrast, touch targets and parts that leave the window.'],
-  ['npm test', 'design-rules checks scales, R4 border-or-shadow, forced-colors shadow parity, R5 keys, effects and contrast across every theme; dev guards watch primary actions (__sigridPrimaryActions) and surfaces (__sigridSurfaces).'],
+  ['npm exec --no -- sigrid-audit', 'Check source rules, theme seeds, layout and flow patterns. Add --look --json for configured pages. Verify the source count and measured views.'],
+  ['npm exec --no -- sigrid-check', 'Check app sources for off-scale values, conflicting command handlers, nested surfaces and custom classes when own-class is enabled.'],
+  ['npm exec --no -- sigrid-look', 'Measure configured pages or pass a URL. Check contrast, spacing, text, touch targets and overflow at 390px and 1440px in light and dark.'],
+  ['npm run design:check', 'Check the toolkit sources against the design rules in the Sigrid repository.'],
+  ['npm test', 'Run the toolkit’s Vitest regressions and Playwright interactions in the built showcase.'],
 ]
 
 type GuidelinesTab = 'rules' | 'checklist' | 'specs'

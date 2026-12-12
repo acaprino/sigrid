@@ -2445,7 +2445,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
   border-color: transparent;
   box-shadow: none;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
 }
 [data-chrome="quiet"] [data-slot="panel-tools"] :is([data-slot="input"], [data-slot="search-field-input"]):focus {
   background-color: var(--color-raised);
@@ -2455,7 +2455,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   display: none;
 }
 [data-chrome="quiet"] [data-slot="nav-item"] {
-  border-radius: 4px;
+  border-radius: var(--radius-md);
 }
 [data-chrome="quiet"] [data-slot="nav-item"]:not([aria-current="page"]):hover {
   background-color: color-mix(in srgb, var(--color-ink) 4%, transparent);
@@ -2472,12 +2472,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   box-shadow: none;
 }
 [data-chrome="quiet"] [data-slot="nav-item"] [data-slot="highlight"] {
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   background-color: color-mix(in srgb, var(--color-ink) 6.5%, transparent);
   box-shadow: none;
 }
 [data-chrome="quiet"] [data-slot="item-row"] {
-  border-radius: 4px;
+  border-radius: var(--radius-md);
 }
 [data-chrome="quiet"] [data-slot="item-row"]:not([aria-current="true"], [data-current]):hover {
   background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
@@ -2493,7 +2493,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 /* The edge stays the primitive's own (`control-edge`, 3:1 at rest; the fill, red or a darker edge in its other states). */
 [data-chrome="quiet"] [data-slot="checkbox-control"] {
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 [data-chrome="quiet"] [data-slot="button"][data-variant="outline"] {
   background-color: var(--color-raised);
@@ -2507,12 +2507,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 [data-chrome="quiet"] [data-slot="toggle-group"] {
   background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
-  border-radius: 4px;
+  border-radius: var(--radius-md);
   padding: 2px;
   box-shadow: none;
 }
 [data-chrome="quiet"] [data-slot="toggle-group-item"] {
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -2522,7 +2522,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
 }
 [data-chrome="quiet"] [data-slot="toggle-group-item"] [data-slot="highlight"] {
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background-color: var(--color-raised);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
 }

@@ -283,7 +283,7 @@ test('an exported project passes the check it comes with, and shares the starter
       expect(run.status, `${targetId}: ${run.stdout}${run.stderr}`).toBe(0)
       expect(JSON.parse(run.stdout).coverage.checked.join(' ')).toContain('own-class')
       const scripts = JSON.parse(files.find((file) => file.path === 'package.json')!.text).scripts
-      expect(scripts).toMatchObject({ check: 'sigrid-check', look: 'sigrid-look' })
+      expect(scripts).toMatchObject({ check: 'sigrid-check', look: 'sigrid-look', audit: 'sigrid-audit' })
       // One stylesheet, one build and one check for every app, whichever way it was started.
       for (const same of ['src/app.css', 'vite.config.ts', 'tsconfig.json', 'sigrid-check.config.json']) {
         expect(files.find((file) => file.path === same)?.text, same).toBe(readFileSync(join(root, 'agents', 'starter', same), 'utf8').replace(/\r\n/g, '\n'))

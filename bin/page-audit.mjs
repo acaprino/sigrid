@@ -704,12 +704,20 @@ export function auditPage(options) {
   if (on('surface-order') && surfaces) {
     for (const { kind, offender, card } of surfaces.conflicts()) report('surface-order', offender ?? card, kind, kind === 'nested-card' ? 'A card inside a raised card: keep one raised surface and separate with `Column`, `Split` or `Separator`.' : 'A sunken surface inside a raised card: keep the card clean and separate with space or `Separator`.')
   }
-  if (!primary && !surfaces) notChecked.push('solid buttons and surfaces (one-primary, surface-order): the toolkit counts them only in a page that is not a production build, and only once such a part is on the page')
+  if (on('one-primary') && !primary) notChecked.push('solid buttons (one-primary): no development action registry on this page')
+  if (on('surface-order') && !surfaces) notChecked.push('nested surfaces (surface-order): no development surface registry on this page')
 
   probe.remove()
   notChecked.push('a screen behind an interaction (an open dialog, a later step)', 'hover, focus and pressed states', 'the accent where it does not belong', 'a navigation row without an icon', 'the hierarchy of the screen')
   // The theme of the page (`applyTheme` / `applyThemePreset`), where it names one: the measures above are read from
   // the tokens as computed, so every theme is verified against its own geometry.
   const theme = document.documentElement.getAttribute('data-theme')
-  return { findings, elements, checked: ALL.filter((rule) => on(rule)), notChecked, ...(theme ? { theme } : {}) }
+  if (!elements) notChecked.unshift('No visible elements to measure.')
+  const checked = elements ? ALL.filter((rule) => {
+    if (rule === 'target-size' && !touch) return false
+    if (rule === 'one-primary' && !primary) return false
+    if (rule === 'surface-order' && !surfaces) return false
+    return on(rule)
+  }) : []
+  return { findings, elements, checked, notChecked, ...(theme ? { theme } : {}) }
 }

@@ -1,5 +1,5 @@
 {
- "about": "The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` are parts of Ark UI or Base UI the entry hands on unchanged. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.",
+ "about": "The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and the assemblies with an entry of their own): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` lists library re-exports. Among `also` and `fromLibraries`, use `import type` for the names in `typeOnly`. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.",
  "rules": "DESIGN.md",
  "icons": [
   "all",
@@ -5490,6 +5490,81 @@
       "DEFAULT_WORDS"
      ]
     }
+   ],
+   "typeOnly": [
+    "AccentSuggestionHarmony",
+    "AttachmentKind",
+    "BaseSurfaceSlot",
+    "CalendarSpan",
+    "CanonicalTintShade",
+    "ChromeGlyphName",
+    "ColorHarmony",
+    "ControlPaletteRole",
+    "DarkDepth",
+    "DarkTint",
+    "DensityId",
+    "FontId",
+    "FrameBar",
+    "FrameFoot",
+    "FrameGround",
+    "FrameId",
+    "FrameMeasure",
+    "FrameNav",
+    "FrameShell",
+    "FrameTop",
+    "FrameWindow",
+    "Glyph",
+    "GlyphProps",
+    "HeadingWeight",
+    "HueName",
+    "IconPackId",
+    "IconProviderProps",
+    "InteractionEventInput",
+    "InteractionKind",
+    "InteractionListener",
+    "InteractionProviderProps",
+    "InteractionSoundCue",
+    "InteractionSoundMap",
+    "InteractionSoundName",
+    "InteractionSoundOptions",
+    "InteractionSoundPackId",
+    "InteractionSoundProps",
+    "InteractionSource",
+    "InteractionTone",
+    "ItemKind",
+    "MotionEase",
+    "MotionEffect",
+    "MotionFrequency",
+    "MotionPresetName",
+    "MotionSpringName",
+    "MotionTime",
+    "MovementGroup",
+    "MovementName",
+    "PalettePresetGroup",
+    "PalettePresetId",
+    "PaletteProfile",
+    "PaletteRole",
+    "ProfileId",
+    "SidebarKind",
+    "SigridBuiltinCommandId",
+    "SigridCommandId",
+    "SigridCommands",
+    "SigridCueId",
+    "SigridCues",
+    "SigridLanguage",
+    "ThemeCharts",
+    "ThemeChrome",
+    "ThemeElevation",
+    "ThemePresetId",
+    "ThemeRegionTints",
+    "ThemeRoom",
+    "ThemeScheme",
+    "ThemeShape",
+    "ThemeTintRegion",
+    "ThemeTypeScale",
+    "TintShade",
+    "TonePreset",
+    "WeekDay"
    ]
   },
   {
@@ -8891,6 +8966,74 @@
     "Collapsible",
     "Field",
     "PopoverPrimitive"
+   ],
+   "typeOnly": [
+    "AvatarGroupProps",
+    "AvatarProps",
+    "BadgeTone",
+    "ButtonProps",
+    "CardProps",
+    "CellProps",
+    "CheckboxProps",
+    "ClusterProps",
+    "ColorPickerProps",
+    "ColumnProps",
+    "CountProps",
+    "DialogWidth",
+    "DotProps",
+    "FieldVariant",
+    "GridProps",
+    "HeadingProps",
+    "HoverFollowProps",
+    "IconCategory",
+    "IconName",
+    "InputProps",
+    "KbdProps",
+    "KbdSize",
+    "LayoutAttributes",
+    "LayoutElement",
+    "LevelMeterProps",
+    "LoadingProps",
+    "LogoProps",
+    "MorphIconName",
+    "MorphIconProps",
+    "PageProps",
+    "PictureProps",
+    "PopoverWidth",
+    "ProgressProps",
+    "ProgressRingProps",
+    "RadioGroupItemProps",
+    "RadioGroupProps",
+    "ScrollAreaProps",
+    "SectionProps",
+    "SelectProps",
+    "SeparatorProps",
+    "SheetCloseReason",
+    "SheetWidth",
+    "ShortcutProps",
+    "SkeletonProps",
+    "SliderProps",
+    "Space",
+    "SplitProps",
+    "SwitchProps",
+    "TableBodyProps",
+    "TableCellAlign",
+    "TableCellProps",
+    "TableHeadProps",
+    "TableProps",
+    "TableRowProps",
+    "TabsContentProps",
+    "TabsListProps",
+    "TabsProps",
+    "TabsTriggerProps",
+    "TextareaProps",
+    "TextListProps",
+    "TextProps",
+    "ThumbnailProps",
+    "ToggleGroupItemProps",
+    "ToggleGroupProps",
+    "TooltipProps",
+    "WaveformProps"
    ]
   },
   {
@@ -14629,6 +14772,102 @@
       "ResponseStreamStatus"
      ]
     }
+   ],
+   "typeOnly": [
+    "AgentTrailProps",
+    "ArticleHeaderProps",
+    "CalendarProps",
+    "ChangeDirection",
+    "ChangeSummaryProps",
+    "ChangeTone",
+    "ChipsInputProps",
+    "ChipStripProps",
+    "ComboboxProps",
+    "ConfirmButtonProps",
+    "ConfirmDialogProps",
+    "ContextMenuProps",
+    "CopyButtonProps",
+    "DateFieldProps",
+    "DateRangeFieldProps",
+    "DateTimeFieldProps",
+    "DayStripProps",
+    "DecisionAnswer",
+    "DecisionInboxProps",
+    "DescriptionListProps",
+    "DialogProps",
+    "DisclosureProps",
+    "DurationFieldProps",
+    "EmptyProps",
+    "FieldDefaultsProps",
+    "FieldGroupProps",
+    "FieldRowProps",
+    "FileDropProps",
+    "FileDropReason",
+    "FilterBarProps",
+    "FilterOperator",
+    "FilterPopoverProps",
+    "FocusCardProps",
+    "FocusCardTone",
+    "FootnoteRefProps",
+    "FootnotesProps",
+    "FormFieldProps",
+    "FrameKeyEvent",
+    "FramePointerEvent",
+    "FrameSource",
+    "FrameSurfaceProps",
+    "FrameWheelEvent",
+    "HoverCardProps",
+    "HubGridProps",
+    "InfoboxProps",
+    "InputGroupButtonProps",
+    "InputGroupPillsProps",
+    "InputGroupProps",
+    "InputGroupTextProps",
+    "ItemGroupProps",
+    "ItemListProps",
+    "ItemRowData",
+    "ItemRowProps",
+    "MarkdownBlocksProps",
+    "MessageProps",
+    "MessageVote",
+    "MetricDeltaDirection",
+    "MetricDeltaTone",
+    "MetricProps",
+    "NoteProps",
+    "NoteTone",
+    "OnThisPageProps",
+    "OverflowListProps",
+    "PageTurnProps",
+    "PermissionRequestProps",
+    "PinInputProps",
+    "PreviewCardProps",
+    "ProseProps",
+    "PullQuoteProps",
+    "ReasoningProps",
+    "ResponseSteerKind",
+    "ResponseStreamProps",
+    "ResponseStreamStatus",
+    "SaveStatusProps",
+    "SearchableSelectProps",
+    "SearchFieldProps",
+    "SettingRowProps",
+    "SlideToConfirmProps",
+    "SparklineProps",
+    "SparklineTone",
+    "SpeedDialProps",
+    "StepsProps",
+    "SuggestionsProps",
+    "SwatchesProps",
+    "SwipeRowProps",
+    "TextColumnsProps",
+    "ToastsProps",
+    "ToolCallCardProps",
+    "ToolCallCardStatus",
+    "ToolCallGroupProps",
+    "ToolCallProps",
+    "ToolCallStatus",
+    "TrailStepState",
+    "TrailSubstepState"
    ]
   },
   {
@@ -17737,6 +17976,49 @@
       "ToolbarTabsProps"
      ]
     }
+   ],
+   "typeOnly": [
+    "AppShellProps",
+    "BottomTabProps",
+    "BottomTabsProps",
+    "ContentSplitProps",
+    "CoverLayoutProps",
+    "DocumentTabProps",
+    "DocumentTabsProps",
+    "DrawerButtonProps",
+    "DrawerProps",
+    "FrameShellProps",
+    "InspectorProps",
+    "MenubarProps",
+    "NavItemProps",
+    "NavListProps",
+    "NavPagesProps",
+    "PageHeadProps",
+    "PanelProps",
+    "PillBarProps",
+    "RailProps",
+    "ReadingLayoutProps",
+    "SheetPileProps",
+    "SheetPileTone",
+    "SidebarAccountProps",
+    "SidebarGroupProps",
+    "SidebarProps",
+    "SidebarRowProps",
+    "SplitPaneProps",
+    "StatusBarProps",
+    "StatusCellProps",
+    "ThemeShellProps",
+    "TitleBarDragProps",
+    "TitleBarProps",
+    "ToolbarBrandProps",
+    "ToolbarButtonProps",
+    "ToolbarGroupProps",
+    "ToolbarPagerProps",
+    "ToolbarProps",
+    "ToolbarSearchProps",
+    "ToolbarTabProps",
+    "ToolbarTabsProps",
+    "WindowControlsProps"
    ]
   },
   {
@@ -24123,6 +24405,63 @@
       "TraceSpanStatus"
      ]
     }
+   ],
+   "typeOnly": [
+    "AgentHandoffProps",
+    "AgentSteeringProps",
+    "AttachmentsSectionProps",
+    "AttachmentState",
+    "AttachmentViewerProps",
+    "AudioPlayerProps",
+    "AuthFormProps",
+    "AuthMode",
+    "BoardCardProps",
+    "BoardProps",
+    "CardCarouselLayout",
+    "CardCarouselProps",
+    "ChatProps",
+    "ColorMatchProps",
+    "CommandMenubarProps",
+    "CommandPaletteProps",
+    "CommandsProviderProps",
+    "CommandToolbarItemsProps",
+    "ContactFormProps",
+    "ConversationProps",
+    "DictationProps",
+    "EaseCurveChoiceProps",
+    "HandoffItemKind",
+    "HandoffTaskStatus",
+    "KeyHintsProps",
+    "LightboxProps",
+    "LinesComposerProps",
+    "MotionSpeedStep",
+    "PromptInputProps",
+    "ScheduleEventItemProps",
+    "ScheduleEventTone",
+    "ScheduleProps",
+    "ScheduleSpanBarProps",
+    "ScheduleStep",
+    "ScheduleTimeBlockProps",
+    "ScheduleView",
+    "SchemeChoice",
+    "SchemeCommandsOptions",
+    "SoundSettingsProps",
+    "SwipeDeckLayout",
+    "SwipeDeckProps",
+    "SwipeDirection",
+    "SwipePagerProps",
+    "ThemeGalleryProps",
+    "TraceSpanKind",
+    "TraceSpanStatus",
+    "TraceWaterfallProps",
+    "TranscriptProps",
+    "TreeProps",
+    "TurntableLabelArt",
+    "TurntablePlayerProps",
+    "VoiceRecorderLayout",
+    "VoiceRecorderMode",
+    "VoiceRecorderProps",
+    "WizardProps"
    ]
   },
   {
@@ -24474,6 +24813,11 @@
       "DataTableProps"
      ]
     }
+   ],
+   "typeOnly": [
+    "ColumnWidths",
+    "DataTableColumnsMenuProps",
+    "DataTableProps"
    ]
   },
   {
@@ -24648,6 +24992,10 @@
       "VirtualListProps"
      ]
     }
+   ],
+   "typeOnly": [
+    "VirtualConversationProps",
+    "VirtualListProps"
    ]
   },
   {
@@ -24718,6 +25066,9 @@
       "ReorderListProps"
      ]
     }
+   ],
+   "typeOnly": [
+    "ReorderListProps"
    ]
   },
   {
@@ -24821,6 +25172,10 @@
       "WidgetSize"
      ]
     }
+   ],
+   "typeOnly": [
+    "WidgetGridProps",
+    "WidgetSize"
    ]
   },
   {
@@ -24924,6 +25279,9 @@
       "AvatarPickerProps"
      ]
     }
+   ],
+   "typeOnly": [
+    "AvatarPickerProps"
    ]
   },
   {
@@ -25448,6 +25806,22 @@
       }
      ]
     }
+   ],
+   "typeOnly": [
+    "EmailComposerProps",
+    "RichTextEditorAlign",
+    "RichTextEditorContextMenuMode",
+    "RichTextEditorExportFormat",
+    "RichTextEditorImageDisplay",
+    "RichTextEditorMode",
+    "RichTextEditorPasteFormat",
+    "RichTextEditorProps",
+    "RichTextEditorToolbarItem",
+    "RichTextEditorToolbarMode",
+    "RichTextEditorToolbarViewMode",
+    "RichTextEditorVerticalAlign",
+    "RichTextEditorViewMode",
+    "RichTextFieldProps"
    ]
   },
   {
@@ -25907,6 +26281,11 @@
       "GraphLegendProps"
      ]
     }
+   ],
+   "typeOnly": [
+    "GraphCanvasProps",
+    "GraphLegendProps",
+    "GraphState"
    ]
   },
   {
@@ -26445,6 +26824,12 @@
       "TerminalProps"
      ]
     }
+   ],
+   "typeOnly": [
+    "OverviewExtent",
+    "OverviewStripProps",
+    "OverviewTone",
+    "TerminalProps"
    ]
   },
   {
@@ -26648,6 +27033,24 @@
    ],
    "fromLibraries": [
     "AddPanelOptions",
+    "DockviewApi",
+    "DockviewGroupPanel",
+    "DockviewGroupPanelApi",
+    "DockviewPanelApi",
+    "GetTabContextMenuItemsParams",
+    "IDockviewHeaderActionsProps",
+    "IDockviewPanel",
+    "IDockviewPanelHeaderProps",
+    "IDockviewPanelProps",
+    "IWatermarkPanelProps",
+    "ReactContextMenuItemConfig",
+    "SerializedDockview"
+   ],
+   "typeOnly": [
+    "AddPanelOptions",
+    "DockGroupAction",
+    "DockProps",
+    "DockTabProps",
     "DockviewApi",
     "DockviewGroupPanel",
     "DockviewGroupPanelApi",
@@ -27086,6 +27489,13 @@
       "CodeLanguageId"
      ]
     }
+   ],
+   "typeOnly": [
+    "CodeBoxLanguage",
+    "CodeBoxProps",
+    "CodeColors",
+    "CodeLanguageId",
+    "CodeViewProps"
    ]
   },
   {
@@ -28239,6 +28649,22 @@
       "TreemapProps"
      ]
     }
+   ],
+   "typeOnly": [
+    "BarChartProps",
+    "ChartComboSeries",
+    "ChartFillPattern",
+    "ChartLegendProps",
+    "ChartMarkerShape",
+    "ChartTooltipProps",
+    "ComboChartProps",
+    "FileMapProps",
+    "HeatmapLevel",
+    "HeatmapProps",
+    "LineChartProps",
+    "PieChartProps",
+    "RadialGaugeProps",
+    "TreemapProps"
    ]
   },
   {
@@ -29479,6 +29905,120 @@
       }
      ]
     }
+   ],
+   "typeOnly": [
+    "BackNavigationHandler",
+    "HostPlatform",
+    "NativeDialogKind",
+    "TauriCall",
+    "TauriErrorHandler",
+    "TauriNativeProps",
+    "Unlisten"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/page-audit",
+   "files": [
+    {
+     "file": "bin/page-audit.d.mts",
+     "about": "The types of bin/page-audit.mjs, for a Playwright test of an app written in TypeScript.",
+     "functions": [
+      {
+       "name": "auditPage",
+       "call": "(options?: AuditOptions) => AuditReport",
+       "doc": "Audits the document it runs in. It closes over nothing, so a Playwright test sends it to the page as it is: `await page.evaluate(auditPage, { touch: true })`."
+      }
+     ],
+     "types": [
+      {
+       "name": "AuditFinding",
+       "doc": "What the audit found: the rule, where (the element, what it says, the part around it), the value, what to do.",
+       "fields": [
+        {
+         "name": "rule",
+         "type": "AuditRule",
+         "required": true
+        },
+        {
+         "name": "where",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "message",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "known",
+         "type": "true",
+         "doc": "A shortfall of the toolkit's own part, which an app cannot mend: found, and counted apart."
+        }
+       ]
+      },
+      {
+       "name": "AuditOptions",
+       "fields": [
+        {
+         "name": "rules",
+         "type": "Partial<Record<AuditRule, \"error\" | \"warning\" | \"off\">>",
+         "doc": "A rule set to `'off'` is not measured."
+        },
+        {
+         "name": "ignore",
+         "type": "readonly { selector: string; rule?: AuditRule; reason?: string; }[]",
+         "doc": "What a selector matches is passed over, for one rule or (with no `rule`) for all."
+        },
+        {
+         "name": "touch",
+         "type": "boolean",
+         "doc": "The view is a finger's: `target-size` is measured."
+        }
+       ]
+      },
+      {
+       "name": "AuditReport",
+       "fields": [
+        {
+         "name": "findings",
+         "type": "AuditFinding[]",
+         "required": true
+        },
+        {
+         "name": "elements",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "checked",
+         "type": "AuditRule[]",
+         "required": true
+        },
+        {
+         "name": "notChecked",
+         "type": "string[]",
+         "required": true
+        },
+        {
+         "name": "theme",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AuditRule",
+      "RULES"
+     ]
+    }
+   ],
+   "typeOnly": [
+    "AuditRule"
    ]
   }
  ]

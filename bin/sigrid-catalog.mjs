@@ -115,13 +115,15 @@ function lookupNames() {
   // Every name of every entry, with what it is.
   const all = []
   for (const entry of catalog.entries) {
+    const typeOnly = new Set(entry.typeOnly)
+    const addName = (name, file) => all.push({ kind: typeOnly.has(name) ? 'type' : 'name', from: entry.import, file, name })
     for (const file of entry.files) {
       for (const item of file.components ?? []) all.push({ kind: 'component', from: entry.import, file: file.file, ...item })
       for (const item of file.functions ?? []) all.push({ kind: 'function', from: entry.import, file: file.file, ...item })
       for (const item of file.types ?? []) all.push({ kind: 'type', from: entry.import, file: file.file, ...item })
-      for (const name of file.also ?? []) all.push({ kind: 'name', from: entry.import, file: file.file, name })
+      for (const name of file.also ?? []) addName(name, file.file)
     }
-    for (const name of entry.fromLibraries ?? []) all.push({ kind: 'name', from: entry.import, file: 'a part of Ark UI or Base UI, handed on unchanged', name })
+    for (const name of entry.fromLibraries ?? []) addName(name, 're-exported from a dependency')
   }
 
   const out = []
@@ -151,13 +153,14 @@ function lookupNames() {
     }
     for (const item of exact) {
       out.push(item)
-      lines.push(`${item.name}  (${item.kind})`, `  import { ${item.name} } from '${item.from}'`, `  source: ${item.file}`)
+      const keyword = item.kind === 'type' ? 'import type' : 'import'
+      lines.push(`${item.name}  (${item.kind})`, `  ${keyword} { ${item.name} } from '${item.from}'`, `  source: ${item.file}`)
       if (item.call) lines.push(`  call: ${item.name}${item.call}`)
       if (item.doc) lines.push(`  ${item.doc}`)
       if (item.passesOn) lines.push(`  It also takes the props of ${typeof item.passesOn === 'string' ? item.passesOn : 'the element or the part it draws'}.`)
       if (item.props?.length) lines.push('  props (a ? marks one that can be left out):', ...item.props.map((prop) => `  ${field(prop)}`))
       if (item.fields?.length) lines.push('  fields:', ...item.fields.map((prop) => `  ${field(prop)}`))
-      if (item.kind === 'name') lines.push('  A constant or a type with no entry of its own here: read it in the source file above.')
+      if (item.kind === 'name' || (item.kind === 'type' && !item.fields)) lines.push('  See the declaration for the full definition.')
       lines.push('')
     }
   }

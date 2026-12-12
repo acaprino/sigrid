@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // `sigrid-new`: writes a new app that uses the toolkit, ready to run and ready for a coding agent. The app is the
 // starter that comes with the package (agents/starter): the frame, one complete theme in src/look.ts (base theme,
-// fonts), light and dark from the palette, motion and sound as the person's choice, the commands with Undo, the two
+// fonts), light and dark from the palette, motion and sound as the person's choice, the commands with Undo, the app
 // checks set up, and an AGENTS.md (with a CLAUDE.md that reads it) that sends an agent to the toolkit's instructions.
 //   sigrid-new my-app                     a folder `my-app` beside where the command runs
 //   sigrid-new my-app --name "My app"     the name its bar and its window show
@@ -71,13 +71,14 @@ edit('src/look.ts', (text) => {
   return color ? named.replace("color: '#3f6dd7'", `color: ${quoted(color.toLowerCase())}`) : named
 })
 
-const at = folders[0]
+// Print one shell-safe command, so installation only happens inside the new project.
+const folder = target.replaceAll("'", "'\\''")
 console.log(`${name}: a new app with @acaprino/sigrid ${version} in ${target}
 
-  cd ${/\s/.test(at) ? JSON.stringify(at) : at}
-  npm install
-  npm run dev        the app at http://localhost:5173/
-  npm run check      the sources against the toolkit's rules
-  npm run look       the pages as a browser draws them
+  cd '${folder}' && npm install && npm run dev
+
+Open http://localhost:5173/. Before handing off, run these from the project folder.
+
+  npm run build && npm run audit && npm run look
 
 Its look is src/look.ts. A coding agent that opens the folder reads AGENTS.md first.`)

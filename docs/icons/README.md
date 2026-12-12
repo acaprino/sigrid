@@ -98,7 +98,7 @@ These empirical rules come from full Chromium `getBBox()` + pixel-density audits
 
 Whenever a genuine missing function requires a new `IconName`:
 
-1. Search first (`npx --no sigrid-catalog --search-icons "<meaning>"`) to verify no existing meaning covers it.
+1. Search first (`npm exec --no -- sigrid-catalog --search-icons "<meaning>"`) to verify no existing meaning covers it.
 2. Add the name to `ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx) and assign it to one of the 11 areas in [`src/icon-categories.ts`](../../src/icon-categories.ts) plus EN/IT search terms in [`bin/icon-terms.mjs`](../../bin/icon-terms.mjs).
 3. Draw the glyph in the **three original packs** (`dreamdiver` default, `neotokyo`, `xiox`), following each pack's `2..22` grid, angle and curve rules, and fill budget — **and** map it in all **five upstream packs** (`lucide`, `tabler`, `phosphor`, `hugeicons`, `remix`) using their pinned dataset's exact match or, if absent upstream, the semantically or graphically closest glyph from **that same upstream pack** (never falling back to `DREAMDIVER_ICONS`).
 4. Visually inspect the new glyph across **all 8 packs** at `14px`, `16px`, `20px`, and `24px` in light and dark mode on the showcase (`npm run showcase` → `?view=icons`). Verify that every pack renders exclusively its own native grammar with zero cross-pack fallback.

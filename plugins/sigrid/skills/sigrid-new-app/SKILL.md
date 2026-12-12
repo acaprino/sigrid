@@ -1,46 +1,52 @@
 ---
 name: sigrid-new-app
-description: Start a new app, a prototype or a UI mockup with the @acaprino/sigrid design system (Sigrid UI) when the folder has no app yet. Use it when asked to create, scaffold, bootstrap or mock up an app, a screen or a prototype "with Sigrid", before writing any project file by hand.
+description: Scaffold a new React app, prototype or UI mockup with @acaprino/sigrid in a new or empty folder. Use sigrid for changes to an existing app.
 ---
 
-# Start an app with Sigrid
+# Start a Sigrid app
 
-Do not write a project by hand, and do not start from a generic Vite or Next template: the toolkit writes its own
-starter, already wired and already passing its checks.
+## Choose the source
 
-## 1. Write the project
+Use the project's requested release or existing installation. Check the target folder first.
+`sigrid-new` refuses to overwrite a non-empty directory. Stop on any failure. Never continue installation
+in a pre-existing project after the generator refuses it. Keep an existing app and follow its instructions.
 
-- In a project that already has `@acaprino/sigrid` installed: `npx --no sigrid-new ../my-app --name "My app"`.
-- From nothing: take the package of the release the person names, or the latest on
-  `https://github.com/acaprino/sigrid/releases` (`acaprino-sigrid-<version>.tgz`), and run
-  `npx --yes --package <the URL of that file> sigrid-new my-app --name "My app"`.
-- `--color '#rrggbb'` sets the app's seed colour (preview it in light and dark first with `npx --no sigrid-colors '#rrggbb'` or the showcase's Colors generator); without it, change it later in `src/look.ts`.
+From a project with Sigrid installed, run
 
-The command writes files and runs nothing. If it cannot run (no network, no release), say so and stop: do not
-rebuild the starter from memory.
+```bash
+npm exec --no -- sigrid-new ../my-app --name "My app" --color '#00857a' &&
+  cd ../my-app && npm install
+```
 
-## 2. Install and read
+From scratch, copy the `acaprino-sigrid-<version>.tgz` URL for the requested or latest
+[GitHub release](https://github.com/acaprino/sigrid/releases). Set `TARBALL` to that URL and run
 
-`cd my-app && npm install`, then read the `AGENTS.md` the command wrote, and from it
-`node_modules/@acaprino/sigrid/AGENTS.md`, which is the toolkit's instructions at the version installed: «Start a
-new app» says what each file of the starter is for.
+```bash
+npm exec --yes --package="${TARBALL:?Set TARBALL to the Sigrid release URL}" -- sigrid-new my-app --name "My app" &&
+  cd ./my-app && npm install
+```
 
-## 3. Make it the app that was asked
+Use a local release archive if the network is unavailable. Pass `--toolkit` explicitly for a local
+tarball or built checkout. Relative dependency paths resolve from the new app. If no generator is
+available, report what is missing and avoid recreating the starter from memory.
 
-When laying out related screens, choose the reference people will follow between them. The payee and amount in
-`agents/examples/wallet.tsx` carry a person from bill review to receipt.
+## Wire the first screen
 
-- The look (colour, spot, corners, density, fonts) is `src/look.ts` and nothing else: the `sigrid-theme` skill.
-- The first screen is a placeholder. Replace it with the app's screens, one place with its own address for each,
-  and keep the wiring around it (the commands and their palette, light and dark, motion, sound, Undo): the `sigrid`
-  skill.
-- For a mockup, the screens hold sample data written in the file; the parts are still the toolkit's, never drawn
-  by hand.
+After the command sequence succeeds, read the generated `AGENTS.md` and the installed
+`node_modules/@acaprino/sigrid/AGENTS.md`. Use `npm run dev` to try the app.
 
-## 4. Check
+- Set the theme and brand seed in `src/look.ts`. Preview it with `npm exec --no -- sigrid-colors '#00857a'`.
+  Follow `sigrid-theme` for the icon pack and frame.
+- Replace the sample steps in `src/App.tsx`. Keep the providers, palette, Undo and saved preferences.
+  Follow `sigrid` to find the right controls and examples. Mockups can use local sample data.
+- Give new destinations addresses and update `sigrid-look.config.json`. Keep one recognizable reference
+  when moving between views, as in `agents/examples/wallet.tsx`.
 
-`npm run build`, `npx --no sigrid-audit`, `npm run check` and `npm run look` (it starts the app itself) all pass before the work is
-reported: use the `sigrid-audit` or `sigrid-review` skill. Say what you could not verify.
+An editor export is already a project. Its look lives in `src/main.tsx` and screens in `src/App.tsx`.
+Use its own instructions and exercise the state-driven screens separately.
 
-A person who wants to lay screens out by hand first can use the app editor of the showcase (`builder.html`) and
-export: the export is the same project.
+## Check the result
+
+Follow the generated instructions. Use the installed `docs/checks.md` when available to read the report.
+Verify the first task, navigation and Undo on a phone-sized and wide screen. Report the project path,
+how to run it and what you could and could not verify.
