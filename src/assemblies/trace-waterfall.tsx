@@ -573,7 +573,7 @@ function TraceWaterfall({
                   tabIndex={0}
                   aria-label={words.input}
                   className={cn(
-                    'm-0 max-h-48 overflow-auto overscroll-contain rounded-md bg-paper-2 p-3 font-mono text-2xs text-ink whitespace-pre-wrap wrap-anywhere',
+                    'm-0 max-h-48 overflow-auto overscroll-x-contain overscroll-held rounded-md bg-paper-2 p-3 font-mono text-2xs text-ink whitespace-pre-wrap wrap-anywhere',
                     FOCUS_RING_INSET,
                   )}
                 >
@@ -592,7 +592,7 @@ function TraceWaterfall({
                   tabIndex={0}
                   aria-label={words.output}
                   className={cn(
-                    'm-0 max-h-48 overflow-auto overscroll-contain rounded-md bg-paper-2 p-3 font-mono text-2xs text-ink whitespace-pre-wrap wrap-anywhere',
+                    'm-0 max-h-48 overflow-auto overscroll-x-contain overscroll-held rounded-md bg-paper-2 p-3 font-mono text-2xs text-ink whitespace-pre-wrap wrap-anywhere',
                     FOCUS_RING_INSET,
                   )}
                 >

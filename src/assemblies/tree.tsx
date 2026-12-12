@@ -847,7 +847,7 @@ function Tree({
           event.preventDefault()
           resendKey(event.target, "A", event)
         }}
-        className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain"
+        className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-held"
       >
         <RowsContext.Provider value={rows}>
           {virtual ? (

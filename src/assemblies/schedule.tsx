@@ -440,7 +440,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
       className={cn(
         '@container/schedule flex h-full min-h-0 w-full flex-col bg-paper text-ink',
         // Narrow, a view keeps a least height for its hours or its list: a frame shorter than that scrolls whole.
-        compact ? 'overflow-x-hidden overflow-y-auto overscroll-contain' : 'overflow-hidden',
+        compact ? 'overflow-x-hidden overflow-y-auto overscroll-held' : 'overflow-hidden',
         className,
       )}
     >

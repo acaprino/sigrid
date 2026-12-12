@@ -271,7 +271,7 @@ function WidgetCell<Item extends WidgetGridItem>({
               animate={{ opacity: 1 }}
               exit={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: crossfadeSec, ease: crossfadeEase }}
-              className="absolute inset-x-0 top-0 -bottom-1 grid grid-cols-1 grid-rows-[minmax(max-content,100%)] overflow-y-auto overscroll-contain pb-1"
+              className="absolute inset-x-0 top-0 -bottom-1 grid grid-cols-1 grid-rows-[minmax(max-content,100%)] overflow-y-auto overscroll-held pb-1"
             >
               <div className="flex min-h-0 min-w-0 flex-col">{renderItem(item, size)}</div>
             </motion.div>

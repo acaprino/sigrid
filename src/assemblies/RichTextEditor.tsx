@@ -982,7 +982,7 @@ function RichTextEditor({
             ref={canvasRef}
             data-slot="rich-text-editor-content"
             onContextMenu={handleContextMenu}
-            className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-raised"
+            className="relative min-h-0 flex-1 overflow-y-auto overscroll-held bg-raised"
           >
             <EditorContent editor={editor} className="min-h-full" />
             {editor && editable && !hideInlineToolbar ? (

@@ -144,6 +144,12 @@ test('a table keeps the widths a person sets, hides the columns unticked and pin
   const box = table.locator('xpath=..')
   // The pointer presses where the handle is: the table has to be in the window.
   await box.scrollIntoViewIfNeeded()
+  // A turn of the wheel over a table that does not scroll down goes on to the page (its box keeps only the sideways scroll to itself).
+  const top = (await box.boundingBox())!.y
+  await box.hover()
+  await page.mouse.wheel(0, 200)
+  await expect.poll(async () => (await box.boundingBox())!.y).toBeLessThan(top - 100)
+  await box.scrollIntoViewIfNeeded()
   const width = async (name: string) => Math.round((await table.getByRole('columnheader', { name }).boundingBox())!.width)
   const kindBefore = await width('Kind')
   const ownerBefore = await width('Owner')

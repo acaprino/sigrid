@@ -164,7 +164,7 @@ function RichTextField({ value, onChange, suggestReplacement, id, required = fal
   return (
     <div data-slot="rich-text" data-disabled={disabled ? '' : undefined} data-invalid={aria['aria-invalid'] === true || aria['aria-invalid'] === 'true' ? '' : undefined} className={cn('flex flex-col', FIELD_SURFACE, FIELD_HOVER_DATA, 'data-disabled:opacity-50', FOCUS_WITHIN_FIELD, className)}>
       {disabled || !editor ? null : <Bar editor={editor} />}
-      <EditorContent editor={editor} data-slot="rich-text-content" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain" />
+      <EditorContent editor={editor} data-slot="rich-text-content" className="relative min-h-0 flex-1 overflow-y-auto overscroll-held" />
       {editor && !disabled && suggestReplacement && <SelectionReview editor={editor} suggest={suggestReplacement} />}
     </div>
   )

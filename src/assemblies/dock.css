@@ -102,6 +102,8 @@
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
+  /* Dockview contains both directions; the strip only scrolls sideways, so the wheel goes on to the page (theme.css, `overscroll-held`). */
+  overscroll-behavior-y: auto;
 }
 .sigrid-dock .dv-scrollable > .dv-tabs-container:not(.dv-tabs-container-vertical):not(.dv-tabs-container--wrap)::-webkit-scrollbar {
   display: none;
