@@ -29,7 +29,8 @@ export type BackNavigationOptions = {
 
 const OPEN_OVERLAY_SELECTOR = [
   'dialog-content', 'sheet-content', 'command-palette', 'dropdown-menu-content', 'dropdown-menu-sub-content',
-  'popover-content', 'filter-popover-content', 'date-field-content', 'select-content', 'combobox-content', 'chips-suggestions', 'context-menu',
+  'popover-content', 'filter-popover-content', 'date-field-content', 'select-content', 'combobox-content', 'searchable-select-content',
+  'chips-suggestions', 'color-picker-content', 'context-menu', 'speed-dial',
 ].map((slot) => `[data-slot="${slot}"][data-state="open"]`).join(', ')
 
 type StackEntry = () => { handler: BackNavigationHandler | undefined; options: BackNavigationOptions }
@@ -49,16 +50,21 @@ const BACK_ESCAPE = Symbol.for('sigrid.overlay.back')
 function dismissTopOverlay(): boolean {
   if (typeof document === 'undefined') return false
   const active = document.activeElement
-  const top = Array.from(document.querySelectorAll<HTMLElement>(OPEN_OVERLAY_SELECTOR)).reverse().find((el) => {
-    // Ark temporarily sets aria-hidden on sibling portal containers when a modal changes. The layer itself owns Back.
-    if (el.closest('[hidden], [inert]')) return false
-    return !el.hasAttribute('data-inspector-form') || (active !== null && el.contains(active))
-  })
+  // Ark temporarily sets aria-hidden on sibling portal containers when a modal changes. The layer itself owns Back.
+  const layers = Array.from(document.querySelectorAll<HTMLElement>(OPEN_OVERLAY_SELECTOR)).filter((el) => !el.closest('[hidden], [inert]'))
+  const top = layers.slice().reverse().find((el) => !el.hasAttribute('data-inspector-form') || (active !== null && el.contains(active)))
   if (!top) return false
+  // An inspector passed over above `top` in Zag's stack takes the Escape first, so a refusal is its own, not top's.
+  const order = (el: HTMLElement) => Number(el.style.getPropertyValue('--layer-index') || Number.NaN)
+  const passed = layers.slice(layers.indexOf(top) + 1).some((el) => order(el) > order(top))
   const target = active && top.contains(active) ? active : top
   const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
   Reflect.set(event, BACK_ESCAPE, true)
-  const accepted = !target.dispatchEvent(event) && Reflect.get(event, ESCAPE_LEFT) !== true
+  const handled = !target.dispatchEvent(event)
+  // A layer that declined the key (a sheet whose `closesOnEscape` said no) and stays open keeps Back while it is the
+  // person's place: it is modal, or the focus is in it and no inspector above it refused the key instead.
+  const mine = top.getAttribute('aria-modal') === 'true' || (!passed && top.contains(active))
+  const accepted = handled && (Reflect.get(event, ESCAPE_LEFT) !== true || mine)
   return accepted || !top.isConnected || top.getAttribute('data-state') !== 'open'
 }
 

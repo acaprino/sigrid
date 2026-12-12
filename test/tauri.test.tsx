@@ -3,8 +3,10 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { InteractionProvider, useInteraction } from '../src'
-import { WindowControls } from '../src/layout'
+import { AppShellContext, Inspector, WindowControls } from '../src/layout'
+import { SearchableSelect, SpeedDial } from '../src/components'
 import { Dialog } from '../src/components/Dialog'
+import { ColorPicker, Popover, PopoverContent, PopoverTrigger, Sheet, SheetContent, SheetTitle } from '../src/primitives'
 import {
   TauriNative,
   createNativeDialogs,
@@ -177,36 +179,160 @@ describe('back navigation (useBackNavigation)', () => {
     await flush()
   })
 
-  test('native Back sends one Escape to the top Ark dialog, then the underlying dialog', async () => {
+  test('native Back closes one overlay per press from the top, and a sheet that declines Esc keeps it', async () => {
     let back: ((payload: TauriBackPayload) => void) | undefined
     const handler = vi.fn()
     const api: Partial<TauriApi> = { onBackButtonPress: async (cb) => { back = cb; return () => {} } }
+    const press = () => act(async () => { back?.({ canGoBack: false }) })
     const escapes = vi.fn()
+    const people = [{ value: 'ada', label: 'Ada Lovelace' }, { value: 'alan', label: 'Alan Turing' }]
+    const open = (slot: string) => document.querySelector(`[data-slot="${slot}"][data-state="open"]`)
+    const dialog = (name: string) => screen.queryByRole('dialog', { name, hidden: true })
+    // Zag registers a layer a frame after it appears: each step lets it settle before Back.
+    const show = async (name: string) => { fireEvent.click(await screen.findByRole('button', { name })); await flush() }
+    const focus = (name: string) => act(() => screen.getByRole('button', { name }).focus())
     function Layers() {
-      const [outer, setOuter] = useState(true)
+      const [sheet, setSheet] = useState(false)
+      const [busy, setBusy] = useState(false)
+      const [outer, setOuter] = useState(false)
       const [inner, setInner] = useState(false)
+      const [panel, setPanel] = useState(false)
+      const [list, setList] = useState(false)
+      const [details, setDetails] = useState(false)
       return <>
         <BackLayer api={api} handler={handler} />
-        <Dialog title="Outer dialog" open={outer} onOpenChange={setOuter}>
-          <button onClick={() => setInner(true)}>Open inner</button>
-          <Dialog title="Inner dialog" open={inner} onOpenChange={setInner}>Contents</Dialog>
-        </Dialog>
+        <SearchableSelect aria-label="Owner" options={people} value="ada" onValueChange={() => {}} />
+        <ColorPicker aria-label="Tint" value="#00857a" onValueChange={() => {}} />
+        <SpeedDial label="Add" items={[{ id: 'note', label: 'Note', icon: 'rename', onSelect: () => {} }, { id: 'photo', label: 'Photo', icon: 'image', onSelect: () => {} }]} />
+        <button onClick={() => setSheet(true)}>Open sheet</button>
+        <button onClick={() => setPanel(true)}>Open panel</button>
+        <button onClick={() => setDetails(true)}>Show details</button>
+        <Sheet open={sheet} onOpenChange={setSheet} closesOnEscape={() => !busy}>
+          <SheetContent>
+            <SheetTitle>Saving sheet</SheetTitle>
+            <button onClick={() => setOuter(true)}>Open outer</button>
+            <button onClick={() => setBusy(true)}>Busy</button>
+            <button onClick={() => setBusy(false)}>Saved</button>
+            <button onClick={() => setDetails(true)}>Preview</button>
+            <Dialog title="Outer dialog" open={outer} onOpenChange={setOuter}>
+              <button onClick={() => setInner(true)}>Open inner</button>
+              <Dialog title="Inner dialog" open={inner} onOpenChange={setInner}>Contents</Dialog>
+            </Dialog>
+          </SheetContent>
+        </Sheet>
+        <Sheet modal={false} open={panel} onOpenChange={setPanel} closesOnEscape={() => false}>
+          <SheetContent>
+            <SheetTitle>Side panel</SheetTitle>
+            <button>In panel</button>
+            <button onClick={() => setPanel(false)}>Close panel</button>
+          </SheetContent>
+        </Sheet>
+        <Popover open={list} onOpenChange={setList}>
+          <PopoverTrigger asChild><button>Inbox</button></PopoverTrigger>
+          <PopoverContent aria-label="Inbox">
+            <button onClick={() => setDetails(true)}>Open details</button>
+            <button onClick={() => setList(false)}>Done</button>
+          </PopoverContent>
+        </Popover>
+        <AppShellContext.Provider value={{ sidebar: 'full', inspector: 'drawer' }}>
+          <Inspector title="Details" open={details} onOpenChange={setDetails}><input aria-label="Name" defaultValue="Ada" /></Inspector>
+        </AppShellContext.Provider>
       </>
     }
     render(<Layers />)
     const capture = (event: KeyboardEvent) => { if (event.key === 'Escape') escapes() }
     window.addEventListener('keydown', capture, true)
     try {
-      fireEvent.click(await screen.findByRole('button', { name: 'Open inner' }))
-      await screen.findByRole('dialog', { name: 'Inner dialog' })
-      await act(async () => { back?.({ canGoBack: false }) })
-      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Inner dialog' })).toBeNull())
-      expect(await screen.findByRole('dialog', { name: 'Outer dialog' })).toBeTruthy()
-      expect(escapes).toHaveBeenCalledTimes(1)
+      // The pickers and the speed dial of the page: each one press, which goes no further.
+      await show('Owner')
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      await press()
+      await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
+      await show('Tint')
+      expect(open('color-picker-content')).not.toBeNull()
+      await press()
+      await waitFor(() => expect(open('color-picker-content')).toBeNull())
+      await show('Add')
+      expect(open('speed-dial')).not.toBeNull()
+      await press()
+      await waitFor(() => expect(open('speed-dial')).toBeNull())
       expect(handler).not.toHaveBeenCalled()
-      await act(async () => { back?.({ canGoBack: false }) })
-      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-      expect(escapes).toHaveBeenCalledTimes(2)
+
+      // Two dialogs over a sheet that would close on Esc: one layer per press, the sheet last.
+      await show('Open sheet')
+      await show('Open outer')
+      await show('Open inner')
+      expect(dialog('Inner dialog')).toBeTruthy()
+      await press()
+      await waitFor(() => expect(dialog('Inner dialog')).toBeNull())
+      expect(dialog('Outer dialog')).toBeTruthy()
+      expect(dialog('Saving sheet')).toBeTruthy()
+      await press()
+      await waitFor(() => expect(dialog('Outer dialog')).toBeNull())
+      expect(dialog('Saving sheet')).toBeTruthy()
+      // Busy, the sheet declines Esc: Back stays with it, with the focus in it and, modal, with the focus nowhere.
+      await show('Busy')
+      focus('Busy')
+      await press()
+      act(() => (document.activeElement as HTMLElement).blur())
+      await press()
+      expect(dialog('Saving sheet')).toBeTruthy()
+      // An inspector opened from it, the focus left in the sheet, takes the Esc and declines it: the modal keeps Back.
+      focus('Preview')
+      await show('Preview')
+      await press()
+      expect(dialog('Saving sheet')).toBeTruthy()
+      expect(handler).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+      await press()
+      await waitFor(() => expect(dialog('Saving sheet')).toBeNull())
+      expect(escapes).toHaveBeenCalledTimes(9)
+      expect(handler).not.toHaveBeenCalled()
+
+      // A panel beside the page that declines Esc keeps Back with the focus in it, and leaves it to the page otherwise.
+      await show('Open panel')
+      focus('In panel')
+      await press()
+      expect(handler).not.toHaveBeenCalled()
+      focus('Open panel')
+      await press()
+      expect(handler).toHaveBeenCalledTimes(1)
+      expect(dialog('Side panel')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Close panel' }))
+      await waitFor(() => expect(dialog('Side panel')).toBeNull())
+
+      // An inspector opened above a list that keeps the focus takes the Esc and declines it: Back goes on to the page.
+      await show('Inbox')
+      focus('Open details')
+      await show('Open details')
+      await press()
+      expect(handler).toHaveBeenCalledTimes(2)
+      expect(open('popover-content')).not.toBeNull()
+      // Zag closes the layers opened above the list with it.
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+      await waitFor(() => expect(open('popover-content')).toBeNull())
+
+      // An inspector beside the page, with the focus on the page: a speed dial opened there closes alone.
+      focus('Show details')
+      await show('Show details')
+      focus('Add')
+      await show('Add')
+      await press()
+      await waitFor(() => expect(open('speed-dial')).toBeNull())
+      expect(handler).toHaveBeenCalledTimes(2)
+
+      // The inspector keeps a keyboard Esc for a field that holds text; Back closes it from there.
+      const name = await screen.findByRole('textbox', { name: 'Name' })
+      act(() => name.focus())
+      fireEvent.keyDown(name, { key: 'Escape' })
+      await flush()
+      expect(screen.getByRole('textbox', { name: 'Name' })).toBe(name)
+      await press()
+      await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull())
+      expect(handler).toHaveBeenCalledTimes(2)
+      await press()
+      expect(handler).toHaveBeenCalledTimes(3)
+      expect(escapes).toHaveBeenCalledTimes(15)
     } finally {
       window.removeEventListener('keydown', capture, true)
     }

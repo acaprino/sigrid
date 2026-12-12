@@ -85,7 +85,7 @@ import { cn } from "../lib/utils"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { useAppHeight, visibleHeight } from "../internal/app-height"
-import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
+import { BOTTOM_BAR_ROOM_VAR, isBackEscape } from "../internal/overlay"
 import { useWords } from "../words"
 import { FramePortalContainerProvider, useNoticePortalContainer } from "../internal/portal-container"
 import { WritingDirectionProvider } from "../internal/direction"
@@ -126,10 +126,13 @@ const GUARD = "[data-focus-guard]"
 const holdsText = (target: EventTarget | null) =>
   target instanceof Element && (target.closest(EDITED) !== null || (target.matches(TEXT_FIELD) && (target as HTMLInputElement | HTMLTextAreaElement).value !== ""))
 
-/** Whether Escape pressed on `target`, in the inspector `region`, belongs to `target` and not to the inspector. */
-function keepsEscape(target: EventTarget | null, region: Element | null): boolean {
+/**
+ * Whether Escape pressed on `target`, in the inspector `region`, belongs to `target` and not to the inspector. Without
+ * `text`, a field that holds text does not keep it (Android Back, which leaves the inspector, not the field).
+ */
+function keepsEscape(target: EventTarget | null, region: Element | null, text = true): boolean {
   if (!(target instanceof Element)) return false
-  if (holdsText(target)) return true
+  if (text && holdsText(target)) return true
   const surface = target.closest(KEEPS_ESCAPE)
   return surface !== null && !(region && surface.contains(region))
 }
@@ -737,8 +740,9 @@ export type InspectorProps = {
   open: boolean
   /**
    * With it, a button in the heading closes the inspector, and so does Escape pressed with the focus in it (not on a
-   * field that holds text, nor on an open list or menu); as a drawer a swipe towards its edge does too. A press
-   * outside it never closes it, and Escape with the focus elsewhere is left to the app (a command on Escape).
+   * field that holds text, nor on an open list or menu); as a drawer a swipe towards its edge does too, and Android
+   * Back with the focus in it, from a field that holds text too. A press outside it never closes it, and Escape with
+   * the focus elsewhere is left to the app (a command on Escape).
    */
   onOpenChange?: ((open: boolean) => void) | undefined
   /** Under the body, always in sight: the actions on what is selected. */
@@ -956,7 +960,8 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
         modal={false}
         disablePointerDismissal
         // Escape is the inspector's only with the focus in it, and not on a field that holds text or on an open list.
-        closesOnEscape={() => within() && !keepsEscape((content?.current?.ownerDocument ?? document).activeElement, null)}
+        // Android Back closes it from a field that holds text too: Back leaves the inspector, not the field.
+        closesOnEscape={(event) => within() && !keepsEscape((content?.current?.ownerDocument ?? document).activeElement, null, !isBackEscape(event))}
         onOpenChange={(next) => onOpenChange?.(next)}
       >
         {/* Not the sheet's ways: the focus stays where it is on opening, and on closing the inspector gives it back itself (above). */}
