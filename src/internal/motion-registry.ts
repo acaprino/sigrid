@@ -301,11 +301,17 @@ export function movementPlays(name: MovementName, settings: MotionSettings = DEF
   return true
 }
 
+/** How long the selected form of the passing light takes at the toolkit's own pace. */
+export function attentionDuration(form: keyof typeof MOTION_TIMING.attention, settings: MotionSettings): number {
+  return movementPlays('attention', settings) ? MOTION_TIMING.attention[form] * (settings.speed.attention ?? 1) : 0
+}
+
 /**
  * How long a movement takes under these settings, in milliseconds at the toolkit's own pace: 0 when it does not play.
- * A movement with a spring takes the time of its spring (the calm one when the preset has no bounce).
+ * A movement with a spring takes the time of its spring. The passing light uses the default form's time.
  */
 export function movementMs(name: MovementName, settings: MotionSettings = DEFAULT_MOTION_SETTINGS): number {
+  if (name === 'attention') return Math.round(attentionDuration('sheen', settings))
   if (!movementPlays(name, settings)) return 0
   const spec: MovementSpec = MOVEMENTS[name]
   const preset = MOTION_PRESETS[settings.preset]
@@ -365,9 +371,6 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
   }
   for (const [name, value] of Object.entries(MOTION_TRAVEL)) vars[`--motion-travel-${name}`] = px(value)
   for (const name of MOVEMENT_NAMES) vars[movementVariable(name)] = ms(movementMs(name, settings))
-  // The pass of light keeps its own long time under every preset (it is not an answer to a gesture): only the pace and
-  // the person's speed for it stretch it, and it is 0 where it does not play.
-  const attention = movementPlays('attention', settings) ? (settings.speed.attention ?? 1) : 0
-  for (const [form, value] of Object.entries(MOTION_TIMING.attention)) vars[`--motion-attention-${form}`] = ms(value * attention)
+  for (const form of ['sheen', 'laser'] as const) vars[`--motion-attention-${form}`] = ms(attentionDuration(form, settings))
   return vars
 }

@@ -3002,7 +3002,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-t-stamp: 140ms;
   --motion-t-progress: 190ms;
   --motion-t-live: 90ms;
-  --motion-t-attention: 340ms;
+  --motion-t-attention: 1360ms;
   --motion-t-note: 190ms;
   --motion-t-note-transfer: 190ms;
   --motion-t-result-arrival: 140ms;
@@ -3067,7 +3067,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 /* The pass of light of `Attention`: from beyond one edge of the part to beyond the other, once. */
 @keyframes attention-pass {
-  to { translate: calc(-110% * var(--attention-way)) 0; }
+  to { translate: calc(-1 * var(--attention-travel) * var(--attention-way)) 0; }
 }
 @keyframes button-pulse {
   0% { scale: 1; }
@@ -4824,6 +4824,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
      has no tail before it. */
   [data-slot="attention-light"] {
     --attention-way: 1;
+    --attention-travel: 110%;
+  }
+  :where([data-attention="laser"]) [data-slot="attention-light"] {
+    container-type: size;
   }
   [data-slot="attention-light"][data-toward="end"],
   [data-slot="attention-light"]:dir(rtl):not([data-toward="end"]) {
@@ -4838,7 +4842,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     inset: 0;
     /* Mirrored with the way it goes, so what trails the line stays behind it. */
     scale: var(--attention-way) 1;
-    translate: calc(110% * var(--attention-way)) 0;
+    translate: calc(var(--attention-travel) * var(--attention-way)) 0;
     background: linear-gradient(
       115deg,
       transparent 32%,
@@ -4862,6 +4866,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   /* The laser: one line 2px wide, incandescent in the dark (the accent on a light page, where white would not show),
      a tight glow that is wider behind it than before it, and no tail. In the dark its light adds to what is under it. */
   :where([data-attention="laser"]) [data-slot="attention-light"]::before {
+    /* Clear the edge with room for the line’s 20° tilt and its glow. */
+    --attention-travel: calc(50% + 18.2cqh + 14px);
     background:
       linear-gradient(110deg, transparent calc(50% - 2px), var(--color-accent) calc(50% - 0.7px), var(--color-accent) calc(50% + 0.7px), transparent calc(50% + 2px)),
       linear-gradient(
@@ -4873,6 +4879,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
         transparent calc(50% + 12px)
       );
     animation-duration: var(--motion-attention-laser);
+    animation-timing-function: linear;
   }
   :where([data-attention="laser"][data-scheme="dark"], [data-attention="laser"] [data-scheme="dark"], [data-scheme="dark"] [data-attention="laser"]) [data-slot="attention-light"]::before {
     background:

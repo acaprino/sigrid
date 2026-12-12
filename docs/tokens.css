@@ -1449,7 +1449,7 @@
   --motion-t-stamp: 140ms;
   --motion-t-progress: 190ms;
   --motion-t-live: 90ms;
-  --motion-t-attention: 340ms;
+  --motion-t-attention: 1360ms;
   --motion-t-note: 190ms;
   --motion-t-note-transfer: 190ms;
   --motion-t-result-arrival: 140ms;
@@ -1586,6 +1586,7 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="attention-light"] {
     --attention-way: 1;
+    --attention-travel: 110%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1596,6 +1597,11 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="attention-light"]:dir(rtl)[data-toward="end"] {
     --attention-way: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-attention="laser"]) [data-slot="attention-light"]::before {
+    --attention-travel: calc(50% + 18.2cqh + 14px);
   }
 }
 [data-slot="table-container"]:is([data-shade-start], [data-shade-end]) {
@@ -1710,7 +1716,7 @@
    stamp          140ms  rare
    progress       190ms  often
    live            90ms  often
-   attention      340ms  rare
+   attention      1360ms  rare
    note           190ms  rare
    note-transfer  190ms  often
    result-arrival 140ms  often

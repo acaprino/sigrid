@@ -2336,7 +2336,7 @@
       {
        "name": "movementMs",
        "call": "(name: MovementName, settings?: MotionSettings) => number",
-       "doc": "How long a movement takes under these settings, in milliseconds at the toolkit's own pace: 0 when it does not play. A movement with a spring takes the time of its spring (the calm one when the preset has no bounce)."
+       "doc": "How long a movement takes under these settings, in milliseconds at the toolkit's own pace: 0 when it does not play. A movement with a spring takes the time of its spring. The passing light uses the default form's time."
       },
       {
        "name": "movementPlays",

@@ -200,37 +200,37 @@ export function AttentionDemo({ animated }: { animated: boolean }) {
   const [bar, setBar] = React.useState(0)
   const [total, setTotal] = React.useState(1280)
   const [laser, setLaser] = React.useState(0)
-  const news = (count: number) =>
-    count > 0 ? (
-      <Cluster gap="sm">
-        <Dot tone="accent" />
-        <Text variant="caption">Version 2.{count} is ready</Text>
-      </Cluster>
-    ) : (
-      <Text variant="caption">Up to date</Text>
-    )
+  const news = (count: number, mark = true) => (
+    <Cluster gap="sm" role="status">
+      {mark && count > 0 ? <Dot tone="accent" /> : null}
+      <Text variant="caption">{count > 0 ? `Version 2.${count} is ready` : 'Up to date'}</Text>
+    </Cluster>
+  )
   return (
     <Section id="attention" title="Passing light" note="One pass of light when something new arrives, then stillness: it never loops. The still mark beside it (a Dot, a Count) is the sign that stays, and the only one without motion. It plays with animations on and the Rich preset; its form is the theme's (attention: 'sheen' or 'laser'), so an app never chooses it.">
       <Row label="one button of the bar: an update is ready">
-        <div className="flex w-full max-w-xl flex-col gap-2">
+        <div className="flex w-xl flex-col gap-2">
           <Toolbar aria-label="Sample bar with an update button">
             <ToolbarButton label="Search" icon={<Icon name="search" />} />
             <ToolbarSpacer />
             <Attention trigger={version} animated={animated}>
               <ToolbarButton label="Updates" icon={<Icon name="download" />} keepWord>
                 Updates
+                <span aria-hidden="true" className={version > 0 ? 'flex' : 'invisible flex'}>
+                  <Dot tone="accent" />
+                </span>
               </ToolbarButton>
             </Attention>
             <ToolbarButton label="Settings" icon={<Icon name="settings" />} />
           </Toolbar>
           <Cluster gap="md" justify="between">
-            {news(version)}
+            {news(version, false)}
             <Button variant="outline" size="sm" onClick={() => setVersion((count) => count + 1)}>An update arrives</Button>
           </Cluster>
         </div>
       </Row>
       <Row label="the whole bar, toward the start">
-        <div className="flex w-full max-w-xl flex-col gap-2">
+        <div className="flex w-xl flex-col gap-2">
           <Toolbar aria-label="Sample bar lit edge to edge">
             <Attention trigger={bar} animated={animated} />
             <ToolbarButton label="Search" icon={<Icon name="search" />} />
@@ -249,15 +249,15 @@ export function AttentionDemo({ animated }: { animated: boolean }) {
       <Row label="a card whose figure changed, toward the end">
         <div className="w-64">
           <SampleCard>
-          <Attention trigger={total} toward="end" animated={animated} />
-          <Text variant="caption">Balance in December</Text>
-          <Text variant="strong">{total.toLocaleString('en-GB')} €</Text>
-        </SampleCard>
+            <Attention trigger={total} toward="end" animated={animated} />
+            <Text variant="caption">Balance in December</Text>
+            <Text variant="strong">{total.toLocaleString('en-GB')} €</Text>
+          </SampleCard>
         </div>
         <Button variant="outline" size="sm" onClick={() => setTotal((sum) => sum + 42)}>A payment arrives</Button>
       </Row>
       <Row label="the laser a theme asks for (attention: 'laser', Neo-Tokyo's)">
-        <div data-attention="laser" className="flex w-full max-w-xl flex-col gap-2">
+        <div data-attention="laser" className="flex w-xl flex-col gap-2">
           <Toolbar aria-label="Sample bar lit by a laser line">
             <Attention trigger={laser} animated={animated} />
             <ToolbarButton label="Search" icon={<Icon name="search" />} />

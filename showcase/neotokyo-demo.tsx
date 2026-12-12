@@ -41,7 +41,6 @@ import {
   type MetricChange,
   type ResponseBend,
   type ResponseSteer,
-  type ResponseStreamStatus,
   type ToastItem,
   type ToolCallCardStatus,
   type TrailStep,
@@ -387,7 +386,7 @@ function NeoTokyoDemoInner({
   const [chatDraft, setChatDraft] = React.useState('')
   const [toolStatus, setToolStatus] = React.useState<ToolCallCardStatus>('success')
   const [streamCount, setStreamCount] = React.useState(ALL_STREAM_WORDS.length)
-  const [streamStatus, setStreamStatus] = React.useState<ResponseStreamStatus>('done')
+  const [streamStatus, setStreamStatus] = React.useState<'streaming' | 'stopped' | 'done'>('done')
   const [streamChips, setStreamChips] = React.useState<readonly ResponseSteer[]>([])
   const [streamBends, setStreamBends] = React.useState<readonly ResponseBend[]>([
     { at: BEND_AT, text: 'Keep summary concise with test count' },
@@ -644,9 +643,9 @@ function NeoTokyoDemoInner({
                         </Column>
                         {/* The answer was verified: the theme's laser passes once over the badge, which stays as the still mark. */}
                         <Attention trigger={streamStatus === 'done'} animated={animated}>
-                          <Badge tone={streamStatus === 'streaming' ? 'spot' : 'success'}>
-                            {streamStatus === 'streaming' ? 'Streaming' : 'Verified'}
-                          </Badge>
+                          {streamStatus === 'done' ? <Badge tone="success">Verified</Badge>
+                            : streamStatus === 'streaming' ? <Badge tone="spot">Streaming</Badge>
+                              : <Badge variant="secondary">Stopped</Badge>}
                         </Attention>
                       </Cluster>
                       <Separator decorative />

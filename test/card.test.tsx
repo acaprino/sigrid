@@ -190,9 +190,9 @@ test('expandable card toggles in place, and pointer spotlight and passing light 
   expect(container.querySelector('[data-slot="card-chevron"]')!.hasAttribute('data-expanded')).toBe(true)
 
   // One pass of light (`Attention`): still on the first render, once per change of its trigger, gone when it ends.
-  const news = (version: number | null, around = false) =>
+  const news = (version: number | null, around = false, animated = true) =>
     around ? (
-      <Attention trigger={version} animated><Button>Updates</Button></Attention>
+      <Attention trigger={version} animated={animated}><Button>Updates</Button></Attention>
     ) : (
       <Card><Attention trigger={version} toward="end" animated />Balance</Card>
     )
@@ -215,11 +215,20 @@ test('expandable card toggles in place, and pointer spotlight and passing light 
   expect(light()!.previousElementSibling).toBe(lit.getByRole('button', { name: 'Updates' }))
   fireEvent.animationEnd(light()!)
 
+  lit.rerender(news(5, true))
+  expect(light()).not.toBeNull()
+  lit.rerender(news(5, true, false))
+  expect(light()).toBeNull()
+  lit.rerender(news(5, true))
+  expect(light()).toBeNull()
+  lit.rerender(news(6, true))
+  expect(light()).not.toBeNull()
+
   // Switching to Calm preset turns spotlight and the passing light off automatically.
   act(() => {
     applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'calm' })
   })
   expect(card.hasAttribute('data-spotlight')).toBe(false)
-  lit.rerender(news(5, true))
+  lit.rerender(news(7, true))
   expect(light()).toBeNull()
 })

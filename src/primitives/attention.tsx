@@ -46,7 +46,8 @@ function Attention({ trigger, initial = false, toward = "start", animated, child
     const changed = !first && !Object.is(seen.current, trigger)
     seen.current = trigger
     const asks = trigger !== null && trigger !== undefined && trigger !== false
-    if (plays && asks && (changed || (first && initial))) setPass((count) => count + 1)
+    if (!plays) setPass(0)
+    else if (asks && (changed || (first && initial))) setPass((count) => count + 1)
   }, [trigger, initial, plays])
 
   const lit = plays && pass > 0

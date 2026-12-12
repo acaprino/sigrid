@@ -13,7 +13,7 @@ import { Switch } from '../primitives/switch'
 import { Disclosure } from '../components/disclosure'
 import { SettingRow } from '../components/setting-row'
 import { FLUENT_BY_KIND, MOTION_EASES, MOTION_EASE_NAMES, MOTION_PACE, presetEase, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
-import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, effectPlays, movementMs, movementPlays, movementsOf, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
+import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, attentionDuration, effectPlays, movementMs, movementPlays, movementsOf, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
 import type { KeptMotion } from './motion-commands'
 import { playInteractionSound } from '../internal/interaction-sound'
 import type { InteractionSoundName } from '../internal/interaction-sound-bank'
@@ -1051,7 +1051,11 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
               const label = text.advanced.movements?.[name] ?? toolkit.advanced.movements?.[name] ?? spec.label
               const keyboard = spec.frequency === 'keyboard' ? text.advanced.keyboard : undefined
               const ms = allowed ? Math.round(movementMs(name, settings) * value.pace) : 0
-              const description = [text.advanced.duration?.(ms), keyboard].filter(Boolean).join(' · ')
+              const formatDuration = text.advanced.duration
+              const duration = name === 'attention' && ms > 0 && formatDuration
+                ? (['sheen', 'laser'] as const).map((form) => `${form} ${formatDuration(Math.round(attentionDuration(form, settings) * value.pace))}`).join(' · ')
+                : formatDuration?.(ms)
+              const description = [duration, keyboard].filter(Boolean).join(' · ')
               const playing = movementPlays(name, settings)
               return (
                 <SettingRow
