@@ -10,6 +10,8 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   Find an icon by meaning with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`.
 - Compose Sigrid parts and wire them to app data. Keep `src/app.css` limited to the starter setup.
   Add no custom classes, inline styling, replacement controls or other UI library.
+- Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.
+  Keep three levels on a screen (inside a group, between siblings, between sections) and more room above a large title.
 - Keep shared controls in place. Follow one item across a view change and preserve the name,
   amount, date or other reference that lets a person recognize it.
 

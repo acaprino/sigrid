@@ -23,7 +23,7 @@ import { TREE_OUTLINE } from './assemblies'
 
 export function Tokens() {
   const swatch = (name: string, cls: string) => (
-    <div key={name} data-cell={name} className="flex min-w-0 flex-col items-start gap-1.5">
+    <div key={name} data-cell={name} className="flex min-w-0 flex-col items-start gap-2">
       <span data-token={name} className={`block h-10 w-full rounded-md shadow-xs outline-1 -outline-offset-1 outline-(--image-outline) ${cls}`} />
       <span className="max-w-full truncate font-mono text-2xs text-ink-soft">{name}</span>
     </div>
@@ -69,7 +69,7 @@ export function Tokens() {
         {swatch('spot-ink', 'bg-spot-ink')}
       </>)}
       {swatchRow('Harmony roles', (['harmony-1', 'harmony-2', 'harmony-3', 'harmony-4'] as const).map((slot) => (
-        <div key={slot} data-cell={slot} className="flex min-w-0 flex-col items-start gap-1.5">
+        <div key={slot} data-cell={slot} className="flex min-w-0 flex-col items-start gap-2">
           <span data-token={slot} style={{ backgroundColor: `var(--color-${slot})` }} className="block h-10 w-full rounded-md shadow-xs outline-1 -outline-offset-1 outline-(--image-outline)" />
           <span className="max-w-full truncate font-mono text-2xs text-ink-soft">{slot}</span>
         </div>
@@ -643,7 +643,7 @@ function ThemePanel({ theme, scheme, tone }: { theme: PaletteId; scheme: ThemeSc
         <span className="text-sm font-semibold">{label}</span>
         <span className="text-2xs text-ink-mute">{scheme}</span>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Button size="xs">Save</Button>
         <Button size="xs" variant="outline">
           Skip

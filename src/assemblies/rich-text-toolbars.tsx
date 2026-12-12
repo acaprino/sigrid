@@ -399,7 +399,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
             key={key}
             label={ed.alignment}
             disabled={disabled}
-            triggerClassName="gap-1 px-1.5"
+            triggerClassName="gap-1 px-2"
             triggerChildren={
               <>
                 <TextAlignLeft aria-hidden="true" className="size-4" />
@@ -498,7 +498,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
             key={key}
             label={ed.export}
             align="end"
-            triggerClassName="gap-1 px-1.5"
+            triggerClassName="gap-1 px-2"
             triggerChildren={
               <>
                 <Icon name="download" />
@@ -540,7 +540,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
         toolbarSticky && 'sticky top-0 z-10',
       )}
     >
-      <div className={cn('flex items-center gap-1 px-1.5 py-1', singleRow && 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}>
+      <div className={cn('flex items-center gap-1 px-2 py-1', singleRow && 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}>
         <Toolbar aria-label={rt.toolbar} size="sm" wrap={!singleRow} className={cn(singleRow && 'flex-nowrap')}>
           {primary.map((item, idx) => renderItem(item, `p-${idx}-${item}`))}
         </Toolbar>
@@ -555,7 +555,7 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
         ) : null}
       </div>
       {toggleMode && toolbarExpanded && secondary.length > 0 ? (
-        <div data-slot="rich-text-editor-toolbar-secondary" className="flex items-center border-t border-(--line-subtle) px-1.5 py-1">
+        <div data-slot="rich-text-editor-toolbar-secondary" className="flex items-center border-t border-(--line-subtle) px-2 py-1">
           <Toolbar aria-label={ed.secondaryToolbar} size="sm" wrap>
             {secondary.map((item, idx) => renderItem(item, `s-${idx}-${item}`))}
           </Toolbar>
@@ -717,7 +717,7 @@ export const EditorInlineToolbar = React.memo(function EditorInlineToolbar({
               <DropdownMenu>
                 <Tooltip label={ed.alignment}>
                   <DropdownMenuTrigger asChild>
-                    <button type="button" data-slot="button" data-toolbar-nav="" tabIndex={-1} aria-label={ed.alignment} className={cn(buttonVariants({ variant: 'ghost', size: 'xs' }), 'gap-1 px-1.5')}>
+                    <button type="button" data-slot="button" data-toolbar-nav="" tabIndex={-1} aria-label={ed.alignment} className={cn(buttonVariants({ variant: 'ghost', size: 'xs' }), 'gap-1 px-2')}>
                       <TextAlignLeft aria-hidden="true" className="size-4" />
                       <ChevronDown aria-hidden="true" className="size-3 text-ink-mute" />
                     </button>

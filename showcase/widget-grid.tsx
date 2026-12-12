@@ -111,9 +111,9 @@ function RevenueWidget({ size }: { size: WidgetSize }) {
         {head}
         <Sparkline label="Monthly revenue trend" values={REVENUE_SERIES} height={36} highlightLast />
       </div>
-      <dl className="m-0 flex flex-col justify-end gap-1.5 text-2xs leading-4">
+      <dl className="m-0 flex flex-col justify-end gap-2 text-2xs leading-4">
         {REVENUE_ROWS.map(([label, value]) => (
-          <div key={label} className="flex items-baseline justify-between border-b border-line/60 pb-1.5 last:border-0 last:pb-0">
+          <div key={label} className="flex items-baseline justify-between border-b border-line/60 pb-2 last:border-0 last:pb-0">
             <dt className="text-ink-mute">{label}</dt>
             <dd className="m-0 font-numeric font-medium text-ink">{value}</dd>
           </div>
@@ -196,8 +196,8 @@ function ActivityWidget({ size }: { size: WidgetSize }) {
   return (
     <ol className="m-0 flex h-full list-none flex-col justify-end p-0">
       {EVENTS.slice(0, count).map((event, i) => (
-        <li key={event.text} className="relative flex gap-3 pb-1.5 last:pb-0">
-          <span className="relative flex w-2 shrink-0 justify-center pt-1.5">
+        <li key={event.text} className="relative flex gap-3 pb-2 last:pb-0">
+          <span className="relative flex w-2 shrink-0 justify-center pt-2">
             <span
               className={
                 i === 0
@@ -242,7 +242,7 @@ function TasksWidget({
   }
   const list = size === 'medium' ? TASKS.slice(2) : TASKS
   return (
-    <div className={size === 'large' ? 'grid h-full content-end grid-cols-2 gap-x-4 gap-y-1.5' : 'flex h-full flex-col justify-end gap-1.5'}>
+    <div className={size === 'large' ? 'grid h-full content-end grid-cols-2 gap-x-4 gap-y-2' : 'flex h-full flex-col justify-end gap-2'}>
       {list.map((task) => (
         <Checkbox key={task} label={task} checked={done.has(task)} onCheckedChange={() => toggle(task)} animated={animated} />
       ))}
@@ -253,7 +253,7 @@ function TasksWidget({
 function UptimeWidget({ size }: { size: WidgetSize }) {
   const ticks = size === 'large' ? 45 : 30
   return (
-    <div className="flex h-full flex-col justify-end gap-2.5">
+    <div className="flex h-full flex-col justify-end gap-3">
       <div className="flex items-baseline gap-2">
         <p className="m-0 font-numeric text-2xl leading-7 font-semibold tracking-tight text-ink">99.98%</p>
         {size === 'small' ? null : <Text variant="caption">last {ticks} days</Text>}
@@ -291,8 +291,8 @@ function StorageWidget({ size }: { size: WidgetSize }) {
       ? [{ label: 'Used', gb: STORAGE_USED, tone: 'bg-accent-mark' }]
       : STORAGE
   return (
-    <div className="flex h-full flex-col justify-end gap-2.5">
-      <p className="m-0 flex items-baseline gap-1.5">
+    <div className="flex h-full flex-col justify-end gap-3">
+      <p className="m-0 flex items-baseline gap-2">
         <span className="font-numeric text-2xl leading-7 font-semibold tracking-tight text-ink">{STORAGE_USED} GB</span>
         <span className="text-2xs leading-4 text-ink-mute">of {STORAGE_TOTAL}</span>
       </p>
@@ -304,7 +304,7 @@ function StorageWidget({ size }: { size: WidgetSize }) {
       {size === 'small' ? null : (
         <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-2xs leading-4">
           {STORAGE.map((part) => (
-            <li key={part.label} className="flex items-center gap-1.5">
+            <li key={part.label} className="flex items-center gap-2">
               <span className={`size-2 rounded-full ${part.tone}`} />
               <span className="text-ink-mute">{part.label}</span>
               {size === 'large' ? <span className="font-numeric text-ink">{part.gb} GB</span> : null}

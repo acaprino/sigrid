@@ -214,7 +214,7 @@ function ResponseStreamBody({
   const trailingBlockIsParagraph = lastParagraphIndex === items.length - 1 && lastParagraphIndex !== -1
 
   return (
-    <div data-slot="response-stream-body" className="mt-2 grid min-w-0 gap-2.5 ps-6">
+    <div data-slot="response-stream-body" className="mt-2 grid min-w-0 gap-3 ps-6">
       {!hasVisibleContent && streaming ? (
         <p data-slot="response-stream-wait" className="text-sm text-ink-mute">
           <span>{words.waiting}</span>
@@ -231,7 +231,7 @@ function ResponseStreamBody({
               data-slot="response-stream-bend"
               role="separator"
               aria-label={words.bendLabel(item.text)}
-              className="flex min-w-0 items-center gap-1.5 text-2xs text-ink-mute"
+              className="flex min-w-0 items-center gap-2 text-2xs text-ink-mute"
             >
               <Icon name="forward" aria-hidden="true" className="size-3.5 shrink-0 rtl:-scale-x-100" />
               <span title={item.text} className="min-w-0 truncate">
@@ -367,7 +367,7 @@ function ResponseStreamFooter({
   if (!showFooter) return null
 
   return (
-    <footer ref={footerRef} data-slot="response-stream-foot" className="mt-2.5 flex min-h-(--control-sm) min-w-0 items-center gap-1.5 ps-6">
+    <footer ref={footerRef} data-slot="response-stream-foot" className="mt-3 flex min-h-(--control-sm) min-w-0 items-center gap-2 ps-6">
       {status === 'streaming' && onStop ? (
         <Button variant="outline" size="xs" animated={animated} onClick={onStop}>
           <Icon name="stop" />
@@ -423,7 +423,7 @@ function ResponseStreamFooter({
             </Tooltip>
           ) : null}
           {metaText ? (
-            <span data-slot="response-stream-meta" className="ms-1.5 font-numeric text-2xs whitespace-nowrap text-ink-mute tabular-nums">
+            <span data-slot="response-stream-meta" className="ms-2 font-numeric text-2xs whitespace-nowrap text-ink-mute tabular-nums">
               {metaText}
             </span>
           ) : null}

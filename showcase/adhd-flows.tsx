@@ -98,7 +98,7 @@ function MockupWindow({
       data-primary-region=""
       className="@container overflow-hidden rounded-lg border border-line bg-paper"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper-2 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper-2 px-4 py-3">
         <Cluster gap="sm" align="center" wrap>
           <Cluster gap="xs" wrap={false}>
             <Icon name={icon} className="shrink-0 text-accent" />

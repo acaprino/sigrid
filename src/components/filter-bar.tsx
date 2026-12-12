@@ -266,7 +266,7 @@ export function FilterPopover({ fields, rules, onApply, appliedCount, disabled =
                       className="min-w-28 flex-1"
                     />
                   ) : isBetween ? (
-                    <div className="flex min-w-44 flex-1 items-center gap-1.5">
+                    <div className="flex min-w-44 flex-1 items-center gap-2">
                       <Input
                         type={inputType}
                         aria-label={said.from}

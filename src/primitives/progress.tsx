@@ -189,7 +189,7 @@ function ProgressRing({ size = "md", showValue, children, caption, tip, color, c
     "--ring-grad": `url(#${gradId})`,
   } as React.CSSProperties
   return (
-    <div data-slot="progress-ring" data-size={size} data-state={p.mood} data-ring-tip={tip} {...c.attrs} className={cn("inline-flex flex-col items-center gap-1.5", className)}>
+    <div data-slot="progress-ring" data-size={size} data-state={p.mood} data-ring-tip={tip} {...c.attrs} className={cn("inline-flex flex-col items-center gap-2", className)}>
       <div {...p.aria} aria-label={props["aria-label"]} style={ringVars} className={cn("relative flex items-center justify-center", ring.box)}>
         <svg viewBox={`0 0 ${ring.view} ${ring.view}`} overflow="visible" aria-hidden="true" className="size-full -rotate-90">
           <defs>
@@ -215,7 +215,7 @@ function ProgressRing({ size = "md", showValue, children, caption, tip, color, c
         {p.fraction > 0 && p.fraction < 1 && p.mood !== "indeterminate" ? (
           <span aria-hidden="true" data-slot="progress-ring-tip" />
         ) : null}
-        <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center font-numeric", ink, large && "gap-1.5 px-6 text-center", size === "md" && caption && "gap-0.5 px-2 text-center")}>
+        <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center font-numeric", ink, large && "gap-2 px-6 text-center", size === "md" && caption && "gap-0.5 px-2 text-center")}>
           {inside != null ? <span data-slot="progress-ring-value" className={cn("leading-none", ring.text)}>{inside}</span> : null}
           {(large || size === "md") && caption ? (
             <span data-slot="progress-ring-caption" className="max-w-32 font-sans font-stretch-normal text-2xs leading-4 font-medium tracking-normal text-balance text-ink-mute">

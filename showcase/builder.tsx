@@ -63,7 +63,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 /** A choice of a few words: its name above, the words in a row, and what it is for under them. */
 function Choice<Value extends string>({ label, about, value, options, onChange }: { label: string; about?: string; value: Value; options: readonly (readonly [Value, string])[]; onChange: (value: Value) => void }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <span className="text-sm font-medium text-ink">{label}</span>
       <ToggleGroup aria-label={label} value={value} onValueChange={onChange} className="w-full">
         {options.map(([id, word]) => (

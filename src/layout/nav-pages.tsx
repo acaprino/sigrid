@@ -246,9 +246,9 @@ function NavPages({ pages, onBack, origin, animated, children, actions, headingL
           </div>
           {pages.length > 1 ? (
             <nav aria-label={words.navPages.trail} data-slot="nav-pages-trail">
-              <ol className={cn("flex min-w-0 flex-wrap items-center gap-x-1.5 text-ink-mute", GROUP_LABEL)}>
+              <ol className={cn("flex min-w-0 flex-wrap items-center gap-x-2 text-ink-mute", GROUP_LABEL)}>
                 {pages.slice(0, -1).map((page, i) => (
-                  <li key={page.id} className="flex min-w-0 items-center gap-x-1.5">
+                  <li key={page.id} className="flex min-w-0 items-center gap-x-2">
                     {i > 0 ? <span aria-hidden="true">/</span> : null}
                     <button type="button" onClick={() => onBack(page)} className={cn("touch-area min-w-0 truncate rounded-sm uppercase hover:text-ink active:text-ink", GROUP_LABEL, FOCUS_RING)}>
                       {page.title}

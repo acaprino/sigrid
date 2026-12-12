@@ -203,7 +203,7 @@ export function StepStage({
               aria-labelledby={`${step.id}-title`}
               data-reveal={from ? 'page' : undefined}
               data-from={from}
-              className="flex flex-col gap-5"
+              className="flex flex-col gap-6"
             >
               <Column gap="xs">
                 <Heading id={`${step.id}-title`} level={1} size="page" tabIndex={-1}>
@@ -231,7 +231,7 @@ export function StepStage({
           at the end, on a wider frame one row; the same places at every step. Next is the one solid action of the
           page at every step, so it keeps its weight from one step to the next (R14); a demo's own solid action is
           counted in the demo's region (R3, docs/patterns.md «Single-step guided flows»). */}
-      <nav aria-label={`${kicker} navigation`} className="grid grid-cols-1 gap-3 border-t border-line pt-5 @xl/showcase:flex @xl/showcase:items-center @xl/showcase:justify-between">
+      <nav aria-label={`${kicker} navigation`} className="grid grid-cols-1 gap-3 border-t border-line pt-6 @xl/showcase:flex @xl/showcase:items-center @xl/showcase:justify-between">
         {prev ? (
           <Button variant="ghost" edge="start" className="justify-self-start" animated={animated} onClick={() => onSelect(prev.id)}>
             <Icon name="moveLeft" className="rtl:rotate-180" />

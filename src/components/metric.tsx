@@ -138,9 +138,9 @@ export function Metric({
         <div className="flex min-w-0 flex-col gap-2">
           <Count value={display} showZero rolling={rolling} interpolate={interpolate} format={format} animated={animated} className={cn("font-semibold tracking-tight text-ink", FIGURE[size])} />
           {delta || caption ? (
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               {delta && deltaTone ? (
-                <span data-slot="metric-delta" className={cn("inline-flex items-center gap-0.5 rounded-sm px-1.5 py-0.5 text-2xs font-medium font-numeric", DELTA_TONE_COLOR[deltaTone])}>
+                <span data-slot="metric-delta" className={cn("inline-flex items-center gap-0.5 rounded-sm px-2 py-0.5 text-2xs font-medium font-numeric", DELTA_TONE_COLOR[deltaTone])}>
                   <Icon name={DELTA_ICON[delta.direction]} className="size-3 shrink-0" />
                   <span className="sr-only">{words.metric[delta.direction]} </span>
                   <span>{delta.value}</span>

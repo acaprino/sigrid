@@ -191,7 +191,7 @@ export function Typography() {
             </Column>
           </Column>
         </div>
-        <div ref={previewRef} className="flex min-w-0 flex-col gap-5">
+        <div ref={previewRef} className="flex min-w-0 flex-col gap-6">
           <Column gap="sm">
             <NavList aria-label="Icon and label pairing">
               <NavItem current={place === 'overview'} icon={<Icon name="layout" />} onClick={() => setPlace('overview')}>

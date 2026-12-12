@@ -259,7 +259,7 @@ function AgentTrail({
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {agent ? (
-              <span data-slot="agent-trail-agent" className="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-soft">
+              <span data-slot="agent-trail-agent" className="inline-flex shrink-0 items-center gap-2 text-xs text-ink-soft">
                 {agent.logo ? (
                   <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
                     {agent.logo}
@@ -332,7 +332,7 @@ function AgentTrail({
                   className="flex min-w-0 gap-3"
                 >
                   {/* Spine column: 20px marker + vertical connector line */}
-                  <div className="flex flex-col items-center pt-1.5">
+                  <div className="flex flex-col items-center pt-2">
                     <span
                       data-slot="agent-trail-marker"
                       data-state={step.state}
@@ -382,7 +382,7 @@ function AgentTrail({
                           aria-expanded={expanded}
                           onClick={() => toggleStep(step)}
                           className={cn(
-                            'flex min-h-8 min-w-0 flex-1 items-center gap-1.5 rounded-sm text-start text-sm transition-colors hover:text-ink pointer-coarse:min-h-11',
+                            'flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-sm text-start text-sm transition-colors hover:text-ink pointer-coarse:min-h-11',
                             step.state === 'running' && 'font-medium text-ink',
                             step.state === 'done' && 'text-ink-soft',
                             step.state === 'pending' && 'text-ink-mute',
@@ -416,7 +416,7 @@ function AgentTrail({
                           />
                         </button>
                       ) : (
-                        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
                           {step.tool ? (
                             <span
                               aria-hidden="true"
@@ -451,7 +451,7 @@ function AgentTrail({
                       )}
 
                       {/* Right-hand metadata / status / gate trigger (capped at 40% width so title keeps room) */}
-                      <div data-slot="agent-trail-meta" className="flex max-w-2/5 shrink-0 items-center justify-end gap-1.5">
+                      <div data-slot="agent-trail-meta" className="flex max-w-2/5 shrink-0 items-center justify-end gap-2">
                         {step.state === 'done' && formattedDuration ? (
                           <span dir="ltr" className="font-numeric truncate text-2xs text-ink-mute tabular-nums">
                             {formattedDuration}
@@ -459,7 +459,7 @@ function AgentTrail({
                         ) : null}
 
                         {step.state === 'running' ? (
-                          <span className="inline-flex min-w-0 items-center gap-1.5 text-2xs text-ink-soft">
+                          <span className="inline-flex min-w-0 items-center gap-2 text-2xs text-ink-soft">
                             <span className="truncate font-medium text-spot">{step.status ?? words.running}</span>
                             <StepRowLiveTimer active={step.state === 'running'} startedAt={step.startedAt} />
                           </span>
@@ -560,7 +560,7 @@ function AgentTrail({
                         data-slot="agent-trail-substeps"
                         hidden={!expanded}
                         inert={!expanded}
-                        className="mt-1.5 border-s border-line ps-3"
+                        className="mt-2 border-s border-line ps-3"
                       >
                         {substepWindow.earlierCount > 0 ? (
                           <Button

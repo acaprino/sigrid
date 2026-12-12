@@ -1047,7 +1047,7 @@ export default function ThemePage({
                   <div className="grid gap-4">
                     <Column gap="xs">
                       <Text variant="caption">{`Harmony · default: ${HARMONY_LABELS[def.look.harmony ?? DEFAULT_COLOR_HARMONY]}`}</Text>
-                      <div role="radiogroup" aria-label="Theme harmony override" onKeyDown={radioArrows} className="grid grid-cols-2 gap-1.5">
+                      <div role="radiogroup" aria-label="Theme harmony override" onKeyDown={radioArrows} className="grid grid-cols-2 gap-2">
                         {COLOR_HARMONIES.map((mode) => {
                           const selected = effectiveHarmony === mode
                           return (
@@ -1058,7 +1058,7 @@ export default function ThemePage({
                               aria-checked={selected}
                               tabIndex={selected ? 0 : -1}
                               onClick={() => setHarmonyOverride(mode === defaultHarmony ? null : mode)}
-                              className={`flex min-w-0 cursor-pointer items-center justify-between gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium touch-area transition-colors pointer-coarse:min-h-11 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
+                              className={`flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs font-medium touch-area transition-colors pointer-coarse:min-h-11 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
                                 selected
                                   ? 'border-accent-mark bg-selected text-selected-ink'
                                   : 'border-line bg-raised text-ink hover:bg-ink/4'

@@ -72,7 +72,7 @@ export type SwipeDeckProps<T> = {
 // The surface of a `Card`: raised, layered shadow, no border (R4).
 const CARD = "col-start-1 row-start-1 flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 text-sm text-ink shadow-xs"
 // The inverted tag of a hint (`Tooltip`).
-const SIDE_WORD = "pointer-events-none absolute top-3 rounded-md bg-ink px-2 py-1.5 text-2xs font-semibold text-paper"
+const SIDE_WORD = "pointer-events-none absolute top-3 rounded-md bg-ink px-2 py-2 text-2xs font-semibold text-paper"
 const INTERACTIVE = "button, a, input, textarea, select, summary, [role='button'], [contenteditable='true']"
 
 type Drag = { id: number; x0: number; y0: number; t: number; x: number; speed: number }

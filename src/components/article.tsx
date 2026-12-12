@@ -139,7 +139,7 @@ export function Footnotes({ items }: FootnotesProps) {
   if (items.length === 0) return null
   return (
     <section data-slot="footnotes" aria-label={words.notes} className="mt-12 border-t border-line pt-6">
-      <ol className="m-0 list-decimal space-y-2 ps-5 text-sm leading-6 text-ink-soft marker:text-ink-mute">
+      <ol className="m-0 list-decimal space-y-2 ps-6 text-sm leading-6 text-ink-soft marker:text-ink-mute">
         {items.map((note, at) => (
           <li key={note.id} id={noteId(note.id)} className="scroll-mt-4 ps-1">
             {note.text}{' '}

@@ -1,7 +1,7 @@
 // Park UI (MIT) tags-input 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tags-input.ts)
 //
-// From Park's `tags-input` recipe (md) comes the look: the field 40px tall with l2 corners and 6px of side padding,
-// 6px between the chips, each chip 28px tall with l1 corners and its own 20px remove button. What the field does rests
+// From Park's `tags-input` recipe (md) comes the look: the field 40px tall with l2 corners and side padding, room
+// between the chips (Park's 6px; 8px here, a step of the scale of space), each chip 28px tall with l1 corners and its own 20px remove button. What the field does rests
 // on Ark UI's TagsInput (`@ark-ui/react/tags-input`).
 // Ark gives: Enter and the comma that close a label, a pasted «a, b, c» split into labels, the text left in the box
 // added when the field is left, the arrows that walk the chips from the box (Delete or Backspace removes the one
@@ -217,7 +217,7 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
       className={cn(
         surface,
         // design-check-ignore-next-line dimension-value: Park's md tags-input padding (5px), so a row of 28px chips with the 1px border makes a 40px field; with the density it is half of what the control height leaves (30px: the chip and the two borders)
-        'flex min-h-(--control-md) w-full flex-wrap items-center gap-1.5 px-1.5 py-[calc((var(--control-md)_-_30px)/2)] pointer-coarse:min-h-11 pointer-coarse:py-1.5',
+        'flex min-h-(--control-md) w-full flex-wrap items-center gap-2 px-2 py-[calc((var(--control-md)_-_30px)/2)] pointer-coarse:min-h-11 pointer-coarse:py-2',
         stackRow && (row?.quietGroup ? 'px-0' : 'px-2'),
         // Beside its name the text typed starts where the text of the fields above and below it does: their side padding, less the 4px the text box has of its own.
         // design-check-ignore-next-line dimension-value: the field padding (`--pad-sm`) less the inner text box's own 4px
@@ -248,7 +248,7 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
               // A value that is not valid: the destructive border and text on its soft fill, said in words too (below).
               className={cn(
                 TAG_PILL,
-                'h-7 min-w-0 max-w-full shrink gap-1.5 overflow-visible rounded-sm pe-1 text-xs pointer-coarse:min-h-9 data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:outline-offset-2 data-highlighted:outline-ring',
+                'h-7 min-w-0 max-w-full shrink gap-2 overflow-visible rounded-sm pe-1 text-xs pointer-coarse:min-h-9 data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:outline-offset-2 data-highlighted:outline-ring',
                 wrong ? 'border-destructive bg-destructive-soft text-destructive' : 'bg-ink/6 text-ink',
               )}
             >
@@ -300,7 +300,7 @@ export function ChipsInput({ id: givenId, value, onChange, placeholder, suggesti
   const ownNote = report === null && note !== null ? note : null
   const field: FieldState = ownNote ? { ...given, 'aria-describedby': [given['aria-describedby'], noteId].filter(Boolean).join(' ') } : given
   const noteLine = ownNote ? (
-    <p id={noteId} data-slot="chips-invalid" role="alert" className="mt-1.5 rounded-md bg-destructive-soft px-3 py-2 text-sm text-destructive">
+    <p id={noteId} data-slot="chips-invalid" role="alert" className="mt-2 rounded-md bg-destructive-soft px-3 py-2 text-sm text-destructive">
       {ownNote}
     </p>
   ) : null

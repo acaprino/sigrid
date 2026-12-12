@@ -78,7 +78,7 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
         data-slot="focus-card"
         data-tone={tone}
         data-has-actions={hasActions ? "" : undefined}
-        className={cn("relative rounded-lg p-5 [[data-density=large]_&]:p-6", SURFACE[tone])}
+        className={cn("relative rounded-lg p-6", SURFACE[tone])}
       >
         {eyebrow || badge ? (
           <div className="flex items-start justify-between gap-2">
@@ -88,7 +88,7 @@ function FocusCard({ "aria-label": ariaLabel, tone = "soft", eyebrow, badge, tit
               </div>
             ) : <span />}
             {badge ? (
-              <span data-slot="focus-card-badge" className="shrink-0 rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-accent tabular-nums">
+              <span data-slot="focus-card-badge" className="shrink-0 rounded-full bg-paper px-3 py-1 text-xs font-semibold text-accent tabular-nums">
                 {badge}
               </span>
             ) : null}

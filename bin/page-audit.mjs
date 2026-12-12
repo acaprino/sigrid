@@ -11,7 +11,7 @@
 export const RULES = {
   'type-size': 'Text uses the base R7 scale (12, 13, 14, 16, 18, 20, 24px) or the active theme’s typeScale (R7)',
   'type-weight': 'Text uses 400, 500 or 600, or 700 where the active theme or role declares it (R7)',
-  spacing: 'Padding and gaps land on the 2px half step of the 4px grid (R7)',
+  spacing: 'Padding and gaps are steps of the space scale (2, 4, 8, 12, 16, 24, 32, 48, 64px) or, for padding, the density of a control (R7)',
   radius: "A corner is one of the theme's radii, concentric to one, or round (R7)",
   'inline-style': 'No colour, size, space, radius or shadow written by hand in a style attribute',
   contrast: 'Text is at least 4.5:1 on what is drawn behind it, 3:1 from 24px; a label on a fill, 3:1 and |Lc| 65 (R9)',
@@ -60,6 +60,29 @@ export function auditPage(options) {
     const px = lengthOf('font-size', `var(--text-${name}, 0px)`)
     if (px > 0) TEXT_SIZES.push(unit(px))
   }
+  // The scale of space (R7): the steps of `Column`, `Cluster`, `Grid` and `Section` (4 to 64px), the 2px hairline
+  // between the rows of one group, and, for padding, the side and row padding of the active density, which are measures
+  // of a control as its height is. From 32px up a space may be any multiple of 8 (the room kept for a control laid over
+  // a field, the indent of a level).
+  const SPACE_STEPS = [2, 4, 8, 12, 16, 24, 32, 48, 64]
+  const CONTROL_PADS = []
+  for (const token of ['--pad-md', '--pad-sm', '--pad-xs', '--row-pad']) {
+    const px = lengthOf('padding-top', `var(${token}, 0px)`)
+    if (px > 0) CONTROL_PADS.push(unit(px))
+  }
+  // The room a part keeps beside its content for a control laid there (a column of buttons over a page) is the
+  // control's height and a step.
+  const CONTROL_ROOMS = []
+  for (const token of ['--control-md', '--control-sm', '--control-xs']) {
+    const px = lengthOf('padding-top', `var(${token}, 0px)`)
+    if (px > 0) for (const step of [4, 8, 12, 16]) CONTROL_ROOMS.push(unit(px) + step)
+  }
+  const onSpace = (px, padding) => SPACE_STEPS.some((step) => near(step, px)) ||
+    (padding && [...CONTROL_PADS, ...CONTROL_ROOMS].some((step) => near(step, px))) ||
+    (px >= 32 && near(px / 8, Math.round(px / 8)))
+  // Inside a control (a button, a tab, a row that is pressed, a chip) its glyph, its words and its edge are measures of
+  // the control, as its height is: there the half step of the 4px grid is allowed too.
+  const onControlSpace = (px) => onSpace(px, true) || near(px / 2, Math.round(px / 2))
   const radiusSm = lengthOf('border-top-left-radius', 'var(--radius-sm, 4px)')
   const radiusLg = lengthOf('border-top-left-radius', 'var(--radius-lg, 10px)')
   const headingWeight = Number(getComputedStyle(document.documentElement).getPropertyValue('--font-heading-weight')) || 600
@@ -110,6 +133,13 @@ export function auditPage(options) {
     metric: { sizes: [40] },
     button: { spaces: true },
     'agent-steering-now': { spaces: true },
+    // A count is a mark as wide as its digits: its 6px sides keep one digit round.
+    count: { spaces: true },
+    // A row of a tree starts at the density's row padding and one indent (20px) per level, the width of a chevron and
+    // its gap, so a child's chevron stands under its parent's name.
+    'tree-row': { spaces: true },
+    // A drawing of a density at a quarter of its size: its gaps are the density's, scaled.
+    'density-preview': { spaces: true },
     'treemap-tile': { styles: true, small: true },
     'virtual-list': { styles: true },
     'tree-window': { styles: true },
@@ -459,15 +489,20 @@ export function auditPage(options) {
       }
     }
 
-    if (on('spacing') && style.display !== 'inline' && !OWN_PARTS[el.getAttribute('data-slot')]?.spaces) {
+    // A `Button` keeps its optical padding (3px less beside its icon) under any slot a part names it with.
+    if (on('spacing') && style.display !== 'inline' && !OWN_PARTS[el.getAttribute('data-slot')]?.spaces && !el.hasAttribute('data-icon-side')) {
+      const inControl = el.closest(CONTROLS) !== null
       for (const [space, border] of SPACES) {
         const px = parseFloat(style.getPropertyValue(space))
         if (!Number.isFinite(px) || px <= 1) continue
+        // A part drawn from its data (a list that pads the rows it does not draw) sets that room by hand, on purpose.
+        if (el instanceof HTMLElement && el.style.getPropertyValue(space) && within(el, 'styles')) continue
         // A part with a border takes it off its padding, so its content sits where a part without one puts it.
         const edge = border ? parseFloat(style.getPropertyValue(border)) || 0 : 0
-        const even = (n) => near(n / 2, Math.round(n / 2))
-        if (!even(unit(px)) && !even(unit(px) + edge)) {
-          report('spacing', el, `${space}: ${round(px)}px`, 'A space off the grid: lay out with `Column`, `Cluster`, `Split` and `Grid`, whose gaps and pads are steps of the scale.')
+        const padding = space.startsWith('padding')
+        const fits = inControl ? onControlSpace : onSpace
+        if (!fits(unit(px), padding) && !fits(unit(px) + edge, padding)) {
+          report('spacing', el, `${space}: ${round(px)}px`, 'A space off the scale (4, 8, 12, 16, 24, 32px): lay out with `Column`, `Cluster`, `Split` and `Grid`, whose gaps and pads are its steps.')
         }
       }
     }

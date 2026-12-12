@@ -110,7 +110,7 @@ export function Overview({
     <div className="py-8">
       <Column gap="2xl">
         {/* One clear protagonist and ONE solid primary action (R3). */}
-        <header className="flex max-w-2xl flex-col gap-5">
+        <header className="flex max-w-2xl flex-col gap-6">
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
             <p className="max-w-prose text-base leading-7 text-ink-soft">

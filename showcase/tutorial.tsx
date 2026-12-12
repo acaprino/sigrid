@@ -185,7 +185,7 @@ function SeedStep({
                   aria-label={accent.label}
                   aria-pressed={active}
                   onClick={() => setSeed(accent.hex)}
-                  className={`inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border px-2.5 text-xs font-medium text-ink transition-colors pointer-coarse:min-h-11 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
+                  className={`inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border px-3 text-xs font-medium text-ink transition-colors pointer-coarse:min-h-11 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
                     active ? 'border-accent-mark bg-selected text-selected-ink' : 'border-line bg-raised hover:bg-ink/4'
                   }`}
                 >
@@ -340,7 +340,7 @@ function HarmonyStep({
                   aria-checked={selected}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => setHarmony(mode)}
-                  className={`inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border px-2.5 text-xs font-medium transition-colors pointer-coarse:min-h-11 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
+                  className={`inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors pointer-coarse:min-h-11 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
                     selected
                       ? 'border-accent-mark bg-selected text-selected-ink'
                       : 'border-line bg-raised text-ink hover:bg-ink/4'
@@ -385,17 +385,17 @@ function HarmonyStep({
                 <ItemRow plain title="Verify light and dark contrast" meta="Ready" />
                 <ItemRow plain title="Keep secondary items neutral" meta="Tomorrow" />
               </ItemList>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-2xs text-ink-mute">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-2xs text-ink-mute">
                 <Cluster gap="sm" align="center" wrap>
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-2">
                     <span className="size-2.5 rounded-full bg-primary" />
                     Accent
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-2">
                     <span className="size-2.5 rounded-full bg-spot" />
                     Spot
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-2">
                     <HarmonyDots colors={activeColors} />
                     {activeColors.length} {activeColors.length === 1 ? 'hue' : 'hues'}
                   </span>
@@ -482,7 +482,7 @@ function SurfacesStep({
         <div style={scopedStyle} className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {ELEVATION_STEPS.map((level, i) => (
-              <div key={level.token} className="flex flex-col gap-1.5">
+              <div key={level.token} className="flex flex-col gap-2">
                 <div className={`flex h-14 items-end rounded-lg p-2 ${level.cls}`}>
                   <span className="font-mono text-2xs text-ink-mute">L{i + 1}</span>
                 </div>
@@ -850,7 +850,7 @@ function MotionStep({
                   key={run}
                   data-reveal={animated && run > 0 ? 'page' : undefined}
                   data-from={run % 2 === 1 ? 'end' : 'start'}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line px-3 py-2.5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line px-3 py-3"
                 >
                   <div className="flex flex-col">
                     <Text variant="strong">{stageCard.title}</Text>
@@ -1124,7 +1124,7 @@ function LayoutStep({ animated }: { animated: boolean }) {
           </div>
           <div className="flex min-h-40">
             {viewport !== 'phone' ? (
-              <div className={`flex shrink-0 flex-col gap-1.5 bg-sidebar-paper p-2 text-xs text-sidebar-mute ${viewport === 'desktop' ? 'w-32' : 'w-11 items-center'} ${frame === 'line' ? 'border-e border-line' : ''}`}>
+              <div className={`flex shrink-0 flex-col gap-2 bg-sidebar-paper p-2 text-xs text-sidebar-mute ${viewport === 'desktop' ? 'w-32' : 'w-11 items-center'} ${frame === 'line' ? 'border-e border-line' : ''}`}>
                 <span className="rounded-sm bg-sidebar-selected px-2 py-1 text-sidebar-selected-ink">{viewport === 'desktop' ? 'Inbox' : 'I'}</span>
                 <span className="px-2 py-1">{viewport === 'desktop' ? 'Today' : 'T'}</span>
               </div>

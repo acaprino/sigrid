@@ -318,7 +318,7 @@ function PopoverAnchor({ ref, ...props }: React.ComponentProps<"div">) {
 }
 
 function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="popover-header" className={cn("flex flex-col gap-1.5 text-sm", className)} {...props} />
+  return <div data-slot="popover-header" className={cn("flex flex-col gap-2 text-sm", className)} {...props} />
 }
 
 /** The card's title: it names the card for screen readers (`aria-labelledby` on the card). */

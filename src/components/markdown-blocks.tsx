@@ -189,7 +189,7 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', className 
                 ? 'list-none space-y-1 ps-0'
                 : article
                   ? undefined
-                  : cn('space-y-1 ps-5', b.kind === 'ul' ? 'list-disc' : 'list-decimal')
+                  : cn('space-y-1 ps-6', b.kind === 'ul' ? 'list-disc' : 'list-decimal')
             }
           >
             {b.items.map((it, j) => (

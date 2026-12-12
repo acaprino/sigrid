@@ -71,7 +71,7 @@ export function SoundSetsSection({ sound, onSound, animated }: { sound: KeptSoun
       unframed
       note="Seven procedural Web Audio interaction sound packs, each with a synthesized cue for the seven events an app answers at zero audio bytes. Acoustic packs are independent of themes and can be paired with any look. Listen to each cue here, then hear the pack on real controls."
     >
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Card pad="lg" gap="md">
           <Column gap="xs">
             <Heading level={2} size="card">Listen to a set</Heading>

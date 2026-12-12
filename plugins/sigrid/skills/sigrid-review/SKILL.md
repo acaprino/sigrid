@@ -38,6 +38,9 @@ measurements after an interaction.
   Try non-persistent filters, sorting, search and scrolling. In isolation, complete a sample item.
   Check that shared tools, filters and the bar at the foot stay put.
   Compare aligned rows, grouping and sticky headers with `agents/examples/errands.tsx`.
+- Check the space: every gap is a step of the scale, a screen keeps three levels (inside a group, between
+  siblings, between sections), the room between groups is at least twice the room inside one and a large
+  title has more room above than under it.
 - Check keyboard order, focus after dismissal or validation, labels, heading levels, pressed and disabled
   states, touch targets, text selection and reduced motion.
 - Check one primary action per region and the order of surfaces. Keep Home free of duplicate navigation,

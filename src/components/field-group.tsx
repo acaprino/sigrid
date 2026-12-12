@@ -80,11 +80,11 @@ function FieldGroup({ label, icon, end, variant = "raised", fieldVariant = "quie
   const groupContext = React.useMemo<FieldContextValue>(() => ({ variant: fieldVariant, quietGroup: quiet }), [fieldVariant, quiet])
 
   return (
-    <div data-slot="field-group-section" className="flex min-w-0 flex-col gap-1.5">
+    <div data-slot="field-group-section" className="flex min-w-0 flex-col gap-2">
       {hasLabel || hasEnd ? (
         <div data-slot="field-group-header" className={cn("flex min-w-0 items-center justify-between gap-2 text-ink-mute", quiet ? "px-0" : "px-1")}>
           {hasLabel ? (
-            <span id={labelId} className={cn("flex min-w-0 items-center gap-1.5", GROUP_LABEL)}>
+            <span id={labelId} className={cn("flex min-w-0 items-center gap-2", GROUP_LABEL)}>
               {hasIcon ? <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">{icon}</span> : null}
               <span className="truncate">{label}</span>
             </span>

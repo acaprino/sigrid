@@ -374,7 +374,7 @@ export function PhoneLayouts({ animated, density }: { animated: boolean; density
             <Input type="time" defaultValue="09:00" />
           </FormField>
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <span id="fit-list-label" className="text-sm font-medium text-ink">
             List
           </span>

@@ -1,5 +1,5 @@
 // Park UI (MIT) field 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/field.ts)
-// From Park's `field` recipe comes the form: a column with a 6px gap, the label in 14px medium ink, and the mark of a
+// From Park's `field` recipe comes the form: a column with an 8px gap (Park's 6px, here a step of the scale of space), the label in 14px medium ink, and the mark of a
 // required field after the label. Ours (the owner's design of 2026-11-22): the helper text is 12px muted, and the error
 // is a box on the soft destructive fill with the text in the destructive red, while the control keeps its border;
 // the required mark is the ink, not the accent (R2), and hidden from screen readers (the control says `required`).
@@ -133,7 +133,7 @@ function FormField({ label, help, error: given, errorKey, required, id, animated
       data-error-motion={recoiling && motionAllowed ? "" : undefined}
       // The note announces the error. Keep the outline border and the quiet/soft variants' transparent border.
       className={cn(
-        "flex flex-col gap-1.5 pointer-coarse:gap-2 [&[data-invalid]_[aria-invalid=true]]:border-input",
+        "flex flex-col gap-2 [&[data-invalid]_[aria-invalid=true]]:border-input",
         "[&[data-invalid]_[data-variant=quiet][aria-invalid=true]]:border-transparent [&[data-invalid]_[data-variant=quiet]_[aria-invalid=true]]:border-transparent",
         "[&[data-invalid]_[data-variant=soft][aria-invalid=true]]:border-transparent [&[data-invalid]_[data-variant=soft]_[aria-invalid=true]]:border-transparent",
         className,

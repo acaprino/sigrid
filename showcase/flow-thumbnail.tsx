@@ -87,7 +87,7 @@ function renderSpecimenVisual(flow: FlowStudy, spec: Specimen): React.ReactNode 
     }
     case 'code':
       return (
-        <pre dir="ltr" className="m-0 overflow-hidden rounded-md border border-line bg-paper-2 p-2.5 font-mono text-xs leading-5 text-ink">
+        <pre dir="ltr" className="m-0 overflow-hidden rounded-md border border-line bg-paper-2 p-3 font-mono text-xs leading-5 text-ink">
           {rows.slice(0, 4).map(([line]) => line).join('\n')}
         </pre>
       )
@@ -102,7 +102,7 @@ function renderSpecimenVisual(flow: FlowStudy, spec: Specimen): React.ReactNode 
       )
     case 'collection':
       return (
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-2">
           {rows.slice(0, 4).map(([label, meta], i) => (
             <div
               key={`${label}-${i}`}
@@ -122,7 +122,7 @@ function renderSpecimenVisual(flow: FlowStudy, spec: Specimen): React.ReactNode 
           {rows.slice(0, 3).map(([label, detail], i) => (
             <div
               key={`${label}-${i}`}
-              className={`flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 ${i === picked ? 'border-accent bg-selected' : 'border-line bg-paper'}`}
+              className={`flex items-center justify-between gap-2 rounded-md border px-3 py-2 ${i === picked ? 'border-accent bg-selected' : 'border-line bg-paper'}`}
             >
               <Cluster gap="xs" align="center" wrap={false}>
                 <Dot tone={i === picked ? 'accent' : 'neutral'} />
@@ -151,7 +151,7 @@ function renderSpecimenVisual(flow: FlowStudy, spec: Specimen): React.ReactNode 
     case 'permission':
       return (
         <Column gap="xs">
-          <div className="flex items-center gap-2 rounded-md border border-line bg-paper-2 px-2.5 py-2">
+          <div className="flex items-center gap-2 rounded-md border border-line bg-paper-2 px-3 py-2">
             <Icon name="security" className="size-4 shrink-0 text-accent" />
             <Text variant="strong" truncate>{rows[0]?.[0] ?? 'Permission request'}</Text>
           </div>
@@ -166,7 +166,7 @@ function renderSpecimenVisual(flow: FlowStudy, spec: Specimen): React.ReactNode 
     case 'editor':
       return (
         <Column gap="xs">
-          <div className="rounded-md border border-line bg-paper-2 p-2.5">
+          <div className="rounded-md border border-line bg-paper-2 p-3">
             <p className="m-0 line-clamp-3 text-xs leading-5 text-ink-soft">{rows[0]?.[0] ?? ''}</p>
           </div>
           <Split>
@@ -191,7 +191,7 @@ function renderSpecimenVisual(flow: FlowStudy, spec: Specimen): React.ReactNode 
           {rows.slice(0, 3).map(([label, detail], i) => (
             <div
               key={`${label}-${i}`}
-              className={`flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 ${i === picked ? 'bg-selected' : 'border-b border-line'}`}
+              className={`flex items-center justify-between gap-2 rounded-sm px-2 py-2 ${i === picked ? 'bg-selected' : 'border-b border-line'}`}
             >
               <Text variant={i === picked ? 'strong' : 'body'} truncate>{label}</Text>
               {detail ? <Text variant="caption" numeric truncate>{detail}</Text> : null}
@@ -260,10 +260,10 @@ export function FlowPreviewThumbnail({
         style={style}
         data-surface-free=""
         data-primary-free=""
-        className="flex h-full min-h-60 w-full flex-col gap-2.5 overflow-hidden rounded-md border border-line bg-paper p-3.5 text-ink shadow-xs"
+        className="flex h-full min-h-60 w-full flex-col gap-3 overflow-hidden rounded-md border border-line bg-paper p-4 text-ink shadow-xs"
       >
         <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-2">
             <Icon name={categoryIcon} className="size-3.5 shrink-0 text-accent" />
             <Text variant="strong" truncate>{flow.reference}</Text>
           </div>

@@ -107,7 +107,7 @@ function RowEnd({
 }) {
   if (status === "pending") {
     return (
-      <span data-slot="command-palette-status" className="inline-flex shrink-0 items-center gap-1.5 text-2xs font-medium text-ink-mute">
+      <span data-slot="command-palette-status" className="inline-flex shrink-0 items-center gap-2 text-2xs font-medium text-ink-mute">
         <Icon name="clock" className="size-3.5" />
         <span>{runningText}</span>
       </span>
@@ -809,20 +809,20 @@ function CommandPalette({
               ON_PHONE_HIDDEN,
             )}
           >
-            <span className="flex items-center gap-1.5">
-              <span className="hidden items-center gap-1.5 @xs/palette:inline-flex">
+            <span className="flex items-center gap-2">
+              <span className="hidden items-center gap-2 @xs/palette:inline-flex">
                 <Kbd>↑</Kbd>
                 <Kbd>↓</Kbd>
-                <span className="me-1.5">{navigateWord}</span>
+                <span className="me-2">{navigateWord}</span>
               </span>
               <Kbd>↵</Kbd>
               <span>{activeRow && hasChildren(activeRow.item) ? openWord : runWord}</span>
             </span>
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-2">
               {resolvedStack.length > 0 ? (
                 <>
                   <Kbd>⌫</Kbd>
-                  <span className="me-1.5">{backWord}</span>
+                  <span className="me-2">{backWord}</span>
                 </>
               ) : null}
               <Kbd>{words.keys.escape}</Kbd>

@@ -624,7 +624,7 @@ export function DockTab({ api, params, tabLocation, count, countLabel, icon, col
     <div
       ref={root}
       data-slot="dock-tab"
-      className="flex h-full max-w-64 min-w-0 items-center gap-1.5 ps-2.5 pe-1"
+      className="flex h-full max-w-64 min-w-0 items-center gap-2 ps-3 pe-1"
       onPointerDown={(event) => {
         middle.current = event.button === 1
       }}

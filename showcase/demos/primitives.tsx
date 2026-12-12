@@ -572,7 +572,7 @@ export function ProgressSection() {
               <Text variant="caption">Workspace uploads</Text>
             </div>
           </div>
-          <div className="pt-5 pb-4">
+          <div className="pt-6 pb-4">
             <div className="mb-2 flex items-baseline justify-between gap-3">
               <span role="status" className="text-sm font-medium text-ink">{complete ? 'Uploaded' : running ? 'Uploading' : 'Upload paused'}</span>
               <span aria-hidden="true" className="font-mono text-xs font-medium text-ink-soft tabular-nums">{sent}%</span>
@@ -996,7 +996,7 @@ export function Selects() {
               onValueChange={setValue}
               renderMark={(o) => <Icon name={o.kind === 'board' ? 'structure' : o.kind === 'grid' ? 'layout' : o.kind === 'sheet' ? 'file' : 'inbox'} />}
               renderPreview={(o) => (
-                <div className="flex h-12 w-full gap-1 rounded-sm bg-paper p-1.5 outline-1 -outline-offset-1 outline-(--image-outline)">
+                <div className="flex h-12 w-full gap-1 rounded-sm bg-paper p-2 outline-1 -outline-offset-1 outline-(--image-outline)">
                   {o.kind === 'board' ? (
                     <>
                       <span className="flex-1 rounded-sm border border-line bg-raised" />

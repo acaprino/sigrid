@@ -87,7 +87,7 @@ export function ColorSwatchPopover({
             onMouseDown={preserveFocus ? (e) => e.preventDefault() : undefined}
             className={cn(
               buttonVariants({ variant: 'ghost', size: 'xs' }),
-              'relative gap-1 px-1.5 data-disabled:pointer-events-none data-disabled:opacity-50',
+              'relative gap-1 px-2 data-disabled:pointer-events-none data-disabled:opacity-50',
             )}
           >
             <span className="flex flex-col items-center gap-0.5">
@@ -104,8 +104,8 @@ export function ColorSwatchPopover({
         </PopoverTrigger>
       </Tooltip>
       <PopoverContent align="start" sideOffset={6} className="w-64 p-3">
-        <div className="flex flex-col gap-2.5">
-          <div className="grid grid-cols-6 justify-items-center gap-1.5">
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-6 justify-items-center gap-2">
             {COLORS.map((hex, index) => {
               const name = localizedNames[hex] ?? COLOR_NAME_MAP[hex] ?? words.colors.numbered(index + 1)
               const active = value?.toLowerCase() === hex.toLowerCase()
@@ -811,9 +811,9 @@ export function SearchReplaceBar({
           onClose()
         }
       }}
-      className="flex flex-col gap-1.5 border-b border-line bg-paper-2 px-2 py-1.5"
+      className="flex flex-col gap-2 border-b border-line bg-paper-2 px-2 py-2"
     >
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         {!readOnly ? (
           <Button
             variant="ghost"
@@ -864,7 +864,7 @@ export function SearchReplaceBar({
         </Button>
       </div>
       {showReplace && !readOnly ? (
-        <div className="flex flex-wrap items-center gap-1.5 ps-7">
+        <div className="flex flex-wrap items-center gap-2 ps-7">
           <Input
             value={replacement}
             onChange={(e) => onReplacementChange(e.target.value)}
@@ -903,10 +903,10 @@ export function PasteFormatBanner({ onChoose, onDismiss }: PasteFormatBannerProp
       data-slot="rich-text-editor-paste-banner"
       role="region"
       aria-label={ed.pastePrompt}
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper-2 px-3 py-1.5 text-xs text-ink-soft"
+      className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper-2 px-3 py-2 text-xs text-ink-soft"
     >
       <span>{ed.pastePrompt}</span>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="xs" onClick={() => onChoose('keepFormat')}>
           {ed.pasteKeep}
         </Button>
