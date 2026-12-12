@@ -5940,7 +5940,7 @@
         {
          "name": "disabledReason",
          "type": "string",
-         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored."
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
         },
         {
          "name": "edge",
@@ -10039,7 +10039,7 @@
         {
          "name": "disabledReason",
          "type": "string",
-         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored."
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
         },
         {
          "name": "edge",
@@ -10411,7 +10411,7 @@
         {
          "name": "disabledReason",
          "type": "string",
-         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored."
+         "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
         },
         {
          "name": "edge",
