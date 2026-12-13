@@ -21,6 +21,7 @@ import {
   findTutorialLesson,
   themeViewOf,
   type DemoEntry,
+  type ThemeViewId,
   type Destination,
   type ViewId,
   type ViewTarget,
@@ -197,6 +198,11 @@ export function ShowcaseIndex({
     active?.scrollIntoView({ block: 'nearest' })
   }, [view])
 
+  // The Themes place opens the theme last seen (Dreamdiver the first time).
+  const themeOpen = THEME_CHAPTERS.some((entry) => entry.id === view)
+  const [themeHome, setThemeHome] = React.useState<ThemeViewId>(THEME_CHAPTERS[0]!.id)
+  if (themeOpen && themeHome !== view) setThemeHome(view as ThemeViewId)
+
   const nav = (entry: (typeof VIEWS)[number], end?: React.ReactNode) => (
     <NavItem
       key={entry.id}
@@ -251,7 +257,10 @@ export function ShowcaseIndex({
       </SidebarGroup>
 
       <SidebarGroup label="Themes" icon={<Icon name="colors" />}>
-        {THEME_CHAPTERS.map((entry) => nav(entry))}
+        {/* One place for every theme: the page holds the theme, the example app and the colours. */}
+        <NavItem {...link(themeHome)} current={themeOpen} icon={<Icon name="layers" />}>
+          Themes and example apps
+        </NavItem>
       </SidebarGroup>
 
       <SidebarGroup label="Agents" icon={<Icon name="ai" />}>

@@ -712,6 +712,11 @@ export type ThemePageProps = {
   sound: KeptSound
   onScheme: (scheme: ThemeScheme) => void
   stagedLook?: StagedThemeLook | null
+  /** Opens another theme on this same page, with the example app in sight. */
+  onTheme: (theme: ThemePresetId, example: ExampleId) => void
+  /** The example app kept from the theme before; `null` shows the theme's own app. */
+  example: ExampleId | null
+  onExample: (example: ExampleId) => void
 }
 
 export default function ThemePage({
@@ -721,6 +726,9 @@ export default function ThemePage({
   sound,
   onScheme,
   stagedLook = null,
+  onTheme,
+  example,
+  onExample,
 }: ThemePageProps) {
   const def = themePresetById(themeId)
   const soundPackLabels = useWords().soundSettings.packs
@@ -740,8 +748,8 @@ export default function ThemePage({
   const [selectedRegion, setSelectedRegion] = React.useState<StageTintRegion>('sidebar')
   const [frameId, setFrameId] = React.useState<FrameId>('workspace')
 
-  const [exampleApp, setExampleApp] = React.useState<ExampleId>(themeId)
-  const [activePlace, setActivePlace] = React.useState<string>(meta.places[0]!.id)
+  const [exampleApp, setExampleApp] = React.useState<ExampleId>(example ?? themeId)
+  const [activePlace, setActivePlace] = React.useState<string>(() => exampleInfo(example ?? themeId).places[0]!.id)
   const [appDevice, setAppDevice] = React.useState<'desktop' | 'phone'>(meta.defaultDevice)
   const [compareTarget, setCompareTarget] = React.useState<ThemeChoice>('base')
   const [compareOpen, setCompareOpen] = React.useState(false)
@@ -948,6 +956,10 @@ export default function ThemePage({
   }, [themeId])
 
   const exampleOptions = EXAMPLE_OPTIONS
+  const themeOptions = React.useMemo<readonly SwatchSelectOption<ThemePresetId>[]>(
+    () => THEME_PRESETS.map((d) => ({ value: d.id as ThemePresetId, label: d.label, description: d.description, swatch: d.color })),
+    [],
+  )
 
   const uiFont = fontById(def.font).label
   const headingFont = def.heading ? `${fontById(def.heading.font).label} (${def.heading.weight})` : `${uiFont} (shared)`
@@ -970,7 +982,7 @@ export default function ThemePage({
                   {`1 · Live example: ${exampleChapter.appName}`}
                 </Heading>
                 <Text variant="soft">
-                  Interactive multi-place example app rendered in {def.label}. Switch examples, brand colours or palettes to see how each app adapts.
+                  Choose a theme and an example app: the app keeps its frame and its screens, the theme changes the look. The colours, the harmony and the tints are beside it.
                 </Text>
               </Column>
 
@@ -980,6 +992,16 @@ export default function ThemePage({
                     <a href={exampleMeta.fullWindow} target="_blank" rel="noreferrer">Open {exampleChapter.appName} <Icon name="external" /></a>
                   </Button>
                 )}
+                {/* The theme first: the one page holds every theme, and the app chosen beside it stays when the theme changes. */}
+                <Select<SwatchSelectOption<ThemePresetId>>
+                  size="sm"
+                  aria-label="Theme"
+                  options={themeOptions}
+                  value={themeId}
+                  animated={animated}
+                  onValueChange={(next) => next && next !== themeId && onTheme(next as ThemePresetId, exampleApp)}
+                  renderMark={(opt) => <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full ring-1 ring-line" style={{ background: opt.swatch }} />}
+                />
                 <Select
                   size="sm"
                   aria-label="Example app"
@@ -991,6 +1013,7 @@ export default function ThemePage({
                       const id = next as ExampleId
                       setExampleApp(id)
                       setActivePlace(exampleInfo(id).places[0]!.id)
+                      onExample(id)
                     }
                   }}
                 />
