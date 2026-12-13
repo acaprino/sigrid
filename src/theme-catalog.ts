@@ -372,8 +372,8 @@ export interface FontDef {
 }
 
 /**
- * Twelve OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
- * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Serif 4, Exo 2, Chakra Petch and JetBrains Mono.
+ * Sixteen OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
+ * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist, Geist Mono and IBM Plex Mono.
  * The remaining OFL faces can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.
  */
 export const FONTS = [
@@ -393,11 +393,14 @@ export const FONTS = [
   { id: 'exo', label: 'Exo 2', stack: '"Exo 2", "Inter", system-ui, sans-serif' },
   { id: 'chakra', label: 'Chakra Petch', stack: '"Chakra Petch", "Inter", system-ui, sans-serif' },
   { id: 'serif', label: 'Source Serif 4', stack: '"Source Serif 4", Georgia, serif' },
+  { id: 'geist', label: 'Geist', stack: '"Geist", "Inter", system-ui, sans-serif' },
+  { id: 'geist-mono', label: 'Geist Mono', stack: '"Geist Mono", ui-monospace, Consolas, monospace' },
+  { id: 'plex-mono', label: 'IBM Plex Mono', stack: '"IBM Plex Mono", ui-monospace, Consolas, monospace' },
   { id: 'mono', label: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, Consolas, monospace' },
 ] as const satisfies readonly FontDef[]
 
 /** Font ids whose WOFF2 files ship bundled in `@acaprino/sigrid/fonts.css` (and `styles.css`). */
-export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'serif', 'exo', 'chakra', 'mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
+export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'serif', 'exo', 'chakra', 'mono', 'jakarta', 'geist', 'geist-mono', 'plex-mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
 
 /**
  * The system's own interface font (Segoe UI on Windows): nothing is shipped or fetched for it, and it has a 700. It is

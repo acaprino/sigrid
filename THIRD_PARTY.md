@@ -467,6 +467,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
+The optional IBM Carbon pack ([`@acaprino/sigrid/icons-carbon`](src/internal/CarbonIcons/index.tsx)) contains
+selected geometry from [Carbon Icons](https://github.com/carbon-design-system/carbon/tree/main/packages/icons),
+[`@carbon/icons` 11.92.0](https://www.npmjs.com/package/@carbon/icons/v/11.92.0). Copyright IBM Corp.
+Licensed under the [Apache License 2.0](src/internal/CarbonIcons/LICENSE). Sigrid converted the 32px SVGs to
+React glyph nodes, mapped the icon names and adjusted the viewBox of the emphasized check. The package has
+no runtime dependency on Carbon.
+
 The optional Remix Icon pack (`@acaprino/sigrid/icons-remix`, [`src/internal/RemixIcons/index.tsx`](src/internal/RemixIcons/index.tsx))
 extracts 256 24px line contour geometries verbatim from **Remix Icon**
 ([`remixicon` 4.9.1](https://www.npmjs.com/package/remixicon/v/4.9.1),
@@ -664,6 +671,10 @@ copyright and the licence below are the ones written in the files' own name tabl
 - **Inter** 4.001 (**SIL Open Font License 1.1**, Copyright 2016 The Inter Project Authors, https://github.com/rsms/inter):
   `inter-0.woff2` to `inter-6.woff2`, at the same three weights. The fallback in every stack, for the glyphs outside
   Latin.
+- **Plus Jakarta Sans** ([SIL Open Font License 1.1](src/styles/fonts/plus-jakarta-sans-OFL.txt), Copyright 2020 The Plus Jakarta Sans Project Authors). Unmodified Latin and extended Latin WOFF2 files from [@fontsource-variable/plus-jakarta-sans 5.3.1](https://www.npmjs.com/package/@fontsource-variable/plus-jakarta-sans/v/5.3.1).
+- **Geist** ([SIL Open Font License 1.1](src/styles/fonts/geist-OFL.txt), Copyright 2024 The Geist Project Authors). Unmodified Latin and extended Latin WOFF2 files from [@fontsource-variable/geist 5.3.1](https://www.npmjs.com/package/@fontsource-variable/geist/v/5.3.1).
+- **Geist Mono** ([SIL Open Font License 1.1](src/styles/fonts/geist-mono-OFL.txt), Copyright 2024 The Geist Project Authors). Unmodified Latin and extended Latin WOFF2 files from [@fontsource-variable/geist-mono 5.3.1](https://www.npmjs.com/package/@fontsource-variable/geist-mono/v/5.3.1).
+- **IBM Plex Mono** ([SIL Open Font License 1.1](src/styles/fonts/ibm-plex-mono-OFL.txt), Copyright 2017 IBM Corp). Unmodified Latin and extended Latin WOFF2 files from [@fontsource/ibm-plex-mono 5.3.2](https://www.npmjs.com/package/@fontsource/ibm-plex-mono/v/5.3.2).
 - **Lexend** (**SIL Open Font License 1.1**, Copyright 2019 The Lexend Project Authors, https://github.com/googlefonts/lexend):
   Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
   [`@fontsource-variable/lexend` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/lexend/v/5.3.1). Available through `applyFont(el, 'lexend')`.

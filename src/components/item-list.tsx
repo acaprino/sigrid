@@ -528,6 +528,8 @@ export type ItemRowProps = {
   title: React.ReactNode
   /** The title takes up to two lines before it is cut: a list on a narrow screen, where a long name would lose its end. */
   wrapTitle?: boolean | undefined
+  /** Keep a second line of detail on a narrow row, for example beside a decision button. */
+  wrapDescription?: boolean | undefined
   /** A second line under the title: who, where, the first words. */
   description?: React.ReactNode
   /**
@@ -858,7 +860,7 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   setTimeout(() => badge.remove(), 0)
 }
 
-function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, wrapDescription = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
   const read = plain ? facts : facts?.filter((fact) => !fact.onClick)
@@ -888,7 +890,7 @@ function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading
           {title}
         </span>
         {description ? (
-          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs", quiet)}>
+          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn(wrapDescription ? "line-clamp-2" : "truncate", "text-xs", quiet)}>
             {description}
           </span>
         ) : null}
@@ -1196,7 +1198,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
         </span>
       )}
       <span className="min-w-0 truncate">{title}</span>
-      {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute tabular-nums">{count}</span> : <Count value={count} />}
+      {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute"><Count value={count} animated={animated} showZero className="text-xs" /></span> : <Count value={count} animated={animated} />}
     </>
   )
   return (

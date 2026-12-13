@@ -23,6 +23,10 @@ const FONT_ROLES: Readonly<Record<(typeof BUNDLED_FONT_IDS)[number], string>> = 
   exo: 'Futuristic HUD UI',
   chakra: 'Chamfered HUD titles',
   mono: 'Code & telemetry mono',
+  geist: 'Maps and workspaces',
+  'geist-mono': 'Coordinates and time',
+  'plex-mono': 'Prices and positions',
+  jakarta: 'Large figures',
 }
 
 type FontSelectOption = SelectOption & { fontId: (typeof BUNDLED_FONT_IDS)[number] }
@@ -39,6 +43,9 @@ type NumericSelectOption = SelectOption & { fontId: FontId | null; stretch?: str
 const NUMERIC_OPTIONS: NumericSelectOption[] = [
   { value: 'inherit', fontId: null, label: 'Inherit interface font', description: 'Follows --font-sans' },
   { value: 'archivo', fontId: 'archivo', stretch: '108%', label: 'Archivo (108%)', description: 'Athletic extended figures' },
+  { value: 'jakarta', fontId: 'jakarta', label: 'Plus Jakarta Sans', description: 'Kinetic display figures' },
+  { value: 'geist-mono', fontId: 'geist-mono', label: 'Geist Mono', description: 'Meridian coordinates' },
+  { value: 'plex-mono', fontId: 'plex-mono', label: 'IBM Plex Mono', description: 'Margin quotes' },
   { value: 'mono', fontId: 'mono', label: 'JetBrains Mono', description: 'Monospace telemetry' },
   { value: 'chakra', fontId: 'chakra', label: 'Chakra Petch', description: 'Angular HUD digits' },
   { value: 'plex', fontId: 'plex', label: 'IBM Plex Sans', description: 'Crisp financial tabular' },

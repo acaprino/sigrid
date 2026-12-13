@@ -296,7 +296,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.43
   body-md-plex:
-    fontFamily: "IBM Plex Sans, Lexend, Nunito, Figtree, Archivo, Exo 2, Chakra Petch, sans-serif"
+    fontFamily: "IBM Plex Sans, Lexend, Nunito, Figtree, Archivo, Geist, Exo 2, Chakra Petch, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
@@ -320,8 +320,13 @@ typography:
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.5
+  figure-lg:
+    fontFamily: "Plus Jakarta Sans, Source Serif 4, Instrument Sans, sans-serif"
+    fontSize: 40px
+    fontWeight: 600
+    lineHeight: 1.1
   code-sm:
-    fontFamily: "JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"
+    fontFamily: "JetBrains Mono, IBM Plex Mono, Geist Mono, ui-monospace, Menlo, Consolas, monospace"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.38

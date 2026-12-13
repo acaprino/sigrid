@@ -97,7 +97,8 @@ import { AshfallDemo, type AshfallPlaceId } from './ashfall-demo'
 import { MeridianDemo, MERIDIAN_PLACES, type MeridianPlaceId } from './meridian-demo'
 import { MarginDemo, type MarginPlaceId } from './margin-demo'
 import { DreamdiverDemo, type DreamdiverPlaceId } from './dreamdiver-demo'
-import { THEME_ICON_PACKS } from './hosts'
+import { THEME_ICON_PACKS, usePreviewMotion } from './hosts'
+import { MotionScope } from '../src/internal/motion'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
 import { BreraDemo, type BreraPlaceId } from './brera-demo'
 import { formatTintLiteral, lookConfigSnippet, tintsEqual } from './look-state'
@@ -432,7 +433,9 @@ export function IsolatedThemeStage({
     applyChoiceToElement(el, choice, scheme, pick, phone)
   }, [choice, scheme, pick, phone])
 
-  const iconPack = choice === 'base' ? DREAMDIVER_ICONS : (THEME_ICON_PACKS[themePresetById(choice).iconPack] ?? DREAMDIVER_ICONS)
+  const preset = choice === 'base' ? null : themePresetById(choice)
+  const iconPack = preset ? THEME_ICON_PACKS[preset.iconPack] : DREAMDIVER_ICONS
+  const motionStyle = usePreviewMotion(preset?.motion)
 
   return (
     <div role="group" aria-label={label} className="flex max-w-full min-w-0 flex-col gap-2">
@@ -449,6 +452,7 @@ export function IsolatedThemeStage({
           data-device={desktop ? 'desktop' : 'phone'}
           data-touch-text={phone ? '' : undefined}
           style={{
+            ...motionStyle,
             width: width ? `min(${width}px, 100%)` : '100%',
             height: `${height}px`,
             ['--app-height' as string]: `${height}px`,
@@ -456,7 +460,9 @@ export function IsolatedThemeStage({
           className={`relative overflow-hidden border border-line bg-paper text-ink ${desktop ? 'rounded-lg' : 'mx-auto rounded-lg'}`}
         >
           <IconProvider pack={iconPack}>
-            <PortalContainerProvider container={layer}>{children}</PortalContainerProvider>
+            <MotionScope.Provider value={preset?.motion ?? null}>
+              <PortalContainerProvider container={layer}>{children}</PortalContainerProvider>
+            </MotionScope.Provider>
             <div
               ref={setLayer}
               data-host-layer=""
@@ -963,7 +969,7 @@ export default function ThemePage({
 
   const uiFont = fontById(def.font).label
   const headingFont = def.heading ? `${fontById(def.heading.font).label} (${def.heading.weight})` : `${uiFont} (shared)`
-  const numericFont = def.numeric ? fontById(def.numeric.font).label : `${uiFont} tabular`
+  const numericFont = def.numeric ? fontById(def.numeric.font).label + (def.numeric.displayOnly ? ' · display only' : '') : `${uiFont} tabular`
   const compareIsPhone = appDevice === 'phone'
 
   return (
@@ -1020,6 +1026,7 @@ export default function ThemePage({
                   variant="ghost"
                   onClick={() => {
                     const params = new URLSearchParams({ theme: themeId, app: exampleApp, scheme, device: appDevice, place: examplePlace })
+                    if (!animated) params.set('animated', '0')
                     window.open(`theme-bench.html?${params.toString()}`, '_blank', 'noopener,noreferrer')
                   }}
                 >
@@ -1509,6 +1516,7 @@ export default function ThemePage({
                     { name: 'Interface & titles', value: `${uiFont} · Titles: ${headingFont}` },
                     { name: 'Figures & code', value: numericFont },
                     { name: 'Icon pack', value: def.iconPack, code: true },
+                    { name: 'Numeric updates', value: def.motion.figures && def.motion.figures !== 'still' ? `Rolling · ${def.motion.figures}` : 'Steady' },
                     { name: 'Motion feel', value: `${def.motion.ease} · pace ${def.motion.pace}×` },
                     {
                       name: 'Active sound pack',

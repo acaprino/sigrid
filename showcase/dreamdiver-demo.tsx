@@ -1,7 +1,7 @@
 // Live Dreamdiver desktop example ("Daodan Studio"): built exclusively from Sigrid's
 // `ThemeShell theme="dreamdiver"` and standard primitives, components, layout, reorder and assemblies.
 import * as React from 'react'
-import { COLORS, DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -9,6 +9,7 @@ import {
   Checkbox,
   Cluster,
   Column,
+  Count,
   Grid,
   Heading,
   Icon,
@@ -427,7 +428,7 @@ function DreamdiverDemoInner({
         status={
           <StatusBar aria-label="Suite status">
             <StatusCell tone="success">IMAGO HOST · READY</StatusCell>
-            <StatusCell>{tasks.length} DUE TODAY</StatusCell>
+            <StatusCell><Count figure value={tasks.length} showZero /> OPEN</StatusCell>
             <StatusCell>{cachePurged ? '11.3 GB USED' : '12.2 GB USED'}</StatusCell>
             <StatusCell end>
               <KeyHints ids={['dreamdiver.scheme', UNDO_COMMAND]} />
@@ -437,7 +438,7 @@ function DreamdiverDemoInner({
       >
         {place === 'triage' ? (
           <ScrollArea aria-label="Daodan workspace" fill>
-            <Page>
+            <Page wide>
               <div className="grid gap-6 @3xl/content:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.95fr)]">
                 <div data-primary-region="" className="min-w-0">
                   <Column gap="lg">
@@ -466,7 +467,9 @@ function DreamdiverDemoInner({
                       title="Other due tasks"
                       icon={<Icon name="tasks" />}
                       count={tasks.length}
-                      variant="raised"
+                      prominent
+                      flush
+                      animated={animated}
                       sticky
                     >
                       {tasks.length === 0 ? (
@@ -480,28 +483,39 @@ function DreamdiverDemoInner({
                           }
                         />
                       ) : (
-                        <ItemList aria-label="Other due tasks" divided animated={animated}>
-                          {tasks.map((task) => (
-                            <ItemRow
-                              key={task.id}
-                              title={task.title}
-                              onClick={() => completeTask(task)}
-                              control={
-                                <Checkbox
-                                  aria-label={`Complete “${task.title}”`}
-                                  checked={false}
-                                  onCheckedChange={() => completeTask(task)}
-                                  animated={animated}
-                                />
-                              }
-                              ledger={{
-                                start: task.due === 'Today' ? <Text tone="spot">{task.due}</Text> : task.due,
-                                text: task.project,
-                                color: COLORS[3],
-                              }}
-                            />
-                          ))}
-                        </ItemList>
+                        <div className="@container/tasks">
+                          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))] gap-3 border-b border-line py-2 ps-10.5 pe-3 text-xs text-ink-mute @lg/tasks:grid">
+                            <span>Task</span><span>Project</span><span className="text-end">Due</span>
+                          </div>
+                          <ItemList aria-label="Other due tasks" divided animated={animated}>
+                            {tasks.map((task) => (
+                              <ItemRow
+                                key={task.id}
+                                title={
+                                  <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 @lg/tasks:grid-cols-[minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))]">
+                                    <span className="whitespace-normal font-medium text-ink">{task.title}</span>
+                                    <span className="col-start-1 row-start-2 truncate text-xs text-ink-mute @lg/tasks:col-start-2 @lg/tasks:row-start-1">
+                                      <span className="sr-only">Project </span>{task.project}
+                                    </span>
+                                    <span className="col-start-2 row-start-1 text-end @lg/tasks:col-start-3">
+                                      <span className="sr-only">Due </span>
+                                      <Text variant="note" tone={task.due === 'Today' ? 'spot' : undefined}>{task.due}</Text>
+                                    </span>
+                                  </span>
+                                }
+                                onClick={() => completeTask(task)}
+                                control={
+                                  <Checkbox
+                                    aria-label={`Complete “${task.title}”`}
+                                    checked={false}
+                                    onCheckedChange={() => completeTask(task)}
+                                    animated={animated}
+                                  />
+                                }
+                              />
+                            ))}
+                          </ItemList>
+                        </div>
                       )}
                     </ItemGroup>
                   </Column>

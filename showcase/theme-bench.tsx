@@ -4,7 +4,7 @@
 import './showcase.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
-import { THEME_PRESETS, applyTheme, applyThemePreset, colorPalette, isThemePresetId, type ThemeScheme } from '../src/index'
+import { MotionProvider, THEME_PRESETS, applyTheme, applyThemePreset, colorPalette, isThemePresetId, type ThemeScheme } from '../src/index'
 import { Select, ToggleGroup, ToggleGroupItem, type SelectOption } from '../src/primitives'
 import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer } from '../src/layout'
 import { Icon } from '../src/primitives'
@@ -28,7 +28,7 @@ function readAddress() {
   const example: ExampleId = isExampleId(app) ? app : choice === 'base' ? 'specimen' : choice
   const scheme: ThemeScheme = params.get('scheme') === 'dark' ? 'dark' : 'light'
   const device: 'desktop' | 'phone' = params.get('device') === 'phone' ? 'phone' : 'desktop'
-  return { choice, example, scheme, device, place: params.get('place') }
+  return { choice, example, scheme, device, place: params.get('place'), animated: params.get('animated') !== '0' }
 }
 
 function Bench() {
@@ -40,6 +40,7 @@ function Bench() {
   const info = exampleInfo(example)
   const [place, setPlace] = React.useState<string>(start.place ?? info.places[0]!.id)
   const activePlace = info.places.some((p) => p.id === place) ? place : info.places[0]!.id
+  const [animated, setAnimated] = React.useState(start.animated)
   const [height, setHeight] = React.useState(() => window.innerHeight)
 
   React.useEffect(() => {
@@ -55,65 +56,74 @@ function Bench() {
 
   React.useEffect(() => {
     const params = new URLSearchParams({ theme: choice, app: example, scheme, device, place: activePlace })
+    if (!animated) params.set('animated', '0')
     history.replaceState(null, '', `?${params.toString()}`)
-  }, [choice, example, scheme, device, activePlace])
+  }, [choice, example, scheme, device, activePlace, animated])
 
   const stageHeight = Math.max(320, height - BAR_HEIGHT - 16)
   const phone = device === 'phone'
 
   return (
-    <div className="flex h-dvh min-h-0 flex-col bg-paper-2 text-ink">
-      <Toolbar aria-label="Theme bench" className="h-12 shrink-0 border-b border-line bg-paper px-3">
-        <ToolbarBrand name="Theme bench" />
-        <Select size="sm" aria-label="Theme" options={THEME_OPTIONS} value={choice} onValueChange={(next) => next && setChoice(next as ThemeChoice)} />
-        <Select
-          size="sm"
-          aria-label="Example app"
-          options={EXAMPLE_OPTIONS}
-          value={example}
-          onValueChange={(next) => {
-            if (!next || next === example) return
-            setExample(next as ExampleId)
-            setPlace(exampleInfo(next as ExampleId).places[0]!.id)
-          }}
-        />
-        <ToggleGroup aria-label="Viewport" value={device} onValueChange={(next) => (next === 'desktop' || next === 'phone') && setDevice(next)}>
-          <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
-          <ToggleGroupItem value="phone">Phone 390 px</ToggleGroupItem>
-        </ToggleGroup>
-        <ToolbarSpacer />
-        <ToolbarButton
-          label={scheme === 'dark' ? 'Switch to light scheme' : 'Switch to dark scheme'}
-          icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
-          onClick={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
-        />
-      </Toolbar>
-      <div className="min-h-0 flex-1 p-2">
-        <IsolatedThemeStage
-          stageId="bench"
-          choice={choice}
-          scheme={scheme}
-          pick={NO_PICK}
-          desktop={!phone}
-          width={phone ? 390 : undefined}
-          height={phone ? Math.min(800, stageHeight) : stageHeight}
-          label={`${info.appName} in ${THEME_OPTIONS.find((option) => option.value === choice)?.label ?? choice}`}
-        >
-          <ExampleAppRenderer
-            colors={NO_PICK}
-            exampleId={example}
+    <MotionProvider animated={animated}>
+      <div className="flex h-dvh min-h-0 flex-col bg-paper-2 text-ink">
+        <Toolbar aria-label="Theme bench" className="h-12 shrink-0 border-b border-line bg-paper px-3">
+          <ToolbarBrand name="Theme bench" />
+          <Select size="sm" aria-label="Theme" options={THEME_OPTIONS} value={choice} onValueChange={(next) => next && setChoice(next as ThemeChoice)} />
+          <Select
+            size="sm"
+            aria-label="Example app"
+            options={EXAMPLE_OPTIONS}
+            value={example}
+            onValueChange={(next) => {
+              if (!next || next === example) return
+              setExample(next as ExampleId)
+              setPlace(exampleInfo(next as ExampleId).places[0]!.id)
+            }}
+          />
+          <ToggleGroup aria-label="Viewport" value={device} onValueChange={(next) => (next === 'desktop' || next === 'phone') && setDevice(next)}>
+            <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
+            <ToggleGroupItem value="phone">Phone 390 px</ToggleGroupItem>
+          </ToggleGroup>
+          <ToolbarSpacer />
+          <ToolbarButton
+            label={animated ? 'Disable animations' : 'Enable animations'}
+            icon={<Icon name="animations" />}
+            pressed={animated}
+            onClick={() => setAnimated(!animated)}
+          />
+          <ToolbarButton
+            label={scheme === 'dark' ? 'Switch to light scheme' : 'Switch to dark scheme'}
+            icon={<Icon name={scheme === 'dark' ? 'sun' : 'moon'} />}
+            onClick={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
+          />
+        </Toolbar>
+        <div className="min-h-0 flex-1 p-2">
+          <IsolatedThemeStage
+            stageId="bench"
             choice={choice}
             scheme={scheme}
-            onToggleScheme={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
+            pick={NO_PICK}
             desktop={!phone}
-            activePlace={activePlace}
-            onPlaceChange={setPlace}
-            animated
-            keysIn='[data-stage-id="bench"]'
-          />
-        </IsolatedThemeStage>
+            width={phone ? 390 : undefined}
+            height={phone ? Math.min(800, stageHeight) : stageHeight}
+            label={`${info.appName} in ${THEME_OPTIONS.find((option) => option.value === choice)?.label ?? choice}`}
+          >
+            <ExampleAppRenderer
+              colors={NO_PICK}
+              exampleId={example}
+              choice={choice}
+              scheme={scheme}
+              onToggleScheme={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
+              desktop={!phone}
+              activePlace={activePlace}
+              onPlaceChange={setPlace}
+              animated={animated}
+              keysIn='[data-stage-id="bench"]'
+            />
+          </IsolatedThemeStage>
+        </div>
       </div>
-    </div>
+    </MotionProvider>
   )
 }
 

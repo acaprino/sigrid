@@ -1,5 +1,5 @@
 // Multi-icon pack & theme-area contract: `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default; two other Sigrid
-// originals (Neo-Tokyo, Xiox) and five shadcn-aligned sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon)
+// originals (Neo-Tokyo, Xiox) and six upstream sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon)
 // are optional packs selected at the app root via `IconProvider`. Every pack maps all semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
 // shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
@@ -14,6 +14,7 @@ import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
+import { CARBON_ICONS } from '../src/icons-carbon'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { isGlyph } from '../src/internal/glyph'
@@ -33,6 +34,7 @@ const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean; 
   { pack: HUGEICONS, glyphAttr: 'data-glyph=""' },
   { pack: PHOSPHOR_ICONS, glyphAttr: 'data-glyph="fill"' },
   { pack: REMIX_ICONS, glyphAttr: 'data-glyph="fill"' },
+  { pack: CARBON_ICONS, glyphAttr: 'data-glyph="fill"' },
 ]
 
 function PackBadge() {
@@ -46,7 +48,7 @@ function FileKindSample() {
 }
 
 describe('icon packs, IconProvider and theme-area semantic search', () => {
-  test('all eight official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
+  test('all nine official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
     expect(DREAMDIVER_SUBPATH).toBe(DREAMDIVER_ICONS)
     for (const { pack } of ALL_PACKS) {
       expect(Object.keys(pack.icons).sort()).toEqual([...ICON_NAMES].sort())
@@ -203,7 +205,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     const packsRes = runCatalog(['--packs', '--json'])
     expect(packsRes.status, packsRes.stderr).toBe(0)
     expect(JSON.parse(packsRes.stdout).map((p: { id: string }) => p.id)).toEqual([
-      'dreamdiver', 'neotokyo', 'xiox', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix',
+      'dreamdiver', 'neotokyo', 'xiox', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix', 'carbon',
     ])
 
     const catsRes = runCatalog(['--categories', '--json'])

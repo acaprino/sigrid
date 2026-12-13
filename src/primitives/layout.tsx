@@ -508,7 +508,7 @@ const PAGE = "mx-auto flex w-full min-w-0 flex-col p-(--page-pad)"
  */
 function Page({ fit = false, wide = false, header, footer, children, ...props }: PageProps) {
   const framed = React.useContext(AppShellContext) !== undefined
-  const base = cn(PAGE, !wide && "max-w-(--content-max)")
+  const base = cn(PAGE, wide ? "@container/content" : "max-w-(--content-max)")
   if (!fit) {
     return (
       <div {...own(props)} data-slot="page" data-wide={wide ? "" : undefined} className={cn(base, "gap-(--page-gap)")}>

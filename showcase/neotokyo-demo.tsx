@@ -9,6 +9,7 @@ import {
   Card,
   Cluster,
   Column,
+  Count,
   Grid,
   Heading,
   Icon,
@@ -621,6 +622,7 @@ function NeoTokyoDemoInner({
           <StatusBar aria-label="Cluster telemetry">
             <StatusCell tone="success">NEOTOKYO-EU-1</StatusCell>
             <StatusCell mono>WORKERS 8/8</StatusCell>
+            <StatusCell mono><Count figure value={openGatesCount} showZero /> GATES OPEN</StatusCell>
             <StatusCell mono tone="success">RETRIES 0/M</StatusCell>
             <StatusCell mono>P95 180MS</StatusCell>
             <StatusCell mono>7.9K · $0.070</StatusCell>
@@ -632,7 +634,7 @@ function NeoTokyoDemoInner({
       >
         {place === 'session' ? (
           <ScrollArea aria-label="Relay HUD workspace" fill>
-            <Page>
+            <Page wide>
               <div className="@container">
                 <div className="grid items-start gap-4 @2xl:grid-cols-[minmax(0,1.35fr)_minmax(19rem,0.92fr)]">
                   <div data-primary-region="" className="min-w-0">

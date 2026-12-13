@@ -33,6 +33,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@acaprino/sigrid/icons-phosphor': ['PHOSPHOR_ICONS'],
   '@acaprino/sigrid/icons-hugeicons': ['HUGEICONS'],
   '@acaprino/sigrid/icons-remix': ['REMIX_ICONS'],
+  '@acaprino/sigrid/icons-carbon': ['CARBON_ICONS'],
   '@acaprino/sigrid/icons-dreamdiver': ['DREAMDIVER_ICONS'],
   '@acaprino/sigrid/icons-neotokyo': ['NEOTOKYO_ICONS'],
   '@acaprino/sigrid/icons-xiox': ['XIOX_ICONS'],

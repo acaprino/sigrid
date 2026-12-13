@@ -321,6 +321,13 @@
    "import": "@acaprino/sigrid/icons-remix",
    "export": "REMIX_ICONS",
    "style": "fill"
+  },
+  {
+   "id": "carbon",
+   "label": "Carbon",
+   "import": "@acaprino/sigrid/icons-carbon",
+   "export": "CARBON_ICONS",
+   "style": "fill"
   }
  ],
  "iconCategories": {
@@ -1673,7 +1680,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's three original packs and five shadcn-aligned packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. `Neo-Tokyo` marks `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
+     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's three original packs and six upstream packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. `Neo-Tokyo` marks `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -2536,15 +2543,23 @@
         },
         {
          "name": "ease",
-         "type": "MotionEase"
+         "type": "MotionEase",
+         "doc": "Curve of every movement, initially Fluent."
         },
         {
          "name": "pace",
-         "type": "number"
+         "type": "number",
+         "doc": "Duration as a multiple of the toolkit's times, initially 1."
+        },
+        {
+         "name": "figures",
+         "type": "\"normal\" | \"still\" | \"faster\" | \"fast\"",
+         "doc": "Default movement for figures, usually supplied by the theme."
         },
         {
          "name": "settings",
-         "type": "Partial<MotionSettings>"
+         "type": "Partial<MotionSettings>",
+         "doc": "Motion preset and individual movements to enable or disable."
         },
         {
          "name": "children",
@@ -2640,6 +2655,11 @@
          "name": "pace",
          "type": "number",
          "required": true
+        },
+        {
+         "name": "figures",
+         "type": "\"normal\" | \"still\" | \"faster\" | \"fast\"",
+         "doc": "Numeric display values (Metric and Count figure). Omit for steady figures. Small queue counts keep the live timing."
         }
        ]
       },
@@ -4297,7 +4317,7 @@
         },
         {
          "name": "numeric",
-         "type": "{ readonly font: FontId; } | null",
+         "type": "{ readonly font: FontId; readonly displayOnly?: boolean; } | null",
          "required": true
         },
         {
@@ -4321,7 +4341,7 @@
          "name": "motion",
          "type": "MotionFeel",
          "required": true,
-         "doc": "The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`)."
+         "doc": "The curve, pace and default motion of figures. The app and system decide whether motion is enabled."
         },
         {
          "name": "frame",
@@ -4407,7 +4427,7 @@
         },
         {
          "name": "numeric",
-         "type": "{ readonly font: FontId; } | null"
+         "type": "{ readonly font: FontId; readonly displayOnly?: boolean; } | null"
         },
         {
          "name": "monoFont",
@@ -4423,7 +4443,7 @@
         },
         {
          "name": "motion",
-         "type": "MotionFeel"
+         "type": "Partial<MotionFeel>"
         },
         {
          "name": "frame",
@@ -4515,7 +4535,7 @@
       },
       {
        "name": "applyNumericFont",
-       "call": "(el: HTMLElement, font: FontId | null, { stretch }?: NumericFontOptions) => void",
+       "call": "(el: HTMLElement, font: FontId | null, { stretch, displayOnly }?: NumericFontOptions) => void",
        "doc": "Puts a dedicated font on numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`): writes `--font-numeric`, optional width stretch in `--font-numeric-stretch`, and `data-font-numeric`. Passing `null` clears the override so figures inherit the interface font (`--font-sans`) with `tabular-nums`."
       },
       {
@@ -4561,6 +4581,11 @@
       {
        "name": "NumericFontOptions",
        "fields": [
+        {
+         "name": "displayOnly",
+         "type": "boolean",
+         "doc": "Limit this face to display figures, keeping table cells and small counts in the interface font."
+        },
         {
          "name": "stretch",
          "type": "string",
@@ -6401,7 +6426,12 @@
         {
          "name": "rolling",
          "type": "boolean",
-         "doc": "A number set by events rolls up on an increase and down on a decrease, with motion on (`animated` or `MotionProvider`) and not reduced. Formatted text and counts that become visible roll up. The new value is shown at once. Never on first appearance. Defaults to `true` when motion is allowed; pass `false` to opt out."
+         "doc": "A number set by events rolls up on an increase and down on a decrease, with motion on (`animated` or `MotionProvider`) and not reduced. Formatted text and counts that become visible roll up. The new value is shown at once. Never on first appearance. Small counts roll by default. Display figures inherit the theme. Pass `false` to opt out."
+        },
+        {
+         "name": "figure",
+         "type": "boolean",
+         "doc": "Display a figure in the parent's size and colour. Numeric updates take the theme's timing unless rolling is explicitly set."
         },
         {
          "name": "interpolate",
@@ -12889,6 +12919,11 @@
          "doc": "The title takes up to two lines before it is cut: a list on a narrow screen, where a long name would lose its end."
         },
         {
+         "name": "wrapDescription",
+         "type": "boolean",
+         "doc": "Keep a second line of detail on a narrow row, for example beside a decision button."
+        },
+        {
          "name": "description",
          "type": "React.ReactNode",
          "doc": "A second line under the title: who, where, the first words."
@@ -13367,7 +13402,7 @@
         {
          "name": "rolling",
          "type": "boolean",
-         "doc": "Roll the value in from below when it updates from live events (`Count rolling`)."
+         "doc": "Override the theme's rolling figures. Pass numeric values and format for directional changes, false for a live ticker."
         },
         {
          "name": "interpolate",
@@ -30787,6 +30822,18 @@
      "about": "Remix Icon 4.9.1 line glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `remixicon` 4.9.1 (Remix Icon License v1.0, Copyright (c) 2017-2026 Remix Design; UI icon use only,\nnever as brand marks or standalone icon sales; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-remix` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "REMIX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-carbon",
+   "files": [
+    {
+     "file": "src/internal/CarbonIcons/index.tsx",
+     "about": "Carbon icons from @carbon/icons 11.92.0, Copyright IBM Corp., licensed under Apache-2.0.\nGeometry from svg/32 is converted to Sigrid fillGlyph nodes. See THIRD_PARTY.md and docs/icons/carbon.md.",
+     "also": [
+      "CARBON_ICONS"
      ]
     }
    ]
