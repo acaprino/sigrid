@@ -10,7 +10,6 @@ import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer } from '../src/layo
 import { Icon } from '../src/primitives'
 import { EXAMPLE_OPTIONS, ExampleAppRenderer, IsolatedThemeStage, exampleInfo, isExampleId, type ExampleId, type ThemeChoice } from './theme-page'
 
-const BAR_HEIGHT = 48
 const THEME_OPTIONS: readonly SelectOption[] = [
   { value: 'base', label: 'Base', description: 'Neutral base engine' },
   ...THEME_PRESETS.map((theme) => ({ value: theme.id, label: theme.label, description: theme.description })),
@@ -41,12 +40,18 @@ function Bench() {
   const [place, setPlace] = React.useState<string>(start.place ?? info.places[0]!.id)
   const activePlace = info.places.some((p) => p.id === place) ? place : info.places[0]!.id
   const [animated, setAnimated] = React.useState(start.animated)
-  const [height, setHeight] = React.useState(() => window.innerHeight)
+  const viewport = React.useRef<HTMLDivElement>(null)
+  const [stageHeight, setStageHeight] = React.useState(320)
 
-  React.useEffect(() => {
-    const onResize = () => setHeight(window.innerHeight)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+  // The toolbar can wrap, so measure the space it leaves for the preview.
+  React.useLayoutEffect(() => {
+    const el = viewport.current
+    if (!el) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setStageHeight(entry.contentRect.height)
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
 
   React.useLayoutEffect(() => {
@@ -60,14 +65,13 @@ function Bench() {
     history.replaceState(null, '', `?${params.toString()}`)
   }, [choice, example, scheme, device, activePlace, animated])
 
-  const stageHeight = Math.max(320, height - BAR_HEIGHT - 16)
   const phone = device === 'phone'
 
   return (
     <MotionProvider animated={animated}>
       <div className="flex h-dvh min-h-0 flex-col bg-paper-2 text-ink">
-        <Toolbar aria-label="Theme bench" className="h-12 shrink-0 border-b border-line bg-paper px-3">
-          <ToolbarBrand name="Theme bench" />
+        <Toolbar aria-label="Theme bench" wrap className="min-h-12 flex-none border-b border-line bg-paper px-2 py-1">
+          <ToolbarBrand name="Theme bench" className="@max-sm/toolbar:hidden" />
           <Select size="sm" aria-label="Theme" options={THEME_OPTIONS} value={choice} onValueChange={(next) => next && setChoice(next as ThemeChoice)} />
           <Select
             size="sm"
@@ -81,8 +85,8 @@ function Bench() {
             }}
           />
           <ToggleGroup aria-label="Viewport" value={device} onValueChange={(next) => (next === 'desktop' || next === 'phone') && setDevice(next)}>
-            <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
-            <ToggleGroupItem value="phone">Phone 390 px</ToggleGroupItem>
+            <ToggleGroupItem value="desktop" className="@max-sm/toolbar:px-2">Desktop</ToggleGroupItem>
+            <ToggleGroupItem value="phone" className="@max-sm/toolbar:px-2">Phone 390 px</ToggleGroupItem>
           </ToggleGroup>
           <ToolbarSpacer />
           <ToolbarButton
@@ -97,7 +101,7 @@ function Bench() {
             onClick={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
           />
         </Toolbar>
-        <div className="min-h-0 flex-1 p-2">
+        <div ref={viewport} className="min-h-0 flex-1 p-2">
           <IsolatedThemeStage
             stageId="bench"
             choice={choice}

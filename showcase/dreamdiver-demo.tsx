@@ -816,9 +816,9 @@ function DreamdiverDemoInner({
         ) : (
           <ScrollArea aria-label="Daodan workspace" fill>
             <Page>
-              <div className="grid gap-4 @2xl/content:grid-cols-2">
+              <Grid min="lg" gap="lg">
                 <Card title="Imago host behaviour" description="Shared native window & ADHD protection">
-                  <Column gap="md">
+                  <Column gap="xs">
                     <SettingRow
                       label="Native Snap Layouts & DWM sheet"
                       description="Keep window drag regions and rounded work sheet synced"
@@ -832,7 +832,6 @@ function DreamdiverDemoInner({
                         />
                       }
                     />
-                    <Separator />
                     <SettingRow
                       label="Focus shield during active blocks"
                       description="Hold non-urgent suite pings in Triage"
@@ -846,7 +845,6 @@ function DreamdiverDemoInner({
                         />
                       }
                     />
-                    <Separator />
                     <SettingRow
                       label="Background symbol & asset indexing"
                       description="Run scans without locking the active sheet"
@@ -865,7 +863,6 @@ function DreamdiverDemoInner({
 
                 <Card title="Theme profile" description="Generic Dreamdiver theme specification" gap="md">
                   <DescriptionList
-                    values="end"
                     items={[
                       { name: 'Frame', value: 'Sheet · bold top tabs · tall status bar' },
                       { name: 'Controls & keys', value: '32px compact · boxed shortcuts' },
@@ -896,7 +893,7 @@ function DreamdiverDemoInner({
                     </Button>
                   </Cluster>
                 </Card>
-              </div>
+              </Grid>
             </Page>
           </ScrollArea>
         )}

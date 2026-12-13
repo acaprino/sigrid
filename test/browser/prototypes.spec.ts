@@ -172,6 +172,21 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
 
 test('outer showcase shell stays neutral while isolated stages switch palettes, layouts, and themes and Venti Wizard preserves answers on Back', async ({ page }) => {
   await test.step('the guided tour keeps both actions in place on desktop', () => checkTourFrame(page))
+  await test.step('Daodan preferences fit below the bench toolbar and leave the sidebar tools usable', async () => {
+    await page.goto('/theme-bench.html?theme=meridian&app=dreamdiver&place=preferences')
+    const preview = page.getByRole('group', { name: 'Daodan Studio in Meridian' })
+    await expect(page.getByRole('toolbar', { name: 'Theme bench' })).toHaveCSS('height', '48px')
+    await expect(preview).toBeInViewport({ ratio: 1 })
+    const host = preview.getByRole('heading', { name: 'Imago host behaviour' })
+    const profile = preview.getByRole('heading', { name: 'Theme profile' })
+    expect((await profile.boundingBox())!.y).toBe((await host.boundingBox())!.y)
+
+    const scheme = preview.getByRole('button', { name: 'Switch to dark scheme' })
+    await preview.getByRole('button', { name: 'Command palette' }).press('ArrowRight')
+    await expect(scheme).toBeFocused()
+    await scheme.click()
+    await expect(page).toHaveURL(/scheme=dark/)
+  })
   await page.goto('/?view=primitives#button')
   await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
@@ -330,6 +345,18 @@ test.describe('phone flagship & R14 stability', () => {
   test('theme-lab redirect, narrow BottomTabs labels, PillBar, and R14 still-frame checks pass', async ({ page }) => {
     test.setTimeout(90_000)
     await test.step('the guided tour keeps both actions in reach on a phone', () => checkTourFrame(page))
+
+    await test.step('the bench wraps above the phone preview and keeps profile labels readable', async () => {
+      await page.goto('/theme-bench.html?theme=meridian&app=dreamdiver&place=preferences&device=phone')
+      const preview = page.getByRole('group', { name: 'Daodan Studio in Meridian' })
+      await expect(preview).toBeInViewport({ ratio: 1 })
+      const frame = preview.getByRole('term').filter({ hasText: 'Frame' })
+      expect(await frame.evaluate((term) => {
+        const label = document.createRange()
+        label.selectNodeContents(term)
+        return label.getClientRects().length
+      })).toBe(1)
+    })
 
     await page.goto('/theme-lab.html?mode=neotokyo')
     await expect(page).toHaveURL(/view=theme-neotokyo/)

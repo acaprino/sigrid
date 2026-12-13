@@ -533,8 +533,8 @@ function ThemeShell({
   const lineBorder = resolved.shell === "line" ? "border-e border-line" : undefined
   const framelessHeader = useFramelessTop ? (
     <div data-slot="theme-shell-frameless-head" className="flex min-w-0 items-center justify-between gap-1 px-1 py-1">
-      <ToolbarBrand name={brandName} mark={brandMark} />
-      {tools ? <div className="flex shrink-0 items-center gap-0.5">{tools}</div> : null}
+      <ToolbarBrand name={brandName} mark={brandMark} className="shrink" />
+      {tools ? <Toolbar aria-label={brandName} className="min-w-(--control-sm) justify-end">{tools}</Toolbar> : null}
     </div>
   ) : undefined
 
