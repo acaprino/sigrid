@@ -220,6 +220,9 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
   // utilities) and hold WCAG >= 4.5:1.
   await page.goto('/?view=theme-dreamdiver')
   const anatomy = page.getByRole('group', { name: 'Dreamdiver desktop frame preview' })
+  // The frame is the app's, not the theme's: every theme page starts from Workspace, so choose the sheet frame here.
+  await page.getByRole('combobox', { name: 'Preview frame layout' }).click()
+  await page.getByRole('option', { name: /Suite/ }).click()
   await page.getByRole('button', { name: /Harmony, tints & sound/ }).click()
   const regionGroup = page.getByRole('group', { name: 'Theme region to tint' })
   const presetGroup = page.getByRole('group', { name: 'Region tonal preset' })
