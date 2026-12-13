@@ -260,7 +260,7 @@ switching an app's theme changes its frame while keeping every destination and c
 | `margin` | `workstation` | `sheet` | `menu` | `tabs` | `true` | `paper` | `full` |
 | `kinetic` | `feed` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
 | `ashfall` | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
-| `meridian` | `suite` | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
+| `sterling` | `suite` | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 
 - **No hidden default.** Pass either `theme` (a built-in id or a `ThemePreset` from `defineTheme` / `extendTheme`, with optional partial `frame` overrides) or a complete `frame` `FrameDef`.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).

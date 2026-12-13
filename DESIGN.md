@@ -504,7 +504,7 @@ Read `agents/catalog.json` and `docs/tokens.css` before a UI change; `npm run sh
 
 Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle:
 
-| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `meridian` |
+| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `sterling` |
 |---|---|---|---|---|---|---|---|
 | R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` | `complementary` brass spot |
 | R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base | Base |

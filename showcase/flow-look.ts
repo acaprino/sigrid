@@ -99,7 +99,7 @@ export const THEME_LABELS: Readonly<Record<ThemePresetId, string>> = {
   margin: 'Margin',
   dreamdiver: 'Dreamdiver',
   ashfall: 'Ashfall',
-  meridian: 'Meridian',
+  sterling: 'Sterling',
 }
 
 export const SOUND_PACK_LABELS: Readonly<Record<InteractionSoundPackId, string>> = {

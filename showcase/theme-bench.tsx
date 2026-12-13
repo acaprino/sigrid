@@ -1,6 +1,6 @@
 // The theme bench: one example app at the full size of the window, in any theme, scheme and device, to check a theme
 // where an app is really used instead of inside the theme page's 744px stage. The address holds the whole state:
-// `?theme=meridian&app=specimen&scheme=dark&device=phone&place=fields` (`theme=base` is the neutral base engine).
+// `?theme=sterling&app=specimen&scheme=dark&device=phone&place=fields` (`theme=base` is the neutral base engine).
 import './showcase.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
@@ -24,7 +24,7 @@ function readAddress() {
   const params = new URLSearchParams(location.search)
   const theme = params.get('theme')
   const app = params.get('app')
-  const choice: ThemeChoice = isThemePresetId(theme) ? theme : theme === 'base' ? 'base' : 'meridian'
+  const choice: ThemeChoice = isThemePresetId(theme) ? theme : theme === 'base' ? 'base' : 'sterling'
   const example: ExampleId = isExampleId(app) ? app : choice === 'base' ? 'specimen' : choice
   const scheme: ThemeScheme = params.get('scheme') === 'dark' ? 'dark' : 'light'
   const device: 'desktop' | 'phone' = params.get('device') === 'phone' ? 'phone' : 'desktop'

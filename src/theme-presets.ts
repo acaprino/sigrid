@@ -19,7 +19,7 @@ import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type 
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
 /** The six built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian'] as const
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'sterling'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 
 /** A curated seed colour bundled with a theme and compiled by the OKLCH colour engine (`themePalettes`). */
@@ -402,11 +402,11 @@ export const ASHFALL_THEME: ThemePreset = {
   },
 }
 
-export const MERIDIAN_THEME: ThemePreset = {
-  id: 'meridian',
-  label: 'Meridian',
+export const STERLING_THEME: ThemePreset = {
+  id: 'sterling',
+  label: 'Sterling',
   description: 'Boardroom report console: navy title bar with the places as tabs, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
-  // design-check-ignore-next-line color-value: default seed colour for the Meridian theme
+  // design-check-ignore-next-line color-value: default seed colour for the Sterling theme
   color: '#17386b',
   look: {
     harmony: 'complementary',
@@ -421,22 +421,22 @@ export const MERIDIAN_THEME: ThemePreset = {
     room: 'airy',
     chrome: 'quiet',
     surfaces: {
-      // design-check-ignore-next-line color-value: ivory paper light surface ladder for Meridian, the page of a printed report
+      // design-check-ignore-next-line color-value: ivory paper light surface ladder for Sterling, the page of a printed report
       light: { paper: '#f6f2ea', sidebar: '#ece6da', raised: '#fffdf8', overlay: '#fffdf8', popover: '#fffdf8', line: '#d9d0bf', ink: '#161b26', mute: '#5d5a52' },
-      // design-check-ignore-next-line color-value: deep navy dark surface ladder with ivory ink for Meridian
+      // design-check-ignore-next-line color-value: deep navy dark surface ladder with ivory ink for Sterling
       dark: { paper: '#0a1120', sidebar: '#070c18', raised: '#111a2d', overlay: '#152038', popover: '#192641', line: '#26334f', ink: '#f2ede2', mute: '#a5a9b5' },
     },
   },
   palettes: [
-    // design-check-ignore-next-line color-value: Meridian navy palette seed
+    // design-check-ignore-next-line color-value: Sterling navy palette seed
     { id: 'navy', label: 'Navy', color: '#17386b' },
-    // design-check-ignore-next-line color-value: Meridian forest green palette seed
+    // design-check-ignore-next-line color-value: Sterling forest green palette seed
     { id: 'forest', label: 'Forest', color: '#1d5b45' },
-    // design-check-ignore-next-line color-value: Meridian bordeaux palette seed
+    // design-check-ignore-next-line color-value: Sterling bordeaux palette seed
     { id: 'bordeaux', label: 'Bordeaux', color: '#7c2740' },
-    // design-check-ignore-next-line color-value: Meridian graphite palette seed
+    // design-check-ignore-next-line color-value: Sterling graphite palette seed
     { id: 'graphite', label: 'Graphite', color: '#39424f' },
-    // design-check-ignore-next-line color-value: Meridian aubergine palette seed
+    // design-check-ignore-next-line color-value: Sterling aubergine palette seed
     { id: 'aubergine', label: 'Aubergine', color: '#53356f' },
   ],
   tone: 'balanced',
@@ -470,7 +470,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   MARGIN_THEME,
   KINETIC_THEME,
   ASHFALL_THEME,
-  MERIDIAN_THEME,
+  STERLING_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */

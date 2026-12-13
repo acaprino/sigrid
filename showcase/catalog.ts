@@ -2,7 +2,7 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall, Meridian) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Sterling) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import type { ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -225,10 +225,10 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     description: 'Pure white/charcoal office theme with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & onboarding.',
   },
   {
-    id: 'theme-meridian',
-    theme: 'meridian',
-    label: 'Meridian',
-    appName: 'Meridian Console',
+    id: 'theme-sterling',
+    theme: 'sterling',
+    label: 'Sterling',
+    appName: 'Sterling Console',
     origin: 'Executive dashboard and reporting console',
     icon: 'stats',
     description: 'Boardroom report theme: navy title bar with the places as tabs, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',

@@ -98,7 +98,7 @@ import { MarginDemo, type MarginPlaceId } from './margin-demo'
 import { DreamdiverDemo, type DreamdiverPlaceId } from './dreamdiver-demo'
 import { THEME_ICON_PACKS } from './hosts'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
-import { MeridianDemo, type MeridianPlaceId } from './meridian-demo'
+import { SterlingDemo, type SterlingPlaceId } from './sterling-demo'
 import { formatTintLiteral, lookConfigSnippet, tintsEqual } from './look-state'
 import { NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
 import { Page } from './parts'
@@ -281,9 +281,9 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
       { id: 'settings', label: 'Opzioni', icon: 'settings' },
     ],
   },
-  meridian: {
+  sterling: {
     audience: 'Executive dashboards, BI consoles, sales and finance reporting, account management and board packs',
-    originApp: 'Meridian Console · executive reporting',
+    originApp: 'Sterling Console · executive reporting',
     // design-check-ignore-next-line color-value: documented theme surface hex
     surfacesSummary: 'Ivory paper (#f6f2ea) under warm white ruled cards with a navy title bar and status bar in light; midnight navy (#0a1120) under #111a2d cards in dark',
     physicsSummary: 'Flat ruled cards with no shadow, navy tinted title and status bars with the places as bold tabs, roomy 24 px cards, quiet controls, serif titles and figures on a grotesque body',
@@ -668,15 +668,15 @@ export function ExampleAppRenderer({
           keysIn={keysIn}
         />
       )
-    case 'meridian':
+    case 'sterling':
       return (
-        <MeridianDemo
+        <SterlingDemo
           scheme={scheme}
           onToggleScheme={onToggleScheme}
           themePreset={effectivePreset}
           useThemeFrame={choice !== 'base'}
           desktop={desktop}
-          place={activePlace as MeridianPlaceId}
+          place={activePlace as SterlingPlaceId}
           onPlaceChange={onPlaceChange}
           animated={animated}
           keysIn={keysIn}
