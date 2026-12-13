@@ -24,8 +24,8 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '../src/primitives'
-import { ConfirmDialog, FormField, ItemGroup, ItemList, ItemRow, Metric, SearchField, SettingRow, Toasts, type ToastItem } from '../src/components'
-import { BarChart, ComboChart, PieChart } from '../src/chart'
+import { ConfirmDialog, FormField, ItemGroup, ItemList, ItemRow, Metric, SearchField, SettingRow, Sparkline, Toasts, type ToastItem } from '../src/components'
+import { BarChart, ComboChart, LineChart } from '../src/chart'
 import { DataTable, type DataColumn } from '../src/table'
 import { Inspector, SidebarAccount, ThemeShell, ToolbarButton, type ThemePlace } from '../src/layout'
 import { CommandPalette, CommandsProvider, formatKeys, useCommand } from '../src/assemblies'
@@ -46,11 +46,18 @@ const MONTHS = [
   { month: 'Dic', revenue: 1_640_000, margin: 0.231 },
 ] as const
 
+// The quarter week by week: what each week invoiced against the weekly plan, in euro. The weeks add up to the quarter's 4,82 M€.
+const WEEKS = [338, 352, 341, 376, 389, 362, 401, 418, 396, 437, 452, 558].map((revenue, index) => ({
+  week: `S${index + 1}`,
+  revenue: revenue * 1_000,
+  plan: 371_000,
+}))
+
 const AREAS = [
   { name: 'Nord', value: 2_050_000 },
-  { name: 'Centro', value: 1_340_000, hue: 'amber' },
-  { name: 'Sud', value: 860_000, hue: 'slate' },
-  { name: 'Estero', value: 570_000, hue: 'burgundy' },
+  { name: 'Centro', value: 1_340_000 },
+  { name: 'Sud', value: 860_000 },
+  { name: 'Estero', value: 570_000 },
 ] as const
 
 type Health = 'solid' | 'watch' | 'risk'
@@ -65,17 +72,19 @@ type Account = {
   readonly renewal: string
   /** Share of the yearly contract already invoiced, 0 to 100. */
   readonly invoiced: number
+  /** Revenue of the last eight quarters, oldest first, in thousands of euro. */
+  readonly trend: readonly number[]
 }
 
 const ACCOUNTS: readonly Account[] = [
-  { id: 'a1', name: 'Northline Logistica', sector: 'Trasporti', owner: 'E. Conti', revenue: 612_000, change: 0.124, health: 'solid', renewal: '14 mar 2027', invoiced: 82 },
-  { id: 'a2', name: 'Gruppo Ferrante', sector: 'Manifattura', owner: 'M. Rinaldi', revenue: 548_000, change: -0.061, health: 'watch', renewal: '02 feb 2027', invoiced: 64 },
-  { id: 'a3', name: 'Banca del Litorale', sector: 'Finanza', owner: 'G. Ferri', revenue: 497_000, change: 0.038, health: 'solid', renewal: '30 giu 2027', invoiced: 71 },
-  { id: 'a4', name: 'Atelier Santoro', sector: 'Retail', owner: 'E. Conti', revenue: 318_000, change: -0.183, health: 'risk', renewal: '19 gen 2027', invoiced: 43 },
-  { id: 'a5', name: 'Cantieri Aurelia', sector: 'Edilizia', owner: 'L. Greco', revenue: 286_000, change: 0.092, health: 'solid', renewal: '11 set 2027', invoiced: 77 },
-  { id: 'a6', name: 'Farmacie Riunite', sector: 'Sanità', owner: 'M. Rinaldi', revenue: 241_000, change: 0.017, health: 'watch', renewal: '27 apr 2027', invoiced: 58 },
-  { id: 'a7', name: 'Vetrerie Montale', sector: 'Manifattura', owner: 'L. Greco', revenue: 198_000, change: -0.094, health: 'risk', renewal: '08 gen 2027', invoiced: 39 },
-  { id: 'a8', name: 'Studio Legale Brera', sector: 'Servizi', owner: 'G. Ferri', revenue: 164_000, change: 0.211, health: 'solid', renewal: '21 lug 2027', invoiced: 88 },
+  { id: 'a1', name: 'Northline Logistica', sector: 'Trasporti', owner: 'E. Conti', revenue: 612_000, change: 0.124, health: 'solid', renewal: '14 mar 2027', invoiced: 82, trend: [118, 124, 131, 129, 140, 146, 151, 153] },
+  { id: 'a2', name: 'Gruppo Ferrante', sector: 'Manifattura', owner: 'M. Rinaldi', revenue: 548_000, change: -0.061, health: 'watch', renewal: '02 feb 2027', invoiced: 64, trend: [152, 149, 150, 144, 141, 139, 136, 137] },
+  { id: 'a3', name: 'Banca del Litorale', sector: 'Finanza', owner: 'G. Ferri', revenue: 497_000, change: 0.038, health: 'solid', renewal: '30 giu 2027', invoiced: 71, trend: [112, 115, 117, 118, 121, 122, 124, 125] },
+  { id: 'a4', name: 'Atelier Santoro', sector: 'Retail', owner: 'E. Conti', revenue: 318_000, change: -0.183, health: 'risk', renewal: '19 gen 2027', invoiced: 43, trend: [104, 101, 97, 95, 89, 84, 80, 79] },
+  { id: 'a5', name: 'Cantieri Aurelia', sector: 'Edilizia', owner: 'L. Greco', revenue: 286_000, change: 0.092, health: 'solid', renewal: '11 set 2027', invoiced: 77, trend: [58, 61, 60, 66, 68, 70, 72, 74] },
+  { id: 'a6', name: 'Farmacie Riunite', sector: 'Sanità', owner: 'M. Rinaldi', revenue: 241_000, change: 0.017, health: 'watch', renewal: '27 apr 2027', invoiced: 58, trend: [59, 58, 60, 61, 59, 60, 61, 60] },
+  { id: 'a7', name: 'Vetrerie Montale', sector: 'Manifattura', owner: 'L. Greco', revenue: 198_000, change: -0.094, health: 'risk', renewal: '08 gen 2027', invoiced: 39, trend: [57, 58, 55, 54, 52, 51, 49, 48] },
+  { id: 'a8', name: 'Studio Legale Brera', sector: 'Servizi', owner: 'G. Ferri', revenue: 164_000, change: 0.211, health: 'solid', renewal: '21 lug 2027', invoiced: 88, trend: [29, 31, 33, 35, 36, 39, 42, 45] },
 ]
 
 const HEALTH: Readonly<Record<Health, { readonly label: string; readonly tone: 'success' | 'warning' | 'danger' }>> = {
@@ -123,6 +132,15 @@ const SENT = [
   { id: 's3', name: 'Margine per area', when: 'Martedì 1 dicembre, 08:00', recipients: 14, opened: 0.57 },
 ] as const
 
+// What waits for a decision today: it opens the overview, before the analysis.
+type Todo = { readonly id: string; readonly title: string; readonly detail: string; readonly action: string; readonly done: string; readonly account?: string; readonly place: MeridianPlaceId }
+const TODOS: readonly Todo[] = [
+  { id: 't1', title: 'Atelier Santoro', detail: 'Rinnovo il 19 gennaio · ricavi -18,3%', action: 'Pianifica', done: 'Revisione pianificata con Atelier Santoro.', account: 'a4', place: 'accounts' },
+  { id: 't2', title: 'Vetrerie Montale', detail: 'Rinnovo l\'8 gennaio · ricavi -9,4%', action: 'Pianifica', done: 'Revisione pianificata con Vetrerie Montale.', account: 'a7', place: 'accounts' },
+  { id: 't3', title: 'Sconto del 12% a Gruppo Ferrante', detail: 'Chiesto da M. Rinaldi · contratto quadro', action: 'Approva', done: 'Sconto approvato: M. Rinaldi è stato avvisato.', place: 'pipeline' },
+  { id: 't4', title: 'Margine per area di novembre', detail: 'In attesa della tua firma da martedì', action: 'Firma', done: 'Report firmato e inviato ai responsabili di area.', place: 'reports' },
+]
+
 type Segment = 'all' | 'risk' | 'growth'
 
 export type MeridianDemoProps = {
@@ -153,6 +171,7 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
   const [nextAction, setNextAction] = React.useState('call')
   const [removing, setRemoving] = React.useState<Report | null>(null)
   const [settings, setSettings] = React.useState({ currency: 'eur', threshold: '15', digest: true, riskAlerts: true, weekend: false })
+  const [todos, setTodos] = React.useState<readonly Todo[]>(TODOS)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
 
   const notify = React.useCallback((text: string) => {
@@ -193,6 +212,7 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
       name,
       { id: 'sector', header: 'Settore', sortValue: (row) => row.sector, cell: (row) => row.sector },
       { id: 'owner', header: 'Referente', sortValue: (row) => row.owner, cell: (row) => row.owner },
+      { id: 'trend', header: 'Due anni', cell: (row) => <Sparkline values={row.trend} label={`Ricavi di ${row.name} negli ultimi otto trimestri`} tone="neutral" highlightLast width={88} height={22} /> },
       revenue,
       { id: 'change', header: 'Su anno', align: 'end', sortValue: (row) => row.change, cell: (row) => percent.format(row.change) },
       health,
@@ -304,13 +324,67 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                 </Split>
               ) : null}
 
-              {/* The figures of the quarter in one ruled band, as the opening table of a report: the revenue is the one the page is about. */}
+              {/* The page opens on the one figure it is about, with the curve that explains it, and on what waits for a decision; the analysis comes after. */}
+              <div className="grid grid-cols-1 gap-4 @3xl/meridian:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <Card>
+                  <Metric variant="plain" size="lg" label="Ricavi del trimestre" value="4,82 M€" delta={{ value: '+8,4%', direction: 'up' }} caption="sul trimestre scorso · 370 mila € sopra il piano" />
+                  <LineChart
+                    aria-label="Ricavi di ogni settimana del trimestre e piano settimanale"
+                    data={WEEKS}
+                    xKey="week"
+                    area
+                    height={desktop ? 236 : 200}
+                    xTickCount={6}
+                    yDomain={[300_000, 600_000]}
+                    series={[
+                      { key: 'revenue', label: 'Ricavi' },
+                      { key: 'plan', label: 'Piano', hue: 'slate', dashed: true },
+                    ]}
+                    formatAxis={(value) => compactEuro.format(value)}
+                    formatValue={(value) => euro.format(value)}
+                  />
+                </Card>
+                <Card title="Da fare oggi" description={todos.length ? `${todos.length} in attesa di te` : undefined}>
+                  {todos.length ? (
+                    <ItemList aria-label="Da fare oggi" divided flush>
+                      {todos.map((todo) => (
+                        <ItemRow
+                          key={todo.id}
+                          title={todo.title}
+                          description={todo.detail}
+                          onClick={() => {
+                            if (todo.account) setSelectedId(todo.account)
+                            setPlace(todo.place)
+                          }}
+                          actions={
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setTodos((list) => list.filter((item) => item.id !== todo.id))
+                                notify(todo.done)
+                              }}
+                            >
+                              {todo.action}
+                            </Button>
+                          }
+                        />
+                      ))}
+                    </ItemList>
+                  ) : (
+                    <Column gap="sm" align="start">
+                      <Text variant="note">Niente in attesa: per oggi hai finito.</Text>
+                      <Button variant="outline" size="sm" onClick={() => setPlace('pipeline')}>Apri la pipeline</Button>
+                    </Column>
+                  )}
+                </Card>
+              </div>
+
               <Card>
                 <Grid min="sm" gap="xl">
-                  <Metric variant="plain" size="lg" label="Ricavi del trimestre" value="4,82 M€" delta={{ value: '+8,4%', direction: 'up' }} caption="sul trimestre scorso" />
-                  <Metric variant="plain" label="Margine operativo" value="23,1%" delta={{ value: '+1,2 pt', direction: 'up' }} caption="obiettivo 22%" />
-                  <Metric variant="plain" label="Nuovi contratti" value={37} delta={{ value: '-5%', direction: 'down' }} caption="39 il trimestre scorso" />
-                  <Metric variant="plain" label="Clienti a rischio" value={atRisk.length} delta={{ value: '0', direction: 'flat' }} caption="rinnovi entro gennaio" />
+                  <Metric variant="plain" label="Margine operativo" value="23,1%" delta={{ value: '+1,2 pt', direction: 'up' }} caption="obiettivo 22%" sparkline={<Sparkline values={MONTHS.map((month) => month.margin)} label="Margine operativo negli ultimi sei mesi" tone="neutral" highlightLast height={32} />} />
+                  <Metric variant="plain" label="Nuovi contratti" value={37} delta={{ value: '-5%', direction: 'down' }} caption="39 il trimestre scorso" sparkline={<Sparkline values={[9, 11, 14, 12, 13, 12]} label="Nuovi contratti negli ultimi sei mesi" tone="neutral" highlightLast height={32} />} />
+                  <Metric variant="plain" label="Clienti a rischio" value={atRisk.length} delta={{ value: '0', direction: 'flat' }} caption="rinnovi entro gennaio" sparkline={<Sparkline values={[1, 1, 2, 3, 2, 2]} label="Clienti a rischio negli ultimi sei mesi" tone="neutral" highlightLast height={32} />} />
                 </Grid>
               </Card>
 
@@ -331,32 +405,21 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                     referenceLines={[{ value: 1_500_000, label: 'Obiettivo' }]}
                   />
                 </Card>
-                <Card title="Ricavi per area" description="Quota sul trimestre">
-                  <PieChart
+                <Card title="Ricavi per area" description="Sul trimestre, in euro">
+                  <BarChart
                     aria-label="Ricavi per area"
                     data={AREAS}
-                    height={248}
-                    centerValue="4,82 M€"
-                    centerLabel="Totale"
+                    xKey="name"
+                    horizontal
+                    height={260}
+                    series={[{ key: 'value', label: 'Ricavi' }]}
+                    formatAxis={(value) => compactEuro.format(value)}
                     formatValue={(value) => euro.format(value)}
+                    showLegend={false}
                   />
                 </Card>
               </div>
 
-              <Card title="Rinnovi da presidiare" description="I clienti con stato a rischio e rinnovo più vicino" end={<Button variant="ghost" size="sm" onClick={() => { setSegment('risk'); setPlace('accounts') }}>Vedi tutti</Button>}>
-                <ItemList aria-label="Rinnovi da presidiare" divided flush>
-                  {atRisk.map((account) => (
-                    <ItemRow
-                      key={account.id}
-                      title={account.name}
-                      description={`${account.sector} · rinnovo ${account.renewal}`}
-                      meta={euro.format(account.revenue)}
-                      end={<Badge tone="danger">{percent.format(account.change)}</Badge>}
-                      onClick={() => { setSelectedId(account.id); setPlace('accounts') }}
-                    />
-                  ))}
-                </ItemList>
-              </Card>
             </div>
           </Page>
         ) : place === 'accounts' ? (
