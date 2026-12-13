@@ -18,8 +18,8 @@ import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './th
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
-/** The five built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall'] as const
+/** The six built-in complete generic themes offered by Sigrid. */
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 
 /** A curated seed colour bundled with a theme and compiled by the OKLCH colour engine (`themePalettes`). */
@@ -402,8 +402,55 @@ export const ASHFALL_THEME: ThemePreset = {
   },
 }
 
+export const MERIDIAN_THEME: ThemePreset = {
+  id: 'meridian',
+  label: 'Meridian',
+  description: 'Cool work surfaces, blue selection, compact tools and monospaced readings in a full-height workspace',
+  // design-check-ignore-next-line color-value: Meridian's default signal blue
+  color: '#086bff',
+  look: {
+    harmony: 'monochromatic',
+    sidebar: 'tenue',
+    ground: 'neutral',
+    material: 'solid',
+    controls: 'divider',
+    keys: 'plain',
+    radii: { sm: 5, md: 8, lg: 12, xl: 14, button: 9, chip: 9999 },
+    elevation: 'soft',
+    room: 'compact',
+    typeScale: 'editorial',
+    charts: 'minimal',
+    surfaces: {
+      // design-check-ignore-next-line color-value: Meridian's cool porcelain panels and white work surfaces
+      light: { paper: '#fafbfd', sidebar: '#eff2f6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dfe4eb', ink: '#141c2b', mute: '#5d687a' },
+      // design-check-ignore-next-line color-value: Meridian's graphite panels with cool, high-contrast type
+      dark: { paper: '#161a21', sidebar: '#10141b', raised: '#20252e', overlay: '#252b35', popover: '#2a313c', line: '#303742', ink: '#f5f8ff', mute: '#a4afbf' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Meridian blue palette seed
+    { id: 'signal', label: 'Signal', color: '#086bff' },
+    // design-check-ignore-next-line color-value: Meridian green palette seed
+    { id: 'lagoon', label: 'Lagoon', color: '#007f82' },
+    // design-check-ignore-next-line color-value: Meridian indigo palette seed
+    { id: 'iris', label: 'Iris', color: '#664ee8' },
+    // design-check-ignore-next-line color-value: Meridian ochre palette seed
+    { id: 'dune', label: 'Dune', color: '#aa6014' },
+  ],
+  tone: 'balanced',
+  density: densityById('normal'),
+  font: 'inter',
+  heading: { font: 'inter', weight: 600 },
+  numeric: { font: 'mono' },
+  monoFont: 'mono',
+  iconPack: 'lucide',
+  soundPack: 'precision',
+  motion: { ease: 'fluent', pace: 0.85 },
+  frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', window: 'soft' },
+}
+
 /**
- * The five built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
+ * The six built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
  * `FrameDef` options — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
  * `defineTheme` without touching CSS or core components.
  */
@@ -413,6 +460,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   MARGIN_THEME,
   KINETIC_THEME,
   ASHFALL_THEME,
+  MERIDIAN_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */

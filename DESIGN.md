@@ -504,13 +504,13 @@ Read `agents/catalog.json` and `docs/tokens.css` before a UI change; `npm run sh
 
 Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle:
 
-| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` |
-|---|---|---|---|---|---|---|
-| R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` |
-| R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base |
-| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline |
-| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, `Exo` | 26px, 0px, `Plex`+`Mono` | +15/17/22 & 700, 44px, 8/12/20 | 36px, 6/8/10, `Inter` |
-| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 |
+| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `meridian` |
+|---|---|---|---|---|---|---|---|
+| R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` |
+| R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base | Base |
+| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation |
+| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, `Exo` | 26px, 0px, `Plex`+`Mono` | +15/17/22 & 700, 44px, 8/12/20 | 36px, 6/8/10, `Inter` | 36px, 5/8/12, `Inter` + `Mono` |
+| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 |
 
 ## Colors
 

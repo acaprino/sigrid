@@ -4,6 +4,13 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Meridian and Atlante
+
+The supplied Google Maps Leads Scraper screenshot inspired the four-column arrangement, blue accent and dark
+results panel in [Atlante](../showcase/meridian-demo.tsx). [Meridian](../src/theme-presets.ts) uses Sigrid’s
+theme engine. The [city illustration](../showcase/atlante/barcelona.svg), [app mark](../showcase/atlante/mark.svg)
+and simulated records are original to this example. The example uses no third-party tiles or business listings.
+
 ## Code and assets adapted into Sigrid
 
 | Original | Sigrid code | Material retained |

@@ -260,13 +260,14 @@ switching an app's theme changes its frame while keeping every destination and c
 | `margin` | `workstation` | `sheet` | `menu` | `tabs` | `true` | `paper` | `full` |
 | `kinetic` | `feed` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
 | `ashfall` | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
+| `meridian` | `workspace` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
 
 - **No hidden default.** Pass either `theme` (a built-in id or a `ThemePreset` from `defineTheme` / `extendTheme`, with optional partial `frame` overrides) or a complete `frame` `FrameDef`.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).
 - **Per-place `measure` and `ground`.** `FrameDef.measure` (`'full'`, `'page'`, `'prose'`, matching `Column`) and `FrameDef.ground` (`'paper'`, `'quiet'`) are defaults; each `ThemePlace` may override them so a Kanban board or split pane stays `full` width on `paper` and `quiet` applies only to card feeds (R4).
 - **Short navigation rows.** When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
 - **Account only.** A tabbed frame with just a `sidebarFooter` keeps the work area full width. Open the drawer to reach the account. Supplying a header or secondary group enables the configured secondary sidebar.
-- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`ashfall`, `kinetic`, and `dreamdiver` via `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
+- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`ashfall`, `kinetic`, `meridian` and `dreamdiver` via `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
 - **Narrow frames (`useAppShell().sidebar === 'drawer'`).** Every theme converges to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
 
 ## The title bar and its toolbar
@@ -411,6 +412,11 @@ setter as `onDrawerChange`. Opening the sheet keeps the same fields, including a
 Give the workspace a `storageKey` to remember the widths locally, or control them with `widths` and
 `onWidthsChange`. A double click on a divider resets that width. For the forms of each column at a given
 width, call `solveMultiPane(columns, width, active, widths)`. See the [working example](../showcase/demos/layouts.tsx).
+
+[Atlante](../showcase/meridian-demo.tsx) combines a collapsible `Sidebar` with three columns in `MultiPane`.
+The map stays active between the configuration and report. On a narrow screen, buttons over the map
+open the navigation, configuration and report as sheets.
+The report calls `applyThemePreset` on its own element to use the dark scheme within a light workspace.
 
 A thing one both ticks and opens (a task) keeps its box beside the row's button: `ItemRow control`.
 A list that can hold thousands of rows (a mail folder, a log) is a `VirtualList` (`@acaprino/sigrid/virtual`): the

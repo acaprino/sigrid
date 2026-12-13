@@ -2,7 +2,7 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Meridian) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import type { ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -17,7 +17,7 @@ export const OVERVIEW = {
   id: 'overview',
   label: 'Overview',
   icon: 'home',
-  description: 'Start here: two-tier map of the Base engine and the five generic Themes.',
+  description: 'Start here: two-tier map of the Base engine and the generic Themes.',
 } as const satisfies Chapter
 
 export const TUTORIAL = {
@@ -177,7 +177,7 @@ export type ThemeChapter = Chapter & {
   readonly origin: string
 }
 
-/** Tier 2 · Generic complete themes (5 uniform pages: Spec Card, Frame, Example App, Comparison). */
+/** Tier 2 · Generic complete themes (uniform pages: Spec Card, Frame, Example App, Comparison). */
 export const THEME_CHAPTERS: readonly ThemeChapter[] = [
   {
     id: 'theme-dreamdiver',
@@ -223,6 +223,15 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     origin: 'Quiet editorial office workspace',
     icon: 'mail',
     description: 'Pure white/charcoal office theme with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & onboarding.',
+  },
+  {
+    id: 'theme-meridian',
+    theme: 'meridian',
+    label: 'Meridian',
+    appName: 'Atlante',
+    origin: 'Map exploration and spatial analysis',
+    icon: 'map',
+    description: 'Cool multi-pane workspace with a live map, a graphite results panel and resizable columns.',
   },
 ] as const
 

@@ -94,6 +94,7 @@ import {
 } from '../src/layout'
 import { THEME_CHAPTERS } from './catalog'
 import { AshfallDemo, type AshfallPlaceId } from './ashfall-demo'
+import { MeridianDemo, MERIDIAN_PLACES, type MeridianPlaceId } from './meridian-demo'
 import { MarginDemo, type MarginPlaceId } from './margin-demo'
 import { DreamdiverDemo, type DreamdiverPlaceId } from './dreamdiver-demo'
 import { THEME_ICON_PACKS } from './hosts'
@@ -179,6 +180,8 @@ const STAGE_TONE_LABELS: Readonly<Record<TonePreset, string>> = {
 type ThemeMeta = {
   readonly audience: string
   readonly originApp: string
+  /** Full-window examples also get the whole row on desktop so their panes fit. */
+  readonly fullWindow?: string
   readonly surfacesSummary: string
   readonly physicsSummary: string
   readonly cornersSummary: string
@@ -259,6 +262,18 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
       { id: 'stats', label: 'Stats', icon: 'stats' },
       { id: 'profile', label: 'Profilo', icon: 'account' },
     ],
+  },
+  meridian: {
+    audience: 'Map explorers, monitoring tools and research workspaces',
+    originApp: 'Atlante · local business explorer',
+    fullWindow: './atlante.html',
+    surfacesSummary: 'Porcelain forms and a cool gray sidebar in light mode, graphite in dark mode',
+    physicsSummary: 'Soft elevation for floating controls, thin lines between resizable panels',
+    cornersSummary: '5 / 8 / 12 px corners with 9 px buttons',
+    selectionSummary: 'Signal blue for selections, map marks and the primary action',
+    defaultDevice: 'desktop',
+    defaultFrameId: 'workspace',
+    places: MERIDIAN_PLACES,
   },
   ashfall: {
     audience: 'Corporate back-office suites, 3-column email clients, legal/case management, and team operations',
@@ -528,6 +543,7 @@ function FrameAnatomyShell({
 }
 
 function ExampleAppRenderer({
+  colors,
   exampleId,
   choice,
   scheme,
@@ -538,6 +554,7 @@ function ExampleAppRenderer({
   animated,
   keysIn,
 }: {
+  colors: StageColorPick
   exampleId: ThemePresetId
   choice: ThemeChoice
   scheme: ThemeScheme
@@ -601,6 +618,18 @@ function ExampleAppRenderer({
           onPlaceChange={onPlaceChange}
           animated={animated}
           keysIn={keysIn}
+        />
+      )
+    case 'meridian':
+      return (
+        <MeridianDemo
+          colors={colors}
+          scheme={scheme}
+          onToggleScheme={onToggleScheme}
+          themePreset={effectivePreset}
+          place={activePlace as MeridianPlaceId}
+          onPlaceChange={onPlaceChange}
+          animated={animated}
         />
       )
     case 'ashfall':
@@ -790,6 +819,7 @@ export default function ThemePage({
 
   const exampleChapter = THEME_CHAPTERS.find((c) => c.theme === exampleApp) ?? chapter
   const exampleMeta = THEME_META[exampleApp]
+  const fullRow = exampleMeta.fullWindow && appDevice === 'desktop'
   const examplePlace = exampleMeta.places.some((p) => p.id === activePlace) ? activePlace : exampleMeta.places[0]!.id
 
   const toggleScheme = React.useCallback(() => {
@@ -881,7 +911,7 @@ export default function ThemePage({
     >
       <Column gap="2xl">
         {/* The canvas first, its controls beside it at the end (below it on a narrow page), as an inspector. */}
-        <div className="grid min-w-0 items-start gap-6 @5xl/showcase:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className={fullRow ? 'grid min-w-0 gap-6' : 'grid min-w-0 items-start gap-6 @5xl/showcase:grid-cols-[minmax(0,1fr)_22rem]'}>
           {/* 1. LIVE EXAMPLE APP: the canvas, its controls beside it at the end */}
           <Column as="section" aria-labelledby="theme-app-heading" gap="md">
             <Cluster justify="between" align="center" wrap>
@@ -890,11 +920,16 @@ export default function ThemePage({
                   {`1 · Live example: ${exampleChapter.appName}`}
                 </Heading>
                 <Text variant="soft">
-                  Interactive multi-place example app rendered in {def.label}. Switch examples, brand colours, or global palettes beside it to verify that any app works in any theme.
+                  Interactive multi-place example app rendered in {def.label}. Switch examples, brand colours or palettes to see how each app adapts.
                 </Text>
               </Column>
 
               <Cluster gap="sm" align="center" wrap>
+                {exampleMeta.fullWindow && (
+                  <Button asChild size="sm" variant="outline">
+                    <a href={exampleMeta.fullWindow} target="_blank" rel="noreferrer">Open {exampleChapter.appName} <Icon name="external" /></a>
+                  </Button>
+                )}
                 <Select
                   size="sm"
                   aria-label="Example app"
@@ -933,6 +968,7 @@ export default function ThemePage({
               caption={`${exampleChapter.appName} · ${def.label} · ${scheme === 'dark' ? 'Dark' : 'Light'} · ${appDevice === 'phone' ? '390×800' : 'Desktop'}`}
             >
               <ExampleAppRenderer
+                colors={stagePick}
                 exampleId={exampleApp}
                 choice={themeId}
                 scheme={scheme}
@@ -947,7 +983,7 @@ export default function ThemePage({
           </Column>
 
           {/* ISOLATED STAGE CONTROLS (replaces the removed global Look column; strictly local to this page's previews) */}
-          <div className="min-w-0 @5xl/showcase:sticky @5xl/showcase:top-4">
+          <div className={fullRow ? 'min-w-0' : 'min-w-0 @5xl/showcase:sticky @5xl/showcase:top-4'}>
           <Card
             title={`Try ${def.label}`}
             description="Colour, harmony and sound for the previews on this page."
@@ -1495,6 +1531,7 @@ export default function ThemePage({
                 caption={`${def.label} · ${scheme === 'dark' ? 'Dark' : 'Light'}`}
               >
                 <ExampleAppRenderer
+                  colors={stagePick}
                   exampleId={exampleApp}
                   choice={themeId}
                   scheme={scheme}
@@ -1519,6 +1556,7 @@ export default function ThemePage({
                 caption={`${compareTarget === 'base' ? 'Base' : themePresetById(compareTarget).label} · ${scheme === 'dark' ? 'Dark' : 'Light'}`}
               >
                 <ExampleAppRenderer
+                  colors={stagePick}
                   exampleId={exampleApp}
                   choice={compareTarget}
                   scheme={scheme}
