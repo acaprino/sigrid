@@ -133,7 +133,7 @@ test('sigrid-look reports the views of a page, ends by what it found, and starts
     "  s.setHeader('content-type', 'text/html')",
     "  if (q.url === '/missing') return s.writeHead(404).end('<p>Not found</p>')",
     "  if (q.url === '/empty') return s.end('<body></body>')",
-    "  if (q.url === '/small') return s.end('<style>button{font-size:15px}</style><button data-slot=heatmap-cell>1</button>')",
+    "  if (q.url === '/small') return s.end('<style>button{font-size:15px}</style><button data-slot=graph-add>1</button>')",
     "  s.end('<!doctype html><title>t</title><p>Served</p>')",
     `}).listen(${port}, '127.0.0.1')`,
   ].join(';')
@@ -158,7 +158,7 @@ test('sigrid-look reports the views of a page, ends by what it found, and starts
   expect(result.browser.knownFindings).toContainEqual(expect.objectContaining({ rule: 'target-size', views: ['390px light'] }))
   expect(result.browser.coverage.notChecked).toContainEqual(expect.stringContaining('HTTP 404'))
   expect(result.findings).toEqual([
-    expect.objectContaining({ rule: 'type-size', where: expect.stringContaining('heatmap-cell'), views: ['390px light'] }),
+    expect.objectContaining({ rule: 'type-size', where: expect.stringContaining('graph-add'), views: ['390px light'] }),
     expect.objectContaining({ rule: 'http-status', views: ['390px light'] }),
     expect.objectContaining({ rule: 'empty-page', views: ['390px light'] }),
   ])

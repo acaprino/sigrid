@@ -54,10 +54,10 @@ function OverflowList({ children, className, cue }: OverflowListProps) {
   const words = useWords()
   const box = React.useRef<HTMLSpanElement>(null)
   const [hidden, setHidden] = React.useState(0)
-  // After every drawing: the items may have changed.
+  // Measure when the list or its available space changes.
   React.useLayoutEffect(() => {
     if (box.current) setHidden(markCut(box.current))
-  })
+  }, [children, className, cue])
   // Again when the box changes size, and when the fonts are ready.
   React.useLayoutEffect(() => {
     const el = box.current

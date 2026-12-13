@@ -2,7 +2,7 @@
 // own. The command palette and its commands, a whole chat with an assistant, a conversation and its field, a capture box written as lines, a deck decided one card at a time, a tree
 // of rows, the attachments and their viewer, the look settings. An assembly may use every level before it. Those that
 // rest on a library an app may not need are entries of their own: `/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`,
-// `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`.
+// `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`.
 export { AgentHandoff, type AgentHandoffProps, type Handoff, type HandoffAgent, type HandoffItem, type HandoffItemKind, type HandoffTask, type HandoffTaskStatus } from './assemblies/agent-handoff'
 export { AgentSteering, type AgentSteeringProps, type SteeringNote, type SteeringStep } from './assemblies/agent-steering'
 export { AttachmentMarks, AttachmentsSection, stateText, summarize, typedUrl, type AttachmentMarksInput, type AttachmentState, type AttachmentSummary, type AttachmentView, type AttachmentsSectionProps } from './assemblies/Attachments'
@@ -93,3 +93,8 @@ export { TraceWaterfall, type TraceSpan, type TraceSpanKind, type TraceSpanStatu
 export { Tree, type TreeNode, type TreeProps } from './assemblies/tree'
 export { Lightbox, type LightboxImage, type LightboxProps } from './assemblies/lightbox'
 export { Wizard, type WizardProps, type WizardStep } from './assemblies/wizard'
+export { searchPassages, DocumentAssistant, type DocumentQuestion, type DocumentResult, type DocumentAssistantProps } from './assemblies/document-assistant'
+export { ExtractionReview, type ExtractionReviewProps } from './assemblies/extraction-review'
+export { RevisionReview, type RevisionReviewProps } from './assemblies/revision-review'
+export { RedactionReview, type RedactionDraft, type RedactionReviewProps } from './assemblies/redaction-review'
+export { applyDocumentEdits, type DocumentEdit, type EditDecision } from './internal/document-edits'

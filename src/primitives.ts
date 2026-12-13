@@ -4,6 +4,7 @@
 // component, no part of the frame and no assembly (test/layers.test.ts).
 export { ICON_NAMES, Icon, isIconName, type IconName } from './icons'
 export { ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, iconsInCategory, isIconCategory, type IconCategory, type IconCategoryMeta } from './icon-categories'
+export { Attention, type AttentionProps } from './primitives/attention'
 export { Avatar, AvatarGroup, initials, type AvatarGroupItem, type AvatarGroupProps, type AvatarProps } from './primitives/avatar'
 export { Badge, badgeVariants, type BadgeTone } from './primitives/badge'
 export { Button, QUIET_CHIP, buttonVariants, type ButtonProps } from './primitives/button'

@@ -12,6 +12,7 @@
 
 import * as React from 'react'
 import { Icon } from '../icons'
+import { useTrackSeek } from '../internal/gesture-target'
 import { formatClock } from '../internal/clock-time'
 import { useInteractionBridge } from '../internal/interaction'
 import { COARSE, NARROW, useMedia } from '../internal/media'
@@ -235,7 +236,6 @@ function VoiceRecorder({
   const takeRef = React.useRef<number[]>([])
   const startedAtRef = React.useRef(0)
   const playheadRef = React.useRef(0)
-  const scrubPointerIdRef = React.useRef<number | null>(null)
 
   const latestRef = React.useRef({
     level,
@@ -640,26 +640,7 @@ function VoiceRecorder({
     return (readRtl() ? 1 - fraction : fraction) * effectiveDuration
   }
 
-  const handleTrackPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!seekable || !event.isPrimary || event.button !== 0) return
-    scrubPointerIdRef.current = event.pointerId
-    event.currentTarget.setPointerCapture(event.pointerId)
-    seekTo(secondAtPointer(event.currentTarget, event.clientX))
-  }
-
-  const handleTrackPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!seekable || scrubPointerIdRef.current !== event.pointerId) return
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
-    seekTo(secondAtPointer(event.currentTarget, event.clientX))
-  }
-
-  const handleTrackPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (scrubPointerIdRef.current !== event.pointerId) return
-    scrubPointerIdRef.current = null
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }
+  const scrubbing = useTrackSeek(seekable, (el, x) => seekTo(secondAtPointer(el, x)))
 
   const handleTrackKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (!seekable || event.altKey || event.ctrlKey || event.metaKey) return
@@ -806,16 +787,12 @@ function VoiceRecorder({
       aria-disabled={seekable ? undefined : true}
       data-slot="voice-recorder-wave"
       className={cn(
-        'relative flex h-8 w-full min-w-0 touch-pan-y items-center overflow-hidden rounded-sm pointer-coarse:min-h-11',
+        'relative flex h-8 w-full min-w-0 touch-pan-y touch-pinch-zoom items-center overflow-hidden rounded-sm pointer-coarse:min-h-11',
         !compact && 'max-w-72',
         seekable && 'cursor-pointer',
         FOCUS_RING,
       )}
-      onPointerDown={handleTrackPointerDown}
-      onPointerMove={handleTrackPointerMove}
-      onPointerUp={handleTrackPointerEnd}
-      onPointerCancel={handleTrackPointerEnd}
-      onLostPointerCapture={handleTrackPointerEnd}
+      {...scrubbing}
       onKeyDown={handleTrackKeyDown}
     >
       {waveInner}

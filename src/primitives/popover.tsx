@@ -203,7 +203,8 @@ type PopoverTriggerProps = React.ComponentProps<typeof PopoverPrimitive.Trigger>
 function PopoverTrigger({ asChild, children, hint, animated, ...props }: PopoverTriggerProps) {
   const ctx = React.useContext(PopoverStateContext)
   const trigger = (
-    <PopoverPrimitive.Trigger data-slot="popover-trigger" asChild={asChild} {...props}>
+    // As a child it stays the part it is (a `Button` keeps `data-slot="button"`, and with it the theme's button chrome).
+    <PopoverPrimitive.Trigger {...(asChild ? {} : { 'data-slot': 'popover-trigger' })} asChild={asChild} {...props}>
       {children}
     </PopoverPrimitive.Trigger>
   )

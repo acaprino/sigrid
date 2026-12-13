@@ -315,6 +315,9 @@ export function ChatParts() {
       </Row>
       <Row label="related agent components">
         <Cluster gap="sm" wrap>
+          <See view="assemblies" id="document-assistant">DocumentAssistant (search selected sources)</See>
+          <See view="components" id="model-selector">ModelSelector and context budget</See>
+          <See view="components" id="cited-answer">CitedAnswer (check supporting passages)</See>
           <See view="components" id="response-stream">ResponseStream (live streamed answer)</See>
           <See view="components" id="tool-call-card">ToolCallCard &amp; ToolCallGroup (grouped JSON tool calls)</See>
           <See view="components" id="agent-trail">AgentTrail (phased steps and approval gates)</See>

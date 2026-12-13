@@ -144,6 +144,7 @@ function Sheet({
     }
   }, [open])
 
+  const handlesEscape = closesOnEscape !== undefined
   // When `closesOnEscape` is given, handle Escape in capture phase on `window` (before Zag's document capture listener)
   // so a `true` answer closes the sheet with reason `"escape"`.
   React.useEffect(() => {
@@ -162,7 +163,7 @@ function Sheet({
     }
     window.addEventListener("keydown", onKey, true)
     return () => window.removeEventListener("keydown", onKey, true)
-  }, [open, closesOnEscape !== undefined])
+  }, [open, handlesEscape])
 
   const initialFocusEl =
     initialFocus === false
@@ -248,7 +249,8 @@ function Sheet({
 }
 
 function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
+  // As a child it stays the part it is (a `Button` keeps `data-slot="button"`, and with it the theme's button chrome).
+  return <SheetPrimitive.Trigger {...(props.asChild ? {} : { 'data-slot': 'sheet-trigger' })} {...props} />
 }
 
 function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.CloseTrigger>) {

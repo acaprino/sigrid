@@ -489,23 +489,29 @@ export type PageProps = LayoutAttributes & {
   header?: React.ReactNode
   /** At the foot: the answers, the solid one last (R3). In a `fit` page it never gives way and stays in sight. */
   footer?: React.ReactNode
+  /**
+   * As wide as the region, with the same margins: a dashboard, a board, a table of many columns, which use a large
+   * screen instead of leaving it empty. Absent: the body stops at `--content-max`, the width a page is read at.
+   */
+  wide?: boolean | undefined
   children?: React.ReactNode
 }
 
 // The margins of a page and the space between its sections follow the active theme's room dial (`--page-pad`,
 // `--page-gap` in theme.css; 24px each by default).
-const PAGE = "mx-auto flex w-full max-w-(--content-max) min-w-0 flex-col p-(--page-pad)"
+const PAGE = "mx-auto flex w-full min-w-0 flex-col p-(--page-pad)"
 
 /**
  * The body of a page in the content region: as wide as the content may be (`--content-max`), centred, with its margins
- * and the sections spaced `xl` apart. With `fit`, one screen exactly, the body giving way between its head and its foot.
+ * and the sections spaced `xl` apart. With `wide`, as wide as the region (a dashboard). With `fit`, one screen exactly, the body giving way between its head and its foot.
  * The margins are the same with or without `fit`, so what is at the head stays where it is when a page turns to fit.
  */
-function Page({ fit = false, header, footer, children, ...props }: PageProps) {
+function Page({ fit = false, wide = false, header, footer, children, ...props }: PageProps) {
   const framed = React.useContext(AppShellContext) !== undefined
+  const base = cn(PAGE, wide ? "@container/content" : "max-w-(--content-max)")
   if (!fit) {
     return (
-      <div {...own(props)} data-slot="page" className={cn(PAGE, "gap-(--page-gap)")}>
+      <div {...own(props)} data-slot="page" data-wide={wide ? "" : undefined} className={cn(base, "gap-(--page-gap)")}>
         {header}
         {children}
         {footer}
@@ -513,7 +519,7 @@ function Page({ fit = false, header, footer, children, ...props }: PageProps) {
     )
   }
   return (
-    <div {...own(props)} data-slot="page" data-fit="" className={cn(PAGE, "gap-4", framed ? "h-full" : "h-(--fit-height)")}>
+    <div {...own(props)} data-slot="page" data-fit="" data-wide={wide ? "" : undefined} className={cn(base, "gap-4", framed ? "h-full" : "h-(--fit-height)")}>
       {header ? (
         <div data-slot="page-header" className="flex shrink-0 flex-col gap-3">
           {header}

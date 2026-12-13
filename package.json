@@ -70,6 +70,14 @@
       "types": "./dist/code.d.ts",
       "import": "./dist/code.js"
     },
+    "./markdown": {
+      "types": "./dist/markdown.d.ts",
+      "import": "./dist/markdown.js"
+    },
+    "./mermaid": {
+      "types": "./dist/mermaid.d.ts",
+      "import": "./dist/mermaid.js"
+    },
     "./chart": {
       "types": "./dist/chart.d.ts",
       "import": "./dist/chart.js"
@@ -89,6 +97,10 @@
     "./icons-hugeicons": {
       "types": "./dist/icons-hugeicons.d.ts",
       "import": "./dist/icons-hugeicons.js"
+    },
+    "./icons-carbon": {
+      "types": "./dist/icons-carbon.d.ts",
+      "import": "./dist/icons-carbon.js"
     },
     "./icons-remix": {
       "types": "./dist/icons-remix.d.ts",
@@ -169,11 +181,15 @@
   },
   "peerDependencies": {
     "@tauri-apps/api": "^2.0.0",
+    "mermaid": "^12.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
     "@tauri-apps/api": {
+      "optional": true
+    },
+    "mermaid": {
       "optional": true
     }
   },
@@ -192,6 +208,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^29.1.1",
+    "mermaid": "12.4.1",
     "playwright": "1.65.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

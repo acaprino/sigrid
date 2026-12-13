@@ -165,7 +165,7 @@ test('applyKeptScheme and useSchemeCommands accept ThemePresetId strings, clean 
   const state = applyKeptScheme({ theme: 'neotokyo', storageKey: key() })
   expect(state).toEqual({ choice: 'system', scheme: 'light' })
   expect(root.getAttribute('data-theme')).toBe('neotokyo')
-  expect(root.getAttribute('data-font')).toBe('exo')
+  expect(root.getAttribute('data-font')).toBe('plex')
   expect(root.getAttribute('data-region-tints')).toContain('sidebar')
 
   // Switching back to a plain ThemeDef clears stale region tints left by the previous ThemePreset.

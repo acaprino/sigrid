@@ -65,10 +65,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   // Axiom 1: zero archetype/ambient/theme-name selectors in theme.css — every visual trait comes from generic base-engine dials.
   expect(css).not.toMatch(/\[data-archetype=/)
   expect(css).not.toMatch(/\[data-ambient=/)
-  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|clean)"\]/)
+  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|clean)"\]/)
 
   // Axiom 2: zero theme-name branches inside base components or helpers (`src/` outside preset tables).
-  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|clean)['"]/
+  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|clean)['"]/
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))
@@ -90,6 +90,11 @@ test('every theme preset is pure declarative data over the base engine with zero
   })
   expect(themePresetById('kinetic').density.control.md).toBe(44)
 
+  const meridian = themePresetById('meridian')
+  expect(meridian.numeric?.font).toBe('geist-mono')
+  expect(themeFrame(meridian)).toMatchObject({ top: 'none', nav: 'sidebar', measure: 'full' })
+  expect(tokensFor(themeSpec(meridian), 'dark').colors['paper']).toBe('#161a21')
+
   const ashfall = themeSpec({ theme: 'ashfall' })
   const ashLight = tokensFor(ashfall, 'light').colors as Record<string, string>
   const ashDark = tokensFor(ashfall, 'dark').colors as Record<string, string>
@@ -105,6 +110,11 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(themePresetById('ashfall').iconPack).toBe('lucide')
   expect(themeFrame('ashfall')).toMatchObject({ top: 'menu', nav: 'sidebar', bar: 'regular', searchBar: 'inset' })
 
+  // The form of the passing light is the theme's: Neo-Tokyo asks for the laser, the others keep the sheen.
+  expect(themeSpec({ theme: 'neotokyo' }).attention).toBe('laser')
+  expect(tokensFor(themeSpec({ theme: 'neotokyo' }), 'dark').attributes['data-attention']).toBe('laser')
+  expect(tokensFor(ashfall, 'light').attributes['data-attention']).toBeUndefined()
+
   const dd = themeSpec({ theme: 'dreamdiver' })
   expect(dd.keys).toBe('boxed')
   expect(dd.tabs).toBe('bold')
@@ -114,7 +124,11 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(themePresetById('dreamdiver').density.control.md).toBe(32)
   expect(themePresetById('dreamdiver').font).toBe('instrument')
   expect(themeFrame('dreamdiver')).toMatchObject({ shell: 'sheet', secondaryDock: 'sidebar', tabSeparator: false, tabIcons: false })
-  expect(themePresetById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9 })
+  expect(themePresetById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9, figures: 'fast' })
+
+  expect(extendTheme('kinetic', { motion: { pace: 1.2 } }).motion).toEqual({ ease: 'ease-out', pace: 1.2, figures: 'normal' })
+  expect(themePresetById('margin')).toMatchObject({ iconPack: 'carbon', motion: { figures: 'still' } })
+  expect(themePresetById('meridian')).toMatchObject({ iconPack: 'carbon', motion: { figures: 'faster' } })
 
   // `extendTheme` and `defineTheme` derive custom complete themes cleanly while preserving all inherited dials.
   const branded = extendTheme(ASHFALL_THEME, {
@@ -173,7 +187,7 @@ test('every theme preset is pure declarative data over the base engine with zero
     })
     applyFont(fromBase, def.font)
     applyHeadingFont(fromBase, def.heading ? def.heading.font : null, def.heading?.weight)
-    applyNumericFont(fromBase, def.numeric ? def.numeric.font : null)
+    applyNumericFont(fromBase, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly })
     if (def.monoFont) fromBase.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
     else fromBase.style.removeProperty(MONO_FONT_VARIABLE)
     applyDensity(fromBase, def.density)
@@ -228,7 +242,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   el.remove()
 })
 
-test('extendTheme drops stale ownAccent on color change and fixed surfaces on ground override; isThemePreset rejects malformed shapes', () => {
+test('extendTheme drops stale ownAccent on color change and fixed surfaces on ground override, sets its own colours of code; isThemePreset rejects malformed shapes', () => {
   const tealKinetic = extendTheme('kinetic', { id: 'teal-kinetic', label: 'Teal Kinetic', color: '#00857a' })
   expect(tealKinetic.look.ownAccent).toBeUndefined()
   const tkLight = tokensFor(themeSpec(tealKinetic), 'light').colors
@@ -242,6 +256,21 @@ test('extendTheme drops stale ownAccent on color change and fixed surfaces on gr
   expect(tintedAshfall.look.surfaces).toBeUndefined()
   const taLight = tokensFor(themeSpec(tintedAshfall), 'light').colors
   expect(taLight['paper']).not.toBe('#ffffff')
+
+  // Own colours of code: only the roles given are written, a faint one is moved until it reads on the grounds of code,
+  // and a theme without them takes away what an earlier one wrote (the toolkit's colours come back by fallback).
+  const coded = extendTheme('ashfall', { id: 'coded', label: 'Coded', look: { syntax: { light: { keyword: '#7c3aed', string: '#fff5c2' }, dark: { comment: '#8b949e' } } } })
+  const codedLight = tokensFor(themeSpec(coded), 'light').colors
+  expect(codedLight['syntax-keyword']).toBe('#7c3aed')
+  expect(codedLight['syntax-string']).not.toBe('#fff5c2')
+  for (const ground of ['paper', 'paper-2', 'raised']) expect(contrast(codedLight['syntax-string']!, codedLight[ground]!)).toBeGreaterThanOrEqual(4.5)
+  expect(Object.keys(codedLight).filter((key) => key.startsWith('syntax-')).sort()).toEqual(['syntax-keyword', 'syntax-string'])
+  expect(Object.keys(tokensFor(themeSpec(coded), 'dark').colors).filter((key) => key.startsWith('syntax-'))).toEqual(['syntax-comment'])
+  const codeStage = document.createElement('div')
+  applyTheme(codeStage, { theme: themeSpec(coded), scheme: 'light' })
+  expect(codeStage.style.getPropertyValue('--color-syntax-keyword')).toBe('#7c3aed')
+  applyTheme(codeStage, { theme: themeSpec({ theme: 'ashfall' }), scheme: 'light' })
+  expect(codeStage.style.getPropertyValue('--color-syntax-keyword')).toBe('')
 
   expect(isThemePreset(tealKinetic)).toBe(true)
   expect(isThemePreset([])).toBe(false)
@@ -282,7 +311,7 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   const latteNeo = extendTheme('neotokyo', { palette: 'cosmic-latte' })
   expect(latteNeo.look.sidebar).toBe(themePresetById('neotokyo').look.sidebar)
   expect(extendTheme('ashfall', { palette: 'redline' }).look.sidebar).toBe(themePresetById('ashfall').look.sidebar)
-  expect(latteNeo.font).toBe('exo')
+  expect(latteNeo.font).toBe('plex')
   expect(latteNeo.iconPack).toBe('neotokyo')
   expect(latteNeo.soundPack).toBe('telemetry')
   expect(latteNeo.look.elevation).toBe('anodized')

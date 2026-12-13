@@ -117,6 +117,15 @@ git clone https://github.com/acaprino/sigrid.git &&
 
 Open the [component showcase](http://127.0.0.1:5180) to explore components, themes, icons, and interactive prototypes. Open the [visual editor](http://127.0.0.1:5180/builder.html) to compose a screen and export a React project. [For agents](http://127.0.0.1:5180/?view=agents) has prompts and installation commands for each supported host.
 
+Open [Atlante](http://127.0.0.1:5180/atlante.html) to try the **Meridian** theme in a full-window workspace.
+Move the pin, choose a grid size and start a scan on an illustrated map of Barcelona with simulated businesses.
+Use the button beside the app name to collapse the sidebar to icons. The button below the grid control shows or
+hides the report. The full-window app remembers both choices. Try the phone layout, reopen a scan from the
+session history or download its CSV.
+The [Meridian theme page](http://127.0.0.1:5180/?view=theme-meridian) also lets you compare palettes and frames.
+
+The [Brera theme page](http://127.0.0.1:5180/?view=theme-brera) shows a boardroom report console. Open any theme with any test app in a full window from the [theme bench](http://127.0.0.1:5180/theme-bench.html?theme=brera&app=brera).
+
 Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher. In the editor, start with **Canvas**, **Sections** or **Studio** and try the same project at phone and desktop widths.
 
 The editor includes its own toolkit build in the project ZIP, so components are available before the next release. Extract the entire ZIP, keep `sigrid.tgz` beside `package.json`, then run `npm install` and `npm run dev`. The first download from a local server builds the package. A static showcase build includes the archive in `showcase/dist/`.
@@ -127,6 +136,7 @@ The editor includes its own toolkit build in the project ZIP, so components are 
 | --- | --- |
 | Look up a component, prop, or import | [Component catalogue](agents/catalog.json) · [Examples](agents/examples) |
 | Compose desktop and mobile layouts | [Layout patterns](docs/patterns.md) · [Mobile layouts](docs/mobile.md) |
+| Build AI tools and review documents | [Prompts, citations and document review](docs/ai-documents.md) · [Document desk example](agents/examples/document-desk.tsx) |
 | Configure the theme, motion, sound, or icons | [Technical reference](docs/reference.md) · [Icon packs](docs/icons/README.md) |
 | Implement actions, Undo and accessible interactions | [Screen rules](docs/screen-rules.md) · [Motion](docs/motion.md) |
 | Review interface decisions | [Design specification](DESIGN.md) · [Design laws](docs/design-laws.md) |

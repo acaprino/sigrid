@@ -212,7 +212,7 @@ function Card({
                   aria-controls={panelId}
                   onClick={toggleExpanded}
                   data-slot="card-expand-trigger"
-                  className={cn(PRESS, "-m-1 rounded-md p-1")}
+                  className={cn(PRESS, "-m-1 rounded-md p-1 pointer-coarse:min-h-(--touch-target)")}
                 >
                   {title}
                 </button>

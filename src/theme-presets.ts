@@ -1,6 +1,6 @@
 // Generic complete themes built exclusively from Sigrid's base engine.
 // Every theme bundles base-engine dials with zero custom CSS and zero component branches:
-//   1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip).
+//   1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).
 //   2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).
 //   3. Typography, density, icons, sounds & motion.
 //   4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).
@@ -18,8 +18,8 @@ import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './th
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
-/** The five built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall'] as const
+/** The built-in complete generic themes offered by Sigrid. */
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 
 /** A curated seed colour bundled with a theme and compiled by the OKLCH colour engine (`themePalettes`). */
@@ -62,13 +62,13 @@ export interface ThemePreset {
   /** The interface font, and the titles', figures' and code's where they have another. */
   readonly font: FontId
   readonly heading: { readonly font: FontId; readonly weight: HeadingWeight } | null
-  readonly numeric: { readonly font: FontId } | null
+  readonly numeric: { readonly font: FontId; readonly displayOnly?: boolean } | null
   readonly monoFont: FontId | null
   /** The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack). */
   readonly iconPack: IconPackId
   /** The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds. */
   readonly soundPack: InteractionSoundPackId | null
-  /** The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`). */
+  /** The curve, pace and default motion of figures. The app and system decide whether motion is enabled. */
   readonly motion: MotionFeel
   /** Preferred structural navigation frame (`FrameDef`) for `<ThemeShell>`. */
   readonly frame: FrameDef
@@ -95,11 +95,11 @@ export interface ThemePresetOverride {
   readonly density?: DensityId | DensityDef | undefined
   readonly font?: FontId | undefined
   readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight } | null | undefined
-  readonly numeric?: { readonly font: FontId } | null | undefined
+  readonly numeric?: { readonly font: FontId; readonly displayOnly?: boolean } | null | undefined
   readonly monoFont?: FontId | null | undefined
   readonly iconPack?: IconPackId | undefined
   readonly soundPack?: InteractionSoundPackId | null | undefined
-  readonly motion?: MotionFeel | undefined
+  readonly motion?: Partial<MotionFeel> | undefined
   readonly frame?: Partial<FrameDef> | undefined
   /** Regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) derived strictly from the active Palette & Harmony. */
   readonly tints?: Partial<ThemeRegionTints> | undefined
@@ -149,7 +149,7 @@ export const DREAMDIVER_THEME: ThemePreset = {
   monoFont: null,
   iconPack: 'dreamdiver',
   soundPack: 'precision',
-  motion: { ease: 'fluent', pace: 0.9 },
+  motion: { ease: 'fluent', pace: 0.9, figures: 'fast' },
   frame: {
     id: 'workspace',
     shell: 'sheet',
@@ -175,7 +175,7 @@ export const DREAMDIVER_THEME: ThemePreset = {
 export const NEOTOKYO_THEME: ThemePreset = {
   id: 'neotokyo',
   label: 'Neo-Tokyo',
-  description: 'Industrial HUD: obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + Exo 2 + JetBrains Mono',
+  description: 'Industrial HUD: obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + IBM Plex Sans + JetBrains Mono',
   // design-check-ignore-next-line color-value: default seed colour for the Neo-Tokyo theme
   color: '#00b4e6',
   look: {
@@ -190,6 +190,7 @@ export const NEOTOKYO_THEME: ThemePreset = {
     room: 'snug',
     typeScale: 'telemetry',
     chrome: 'instrument',
+    attention: 'laser',
     surfaces: {
       // design-check-ignore-next-line color-value: clinical ice-titanium light surface ladder for Neo-Tokyo
       light: { paper: '#edf2f7', sidebar: '#e2eaf2', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#c4d3e2', input: '#7b93ad', ink: '#0d1622', mute: '#495d75' },
@@ -211,13 +212,13 @@ export const NEOTOKYO_THEME: ThemePreset = {
   ],
   tone: 'vivid',
   density: densityById('compact'),
-  font: 'exo',
+  font: 'plex',
   heading: { font: 'chakra', weight: 600 },
   numeric: { font: 'mono' },
   monoFont: 'mono',
   iconPack: 'neotokyo',
   soundPack: 'telemetry',
-  motion: { ease: 'ease-out', pace: 0.75 },
+  motion: { ease: 'ease-out', pace: 0.75, figures: 'fast' },
   frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: { role: 'primary', shade: 'soft', grade: -12, saturation: 45 },
@@ -266,11 +267,11 @@ export const MARGIN_THEME: ThemePreset = {
   density: densityWith('compact', { control: { md: 26, sm: 24, xs: 22 }, pad: { md: 8, sm: 6, xs: 4 }, row: { height: 22, pad: 2 } }),
   font: 'plex',
   heading: null,
-  numeric: { font: 'mono' },
-  monoFont: 'mono',
-  iconPack: 'lucide',
+  numeric: { font: 'plex-mono' },
+  monoFont: 'plex-mono',
+  iconPack: 'carbon',
   soundPack: 'mechanical',
-  motion: { ease: 'ease-out', pace: 0.7 },
+  motion: { ease: 'ease-out', pace: 0.7, figures: 'still' },
   frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: 'classic',
@@ -328,11 +329,11 @@ export const KINETIC_THEME: ThemePreset = {
   density: densityWith('large', { control: { md: 44, sm: 36, xs: 28 }, row: { height: 52, pad: 14 } }),
   font: 'figtree',
   heading: null,
-  numeric: null,
+  numeric: { font: 'jakarta', displayOnly: true },
   monoFont: null,
   iconPack: 'phosphor',
   soundPack: 'chrono',
-  motion: { ease: 'ease-out', pace: 1 },
+  motion: { ease: 'ease-out', pace: 1, figures: 'normal' },
   frame: { id: 'feed', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   tints: {
     sidebar: { role: 'surface', shade: 'lighter', grade: 18, saturation: 45 },
@@ -389,7 +390,7 @@ export const ASHFALL_THEME: ThemePreset = {
   monoFont: null,
   iconPack: 'lucide',
   soundPack: 'felt',
-  motion: { ease: 'ease-out', pace: 1.05 },
+  motion: { ease: 'ease-out', pace: 1.05, figures: 'faster' },
   frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'regular', searchBar: 'inset' },
   tints: {
     sidebar: 'classic',
@@ -401,8 +402,112 @@ export const ASHFALL_THEME: ThemePreset = {
   },
 }
 
+export const MERIDIAN_THEME: ThemePreset = {
+  id: 'meridian',
+  label: 'Meridian',
+  description: 'Cool work surfaces, blue selection, compact tools and monospaced readings in a full-height workspace',
+  // design-check-ignore-next-line color-value: Meridian's default signal blue
+  color: '#086bff',
+  look: {
+    harmony: 'monochromatic',
+    sidebar: 'tenue',
+    ground: 'neutral',
+    material: 'solid',
+    controls: 'divider',
+    keys: 'plain',
+    radii: { sm: 5, md: 8, lg: 12, xl: 14, button: 9, chip: 9999 },
+    elevation: 'soft',
+    room: 'compact',
+    typeScale: 'editorial',
+    charts: 'minimal',
+    surfaces: {
+      // design-check-ignore-next-line color-value: Meridian's cool porcelain panels and white work surfaces
+      light: { paper: '#fafbfd', sidebar: '#eff2f6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dfe4eb', ink: '#141c2b', mute: '#5d687a' },
+      // design-check-ignore-next-line color-value: Meridian's graphite panels with cool, high-contrast type
+      dark: { paper: '#161a21', sidebar: '#10141b', raised: '#20252e', overlay: '#252b35', popover: '#2a313c', line: '#303742', ink: '#f5f8ff', mute: '#a4afbf' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Meridian blue palette seed
+    { id: 'signal', label: 'Signal', color: '#086bff' },
+    // design-check-ignore-next-line color-value: Meridian green palette seed
+    { id: 'lagoon', label: 'Lagoon', color: '#007f82' },
+    // design-check-ignore-next-line color-value: Meridian indigo palette seed
+    { id: 'iris', label: 'Iris', color: '#664ee8' },
+    // design-check-ignore-next-line color-value: Meridian ochre palette seed
+    { id: 'dune', label: 'Dune', color: '#aa6014' },
+  ],
+  tone: 'balanced',
+  density: densityById('normal'),
+  font: 'geist',
+  heading: { font: 'geist', weight: 600 },
+  numeric: { font: 'geist-mono' },
+  monoFont: 'geist-mono',
+  iconPack: 'carbon',
+  soundPack: 'precision',
+  motion: { ease: 'fluent', pace: 0.85, figures: 'faster' },
+  frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', window: 'soft' },
+}
+
+export const BRERA_THEME: ThemePreset = {
+  id: 'brera',
+  label: 'Brera',
+  description: 'Boardroom report console: navy title bar with the places as tabs, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
+  // design-check-ignore-next-line color-value: default seed colour for the Brera theme
+  color: '#17386b',
+  look: {
+    harmony: 'complementary',
+    sidebar: 'piena',
+    material: 'solid',
+    controls: 'strong',
+    keys: 'plain',
+    tabs: 'bold',
+    radii: { sm: 2, md: 3, lg: 4, xl: 6, button: 3, chip: 2 },
+    elevation: 'flat',
+    typeScale: 'editorial',
+    room: 'airy',
+    chrome: 'quiet',
+    surfaces: {
+      // design-check-ignore-next-line color-value: ivory paper light surface ladder for Brera, the page of a printed report
+      light: { paper: '#f6f2ea', sidebar: '#ece6da', raised: '#fffdf8', overlay: '#fffdf8', popover: '#fffdf8', line: '#d9d0bf', ink: '#161b26', mute: '#5d5a52' },
+      // design-check-ignore-next-line color-value: deep navy dark surface ladder with ivory ink for Brera
+      dark: { paper: '#0a1120', sidebar: '#070c18', raised: '#111a2d', overlay: '#152038', popover: '#192641', line: '#26334f', ink: '#f2ede2', mute: '#a5a9b5' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Brera navy palette seed
+    { id: 'navy', label: 'Navy', color: '#17386b' },
+    // design-check-ignore-next-line color-value: Brera forest green palette seed
+    { id: 'forest', label: 'Forest', color: '#1d5b45' },
+    // design-check-ignore-next-line color-value: Brera bordeaux palette seed
+    { id: 'bordeaux', label: 'Bordeaux', color: '#7c2740' },
+    // design-check-ignore-next-line color-value: Brera graphite palette seed
+    { id: 'graphite', label: 'Graphite', color: '#39424f' },
+    // design-check-ignore-next-line color-value: Brera aubergine palette seed
+    { id: 'aubergine', label: 'Aubergine', color: '#53356f' },
+  ],
+  tone: 'balanced',
+  density: densityById(DEFAULT_DENSITY),
+  font: 'archivo',
+  heading: { font: 'serif', weight: 600 },
+  numeric: { font: 'serif', displayOnly: true },
+  monoFont: null,
+  iconPack: 'tabler',
+  soundPack: 'editorial',
+  motion: { ease: 'ease-in-out', pace: 0.95, figures: 'normal' },
+  frame: { id: 'suite', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'tall', searchBar: 'inset', foot: 'status', tabSeparator: true, tabIcons: false },
+  tints: {
+    sidebar: 'classic',
+    titleBar: { role: 'primary', shade: 'darker' },
+    menu: 'classic',
+    toolbar: 'classic',
+    statusBar: { role: 'primary', shade: 'darker' },
+    card: 'classic',
+  },
+}
+
 /**
- * The five built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
+ * The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
  * `FrameDef` options — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
  * `defineTheme` without touching CSS or core components.
  */
@@ -412,6 +517,8 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   MARGIN_THEME,
   KINETIC_THEME,
   ASHFALL_THEME,
+  MERIDIAN_THEME,
+  BRERA_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */
@@ -539,7 +646,7 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
     ...(overrides.monoFont !== undefined ? { monoFont: overrides.monoFont } : {}),
     ...(overrides.iconPack !== undefined ? { iconPack: overrides.iconPack } : {}),
     ...(overrides.soundPack !== undefined ? { soundPack: overrides.soundPack } : {}),
-    ...(overrides.motion !== undefined ? { motion: overrides.motion } : {}),
+    ...(overrides.motion !== undefined ? { motion: { ...source.motion, ...overrides.motion } } : {}),
     frame: overrides.frame ? { ...source.frame, ...overrides.frame } : source.frame,
     ...(source.tints || overrides.tints ? { tints: { ...DEFAULT_THEME_TINTS, ...source.tints, ...overrides.tints } } : {}),
   }
@@ -716,7 +823,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePres
   const def = resolvePreset(theme)
   applyFont(el, def.font)
   applyHeadingFont(el, def.heading ? def.heading.font : null, def.heading?.weight)
-  applyNumericFont(el, def.numeric ? def.numeric.font : null)
+  applyNumericFont(el, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly })
   if (def.monoFont) el.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
   else el.style.removeProperty(MONO_FONT_VARIABLE)
   let chosenDensity = def.density
@@ -732,7 +839,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePres
     }
   }
   applyDensity(el, chosenDensity)
-  if (root) applyMotionFeel(def.motion, el)
+  if (root) applyMotionFeel({ figures: 'still', ...def.motion }, el)
   if (options.scheme) {
     const resolvedTone =
       options.tone !== undefined

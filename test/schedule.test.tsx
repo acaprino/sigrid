@@ -116,7 +116,8 @@ describe('Schedule', () => {
     expect(firstDay()).toBe('2026-11-30')
 
     // A Timeline bar draws the event's detail after its title and says both in its name.
-    rerender(<Schedule {...props} events={[offsite]} view="timeline" />)
+    const onSlotSelect = vi.fn()
+    rerender(<Schedule {...props} events={[offsite]} view="timeline" onSlotSelect={onSlotSelect} />)
     const bar = screen.getByRole('button', { name: 'Offsite, Harbour house' })
     expect(within(bar).getByText('Harbour house')).toBeTruthy()
 
@@ -124,6 +125,14 @@ describe('Schedule', () => {
     const toRow = dataTransfer()
     fireEvent.dragStart(within(screen.getByRole('group', { name: 'No date' })).getByRole('button', { name: 'Draft budget' }), { dataTransfer: toRow })
     const cell = container.querySelector('[data-slot="schedule-timeline-row"][data-row="team"] [data-slot="schedule-timeline-cell"][data-date="2026-12-20"]')!
+    const currentCell = () => container.querySelector('[data-slot="schedule-timeline-cell"][tabindex="0"]')!
+    expect(currentCell().getAttribute('data-date')).toBe('2026-12-03')
+    fireEvent.keyDown(currentCell(), { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(currentCell())
+    fireEvent.keyDown(currentCell(), { key: 'Enter' })
+    expect(onSlotSelect).toHaveBeenLastCalledWith({ date: '2026-12-04', allDay: true, row: 'team' })
+    fireEvent.keyDown(currentCell(), { key: ' ' })
+    expect(onSlotSelect).toHaveBeenCalledTimes(2)
     fireEvent.dragOver(cell, { dataTransfer: toRow })
     fireEvent.drop(cell, { dataTransfer: toRow })
     expect(onEventMove).toHaveBeenLastCalledWith(draft, { start: '2026-12-20', end: '2026-12-20', allDay: true, row: 'team' })
@@ -140,11 +149,32 @@ describe('Schedule', () => {
       { id: 't60', title: 'Critique', start: '2026-12-03T11:00', end: '2026-12-03T12:00', meta: 'Lab A' },
       { id: 't90', title: 'Deep work', start: '2026-12-03T13:00', end: '2026-12-03T14:30', meta: 'Quiet' },
     ]
-    rerender(<Schedule aria-label="Day" locale="en-GB" today="2026-12-03" date="2026-12-03" view="day" events={timed} />)
+    const resize = vi.fn()
+    rerender(<Schedule aria-label="Day" locale="en-GB" today="2026-12-03" date="2026-12-03" view="day" events={timed} onEventResize={resize} />)
     const blocks = [...container.querySelectorAll<HTMLElement>('[data-slot="schedule-time-block"]')]
     expect(blocks.map((block) => block.getAttribute('data-lines'))).toEqual(['1', '2', '2', '3'])
     expect(blocks[1]!.textContent).toContain('Room 2')
     expect(blocks[2]!.textContent).toContain('Lab A')
     expect(blocks[3]!.textContent).toContain('Quiet')
+
+    // Preview the drag, then cancel it. A later pointerup must never commit a cancelled edit.
+    const handle = within(blocks[0]!).getByRole('separator')
+    const dayColumn = handle.closest<HTMLElement>('[data-slot="schedule-day-column"]')!
+    vi.spyOn(dayColumn, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 960))
+    const dragEnd = () => {
+      fireEvent.pointerDown(handle, { pointerId: 7, button: 0, isPrimary: true })
+      fireEvent.pointerMove(window, { pointerId: 7, clientY: 820 })
+      expect(Number(handle.getAttribute('aria-valuenow'))).toBeGreaterThan(30)
+    }
+    dragEnd()
+    fireEvent.pointerCancel(window, { pointerId: 7 })
+    fireEvent.pointerUp(window, { pointerId: 7 })
+    expect(handle.getAttribute('aria-valuenow')).toBe('30')
+    dragEnd()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(resize).not.toHaveBeenCalled()
+    dragEnd()
+    fireEvent.pointerUp(window, { pointerId: 7 })
+    expect(resize).toHaveBeenCalledTimes(1)
   })
 })

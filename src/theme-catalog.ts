@@ -163,6 +163,16 @@ export function themeDark(value: unknown): ThemeDark | null {
   return { ...(depth ? { depth } : {}), ...(tint ? { tint } : {}) }
 }
 
+/**
+ * The roles of the colours of code (`MarkdownBlocks`' fenced blocks, `CodeBox`, `CodeView`): what a theme's own
+ * syntax colours (`ThemeDef.syntax`) can set. What carries a meaning of its own stays the toolkit's: a line added or
+ * removed (success, destructive), what is wrong (destructive), a link, the bold and italic of prose.
+ */
+export const SYNTAX_ROLES = ['keyword', 'string', 'number', 'comment', 'function', 'type', 'property', 'tag', 'meta', 'punctuation'] as const
+export type SyntaxRole = (typeof SYNTAX_ROLES)[number]
+/** A theme's own colours of code in one scheme, as `#rrggbb`, each one optional: a role left out keeps the toolkit's. */
+export type SyntaxColors = Partial<Readonly<Record<SyntaxRole, string>>>
+
 /** How the 18 free colors (marks and their icons) adapt to the theme's character. */
 export type PaletteProfile = 'mono' | 'calm' | 'crisp' | 'soft'
 
@@ -218,6 +228,12 @@ export interface ThemeDef {
    * compact). `tall`: 40px, so a 20px badge has room above and below it. The engine writes `data-status-strip="tall"`.
    */
   readonly statusStrip?: 'slim' | 'tall' | undefined
+  /**
+   * The form of the one pass of light that says «something new is here» (`Attention`). Absent, `sheen` or any other
+   * value: a soft oblique band in the accent, with a brighter middle. `laser`: one thin incandescent line with a tight
+   * glow behind it and nothing before it, for a theme of instruments. The engine writes `data-attention="laser"`.
+   */
+  readonly attention?: 'sheen' | 'laser' | undefined
   /** Surface elevation and control bevel recipe (`data-elevation`). Absent or `'layered'`: Sigrid default machined bevels and layered shadows. */
   readonly elevation?: ThemeElevation | undefined
   /** Inner spacing rhythm of pages, cards and panels (`data-room`). Absent or `'regular'`: default 16px cards and 24px pages. */
@@ -280,6 +296,15 @@ export interface ThemeDef {
    * lightness ladder. The engine still corrects text, accents and borders until they hold the contrast thresholds.
    */
   readonly surfaces?: { readonly light: Surfaces; readonly dark: Surfaces }
+  /**
+   * The colours of code, when the theme wants its own: by role (`SyntaxRole`) and by scheme. Absent, and for each role
+   * it leaves out: the toolkit's, made from the theme (info for keywords, success for strings, warning for numbers and
+   * meta, the accent for functions and tags, the spot for types, the muted ink for comments and punctuation, the
+   * secondary ink for properties), so they follow the theme, the scheme and a toned region by themselves. A colour
+   * given is moved, as little as it takes, until it reads at 4.5:1 on the page, the quiet ground of a code box and
+   * the sheets; the engine writes it as `--color-syntax-<role>`.
+   */
+  readonly syntax?: { readonly light?: SyntaxColors | undefined; readonly dark?: SyntaxColors | undefined } | undefined
 }
 
 export interface Surfaces {
@@ -347,8 +372,8 @@ export interface FontDef {
 }
 
 /**
- * Twelve OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
- * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Serif 4, Exo 2, Chakra Petch and JetBrains Mono.
+ * Sixteen OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
+ * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist, Geist Mono and IBM Plex Mono.
  * The remaining OFL faces can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.
  */
 export const FONTS = [
@@ -368,11 +393,14 @@ export const FONTS = [
   { id: 'exo', label: 'Exo 2', stack: '"Exo 2", "Inter", system-ui, sans-serif' },
   { id: 'chakra', label: 'Chakra Petch', stack: '"Chakra Petch", "Inter", system-ui, sans-serif' },
   { id: 'serif', label: 'Source Serif 4', stack: '"Source Serif 4", Georgia, serif' },
+  { id: 'geist', label: 'Geist', stack: '"Geist", "Inter", system-ui, sans-serif' },
+  { id: 'geist-mono', label: 'Geist Mono', stack: '"Geist Mono", ui-monospace, Consolas, monospace' },
+  { id: 'plex-mono', label: 'IBM Plex Mono', stack: '"IBM Plex Mono", ui-monospace, Consolas, monospace' },
   { id: 'mono', label: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, Consolas, monospace' },
 ] as const satisfies readonly FontDef[]
 
 /** Font ids whose WOFF2 files ship bundled in `@acaprino/sigrid/fonts.css` (and `styles.css`). */
-export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'serif', 'exo', 'chakra', 'mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
+export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'serif', 'exo', 'chakra', 'mono', 'jakarta', 'geist', 'geist-mono', 'plex-mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
 
 /**
  * The system's own interface font (Segoe UI on Windows): nothing is shipped or fetched for it, and it has a 700. It is

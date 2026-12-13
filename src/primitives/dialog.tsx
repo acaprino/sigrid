@@ -131,15 +131,16 @@ function Dialog({ open: openProp, defaultOpen = false, modal = true, onOpenChang
   }, [])
   const options = React.useMemo(() => ({ modal, setFocus: setFocusStable }), [modal, setFocusStable])
 
+  const { finalFocus } = focusConfig
   // When a caller provides a custom `finalFocus` handler (such as `components/Dialog`'s `useCloseFocus`),
   // run it when the dialog transitions from open to closed.
   React.useEffect(() => {
     const prev = wasOpen.current
     wasOpen.current = open
-    if (prev && !open && typeof focusConfig.finalFocus === "function") {
-      focusConfig.finalFocus()
+    if (prev && !open && typeof finalFocus === "function") {
+      finalFocus()
     }
-  }, [open, focusConfig.finalFocus])
+  }, [open, finalFocus])
 
   const disableRestore = typeof focusConfig.finalFocus === "function" || focusConfig.finalFocus === false
   const finalFocusEl =
@@ -198,7 +199,8 @@ function Dialog({ open: openProp, defaultOpen = false, modal = true, onOpenChang
 }
 
 function DialogTrigger(props: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
+  // As a child it stays the part it is (a `Button` keeps `data-slot="button"`, and with it the theme's button chrome).
+  return <DialogPrimitive.Trigger {...(props.asChild ? {} : { 'data-slot': 'dialog-trigger' })} {...props} />
 }
 
 function DialogPortal({ children, container }: { children: React.ReactNode; container?: HTMLElement | null | undefined }) {

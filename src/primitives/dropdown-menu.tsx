@@ -196,7 +196,8 @@ type DropdownMenuTriggerProps = React.ComponentProps<typeof Menu.Trigger> & {
 function DropdownMenuTrigger({ asChild, children, hint, hintShortcut, animated, ...props }: DropdownMenuTriggerProps) {
   const ctx = React.useContext(MenuStateContext)
   const trigger = (
-    <Menu.Trigger data-slot="dropdown-menu-trigger" asChild={asChild} {...props}>
+    // As a child it stays the part it is (a `Button` keeps `data-slot="button"`, and with it the theme's button chrome).
+    <Menu.Trigger {...(asChild ? {} : { 'data-slot': 'dropdown-menu-trigger' })} asChild={asChild} {...props}>
       {children}
     </Menu.Trigger>
   )

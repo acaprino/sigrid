@@ -54,7 +54,8 @@ function Tabs<Value extends string>({ value, onValueChange, activation = "automa
     from.current = order.indexOf(value) >= order.indexOf(before.current) ? "end" : "start"
     before.current = value
   }
-  const context = React.useMemo(() => ({ value, motion, id, from: from.current }), [value, motion, id, from.current])
+  const direction = from.current
+  const context = React.useMemo(() => ({ value, motion, id, from: direction }), [value, motion, id, direction])
   return (
     <TabsPrimitive.Root
       ref={root}
@@ -283,25 +284,36 @@ export type TabsTriggerProps = {
    * the arrows still move from tab to tab. With it the tab and the button sit in one `data-slot="tabs-item"` element.
    */
   end?: React.ReactNode
+  /** A strip without associated TabsContent panels. Omit the automatic aria-controls link. */
+  standalone?: boolean | undefined
   /** The class of that item (only with `end`). */
   itemClassName?: string | undefined
 } & Omit<React.ComponentPropsWithoutRef<"button">, "value" | "disabled" | "className" | "children" | "type" | "role" | "end">
 
-function TabsTrigger({ value, disabled, className, children, end, itemClassName, ...rest }: TabsTriggerProps) {
+// Ark supplies a panel id for every selected trigger. A standalone document strip
+// has no Ark panels, so discard that generated link after Ark has merged its props.
+function StandaloneTab({ "aria-controls": _panel, ...props }: React.ComponentProps<"button">) {
+  return <button {...props} />
+}
+
+function TabsTrigger({ value, disabled, className, children, end, itemClassName, standalone, ...rest }: TabsTriggerProps) {
   const tabs = React.useContext(TabsContext)
   const motion = tabs?.motion ?? null
   // `rest` is the caller's own attributes and handlers on the tab (an `onClick` hears a click on the chosen tab too, which is not a change of value).
+  const label = <>
+    {motion && tabs && tabs.value === value ? <motion.Highlight id={tabs.id} className="absolute inset-0 -z-10 rounded-[inherit] bg-selected" /> : null}
+    {steadyLabel(children)}
+  </>
   const trigger = (
     <TabsPrimitive.Trigger
+      asChild={standalone}
       data-slot="tabs-trigger"
       value={value}
       {...rest}
       {...(disabled !== undefined ? { disabled } : {})}
       className={cn(TRIGGER, motion && "isolate data-[selected]:bg-transparent", className)}
     >
-      {motion && tabs && tabs.value === value ? <motion.Highlight id={tabs.id} className="absolute inset-0 -z-10 rounded-[inherit] bg-selected" /> : null}
-      {/* As wide chosen as not: the tabs beside it never move. */}
-      {steadyLabel(children)}
+      {standalone ? <StandaloneTab>{label}</StandaloneTab> : label}
     </TabsPrimitive.Trigger>
   )
   if (end === undefined) return trigger

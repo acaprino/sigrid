@@ -1,4 +1,6 @@
 // Small, static examples of the Components chapter for its catalogue grid.
+import { answer, drafts, fields, models, passages, personal, template, wording } from '../demos/document-data'
+import { CitedAnswer, DocumentSearch, ExtractionField, ModelSelector, PromptTemplate, RedactionPreview, ResponseBranches, TextDiff, TokenAlternatives } from '../../src/components'
 import { GeneratedAvatar, avatarSeed } from '../../src/avatar-picker'
 import type { ReactNode } from 'react'
 import { COLORS } from '../../src/index'
@@ -15,6 +17,15 @@ const noop = () => {}
 const swatchColors = COLORS.slice(0, 5)
 
 export const componentPreviews = {
+  'model-selector': <ModelSelector models={models} value={{ model: 'reader', effort: 'low' }} onValueChange={noop} />,
+  'prompt-template': <PromptTemplate template={template} defaults={{ Document: 'Estimate', Audience: 'editors' }} />,
+  'response-branches': <ResponseBranches branches={drafts} value="first" onValueChange={noop} onFeedback={noop} />,
+  'token-alternatives': <TokenAlternatives pieces={wording} value={{}} onValueChange={noop} />,
+  'cited-answer': <CitedAnswer sources={passages} parts={answer.slice(0, 1)} />,
+  'document-search': <DocumentSearch text={passages[0]!.text} defaultQuery="budget" />,
+  'text-diff': <TextDiff before="The first proof is due in May." after="The final proof is due in June." />,
+  'extraction-field': <ExtractionField field={fields[0]!} value={{ value: '800', verified: true }} onValueChange={noop} />,
+  'redaction-preview': <RedactionPreview text={personal} terms={['AT-042', 'Dana']} />,
   'avatar-picker': <div className="size-16"><GeneratedAvatar seed={avatarSeed('Robin Vale', 0)} label="Robin Vale" /></div>,
   'save-status': <SaveStatus state="saved" />,
   'form-field': (

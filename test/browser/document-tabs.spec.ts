@@ -5,6 +5,12 @@ import { expect, test } from 'playwright/test'
 test('a tab under its panel hangs from it, and pressed again puts the panel away', async ({ page }) => {
   await page.goto('/?view=layouts#document-tabs')
   const section = page.locator('#document-tabs')
+  const live = section.locator('[data-showcase-example]')
+  await expect(live.getByRole('tabpanel')).toHaveAccessibleName('Trip to Lisbon')
+  await live.getByRole('tab', { name: 'Ideas' }).click()
+  const current = live.getByRole('tab', { selected: true })
+  await expect(live.getByRole('tabpanel')).toHaveAccessibleName('Ideas')
+  await expect(current).toHaveAttribute('aria-controls', (await live.getByRole('tabpanel').getAttribute('id'))!)
   const closed = section.locator('button[aria-expanded="false"]:not([role="tab"])')
   if (await closed.count()) await closed.first().click()
   const sample = page.locator('[data-sample="document-tabs-under"]')

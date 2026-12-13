@@ -41,6 +41,34 @@ export type MessageProps = {
   className?: string | undefined
 }
 
+export type ResponseFeedbackProps = {
+  value?: MessageVote | null
+  onValueChange: (vote: MessageVote | null) => void
+  animated?: boolean
+}
+
+/** The same retractable vote in a chat message or a standalone answer. */
+export function ResponseFeedback({ value: vote, onValueChange: onVote, animated }: ResponseFeedbackProps) {
+  const words = useWords().chat
+  const voteButton = (value: MessageVote, label: string) => (
+    <Tooltip label={label} side="bottom" animated={animated}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={label}
+        aria-pressed={vote === value}
+        animated={animated}
+        // On, it is the selection tint, as every button that stays pressed (a tool of the bar, a quick date).
+        className={cn(QUIET_ICON, "aria-pressed:bg-selected aria-pressed:text-selected-ink")}
+        onClick={() => onVote(vote === value ? null : value)}
+      >
+        <Icon name={value === "up" ? "thumbUp" : "thumbDown"} />
+      </Button>
+    </Tooltip>
+  )
+  return <>{voteButton("up", words.good)}{voteButton("down", words.bad)}</>
+}
+
 /** One turn of a conversation. */
 function Message({ from, name, avatar, children, time, copyText, onRetry, vote, onVote, actions, animated, className }: MessageProps) {
   const words = useWords().chat
@@ -58,22 +86,6 @@ function Message({ from, name, avatar, children, time, copyText, onRetry, vote, 
     ) : (
       children
     )
-  const voteButton = (value: MessageVote, label: string) => (
-    <Tooltip label={label} side="bottom" animated={animated}>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={label}
-        aria-pressed={vote === value}
-        animated={animated}
-        // On, it is the selection tint, as every button that stays pressed (a tool of the bar, a quick date).
-        className={cn(QUIET_ICON, "aria-pressed:bg-selected aria-pressed:text-selected-ink")}
-        onClick={() => onVote?.(vote === value ? null : value)}
-      >
-        <Icon name={value === "up" ? "thumbUp" : "thumbDown"} />
-      </Button>
-    </Tooltip>
-  )
   return (
     <article data-slot="message" data-from={from} className={cn("flex min-w-0 gap-3", user && "justify-end", className)}>
       {!user && !isEmptyNode(avatar) ? (
@@ -104,8 +116,7 @@ function Message({ from, name, avatar, children, time, copyText, onRetry, vote, 
                 </Button>
               </Tooltip>
             ) : null}
-            {votes ? voteButton("up", words.good) : null}
-            {votes ? voteButton("down", words.bad) : null}
+            {votes ? <ResponseFeedback value={vote} onValueChange={onVote} animated={animated} /> : null}
             {actions}
           </div>
         ) : null}

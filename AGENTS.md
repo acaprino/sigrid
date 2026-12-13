@@ -32,6 +32,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Task | Read in the installed package |
 |---|---|
 | Pick an app example by task | [Example index](llms.txt) and [starter](agents/starter/src/App.tsx) |
+| Build an AI interface, cite sources or review extracted text | [AI tools and document review](docs/ai-documents.md) and [Document desk](agents/examples/document-desk.tsx) |
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
 | Review an interface | [Design rules R1–R14](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
@@ -43,16 +44,17 @@ in every app), the same keys and gestures, the same rules (R1 to R14). Every app
 looks the same: the same surfaces, shadows, spacing, type, icons, motion and preferred window frame (the title bar and
 its height, where the places stand, the corners of the window, the foot). From one theme to the next the look and the
 frame differ (the owner's rule of 2026-12-10): `margin` is a dense square desktop terminal with menus and workspace tabs,
-`kinetic` is a roomy consumer phone look, `ashfall` is a quiet hairline workspace. A theme only chooses among the parts
+`kinetic` is a roomy consumer phone look, `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with monospaced figures and
+`brera` is a boardroom report console with a navy title bar, ivory paper and serif figures. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
 Sigrid lacks is added to Sigrid, generic, and then chosen. Inside a theme, what differs from one app to the next is the
 layout, which follows what the app does, its brand colour (palette) and its app mark. An app's icon is its
 own mark (the picture of the app, its window and its brand); the icons of its interface are drawn through `Icon`
 from Sigrid's default original set (`DREAMDIVER_ICONS`, Dreamdiver) or another official pack chosen once at the app root
 with `IconProvider`: two other Sigrid originals (`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo`, `XIOX_ICONS` from
-`/icons-xiox`) and five shadcn-aligned sets (`LUCIDE_ICONS` from
+`/icons-xiox`) and six upstream sets (`LUCIDE_ICONS` from
 `/icons-lucide`, `TABLER_ICONS` from `/icons-tabler`, `PHOSPHOR_ICONS` from `/icons-phosphor`, `HUGEICONS` from
-`/icons-hugeicons`, `REMIX_ICONS` from `/icons-remix`). The user does not choose a pack.
+`/icons-hugeicons`, `REMIX_ICONS` from `/icons-remix`, `CARBON_ICONS` from `/icons-carbon`). The user does not choose a pack.
 
 - An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
   no primitive, no copy or restyling of a part of Sigrid. Its own code composes Sigrid's components into its screens
@@ -64,7 +66,7 @@ with `IconProvider`: two other Sigrid originals (`NEOTOKYO_ICONS` from `@acaprin
   before asking for a new icon. **No cross-pack fallback (axiom, owner's rule of 2026-12-08):** when an app chooses
   icon pack X at its root, every icon in `ICON_NAMES` and every chrome glyph MUST come from pack X itself — never
   falling back to `DREAMDIVER_ICONS` or any other pack. When a function needs a meaning outside `ICON_NAMES`, draw it
-  in the three original Sigrid packs **and** map it in all five upstream packs using that pack's exact icon or, if no
+  in the three original Sigrid packs **and** map it in all six upstream packs using that pack's exact icon or, if no
   literal match exists upstream, the semantically or graphically closest icon from **that same pack**. See
   [docs/icons/README.md](docs/icons/README.md).
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
@@ -105,7 +107,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 ## The look of an app
 
 Read [the theme and provider guide](docs/screen-rules.md#the-look-of-an-app) before changing appearance.
-Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic` or `ashfall` with `extendTheme`. Use `defineTheme` for a
+Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian` or `brera` with `extendTheme`. Use `defineTheme` for a
 complete generic preset or `colorPalette` for a standalone palette. Preview a seed in both schemes with
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.
@@ -143,8 +145,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
-   `/graph`, `/terminal`, `/dock`, `/code`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
-   xterm's stylesheet itself, so an app imports none; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
+   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
+   xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
    `referenceBands` shades a range of values or a stretch of the category axis. Two measures over the same categories
@@ -171,6 +173,9 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
   including retry on failure. Use `ConfirmDialog` before an irreversible action.
 - Keep micro-interactions opt-in. Use `Button morph` for async feedback, `hold` or `SlideToConfirm`
   for deliberate gestures and `Button glass` only over media. Respect reduced motion and transparency.
+- Point at something new with `Attention trigger={…}`: one pass of light when the trigger changes, around a
+  control or inside the `Toolbar`, row or `Card` it lights. Never loop it or use it to decorate. Keep a still
+  `Dot`, `Count` or `Badge` beside it. The theme chooses its form (`attention: 'sheen' | 'laser'`).
 - Reuse the built-in cues, touch gestures and selection behaviour. Follow the
   [implementation examples](docs/screen-rules.md#commands-and-undo) and [motion guide](docs/motion.md).
 

@@ -60,7 +60,15 @@ function CopyButton({ value, label, copiedLabel, showLabel = false, confirmFill 
   const bridge = useInteractionBridge()
   const [state, setState] = React.useState<"idle" | "copied" | "failed">("idle")
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  React.useEffect(() => () => clearTimeout(timer.current), [])
+  // A confirmation belongs to one clipboard write of one version, even if writes resolve out of order.
+  const latest = React.useRef<symbol | null>(null)
+  React.useLayoutEffect(() => {
+    setState("idle")
+    return () => {
+      latest.current = null
+      clearTimeout(timer.current)
+    }
+  }, [value])
   const name = label ?? words.copy.copy
   const doneWord = copiedLabel ?? words.copy.copied
   const copied = state === "copied"
@@ -68,14 +76,18 @@ function CopyButton({ value, label, copiedLabel, showLabel = false, confirmFill 
   const icon = copied ? "check" : failed ? "alert" : "copy"
 
   const copy = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    const attempt = Symbol()
+    latest.current = attempt
     clearTimeout(timer.current)
     const source = event.detail === 0 ? "keyboard" : "pointer"
     try {
       await write(value, event.currentTarget.ownerDocument)
+      if (attempt !== latest.current) return
       setState("copied")
       bridge?.emit({ kind: "commit", source, tone: "commit", label: name })
       onCopied?.(value)
     } catch (error) {
+      if (attempt !== latest.current) return
       setState("failed")
       bridge?.emit({ kind: "reject", source, tone: "reject", label: name, error })
       onCopyError?.(error)

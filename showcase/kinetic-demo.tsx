@@ -11,6 +11,7 @@ import {
   Cell,
   Checkbox,
   Cluster,
+  Count,
   Column,
   Heading,
   Icon,
@@ -257,7 +258,7 @@ function KineticDemoInner({
   const stickyMacros = (
     <div className="grid w-full grid-cols-5 gap-2 text-center">
       {[
-        { label: 'Kcal', value: day.consumed, target: day.target, color: undefined },
+        { label: 'Kcal', value: day.consumed, target: day.target, primary: true, color: undefined },
         { label: 'P', value: day.p, target: 148, color: 'coral' },
         { label: 'C', value: day.c, target: 241, color: 'amber' },
         { label: 'G', value: day.f, target: 73, color: 'blue' },
@@ -265,7 +266,7 @@ function KineticDemoInner({
       ].map((m) => (
         <Column key={m.label} align="center" gap="xs">
           <Text variant="caption" numeric truncate>
-            {m.label} {m.value}
+            {m.label} {m.primary ? <Count figure value={m.value} showZero /> : m.value}
           </Text>
           <Progress size="sm" value={m.value} max={m.target} color={m.color} aria-label={m.label} />
         </Column>
@@ -355,7 +356,7 @@ function KineticDemoInner({
             aria-label={`${day.consumed} di ${day.target} calorie`}
             caption="kcal rimaste"
           >
-            {fmtInt(remaining)}
+            <Count figure value={remaining} showZero format={fmtInt} />
           </ProgressRing>
 
           <div ref={heroMacrosRef} className="grid w-full grid-cols-4 gap-2 text-center">
@@ -438,8 +439,9 @@ function KineticDemoInner({
         end={`${mealsLoggedCount} di 4 registrati`}
         gap="sm"
       >
-        <ItemList aria-label="Pasti di oggi" divided flush>
+        <ItemList aria-label="Pasti di oggi" divided flush className="@container/meals">
           <ItemRow
+            wrapDescription
             title="Colazione"
             description="Yogurt greco, avena e mirtilli"
             leading={<Text variant="note" numeric>08:00</Text>}
@@ -448,6 +450,8 @@ function KineticDemoInner({
             onClick={() => {}}
           />
           <ItemRow
+            className={lunchLogged ? undefined : "@max-sm/meals:flex-col @max-sm/meals:pb-2 @max-sm/meals:[&>[data-slot=item-row-actions]]:justify-end"}
+            wrapDescription
             title="Pranzo"
             description="Pasta integrale con pollo e zucchine"
             leading={<Text variant="note" numeric>13:00</Text>}
@@ -464,6 +468,7 @@ function KineticDemoInner({
             onClick={logLunch}
           />
           <ItemRow
+            wrapDescription
             title="Spuntino"
             description="Mandorle tostate e mela"
             leading={<Text variant="note" numeric>16:30</Text>}
@@ -472,6 +477,7 @@ function KineticDemoInner({
             onClick={() => {}}
           />
           <ItemRow
+            wrapDescription
             title="Cena"
             description="Calamari alla piastra con patate"
             leading={<Text variant="note" numeric>20:00</Text>}
@@ -537,9 +543,9 @@ function KineticDemoInner({
   const body = (
     <>
       {tab === 'home' ? (
-        <Page>
+        <Page wide>
           {desktop ? (
-            <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-6">
+            <div className="grid items-start gap-6 @3xl/content:grid-cols-[minmax(0,1.65fr)_minmax(19rem,1fr)]">
               {homePrimary}
               {homeRail}
             </div>
@@ -578,7 +584,7 @@ function KineticDemoInner({
                   aria-label={`${day.consumed} di ${day.target} kcal`}
                   caption={`di ${fmtInt(day.target)}`}
                 >
-                  {fmtInt(day.consumed)}
+                  <Count figure value={day.consumed} showZero format={fmtInt} />
                 </ProgressRing>
                 <Cell grow>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-3">

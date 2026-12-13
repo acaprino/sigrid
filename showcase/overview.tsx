@@ -114,7 +114,7 @@ export function Overview({
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
             <p className="max-w-prose text-base leading-7 text-ink-soft">
-              One invariant ADHD-first Base (rules, four levels of parts, structural frames, and five interactive engines) presented in a calm gray/anthracite showcase — with five generic Themes explored in isolated stages.
+              One invariant ADHD-first Base (rules, four levels of parts, structural frames, and five interactive engines) presented in a calm gray/anthracite showcase — with seven generic Themes explored in isolated stages.
             </p>
           </Column>
           <Cluster gap="sm" wrap>
@@ -178,16 +178,16 @@ export function Overview({
               icon="sliders"
               title="Interactive engines"
               meta="5 engines"
-              description="Color & Palettes (OKLCH + APCA), Motion, Sound, Typography, and 8 official Icon packs ready to operate."
+              description="Color & Palettes (OKLCH + APCA), Motion, Sound, Typography, and 9 official Icon packs ready to operate."
               view="foundations"
             />
           </Grid>
         </Column>
 
-        {/* Tier 2 · Themes — 5 generic complete themes, each with an interactive example app. */}
+        {/* Tier 2 · Themes — generic complete themes, each with an interactive example app. */}
         <Column as="section" aria-labelledby="overview-themes-title" gap="md">
           <Heading level={2} size="label" id="overview-themes-title">
-            Tier 2 · Themes (5 generic themes &amp; example apps)
+            Tier 2 · Themes ({THEME_CHAPTERS.length} generic themes &amp; example apps)
           </Heading>
           <Grid min="md" gap="md">
             {THEME_CHAPTERS.map((entry) => (

@@ -3,11 +3,13 @@
 import * as React from 'react'
 import { DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
+  Attention,
   Badge,
   Button,
   Card,
   Cluster,
   Column,
+  Count,
   Grid,
   Heading,
   Icon,
@@ -40,7 +42,6 @@ import {
   type MetricChange,
   type ResponseBend,
   type ResponseSteer,
-  type ResponseStreamStatus,
   type ToastItem,
   type ToolCallCardStatus,
   type TrailStep,
@@ -386,7 +387,7 @@ function NeoTokyoDemoInner({
   const [chatDraft, setChatDraft] = React.useState('')
   const [toolStatus, setToolStatus] = React.useState<ToolCallCardStatus>('success')
   const [streamCount, setStreamCount] = React.useState(ALL_STREAM_WORDS.length)
-  const [streamStatus, setStreamStatus] = React.useState<ResponseStreamStatus>('done')
+  const [streamStatus, setStreamStatus] = React.useState<'streaming' | 'stopped' | 'done'>('done')
   const [streamChips, setStreamChips] = React.useState<readonly ResponseSteer[]>([])
   const [streamBends, setStreamBends] = React.useState<readonly ResponseBend[]>([
     { at: BEND_AT, text: 'Keep summary concise with test count' },
@@ -410,6 +411,7 @@ function NeoTokyoDemoInner({
   const [saveState, setSaveState] = React.useState<'saved' | 'saving' | 'unsaved'>('saved')
   const [codePane, setCodePane] = React.useState<'split' | 'editor' | 'terminal'>('split')
   const terminalRef = React.useRef<TerminalHandle>(null)
+  const terminalId = React.useId()
   const typedRef = React.useRef('')
   const [termBuffer, setTermBuffer] = React.useState<TerminalBufferView | null>(null)
   const [termTick, setTermTick] = React.useState(0)
@@ -620,6 +622,7 @@ function NeoTokyoDemoInner({
           <StatusBar aria-label="Cluster telemetry">
             <StatusCell tone="success">NEOTOKYO-EU-1</StatusCell>
             <StatusCell mono>WORKERS 8/8</StatusCell>
+            <StatusCell mono><Count figure value={openGatesCount} showZero /> GATES OPEN</StatusCell>
             <StatusCell mono tone="success">RETRIES 0/M</StatusCell>
             <StatusCell mono>P95 180MS</StatusCell>
             <StatusCell mono>7.9K · $0.070</StatusCell>
@@ -631,7 +634,7 @@ function NeoTokyoDemoInner({
       >
         {place === 'session' ? (
           <ScrollArea aria-label="Relay HUD workspace" fill>
-            <Page>
+            <Page wide>
               <div className="@container">
                 <div className="grid items-start gap-4 @2xl:grid-cols-[minmax(0,1.35fr)_minmax(19rem,0.92fr)]">
                   <div data-primary-region="" className="min-w-0">
@@ -641,9 +644,12 @@ function NeoTokyoDemoInner({
                           <Text variant="caption" mono>Opus 4.6 · atomic-checkpoint-v3</Text>
                           <Heading level={2} size="card">Active agent thread</Heading>
                         </Column>
-                        <Badge tone={streamStatus === 'streaming' ? 'spot' : 'success'}>
-                          {streamStatus === 'streaming' ? 'Streaming' : 'Verified'}
-                        </Badge>
+                        {/* The answer was verified: the theme's laser passes once over the badge, which stays as the still mark. */}
+                        <Attention trigger={streamStatus === 'done'} animated={animated}>
+                          {streamStatus === 'done' ? <Badge tone="success">Verified</Badge>
+                            : streamStatus === 'streaming' ? <Badge tone="spot">Streaming</Badge>
+                              : <Badge variant="secondary">Stopped</Badge>}
+                        </Attention>
                       </Cluster>
                       <Separator decorative />
                       <Conversation label="Relay engineering session" busy={streamStatus === 'streaming'}>
@@ -946,6 +952,7 @@ function NeoTokyoDemoInner({
                       <div className={codePane === 'split' ? 'flex h-48 gap-1 border border-line bg-paper p-1' : 'flex h-112 gap-1 border border-line bg-paper p-1'}>
                         <Terminal
                           ref={terminalRef}
+                          id={terminalId}
                           aria-label="Relay HUD shell"
                           className="min-w-0 flex-1"
                           onData={handleTerminalData}
@@ -956,6 +963,7 @@ function NeoTokyoDemoInner({
                         />
                         {termBuffer ? (
                           <OverviewStrip
+                            aria-controls={terminalId}
                             count={termBuffer.length}
                             extent={(index) => textExtent(termBuffer.line(index))}
                             viewport={{ start: termBuffer.viewportY, size: termBuffer.rows }}

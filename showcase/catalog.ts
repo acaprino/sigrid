@@ -2,7 +2,7 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Meridian, Brera) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import type { ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -17,7 +17,7 @@ export const OVERVIEW = {
   id: 'overview',
   label: 'Overview',
   icon: 'home',
-  description: 'Start here: two-tier map of the Base engine and the five generic Themes.',
+  description: 'Start here: two-tier map of the Base engine and the generic Themes.',
 } as const satisfies Chapter
 
 export const TUTORIAL = {
@@ -164,8 +164,8 @@ export const BASE_ENGINES_CHAPTERS = [
   { id: 'foundations', label: 'Color & Palettes', icon: 'colors', description: 'OKLCH palette generator, colour harmonies, curated palettes, semantic tokens, and hue scales.' },
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
   { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural Web Audio interaction sound packs, cue by cue.' },
-  { id: 'typography', label: 'Typography', icon: 'font', description: '7-step UI type scale, 12 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
-  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 8 official icon packs and search semantic icons in English or Italian.' },
+  { id: 'typography', label: 'Typography', icon: 'font', description: '7-step UI type scale, 16 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
+  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
 
 export type ThemeViewId = `theme-${ThemePresetId}`
@@ -177,7 +177,7 @@ export type ThemeChapter = Chapter & {
   readonly origin: string
 }
 
-/** Tier 2 · Generic complete themes (5 uniform pages: Spec Card, Frame, Example App, Comparison). */
+/** Tier 2 · Generic complete themes (uniform pages: Spec Card, Frame, Example App, Comparison). */
 export const THEME_CHAPTERS: readonly ThemeChapter[] = [
   {
     id: 'theme-dreamdiver',
@@ -195,7 +195,7 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Relay HUD',
     origin: 'Technical DevOps & multi-agent engineering HUD',
     icon: 'threads',
-    description: 'Industrial HUD theme: obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + Exo 2 + JetBrains Mono, traces & terminal.',
+    description: 'Industrial HUD theme: obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + IBM Plex Sans + JetBrains Mono, traces & terminal.',
   },
   {
     id: 'theme-margin',
@@ -223,6 +223,24 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     origin: 'Quiet editorial office workspace',
     icon: 'mail',
     description: 'Pure white/charcoal office theme with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & onboarding.',
+  },
+  {
+    id: 'theme-meridian',
+    theme: 'meridian',
+    label: 'Meridian',
+    appName: 'Atlante',
+    origin: 'Map exploration and spatial analysis',
+    icon: 'map',
+    description: 'Cool multi-pane workspace with a live map, a graphite results panel and resizable columns.',
+  },
+  {
+    id: 'theme-brera',
+    theme: 'brera',
+    label: 'Brera',
+    appName: 'Brera Console',
+    origin: 'Executive dashboard and reporting console',
+    icon: 'stats',
+    description: 'Boardroom report theme: navy title bar with the places as tabs, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
   },
 ] as const
 
@@ -429,12 +447,23 @@ const GROUPS = {
       { id: 'agent-trail', title: 'AgentTrail', description: 'Vertical execution trail with branching substeps and inline approval gates', importSnippet: "import { AgentTrail } from '@acaprino/sigrid/components'", keywords: 'agent trail phases steps substeps approval gate waiting' },
       { id: 'response-stream', title: 'ResponseStream', description: 'Streamed agent answer across writing, stopped, failed, and done states with steer/queued chips', importSnippet: "import { ResponseStream } from '@acaprino/sigrid/components'", keywords: 'response stream agent ai streaming stop continue retry dismiss steer queued bend code' },
     ] },
+    { label: 'AI and documents', icon: 'ai', items: [
+      { id: 'model-selector', title: 'ModelSelector and sources', description: 'Choose a model, reasoning level and sources within a token budget', importSnippet: "import { ModelSelector, ContextMeter, ContextPicker } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut ModelSelector ContextMeter ContextPicker' },
+      { id: 'prompt-template', title: 'PromptTemplate', description: 'Fill named variables once and reuse the expanded prompt', importSnippet: "import { PromptTemplate } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut PromptTemplate' },
+      { id: 'response-branches', title: 'ResponseBranches, ResponseFeedback', description: 'Compare drafts and keep a separate vote for each response', importSnippet: "import { ResponseBranches, ResponseFeedback } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut ResponseBranches ResponseFeedback' },
+      { id: 'token-alternatives', title: 'TokenAlternatives', description: 'Pick alternate words with model probabilities and copy the result', importSnippet: "import { TokenAlternatives } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut TokenAlternatives' },
+      { id: 'cited-answer', title: 'CitedAnswer and sources', description: 'Inspect the passages behind each claim and open the source list', importSnippet: "import { CitedAnswer, Citation, SourceList, SourceExcerpt } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut CitedAnswer Citation SourceList SourceExcerpt' },
+      { id: 'document-search', title: 'DocumentSearch', description: 'Find literal matches in a document and step through the excerpts', importSnippet: "import { DocumentSearch } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut DocumentSearch' },
+      { id: 'text-diff', title: 'TextDiff', description: 'Compare two versions of prose with inline insertions and deletions', importSnippet: "import { TextDiff } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut TextDiff' },
+      { id: 'extraction-field', title: 'ExtractionField', description: 'Verify a field against its source and correct an extraction error', importSnippet: "import { ExtractionField } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut ExtractionField' },
+      { id: 'redaction-preview', title: 'RedactionPreview', description: 'Replace detected personal data with numbered placeholders in plain text', importSnippet: "import { RedactionPreview } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut RedactionPreview' },
+    ] },
     { label: 'Content and navigation', icon: 'structure', items: [
       { id: 'item-rows', title: 'ItemRow, ItemList and SwipeRow', description: 'Grouped scannable rows with facts, badges, and touch swipe', importSnippet: "import { ItemList, ItemRow, ItemGroup, SwipeRow } from '@acaprino/sigrid/components'", keywords: 'rows grouped sections list swipe SwipeRow' },
       { id: 'hover-card', title: 'HoverCard', description: 'Preview popovers for people, links, or records on hover/focus', importSnippet: "import { HoverCard } from '@acaprino/sigrid/components'", keywords: 'interactive preview contact popover hover focus touch' },
       { id: 'description-rows', title: 'DescriptionList and SettingRow', description: 'Key-value metadata rows and aligned preference rows', importSnippet: "import { DescriptionList, SettingRow } from '@acaprino/sigrid/components'", keywords: 'description settings preference details' },
       { id: 'overflow-list', title: 'OverflowList', description: 'Auto-measuring chip and tag lists with +N overflow count', importSnippet: "import { OverflowList } from '@acaprino/sigrid/components'", keywords: 'truncate count chips metadata' },
-      { id: 'markdown', title: 'Markdown and labels', description: 'Safe MarkdownBlocks, InlineMarkdown, Prose, and tag hues', importSnippet: "import { MarkdownBlocks, InlineMarkdown, Prose } from '@acaprino/sigrid/components'", keywords: 'MarkdownBlocks InlineMarkdown Prose tag hues' },
+      { id: 'markdown', title: 'Markdown and labels', description: 'Safe MarkdownBlocks, InlineMarkdown, Prose, and tag hues', importSnippet: "import { MarkdownBlocks, InlineMarkdown, Prose } from '@acaprino/sigrid/components'", keywords: 'MarkdownBlocks InlineMarkdown Prose tag hues callout admonition note tip warning nested list image figure' },
       { id: 'hub-grid', title: 'HubGrid', description: 'Equal-weight destination tiles for home and wallet hubs', importSnippet: "import { HubGrid } from '@acaprino/sigrid/components'", keywords: 'hub home tiles grid services wallet navigation' },
       { id: 'on-this-page', title: 'OnThisPage', description: 'Scroll-tracking heading outline for long reading pages', importSnippet: "import { OnThisPage } from '@acaprino/sigrid/components'", keywords: 'table of contents toc anchor heading reading navigation' },
       { id: 'article', title: 'Article and wiki parts', description: 'ArticleHeader, PullQuote, Infobox, Footnotes, and PageTurn', importSnippet: "import { ArticleHeader, PullQuote, Infobox, Footnotes, PageTurn } from '@acaprino/sigrid/components'", keywords: 'ArticleHeader PullQuote TextColumns Footnotes FootnoteRef Infobox PageTurn ReadingLayout Prose wiki article page reading columns lead kicker byline' },
@@ -442,6 +471,12 @@ const GROUPS = {
     ] },
   ],
   assemblies: [
+    { label: 'AI and documents', icon: 'ai', items: [
+      { id: 'document-assistant', title: 'DocumentAssistant', description: 'Search selected passages locally or connect an abortable model adapter', importSnippet: "import { DocumentAssistant } from '@acaprino/sigrid/assemblies'", keywords: 'AI document Kokonut DocumentAssistant' },
+      { id: 'revision-review', title: 'RevisionReview', description: 'Accept, reject and undo suggestions against an original document', importSnippet: "import { RevisionReview } from '@acaprino/sigrid/assemblies'", keywords: 'AI document Kokonut RevisionReview' },
+      { id: 'extraction-review', title: 'ExtractionReview', description: 'Check extracted fields against evidence and copy verified JSON', importSnippet: "import { ExtractionReview } from '@acaprino/sigrid/assemblies'", keywords: 'AI document Kokonut ExtractionReview' },
+      { id: 'redaction-review', title: 'RedactionReview', description: 'Review and mask plain text locally before sharing it', importSnippet: "import { RedactionReview } from '@acaprino/sigrid/assemblies'", keywords: 'AI document Kokonut RedactionReview' },
+    ] },
     { label: 'Workflows and communication', icon: 'inbox', items: [
       { id: 'chat', title: 'Chat and AI', description: 'Conversation threads, PromptInput, Reasoning, ToolCall, and ResponseStream', importSnippet: "import { Chat, Conversation, PromptInput } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Conversation Message PromptInput Suggestions Reasoning ToolCall ResponseStream streaming' },
       { id: 'agent-steering', title: 'AgentSteering', description: 'Live agent plan steps, queued notes, and pause/steer controls', importSnippet: "import { AgentSteering } from '@acaprino/sigrid/assemblies'", keywords: 'agent run plan steps queue note interrupt pause steer' },
@@ -479,7 +514,9 @@ const GROUPS = {
       { id: 'dock', title: 'Dock and ContextMenu', description: 'Split-pane tiling workspace tabs powered by Dockview', importSnippet: "import { Dock } from '@acaprino/sigrid/dock'", keywords: 'dockview split panes tabs tiling floating layout' },
       { id: 'terminal', title: 'Terminal and OverviewStrip', description: 'Live xterm.js console that keeps app shortcuts intact', importSnippet: "import { Terminal } from '@acaprino/sigrid/terminal'", keywords: 'xterm shell console' },
       { id: 'code', title: 'CodeView', description: 'Syntax-highlighted CodeMirror file viewer and editor', importSnippet: "import { CodeView } from '@acaprino/sigrid/code'", keywords: 'codemirror syntax editor' },
-      { id: 'code-box', title: 'CodeBox', description: 'Read-only syntax-highlighted snippet box with tabs, diff marks, line numbers, wrap and expand', importSnippet: "import { CodeBox } from '@acaprino/sigrid/code'", keywords: 'codebox codeblock syntax highlight snippet copy diff tabs line numbers lezer' },
+      { id: 'code-box', title: 'CodeBox', description: 'Read-only syntax-highlighted snippet box with tabs, diff marks, line numbers, wrap and expand', importSnippet: "import { CodeBox } from '@acaprino/sigrid/code'", keywords: 'codebox codeblock syntax highlight snippet copy diff tabs line numbers lezer syntax theme colours' },
+      { id: 'markdown-document', title: 'MarkdownDocument', description: 'Markdown document viewer with index, find in document, callouts and images, and a source editor with formatting tools, image upload and split preview', importSnippet: "import { MarkdownDocument } from '@acaprino/sigrid/markdown'", keywords: 'markdown md document viewer reader editor search find preview split outline handbook wiki readme callout admonition image upload paste drop' },
+      { id: 'mermaid-diagram', title: 'MermaidDiagram and Markdown plugins', description: 'Mermaid diagrams in the theme colours, and plugins that draw fenced Markdown blocks', importSnippet: "import { MermaidDiagram, mermaidPlugin } from '@acaprino/sigrid/mermaid'", keywords: 'mermaid diagram flowchart sequence gantt plugin markdown fence fenced extension' },
     ] },
   ],
   layouts: [
@@ -535,6 +572,7 @@ const GROUPS = {
       { id: 'motion-open', title: 'What opens in place', description: 'Height reveals for disclosures and panels', importSnippet: "import { Disclosure } from '@acaprino/sigrid/components'", keywords: 'disclosure popover accordion' },
       { id: 'motion-surfaces', title: 'Opening and closing', description: 'Enter/exit motion for dialogs, sheets, toasts', importSnippet: "import { Sheet, DialogRoot } from '@acaprino/sigrid/primitives'", keywords: 'dialog sheet drawer toast' },
       { id: 'motion-choices', title: 'Choosing and pressing', description: 'Press scale, sliding pills, and check pops', importSnippet: "import { ToggleGroup, Switch, Checkbox } from '@acaprino/sigrid/primitives'", keywords: 'tabs nav highlight switch checkbox' },
+      { id: 'attention', title: 'Passing light', description: 'One pass of light when something new arrives, as a sheen or a laser', importSnippet: "import { Attention } from '@acaprino/sigrid/primitives'", keywords: 'Attention highlight shine sheen laser sweep glow update new notify toolbar' },
       { id: 'hover', title: 'Hover background', description: 'Pointer-following highlight on dense lists', importSnippet: "import { HoverFollow } from '@acaprino/sigrid/primitives'", keywords: 'HoverFollow pointer glide' },
       { id: 'motion-pieces', title: 'List, row, arrow and card motion', description: 'New entries, row exits, a turning arrow and cards landing', importSnippet: "import { useMotion } from '@acaprino/sigrid'", keywords: 'useMotion presence list item row exit turn arrow card land' },
     ] },
@@ -546,7 +584,7 @@ const GROUPS = {
   ],
   typography: [
     { label: 'Typography engine', icon: 'font', items: [
-      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo numeric tabular titles body reading prose code' },
+      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo Geist Plus Jakarta Sans IBM Plex Mono numeric tabular titles body reading prose code' },
     ] },
   ],
 } as const satisfies Partial<Record<ViewId, readonly DemoGroup[]>>

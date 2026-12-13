@@ -706,13 +706,15 @@ export function TimeGridView<T extends ScheduleEvent>({
     placement: ScheduleTimedPlacement<T>,
     colElement: HTMLElement | null,
   ) => {
-    if (!canResize || !onResizeCommit || !colElement) return
+    if (!canResize || !onResizeCommit || !colElement || e.button !== 0 || e.isPrimary === false) return
+    const pointer = e.pointerId
     e.preventDefault()
     resizeCleanupRef.current?.()
     let latestEnd = placement.endMinutes
     setResizing({ id: placement.event.id, endMinutes: latestEnd })
 
     const onMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointer) return
       // Re-read rect on each move so scrolling the container mid-drag stays accurate.
       const rect = colElement.getBoundingClientRect()
       const rel = Math.max(0, Math.min(rect.height, moveEvent.clientY - rect.top))
@@ -724,17 +726,36 @@ export function TimeGridView<T extends ScheduleEvent>({
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('pointerdown', onContact, true)
+      window.removeEventListener('blur', cancel)
+      window.removeEventListener('keydown', onEscape, true)
       resizeCleanupRef.current = null
     }
-    const onUp = () => {
+    const cancel = () => {
       cleanup()
       setResizing(null)
-      if (latestEnd !== placement.endMinutes) onResizeCommit(placement.event, latestEnd)
+    }
+    const onEscape = (key: KeyboardEvent) => {
+      if (key.key !== 'Escape') return
+      key.preventDefault()
+      key.stopPropagation()
+      cancel()
+    }
+    const onContact = (other: PointerEvent) => {
+      if (other.pointerType === 'touch' && other.pointerId !== pointer) cancel()
+    }
+    const onUp = (event: PointerEvent) => {
+      if (event.pointerId !== pointer) return
+      cancel()
+      if (event.type === 'pointerup' && latestEnd !== placement.endMinutes) onResizeCommit(placement.event, latestEnd)
     }
     resizeCleanupRef.current = cleanup
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onUp)
+    window.addEventListener('pointerdown', onContact, true)
+    window.addEventListener('blur', cancel)
+    window.addEventListener('keydown', onEscape, true)
   }
 
   const nowInRange = nowMinutes >= minHour * 60 && nowMinutes <= maxHour * 60
@@ -836,7 +857,7 @@ export function TimeGridView<T extends ScheduleEvent>({
           {gutterSizer}
           <span className="ps-2 pe-2 text-end text-2xs leading-tight text-ink-mute contain-inline-size">{words.allDay}</span>
         </div>
-        <div className="relative min-h-8 min-w-0 flex-1 py-1">
+        <div className={cn('relative min-h-8 min-w-0 flex-1 pt-1', onSlotSelect ? 'pb-8 pointer-coarse:pb-11' : 'pb-1')}>
           <div style={colStyle} className="absolute inset-0 grid">
             {dates.map((date) => {
               const isDropTarget = dropCell?.date === date && dropCell.minutes === null
@@ -846,7 +867,6 @@ export function TimeGridView<T extends ScheduleEvent>({
                   data-slot="schedule-all-day-cell"
                   data-date={date}
                   data-drop-target={isDropTarget || undefined}
-                  onClick={() => onSlotSelect?.({ date, allDay: true })}
                   onDragOver={(e) => {
                     if (!canDrag || !hasScheduleDragType(e)) return
                     e.preventDefault()
@@ -864,8 +884,23 @@ export function TimeGridView<T extends ScheduleEvent>({
                     e.preventDefault()
                     onDropAllDay(id, date)
                   }}
-                  className={cn('border-e border-line last:border-e-0', isDropTarget && 'bg-selected/60')}
-                />
+                  className={cn('flex flex-col justify-end border-e border-line last:border-e-0', isDropTarget && 'bg-selected/60')}
+                >
+                  {onSlotSelect ? (
+                    <button
+                      type="button"
+                      aria-label={words.addAt(fmt.fullDay.format(dateToLocalDate(date)))}
+                      onClick={() => onSlotSelect({ date, allDay: true })}
+                      className={cn(
+                        'grid min-h-8 place-items-center text-ink-mute hover:bg-ink/6 hover:text-ink active:bg-ink/10 pointer-coarse:min-h-11',
+                        spanLanes === 0 && 'grow',
+                        FOCUS_RING_INSET,
+                      )}
+                    >
+                      <Icon name="plus" className="size-3.5" />
+                    </button>
+                  ) : null}
+                </div>
               )
             })}
           </div>
@@ -1071,6 +1106,11 @@ export function TimeGridView<T extends ScheduleEvent>({
                         onDragEnd={() => setDropCell(null)}
                         onResizeStart={canResize ? (e) => beginResize(e, placement, e.currentTarget.closest<HTMLElement>('[data-slot="schedule-day-column"]')) : undefined}
                         onResizeStep={onResizeCommit ? handleResizeStep : undefined}
+                        duration={{
+                          minutes: liveEnd - placement.startMinutes,
+                          min: Math.min(stepMinutes, liveEnd - placement.startMinutes),
+                          max: Math.max(liveEnd, maxHour * 60) - placement.startMinutes,
+                        }}
                         resizeLabel={words.resize(placement.event.title)}
                         onClick={(e) => {
                           e.stopPropagation()

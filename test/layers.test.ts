@@ -46,16 +46,6 @@ function target(from: string, specifier: string): string | null {
 const sources = walk(src).filter((file) => /\.tsx?$/.test(file))
 const under = (dir: string) => (file: string) => rel(file).startsWith(`src/${dir}/`)
 
-/** Every import from a file in `from` to a file `to` accepts, as «importer → imported». */
-function crossings(from: (file: string) => boolean, to: (file: string) => boolean): string[] {
-  return sources.filter(from).flatMap((file) =>
-    importsOf(file)
-      .map(({ specifier }) => target(file, specifier))
-      .filter((imported): imported is string => imported !== null && to(imported))
-      .map((imported) => `${rel(file)} → ${rel(imported)}`),
-  )
-}
-
 /** The levels that draw, in their order: a folder of `src` and an entry of the package each. */
 const LEVELS = ['primitives', 'components', 'layout', 'assemblies'] as const
 /** Optional subpath entries mapped to the level folder they re-export from. */
@@ -70,18 +60,28 @@ const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
   terminal: 'assemblies',
   dock: 'assemblies',
   code: 'assemblies',
+  markdown: 'assemblies',
+  mermaid: 'assemblies',
   chart: 'assemblies',
 }
 const NON_GROUND_ROOTS = new Set([...LEVELS, ...Object.keys(SUBPATH_LEVELS)].map((name) => `src/${name}.ts`))
 const isGroundRoot = (file: string) => /^src\/[^/]+\.tsx?$/.test(rel(file)) && !NON_GROUND_ROOTS.has(rel(file))
 
 describe('the layers of the source', () => {
-  test('the helpers below the levels (src/lib, src/internal, root ground) import nothing that draws', () => {
-    expect(crossings((f) => under('lib')(f) || under('internal')(f) || isGroundRoot(f), (f) => LEVELS.some((level) => under(level)(f)))).toEqual([])
-  })
-
-  test.each(LEVELS.slice(0, -1).map((level, at) => [level, LEVELS.slice(at + 1)] as const))('%s imports from no level after it', (level, after) => {
-    expect(crossings(under(level), (f) => after.some((later) => under(later)(f)))).toEqual([])
+  test('no helper or drawing layer imports a higher layer', () => {
+    // Report all forbidden edges together in a single traversal of the import graph.
+    const rank = (file: string) => LEVELS.findIndex(level => under(level)(file))
+    const wrong: string[] = []
+    for (const file of sources) {
+      const level = rank(file)
+      if (level === LEVELS.length - 1) continue
+      if (level < 0 && !under('lib')(file) && !under('internal')(file) && !isGroundRoot(file)) continue
+      for (const { specifier } of importsOf(file)) {
+        const imported = target(file, specifier)
+        if (imported && rank(imported) > level) wrong.push(`${rel(file)} → ${rel(imported)}`)
+      }
+    }
+    expect(wrong).toEqual([])
   })
 
   test('an entry exports only from its own level (the ground: from none of them)', () => {
@@ -105,7 +105,7 @@ describe('the layers of the source', () => {
 
   test('the main entry and the entries of the levels reach none of the heavy libraries or optional icon packs by a static import', () => {
     const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|motion($|\/))/
-    const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?:lucide|tabler|phosphor|hugeicons|remix|neotokyo|xiox)\.ts|internal\/(?:LucideIcons|TablerIcons|PhosphorIcons|HugeiconsIcons|RemixIcons|NeoTokyoIcons|XioxIcons)\/)/
+    const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?:lucide|tabler|phosphor|hugeicons|remix|carbon|neotokyo|xiox)\.ts|internal\/(?:LucideIcons|TablerIcons|PhosphorIcons|HugeiconsIcons|RemixIcons|CarbonIcons|NeoTokyoIcons|XioxIcons)\/)/
     const seen = new Set<string>()
     const found: string[] = []
     const queue = ['index', ...LEVELS].map((entry) => join(src, `${entry}.ts`))
@@ -123,7 +123,7 @@ describe('the layers of the source', () => {
       }
     }
     // Every icon pack is self-contained (no cross-pack fallback): no pack imports another pack's directory.
-    const PACK_DIRS = ['DreamdiverIcons', 'NeoTokyoIcons', 'XioxIcons', 'LucideIcons', 'TablerIcons', 'PhosphorIcons', 'HugeiconsIcons', 'RemixIcons']
+    const PACK_DIRS = ['DreamdiverIcons', 'NeoTokyoIcons', 'XioxIcons', 'LucideIcons', 'TablerIcons', 'PhosphorIcons', 'HugeiconsIcons', 'RemixIcons', 'CarbonIcons']
     for (const dir of PACK_DIRS) {
       const own = join(src, 'internal', dir, 'index.tsx')
       for (const { specifier, typeOnly } of importsOf(own)) {

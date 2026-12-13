@@ -133,10 +133,10 @@ async function tokensCss() {
   const plain = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}`).join(', ')
   const springs = Object.entries(src.MOTION_SPRINGS).map(([k, v]) => `${k} (stiffness ${v.stiffness}, damping ${v.damping}, mass ${v.mass})`).join(', ')
   const t = src.MOTION_TIMING
-  const timing = `stagger ${t.stagger.gap}ms for the first ${t.stagger.max}, follow ${t.follow}ms, words of a waiting button after ${t.busy.showAfter}ms and held ${t.busy.holdFor}ms, hold ${t.hold}ms, hint opens ${t.tooltip.open}ms and stays warm ${t.tooltip.close}ms`
+  const timing = `stagger ${t.stagger.gap}ms for the first ${t.stagger.max}, follow ${t.follow}ms, words of a waiting button after ${t.busy.showAfter}ms and held ${t.busy.holdFor}ms, hold ${t.hold}ms, hint opens ${t.tooltip.open}ms and stays warm ${t.tooltip.close}ms, pass of light ${t.attention.sheen}ms as a sheen and ${t.attention.laser}ms as a laser`
   const movements = Object.entries(src.MOVEMENTS)
     .map(([name, m]) => {
-      const duration = m.spring ? Math.min(src.springEasing(src.MOTION_SPRINGS[m.spring]).ms, src.MOTION_TIMES.peak) : src.MOTION_TIMES[m.time]
+      const duration = name === 'attention' ? t.attention.sheen : m.spring ? Math.min(src.springEasing(src.MOTION_SPRINGS[m.spring]).ms, src.MOTION_TIMES.peak) : src.MOTION_TIMES[m.time]
       return `   ${name.padEnd(14)} ${String(duration).padStart(3)}ms  ${m.frequency}`
     })
     .join('\n')

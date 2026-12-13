@@ -321,6 +321,13 @@
    "import": "@acaprino/sigrid/icons-remix",
    "export": "REMIX_ICONS",
    "style": "fill"
+  },
+  {
+   "id": "carbon",
+   "label": "Carbon",
+   "import": "@acaprino/sigrid/icons-carbon",
+   "export": "CARBON_ICONS",
+   "style": "fill"
   }
  ],
  "iconCategories": {
@@ -906,6 +913,16 @@
          "doc": "Optional status strip height (`slim` or `tall`)."
         },
         {
+         "name": "syntax",
+         "type": "{ readonly light?: SyntaxColors | undefined; readonly dark?: SyntaxColors | undefined; }",
+         "doc": "Optional colours of code, by role and scheme (`ThemeDef.syntax`): absent, the toolkit's from the theme."
+        },
+        {
+         "name": "attention",
+         "type": "\"sheen\" | \"laser\"",
+         "doc": "Optional form of the pass of light of `Attention` (`sheen` or `laser`)."
+        },
+        {
          "name": "elevation",
          "type": "ThemeElevation",
          "doc": "Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`)."
@@ -1435,7 +1452,7 @@
     },
     {
      "file": "src/index.ts",
-     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,\n`/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
+     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,\n`/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
      "also": [
       "SigridCommands",
       "SigridCues"
@@ -1663,7 +1680,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's three original packs and five shadcn-aligned packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. `Neo-Tokyo` marks `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
+     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's three original packs and six upstream packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. `Neo-Tokyo` marks `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -1709,13 +1726,13 @@
         },
         {
          "name": "icons",
-         "type": "Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" …",
+         "type": "Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | …",
          "required": true,
          "doc": "Semantic drawings keyed by every `IconName`."
         },
         {
          "name": "filled",
-         "type": "Partial<Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" |…",
+         "type": "Partial<Readonly<Record<\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"e…",
          "doc": "Optional solid/filled variants of semantic icons from the same pack (e.g. active bottom-tab icons)."
         },
         {
@@ -2255,7 +2272,7 @@
     },
     {
      "file": "src/internal/markdown.tsx",
-     "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url).\nIn blocks (notes only): lines starting with «- », «* » or «1. » (lists), «- [ ] » and «- [x] » (checkboxes, read-only),\n«# » (heading), «> » (quote), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to the end, so a\ntext still arriving shows as code from its first line); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
+     "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint. Where the app says how a link is followed\n(`MarkdownLinkContext`, `MarkdownBlocks onLink`) a link is a real anchor that hands its address to the app.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url) and\n![words for the image](address \"caption\"). The address of a link is http(s), mailto, or a place of the same set of\ndocuments: «#anchor», «/path», «./page.md», «../page.md», «page.md». Any other scheme («javascript:») leaves the\nmarks as text. The address of an image is kept as written: what it is drawn from is decided where it is drawn\n(`MarkdownImageContext`, the app's resolver for an image it keeps, such as one uploaded), and only from the web, an\nimage in the text itself (`data:image/…`), a file the page holds (`blob:`) or a path of the same documents.\nIn blocks (notes only): lines starting with «- », «* », «+ » or «1. » (lists; indented by two spaces or more under an\nitem, a list of that item; an indented line goes on with the item; the first number is where the count starts), «- [ ] »\nand «- [x] » (checkboxes, read-only), «# » (heading), «> » (quote, holding blocks of its own), «> [!NOTE]» and the\nother kinds of GitHub (`TIP`, `IMPORTANT`, `WARNING`, `CAUTION`, and the names other editors give them: a callout,\nits own words after the mark as its title), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to\nthe end, so a text still arriving shows as code from its first line), a table («| a | b |» over «| --- | :-: |», then\nits rows; a colon in the second line sets the side of a column); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
      "functions": [
       {
        "name": "hasMarkdown",
@@ -2331,7 +2348,7 @@
       {
        "name": "movementMs",
        "call": "(name: MovementName, settings?: MotionSettings) => number",
-       "doc": "How long a movement takes under these settings, in milliseconds at the toolkit's own pace: 0 when it does not play. A movement with a spring takes the time of its spring (the calm one when the preset has no bounce)."
+       "doc": "How long a movement takes under these settings, in milliseconds at the toolkit's own pace: 0 when it does not play. A movement with a spring takes the time of its spring. The passing light uses the default form's time."
       },
       {
        "name": "movementPlays",
@@ -2351,7 +2368,7 @@
       {
        "name": "registryVariables",
        "call": "(settings?: MotionSettings, pace?: number) => Record<string, string>",
-       "doc": "Everything the stylesheet reads of the registry, as custom properties for the root, for these settings at a pace: the times, the travel, the scales, the stagger and the follow-through, the swing of a refusal, the two springs and the time of every named movement (`--motion-t-<name>`, 0 for one that does not play). The curves are `motionVariables`'."
+       "doc": "Everything the stylesheet reads of the registry, as custom properties for the root, for these settings at a pace: the times, the travel, the scales, the stagger and the follow-through, the swing of a refusal, the two springs and the time of every named movement (`--motion-t-<name>`, 0 for one that does not play), and the time of the pass of light in each of its forms (`--motion-attention-sheen`, `--motion-attention-laser`). The curves are `motionVariables`'."
       },
       {
        "name": "rubberBand",
@@ -2422,17 +2439,17 @@
         },
         {
          "name": "off",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"attention\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
          "required": true
         },
         {
          "name": "on",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"attention\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
          "required": true
         },
         {
          "name": "speed",
-         "type": "Readonly<Partial<Record<\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
+         "type": "Readonly<Partial<Record<\"sidebar\" | \"drawer\" | \"attention\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnet…",
          "required": true
         },
         {
@@ -2526,15 +2543,23 @@
         },
         {
          "name": "ease",
-         "type": "MotionEase"
+         "type": "MotionEase",
+         "doc": "Curve of every movement, initially Fluent."
         },
         {
          "name": "pace",
-         "type": "number"
+         "type": "number",
+         "doc": "Duration as a multiple of the toolkit's times, initially 1."
+        },
+        {
+         "name": "figures",
+         "type": "\"normal\" | \"still\" | \"faster\" | \"fast\"",
+         "doc": "Default movement for figures, usually supplied by the theme."
         },
         {
          "name": "settings",
-         "type": "Partial<MotionSettings>"
+         "type": "Partial<MotionSettings>",
+         "doc": "Motion preset and individual movements to enable or disable."
         },
         {
          "name": "children",
@@ -2630,6 +2655,11 @@
          "name": "pace",
          "type": "number",
          "required": true
+        },
+        {
+         "name": "figures",
+         "type": "\"normal\" | \"still\" | \"faster\" | \"fast\"",
+         "doc": "Numeric display values (Metric and Count figure). Omit for steady figures. Small queue counts keep the live timing."
         }
        ]
       },
@@ -3526,6 +3556,11 @@
          "doc": "The height of the status strip of `AppShell`. Absent, `slim` or any other value: a dense control tall (28px at compact). `tall`: 40px, so a 20px badge has room above and below it. The engine writes `data-status-strip=\"tall\"`."
         },
         {
+         "name": "attention",
+         "type": "\"sheen\" | \"laser\"",
+         "doc": "The form of the one pass of light that says «something new is here» (`Attention`). Absent, `sheen` or any other value: a soft oblique band in the accent, with a brighter middle. `laser`: one thin incandescent line with a tight glow behind it and nothing before it, for a theme of instruments. The engine writes `data-attention=\"laser\"`."
+        },
+        {
          "name": "elevation",
          "type": "ThemeElevation",
          "doc": "Surface elevation and control bevel recipe (`data-elevation`). Absent or `'layered'`: Sigrid default machined bevels and layered shadows."
@@ -3589,6 +3624,11 @@
          "name": "surfaces",
          "type": "{ readonly light: Surfaces; readonly dark: Surfaces; }",
          "doc": "A curated palette: the theme's own surfaces, ink and accents in each scheme, as `#rrggbb`, instead of the common lightness ladder. The engine still corrects text, accents and borders until they hold the contrast thresholds."
+        },
+        {
+         "name": "syntax",
+         "type": "{ readonly light?: SyntaxColors | undefined; readonly dark?: SyntaxColors | undefined; }",
+         "doc": "The colours of code, when the theme wants its own: by role (`SyntaxRole`) and by scheme. Absent, and for each role it leaves out: the toolkit's, made from the theme (info for keywords, success for strings, warning for numbers and meta, the accent for functions and tags, the spot for types, the muted ink for comments and punctuation, the secondary ink for properties), so they follow the theme, the scheme and a toned region by themselves. A colour given is moved, as little as it takes, until it reads at 4.5:1 on the page, the quiet ground of a code box and the sheets; the engine writes it as `--color-syntax-<role>`."
         }
        ]
       },
@@ -3652,6 +3692,9 @@
       "SHAPE_RADII",
       "SIDEBAR_KINDS",
       "SidebarKind",
+      "SYNTAX_ROLES",
+      "SyntaxColors",
+      "SyntaxRole",
       "SYSTEM_FONT",
       "THEME_CHARTS",
       "THEME_CHROMES",
@@ -3868,7 +3911,7 @@
          "name": "attributes",
          "type": "Readonly<Record<string, string>>",
          "required": true,
-         "doc": "The root attributes that state the choices that are not numbers: `data-sidebar` always; `data-material=\"glass\"` by default (unless `material: 'solid'` or `'clear'`); `data-keys=\"boxed\"`, `data-controls=\"strong\"`, `data-tabs=\"bold\"` and `data-status-strip=\"tall\"` only when the theme asks for them (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `material`)."
+         "doc": "The root attributes that state the choices that are not numbers: `data-sidebar` always; `data-material=\"glass\"` by default (unless `material: 'solid'` or `'clear'`); `data-keys=\"boxed\"`, `data-controls=\"strong\"`, `data-tabs=\"bold\"` `data-status-strip=\"tall\"` and `data-attention=\"laser\"` only when the theme asks for them (`ThemeDef.keys`, `controls`, `tabs`, `statusStrip`, `attention`, `material`)."
         },
         {
          "name": "corrected",
@@ -3927,7 +3970,7 @@
     },
     {
      "file": "src/theme-presets.ts",
-     "about": "Generic complete themes built exclusively from Sigrid's base engine.\nEvery theme bundles base-engine dials with zero custom CSS and zero component branches:\n  1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip).\n  2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).\n  3. Typography, density, icons, sounds & motion.\n  4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).\nAny app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.",
+     "about": "Generic complete themes built exclusively from Sigrid's base engine.\nEvery theme bundles base-engine dials with zero custom CSS and zero component branches:\n  1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).\n  2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).\n  3. Typography, density, icons, sounds & motion.\n  4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).\nAny app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.",
      "functions": [
       {
        "name": "applyThemePreset",
@@ -4144,6 +4187,16 @@
          "doc": "Optional status strip height (`slim` or `tall`)."
         },
         {
+         "name": "syntax",
+         "type": "{ readonly light?: SyntaxColors | undefined; readonly dark?: SyntaxColors | undefined; }",
+         "doc": "Optional colours of code, by role and scheme (`ThemeDef.syntax`): absent, the toolkit's from the theme."
+        },
+        {
+         "name": "attention",
+         "type": "\"sheen\" | \"laser\"",
+         "doc": "Optional form of the pass of light of `Attention` (`sheen` or `laser`)."
+        },
+        {
          "name": "elevation",
          "type": "ThemeElevation",
          "doc": "Optional surface elevation & control bevel recipe (`layered`, `hairline`, `soft`, `anodized`, `flat`)."
@@ -4264,7 +4317,7 @@
         },
         {
          "name": "numeric",
-         "type": "{ readonly font: FontId; } | null",
+         "type": "{ readonly font: FontId; readonly displayOnly?: boolean; } | null",
          "required": true
         },
         {
@@ -4288,7 +4341,7 @@
          "name": "motion",
          "type": "MotionFeel",
          "required": true,
-         "doc": "The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`)."
+         "doc": "The curve, pace and default motion of figures. The app and system decide whether motion is enabled."
         },
         {
          "name": "frame",
@@ -4374,7 +4427,7 @@
         },
         {
          "name": "numeric",
-         "type": "{ readonly font: FontId; } | null"
+         "type": "{ readonly font: FontId; readonly displayOnly?: boolean; } | null"
         },
         {
          "name": "monoFont",
@@ -4390,7 +4443,7 @@
         },
         {
          "name": "motion",
-         "type": "MotionFeel"
+         "type": "Partial<MotionFeel>"
         },
         {
          "name": "frame",
@@ -4409,7 +4462,7 @@
        "fields": [
         {
          "name": "theme",
-         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\"",
          "required": true
         },
         {
@@ -4455,9 +4508,11 @@
      ],
      "also": [
       "ASHFALL_THEME",
+      "BRERA_THEME",
       "DREAMDIVER_THEME",
       "KINETIC_THEME",
       "MARGIN_THEME",
+      "MERIDIAN_THEME",
       "NEOTOKYO_THEME",
       "THEME_PRESET_IDS",
       "THEME_PRESETS",
@@ -4480,7 +4535,7 @@
       },
       {
        "name": "applyNumericFont",
-       "call": "(el: HTMLElement, font: FontId | null, { stretch }?: NumericFontOptions) => void",
+       "call": "(el: HTMLElement, font: FontId | null, { stretch, displayOnly }?: NumericFontOptions) => void",
        "doc": "Puts a dedicated font on numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`): writes `--font-numeric`, optional width stretch in `--font-numeric-stretch`, and `data-font-numeric`. Passing `null` clears the override so figures inherit the interface font (`--font-sans`) with `tabular-nums`."
       },
       {
@@ -4526,6 +4581,11 @@
       {
        "name": "NumericFontOptions",
        "fields": [
+        {
+         "name": "displayOnly",
+         "type": "boolean",
+         "doc": "Limit this face to display figures, keeping table cells and small counts in the interface font."
+        },
         {
          "name": "stretch",
          "type": "string",
@@ -4918,6 +4978,11 @@
          "required": true
         },
         {
+         "name": "aiDocuments",
+         "type": "{ readonly unique: string; readonly model: string; readonly effort: string; readonly context: string; readonly tokens: string; readonly remaining: string; readonly over: string; readonly compact: str…",
+         "required": true
+        },
+        {
          "name": "responseStream",
          "type": "{ readonly answerOf: (agent: string) => string; readonly writing: string; readonly waiting: string; readonly stopped: string; readonly failed: string; readonly stop: string; readonly continue: string…",
          "required": true,
@@ -5097,6 +5162,24 @@
          "type": "{ readonly empty: string; readonly seriesSummary: (series: number, points: number) => string; readonly other: string; readonly share: (name: string, value: string, percent: string) => string; readonl…",
          "required": true,
          "doc": "What a chart says when it has no data or describes itself to screen readers."
+        },
+        {
+         "name": "diagram",
+         "type": "{ readonly label: string; readonly failed: string; }",
+         "required": true,
+         "doc": "What a `MermaidDiagram` says by itself."
+        },
+        {
+         "name": "markdownDocument",
+         "type": "{ readonly label: string; readonly tools: string; readonly view: string; readonly read: string; readonly edit: string; readonly split: string; readonly find: string; readonly count: (current: number,…",
+         "required": true,
+         "doc": "What a `MarkdownDocument` says by itself: its bar, its search and the tools of its editor."
+        },
+        {
+         "name": "markdown",
+         "type": "{ readonly callouts: { readonly note: string; readonly tip: string; readonly important: string; readonly warning: string; readonly caution: string; }; readonly imageMissing: string; }",
+         "required": true,
+         "doc": "What a Markdown text (`MarkdownBlocks`) says by itself."
         },
         {
          "name": "documentTabs",
@@ -5314,6 +5397,10 @@
          "type": "Partial<{ readonly conversation: string; readonly latest: string; readonly user: string; readonly assistant: string; readonly retry: string; readonly good: string; readonly bad: string; readonly mess…"
         },
         {
+         "name": "aiDocuments",
+         "type": "Partial<{ readonly unique: string; readonly model: string; readonly effort: string; readonly context: string; readonly tokens: string; readonly remaining: string; readonly over: string; readonly comp…"
+        },
+        {
          "name": "responseStream",
          "type": "Partial<{ readonly answerOf: (agent: string) => string; readonly writing: string; readonly waiting: string; readonly stopped: string; readonly failed: string; readonly stop: string; readonly continue…",
          "doc": "What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements."
@@ -5463,6 +5550,21 @@
          "doc": "What a chart says when it has no data or describes itself to screen readers."
         },
         {
+         "name": "diagram",
+         "type": "Partial<{ readonly label: string; readonly failed: string; }>",
+         "doc": "What a `MermaidDiagram` says by itself."
+        },
+        {
+         "name": "markdownDocument",
+         "type": "Partial<{ readonly label: string; readonly tools: string; readonly view: string; readonly read: string; readonly edit: string; readonly split: string; readonly find: string; readonly count: (current:…",
+         "doc": "What a `MarkdownDocument` says by itself: its bar, its search and the tools of its editor."
+        },
+        {
+         "name": "markdown",
+         "type": "Partial<{ readonly callouts: { readonly note: string; readonly tip: string; readonly important: string; readonly warning: string; readonly caution: string; }; readonly imageMissing: string; }>",
+         "doc": "What a Markdown text (`MarkdownBlocks`) says by itself."
+        },
+        {
          "name": "documentTabs",
          "type": "Partial<{ readonly tabs: string; readonly newTab: string; readonly close: (title: string) => string; readonly scrollNext: string; readonly scrollPrev: string; }>",
          "doc": "What the tab strip of a `DocumentTabs` says by itself."
@@ -5552,6 +5654,8 @@
     "SigridCueId",
     "SigridCues",
     "SigridLanguage",
+    "SyntaxColors",
+    "SyntaxRole",
     "ThemeCharts",
     "ThemeChrome",
     "ThemeElevation",
@@ -5630,7 +5734,7 @@
        "props": [
         {
          "name": "name",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "required": true
         },
         {
@@ -5670,6 +5774,47 @@
       "CheckboxProps",
       "InputProps",
       "TextareaProps"
+     ]
+    },
+    {
+     "file": "src/primitives/attention.tsx",
+     "about": "One pass of light over a part, to say «something new is here»: an update is ready behind a button of the toolbar, a\nrow was just added, a function is new. It answers an event, never a wish to decorate: the light crosses the part\nonce and is gone, and nothing loops (a thing that keeps moving takes the eye from the work). So it is never the only\nsign: what is new keeps a still mark beside it (a `Dot`, a `Count`, a `Badge`) until the person has seen it, and\nwithout motion (the setting off, a preset that is not Rich, the system asking for less) the still mark is all there is.\nIt has two uses. Around one control (`<Attention trigger={…}><Button … /></Attention>`) it is a wrapper the size of\nthe control, with its corners. With no children it lights the part it is drawn in (a `Toolbar`, a row, a `Card`):\nit covers that part edge to edge, takes its corners and adds nothing to its layout.\nThe form of the light is the theme's (`ThemeDef.attention`): a soft `sheen`, or a `laser` line (Neo-Tokyo). An app\nnever chooses it. The light is drawn by the stylesheet alone, takes no pointer and is hidden from screen readers.",
+     "components": [
+      {
+       "name": "Attention",
+       "doc": "One pass of light when `trigger` changes: around a control, or over the part it is drawn in. Never loops.",
+       "props": [
+        {
+         "name": "trigger",
+         "type": "string | number | boolean | null",
+         "required": true,
+         "doc": "What is new. The light passes once each time this changes to another value that is not `null`, `undefined` or `false`: the version of an update, the id of the row just added, `true` when something is waiting."
+        },
+        {
+         "name": "initial",
+         "type": "boolean",
+         "doc": "Also pass once when the part first appears with a `trigger`: for a part that is itself the news. Default `false`: the first render is still."
+        },
+        {
+         "name": "toward",
+         "type": "\"start\" | \"end\"",
+         "doc": "Where the light goes: toward the `start` edge (the default; from right to left where one reads left to right) or toward the `end`."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The light passes (off by default, never with prefers-reduced-motion). Absent: what `MotionProvider` says."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "doc": "One control to light. Absent: the light covers the part it is drawn in."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AttentionProps"
      ]
     },
     {
@@ -6281,7 +6426,12 @@
         {
          "name": "rolling",
          "type": "boolean",
-         "doc": "A number set by events rolls up on an increase and down on a decrease, with motion on (`animated` or `MotionProvider`) and not reduced. Formatted text and counts that become visible roll up. The new value is shown at once. Never on first appearance. Defaults to `true` when motion is allowed; pass `false` to opt out."
+         "doc": "A number set by events rolls up on an increase and down on a decrease, with motion on (`animated` or `MotionProvider`) and not reduced. Formatted text and counts that become visible roll up. The new value is shown at once. Never on first appearance. Small counts roll by default. Display figures inherit the theme. Pass `false` to opt out."
+        },
+        {
+         "name": "figure",
+         "type": "boolean",
+         "doc": "Display a figure in the parent's size and colour. Numeric updates take the theme's timing unless rolling is explicitly set."
         },
         {
          "name": "interpolate",
@@ -6723,7 +6873,7 @@
         },
         {
          "name": "level",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "3 | 1 | 2 | 6 | 4 | 5",
          "doc": "The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others."
         },
         {
@@ -7037,7 +7187,7 @@
       },
       {
        "name": "Page",
-       "doc": "The body of a page in the content region: as wide as the content may be (`--content-max`), centred, with its margins and the sections spaced `xl` apart. With `fit`, one screen exactly, the body giving way between its head and its foot. The margins are the same with or without `fit`, so what is at the head stays where it is when a page turns to fit.",
+       "doc": "The body of a page in the content region: as wide as the content may be (`--content-max`), centred, with its margins and the sections spaced `xl` apart. With `wide`, as wide as the region (a dashboard). With `fit`, one screen exactly, the body giving way between its head and its foot. The margins are the same with or without `fit`, so what is at the head stays where it is when a page turns to fit.",
        "props": [
         {
          "name": "fit",
@@ -7053,6 +7203,11 @@
          "name": "footer",
          "type": "React.ReactNode",
          "doc": "At the foot: the answers, the solid one last (R3). In a `fit` page it never gives way and stays in sight."
+        },
+        {
+         "name": "wide",
+         "type": "boolean",
+         "doc": "As wide as the region, with the same margins: a dashboard, a board, a table of many columns, which use a large screen instead of leaving it empty. Absent: the body stops at `--content-max`, the width a page is read at."
         },
         {
          "name": "children",
@@ -7342,7 +7497,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "One of Sigrid's icons, drawn in the box while the picture loads and when it fails. Without it the box is empty, at the same size."
         },
         {
@@ -8621,6 +8776,11 @@
          "doc": "After the tab, in the same item: a button that acts on it (closing it). It is not a tab: it keeps its own Tab stop, and the arrows still move from tab to tab. With it the tab and the button sit in one `data-slot=\"tabs-item\"` element."
         },
         {
+         "name": "standalone",
+         "type": "boolean",
+         "doc": "A strip without associated TabsContent panels. Omit the automatic aria-controls link."
+        },
+        {
          "name": "itemClassName",
          "type": "string",
          "doc": "The class of that item (only with `end`)."
@@ -8968,6 +9128,7 @@
     "PopoverPrimitive"
    ],
    "typeOnly": [
+    "AttentionProps",
     "AvatarGroupProps",
     "AvatarProps",
     "BadgeTone",
@@ -9281,7 +9442,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         }
        ]
       }
@@ -9331,7 +9492,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "3 | 1 | 2 | 6 | 4 | 5",
          "doc": "The level of the name in the page's outline. Default 1: the article is the page; 2 or lower where it sits under a heading of the page (a preview, a card, a pane). The size stays the reading scale's."
         }
        ]
@@ -9789,6 +9950,153 @@
      ]
     },
     {
+     "file": "src/components/cited-answer.tsx",
+     "about": "Passages by stable id. Choose the context, cite a passage inline or read the supporting excerpts together.\nAdapted from Kokonut UI AI Inline Citations and AI Sources (MIT, see THIRD_PARTY.md).",
+     "components": [
+      {
+       "name": "Citation",
+       "props": [
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        },
+        {
+         "name": "source",
+         "type": "DocumentSource",
+         "required": true
+        },
+        {
+         "name": "number",
+         "type": "number"
+        }
+       ]
+      },
+      {
+       "name": "CitedAnswer",
+       "props": [
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "parts",
+         "type": "readonly AnswerPart[]",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ContextPicker",
+       "props": [
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(ids: string[]) => void",
+         "required": true
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "SourceExcerpt",
+       "props": [
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        },
+        {
+         "name": "source",
+         "type": "DocumentSource",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "SourceList",
+       "props": [
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "AnswerPart",
+       "fields": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "cite",
+         "type": "readonly string[]"
+        }
+       ]
+      },
+      {
+       "name": "DocumentSource",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "location",
+         "type": "string",
+         "doc": "A page, heading or other locator supplied by the app."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "CitationProps",
+      "CitedAnswerProps",
+      "ContextPickerProps",
+      "SourceExcerptProps",
+      "SourceListProps"
+     ]
+    },
+    {
      "file": "src/components/combobox.tsx",
      "about": "Park UI (MIT) combobox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/combobox.ts)\nFrom Park's `combobox` recipe comes the form (its md size, its outline variant): the field is the toolkit's input\n(40px, l2 corners, the 3:1 border) with the chevron at its end, and the list is the select's (l2 corners, the md\nelevation, 4px of padding, a 2px gap, rows at least 40px tall with 8px of side padding and l1 corners). The row\nunder the pointer or the arrows is the quiet fill; the chosen one carries a check, in the ink (Park's is its accent).\nBehaviour: Ark UI's Combobox: typing filters, the arrows move, Enter chooses, Esc closes the list first (and only\nthe list: a dialog, sheet or popover that holds the field stays, see `KeepsEscape`). The text must end as one of the\noptions: on leaving, a text that is none goes back to the chosen one.\nOurs: the options are filtered here by their label, ignoring case, unless the caller answers `onQuery` with a new\nlist (people from a server); the list mounts in `OverlayPortal` so `@container` or scrolling sheets never clip or bury it. No animation.",
      "components": [
@@ -10198,7 +10506,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -10235,7 +10543,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "Its icon, by one of Sigrid's names; without one the row keeps the empty slot (R6)."
         },
         {
@@ -10290,7 +10598,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         },
         {
          "name": "disabled",
@@ -11201,6 +11509,33 @@
      ]
     },
     {
+     "file": "src/components/document-search.tsx",
+     "about": "Find literal matches, move through them without losing keyboard focus and report exact UTF-16 offsets.",
+     "components": [
+      {
+       "name": "DocumentSearch",
+       "props": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "defaultQuery",
+         "type": "string"
+        },
+        {
+         "name": "onMatch",
+         "type": "((match: { start: number; end: number; } | null) => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DocumentSearchProps"
+     ]
+    },
+    {
      "file": "src/components/DurationField.tsx",
      "about": "A duration field: hours and minutes in two number inputs, four shortcuts and\n«None». The field does not add, convert or check the total: it sends hours and minutes as they are and the app decides\n(up to 24 hours, minutes from 0 to 59; zero and zero means «None»). Two inputs have no syntax to get wrong, and the\nshortcuts cover the frequent cases with one click.",
      "components": [
@@ -11291,6 +11626,81 @@
      ],
      "also": [
       "EmptyProps"
+     ]
+    },
+    {
+     "file": "src/components/extraction-field.tsx",
+     "about": "Correct one extracted value against its evidence. A correction always clears the previous verification.",
+     "components": [
+      {
+       "name": "ExtractionField",
+       "props": [
+        {
+         "name": "field",
+         "type": "ExtractedField",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "ExtractedValue",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: ExtractedValue) => void",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ExtractedField",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "confidence",
+         "type": "number",
+         "doc": "Original extraction confidence between 0 and 1, hidden once the value is corrected."
+        },
+        {
+         "name": "source",
+         "type": "DocumentSource"
+        }
+       ]
+      },
+      {
+       "name": "ExtractedValue",
+       "fields": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "verified",
+         "type": "boolean",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ExtractionFieldProps"
      ]
     },
     {
@@ -12509,6 +12919,11 @@
          "doc": "The title takes up to two lines before it is cut: a list on a narrow screen, where a long name would lose its end."
         },
         {
+         "name": "wrapDescription",
+         "type": "boolean",
+         "doc": "Keep a second line of detail on a narrow row, for example beside a decision button."
+        },
+        {
          "name": "description",
          "type": "React.ReactNode",
          "doc": "A second line under the title: who, where, the first words."
@@ -12780,7 +13195,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "required": true,
          "doc": "Icon name from Sigrid's icon set (`delete`, `archive`, `check`…)."
         },
@@ -12810,11 +13225,11 @@
     },
     {
      "file": "src/components/markdown-blocks.tsx",
-     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic\ncolours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll\nsideways and the box is a Tab stop so the keyboard can scroll it.",
+     "about": "The notes and the answers as Markdown blocks: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and\nfenced blocks of code, with the inline marks inside (`InlineMarkdown`). It draws what `parseBlocks` reads\n(`src/internal/markdown.tsx`): React elements only, never HTML, so a `<script>` written in a note stays text.\nTwo renderings: `note` (the default), the compact 14px blocks of a message or a note, where a heading is only a bold\nline; and `article`, a page of reading on the scale of `Prose`, where the headings are real (`h1` to `h6`), each\nwith the anchor `markdownHeadings` names, so an `OnThisPage` can point into it.\nA table is drawn with quiet lines under its rows and scrolls sideways in a narrow place. `onLink` makes the links\nreal anchors that hand their address to the app; without it a link is shown and not followed.\n`plugins` draw a fenced block of their language in place of the code box (a diagram, a formula): see `MarkdownPlugin`.\nA callout («> [!NOTE]», «> [!WARNING]»…) is a `Note` in the tone of its kind, its title its own words or the kind's\nname, its body the blocks under it; it is a part of the text, so it is never announced as an alert. A quote holds\nblocks too (a list, a quote in a quote). A list holds the lists indented under its items, and starts at its first number.\nAn image is drawn lazily, never wider than its place; alone in its paragraph it is a figure, its title the caption.\nWhere it is drawn from is the app's when it says (`resolveImage`, for an image it keeps: one uploaded, a file of the\nproject), and one that may not be drawn or does not load is its words beside the mark of an image.\nA fenced block («```ts») is a quiet box in the mono face, the language above it and a `CopyButton` beside it, always\nthere (nothing is revealed by the pointer): supported languages highlight lazily with Lezer in the toolkit's semantic\ncolours (`diff` highlights synchronously), while unknown or unlabeled blocks stay plain text; long lines scroll\nsideways and the box is a Tab stop so the keyboard can scroll it.",
      "components": [
       {
        "name": "MarkdownBlocks",
-       "doc": "The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, rules and fenced code; `article` for a page of reading.",
+       "doc": "The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, callouts, images, rules and fenced code; `article` for a page of reading.",
        "props": [
         {
          "name": "text",
@@ -12831,6 +13246,21 @@
          "name": "size",
          "type": "\"md\" | \"lg\"",
          "doc": "With `article`, the size of the `Prose` it is drawn on: `md` (the default) or `lg`, for a page read whole."
+        },
+        {
+         "name": "onLink",
+         "type": "((href: string) => void)",
+         "doc": "Follows a link: the app's, given the address as written (`https://…`, `mailto:…`, `#anchor`, `./page.md`). With it the links are anchors in the Tab order; absent, a link is shown underlined with its address as a hint."
+        },
+        {
+         "name": "plugins",
+         "type": "readonly MarkdownPlugin[]",
+         "doc": "What draws a fenced block of its language in place of the code box (`mermaidPlugin` from `@acaprino/sigrid/mermaid`, or the app's own). A constant: the same list at every render."
+        },
+        {
+         "name": "resolveImage",
+         "type": "((src: string) => string | null | undefined)",
+         "doc": "Where an image is drawn from: given the address as written («attachments/plan.png», an id the app gave an uploaded file), the address to draw it from (an object URL, its server's address), or nothing to leave the image out (its words are shown instead). Absent, an image is drawn from its address as written. Only the web, `data:image/…`, `blob:` and paths of the same documents are ever drawn."
         },
         {
          "name": "className",
@@ -12912,11 +13342,31 @@
          "type": "string"
         }
        ]
+      },
+      {
+       "name": "ResponseFeedback",
+       "doc": "The same retractable vote in a chat message or a standalone answer.",
+       "props": [
+        {
+         "name": "value",
+         "type": "MessageVote | null"
+        },
+        {
+         "name": "onValueChange",
+         "type": "(vote: MessageVote | null) => void",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
       }
      ],
      "also": [
       "MessageProps",
-      "MessageVote"
+      "MessageVote",
+      "ResponseFeedbackProps"
      ]
     },
     {
@@ -12952,7 +13402,7 @@
         {
          "name": "rolling",
          "type": "boolean",
-         "doc": "Roll the value in from below when it updates from live events (`Count rolling`)."
+         "doc": "Override the theme's rolling figures. Pass numeric values and format for directional changes, false for a live ticker."
         },
         {
          "name": "interpolate",
@@ -13030,6 +13480,95 @@
       "MetricDeltaDirection",
       "MetricDeltaTone",
       "MetricProps"
+     ]
+    },
+    {
+     "file": "src/components/model-selector.tsx",
+     "about": "Model and reasoning controls, with a token breakdown for the active context window.\nAdapted from Kokonut UI AI Model Selector and AI Context Meter (MIT, see THIRD_PARTY.md).",
+     "components": [
+      {
+       "name": "ContextMeter",
+       "props": [
+        {
+         "name": "segments",
+         "type": "readonly ContextSegment[]",
+         "required": true
+        },
+        {
+         "name": "limit",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        },
+        {
+         "name": "onCompact",
+         "type": "(() => void)"
+        }
+       ]
+      },
+      {
+       "name": "ModelSelector",
+       "props": [
+        {
+         "name": "models",
+         "type": "readonly ModelOption[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "ModelSelection",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(selection: ModelSelection) => void",
+         "required": true
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ContextSegment",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "tokens",
+         "type": "number",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ModelSelection",
+       "fields": [
+        {
+         "name": "model",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "effort",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ContextMeterProps",
+      "ModelOption",
+      "ModelSelectorProps"
      ]
     },
     {
@@ -13189,7 +13728,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "The icon before the title: one of Sigrid's names. `key` by default."
         },
         {
@@ -13485,6 +14024,34 @@
      ]
     },
     {
+     "file": "src/components/prompt-template.tsx",
+     "about": "Fill each named prompt variable once. Values remain literal, including dollar signs and further placeholders.",
+     "components": [
+      {
+       "name": "PromptTemplate",
+       "props": [
+        {
+         "name": "template",
+         "type": "string",
+         "required": true,
+         "doc": "A variable between double braces, e.g. {{Language}}, becomes a required field."
+        },
+        {
+         "name": "defaults",
+         "type": "Readonly<Record<string, string>>"
+        },
+        {
+         "name": "onUse",
+         "type": "((prompt: string) => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "PromptTemplateProps"
+     ]
+    },
+    {
      "file": "src/components/prose.tsx",
      "about": "The reading ground of a long text: an article, a wiki page, help, notes kept as pages. Inside it plain written\nelements (headings, paragraphs, lists, quotes, tables, figures, rules) take the reading scale of DESIGN.md\n(Typography): a 16px body with a reading line, the headings of `Heading`'s sizes in the flow with the room of their\nlevel, and every colour from the tokens. It is the one place an app writes bare elements: only the written kinds,\nnever a control (a control sits outside it, or the text is a `MarkdownBlocks variant=\"article\"`). It sets no width:\na column of reading is its place's (`Column width=\"prose\"`, `ReadingLayout`, or a pane). A paragraph or a title that\nopens with a quotation mark hangs it into the margin by half its width, so the edge of the text reads straight\n(internal/hang.ts). Two sizes: `md` (the default) for a note, a message, a page of help inside an app; `lg` for a page\nread whole under an `ArticleHeader` (an article, a page of a wiki): an 18px body, the headings one step up (30, 24,\n20, 18) with more room above them, since a long text is found again by its headings. What stands apart in the flow\nis a part of its own, placed between the written elements: a `PullQuote`, a `TextColumns`, a `Note`, `Footnotes`.",
      "components": [
@@ -13612,6 +14179,178 @@
       "ReasoningProps",
       "ToolCallProps",
       "ToolCallStatus"
+     ]
+    },
+    {
+     "file": "src/components/redaction-preview.tsx",
+     "about": "Replace matches before rendering or copying plain text. Adapted from Kokonut UI AI Redact (MIT, THIRD_PARTY.md).",
+     "components": [
+      {
+       "name": "RedactionPreview",
+       "props": [
+        {
+         "name": "email",
+         "type": "boolean",
+         "doc": "Common email addresses and international phone numbers are enabled by default."
+        },
+        {
+         "name": "phone",
+         "type": "boolean"
+        },
+        {
+         "name": "terms",
+         "type": "readonly string[]",
+         "doc": "Exact, case-sensitive strings such as a customer name or contract code."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "redactText",
+       "call": "(text: string, { email, phone, terms }?: RedactionOptions) => { text: string; count: number; }",
+       "doc": "Mask overlapping matches as a single unit. Equal matches get the same placeholder."
+      }
+     ],
+     "types": [
+      {
+       "name": "RedactionOptions",
+       "fields": [
+        {
+         "name": "email",
+         "type": "boolean",
+         "doc": "Common email addresses and international phone numbers are enabled by default."
+        },
+        {
+         "name": "phone",
+         "type": "boolean"
+        },
+        {
+         "name": "terms",
+         "type": "readonly string[]",
+         "doc": "Exact, case-sensitive strings such as a customer name or contract code."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "RedactionPreviewProps"
+     ]
+    },
+    {
+     "file": "src/components/response-branches.tsx",
+     "about": "Compare sibling replies, record a vote and choose alternate words supplied by the model.\nAdapted from Kokonut UI AI Conversation Branches and AI Token Alternatives (MIT, see THIRD_PARTY.md).",
+     "components": [
+      {
+       "name": "ResponseBranches",
+       "props": [
+        {
+         "name": "branches",
+         "type": "readonly ResponseBranch[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(id: string) => void",
+         "required": true
+        },
+        {
+         "name": "onFeedback",
+         "type": "((id: string, vote: MessageVote | null) => void)"
+        }
+       ]
+      },
+      {
+       "name": "TokenAlternatives",
+       "props": [
+        {
+         "name": "pieces",
+         "type": "readonly TokenPiece[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "Readonly<Record<string, number>>",
+         "required": true,
+         "doc": "Option indices keyed by slot id. Missing slots use the original (first) choice."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(choices: Record<string, number>, text: string) => void",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ResponseBranch",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "vote",
+         "type": "MessageVote | null"
+        }
+       ]
+      },
+      {
+       "name": "TokenChoice",
+       "fields": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "probability",
+         "type": "number"
+        }
+       ]
+      },
+      {
+       "name": "TokenPiece",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string"
+        },
+        {
+         "name": "options",
+         "type": "readonly TokenChoice[]"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ResponseBranchesProps",
+      "TokenAlternativesProps"
      ]
     },
     {
@@ -14163,7 +14902,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "required": true,
          "doc": "Sigrid semantic icon displayed beside the label."
         },
@@ -14348,7 +15087,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "An icon that tells what kind of request it is; none for most."
         }
        ]
@@ -14389,6 +15128,30 @@
      ],
      "also": [
       "SwatchesProps"
+     ]
+    },
+    {
+     "file": "src/components/text-diff.tsx",
+     "about": "Inline differences preserve whitespace and identify additions and deletions in the accessibility tree.",
+     "components": [
+      {
+       "name": "TextDiff",
+       "props": [
+        {
+         "name": "before",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "after",
+         "type": "string",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TextDiffProps"
      ]
     },
     {
@@ -14662,7 +15425,7 @@
     },
     {
      "file": "src/internal/markdown.tsx",
-     "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url).\nIn blocks (notes only): lines starting with «- », «* » or «1. » (lists), «- [ ] » and «- [x] » (checkboxes, read-only),\n«# » (heading), «> » (quote), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to the end, so a\ntext still arriving shows as code from its first line); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
+     "about": "A small Markdown of our own, for a title and the notes under it. No dependencies and no `innerHTML`: the text becomes\nReact elements, so a `<script>` written in a note stays text. Links are not opened from here (the app that uses the\npackage does it): they are shown underlined, with the address as a hint. Where the app says how a link is followed\n(`MarkdownLinkContext`, `MarkdownBlocks onLink`) a link is a real anchor that hands its address to the app.\n\nInline (title and notes): **bold** or __bold__, *italic* or _italic_, ~~strikethrough~~, `code`, [text](url) and\n![words for the image](address \"caption\"). The address of a link is http(s), mailto, or a place of the same set of\ndocuments: «#anchor», «/path», «./page.md», «../page.md», «page.md». Any other scheme («javascript:») leaves the\nmarks as text. The address of an image is kept as written: what it is drawn from is decided where it is drawn\n(`MarkdownImageContext`, the app's resolver for an image it keeps, such as one uploaded), and only from the web, an\nimage in the text itself (`data:image/…`), a file the page holds (`blob:`) or a path of the same documents.\nIn blocks (notes only): lines starting with «- », «* », «+ » or «1. » (lists; indented by two spaces or more under an\nitem, a list of that item; an indented line goes on with the item; the first number is where the count starts), «- [ ] »\nand «- [x] » (checkboxes, read-only), «# » (heading), «> » (quote, holding blocks of its own), «> [!NOTE]» and the\nother kinds of GitHub (`TIP`, `IMPORTANT`, `WARNING`, `CAUTION`, and the names other editors give them: a callout,\nits own words after the mark as its title), a fenced block of code («```lang» to «```», or «~~~»; unclosed it runs to\nthe end, so a text still arriving shows as code from its first line), a table («| a | b |» over «| --- | :-: |», then\nits rows; a colon in the second line sets the side of a column); an empty line separates paragraphs. A «\\*» stays an asterisk.\nThe parser is here; `MarkdownBlocks` (`src/components/markdown-blocks.tsx`) draws the blocks.",
      "components": [
       {
        "name": "InlineMarkdown",
@@ -14681,6 +15444,26 @@
        "name": "markdownHeadings",
        "call": "(src: string) => { id: string; text: string; level: 1 | 2 | 3 | 4 | 5 | 6; }[]",
        "doc": "The headings of a Markdown text, each with the anchor it takes in an article (`MarkdownBlocks variant=\"article\"`): what an `OnThisPage` is given, from the same source."
+      }
+     ],
+     "types": [
+      {
+       "name": "MarkdownPlugin",
+       "doc": "A plugin for a text of Markdown: a kind of fenced block that is drawn instead of shown as code («```mermaid» as a diagram, «```math» as a formula, a chart from its data). `MarkdownBlocks plugins` and `MarkdownDocument plugins` take a list; the first one that names the fence's language draws it.",
+       "fields": [
+        {
+         "name": "languages",
+         "type": "readonly string[]",
+         "required": true,
+         "doc": "The languages of the fences it draws, as written after the fence («mermaid»); case is ignored."
+        },
+        {
+         "name": "render",
+         "type": "(block: { code: string; lang: string; source: ReactNode; }) => ReactNode",
+         "required": true,
+         "doc": "Draws the block. `code` is the text between the fences and `lang` the language as written; `source` is the block as the toolkit shows code (the box with its `CopyButton`), for a plugin that cannot draw this text (a diagram still being typed) or that shows the source beside its drawing."
+        }
+       ]
       }
      ]
     },
@@ -14782,10 +15565,14 @@
     "ChangeTone",
     "ChipsInputProps",
     "ChipStripProps",
+    "CitationProps",
+    "CitedAnswerProps",
     "ComboboxProps",
     "ConfirmButtonProps",
     "ConfirmDialogProps",
     "ContextMenuProps",
+    "ContextMeterProps",
+    "ContextPickerProps",
     "CopyButtonProps",
     "DateFieldProps",
     "DateRangeFieldProps",
@@ -14796,8 +15583,10 @@
     "DescriptionListProps",
     "DialogProps",
     "DisclosureProps",
+    "DocumentSearchProps",
     "DurationFieldProps",
     "EmptyProps",
+    "ExtractionFieldProps",
     "FieldDefaultsProps",
     "FieldGroupProps",
     "FieldRowProps",
@@ -14833,6 +15622,8 @@
     "MetricDeltaDirection",
     "MetricDeltaTone",
     "MetricProps",
+    "ModelOption",
+    "ModelSelectorProps",
     "NoteProps",
     "NoteTone",
     "OnThisPageProps",
@@ -14841,9 +15632,13 @@
     "PermissionRequestProps",
     "PinInputProps",
     "PreviewCardProps",
+    "PromptTemplateProps",
     "ProseProps",
     "PullQuoteProps",
     "ReasoningProps",
+    "RedactionPreviewProps",
+    "ResponseBranchesProps",
+    "ResponseFeedbackProps",
     "ResponseSteerKind",
     "ResponseStreamProps",
     "ResponseStreamStatus",
@@ -14852,6 +15647,8 @@
     "SearchFieldProps",
     "SettingRowProps",
     "SlideToConfirmProps",
+    "SourceExcerptProps",
+    "SourceListProps",
     "SparklineProps",
     "SparklineTone",
     "SpeedDialProps",
@@ -14860,7 +15657,9 @@
     "SwatchesProps",
     "SwipeRowProps",
     "TextColumnsProps",
+    "TextDiffProps",
     "ToastsProps",
+    "TokenAlternativesProps",
     "ToolCallCardProps",
     "ToolCallCardStatus",
     "ToolCallGroupProps",
@@ -15632,7 +16431,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "3 | 1 | 2 | 6 | 4 | 5",
          "doc": "The level of the title in the page's outline. Default 1: the cover is the screen; 2 or lower where it sits under a heading of the page (a preview, a frame in a gallery)."
         },
         {
@@ -16002,7 +16801,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "Optional Sigrid icon before the label."
         },
         {
@@ -16366,7 +17165,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "3 | 1 | 2 | 6 | 4 | 5",
          "doc": "The level of the title's heading: 1 (the default) where the stack is the screen, 2 or deeper where it is drawn inside a page that already has its own first heading, so the page keeps one `h1`."
         },
         {
@@ -17883,7 +18682,7 @@
         },
         {
          "name": "theme",
-         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\"",
          "doc": "Built-in theme id or custom `ThemePreset` whose preferred `frame` drives the shell unless overridden by `frame`."
         },
         {
@@ -19710,7 +20509,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "3 | 1 | 2 | 6 | 4 | 5",
          "doc": "The level of the title, and of the line that says the link was sent, in the page's outline. Default 1: the form is the page; 2 or lower where it sits under a heading of the page (in a dialog, a card, a step of a path)."
         },
         {
@@ -19753,7 +20552,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "One of Sigrid's icons, drawn while the logo loads, or in its place."
         }
        ]
@@ -19856,7 +20655,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 2 | 6 | 4",
+         "type": "3 | 2 | 6 | 4 | 5",
          "doc": "The level of each column's name in the page's outline. Default 3: the board sits under the page's title and a section heading; 2 where the board is the page's one section."
         },
         {
@@ -20461,7 +21260,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         },
         {
          "name": "items",
@@ -21077,7 +21876,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "3 | 1 | 2 | 6 | 4 | 5",
          "doc": "The level of the form and confirmation headings in the page outline. Defaults to 2."
         },
         {
@@ -21269,6 +22068,157 @@
      ],
      "also": [
       "DictationProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/document-assistant.tsx",
+     "about": "Ask over selected passages. Local keyword retrieval is the default, with an abortable adapter for a host model.",
+     "components": [
+      {
+       "name": "DocumentAssistant",
+       "props": [
+        {
+         "name": "revision",
+         "type": "string | number"
+        },
+        {
+         "name": "draft",
+         "type": "string"
+        },
+        {
+         "name": "onDraftChange",
+         "type": "((draft: string) => void)"
+        },
+        {
+         "name": "selectedIds",
+         "type": "readonly string[]",
+         "doc": "Selected passage ids. Providers start empty unless the app supplies a selection."
+        },
+        {
+         "name": "defaultSelectedIds",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "onSelectedIdsChange",
+         "type": "((ids: string[]) => void)"
+        },
+        {
+         "name": "result",
+         "type": "DocumentResult | null",
+         "doc": "The last completed answer, for restoring a workspace after navigation."
+        },
+        {
+         "name": "onResultChange",
+         "type": "((result: DocumentResult | null) => void)"
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "defaultQuestion",
+         "type": "string"
+        },
+        {
+         "name": "onAsk",
+         "type": "((request: DocumentQuestion) => Promise<readonly AnswerPart[]>)",
+         "doc": "Without a provider, retrieve matching passages locally and quote them verbatim."
+        },
+        {
+         "name": "onOpenSource",
+         "type": "((source: DocumentSource) => void)"
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "searchPassages",
+       "call": "(question: string, sources: readonly DocumentSource[], limit?: number) => AnswerPart[]",
+       "doc": "Rank by distinct matching words. Keep source order for ties. Never synthesize an answer."
+      }
+     ],
+     "types": [
+      {
+       "name": "DocumentQuestion",
+       "fields": [
+        {
+         "name": "question",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "signal",
+         "type": "AbortSignal",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "DocumentResult",
+       "fields": [
+        {
+         "name": "question",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "sources",
+         "type": "readonly DocumentSource[]",
+         "required": true
+        },
+        {
+         "name": "parts",
+         "type": "readonly AnswerPart[]",
+         "required": true
+        },
+        {
+         "name": "revision",
+         "type": "string | number"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DocumentAssistantProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/extraction-review.tsx",
+     "about": "Verify extracted fields individually. Only a fully verified set can be copied as JSON.",
+     "components": [
+      {
+       "name": "ExtractionReview",
+       "props": [
+        {
+         "name": "fields",
+         "type": "readonly ExtractedField[]",
+         "required": true
+        },
+        {
+         "name": "revision",
+         "type": "string | number"
+        },
+        {
+         "name": "value",
+         "type": "Readonly<Record<string, ExtractedValue>>",
+         "doc": "Corrected values and verification flags by field id. Missing entries use the extracted value."
+        },
+        {
+         "name": "onChange",
+         "type": "((values: Readonly<Record<string, ExtractedValue>>) => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ExtractionReviewProps"
      ]
     },
     {
@@ -21516,7 +22466,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "An icon before the name, by one of Sigrid's names, when it tells what the command does."
         }
        ]
@@ -21808,7 +22758,7 @@
         },
         {
          "name": "movements",
-         "type": "readonly (\"sidebar\" | \"drawer\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlight\" | \"icon-mo…",
+         "type": "readonly (\"sidebar\" | \"drawer\" | \"attention\" | \"reject\" | \"detent\" | \"cue\" | \"palette\" | \"dialog\" | \"progress\" | \"pop\" | \"graph\" | \"press\" | \"peak\" | \"colour\" | \"hover-follow\" | \"magnetic\" | \"spotlig…",
          "doc": "Show only these individual movements beside the main switch. Omit for the full registry."
         }
        ]
@@ -22367,6 +23317,104 @@
      ]
     },
     {
+     "file": "src/assemblies/redaction-review.tsx",
+     "about": "Prepare a plain-text copy locally. The editable original and the masked output stay separate.",
+     "components": [
+      {
+       "name": "RedactionReview",
+       "props": [
+        {
+         "name": "value",
+         "type": "RedactionDraft"
+        },
+        {
+         "name": "onValueChange",
+         "type": "((draft: RedactionDraft) => void)"
+        },
+        {
+         "name": "defaultText",
+         "type": "string"
+        },
+        {
+         "name": "defaultTerms",
+         "type": "readonly string[]"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "RedactionDraft",
+       "fields": [
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "terms",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "email",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "phone",
+         "type": "boolean",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "RedactionReviewProps"
+     ]
+    },
+    {
+     "file": "src/assemblies/revision-review.tsx",
+     "about": "Review individual edits and copy the accepted text. Adapted from the decision and undo flow\nof Kokonut UI AI Diff Review (MIT, see THIRD_PARTY.md), here applied to prose.",
+     "components": [
+      {
+       "name": "RevisionReview",
+       "props": [
+        {
+         "name": "revision",
+         "type": "string | number",
+         "doc": "A new revision resets local decisions even if the text is identical."
+        },
+        {
+         "name": "decisions",
+         "type": "Readonly<Record<string, EditDecision>>"
+        },
+        {
+         "name": "onDecisionsChange",
+         "type": "((decisions: Record<string, EditDecision>) => void)"
+        },
+        {
+         "name": "original",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "edits",
+         "type": "readonly DocumentEdit[]",
+         "required": true
+        },
+        {
+         "name": "onChange",
+         "type": "((text: string, decisions: Readonly<Record<string, EditDecision>>) => void)"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "RevisionReviewProps"
+     ]
+    },
+    {
      "file": "src/assemblies/schedule-events.tsx",
      "about": "Composable event primitives and localized formatting helpers for `Schedule`: single-day rows (`ScheduleEventItem`),\ncontinuous multi-day and all-day bars (`ScheduleSpanBar`, also the bars of Timeline rows), and hourly time blocks\n(`ScheduleTimeBlock`).\nFollows Sigrid's calm ADHD-first rules: neutral surfaces, 8px data-colour dots (R10), selection tint (R1),\nlogical sides only, and no border+shadow combination (R4).\nWith `onDoneChange` a row or a bar also shows a `Checkbox` that marks the event done. The checkbox lies over the\nstart of the event, inside its surface, but it is not inside the event's button (a button holds no control): the\ntwo are siblings in one frame, so ticking it neither selects the event nor starts a drag.",
      "components": [
@@ -22633,6 +23681,11 @@
          "name": "onResizeStep",
          "type": "((deltaSteps: -1 | 1) => void)",
          "doc": "Keyboard resize step (`-1` shorter, `+1` longer) on ArrowUp/ArrowDown of the resize separator."
+        },
+        {
+         "name": "duration",
+         "type": "{ minutes: number; min: number; max: number; }",
+         "doc": "Live duration and limits in minutes for a resizable block."
         },
         {
          "name": "resizeLabel",
@@ -23551,7 +24604,7 @@
         },
         {
          "name": "headingLevel",
-         "type": "5 | 3 | 1 | 2 | 6 | 4",
+         "type": "3 | 1 | 2 | 6 | 4 | 5",
          "doc": "The level of the title of the period in its toolbar («March 2026»), in the page's outline. Default 2: the schedule sits under the page's title; 3 or lower where it is a section of a page, 1 where it is the page itself."
         },
         {
@@ -23837,12 +24890,12 @@
         },
         {
          "name": "leftIcon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "The icons of the two buttons. Default the two arrows."
         },
         {
          "name": "rightIcon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         },
         {
          "name": "layout",
@@ -24430,12 +25483,12 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "A meaning of Sigrid's icons (`folder`, `file`…); a name Sigrid does not draw is an empty slot. In a tree where some rows have one, a row without keeps an empty slot (R6)."
         },
         {
          "name": "openIcon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "The icon of a branch while it is open (`folderOpen` for a `folder`). Absent: `icon`, open or closed."
         },
         {
@@ -25184,6 +26237,52 @@
      ]
     },
     {
+     "file": "src/internal/document-edits.ts",
+     "about": "Compare plain text and validate edits against a single immutable UTF-16 snapshot.",
+     "functions": [
+      {
+       "name": "applyDocumentEdits",
+       "call": "(original: string, edits: readonly DocumentEdit[], decisions: Readonly<Record<string, EditDecision>>) => string | null",
+       "doc": "Apply only accepted edits. Return null if any suggestion is stale, overlapping or ambiguous."
+      }
+     ],
+     "types": [
+      {
+       "name": "DocumentEdit",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "start",
+         "type": "number",
+         "required": true,
+         "doc": "Offset into the original JavaScript string."
+        },
+        {
+         "name": "before",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "after",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "reason",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "EditDecision"
+     ]
+    },
+    {
      "file": "src/internal/text-mirror.tsx",
      "about": "The pieces of a text box's text that an app recognized (a date, a place, a name), coloured under the words while\nthey are written: the `marks` of `PromptInput` and of `LinesComposer`, drawn here once for both. A text box cannot\ncolour part of its text, so the box is made transparent over a mirror of it: the same text in the same font,\npadding, line height and wrapping, which draws each piece on the soft ground of its colour with the ink that reads\non it, and scrolls with the box. The caret, the selection and every key stay the box's own; the mirror is hidden\nfrom screen readers and from the pointer. The part that uses it names its slots (`<slot>-body`, `<slot>-mirror`,\n`<slot>-mark`) and gives the classes of its text and its padding: the same constant it puts on its box, or the words\nof the two would sit apart.",
      "types": [
@@ -25241,7 +26340,10 @@
     "ContactFormProps",
     "ConversationProps",
     "DictationProps",
+    "DocumentAssistantProps",
     "EaseCurveChoiceProps",
+    "EditDecision",
+    "ExtractionReviewProps",
     "HandoffItemKind",
     "HandoffTaskStatus",
     "KeyHintsProps",
@@ -25249,6 +26351,8 @@
     "LinesComposerProps",
     "MotionSpeedStep",
     "PromptInputProps",
+    "RedactionReviewProps",
+    "RevisionReviewProps",
     "ScheduleEventItemProps",
     "ScheduleEventTone",
     "ScheduleProps",
@@ -25952,7 +27056,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…"
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…"
         },
         {
          "name": "span",
@@ -26954,7 +28058,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "One of Sigrid's icons before the name."
         },
         {
@@ -27004,7 +28108,7 @@
         },
         {
          "name": "actionIcon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "The icon of that button, one of Sigrid's. Default `play`."
         },
         {
@@ -27111,6 +28215,11 @@
       {
        "name": "OverviewStrip",
        "props": [
+        {
+         "name": "aria-controls",
+         "type": "string",
+         "doc": "Id of the scrolling region. Without a linked region this is a standalone line slider."
+        },
         {
          "name": "aria-label",
          "type": "string",
@@ -27383,6 +28492,11 @@
       {
        "name": "Terminal",
        "props": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Id of the terminal region, for controls such as an OverviewStrip."
+        },
         {
          "name": "ref",
          "type": "React.Ref<TerminalHandle>"
@@ -27744,7 +28858,7 @@
         },
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "In place of the panel's `params` (`DockTabParams`)."
         },
         {
@@ -27818,7 +28932,7 @@
        "fields": [
         {
          "name": "icon",
-         "type": "\"feed\" | \"focus\" | \"bold\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"file\" | \"check\" | \"che…",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "An icon before the title."
         },
         {
@@ -27883,7 +28997,7 @@
    "files": [
     {
      "file": "src/assemblies/code-theme.ts",
-     "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines and the accent are the\npage's own, and the selection is the accent laid over the ground; the syntax uses the status colours the page already has: info for keywords, success for\nstrings, warning for numbers, destructive for what is wrong; comments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
+     "about": "The colours of a code view, made from the toolkit's tokens, as a CodeMirror theme. A CodeMirror theme is a set of\nstyle rules, and the highlighting of the syntax is another (`HighlightStyle`): both are built here from the colours\nthe tokens resolve to where the view is (`readColor`), and built again when the page's look changes (the view\nreconfigures its theme compartment with the new extension). The ink, the ground, the lines and the accent are the\npage's own, and the selection is the accent laid over the ground; the syntax uses the theme's own syntax colours\n(`--color-syntax-<role>`, written only when a theme sets them, `ThemeDef.syntax`) and otherwise the status colours the\npage already has: info for keywords, success for strings, warning for numbers, destructive for what is wrong;\ncomments and punctuation are the muted ink.\nThe font and the size are the page's too (`--font-mono`, `--text-xs`), written as the variables, so a font or a\ndensity change moves the code with everything else; the room around the text is the page's (`--pad-sm`).",
      "functions": [
       {
        "name": "codeColors",
@@ -28309,6 +29423,178 @@
     "CodeColors",
     "CodeLanguageId",
     "CodeViewProps"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/markdown",
+   "files": [
+    {
+     "file": "src/assemblies/MarkdownDocument.tsx",
+     "about": "A Markdown document that is read, searched and edited in one place: a page of a handbook, a note kept as a file, the\nREADME of a project. It puts together what the toolkit already has: the drawn text is `MarkdownBlocks\nvariant=\"article\"` on a `ReadingLayout` with its index (`OnThisPage`, from the same headings), the source is a\n`CodeView` in Markdown, and the bar over them is a `Toolbar`. It has its own entry of the package (`./markdown`)\nbecause the editor is CodeMirror's: an app that only shows Markdown takes `MarkdownBlocks` and loads none of it.\n- The text is the app's: `value` in, `onChange` out at every change the person makes. With no `onChange` the\n  document is only read: no views to choose, no editor.\n- Three views: `read` (the drawn text), `edit` (the source, with a bar of marks over it) and `split` (the source\n  and the drawn text side by side, offered where there is room for both: in a narrow place it is the editor alone).\n- One search for all of them, in the bar: it finds the text as it is read in `read` (a match may run through a bold\n  word or a link) and in the source wherever the editor is shown. What is found is painted in the colours of every\n  search of the toolkit, counted («2 of 6», read out), and stepped through with Enter and Shift+Enter or the two\n  arrows; at the last match it goes back to the first. Ctrl F (⌘F) inside the document goes to the field, Esc\n  empties and closes it.\n- The marks of the editor write Markdown around the selection or before its lines, and take it away when it is\n  already there: bold (Ctrl B), italic (Ctrl I), code, link (Ctrl K), the three lists and the quote.\n- `onLink` says how a link is followed, as on `MarkdownBlocks`; a link to a heading of the document («#install»)\n  goes there by itself. Without it links are shown and not followed.\n- `plugins` draw fenced blocks of their language in the drawn text (`mermaidPlugin`, the app's own), as on\n  `MarkdownBlocks`; the source keeps them as the text they are.\n- Images: `resolveImage` says where an image the app keeps is drawn from, as on `MarkdownBlocks`. With\n  `onUploadImage` (the same as `RichTextEditor`'s) an image pasted in the editor, dropped on it or chosen with the\n  Image tool of its bar is handed to the app, which keeps it and gives its address: the editor writes\n  «![name](address)» where the image was put. A promise rejected writes nothing (the app says why).\n- `fill` makes it as tall as the region that holds it (a pane, the body of a `Page fit`): the bar stays and the\n  text scrolls under it. Absent, it is as tall as its text and the bar stays in sight while the page scrolls.",
+     "components": [
+      {
+       "name": "MarkdownDocument",
+       "doc": "A Markdown document: read with its index, searched, and edited as source with a bar of marks.",
+       "props": [
+        {
+         "name": "ref",
+         "type": "React.Ref<MarkdownDocumentHandle>"
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "The Markdown source."
+        },
+        {
+         "name": "onChange",
+         "type": "((value: string) => void)",
+         "doc": "The source changed by what the person did. Absent: the document is only read."
+        },
+        {
+         "name": "mode",
+         "type": "MarkdownDocumentMode",
+         "doc": "The view, when the app decides it. Absent: the document keeps it, from `defaultMode`."
+        },
+        {
+         "name": "defaultMode",
+         "type": "MarkdownDocumentMode",
+         "doc": "The view it opens in: `read` by default."
+        },
+        {
+         "name": "onModeChange",
+         "type": "((mode: MarkdownDocumentMode) => void)"
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "The name of the document for screen readers («Release notes»). Default: the toolkit's word («Document»)."
+        },
+        {
+         "name": "docId",
+         "type": "string",
+         "doc": "Which document this is: the editor keeps the undo steps and the selection of each one (`CodeView docId`), across the views."
+        },
+        {
+         "name": "outline",
+         "type": "boolean",
+         "doc": "The index of the sections beside the drawn text (`OnThisPage`), where the document has at least two. On by default."
+        },
+        {
+         "name": "size",
+         "type": "\"md\" | \"lg\"",
+         "doc": "The scale of the drawn text: `md` (the default) or `lg`, for a page read whole."
+        },
+        {
+         "name": "onLink",
+         "type": "((href: string) => void)",
+         "doc": "Follows a link, given its address as written. A link to a heading of this document is followed here."
+        },
+        {
+         "name": "plugins",
+         "type": "readonly MarkdownPlugin[]",
+         "doc": "What draws a fenced block of its language in place of the code box (`MarkdownBlocks plugins`). A constant: the same list at every render."
+        },
+        {
+         "name": "resolveImage",
+         "type": "((src: string) => string | null | undefined)",
+         "doc": "Where an image is drawn from, given its address as written (`MarkdownBlocks resolveImage`): an image the app keeps, such as one uploaded."
+        },
+        {
+         "name": "onUploadImage",
+         "type": "((file: File) => string | Promise<string>)",
+         "doc": "Keeps an image the person puts in the text (pasted, dropped on the editor, chosen with the Image tool) and gives the address it is written with, as `RichTextEditor`'s: «![name](address)» goes where the image was put. Rejected, nothing is written. Absent: no Image tool, and an image pasted or dropped is not taken."
+        },
+        {
+         "name": "tools",
+         "type": "React.ReactNode",
+         "doc": "More tools for the bar, after the views (`ToolbarButton`s: save, export, a `SaveStatus`)."
+        },
+        {
+         "name": "fill",
+         "type": "boolean",
+         "doc": "As tall as the region that holds it: the bar stays and the text scrolls under it."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "MarkdownDocumentHandle",
+       "doc": "What the app can do to the document, through its `ref`.",
+       "fields": [
+        {
+         "name": "focusSearch",
+         "type": "() => void",
+         "required": true,
+         "doc": "Opens the search and gives its field the keyboard (the app's own key for «Find»)."
+        },
+        {
+         "name": "focus",
+         "type": "() => void",
+         "required": true,
+         "doc": "Gives the keyboard to the editor, where it is shown."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MarkdownDocumentMode",
+      "MarkdownDocumentProps"
+     ]
+    }
+   ],
+   "typeOnly": [
+    "MarkdownDocumentMode",
+    "MarkdownDocumentProps"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/mermaid",
+   "files": [
+    {
+     "file": "src/assemblies/MermaidDiagram.tsx",
+     "about": "A diagram written as text and drawn by Mermaid (flowcharts, sequences, states, Gantt charts…), and the plugin that\ndraws a «```mermaid» fence of a Markdown text with it (`mermaidPlugin`, for `MarkdownBlocks plugins` and\n`MarkdownDocument plugins`). It has its own entry of the package (`./mermaid`), and Mermaid is the app's to install\n(an optional peer dependency: `npm install mermaid`): it is loaded when the first diagram is drawn, so an app\nwithout diagrams carries none of it.\n- The colours and the font are the page's: Mermaid's `base` theme is given the tokens as they resolve where the\n  diagram is (the ground, the ink, the lines, the quiet fills), and the diagram is drawn again when the look changes.\n- Mermaid draws in its `strict` security level: the text of a diagram is never run as HTML or script, and a click\n  in a diagram does nothing. Its drawing is the one place the toolkit puts markup it did not make into the page.\n- A text that is no diagram (still being typed, or wrong) shows `fallback` (the plugin passes the source as a code\n  box) under a line that says so; the last good drawing is not kept, so what is seen is what is written.\n- The drawing is an image for screen readers (`aria-label`, or the title the diagram gives itself); it scrolls\n  sideways when it is wider than its place, and it is left out of a `MarkdownDocument`'s search, which finds the\n  source.",
+     "components": [
+      {
+       "name": "MermaidDiagram",
+       "doc": "A diagram written in Mermaid's language, drawn in the page's colours.",
+       "props": [
+        {
+         "name": "code",
+         "type": "string",
+         "required": true,
+         "doc": "The diagram, in Mermaid's language («flowchart LR\\n a --> b»)."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "The name of the drawing for screen readers. Default: the toolkit's word («Diagram»)."
+        },
+        {
+         "name": "fallback",
+         "type": "React.ReactNode",
+         "doc": "Shown when the text is no diagram, under a line that says so: the source, as the app shows code."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MermaidDiagramProps",
+      "mermaidPlugin"
+     ]
+    }
+   ],
+   "typeOnly": [
+    "MermaidDiagramProps"
    ]
   },
   {
@@ -28941,7 +30227,7 @@
     },
     {
      "file": "src/assemblies/Heatmap.tsx",
-     "about": "A calendar heatmap: days laid out in columns of weeks, each day shaded by its intensity on a five-step scale (0 to 4),\nfor activity streaks, commit history, task completions, focus minutes or daily runs. It needs nothing of Recharts or\nMotion: the grid is a semantic HTML table (`role=\"grid\"`) with localized month and weekday headers (`Intl.DateTimeFormat`)\nand pure UTC date arithmetic (never shifted by time zones or daylight saving time).\nThe colours are Sigrid's (R2, R10, R11): by default the five steps follow the active theme's accent (`--heat-0` to\n`--heat-4` in `theme.css`, blending cleanly over any surface in light and dark); with `hue` they take four perceptually\neven steps of that tint's twelve-step scale (`heatmapColors`, steps 5, 7, 8 and 11 of `hueScale`) in the page's scheme\nand the chart's tone.\nKeyboard focus enters the grid once (roving `tabIndex`) and moves with the arrow keys (mirroring in RTL), Home, End,\nPageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`, pressed on 24px around its 16px\nsquare with the days 8px apart, with a mouse as with a finger (WCAG 2.5.8); without it each day is a focusable gridcell so keyboard users can still\ninspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,\nno border: R4) anchored cleanly inside the figure (dismissible with Escape), and a quiet line beside the Less-to-More\nlegend keeps the selected day visible (or the active day when `showTooltip` is false) without shifting layout.\nWith motion on, cell fills ease on colour changes (`colour`) and the tooltip enters smoothly (`tooltip`), never at first paint.",
+     "about": "A calendar heatmap: days laid out in columns of weeks, each day shaded by its intensity on a five-step scale (0 to 4),\nfor activity streaks, commit history, task completions, focus minutes or daily runs. It needs nothing of Recharts or\nMotion: the grid is a semantic HTML table (`role=\"grid\"`) with localized month and weekday headers (`Intl.DateTimeFormat`)\nand pure UTC date arithmetic (never shifted by time zones or daylight saving time).\nThe colours are Sigrid's (R2, R10, R11): by default the five steps follow the active theme's accent (`--heat-0` to\n`--heat-4` in `theme.css`, blending cleanly over any surface in light and dark); with `hue` they take four perceptually\neven steps of that tint's twelve-step scale (`heatmapColors`, steps 5, 7, 8 and 11 of `hueScale`) in the page's scheme\nand the chart's tone.\nKeyboard focus enters the grid once (roving `tabIndex`) and moves with the arrow keys (mirroring in RTL), Home, End,\nPageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`, with a 24px mouse or 44px touch target.\nWithout it each day is a focusable gridcell so keyboard users can still\ninspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,\nno border: R4) anchored cleanly inside the figure (dismissible with Escape), and a quiet line beside the Less-to-More\nlegend keeps the selected day visible (or the active day when `showTooltip` is false) without shifting layout.\nWith motion on, cell fills ease on colour changes (`colour`) and the tooltip enters smoothly (`tooltip`), never at first paint.",
      "components": [
       {
        "name": "Heatmap",
@@ -29536,6 +30822,18 @@
      "about": "Remix Icon 4.9.1 line glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `remixicon` 4.9.1 (Remix Icon License v1.0, Copyright (c) 2017-2026 Remix Design; UI icon use only,\nnever as brand marks or standalone icon sales; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-remix` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "REMIX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-carbon",
+   "files": [
+    {
+     "file": "src/internal/CarbonIcons/index.tsx",
+     "about": "Carbon icons from @carbon/icons 11.92.0, Copyright IBM Corp., licensed under Apache-2.0.\nGeometry from svg/32 is converted to Sigrid fillGlyph nodes. See THIRD_PARTY.md and docs/icons/carbon.md.",
+     "also": [
+      "CARBON_ICONS"
      ]
     }
    ]

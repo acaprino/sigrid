@@ -86,7 +86,11 @@ export const MARKDOWN = `**Before the call**
 > The office opens at 9.
 
 1. Call
+   - Ask for the account number
 2. Write to [Marco](https://example.com)
+
+> [!TIP]
+> Keep last year's bill at hand.
 
 \`\`\`sh
 npm run check -- --fix

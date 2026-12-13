@@ -6,7 +6,7 @@
 import { DENSITY_VARIABLES } from './density'
 import { groundSurfacesFor } from './color-palette'
 import { THEME_REGION_TINT_ATTR, THEME_REGION_TINT_VARIABLES } from './internal/tint'
-import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYSTEM_FONT, isColorHarmony, isSidebarKind } from './theme-catalog'
+import { DEFAULT_FONT, DISPLAY_FONT, FONTS, SYNTAX_ROLES, SYSTEM_FONT, isColorHarmony, isSidebarKind } from './theme-catalog'
 import type { ColorHarmony, FontDef, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
 import { GLASS_VARIABLES, fromHex, isAccentColor, presetTone, themeTokens } from './theme-engine'
 import type { OwnTheme, ThemeScheme, ThemeTokens, ThemeTone } from './theme-engine'
@@ -70,10 +70,10 @@ function tokensOf(pick: ThemePick): ThemeTokens {
 export const BASE_THEME: ThemeDef = { id: 'base', label: 'Base', hue: 0, chroma: 0, accent: [0, 0], sidebar: 'tenue', palette: 'mono', light: 'bright' }
 
 /** The root attributes that carry the theme, look dials, font and density: another document that shows part of the app copies them (`copyTheme`). */
-export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density', THEME_REGION_TINT_ATTR] as const
+export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-attention', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density', THEME_REGION_TINT_ATTR] as const
 
 /** The optional look/material attributes written by a theme: cleared whenever the next theme omits or turns them off. */
-const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float'] as const
+const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-attention', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float'] as const
 
 /** The font variable, written by `applyFont`. */
 export const FONT_VARIABLE = '--font-sans'
@@ -88,6 +88,7 @@ export const HEADING_STRETCH_VARIABLE = '--font-heading-stretch'
 
 /** The numeric figures' font and optional width stretch, written by `applyNumericFont`; unset, figures inherit `--font-sans` with `tabular-nums`. */
 export const NUMERIC_FONT_VARIABLE = '--font-numeric'
+const FIGURE_FONT_VARIABLE = '--font-figure'
 export const NUMERIC_STRETCH_VARIABLE = '--font-numeric-stretch'
 
 /**
@@ -97,7 +98,7 @@ export const NUMERIC_STRETCH_VARIABLE = '--font-numeric-stretch'
  */
 export const THEME_VARIABLES: readonly string[] = (() => {
   const t = themeTokens(BASE_THEME, 'light')
-  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, ...DENSITY_VARIABLES]
+  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, FIGURE_FONT_VARIABLE, ...DENSITY_VARIABLES]
 })()
 
 export function isFontId(value: unknown): value is FontId {
@@ -161,6 +162,8 @@ export function applyTheme(el: HTMLElement, pick: ThemePick): void {
   const t = tokensOf(pick)
   holdTransitions(el)
   for (const [k, v] of Object.entries(t.colors)) el.style.setProperty(`--color-${k}`, v)
+  // A theme without its own colours of code leaves the toolkit's: those of a theme put here before are taken away.
+  for (const role of SYNTAX_ROLES) if (!(`syntax-${role}` in t.colors)) el.style.removeProperty(`--color-syntax-${role}`)
   for (const [k, v] of Object.entries(t.shape)) el.style.setProperty(k, v)
   el.setAttribute('data-theme', t.theme)
   el.setAttribute('data-scheme', t.scheme)
@@ -197,6 +200,8 @@ export function applyFont(el: HTMLElement, font: FontId, { iconStroke }: FontOpt
 export type HeadingWeight = 400 | 500 | 600
 
 export interface NumericFontOptions {
+  /** Limit this face to display figures, keeping table cells and small counts in the interface font. */
+  readonly displayOnly?: boolean | undefined
   /** Optional `font-stretch` percentage (50%–200%, e.g. `'108%'`) for variable-width numeric faces such as `archivo`. */
   readonly stretch?: string | undefined
 }
@@ -237,14 +242,17 @@ export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: H
  * stretch in `--font-numeric-stretch`, and `data-font-numeric`. Passing `null` clears the override so figures inherit
  * the interface font (`--font-sans`) with `tabular-nums`.
  */
-export function applyNumericFont(el: HTMLElement, font: FontId | null, { stretch }: NumericFontOptions = {}): void {
+export function applyNumericFont(el: HTMLElement, font: FontId | null, { stretch, displayOnly }: NumericFontOptions = {}): void {
+  if (displayOnly && font) el.style.setProperty(FIGURE_FONT_VARIABLE, fontById(font).stack)
+  else el.style.removeProperty(FIGURE_FONT_VARIABLE)
   if (font === null) {
     el.style.removeProperty(NUMERIC_FONT_VARIABLE)
     el.style.removeProperty(NUMERIC_STRETCH_VARIABLE)
     el.removeAttribute('data-font-numeric')
     return
   }
-  el.style.setProperty(NUMERIC_FONT_VARIABLE, fontById(font).stack)
+  if (displayOnly) el.style.removeProperty(NUMERIC_FONT_VARIABLE)
+  else el.style.setProperty(NUMERIC_FONT_VARIABLE, fontById(font).stack)
   const safeStretch = validStretch(stretch)
   if (safeStretch) el.style.setProperty(NUMERIC_STRETCH_VARIABLE, safeStretch)
   else el.style.removeProperty(NUMERIC_STRETCH_VARIABLE)

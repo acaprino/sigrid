@@ -217,7 +217,7 @@ export function FilterPopover({ fields, rules, onApply, appliedCount, disabled =
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button variant="outline" disabled={disabled} data-slot="filter-popover-trigger" className={className}>
+        <Button variant="outline" disabled={disabled} data-part="filter-popover-trigger" className={className}>
           <Icon name="filter" className="size-4" />
           <span>{said.label}</span>
           <Count value={count} />

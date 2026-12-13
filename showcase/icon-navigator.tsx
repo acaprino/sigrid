@@ -1,4 +1,4 @@
-// Browse all 8 official Sigrid icon packs on a single continuous page with instant bilingual search, area filter chips,
+// Browse all 9 official Sigrid icon packs on a single continuous page with instant bilingual search, area filter chips,
 // progressive scroll loading, 1-click tile copy, and a compact selection tray for JSX / name snippets.
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createIconIndex, searchIcons, type IconSearchEntry } from '../bin/icon-search.mjs'
@@ -8,6 +8,7 @@ import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
+import { CARBON_ICONS } from '../src/icons-carbon'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { ChipStrip, CopyButton, Empty, SearchField, type ChipStripItem } from '../src/components'
@@ -27,6 +28,7 @@ const PACKS: Readonly<Record<string, PackItem>> = {
   phosphor: { pack: PHOSPHOR_ICONS, entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS', family: 'shadcn' },
   hugeicons: { pack: HUGEICONS, entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS', family: 'shadcn' },
   remix: { pack: REMIX_ICONS, entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS', family: 'shadcn' },
+  carbon: { pack: CARBON_ICONS, entry: '@acaprino/sigrid/icons-carbon', symbol: 'CARBON_ICONS', family: 'shadcn' },
 }
 
 const PACK_LIST = Object.entries(PACKS)

@@ -26,6 +26,12 @@ The showcase cites the [Stringers repository](https://github.com/komako-workshop
 
 ## Kokonut UI design reference
 
+The [Kokonut UI repository at c167324](https://github.com/kokonut-labs/kokonutui/tree/c167324402ed74ef644d2bd66530a9c38ea744e6/components/kokonutui)
+supplies the AI Model Selector and Context Meter, AI Inline Citations and Sources, AI Conversation Branches,
+AI Token Alternatives, AI Diff Review and AI Redact interactions adapted for Sigrid. The
+[provenance register](docs/component-provenance.md#code-and-assets-adapted-into-sigrid) lists the exact versions
+and implementation files. The same MIT notice below applies.
+
 Sigrid’s `WidgetGrid` adapts Kokonut UI’s [Widget Grid 3.0.0 (CD-05)](https://kokonutui.com/docs/cards/bento-grid) ([registry source](https://kokonutui.com/r/bento-grid.json)) by Dorian Baffier: the 120 Hz spring physics engine (`GridEngine`), 3D lift and velocity-driven tilt, distance-staggered FLIP reflow, long-press lift, live 2-to-6 column corner resize, cutting-mat slot dots, spotlight dimming, size cross-fade and keyboard navigation. Sigrid supplies its theme tokens, icons, focus rings, RTL gestures, motion preferences and localized words. See the [component provenance register](docs/component-provenance.md#component-inspiration-recorded-in-design-decisions).
 
 The [Avatar Picker 2.0.0 registry source](https://kokonutui.com/r/avatar-picker.json) by Dorian Baffier supplies the seeded SVG portraits, morphing and coin gestures in Sigrid’s avatar picker. The [Action Search Bar 2.0.0 registry source](https://kokonutui.com/r/action-search-bar.json) supplies the fuzzy subsequence scoring, nested command pages, recent section, in-row async confirmation and keyboard hints footer adapted into Sigrid’s `CommandPalette`. The [Now Playing 2.0.0 (`liquid-glass-card`) registry source](https://kokonutui.com/r/liquid-glass-card.json) supplies the spinning scrubbable vinyl physics, geometric label art, pivoting tonearm, value-noise level bars, odometer time roll and rubber-band scrubber adapted into Sigrid’s `TurntablePlayer`. The [AI Voice 2.1.0 (`ai-voice`) registry source](https://kokonutui.com/r/ai-voice.json) supplies the stationary morphing capture button, scrolling live waveform, voice-reactive halo, condensed review waveform with playhead sweep, and discard/send flow adapted into Sigrid’s `VoiceRecorder`. Sigrid adapts the controls, native audio recording and playback, interactive seeking, responsive mobile layout, tokens, motion preferences and text. The upstream licence follows.
@@ -461,6 +467,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
+The optional IBM Carbon pack ([`@acaprino/sigrid/icons-carbon`](src/internal/CarbonIcons/index.tsx)) contains
+selected geometry from [Carbon Icons](https://github.com/carbon-design-system/carbon/tree/main/packages/icons),
+[`@carbon/icons` 11.92.0](https://www.npmjs.com/package/@carbon/icons/v/11.92.0). Copyright IBM Corp.
+Licensed under the [Apache License 2.0](src/internal/CarbonIcons/LICENSE). Sigrid converted the 32px SVGs to
+React glyph nodes, mapped the icon names and adjusted the viewBox of the emphasized check. The package has
+no runtime dependency on Carbon.
+
 The optional Remix Icon pack (`@acaprino/sigrid/icons-remix`, [`src/internal/RemixIcons/index.tsx`](src/internal/RemixIcons/index.tsx))
 extracts 256 24px line contour geometries verbatim from **Remix Icon**
 ([`remixicon` 4.9.1](https://www.npmjs.com/package/remixicon/v/4.9.1),
@@ -557,6 +570,18 @@ outside `src/`: the toolkit itself knows no shell (`test/no-shell.test.ts`).
 - The ways of the window's buttons, of the zoom and of Snap Layouts are those of Imago's windows (the owner's own
   app), written again for the entry.
 
+## Mermaid
+
+The `./mermaid` entry draws diagrams written as text (`MermaidDiagram`, and `mermaidPlugin` for the «```mermaid» fences
+of a Markdown text).
+
+- **Mermaid**: `mermaid` 12.4.1 (**MIT**, Copyright (c) 2014 - 2022 Knut Sveidqvist, https://github.com/mermaid-js/mermaid).
+  Not a dependency: an optional peer (`^12.0.0`), which an app installs only if it imports `@acaprino/sigrid/mermaid`,
+  and a development dependency pinned to the exact version, for the types, the showcase and the tests. Installed and
+  unmodified, never copied. `src/assemblies/MermaidDiagram.tsx` imports it with `import()` when the first diagram is
+  drawn, and the build keeps it out of the bundle. It is run in its `strict` security level and given the toolkit's
+  tokens as the variables of its `base` theme.
+
 ## Browser tests
 
 The showcase scenarios in `test/browser/` use [Playwright](https://github.com/microsoft/playwright) 1.65.2
@@ -646,6 +671,10 @@ copyright and the licence below are the ones written in the files' own name tabl
 - **Inter** 4.001 (**SIL Open Font License 1.1**, Copyright 2016 The Inter Project Authors, https://github.com/rsms/inter):
   `inter-0.woff2` to `inter-6.woff2`, at the same three weights. The fallback in every stack, for the glyphs outside
   Latin.
+- **Plus Jakarta Sans** ([SIL Open Font License 1.1](src/styles/fonts/plus-jakarta-sans-OFL.txt), Copyright 2020 The Plus Jakarta Sans Project Authors). Unmodified Latin and extended Latin WOFF2 files from [@fontsource-variable/plus-jakarta-sans 5.3.1](https://www.npmjs.com/package/@fontsource-variable/plus-jakarta-sans/v/5.3.1).
+- **Geist** ([SIL Open Font License 1.1](src/styles/fonts/geist-OFL.txt), Copyright 2024 The Geist Project Authors). Unmodified Latin and extended Latin WOFF2 files from [@fontsource-variable/geist 5.3.1](https://www.npmjs.com/package/@fontsource-variable/geist/v/5.3.1).
+- **Geist Mono** ([SIL Open Font License 1.1](src/styles/fonts/geist-mono-OFL.txt), Copyright 2024 The Geist Project Authors). Unmodified Latin and extended Latin WOFF2 files from [@fontsource-variable/geist-mono 5.3.1](https://www.npmjs.com/package/@fontsource-variable/geist-mono/v/5.3.1).
+- **IBM Plex Mono** ([SIL Open Font License 1.1](src/styles/fonts/ibm-plex-mono-OFL.txt), Copyright 2017 IBM Corp). Unmodified Latin and extended Latin WOFF2 files from [@fontsource/ibm-plex-mono 5.3.2](https://www.npmjs.com/package/@fontsource/ibm-plex-mono/v/5.3.2).
 - **Lexend** (**SIL Open Font License 1.1**, Copyright 2019 The Lexend Project Authors, https://github.com/googlefonts/lexend):
   Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
   [`@fontsource-variable/lexend` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/lexend/v/5.3.1). Available through `applyFont(el, 'lexend')`.

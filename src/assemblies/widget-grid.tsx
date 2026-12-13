@@ -197,8 +197,6 @@ function WidgetCell<Item extends WidgetGridItem>({
         NARROW_SPAN_CLASS[narrowSpan(span)],
         WIDE_SPAN_CLASS[span] ?? '@xl/wg:col-span-2',
         editable && 'select-none',
-        !reduceMotion && 'motion-safe:transition-opacity motion-safe:duration-(--motion-normal) motion-safe:ease-out',
-        dimmed && 'opacity-45',
         lifted && 'z-20',
       )}
       onBlur={handleBlur}
@@ -211,7 +209,11 @@ function WidgetCell<Item extends WidgetGridItem>({
       {/* Surface: scaled by GridEngine while a resize settles (origin-top-left matches offsetLeft FLIP math). */}
       <div
         data-slot="widget-surface"
-        className="pointer-events-none absolute inset-0 origin-top-left rounded-lg bg-raised shadow-xs"
+        className={cn(
+          'pointer-events-none absolute inset-0 origin-top-left rounded-lg',
+          !reduceMotion && 'motion-safe:transition-colors motion-safe:duration-(--motion-t-colour)',
+          dimmed ? 'bg-paper ring-1 ring-line ring-inset' : 'bg-raised shadow-xs',
+        )}
       >
         {/* Lift shadow, faded in by GridEngine as the tile rises along Z. */}
         <div

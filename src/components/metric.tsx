@@ -33,7 +33,7 @@ export type MetricProps = {
   delta?: MetricDelta | undefined
   /** Short context beside the delta or under the value («vs last 30 days»). */
   caption?: string | undefined
-  /** Roll the value in from below when it updates from live events (`Count rolling`). */
+  /** Override the theme's rolling figures. Pass numeric values and format for directional changes, false for a live ticker. */
   rolling?: boolean | undefined
   /** Smoothly count through intermediate numeric values (`Count interpolate`) when `value` is a number. */
   interpolate?: boolean | undefined
@@ -97,7 +97,7 @@ export function Metric({
   value,
   delta,
   caption,
-  rolling = false,
+  rolling,
   interpolate = false,
   format,
   animated,
@@ -116,7 +116,6 @@ export function Metric({
   }, [variant])
   const deltaTone = delta ? (delta.tone ?? defaultTone(delta.direction)) : undefined
   const sparkTone: SparklineTone = deltaTone === "success" ? "success" : deltaTone === "danger" ? "danger" : "accent"
-  const display = typeof value === "number" ? value : value
   const series = isNumberSeries(sparkline) ? sparkline : null
   const hasSparkline = series ? series.filter(Number.isFinite).length >= 2 : !isEmptyNode(sparkline)
 
@@ -136,7 +135,7 @@ export function Metric({
 
       <div className="flex items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <Count value={display} showZero rolling={rolling} interpolate={interpolate} format={format} animated={animated} className={cn("font-semibold tracking-tight text-ink", FIGURE[size])} />
+          <Count figure value={value} showZero rolling={rolling} interpolate={interpolate} format={format} animated={animated} className={cn("font-semibold tracking-tight text-ink", FIGURE[size])} />
           {delta || caption ? (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {delta && deltaTone ? (

@@ -511,12 +511,27 @@ function unifiedSheet(): AppModel {
   }
 }
 
+function documentDesk(): AppModel {
+  const app = tabsOnly()
+  app.name = 'Document desk'
+  app.start = 'sources'
+  app.shared.bar = [make('Brand', { page: 'none' }), make('Spacer')]
+  app.screens = [
+    screen('Sources', 'library', { width: 'prose', content: [make('Heading', { text: 'Search the print brief', level: 'page' }), make('DocumentAssistant')] }),
+    screen('Fields', 'clipboardList', { width: 'prose', content: [make('Heading', { text: 'Check the estimate', level: 'page' }), make('ExtractionReview')] }),
+    screen('Revisions', 'rename', { width: 'prose', content: [make('Heading', { text: 'Review the invitation', level: 'page' }), make('RevisionReview')] }),
+    screen('Privacy', 'lock', { width: 'prose', content: [make('Heading', { text: 'Mask contact details', level: 'page' }), make('RedactionReview')] }),
+  ]
+  return app
+}
+
 function blank(): AppModel {
   return { version: 1, name: 'My app', look: structuredClone(START_LOOK), start: 'home', settings: { ...SETTINGS }, shared: { ...NO_SHARED(), bar: [make('Brand'), make('Spacer')] }, screens: [screen('Home', 'all')] }
 }
 
 export const STARTERS: readonly Starter[] = [
   { id: 'tasks', name: 'Tasks', kind: 'app', about: 'A to-do list: a sidebar on a computer, tabs at the foot on a phone, a list with its details, a board and a settings page.', make: tasks },
+  { id: 'document-desk', name: 'Document desk', kind: 'app', about: 'Search passages locally, verify extracted fields, review suggested edits and mask contact details in plain text.', make: documentDesk },
   { id: 'mail', name: 'Mail', kind: 'app', about: 'A mail client: folders in a sidebar that is a drawer on a phone, a list, the message beside it, its actions under it.', make: mail },
   {
     id: 'workspace',

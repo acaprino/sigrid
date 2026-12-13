@@ -273,7 +273,7 @@ function AgentHandoff({
                           className={cn(
                             'inline-flex max-w-1/2 shrink-0 items-center gap-1 text-2xs',
                             currentTask.status === 'done' && 'text-success',
-                            currentTask.status === 'working' && 'text-spot',
+                            currentTask.status === 'working' && 'text-spot-ink',
                             currentTask.status === 'warning' && 'text-warning',
                             currentTask.status === 'todo' && 'text-ink-mute',
                           )}

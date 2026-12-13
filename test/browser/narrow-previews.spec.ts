@@ -1,4 +1,4 @@
-// Schedule controls, attachments, inline notices and chart details must fit their narrow previews.
+// Schedule controls, document workflows, attachments, inline notices and chart details must fit their narrow previews.
 // The parts are drawn on the showcase's own neutral shell: a theme is chosen only by its chapter (`?view=theme-<id>`),
 // and the shell no longer reads `?theme=`.
 import { expect, test, type Locator } from 'playwright/test'
@@ -35,6 +35,26 @@ test('all schedule views and the new event action are reachable on a narrow phon
   const actionBox = (await header.getByRole('button', { name: 'New event' }).boundingBox())!
   expect(Math.abs(viewBox.y + viewBox.height / 2 - (actionBox.y + actionBox.height / 2))).toBeLessThan(2)
   expect((await schedule.locator('[data-slot="schedule-time-scroll"]').boundingBox())!.height).toBeGreaterThanOrEqual(160)
+  // An existing all-day event must leave its date's add button reachable.
+  const addAllDay = schedule.locator('[data-slot="schedule-all-day-cell"]').first().getByRole('button')
+  await addAllDay.tap({ trial: true })
+  expect((await addAllDay.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  const done = schedule.locator('[data-slot="schedule-event-done"]').first()
+  const checkBox = await done.boundingBox()
+  expect(Math.min(checkBox!.width, checkBox!.height)).toBeGreaterThanOrEqual(44)
+  const check = done.getByRole('checkbox')
+  const initiallyDone = await check.isChecked()
+  await done.tap({ position: { x: 4, y: 4 } })
+  await expect(check).toBeChecked({ checked: !initiallyDone })
+  await check.press('Space')
+  await expect(check).toBeChecked({ checked: initiallyDone })
+  const handle = schedule.locator('[data-slot="schedule-resize-handle"]').first()
+  const duration = Number(await handle.getAttribute('aria-valuenow'))
+  expect(duration).toBeGreaterThan(0)
+  await handle.press('ArrowDown')
+  await expect.poll(async () => Number(await handle.getAttribute('aria-valuenow'))).toBeGreaterThan(duration)
+  await handle.press('ArrowUp')
+  await expect(handle).toHaveAttribute('aria-valuenow', String(duration))
   await chooseView('Agenda')
   await header.getByRole('button', { name: 'New event' }).tap()
   await expect(schedule.getByRole('button', { name: /New event 1/ })).toBeVisible()
@@ -52,6 +72,108 @@ test('all schedule views and the new event action are reachable on a narrow phon
   await expect(todayHeader).toBeInViewport({ ratio: 0.9 })
   await engineering.getByRole('button', { name: /v2\.4 release window/ }).tap()
   await expect(engineering.getByRole('button', { name: /v2\.4 release window/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the document desk keeps work and focus through touch and keyboard navigation', async ({ page }) => {
+  await test.step('search a document on the phone and inspect a source', async () => {
+    await page.goto('/?view=assemblies#document-assistant')
+    const desk = page.locator('[data-slot="document-assistant"]')
+    await desk.getByText('Delivery note').tap()
+    const draft = desk.getByRole('textbox')
+    await draft.fill('budget')
+    await page.getByRole('textbox', { name: 'Additional notes' }).fill('Another budget')
+    await expect(draft).toHaveValue('budget')
+    await expect(desk.getByRole('checkbox', { name: /Delivery note/ })).not.toBeChecked()
+    await expect(desk.getByRole('checkbox', { name: /My notes/ })).not.toBeChecked()
+    await desk.getByRole('button', { name: 'Search passages' }).tap()
+    await expect(draft).toBeFocused()
+    await expect(draft).toBeInViewport()
+    const answer = desk.locator('[data-slot="cited-answer"]')
+    await expect(answer).toContainText('€4,800')
+    await expect(answer).not.toContainText('€320')
+    const cite = answer.getByRole('button', { name: /Citation.*Print estimate/ })
+    await cite.tap()
+    const preview = page.getByRole('dialog', { name: /Print estimate/ })
+    await expect(preview).toContainText('including proofs')
+    await page.keyboard.press('Escape')
+    await expect(preview).toBeHidden()
+    await expect.poll(() => clippedButtons(answer)).toEqual([])
+  })
+
+  await test.step('review a correction, then withdraw it', async () => {
+    await page.goto('/?view=assemblies#revision-review')
+    const review = page.locator('[data-slot="revision-review"]')
+    await review.getByRole('button', { name: 'Accept' }).first().tap()
+    await expect(review.getByText(/Our first edition/)).toContainText('16 May')
+    await review.getByRole('button', { name: 'Undo' }).tap()
+    await expect(review.getByText(/Our first edition/)).toContainText('14 May')
+    await expect.poll(() => clippedButtons(review)).toEqual([])
+  })
+
+  await test.step('keep verification still and name it for its field', async () => {
+    await page.goto('/?view=assemblies#extraction-review')
+    const row = page.locator('[data-slot="extraction-field"]').nth(1)
+    const verify = row.getByRole('checkbox', { name: 'Verify Shipping budget' })
+    const label = row.locator('[data-slot="checkbox-label"]')
+    await label.scrollIntoViewIfNeeded()
+    const position = () => label.evaluate(el => {
+      const field = el.closest('[data-slot="extraction-field"]')!.getBoundingClientRect()
+      const box = el.getBoundingClientRect()
+      return [box.left - field.left, box.top - field.top]
+    })
+    const before = await position()
+    await label.tap()
+    await expect(verify).toBeChecked()
+    await row.getByRole('textbox').fill('€320')
+    await expect(verify).not.toBeChecked()
+    await expect(row.getByText('Corrected')).toBeVisible()
+    expect(await position()).toEqual(before)
+  })
+
+  await test.step('keep touch targets separate and return focus from actions at their limits', async () => {
+    await page.goto('/?view=components#document-search')
+    const prev = (await page.getByRole('button', { name: 'Previous match' }).boundingBox())!
+    const next = (await page.getByRole('button', { name: 'Next match' }).boundingBox())!
+    expect(next.x - prev.x).toBeGreaterThanOrEqual(44)
+    await page.goto('/?view=components#response-branches')
+    await page.getByRole('button', { name: 'Next version' }).press('Enter')
+    await expect(page.getByRole('button', { name: 'Previous version' })).toBeFocused()
+    await page.goto('/?view=components&scheme=dark#model-selector')
+    await page.getByRole('radio', { name: /Reader/ }).press('ArrowDown')
+    await expect(page.getByRole('button', { name: 'Deep', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'Compact context' }).press('Enter')
+    await expect(page.getByRole('meter')).toBeFocused()
+  })
+
+  await test.step('switch among all four screens without storing private edits in the editor', async () => {
+    await page.goto('/builder.html?starter=document-desk')
+    await page.waitForFunction(() => localStorage.getItem('sigrid-app-editor-1')?.includes('Document desk'))
+    await page.goto('/run.html?host=web&screen=sources')
+    const visit = (label: string) => page.getByText(label, { exact: true }).last().tap()
+    await page.getByText('Delivery note', { exact: true }).tap()
+    await page.getByRole('button', { name: 'Search passages' }).tap()
+    await page.getByRole('textbox').fill('Next search')
+    await visit('Fields')
+    const copies = page.getByRole('textbox', { name: 'Copies' })
+    await copies.fill('917')
+    await page.locator('[data-slot="checkbox-label"]').first().tap()
+    await visit('Revisions')
+    await page.getByRole('button', { name: 'Accept' }).first().tap()
+    await visit('Privacy')
+    await page.getByRole('textbox').first().fill('Private draft')
+    await visit('Sources')
+    await expect(page.getByRole('textbox')).toHaveValue('Next search')
+    await expect(page.locator('[data-slot="cited-answer"]')).toContainText('€4,800')
+    await expect(page.getByRole('checkbox', { name: /Delivery note/ })).not.toBeChecked()
+    await visit('Fields')
+    await expect(copies).toHaveValue('917')
+    await expect(page.getByRole('checkbox', { name: 'Verify Copies' })).toBeChecked()
+    await visit('Revisions')
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+    await visit('Privacy')
+    await expect(page.getByRole('textbox').first()).toHaveValue('Private draft')
+    expect(await page.evaluate(() => localStorage.getItem('sigrid-app-editor-1'))).not.toContain('Private draft')
+  })
 })
 
 test('attachments, toast actions and chart details stay readable on a narrow phone', async ({ page }) => {
@@ -155,4 +277,48 @@ test('all layout pattern choices fit in the chapter on a narrow phone', async ({
   await expect.poll(() => clippedButtons(pattern)).toEqual([])
   await documents.tap()
   await expect(documents).toHaveAttribute('aria-checked', 'true')
+
+  await page.goto('/?view=layouts#sidebar-controls')
+  const jump = page.getByRole('combobox', { name: /Jump within/ })
+  await expect(jump).toBeInViewport({ ratio: 1 })
+  await jump.tap()
+  await expect(page.getByRole('listbox')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.goto('/?view=layouts#nav-pages')
+  const stack = page.locator('[data-sample="nav-pages"]')
+  await stack.getByRole('button', { name: 'Notifications' }).tap()
+  const trail = stack.locator('[data-slot="nav-pages-trail"] button').first()
+  expect((await trail.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await trail.tap()
+  await expect(stack.getByRole('button', { name: 'Notifications' })).toBeVisible()
+
+  await page.goto('/?view=assemblies#heatmap')
+  const day = page.locator('button[data-slot="heatmap-cell"]').first()
+  await expect.poll(() => day.evaluate((el) => {
+    const area = getComputedStyle(el, '::after')
+    return Math.min(parseFloat(area.width), parseFloat(area.height))
+  })).toBeGreaterThanOrEqual(44)
+
+  await page.goto('/?view=assemblies#swipe-deck')
+  const card = page.locator('[data-slot="swipe-deck-card"]').first()
+  await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const initial = await card.getAttribute('aria-label')
+  await expect(card).toHaveCSS('touch-action', /pinch-zoom/)
+  // Start a real drag past the decision threshold, then add a second finger outside the card.
+  const rect = (await card.boundingBox())!
+  const x = rect.x + rect.width / 2
+  const y = rect.y + rect.height / 2
+  const input = await page.context().newCDPSession(page)
+  const finger = { x: x + 110, y, id: 1 }
+  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] })
+  await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [finger] })
+  await expect(card).toHaveAttribute('data-toward', 'right')
+  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger, { x: 10, y, id: 2 }] })
+  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await input.detach()
+  await expect(card).toHaveAttribute('aria-label', initial!)
+  await expect(card).toHaveCSS('translate', 'none')
+  await card.press('ArrowRight')
+  await expect(card).not.toHaveAttribute('aria-label', initial!)
 })

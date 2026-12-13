@@ -12,6 +12,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
+import { captureSwipe, usePinchCancel } from "../internal/gesture-target";
 import { ArrowRight, Refresh } from "../internal/chrome-glyphs";
 import { useWords, type AvatarLook, type Words } from "../words";
 import { MOTION_SPRING, moveMs, onMotionChange, useMotionAllowed } from "../internal/motion";
@@ -655,7 +656,7 @@ function Coin({
 
   return (
     <motion.div
-      className="relative z-10 cursor-grab touch-pan-y select-none rounded-full active:cursor-grabbing"
+      className="relative z-10 cursor-grab touch-pan-y touch-pinch-zoom select-none rounded-full active:cursor-grabbing"
       layoutId={layoutId}
       ref={coinRef}
       style={{ width: COIN, height: COIN, perspective: 600 }}
@@ -784,14 +785,21 @@ function releaseTarget(d: DragState, current: number, x: number, t: number) {
 /** Drag the coin sideways to turn it; let go and it coasts with momentum. */
 function useDragSpin(spinner: Spinner, reduceMotion: boolean | null) {
   const drag = useRef<DragState | null>(null);
+  const watchPinch = usePinchCancel();
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) {
+    if (e.button !== 0 || e.isPrimary === false) {
       return;
     }
     spinner.stop();
     spinner.setSpinning(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
+    watchPinch(e, () => {
+      const held = drag.current;
+      if (!held) return;
+      drag.current = null;
+      spinner.jumpBy(Math.round(held.start / 180));
+    });
+    captureSwipe(e.currentTarget, e.pointerId);
     drag.current = {
       id: e.pointerId,
       x: e.clientX,
@@ -851,7 +859,7 @@ function useDragSpin(spinner: Spinner, reduceMotion: boolean | null) {
     }
   };
 
-  return { onPointerDown, onPointerMove, onPointerUp, onPointerCancel };
+  return { onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture: onPointerCancel };
 }
 
 /**

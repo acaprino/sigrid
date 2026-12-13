@@ -15,7 +15,7 @@ export type StatusBarProps = React.ComponentProps<"div"> & {
 }
 
 function StatusBar({ tint, className, style, ...props }: StatusBarProps) {
-  return <div data-slot="status-bar" className={cn("-mx-4 flex min-w-0 flex-1 items-stretch self-stretch overflow-clip", className)} {...props} {...tintAttrs(tint, { region: "statusBar", style })} />
+  return <div data-slot="status-bar" data-scroll-x="" data-scroll-shade="x" className={cn("-mx-4 flex min-w-0 flex-1 items-stretch self-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)} {...props} {...tintAttrs(tint, { region: "statusBar", style })} />
 }
 
 export type StatusCellProps = React.ComponentProps<"div"> & {

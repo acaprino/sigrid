@@ -3,7 +3,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { DEFAULT_MOTION_SETTINGS, applyMotionSettings } from '../src'
-import { Card, Column, Picture, Text, safePicture } from '../src/primitives'
+import { Attention, Button, Card, Column, Picture, Text, safePicture } from '../src/primitives'
 import { DescriptionList } from '../src/components'
 import { AppShell } from '../src/layout'
 
@@ -144,7 +144,7 @@ test('the content of a frame lies on the page, or on the quiet ground of a feed 
   expect(screen.getByText('LABEL').getAttribute('data-selectable')).toBe('false')
 })
 
-test('expandable card toggles in place and pointer spotlight follows Rich preset only', () => {
+test('expandable card toggles in place, and pointer spotlight and passing light follow Rich preset only', () => {
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, media: '', addEventListener: vi.fn(), removeEventListener: vi.fn() })))
   applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'premium' })
 
@@ -189,9 +189,46 @@ test('expandable card toggles in place and pointer spotlight follows Rich preset
   expect(screen.getByRole('button', { name: 'Mark task done' })).toBeTruthy()
   expect(container.querySelector('[data-slot="card-chevron"]')!.hasAttribute('data-expanded')).toBe(true)
 
-  // Switching to Calm preset turns spotlight off automatically.
+  // One pass of light (`Attention`): still on the first render, once per change of its trigger, gone when it ends.
+  const news = (version: number | null, around = false, animated = true) =>
+    around ? (
+      <Attention trigger={version} animated={animated}><Button>Updates</Button></Attention>
+    ) : (
+      <Card><Attention trigger={version} toward="end" animated />Balance</Card>
+    )
+  const lit = render(news(1))
+  const light = () => lit.container.querySelector<HTMLElement>('[data-slot="attention-light"]')
+  expect(light()).toBeNull()
+  lit.rerender(news(2))
+  expect(light()!.parentElement!.getAttribute('data-slot')).toBe('card')
+  expect(light()!.getAttribute('aria-hidden')).toBe('true')
+  expect(light()!.getAttribute('data-toward')).toBe('end')
+  fireEvent.animationEnd(light()!)
+  expect(light()).toBeNull()
+  // Nothing new (the same value, or none) passes no light; around a control it is a wrapper that holds the control.
+  lit.rerender(news(2))
+  lit.rerender(news(null))
+  expect(light()).toBeNull()
+  lit.rerender(news(3, true))
+  lit.rerender(news(4, true))
+  expect(light()!.parentElement!.getAttribute('data-slot')).toBe('attention')
+  expect(light()!.previousElementSibling).toBe(lit.getByRole('button', { name: 'Updates' }))
+  fireEvent.animationEnd(light()!)
+
+  lit.rerender(news(5, true))
+  expect(light()).not.toBeNull()
+  lit.rerender(news(5, true, false))
+  expect(light()).toBeNull()
+  lit.rerender(news(5, true))
+  expect(light()).toBeNull()
+  lit.rerender(news(6, true))
+  expect(light()).not.toBeNull()
+
+  // Switching to Calm preset turns spotlight and the passing light off automatically.
   act(() => {
     applyMotionSettings({ ...DEFAULT_MOTION_SETTINGS, preset: 'calm' })
   })
   expect(card.hasAttribute('data-spotlight')).toBe(false)
+  lit.rerender(news(7, true))
+  expect(light()).toBeNull()
 })

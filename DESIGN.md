@@ -63,7 +63,7 @@ x-zsd:
       - Hand-rolled surface classes where Sigrid ships a component.
       - Key hints as boxes unless `keys` is boxed.
       - Decorative sparkles, bolts or info icons.
-      - Decorative gradients (only `--data-gradient` and Rich neutral `Card spotlight`).
+      - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight` and the one pass of light of `Attention`).
       - Blur on UI surfaces outside `ThemeDef.material` or media `Button glass`.
       - Emoji in the interface (R6).
       - Looping animation except skeletons and busy `Button morph`.
@@ -296,7 +296,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.43
   body-md-plex:
-    fontFamily: "IBM Plex Sans, Lexend, Nunito, Figtree, Archivo, Exo 2, Chakra Petch, sans-serif"
+    fontFamily: "IBM Plex Sans, Lexend, Nunito, Figtree, Archivo, Geist, Exo 2, Chakra Petch, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
@@ -320,8 +320,13 @@ typography:
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.5
+  figure-lg:
+    fontFamily: "Plus Jakarta Sans, Source Serif 4, Instrument Sans, sans-serif"
+    fontSize: 40px
+    fontWeight: 600
+    lineHeight: 1.1
   code-sm:
-    fontFamily: "JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"
+    fontFamily: "JetBrains Mono, IBM Plex Mono, Geist Mono, ui-monospace, Menlo, Consolas, monospace"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.38
@@ -504,13 +509,13 @@ Read `agents/catalog.json` and `docs/tokens.css` before a UI change; `npm run sh
 
 Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle:
 
-| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` |
-|---|---|---|---|---|---|---|
-| R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` |
-| R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base |
-| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline |
-| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, `Exo` | 26px, 0px, `Plex`+`Mono` | +15/17/22 & 700, 44px, 8/12/20 | 36px, 6/8/10, `Inter` |
-| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 |
+| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `meridian` | `brera` |
+|---|---|---|---|---|---|---|---|---|
+| R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot |
+| R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base |
+| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards |
+| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, `Exo` | 26px, 0px, `Plex`+`Mono` | +15/17/22 & 700, 44px, 8/12/20 | 36px, 6/8/10, `Inter` | 36px, 5/8/12, `Inter` + `Mono` | 36px, 2/3/4, `Archivo` + serif titles and figures |
+| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 |
 
 ## Colors
 

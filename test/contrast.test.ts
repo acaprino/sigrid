@@ -1,7 +1,7 @@
 // @vitest-environment node
 // What colorPalette makes from one colour holds every contrast it promises, in both schemes: text 4.5:1 on what it lies
 // on, every part of a control 3:1 (WCAG 1.4.3 & 1.4.11). Covers all 4 harmonies, 3 vividness tones, 3 sidebar styles
-// (`tenue`, `piena`, `scura`), default / neutral / tinted grounds, and all five complete built-in themes.
+// (`tenue`, `piena`, `scura`), default / neutral / tinted grounds, and all complete built-in themes.
 import { expect, test } from 'vitest'
 import { COLOR_HARMONIES, colorPalette } from '../src/color-palette'
 import { COLORS as USER_MARKS } from '../src/colors'

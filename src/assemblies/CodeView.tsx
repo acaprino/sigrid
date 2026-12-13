@@ -179,6 +179,7 @@ function CodeView({ ref, value, onChange, fileName, language, docId, readOnly = 
   React.useLayoutEffect(() => {
     const parent = host.current
     if (!parent) return
+    const cache = states.current
     const editor = new EditorView({ parent, state: make(latest.current.value, codeTheme(parent)) })
     view.current = editor
     shown.current = key
@@ -190,7 +191,7 @@ function CodeView({ ref, value, onChange, fileName, language, docId, readOnly = 
       stop()
       editor.destroy()
       view.current = null
-      states.current.clear()
+      cache.clear()
     }
     // The editor is made once; what can change is set below.
     // eslint-disable-next-line react-hooks/exhaustive-deps

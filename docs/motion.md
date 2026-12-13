@@ -4,6 +4,30 @@ Sigrid uses motion to show direction, respond to a gesture, or explain a change 
 `MotionProvider` or a component's `animated` prop. Settings are available through `MotionChoice` and can be saved
 with `useKeptMotion`. The operating system's reduced-motion preference takes priority over both.
 
+## Numeric updates by theme
+
+Apply the preset once with `applyThemePreset(document.documentElement, preset)` and enable movement with
+`<MotionProvider animated>`. The preset supplies easing, pace and `motion.figures`. You can also pass
+`<MotionProvider animated {...preset.motion}>` at the app root. A partial override such as
+`extendTheme('kinetic', { motion: { pace: 1.2 } })` keeps the choice for figures.
+
+| Theme | Figures | Default duration | Example |
+|---|---|---|---|
+| Kinetic | normal | 190 ms | Calories remaining when logging a meal or undoing it |
+| Brera | normal | 181 ms | Decisions awaiting approval |
+| Dreamdiver | fast | 126 ms | Numeric metrics in a workspace |
+| Neo-Tokyo | fast | 105 ms | Open gates |
+| Ashfall | faster | 95 ms | Unread mail |
+| Meridian | faster | 77 ms | Businesses found during a scan |
+| Margin | still | 0 ms | Prices during a burst of market updates |
+
+Use `<Metric label="Revenue" value={revenue} format={money.format} />` or
+`<Count figure value={remaining} showZero format={integer.format} />`. Pass numbers so Sigrid knows the direction.
+The value rolls up on an increase and down on a decrease. Units can stay outside the moving span.
+The first paint and preformatted strings stay steady. Small queue counts use the shorter `live` timing.
+Use `rolling={false}` to keep a particular value steady, `rolling` to request a roll explicitly, or `interpolate`
+to count through intermediate values. The user’s motion settings and reduced motion take priority.
+
 ## Transitions by component
 
 | Component | Trigger and behavior | Registry movement |
@@ -16,6 +40,7 @@ with `useKeptMotion`. The operating system's reduced-motion preference takes pri
 | `CopyButton` | Optional `confirmFill` smoothly shifts the button fill to success green with a stamped checkmark and self-resetting confirmation label. | `colour`, `stamp` |
 | `MorphIcon`, `DrawerButton` | Three horizontal menu lines morph into an X (outer lines rotate ±45°) or a plus turns 45° into an X when toggled. | `icon-morph` |
 | `Card` | Optional `expandable` opens its detail region in place from the card's position with follow-through; optional `spotlight` moves a subtle neutral `ink`-token light under a desktop pointer in `Rich`. | `card-expand`, `spotlight` |
+| `Attention` | One pass of light crosses a part when its `trigger` changes to a new value: an update is ready behind a toolbar button, a row was added, a figure changed. It plays once and never loops, toward the `start` edge by default (`toward="end"` reverses it; it mirrors in RTL). Wrap one control, or draw it with no children inside a `Toolbar`, row or `Card` to light that part edge to edge. The form is the theme's (`ThemeDef.attention`): a soft `sheen` (1360 ms), or a thin `laser` line with a tight glow and no tail (1020 ms, Neo-Tokyo). Rich preset only; keep a still `Dot`, `Count` or `Badge` beside it, which is the only sign without motion. | `attention` |
 | `Popover`, `DropdownMenu`, `Select`, `Dialog`, `Sheet`, `NavPages` | A surface reverses cleanly from its current mid-flight position when reopened or closed mid-transition. Pass optional `origin` to `Dialog`, `DialogContent`, `SheetContent` or `NavPages` to expand via FLIP geometry from the tapped control or card. | `popup`, `dialog`, `drawer`, `screen-expand` |
 | `ContentSplit` | A change from list to detail moves toward the start in one-pane mode. Returning reverses the direction and keeps the list's scroll position. Direction follows the writing mode. | `nav-page` |
 | `Wizard` | An explicit step change brings in the new step and adapts the height of its body. The new title takes focus. | `nav-page`, `reveal` |
@@ -36,6 +61,7 @@ with `useKeptMotion`. The operating system's reduced-motion preference takes pri
 
 - `Lightbox` accepts `origin={{ imageId, element }}`. Pass the original thumbnail image and its ID when opening the viewer.
 - In `AttachmentsSection`, call the second argument of `onAttach(payload, confirm)` with the IDs assigned to the newly selected files. Call `confirm(ids)` before or alongside the update that adds the rows.
+- Give `Attention` the thing that is new as its `trigger`, such as the version of an update or the ID of the latest row. The first render is still unless `initial` is set. Do not use it to decorate a control that has no news.
 - Add `progress` to `OnThisPage` in a reading view. It reads the shared scroll container of the article headings.
 - Set `MotionChoice`'s `text.advanced.duration` formatter to show the current per-movement time beside its switch and speed control.
 

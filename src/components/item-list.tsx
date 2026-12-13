@@ -23,6 +23,7 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
+import { usePinchCancel } from "../internal/gesture-target"
 import { useReveal } from "../internal/reveal"
 import { trackSurface } from "../internal/surfaces"
 import { Count } from "../primitives/count"
@@ -527,6 +528,8 @@ export type ItemRowProps = {
   title: React.ReactNode
   /** The title takes up to two lines before it is cut: a list on a narrow screen, where a long name would lose its end. */
   wrapTitle?: boolean | undefined
+  /** Keep a second line of detail on a narrow row, for example beside a decision button. */
+  wrapDescription?: boolean | undefined
   /** A second line under the title: who, where, the first words. */
   description?: React.ReactNode
   /**
@@ -671,18 +674,25 @@ function SwipeableShell({
     armed: "start" | "end" | null
     offset: number
   } | null>(null)
+  const watchPinch = usePinchCancel()
   const suppressClickRef = React.useRef(false)
 
   const rubberBand = (abs: number): number => rubber(abs, SWIPE_ROW_THRESHOLD_PX, 140)
 
   const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
-    if (disabled || event.button !== 0) return
+    if (disabled || event.button !== 0 || event.isPrimary === false) return
     // A row that a mouse drags elsewhere (onto a sidebar, to reorder) leaves the swipe to the finger.
     if (touchOnly && event.pointerType !== "touch") return
     const target = event.target as Element | null
     // Let a nested checkbox/button control keep its own pointer gesture without dragging the row.
     if (target?.closest('[data-slot="item-row-control"], [data-slot="item-row-actions"], [data-slot="item-row-fact-controls"]')) return
     const rtl = typeof getComputedStyle === "function" && getComputedStyle(event.currentTarget).direction === "rtl"
+    watchPinch(event, () => {
+      dragRef.current = null
+      setDragging(false)
+      setArmed(null)
+      setOffset(0)
+    })
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -759,7 +769,7 @@ function SwipeableShell({
         suppressClickRef.current = false
       }, 0)
     }
-    const committedSide = !cancelled ? state.armed : null
+    const committedSide = !cancelled && !disabled ? state.armed : null
     const committedAction = committedSide ? swipe[committedSide] : undefined
     const committedOffset = state.offset
     setDragging(false)
@@ -786,11 +796,12 @@ function SwipeableShell({
   return (
     <div
       data-slot="item-row-swipe"
-      className="relative min-w-0 overflow-hidden rounded-md touch-pan-y select-none"
+      className="relative min-w-0 overflow-hidden rounded-md touch-pan-y touch-pinch-zoom select-none"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(e) => finish(e, false)}
       onPointerCancel={(e) => finish(e, true)}
+      onLostPointerCapture={(e) => finish(e, true)}
       onClickCapture={(e) => {
         if (suppressClickRef.current) {
           e.preventDefault()
@@ -849,7 +860,7 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
   setTimeout(() => badge.remove(), 0)
 }
 
-function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
+function ItemRow({ title, wrapTitle = false, wrapDescription = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
   const read = plain ? facts : facts?.filter((fact) => !fact.onClick)
@@ -879,7 +890,7 @@ function ItemRow({ title, wrapTitle = false, description, ledger, facts, leading
           {title}
         </span>
         {description ? (
-          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn("truncate text-xs", quiet)}>
+          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn(wrapDescription ? "line-clamp-2" : "truncate", "text-xs", quiet)}>
             {description}
           </span>
         ) : null}
@@ -1187,7 +1198,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
         </span>
       )}
       <span className="min-w-0 truncate">{title}</span>
-      {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute tabular-nums">{count}</span> : <Count value={count} />}
+      {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute"><Count value={count} animated={animated} showZero className="text-xs" /></span> : <Count value={count} animated={animated} />}
     </>
   )
   return (

@@ -4,9 +4,9 @@ Every Sigrid app chooses **one** official icon pack once at its root with `<Icon
 
 > **Axiom — No cross-pack fallback (owner's rule of 2026-12-08):** Once an app chooses icon pack X, **every** icon in `ICON_NAMES` and every chrome glyph in `CHROME_GLYPH_NAMES` MUST come from pack X itself. Packs NEVER fall back to `DREAMDIVER_ICONS` or any other pack. When an upstream dataset lacks a literal match for a semantic meaning, map that meaning to the **semantically or graphically closest icon from that same upstream pack**.
 
-This directory contains the canonical **technical specification sheet** for each of Sigrid's **8 official icon packs** — its exact rendering contract, visual DNA, distinctive geometric signatures, authoring guidelines, gold-standard reference glyphs, and consistency checklists — so any maintainer, designer, or coding agent can reproduce, review, or extend every pack without losing coherence or visual feel.
+This directory contains the canonical **technical specification sheet** for each of Sigrid's **9 official icon packs** — its exact rendering contract, visual DNA, distinctive geometric signatures, authoring guidelines, gold-standard reference glyphs, and consistency checklists — so any maintainer, designer, or coding agent can reproduce, review, or extend every pack without losing coherence or visual feel.
 
-## The 8 Official Packs
+## The 9 Official Packs
 
 ### Sigrid Original Packs (Default & Custom Packs)
 
@@ -16,7 +16,7 @@ This directory contains the canonical **technical specification sheet** for each
 | **Neo-Tokyo** | `neotokyo` | `NEOTOKYO_ICONS` (`@acaprino/sigrid/icons-neotokyo`) | Pure sharp HUD outline + 45° chamfers & gaps | `24×24` (`2..22`) | `1.5` native · `butt` / `miter` (3) | `data-glyph=""` + `data-glyph-sharp=""` | `58.6 KB` | [neotokyo.md](neotokyo.md) |
 | **Xiox** | `xiox` | `XIOX_ICONS` (`@acaprino/sigrid/icons-xiox`) | Solid silhouette + `evenodd` negative-space cuts | `24×24` (`2..22`) | Filled (`fill="currentColor"`, `stroke="none"`) | `data-glyph="fill"` | `72.3 KB` | [xiox.md](xiox.md) |
 
-### Shadcn-Aligned Upstream Packs
+### Upstream Packs
 
 | Pack | ID | Import | Model | Grid / ViewBox | Native Stroke / Cap / Join | DOM Markers | Bundle Size | Spec Sheet |
 |---|---|---|---|---|---|---|---|---|
@@ -24,6 +24,7 @@ This directory contains the canonical **technical specification sheet** for each
 | **Tabler** | `tabler` | `TABLER_ICONS` (`@acaprino/sigrid/icons-tabler`) | Upstream 24px outline (`@tabler/icons` 3.55.0) | `24×24` (`3..21`) | `2` upstream (`1.5` theme) · `round` / `round` | `data-glyph=""` | `62.0 KB` | [tabler.md](tabler.md) |
 | **Phosphor** | `phosphor` | `PHOSPHOR_ICONS` (`@acaprino/sigrid/icons-phosphor`) | Upstream filled contour (`@phosphor-icons/core` 2.1.1) | `256×256` (`16..240`) | Filled contour (`regular` + `bold` check) | `data-glyph="fill"` | `121.7 KB` | [phosphor.md](phosphor.md) |
 | **Hugeicons** | `hugeicons` | `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`) | Upstream 24px superellipse outline (`@hugeicons/core-free-icons` 4.4.0) | `24×24` (`2..22`) | `1.5`–`2` upstream (`1.5` theme) · `round` / `round` | `data-glyph=""` | `171.9 KB` | [hugeicons.md](hugeicons.md) |
+| **Carbon** | `carbon` | `CARBON_ICONS` (`@acaprino/sigrid/icons-carbon`) | IBM Carbon (`@carbon/icons` 11.92.0) | `32×32` | Filled contour | `data-glyph="fill"` | `101.4 KB` | [carbon.md](carbon.md) |
 | **Remix Icon** | `remix` | `REMIX_ICONS` (`@acaprino/sigrid/icons-remix`) | Upstream filled line contour (`remixicon` 4.9.1) | `24×24` (`2..22`) | Filled contour (`line` + `check-fill`) | `data-glyph="fill"` | `139.8 KB` | [remix.md](remix.md) |
 
 ## Shared Toolkit Contract (Applies to Every Pack)
@@ -32,7 +33,7 @@ Every pack satisfies the same structural, rendering, accessibility, and ADHD-rea
 
 ### 1. Coverage Contract
 - **261 semantic meanings** (`ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx)), partitioned into **11 theme areas** (`ICON_CATEGORIES` in [`src/icon-categories.ts`](../../src/icon-categories.ts)): `navigation`, `actions`, `files`, `communication`, `time`, `finance`, `charts`, `development`, `media`, `security`, `lifestyle`.
-- **Zero cross-pack fallback (axiom):** Every one of the 8 packs is self-contained and maps **all 261 semantic meanings** from its own set — never importing or falling back to `DREAMDIVER_ICONS` or another pack. Where an upstream dataset has no literal icon for a meaning, pick the semantically or graphically closest icon from **that same upstream dataset**.
+- **Zero cross-pack fallback (axiom):** Every one of the 9 packs is self-contained and maps **all 261 semantic meanings** from its own set — never importing or falling back to `DREAMDIVER_ICONS` or another pack. Where an upstream dataset has no literal icon for a meaning, pick the semantically or graphically closest icon from **that same upstream dataset**.
 - **18 internal chrome glyphs** (`CHROME_GLYPH_NAMES` in [`src/internal/icon-pack.tsx`](../../src/internal/icon-pack.tsx)): `arrowDown`, `arrowRight`, `arrowUp`, `check`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronUp`, `circle`, `emphasizedCheck`, `fileText`, `gripVertical`, `link`, `mail`, `maximize`, `refresh`, `search`, `textAlignLeft`.
 - Every glyph component is created via `svgGlyph()` or `fillGlyph()` so it registers with `isGlyph()` — `Button` uses `isGlyph()` to apply optical leading/trailing padding automatically.
 
@@ -46,9 +47,9 @@ Every pack satisfies the same structural, rendering, accessibility, and ADHD-rea
 - **Solid-accent stroke rule (`solidFillNoStroke: true`)**:
   - Used by `Dreamdiver`. Any child node with `fill: "currentColor"` and no explicit `stroke` receives `stroke: "none"` automatically so crisp focal dots (`r = 0.9..1.8`) render cleanly without stroke-width bloat.
 - **Filled-contour & carved packs (`data-glyph="fill"`)**:
-  - `Xiox`, `Phosphor`, and `Remix` render with `fill="currentColor"` and `stroke="none"`. They bypass `stroke-width` and `non-scaling-stroke` overrides so pre-baked contours and `evenodd` cutouts never distort.
+  - `Xiox`, `Phosphor`, `Carbon` and `Remix` render with `fill="currentColor"` and `stroke="none"`. They bypass `stroke-width` and `non-scaling-stroke` overrides so pre-baked contours and `evenodd` cutouts never distort.
 - **Emphasized check (`data-glyph="emphasis"` / `"fill-emphasis"`)**:
-  - Reserved exclusively for `emphasizedCheck` (selected choices and completion marks, R6). Stroke packs render at `strokeWidth={2.5}` unaffected by the `data-glyph=""` override; fill packs supply a dedicated heavier glyph (`XioxEmphasizedCheck`, `PhosphorEmphasizedCheck` from `bold/check-bold`, `RemixCheckFill`).
+  - Reserved exclusively for `emphasizedCheck` (selected choices and completion marks, R6). Stroke packs render at `strokeWidth={2.5}` unaffected by the `data-glyph=""` override; fill packs supply a dedicated heavier glyph (`XioxEmphasizedCheck`, `PhosphorEmphasizedCheck` from `bold/check-bold`, `RemixCheckFill`, `CarbonEmphasizedCheck`).
 - **Coarse-pointer touch scaling**:
   - Both `svg[data-glyph=""]` and `svg[data-glyph="fill"]` step up `1.25×` under `@media (pointer: coarse)` and `[data-touch-text]` (`16px → 20px`, `14px → 17.5px`), matching the 16px coarse-pointer body text without altering fixed-mark icons (`--glyph-step: 1`).
 
@@ -101,5 +102,5 @@ Whenever a genuine missing function requires a new `IconName`:
 1. Search first (`npm exec --no -- sigrid-catalog --search-icons "<meaning>"`) to verify no existing meaning covers it.
 2. Add the name to `ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx) and assign it to one of the 11 areas in [`src/icon-categories.ts`](../../src/icon-categories.ts) plus EN/IT search terms in [`bin/icon-terms.mjs`](../../bin/icon-terms.mjs).
 3. Draw the glyph in the **three original packs** (`dreamdiver` default, `neotokyo`, `xiox`), following each pack's `2..22` grid, angle and curve rules, and fill budget — **and** map it in all **five upstream packs** (`lucide`, `tabler`, `phosphor`, `hugeicons`, `remix`) using their pinned dataset's exact match or, if absent upstream, the semantically or graphically closest glyph from **that same upstream pack** (never falling back to `DREAMDIVER_ICONS`).
-4. Visually inspect the new glyph across **all 8 packs** at `14px`, `16px`, `20px`, and `24px` in light and dark mode on the showcase (`npm run showcase` → `?view=icons`). Verify that every pack renders exclusively its own native grammar with zero cross-pack fallback.
+4. Visually inspect the new glyph across **all 9 packs** at `14px`, `16px`, `20px`, and `24px` in light and dark mode on the showcase (`npm run showcase` → `?view=icons`). Verify that every pack renders exclusively its own native grammar with zero cross-pack fallback.
 5. Run verification: `npm run agents`, `npm run typecheck`, `npm run typecheck:test`, `npm run showcase:typecheck`, `npm run build`, `npm run test:unit`.

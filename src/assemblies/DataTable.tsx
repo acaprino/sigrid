@@ -465,10 +465,10 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
   const layout = React.useMemo(() => (Object.keys(widths).length > 0 ? columnLayout(shown, widths) : null), [shown, widths])
   /** The least width of the table laid out by its columns: the columns', and the checks'. Under it the box scrolls sideways. */
   const tableWidth = (total: number) => `max(100%, ${total}px${selection ? ' + var(--spacing) * 10.5' : ''})`
-  const heads = () => Array.from(box.current?.querySelectorAll<HTMLElement>('th[data-column]') ?? [])
+  const heads = React.useCallback(() => Array.from(box.current?.querySelectorAll<HTMLElement>('th[data-column]') ?? []), [])
   const headOf = (id: string) => heads().find((el) => el.dataset['column'] === id)
   /** The width each column in sight is drawn with now, in whole px: the next one up, so that a column kept at it still holds what it held. */
-  const drawnNow = (): ColumnWidths => Object.fromEntries(heads().map((el) => [el.dataset['column'] ?? '', Math.ceil(el.getBoundingClientRect().width)]))
+  const drawnNow = React.useCallback((): ColumnWidths => Object.fromEntries(heads().map((el) => [el.dataset['column'] ?? '', Math.ceil(el.getBoundingClientRect().width)])), [heads])
   // What a handle says of a column that has no width of its own (`aria-valuenow`): the one it was drawn with; and the
   // width of the box, which a column that grows may take. Read when a heading or the box changes size, not at each render.
   const [seen, setSeen] = React.useState<ColumnWidths>(NO_WIDTHS)
@@ -501,7 +501,7 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
       el.style.removeProperty('--pinned')
       el.style.scrollPaddingInlineStart = ''
     }
-  }, [resizable, pinFirst, checks, shownIds, layout?.filler])
+  }, [resizable, pinFirst, checks, shownIds, layout?.filler, drawnNow])
   const [dragging, setDragging] = React.useState<string | null>(null)
   // A drag: the width it began from, and the one it is at once the handle has moved (null: pressed and not moved); the
   // widths and the styles of the page before it, to put back if it is taken away.
@@ -622,9 +622,14 @@ function DataTable<Row>({ columns, rows, rowId, sort, defaultSort = null, onSort
   const [head, setHead] = React.useState(0)
   React.useLayoutEffect(() => {
     if (!virtual) return
-    const height = box.current?.querySelector('thead')?.offsetHeight ?? 0
-    if (height !== head) setHead(height)
-  })
+    const header = box.current?.querySelector('thead')
+    const measure = () => setHead(header?.offsetHeight ?? 0)
+    measure()
+    if (!header || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [virtual, shownIds, checks])
   const shelf = virtual ? head : 0
   // The places that stay in the page whatever the scroll: the row with the focus, and the group in sight, whose heading
   // is under the table's own.

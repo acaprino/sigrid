@@ -24,11 +24,19 @@ import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
+import { CARBON_ICONS } from '../src/icons-carbon'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import { Toasts, type ToastItem } from '../src/components'
 import { TitleBar, Toolbar, WindowControls } from '../src/layout'
 import { touchDensity } from './phone'
+import { MotionScope, motionVariables, useMotionSettings, type MotionFeel } from '../src/internal/motion'
+
+// CSS transitions and numeric feedback in each preview share its preset, leaving the gallery and its neighbours alone.
+export function usePreviewMotion(feel: MotionFeel | undefined) {
+  const settings = useMotionSettings()
+  return React.useMemo(() => feel ? motionVariables(feel, settings) : undefined, [feel, settings])
+}
 
 export const THEME_ICON_PACKS: Readonly<Record<IconPackId, IconPack>> = {
   neotokyo: NEOTOKYO_ICONS,
@@ -38,6 +46,7 @@ export const THEME_ICON_PACKS: Readonly<Record<IconPackId, IconPack>> = {
   dreamdiver: DREAMDIVER_ICONS,
   xiox: XIOX_ICONS,
   remix: REMIX_ICONS,
+  carbon: CARBON_ICONS,
   hugeicons: HUGEICONS,
 }
 
@@ -148,6 +157,7 @@ export function Host({ app, device, host, animated, theme, look, address, densit
   const [foot, setFoot] = React.useState(0)
   const phone = device === 'phone'
   const preset = look.themePreset ? themePresetById(look.themePreset) : null
+  const motionStyle = usePreviewMotion(preset?.motion)
   const [hostBridge] = React.useState(() => createInteractionBridge())
   const activeDensity: DensityId | DensityDef = preset ? preset.density : density
   const measures: DensityDef = phone ? touchDensity(activeDensity) : densityOf(activeDensity)
@@ -216,7 +226,9 @@ export function Host({ app, device, host, animated, theme, look, address, densit
         sounds={look.sound?.sounds}
         pack={preset.soundPack ?? undefined}
       />
-      <IconProvider pack={THEME_ICON_PACKS[preset.iconPack]}>{children}</IconProvider>
+      <MotionScope.Provider value={preset.motion}>
+        <IconProvider pack={THEME_ICON_PACKS[preset.iconPack]}>{children}</IconProvider>
+      </MotionScope.Provider>
     </InteractionProvider>
   ) : children
   return (
@@ -228,7 +240,7 @@ export function Host({ app, device, host, animated, theme, look, address, densit
       data-host={host}
       data-density={measures.id}
       data-touch-text={phone ? '' : undefined}
-      style={{ ...densityVariables(measures) }}
+      style={{ ...densityVariables(measures), ...motionStyle }}
       className={cn('relative flex w-full flex-col overflow-hidden rounded-lg bg-paper text-ink shadow-lg', phone ? 'h-190 max-w-97.5' : wide ? 'h-190 max-w-300' : 'h-160 max-w-300')}
     >
       {host === 'web' ? <Address address={address} device={device} /> : phone ? <Clock /> : null}

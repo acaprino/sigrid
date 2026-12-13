@@ -796,6 +796,66 @@ export interface Words {
     readonly toolInput: string
     readonly toolOutput: string
   }
+  readonly aiDocuments: {
+    readonly unique: string
+    readonly model: string
+    readonly effort: string
+    readonly context: string
+    readonly tokens: string
+    readonly remaining: string
+    readonly over: string
+    readonly compact: string
+    readonly noModels: string
+    readonly sources: string
+    readonly empty: string
+    readonly none: string
+    readonly question: string
+    readonly search: string
+    readonly missing: string
+    readonly unverified: string
+    readonly open: string
+    readonly citation: string
+    readonly noResults: string
+    readonly searching: string
+    readonly failed: string
+    readonly stopped: string
+    readonly retry: string
+    readonly use: string
+    readonly reset: string
+    readonly previous: string
+    readonly next: string
+    readonly version: string
+    readonly removed: string
+    readonly added: string
+    readonly unchanged: string
+    readonly accept: string
+    readonly reject: string
+    readonly accepted: string
+    readonly rejected: string
+    readonly undo: string
+    readonly review: string
+    readonly invalid: string
+    readonly result: string
+    readonly corrected: string
+    readonly verify: string
+    readonly confidence: string
+    readonly checked: string
+    readonly masked: string
+    readonly mask: string
+    readonly maskHelp: string
+    readonly email: string
+    readonly phone: string
+    readonly custom: string
+    readonly noMatches: string
+    readonly original: string
+    readonly find: string
+    readonly prevMatch: string
+    readonly nextMatch: string
+    readonly matches: string
+    readonly answer: string
+    readonly local: string
+    readonly ask: string
+  }
   /** What `ResponseStream` says by itself: streaming states, steer/queued chips, bends, footer actions and live announcements. */
   readonly responseStream: {
     /** Accessible name of the streamed answer article («Atlas answer»). */
@@ -1271,6 +1331,57 @@ export interface Words {
     readonly noActivity: string
     readonly heatmapDay: (date: string, value: string) => string
     readonly heatmapSummary: (activeDays: number, totalDays: number) => string
+  }
+  /** What a `MermaidDiagram` says by itself. */
+  readonly diagram: {
+    /** The name of a diagram for screen readers when the app gives none. */
+    readonly label: string
+    /** Said over the source of a diagram that could not be drawn. */
+    readonly failed: string
+  }
+  /** What a `MarkdownDocument` says by itself: its bar, its search and the tools of its editor. */
+  readonly markdownDocument: {
+    /** The name of the document when the app gives none. */
+    readonly label: string
+    /** The name of the bar over the document. */
+    readonly tools: string
+    /** The name of the group that chooses how the document is shown, and its three choices. */
+    readonly view: string
+    readonly read: string
+    readonly edit: string
+    readonly split: string
+    /** The name of the search and what its field shows while empty. */
+    readonly find: string
+    /** Where the search stands among what it found («2 of 6»), read out when it changes. */
+    readonly count: (current: number, total: number) => string
+    /** Said when the text searched for is nowhere in the document. */
+    readonly none: string
+    readonly previous: string
+    readonly next: string
+    /** The name of the editor's bar of marks, and its tools. */
+    readonly format: string
+    readonly bold: string
+    readonly italic: string
+    readonly code: string
+    readonly link: string
+    readonly bulletList: string
+    readonly numberedList: string
+    readonly checklist: string
+    readonly quote: string
+    /** The name of the editor (the source) and of the drawn text beside it. */
+    readonly source: string
+    readonly preview: string
+    /** The words a new link is written with until the person types its own («[text](url)»). */
+    readonly linkText: string
+    /** The tool that puts an image in the text (the app keeps the file and gives its address). */
+    readonly image: string
+  }
+  /** What a Markdown text (`MarkdownBlocks`) says by itself. */
+  readonly markdown: {
+    /** The title of a callout without one of its own («> [!NOTE]»), by its kind. */
+    readonly callouts: { readonly note: string; readonly tip: string; readonly important: string; readonly warning: string; readonly caution: string }
+    /** Read before the words of an image that is not shown (an address it may not be drawn from, a file not found). */
+    readonly imageMissing: string
   }
   /** What the tab strip of a `DocumentTabs` says by itself. */
   readonly documentTabs: {
@@ -1967,6 +2078,66 @@ export const DEFAULT_WORDS: Words = {
     toolInput: 'Input',
     toolOutput: 'Output',
   },
+  aiDocuments: {
+    unique: 'Each item needs a unique identifier.',
+    model: 'Model',
+    effort: 'Reasoning effort',
+    context: 'Context window',
+    tokens: 'Tokens',
+    remaining: 'Available',
+    over: 'Over limit',
+    compact: 'Compact context',
+    noModels: 'No models available',
+    sources: 'Sources',
+    empty: 'No sources available',
+    none: 'Select at least one source',
+    question: 'Ask about these sources',
+    search: 'Search passages',
+    missing: 'Source unavailable',
+    unverified: 'No citation',
+    open: 'Open source',
+    citation: 'Citation',
+    noResults: 'No matching passages',
+    searching: 'Searching sources…',
+    failed: 'Could not retrieve an answer',
+    stopped: 'Request stopped',
+    retry: 'Retry',
+    use: 'Use prompt',
+    reset: 'Reset',
+    previous: 'Previous version',
+    next: 'Next version',
+    version: 'Version',
+    removed: 'Removed',
+    added: 'Added',
+    unchanged: 'No changes',
+    accept: 'Accept',
+    reject: 'Reject',
+    accepted: 'Accepted',
+    rejected: 'Rejected',
+    undo: 'Undo',
+    review: 'Review changes',
+    invalid: 'Changes conflict or the original has changed. Request a fresh review.',
+    result: 'Revised text',
+    corrected: 'Corrected',
+    verify: 'Verify',
+    confidence: 'Confidence',
+    checked: 'Fields verified',
+    masked: 'Masked text',
+    mask: 'Mask',
+    maskHelp: 'Check the output before sharing. Only detected matches in this text are masked.',
+    email: 'Email address',
+    phone: 'Phone number',
+    custom: 'Exact terms, one per line',
+    noMatches: 'No matches detected',
+    original: 'Original text',
+    find: 'Find in document',
+    prevMatch: 'Previous match',
+    nextMatch: 'Next match',
+    matches: 'Matches',
+    answer: 'Answer',
+    local: 'Local passage search',
+    ask: 'Ask',
+  },
   responseStream: {
     answerOf: (agent) => `${agent} answer`,
     writing: 'Writing',
@@ -2267,6 +2438,37 @@ export const DEFAULT_WORDS: Words = {
     cardRoleDescription: 'slide',
   },
   onThisPage: { label: 'On this page', progress: 'Reading progress' },
+  diagram: { label: 'Diagram', failed: 'This diagram could not be drawn' },
+  markdownDocument: {
+    label: 'Document',
+    tools: 'Document tools',
+    view: 'View',
+    read: 'Read',
+    edit: 'Edit',
+    split: 'Side by side',
+    find: 'Find in document',
+    count: (current, total) => `${current} of ${total}`,
+    none: 'No matches',
+    previous: 'Previous match',
+    next: 'Next match',
+    format: 'Format',
+    bold: 'Bold',
+    italic: 'Italic',
+    code: 'Code',
+    link: 'Link',
+    bulletList: 'Bulleted list',
+    numberedList: 'Numbered list',
+    checklist: 'Checklist',
+    quote: 'Quote',
+    source: 'Markdown source',
+    preview: 'Preview',
+    linkText: 'text',
+    image: 'Image',
+  },
+  markdown: {
+    callouts: { note: 'Note', tip: 'Tip', important: 'Important', warning: 'Warning', caution: 'Caution' },
+    imageMissing: 'Image not shown',
+  },
   article: { notes: 'Notes', back: (number) => `Back to the text, note ${number}`, mark: (number) => `Note ${number}`, turn: 'More pages', previous: 'Previous', next: 'Next' },
   checklist: { done: 'Done: ', todo: 'To do: ' },
   filters: {

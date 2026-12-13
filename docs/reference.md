@@ -14,7 +14,7 @@ Sigrid is the UI system shared by a suite of React apps, ADHD first, in four lev
 3. **Assemblies** (`@acaprino/sigrid/assemblies`). Components that do a whole function together, with a state of
    their own: the command palette, a conversation and its field, a deck decided one card at a time, a tree, the
    attachments and their viewer, the look settings. Those that rest on a library an app may not need have entries of
-   their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/chart`), so an app loads only what it uses.
+   their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`), so an app loads only what it uses.
 4. **Applications, as examples** (`agents/examples`, and the showcase). Whole apps made of the three levels above and
    nothing else: a to-do app, a mail client, a workspace, a screen that fits. They are there to start from and to
    read; no app is part of the package's code.
@@ -133,7 +133,8 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    `danger`, `info`) draws a status as a label with a 6px dot. Three more, the same day: `tabs: 'bold'` marks the
    chosen view of a bar and the chosen item of a segment by weight 700 and the accent (a square line that grows from
    its middle; a track whose chosen item has an accent tint and border), `statusStrip: 'tall'` makes the status strip
-   of `AppShell` 40px, and `applyFont(el, 'system')` sets the system's own font (Segoe UI on Windows, with its 700 and
+   of `AppShell` 40px, `attention: 'laser'` draws the one pass of light of `Attention` as a thin incandescent line
+   with a tight glow in place of the soft sheen (`data-attention="laser"`, Neo-Tokyo's), and `applyFont(el, 'system')` sets the system's own font (Segoe UI on Windows, with its 700 and
    the system's monospace). A curated palette can also state
    its muted text (`surfaces.<scheme>.mute`, held at 4.5:1 by the engine), and a `ToolbarButton variant="quiet"` is
    an outline with the muted ink that keeps its hairline under strong control borders. By default `material` is `'glass'`
@@ -161,7 +162,8 @@ Instrument Sans is the shared interface default. The stylesheet uses weight 400 
 titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
 `styles.css` includes the bundled faces (`BUNDLED_FONT_IDS`): `instrument` (default), `plex` (IBM Plex Sans), `inter`
 (fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `figtree` (Figtree), `archivo` (Archivo), `serif` (Source Serif 4),
-`exo` (Exo 2), `chakra` (Chakra Petch) and `mono` (JetBrains Mono). When compiling Tailwind, import
+`exo` (Exo 2), `chakra` (Chakra Petch), `mono` (JetBrains Mono), `jakarta` (Plus Jakarta Sans), `geist` (Geist),
+`geist-mono` (Geist Mono) and `plex-mono` (IBM Plex Mono). When compiling Tailwind, import
 `@acaprino/sigrid/fonts.css` alongside the theme stylesheet to load the faces locally; browsers download a `.woff2`
 only when a face is rendered. Inter and the system stack supply missing glyphs.
 
@@ -177,19 +179,21 @@ Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherite
 
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
 look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, controls, keys, tabs,
-statusStrip), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
+statusStrip, attention, the colours of code `syntax`), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
 sound pack, motion feel, and preferred structural navigation frame (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
-`applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the five built-in themes (`THEME_PRESETS`),
+`applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the built-in themes (`THEME_PRESETS`),
 override only its brand colour or frame with `extendTheme`, or define a brand-new generic theme with `defineTheme`.
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
 | `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
-| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | Exo 2 + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
-| `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `mechanical` |
-| `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `chrono` |
+| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
+| `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
+| `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
+| `meridian` (Meridian) | Full-height workspace | Cool porcelain and graphite | Soft elevation, thin dividers, sidebar without a top bar | 36px, 5/8/12px | 16px inside | Geist + Geist Mono figures, `CARBON_ICONS`, `precision` |
+| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars with the places as bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
 `top` (`'bar'`, `'unified'`, `'none'`, `'menu'` or `'app-menu'`),
@@ -221,7 +225,7 @@ with a base shape.
 The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
 
 - `THEME.iconPack` is an ID. Use `npm exec --no -- sigrid-catalog --packs` to find the matching pack object.
-  For Ashfall, import `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide` and pass it to `IconProvider`.
+  For Ashfall and Meridian, import `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide` and pass it to `IconProvider`.
 - Pass `pack={THEME.soundPack ?? undefined}` to both `InteractionSound` and `SoundSettings`.
   Keep the person's motion and sound choices across visits.
 - `ThemeShell` takes `theme={THEME}` to use the preferred frame. The starter explicitly composes
@@ -240,8 +244,12 @@ wins.
 With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPalette`). A theme can also be scoped to
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
-its own geometry. Preview all five built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall`).
+its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
+(`?view=theme-ashfall` or `?view=theme-meridian`).
+
+In [Atlante](../showcase/meridian-demo.tsx), `applyThemePreset(document.documentElement, 'meridian', { scheme: 'light' })`
+sets the workspace. Calling `applyThemePreset(report, 'meridian', { scheme: 'dark' })` on the report sets its local
+scheme. The same choice works on other workspaces with `extendTheme('meridian', { color: '#007f82' })`.
 
 ## Density
 
@@ -285,6 +293,9 @@ where it went, or that a press was felt. What moves:
 - the tint of the chosen row of a `Sidebar` or a `NavList` slides to the row chosen next, as one mark for the whole
   navigation; the hover background of an `ItemList` follows the pointer from row to row, and `HoverFollow` gives the
   same to a list whose rows are the app's own (it gets the element that holds them and a selector of a row);
+- one pass of light crosses a part when something new arrives there (`Attention trigger={…}`, in the `Rich` preset): around
+  one control, or over the `Toolbar`, row or `Card` it is drawn in. It plays once per change of `trigger`, never loops and
+  takes its form from the theme (`attention: 'sheen' | 'laser'`); a still `Dot`, `Count` or `Badge` stays beside it;
 - the pill under a tab or a choice, the thumb of a switch (calm by default, or elastic `--motion-spring-bouncy` with opt-in `Switch bouncy` in `Rich` when `effects.bounce` is enabled), the mark of a check, a button under the finger (plus opt-in `Button morph` busy-to-success morph, `Button hold` progressive fill, `Button pop` radial toggle burst, `CopyButton confirmFill`, `SlideToConfirm` snap-back, `PinInput`/`FormField errorKey` reject shake, `SpeedDial` staggered fan-out, and `origin` container-expand on `Dialog`/`SheetContent`/`NavPages`), the
   notices, a card of a deck thrown or let go, the things of a graph;
 - the fill, the border and the text of a control ease to the state under the pointer.
@@ -677,8 +688,41 @@ It is `DropdownMenu`'s card and rows, so it moves with the arrows and gives the 
 a button somewhere the person can reach: a touch screen has no right button.
 
 `MarkdownBlocks` draws a fenced block of code («```ts» to «```», or «~~~»; unclosed it runs to the end, so an answer still
-arriving shows as code from its first line) as a quiet box in the mono face, with the language and a `CopyButton`, and no
-syntax colours.
+arriving shows as code from its first line) as a quiet box in the mono face, with the language and a `CopyButton`, in
+the theme's colours of code (below). A table («| a | b |» over «| --- | :-: |», then its rows) is drawn with quiet lines under its rows; a colon
+in the second line sets the side of a column, and a table wider than its place scrolls sideways. A link is shown
+underlined and not followed, with its address as a hint; `onLink(href)` makes the links real anchors that hand their
+address to the app (http(s), mailto, and the places of the same documents: `#anchor`, `/path`, `./page.md`; any other
+scheme stays text). `plugins` (a list of `MarkdownPlugin`: `languages` and `render({ code, lang, source })`) draw a
+fenced block of their language in place of the code box: `mermaidPlugin` (`@acaprino/sigrid/mermaid`) draws a
+«```mermaid» fence as a diagram, and an app writes its own the same way, out of the toolkit's parts (a «```metric»
+fence drawn with `Metric`); `source` is the block as code, for a plugin that cannot draw the text it was given.
+
+A quote that opens with «[!NOTE]», «[!TIP]», «[!IMPORTANT]», «[!WARNING]» or «[!CAUTION]» (GitHub's callouts; the names
+other editors of notes give them, such as «[!info]» or «[!danger]», are read as the nearest of the five) is a callout:
+a `Note` in the tone of its kind (a note and an important one `info`, a tip `success`, a warning `warning`, a caution
+`error`), its title the words after the mark or else the kind's name (`useWords().markdown.callouts`), its body the
+blocks under it. It is a part of the text, so it is never announced as an alert. A quote holds blocks too: a list, a
+quote in a quote. A list item indented by two spaces or more under another is a list of that item, to any depth, and
+an indented line under an item goes on with it after a line break; an empty line between two items keeps them in one
+list, and an ordered list starts at its first number. An image («![words](address "title")») is drawn lazily and never
+wider than its place; alone in its paragraph it is a figure, its title the caption, and inside a link (the badges of a
+README) it is the link. Where it is drawn from is the app's when it says: `resolveImage(src)` is given the address as
+written («attachments/plan.png», an id the app gave an uploaded file) and returns the address to draw (an object URL,
+its server's) or nothing to leave the image out. Only the web, `data:image/…`, `blob:` and paths of the same documents
+are ever drawn; an image that may not be drawn or does not load is its words beside the mark of an image, read after
+«Image not shown» (`useWords().markdown.imageMissing`).
+
+The colours of code (a Markdown fence, `CodeBox`, `CodeView`) are the theme's. By default they are made from its tokens,
+so they follow the theme, the scheme and a toned region: info for keywords, success for strings, warning for numbers and
+meta, the accent for functions and tags, the spot for types, the secondary ink for properties and the muted ink for
+comments and punctuation. A theme that wants its own sets them by role and by scheme: `syntax: { light, dark }` on a
+`ThemeDef`, in `colorPalette`, or in a preset's `look` (`extendTheme('ashfall', { look: { syntax: { light: { keyword:
+'#7c3aed' } } } })`). The roles are `SYNTAX_ROLES` (`keyword`, `string`, `number`, `comment`, `function`, `type`,
+`property`, `tag`, `meta`, `punctuation`); a role left out keeps the toolkit's, and each colour given is moved, as
+little as it takes, until it reads at 4.5:1 on the page, the quiet ground of a code box and the sheets. The engine
+writes them as `--color-syntax-<role>`. What carries a meaning of its own stays the toolkit's: a line added or removed,
+what is wrong, a link.
 
 ## A message that stays in the page
 
@@ -744,6 +788,12 @@ action of its screen (R3).
   <Text pre>{log}</Text>
 </Note>
 ```
+
+## AI tools and documents
+
+The [AI and document guide](ai-documents.md) covers model and context selection, named prompts, response variants,
+verifiable citations, local search and host model adapters. The [Document desk app](../agents/examples/document-desk.tsx)
+shows the four document assemblies together. All use the shared English and Italian words.
 
 ## A conversation with an assistant
 
@@ -1104,11 +1154,14 @@ list below goes by what a part is for, and names parts of every level):
   `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
   `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
+  AI and document tools include `ModelSelector`, `ContextMeter`, `ContextPicker`, `PromptTemplate`,
+  `ResponseBranches`, `ResponseFeedback`, `TokenAlternatives`, `Citation`, `CitedAnswer`, `SourceList`,
+  `SourceExcerpt`, `DocumentSearch`, `TextDiff`, `ExtractionField`, `RedactionPreview` and `redactText`.
 - `/layout`: `AppShell`, `FrameShell`, `ThemeShell`, `Inspector`, `TitleBar`, `PageHead`, `WindowControls`, `Toolbar*`, `Sidebar*`, `SidebarRow`, `SidebarAccount`,
   `DrawerButton`, `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`, `Breadcrumbs`, `HistoryButtons`,
   `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`, `MultiPane` (`solveMultiPane`).
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
-  `Lightbox`, `Chat`, `Conversation`,
+  `Lightbox`, `Chat`, `Conversation`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
   `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
   `ColorMatch`.
 
@@ -1439,11 +1492,53 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     `tabIndents` (Tab moves the focus on, as on every page, unless it is set), `phrases` (the words of CodeMirror's search
     panel, by its phrases), `autoFocus`, and a `ref` with `focus`, `forget` and `view` (CodeMirror's own). The theme is
     made from the tokens as they resolve where the view is (`codeColors`, `codeTheme`): the ground, the ink, the muted ink
-    for the gutter, the comments and the punctuation, the lines, the selection (`selected`), the accent for the caret
-    and for functions and tags, and the status colours for the syntax (info for keywords, success for strings, warning
-    for numbers and meta, destructive for what is wrong); it is made again when the page's look changes (the scheme
+    for the gutter, the lines, the selection (`selected`), the accent for the caret, and the theme's colours of code for
+    the syntax (its own `syntax` where it sets them, else info for keywords, success for strings, warning for numbers
+    and meta, the accent for functions and tags, the muted ink for comments and punctuation; destructive for what is
+    wrong); it is made again when the page's look changes (the scheme
     included: CodeMirror is told whether it is dark). The font and the size are the page's, written as variables, so a
     font or a density change moves the code. The focus ring is inside the edge.
+  - `./markdown`: `MarkdownDocument`, a Markdown document that is read, searched and edited in one place. `value` in,
+    `onChange(value)` out; with no `onChange` it is only read and has no views to choose. Three views (`mode`,
+    `defaultMode`, `onModeChange`): `read` draws the text as `MarkdownBlocks variant="article"` on a `ReadingLayout`,
+    with an `OnThisPage` of its sections where it has at least two (`outline`, on by default; `size` is the text's
+    scale); `edit` is the source in a `CodeView` under a bar of marks (bold Ctrl B, italic Ctrl I, code, link Ctrl K,
+    bulleted, numbered and check lists, quote) that write Markdown around the selection or before its lines and take
+    it away when it is already there; `split` is both side by side, offered from 720px of its own width (narrower, it
+    is the editor). One search in the bar serves every view: it finds the text as it is read in `read` (a match may
+    run through a bold word or a link, never from one block to the next) and the source wherever the editor is shown;
+    the matches are painted in the colours of every search, counted and read out («2 of 6»), and stepped through with
+    Enter, Shift+Enter or the two arrows, going round at the ends. Ctrl F inside the document goes to the field
+    (`ref.focusSearch()` for the app's own key), Esc empties and closes it. The matches of the drawn text are painted
+    with the CSS Custom Highlight API over the text's own nodes; a webview without it still counts and reaches them.
+    `onLink(href)` follows a link as on `MarkdownBlocks`, and a link to a heading of the document («#install») goes
+    there by itself. `tools` adds `ToolbarButton`s after the views (save, export); `docId` keeps the editor's undo
+    steps for each document; `fill` makes it as tall as its region, the bar fixed and the text scrolling under it
+    (absent, it is as tall as its text and the bar stays in sight while the page scrolls). `plugins` draw fenced
+    blocks of their language in the drawn text, and `resolveImage` says where an image the app keeps is drawn from,
+    as on `MarkdownBlocks`. `onUploadImage(file)` (the same as `RichTextEditor`'s) takes the images the person puts in
+    the text, pasted in the editor, dropped on it or chosen with the Image tool it adds to the bar, and returns the
+    address to write (or a promise of it): «![name](address)» goes where the image was put, carried through what was
+    typed meanwhile; a promise rejected writes nothing, and the app says why.
+  - `./mermaid`: `MermaidDiagram` draws a diagram written in Mermaid's language (`code`; `aria-label` names the
+    drawing, `fallback` is shown under a line that says so when the text is no diagram), and `mermaidPlugin` draws the
+    «```mermaid» fences of a Markdown text with it. Mermaid is an optional peer dependency the app installs
+    (`npm install mermaid`); it is loaded when the first diagram is drawn. Its `base` theme is given the page's tokens
+    where the diagram is (the ground, the ink, the lines, the quiet fills, the page's font) and the diagram is drawn
+    again when the look changes. It runs in Mermaid's `strict` security level: the text of a diagram is never run as
+    HTML or script and a click in a diagram does nothing. A text that changes rests 200ms before it is drawn again;
+    the drawing is an image for screen readers, scrolls sideways when wider than its place, and is left out of a
+    `MarkdownDocument`'s search (which finds the source).
+
+  ```tsx
+  import { MarkdownBlocks, type MarkdownPlugin } from '@acaprino/sigrid/components'
+  import { mermaidPlugin } from '@acaprino/sigrid/mermaid'
+
+  // A constant outside the component: the same list at every render.
+  const PLUGINS: readonly MarkdownPlugin[] = [mermaidPlugin]
+
+  <MarkdownBlocks variant="article" text={source} plugins={PLUGINS} />
+  ```
 
   ```tsx
   import { DataTable, type DataColumn } from '@acaprino/sigrid/table'
@@ -1564,11 +1659,12 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   as their last argument, and `useWords()` gives them to an app's own component.
 - `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default original icon pack for all Sigrid apps. An app may switch its
   whole interface to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`,
-  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among seven optional zero-cost entries: two
+  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among eight optional zero-cost entries: two
   other Sigrid original packs — `NEOTOKYO_ICONS` (`@acaprino/sigrid/icons-neotokyo`) and `XIOX_ICONS`
-  (`@acaprino/sigrid/icons-xiox`) — and five packs aligned with shadcn/ui — `LUCIDE_ICONS`
+  (`@acaprino/sigrid/icons-xiox`) — and six upstream packs — `LUCIDE_ICONS`
   (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS` (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS`
-  (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS`
+  (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`), `CARBON_ICONS`
+  (`@acaprino/sigrid/icons-carbon`) and `REMIX_ICONS`
   (`@acaprino/sigrid/icons-remix`). `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
   Both `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds)
   follow the active pack and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs;

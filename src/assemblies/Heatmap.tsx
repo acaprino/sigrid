@@ -7,8 +7,8 @@
 // even steps of that tint's twelve-step scale (`heatmapColors`, steps 5, 7, 8 and 11 of `hueScale`) in the page's scheme
 // and the chart's tone.
 // Keyboard focus enters the grid once (roving `tabIndex`) and moves with the arrow keys (mirroring in RTL), Home, End,
-// PageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`, pressed on 24px around its 16px
-// square with the days 8px apart, with a mouse as with a finger (WCAG 2.5.8); without it each day is a focusable gridcell so keyboard users can still
+// PageUp and PageDown. With `onSelect` each in-range day is a button with `aria-pressed`, with a 24px mouse or 44px touch target.
+// Without it each day is a focusable gridcell so keyboard users can still
 // inspect values. Hovering or focusing a day shows a raised tooltip card (`shadow-md`,
 // no border: R4) anchored cleanly inside the figure (dismissible with Escape), and a quiet line beside the Less-to-More
 // legend keeps the selected day visible (or the active day when `showTooltip` is false) without shifting layout.
@@ -400,8 +400,8 @@ export function Heatmap({
   const { scheme, tone: activeTone } = useChartLook(figureRef, false)
   const resolvedTone = tone ?? activeTone
 
-  // A day that is pressed is a 16px square on every pointer; one only read is 12px, 16px with a finger.
-  const squareSize = onSelect ? 'size-4' : 'size-3 pointer-coarse:size-4'
+  // A selectable day is 16px with a mouse and 36px with a finger; one only read is 12px, 16px with a finger.
+  const squareSize = onSelect ? 'size-4 pointer-coarse:size-9' : 'size-3 pointer-coarse:size-4'
 
   const grid = React.useMemo(
     () => layoutHeatmap(data, { year, from, to, weekStart, max }),
@@ -537,8 +537,7 @@ export function Heatmap({
               if (!event.currentTarget.contains(event.relatedTarget)) setTip(null)
             }}
           >
-            {/* Days that are pressed lie 8px apart, with a mouse as with a finger, so each is pressed on 24px around it
-                (below) and no day takes the press meant for the next (WCAG 2.5.8). */}
+            {/* Each hit area extends 4px into the 8px gap on each side, without overlapping its neighbours. */}
             <table role="grid" aria-label={ariaLabel} className={cn('w-max border-separate text-2xs', onSelect ? 'border-spacing-2' : 'border-spacing-0.5')}>
               {showMonths ? (
                 <thead>
@@ -611,7 +610,7 @@ export function Heatmap({
                               tabIndex={isRoving ? 0 : -1}
                               aria-label={cellText}
                               aria-pressed={isSelected}
-                              className={cn("relative block size-4 after:absolute after:-inset-1 after:content-['']", CELL_BASE)}
+                              className={cn("relative block after:absolute after:-inset-1 after:content-['']", squareSize, CELL_BASE)}
                               onClick={() => onSelect(cell.date)}
                               {...sharedHandlers}
                             />

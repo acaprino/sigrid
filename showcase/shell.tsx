@@ -93,6 +93,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
+import { ModelDemo, TemplateDemo, BranchDemo, AlternativeDemo, CitedDemo, SearchDemo, DiffDemo, FieldDemo, MaskDemo, AssistantDemo, RevisionDemo, ExtractionDemo, RedactionDemo } from './demos/ai-documents'
 import { ResponseStreamShowcase } from './response-stream'
 import {
   AgentHandoffShowcase,
@@ -105,6 +106,7 @@ import {
 import { LinesComposers } from './lines-composer'
 import { Schedules } from './schedule'
 import { CodeBoxes, CodeViews, Terminals } from './terminal-code'
+import { MarkdownDocuments, MermaidDiagrams } from './markdown-document'
 import { LayoutParts } from './layout-parts'
 import { HoverCardExample, MenubarExample, SearchableSelectExample } from './interaction-examples'
 import { ArticleSample } from './reading'
@@ -112,6 +114,7 @@ import { Docks } from './dock'
 import { Typography } from './typography'
 import { ThemesAndColors } from './colors-generator'
 import {
+  AttentionDemo,
   HoverRows,
   HueScales,
   LookSettingsDemo,
@@ -578,6 +581,19 @@ export function ShowcaseShell({
       case 'decision-inbox': return <DecisionInboxShowcase animated={animated} />
       case 'tool-call-card': return <ToolCallCardShowcase animated={animated} />
       case 'agent-trail': return <AgentTrailShowcase animated={animated} />
+      case 'model-selector': return <ModelDemo />
+      case 'prompt-template': return <TemplateDemo />
+      case 'response-branches': return <BranchDemo />
+      case 'token-alternatives': return <AlternativeDemo />
+      case 'cited-answer': return <CitedDemo />
+      case 'document-search': return <SearchDemo />
+      case 'text-diff': return <DiffDemo />
+      case 'extraction-field': return <FieldDemo />
+      case 'redaction-preview': return <MaskDemo />
+      case 'document-assistant': return <AssistantDemo />
+      case 'revision-review': return <RevisionDemo />
+      case 'extraction-review': return <ExtractionDemo />
+      case 'redaction-review': return <RedactionDemo />
       case 'response-stream': return <ResponseStreamShowcase animated={animated} />
       case 'wizard': return <Wizards animated={animated} />
       case 'auth-form': return <AuthForms animated={animated} />
@@ -605,6 +621,8 @@ export function ShowcaseShell({
       case 'terminal': return <Terminals />
       case 'code': return <CodeViews />
       case 'code-box': return <CodeBoxes animated={animated} />
+      case 'markdown-document': return <MarkdownDocuments />
+      case 'mermaid-diagram': return <MermaidDiagrams />
       case 'sound-sets': return <SoundSetsSection sound={sound} onSound={setSound} animated={animated} />
       case 'motion-navigation': return <MotionNavigation animated={animated} />
       case 'motion-settings': return <MotionSettingsSection kept={{ enabled: animated, settings: motionSettings, ease, pace }} onChange={changeMotion} />
@@ -613,6 +631,7 @@ export function ShowcaseShell({
       case 'motion-surfaces': return <MotionSurfaces animated={animated} />
       case 'motion-choices': return <MotionChoices animated={animated} />
       case 'hover': return <HoverRows animated={animated} />
+      case 'attention': return <AttentionDemo animated={animated} />
       case 'motion-pieces': return <MotionPieces animated={animated} />
     }
   }
@@ -719,7 +738,7 @@ export function ShowcaseShell({
         break
       case 'icons':
         content = (
-          <Page title="Icons" lead={`8 official icon packs and ${ICON_NAMES.length} semantic React icons. Search by name or meaning in English or Italian, then click any icon to copy.`}>
+          <Page title="Icons" lead={`9 official icon packs and ${ICON_NAMES.length} semantic React icons. Search by name or meaning in English or Italian, then click any icon to copy.`}>
             <React.Suspense fallback={<Text role="status">Loading icons…</Text>}>
               <IconNavigator />
             </React.Suspense>

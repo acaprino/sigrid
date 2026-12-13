@@ -10,6 +10,14 @@ The app editor of the showcase (`/builder.html`) is these patterns as a tool: an
 regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
 source.
 
+## Build a document workspace
+
+Start with [Document desk](../agents/examples/document-desk.tsx) in the editor. Its four tabs hold local passage
+search, field verification, revision decisions and plain-text masking. Each task stays in a reading column.
+Keep drafts, selections and review decisions in the parent so switching tabs preserves work until the app closes.
+Keep the source IDs stable between the selection, the answer and its numbered references.
+See [AI tools and document review](ai-documents.md) for provider wiring, cancellation and safe offsets.
+
 ## Start from the one frame
 
 Use `AppShell` for explicit regions or [`ThemeShell`](#theme-frames-themeshell) to follow a theme’s frame.
@@ -252,13 +260,15 @@ switching an app's theme changes its frame while keeping every destination and c
 | `margin` | `workstation` | `sheet` | `menu` | `tabs` | `true` | `paper` | `full` |
 | `kinetic` | `feed` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
 | `ashfall` | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
+| `meridian` | `workspace` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
+| `brera` | `suite` | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 
 - **No hidden default.** Pass either `theme` (a built-in id or a `ThemePreset` from `defineTheme` / `extendTheme`, with optional partial `frame` overrides) or a complete `frame` `FrameDef`.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).
 - **Per-place `measure` and `ground`.** `FrameDef.measure` (`'full'`, `'page'`, `'prose'`, matching `Column`) and `FrameDef.ground` (`'paper'`, `'quiet'`) are defaults; each `ThemePlace` may override them so a Kanban board or split pane stays `full` width on `paper` and `quiet` applies only to card feeds (R4).
 - **Short navigation rows.** When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
 - **Account only.** A tabbed frame with just a `sidebarFooter` keeps the work area full width. Open the drawer to reach the account. Supplying a header or secondary group enables the configured secondary sidebar.
-- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`ashfall`, `kinetic`, and `dreamdiver` via `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
+- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`ashfall`, `kinetic`, `meridian` and `dreamdiver` via `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
 - **Narrow frames (`useAppShell().sidebar === 'drawer'`).** Every theme converges to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
 
 ## The title bar and its toolbar
@@ -404,12 +414,17 @@ Give the workspace a `storageKey` to remember the widths locally, or control the
 `onWidthsChange`. A double click on a divider resets that width. For the forms of each column at a given
 width, call `solveMultiPane(columns, width, active, widths)`. See the [working example](../showcase/demos/layouts.tsx).
 
+[Atlante](../showcase/meridian-demo.tsx) combines a collapsible `Sidebar` with three columns in `MultiPane`.
+The map stays active between the configuration and report. On a narrow screen, buttons over the map
+open the navigation, configuration and report as sheets.
+The report calls `applyThemePreset` on its own element to use the dark scheme within a light workspace.
+
 A thing one both ticks and opens (a task) keeps its box beside the row's button: `ItemRow control`.
 A list that can hold thousands of rows (a mail folder, a log) is a `VirtualList` (`@acaprino/sigrid/virtual`): the
 same rows, of which only the ones in sight are drawn. Things with several facts to compare and sort by (files, records,
 invoices) are a `DataTable` (`@acaprino/sigrid/table`); on a phone a table keeps two or three columns (`hiddenColumns`), keeps its first in sight while the others scroll (`pinFirst`), or is a list. A
 list whose order is the user's (the columns of a board, a queue) is a `ReorderList` (`@acaprino/sigrid/reorder`). Where the person lays out the work itself, as groups of tabs they split, move, float and close (terminals beside code, a log under a file, a trading desk of tables and charts), the content is a `Dock` (`@acaprino/sigrid/dock`, Dockview): the app keeps its layout (`onLayoutChange`, put back with `layout`) and each panel's content stays mounted whatever is moved; on a phone it is one group of tabs, with no floating groups (`disableFloatingGroups`). A menu on a row, a tab or a file is a `ContextMenu`, never the only way to its actions.
-A program's output and input is a `Terminal` (`@acaprino/sigrid/terminal`), with an `OverviewStrip` beside it for a long scrollback, in the content or a pane; a file's text, to read or to edit, is a `CodeView` (`@acaprino/sigrid/code`). A terminal keeps the keys the program can take; the app's own chords are the ones `appKeys` names. A font the person chose for the terminal is its `fontFamily`, which goes before the toolkit's monospace stack. Text with a little form (a message, a note) is written in a `RichTextField` (`@acaprino/sigrid/rich-text`). A message
+A program's output and input is a `Terminal` (`@acaprino/sigrid/terminal`), with an `OverviewStrip` beside it for a long scrollback, in the content or a pane; a file's text, to read or to edit, is a `CodeView` (`@acaprino/sigrid/code`), and a Markdown file read as a page, searched and edited is a `MarkdownDocument` (`@acaprino/sigrid/markdown`). A terminal keeps the keys the program can take; the app's own chords are the ones `appKeys` names. A font the person chose for the terminal is its `fontFamily`, which goes before the toolkit's monospace stack. Text with a little form (a message, a note) is written in a `RichTextField` (`@acaprino/sigrid/rich-text`). A message
 of mail, with its addresses and its subject, is an `EmailComposer`, from the same entry. Things
 that hang from one another (tasks and what they wait for, the parts of a project) are a `GraphCanvas`
 (`@acaprino/sigrid/graph`) in the content, with the chosen thing's details in the inspector; things joined by
@@ -549,7 +564,14 @@ is written as plain elements — headings, paragraphs, lists, quotes, tables, fi
 scale (a 16px body on a reading line; the headings `Heading`'s sizes; a line that opens with a quotation mark hangs it into the margin) with no class; it is the one place bare elements are written,
 and it holds only the written kinds, never a control. Text kept as Markdown is a `MarkdownBlocks variant="article"`:
 its headings are real (`h2`, `h3`…) and anchored, and `markdownHeadings` reads from the same source the sections an
-`OnThisPage` is given. The page scrolls as one (`Page`, never `fit`); the actions on the page (edit, history, share)
+`OnThisPage` is given. A Markdown file the person also searches or edits (a handbook, a note, a README) is a
+`MarkdownDocument` (`@acaprino/sigrid/markdown`): the same drawn text and index, one search for the text and its
+source, and the source editor with its marks, in one part. A diagram in such a text is a «```mermaid» fence drawn by
+`mermaidPlugin` (`@acaprino/sigrid/mermaid`, given to `plugins`); any other kind of fence an app wants drawn is a
+`MarkdownPlugin` of its own. A remark the reader must not miss (a warning, a tip) is a callout of the text
+(«> [!WARNING]»), drawn as a `Note`, not a `Note` the app sets beside it; an image kept by the app (one the person
+uploaded, a file of the project) is written by its address and drawn through `resolveImage`, and the person puts one in
+the text by pasting it, dropping it or choosing it with the Image tool (`onUploadImage`). The page scrolls as one (`Page`, never `fit`); the actions on the page (edit, history, share)
 are the toolbar's, not buttons in the text; a width wider than the column stays empty at both sides, since the
 measure is for reading. Under 1000px the inspector covers the text when opened from the bar; a page that wants its
 index always at hand puts it above the text in a `Disclosure` instead.
@@ -597,6 +619,10 @@ empty room that pushes what follows to the end. None has a breakpoint: each meas
 screen holds beside an open inspector and on a phone. Keep surfaces monotonic (R4): `Card` is always a single raised
 surface (`bg-raised shadow-xs`); separate sections inside a card with `Column` gaps or `Separator`, never sunken
 `bg-paper-2` trays or nested `Card`s (`window.__sigridSurfaces`, `sigrid-check` `surface-nesting`).
+
+The body of a screen is a `Page`: centred and no wider than `content-max` (1152px), the width a page is read at. A
+dashboard, a board or a table of many columns is a `Page wide`, as wide as its region with the same margins: its
+`Grid` then gains columns on a large screen and falls to one on a phone, with no breakpoint of the app's own.
 
 Words are a `Text`: `truncate` keeps a long name on one line with its whole as a hint (in a table, inside a
 `TableCell grow`), `mono` sets a path or an id in the monospace face, `tone` colours a status beside its word, `srOnly`

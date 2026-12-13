@@ -69,11 +69,11 @@ export interface FrameDef {
 }
 
 /** Official Sigrid icon pack id paired with a theme (kept as data so core imports no optional packs). */
-export type IconPackId = 'dreamdiver' | 'neotokyo' | 'xiox' | 'lucide' | 'tabler' | 'phosphor' | 'hugeicons' | 'remix'
+export type IconPackId = 'dreamdiver' | 'neotokyo' | 'xiox' | 'lucide' | 'tabler' | 'phosphor' | 'hugeicons' | 'remix' | 'carbon'
 
 /**
  * Built-in structural frame presets (`FRAME_PRESETS`). Layout topology is orthogonal to visual `ThemePreset`: any app
- * can render any `FrameId` under Base or any of the five themes via `<FrameShell frame="workspace" ...>` (or compose
+ * can render any `FrameId` under Base or any built-in theme via `<FrameShell frame="workspace" ...>` (or compose
  * `<AppShell>` directly without a frame preset).
  */
 export const FRAME_PRESETS: readonly FrameDef[] = [

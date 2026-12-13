@@ -31,6 +31,7 @@ import { Button } from '../primitives/button'
 import { isBackEscape, TOASTS_ATTR, TOASTS_LAYER, TOASTS_ROOM_VAR } from '../internal/overlay'
 import { OverlayPortal } from '../internal/portal'
 import { useNoticePortalContainer } from '../internal/portal-container'
+import { usePinchCancel } from '../internal/gesture-target'
 import { useMotion } from '../internal/motion'
 import { rubberBand } from '../internal/motion-registry'
 import { WritingDirectionProvider } from '../internal/direction'
@@ -219,11 +220,18 @@ function Notice({ id }: { id: string }) {
   const [swiping, setSwiping] = useState(false)
   const drag = useRef<{ id: number; startX: number; startY: number; locked: boolean; aborted: boolean; x: number } | null>(null)
   const canSwipe = Boolean(column.close) && leaving === false && !covered
+  const watchPinch = usePinchCancel()
+  const cancelSwipe = () => {
+    drag.current = null
+    setSwiping(false)
+    setSwipeX(0)
+  }
   const swipeHandlers = canSwipe
     ? {
         onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
-          if (e.button !== 0) return
+          if (e.button !== 0 || e.isPrimary === false) return
           if ((e.target as Element | null)?.closest('button, a')) return
+          watchPinch(e, cancelSwipe)
           drag.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, locked: false, aborted: false, x: 0 }
         },
         onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -270,9 +278,10 @@ function Notice({ id }: { id: string }) {
         onPointerCancel: (e: ReactPointerEvent<HTMLDivElement>) => {
           const s = drag.current
           if (!s || s.id !== e.pointerId) return
-          drag.current = null
-          setSwiping(false)
-          setSwipeX(0)
+          cancelSwipe()
+        },
+        onLostPointerCapture: (e: ReactPointerEvent<HTMLDivElement>) => {
+          if (drag.current?.id === e.pointerId) cancelSwipe()
         },
       }
     : {}
@@ -325,7 +334,7 @@ function Notice({ id }: { id: string }) {
       // An exposed notice stays clickable when a modal turns the pointer off on the body.
       covered ? 'pointer-events-none' : 'pointer-events-auto',
       total > 0 && 'overflow-hidden',
-      canSwipe && 'touch-pan-y',
+      canSwipe && 'touch-pan-y touch-pinch-zoom',
     ),
     ...swipeHandlers,
   }

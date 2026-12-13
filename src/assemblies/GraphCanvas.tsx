@@ -1309,11 +1309,11 @@ function Face({ node, tinted, compact, words, dim = false }: { node: GraphNode; 
       {/* Beside «external» the name keeps 64px: in a narrow box the word is cut first. */}
       <span className={cn('flex flex-1 flex-col', !compact && node.external ? 'min-w-16' : 'min-w-0')}>
         <span className="truncate">{node.label}</span>
-        {!compact && node.detail ? <span className={cn('truncate text-xs font-normal', tinted ? 'opacity-80' : 'text-ink-mute')}>{node.detail}</span> : null}
+        {!compact && node.detail ? <span className={cn('truncate text-xs font-normal', !tinted && 'text-ink-mute')}>{node.detail}</span> : null}
       </span>
       {/* Said in words, 12px in the muted ink (on the tint, as the line under the name is): never a dashed border (R4). Read in the thing's name. */}
       {!compact && node.external ? (
-        <span aria-hidden="true" data-slot="graph-external" className={cn('min-w-0 truncate text-2xs font-normal', tinted ? 'opacity-80' : 'text-ink-mute')}>
+        <span aria-hidden="true" data-slot="graph-external" className={cn('min-w-0 truncate text-2xs font-normal', !tinted && 'text-ink-mute')}>
           {words.external}
         </span>
       ) : null}
@@ -1396,7 +1396,7 @@ const Thing = React.memo(function Thing({ data }: NodeProps<Node<Drawn>>) {
       ) : null}
       {/* One clear action: the plus on the choice alone, not on each of the several chosen. */}
       {editable && data.primary ? (
-        <button type="button" tabIndex={-1} data-slot="graph-add" aria-label={words.add(node.label)} onClick={(event) => { event.stopPropagation(); data.onAdd(node.id) }} className={cn(ON_THING, FOCUS_RING)}>
+        <button type="button" tabIndex={-1} data-slot="graph-add" aria-label={words.add(node.label)} onClick={(event) => { event.stopPropagation(); data.onAdd(node.id) }} className={cn(ON_THING, TOUCH, FOCUS_RING)}>
           <Icon name="plus" />
         </button>
       ) : null}
@@ -2067,9 +2067,10 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
   // moves it, and stays in sight when the box changes size. Read by their ids, so an app that hands a new list of the
   // same ids at every draw does not have every thing drawn again.
   const selectedIds = idSet(selected)
-  const selectedKey = [...selectedIds].join('\n')
+  const selectedKey = JSON.stringify([...selectedIds])
   const choice = React.useMemo(() => {
-    const inSight = sight.order.filter((id) => selectedIds.has(id))
+    const selection = new Set<string>(JSON.parse(selectedKey))
+    const inSight = sight.order.filter((id) => selection.has(id))
     return { ids: new Set(inSight), first: inSight[0] ?? null }
     // `selected` is read through its key: the same ids are the same choice.
   }, [selectedKey, sight])
@@ -2195,6 +2196,9 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
         orphan.current = onIt ? held : ''
       }
     }
+  }, [held, sight, tabStop])
+  // A requested node may be mounted by React Flow on a later commit.
+  React.useEffect(() => {
     const id = wanted.current
     if (id === null || !sight.level.has(id)) return
     if (orphan.current !== null) {
@@ -2210,8 +2214,8 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     if (focus(id)) wanted.current = null
   })
 
-  const latest = React.useRef({ graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onAction, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held })
-  latest.current = { graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onAction, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held }
+  const latest = React.useRef({ layoutKey, graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onAction, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held })
+  latest.current = { layoutKey, graph, closed, sight, places, given, below, above, path, size, minFitZoom, direction, compact, byId, chosen: choice.first, onSelect, onOpen, onAction, onToggle, onChange, setClosed, focus, editable, tree, sizeOf, glide, stop, held }
   // The lines as they are now, for what is read after a draw (a thing taken away, the end of a move of the view).
   const lineNow = React.useRef<{ edgeOf: ReadonlyMap<string, GraphEdge>; stop: string | null; selectedEdge: string | null; onSelectEdge: GraphCanvasProps['onSelectEdge'] }>({ edgeOf: new Map(), stop: null, selectedEdge, onSelectEdge })
   // When a gesture that changes the places was made (a group opened or closed, the reset): the next change of places
@@ -2340,7 +2344,7 @@ function Canvas({ nodes, edges, model = 'tree', direction = 'right', layoutKey, 
     seenIn.current = size
     // At a change of size, over a layout of the app's (`layoutKey`), a view that was moved stays; and so does any view
     // while a thing is chosen: an inspector that opens on a first press must move nothing under the second.
-    if (was !== null && was !== size && layoutKey !== undefined && (latest.current.chosen !== null || view.moved())) {
+    if (was !== null && was !== size && latest.current.layoutKey !== undefined && (latest.current.chosen !== null || view.moved())) {
       view.hold(was)
       return
     }
