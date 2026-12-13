@@ -114,7 +114,7 @@ export function Overview({
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
             <p className="max-w-prose text-base leading-7 text-ink-soft">
-              One invariant ADHD-first Base (rules, four levels of parts, structural frames, and five interactive engines) presented in a calm gray/anthracite showcase — with seven generic Themes explored in isolated stages.
+              One invariant ADHD-first Base (rules, four levels of parts, structural frames, and five interactive engines) presented in a calm gray/anthracite showcase — with {THEME_CHAPTERS.length} themes to try in isolated previews.
             </p>
           </Column>
           <Cluster gap="sm" wrap>

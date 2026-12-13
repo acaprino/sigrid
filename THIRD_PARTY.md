@@ -20,6 +20,13 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
   toast recipe and carries both headers. The current motion implementation is Sigrid's. The Unlumen UI adaptations
   were removed in the 2026-11-20 rewrite.
 
+## Todoist design reference
+
+Corallo adapts numerical colour and radius values from Doist’s
+[`@todoist/product-libraries-tokens` 3.0.0](https://cdn.jsdelivr.net/npm/@todoist/product-libraries-tokens@3.0.0/package.json) (MIT).
+The system font stack in [`@doist/reactist` 37.4.0](https://cdn.jsdelivr.net/npm/@doist/reactist@37.4.0/package.json)
+(MIT) served as a typography reference. Neither package is a dependency. Sigrid ships its own styles and components.
+
 ## Stringers showcase reference
 
 The showcase cites the [Stringers repository](https://github.com/komako-workshop/stringers/tree/c43a644a4865fd52ee4da3d54de94d18b4e6ad80) and links to the original studies. Its repository code is MIT. Stringers retains its hosted teardowns and datasets. The reconstructions use original Sigrid code and sample content.

@@ -173,7 +173,8 @@ function PageHead({
             tabIndex={titleRef ? -1 : undefined}
             data-slot="page-head-title"
             className={cn(
-              "m-0 truncate text-ink",
+              // Give tall glyphs room inside the ellipsis clip while preserving the title row height.
+              "mx-0 -my-0.5 truncate py-0.5 text-ink",
               isCollapsed ? "type-headline" : "type-title",
               titleRef && FOCUS_TARGET,
             )}

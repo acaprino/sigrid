@@ -43,8 +43,9 @@ Every app that uses Sigrid behaves the same: the same component for the same nee
 in every app), the same keys and gestures, the same rules (R1 to R14). Every app sharing a complete generic theme also
 looks the same: the same surfaces, shadows, spacing, type, icons and motion. From one theme to the next the look
 differs: `margin` is a dense square desktop terminal,
-`kinetic` is a roomy consumer phone look, `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures and
-`brera` is a boardroom report console with a navy title bar, ivory paper and serif figures. A theme only chooses among the parts
+`kinetic` is a roomy phone look for sport and nutrition, `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
+`brera` is a boardroom report console with a navy title bar, ivory paper and serif figures, and
+`corallo` has warm surfaces, round checkboxes and system type. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
 Sigrid lacks is added to Sigrid, generic, and then chosen. **The frame is the app's, never the theme's (the owner's
 rule of 2026-12-13, which replaces that of 2026-12-10):** the window around an app (the title bar and its height, where
@@ -110,7 +111,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 ## The look of an app
 
 Read [the theme and provider guide](docs/screen-rules.md#the-look-of-an-app) before changing appearance.
-Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian` or `brera` with `extendTheme`. Use `defineTheme` for a
+Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera` or `corallo` with `extendTheme`. Use `defineTheme` for a
 complete generic preset or `colorPalette` for a standalone palette. Preview a seed in both schemes with
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.

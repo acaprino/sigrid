@@ -4,7 +4,7 @@
 //     folded R13 Harmony & Sound overrides, Reset, and copy-ready `src/look.ts`)
 //   - 1. Spec card (surfaces, physics, corners, density, fonts, icons, sounds)
 //   - 2. Orthogonal layout frame (Desktop and Phone 390px `<FrameShell>` stages side by side, switchable across all `FRAME_PRESETS`)
-//   - 3. Live example app (interactive multi-place app — switchable across all 5 examples to prove theme generality)
+//   - 3. Live example app (interactive multi-place app — switchable across examples to prove theme generality)
 //   - 4. Side-by-side comparison (the active screen rendered in two themes at once)
 import * as React from 'react'
 import {
@@ -69,6 +69,7 @@ import {
   Cluster,
   ColorPicker,
   Column,
+  Dot,
   DropdownMenuItem,
   DropdownMenuSeparator,
   Grid,
@@ -100,6 +101,7 @@ import { DreamdiverDemo, type DreamdiverPlaceId } from './dreamdiver-demo'
 import { THEME_ICON_PACKS, usePreviewMotion } from './hosts'
 import { MotionScope } from '../src/internal/motion'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
+import { CORALLO_PLACES, CoralloDemo } from './corallo-demo'
 import { BreraDemo, type BreraPlaceId } from './brera-demo'
 import { formatTintLiteral, lookConfigSnippet, tintsEqual } from './look-state'
 import { NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
@@ -217,7 +219,7 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     surfacesSummary: 'Clinical ice-titanium (#edf2f7 / #ffffff) in light; abyssal blue-obsidian (#090e18 / #0e1625) in dark',
     physicsSummary: 'Zero drop shadows on cards — 45° machined chamfers, inset steel hairlines with anodized top rim, tracked Chakra Petch uppercase headings, phosphor active/focus glow in dark, a laser line as the passing light of what is new',
     cornersSummary: 'Machined 0 / 2 / 2 px edges with 45° card chamfers',
-    selectionSummary: 'Complementary Electric Cyan × Amber 2049 vivid signal with luminous rail bar',
+    selectionSummary: 'Electric Cyan and Solar Amber with a luminous rail indicator',
     defaultDevice: 'desktop',
     places: [
       { id: 'session', label: 'Session', icon: 'ai' },
@@ -245,7 +247,7 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     ],
   },
   kinetic: {
-    audience: 'Consumer mobile apps, daily health & nutrition trackers, habit coaches, and personal lifestyle tools',
+    audience: 'Sports, training, activity and nutrition tracking',
     originApp: 'Phazly mobile app',
     // design-check-ignore-next-line color-value: documented theme surface hex
     surfacesSummary: 'Cool near-white (#f4f5f7) under pure white cards in light; charcoal (#161719) under #212224 cards in dark',
@@ -268,7 +270,7 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     surfacesSummary: 'Porcelain forms and a cool gray sidebar in light mode, graphite in dark mode',
     physicsSummary: 'Soft elevation for floating controls, thin lines between resizable panels',
     cornersSummary: '5 / 8 / 12 px corners with 9 px buttons',
-    selectionSummary: 'Signal blue for selections, map marks and the primary action',
+    selectionSummary: 'Signal Blue for selections, map marks and the primary action',
     defaultDevice: 'desktop',
     places: MERIDIAN_PLACES,
   },
@@ -289,6 +291,16 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
       { id: 'agenda', label: 'Agenda', icon: 'date' },
       { id: 'settings', label: 'Opzioni', icon: 'settings' },
     ],
+  },
+  corallo: {
+    audience: 'Personal planners, reminders, shared lists and lightweight project trackers',
+    originApp: 'Ritmo · daily planner',
+    surfacesSummary: 'White paper and a warm off-white sidebar in light mode, charcoal and graphite in dark mode',
+    physicsSummary: 'Flat surfaces, fine dividers, system type and a centred column with room for task details',
+    cornersSummary: '4 / 6 / 10 / 12 px corners, 6 px buttons, 8 px chips and round checkboxes',
+    selectionSummary: 'A single accent for selection and actions. Sigrid shifts the red seed away from the delete colour.',
+    defaultDevice: 'desktop',
+    places: CORALLO_PLACES,
   },
   brera: {
     audience: 'Executive dashboards, BI consoles, sales and finance reporting, account management and board packs',
@@ -360,6 +372,7 @@ function applyChoiceToElement(
         label: 'Base',
         // design-check-ignore-next-line color-value: neutral baseline seed fallback
         color: pick.color ?? pal?.color ?? '#3b6ef5',
+        primaryFill: pick.color ? undefined : pal?.primaryFill,
         harmony: pick.harmony ?? pal?.harmony,
         ground: pal?.ground,
       }),
@@ -688,6 +701,8 @@ export function ExampleAppRenderer({
           keysIn={keysIn}
         />
       )
+    case 'corallo':
+      return <CoralloDemo scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'brera':
       return (
         <BreraDemo
@@ -1075,9 +1090,9 @@ export default function ThemePage({
             end={
               <Cluster gap="xs" align="center">
                 {isStageCustomized ? (
-                  <Button size="xs" variant="ghost" onClick={resetStageLook}>
+                  <Button size="xs" variant="ghost" aria-label={`Reset ${def.label}`} onClick={resetStageLook}>
                     <Icon name="refresh" />
-                    {`Reset ${def.label}`}
+                    Reset
                   </Button>
                 ) : null}
                 <CopyButton size="xs" label="Copy src/look.ts" value={lookSnippet} showLabel />
@@ -1111,11 +1126,7 @@ export default function ThemePage({
                             aria-pressed={active}
                             onClick={() => setSeedColor(p.color)}
                           >
-                            <span
-                              aria-hidden="true"
-                              className="size-2.5 shrink-0 rounded-full ring-1 ring-line"
-                              style={{ background: p.color }}
-                            />
+                            <Dot color={p.color} />
                             {p.label}
                           </Button>
                         )

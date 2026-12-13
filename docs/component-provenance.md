@@ -4,6 +4,25 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Colour references
+
+[Cosmic Latte](../src/color-palette.ts) uses the sRGB value `#fff8e7` listed by
+[wikipedia-color-names 1.14.0](https://cdn.jsdelivr.net/npm/wikipedia-color-names@1.14.0/colors.csv)
+and [color-names 2.0.0](https://cdn.jsdelivr.net/npm/color-names@2.0.0/color-names.json).
+These catalogues supplied the colour reference only. Espresso is Sigrid's companion colour.
+Nitro Orange is the owner's name for the saturated orange used for sport and movement in Sigrid.
+The current seed and button fill are Sigrid choices, independent of the original Phazly values.
+
+## Corallo and Ritmo
+
+[`CORALLO_THEME`](../src/theme-presets.ts) adapts the [Red surface and accent values](https://cdn.jsdelivr.net/npm/@todoist/product-libraries-tokens@3.0.0/dist/colors/themes/red.css),
+[corner radii](https://cdn.jsdelivr.net/npm/@todoist/product-libraries-tokens@3.0.0/dist/radius/css/radius.css)
+and eight [palette seeds](https://cdn.jsdelivr.net/npm/@todoist/product-libraries-tokens@3.0.0/dist/colors/themes/)
+from Todoist Product Libraries Tokens 3.0.0. Sigrid resolves action hues and contrast through its own engine.
+[Reactist 37.4.0](https://cdn.jsdelivr.net/npm/@doist/reactist@37.4.0/styles/reactist.css) informed the choice
+of system type. The [Ritmo example](../showcase/corallo-demo.tsx) uses original sample tasks, Sigrid controls
+and the existing Tabler pack. See the [licence notes](../THIRD_PARTY.md#todoist-design-reference).
+
 ## Meridian and Atlante
 
 The supplied Google Maps Leads Scraper screenshot inspired the four-column arrangement, blue accent and dark

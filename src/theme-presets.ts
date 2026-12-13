@@ -20,7 +20,7 @@ import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type 
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
 /** The built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera'] as const
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'corallo'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 
 /** A curated seed colour bundled with a theme and compiled by the OKLCH colour engine (`themePalettes`). */
@@ -129,15 +129,15 @@ export const DREAMDIVER_THEME: ThemePreset = {
   },
   palettes: [
     // design-check-ignore-next-line color-value: Dreamdiver cobalt palette seed
-    { id: 'cobalt', label: 'Cobalt', color: '#006398' },
+    { id: 'cobalt', label: 'Abyss Blue', color: '#006398' },
     // design-check-ignore-next-line color-value: Dreamdiver amber palette seed
-    { id: 'amber', label: 'Amber', color: '#844c00' },
+    { id: 'amber', label: 'Smoked Amber', color: '#844c00' },
     // design-check-ignore-next-line color-value: Dreamdiver emerald palette seed
-    { id: 'emerald', label: 'Emerald', color: '#00714f' },
+    { id: 'emerald', label: 'Deep Jade', color: '#00714f' },
     // design-check-ignore-next-line color-value: Dreamdiver rose palette seed
-    { id: 'rose', label: 'Rose', color: '#90355e' },
+    { id: 'rose', label: 'Dusk Rose', color: '#90355e' },
     // design-check-ignore-next-line color-value: Dreamdiver violet palette seed
-    { id: 'violet', label: 'Violet', color: '#674698' },
+    { id: 'violet', label: 'Haze Violet', color: '#674698' },
   ],
   tone: 'balanced',
   density: densityById('compact'),
@@ -187,12 +187,12 @@ export const NEOTOKYO_THEME: ThemePreset = {
   palettes: [
     // design-check-ignore-next-line color-value: Neo-Tokyo electric cyan palette seed
     { id: 'cyber', label: 'Electric Cyan', color: '#00b4e6' },
-    // design-check-ignore-next-line color-value: Neo-Tokyo Ghost Ice blue palette seed
-    { id: 'ghost', label: 'Ghost Ice', color: '#3b82f6' },
-    // design-check-ignore-next-line color-value: Neo-Tokyo Amber 2049 palette seed
-    { id: 'amber', label: 'Amber 2049', color: '#d97706' },
+    // design-check-ignore-next-line color-value: Neo-Tokyo ghost blue palette seed
+    { id: 'ghost', label: 'Ghost Blue', color: '#3b82f6' },
+    // design-check-ignore-next-line color-value: Neo-Tokyo solar amber palette seed
+    { id: 'amber', label: 'Solar Amber', color: '#d97706' },
     // design-check-ignore-next-line color-value: Neo-Tokyo phosphor green palette seed
-    { id: 'phosphor', label: 'Phosphor', color: '#10b981' },
+    { id: 'phosphor', label: 'Neon Jade', color: '#10b981' },
     // design-check-ignore-next-line color-value: Neo-Tokyo signal red palette seed
     { id: 'signal', label: 'Signal Red', color: '#dc2626' },
   ],
@@ -242,11 +242,11 @@ export const MARGIN_THEME: ThemePreset = {
     // design-check-ignore-next-line color-value: Margin terminal amber palette seed
     { id: 'amber', label: 'Terminal Amber', color: '#b86a00' },
     // design-check-ignore-next-line color-value: Margin cobalt palette seed
-    { id: 'cobalt', label: 'Cobalt', color: '#0b62c4' },
+    { id: 'cobalt', label: 'Ion Blue', color: '#0b62c4' },
     // design-check-ignore-next-line color-value: Margin phosphor green palette seed
     { id: 'green', label: 'Phosphor Green', color: '#1f7a4d' },
     // design-check-ignore-next-line color-value: Margin violet palette seed
-    { id: 'violet', label: 'Violet', color: '#6a4bc4' },
+    { id: 'violet', label: 'Flux Violet', color: '#6a4bc4' },
   ],
   tone: 'balanced',
   density: densityWith('compact', { control: { md: 26, sm: 24, xs: 22 }, pad: { md: 8, sm: 6, xs: 4 }, row: { height: 22, pad: 2 } }),
@@ -267,13 +267,22 @@ export const MARGIN_THEME: ThemePreset = {
   },
 }
 
+// A shared colour keeps its global name and the theme's existing local id. The theme sets its own harmony.
+function paletteSeed(id: string, palette: PalettePresetId): ThemePalettePreset {
+  const { label, color } = palettePresetById(palette)
+  return { id, label, color }
+}
+
+const nitro = paletteSeed('nitro', 'nitro-orange')
+const teal = paletteSeed('teal', 'sigrid-teal')
+
 export const KINETIC_THEME: ThemePreset = {
   id: 'kinetic',
   label: 'Kinetic',
-  description: 'Tactile mobile-first theme: cool neutral ground, 20px white cards, graphite selection, 44px controls',
-  // design-check-ignore-next-line color-value: default seed colour for the Kinetic theme
-  color: '#d14500',
+  description: 'Tactile mobile theme for sport, activity and nutrition with Nitro Orange and graphite controls',
+  color: nitro.color,
   look: {
+    primaryFill: palettePresetById('nitro-orange').primaryFill,
     material: 'solid',
     selection: 'neutral',
     controls: 'divider',
@@ -291,23 +300,19 @@ export const KINETIC_THEME: ThemePreset = {
       dark: { paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#262729', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83' },
     },
     ownAccent: {
-      // design-check-ignore-next-line color-value: curated default light accent and fill for Kinetic
-      light: { accent: '#b83a00', fill: '#d14500' },
-      // design-check-ignore-next-line color-value: curated default dark accent and fill for Kinetic
-      dark: { accent: '#ffa476', fill: '#ffa476' },
+      light: { accent: nitro.color, fill: nitro.color },
+      dark: { accent: nitro.color, fill: nitro.color },
     },
   },
   palettes: [
-    // design-check-ignore-next-line color-value: Kinetic nitro orange palette seed
-    { id: 'nitro', label: 'Nitro', color: '#d14500' },
+    nitro,
     // design-check-ignore-next-line color-value: Kinetic ocean blue palette seed
-    { id: 'ocean', label: 'Ocean', color: '#0284c7' },
+    { id: 'ocean', label: 'Surf Blue', color: '#0284c7' },
     // design-check-ignore-next-line color-value: Kinetic emerald palette seed
-    { id: 'emerald', label: 'Emerald', color: '#059669' },
+    { id: 'emerald', label: 'Sprint Green', color: '#059669' },
     // design-check-ignore-next-line color-value: Kinetic berry violet palette seed
-    { id: 'berry', label: 'Berry', color: '#9333ea' },
-    // design-check-ignore-next-line color-value: Kinetic teal palette seed
-    { id: 'teal', label: 'Teal', color: '#00857a' },
+    { id: 'berry', label: 'Ultra Violet', color: '#9333ea' },
+    teal,
   ],
   tone: 'balanced',
   density: densityWith('large', { control: { md: 44, sm: 36, xs: 28 }, row: { height: 52, pad: 14 } }),
@@ -355,15 +360,14 @@ export const ASHFALL_THEME: ThemePreset = {
   },
   palettes: [
     // design-check-ignore-next-line color-value: Ashfall cobalt palette seed
-    { id: 'blue', label: 'Cobalt', color: '#3b6ef5' },
+    { id: 'blue', label: 'Atlas Blue', color: '#3b6ef5' },
     // design-check-ignore-next-line color-value: Ashfall emerald palette seed
-    { id: 'emerald', label: 'Emerald', color: '#16a34a' },
+    { id: 'emerald', label: 'Fern Green', color: '#16a34a' },
     // design-check-ignore-next-line color-value: Ashfall indigo palette seed
-    { id: 'indigo', label: 'Indigo', color: '#4f46e5' },
-    // design-check-ignore-next-line color-value: Ashfall teal palette seed
-    { id: 'teal', label: 'Teal', color: '#00857a' },
+    { id: 'indigo', label: 'Ink Indigo', color: '#4f46e5' },
+    teal,
     // design-check-ignore-next-line color-value: Ashfall obsidian palette seed
-    { id: 'obsidian', label: 'Obsidian', color: '#18181b' },
+    { id: 'obsidian', label: 'Onyx Black', color: '#18181b' },
   ],
   tone: 'balanced',
   density: densityById(DEFAULT_DENSITY),
@@ -411,13 +415,13 @@ export const MERIDIAN_THEME: ThemePreset = {
   },
   palettes: [
     // design-check-ignore-next-line color-value: Meridian blue palette seed
-    { id: 'signal', label: 'Signal', color: '#086bff' },
+    { id: 'signal', label: 'Signal Blue', color: '#086bff' },
     // design-check-ignore-next-line color-value: Meridian green palette seed
-    { id: 'lagoon', label: 'Lagoon', color: '#007f82' },
+    { id: 'lagoon', label: 'Reef Teal', color: '#007f82' },
     // design-check-ignore-next-line color-value: Meridian indigo palette seed
-    { id: 'iris', label: 'Iris', color: '#664ee8' },
+    { id: 'iris', label: 'Iris Violet', color: '#664ee8' },
     // design-check-ignore-next-line color-value: Meridian ochre palette seed
-    { id: 'dune', label: 'Dune', color: '#aa6014' },
+    { id: 'dune', label: 'Dune Ochre', color: '#aa6014' },
   ],
   tone: 'balanced',
   density: densityById('normal'),
@@ -457,15 +461,15 @@ export const BRERA_THEME: ThemePreset = {
   },
   palettes: [
     // design-check-ignore-next-line color-value: Brera navy palette seed
-    { id: 'navy', label: 'Navy', color: '#17386b' },
+    { id: 'navy', label: 'Midnight Navy', color: '#17386b' },
     // design-check-ignore-next-line color-value: Brera forest green palette seed
-    { id: 'forest', label: 'Forest', color: '#1d5b45' },
+    { id: 'forest', label: 'Pine Green', color: '#1d5b45' },
     // design-check-ignore-next-line color-value: Brera bordeaux palette seed
-    { id: 'bordeaux', label: 'Bordeaux', color: '#7c2740' },
+    { id: 'bordeaux', label: 'Opera Wine', color: '#7c2740' },
     // design-check-ignore-next-line color-value: Brera graphite palette seed
-    { id: 'graphite', label: 'Graphite', color: '#39424f' },
+    { id: 'graphite', label: 'Steel Grey', color: '#39424f' },
     // design-check-ignore-next-line color-value: Brera aubergine palette seed
-    { id: 'aubergine', label: 'Aubergine', color: '#53356f' },
+    { id: 'aubergine', label: 'Regal Plum', color: '#53356f' },
   ],
   tone: 'balanced',
   density: densityById(DEFAULT_DENSITY),
@@ -486,6 +490,65 @@ export const BRERA_THEME: ThemePreset = {
   },
 }
 
+// Adapted from Todoist's Product Libraries colours and radii. The seed stays intact while the engine
+// keeps interactive colours clear of destructive red. A new brand drops the pinned action colours.
+export const CORALLO_THEME: ThemePreset = {
+  id: 'corallo',
+  label: 'Corallo',
+  description: 'Personal planner with a warm sidebar, a centred list, round checkboxes and system type',
+  // design-check-ignore-next-line color-value: Corallo brand seed
+  color: '#dc4c3e',
+  look: {
+    harmony: 'monochromatic',
+    sidebar: 'tenue',
+    material: 'solid',
+    controls: 'divider',
+    keys: 'plain',
+    radii: { sm: 4, md: 6, lg: 10, xl: 12, button: 6, chip: 8, checkbox: 9999 },
+    elevation: 'flat',
+    charts: 'minimal',
+    surfaces: {
+      // design-check-ignore-next-line color-value: white page with warm navigation and light dividers
+      light: { paper: '#ffffff', sidebar: '#fcfaf8', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eeeeee', input: '#e5e5e5', ink: '#202020', mute: '#666666' },
+      // design-check-ignore-next-line color-value: charcoal page with raised graphite panels
+      dark: { paper: '#1f1f1f', sidebar: '#262626', raised: '#282828', overlay: '#333333', popover: '#3d3d3d', line: '#3d3d3d', input: '#3d3d3d', ink: '#ffffff', mute: '#cccccc' },
+    },
+    ownAccent: {
+      // design-check-ignore-next-line color-value: default text accent and primary action in light mode
+      light: { accent: '#d33322', fill: '#d33322' },
+      // design-check-ignore-next-line color-value: lighter text accent on graphite and deeper primary action
+      dark: { accent: '#e26a60', fill: '#d04348' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Corallo red seed
+    { id: 'red', label: 'Lava Red', color: '#dc4c3e' },
+    // design-check-ignore-next-line color-value: Corallo blueberry seed
+    { id: 'blueberry', label: 'Capri Blue', color: '#297abc' },
+    // design-check-ignore-next-line color-value: Corallo kale seed
+    { id: 'kale', label: 'Wild Olive', color: '#4c7a45' },
+    // design-check-ignore-next-line color-value: Corallo lavender seed
+    { id: 'lavender', label: 'Dusk Lilac', color: '#766bbd' },
+    // design-check-ignore-next-line color-value: Corallo gold seed
+    { id: 'gold', label: 'Lido Gold', color: '#997800' },
+    // design-check-ignore-next-line color-value: Corallo moonstone seed
+    { id: 'moonstone', label: 'Lunar Slate', color: '#39485e' },
+    // design-check-ignore-next-line color-value: Corallo raspberry seed
+    { id: 'raspberry', label: 'Berry Rose', color: '#c5496c' },
+    // design-check-ignore-next-line color-value: Corallo tangerine seed
+    { id: 'tangerine', label: 'Spritz Orange', color: '#d68400' },
+  ],
+  tone: 'balanced',
+  density: densityById('normal'),
+  font: 'system',
+  heading: null,
+  numeric: null,
+  monoFont: null,
+  iconPack: 'tabler',
+  soundPack: 'felt',
+  motion: { ease: 'ease-out', pace: 0.9, figures: 'fast' },
+}
+
 /**
  * The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
  * `defineTheme` without touching CSS or core components.
@@ -498,6 +561,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   ASHFALL_THEME,
   MERIDIAN_THEME,
   BRERA_THEME,
+  CORALLO_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */
@@ -576,7 +640,8 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
   const effectiveGround = overrides.ground !== undefined ? overrides.ground : pal?.ground
   const colorChanged = nextColor !== source.color || Boolean(pal)
   const groundChanged = effectiveGround !== undefined
-  const { ownAccent: sourceOwnAccent, surfaces: sourceSurfaces, spot: sourceSpot, ...restSourceLook } = source.look
+  const { ownAccent: sourceOwnAccent, primaryFill: sourceFill, surfaces: sourceSurfaces, spot: sourceSpot, ...restSourceLook } = source.look
+  const primaryFill = pal && nextColor === pal.color.toLowerCase() ? pal.primaryFill : !colorChanged ? sourceFill : undefined
   const inheritedSpot = harmonyChanged && sourceSpot === null ? undefined : sourceSpot
   const effectiveSpot = overrides.spot !== undefined ? overrides.spot : (pal?.spot !== undefined ? pal.spot : inheritedSpot)
   const look: ThemeLook = {
@@ -584,6 +649,7 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
     // Drop preset-pinned accent overrides when the app swaps the brand seed, and pinned surface ladders when overriding ground/palette,
     // unless the caller explicitly provides replacement `look.ownAccent` or `look.surfaces`.
     ...(!colorChanged && sourceOwnAccent ? { ownAccent: sourceOwnAccent } : {}),
+    ...(primaryFill ? { primaryFill } : {}),
     ...(!groundChanged && sourceSurfaces ? { surfaces: sourceSurfaces } : {}),
     ...overrides.look,
     ...(effectiveSpot !== undefined ? { spot: effectiveSpot } : {}),
@@ -688,7 +754,7 @@ export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): T
   }
   const color = isAccentColor(pick.color) ? pick.color.toLowerCase() : pal ? pal.color.toLowerCase() : def.color
   const ownColor = color === def.color && !pal
-  const { ownAccent, surfaces: baseSurfaces, spot: defaultSpot, harmony: defaultHarmony, sidebar: defaultSidebar, ground: defaultGround, ...dials } = def.look
+  const { ownAccent, primaryFill, surfaces: baseSurfaces, spot: defaultSpot, harmony: defaultHarmony, sidebar: defaultSidebar, ground: defaultGround, ...dials } = def.look
   const harmony = pick.harmony ?? pal?.harmony ?? defaultHarmony
   const harmonyChanged = harmony !== undefined && harmony !== defaultHarmony
   const inheritedSpot = harmonyChanged && defaultSpot === null ? undefined : defaultSpot
@@ -721,6 +787,7 @@ export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): T
     label: pick.label ?? def.label,
     color,
     ...dials,
+    primaryFill: ownColor ? primaryFill : pal && color === pal.color.toLowerCase() ? pal.primaryFill : undefined,
     ...(harmony !== undefined ? { harmony } : {}),
     ...(sidebar !== undefined ? { sidebar } : {}),
     ...(ground !== undefined ? { ground } : {}),

@@ -727,6 +727,7 @@ function actionOffError(theme: ThemeDef): ThemeDef {
   return {
     ...theme,
     accent: pair(theme.accent),
+    ...(theme.primaryFill ? { primaryFill: color(theme.primaryFill) } : {}),
     ...(theme.second ? { second: pair(theme.second) } : {}),
     ...(theme.surfaces ? { surfaces: { light: surfaces(theme.surfaces.light), dark: surfaces(theme.surfaces.dark) } } : {}),
   }
@@ -791,8 +792,8 @@ const ELEVATIONS = ['xs', 'sm', 'md', 'lg', 'float'] as const
 
 /**
  * The shape of a theme: its corners (`ThemeDef.shape`: three nested levels l1/l2/l3 as `sm`, `md`, `lg`; `xl` is l3
- * too; buttons and labels take l2), round boxes in `--radius-check` (for an app that rounds its own checkboxes; the
- * toolkit's `Checkbox` keeps l1), 1.5 stroke, rows in the open without a card around the group, and elevation in
+ * too, buttons and labels take l2). Checkboxes take l1 or a separate radius. Keep the legacy round `--radius-check`
+ * token for callers. The other defaults are 1.5 stroke, rows in the open without a card around the group, and elevation in
  * place of borders. Without a shape the theme is `soft` (4/6/10px). With the scheme only the elevation changes.
  */
 function shapeOf(theme: ThemeDef, scheme: ThemeScheme): Record<string, string> {
@@ -806,6 +807,7 @@ function shapeOf(theme: ThemeDef, scheme: ThemeScheme): Record<string, string> {
     // theme has no corner at all, so a dialog of a square theme is square too.
     '--radius-nest': md === 0 && lg === 0 ? '0px' : '6px',
     '--radius-button': `${own?.button ?? md}px`, '--radius-check': '9999px', '--radius-chip': `${own?.chip ?? md}px`,
+    '--radius-checkbox': `${own?.checkbox ?? (theme.chrome === 'tactile' ? 9999 : sm)}px`,
     '--icon-stroke': '1.5', '--icon-cap': 'round', '--icon-join': 'round',
     '--border-width': '1px',
     ...Object.fromEntries(ELEVATIONS.map((level) => [`--elevation-${level}`, `var(--elevation-${scheme}-${level})`])),
@@ -1041,7 +1043,10 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   //    for checkmarks and switch thumbs.
   const graphicOnBackgrounds = atLeast(backgrounds, 3)
   const fillLightLabel = ok(1, 0, 0)
-  const solved = solveFill(s.fill, { lightLabel: fillLightLabel, darkGrounds: light ? undefined : backgrounds, hover: true, minimum: PRIMARY_TEXT_WCAG })
+  // A palette can pair a saturated mark with a lighter button. Keep its resting colour if it reads.
+  // fillStatesOf can then lighten on hover instead of washing out the resting colour to allow a darker hover.
+  const preferred = !custom && isAccentColor(theme.primaryFill) ? fromHex(theme.primaryFill) : undefined
+  const solved = solveFill(preferred ?? s.fill, { lightLabel: fillLightLabel, darkGrounds: light ? undefined : backgrounds, hover: !preferred, minimum: PRIMARY_TEXT_WCAG })
   if (solved.moved) corrected.add('primary')
   const fill = solved.c
   const onFill = solved.on

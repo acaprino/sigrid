@@ -30,13 +30,16 @@ export interface ThemeRadii {
   readonly xl: number
   readonly button?: number | undefined
   readonly chip?: number | undefined
+  /** Checkbox corner in px. Defaults to sm, or a circle under tactile chrome. */
+  readonly checkbox?: number | undefined
 }
 export function isThemeRadii(value: unknown): value is ThemeRadii {
   if (typeof value !== 'object' || value === null) return false
   const r = value as Record<string, unknown>
   const whole = (n: unknown, most: number) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= most
-  // `button` and `chip` may be a pill (9999); the four steps of the scale stay under 64.
-  return whole(r.sm, 64) && whole(r.md, 64) && whole(r.lg, 64) && whole(r.xl, 64) && (r.button === undefined || whole(r.button, 9999)) && (r.chip === undefined || whole(r.chip, 9999))
+  // Buttons, chips and checkboxes can be fully round. The four scale steps stay within 64px.
+  return whole(r.sm, 64) && whole(r.md, 64) && whole(r.lg, 64) && whole(r.xl, 64) &&
+    [r.button, r.chip, r.checkbox].every((radius) => radius === undefined || whole(radius, 9999))
 }
 
 export function isThemeShape(value: unknown): value is ThemeShape {
@@ -196,7 +199,7 @@ export interface ThemeDef {
   /**
    * The corner radii in px, for an app whose corners are none of the four shapes (for example 4/6/8/12): `sm`, `md`, `lg`
    * and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole
-   * numbers (0 to 64; `button` and `chip` to 9999, a pill): the radii of `shape`.
+   * numbers (0 to 64, or up to 9999 for `button`, `chip` and `checkbox`): the radii of `shape`.
    */
   readonly radii?: ThemeRadii | undefined
   /**
@@ -277,6 +280,8 @@ export interface ThemeDef {
    * accent as text in light, and a deeper tone of it in dark. The engine still guarantees the label and the 3:1.
    */
   readonly fill?: readonly [number, number]
+  /** Preferred solid fill for labelled actions. Marks and text keep the original accent. */
+  readonly primaryFill?: string | undefined
   /**
    * A second color (OKLCH chroma and hue) for the selected item, when it is not the accent's: the page and the selection
    * are one calm color, the filled button another that stands out ("teal to focus, orange to act").

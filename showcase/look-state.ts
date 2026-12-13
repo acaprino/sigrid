@@ -1,5 +1,6 @@
 // Showcase URL helpers, invariant neutral gray/anthracite shell baseline, and compiled `ThemeDef` wrappers over `@acaprino/sigrid`'s `PALETTE_PRESETS`.
 import {
+  ASHFALL_THEME,
   BASE_THEME,
   COLORS,
   DEFAULT_COLOR_HARMONY,
@@ -56,18 +57,10 @@ export const SHOWCASE_BASE_THEME: ThemeDef = {
 }
 
 /** Five calm, curated single-accent colours for quick switching inside isolated colour demos (capped at 5 for ADHD clarity). */
-export const CURATED_ACCENTS = [
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#00857a', label: 'Teal' },
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#3b6ef5', label: 'Cobalt' },
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#4f46e5', label: 'Indigo' },
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#16a34a', label: 'Emerald' },
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#18181b', label: 'Obsidian' },
-] as const
+export const CURATED_ACCENTS = ['teal', 'blue', 'indigo', 'emerald', 'obsidian'].map((id) => {
+  const { color, label } = ASHFALL_THEME.palettes.find((accent) => accent.id === id)!
+  return { hex: color, label }
+})
 
 export type PresetPaletteGroup = PalettePresetGroup
 export type PresetPaletteMeta = Omit<PalettePreset, 'color'> & { readonly seed: string }
@@ -86,20 +79,7 @@ export type Spot = string | null | undefined
 
 /** Metadata map for every global `PalettePreset` exported by `@acaprino/sigrid`. */
 export const PRESET_META: ReadonlyMap<PaletteId, PresetPaletteMeta> = new Map(
-  PACKAGE_PALETTE_PRESETS.map((preset) => [
-    preset.id,
-    {
-      id: preset.id,
-      label: preset.label,
-      group: preset.group,
-      pair: preset.pair,
-      seed: preset.color,
-      harmony: preset.harmony,
-      spot: preset.spot,
-      ground: preset.ground,
-      companion: preset.companion,
-    },
-  ] as const),
+  PACKAGE_PALETTE_PRESETS.map(({ color, ...preset }) => [preset.id, { ...preset, seed: color }] as const),
 )
 
 const LEGACY_PALETTE_ALIASES: Readonly<Record<string, PaletteId>> = {

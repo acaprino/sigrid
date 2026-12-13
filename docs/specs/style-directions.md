@@ -1,4 +1,4 @@
-> **Aggiornamento (modello unificato `Tema + Palette`):** i concetti sovrapposti `Ambient`, `Direction` e `Archetype` discussi in questa bozza sono stati unificati in un unico modello generico: **`ThemePreset`** (`src/theme-presets.ts`: `DREAMDIVER_THEME`, `NEOTOKYO_THEME`, `MARGIN_THEME`, `KINETIC_THEME`, `ASHFALL_THEME`, `MERIDIAN_THEME`, `BRERA_THEME`, `defineTheme`, `extendTheme`, `applyThemePreset`), **`colorPalette`** (`src/color-palette.ts`, motore OKLCH unico) e **`ThemeShell`** (`src/layout/theme-shell.tsx` su `src/frame.ts`), con zero selettori CSS legati al nome del tema. Vedi [docs/reference.md](../reference.md#themes).
+> **Aggiornamento (modello unificato `Tema + Palette`):** i concetti sovrapposti `Ambient`, `Direction` e `Archetype` discussi in questa bozza sono stati unificati in un unico modello generico: **`ThemePreset`** (`src/theme-presets.ts`: `DREAMDIVER_THEME`, `NEOTOKYO_THEME`, `MARGIN_THEME`, `KINETIC_THEME`, `ASHFALL_THEME`, `MERIDIAN_THEME`, `BRERA_THEME`, `CORALLO_THEME`, `defineTheme`, `extendTheme`, `applyThemePreset`), **`colorPalette`** (`src/color-palette.ts`, motore OKLCH unico) e **`ThemeShell`** (`src/layout/theme-shell.tsx` su `src/frame.ts`), con zero selettori CSS legati al nome del tema. Vedi [docs/reference.md](../reference.md#themes).
 
 # Direzioni: le vesti del sistema
 
@@ -125,7 +125,7 @@ stili, raggi, ombre, font.
 ```ts
 // src/look.ts di un'app
 // design-check-ignore-next-line color-value: il colore dell'app
-export const LOOK = { direction: 'kinetic', color: '#d14500' } as const
+export const LOOK = { direction: 'kinetic', color: '#ff6a00' } as const
 ```
 
 ## 7. Il contratto di una direzione
@@ -296,7 +296,7 @@ Resta della base, uguale ovunque: le parti con cui il telaio è disegnato (`Titl
 
 ### 8.2 `kinetic` [fatto in parte]
 
-Un'app di consumo calma, su un telefono. È ricavata da Phazly (stile «Calm»), commit `61cc37d` di
+Per app di sport, allenamento e alimentazione. Le superfici provengono da Phazly (stile «Calm»), commit `61cc37d` di
 `acaprino/phazly-app`: `shared/brand/brand.css`, `shared/ui/tokens`, `shared/ui/styles/utilities/calm.css`.
 
 **Sistema colore [fatto]**
@@ -312,16 +312,15 @@ Un'app di consumo calma, su un telefono. È ricavata da Phazly (stile «Calm»),
 | Inchiostro | `#212529` | `#f1f3f5` | `--foreground` |
 | Testo quieto | `#5c636a` | `#b3b8be` | `--text-secondary`, `--text-tertiary` |
 | Bordo dei controlli | `#adb1b7` | `#777c83` | `--border-strong` |
-| Accento come testo | `#b83a00` | `#ffa476` | `--primary-text` |
-| Accento come riempimento | `#d14500` | `#ffa476` | `--primary` (Nitro) |
+| Colore di partenza | `#ff6a00` | `#ff6a00` | Nitro Orange di Sigrid |
+| Accento come testo | `#a24c00` | `#f47600` | Calcolato dal motore di Sigrid |
+| Pulsante principale | `#ffa300` | `#ffa300` | `primaryFill` di Nitro Orange |
+| Testo sul pulsante | `#0c0602` | `#0c0602` | Calcolato dal motore di Sigrid |
 
-- Con il seme proprio (`#d14500`) l'accento è quello dichiarato sopra. Con il seme di un'altra app lo ricava il
-  motore.
-- **La selezione è in grafite**, non nell'accento (`selection: 'neutral'`): il giorno scelto, il segmento acceso, il
-  segno di spunta. In Phazly è `--action` (`#212529` in chiaro, `#e9ecef` in scuro).
-- L'accento resta a un'azione sola e ai dati.
-- Il motore sposta un valore dichiarato solo quando una coppia scende sotto la soglia; ogni spostamento va elencato
-  qui quando viene misurato. **[da fare]**: misurare le coppie e riportarle.
+- La galleria mostra il colore originale. Sui pulsanti il testo scuro raggiunge un contrasto di 10,06 a 1
+  e un valore APCA di 65,46 in entrambe le modalità. Il motore adatta separatamente i segni grafici.
+- La selezione resta in grafite (`selection: 'neutral'`). L'arancione evidenzia l'azione principale e i dati.
+- Quando l'app cambia colore di base, il motore ricalcola anche i colori dei pulsanti.
 
 **Fisica [fatto]**
 

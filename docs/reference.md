@@ -216,10 +216,25 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
-| `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
+| `kinetic` (Kinetic) | Mobile sport, activity and nutrition | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
 | `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | Geist at one weight (`swiss` type scale) + Geist Mono figures, `CARBON_ICONS`, `precision` |
 | `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
+| `corallo` (Corallo) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
+
+Corallo uses the Todoist Red seed `#dc4c3e`. Sigrid moves the action hue to amber-orange to keep it distinct
+from destructive red. Use `extendTheme('corallo', { color: '#297abc' })` for the Capri Blue accent.
+The optional `look.radii.checkbox` sets the checkbox corner in pixels independently of the other controls.
+Use `9999` for a circle. When omitted, the checkbox uses `sm` or a circle under tactile chrome.
+
+Choose a global palette by its stable ID. For example, `extendTheme('corallo', { palette: 'nitro-orange' })`
+uses Nitro Orange with Corallo's typography and controls. Display `palettePresetById(id).label`
+in menus. Previously saved IDs still work, including `royal-blue` for Voltage Blue and `sigrid-teal` for Tidal Teal.
+
+The gallery shows the exact seed and companion separately from contrast-adjusted controls. Nitro Orange
+uses `#ff6a00` with graphite for sport and nutrition. Kinetic starts with this palette. Cosmic Latte uses
+`#fff8e7` with Espresso as its companion. A palette may specify `primaryFill` for labelled actions.
+The engine verifies the foreground in the resting, hover and pressed states. A different brand seed clears this preference.
 
 A theme carries no frame. The window around the app is the app's own `FrameDef` (`src/frame.ts`), given to
 `ThemeShell` and the same under every theme. It chooses:
@@ -252,7 +267,7 @@ with a base shape.
 The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
 
 - `THEME.iconPack` is an ID. Use `npm exec --no -- sigrid-catalog --packs` to find the matching pack object.
-  For Ashfall and Meridian, import `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide` and pass it to `IconProvider`.
+  For Corallo, import `TABLER_ICONS` from `@acaprino/sigrid/icons-tabler` and pass it to `IconProvider`.
 - Pass `pack={THEME.soundPack ?? undefined}` to both `InteractionSound` and `SoundSettings`.
   Keep the person's motion and sound choices across visits.
 - `ThemeShell` takes the app's `frame` and never reads the theme. The starter explicitly composes
@@ -272,7 +287,7 @@ With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPa
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
 its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall` or `?view=theme-meridian`).
+(`?view=theme-ashfall`, `?view=theme-meridian` or `?view=theme-corallo`).
 
 In [Atlante](../showcase/meridian-demo.tsx), `applyThemePreset(document.documentElement, 'meridian', { scheme: 'light' })`
 sets the workspace. Calling `applyThemePreset(report, 'meridian', { scheme: 'dark' })` on the report sets its local

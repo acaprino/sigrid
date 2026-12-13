@@ -135,8 +135,9 @@ test('bundled fonts exist on disk and applyThemePreset coordinates fonts, densit
   expect(customKinetic.radii).toEqual({ sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 })
   expect(themePresetById('kinetic').iconPack).toBe('phosphor')
   const kineticLight = tokensFor(customKinetic, 'light', themePresetTone('kinetic'))
-  // The curated fill #d14500 sits at 39°, in the error band: the engine turns it to the band's orange edge (51°).
-  expect(kineticLight.colors['primary']).toBe('#bd5900')
+  // The bright orange button has a darker label, separate from the colour of the graphic marks.
+  expect(kineticLight.colors['primary']).toBe('#ffa300')
+  expect(kineticLight.colors['accent-mark']).not.toBe(kineticLight.colors['primary'])
   expect(kineticLight.attributes['data-selection']).toBe('neutral')
 
   const source = document.createElement('div')

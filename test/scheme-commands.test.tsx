@@ -203,7 +203,7 @@ test('applyKeptScheme and useSchemeCommands accept ThemePresetId strings, clean 
   // Tweaking harmony on a standalone global palette (e.g. Cosmic Latte) preserves `paletteDef` + `applyKeptScheme`.
   const latteCustomized = lookConfigSnippet({
     palette: 'cosmic-latte',
-    color: '#9a6532',
+    color: '#fff8e7',
     harmony: 'complementary',
     spot: null,
     tone: null,

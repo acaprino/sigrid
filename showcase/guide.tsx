@@ -746,6 +746,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                 </div>
                 <See view="theme-ashfall">Follow multi-pane mail and case records in Ashfall</See>
                 <See view="theme-meridian">Try the map and results workspace in Meridian</See>
+                <See view="theme-corallo">Complete a task and undo it in Corallo</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
                 <dl className="@container flex max-w-3xl flex-col">

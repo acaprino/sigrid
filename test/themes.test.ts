@@ -3,6 +3,7 @@ import { join, relative } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import {
   ASHFALL_THEME,
+  CORALLO_THEME,
   DirectionProvider,
   FRAME_IDS,
   FRAME_PRESETS,
@@ -64,10 +65,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   // Axiom 1: zero archetype/ambient/theme-name selectors in theme.css — every visual trait comes from generic base-engine dials.
   expect(css).not.toMatch(/\[data-archetype=/)
   expect(css).not.toMatch(/\[data-ambient=/)
-  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|clean)"\]/)
+  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|corallo|clean)"\]/)
 
   // Axiom 2: zero theme-name branches inside base components or helpers (`src/` outside preset tables).
-  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|clean)['"]/
+  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|corallo|clean)['"]/
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))
@@ -89,6 +90,24 @@ test('every theme preset is pure declarative data over the base engine with zero
   })
   expect(themePresetById('kinetic').density.control.md).toBe(44)
 
+  const corallo = themeSpec('corallo')
+  expect(themePresetById('corallo')).toBe(CORALLO_THEME)
+  expect(CORALLO_THEME).toMatchObject({ font: 'system', color: '#dc4c3e', iconPack: 'tabler' })
+  expect(CORALLO_THEME).not.toHaveProperty('frame')
+  expect(themePalettes('corallo')).toHaveLength(8)
+  for (const scheme of ['light', 'dark'] as const) {
+    const { colors, shape } = tokensFor(corallo, scheme)
+    expect([colors.paper, colors['sidebar-paper'], colors.line]).toEqual(
+      scheme === 'light' ? ['#ffffff', '#fcfaf8', '#eeeeee'] : ['#1f1f1f', '#262626', '#3d3d3d'],
+    )
+    expect(shape).toMatchObject({ '--radius-checkbox': '9999px', '--radius-button': '6px', '--radius-sm': '4px' })
+    expect(Math.abs(fromHex(colors.primary!).h - 27)).toBeGreaterThanOrEqual(23)
+    const custom = tokensFor(themeSpec(extendTheme('corallo', { color: '#00857a' })), scheme)
+    expect(custom.colors.primary).not.toBe(colors.primary)
+    expect(custom.colors.paper).toBe(colors.paper)
+    expect(custom.shape).toEqual(shape)
+  }
+
   const meridian = themePresetById('meridian')
   expect(meridian.numeric?.font).toBe('geist-mono')
   // Meridian carries the one-weight Swiss scale: titles at 400, the hierarchy from size, interlinea and tracking.
@@ -106,6 +125,7 @@ test('every theme preset is pure declarative data over the base engine with zero
     'data-type-scale': 'editorial',
     'data-chrome': 'quiet',
   })
+  expect(tokensFor(ashfall, 'light').shape['--radius-checkbox']).toBe('6px')
   expect(themePresetById('ashfall').density.control.md).toBe(36)
   expect(themePresetById('ashfall').font).toBe('inter')
   expect(themePresetById('ashfall').iconPack).toBe('lucide')
@@ -243,10 +263,10 @@ test('extendTheme drops stale ownAccent on color change and fixed surfaces on gr
   const tealKinetic = extendTheme('kinetic', { id: 'teal-kinetic', label: 'Teal Kinetic', color: '#00857a' })
   expect(tealKinetic.look.ownAccent).toBeUndefined()
   const tkLight = tokensFor(themeSpec(tealKinetic), 'light').colors
-  // Must compile to teal (~184°), not stay pinned to Kinetic orange (~43°).
+  // Must compile to teal (~184°), not stay pinned to Kinetic orange (~45°).
   expect(Math.abs(((fromHex(tkLight['primary']!).h - fromHex('#00857a').h + 540) % 360) - 180)).toBeLessThan(8)
   // Keeping kinetic's own seed retains its tuned ownAccent overrides.
-  const sameKinetic = extendTheme('kinetic', { id: 'same-kinetic', label: 'Same Kinetic', color: '#d14500' })
+  const sameKinetic = extendTheme('kinetic', { id: 'same-kinetic', label: 'Same Kinetic', color: '#ff6a00' })
   expect(sameKinetic.look.ownAccent).toBeDefined()
 
   const tintedAshfall = extendTheme('ashfall', { id: 'tinted-ashfall', label: 'Tinted Ashfall', ground: '#1a202c' })
@@ -276,8 +296,34 @@ test('extendTheme drops stale ownAccent on color change and fixed surfaces on gr
 
 test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose orthogonally with ThemePresets', () => {
   expect(PALETTE_PRESETS.map((p) => p.id)).toEqual([...PALETTE_PRESET_IDS])
-  expect(PALETTE_PRESETS.length).toBe(11)
+  expect(new Set(PALETTE_PRESETS.map((p) => p.label)).size).toBe(PALETTE_PRESETS.length)
+  const nitro = palettePresetById('nitro-orange')
+  expect(nitro).toMatchObject({ label: 'Nitro Orange', color: '#ff6a00' })
+  expect(themePresetById('kinetic').palettes).toContainEqual({ id: 'nitro', label: nitro.label, color: nitro.color })
+  expect(paletteDef('royal-blue').label).toBe('Voltage Blue')
+  const orangeCorallo = extendTheme('corallo', { palette: nitro.id })
+  expect(orangeCorallo.color).toBe(nitro.color)
+  expect(orangeCorallo.look.radii).toEqual(CORALLO_THEME.look.radii)
+  expect(orangeCorallo.font).toBe(CORALLO_THEME.font)
   expect(isPalettePresetId('cosmic-latte')).toBe(true)
+  expect(palettePresetById('cosmic-latte')).toMatchObject({
+    color: '#fff8e7', companion: { label: 'Espresso', hex: '#9a6532' },
+  })
+  for (const scheme of ['light', 'dark'] as const) {
+    expect(tokensFor(paletteDef('cosmic-latte'), scheme).colors.primary).toBe('#fff8e7')
+    for (const theme of [paletteDef(nitro), themeSpec('kinetic'), themeSpec(orangeCorallo), themeSpec({ theme: 'ashfall', palette: nitro.id })]) {
+      const { colors } = tokensFor(theme, scheme)
+      expect(colors.primary).toBe('#ffa300')
+      const foreground = colors['primary-foreground']!
+      for (const fill of [colors.primary!, colors['accent-hover']!, colors['accent-active']!]) {
+        expect(contrast(foreground, fill)).toBeGreaterThanOrEqual(4.5)
+        expect(apca(foreground, fill)).toBeGreaterThanOrEqual(LABEL_LC)
+      }
+    }
+  }
+  expect(paletteDef(nitro, { color: '#00857a' }).primaryFill).toBeUndefined()
+  expect(themeSpec({ theme: 'kinetic', color: '#00857a' }).primaryFill).toBeUndefined()
+  expect(extendTheme(orangeCorallo, { color: '#00857a' }).look.primaryFill).toBeUndefined()
   expect(isPalettePresetId('unknown-palette')).toBe(false)
   const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
   expect(palettePresetById('unknown-palette' as never).id).toBe('sigrid-teal')

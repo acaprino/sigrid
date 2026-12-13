@@ -261,6 +261,7 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 | Relay HUD | `hud` | `line` | `bar` | `rail` | `true` | `paper` | `full` |
 | Margin Workstation | `workstation`, square window | `sheet` | `menu` | `tabs` | `true` | `paper` | `full` |
 | Phazly | `feed` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
+| Ritmo | `feed` with page measure | `line` | `none` | `sidebar` | `false` | `paper` | `page` |
 | Venti Workspace | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 | Brera Console | `suite` on lines, tall bar, inset search | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 

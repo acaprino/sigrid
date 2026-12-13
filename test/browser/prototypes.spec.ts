@@ -66,6 +66,28 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await expect(row).toBeVisible()
   })
 
+  await test.step('Ritmo keeps tasks across schemes and undoes completion in Corallo', async () => {
+    await page.goto('/theme-bench.html?theme=corallo')
+    const app = page.getByRole('group', { name: 'Ritmo in Corallo' })
+    const task = 'Prenotare la sala'
+    await app.getByRole('button', { name: 'Aggiungi attività' }).click()
+    const editor = app.getByRole('dialog', { name: 'Nuova attività' })
+    const title = editor.getByRole('textbox', { name: 'Attività' })
+    await title.fill(task)
+    await title.press('Enter')
+    const box = app.getByRole('checkbox', { name: task })
+    await expect(box).toBeVisible()
+    await app.getByRole('button', { name: 'Tema scuro' }).click()
+    await expect(app.locator('[data-theme="corallo"]')).toHaveAttribute('data-scheme', 'dark')
+    await box.press('Space')
+    await expect(box).toBeHidden()
+    const notice = app.getByRole('status', { name: 'Notifiche' })
+    await expect(notice).toContainText('Attività completata')
+    await notice.getByRole('button', { name: 'Annulla' }).click()
+    await expect(box).not.toBeChecked()
+    await expect(box).toBeVisible()
+  })
+
   await test.step('a notice in the Phazly phone preview stays inside the frame and supports Undo', async () => {
     await page.goto('/?view=theme-kinetic')
     const phazly = page.getByRole('group', { name: 'Phazly live preview' })
@@ -207,7 +229,13 @@ test('outer showcase shell stays neutral while isolated stages switch palettes, 
 
   // Palettes & OKLCH Generator picks a global palette in isolation and jumps directly into a ThemePage stage.
   await page.goto('/?view=foundations#themes-colors')
-  await page.getByRole('radio', { name: /Cosmic Latte/ }).click()
+  const nitro = page.getByRole('radio', { name: 'Nitro Orange' })
+  await nitro.click()
+  await expect(nitro).toHaveAttribute('aria-checked', 'true')
+  await expect(nitro.locator('[data-slot="palette-seed"]')).toHaveCSS('background-color', 'rgb(255, 106, 0)')
+  const latte = page.getByRole('radio', { name: 'Cosmic Latte' })
+  await latte.click()
+  await expect(latte.locator('[data-slot="palette-seed"]')).toHaveCSS('background-color', 'rgb(255, 248, 231)')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'base')
   await page.getByRole('combobox', { name: 'Target theme for palette preview' }).click()
   await page.getByRole('option', { name: 'Ashfall' }).click()

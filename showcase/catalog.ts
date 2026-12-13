@@ -2,8 +2,8 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall, Meridian, Brera) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
-import type { ThemePresetId } from '../src/index'
+//   Kinetic, Ashfall, Meridian, Brera, Corallo) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+import { PALETTE_PRESETS, type ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
 export type Chapter = {
@@ -211,9 +211,9 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     theme: 'kinetic',
     label: 'Kinetic',
     appName: 'Phazly',
-    origin: 'Calm consumer mobile app',
+    origin: 'Sport, movement and nutrition',
     icon: 'trophy',
-    description: 'Tactile mobile theme: cool ground, 20px white cards, graphite selection, macro ring, 7-day diary, AI coach & streaks.',
+    description: 'Track your training and fuel with Nitro Orange, graphite selections, a macro ring, a seven-day diary and a coach.',
   },
   {
     id: 'theme-ashfall',
@@ -241,6 +241,15 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     origin: 'Executive dashboard and reporting console',
     icon: 'stats',
     description: 'Boardroom report theme: navy title bar, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
+  },
+  {
+    id: 'theme-corallo',
+    theme: 'corallo',
+    label: 'Corallo',
+    appName: 'Ritmo',
+    origin: 'Daily planning and project lists',
+    icon: 'checkCircle',
+    description: 'A warm sidebar, a centred task list and round checkboxes. Try planning a day, filtering by project and undoing a completed task.',
   },
 ] as const
 
@@ -556,7 +565,7 @@ const GROUPS = {
   ],
   foundations: [
     { label: 'Color & tokens', icon: 'colors', items: [
-      { id: 'themes-colors', title: 'Palettes & OKLCH Generator', description: 'Global Sigrid PALETTE_PRESETS with harmony & glass previews, plus a 12-step OKLCH brand seed analyzer', importSnippet: "import { PALETTE_PRESETS, colorPalette, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'PALETTE_PRESETS palette palettes gallery colors generator scale hex oklch harmony glass contrast sigrid teal matcha moss redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
+      { id: 'themes-colors', title: 'Palettes & OKLCH Generator', description: 'Global Sigrid PALETTE_PRESETS with harmony & glass previews, plus a 12-step OKLCH brand seed analyzer', importSnippet: "import { PALETTE_PRESETS, colorPalette, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: `PALETTE_PRESETS palette palettes gallery colors generator scale hex oklch harmony glass contrast ${PALETTE_PRESETS.map((p) => `${p.label} ${p.id.replace(/-/g, ' ')}`).join(' ')}` },
       { id: 'palettes', title: 'Palette comparison', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { colorPalette, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
       { id: 'tokens', title: 'Tokens', description: 'Semantic surfaces, inks, accents, radii, shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
       { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },

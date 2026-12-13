@@ -848,6 +848,11 @@
          "doc": "The brand seed colour, `#rrggbb`."
         },
         {
+         "name": "primaryFill",
+         "type": "string",
+         "doc": "Preferred fill for labelled actions when the raw seed is meant for graphics. Contrast still applies."
+        },
+        {
          "name": "harmony",
          "type": "ColorHarmony",
          "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on the brand hue. Absent: `monochromatic`."
@@ -960,7 +965,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\"",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\"",
          "required": true
         },
         {
@@ -984,6 +989,11 @@
          "type": "string",
          "required": true,
          "doc": "Primary seed colour (`#rrggbb`)."
+        },
+        {
+         "name": "primaryFill",
+         "type": "string",
+         "doc": "Optional starting fill for controls with text in both schemes."
         },
         {
          "name": "harmony",
@@ -3528,7 +3538,7 @@
         {
          "name": "radii",
          "type": "ThemeRadii",
-         "doc": "The corner radii in px, for an app whose corners are none of the four shapes (for example 4/6/8/12): `sm`, `md`, `lg` and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole numbers (0 to 64; `button` and `chip` to 9999, a pill): the radii of `shape`."
+         "doc": "The corner radii in px, for an app whose corners are none of the four shapes (for example 4/6/8/12): `sm`, `md`, `lg` and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole numbers (0 to 64, or up to 9999 for `button`, `chip` and `checkbox`): the radii of `shape`."
         },
         {
          "name": "keys",
@@ -3606,6 +3616,11 @@
          "doc": "A strong accent: the OKLCH lightness and chroma of the fill (the hue is the accent's). Without it the fill is the accent as text in light, and a deeper tone of it in dark. The engine still guarantees the label and the 3:1."
         },
         {
+         "name": "primaryFill",
+         "type": "string",
+         "doc": "Preferred solid fill for labelled actions. Marks and text keep the original accent."
+        },
+        {
          "name": "second",
          "type": "readonly [number, number]",
          "doc": "A second color (OKLCH chroma and hue) for the selected item, when it is not the accent's: the page and the selection are one calm color, the filled button another that stands out (\"teal to focus, orange to act\")."
@@ -3663,6 +3678,11 @@
         {
          "name": "chip",
          "type": "number"
+        },
+        {
+         "name": "checkbox",
+         "type": "number",
+         "doc": "Checkbox corner in px. Defaults to sm, or a circle under tactile chrome."
         }
        ]
       }
@@ -4103,7 +4123,7 @@
         },
         {
          "name": "palette",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | PalettePreset",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | PalettePreset",
          "doc": "Optional global Sigrid colour palette preset (`PALETTE_PRESETS`) applied over the theme's geometry."
         }
        ]
@@ -4130,6 +4150,11 @@
          "name": "keys",
          "type": "\"plain\" | \"boxed\"",
          "doc": "Optional key-hint presentation (`plain` or `boxed`)."
+        },
+        {
+         "name": "primaryFill",
+         "type": "string",
+         "doc": "Preferred fill for labelled actions when the raw seed is meant for graphics. Contrast still applies."
         },
         {
          "name": "harmony",
@@ -4363,7 +4388,7 @@
         },
         {
          "name": "palette",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | PalettePreset",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | PalettePreset",
          "doc": "Optional global Sigrid colour palette preset (`PALETTE_PRESETS`), applied before explicit `color`/`harmony`/`sidebar`/`ground`/`spot` overrides."
         },
         {
@@ -4447,7 +4472,7 @@
        "fields": [
         {
          "name": "theme",
-         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\"",
+         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"corallo\"",
          "required": true
         },
         {
@@ -4460,7 +4485,7 @@
         },
         {
          "name": "palette",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | PalettePreset",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | PalettePreset",
          "doc": "Optional global Sigrid colour palette preset (`PALETTE_PRESETS`) applied over the theme's geometry."
         },
         {
@@ -4494,6 +4519,7 @@
      "also": [
       "ASHFALL_THEME",
       "BRERA_THEME",
+      "CORALLO_THEME",
       "DREAMDIVER_THEME",
       "KINETIC_THEME",
       "MARGIN_THEME",
@@ -6209,7 +6235,7 @@
     },
     {
      "file": "src/primitives/checkbox.tsx",
-     "about": "Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)\nFrom Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid\nvariant: when checked the box is a fill with the mark in the contrast color). The border at rest uses our\n`control-edge` token (3:1 on every surface, WCAG 1.4.11: nothing else names the box). The fill is `accent-mark`, with `accent-mark-foreground`\npaired for the mark (the owner's design of 2026-11-22; it was the ink). An app may round its own boxes in its own CSS, through the shape token `--radius-check`.\nBehaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type=\"checkbox\">` inside a `<label>`, with\nnative Space toggle, Enter ignored, and native `\"indeterminate\"` state). With `animated` the mark grows once, with\nthe Web animation from `motion-impl` (`popCheck`), only after the user's click, never on a mark already present at\nmount and never with `prefers-reduced-motion`.\nWith `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the\nrow as tall as the smallest control (44px with a finger), in the text of what is around it.",
+     "about": "Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)\nFrom Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid\nvariant: when checked the box is a fill with the mark in the contrast color). The border at rest uses our\n`control-edge` token (3:1 on every surface, WCAG 1.4.11: nothing else names the box). The fill is `accent-mark`, with `accent-mark-foreground`\npaired for the mark (the owner's design of 2026-11-22; it was the ink). A theme can round the control independently with `radii.checkbox`.\nBehaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type=\"checkbox\">` inside a `<label>`, with\nnative Space toggle, Enter ignored, and native `\"indeterminate\"` state). With `animated` the mark grows once, with\nthe Web animation from `motion-impl` (`popCheck`), only after the user's click, never on a mark already present at\nmount and never with `prefers-reduced-motion`.\nWith `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the\nrow as tall as the smallest control (44px with a finger), in the text of what is around it.",
      "components": [
       {
        "name": "Checkbox",
@@ -24982,7 +25008,7 @@
     },
     {
      "file": "src/assemblies/ThemeGallery.tsx",
-     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 352px of its own width (a container query: it fits a narrow settings panel). A name is always whole: in a\nnarrow tile it goes on to a second line, and the heads of a row grow together so their sketches stay level.",
+     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. With swatches, the strip shows the source colours and the label sits on paper.\nThe tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 448px of its own width (a container query: it fits a narrow settings panel). A name is always whole: in a\nnarrow tile it goes on to a second line, and the heads of a row grow together so their sketches stay level.",
      "components": [
       {
        "name": "ThemeGallery",
@@ -25026,6 +25052,11 @@
          "name": "onTheme",
          "type": "(theme: T) => void",
          "required": true
+        },
+        {
+         "name": "swatches",
+         "type": "((theme: T) => readonly string[])",
+         "doc": "Show the exact seed and optional companion as swatches instead of a window preview."
         },
         {
          "name": "custom",

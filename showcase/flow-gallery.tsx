@@ -90,7 +90,6 @@ function Walkthrough({
   // Live Sigrid workbench state (starts from the study's Stringers-grounded look; user can remix live)
   const [device, setDevice] = React.useState<'phone' | 'desktop'>(flow.platform === 'desktop' ? 'desktop' : 'phone')
   const [look, setLook] = React.useState<FlowLook>(flow.look)
-  const [paletteId, setPaletteId] = React.useState<string>('study')
   const [animatedOverride, setAnimatedOverride] = React.useState<boolean | null>(null)
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(false)
   const [soundNotice, setSoundNotice] = React.useState<string>('')
@@ -127,6 +126,7 @@ function Walkthrough({
     device !== (flow.platform === 'desktop' ? 'desktop' : 'phone') ||
     look.theme !== flow.look.theme ||
     look.scheme !== flow.look.scheme ||
+    look.palette !== flow.look.palette ||
     look.color !== flow.look.color ||
     look.harmony !== flow.look.harmony ||
     look.tone !== flow.look.tone ||
@@ -138,7 +138,6 @@ function Walkthrough({
   const resetLook = () => {
     setDevice(flow.platform === 'desktop' ? 'desktop' : 'phone')
     setLook(flow.look)
-    setPaletteId('study')
     setAnimatedOverride(null)
     setSoundNotice('')
   }
@@ -154,9 +153,9 @@ function Walkthrough({
 
   const updatePalette = (value: string) => {
     if (value === 'study') {
-      setPaletteId('study')
       setLook(curr => ({
         ...curr,
+        palette: flow.look.palette,
         color: flow.look.color,
         harmony: flow.look.harmony,
         ground: flow.look.ground,
@@ -164,10 +163,10 @@ function Walkthrough({
       return
     }
     if (!isPalettePresetId(value)) return
-    setPaletteId(value)
     const preset = palettePresetById(value)
     setLook(curr => ({
       ...curr,
+      palette: value,
       color: preset.color,
       harmony: preset.harmony,
       ground: preset.ground ?? null,
@@ -363,11 +362,11 @@ function Walkthrough({
                 <Select
                   size="sm"
                   aria-label="Stage palette"
-                  value={paletteId}
+                  value={look.palette ?? 'study'}
                   onValueChange={updatePalette}
                   options={[
                     { value: 'study', label: `${flow.reference} default` },
-                    ...PALETTE_PRESETS.slice(0, 12).map(p => ({ value: p.id, label: p.label })),
+                    ...PALETTE_PRESETS.map(p => ({ value: p.id, label: p.label })),
                   ]}
                 />
               </Column>

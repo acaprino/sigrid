@@ -25,6 +25,10 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('an example app passes, and what is off the scale by a class or by hand is found', async ({ page }) => {
+    await page.goto('/theme-bench.html?theme=corallo&device=phone')
+    await expect(page.getByRole('button', { name: 'Aggiungi attività' })).toBeVisible()
+    expect(await found(page, true)).toEqual([])
+
     await page.goto('/settings.html')
     const main = page.locator('main').first()
     await expect(main).toBeVisible()

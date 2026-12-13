@@ -1949,6 +1949,15 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="bottom-tabs-action"] > [data-slot="button"] {
   border-radius: 9999px;
 }
+/* Keep the scrolling list clear of the raised centre button. In short windows it sits inside the bar. */
+@media (height >= 500px) {
+  [data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"][data-has-action]) {
+    margin-block-start: 0.5rem;
+  }
+  [data-chrome="tactile"] [data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"][data-has-action]) {
+    margin-block-start: 1.5rem;
+  }
+}
 
 /* Tactile mobile bottom bar (`data-chrome="tactile"`): 52px translucent blur bar, 52x30 neutral pill behind 22px
    active glyph, 11px/600 label, and protruding 54px round primary FAB ringed in the page colour. */
@@ -2438,7 +2447,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-chrome="tactile"] [data-slot="checkbox-control"] {
   width: 20px;
   height: 20px;
-  border-radius: 9999px;
+  border-radius: var(--radius-checkbox, 9999px);
   border-width: 1.5px;
   border-color: var(--color-ink-mute);
   background-color: transparent;
@@ -2538,10 +2547,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   background-color: transparent;
   color: var(--color-ink-mute);
   font-weight: 400;
-}
-/* The edge stays the primitive's own (`control-edge`, 3:1 at rest; the fill, red or a darker edge in its other states). */
-[data-chrome="quiet"] [data-slot="checkbox-control"] {
-  border-radius: var(--radius-sm);
 }
 [data-chrome="quiet"] [data-slot="button"][data-variant="outline"] {
   background-color: var(--color-raised);
@@ -2741,6 +2746,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 [data-slot="button"][data-variant="outline"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
   box-shadow: none;
+}
+[data-slot="checkbox-control"] {
+  border-radius: var(--radius-checkbox, var(--radius-sm));
 }
 /* Machined contact depth on resting outline fields, clickable card hover lift, and physical thumb shadows. */
 :where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):not([data-variant="quiet"], [data-variant="soft"], :focus, :focus-visible, [data-state="open"]),
