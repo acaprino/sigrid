@@ -1225,7 +1225,12 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   const lightTintAnchor = hex(ok(0.895, 0, 0))
   const tintMarkDark = hasHue ? solveMark(ok(0.75, Math.max(s.fill.C, 0.13) * tintScale, accentBaseHue), 1, [darkTintAnchor]) : null
   const tintMarkLight = hasHue ? solveMark(ok(0.48, Math.max(s.fill.C, 0.13) * tintScale, accentBaseHue), -1, [lightTintAnchor]) : null
+  // The place mark on a toned surface: the tint mark turned to the harmony's spot (the brand's own hue in `monochromatic`).
+  const tintPlaceDark = hasHue ? solveMark(ok(0.75, Math.max(s.fill.C, 0.13) * tintScale, spotHue), 1, [darkTintAnchor]) : null
+  const tintPlaceLight = hasHue ? solveMark(ok(0.48, Math.max(s.fill.C, 0.13) * tintScale, spotHue), -1, [lightTintAnchor]) : null
   const tintTokens: Record<string, string> = {
+    'tint-place-on-dark': tintPlaceDark ? hex(tintPlaceDark.c) : hex(ok(0.88, 0, 0)),
+    'tint-place-on-light': tintPlaceLight ? hex(tintPlaceLight.c) : hex(ok(0.22, 0, 0)),
     'base-paper': paper,
     'base-paper-2': paper2,
     'base-sidebar': sidebar,
@@ -1248,6 +1253,12 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     'tint-mark-on-light': tintMarkLight ? hex(tintMarkLight.c) : hex(ok(0.22, 0, 0)),
     'tint-mark-on-light-fg': tintMarkLight ? tintMarkLight.on : '#ffffff',
   }
+
+  // The place mark (`--color-place-mark`): the slim bar of the current place and the line under the current tab. It says
+  // where one is, never what to do, so it takes the harmony's spot (the brand's own mark in `monochromatic`): every
+  // screen with a navigation shows the harmony, and the actions and the selection stay on the brand hue (R1/R2).
+  const placeHolds = atLeast([...backgrounds, selected], 3)
+  const placeMark = placeHolds(spotMark) ? spotMark : hex(settle(fromHex(spotMark), dir, placeHolds).c)
 
   // The sidebar: with its own colors (solid) or the content's (light).
   let bar: Record<string, string>
@@ -1272,16 +1283,21 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     const selectionAccent = selectionMarkReads(barAccent) ? barAccent : barSelectedInk
     const selectionAccentInk = selectionAccent === barAccent ? barAccentInk
       : hex(take('barSelectedAccentInk', s.barAccentInk, awayFrom(selectionAccent), atLeast([selectionAccent], 4.5)))
+    // The place mark on a solid bar: the harmony's spot where it reads on the bar and on its chosen row, the bar's accent otherwise.
+    const spotOnBar = spotColor ? settle(fromHex(spotMark), sideDir, both) : null
+    const barPlaceMark = spotOnBar && both(hex(spotOnBar.c)) ? hex(spotOnBar.c) : selectionAccent
     bar = {
       'sidebar-ink': barInk, 'sidebar-mute': barMute, 'sidebar-selected': barSelected, 'sidebar-selected-ink': barSelectedInk,
       'sidebar-accent': barAccent, 'sidebar-accent-ink': barAccentInk,
       'sidebar-selected-accent': selectionAccent, 'sidebar-selected-accent-ink': selectionAccentInk,
+      'sidebar-place-mark': barPlaceMark, 'sidebar-place-count': selectionAccent, 'sidebar-place-count-ink': selectionAccentInk,
     }
   } else {
     bar = {
       'sidebar-ink': inkSoft, 'sidebar-mute': inkMute, 'sidebar-selected': selected, 'sidebar-selected-ink': selectedInk,
       'sidebar-accent': accent, 'sidebar-accent-ink': paper,
       'sidebar-selected-accent': accent, 'sidebar-selected-accent-ink': paper,
+      'sidebar-place-mark': placeMark, 'sidebar-place-count': spot['spot']!, 'sidebar-place-count-ink': spot['spot-foreground']!,
     }
   }
 
@@ -1341,7 +1357,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
     primary, 'primary-foreground': onFill, 'accent-mark': accentMark, 'accent-mark-foreground': accentMarkForeground, 'accent-mark-hover': accentMarkHover, 'accent-mark-active': accentMarkActive, 'muted-foreground': inkMute,
     // The focus ring is the accent as text (R8): 2px, offset 2px, at least 3:1 on every background and on the selection.
     ...fixed, destructive, 'destructive-hover': destructiveHover, 'destructive-active': destructiveActive, 'destructive-foreground': onDestructive, ...status, success: statusText('success'), warning: statusText('warning'), info: statusText('info'), highlight, border: line, input, 'control-edge': controlEdge, ring: accent,
-    selected, 'selected-ink': selectedInk, ...spot, ...harmonySlots, ...tintTokens, ...bar, ...marks, ...syntax,
+    selected, 'selected-ink': selectedInk, 'place-mark': placeMark, ...spot, ...harmonySlots, ...tintTokens, ...bar, ...marks, ...syntax,
   }
   const attributes: Record<string, string> = {
     // The solid sidebar has its own colors: the CSS redefines the ink there.

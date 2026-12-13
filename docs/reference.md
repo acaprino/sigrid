@@ -108,7 +108,9 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    `ring`) stay anchored on the brand hue `H`, `selected*` stays anchored on brand hue `H` (where `H` lies inside the
    error red band, 3° to 51°, the action hue is turned to the nearer edge of the band, at least 24° from the error
    hue, so a primary action never reads as a delete; destructive stays red), `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
-   analogous, `H` in mono) and `--color-harmony-1..4` expose 3:1 contrast-solved role marks consumed by `LookPanel`,
+   analogous, `H` in mono), `--color-place-mark` (the bar of the current place in `NavItem` and `ItemRow`, the line under the
+   current `ToolbarTab` and `DocumentTab`, and the count of the current place) takes the spot so that every screen with a
+   navigation shows the harmony, and `--color-harmony-1..4` expose 3:1 contrast-solved role marks consumed by `LookPanel`,
    `ColorMatch` and categorical charts (`Chart` adds dashes, marker shapes and bar/slice textures in mono and comp for
    WCAG 1.4.1, while `Heatmap` stays a single-hue intensity scale). `TONE_PRESETS` (`calm`, `balanced`, `vivid`) scale
    vividness/lightness across accents and spot without changing hues, and `ThemePick` accepts `harmony`, `sidebar` and

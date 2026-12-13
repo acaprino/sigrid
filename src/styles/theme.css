@@ -224,14 +224,20 @@
   --color-tint-harmony-4-dark: #191919;
   --color-tint-accent-on-dark: #e4e4e4;
   --color-tint-mark-on-dark: #dadada;
+  --color-tint-place-on-dark: #dadada;
   --color-tint-accent-on-light: #161616;
   --color-tint-mark-on-light: #1c1c1c;
+  --color-tint-place-on-light: #1c1c1c;
   --color-accent-active: #3d3d3d;
   --color-accent-mark-active: #3d3d3d;
   --color-destructive-hover: #9d170d;
   --color-destructive-active: #8f0300;
   --color-sidebar-selected-accent: #1f1f1f;
   --color-sidebar-selected-accent-ink: #fafafa;
+  --color-place-mark: #1f1f1f;
+  --color-sidebar-place-mark: #1f1f1f;
+  --color-sidebar-place-count: #1f1f1f;
+  --color-sidebar-place-count-ink: #fafafa;
 
   /* The words over a picture (`CoverLayout`): one fixed colour each, light over a dark picture and dark over a light
      one. The picture is the same in light and in dark, so they do not follow the scheme. */
@@ -707,14 +713,20 @@
       --color-tint-harmony-4-dark: #191919;
       --color-tint-accent-on-dark: #e4e4e4;
       --color-tint-mark-on-dark: #dadada;
+      --color-tint-place-on-dark: #dadada;
       --color-tint-accent-on-light: #161616;
       --color-tint-mark-on-light: #1c1c1c;
+      --color-tint-place-on-light: #1c1c1c;
       --color-accent-active: #c2c2c2;
       --color-accent-mark-active: #c2c2c2;
       --color-destructive-hover: #ffa395;
       --color-destructive-active: #ffb9af;
       --color-sidebar-selected-accent: #dedede;
       --color-sidebar-selected-accent-ink: #101010;
+      --color-place-mark: #dedede;
+      --color-sidebar-place-mark: #dedede;
+      --color-sidebar-place-count: #dedede;
+      --color-sidebar-place-count-ink: #101010;
     }
   }
 }
@@ -1307,6 +1319,7 @@
     --tint-accent-l: var(--region-sidebar-accent-l); --tint-accent-d: var(--region-sidebar-accent-d);
     --tint-asoft-l: var(--region-sidebar-asoft-l); --tint-asoft-d: var(--region-sidebar-asoft-d);
     --tint-mark-l: var(--region-sidebar-mark-l); --tint-mark-d: var(--region-sidebar-mark-d);
+    --tint-place-l: var(--region-sidebar-place-l); --tint-place-d: var(--region-sidebar-place-d);
     --tint-mark-fg-l: var(--region-sidebar-mark-fg-l); --tint-mark-fg-d: var(--region-sidebar-mark-fg-d);
     --tint-on-accent-l: var(--region-sidebar-on-accent-l); --tint-on-accent-d: var(--region-sidebar-on-accent-d);
     --tint-dest-l: var(--region-sidebar-dest-l); --tint-dest-d: var(--region-sidebar-dest-d);
@@ -1333,6 +1346,7 @@
     --tint-accent-l: var(--region-titleBar-accent-l); --tint-accent-d: var(--region-titleBar-accent-d);
     --tint-asoft-l: var(--region-titleBar-asoft-l); --tint-asoft-d: var(--region-titleBar-asoft-d);
     --tint-mark-l: var(--region-titleBar-mark-l); --tint-mark-d: var(--region-titleBar-mark-d);
+    --tint-place-l: var(--region-titleBar-place-l); --tint-place-d: var(--region-titleBar-place-d);
     --tint-mark-fg-l: var(--region-titleBar-mark-fg-l); --tint-mark-fg-d: var(--region-titleBar-mark-fg-d);
     --tint-on-accent-l: var(--region-titleBar-on-accent-l); --tint-on-accent-d: var(--region-titleBar-on-accent-d);
     --tint-dest-l: var(--region-titleBar-dest-l); --tint-dest-d: var(--region-titleBar-dest-d);
@@ -1359,6 +1373,7 @@
     --tint-accent-l: var(--region-menu-accent-l); --tint-accent-d: var(--region-menu-accent-d);
     --tint-asoft-l: var(--region-menu-asoft-l); --tint-asoft-d: var(--region-menu-asoft-d);
     --tint-mark-l: var(--region-menu-mark-l); --tint-mark-d: var(--region-menu-mark-d);
+    --tint-place-l: var(--region-menu-place-l); --tint-place-d: var(--region-menu-place-d);
     --tint-mark-fg-l: var(--region-menu-mark-fg-l); --tint-mark-fg-d: var(--region-menu-mark-fg-d);
     --tint-on-accent-l: var(--region-menu-on-accent-l); --tint-on-accent-d: var(--region-menu-on-accent-d);
     --tint-dest-l: var(--region-menu-dest-l); --tint-dest-d: var(--region-menu-dest-d);
@@ -1385,6 +1400,7 @@
     --tint-accent-l: var(--region-toolbar-accent-l); --tint-accent-d: var(--region-toolbar-accent-d);
     --tint-asoft-l: var(--region-toolbar-asoft-l); --tint-asoft-d: var(--region-toolbar-asoft-d);
     --tint-mark-l: var(--region-toolbar-mark-l); --tint-mark-d: var(--region-toolbar-mark-d);
+    --tint-place-l: var(--region-toolbar-place-l); --tint-place-d: var(--region-toolbar-place-d);
     --tint-mark-fg-l: var(--region-toolbar-mark-fg-l); --tint-mark-fg-d: var(--region-toolbar-mark-fg-d);
     --tint-on-accent-l: var(--region-toolbar-on-accent-l); --tint-on-accent-d: var(--region-toolbar-on-accent-d);
     --tint-dest-l: var(--region-toolbar-dest-l); --tint-dest-d: var(--region-toolbar-dest-d);
@@ -1411,6 +1427,7 @@
     --tint-accent-l: var(--region-statusBar-accent-l); --tint-accent-d: var(--region-statusBar-accent-d);
     --tint-asoft-l: var(--region-statusBar-asoft-l); --tint-asoft-d: var(--region-statusBar-asoft-d);
     --tint-mark-l: var(--region-statusBar-mark-l); --tint-mark-d: var(--region-statusBar-mark-d);
+    --tint-place-l: var(--region-statusBar-place-l); --tint-place-d: var(--region-statusBar-place-d);
     --tint-mark-fg-l: var(--region-statusBar-mark-fg-l); --tint-mark-fg-d: var(--region-statusBar-mark-fg-d);
     --tint-on-accent-l: var(--region-statusBar-on-accent-l); --tint-on-accent-d: var(--region-statusBar-on-accent-d);
     --tint-dest-l: var(--region-statusBar-dest-l); --tint-dest-d: var(--region-statusBar-dest-d);
@@ -1437,6 +1454,7 @@
     --tint-accent-l: var(--region-card-accent-l); --tint-accent-d: var(--region-card-accent-d);
     --tint-asoft-l: var(--region-card-asoft-l); --tint-asoft-d: var(--region-card-asoft-d);
     --tint-mark-l: var(--region-card-mark-l); --tint-mark-d: var(--region-card-mark-d);
+    --tint-place-l: var(--region-card-place-l); --tint-place-d: var(--region-card-place-d);
     --tint-mark-fg-l: var(--region-card-mark-fg-l); --tint-mark-fg-d: var(--region-card-mark-fg-d);
     --tint-on-accent-l: var(--region-card-on-accent-l); --tint-on-accent-d: var(--region-card-on-accent-d);
     --tint-dest-l: var(--region-card-dest-l); --tint-dest-d: var(--region-card-dest-d);
@@ -1495,6 +1513,11 @@
     --color-sidebar-accent-ink: var(--own-light, var(--tint-on-accent-l)) var(--own-dark, var(--tint-on-accent-d));
     --color-sidebar-selected-accent: var(--color-accent);
     --color-sidebar-selected-accent-ink: var(--own-light, var(--tint-on-accent-l)) var(--own-dark, var(--tint-on-accent-d));
+    /* On a tinted region the place mark is the harmony's spot solved for the tint; the count keeps the region's accent. */
+    --color-place-mark: var(--own-light, var(--tint-place-l)) var(--own-dark, var(--tint-place-d));
+    --color-sidebar-place-mark: var(--color-place-mark);
+    --color-sidebar-place-count: var(--color-accent);
+    --color-sidebar-place-count-ink: var(--own-light, var(--tint-on-accent-l)) var(--own-dark, var(--tint-on-accent-d));
     --color-destructive: var(--own-light, var(--tint-dest-l)) var(--own-dark, var(--tint-dest-d));
     --color-destructive-soft: var(--own-light, var(--tint-dest-soft-l)) var(--own-dark, var(--tint-dest-soft-d));
     --color-success: var(--own-light, var(--tint-ok-l)) var(--own-dark, var(--tint-ok-d));

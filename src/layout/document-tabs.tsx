@@ -501,7 +501,7 @@ function DocumentTab({ value, icon, color, closable, onClose, closeLabel, closeD
         className
       )}
     >
-      {attached && selected ? <span aria-hidden="true" data-slot="document-tab-accent" className={cn("pointer-events-none absolute inset-x-3 h-0.5 rounded-full bg-accent-mark", top ? "bottom-0" : "top-0")} /> : null}
+      {attached && selected ? <span aria-hidden="true" data-slot="document-tab-accent" className={cn("pointer-events-none absolute inset-x-3 h-0.5 rounded-full bg-place-mark", top ? "bottom-0" : "top-0")} /> : null}
       <TabsTrigger
         standalone={!strip?.hasPanels && !rest["aria-controls"]}
         value={value}
