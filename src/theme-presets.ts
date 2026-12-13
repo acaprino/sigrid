@@ -18,8 +18,8 @@ import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './th
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
-/** The six built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'sterling'] as const
+/** The built-in complete generic themes offered by Sigrid. */
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 
 /** A curated seed colour bundled with a theme and compiled by the OKLCH colour engine (`themePalettes`). */
@@ -402,11 +402,58 @@ export const ASHFALL_THEME: ThemePreset = {
   },
 }
 
-export const STERLING_THEME: ThemePreset = {
-  id: 'sterling',
-  label: 'Sterling',
+export const MERIDIAN_THEME: ThemePreset = {
+  id: 'meridian',
+  label: 'Meridian',
+  description: 'Cool work surfaces, blue selection, compact tools and monospaced readings in a full-height workspace',
+  // design-check-ignore-next-line color-value: Meridian's default signal blue
+  color: '#086bff',
+  look: {
+    harmony: 'monochromatic',
+    sidebar: 'tenue',
+    ground: 'neutral',
+    material: 'solid',
+    controls: 'divider',
+    keys: 'plain',
+    radii: { sm: 5, md: 8, lg: 12, xl: 14, button: 9, chip: 9999 },
+    elevation: 'soft',
+    room: 'compact',
+    typeScale: 'editorial',
+    charts: 'minimal',
+    surfaces: {
+      // design-check-ignore-next-line color-value: Meridian's cool porcelain panels and white work surfaces
+      light: { paper: '#fafbfd', sidebar: '#eff2f6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dfe4eb', ink: '#141c2b', mute: '#5d687a' },
+      // design-check-ignore-next-line color-value: Meridian's graphite panels with cool, high-contrast type
+      dark: { paper: '#161a21', sidebar: '#10141b', raised: '#20252e', overlay: '#252b35', popover: '#2a313c', line: '#303742', ink: '#f5f8ff', mute: '#a4afbf' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Meridian blue palette seed
+    { id: 'signal', label: 'Signal', color: '#086bff' },
+    // design-check-ignore-next-line color-value: Meridian green palette seed
+    { id: 'lagoon', label: 'Lagoon', color: '#007f82' },
+    // design-check-ignore-next-line color-value: Meridian indigo palette seed
+    { id: 'iris', label: 'Iris', color: '#664ee8' },
+    // design-check-ignore-next-line color-value: Meridian ochre palette seed
+    { id: 'dune', label: 'Dune', color: '#aa6014' },
+  ],
+  tone: 'balanced',
+  density: densityById('normal'),
+  font: 'inter',
+  heading: { font: 'inter', weight: 600 },
+  numeric: { font: 'mono' },
+  monoFont: 'mono',
+  iconPack: 'lucide',
+  soundPack: 'precision',
+  motion: { ease: 'fluent', pace: 0.85 },
+  frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', window: 'soft' },
+}
+
+export const BRERA_THEME: ThemePreset = {
+  id: 'brera',
+  label: 'Brera',
   description: 'Boardroom report console: navy title bar with the places as tabs, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
-  // design-check-ignore-next-line color-value: default seed colour for the Sterling theme
+  // design-check-ignore-next-line color-value: default seed colour for the Brera theme
   color: '#17386b',
   look: {
     harmony: 'complementary',
@@ -421,22 +468,22 @@ export const STERLING_THEME: ThemePreset = {
     room: 'airy',
     chrome: 'quiet',
     surfaces: {
-      // design-check-ignore-next-line color-value: ivory paper light surface ladder for Sterling, the page of a printed report
+      // design-check-ignore-next-line color-value: ivory paper light surface ladder for Brera, the page of a printed report
       light: { paper: '#f6f2ea', sidebar: '#ece6da', raised: '#fffdf8', overlay: '#fffdf8', popover: '#fffdf8', line: '#d9d0bf', ink: '#161b26', mute: '#5d5a52' },
-      // design-check-ignore-next-line color-value: deep navy dark surface ladder with ivory ink for Sterling
+      // design-check-ignore-next-line color-value: deep navy dark surface ladder with ivory ink for Brera
       dark: { paper: '#0a1120', sidebar: '#070c18', raised: '#111a2d', overlay: '#152038', popover: '#192641', line: '#26334f', ink: '#f2ede2', mute: '#a5a9b5' },
     },
   },
   palettes: [
-    // design-check-ignore-next-line color-value: Sterling navy palette seed
+    // design-check-ignore-next-line color-value: Brera navy palette seed
     { id: 'navy', label: 'Navy', color: '#17386b' },
-    // design-check-ignore-next-line color-value: Sterling forest green palette seed
+    // design-check-ignore-next-line color-value: Brera forest green palette seed
     { id: 'forest', label: 'Forest', color: '#1d5b45' },
-    // design-check-ignore-next-line color-value: Sterling bordeaux palette seed
+    // design-check-ignore-next-line color-value: Brera bordeaux palette seed
     { id: 'bordeaux', label: 'Bordeaux', color: '#7c2740' },
-    // design-check-ignore-next-line color-value: Sterling graphite palette seed
+    // design-check-ignore-next-line color-value: Brera graphite palette seed
     { id: 'graphite', label: 'Graphite', color: '#39424f' },
-    // design-check-ignore-next-line color-value: Sterling aubergine palette seed
+    // design-check-ignore-next-line color-value: Brera aubergine palette seed
     { id: 'aubergine', label: 'Aubergine', color: '#53356f' },
   ],
   tone: 'balanced',
@@ -460,7 +507,7 @@ export const STERLING_THEME: ThemePreset = {
 }
 
 /**
- * The six built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
+ * The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
  * `FrameDef` options — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
  * `defineTheme` without touching CSS or core components.
  */
@@ -470,7 +517,8 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   MARGIN_THEME,
   KINETIC_THEME,
   ASHFALL_THEME,
-  STERLING_THEME,
+  MERIDIAN_THEME,
+  BRERA_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */

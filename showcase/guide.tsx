@@ -138,7 +138,7 @@ const LEVELS: readonly { name: string; text: string; view?: ViewTarget; id?: str
   { name: 'Primitives', text: 'One control or one surface each, with no idea of what it holds: buttons, fields, checks, menus, sheets, hints, icons, and the parts a screen is laid out with. From the entry /primitives.', view: 'primitives', id: 'button', see: 'the primitives' },
   { name: 'Components', text: 'Primitives put together for one need: a field with its label and its error, a date, a search box, a note, a row that opens, a list of items, a message, a prompt template, a cited answer, a notice. From the entry /components.', view: 'components', id: 'note', see: 'a component' },
   { name: 'Assemblies', text: 'Components that do a whole function together: the command palette, a conversation and its field, a document assistant, extraction and revision reviews, a recording with its transcript, a dictation, a deck decided one card at a time, a tree, the attachments; and, each on an entry of its own, a table, a long list, a list put in order by hand, a rich text field and a graph canvas.', view: 'assemblies', id: 'chat', see: 'a conversation' },
-  { name: 'Applications, as examples', text: 'Whole interactive apps composed strictly from the three levels above inside ThemeShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it.', view: 'theme-dreamdiver', see: 'the five generic themes & example apps' },
+  { name: 'Applications, as examples', text: 'Whole interactive apps composed strictly from the three levels above inside ThemeShell, wired to a Tauri desktop or mobile host by @acaprino/sigrid/tauri; the app editor lays one out and exports it.', view: 'theme-dreamdiver', see: 'the generic themes & example apps' },
 ]
 
 /** What the toolkit rests on, as the README says it, each with where to see it. */
@@ -745,6 +745,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                   </div>
                 </div>
                 <See view="theme-ashfall">Follow multi-pane mail and case records in Ashfall</See>
+                <See view="theme-meridian">Try the map and results workspace in Meridian</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
                 <dl className="@container flex max-w-3xl flex-col">

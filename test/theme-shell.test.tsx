@@ -1,4 +1,4 @@
-// Verifies ThemeShell across all six built-in themes plus custom drawer/quiet/prose frames (wide and narrow 390px),
+// Verifies ThemeShell across all built-in themes plus custom drawer/quiet/prose frames (wide and narrow 390px),
 // status placement, per-place ground/measure overrides, >5-place tabs fallback, and consistent sidebarExtra drawer reachability.
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'

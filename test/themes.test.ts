@@ -65,10 +65,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   // Axiom 1: zero archetype/ambient/theme-name selectors in theme.css — every visual trait comes from generic base-engine dials.
   expect(css).not.toMatch(/\[data-archetype=/)
   expect(css).not.toMatch(/\[data-ambient=/)
-  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|clean)"\]/)
+  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|clean)"\]/)
 
   // Axiom 2: zero theme-name branches inside base components or helpers (`src/` outside preset tables).
-  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|clean)['"]/
+  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|clean)['"]/
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))
@@ -89,6 +89,11 @@ test('every theme preset is pure declarative data over the base engine with zero
     'data-charts': 'minimal',
   })
   expect(themePresetById('kinetic').density.control.md).toBe(44)
+
+  const meridian = themePresetById('meridian')
+  expect(meridian.numeric?.font).toBe('mono')
+  expect(themeFrame(meridian)).toMatchObject({ top: 'none', nav: 'sidebar', measure: 'full' })
+  expect(tokensFor(themeSpec(meridian), 'dark').colors['paper']).toBe('#161a21')
 
   const ashfall = themeSpec({ theme: 'ashfall' })
   const ashLight = tokensFor(ashfall, 'light').colors as Record<string, string>

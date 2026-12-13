@@ -1,6 +1,6 @@
-// Live Sterling (Executive Dashboard Console) example: quarter overview with KPI figures and charts, a sortable
+// Live Brera (Executive Dashboard Console) example: quarter overview with KPI figures and charts, a sortable
 // accounts table with an inspector, a staged pipeline, scheduled reports and alert settings, using only Sigrid's
-// `ThemeShell theme="sterling"` and standard parts.
+// `ThemeShell theme="brera"` and standard parts.
 import * as React from 'react'
 import { ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
@@ -30,8 +30,8 @@ import { DataTable, type DataColumn } from '../src/table'
 import { Inspector, SidebarAccount, ThemeShell, ToolbarButton, type ThemePlace } from '../src/layout'
 import { CommandPalette, CommandsProvider, formatKeys, useCommand } from '../src/assemblies'
 
-export type SterlingPlaceId = 'overview' | 'accounts' | 'pipeline' | 'reports' | 'settings'
-type PlaceId = SterlingPlaceId
+export type BreraPlaceId = 'overview' | 'accounts' | 'pipeline' | 'reports' | 'settings'
+type PlaceId = BreraPlaceId
 
 const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 const compactEuro = new Intl.NumberFormat('it-IT', { notation: 'compact', maximumFractionDigits: 1 })
@@ -84,7 +84,7 @@ const ACCOUNTS: readonly Account[] = [
   { id: 'a5', name: 'Cantieri Aurelia', sector: 'Edilizia', owner: 'L. Greco', revenue: 286_000, change: 0.092, health: 'solid', renewal: '11 set 2027', invoiced: 77, trend: [58, 61, 60, 66, 68, 70, 72, 74] },
   { id: 'a6', name: 'Farmacie Riunite', sector: 'Sanità', owner: 'M. Rinaldi', revenue: 241_000, change: 0.017, health: 'watch', renewal: '27 apr 2027', invoiced: 58, trend: [59, 58, 60, 61, 59, 60, 61, 60] },
   { id: 'a7', name: 'Vetrerie Montale', sector: 'Manifattura', owner: 'L. Greco', revenue: 198_000, change: -0.094, health: 'risk', renewal: '08 gen 2027', invoiced: 39, trend: [57, 58, 55, 54, 52, 51, 49, 48] },
-  { id: 'a8', name: 'Studio Legale Brera', sector: 'Servizi', owner: 'G. Ferri', revenue: 164_000, change: 0.211, health: 'solid', renewal: '21 lug 2027', invoiced: 88, trend: [29, 31, 33, 35, 36, 39, 42, 45] },
+  { id: 'a8', name: 'Studio Legale Cordusio', sector: 'Servizi', owner: 'G. Ferri', revenue: 164_000, change: 0.211, health: 'solid', renewal: '21 lug 2027', invoiced: 88, trend: [29, 31, 33, 35, 36, 39, 42, 45] },
 ]
 
 const HEALTH: Readonly<Record<Health, { readonly label: string; readonly tone: 'success' | 'warning' | 'danger' }>> = {
@@ -133,7 +133,7 @@ const SENT = [
 ] as const
 
 // What waits for a decision today: it opens the overview, before the analysis.
-type Todo = { readonly id: string; readonly title: string; readonly detail: string; readonly action: string; readonly done: string; readonly account?: string; readonly place: SterlingPlaceId }
+type Todo = { readonly id: string; readonly title: string; readonly detail: string; readonly action: string; readonly done: string; readonly account?: string; readonly place: BreraPlaceId }
 const TODOS: readonly Todo[] = [
   { id: 't1', title: 'Atelier Santoro', detail: 'Rinnovo il 19 gennaio · ricavi -18,3%', action: 'Pianifica', done: 'Revisione pianificata con Atelier Santoro.', account: 'a4', place: 'accounts' },
   { id: 't2', title: 'Vetrerie Montale', detail: 'Rinnovo l\'8 gennaio · ricavi -9,4%', action: 'Pianifica', done: 'Revisione pianificata con Vetrerie Montale.', account: 'a7', place: 'accounts' },
@@ -143,7 +143,7 @@ const TODOS: readonly Todo[] = [
 
 type Segment = 'all' | 'risk' | 'growth'
 
-export type SterlingDemoProps = {
+export type BreraDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
   themePreset?: ThemePresetId | null
@@ -156,7 +156,7 @@ export type SterlingDemoProps = {
   keysIn?: string
 }
 
-function SterlingDemoInner({ scheme, onToggleScheme, themePreset = 'sterling', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: SterlingDemoProps) {
+function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: BreraDemoProps) {
   const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
   const place = controlledPlace ?? internalPlace
   const setPlace = React.useCallback((next: PlaceId) => {
@@ -188,10 +188,10 @@ function SterlingDemoInner({ scheme, onToggleScheme, themePreset = 'sterling', u
     { id: 'settings', label: 'Opzioni', icon: 'settings' },
   ]
 
-  useCommand({ id: 'sterling.overview', label: 'Vai a Sintesi', group: 'Viste', icon: <Icon name="stats" />, run: () => setPlace('overview') })
-  useCommand({ id: 'sterling.accounts', label: 'Vai a Clienti', group: 'Viste', icon: <Icon name="contacts" />, run: () => setPlace('accounts') })
-  useCommand({ id: 'sterling.pipeline', label: 'Vai a Pipeline', group: 'Viste', icon: <Icon name="branch" />, run: () => setPlace('pipeline') })
-  useCommand({ id: 'sterling.reports', label: 'Vai a Report', group: 'Viste', icon: <Icon name="file" />, run: () => setPlace('reports') })
+  useCommand({ id: 'brera.overview', label: 'Vai a Sintesi', group: 'Viste', icon: <Icon name="stats" />, run: () => setPlace('overview') })
+  useCommand({ id: 'brera.accounts', label: 'Vai a Clienti', group: 'Viste', icon: <Icon name="contacts" />, run: () => setPlace('accounts') })
+  useCommand({ id: 'brera.pipeline', label: 'Vai a Pipeline', group: 'Viste', icon: <Icon name="branch" />, run: () => setPlace('pipeline') })
+  useCommand({ id: 'brera.reports', label: 'Vai a Report', group: 'Viste', icon: <Icon name="file" />, run: () => setPlace('reports') })
 
   const visibleAccounts = React.useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -219,7 +219,7 @@ function SterlingDemoInner({ scheme, onToggleScheme, themePreset = 'sterling', u
     ]
   }, [desktop])
 
-  const shellTarget = useThemeFrame && themePreset ? { theme: themePreset } : { frame: themeFrame('sterling') }
+  const shellTarget = useThemeFrame && themePreset ? { theme: themePreset } : { frame: themeFrame('brera') }
 
   return (
     <>
@@ -227,7 +227,7 @@ function SterlingDemoInner({ scheme, onToggleScheme, themePreset = 'sterling', u
         {...shellTarget}
         desktop={desktop}
         animated={animated}
-        brand="Sterling Console"
+        brand="Brera Console"
         search={{
           label: 'Cerca clienti',
           placeholder: 'Cerca clienti, settori, referenti…',
@@ -306,7 +306,7 @@ function SterlingDemoInner({ scheme, onToggleScheme, themePreset = 'sterling', u
       >
         {place === 'overview' ? (
           <Page>
-            <div className="@container/sterling flex min-w-0 flex-col gap-6">
+            <div className="@container/brera flex min-w-0 flex-col gap-6">
               {desktop ? (
                 <Split>
                   <Column gap="xs">
@@ -325,7 +325,7 @@ function SterlingDemoInner({ scheme, onToggleScheme, themePreset = 'sterling', u
               ) : null}
 
               {/* The page opens on the one figure it is about, with the curve that explains it, and on what waits for a decision; the analysis comes after. */}
-              <div className="grid grid-cols-1 gap-4 @3xl/sterling:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <div className="grid grid-cols-1 gap-4 @3xl/brera:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Card>
                   <Metric variant="plain" size="lg" label="Ricavi del trimestre" value="4,82 M€" delta={{ value: '+8,4%', direction: 'up' }} caption="sul trimestre scorso · 370 mila € sopra il piano" />
                   <LineChart
@@ -388,7 +388,7 @@ function SterlingDemoInner({ scheme, onToggleScheme, themePreset = 'sterling', u
                 </Grid>
               </Card>
 
-              <div className="grid grid-cols-1 gap-4 @3xl/sterling:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <div className="grid grid-cols-1 gap-4 @3xl/brera:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Card title="Ricavi e margine" description="Ultimi sei mesi, con l'obiettivo mensile">
                   <ComboChart
                     aria-label="Ricavi e margine operativo per mese"
@@ -567,7 +567,7 @@ function SterlingDemoInner({ scheme, onToggleScheme, themePreset = 'sterling', u
                   <Text variant="note">Avvisi e misure valgono per tutto il tuo spazio di lavoro</Text>
                 </Column>
               ) : null}
-              <Card title="Avvisi" description="Quando Sterling ti scrive">
+              <Card title="Avvisi" description="Quando Brera ti scrive">
                 <Column gap="xs">
                   <SettingRow label="Sintesi del lunedì" description="Un riepilogo per email all'inizio della settimana" control={<Switch checked={settings.digest} aria-label="Sintesi del lunedì" onCheckedChange={(digest) => setSettings((s) => ({ ...s, digest }))} />} />
                   <SettingRow label="Clienti a rischio" description="Un avviso quando un cliente cambia stato" control={<Switch checked={settings.riskAlerts} aria-label="Clienti a rischio" onCheckedChange={(riskAlerts) => setSettings((s) => ({ ...s, riskAlerts }))} />} />
@@ -634,11 +634,11 @@ function SterlingDemoInner({ scheme, onToggleScheme, themePreset = 'sterling', u
   )
 }
 
-export function SterlingDemo(props: SterlingDemoProps) {
+export function BreraDemo(props: BreraDemoProps) {
   return (
     <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
       <CommandsProvider palette={false} keysIn={props.keysIn}>
-        <SterlingDemoInner {...props} />
+        <BreraDemoInner {...props} />
       </CommandsProvider>
     </WordsProvider>
   )

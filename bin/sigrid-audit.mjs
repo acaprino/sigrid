@@ -473,7 +473,7 @@ for (const rel of files) {
               line,
               column,
               baseId,
-              `Unknown base theme "${baseId}" in extendTheme; use dreamdiver, neotokyo, margin, kinetic, ashfall, or sterling.`,
+              `Unknown base theme "${baseId}" in extendTheme; use dreamdiver, neotokyo, margin, kinetic, ashfall, meridian, or brera.`,
               lines,
             )
             return

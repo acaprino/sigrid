@@ -181,7 +181,7 @@ look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corne
 statusStrip, attention, the colours of code `syntax`), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
 sound pack, motion feel, and preferred structural navigation frame (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
-`applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the six built-in themes (`THEME_PRESETS`),
+`applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the built-in themes (`THEME_PRESETS`),
 override only its brand colour or frame with `extendTheme`, or define a brand-new generic theme with `defineTheme`.
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
@@ -191,7 +191,8 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
-| `sterling` (Sterling) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars with the places as bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and figures, `TABLER_ICONS`, `editorial` |
+| `meridian` (Meridian) | Full-height workspace | Cool porcelain and graphite | Soft elevation, thin dividers, sidebar without a top bar | 36px, 5/8/12px | 16px inside | Inter + JetBrains Mono figures, `LUCIDE_ICONS`, `precision` |
+| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars with the places as bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and figures, `TABLER_ICONS`, `editorial` |
 
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
 `top` (`'bar'`, `'unified'`, `'none'`, `'menu'` or `'app-menu'`),
@@ -223,7 +224,7 @@ with a base shape.
 The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
 
 - `THEME.iconPack` is an ID. Use `npm exec --no -- sigrid-catalog --packs` to find the matching pack object.
-  For Ashfall, import `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide` and pass it to `IconProvider`.
+  For Ashfall and Meridian, import `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide` and pass it to `IconProvider`.
 - Pass `pack={THEME.soundPack ?? undefined}` to both `InteractionSound` and `SoundSettings`.
   Keep the person's motion and sound choices across visits.
 - `ThemeShell` takes `theme={THEME}` to use the preferred frame. The starter explicitly composes
@@ -242,8 +243,12 @@ wins.
 With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPalette`). A theme can also be scoped to
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
-its own geometry. Preview all six built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall`).
+its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
+(`?view=theme-ashfall` or `?view=theme-meridian`).
+
+In [Atlante](../showcase/meridian-demo.tsx), `applyThemePreset(document.documentElement, 'meridian', { scheme: 'light' })`
+sets the workspace. Calling `applyThemePreset(report, 'meridian', { scheme: 'dark' })` on the report sets its local
+scheme. The same choice works on other workspaces with `extendTheme('meridian', { color: '#007f82' })`.
 
 ## Density
 

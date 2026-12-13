@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2000" viewBox="0 0 2000 2000">
+  <title>Barcellona · carta schematica di Atlante</title>
+  <defs>
+    <!-- Chamfered Eixample blocks, courtyards, garden squares and the smaller lanes of the old city. -->
+    <path id="block" fill="#e1e6ea" stroke="#d4dbe2" stroke-width=".5" d="M4 1.5H20L22.5 4V20L20 22.5H4L1.5 20V4Z"/>
+    <g id="patio">
+      <use href="#block"/>
+      <path fill="#f3f5f6" d="M5 7H16V5H19V18H12V20H8V15H5Z"/>
+      <path fill="none" stroke="#cdd5dc" stroke-width=".5" d="M2 9H5M16 2V5M12 18V22M19 11H22"/>
+    </g>
+    <g id="shops">
+      <use href="#block"/>
+      <path fill="#f2f4f6" d="M6 4H12V10H20V17H9V19H5V9H6Z"/>
+      <path fill="#d2dae0" d="M11 13H17V16H11ZM4 5H5V9H4ZM14 4H19V9H14Z"/>
+    </g>
+    <g id="garden">
+      <use href="#block"/>
+      <path fill="#d0dfd6" d="M3 9H16V14H20V21H4L3 20Z"/>
+      <path fill="#f9faf9" d="M4 9L18 21H16L4 10Z"/>
+    </g>
+    <pattern id="grid" width="96" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(-36.87)">
+      <path fill="#fefefe" d="M0 0H96V96H0Z"/>
+      <use href="#shops"/><use href="#patio" x="24"/><use href="#block" x="48"/><use href="#patio" x="72"/>
+      <use href="#patio" y="24"/><use href="#block" x="24" y="24"/><use href="#garden" x="48" y="24"/><use href="#shops" x="72" y="24"/>
+      <use href="#shops" y="48"/><use href="#patio" x="24" y="48"/><use href="#patio" x="48" y="48"/><use href="#block" x="72" y="48"/>
+      <use href="#block" y="72"/><use href="#shops" x="24" y="72"/><use href="#patio" x="48" y="72"/><use href="#patio" x="72" y="72"/>
+      <path stroke="#e7ebef" d="M0 1H96M1 0V96" fill="none"/>
+    </pattern>
+    <pattern id="lanes" width="72" height="65" patternUnits="userSpaceOnUse" patternTransform="rotate(19)">
+      <path fill="#fbfcfd" d="M0 0H72V65H0Z"/>
+      <path fill="#e1e6ea" stroke="#d7dee4" stroke-width=".6" d="M2 2H30L26 12H3ZM32 2H47V10L29 12ZM50 2H70V10H50ZM3 15H27L25 22H1ZM30 15L47 13V34H28ZM50 13H70V20L50 24ZM1 26L12 24V44H1ZM15 25L24 24L22 44H15ZM49 27L70 23V43L50 47ZM28 37H46V47L26 46ZM2 47H11L6 63H1ZM14 47L24 48V63H9ZM27 49H45V62H27ZM49 50L60 48V63H49ZM63 47L70 46V63H63Z"/>
+      <path fill="none" stroke="#f4f6f7" stroke-width="2" d="M9 5H23M34 18V27H43M18 29V39M55 32H66M31 57H39M52 56H56"/>
+    </pattern>
+    <pattern id="trees" width="30" height="29" patternUnits="userSpaceOnUse">
+      <path fill="#cfe1d5" d="M0 0H30V29H0Z"/>
+      <path fill="#c7dbcf" d="M2 4H11V9H2ZM13 10H26V20H13ZM4 23H10V28H4Z"/>
+    </pattern>
+    <path id="roads" d="M10 1610L1590 425M240 1600L1780 445M1395 50L610 639L1067 1248M198 150L810 966L995 998L1202 842L640 92M190 1800L1740 637M1065 1250L1213 1138L1199 1106L1219 1055L1263 1030L1369 949L1408 961L1557 850M104 678L1280 735L1900 749M712 1210L884 1080L993 998L1108 1150M720 1214L995 998L917 1125L1080 1245M875 531L716 645L632 742L624 856L555 974L573 1125L692 1257L912 1338L1065 1250M743 121L850 366L1030 607L1292 956L1434 849L1060 351M737 307L882 569L858 673L928 773L1117 1026M1109 1153L1106 1058L987 895M751 608L833 715L1212 1219M450 1396L664 1237L826 1302L918 1264L925 1121M300 340L517 516L545 715L603 820L810 966L896 989L875 1097L917 1125M1280 735L1780 600M1030 607L1266 420M1280 735L1220 881L1188 921L1142 955L1168 999L1213 1138"/>
+    <path id="avenues" d="M60 687L1295 727L1727 737L1990 734M170 1520L1770 320M227 366L628 901L825 1165L1012 1251L1060 1253L1138 1188L1170 1167L1201 1141L1233 1097L1329 1025L1500 897L1975 543M516 363L993 999L1063 1246M815 1163L927 1081L1100 947L1295 727L1420 582"/>
+    <path id="coast" d="M-50 1605L681 1460L800 1395L901 1338L995 1280L1064 1259L1192 1174L1233 1120L1325 1065L1376 1021L1525 909L2090 485V2100H-50Z"/>
+    <g id="roundabout"><circle r="13" fill="#fff" stroke="#cdd5da" stroke-width="1"/><circle r="8" fill="#c6dccc"/></g>
+  </defs>
+  <path fill="url(#grid)" d="M0 0H2000V2000H0Z"/>
+  <path fill="url(#lanes)" d="M0 0H2000V288L1648 539L1588 429L1455 478L1200 529L1030 607L904 636L817 765L652 883L555 974L475 950L150 1130L0 1170ZM873 1097L896 989L995 998L1112 929L1197 1041L1184 1169L1064 1257L918 1239L878 1205ZM733 1227L825 1165L1012 1251L897 1338Z"/>
+  <path fill="url(#trees)" d="M250 1390L561 1295L734 1225L892 1335L853 1399L826 1524L298 1602ZM1109 1003L1199 936L1281 1044L1196 1104ZM504 863L587 795L622 844L540 910ZM1400 939L1480 872L1525 907L1443 978ZM668 469L679 414L779 390L830 478L787 525L691 517Z"/>
+  <path stroke="#f5faf7" stroke-width="4" fill="none" d="M1131 996L1194 949L1265 1040L1199 1089ZM1150 981L1224 1073M1147 1044L1230 998M618 1348Q746 1249 799 1377L722 1433L790 1445L818 1378L757 1365L765 1290M408 1410L723 1332L730 1244"/>
+  <path fill="#bbdce9" d="M1194 990Q1206 974 1220 993L1209 1006L1198 1003Z"/>
+  <use href="#coast" fill="#c5dae8" stroke="#f6efdb" stroke-width="14"/>
+  <path fill="#e2e8ec" stroke="#fbfcfd" stroke-width="4" d="M821 1394L1011 1265L1041 1290L953 1355L984 1399L1012 1379L991 1353L1014 1336L1040 1370L1095 1448L1062 1472L1021 1416L931 1481L953 1516L889 1561L824 1488L930 1412L893 1367L844 1402ZM1062 1260L1076 1245L1129 1312L1097 1334L1082 1314L1093 1307ZM1095 1233L1108 1220L1143 1264L1128 1277ZM1123 1204L1159 1178L1259 1314L1242 1354L1157 1421L1147 1407L1204 1360L1134 1264L1151 1247ZM959 1555L1237 1350L1259 1314L1276 1326L1256 1364L966 1578Z"/>
+  <path fill="url(#lanes)" stroke="#fff" stroke-width="4" d="M1159 1178L1190 1162L1243 1110L1287 1176L1259 1314Z"/>
+  <path fill="none" stroke="#f5eedb" stroke-width="9" d="M1262 1312L1296 1175L1258 1111L1333 1061L1390 1018M1430 980L1800 699"/>
+  <g fill="none" stroke="#fff" stroke-width="5">
+    <path d="M1280 1167L1351 1169M1265 1254L1300 1260M1328 1070L1356 1109L1419 1065L1389 1020M1427 993L1456 1032L1529 981M1522 916L1543 947M1637 835L1663 867"/>
+    <path stroke-width="2" d="M1224 1329L1170 1257M1211 1336L1165 1276M1037 1292L1066 1330M1046 1287L1073 1324M1058 1281L1083 1315M1339 1074L1363 1057M1346 1081L1369 1064M1353 1088L1376 1071M1361 1097L1382 1080M1399 1068L1376 1038"/>
+    <use href="#roads" stroke="#d5dde3" stroke-width="7"/><use href="#roads" stroke-width="5"/>
+    <use href="#avenues" stroke="#c9d2db" stroke-width="11"/><use href="#avenues" stroke-width="9"/><use href="#avenues" stroke="#dde2e8" stroke-width="1.5"/>
+  </g>
+  <use href="#roundabout" x="825" y="1165"/><use href="#roundabout" x="1295" y="727"/>
+  <use href="#roundabout" x="774" y="709"/><use href="#roundabout" x="1063" y="1246"/>
+  <path fill="#d4e5d8" stroke="white" stroke-width="5" d="M974 992L1005 973L1021 996L986 1018Z"/>
+  <g font-family="Arial,sans-serif" text-anchor="middle" paint-order="stroke" stroke-linejoin="round" stroke="#f6f8fa" stroke-width="3" fill="#727f8f" font-size="10">
+    <text transform="translate(905 716) rotate(2)">Avinguda Diagonal</text>
+    <text transform="translate(745 1085) rotate(-36.87)">Gran Via de les Corts Catalanes</text>
+    <text transform="translate(1200 741) rotate(-36.87)">Gran Via</text>
+    <text transform="translate(885 856) rotate(53.13)">Passeig de Gràcia</text>
+    <text transform="translate(1191 895) rotate(-49)">Av. Meridiana</text>
+    <text transform="translate(1004 1327) rotate(-36.87)">Moll de Barcelona</text>
+    <text transform="translate(908 1198) rotate(24)">Av. del Paral·lel</text>
+    <text transform="translate(1031 1153) rotate(74)">La Rambla</text>
+    <text transform="translate(1170 1160) rotate(-36.87)">Ronda Litoral</text>
+    <text transform="translate(1051 654) rotate(-36.87)">Carrer de Mallorca</text>
+    <text transform="translate(701 931) rotate(-36.87)">Carrer d’Aragó</text>
+    <g font-size="12" font-weight="600" fill="#637687">
+      <text x="1092" y="705">Sagrada Família</text>
+      <text x="1310" y="705">Glòries</text><text x="825" y="1143">Sant Antoni</text>
+      <text x="854" y="1310">Poble-sec</text><text x="1227" y="1227">La Barceloneta</text>
+      <text x="1018" y="1070">Catedral</text><text x="1168" y="950">Arc de Triomf</text>
+      <text x="645" y="1051">Rocafort</text>
+    </g>
+    <g font-size="14" font-weight="600" letter-spacing="2.3" fill="#697786">
+      <text x="775" y="676">GRÀCIA</text><text x="858" y="912">L’EIXAMPLE</text>
+      <text x="915" y="1098">EL RAVAL</text><text x="1090" y="1124">GÒTIC</text>
+      <text x="1124" y="1044">EL BORN</text><text x="1101" y="605">EL CAMP D’EN GRASSOT</text>
+      <text x="1265" y="863">EL FORT PIENC</text><text x="708" y="1164">SANT ANTONI</text>
+      <text x="470" y="1042">SANTS</text><text x="604" y="915">LA NOVA ESQUERRA</text>
+      <text x="1421" y="807">EL POBLENOU</text><text x="1292" y="526">EL GUINARDÓ</text>
+    </g>
+    <g fill="#608575" font-size="12" stroke="#deeee4">
+      <text x="722" y="1357">Parc de Montjuïc</text><text x="1188" y="1010">Parc de la</text>
+      <text x="1188" y="1024">Ciutadella</text><text x="745" y="478">Parc Güell</text>
+    </g>
+    <g fill="#7595ab" stroke="#c5dae8" font-style="italic" font-size="14">
+      <text x="1133" y="1367" transform="rotate(-35 1133 1367)">Port Vell</text>
+      <text x="1396" y="1324" letter-spacing="2">Mar Mediterrani</text>
+    </g>
+  </g>
+</svg>
