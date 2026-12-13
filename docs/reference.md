@@ -162,7 +162,8 @@ Instrument Sans is the shared interface default. The stylesheet uses weight 400 
 titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
 `styles.css` includes the bundled faces (`BUNDLED_FONT_IDS`): `instrument` (default), `plex` (IBM Plex Sans), `inter`
 (fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `figtree` (Figtree), `archivo` (Archivo), `serif` (Source Serif 4),
-`exo` (Exo 2), `chakra` (Chakra Petch) and `mono` (JetBrains Mono). When compiling Tailwind, import
+`exo` (Exo 2), `chakra` (Chakra Petch), `mono` (JetBrains Mono), `jakarta` (Plus Jakarta Sans), `geist` (Geist),
+`geist-mono` (Geist Mono) and `plex-mono` (IBM Plex Mono). When compiling Tailwind, import
 `@acaprino/sigrid/fonts.css` alongside the theme stylesheet to load the faces locally; browsers download a `.woff2`
 only when a face is rendered. Inter and the system stack supply missing glyphs.
 
@@ -187,12 +188,12 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
 | `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
-| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | Exo 2 + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
-| `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + JetBrains Mono figures, `LUCIDE_ICONS`, `mechanical` |
-| `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree, `PHOSPHOR_ICONS`, `chrono` |
+| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
+| `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
+| `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
-| `meridian` (Meridian) | Full-height workspace | Cool porcelain and graphite | Soft elevation, thin dividers, sidebar without a top bar | 36px, 5/8/12px | 16px inside | Inter + JetBrains Mono figures, `LUCIDE_ICONS`, `precision` |
-| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars with the places as bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and figures, `TABLER_ICONS`, `editorial` |
+| `meridian` (Meridian) | Full-height workspace | Cool porcelain and graphite | Soft elevation, thin dividers, sidebar without a top bar | 36px, 5/8/12px | 16px inside | Geist + Geist Mono figures, `CARBON_ICONS`, `precision` |
+| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars with the places as bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 
 A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
 `top` (`'bar'`, `'unified'`, `'none'`, `'menu'` or `'app-menu'`),
@@ -1658,11 +1659,12 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   as their last argument, and `useWords()` gives them to an app's own component.
 - `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default original icon pack for all Sigrid apps. An app may switch its
   whole interface to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`,
-  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among seven optional zero-cost entries: two
+  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among eight optional zero-cost entries: two
   other Sigrid original packs — `NEOTOKYO_ICONS` (`@acaprino/sigrid/icons-neotokyo`) and `XIOX_ICONS`
-  (`@acaprino/sigrid/icons-xiox`) — and five packs aligned with shadcn/ui — `LUCIDE_ICONS`
+  (`@acaprino/sigrid/icons-xiox`) — and six upstream packs — `LUCIDE_ICONS`
   (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS` (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS`
-  (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`) and `REMIX_ICONS`
+  (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`), `CARBON_ICONS`
+  (`@acaprino/sigrid/icons-carbon`) and `REMIX_ICONS`
   (`@acaprino/sigrid/icons-remix`). `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
   Both `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds)
   follow the active pack and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs;

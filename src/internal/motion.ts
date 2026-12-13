@@ -13,6 +13,15 @@ export { springEasing } from './motion-registry'
 export type MotionImpl = typeof import('./motion-impl')
 const MotionPreference = createContext(false)
 
+// Local themes in a comparison share the user's motion preferences, never another preview's timing.
+export const MotionScope = createContext<MotionFeel | null>(null)
+
+export function useMotionFeel(): MotionFeel {
+  const local = useContext(MotionScope)
+  const global = useSyncExternalStore(onMotionChange, motionFeel, motionFeel)
+  return local ?? global
+}
+
 /** The mark `MotionProvider` leaves on the document root while motion is on: theme.css eases the state changes of the controls under it. */
 export const MOTION_ATTR = 'data-motion'
 let marking = 0
@@ -22,7 +31,18 @@ let marking = 0
  * one provider has motion on, the document root carries `data-motion`: with it (and only where the system allows
  * motion) a control's fill, border and text ease to the state under the pointer instead of snapping (theme.css).
  */
-export function MotionProvider({ animated, ease, pace, settings: chosen, children }: { animated: boolean; /** The curve of every movement. Absent: the one in use (Fluent's curves at first). */ ease?: MotionEase | undefined; /** How long movements take, as a multiple of the toolkit's times. Absent: the one in use (1 at first). */ pace?: number | undefined; /** The preset and the movements turned off or on (`MotionSettings`). Absent: the ones in use (the premium preset at first). */ settings?: Partial<MotionSettings> | undefined; children: ReactNode }) {
+export function MotionProvider({ animated, ease, pace, figures, settings: chosen, children }: {
+  animated: boolean
+  /** Curve of every movement, initially Fluent. */
+  ease?: MotionEase | undefined
+  /** Duration as a multiple of the toolkit's times, initially 1. */
+  pace?: number | undefined
+  /** Default movement for figures, usually supplied by the theme. */
+  figures?: MotionFeel['figures']
+  /** Motion preset and individual movements to enable or disable. */
+  settings?: Partial<MotionSettings> | undefined
+  children: ReactNode
+}) {
   useEffect(() => {
     if (!animated || typeof document === 'undefined') return
     const root = document.documentElement
@@ -34,9 +54,13 @@ export function MotionProvider({ animated, ease, pace, settings: chosen, childre
     }
   }, [animated])
   useEffect(() => {
-    if (ease === undefined && pace === undefined) return
-    applyMotionFeel({ ...(ease === undefined ? {} : { ease }), ...(pace === undefined ? {} : { pace }) })
-  }, [ease, pace])
+    if (ease === undefined && pace === undefined && figures === undefined) return
+    applyMotionFeel({
+      ...(ease === undefined ? {} : { ease }),
+      ...(pace === undefined ? {} : { pace }),
+      ...(figures === undefined ? {} : { figures }),
+    })
+  }, [ease, pace, figures])
   useEffect(() => {
     if (chosen !== undefined) applyMotionSettings(chosen)
   }, [chosen])
@@ -89,13 +113,18 @@ export type MotionKind = keyof typeof FLUENT_BY_KIND
 export const MOTION_PACE = { min: 0.5, max: 2 } as const
 
 /** How the toolkit moves: the curve, and the pace (1: the toolkit's own times; 1.5: half as long again). */
-export type MotionFeel = { ease: MotionEase; pace: number }
+export type MotionFeel = {
+  ease: MotionEase
+  pace: number
+  /** Numeric display values (Metric and Count figure). Omit for steady figures. Small queue counts keep the live timing. */
+  figures?: 'still' | 'faster' | 'fast' | 'normal'
+}
 
 /**
  * Each kind of movement on its own curve of Fluent's, at the toolkit's own times: what enters starts fast and settles,
  * so it never reads as lag (the review of 2026-11-26; one curve for all three, ease-in-out, was the default before).
  */
-export const DEFAULT_MOTION_FEEL: MotionFeel = { ease: 'fluent', pace: 1 }
+export const DEFAULT_MOTION_FEEL: MotionFeel = { ease: 'fluent', pace: 1, figures: 'still' }
 
 let feel: MotionFeel = DEFAULT_MOTION_FEEL
 
@@ -186,7 +215,7 @@ function publish(root: HTMLElement | null): void {
 export function applyMotionFeel(next: Partial<MotionFeel>, root: HTMLElement | null = typeof document === 'undefined' ? null : document.documentElement): MotionFeel {
   const ease = next.ease !== undefined && isMotionEase(next.ease) ? next.ease : feel.ease
   const pace = typeof next.pace === 'number' && Number.isFinite(next.pace) ? Math.min(MOTION_PACE.max, Math.max(MOTION_PACE.min, next.pace)) : feel.pace
-  feel = { ease, pace }
+  feel = { ease, pace, figures: next.figures ?? feel.figures ?? 'still' }
   publish(root)
   return feel
 }

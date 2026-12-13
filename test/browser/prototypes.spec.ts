@@ -42,7 +42,9 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     await page.goto('/?view=theme-dreamdiver')
     const app = page.getByRole('group', { name: 'Daodan Studio live preview' })
     const task = 'Send the kitchen measurements'
-    const row = app.getByRole('list', { name: 'Other due tasks' }).getByRole('button', { name: new RegExp(task) })
+    const list = app.getByRole('list', { name: 'Other due tasks' })
+    const row = list.getByRole('button', { name: new RegExp(task) })
+    await expect(list.getByRole('listitem').nth(1)).toHaveCSS('border-top-left-radius', '0px')
     await expect(row).toBeVisible()
     // Heading, FocusCard edge, ItemGroup and ItemRow share aligned margins inside the page.
     const edges = await app.evaluate((node) => {
@@ -79,6 +81,48 @@ test('action feedback supports Undo and an honest save retry', async ({ page }) 
     expect(toast.x + toast.width).toBeLessThanOrEqual(frame.x + frame.width)
     await notice.getByRole('button', { name: 'Annulla' }).click()
     await expect(phazly).toContainText('2 di 4 registrati')
+  })
+
+  await test.step('the same meal follows the active theme, the switch and reduced motion', async () => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const calories = page.locator('[data-slot="progress-ring-value"] [data-slot="count"]')
+    const log = page.getByRole('button', { name: 'Registra pasto', exact: true })
+    const undo = page.getByRole('button', { name: 'Annulla', exact: true })
+    const watch = async (theme: string) => {
+      await page.goto(`/theme-bench.html?theme=${theme}&app=kinetic&device=phone`)
+      await expect(calories).toHaveText('1.453')
+      await expect(calories).not.toHaveAttribute('data-rolling')
+      // Record each short transition at the mutation, even when the test runner is busy.
+      await calories.evaluate((node) => {
+        new MutationObserver(() => {
+          const direction = node.getAttribute('data-rolling')
+          if (direction) {
+            const previous = node.querySelector('[data-slot="count-previous"][aria-hidden="true"]')?.getAttribute('data-value')
+            node.setAttribute('data-last-roll', [direction, getComputedStyle(node).getPropertyValue('--count-duration'), previous].join(' '))
+          }
+        }).observe(node, { attributeFilter: ['data-rolling'] })
+      })
+    }
+    await watch('kinetic')
+    await log.click()
+    await expect(calories).toHaveText('786')
+    await expect(calories).toHaveAttribute('data-last-roll', 'down 190ms 1.453')
+    await undo.click()
+    await expect(calories).toHaveAttribute('data-last-roll', 'up 190ms 786')
+    await page.getByRole('button', { name: 'Disable animations' }).click()
+    await expect(page).toHaveURL(/animated=0/)
+    await log.click()
+    await expect(calories).toHaveText('786')
+    await expect(calories).toHaveAttribute('data-last-roll', 'up 190ms 786')
+    await watch('margin')
+    await log.click()
+    await expect(calories).toHaveText('786')
+    await expect(calories).not.toHaveAttribute('data-last-roll')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await watch('kinetic')
+    await log.click()
+    await expect(calories).toHaveText('786')
+    await expect(calories).not.toHaveAttribute('data-last-roll')
   })
 
   await test.step('a failed save can be retried without losing newer edits', async () => {

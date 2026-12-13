@@ -366,6 +366,7 @@ const THEME_ICON_PACK_IMPORTS: Readonly<Record<Exclude<IconPackId, 'dreamdiver'>
   phosphor: { entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS' },
   hugeicons: { entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS' },
   remix: { entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS' },
+  carbon: { entry: '@acaprino/sigrid/icons-carbon', symbol: 'CARBON_ICONS' },
 }
 
 function mainSource(app: AppModel): string {

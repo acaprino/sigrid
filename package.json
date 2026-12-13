@@ -98,6 +98,10 @@
       "types": "./dist/icons-hugeicons.d.ts",
       "import": "./dist/icons-hugeicons.js"
     },
+    "./icons-carbon": {
+      "types": "./dist/icons-carbon.d.ts",
+      "import": "./dist/icons-carbon.js"
+    },
     "./icons-remix": {
       "types": "./dist/icons-remix.d.ts",
       "import": "./dist/icons-remix.js"

@@ -210,9 +210,9 @@ function OrdersPanel(_: IDockviewPanelProps<DockTabParams>) {
 
 function SignalsPanel(_: IDockviewPanelProps<DockTabParams>) {
   return (
-    <ItemList aria-label="Signals" divided flush>
+    <ItemList aria-label="Signals" divided flush className="h-full overflow-y-auto">
       {SIGNALS.map((s) => (
-        <ItemRow key={s.id} title={s.title} description={s.about} leading={<Icon name={s.icon} />} meta={s.when} />
+        <ItemRow key={s.id} title={s.title} wrapTitle description={s.about} wrapDescription leading={<Icon name={s.icon} />} meta={s.when} />
       ))}
     </ItemList>
   )
@@ -255,11 +255,12 @@ function TicketPanel(_: IDockviewPanelProps<DockTabParams>) {
 const DOCK_COMPONENTS = { quotes: QuotesPanel, chart: ChartPanel, depth: DepthPanel, positions: PositionsPanel, orders: OrdersPanel, signals: SignalsPanel, ticket: TicketPanel }
 
 function layTerminal(api: DockviewApi) {
+  // Dockview scales saved panel ratios on resize. Keep the symbol, ticket fields and signal labels readable.
   api.addPanel({ id: 'chart', title: 'EURUSD · 15m', component: 'chart', params: { icon: 'candlestick' } })
   api.addPanel({ id: 'depth', title: 'Depth', component: 'depth', params: { icon: 'stats' } })
-  api.addPanel({ id: 'quotes', title: 'Watchlist', component: 'quotes', params: { icon: 'trend', closable: false }, position: { referencePanel: 'chart', direction: 'left' }, initialWidth: 400 })
-  api.addPanel({ id: 'signals', title: 'Signals', component: 'signals', params: { icon: 'notifications' }, position: { referencePanel: 'chart', direction: 'right' }, initialWidth: 300 })
-  api.addPanel({ id: 'ticket', title: 'Ticket', component: 'ticket', params: { icon: 'receipt' }, position: { referencePanel: 'signals', direction: 'below' }, initialHeight: 260 })
+  api.addPanel({ id: 'quotes', title: 'Watchlist', component: 'quotes', params: { icon: 'trend', closable: false }, position: { referencePanel: 'chart', direction: 'left' }, initialWidth: 400, minimumWidth: 208 })
+  api.addPanel({ id: 'signals', title: 'Signals', component: 'signals', params: { icon: 'notifications' }, position: { referencePanel: 'chart', direction: 'right' }, initialWidth: 300, minimumWidth: 256 })
+  api.addPanel({ id: 'ticket', title: 'Ticket', component: 'ticket', params: { icon: 'receipt' }, position: { referencePanel: 'signals', direction: 'below' }, initialHeight: 260, minimumWidth: 256 })
   api.addPanel({ id: 'positions', title: 'Positions', component: 'positions', params: { icon: 'wallet' }, position: { referencePanel: 'chart', direction: 'below' }, initialHeight: 290 })
   api.addPanel({ id: 'orders', title: 'Orders', component: 'orders', params: { icon: 'clipboardList' }, position: { referencePanel: 'positions', direction: 'within' } })
   api.getPanel('positions')?.api.setActive()
@@ -900,6 +901,7 @@ function Phone({
               key={q.symbol}
               title={<Text mono>{q.symbol}</Text>}
               description={q.name}
+              wrapDescription
               end={<Sparkline values={q.trend} label={`${q.symbol} today`} tone={q.change < 0 ? 'danger' : 'success'} height={24} width={56} />}
               meta={{ value: px(q.last), total: <Text numeric tone={tone(q.change)}>{pct(q.change)}</Text> }}
               onClick={() => {

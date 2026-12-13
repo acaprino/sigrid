@@ -1,8 +1,8 @@
 // Full-window entry point for the same example mounted in the theme comparison stages.
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
-import { applyThemePreset, IconProvider, type ThemeScheme } from '../../src/index'
-import { LUCIDE_ICONS } from '../../src/icons-lucide'
+import { applyThemePreset, IconProvider, MotionProvider, type ThemeScheme } from '../../src/index'
+import { CARBON_ICONS } from '../../src/icons-carbon'
 import { MeridianDemo, MERIDIAN_PLACES } from '../meridian-demo'
 import '../run.css'
 
@@ -17,10 +17,12 @@ function Atlante() {
     return () => window.removeEventListener('hashchange', follow)
   }, [])
   return (
-    <IconProvider pack={LUCIDE_ICONS}>
-      <MeridianDemo scheme={scheme} onToggleScheme={() => setScheme(scheme === 'light' ? 'dark' : 'light')}
-        place={place} onPlaceChange={p => { window.location.hash = p }} themePreset="meridian" standalone />
-    </IconProvider>
+    <MotionProvider animated={new URLSearchParams(location.search).get('animated') !== '0'}>
+      <IconProvider pack={CARBON_ICONS}>
+        <MeridianDemo scheme={scheme} onToggleScheme={() => setScheme(scheme === 'light' ? 'dark' : 'light')}
+          place={place} onPlaceChange={p => { window.location.hash = p }} themePreset="meridian" standalone />
+      </IconProvider>
+    </MotionProvider>
   )
 }
 

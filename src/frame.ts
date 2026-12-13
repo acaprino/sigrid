@@ -69,7 +69,7 @@ export interface FrameDef {
 }
 
 /** Official Sigrid icon pack id paired with a theme (kept as data so core imports no optional packs). */
-export type IconPackId = 'dreamdiver' | 'neotokyo' | 'xiox' | 'lucide' | 'tabler' | 'phosphor' | 'hugeicons' | 'remix'
+export type IconPackId = 'dreamdiver' | 'neotokyo' | 'xiox' | 'lucide' | 'tabler' | 'phosphor' | 'hugeicons' | 'remix' | 'carbon'
 
 /**
  * Built-in structural frame presets (`FRAME_PRESETS`). Layout topology is orthogonal to visual `ThemePreset`: any app

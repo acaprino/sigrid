@@ -47,6 +47,7 @@ import { LUCIDE_ICONS } from '../src/icons-lucide'
 import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
+import { CARBON_ICONS } from '../src/icons-carbon'
 import { TABLER_ICONS } from '../src/icons-tabler'
 import { XIOX_ICONS } from '../src/icons-xiox'
 import {
@@ -593,6 +594,7 @@ const PACK_OPTIONS: readonly { value: string; id: string; label: string; descrip
   { value: 'phosphor', id: 'phosphor', label: 'Phosphor', description: 'Friendly soft contours', pack: PHOSPHOR_ICONS, entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS' },
   { value: 'hugeicons', id: 'hugeicons', label: 'Hugeicons', description: 'Superellipse outlines', pack: HUGEICONS, entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS' },
   { value: 'remix', id: 'remix', label: 'Remix', description: 'Crisp geometric contours', pack: REMIX_ICONS, entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS' },
+  { value: 'carbon', id: 'carbon', label: 'Carbon', description: 'Technical instruments and maps', pack: CARBON_ICONS, entry: '@acaprino/sigrid/icons-carbon', symbol: 'CARBON_ICONS' },
 ]
 
 const PACK_PREVIEW_ICONS: readonly IconName[] = ['home', 'search', 'tasks', 'settings']

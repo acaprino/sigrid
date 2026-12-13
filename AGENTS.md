@@ -52,9 +52,9 @@ layout, which follows what the app does, its brand colour (palette) and its app 
 own mark (the picture of the app, its window and its brand); the icons of its interface are drawn through `Icon`
 from Sigrid's default original set (`DREAMDIVER_ICONS`, Dreamdiver) or another official pack chosen once at the app root
 with `IconProvider`: two other Sigrid originals (`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo`, `XIOX_ICONS` from
-`/icons-xiox`) and five shadcn-aligned sets (`LUCIDE_ICONS` from
+`/icons-xiox`) and six upstream sets (`LUCIDE_ICONS` from
 `/icons-lucide`, `TABLER_ICONS` from `/icons-tabler`, `PHOSPHOR_ICONS` from `/icons-phosphor`, `HUGEICONS` from
-`/icons-hugeicons`, `REMIX_ICONS` from `/icons-remix`). The user does not choose a pack.
+`/icons-hugeicons`, `REMIX_ICONS` from `/icons-remix`, `CARBON_ICONS` from `/icons-carbon`). The user does not choose a pack.
 
 - An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
   no primitive, no copy or restyling of a part of Sigrid. Its own code composes Sigrid's components into its screens
@@ -66,7 +66,7 @@ with `IconProvider`: two other Sigrid originals (`NEOTOKYO_ICONS` from `@acaprin
   before asking for a new icon. **No cross-pack fallback (axiom, owner's rule of 2026-12-08):** when an app chooses
   icon pack X at its root, every icon in `ICON_NAMES` and every chrome glyph MUST come from pack X itself — never
   falling back to `DREAMDIVER_ICONS` or any other pack. When a function needs a meaning outside `ICON_NAMES`, draw it
-  in the three original Sigrid packs **and** map it in all five upstream packs using that pack's exact icon or, if no
+  in the three original Sigrid packs **and** map it in all six upstream packs using that pack's exact icon or, if no
   literal match exists upstream, the semantically or graphically closest icon from **that same pack**. See
   [docs/icons/README.md](docs/icons/README.md).
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is

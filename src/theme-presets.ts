@@ -62,13 +62,13 @@ export interface ThemePreset {
   /** The interface font, and the titles', figures' and code's where they have another. */
   readonly font: FontId
   readonly heading: { readonly font: FontId; readonly weight: HeadingWeight } | null
-  readonly numeric: { readonly font: FontId } | null
+  readonly numeric: { readonly font: FontId; readonly displayOnly?: boolean } | null
   readonly monoFont: FontId | null
   /** The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack). */
   readonly iconPack: IconPackId
   /** The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds. */
   readonly soundPack: InteractionSoundPackId | null
-  /** The curve and the pace of motion (`applyMotionFeel`, or `MotionProvider`'s `ease` and `pace`). */
+  /** The curve, pace and default motion of figures. The app and system decide whether motion is enabled. */
   readonly motion: MotionFeel
   /** Preferred structural navigation frame (`FrameDef`) for `<ThemeShell>`. */
   readonly frame: FrameDef
@@ -95,11 +95,11 @@ export interface ThemePresetOverride {
   readonly density?: DensityId | DensityDef | undefined
   readonly font?: FontId | undefined
   readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight } | null | undefined
-  readonly numeric?: { readonly font: FontId } | null | undefined
+  readonly numeric?: { readonly font: FontId; readonly displayOnly?: boolean } | null | undefined
   readonly monoFont?: FontId | null | undefined
   readonly iconPack?: IconPackId | undefined
   readonly soundPack?: InteractionSoundPackId | null | undefined
-  readonly motion?: MotionFeel | undefined
+  readonly motion?: Partial<MotionFeel> | undefined
   readonly frame?: Partial<FrameDef> | undefined
   /** Regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) derived strictly from the active Palette & Harmony. */
   readonly tints?: Partial<ThemeRegionTints> | undefined
@@ -149,7 +149,7 @@ export const DREAMDIVER_THEME: ThemePreset = {
   monoFont: null,
   iconPack: 'dreamdiver',
   soundPack: 'precision',
-  motion: { ease: 'fluent', pace: 0.9 },
+  motion: { ease: 'fluent', pace: 0.9, figures: 'fast' },
   frame: {
     id: 'workspace',
     shell: 'sheet',
@@ -175,7 +175,7 @@ export const DREAMDIVER_THEME: ThemePreset = {
 export const NEOTOKYO_THEME: ThemePreset = {
   id: 'neotokyo',
   label: 'Neo-Tokyo',
-  description: 'Industrial HUD: obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + Exo 2 + JetBrains Mono',
+  description: 'Industrial HUD: obsidian/ice-titanium surfaces, 45° chamfers, Chakra Petch + IBM Plex Sans + JetBrains Mono',
   // design-check-ignore-next-line color-value: default seed colour for the Neo-Tokyo theme
   color: '#00b4e6',
   look: {
@@ -212,13 +212,13 @@ export const NEOTOKYO_THEME: ThemePreset = {
   ],
   tone: 'vivid',
   density: densityById('compact'),
-  font: 'exo',
+  font: 'plex',
   heading: { font: 'chakra', weight: 600 },
   numeric: { font: 'mono' },
   monoFont: 'mono',
   iconPack: 'neotokyo',
   soundPack: 'telemetry',
-  motion: { ease: 'ease-out', pace: 0.75 },
+  motion: { ease: 'ease-out', pace: 0.75, figures: 'fast' },
   frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: { role: 'primary', shade: 'soft', grade: -12, saturation: 45 },
@@ -267,11 +267,11 @@ export const MARGIN_THEME: ThemePreset = {
   density: densityWith('compact', { control: { md: 26, sm: 24, xs: 22 }, pad: { md: 8, sm: 6, xs: 4 }, row: { height: 22, pad: 2 } }),
   font: 'plex',
   heading: null,
-  numeric: { font: 'mono' },
-  monoFont: 'mono',
-  iconPack: 'lucide',
+  numeric: { font: 'plex-mono' },
+  monoFont: 'plex-mono',
+  iconPack: 'carbon',
   soundPack: 'mechanical',
-  motion: { ease: 'ease-out', pace: 0.7 },
+  motion: { ease: 'ease-out', pace: 0.7, figures: 'still' },
   frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: 'classic',
@@ -329,11 +329,11 @@ export const KINETIC_THEME: ThemePreset = {
   density: densityWith('large', { control: { md: 44, sm: 36, xs: 28 }, row: { height: 52, pad: 14 } }),
   font: 'figtree',
   heading: null,
-  numeric: null,
+  numeric: { font: 'jakarta', displayOnly: true },
   monoFont: null,
   iconPack: 'phosphor',
   soundPack: 'chrono',
-  motion: { ease: 'ease-out', pace: 1 },
+  motion: { ease: 'ease-out', pace: 1, figures: 'normal' },
   frame: { id: 'feed', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   tints: {
     sidebar: { role: 'surface', shade: 'lighter', grade: 18, saturation: 45 },
@@ -390,7 +390,7 @@ export const ASHFALL_THEME: ThemePreset = {
   monoFont: null,
   iconPack: 'lucide',
   soundPack: 'felt',
-  motion: { ease: 'ease-out', pace: 1.05 },
+  motion: { ease: 'ease-out', pace: 1.05, figures: 'faster' },
   frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'regular', searchBar: 'inset' },
   tints: {
     sidebar: 'classic',
@@ -439,13 +439,13 @@ export const MERIDIAN_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityById('normal'),
-  font: 'inter',
-  heading: { font: 'inter', weight: 600 },
-  numeric: { font: 'mono' },
-  monoFont: 'mono',
-  iconPack: 'lucide',
+  font: 'geist',
+  heading: { font: 'geist', weight: 600 },
+  numeric: { font: 'geist-mono' },
+  monoFont: 'geist-mono',
+  iconPack: 'carbon',
   soundPack: 'precision',
-  motion: { ease: 'fluent', pace: 0.85 },
+  motion: { ease: 'fluent', pace: 0.85, figures: 'faster' },
   frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', window: 'soft' },
 }
 
@@ -490,11 +490,11 @@ export const BRERA_THEME: ThemePreset = {
   density: densityById(DEFAULT_DENSITY),
   font: 'archivo',
   heading: { font: 'serif', weight: 600 },
-  numeric: { font: 'serif' },
+  numeric: { font: 'serif', displayOnly: true },
   monoFont: null,
   iconPack: 'tabler',
   soundPack: 'editorial',
-  motion: { ease: 'ease-in-out', pace: 0.95 },
+  motion: { ease: 'ease-in-out', pace: 0.95, figures: 'normal' },
   frame: { id: 'suite', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'tall', searchBar: 'inset', foot: 'status', tabSeparator: true, tabIcons: false },
   tints: {
     sidebar: 'classic',
@@ -646,7 +646,7 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
     ...(overrides.monoFont !== undefined ? { monoFont: overrides.monoFont } : {}),
     ...(overrides.iconPack !== undefined ? { iconPack: overrides.iconPack } : {}),
     ...(overrides.soundPack !== undefined ? { soundPack: overrides.soundPack } : {}),
-    ...(overrides.motion !== undefined ? { motion: overrides.motion } : {}),
+    ...(overrides.motion !== undefined ? { motion: { ...source.motion, ...overrides.motion } } : {}),
     frame: overrides.frame ? { ...source.frame, ...overrides.frame } : source.frame,
     ...(source.tints || overrides.tints ? { tints: { ...DEFAULT_THEME_TINTS, ...source.tints, ...overrides.tints } } : {}),
   }
@@ -823,7 +823,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePres
   const def = resolvePreset(theme)
   applyFont(el, def.font)
   applyHeadingFont(el, def.heading ? def.heading.font : null, def.heading?.weight)
-  applyNumericFont(el, def.numeric ? def.numeric.font : null)
+  applyNumericFont(el, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly })
   if (def.monoFont) el.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
   else el.style.removeProperty(MONO_FONT_VARIABLE)
   let chosenDensity = def.density
@@ -839,7 +839,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePres
     }
   }
   applyDensity(el, chosenDensity)
-  if (root) applyMotionFeel(def.motion, el)
+  if (root) applyMotionFeel({ figures: 'still', ...def.motion }, el)
   if (options.scheme) {
     const resolvedTone =
       options.tone !== undefined

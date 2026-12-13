@@ -123,8 +123,8 @@ export function Results({ scan, cells, running, paused, theme, colors, saved, mo
             <>
               <div className="grid grid-cols-2 gap-x-3 gap-y-6 [@container(height<800px)]:gap-y-3">
                 <Metric variant="plain" label="Attività trovate" value={rows.length} />
-                <Metric variant="plain" label="Con email" value={rows.filter(r => r.email).length} />
-                <Metric variant="plain" label="Con sito web" value={rows.filter(r => r.site).length} />
+                <Metric variant="plain" rolling={false} label="Con email" value={rows.filter(r => r.email).length} />
+                <Metric variant="plain" rolling={false} label="Con sito web" value={rows.filter(r => r.site).length} />
                 <Metric variant="plain" label="Celle attive" value={cells.filter(c => c.length).length + '/' + total} />
               </div>
               <Separator />

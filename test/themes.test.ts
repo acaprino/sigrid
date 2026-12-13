@@ -91,7 +91,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(themePresetById('kinetic').density.control.md).toBe(44)
 
   const meridian = themePresetById('meridian')
-  expect(meridian.numeric?.font).toBe('mono')
+  expect(meridian.numeric?.font).toBe('geist-mono')
   expect(themeFrame(meridian)).toMatchObject({ top: 'none', nav: 'sidebar', measure: 'full' })
   expect(tokensFor(themeSpec(meridian), 'dark').colors['paper']).toBe('#161a21')
 
@@ -124,7 +124,11 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(themePresetById('dreamdiver').density.control.md).toBe(32)
   expect(themePresetById('dreamdiver').font).toBe('instrument')
   expect(themeFrame('dreamdiver')).toMatchObject({ shell: 'sheet', secondaryDock: 'sidebar', tabSeparator: false, tabIcons: false })
-  expect(themePresetById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9 })
+  expect(themePresetById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9, figures: 'fast' })
+
+  expect(extendTheme('kinetic', { motion: { pace: 1.2 } }).motion).toEqual({ ease: 'ease-out', pace: 1.2, figures: 'normal' })
+  expect(themePresetById('margin')).toMatchObject({ iconPack: 'carbon', motion: { figures: 'still' } })
+  expect(themePresetById('meridian')).toMatchObject({ iconPack: 'carbon', motion: { figures: 'faster' } })
 
   // `extendTheme` and `defineTheme` derive custom complete themes cleanly while preserving all inherited dials.
   const branded = extendTheme(ASHFALL_THEME, {
@@ -183,7 +187,7 @@ test('every theme preset is pure declarative data over the base engine with zero
     })
     applyFont(fromBase, def.font)
     applyHeadingFont(fromBase, def.heading ? def.heading.font : null, def.heading?.weight)
-    applyNumericFont(fromBase, def.numeric ? def.numeric.font : null)
+    applyNumericFont(fromBase, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly })
     if (def.monoFont) fromBase.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
     else fromBase.style.removeProperty(MONO_FONT_VARIABLE)
     applyDensity(fromBase, def.density)
@@ -307,7 +311,7 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   const latteNeo = extendTheme('neotokyo', { palette: 'cosmic-latte' })
   expect(latteNeo.look.sidebar).toBe(themePresetById('neotokyo').look.sidebar)
   expect(extendTheme('ashfall', { palette: 'redline' }).look.sidebar).toBe(themePresetById('ashfall').look.sidebar)
-  expect(latteNeo.font).toBe('exo')
+  expect(latteNeo.font).toBe('plex')
   expect(latteNeo.iconPack).toBe('neotokyo')
   expect(latteNeo.soundPack).toBe('telemetry')
   expect(latteNeo.look.elevation).toBe('anodized')

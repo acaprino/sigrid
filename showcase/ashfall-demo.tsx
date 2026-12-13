@@ -1,6 +1,7 @@
 // Live Ashfall (Quiet Editorial Workspace) example: reproduces 3-column Mail, Tasks/Records with Inspector,
 // team schedule and airy hairline Settings/Admin using only Sigrid's `ThemeShell theme="ashfall"` and standard parts.
 import * as React from 'react'
+import { useDashboardChartHeight } from './dashboard'
 import { COLORS, ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
@@ -11,6 +12,7 @@ import {
   Checkbox,
   Cluster,
   Column,
+  Count,
   Grid,
   Heading,
   Icon,
@@ -313,6 +315,8 @@ export type AshfallDemoProps = {
 }
 
 function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: AshfallDemoProps) {
+  const [dashboard, chartHeight] = useDashboardChartHeight(desktop, 150)
+  const sparklineHeight = Math.max(28, Math.round(chartHeight * 0.145))
   const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
   const place = controlledPlace ?? internalPlace
   const setPlace = React.useCallback((next: PlaceId) => {
@@ -581,8 +585,8 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
         }
       >
         {place === 'overview' ? (
-          <Page>
-            <div className="@container/venti flex min-w-0 flex-col gap-4">
+          <Page wide>
+            <div ref={dashboard} className="@container/venti flex min-w-0 flex-col gap-4">
               {desktop ? (
                 <Split>
                   <Column gap="xs">
@@ -607,7 +611,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
                     <Heading size="section" level={2}>18</Heading>
                     <Badge tone="success">+12%</Badge>
                   </Cluster>
-                  <Sparkline values={REVENUE_SERIES} label="Trend pratiche" tone="accent" height={28} />
+                  <Sparkline values={REVENUE_SERIES} label="Trend pratiche" tone="accent" height={sparklineHeight} />
                 </Card>
                 <Card pad="md" gap="xs">
                   <Text variant="note">Tempo risposta</Text>
@@ -615,12 +619,12 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
                     <Heading size="section" level={2}>1,4 h</Heading>
                     <Badge tone="success">-18%</Badge>
                   </Cluster>
-                  <Sparkline values={RESPONSE_SERIES} label="Tempo risposta" tone="neutral" height={28} />
+                  <Sparkline values={RESPONSE_SERIES} label="Tempo risposta" tone="neutral" height={sparklineHeight} />
                 </Card>
                 <Card pad="md" gap="xs">
                   <Text variant="note">Posta da leggere</Text>
                   <Cluster wrap align="center" justify="between" gap="xs">
-                    <Heading size="section" level={2}>{unreadCount}</Heading>
+                    <Heading size="section" level={2}><Count figure value={unreadCount} showZero /></Heading>
                     <Badge variant="secondary">{unreadCount} nuove</Badge>
                   </Cluster>
                   <Text variant="caption">Ultima: Elena · 10:42</Text>
@@ -631,28 +635,29 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
                     <Heading size="section" level={2}>98,4%</Heading>
                     <Badge tone="success">+0,6%</Badge>
                   </Cluster>
-                  <Sparkline values={SLA_SERIES} label="SLA" tone="success" height={28} />
+                  <Sparkline values={SLA_SERIES} label="SLA" tone="success" height={sparklineHeight} />
                 </Card>
               </div>
 
               {/* Bento row 2: 2:1 asymmetric grid on wide frames, stacked on narrow phones */}
-              <div className="grid grid-cols-1 gap-3 @2xl/venti:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <div className="grid grid-cols-1 gap-3 @4xl/venti:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Card title="Pratiche chiuse · settimana" description="Totale 168 attività completate" end={<Badge variant="secondary">7–13 dic</Badge>}>
                   <BarChart
                     aria-label="Pratiche chiuse per giorno"
                     data={WEEKLY_TICKETS}
                     xKey="day"
                     series={[{ key: 'chiuse', label: 'Chiuse' }]}
-                    height={desktop ? 190 : 150}
+                    height={chartHeight}
                     showLegend={false}
                   />
                 </Card>
 
                 <Card title="In scadenza oggi" end={<Button variant="ghost" size="xs" onClick={() => setPlace('records')}>Tutte</Button>} gap="sm">
-                  <ItemList aria-label="Scadenze di oggi" divided flush>
+                  <ItemList aria-label="Scadenze di oggi" divided flush className="flex-1 [&>li]:flex-1">
                     {visibleTasks.filter((t) => t.group === 'today').map((t) => (
                       <ItemRow
                         key={t.id}
+                        wrapTitle
                         title={t.title}
                         meta={<Text variant="note" numeric>{t.due}</Text>}
                         done={t.done}
@@ -694,6 +699,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
                         key={m.id}
                         leading={<Avatar name={m.from} size="sm" />}
                         title={m.from}
+                        wrapDescription
                         description={m.subject}
                         meta={m.time}
                         unread={m.unread}

@@ -88,6 +88,7 @@ export const HEADING_STRETCH_VARIABLE = '--font-heading-stretch'
 
 /** The numeric figures' font and optional width stretch, written by `applyNumericFont`; unset, figures inherit `--font-sans` with `tabular-nums`. */
 export const NUMERIC_FONT_VARIABLE = '--font-numeric'
+const FIGURE_FONT_VARIABLE = '--font-figure'
 export const NUMERIC_STRETCH_VARIABLE = '--font-numeric-stretch'
 
 /**
@@ -97,7 +98,7 @@ export const NUMERIC_STRETCH_VARIABLE = '--font-numeric-stretch'
  */
 export const THEME_VARIABLES: readonly string[] = (() => {
   const t = themeTokens(BASE_THEME, 'light')
-  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, ...DENSITY_VARIABLES]
+  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, FIGURE_FONT_VARIABLE, ...DENSITY_VARIABLES]
 })()
 
 export function isFontId(value: unknown): value is FontId {
@@ -199,6 +200,8 @@ export function applyFont(el: HTMLElement, font: FontId, { iconStroke }: FontOpt
 export type HeadingWeight = 400 | 500 | 600
 
 export interface NumericFontOptions {
+  /** Limit this face to display figures, keeping table cells and small counts in the interface font. */
+  readonly displayOnly?: boolean | undefined
   /** Optional `font-stretch` percentage (50%–200%, e.g. `'108%'`) for variable-width numeric faces such as `archivo`. */
   readonly stretch?: string | undefined
 }
@@ -239,14 +242,17 @@ export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: H
  * stretch in `--font-numeric-stretch`, and `data-font-numeric`. Passing `null` clears the override so figures inherit
  * the interface font (`--font-sans`) with `tabular-nums`.
  */
-export function applyNumericFont(el: HTMLElement, font: FontId | null, { stretch }: NumericFontOptions = {}): void {
+export function applyNumericFont(el: HTMLElement, font: FontId | null, { stretch, displayOnly }: NumericFontOptions = {}): void {
+  if (displayOnly && font) el.style.setProperty(FIGURE_FONT_VARIABLE, fontById(font).stack)
+  else el.style.removeProperty(FIGURE_FONT_VARIABLE)
   if (font === null) {
     el.style.removeProperty(NUMERIC_FONT_VARIABLE)
     el.style.removeProperty(NUMERIC_STRETCH_VARIABLE)
     el.removeAttribute('data-font-numeric')
     return
   }
-  el.style.setProperty(NUMERIC_FONT_VARIABLE, fontById(font).stack)
+  if (displayOnly) el.style.removeProperty(NUMERIC_FONT_VARIABLE)
+  else el.style.setProperty(NUMERIC_FONT_VARIABLE, fontById(font).stack)
   const safeStretch = validStretch(stretch)
   if (safeStretch) el.style.setProperty(NUMERIC_STRETCH_VARIABLE, safeStretch)
   else el.style.removeProperty(NUMERIC_STRETCH_VARIABLE)

@@ -2072,13 +2072,13 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   stroke: var(--color-accent-mark);
 }
 [data-type-scale="expressive"] [data-slot="progress-ring"][data-size="lg"] [data-slot="progress-ring-value"] {
-  font-size: 3rem;
+  font-size: calc(12 * var(--spacing));
   font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.022em;
 }
 [data-type-scale="expressive"] [data-slot="progress-ring"][data-size="lg"] [data-slot="progress-ring-caption"] {
-  font-size: 0.8125rem;
+  font-size: var(--text-xs);
   font-weight: 400;
   line-height: 1.3;
   color: var(--color-ink-mute);
@@ -3007,11 +3007,74 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --motion-attention-sheen: 1360ms;
   --motion-attention-laser: 1020ms;
 }
+/* Dashboard type and spacing follow the available column, including inside a split pane or theme preview.
+   Keep the reading and form scales untouched. */
+@container content (min-width: 104rem) {
+  [data-slot="page"][data-wide] > * {
+    --text-2xs: 0.875rem;
+    --text-xs: 0.9375rem;
+    --text-sm: 1rem;
+    --text-base: 1.125rem;
+    --text-lg: 1.375rem;
+    --text-xl: 1.5rem;
+    --text-2xl: 1.875rem;
+    --text-4xl: 3.125rem;
+    --spacing: 0.3125rem;
+    --control-md: max(var(--density-control-md, 36px), calc(9 * var(--spacing)));
+    --control-sm: max(var(--density-control-sm, 32px), calc(8 * var(--spacing)));
+    --control-xs: max(var(--density-control-xs, 28px), calc(7 * var(--spacing)));
+    --card-pad: calc(4 * var(--spacing));
+    --card-gap: calc(3 * var(--spacing));
+    --card-title-size: var(--text-base);
+    --card-title-leading: 1.35;
+    --card-description-size: var(--text-xs);
+    --card-description-leading: 1.4;
+  }
+  [data-slot="page"][data-wide] [data-slot="card"] {
+    --row-height: max(var(--density-row-height, 40px), min(3.2cqi, 6vh));
+  }
+  /* A large ring and its figure scale together. The height bound protects short, wide windows. */
+  [data-slot="page"][data-wide] [data-slot="progress-ring"][data-size="lg"] {
+    --spacing: clamp(0.3125rem, min(0.4cqi, 0.65vh), 0.8125rem);
+    --text-xs: calc(3 * var(--spacing));
+  }
+}
+@container content (min-width: 144rem) {
+  [data-slot="page"][data-wide] > * {
+    --text-2xs: 1rem;
+    --text-xs: 1.125rem;
+    --text-sm: 1.25rem;
+    --text-base: 1.375rem;
+    --text-lg: 1.625rem;
+    --text-xl: 1.875rem;
+    --text-2xl: 2.25rem;
+    --text-4xl: 3.75rem;
+    --spacing: 0.375rem;
+  }
+  [data-slot="page"][data-wide] [data-slot="chart"] .recharts-text { font-size: 0.9375rem; }
+}
+@container content (min-width: 192rem) {
+  [data-slot="page"][data-wide] > * {
+    --text-2xs: 1.25rem;
+    --text-xs: 1.375rem;
+    --text-sm: 1.625rem;
+    --text-base: 1.875rem;
+    --text-lg: 2.25rem;
+    --text-xl: 2.5rem;
+    --text-2xl: 3rem;
+    --text-4xl: 5rem;
+    --spacing: 0.5rem;
+  }
+  [data-slot="page"][data-wide] [data-slot="chart"] .recharts-text { font-size: 1.125rem; }
+}
+
 /* A divided list (`ItemList divided`): a hairline between one row and the next, on every list item after the first:
    a row, a row with a control or a swipe (the list item holds the row), a row that is leaving while it holds its
    place. Not the background that follows the pointer in a list with motion: it is a list item too, the last one, and
    a line on it would be drawn across the row under the pointer. */
 [data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
+  /* A shadow follows the corner radius. The separator must run straight from edge to edge. */
+  border-radius: 0;
   /* Drawn over the pixel above the row, not added to it: a border would make every row after the first 1px taller,
      and a list read down its columns has rows of one height. */
   box-shadow: 0 -1px 0 var(--color-line);
@@ -3981,8 +4044,32 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     display: inline-flex;
     overflow: clip;
   }
+  /* The outgoing figure travels on the same strip as the new value. Only the new number participates
+     in layout, selection and the accessible name. A ring has room for a wider previous value on each side. */
+  [data-slot="progress-ring-value"] [data-slot="count"][data-rolling] {
+    overflow: visible clip;
+  }
+  [data-slot="count-previous"] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+  }
+  [data-slot="progress-ring-value"] [data-slot="count-previous"] {
+    display: flex;
+    justify-content: center;
+  }
+  [data-rolling="down"] [data-slot="count-previous"] {
+    inset-block: 100% auto;
+  }
+  [data-slot="count-previous"]::before {
+    content: attr(data-value);
+  }
   [data-slot="count"][data-rolling] > [data-slot="count-value"] {
-    transition: translate var(--motion-t-live) var(--motion-ease-enter);
+    position: relative;
+    transition: translate var(--count-duration, var(--motion-t-live)) var(--motion-ease-enter);
     @starting-style {
       translate: 0 var(--count-roll-from, 100%);
     }
@@ -5726,6 +5813,15 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-family: var(--font-heading, var(--font-sans));
   font-weight: var(--font-heading-weight, 600);
   font-stretch: var(--font-heading-stretch, normal);
+}
+
+[data-slot="count"][data-figure], [data-slot="progress-ring-value"] {
+  font-family: var(--font-figure, var(--font-numeric, var(--font-sans)));
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="count"][data-figure] {
+  display: inline-flex;
+  vertical-align: baseline;
 }
 
 /* Read overrides at each numeric figure so applyNumericFont can separate figures from prose without touching code (`--font-mono`). */

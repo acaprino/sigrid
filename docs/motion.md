@@ -4,6 +4,30 @@ Sigrid uses motion to show direction, respond to a gesture, or explain a change 
 `MotionProvider` or a component's `animated` prop. Settings are available through `MotionChoice` and can be saved
 with `useKeptMotion`. The operating system's reduced-motion preference takes priority over both.
 
+## Numeric updates by theme
+
+Apply the preset once with `applyThemePreset(document.documentElement, preset)` and enable movement with
+`<MotionProvider animated>`. The preset supplies easing, pace and `motion.figures`. You can also pass
+`<MotionProvider animated {...preset.motion}>` at the app root. A partial override such as
+`extendTheme('kinetic', { motion: { pace: 1.2 } })` keeps the choice for figures.
+
+| Theme | Figures | Default duration | Example |
+|---|---|---|---|
+| Kinetic | normal | 190 ms | Calories remaining when logging a meal or undoing it |
+| Brera | normal | 181 ms | Decisions awaiting approval |
+| Dreamdiver | fast | 126 ms | Numeric metrics in a workspace |
+| Neo-Tokyo | fast | 105 ms | Open gates |
+| Ashfall | faster | 95 ms | Unread mail |
+| Meridian | faster | 77 ms | Businesses found during a scan |
+| Margin | still | 0 ms | Prices during a burst of market updates |
+
+Use `<Metric label="Revenue" value={revenue} format={money.format} />` or
+`<Count figure value={remaining} showZero format={integer.format} />`. Pass numbers so Sigrid knows the direction.
+The value rolls up on an increase and down on a decrease. Units can stay outside the moving span.
+The first paint and preformatted strings stay steady. Small queue counts use the shorter `live` timing.
+Use `rolling={false}` to keep a particular value steady, `rolling` to request a roll explicitly, or `interpolate`
+to count through intermediate values. The user’s motion settings and reduced motion take priority.
+
 ## Transitions by component
 
 | Component | Trigger and behavior | Registry movement |
