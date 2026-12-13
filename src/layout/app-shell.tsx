@@ -913,7 +913,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
           <Icon name="back" className="rtl:-scale-x-100" />
         </Button>
       ) : null}
-      <h2 ref={onOpenChange ? undefined : (entry as React.RefObject<HTMLHeadingElement | null>)} tabIndex={onOpenChange ? undefined : -1} className={cn("min-w-0 flex-1 truncate text-base font-heading text-ink", FOCUS_TARGET, !onOpenChange && "ps-3")}>{title}</h2>
+      <h2 ref={onOpenChange ? undefined : (entry as React.RefObject<HTMLHeadingElement | null>)} tabIndex={onOpenChange ? undefined : -1} className={cn("min-w-0 flex-1 truncate type-headline text-ink", FOCUS_TARGET, !onOpenChange && "ps-3")}>{title}</h2>
     </div>
   ) : (
     <div data-slot="inspector-header" className="flex min-h-(--row-height) shrink-0 items-center gap-2 border-b border-line ps-4 pe-2">

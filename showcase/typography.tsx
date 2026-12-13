@@ -2,7 +2,7 @@
 import * as React from 'react'
 import { useState } from 'react'
 import { FormField, ItemList, ItemRow, Metric, Prose } from '../src/components'
-import { BUNDLED_FONT_IDS, DEFAULT_FONT, applyFont, applyNumericFont, fontById, type FontId } from '../src/index'
+import { BUNDLED_FONT_IDS, DEFAULT_FONT, THEME_TYPE_SCALES, applyFont, applyNumericFont, fontById, type FontId, type ThemeTypeScale } from '../src/index'
 import { NavItem, NavList } from '../src/layout'
 import { Cluster, Column, Grid, Heading, Icon, Input, ProgressRing, Section, Select, Separator, Text, ToggleGroup, ToggleGroupItem, type SelectOption } from '../src/primitives'
 import { Section as ShowcaseSection } from './parts'
@@ -52,15 +52,29 @@ const NUMERIC_OPTIONS: NumericSelectOption[] = [
   { value: 'figtree', fontId: 'figtree', label: 'Figtree', description: 'Clean geometric figures' },
 ]
 
+// The typographic roles, each drawn by its own utility (`type-*`): the type scale chosen above retunes them all, and
+// each row reads back its size, interlinea, weight and tracking as the browser computed them.
 const SCALE_ROWS = [
-  { label: '24 px · 600', role: 'Page title', prop: 'Heading size="page"', cls: 'text-2xl font-heading text-ink', sample: 'Quarterly design review' },
-  { label: '20 px · 600', role: 'Section title', prop: 'Heading size="section"', cls: 'text-xl font-heading text-ink', sample: 'Color and token roles' },
-  { label: '18 px · 600', role: 'Card title', prop: 'Heading size="card"', cls: 'text-lg font-heading text-ink', sample: 'Workspace preferences' },
-  { label: '16 px · 600', role: 'Small title', prop: 'Heading size="small"', cls: 'text-base font-heading text-ink', sample: 'Release notes' },
-  { label: '14 px · 400', role: 'Body & controls', prop: 'Text', cls: 'text-sm text-ink', sample: 'Readable interface copy steps up to 16 px on touch phones.' },
-  { label: '13 px · 400', role: 'Caption & meta', prop: 'Text variant="caption"', cls: 'text-xs text-ink-soft', sample: 'Updated today · 4 files synced' },
-  { label: '12 px · 500', role: 'Label & shortcut', prop: 'Text variant="note"', cls: 'text-2xs font-medium text-ink-mute', sample: 'SHORTCUT · CTRL K' },
+  { role: 'Display figure', cls: 'type-display font-numeric text-ink', sample: '1.701' },
+  { role: 'Page title', cls: 'type-title text-ink', sample: 'Quarterly design review' },
+  { role: 'Section title', cls: 'type-heading text-ink', sample: 'Color and token roles' },
+  { role: 'Card or panel title', cls: 'type-subheading text-ink', sample: 'Workspace preferences' },
+  { role: 'Small title', cls: 'type-headline text-ink', sample: 'Release notes' },
+  { role: 'Title of a Card', cls: 'type-card text-ink', sample: 'Today in the studio' },
+  { role: 'Figure', cls: 'type-figure font-numeric text-ink', sample: '98,4 %' },
+  { role: 'Body & controls', cls: 'text-sm text-ink', sample: 'Readable interface copy steps up to 16 px on touch phones.' },
+  { role: 'Button', cls: 'type-button text-ink', sample: 'Export report' },
+  { role: 'Caption & meta', cls: 'text-xs text-ink-soft', sample: 'Updated today · 4 files synced' },
+  { role: 'Overline label', cls: 'type-label text-ink-mute', sample: 'Agents at work today' },
 ] as const
+
+/** What the browser computed for a sample: `24/28 · 400 · -0.53px`. */
+function measured(el: Element): string {
+  const style = getComputedStyle(el)
+  const px = (value: string) => Math.round(parseFloat(value) * 10) / 10
+  const tracking = style.letterSpacing === 'normal' ? '0' : `${px(style.letterSpacing)}px`
+  return `${px(style.fontSize)}/${px(style.lineHeight) || '—'} · ${style.fontWeight} · ${tracking}`
+}
 
 /**
  * A sample drawn in one face, set as an app sets it: `applyNumericFont` on the element (it writes the face and its
@@ -88,6 +102,8 @@ export function Typography() {
   const [font, setFont] = useState<FontId>(DEFAULT_FONT)
   const [numericFont, setNumericFont] = useState<'inherit' | FontId>('archivo')
   const [stroke, setStroke] = useState('1.5')
+  const [typeScale, setTypeScale] = useState<ThemeTypeScale>('default')
+  const [measures, setMeasures] = useState<readonly string[]>([])
   const quickValue = QUICK_FONTS.includes(font) ? font : ''
   const previewRef = React.useRef<HTMLDivElement>(null)
   const scaleRef = React.useRef<HTMLDivElement>(null)
@@ -98,8 +114,15 @@ export function Typography() {
       applyNumericFont(node, numericFont === 'inherit' ? null : numericFont, numericFont === 'archivo' ? { stretch: '108%' } : undefined)
     }
   }, [font, numericFont, stroke])
+  React.useLayoutEffect(() => {
+    const node = scaleRef.current
+    if (!node) return
+    if (typeScale === 'default') node.removeAttribute('data-type-scale')
+    else node.setAttribute('data-type-scale', typeScale)
+    setMeasures([...node.querySelectorAll('[data-type-sample]')].map(measured))
+  }, [typeScale, font, numericFont])
   return (
-    <ShowcaseSection id="typography" title="Typography" icon="font" unframed note="Instrument Sans is the default for interface text, titles, and reading prose across a 7-step type scale (12–24 px) and 3 weights (400, 500, 600). Twelve OFL families ship bundled in fonts.css, and applyNumericFont pairs a dedicated numeric face with tabular figures independently from body copy and code.">
+    <ShowcaseSection id="typography" title="Typography" icon="font" unframed note="Instrument Sans is the default for interface text, titles, and reading prose. Every title, label, button and figure is a typographic role (type-title, type-heading, type-label, type-button, type-figure…) whose size, interlinea, tracking, weight and case each theme tunes through its type scale; Swiss carries the hierarchy by scale alone, at one weight. Twelve OFL families ship bundled in fonts.css, and applyNumericFont pairs a dedicated numeric face with tabular figures independently from body copy and code.">
       {/* The choices first, in one row over what they change; the specimens below them, side by side on a wide page. */}
       <Column gap="xl">
         <Section title="Interface & numeric pairing" icon={<Icon name="layout" />} gap="md">
@@ -171,6 +194,14 @@ export function Typography() {
               </div>
             </Column>
             <Column gap="xs" align="start">
+              <Text variant="strong">Type scale</Text>
+              <ToggleGroup aria-label="Type scale" value={typeScale} onValueChange={(v) => v && setTypeScale(v as ThemeTypeScale)}>
+                {THEME_TYPE_SCALES.map((id) => (
+                  <ToggleGroupItem key={id} value={id}>{id[0]!.toUpperCase() + id.slice(1)}</ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </Column>
+            <Column gap="xs" align="start">
               <Text variant="strong">Icon stroke</Text>
               <ToggleGroup aria-label="Icon stroke" value={stroke} onValueChange={setStroke}>
                 <ToggleGroupItem value="1.25">1.25 px</ToggleGroupItem>
@@ -190,12 +221,15 @@ export function Typography() {
             <Text variant="note" mono>git diff notes.md</Text>
             <Separator decorative />
             <Column gap="xs">
-              <Heading level={3} size="small">7-step UI type scale</Heading>
+              <Heading level={3} size="small">Typographic roles</Heading>
               <div className="divide-y divide-line">
-                {SCALE_ROWS.map((row) => (
-                  <div key={row.role} className="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-3 py-2">
-                    <span className="font-mono text-2xs text-ink-mute tabular-nums">{row.label}</span>
-                    <span className={`min-w-0 truncate ${row.cls}`}>{row.sample}</span>
+                {SCALE_ROWS.map((row, index) => (
+                  <div key={row.role} className="grid grid-cols-[10rem_minmax(0,1fr)] items-baseline gap-3 py-2">
+                    <span className="flex flex-col font-mono text-2xs text-ink-mute tabular-nums">
+                      <span>{row.role}</span>
+                      <span>{measures[index] ?? ''}</span>
+                    </span>
+                    <span data-type-sample="" className={`min-w-0 truncate ${row.cls}`}>{row.sample}</span>
                   </div>
                 ))}
               </div>

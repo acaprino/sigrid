@@ -317,8 +317,6 @@
   :where(:root, :host) {
     --card-pad: 1rem;
     --card-gap: 0.75rem;
-    --card-title-size: 1rem;
-    --card-title-leading: 1.25rem;
     --card-description-size: 0.75rem;
     --card-description-leading: 1rem;
     --page-pad: 1.5rem;
@@ -457,31 +455,56 @@
     [data-room="airy"] { --page-pad: 2rem; }
   }
 
-  /* Type scale: typographic hierarchy presets (`data-type-scale`). */
+  /* Type scale: the typographic roles of every title, label, button and figure (`data-type-scale`). Each role is a
+     set of variables read by one utility (`type-title`, `type-heading`, … below, outside the layers): its size,
+     interlinea, tracking, weight and case (`--type-<role>-size|leading|tracking|weight|case`). Unset, a role falls
+     back to the Sigrid scale (`--text-*`) and the titles' weight (`--font-heading-weight`). A preset only writes
+     variables here: no component and no slot is restyled for a theme. Roles: `display` (the one figure a screen is
+     about), `title` (a page), `heading` (a section), `subheading` (a card or panel), `headline` (a dialog, a small
+     title), `card` (the title of a `Card`), `figure` (a `Metric`), `label` (the overline over a group), `button`. */
   [data-type-scale="dense"] {
-    --card-title-size: 0.8125rem;
-    --card-title-leading: 1.125rem;
+    --type-card-size: 0.8125rem;
+    --type-card-leading: 1.125rem;
   }
   [data-type-scale="editorial"] {
-    --card-title-size: 1rem;
-    --card-title-leading: 1.375rem;
+    --type-title-tracking: -0.02em;
+    --type-heading-tracking: -0.02em;
+    --type-subheading-tracking: -0.02em;
+    --type-headline-tracking: -0.02em;
+    --type-card-tracking: -0.02em;
+    --type-title-weight: 600;
+    --type-heading-weight: 600;
+    --type-subheading-weight: 600;
+    --type-headline-weight: 600;
+    --type-card-weight: 600;
+    --type-card-size: 1rem;
+    --type-card-leading: 1.375rem;
     --card-description-size: 0.8125rem;
     --card-description-leading: 1.125rem;
     letter-spacing: -0.006em;
   }
   [data-type-scale="telemetry"] {
-    --card-title-size: 0.875rem;
-    --card-title-leading: 1.25rem;
-    --card-title-weight: 600;
-    --card-title-tracking: 0.06em;
-    --section-title-size: 0.75rem;
-    --section-title-leading: 1rem;
-    --section-title-weight: 600;
-    --section-title-tracking: 0.09em;
-    --label-size: 0.75rem;
-    --label-weight: 600;
-    --label-transform: uppercase;
-    --label-tracking: 0.09em;
+    --type-title-case: uppercase;
+    --type-heading-case: uppercase;
+    --type-subheading-case: uppercase;
+    --type-headline-case: uppercase;
+    --type-card-case: uppercase;
+    --type-title-tracking: 0.06em;
+    --type-heading-tracking: 0.06em;
+    --type-subheading-tracking: 0.06em;
+    --type-headline-tracking: 0.06em;
+    --type-card-tracking: 0.06em;
+    --type-title-weight: 600;
+    --type-heading-weight: 600;
+    --type-subheading-weight: 600;
+    --type-headline-weight: 600;
+    --type-card-weight: 600;
+    --type-card-size: 0.875rem;
+    --type-card-leading: 1.25rem;
+    --type-label-size: 0.75rem;
+    --type-label-leading: 1rem;
+    --type-label-weight: 600;
+    --type-label-tracking: 0.09em;
   }
   [data-type-scale="telemetry"] :where([data-slot="status-bar"], [data-slot="badge"], [data-slot="kbd"]) {
     font-family: var(--font-mono);
@@ -494,26 +517,67 @@
     letter-spacing: 0.09em;
   }
   [data-type-scale="expressive"] {
-    --card-title-size: 1.0625rem;
-    --card-title-leading: 1.375rem;
-    --card-title-weight: 600;
-    --card-title-tracking: -0.015em;
+    --type-title-size: 1.375rem;
+    --type-title-leading: 1.65rem;
+    --type-title-weight: 700;
+    --type-title-tracking: -0.025em;
+    --type-heading-size: 0.9375rem;
+    --type-heading-leading: 1.25rem;
+    --type-heading-weight: 700;
+    --type-heading-tracking: -0.01em;
+    --type-subheading-size: 1.0625rem;
+    --type-subheading-leading: 1.375rem;
+    --type-subheading-weight: 600;
+    --type-subheading-tracking: -0.015em;
+    --type-card-size: 1.0625rem;
+    --type-card-leading: 1.375rem;
+    --type-card-weight: 600;
+    --type-card-tracking: -0.015em;
     --card-description-size: 0.8125rem;
     --card-description-leading: 1.125rem;
-    --page-title-size: 1.375rem;
-    --page-title-leading: 1.65rem;
-    --page-title-weight: 700;
-    --page-title-tracking: -0.025em;
-    --section-title-size: 0.9375rem;
-    --section-title-leading: 1.25rem;
-    --section-title-weight: 700;
-    --section-title-tracking: -0.01em;
-    --heading-weight: 700;
-    --heading-tracking: -0.015em;
-    --label-size: 0.8125rem;
-    --label-weight: 600;
-    --label-transform: uppercase;
-    --label-tracking: 0.08em;
+    --type-label-size: 0.8125rem;
+    --type-label-leading: 1.125rem;
+    --type-label-weight: 600;
+    --type-label-tracking: 0.08em;
+  }
+  /* `swiss`: one voice, the scale does the rest (after the neo-grotesque workspaces of 2026, read in
+     analisi-design/ramp-homepage.md). Every title stands at 400: a page, a section and a card differ by size,
+     interlinea and tracking, never by weight. The larger a title, the tighter its lines and letters (24px at 1.17
+     and -0.022em, a display figure at 1.05 and -0.03em); small text stays open. Below 18px a step of size alone is
+     too small to carry a title (16 over 14 is 1.14), so a card's and a dialog's title take 500. Buttons are a step
+     under the body, quiet (13px, 500); the overline is 12px at 500 in spaced capitals, the floor of R7. Figures keep
+     the theme's figure face and lose their weight, so a monospaced figure reads as a measure, not a shout. */
+  [data-type-scale="swiss"] {
+    --type-display-size: 2.5rem;
+    --type-display-leading: 1.05;
+    --type-display-tracking: -0.03em;
+    --type-display-weight: 400;
+    --type-title-leading: calc(1.75 / 1.5);
+    --type-title-tracking: -0.022em;
+    --type-title-weight: 400;
+    --type-heading-leading: 1.2;
+    --type-heading-tracking: -0.016em;
+    --type-heading-weight: 400;
+    --type-subheading-leading: calc(1.5 / 1.125);
+    --type-subheading-tracking: -0.01em;
+    --type-subheading-weight: 400;
+    --type-headline-tracking: -0.008em;
+    --type-headline-weight: 500;
+    --type-card-size: 1rem;
+    --type-card-leading: 1.375rem;
+    --type-card-tracking: -0.008em;
+    --type-card-weight: 500;
+    --card-description-size: 0.8125rem;
+    --card-description-leading: 1.125rem;
+    --type-figure-tracking: -0.01em;
+    --type-figure-weight: 400;
+    --type-label-size: 0.75rem;
+    --type-label-leading: 1rem;
+    --type-label-weight: 500;
+    --type-label-tracking: 0.06em;
+    --type-button-size: 0.8125rem;
+    --type-button-weight: 500;
+    --type-button-tracking: 0;
   }
 
   /* Chrome & data-viz tokens (`data-chrome`, `data-charts`). */
@@ -2196,13 +2260,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 
 /* Expressive mobile type scale (`data-type-scale="expressive"`) and frosted collapsed page head (`data-chrome="tactile"`). */
-[data-type-scale="expressive"] [data-slot="page-head-title"],
-[data-type-scale="expressive"] [data-slot="heading"][data-size="page"] {
-  font-size: var(--page-title-size, 1.375rem);
-  line-height: var(--page-title-leading, 1.65rem);
-  font-weight: var(--page-title-weight, 700);
-  letter-spacing: var(--page-title-tracking, -0.025em);
-}
 [data-type-scale="expressive"] [data-head="page"][data-collapsed] [data-slot="page-head-title"] {
   font-size: 1.0625rem;
   line-height: 1.375rem;
@@ -2220,31 +2277,11 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-size: 0.84375rem;
   line-height: 1.4;
 }
-[data-type-scale="expressive"] [data-slot="heading"][data-size="section"],
-[data-type-scale="expressive"] [data-slot="section-heading"] > :is(h2, h3, h4) {
-  font-size: var(--section-title-size, 0.9375rem);
-  line-height: var(--section-title-leading, 1.25rem);
-  font-weight: var(--section-title-weight, 700);
-  letter-spacing: var(--section-title-tracking, -0.01em);
-}
 [data-chrome="tactile"] [data-slot="section-icon"]:empty {
   display: none;
 }
-[data-type-scale="expressive"] [data-slot="heading"][data-size="card"],
-[data-type-scale="expressive"] [data-slot="card-title"] {
-  font-size: var(--card-title-size, 1.0625rem);
-  line-height: var(--card-title-leading, 1.375rem);
-  font-weight: var(--card-title-weight, 600);
-  letter-spacing: var(--card-title-tracking, -0.015em);
-}
 [data-type-scale="expressive"] [data-slot="card"][data-variant="section"] [data-slot="card-title"] {
   font-weight: 700;
-}
-[data-type-scale="expressive"] [data-slot="heading"][data-size="label"] {
-  font-size: var(--label-size, 0.8125rem);
-  font-weight: var(--label-weight, 600);
-  text-transform: var(--label-transform, uppercase);
-  letter-spacing: var(--label-tracking, 0.08em);
 }
 
 /* ItemRow current-mark (`ink` under `data-chrome="tactile"`: accent title, no gray fill or left bar) and expressive figure meta. */
@@ -2416,10 +2453,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 /* Editorial typography (`data-type-scale="editorial"`), airy panel room (`data-room="airy"`) and quiet workspace
    chrome (`data-chrome="quiet"`): borderless soft-filled panel inputs, soft neutral selection pills with no side bar,
    crisp tight headings, quiet sidebar counts, rounded-square checkboxes and whisper table headers. */
-[data-type-scale="editorial"] :is([data-slot="heading"], [data-slot="card-title"], [data-slot="page-head-title"]) {
-  letter-spacing: -0.02em;
-  font-weight: 600;
-}
 [data-room="airy"] [data-slot="panel-header"] {
   padding: 1rem 1.5rem 0.5rem;
 }
@@ -2535,7 +2568,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
    and instrument HUD chrome (`data-chrome="instrument"`): tracked geometric uppercase headings and controls, 45-degree
    chamfered panel corners matching sharp mitered icons, dark obsidian/titanium outer frame chrome, and disciplined
    phosphor luminance strictly on active navigation, primary controls, progress indicators, and focus states. */
-[data-type-scale="telemetry"] :is([data-slot="heading"], [data-slot="card-title"], [data-slot="page-head-title"], [data-slot="panel-title"], [data-slot="agent-steering-title"]) {
+[data-type-scale="telemetry"] :is([data-slot="heading"], [data-slot="card-title"], [data-slot="page-head-title"]) {
+  font-family: var(--font-heading, var(--font-sans));
+}
+[data-type-scale="telemetry"] :is([data-slot="panel-title"], [data-slot="agent-steering-title"]) {
   font-family: var(--font-heading, var(--font-sans));
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -3025,8 +3061,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     --control-xs: max(var(--density-control-xs, 28px), calc(7 * var(--spacing)));
     --card-pad: calc(4 * var(--spacing));
     --card-gap: calc(3 * var(--spacing));
-    --card-title-size: var(--text-base);
-    --card-title-leading: 1.35;
+    --type-card-size: var(--text-base);
+    --type-card-leading: 1.35;
     --card-description-size: var(--text-xs);
     --card-description-leading: 1.4;
   }
@@ -5806,6 +5842,84 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 @utility overscroll-held {
   animation: overscroll-hold linear both;
   animation-timeline: scroll(self);
+}
+
+/* The typographic roles (`data-type-scale`, in the theme layer above): one utility a role, each reading its own
+   variables and falling back to the Sigrid scale, so a theme retunes every title, label, button and figure of the
+   toolkit by writing variables. Titles take the titles' font (`applyHeadingFont`); the overline and the button keep
+   the interface font; a figure keeps the figures' font from its own slot (`Count figure`). */
+@utility type-display {
+  font-size: var(--type-display-size, var(--text-4xl));
+  line-height: var(--type-display-leading, var(--text-4xl--line-height));
+  letter-spacing: var(--type-display-tracking, -0.025em);
+  font-weight: var(--type-display-weight, 600);
+  text-transform: var(--type-display-case, none);
+}
+@utility type-title {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-title-size, var(--text-2xl));
+  line-height: var(--type-title-leading, var(--text-2xl--line-height));
+  letter-spacing: var(--type-title-tracking, var(--text-2xl--letter-spacing));
+  font-weight: var(--type-title-weight, var(--font-heading-weight, 600));
+  text-transform: var(--type-title-case, none);
+}
+@utility type-heading {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-heading-size, var(--text-xl));
+  line-height: var(--type-heading-leading, var(--text-xl--line-height));
+  letter-spacing: var(--type-heading-tracking, var(--text-xl--letter-spacing));
+  font-weight: var(--type-heading-weight, var(--font-heading-weight, 600));
+  text-transform: var(--type-heading-case, none);
+}
+@utility type-subheading {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-subheading-size, var(--text-lg));
+  line-height: var(--type-subheading-leading, var(--text-lg--line-height));
+  letter-spacing: var(--type-subheading-tracking, var(--text-lg--letter-spacing));
+  font-weight: var(--type-subheading-weight, var(--font-heading-weight, 600));
+  text-transform: var(--type-subheading-case, none);
+}
+@utility type-headline {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-headline-size, var(--text-base));
+  line-height: var(--type-headline-leading, 1.25rem);
+  letter-spacing: var(--type-headline-tracking, var(--text-base--letter-spacing));
+  font-weight: var(--type-headline-weight, var(--font-heading-weight, 600));
+  text-transform: var(--type-headline-case, none);
+}
+@utility type-card {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-card-size, 1rem);
+  line-height: var(--type-card-leading, 1.25rem);
+  letter-spacing: var(--type-card-tracking, var(--text-base--letter-spacing));
+  font-weight: var(--type-card-weight, max(var(--font-heading-weight, 500), 600));
+  text-transform: var(--type-card-case, none);
+}
+@utility type-figure {
+  font-size: var(--type-figure-size, var(--text-2xl));
+  line-height: var(--type-figure-leading, var(--text-2xl--line-height));
+  letter-spacing: var(--type-figure-tracking, -0.025em);
+  font-weight: var(--type-figure-weight, 600);
+  text-transform: var(--type-figure-case, none);
+}
+@utility type-label {
+  font-size: var(--type-label-size, var(--text-2xs));
+  line-height: var(--type-label-leading, var(--text-2xs--line-height));
+  letter-spacing: var(--type-label-tracking, var(--tracking-overline));
+  font-weight: var(--type-label-weight, 600);
+  text-transform: var(--type-label-case, uppercase);
+}
+@utility type-button {
+  font-size: var(--type-button-size, var(--text-sm));
+  line-height: var(--type-button-leading, var(--text-sm--line-height));
+  letter-spacing: var(--type-button-tracking, var(--text-sm--letter-spacing));
+  font-weight: var(--type-button-weight, 500);
+  text-transform: var(--type-button-case, none);
 }
 
 /* Read overrides at each title so applyHeadingFont can set the role for a whole region. */

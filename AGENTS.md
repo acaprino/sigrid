@@ -43,7 +43,7 @@ Every app that uses Sigrid behaves the same: the same component for the same nee
 in every app), the same keys and gestures, the same rules (R1 to R14). Every app sharing a complete generic theme also
 looks the same: the same surfaces, shadows, spacing, type, icons and motion. From one theme to the next the look
 differs: `margin` is a dense square desktop terminal,
-`kinetic` is a roomy consumer phone look, `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with monospaced figures and
+`kinetic` is a roomy consumer phone look, `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures and
 `brera` is a boardroom report console with a navy title bar, ivory paper and serif figures. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
 Sigrid lacks is added to Sigrid, generic, and then chosen. **The frame is the app's, never the theme's (the owner's

@@ -68,7 +68,7 @@ const SURFACE = {
 } as const
 
 // The figure and the name over it. Large, the name steps up with the figure, so the two still read as one.
-const FIGURE = { md: "text-2xl", lg: "text-4xl" } as const
+const FIGURE = { md: "type-figure", lg: "type-display" } as const
 const LABEL = { md: "text-xs", lg: "text-sm" } as const
 
 const DELTA_ICON: Record<MetricDeltaDirection, IconName> = {
@@ -135,7 +135,7 @@ export function Metric({
 
       <div className="flex items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <Count figure value={value} showZero rolling={rolling} interpolate={interpolate} format={format} animated={animated} className={cn("font-semibold tracking-tight text-ink", FIGURE[size])} />
+          <Count figure value={value} showZero rolling={rolling} interpolate={interpolate} format={format} animated={animated} className={cn("text-ink", FIGURE[size])} />
           {delta || caption ? (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {delta && deltaTone ? (
