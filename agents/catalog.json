@@ -1170,7 +1170,7 @@
     },
     {
      "file": "src/frame.ts",
-     "about": "Structural application frames (`FrameDef`, `FRAME_PRESETS`) and official icon pack identifiers shared by\n`FrameShell` (`ThemeShell`) and Sigrid's themes. Layout (`FrameDef`) and visual style (`ThemePreset`) are orthogonal:\nan app may pick any named `FrameId` preset, pass a custom `FrameDef`, or compose `AppShell` directly.",
+     "about": "Structural application frames (`FrameDef`, `FRAME_PRESETS`) and official icon pack identifiers shared by\n`FrameShell` (`ThemeShell`) and Sigrid's themes. Layout (`FrameDef`) and visual style (`ThemePreset`) are orthogonal:\nthe frame is the app's own, no theme carries one. An app may pick any named `FrameId` preset, pass a custom `FrameDef`, or compose `AppShell` directly.",
      "functions": [
       {
        "name": "extendFrame",
@@ -1191,7 +1191,7 @@
      "types": [
       {
        "name": "FrameDef",
-       "doc": "Structural application frame carried by a Sigrid theme and consumed by `ThemeShell`.",
+       "doc": "Structural application frame an app chooses for itself and gives `ThemeShell`.",
        "fields": [
         {
          "name": "id",
@@ -3970,7 +3970,7 @@
     },
     {
      "file": "src/theme-presets.ts",
-     "about": "Generic complete themes built exclusively from Sigrid's base engine.\nEvery theme bundles base-engine dials with zero custom CSS and zero component branches:\n  1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).\n  2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).\n  3. Typography, density, icons, sounds & motion.\n  4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).\nAny app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.",
+     "about": "Generic complete themes built exclusively from Sigrid's base engine.\nEvery theme bundles base-engine dials with zero custom CSS and zero component branches:\n  1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).\n  2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).\n  3. Typography, density, icons, sounds & motion.\nThe window around an app (title bar, where the places stand, the foot) is the app's own: a `FrameDef` it gives\n`ThemeShell`, never part of a theme.\nAny app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.",
      "functions": [
       {
        "name": "applyThemePreset",
@@ -3985,7 +3985,7 @@
       {
        "name": "extendTheme",
        "call": "(base: ThemePreset | ThemePresetId, overrides: ThemePresetOverride) => ThemePreset",
-       "doc": "Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour, global palette or frame)."
+       "doc": "Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour or global palette)."
       },
       {
        "name": "isThemePreset",
@@ -3996,11 +3996,6 @@
        "name": "isThemePresetId",
        "call": "(value: unknown) => value is ThemePresetId",
        "doc": "True when `value` is one of Sigrid's built-in theme preset ids."
-      },
-      {
-       "name": "themeFrame",
-       "call": "(theme: ThemePreset | ThemePresetId) => FrameDef",
-       "doc": "The preferred structural `FrameDef` of a theme preset, ready for `ThemeShell`."
       },
       {
        "name": "themePalettes",
@@ -4251,7 +4246,7 @@
       },
       {
        "name": "ThemePreset",
-       "doc": "One complete generic Sigrid theme: base-engine look dials, typography, density, icons, sounds, motion, preferred frame and palette seeds.",
+       "doc": "One complete generic Sigrid theme: base-engine look dials, typography, density, icons, sounds, motion and palette seeds.",
        "fields": [
         {
          "name": "id",
@@ -4342,12 +4337,6 @@
          "type": "MotionFeel",
          "required": true,
          "doc": "The curve, pace and default motion of figures. The app and system decide whether motion is enabled."
-        },
-        {
-         "name": "frame",
-         "type": "FrameDef",
-         "required": true,
-         "doc": "Preferred structural navigation frame (`FrameDef`) for `<ThemeShell>`."
         },
         {
          "name": "tints",
@@ -4444,10 +4433,6 @@
         {
          "name": "motion",
          "type": "Partial<MotionFeel>"
-        },
-        {
-         "name": "frame",
-         "type": "Partial<FrameDef>"
         },
         {
          "name": "tints",
@@ -18290,11 +18275,11 @@
     },
     {
      "file": "src/layout/theme-shell.tsx",
-     "about": "A theme-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to a `FrameDef` — either looked up from a Sigrid `theme` preset (or custom\n`ThemePreset`, with optional partial overrides) or passed directly as `frame`. Every part is composed from Sigrid's\nexisting layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,\n`Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar`, `unified`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),\n  whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or\n  `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) whenever the sidebar is absent.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all themes converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
+     "about": "A frame-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to the app's own `frame` (a `FrameId` preset or a `FrameDef`). The frame is a part\nof the app like any other, never of its theme: the same app keeps its frame under every theme. Every part is composed from Sigrid's\nexisting layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,\n`Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar`, `unified`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),\n  whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or\n  `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) whenever the sidebar is absent.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all frames converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
      "components": [
       {
        "name": "FrameShell",
-       "doc": "Theme-independent structural application shell driven strictly by a `FrameId` preset or `FrameDef`.",
+       "doc": "`ThemeShell` under the name that says what drives it: a `FrameId` preset or `FrameDef`.",
        "props": [
         {
          "name": "brand",
@@ -18488,32 +18473,36 @@
          "name": "frame",
          "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
          "required": true,
-         "doc": "Named `FrameId` preset or custom `FrameDef` driving the layout independently of any theme."
+         "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }
        ]
       },
       {
        "name": "ThemeShell",
-       "doc": "Theme-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`.",
+       "doc": "Application shell composing `AppShell` and Sigrid's navigation parts from the app's `FrameDef`.",
        "props": [
         {
          "name": "brand",
          "type": "ThemeBrand",
+         "required": true,
          "doc": "App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header."
         },
         {
          "name": "places",
          "type": "readonly ThemePlace[]",
+         "required": true,
          "doc": "Ordered primary destinations rendered identically in every frame (R6, R14)."
         },
         {
          "name": "place",
          "type": "string",
+         "required": true,
          "doc": "Id of the current destination."
         },
         {
          "name": "onPlaceChange",
          "type": "(id: string) => void",
+         "required": true,
          "doc": "Called when the user selects another destination."
         },
         {
@@ -18681,14 +18670,10 @@
          "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
         },
         {
-         "name": "theme",
-         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\"",
-         "doc": "Built-in theme id or custom `ThemePreset` whose preferred `frame` drives the shell unless overridden by `frame`."
-        },
-        {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | Partial<FrameDef>",
-         "doc": "Optional `FrameId` preset or partial overrides applied on top of `themeFrame(theme)`."
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
+         "required": true,
+         "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }
        ]
       }

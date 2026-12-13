@@ -186,7 +186,7 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Daodan Studio',
     origin: 'Imago desktop suite (Daodan, Xiox, Muro, Shinatama, Mukade)',
     icon: 'layers',
-    description: 'Native desktop theme: slate sheet frame, bold tabs, boxed keys, decisions, Kanban, voice studio & vault.',
+    description: 'Native desktop theme: slate ground, bold tabs, boxed keys, decisions, Kanban, voice studio & vault.',
   },
   {
     id: 'theme-neotokyo',
@@ -204,7 +204,7 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Margin Workstation',
     origin: 'High-density trading & operations workstation',
     icon: 'stats',
-    description: 'Dense workstation theme: low menu+tabs bar, 22px monospaced rows, docked blotters, bento board, strategy DAG & wiki.',
+    description: 'Dense workstation theme: square flat panes, 22px monospaced rows, docked blotters, bento board, strategy DAG & wiki.',
   },
   {
     id: 'theme-kinetic',
@@ -222,7 +222,7 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Venti Workspace',
     origin: 'Quiet editorial office workspace',
     icon: 'mail',
-    description: 'Pure white/charcoal office theme with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & onboarding.',
+    description: 'Pure white/charcoal office theme with hairline cards: 3-column mail, filtered case tables, team schedule & onboarding.',
   },
   {
     id: 'theme-meridian',
@@ -240,7 +240,7 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Brera Console',
     origin: 'Executive dashboard and reporting console',
     icon: 'stats',
-    description: 'Boardroom report theme: navy title bar with the places as tabs, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
+    description: 'Boardroom report theme: navy title bar, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
   },
 ] as const
 

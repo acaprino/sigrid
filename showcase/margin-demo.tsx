@@ -2,7 +2,7 @@
 // Five places, each one of the toolkit's dynamic assemblies: a dock of panels (quotes, chart, book, blotter), a bento
 // grid the person rearranges, a graph of the strategy as it runs, a wiki page of the playbook and a rich text journal.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, themeFrame, type FrameDef, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, extendFrame, type FrameDef, type ThemePresetId, type ThemeScheme } from '../src/index'
 import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
 import { ArticleHeader, ChipStrip, CopyButton, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, SlideToConfirm, Sparkline, Toasts, type ToastItem } from '../src/components'
 import { ReadingLayout, StatusBar, StatusCell, ThemeShell, ToolbarButton, ToolbarSeparator, type MenubarMenu, type ThemePlace } from '../src/layout'
@@ -16,6 +16,9 @@ import { RichTextEditor } from '../src/rich-text'
 import '../src/styles/graph.css'
 
 export type MarginPlaceId = 'terminal' | 'board' | 'strategy' | 'playbook' | 'journal'
+
+// The frame of a classic desktop program, this app's own under any theme: a low flush menu bar, tabs, a square window, status and keys at the foot.
+const FRAME = extendFrame('workstation', { window: 'square' })
 
 type Quote = { symbol: string; name: string; last: number; change: number; bid: number; ask: number; volume: string; trend: readonly number[] }
 
@@ -497,7 +500,7 @@ const PLACES: readonly (ThemePlace & { id: MarginPlaceId; icon: IconName; keys: 
 // Four quotes: the tape fits a 740px window (the stage beside the theme page's controls) without a cut cell.
 const TAPE = QUOTES.slice(0, 4)
 
-function Workstation({ scheme, onToggleScheme, place, onPlaceChange, themePreset, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: MarginPlaceId; onPlaceChange: (place: MarginPlaceId) => void; themePreset: ThemePresetId | null; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
+function Workstation({ scheme, onToggleScheme, place, onPlaceChange, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: MarginPlaceId; onPlaceChange: (place: MarginPlaceId) => void; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
   const palette = useCommandPalette()
   const [muted, setMuted] = React.useState(false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -613,17 +616,10 @@ function Workstation({ scheme, onToggleScheme, place, onPlaceChange, themePreset
     },
   ]
 
-  const effectiveFrame: Partial<FrameDef> | undefined =
-    themePreset === 'margin' || expandedToolbar
-      ? { ...frame, nav: expandedToolbar ? 'keys' : 'tabs' }
-      : frame
-  const shellTarget = themePreset
-    ? { theme: themePreset, frame: effectiveFrame }
-    : { frame: { ...themeFrame('dreamdiver'), ...effectiveFrame } }
 
   return (
     <ThemeShell
-      {...shellTarget}
+      frame={extendFrame(FRAME, { ...frame, nav: expandedToolbar ? 'keys' : 'tabs' })}
       pageHead={{ level: 2 }}
       brand={{ name: 'Margin', mark: <Icon name="candlestick" /> }}
       places={PLACES}
@@ -780,12 +776,10 @@ function PhoneBoard() {
 }
 
 function Phone({
-  themePreset,
   frame,
   marginPlace,
   onMarginPlaceChange,
 }: {
-  themePreset: ThemePresetId | null
   frame?: Partial<FrameDef> | undefined
   marginPlace?: MarginPlaceId | undefined
   onMarginPlaceChange?: ((place: MarginPlaceId) => void) | undefined
@@ -811,9 +805,6 @@ function Phone({
     }
   }, [marginPlace])
 
-  const shellTarget = themePreset
-    ? { theme: themePreset, frame }
-    : { frame: { ...themeFrame('dreamdiver'), ...frame } }
   const [ticket, setTicket] = React.useState(false)
   const [side, setSide] = React.useState('buy')
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -824,7 +815,7 @@ function Phone({
 
   return (
     <ThemeShell
-      {...shellTarget}
+      frame={extendFrame(FRAME, frame ?? {})}
       brand="Margin"
       places={PHONE_PLACES}
       place={place}
@@ -995,7 +986,6 @@ export function MarginDemo({
   onToggleScheme,
   place,
   onPlaceChange,
-  themePreset,
   frame,
   phone = false,
   expandedToolbar,
@@ -1006,14 +996,12 @@ export function MarginDemo({
   onToggleScheme: () => void
   place?: MarginPlaceId
   onPlaceChange?: (place: MarginPlaceId) => void
-  themePreset?: ThemePresetId | null
   frame?: Partial<FrameDef>
   phone?: boolean
   expandedToolbar?: boolean
   onExpandedToolbarChange?: (expanded: boolean) => void
   keysIn?: string
 }) {
-  const resolvedPreset: ThemePresetId | null = themePreset === undefined ? 'margin' : themePreset
   const [own, setOwn] = React.useState<MarginPlaceId>('terminal')
   const [ownExpanded, setOwnExpanded] = React.useState(false)
   const isExpanded = expandedToolbar ?? ownExpanded
@@ -1025,7 +1013,6 @@ export function MarginDemo({
       <CommandsProvider keysIn={keysIn}>
         {phone ? (
           <Phone
-            themePreset={resolvedPreset}
             frame={frame}
             marginPlace={activePlace}
             onMarginPlaceChange={setActivePlace}
@@ -1036,7 +1023,6 @@ export function MarginDemo({
             onToggleScheme={onToggleScheme}
             place={activePlace}
             onPlaceChange={setActivePlace}
-            themePreset={resolvedPreset}
             frame={frame}
             expandedToolbar={isExpanded}
             onExpandedToolbarChange={setExpanded}

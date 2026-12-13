@@ -180,10 +180,10 @@ Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherite
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
 look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, controls, keys, tabs,
 statusStrip, attention, the colours of code `syntax`), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
-sound pack, motion feel, and preferred structural navigation frame (`FrameDef`). Zero CSS rules or core components
+sound pack and motion feel. A theme carries no navigation frame: that is the app's own (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
 `applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the built-in themes (`THEME_PRESETS`),
-override only its brand colour or frame with `extendTheme`, or define a brand-new generic theme with `defineTheme`.
+override only its brand colour with `extendTheme`, or define a brand-new generic theme with `defineTheme`.
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
@@ -191,17 +191,18 @@ override only its brand colour or frame with `extendTheme`, or define a brand-ne
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
-| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
-| `meridian` (Meridian) | Full-height workspace | Cool porcelain and graphite | Soft elevation, thin dividers, sidebar without a top bar | 36px, 5/8/12px | 16px inside | Geist + Geist Mono figures, `CARBON_ICONS`, `precision` |
-| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars with the places as bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
+| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
+| `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside | Geist + Geist Mono figures, `CARBON_ICONS`, `precision` |
+| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 
-A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
+A theme carries no frame. The window around the app is the app's own `FrameDef` (`src/frame.ts`), given to
+`ThemeShell` and the same under every theme. It chooses:
 `top` (`'bar'`, `'unified'`, `'none'`, `'menu'` or `'app-menu'`),
 `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, `'keys'`, `'dock'`, `'strip'` or `'switcher'`),
 `bar` (`'low'`, `'regular'` or `'tall'`), `searchBar` (`'inset'` or `'icon'`), `window` (`'square'`, `'soft'` 8px or
 `'round'` 14px, never rounder than the theme's corners: square under a square theme) and `foot` (`'none'`,
-`'status'`, `'keys'`, or `'both'`). An app overrides any field in `extendTheme`
-or directly on `<ThemeShell frame={…}>`.
+`'status'`, `'keys'`, or `'both'`). An app starts from a named frame (`FRAME_PRESETS`) and changes any field with
+`extendFrame`, then passes the result to `<ThemeShell frame={…}>`.
 
 In the [starter](../agents/starter/src/look.ts) the theme and scheme options are defined together.
 
@@ -228,8 +229,8 @@ The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
   For Ashfall and Meridian, import `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide` and pass it to `IconProvider`.
 - Pass `pack={THEME.soundPack ?? undefined}` to both `InteractionSound` and `SoundSettings`.
   Keep the person's motion and sound choices across visits.
-- `ThemeShell` takes `theme={THEME}` to use the preferred frame. The starter explicitly composes
-  `AppShell` regions. Review those regions and the icon import when changing presets.
+- `ThemeShell` takes the app's `frame` and never reads the theme. The starter explicitly composes
+  `AppShell` regions. Review the icon import when changing presets.
 
 ### Profiles
 

@@ -1,6 +1,6 @@
-// A theme-driven application shell: receives an app's brand, primary places, tools, status, inspector and content
-// once and lays them out according to a `FrameDef` — either looked up from a Sigrid `theme` preset (or custom
-// `ThemePreset`, with optional partial overrides) or passed directly as `frame`. Every part is composed from Sigrid's
+// A frame-driven application shell: receives an app's brand, primary places, tools, status, inspector and content
+// once and lays them out according to the app's own `frame` (a `FrameId` preset or a `FrameDef`). The frame is a part
+// of the app like any other, never of its theme: the same app keeps its frame under every theme. Every part is composed from Sigrid's
 // existing layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,
 // `Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.
 // - On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),
@@ -12,12 +12,11 @@
 // - When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
 // - Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture
 //   (`DrawerButton` opening `Drawer`, without duplicating primary places) whenever the sidebar is absent.
-// - On narrow frames (`useAppShell().sidebar === 'drawer'`), all themes converge to the same mobile layout
+// - On narrow frames (`useAppShell().sidebar === 'drawer'`), all frames converge to the same mobile layout
 //   (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six
 //   or more, with `status` and `footer` strips omitted.
 import * as React from "react"
-import { frameById, isFrameId, type FrameDef, type FrameGround, type FrameId, type FrameMeasure, type FrameNav } from "../frame"
-import { themeFrame, type ThemePreset, type ThemePresetId } from "../theme-presets"
+import { frameById, type FrameDef, type FrameGround, type FrameId, type FrameMeasure, type FrameNav } from "../frame"
 import type { ThemeRegionTints } from "../internal/tint"
 import { Icon, type IconName } from "../icons"
 import { useSwipePages } from "../internal/swipe-pages"
@@ -183,29 +182,15 @@ type ThemeShellBaseProps = {
   children?: React.ReactNode | undefined
 }
 
-/** Either a standalone `frame` (`FrameId` preset or `FrameDef`, orthogonal to any visual theme) or `theme` (with optional `frame` override) is required: no hidden default. */
-export type ThemeShellProps = ThemeShellBaseProps &
-  (
-    | {
-        /** Built-in theme id or custom `ThemePreset` whose preferred `frame` drives the shell unless overridden by `frame`. */
-        theme: ThemePresetId | ThemePreset
-        /** Optional `FrameId` preset or partial overrides applied on top of `themeFrame(theme)`. */
-        frame?: FrameId | Partial<FrameDef> | undefined
-      }
-    | {
-        theme?: undefined
-        /** Direct `FrameId` preset from `FRAME_IDS` or `FrameDef` driving the shell independently of any theme. */
-        frame: FrameId | FrameDef
-      }
-  )
-
 export type FrameBrand = ThemeBrand
 export type FramePlace = ThemePlace
 export type FrameSearch = ThemeSearch
 export type FrameShellProps = ThemeShellBaseProps & {
-  /** Named `FrameId` preset or custom `FrameDef` driving the layout independently of any theme. */
+  /** The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one. */
   frame: FrameId | FrameDef
 }
+/** The same props as `FrameShell`: the frame is the app's, whatever its theme. */
+export type ThemeShellProps = FrameShellProps
 
 // Matches `Column`'s own widths (`src/primitives/layout.tsx`) so `ThemeShell` introduces no new widths.
 const MEASURE: Readonly<Record<Exclude<FrameMeasure, "full">, string>> = {
@@ -224,9 +209,8 @@ function ShellSidebarSync({ onChange }: { onChange: (mode: "full" | "rail" | "dr
   return null
 }
 
-/** Theme-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`. */
+/** Application shell composing `AppShell` and Sigrid's navigation parts from the app's `FrameDef`. */
 function ThemeShell({
-  theme,
   frame,
   brand,
   places,
@@ -282,14 +266,10 @@ function ThemeShell({
     [drawerOpenProp, onDrawerOpenChange],
   )
 
-  const resolved: FrameDef | undefined =
-    typeof frame === "string"
-      ? (isFrameId(frame) ? frameById(frame) : (theme !== undefined ? themeFrame(theme) : frameById(frame as FrameId)))
-      : theme !== undefined
-        ? { ...themeFrame(theme), ...frame }
-        : (frame as FrameDef | undefined)
+  // `frame` is typed as required; an untyped caller that leaves it out is told so instead of getting a silent default.
+  const resolved: FrameDef | undefined = typeof frame === "string" ? frameById(frame) : frame
   if (!resolved) {
-    throw new Error('ThemeShell requires either a `theme` or an explicit `frame` prop.')
+    throw new Error('ThemeShell requires a `frame` prop: a `FrameId` or a `FrameDef`. The frame is the app\'s own, not its theme\'s.')
   }
   // More than five places never fit as horizontal bar tabs: fall back to a full sidebar on wide frames too.
   const effectiveNav: FrameNav = (resolved.nav === "tabs" || resolved.nav === "dock") && places.length > MAX_BAR_PLACES ? "sidebar" : resolved.nav
@@ -670,7 +650,7 @@ function ThemeShell({
   )
 }
 
-/** Theme-independent structural application shell driven strictly by a `FrameId` preset or `FrameDef`. */
+/** `ThemeShell` under the name that says what drives it: a `FrameId` preset or `FrameDef`. */
 function FrameShell(props: FrameShellProps) {
   return <ThemeShell {...props} />
 }

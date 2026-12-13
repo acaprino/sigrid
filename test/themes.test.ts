@@ -42,7 +42,6 @@ import {
   palettePresetById,
   profileMotion,
   profileTone,
-  themeFrame,
   themePalettes,
   themePresetById,
   themePresetTone,
@@ -92,7 +91,6 @@ test('every theme preset is pure declarative data over the base engine with zero
 
   const meridian = themePresetById('meridian')
   expect(meridian.numeric?.font).toBe('geist-mono')
-  expect(themeFrame(meridian)).toMatchObject({ top: 'none', nav: 'sidebar', measure: 'full' })
   expect(tokensFor(themeSpec(meridian), 'dark').colors['paper']).toBe('#161a21')
 
   const ashfall = themeSpec({ theme: 'ashfall' })
@@ -108,7 +106,6 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(themePresetById('ashfall').density.control.md).toBe(36)
   expect(themePresetById('ashfall').font).toBe('inter')
   expect(themePresetById('ashfall').iconPack).toBe('lucide')
-  expect(themeFrame('ashfall')).toMatchObject({ top: 'menu', nav: 'sidebar', bar: 'regular', searchBar: 'inset' })
 
   // The form of the passing light is the theme's: Neo-Tokyo asks for the laser, the others keep the sheen.
   expect(themeSpec({ theme: 'neotokyo' }).attention).toBe('laser')
@@ -123,7 +120,6 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(dd.radii?.chip).toBe(4)
   expect(themePresetById('dreamdiver').density.control.md).toBe(32)
   expect(themePresetById('dreamdiver').font).toBe('instrument')
-  expect(themeFrame('dreamdiver')).toMatchObject({ shell: 'sheet', secondaryDock: 'sidebar', tabSeparator: false, tabIcons: false })
   expect(themePresetById('dreamdiver').motion).toEqual({ ease: 'fluent', pace: 0.9, figures: 'fast' })
 
   expect(extendTheme('kinetic', { motion: { pace: 1.2 } }).motion).toEqual({ ease: 'ease-out', pace: 1.2, figures: 'normal' })
@@ -137,14 +133,13 @@ test('every theme preset is pure declarative data over the base engine with zero
     color: '#00857a',
     harmony: 'complementary',
     density: 'compact',
-    frame: { statusBar: true },
   })
   expect(branded.id).toBe('harbor')
   expect(branded.color).toBe('#00857a')
   expect(branded.look.harmony).toBe('complementary')
   expect(branded.density.control.md).toBe(32)
-  expect(branded.frame.statusBar).toBe(true)
-  expect(branded.frame.searchBar).toBe('inset')
+  // The frame is the app's own: no theme carries one, built in or derived.
+  expect(THEME_PRESETS.some((theme) => 'frame' in theme)).toBe(false)
   expect(defineTheme(branded)).toBe(branded)
 
   // «Calm» is a position of the dials, not a look: every theme starts from one profile and may take another.
@@ -158,9 +153,8 @@ test('every theme preset is pure declarative data over the base engine with zero
   const fromBase = document.createElement('div')
   document.body.append(fromPreset, fromBase)
   for (const def of THEME_PRESETS) {
-    // An unknown or missing colour is the theme's own seed, and every theme has its frame, sounds and curated palettes.
+    // An unknown or missing colour is the theme's own seed, and every theme has its sounds and curated palettes.
     expect(themeSpec({ theme: def, color: 'teal' })).toEqual(themeSpec({ theme: def }))
-    expect(themeFrame(def)).toEqual(def.frame)
     expect(themeSounds(def)).not.toBeNull()
     const palettes = themePalettes(def)
     expect(palettes.length).toBe(def.palettes.length)
@@ -274,7 +268,7 @@ test('extendTheme drops stale ownAccent on color change and fixed surfaces on gr
 
   expect(isThemePreset(tealKinetic)).toBe(true)
   expect(isThemePreset([])).toBe(false)
-  expect(isThemePreset({ id: 'x', color: '#00857a', look: {}, frame: {}, density: {} })).toBe(false)
+  expect(isThemePreset({ id: 'x', color: '#00857a', look: {}, density: {} })).toBe(false)
 })
 
 test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose orthogonally with ThemePresets', () => {

@@ -144,7 +144,6 @@ describe('sigrid-audit', () => {
         "import { defineTheme, extendTheme, paletteDef } from '@acaprino/sigrid'",
         "export const first = extendTheme('ashfall', {",
         "  id: 'nested',",
-        "  frame: { statusBar: true, nav: 'sidebar' },",
         "  color: '#bad',",
         '})',
         'export const second = defineTheme({',

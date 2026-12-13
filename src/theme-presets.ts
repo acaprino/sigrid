@@ -3,10 +3,11 @@
 //   1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).
 //   2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).
 //   3. Typography, density, icons, sounds & motion.
-//   4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).
+// The window around an app (title bar, where the places stand, the foot) is the app's own: a `FrameDef` it gives
+// `ThemeShell`, never part of a theme.
 // Any app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.
 import { profileTone, type ProfileId } from './profiles'
-import type { FrameDef, IconPackId } from './frame'
+import type { IconPackId } from './frame'
 import { colorPalette, isPalettePresetId, palettePresetById, type ColorPalettePick, type PalettePreset, type PalettePresetId } from './color-palette'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
 import { warnDevOnce } from './internal/dev-warn'
@@ -41,7 +42,7 @@ export interface ThemeLook extends Omit<ColorPalettePick, 'id' | 'label' | 'colo
   } | undefined
 }
 
-/** One complete generic Sigrid theme: base-engine look dials, typography, density, icons, sounds, motion, preferred frame and palette seeds. */
+/** One complete generic Sigrid theme: base-engine look dials, typography, density, icons, sounds, motion and palette seeds. */
 export interface ThemePreset {
   readonly id: string
   readonly label: string
@@ -70,8 +71,6 @@ export interface ThemePreset {
   readonly soundPack: InteractionSoundPackId | null
   /** The curve, pace and default motion of figures. The app and system decide whether motion is enabled. */
   readonly motion: MotionFeel
-  /** Preferred structural navigation frame (`FrameDef`) for `<ThemeShell>`. */
-  readonly frame: FrameDef
   /** Predefined regional tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) bound to the active Palette & Harmony. */
   readonly tints?: Partial<ThemeRegionTints> | undefined
 }
@@ -100,7 +99,6 @@ export interface ThemePresetOverride {
   readonly iconPack?: IconPackId | undefined
   readonly soundPack?: InteractionSoundPackId | null | undefined
   readonly motion?: Partial<MotionFeel> | undefined
-  readonly frame?: Partial<FrameDef> | undefined
   /** Regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) derived strictly from the active Palette & Harmony. */
   readonly tints?: Partial<ThemeRegionTints> | undefined
 }
@@ -108,7 +106,7 @@ export interface ThemePresetOverride {
 export const DREAMDIVER_THEME: ThemePreset = {
   id: 'dreamdiver',
   label: 'Dreamdiver',
-  description: 'Native desktop suite: slate sheet frame, bold tabs, compact density, boxed keys',
+  description: 'Native desktop suite: slate ground, bold tabs, compact density, boxed keys',
   // design-check-ignore-next-line color-value: default seed colour for the Dreamdiver theme
   color: '#006398',
   look: {
@@ -150,18 +148,6 @@ export const DREAMDIVER_THEME: ThemePreset = {
   iconPack: 'dreamdiver',
   soundPack: 'precision',
   motion: { ease: 'fluent', pace: 0.9, figures: 'fast' },
-  frame: {
-    id: 'workspace',
-    shell: 'sheet',
-    top: 'bar',
-    nav: 'tabs',
-    statusBar: true,
-    ground: 'paper',
-    measure: 'full',
-    secondaryDock: 'sidebar',
-    tabSeparator: false,
-    tabIcons: false,
-  },
   tints: {
     sidebar: 'classic',
     titleBar: 'classic',
@@ -219,7 +205,6 @@ export const NEOTOKYO_THEME: ThemePreset = {
   iconPack: 'neotokyo',
   soundPack: 'telemetry',
   motion: { ease: 'ease-out', pace: 0.75, figures: 'fast' },
-  frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: { role: 'primary', shade: 'soft', grade: -12, saturation: 45 },
     titleBar: 'classic',
@@ -233,7 +218,7 @@ export const NEOTOKYO_THEME: ThemePreset = {
 export const MARGIN_THEME: ThemePreset = {
   id: 'margin',
   label: 'Margin',
-  description: 'High-density workstation: modular docked panes, low menu+tabs bar, 22px rows, monospaced figures',
+  description: 'High-density workstation: square flat panes, 22px rows, monospaced figures',
   // design-check-ignore-next-line color-value: default seed colour for the Margin theme
   color: '#b86a00',
   look: {
@@ -272,7 +257,6 @@ export const MARGIN_THEME: ThemePreset = {
   iconPack: 'carbon',
   soundPack: 'mechanical',
   motion: { ease: 'ease-out', pace: 0.7, figures: 'still' },
-  frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: 'classic',
     titleBar: { role: 'surface', shade: 'soft', grade: -6, saturation: 45 },
@@ -334,7 +318,6 @@ export const KINETIC_THEME: ThemePreset = {
   iconPack: 'phosphor',
   soundPack: 'chrono',
   motion: { ease: 'ease-out', pace: 1, figures: 'normal' },
-  frame: { id: 'feed', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   tints: {
     sidebar: { role: 'surface', shade: 'lighter', grade: 18, saturation: 45 },
     titleBar: 'classic',
@@ -348,7 +331,7 @@ export const KINETIC_THEME: ThemePreset = {
 export const ASHFALL_THEME: ThemePreset = {
   id: 'ashfall',
   label: 'Ashfall',
-  description: 'Quiet editorial workspace: pure white/charcoal canvas, regular menu bar with inset search, soft 6/8/10px corners, Inter',
+  description: 'Quiet editorial workspace: pure white/charcoal canvas, hairline cards, soft 6/8/10px corners, Inter',
   // design-check-ignore-next-line color-value: default seed colour for the Ashfall theme
   color: '#3b6ef5',
   look: {
@@ -391,7 +374,6 @@ export const ASHFALL_THEME: ThemePreset = {
   iconPack: 'lucide',
   soundPack: 'felt',
   motion: { ease: 'ease-out', pace: 1.05, figures: 'faster' },
-  frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'regular', searchBar: 'inset' },
   tints: {
     sidebar: 'classic',
     titleBar: 'classic',
@@ -405,7 +387,7 @@ export const ASHFALL_THEME: ThemePreset = {
 export const MERIDIAN_THEME: ThemePreset = {
   id: 'meridian',
   label: 'Meridian',
-  description: 'Cool work surfaces, blue selection, compact tools and monospaced readings in a full-height workspace',
+  description: 'Cool work surfaces, blue selection, compact tools and monospaced readings',
   // design-check-ignore-next-line color-value: Meridian's default signal blue
   color: '#086bff',
   look: {
@@ -446,13 +428,12 @@ export const MERIDIAN_THEME: ThemePreset = {
   iconPack: 'carbon',
   soundPack: 'precision',
   motion: { ease: 'fluent', pace: 0.85, figures: 'faster' },
-  frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', window: 'soft' },
 }
 
 export const BRERA_THEME: ThemePreset = {
   id: 'brera',
   label: 'Brera',
-  description: 'Boardroom report console: navy title bar with the places as tabs, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
+  description: 'Boardroom report console: navy title bar, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
   // design-check-ignore-next-line color-value: default seed colour for the Brera theme
   color: '#17386b',
   look: {
@@ -495,7 +476,6 @@ export const BRERA_THEME: ThemePreset = {
   iconPack: 'tabler',
   soundPack: 'editorial',
   motion: { ease: 'ease-in-out', pace: 0.95, figures: 'normal' },
-  frame: { id: 'suite', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'tall', searchBar: 'inset', foot: 'status', tabSeparator: true, tabIcons: false },
   tints: {
     sidebar: 'classic',
     titleBar: { role: 'primary', shade: 'darker' },
@@ -507,8 +487,7 @@ export const BRERA_THEME: ThemePreset = {
 }
 
 /**
- * The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
- * `FrameDef` options — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
+ * The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
  * `defineTheme` without touching CSS or core components.
  */
 export const THEME_PRESETS: readonly ThemePreset[] = [
@@ -531,13 +510,11 @@ export function isThemePreset(value: unknown): value is ThemePreset {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   const v = value as Record<string, unknown>
   const look = v['look']
-  const frame = v['frame']
   const density = v['density']
   return (
     typeof v['id'] === 'string' &&
     typeof v['color'] === 'string' &&
     typeof look === 'object' && look !== null && !Array.isArray(look) &&
-    typeof frame === 'object' && frame !== null && !Array.isArray(frame) && typeof (frame as Record<string, unknown>)['nav'] === 'string' &&
     typeof density === 'object' && density !== null && !Array.isArray(density) && typeof (density as Record<string, unknown>)['control'] === 'object' && (density as Record<string, unknown>)['control'] !== null
   )
 }
@@ -569,7 +546,7 @@ function resolvePaletteOverride(palette: PalettePresetId | PalettePreset | undef
   return palette
 }
 
-/** Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour, global palette or frame). */
+/** Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour or global palette). */
 export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemePresetOverride): ThemePreset {
   const source = resolvePreset(base)
   const pal = resolvePaletteOverride(overrides.palette, 'extendTheme')
@@ -647,7 +624,6 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
     ...(overrides.iconPack !== undefined ? { iconPack: overrides.iconPack } : {}),
     ...(overrides.soundPack !== undefined ? { soundPack: overrides.soundPack } : {}),
     ...(overrides.motion !== undefined ? { motion: { ...source.motion, ...overrides.motion } } : {}),
-    frame: overrides.frame ? { ...source.frame, ...overrides.frame } : source.frame,
     ...(source.tints || overrides.tints ? { tints: { ...DEFAULT_THEME_TINTS, ...source.tints, ...overrides.tints } } : {}),
   }
 }
@@ -661,11 +637,6 @@ export function themePresetTone(theme: ThemePreset | ThemePresetId): ThemeTone |
 /** The starting sensory profile (`calm`, `balanced`, `vivid`) of a theme preset. */
 export function themeProfile(theme: ThemePreset | ThemePresetId): ProfileId {
   return resolvePreset(theme).tone
-}
-
-/** The preferred structural `FrameDef` of a theme preset, ready for `ThemeShell`. */
-export function themeFrame(theme: ThemePreset | ThemePresetId): FrameDef {
-  return resolvePreset(theme).frame
 }
 
 /** The resolved regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) of a theme preset. */

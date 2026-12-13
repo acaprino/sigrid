@@ -1,7 +1,7 @@
 // Live Dreamdiver desktop example ("Daodan Studio"): built exclusively from Sigrid's
 // `ThemeShell theme="dreamdiver"` and standard primitives, components, layout, reorder and assemblies.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -237,8 +237,6 @@ function marksForCapture(text: string): TextMark[] {
 export type DreamdiverDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
-  useThemeFrame?: boolean
   desktop?: boolean
   place?: DreamdiverPlaceId
   onPlaceChange?: (place: DreamdiverPlaceId) => void
@@ -249,8 +247,6 @@ export type DreamdiverDemoProps = {
 function DreamdiverDemoInner({
   scheme,
   onToggleScheme,
-  themePreset = 'dreamdiver',
-  useThemeFrame = true,
   desktop = true,
   place: controlledPlace,
   onPlaceChange,
@@ -385,12 +381,11 @@ function DreamdiverDemoInner({
     [tasks.length],
   )
 
-  const shellTarget = useThemeFrame && themePreset ? { theme: themePreset } : { frame: themeFrame('dreamdiver') }
 
   return (
     <>
       <ThemeShell
-        {...shellTarget}
+        frame="suite"
         pageHead={{ level: 2 }}
         desktop={desktop}
         animated={animated}

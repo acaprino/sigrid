@@ -1,8 +1,8 @@
-// Verifies ThemeShell across all built-in themes plus custom drawer/quiet/prose frames (wide and narrow 390px),
+// Verifies ThemeShell across the frames apps give it, including custom drawer/quiet/prose frames (wide and narrow 390px),
 // status placement, per-place ground/measure overrides, >5-place tabs fallback, and consistent sidebarExtra drawer reachability.
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { FRAME_IDS, THEME_PRESET_IDS, extendFrame, extendTheme, frameById, themeFrame, type ThemePreset, type ThemePresetId } from '../src/index'
+import { FRAME_IDS, extendFrame, frameById, type FrameDef } from '../src/index'
 import { FrameShell, NavItem, SidebarGroup, ThemeShell, type FramePlace, type ThemePlace } from '../src/layout'
 import { Button, Icon, ScrollArea } from '../src/primitives'
 import { primaryConflicts } from '../src/internal/primary-actions'
@@ -20,11 +20,19 @@ const SIX_PLACES: readonly ThemePlace[] = [
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ]
 
-const DRAWER_QUIET_THEME: ThemePreset = extendTheme('ashfall', {
-  id: 'focus-custom',
-  label: 'Focus Custom',
-  frame: { id: 'focus', shell: 'line', top: 'bar', nav: 'drawer', statusBar: false, ground: 'quiet', measure: 'prose', bar: 'low', searchBar: 'icon' },
-})
+const DRAWER_QUIET_FRAME: FrameDef = { id: 'focus', shell: 'line', top: 'bar', nav: 'drawer', statusBar: false, ground: 'quiet', measure: 'prose', bar: 'low', searchBar: 'icon' }
+
+// The frames of the showcase's example apps: each app owns its frame, no theme carries one.
+const APP_FRAMES: Readonly<Record<string, FrameDef>> = {
+  suite: frameById('suite'),
+  hud: frameById('hud'),
+  workstation: extendFrame('workstation', { window: 'square' }),
+  feed: frameById('feed'),
+  workspace: frameById('workspace'),
+  frameless: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', window: 'soft' },
+  report: { id: 'suite', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'tall', searchBar: 'inset', foot: 'status', tabSeparator: true, tabIcons: false },
+  'focus-custom': DRAWER_QUIET_FRAME,
+}
 
 afterEach(() => {
   cleanup()
@@ -32,7 +40,7 @@ afterEach(() => {
 })
 
 describe('ThemeShell', () => {
-  test('all built-in themes and custom drawer themes keep the same primary places, honor overrides and >5-place fallback, and keep sidebarExtra reachable', async () => {
+  test('app frames and custom drawer frames keep the same primary places, honor overrides and >5-place fallback, and keep sidebarExtra reachable', async () => {
     const extra = (onPick: (id: string) => void) => (
       <SidebarGroup label="Projects" icon={<Icon name="folder" />}>
         <NavItem icon={<Icon name="file" />} onClick={() => onPick('project:kitchen')}>
@@ -41,17 +49,13 @@ describe('ThemeShell', () => {
       </SidebarGroup>
     )
 
-    const cases: readonly (ThemePresetId | ThemePreset)[] = [...THEME_PRESET_IDS, DRAWER_QUIET_THEME]
-
-    for (const theme of cases) {
-      const label = typeof theme === 'string' ? theme : theme.id
-      const def = themeFrame(theme)
+    for (const [label, def] of Object.entries(APP_FRAMES)) {
       const onPlaceChange = vi.fn()
       const onExtraPick = vi.fn()
       const onDrawerChange = vi.fn()
       const { container, unmount } = render(
         <ThemeShell
-          theme={theme}
+          frame={def}
           brand="Workspace"
           places={FOUR_PLACES}
           place="today"
@@ -83,7 +87,7 @@ describe('ThemeShell', () => {
       const measure = container.querySelector('[data-slot="theme-shell-measure"]')
       expect(measure?.getAttribute('data-measure') ?? 'full', `${label} measure`).toBe(def.measure)
 
-      // All four primary places exist and work in every theme.
+      // All four primary places exist and work in every frame.
       if (def.nav === 'sidebar') {
         const sidebar = container.querySelector<HTMLElement>('[data-slot="sidebar"]')!
         expect(sidebar, label).not.toBeNull()
@@ -157,9 +161,9 @@ describe('ThemeShell', () => {
       unmount()
     }
 
-    // Per-place measure & ground overrides beat FrameDef defaults (custom theme is quiet + prose, `activity` is paper + full).
+    // Per-place measure & ground overrides beat FrameDef defaults (the custom frame is quiet + prose, `activity` is paper + full).
     const quietOverride = render(
-      <ThemeShell theme={DRAWER_QUIET_THEME} brand="Workspace" places={FOUR_PLACES} place="activity" onPlaceChange={() => {}}>
+      <ThemeShell frame={DRAWER_QUIET_FRAME} brand="Workspace" places={FOUR_PLACES} place="activity" onPlaceChange={() => {}}>
         <div>Split view</div>
       </ThemeShell>,
     )
@@ -167,9 +171,9 @@ describe('ThemeShell', () => {
     expect(quietOverride.container.querySelector('[data-slot="theme-shell-measure"]')).toBeNull()
     quietOverride.unmount()
 
-    // `nav: 'tabs'` with >5 places falls back to Sidebar on wide frames, and partial `frame` overrides work.
+    // `nav: 'tabs'` with >5 places falls back to Sidebar on wide frames, and `extendFrame` overrides work.
     const marginMany = render(
-      <ThemeShell theme="margin" frame={{ statusBar: false, foot: 'none' }} brand="Workspace" places={SIX_PLACES} place="today" onPlaceChange={() => {}} status={<span>Hidden</span>}>
+      <ThemeShell frame={extendFrame('workstation', { statusBar: false, foot: 'none' })} brand="Workspace" places={SIX_PLACES} place="today" onPlaceChange={() => {}} status={<span>Hidden</span>}>
         <div>Many places</div>
       </ThemeShell>,
     )
@@ -178,11 +182,11 @@ describe('ThemeShell', () => {
     expect(marginMany.container.querySelector('[data-slot="app-shell-status"]')).toBeNull()
     marginMany.unmount()
 
-    // Ashfall uses a regular bar, button-style menubar, larger brand mark, and a centered expanding inset search bar.
+    // The workspace frame uses a regular bar, button-style menubar, larger brand mark, and a centered expanding inset search bar.
     const onSearchChange = vi.fn()
     const ashfall = render(
       <ThemeShell
-        theme="ashfall"
+        frame="workspace"
         brand="Venti Workspace"
         menus={[{ id: 'file', label: 'File', items: <></> }]}
         search={{ label: 'Search workspace', placeholder: 'Search…', shortcut: 'Ctrl K', value: '', onValueChange: onSearchChange }}
@@ -213,16 +217,17 @@ describe('ThemeShell', () => {
     ashfall.unmount()
   }, 20_000)
 
-  test('narrow frames (390px) converge to PageHead + BottomTabs up to five places across all themes, and Drawer above five', async () => {
+  test('narrow frames (390px) converge to PageHead + BottomTabs up to five places across all app frames, and Drawer above five', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, top: 0, left: 0, right: 390, bottom: 844, width: 390, height: 844, toJSON: () => ({}),
     })
 
-    for (const theme of THEME_PRESET_IDS as readonly ThemePresetId[]) {
+    for (const [theme, def] of Object.entries(APP_FRAMES)) {
+      if (def.nav === 'drawer') continue
       const onPlaceChange = vi.fn()
       const { container, unmount } = render(
         <ThemeShell
-          theme={theme}
+          frame={def}
           brand="Workspace"
           places={FOUR_PLACES}
           place="today"
@@ -252,7 +257,7 @@ describe('ThemeShell', () => {
     // Six places on narrow with direct FrameDef: no BottomTabs, Drawer opened from PageHead start.
     const onPick = vi.fn()
     const six = render(
-      <ThemeShell frame={themeFrame('ashfall')} brand="Workspace" places={SIX_PLACES} place="today" onPlaceChange={onPick}>
+      <ThemeShell frame="workspace" brand="Workspace" places={SIX_PLACES} place="today" onPlaceChange={onPick}>
         <div>Six places</div>
       </ThemeShell>,
     )
@@ -273,7 +278,7 @@ describe('ThemeShell', () => {
     const onAdd = vi.fn()
     const kinetic = render(
       <ThemeShell
-        theme="kinetic"
+        frame="feed"
         brand="Journal"
         places={FOUR_PLACES}
         place="today"
@@ -299,7 +304,7 @@ describe('ThemeShell', () => {
     const onRefresh = vi.fn(() => Promise.resolve())
     const mobileParts = render(
       <ThemeShell
-        theme="kinetic"
+        frame="feed"
         brand="Journal"
         places={FOUR_PLACES}
         place="today"
@@ -341,7 +346,7 @@ describe('ThemeShell', () => {
     mobileParts.unmount()
   }, 20_000)
 
-  test('throws a clear invariant error when neither theme nor frame is supplied at runtime', () => {
+  test('throws a clear invariant error when no frame is supplied at runtime', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
     try {
       const Broken = ThemeShell as unknown as React.ComponentType<Record<string, unknown>>
@@ -351,13 +356,13 @@ describe('ThemeShell', () => {
             <div>Body</div>
           </Broken>,
         ),
-      ).toThrow(/ThemeShell requires either a `theme` or an explicit `frame` prop/)
+      ).toThrow(/ThemeShell requires a `frame` prop/)
     } finally {
       spy.mockRestore()
     }
   })
 
-  test('FrameShell renders every FRAME_PRESETS id without any theme prop, navigates via accessible roles, and accepts extendFrame overrides', async () => {
+  test('FrameShell renders every FRAME_PRESETS id on its own, navigates via accessible roles, and accepts extendFrame overrides', async () => {
     const places: readonly FramePlace[] = FOUR_PLACES
     for (const frameId of FRAME_IDS) {
       const def = frameById(frameId)
