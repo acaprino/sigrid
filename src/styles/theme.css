@@ -334,7 +334,7 @@
   [data-elevation="hairline"] :where([data-scheme], [style*="--elevation-xs"]) {
     --flat: 0 0 0 0 transparent;
     --edge: 0 0 0 1px var(--color-line);
-    --elevation-light-xs: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
+    --elevation-light-xs: var(--edge);
     --elevation-light-sm: var(--edge), 0 1px 3px 0 color-mix(in srgb, var(--color-drop) 6%, transparent);
     --elevation-light-md: var(--edge), 0 4px 12px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--color-drop) 5%, transparent);
     --elevation-light-lg: var(--edge), 0 12px 24px -4px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 4px 8px -4px color-mix(in srgb, var(--color-drop) 6%, transparent);
@@ -473,6 +473,8 @@
     --type-card-leading: 1.125rem;
   }
   [data-type-scale="editorial"] {
+    /* Leave room for the ascenders and descenders of serif titles on one line. */
+    --type-title-leading: 2rem;
     --type-title-tracking: -0.02em;
     --type-heading-tracking: -0.02em;
     --type-subheading-tracking: -0.02em;
@@ -2514,13 +2516,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-chrome="quiet"] [data-slot="nav-item"] {
   border-radius: var(--radius-md);
 }
+/* NavItem picks its ink for the page or the sidebar, which can be dark even on a light page. */
 [data-chrome="quiet"] [data-slot="nav-item"]:not([aria-current="page"]):hover {
-  background-color: color-mix(in srgb, var(--color-ink) 4%, transparent);
-  color: var(--color-ink);
+  background-color: color-mix(in srgb, currentColor 4%, transparent);
 }
 [data-chrome="quiet"] [data-slot="nav-item"][aria-current="page"] {
-  background-color: color-mix(in srgb, var(--color-ink) 6.5%, transparent);
-  color: var(--color-ink);
+  background-color: color-mix(in srgb, currentColor 6.5%, transparent);
   font-weight: 500;
   box-shadow: none;
 }
@@ -2530,7 +2531,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 }
 [data-chrome="quiet"] [data-slot="nav-item"] [data-slot="highlight"] {
   border-radius: var(--radius-md);
-  background-color: color-mix(in srgb, var(--color-ink) 6.5%, transparent);
+  background-color: color-mix(in srgb, currentColor 6.5%, transparent);
   box-shadow: none;
 }
 [data-chrome="quiet"] [data-slot="item-row"] {

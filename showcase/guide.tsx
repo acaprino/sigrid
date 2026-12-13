@@ -112,7 +112,7 @@ function AccentDemo() {
 
 const PRINCIPLES: readonly { icon: IconName; title: string; refs: string; text: string }[] = [
   { icon: 'pin', title: 'Keep a reference as context changes', refs: 'Layout patterns', text: 'Keep the content people follow recognizable across a change. A week can stay in view as its daily plan changes. A payment can keep its payee and amount together from review to receipt.' },
-  { icon: 'now', title: 'Show what matters first', refs: 'R2, R3', text: 'One solid primary action on each screen, and a solid red one only to delete. The other actions are outline or text buttons, so the eye has one place to land.' },
+  { icon: 'now', title: 'Show what matters first', refs: 'R2, R3', text: 'Use the palette’s accent for the main action. Keep other actions as outline or text buttons so the eye has one place to land.' },
   { icon: 'layers', title: 'Climb elevation, never invert it', refs: 'R4, Surfaces', text: 'Five monotonic levels from sunken chrome (paper-2) through page (paper) to raised cards, overlays and popovers. Cards stay clean raised surfaces separated inside by space or a hairline — never grey sunken trays or boxes inside boxes.' },
   { icon: 'tasks', title: 'Keep state in sight', refs: 'R1, R5', text: 'The chosen row has a tint, stronger text and a short accent bar. What is on shows in the accent. Counts are tabular numbers, so they do not jump.' },
   { icon: 'tag', title: 'Draw anchors, not decoration', refs: 'R6', text: "Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set, the same in every app. The icon and label read together when their visual weight is balanced. Sparkles, bolts and info icons as decoration are out." },
@@ -232,7 +232,7 @@ export function PhilosophyView({
           </dl>
         </div>
       )
-      takeaway = 'Red is reserved exclusively for irreversible danger and real failures — never for ordinary highlights or overdue counts.'
+      takeaway = 'Any hue can be the accent, including red. Give destructive actions a clear verb and use the destructive variant.'
       footerLink = <See view="adhd-flows">Try the 9 ADHD flows in practice</See>
       break
     case 'philosophy-principles':
@@ -633,7 +633,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
               </Cluster>
             }
           >
-            One solid primary button on each screen, and a solid red one to delete. Other actions are outline or text buttons.
+            Use one solid action per region. Choose the destructive variant for deletion and name what will be deleted.
           </Rule>
           <Rule id="R11" title="Tone" see={<See view="foundations" id="palettes">See the three tones</See>}>
             The default tone is Balanced: moderate saturation between accents and neutral surfaces. The settings offer Calm, Balanced and Vivid; each moves the accents, the selection and the data colours, never a surface, so the three read apart at a glance.
@@ -746,7 +746,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                 </div>
                 <See view="theme-ashfall">Follow multi-pane mail and case records in Ashfall</See>
                 <See view="theme-meridian">Try the map and results workspace in Meridian</See>
-                <See view="theme-corallo">Complete a task and undo it in Corallo</See>
+                <See view="theme-andante">Complete a task and undo it in Andante</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
                 <dl className="@container flex max-w-3xl flex-col">

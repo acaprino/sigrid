@@ -2,6 +2,7 @@
 // Five places, each one of the toolkit's dynamic assemblies: a dock of panels (quotes, chart, book, blotter), a bento
 // grid the person rearranges, a graph of the strategy as it runs, a wiki page of the playbook and a rich text journal.
 import * as React from 'react'
+import { useExampleState } from './example-state'
 import { DEFAULT_WORDS, WordsProvider, extendFrame, type FrameDef, type ThemePresetId, type ThemeScheme } from '../src/index'
 import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, type BadgeTone, type IconName } from '../src/primitives'
 import { ArticleHeader, ChipStrip, CopyButton, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, SlideToConfirm, Sparkline, Toasts, type ToastItem } from '../src/components'
@@ -129,7 +130,7 @@ const ORDER_COLUMNS: readonly DataColumn<Order>[] = [
 ]
 
 function QuotesPanel(_: IDockviewPanelProps<DockTabParams>) {
-  const [current, setCurrent] = React.useState<string | null>('EURUSD')
+  const [current, setCurrent] = useExampleState<string | null>('current', 'EURUSD')
   return <DataTable aria-label="Watchlist" columns={QUOTE_COLUMNS} rows={QUOTES} rowId={(q) => q.symbol} current={current} onRowPress={(q) => setCurrent(q.symbol)} defaultSort={{ column: 'symbol', descending: false }} fill />
 }
 
@@ -321,7 +322,7 @@ const BOARD: WidgetGridItem[] = [
 ]
 
 function Board() {
-  const [items, setItems] = React.useState(BOARD)
+  const [items, setItems] = useExampleState('items', BOARD)
   return (
     <div className="h-full overflow-auto p-2">
       <WidgetGrid
@@ -402,7 +403,7 @@ const FLOW_EDGES: readonly GraphEdge[] = [
 ]
 
 function Strategy() {
-  const [selected, setSelected] = React.useState<string | null>(null)
+  const [selected, setSelected] = useExampleState<string | null>('selected', null)
   return (
     <Column fill gap="xs" pad="sm">
       <GraphCanvas aria-label="Strategy as it runs" model="graph" direction="right" nodes={FLOW_NODES} edges={FLOW_EDGES} selected={selected} onSelect={setSelected} onAction={() => undefined} search minimap fill />
@@ -480,7 +481,7 @@ const JOURNAL = `<h2>Tuesday, London session</h2>
 <table><thead><tr><th>Symbol</th><th>Entry</th><th>Exit</th><th>R</th></tr></thead><tbody><tr><td>EURUSD</td><td>1.0811</td><td>1.0842</td><td>+1.5</td></tr><tr><td>XAUUSD</td><td>2341.2</td><td>open</td><td>+1.1</td></tr></tbody></table>`
 
 function Journal() {
-  const [doc, setDoc] = React.useState(JOURNAL)
+  const [doc, setDoc] = useExampleState('doc', JOURNAL)
   return (
     <div className="h-full overflow-auto p-2">
       <RichTextEditor aria-label="Trade journal" value={doc} onChange={setDoc} toolbarMode="ribbon" toolbarViewMode="scroll" showCharCount placeholder="What happened, and why" />
@@ -502,7 +503,7 @@ const TAPE = QUOTES.slice(0, 4)
 
 function Workstation({ scheme, onToggleScheme, place, onPlaceChange, frame, expandedToolbar = false, onExpandedToolbarChange }: { scheme: ThemeScheme; onToggleScheme: () => void; place: MarginPlaceId; onPlaceChange: (place: MarginPlaceId) => void; frame?: Partial<FrameDef> | undefined; expandedToolbar?: boolean; onExpandedToolbarChange?: (expanded: boolean) => void }) {
   const palette = useCommandPalette()
-  const [muted, setMuted] = React.useState(false)
+  const [muted, setMuted] = useExampleState('muted', false)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
   const say = (text: string) => setNotices((list) => [...list.slice(-2), { id: `${Date.now()}`, text }])
   useCommand({ id: 'desk.terminal', label: 'Terminal', keys: 'F1', run: () => onPlaceChange('terminal') })
@@ -787,9 +788,9 @@ function Phone({
   const [place, setPlace] = React.useState<PhonePlace>(() =>
     marginPlace && marginPlace !== 'terminal' ? 'more' : 'markets',
   )
-  const [symbol, setSymbol] = React.useState('EURUSD')
-  const [group, setGroup] = React.useState<(typeof CLASSES)[number]['id']>('all')
-  const [range, setRange] = React.useState('1D')
+  const [symbol, setSymbol] = useExampleState('symbol', 'EURUSD')
+  const [group, setGroup] = useExampleState<(typeof CLASSES)[number]['id']>('group', 'all')
+  const [range, setRange] = useExampleState('range', '1D')
   const [more, setMore] = React.useState<MorePage | null>(() =>
     marginPlace && marginPlace !== 'terminal' ? marginPlace : null,
   )
@@ -806,7 +807,7 @@ function Phone({
   }, [marginPlace])
 
   const [ticket, setTicket] = React.useState(false)
-  const [side, setSide] = React.useState('buy')
+  const [side, setSide] = useExampleState('side', 'buy')
   const [notices, setNotices] = React.useState<ToastItem[]>([])
   const quote = QUOTES.find((q) => q.symbol === symbol) ?? QUOTES[0]!
   const shown = QUOTES.filter(CLASSES.find((c) => c.id === group)!.has)
@@ -1003,7 +1004,7 @@ export function MarginDemo({
   keysIn?: string
 }) {
   const [own, setOwn] = React.useState<MarginPlaceId>('terminal')
-  const [ownExpanded, setOwnExpanded] = React.useState(false)
+  const [ownExpanded, setOwnExpanded] = useExampleState('ownExpanded', false)
   const isExpanded = expandedToolbar ?? ownExpanded
   const setExpanded = onExpandedToolbarChange ?? setOwnExpanded
   const activePlace = place ?? own

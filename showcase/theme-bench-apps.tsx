@@ -3,6 +3,7 @@
 // glance, and `FrontDeskApp` is a short service-desk flow (a queue, a request form that validates, a confirmation)
 // that exercises lists, fields, dialogs and feedback together.
 import * as React from 'react'
+import { useExampleState } from './example-state'
 import { type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
@@ -105,14 +106,14 @@ function SpecimenInner({ scheme, onToggleScheme, desktop = true, place: controll
     onPlaceChange?.(next)
   }
   const { notices, notify, dismiss } = useNotices()
-  const [toggle, setToggle] = React.useState('week')
-  const [tab, setTab] = React.useState('general')
-  const [volume, setVolume] = React.useState(60)
-  const [plan, setPlan] = React.useState('team')
-  const [region, setRegion] = React.useState('eu')
-  const [checks, setChecks] = React.useState({ a: true, b: false })
+  const [toggle, setToggle] = useExampleState('toggle', 'week')
+  const [tab, setTab] = useExampleState('tab', 'general')
+  const [volume, setVolume] = useExampleState('volume', 60)
+  const [plan, setPlan] = useExampleState('plan', 'team')
+  const [region, setRegion] = useExampleState('region', 'eu')
+  const [checks, setChecks] = useExampleState('checks', { a: true, b: false })
   const [dialogOpen, setDialogOpen] = React.useState(false)
-  const [search, setSearch] = React.useState('')
+  const [search, setSearch] = useExampleState('search', '')
 
   return (
     <>
@@ -413,11 +414,11 @@ function FrontDeskInner({ scheme, onToggleScheme, desktop = true, place: control
     onPlaceChange?.(next)
   }
   const { notices, notify, dismiss } = useNotices()
-  const [tickets, setTickets] = React.useState<readonly Ticket[]>(INITIAL_TICKETS)
-  const [filter, setFilter] = React.useState<'all' | 'high'>('all')
+  const [tickets, setTickets] = useExampleState<readonly Ticket[]>('tickets', INITIAL_TICKETS)
+  const [filter, setFilter] = useExampleState<'all' | 'high'>('filter', 'all')
   const [closing, setClosing] = React.useState<Ticket | null>(null)
-  const [form, setForm] = React.useState({ title: '', area: 'it', urgency: 'normal' as Urgency, details: '', notify: true })
-  const [submitted, setSubmitted] = React.useState(0)
+  const [form, setForm] = useExampleState('form', { title: '', area: 'it', urgency: 'normal' as Urgency, details: '', notify: true })
+  const [submitted, setSubmitted] = useExampleState('submitted', 0)
   const titleError = submitted > 0 && form.title.trim().length < 6 ? 'Describe the request in a few words (at least 6 characters).' : undefined
 
   const waiting = tickets.filter((ticket) => ticket.waiting)

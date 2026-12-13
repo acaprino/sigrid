@@ -103,7 +103,7 @@ export const THEME_LABELS: Readonly<Record<ThemePresetId, string>> = {
   ashfall: 'Ashfall',
   meridian: 'Meridian',
   brera: 'Brera',
-  corallo: 'Corallo',
+  andante: 'Andante',
 }
 
 export const SOUND_PACK_LABELS: Readonly<Record<InteractionSoundPackId, string>> = {
@@ -247,7 +247,7 @@ export function previewThemeProps(look: FlowLook): PreviewThemeOutput {
     vars[HEADING_WEIGHT_VARIABLE] = String(preset.heading.weight)
   }
   if (preset.numeric) {
-    vars[NUMERIC_FONT_VARIABLE] = fontById(preset.numeric.font).stack
+    vars[preset.numeric.displayOnly ? '--font-figure' : NUMERIC_FONT_VARIABLE] = fontById(preset.numeric.font).stack
   }
   if (preset.monoFont) {
     vars[MONO_FONT_VARIABLE] = fontById(preset.monoFont).stack

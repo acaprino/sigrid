@@ -5,6 +5,7 @@ import {
   applyDensity, applyTheme, applyThemePreset, cn, densityVariables, frameById, isFrameId, isThemePresetId, themePresetById, themePresetTone, themeSpec, themeVariables, useMedia, useWords,
   type FrameId, type ThemePresetId, type ThemeScheme,
 } from '../../src/index'
+import { readThemePresetId } from '../../src/theme-presets'
 import {
   Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Count, Dot, DropdownMenu,
   DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger, Heading,
@@ -174,7 +175,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
   })
   const [themeChoice, setThemeChoice] = React.useState<'base' | ThemePresetId>(() => {
     const raw = new URLSearchParams(location.search).get('theme')
-    return isThemePresetId(raw) ? raw : 'base'
+    return readThemePresetId(raw) ?? 'base'
   })
   const [viewport, setViewport] = React.useState<'1440' | '390'>(() =>
     new URLSearchParams(location.search).get('width') === '390' ? '390' : '1440',

@@ -105,9 +105,9 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    (`tenue`, `piena`, `scura`) and an optional `ground` tint (`null`/`'neutral'` for pure grays or `#rrggbb`);
    `colorPalette`'s `accentAt: 'scheme'` takes only the hue of the colour given and puts it where each scheme reads it
    best (one colour per app, a suite that reads alike). Primary interactive controls (`primary`, `accent-mark`, `accent`,
-   `ring`) stay anchored on the brand hue `H`, `selected*` stays anchored on brand hue `H` (where `H` lies inside the
-   error red band, 3° to 51°, the action hue is turned to the nearer edge of the band, at least 24° from the error
-   hue, so a primary action never reads as a delete; destructive stays red), `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
+   `ring`) and selection (`selected*`) follow the palette, including reds and oranges. The palette can set the button
+   fill separately. The engine adjusts contrast within the chosen hue. The `destructive` role is independent.
+   The `spot*` tokens derive from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
    analogous, `H` in mono), `--color-place-mark` (the bar of the current place in `NavItem` and `ItemRow`, the line under the
    current `ToolbarTab` and `DocumentTab`, and the count of the current place) takes the spot so that every screen with a
    navigation shows the harmony, and `--color-harmony-1..4` expose 3:1 contrast-solved role marks consumed by `LookPanel`,
@@ -118,7 +118,7 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    representative wheel colours, `spotFor` computes a harmony's derived spot (`Badge`, `Dot` and `Text` draw it with
    `tone="spot"`), and `ColorMatch` lets a user configure theme colour, harmony, spot, sidebar, surface tint and tone.
    `src/harmony.ts` also exports `pageTint` (bringing any base colour to a very light tint) and `accentSuggestions(base)`
-   (proposing ranked OKLCH accents clear of error red). A theme can also be written by
+   (proposing ranked OKLCH accents at their original wheel angles). A theme can also be written by
    names (`src/hues.ts`): the eighteen free colours are the tints (`HUE_NAMES`, from `red` to `burgundy`), and
    `namedTheme({ id, label, accent: 'blue' })` is a theme definition with that colour as its accent on the tint's own
    gray (`ground` takes another tint or `gray`, `second` another tint for the selection). Each tint also has a scale
@@ -163,7 +163,7 @@ versions and licences.
 Instrument Sans is the shared interface default. The stylesheet uses weight 400 for body text and weight 500 for
 titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
 `styles.css` includes the bundled faces (`BUNDLED_FONT_IDS`): `instrument` (default), `plex` (IBM Plex Sans), `inter`
-(fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `figtree` (Figtree), `archivo` (Archivo), `serif` (Source Serif 4),
+(fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `figtree` (Figtree), `archivo` (Archivo), `source` (Source Sans 3), `serif` (Source Serif 4),
 `exo` (Exo 2), `chakra` (Chakra Petch), `mono` (JetBrains Mono), `jakarta` (Plus Jakarta Sans), `geist` (Geist),
 `geist-mono` (Geist Mono) and `plex-mono` (IBM Plex Mono). When compiling Tailwind, import
 `@acaprino/sigrid/fonts.css` alongside the theme stylesheet to load the faces locally; browsers download a `.woff2`
@@ -216,20 +216,28 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
-| `kinetic` (Kinetic) | Mobile sport, activity and nutrition | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
+| `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
-| `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | Geist at one weight (`swiss` type scale) + Geist Mono figures, `CARBON_ICONS`, `precision` |
-| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
-| `corallo` (Corallo) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
+| `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | Geist at one weight (`swiss` type scale) + Geist Mono figures, `REMIX_ICONS`, `precision` |
+| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Source Sans 3 + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
+| `andante` (Andante) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
 
-Corallo uses the Todoist Red seed `#dc4c3e`. Sigrid moves the action hue to amber-orange to keep it distinct
-from destructive red. Use `extendTheme('corallo', { color: '#297abc' })` for the Capri Blue accent.
+Andante keeps the same quiet rhythm across all eight palettes. Older projects using `corallo` open as `andante`.
+The default Lava Red palette starts from `#dc4c3e`. Its primary action uses `#d33322` in light mode and `#d04348`
+in dark mode. Use `extendTheme('andante', { color: '#297abc' })` for the Capri Blue accent.
 The optional `look.radii.checkbox` sets the checkbox corner in pixels independently of the other controls.
 Use `9999` for a circle. When omitted, the checkbox uses `sm` or a circle under tactile chrome.
 
-Choose a global palette by its stable ID. For example, `extendTheme('corallo', { palette: 'nitro-orange' })`
-uses Nitro Orange with Corallo's typography and controls. Display `palettePresetById(id).label`
+Choose a global palette by its stable ID. For example, `extendTheme('andante', { palette: 'nitro-orange' })`
+uses Nitro Orange with Andante's typography and controls. Display `palettePresetById(id).label`
 in menus. Previously saved IDs still work, including `royal-blue` for Voltage Blue and `sigrid-teal` for Tidal Teal.
+
+In the Themes showcase, open **Customize**. **Colours** groups the theme's colours and global palettes in
+one menu. **Surfaces** adjusts one region at a time. **Icons & sound → Icon set** previews any of the
+nine official packs. A choice applies to
+both sides of a comparison and follows **Open full window**. Choose the set marked **Default** to restore each
+theme's own icons while keeping the palette. **Copy code** includes the selected pack and its import.
+In an app, pass that pack to one `IconProvider` at the root.
 
 The gallery shows the exact seed and companion separately from contrast-adjusted controls. Nitro Orange
 uses `#ff6a00` with graphite for sport and nutrition. Kinetic starts with this palette. Cosmic Latte uses
@@ -267,7 +275,9 @@ with a base shape.
 The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
 
 - `THEME.iconPack` is an ID. Use `npm exec --no -- sigrid-catalog --packs` to find the matching pack object.
-  For Corallo, import `TABLER_ICONS` from `@acaprino/sigrid/icons-tabler` and pass it to `IconProvider`.
+  Pass the matching pack to `IconProvider`. Ashfall uses `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`,
+  Meridian uses `REMIX_ICONS` from `@acaprino/sigrid/icons-remix` and Kinetic uses `PHOSPHOR_ICONS` from `@acaprino/sigrid/icons-phosphor`.
+  Andante uses `TABLER_ICONS` from `@acaprino/sigrid/icons-tabler`.
 - Pass `pack={THEME.soundPack ?? undefined}` to both `InteractionSound` and `SoundSettings`.
   Keep the person's motion and sound choices across visits.
 - `ThemeShell` takes the app's `frame` and never reads the theme. The starter explicitly composes
@@ -287,7 +297,9 @@ With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPa
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
 its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall`, `?view=theme-meridian` or `?view=theme-corallo`).
+(`?view=theme-ashfall`, `?view=theme-meridian` or `?view=theme-andante`). **Compare** keeps the example, its data and the current
+page in sync. Each theme uses its own colours until you choose a shared override in **Customize**.
+**Open full window** carries the palette or brand colour, harmony, tone and regional tints into the bench.
 
 In [Atlante](../showcase/meridian-demo.tsx), `applyThemePreset(document.documentElement, 'meridian', { scheme: 'light' })`
 sets the workspace. Calling `applyThemePreset(report, 'meridian', { scheme: 'dark' })` on the report sets its local

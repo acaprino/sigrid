@@ -121,9 +121,9 @@ export function isThemeCharts(value: unknown): value is ThemeCharts {
  * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`)
  * always keep the brand hue `H` so one view never splits selection and accent onto clashing hues:
  * - `monochromatic` (default): 1 hue (`primary`, `selected`, `spot` and `harmony-1..4` all share `H`);
- * - `complementary`: 2 hues (`primary` and `selected` stay on `H`; `spot` and `harmony-2` take `H + 180°`, kept clear of error red);
- * - `analogous`: 3 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 30°`, `spot` / `harmony-3` on `H − 30°`, kept clear of error red);
- * - `tetradic`: 4 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 90°`, `spot` / `harmony-3` on `H + 180°`, `harmony-4` on `H + 270°`, kept clear of error red).
+ * - `complementary`: 2 hues (`primary` and `selected` stay on `H`; `spot` and `harmony-2` take `H + 180°`);
+ * - `analogous`: 3 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 30°`, `spot` / `harmony-3` on `H − 30°`);
+ * - `tetradic`: 4 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 90°`, `spot` / `harmony-3` on `H + 180°`, `harmony-4` on `H + 270°`).
  */
 export type ColorHarmony = 'monochromatic' | 'complementary' | 'analogous' | 'tetradic'
 export const COLOR_HARMONIES = ['monochromatic', 'complementary', 'analogous', 'tetradic'] as const satisfies readonly ColorHarmony[]
@@ -296,8 +296,8 @@ export interface ThemeDef {
   /**
    * The spot color (`#rrggbb` or `'none'`): a second, louder color for the few things that ask for attention now (what
    * is due, what is running), never for structure. Absent: derived automatically from the active `harmony` (none in
-   * `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`, always kept clear of
-   * error red). `'none'`: the spot tokens mirror the theme's own fill and accent.
+   * `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`).
+   * `'none'` makes the spot tokens mirror the theme's own fill and accent.
    */
   readonly spot?: string | undefined
   /**
@@ -381,8 +381,8 @@ export interface FontDef {
 }
 
 /**
- * Sixteen OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
- * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist, Geist Mono and IBM Plex Mono.
+ * Seventeen OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
+ * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Sans 3, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist, Geist Mono and IBM Plex Mono.
  * The remaining OFL faces can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.
  */
 export const FONTS = [
@@ -390,7 +390,7 @@ export const FONTS = [
   { id: 'instrument', label: 'Instrument Sans', stack: '"Instrument Sans", "Inter", system-ui, sans-serif' },
   { id: 'lexend', label: 'Lexend', stack: '"Lexend", "Inter", system-ui, sans-serif' },
   { id: 'plex', label: 'IBM Plex Sans', stack: '"IBM Plex Sans", "Inter", system-ui, sans-serif' },
-  { id: 'source', label: 'Source Sans', stack: '"Source Sans 3", "Inter", system-ui, sans-serif' },
+  { id: 'source', label: 'Source Sans 3', stack: '"Source Sans 3", "Inter", system-ui, sans-serif' },
   { id: 'atkinson', label: 'Atkinson Hyperlegible Next', stack: '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Inter", system-ui, sans-serif' },
   { id: 'jakarta', label: 'Plus Jakarta Sans', stack: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif' },
   { id: 'dm', label: 'DM Sans', stack: '"DM Sans", "Inter", system-ui, sans-serif' },
@@ -409,7 +409,7 @@ export const FONTS = [
 ] as const satisfies readonly FontDef[]
 
 /** Font ids whose WOFF2 files ship bundled in `@acaprino/sigrid/fonts.css` (and `styles.css`). */
-export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'serif', 'exo', 'chakra', 'mono', 'jakarta', 'geist', 'geist-mono', 'plex-mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
+export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'source', 'serif', 'exo', 'chakra', 'mono', 'jakarta', 'geist', 'geist-mono', 'plex-mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
 
 /**
  * The system's own interface font (Segoe UI on Windows): nothing is shipped or fetched for it, and it has a 700. It is

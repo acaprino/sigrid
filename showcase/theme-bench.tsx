@@ -1,35 +1,30 @@
 // The theme bench: one example app at the full size of the window, in any theme, scheme and device, to check a theme
-// where an app is really used instead of inside the theme page's 744px stage. The address holds the whole state:
+// without the showcase navigation. The address holds the whole state:
 // `?theme=brera&app=specimen&scheme=dark&device=phone&place=fields` (`theme=base` is the neutral base engine).
 import './showcase.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
-import { MotionProvider, THEME_PRESETS, applyTheme, applyThemePreset, colorPalette, isColorHarmony, isThemePresetId, type ThemeScheme } from '../src/index'
-import { Select, ToggleGroup, ToggleGroupItem, type SelectOption } from '../src/primitives'
+import { MotionProvider, applyTheme, applyThemePreset, colorPalette, isThemePresetId, type ThemeScheme } from '../src/index'
+import { benchSearch, readStagePick } from './theme-address'
+import { readThemePresetId } from '../src/theme-presets'
+import { Select, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer } from '../src/layout'
 import { Icon } from '../src/primitives'
-import { EXAMPLE_OPTIONS, ExampleAppRenderer, IsolatedThemeStage, exampleInfo, isExampleId, type ExampleId, type ThemeChoice } from './theme-page'
+import { COMPARISON_OPTIONS, EXAMPLE_OPTIONS, ExampleAppRenderer, IsolatedThemeStage, exampleInfo, isExampleId, themeMark, useStageHeight, type ExampleId, type ThemeChoice } from './theme-page'
 
-const THEME_OPTIONS: readonly SelectOption[] = [
-  { value: 'base', label: 'Base', description: 'Neutral base engine' },
-  ...THEME_PRESETS.map((theme) => ({ value: theme.id, label: theme.label, description: theme.description })),
-]
 // Solid, as the showcase's own page: the glass rules are keyed on the root and would clear a stage's sidebar ground.
 // design-check-ignore-next-line color-value: neutral seed of the bench's own bar, as on the theme pages
 const BENCH_LOOK = colorPalette({ id: 'bench', label: 'Bench', color: '#3b6ef5', material: 'solid' })
-// `?harmony=` tries a colour harmony on the stage; without it the theme keeps its own.
-const HARMONY = new URLSearchParams(location.search).get('harmony')
-const NO_PICK = isColorHarmony(HARMONY) ? { harmony: HARMONY } : {}
 
 function readAddress() {
   const params = new URLSearchParams(location.search)
   const theme = params.get('theme')
   const app = params.get('app')
-  const choice: ThemeChoice = isThemePresetId(theme) ? theme : theme === 'base' ? 'base' : 'brera'
-  const example: ExampleId = isExampleId(app) ? app : choice === 'base' ? 'specimen' : choice
+  const choice: ThemeChoice = theme === 'base' ? 'base' : readThemePresetId(theme) ?? 'brera'
+  const example: ExampleId = isExampleId(app) ? app : readThemePresetId(app) ?? (choice === 'base' ? 'specimen' : choice)
   const scheme: ThemeScheme = params.get('scheme') === 'dark' ? 'dark' : 'light'
   const device: 'desktop' | 'phone' = params.get('device') === 'phone' ? 'phone' : 'desktop'
-  return { choice, example, scheme, device, place: params.get('place'), animated: params.get('animated') !== '0' }
+  return { choice, example, scheme, device, place: params.get('place'), animated: params.get('animated') !== '0', pick: readStagePick(params) }
 }
 
 function Bench() {
@@ -42,19 +37,7 @@ function Bench() {
   const [place, setPlace] = React.useState<string>(start.place ?? info.places[0]!.id)
   const activePlace = info.places.some((p) => p.id === place) ? place : info.places[0]!.id
   const [animated, setAnimated] = React.useState(start.animated)
-  const viewport = React.useRef<HTMLDivElement>(null)
-  const [stageHeight, setStageHeight] = React.useState(320)
-
-  // The toolbar can wrap, so measure the space it leaves for the preview.
-  React.useLayoutEffect(() => {
-    const el = viewport.current
-    if (!el) return
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setStageHeight(entry.contentRect.height)
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+  const { viewport, stageHeight } = useStageHeight()
 
   React.useLayoutEffect(() => {
     applyThemePreset(document.documentElement, null)
@@ -62,10 +45,8 @@ function Bench() {
   }, [scheme])
 
   React.useEffect(() => {
-    const params = new URLSearchParams({ theme: choice, app: example, scheme, device, place: activePlace })
-    if (!animated) params.set('animated', '0')
-    history.replaceState(null, '', `?${params.toString()}`)
-  }, [choice, example, scheme, device, activePlace, animated])
+    history.replaceState(null, '', benchSearch({ theme: choice, app: example, scheme, device, place: activePlace }, animated, start.pick))
+  }, [choice, example, scheme, device, activePlace, animated, start.pick])
 
   const phone = device === 'phone'
 
@@ -74,16 +55,16 @@ function Bench() {
       <div className="flex h-dvh min-h-0 flex-col bg-paper-2 text-ink">
         <Toolbar aria-label="Theme bench" wrap className="min-h-12 flex-none border-b border-line bg-paper px-2 py-1">
           <ToolbarBrand name="Theme bench" className="@max-sm/toolbar:hidden" />
-          <Select size="sm" aria-label="Theme" options={THEME_OPTIONS} value={choice} onValueChange={(next) => next && setChoice(next as ThemeChoice)} />
+          <Select size="sm" aria-label="Theme" options={COMPARISON_OPTIONS} renderMark={themeMark} value={choice} onValueChange={(next) => (next === 'base' || isThemePresetId(next)) && setChoice(next)} />
           <Select
             size="sm"
             aria-label="Example app"
             options={EXAMPLE_OPTIONS}
             value={example}
             onValueChange={(next) => {
-              if (!next || next === example) return
-              setExample(next as ExampleId)
-              setPlace(exampleInfo(next as ExampleId).places[0]!.id)
+              if (!isExampleId(next) || next === example) return
+              setExample(next)
+              setPlace(exampleInfo(next).places[0]!.id)
             }}
           />
           <ToggleGroup aria-label="Viewport" value={device} onValueChange={(next) => (next === 'desktop' || next === 'phone') && setDevice(next)}>
@@ -108,14 +89,15 @@ function Bench() {
             stageId="bench"
             choice={choice}
             scheme={scheme}
-            pick={NO_PICK}
+            pick={start.pick}
+            lang={info.lang}
             desktop={!phone}
             width={phone ? 390 : undefined}
             height={phone ? Math.min(800, stageHeight) : stageHeight}
-            label={`${info.appName} in ${THEME_OPTIONS.find((option) => option.value === choice)?.label ?? choice}`}
+            label={`${info.appName} in ${COMPARISON_OPTIONS.find((option) => option.value === choice)?.label ?? choice}`}
           >
             <ExampleAppRenderer
-              colors={NO_PICK}
+              colors={start.pick}
               exampleId={example}
               choice={choice}
               scheme={scheme}

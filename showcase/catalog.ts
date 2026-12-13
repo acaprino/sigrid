@@ -2,7 +2,7 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall, Meridian, Brera, Corallo) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Meridian, Brera, Andante) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import { PALETTE_PRESETS, type ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -164,7 +164,7 @@ export const BASE_ENGINES_CHAPTERS = [
   { id: 'foundations', label: 'Color & Palettes', icon: 'colors', description: 'OKLCH palette generator, colour harmonies, curated palettes, semantic tokens, and hue scales.' },
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
   { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural Web Audio interaction sound packs, cue by cue.' },
-  { id: 'typography', label: 'Typography', icon: 'font', description: 'Typographic roles tuned by six type scales, 16 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
+  { id: 'typography', label: 'Typography', icon: 'font', description: 'Typographic roles tuned by six type scales, 17 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
   { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
 
@@ -211,9 +211,9 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     theme: 'kinetic',
     label: 'Kinetic',
     appName: 'Phazly',
-    origin: 'Sport, movement and nutrition',
+    origin: 'Sports nutrition and wellness',
     icon: 'trophy',
-    description: 'Track your training and fuel with Nitro Orange, graphite selections, a macro ring, a seven-day diary and a coach.',
+    description: 'Track your training and fuel with a calorie ring, a seven-day diary and a coach.',
   },
   {
     id: 'theme-ashfall',
@@ -243,19 +243,21 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     description: 'Boardroom report theme: navy title bar, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
   },
   {
-    id: 'theme-corallo',
-    theme: 'corallo',
-    label: 'Corallo',
+    id: 'theme-andante',
+    theme: 'andante',
+    label: 'Andante',
     appName: 'Ritmo',
-    origin: 'Daily planning and project lists',
+    origin: 'A steady rhythm for everyday work',
     icon: 'checkCircle',
-    description: 'A warm sidebar, a centred task list and round checkboxes. Try planning a day, filtering by project and undoing a completed task.',
+    description: 'Plan the day one task at a time. Fine dividers separate the hours and round checkboxes mark what’s done.',
   },
 ] as const
 
 export const themeViewOf = (theme: ThemePresetId): ThemeViewId => `theme-${theme}`
 
 const LEGACY_THEME_VIEW_MAP: Readonly<Record<string, ThemePresetId>> = {
+  'theme-corallo': 'andante',
+  corallo: 'andante',
   'direction-dreamdiver': 'dreamdiver',
   'direction-neotokyo': 'neotokyo',
   'direction-desk': 'margin',
@@ -404,7 +406,7 @@ const GROUPS = {
     ] },
     { label: 'Fields', icon: 'rename', items: [
       { id: 'input', title: 'Input and Textarea', description: 'Single-line, monospace, and auto-growing text inputs', importSnippet: "import { Input, Textarea } from '@acaprino/sigrid/primitives'", keywords: 'text field mono' },
-      { id: 'select', title: 'Select', description: 'Accessible dropdowns with groups and bottom-sheet mobile mode', importSnippet: "import { Select } from '@acaprino/sigrid/primitives'", keywords: 'dropdown picker options' },
+      { id: 'select', title: 'Select', description: 'Dropdowns with groups, tags and a bottom sheet on mobile', importSnippet: "import { Select } from '@acaprino/sigrid/primitives'", keywords: 'dropdown picker options tags badges' },
       { id: 'radio', title: 'RadioGroup', description: 'Single-choice lists in vertical or horizontal layouts', importSnippet: "import { RadioGroup, RadioGroupItem } from '@acaprino/sigrid/primitives'", keywords: 'radio choice selection' },
       { id: 'slider', title: 'Slider', description: 'Continuous range control with keyboard detents', importSnippet: "import { Slider } from '@acaprino/sigrid/primitives'", keywords: 'range continuous value' },
       { id: 'color-picker', title: 'ColorPicker', description: 'Interactive colour area, hue rail, swatches, and hex input', importSnippet: "import { ColorPicker } from '@acaprino/sigrid/primitives'", keywords: 'color colour picker palette hex eyedropper swatches harmony' },
@@ -593,7 +595,7 @@ const GROUPS = {
   ],
   typography: [
     { label: 'Typography engine', icon: 'font', items: [
-      { id: 'typography', title: 'Typography', description: 'Typographic roles and type scales, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont, THEME_TYPE_SCALES } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo Geist Plus Jakarta Sans IBM Plex Mono numeric tabular titles body reading prose code type scale roles swiss editorial telemetry expressive dense tracking interlinea display label button tipografia' },
+      { id: 'typography', title: 'Typography', description: 'Typographic roles and type scales, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont, THEME_TYPE_SCALES } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo Source Sans 3 Source Serif 4 Geist Plus Jakarta Sans IBM Plex Mono numeric tabular titles body reading prose code type scale roles swiss editorial telemetry expressive dense tracking interlinea display label button tipografia' },
     ] },
   ],
 } as const satisfies Partial<Record<ViewId, readonly DemoGroup[]>>

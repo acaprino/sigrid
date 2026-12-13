@@ -21,6 +21,7 @@ import { root } from './helpers'
 /** Every component once for each word of each of its choices, with every other field as it starts. */
 function variants(kind: Kind): Node[] {
   const out = [make(kind)]
+  if (kind === 'Choice') out.push(make(kind, { options: [{ label: 'Desk', tags: 'Dense, Square, Dense' }] }))
   for (const [field, spec] of Object.entries(CATALOG[kind].fields) as [string, FieldSpec][]) {
     if (spec.kind === 'choice' || spec.kind === 'select') for (const [value] of spec.options) out.push(make(kind, { [field]: value }))
     if (spec.kind === 'toggle') out.push(make(kind, { [field]: true }), make(kind, { [field]: false }))
@@ -153,6 +154,7 @@ test('the source of every app the editor starts from, and of every component, ty
     const made = exportFiles(app, { version: '0.0.0' })
     for (const file of made) if (/^src\/.*\.tsx?$/.test(file.path)) files[`${id}/${file.path}`] = file.text.replace("import './app.css'\n", '')
   }
+  expect(files['everything/src/App.tsx']).toContain("tags: ['Dense', 'Square']")
   const themedMain = files['ashfall-themed/src/main.tsx']!
   expect(themedMain).toContain("extendTheme('ashfall'")
   expect(themedMain).toContain("font: 'plex'")
@@ -236,9 +238,10 @@ test('data of any origin is made into an app that draws: a look, a region and an
   expect(inside.map((node) => node.type)).toEqual(['Text'])
   const ids = [...content, ...inside].map((node) => node.props['id'])
   expect(new Set(ids).size).toBe(ids.length)
-  // What is right is kept as it is; an icon pack kept from before is left out (Sigrid has one set).
-  const kept = readApp({ name: 'x', look: { scheme: 'dark', accent: '#4452C4', icons: 'emoji', animated: true }, screens: [{ name: 'One' }] })!
-  expect(kept.look).toMatchObject({ scheme: 'dark', accent: '#4452C4', animated: true })
+  // Migrate the preset and keep the custom accent. The preset supplies its own icons.
+  const kept = readApp({ name: 'x', look: { themePreset: 'corallo', scheme: 'dark', accent: '#4452C4', icons: 'emoji', animated: true }, screens: [{ name: 'One' }] })!
+  expect(kept.look).toMatchObject({ themePreset: 'andante', scheme: 'dark', accent: '#4452C4', animated: true })
+  expect(exportFiles(kept, { version: '0.0.0' }).find((file) => file.path === 'src/main.tsx')?.text).toContain("extendTheme('andante'")
   expect(kept.look).not.toHaveProperty('icons')
 })
 

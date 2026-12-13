@@ -735,10 +735,18 @@ export const CATALOG = {
     group: 'Fields',
     about: 'One of many, in a list that opens. For a few choices use a segment control.',
     into: ['content'],
-    fields: { label: { kind: 'text', label: 'Label' }, options: { kind: 'rows', label: 'Choices', named: 'label', of: { label: { kind: 'text', label: 'Name' } }, fresh: { label: 'Choice' } } },
+    fields: {
+      label: { kind: 'text', label: 'Label' },
+      options: { kind: 'rows', label: 'Choices', named: 'label', fresh: { label: 'Choice' },
+        of: { label: { kind: 'text', label: 'Name' }, tags: { kind: 'text', label: 'Tags, comma separated' } } },
+    },
     fresh: { label: 'Project', options: [{ label: 'Home' }, { label: 'Work' }, { label: 'Clients' }] },
     build: (p, ctx) => {
-      const options = named(p['options'])
+      const rows = list(p['options'])
+      const options = named(rows).map((option, i) => {
+        const tags = text(rows[i]?.['tags']).split(',').map(tag => tag.trim()).filter(Boolean)
+        return tags.length ? { ...option, tags: [...new Set(tags)] } : option
+      })
       const chosen = ctx.state('choice', options[0]?.value ?? '')
       return h('FormField', { label: text(p['label'], 'Choice') }, h('Select', { options: json(options), value: chosen.value, onValueChange: chosen.set }))
     },

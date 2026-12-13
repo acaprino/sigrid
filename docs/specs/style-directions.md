@@ -1,4 +1,4 @@
-> **Aggiornamento (modello unificato `Tema + Palette`):** i concetti sovrapposti `Ambient`, `Direction` e `Archetype` discussi in questa bozza sono stati unificati in un unico modello generico: **`ThemePreset`** (`src/theme-presets.ts`: `DREAMDIVER_THEME`, `NEOTOKYO_THEME`, `MARGIN_THEME`, `KINETIC_THEME`, `ASHFALL_THEME`, `MERIDIAN_THEME`, `BRERA_THEME`, `CORALLO_THEME`, `defineTheme`, `extendTheme`, `applyThemePreset`), **`colorPalette`** (`src/color-palette.ts`, motore OKLCH unico) e **`ThemeShell`** (`src/layout/theme-shell.tsx` su `src/frame.ts`), con zero selettori CSS legati al nome del tema. Vedi [docs/reference.md](../reference.md#themes).
+> **Aggiornamento (modello unificato `Tema + Palette`):** i concetti sovrapposti `Ambient`, `Direction` e `Archetype` discussi in questa bozza sono stati unificati in un unico modello generico: **`ThemePreset`** (`src/theme-presets.ts`: `DREAMDIVER_THEME`, `NEOTOKYO_THEME`, `MARGIN_THEME`, `KINETIC_THEME`, `ASHFALL_THEME`, `MERIDIAN_THEME`, `BRERA_THEME`, `ANDANTE_THEME`, `defineTheme`, `extendTheme`, `applyThemePreset`), **`colorPalette`** (`src/color-palette.ts`, motore OKLCH unico) e **`ThemeShell`** (`src/layout/theme-shell.tsx` su `src/frame.ts`), con zero selettori CSS legati al nome del tema. Vedi [docs/reference.md](../reference.md#themes).
 
 # Direzioni: le vesti del sistema
 
@@ -339,7 +339,7 @@ Per app di sport, allenamento e alimentazione. Le superfici provengono da Phazly
 |---|---|---|
 | Controlli | 44/36/28px | Bottone 48px di default; il bottone Calm è più basso con area di tocco da 44px |
 | Righe | 52px, 14px di margine | 13px sopra e sotto il contenuto |
-| Angoli | 8/12/20px; bottone 12px; chip a pillola | Bottone Calm 12px; card della Home 20px; chip `9999px` |
+| Angoli | 8/11/18px, bottone 11px, chip a pillola | Bottone Calm 12px; card della Home 20px; chip `9999px` |
 | Card | 16px di margine, 12px di passo | `12px 16px` |
 | Titolo di una card | 17/22px | 17px, 600, spaziatura −0,015em |
 | Riga sotto il titolo | 13/18px | 13px |

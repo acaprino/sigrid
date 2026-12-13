@@ -132,7 +132,7 @@ test('bundled fonts exist on disk and applyThemePreset coordinates fonts, densit
   expect(customKinetic.material).toBe('solid')
   expect(customKinetic.elevation).toBe('soft')
   expect(customKinetic.chrome).toBe('tactile')
-  expect(customKinetic.radii).toEqual({ sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 })
+  expect(customKinetic.radii).toEqual({ sm: 8, md: 11, lg: 18, xl: 18, button: 11, chip: 9999 })
   expect(themePresetById('kinetic').iconPack).toBe('phosphor')
   const kineticLight = tokensFor(customKinetic, 'light', themePresetTone('kinetic'))
   // The bright orange button has a darker label, separate from the colour of the graphic marks.
@@ -174,6 +174,14 @@ test('bundled fonts exist on disk and applyThemePreset coordinates fonts, densit
   expect(source.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe('')
   expect(source.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('')
   expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe('')
+
+  applyThemePreset(source, 'brera')
+  copyTheme(source, clone)
+  expect(BUNDLED_FONT_IDS).toContain('source')
+  expect(clone.getAttribute('data-font')).toBe('source')
+  expect(clone.getAttribute('data-font-heading')).toBe('serif')
+  expect(clone.style.getPropertyValue('--font-figure')).toBe(fontById('serif').stack)
+  expect(clone.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe('')
 
   applyHeadingFont(source, 'archivo', 600, '108%')
   applyNumericFont(source, 'archivo', { stretch: '108%' })

@@ -200,7 +200,7 @@ import {
   ThemeShellSample,
   Toolbars,
 } from './demos/layouts'
-import type { ExampleId, StagedThemeLook } from './theme-page'
+import type { StagedThemeLook } from './theme-page'
 
 const IconNavigator = React.lazy(() => import('./icon-navigator'))
 const TutorialView = React.lazy(() => import('./tutorial'))
@@ -341,11 +341,8 @@ export function ShowcaseShell({
   const [completedLessons, setCompletedLessons] = React.useState<TutorialLessonId[]>(readCompletedLessons)
   const [recentVisits, setRecentVisits] = React.useState<RecentVisit[]>(readRecentVisits)
 
-  const { view, id, revision, go: visit } = useShowcaseNav(initialParams)
+  const { view, id, revision, go: visit, themeExample, keepExample } = useShowcaseNav(initialParams)
   const activeThemeChapter = findThemeChapter(view)
-  // The example app in sight on the Themes page, kept when its theme selector changes the theme. A link to a theme
-  // from elsewhere opens that theme's own app.
-  const [themeExample, setThemeExample] = React.useState<{ theme: ThemePresetId; example: ExampleId } | null>(null)
 
   const clearRecentVisits = React.useCallback(() => {
     setRecentVisits([])
@@ -763,19 +760,15 @@ export function ShowcaseShell({
         content = activeThemeChapter ? (
           <React.Suspense fallback={<Column pad="xl"><Text role="status">Loading theme…</Text></Column>}>
             <ThemePage
-              key={activeThemeChapter.theme}
               themeId={activeThemeChapter.theme}
               scheme={scheme}
               animated={animated}
               sound={sound}
               onScheme={chooseScheme}
               stagedLook={stagedThemeLook?.themeId === activeThemeChapter.theme ? stagedThemeLook : null}
-              onTheme={(theme, example) => {
-                setThemeExample({ theme, example })
-                go(themeViewOf(theme))
-              }}
-              example={themeExample?.theme === activeThemeChapter.theme ? themeExample.example : null}
-              onExample={(example) => setThemeExample({ theme: activeThemeChapter.theme, example })}
+              onTheme={(theme, example) => visit(themeViewOf(theme), undefined, false, example)}
+              example={themeExample}
+              onExample={keepExample}
             />
           </React.Suspense>
         ) : (
@@ -834,9 +827,9 @@ export function ShowcaseShell({
           >
             {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
             <AppShellContext.Provider value={undefined}>
-              <div id="showcase-content" className={`@container/showcase relative mx-auto w-full max-w-6xl px-4 @2xl/showcase:px-8 ${stepped ? 'h-full' : 'pb-16'}`}>
+              <div id="showcase-content" className={`@container/showcase relative mx-auto w-full px-4 ${activeThemeChapter ? '' : 'max-w-6xl @2xl/showcase:px-8'} ${stepped ? 'h-full' : 'pb-16'}`}>
                 <ViewBoundary resetKey={`${view}:${id}`}>
-                  <div key={view} className={stepped ? 'h-full' : undefined} data-reveal={revision > 0 && animated ? 'page' : undefined}>
+                  <div key={activeThemeChapter ? 'themes' : view} className={stepped ? 'h-full' : undefined} data-reveal={revision > 0 && animated ? 'page' : undefined}>
                     {content}
                   </div>
                 </ViewBoundary>

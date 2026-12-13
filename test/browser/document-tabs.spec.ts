@@ -55,7 +55,7 @@ test('a tab under its panel hangs from it, and pressed again puts the panel away
     await page.getByRole('radio', { name: /^Sheet, one top row/ }).click()
     const frame = page.locator('[data-sample="composed-frame"]')
     await frame.getByRole('tab', { name: 'Contract' }).click()
-    await expect(frame.getByRole('main', { name: 'Electricity contract' })).toBeVisible()
+    await expect(frame.getByRole('region', { name: 'Electricity contract' })).toBeVisible()
     await page.getByRole('button', { name: 'The code of this frame' }).click()
     const code = page.locator('[data-sample="composed-code"]')
     await expect(code).toContainText("{doc === 'tasks' ? (")

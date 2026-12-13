@@ -1293,7 +1293,7 @@
     },
     {
      "file": "src/harmony.ts",
-     "about": "Accent colour suggestions paired with a page base colour on the OKLCH wheel:\n- The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (OKLCH\n  lightness 0.985 and chroma 0.018 at most), so the page stays calm and readable.\n- Accent candidates come from classical wheel relationships (split complement 150°, complement 180°, triad 120°,\n  analogous 30°, same hue 0°), ranked away from error red, status hues and olive-yellow mud.",
+     "about": "Accent colour suggestions paired with a page base colour on the OKLCH wheel:\n- The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (OKLCH\n  lightness 0.985 and chroma 0.018 at most), so the page stays calm and readable.\n- Accent candidates come from classical wheel relationships (split complement 150°, complement 180°, triad 120°,\n  analogous 30°, same hue 0°), ranked away from success, warning and olive-yellow mud.",
      "functions": [
       {
        "name": "accentSuggestions",
@@ -1342,8 +1342,7 @@
         {
          "name": "moved",
          "type": "boolean",
-         "required": true,
-         "doc": "The hue fell in the red of errors and was moved out of it."
+         "required": true
         }
        ]
       }
@@ -3633,7 +3632,7 @@
         {
          "name": "spot",
          "type": "string",
-         "doc": "The spot color (`#rrggbb` or `'none'`): a second, louder color for the few things that ask for attention now (what is due, what is running), never for structure. Absent: derived automatically from the active `harmony` (none in `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`, always kept clear of error red). `'none'`: the spot tokens mirror the theme's own fill and accent."
+         "doc": "The spot color (`#rrggbb` or `'none'`): a second, louder color for the few things that ask for attention now (what is due, what is running), never for structure. Absent: derived automatically from the active `harmony` (none in `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`). `'none'` makes the spot tokens mirror the theme's own fill and accent."
         },
         {
          "name": "surfaces",
@@ -3766,7 +3765,7 @@
       {
        "name": "harmonyColors",
        "call": "(color: string, harmony?: ColorHarmony) => readonly string[]",
-       "doc": "The 1, 2, 3 or 4 representative wheel colours of a base `#rrggbb` under a colour harmony: the colour as given first, then the hues the harmony turns to from the hue the actions take (`harmonyHues`, clear of the error band)."
+       "doc": "The 1, 2, 3 or 4 representative wheel colours of a base `#rrggbb` under a colour harmony: the colour as given first, followed by the palette's chosen harmony at the same angles used for controls and charts."
       },
       {
        "name": "hoverOf",
@@ -3994,7 +3993,7 @@
      "functions": [
       {
        "name": "applyThemePreset",
-       "call": "(el: HTMLElement, theme: ThemePreset | ThemePresetId | null, options?: ApplyThemePresetOptions) => void",
+       "call": "(el: HTMLElement, theme: ThemePreset | PresetIdInput | null, options?: ApplyThemePresetOptions) => void",
        "doc": "Applies a complete generic Sigrid theme (`ThemePreset` or built-in `ThemePresetId`) onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyDensity`, `applyMotionFeel`, base look-dial attributes and (when `options.scheme` is given) `applyTheme`. Passing `null` clears typography, density, motion feel and look-dial overrides back to Sigrid's neutral base defaults."
       },
       {
@@ -4004,7 +4003,7 @@
       },
       {
        "name": "extendTheme",
-       "call": "(base: ThemePreset | ThemePresetId, overrides: ThemePresetOverride) => ThemePreset",
+       "call": "(base: ThemePreset | PresetIdInput, overrides: ThemePresetOverride) => ThemePreset",
        "doc": "Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour or global palette)."
       },
       {
@@ -4019,37 +4018,37 @@
       },
       {
        "name": "themePalettes",
-       "call": "(theme: ThemePreset | ThemePresetId) => readonly ThemeDef[]",
+       "call": "(theme: ThemePreset | PresetIdInput) => readonly ThemeDef[]",
        "doc": "Compiles all curated palette presets bundled with a theme through the base OKLCH colour engine."
       },
       {
        "name": "themePresetById",
-       "call": "(id: ThemePresetId) => ThemePreset",
+       "call": "(id: PresetIdInput) => ThemePreset",
        "doc": "Looks up a built-in theme preset by id; an unknown id falls back to the first one."
       },
       {
        "name": "themePresetTone",
-       "call": "(theme: ThemePreset | ThemePresetId) => ThemeTone | null",
+       "call": "(theme: ThemePreset | PresetIdInput) => ThemeTone | null",
        "doc": "The `ThemeTone` of a theme preset (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`."
       },
       {
        "name": "themeProfile",
-       "call": "(theme: ThemePreset | ThemePresetId) => ProfileId",
+       "call": "(theme: ThemePreset | PresetIdInput) => ProfileId",
        "doc": "The starting sensory profile (`calm`, `balanced`, `vivid`) of a theme preset."
       },
       {
        "name": "themeSounds",
-       "call": "(theme: ThemePreset | ThemePresetId) => InteractionSoundMap | null",
+       "call": "(theme: ThemePreset | PresetIdInput) => InteractionSoundMap | null",
        "doc": "The seven-cue procedural sound map of a theme preset, ready for `InteractionSound`."
       },
       {
        "name": "themeSpec",
-       "call": "(input: ThemeSpecPick | ThemePreset | ThemePresetId) => ThemeDef",
+       "call": "(input: ThemeSpecPick | ThemePreset | PresetIdInput) => ThemeDef",
        "doc": "Compiles a `ThemePreset` (or `{ theme, palette?, color?, spot?, harmony?, sidebar?, ground? }`) into a contrast-safe `ThemeDef` purely through Sigrid's base `colorPalette` OKLCH engine."
       },
       {
        "name": "themeTints",
-       "call": "(theme: ThemePreset | ThemePresetId) => ThemeRegionTints",
+       "call": "(theme: ThemePreset | PresetIdInput) => ThemeRegionTints",
        "doc": "The resolved regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) of a theme preset."
       }
      ],
@@ -4472,7 +4471,7 @@
        "fields": [
         {
          "name": "theme",
-         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\" | \"corallo\"",
+         "type": "ThemePreset | PresetIdInput",
          "required": true
         },
         {
@@ -4517,6 +4516,7 @@
       }
      ],
      "also": [
+      "ANDANTE_THEME",
       "ASHFALL_THEME",
       "BRERA_THEME",
       "CORALLO_THEME",
@@ -8176,6 +8176,11 @@
          "name": "description",
          "type": "string",
          "doc": "Optional short secondary line shown under `label` inside the open list or card grid."
+        },
+        {
+         "name": "tags",
+         "type": "readonly string[]",
+         "doc": "Short, distinct labels shown as badges in the open list or card grid. The trigger keeps just the name and mark."
         },
         {
          "name": "style",

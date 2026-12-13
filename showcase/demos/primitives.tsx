@@ -970,7 +970,7 @@ export function Selects() {
             <Select aria-label="Folder" options={SELECT_OPTIONS} value={folder} placeholder="Choose a folder" onValueChange={setFolder} />
           </div>
         </Cell>
-        <Cell label="groups and marks">
+        <Cell label="groups, marks and tags">
           <div className="w-64" data-open-target="select">
             <Select
               aria-label="Where"

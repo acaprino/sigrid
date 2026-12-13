@@ -17,6 +17,7 @@ import {
   type ColorHarmony,
   type ComponentTint,
   type DensityId,
+  type IconPackId,
   type PalettePreset,
   type PalettePresetGroup,
   type PalettePresetId,
@@ -28,6 +29,7 @@ import {
   type ThemeShape,
   type ThemeTone,
 } from '../src/index'
+import { ICON_PACK_IMPORTS } from './icon-pack-imports'
 
 export const initialParams = new URLSearchParams(
   location.search || (window as { SIGRID_SHOWCASE_DEFAULTS?: string }).SIGRID_SHOWCASE_DEFAULTS || '',
@@ -217,6 +219,7 @@ function formatToneLiteral(tone: ThemeTone | null | undefined, defaultTone: Them
 /** Generates copyable `src/look.ts` setup code for an isolated Theme or standalone OKLCH Palette recipe. */
 export function lookConfigSnippet(input: {
   themePreset?: ThemePresetId | null
+  iconPack?: IconPackId | undefined
   palette?: PaletteId
   paletteOverride?: PalettePresetId | null
   color: string
@@ -236,6 +239,8 @@ export function lookConfigSnippet(input: {
 }): string {
   if (input.themePreset) {
     const overrides: string[] = []
+    const icons = input.iconPack && ICON_PACK_IMPORTS[input.iconPack]
+    if (input.iconPack) overrides.push(`  iconPack: '${input.iconPack}',`)
     if (input.paletteOverride) {
       overrides.push(`  palette: '${input.paletteOverride}',`)
     } else if (!input.defaultThemeColor || input.color.toLowerCase() !== input.defaultThemeColor.toLowerCase()) {
@@ -277,6 +282,14 @@ export function lookConfigSnippet(input: {
     return [
       `import { extendTheme } from '@acaprino/sigrid'`,
       `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
+      ...(icons ? [
+        ``,
+        `// Use this pack at the app root in main.tsx.`,
+        `// import { ICONS } from './look'`,
+        `// import { IconProvider } from '@acaprino/sigrid'`,
+        `// <IconProvider pack={ICONS}><App /></IconProvider>`,
+        `export { ${icons.symbol} as ICONS } from '${icons.entry}'`,
+      ] : []),
       ``,
       `export const THEME = extendTheme('${input.themePreset}', {`,
       `  id: 'my-app',`,

@@ -11,11 +11,12 @@
 //   app is put on its root, and what a component opens mounts inside it.
 import * as React from 'react'
 import type { ComponentData, Config, Data, Field, Overrides } from '@puckeditor/core'
-import { MotionProvider, PortalContainerProvider, applyDensity, cn } from '../../src/index'
+import { IconProvider, MotionProvider, PortalContainerProvider, applyDensity, cn } from '../../src/index'
 import { Column, Icon, Input, Page, Select, Textarea, ToggleGroup, ToggleGroupItem, type IconName } from '../../src/primitives'
 import { FormField } from '../../src/components'
 import { APP_SHELL_STEPS, Toolbar, appShellLayout } from '../../src/layout'
 import { touchDensity } from '../phone'
+import { iconsForTheme } from '../hosts'
 import { BOX, CATALOG, GROUPS, ICON_OPTIONS, KINDS, defOf, docTitles, openDocs, takenBy, type BuildCtx, type FieldSpec, type Kind, type Props } from './catalog'
 import { equals, flag, h, type Child, type Expr } from './ir'
 import { applyLook } from './look'
@@ -408,7 +409,9 @@ export function CanvasDocument({ children, document: doc }: { children: React.Re
   }, [doc])
   return (
     <MotionProvider animated={false}>
-      <PortalContainerProvider container={layer}>{children}</PortalContainerProvider>
+      <IconProvider pack={iconsForTheme(look.themePreset)}>
+        <PortalContainerProvider container={layer}>{children}</PortalContainerProvider>
+      </IconProvider>
     </MotionProvider>
   )
 }

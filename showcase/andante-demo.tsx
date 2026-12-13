@@ -6,10 +6,11 @@ import { Dialog, Empty, FormField, ItemGroup, ItemList, ItemRow, Toasts, type To
 import { NavItem, SidebarGroup, ThemeShell, ToolbarButton, useAppShell, type ThemePlace } from '../src/layout'
 import { CommandsProvider, useCommand, useInteractionUndo } from '../src/assemblies'
 import type { BenchAppProps } from './theme-bench-apps'
+import { useExampleState } from './example-state'
 
 const FRAME = extendFrame('feed', { measure: 'page', foot: 'none' })
 
-export const CORALLO_PLACES = [
+export const ANDANTE_PLACES = [
   { id: 'today', label: 'Oggi', icon: 'date' },
   { id: 'inbox', label: 'In arrivo', icon: 'inbox' },
   { id: 'upcoming', label: 'Prossime', icon: 'calendarDays' },
@@ -82,11 +83,11 @@ function TaskRow({ task, animated, onEdit, onToggle }: {
 }
 
 function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChange, animated }: BenchAppProps) {
-  const [tasks, setTasks] = React.useState(INITIAL_TASKS)
-  const [project, setProject] = React.useState('')
+  const [tasks, setTasks] = useExampleState('tasks', INITIAL_TASKS)
+  const [project, setProject] = useExampleState('project', '')
   const [draft, setDraft] = React.useState<Task | null>(null)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
-  const nextId = React.useRef(INITIAL_TASKS.length + 1)
+  const [nextId, setNextId] = useExampleState('nextId', INITIAL_TASKS.length + 1)
   const { emit } = useInteraction()
   const dismiss = (id: string) => setNotices((list) => list.filter((notice) => notice.id !== id))
   useInteractionUndo({
@@ -95,12 +96,15 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
   })
   useCommand({
     id: 'ritmo.add', label: 'Aggiungi attività', keys: 'N', when: !draft,
-    run: () => setDraft({ id: nextId.current++, title: '', time: '', day: place === 'done' ? 'today' : place, project: project || 'personal', done: false }),
+    run: () => {
+      setDraft({ id: nextId, title: '', time: '', day: place === 'done' ? 'today' : place, project: project || 'personal', done: false })
+      setNextId((id) => id + 1)
+    },
   })
 
   const filtered = tasks.filter((task) => !project || task.project === project)
   const viewOf = (task: Task) => task.done ? 'done' : task.day
-  const places = CORALLO_PLACES.map((entry) => ({
+  const places = ANDANTE_PLACES.map((entry) => ({
     ...entry,
     count: entry.id === 'inbox' || entry.id === 'today' ? filtered.filter((task) => viewOf(task) === entry.id).length : undefined,
     countLabel: 'attività',
@@ -205,7 +209,7 @@ function Planner({ scheme, onToggleScheme, desktop, place = 'today', onPlaceChan
   )
 }
 
-export function CoralloDemo(props: BenchAppProps) {
+export function AndanteDemo(props: BenchAppProps) {
   return (
     <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
       <CommandsProvider palette={false} keysIn={props.keysIn}>

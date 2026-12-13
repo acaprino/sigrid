@@ -108,7 +108,7 @@ export const SELECT_OPTIONS = [
 ]
 export const SELECT_GROUPS = [
   { label: 'Personal', options: [{ value: 'travel', label: 'Travel', color: COLORS[10] as string }, { value: 'contracts', label: 'Contracts', color: COLORS[4] as string }] },
-  { label: 'Team', options: [{ value: 'reports', label: 'Reports', color: COLORS[7] as string }] },
+  { label: 'Team', options: [{ value: 'reports', label: 'Reports', color: COLORS[7] as string, tags: ['Read only'] }] },
 ]
 
 

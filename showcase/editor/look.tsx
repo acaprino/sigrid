@@ -1,10 +1,10 @@
 // The look of an app as data, and the panel that sets it: everything the toolkit lets an app configure (scheme, the
 // two colours of the theme, the tone of the accents, the corner shape, the font, the density and each of its measures,
-// motion). The icons are not part of it: Sigrid has one set, the same in every app. The editor keeps the look with the
-// app, puts it on the canvas and on the run page, and the export writes it into the app's entry file.
+// motion). The theme supplies the icon pack for the canvas, the run page and the exported app.
 import * as React from 'react'
 import { BASE_THEME, COLORS, COLOR_NAMES, DEFAULT_SHAPE, DENSITIES, DENSITY_LIMITS, FONTS, SYSTEM_FONT, THEME_PRESETS, THEME_SHAPES, TONE_PRESETS, accentSuggestions, applyDensity, applyFont, applyTheme, applyThemePreset, cn, colorPalette, densityWith, extendTheme, isThemePresetId, pageTint, presetTone, themePresetById, toneHasEffect, type AccentSuggestionHarmony, type DensityDef, type FontId, type ThemePresetId, type ThemeScheme, type ThemeShape, type TonePreset, isFontId, densityOf } from '../../src/index'
 import { Select, Slider, Switch, ToggleGroup, ToggleGroupItem } from '../../src/primitives'
+import { readThemePresetId } from '../../src/theme-presets'
 
 export type Look = {
   /** Optional complete generic Sigrid theme preset; `null` uses the Base neutral baseline + manual dials. */
@@ -41,7 +41,7 @@ export function readLook(value: unknown): Look {
   const given = value as Record<string, unknown>
   const among = <T extends string>(it: unknown, all: readonly T[], otherwise: T): T => (typeof it === 'string' && (all as readonly string[]).includes(it) ? (it as T) : otherwise)
   return {
-    themePreset: isThemePresetId(given['themePreset']) ? given['themePreset'] : null,
+    themePreset: readThemePresetId(given['themePreset']),
     scheme: among(given['scheme'], ['light', 'dark'] as const, start.scheme),
     colors: among(given['colors'], ['own', 'base'] as const, start.colors),
     page: typeof given['page'] === 'string' && HEX.test(given['page']) ? given['page'] : null,
@@ -205,7 +205,6 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
                     role="radio"
                     aria-checked={look.accent === suggestion.color}
                     data-builder-accent={suggestion.id}
-                    title={suggestion.moved ? 'Moved out of the red of errors' : undefined}
                     onClick={() => onLook({ accent: suggestion.color, accentAuto: suggestion.recommended })}
                     className="flex min-h-(--control-sm) items-center gap-2 rounded-md border border-line px-2 text-start text-xs text-ink outline-hidden hover:bg-ink/4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-checked:border-ring aria-checked:bg-selected aria-checked:text-selected-ink"
                   >

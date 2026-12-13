@@ -126,8 +126,8 @@ The [Meridian theme page](http://127.0.0.1:5180/?view=theme-meridian) also lets 
 
 The [Brera theme page](http://127.0.0.1:5180/?view=theme-brera) shows a boardroom report console. Open any theme with any test app in a full window from the [theme bench](http://127.0.0.1:5180/theme-bench.html?theme=brera&app=brera).
 
-Open [Corallo](http://127.0.0.1:5180/?view=theme-corallo) to try the eight colour choices in light and dark.
-Its [Ritmo planner](http://127.0.0.1:5180/theme-bench.html?theme=corallo) lets you add a task, filter by project
+[Andante](http://127.0.0.1:5180/?view=theme-andante) gives daily work a steady rhythm with fine dividers, round checkboxes and familiar system type.
+Its [Ritmo planner](http://127.0.0.1:5180/theme-bench.html?theme=andante) lets you add a task, filter by project
 and undo completion. The example resets when you reload it.
 
 Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher. In the editor, start with **Canvas**, **Sections** or **Studio** and try the same project at phone and desktop widths.

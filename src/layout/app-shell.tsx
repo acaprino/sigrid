@@ -309,6 +309,8 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   const words = useWords()
   const root = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLElement>(null)
+  // An embedded shell keeps its own scroll and skip target inside the document's single main landmark.
+  const Content = React.useContext(ContentContext) ? "section" : "main"
   const [layout, setLayout] = React.useState<AppShellLayout>(WIDE)
   const [shellWidth, setShellWidth] = React.useState(0)
   const inspectorStep = steps?.inspector ?? APP_SHELL_STEPS.inspector
@@ -578,9 +580,9 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
           <div data-slot="app-shell-columns" className={cn("flex min-h-0 flex-1", inspectorFirst && "overflow-hidden")}>
             <InspectorAtContext.Provider value={inspectorFirst ? "sidebar" : "end"}>
               {inspectorFirst ? <React.Fragment key="inspector">{inspector}</React.Fragment> : null}
-              <main key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" data-ground={ground === "quiet" ? "quiet" : undefined} className={cn("relative min-w-0 flex-1 overflow-y-auto overscroll-held scroll-py-1", FOCUS_TARGET, ground === "quiet" && "bg-paper-2")}>
+              <Content key="content" ref={content} id={id} tabIndex={-1} aria-label={contentLabel} data-slot="app-shell-content" data-ground={ground === "quiet" ? "quiet" : undefined} className={cn("relative min-w-0 flex-1 overflow-y-auto overscroll-held scroll-py-1", FOCUS_TARGET, ground === "quiet" && "bg-paper-2")}>
                 {children}
-              </main>
+              </Content>
               {inspectorFirst ? null : <React.Fragment key="inspector">{inspector}</React.Fragment>}
             </InspectorAtContext.Provider>
           </div>

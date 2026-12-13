@@ -549,9 +549,9 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
     // A saturated fill (`tone.k > 1`) can already sit at the edge of sRGB: move its lightness as well so
     // vivid still separates from balanced after gamut and contrast correction; lowering chroma (`tone.k < 1`)
     // stays inside gamut and keeps its lightness so calm never washes out into chalky pastels.
-    const darkScale = light ? 1 : 0.85
     const depth = tone.k > 1 ? (tone.k - 1) * (light ? -0.12 : 0.065) : 0
-    const fill = tone.on ? fit({ L: fill0.L + tone.d + depth, C: fill0.C * tone.k * darkScale, h: fill0.h }) : light ? fill0 : fit({ ...fill0, C: fill0.C * darkScale })
+    // The palette already supplies a separate dark fill. Apply only the requested tone.
+    const fill = tone.on ? fit({ L: fill0.L + tone.d + depth, C: fill0.C * tone.k, h: fill0.h }) : fill0
     const side = fromHex(s.sidebar)
     // Selection stays on the brand hue `H` across all four harmonies (R1/R2); legacy `second` applies only without explicit harmony.
     const [selC, selH] = !explicitHarmony && t.second ? [t.second[0] * tone.k, t.second[1]] : [accent.C, accent.h]
@@ -677,61 +677,7 @@ function startOf(t: ThemeDef, scheme: ThemeScheme, tone: Shift = NO_SHIFT, harmo
 
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, type ColorHarmony }
 
-/**
- * The error band: the hue of the fixed red (errors, deleting; the destructive fill is at about 29.7° in light and 28.5°
- * in dark) and the room around it, 3° to 51° on the OKLCH wheel. Nothing but the red takes a hue in it: the derived
- * spot and mark hues, so attention never reads as an error, and the action family (`actionOffError`), so a solid
- * button never reads as «Delete».
- */
-const RED_HUE = 27
-const RED_ROOM = 24
 const turnHue = (h: number) => ((h % 360) + 360) % 360
-const huesApart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
-/** Which edge of the error band a hue is nearer to: +1 the orange one (51°), -1 the crimson one (3°). */
-const redSide = (h: number): 1 | -1 => (turnHue(h - RED_HUE) < 180 ? 1 : -1)
-/** A hue in the error band turned to the edge on `side`; a hue outside it as it is. */
-const toBandEdge = (h: number, side: 1 | -1): number => (huesApart(h, RED_HUE) >= RED_ROOM ? h : turnHue(RED_HUE + side * RED_ROOM))
-/** A hue moved out of the red's room, to the side it was already on: the nearer edge of the band, the least turn that clears it. */
-export function awayFromRed(h: number): number {
-  return toBandEdge(h, redSide(h))
-}
-
-/**
- * The action family kept clear of the error band (owner, 2026-12-11: R3, «a solid red only to delete», must hold
- * whatever the seed). `primary`, `accent`, `accent-mark`, `ring`, `selected*`, the solid sidebar's accents and the
- * harmony built on the accent all derive from the theme's accent hue (`ThemeDef.accent`, the `accent` and `fill` of
- * its `surfaces`) and from its selection colour (`second`). A hue of these that falls in the band (a red, a
- * red-orange, a rose seed) is turned to the edge nearer the accent's own hue (`awayFromRed`, the least turn that
- * clears it): 3°, a crimson, or 51°, an orange, at the same lightness and chroma (less only to stay in sRGB). Every
- * colour of the family takes the same edge, so a seed at the very middle of the band never splits its light and dark
- * accents. The edge is 24° from the error hue, so about 21° or more from the destructive fill's own hue in either
- * scheme (a degree less where `#rrggbb` rounds a turned colour). A hue outside the band, and a gray, is not touched.
- * The theme definition keeps the colour as it was given (the brand colour, the first chip of `harmonyColors`); the
- * destructive red stays red.
- */
-function actionOffError(theme: ThemeDef): ThemeDef {
-  const [ac, ah] = theme.accent
-  const given = theme.surfaces?.light.accent
-  const accentHue = ac >= GRAY_CHROMA || !isAccentColor(given) ? ah : fromHex(given).h
-  // One edge for the family when the accent is in the band; otherwise each colour in it takes its nearer edge.
-  const shared = huesApart(accentHue, RED_HUE) < RED_ROOM ? redSide(accentHue) : null
-  const turn = (h: number) => toBandEdge(h, shared ?? redSide(h))
-  const pair = (p: readonly [number, number]): readonly [number, number] => (p[0] < GRAY_CHROMA ? p : [p[0], turn(p[1])])
-  const color = (hex: string): string => {
-    if (!isAccentColor(hex)) return hex
-    const c = fromHex(hex)
-    const h = turn(c.h)
-    return c.C < GRAY_CHROMA || h === c.h ? hex : toHex(fit({ ...c, h }))
-  }
-  const surfaces = (s: Surfaces): Surfaces => ({ ...s, accent: color(s.accent), fill: color(s.fill) })
-  return {
-    ...theme,
-    accent: pair(theme.accent),
-    ...(theme.primaryFill ? { primaryFill: color(theme.primaryFill) } : {}),
-    ...(theme.second ? { second: pair(theme.second) } : {}),
-    ...(theme.surfaces ? { surfaces: { light: surfaces(theme.surfaces.light), dark: surfaces(theme.surfaces.dark) } } : {}),
-  }
-}
 
 interface HarmonyHues {
   readonly primary: number
@@ -740,24 +686,20 @@ interface HarmonyHues {
   readonly quaternary: number | null
 }
 
-/**
- * The OKLCH hues assigned to each semantic role for a base hue under one of the four colour-wheel harmonies.
- * Primary controls (`primary`, `accent`, `accent-mark`, `ring`) always keep `primary` (`H`): the base hue kept clear of
- * the error band, as `actionOffError` keeps the accent, so the wheel turns from the hue the actions really take.
- */
+/** Apply the harmony to the palette hue, including reds. */
 function harmonyHues(hue: number, harmony: ColorHarmony): HarmonyHues {
-  const h = awayFromRed(turnHue(hue))
+  const h = turnHue(hue)
   switch (harmony) {
     case 'monochromatic':
       return { primary: h, secondary: h, spot: null, quaternary: null }
     case 'complementary': {
-      const opposite = awayFromRed(turnHue(h + 180))
+      const opposite = turnHue(h + 180)
       return { primary: h, secondary: h, spot: opposite, quaternary: null }
     }
     case 'analogous':
-      return { primary: h, secondary: awayFromRed(turnHue(h + 30)), spot: awayFromRed(turnHue(h - 30)), quaternary: null }
+      return { primary: h, secondary: turnHue(h + 30), spot: turnHue(h - 30), quaternary: null }
     case 'tetradic':
-      return { primary: h, secondary: awayFromRed(turnHue(h + 90)), spot: awayFromRed(turnHue(h + 180)), quaternary: awayFromRed(turnHue(h + 270)) }
+      return { primary: h, secondary: turnHue(h + 90), spot: turnHue(h + 180), quaternary: turnHue(h + 270) }
   }
 }
 
@@ -773,7 +715,7 @@ const FALLBACK_WHEEL_HUE = 190
 
 /**
  * The 1, 2, 3 or 4 representative wheel colours of a base `#rrggbb` under a colour harmony: the colour as given first,
- * then the hues the harmony turns to from the hue the actions take (`harmonyHues`, clear of the error band).
+ * followed by the palette's chosen harmony at the same angles used for controls and charts.
  */
 export function harmonyColors(color: string, harmony: ColorHarmony = DEFAULT_COLOR_HARMONY): readonly string[] {
   const valid = isAccentColor(color)
@@ -961,8 +903,6 @@ export function themeTokens(theme: ThemeDef, scheme: ThemeScheme, own?: OwnTheme
  * theme definitions itself (a palette from one colour does, in `applyTheme`).
  */
 export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone | null, custom = false): ThemeTokens {
-  // The actions never take the error's hue: a red seed's accent is turned out of the band before anything derives from it.
-  theme = actionOffError(theme)
   const light = scheme === 'light'
   const dir: -1 | 1 = light ? -1 : 1
   const column = theme.sidebar === 'scura'
@@ -1036,8 +976,7 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // 1. `primary` (fill WITH text: solid button, solid badge, active step): solved by the universal polarity rule
   //    (`solveFill`: dark ink iff the colour already holds APCA >= 60 with dark ink, else light ink; |Lc| >= 65 and
   //    4.5:1 on every state). In light a luminous brand colour (yellow, lime, mint, sky) stays true to itself with
-  //    dark ink and gets a subtle inset hairline (`--primary-edge`) when under 3:1 against light surfaces. In dark,
-  //    very dark brands lift just enough to clear 3:1 against dark surfaces.
+  //    dark ink. In dark, lift very dark fills to clear 3:1 on the page and use the inset edge on lighter layers.
   // 2. `accent-mark` (graphic WITHOUT text: checkbox, switch, progress, slider, active bars, dots, chart series 0):
   //    always holds >= 3:1 against every background (WCAG 1.4.11), with its own readable `accent-mark-foreground`
   //    for checkmarks and switch thumbs.
@@ -1046,7 +985,11 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   // A palette can pair a saturated mark with a lighter button. Keep its resting colour if it reads.
   // fillStatesOf can then lighten on hover instead of washing out the resting colour to allow a darker hover.
   const preferred = !custom && isAccentColor(theme.primaryFill) ? fromHex(theme.primaryFill) : undefined
-  const solved = solveFill(preferred ?? s.fill, { lightLabel: fillLightLabel, darkGrounds: light ? undefined : backgrounds, hover: !preferred, minimum: PRIMARY_TEXT_WCAG })
+  const start = preferred ?? s.fill
+  const statedFill = !!preferred || (!!theme.surfaces && !shift.on)
+  // Keep a readable palette fill on the page. The inset edge separates it from lighter overlays.
+  const keepFill = statedFill && atLeast([paper, paper2, raised], 3)(hex(start))
+  const solved = solveFill(start, { lightLabel: fillLightLabel, darkGrounds: light || keepFill ? undefined : backgrounds, hover: !statedFill, minimum: PRIMARY_TEXT_WCAG })
   if (solved.moved) corrected.add('primary')
   const fill = solved.c
   const onFill = solved.on

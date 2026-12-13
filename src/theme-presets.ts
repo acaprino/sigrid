@@ -20,8 +20,9 @@ import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type 
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
 /** The built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'corallo'] as const
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
+type PresetIdInput = ThemePresetId | 'corallo'
 
 /** A curated seed colour bundled with a theme and compiled by the OKLCH colour engine (`themePalettes`). */
 export interface ThemePalettePreset {
@@ -124,7 +125,9 @@ export const DREAMDIVER_THEME: ThemePreset = {
     room: 'compact',
     surfaces: {
       // design-check-ignore-next-line color-value: slate light surface ladder for Dreamdiver, so the sheet reads on its window ground
-      light: { paper: '#f7f9fd', sidebar: '#e2e7f0', line: '#d5dae3', ink: '#131823', mute: '#5b6474' },
+      light: { paper: '#eff3f9', sidebar: '#dce3ee', raised: '#ffffff', line: '#d0d8e4', ink: '#131823', mute: '#535f70' },
+      // design-check-ignore-next-line color-value: slate depth behind the raised work surface at night
+      dark: { paper: '#121923', sidebar: '#0d131c', raised: '#1e2836', overlay: '#232e3e', popover: '#283445', line: '#354153', ink: '#f0f4fb', mute: '#a3b2c7' },
     },
   },
   palettes: [
@@ -287,7 +290,7 @@ export const KINETIC_THEME: ThemePreset = {
     selection: 'neutral',
     controls: 'divider',
     keys: 'plain',
-    radii: { sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 },
+    radii: { sm: 8, md: 11, lg: 18, xl: 18, button: 11, chip: 9999 },
     elevation: 'soft',
     room: 'compact',
     typeScale: 'expressive',
@@ -429,7 +432,7 @@ export const MERIDIAN_THEME: ThemePreset = {
   heading: { font: 'geist', weight: 400 },
   numeric: { font: 'geist-mono' },
   monoFont: 'geist-mono',
-  iconPack: 'carbon',
+  iconPack: 'remix',
   soundPack: 'precision',
   motion: { ease: 'fluent', pace: 0.85, figures: 'faster' },
 }
@@ -473,7 +476,7 @@ export const BRERA_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityById(DEFAULT_DENSITY),
-  font: 'archivo',
+  font: 'source',
   heading: { font: 'serif', weight: 600 },
   numeric: { font: 'serif', displayOnly: true },
   monoFont: null,
@@ -490,13 +493,12 @@ export const BRERA_THEME: ThemePreset = {
   },
 }
 
-// Adapted from Todoist's Product Libraries colours and radii. The seed stays intact while the engine
-// keeps interactive colours clear of destructive red. A new brand drops the pinned action colours.
-export const CORALLO_THEME: ThemePreset = {
-  id: 'corallo',
-  label: 'Corallo',
-  description: 'Personal planner with a warm sidebar, a centred list, round checkboxes and system type',
-  // design-check-ignore-next-line color-value: Corallo brand seed
+// Adapted from Todoist's Product Libraries colours and radii. A new brand replaces the preset's action colours.
+export const ANDANTE_THEME: ThemePreset = {
+  id: 'andante',
+  label: 'Andante',
+  description: 'A steady pace for everyday work, with quiet dividers, round checkboxes and familiar system type',
+  // design-check-ignore-next-line color-value: Andante brand seed
   color: '#dc4c3e',
   look: {
     harmony: 'monochromatic',
@@ -521,21 +523,21 @@ export const CORALLO_THEME: ThemePreset = {
     },
   },
   palettes: [
-    // design-check-ignore-next-line color-value: Corallo red seed
+    // design-check-ignore-next-line color-value: Andante red seed
     { id: 'red', label: 'Lava Red', color: '#dc4c3e' },
-    // design-check-ignore-next-line color-value: Corallo blueberry seed
+    // design-check-ignore-next-line color-value: Andante blueberry seed
     { id: 'blueberry', label: 'Capri Blue', color: '#297abc' },
-    // design-check-ignore-next-line color-value: Corallo kale seed
+    // design-check-ignore-next-line color-value: Andante kale seed
     { id: 'kale', label: 'Wild Olive', color: '#4c7a45' },
-    // design-check-ignore-next-line color-value: Corallo lavender seed
+    // design-check-ignore-next-line color-value: Andante lavender seed
     { id: 'lavender', label: 'Dusk Lilac', color: '#766bbd' },
-    // design-check-ignore-next-line color-value: Corallo gold seed
+    // design-check-ignore-next-line color-value: Andante gold seed
     { id: 'gold', label: 'Lido Gold', color: '#997800' },
-    // design-check-ignore-next-line color-value: Corallo moonstone seed
+    // design-check-ignore-next-line color-value: Andante moonstone seed
     { id: 'moonstone', label: 'Lunar Slate', color: '#39485e' },
-    // design-check-ignore-next-line color-value: Corallo raspberry seed
+    // design-check-ignore-next-line color-value: Andante raspberry seed
     { id: 'raspberry', label: 'Berry Rose', color: '#c5496c' },
-    // design-check-ignore-next-line color-value: Corallo tangerine seed
+    // design-check-ignore-next-line color-value: Andante tangerine seed
     { id: 'tangerine', label: 'Spritz Orange', color: '#d68400' },
   ],
   tone: 'balanced',
@@ -549,6 +551,9 @@ export const CORALLO_THEME: ThemePreset = {
   motion: { ease: 'ease-out', pace: 0.9, figures: 'fast' },
 }
 
+/** @deprecated Use ANDANTE_THEME. */
+export const CORALLO_THEME = ANDANTE_THEME
+
 /**
  * The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
  * `defineTheme` without touching CSS or core components.
@@ -561,12 +566,18 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   ASHFALL_THEME,
   MERIDIAN_THEME,
   BRERA_THEME,
-  CORALLO_THEME,
+  ANDANTE_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */
 export function isThemePresetId(value: unknown): value is ThemePresetId {
   return (THEME_PRESET_IDS as readonly unknown[]).includes(value)
+}
+
+/** Read saved choices without adding old names to the picker. */
+export function readThemePresetId(value: unknown): ThemePresetId | null {
+  if (value === 'corallo') return 'andante'
+  return isThemePresetId(value) ? value : null
 }
 
 /** True when `value` is a full `ThemePreset` object (as opposed to a low-level `ThemeDef`). */
@@ -584,14 +595,15 @@ export function isThemePreset(value: unknown): value is ThemePreset {
 }
 
 /** Looks up a built-in theme preset by id; an unknown id falls back to the first one. */
-export function themePresetById(id: ThemePresetId): ThemePreset {
-  const found = THEME_PRESETS.find((t) => t.id === id)
+export function themePresetById(id: PresetIdInput): ThemePreset {
+  const canonical = readThemePresetId(id)
+  const found = THEME_PRESETS.find((t) => t.id === canonical)
   if (found) return found
   warnDevOnce(`preset:${String(id)}`, `[sigrid] Unknown theme preset "${String(id)}"; falling back to "${THEME_PRESETS[0]!.id}". Expected: ${THEME_PRESET_IDS.join(', ')}.`)
   return THEME_PRESETS[0]!
 }
 
-function resolvePreset(theme: ThemePreset | ThemePresetId): ThemePreset {
+function resolvePreset(theme: ThemePreset | PresetIdInput): ThemePreset {
   return typeof theme === 'string' ? themePresetById(theme) : theme
 }
 
@@ -611,7 +623,7 @@ function resolvePaletteOverride(palette: PalettePresetId | PalettePreset | undef
 }
 
 /** Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour or global palette). */
-export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemePresetOverride): ThemePreset {
+export function extendTheme(base: ThemePreset | PresetIdInput, overrides: ThemePresetOverride): ThemePreset {
   const source = resolvePreset(base)
   const pal = resolvePaletteOverride(overrides.palette, 'extendTheme')
   let density = source.density
@@ -695,30 +707,30 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
 }
 
 /** The `ThemeTone` of a theme preset (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`. */
-export function themePresetTone(theme: ThemePreset | ThemePresetId): ThemeTone | null {
+export function themePresetTone(theme: ThemePreset | PresetIdInput): ThemeTone | null {
   const def = resolvePreset(theme)
   return def.customTone !== undefined ? def.customTone : presetTone(def.tone)
 }
 
 /** The starting sensory profile (`calm`, `balanced`, `vivid`) of a theme preset. */
-export function themeProfile(theme: ThemePreset | ThemePresetId): ProfileId {
+export function themeProfile(theme: ThemePreset | PresetIdInput): ProfileId {
   return resolvePreset(theme).tone
 }
 
 /** The resolved regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) of a theme preset. */
-export function themeTints(theme: ThemePreset | ThemePresetId): ThemeRegionTints {
+export function themeTints(theme: ThemePreset | PresetIdInput): ThemeRegionTints {
   return { ...DEFAULT_THEME_TINTS, ...resolvePreset(theme).tints }
 }
 
 /** The seven-cue procedural sound map of a theme preset, ready for `InteractionSound`. */
-export function themeSounds(theme: ThemePreset | ThemePresetId): InteractionSoundMap | null {
+export function themeSounds(theme: ThemePreset | PresetIdInput): InteractionSoundMap | null {
   const pack = resolvePreset(theme).soundPack
   return pack ? INTERACTION_SOUND_PACKS[pack] : null
 }
 
 /** Inputs for compiling a `ThemePreset` into a contrast-verified `ThemeDef` with optional palette overrides. */
 export interface ThemeSpecPick {
-  readonly theme: ThemePreset | ThemePresetId
+  readonly theme: ThemePreset | PresetIdInput
   readonly id?: string | undefined
   readonly label?: string | undefined
   /** Optional global Sigrid colour palette preset (`PALETTE_PRESETS`) applied over the theme's geometry. */
@@ -739,7 +751,7 @@ export interface ThemeSpecPick {
  * Compiles a `ThemePreset` (or `{ theme, palette?, color?, spot?, harmony?, sidebar?, ground? }`) into a contrast-safe
  * `ThemeDef` purely through Sigrid's base `colorPalette` OKLCH engine.
  */
-export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): ThemeDef {
+export function themeSpec(input: ThemeSpecPick | ThemePreset | PresetIdInput): ThemeDef {
   const pick: ThemeSpecPick =
     typeof input === 'string' || isThemePreset(input)
       ? { theme: input }
@@ -797,7 +809,7 @@ export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): T
 }
 
 /** Compiles all curated palette presets bundled with a theme through the base OKLCH colour engine. */
-export function themePalettes(theme: ThemePreset | ThemePresetId): readonly ThemeDef[] {
+export function themePalettes(theme: ThemePreset | PresetIdInput): readonly ThemeDef[] {
   const def = resolvePreset(theme)
   return def.palettes.map((preset) =>
     themeSpec({ theme: def, id: `${def.id}-${preset.id}`, label: preset.label, color: preset.color }),
@@ -845,7 +857,7 @@ function syncLookDialAttributes(el: HTMLElement, look: ThemeLook | null): void {
  * look-dial attributes and (when `options.scheme` is given) `applyTheme`. Passing `null` clears typography, density,
  * motion feel and look-dial overrides back to Sigrid's neutral base defaults.
  */
-export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePresetId | null, options: ApplyThemePresetOptions = {}): void {
+export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdInput | null, options: ApplyThemePresetOptions = {}): void {
   const root = el === el.ownerDocument.documentElement
   if (theme === null) {
     syncLookDialAttributes(el, null)

@@ -19,6 +19,7 @@ const FONT_ROLES: Readonly<Record<(typeof BUNDLED_FONT_IDS)[number], string>> = 
   nunito: 'Friendly · warm consumer',
   figtree: 'Geometric · sport & apps',
   archivo: 'Extended athletic display',
+  source: 'Brera menus & tables',
   serif: 'Editorial headings & prose',
   exo: 'Futuristic HUD UI',
   chakra: 'Chamfered HUD titles',
@@ -26,7 +27,7 @@ const FONT_ROLES: Readonly<Record<(typeof BUNDLED_FONT_IDS)[number], string>> = 
   geist: 'Maps and workspaces',
   'geist-mono': 'Coordinates and time',
   'plex-mono': 'Prices and positions',
-  jakarta: 'Large figures',
+  jakarta: 'Kinetic display figures',
 }
 
 type FontSelectOption = SelectOption & { fontId: (typeof BUNDLED_FONT_IDS)[number] }
@@ -43,6 +44,7 @@ type NumericSelectOption = SelectOption & { fontId: FontId | null; stretch?: str
 const NUMERIC_OPTIONS: NumericSelectOption[] = [
   { value: 'inherit', fontId: null, label: 'Inherit interface font', description: 'Follows --font-sans' },
   { value: 'archivo', fontId: 'archivo', stretch: '108%', label: 'Archivo (108%)', description: 'Athletic extended figures' },
+  { value: 'serif', fontId: 'serif', label: 'Source Serif 4', description: 'Brera report figures' },
   { value: 'jakarta', fontId: 'jakarta', label: 'Plus Jakarta Sans', description: 'Kinetic display figures' },
   { value: 'geist-mono', fontId: 'geist-mono', label: 'Geist Mono', description: 'Meridian coordinates' },
   { value: 'plex-mono', fontId: 'plex-mono', label: 'IBM Plex Mono', description: 'Margin quotes' },
@@ -81,7 +83,7 @@ function measured(el: Element): string {
  * stretch as tokens, and holds the face even where it is the default one), read by the `font-numeric` utility. Never
  * a `fontFamily` written in a style.
  */
-function FaceSample({ font, stretch, className, ...props }: React.ComponentProps<'span'> & { font: FontId; stretch?: string | undefined }) {
+export function FaceSample({ font, stretch, className, ...props }: React.ComponentProps<'span'> & { font: FontId; stretch?: string | undefined }) {
   const ref = React.useRef<HTMLSpanElement>(null)
   React.useLayoutEffect(() => {
     if (ref.current) applyNumericFont(ref.current, font, stretch ? { stretch } : undefined)
@@ -122,7 +124,7 @@ export function Typography() {
     setMeasures([...node.querySelectorAll('[data-type-sample]')].map(measured))
   }, [typeScale, font, numericFont])
   return (
-    <ShowcaseSection id="typography" title="Typography" icon="font" unframed note="Instrument Sans is the default for interface text, titles, and reading prose. Every title, label, button and figure is a typographic role (type-title, type-heading, type-label, type-button, type-figure…) whose size, interlinea, tracking, weight and case each theme tunes through its type scale; Swiss carries the hierarchy by scale alone, at one weight. Twelve OFL families ship bundled in fonts.css, and applyNumericFont pairs a dedicated numeric face with tabular figures independently from body copy and code.">
+    <ShowcaseSection id="typography" title="Typography" icon="font" unframed note={`Compare the ${BUNDLED_FONT_IDS.length} bundled families at actual interface sizes. Start with Instrument Sans or choose a theme scale, then try a separate face for numbers.`}>
       {/* The choices first, in one row over what they change; the specimens below them, side by side on a wide page. */}
       <Column gap="xl">
         <Section title="Interface & numeric pairing" icon={<Icon name="layout" />} gap="md">

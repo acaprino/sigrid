@@ -3,6 +3,7 @@ import { join, relative } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import {
   ASHFALL_THEME,
+  ANDANTE_THEME,
   CORALLO_THEME,
   DirectionProvider,
   FRAME_IDS,
@@ -55,6 +56,7 @@ import {
   toneValues,
 } from '../src'
 import { root, walk } from './helpers'
+import { benchSearch, readStagePick } from '../showcase/theme-address'
 
 const css = readFileSync(`${root}src/styles/theme.css`, 'utf8')
 
@@ -65,10 +67,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   // Axiom 1: zero archetype/ambient/theme-name selectors in theme.css — every visual trait comes from generic base-engine dials.
   expect(css).not.toMatch(/\[data-archetype=/)
   expect(css).not.toMatch(/\[data-ambient=/)
-  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|corallo|clean)"\]/)
+  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|clean)"\]/)
 
   // Axiom 2: zero theme-name branches inside base components or helpers (`src/` outside preset tables).
-  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|corallo|clean)['"]/
+  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|clean)['"]/
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))
@@ -80,7 +82,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   const light = tokensFor(kinetic, 'light').colors as Record<string, string>
   const dark = tokensFor(kinetic, 'dark').colors as Record<string, string>
   expect([light['paper'], light['raised'], dark['paper'], dark['raised']]).toEqual(['#f4f5f7', '#ffffff', '#161719', '#212224'])
-  expect(tokensFor(kinetic, 'light').shape['--radius-lg']).toBe('20px')
+  expect(tokensFor(kinetic, 'light').shape['--radius-lg']).toBe('18px')
   expect(tokensFor(kinetic, 'light').attributes).toMatchObject({
     'data-elevation': 'soft',
     'data-room': 'compact',
@@ -90,19 +92,24 @@ test('every theme preset is pure declarative data over the base engine with zero
   })
   expect(themePresetById('kinetic').density.control.md).toBe(44)
 
-  const corallo = themeSpec('corallo')
-  expect(themePresetById('corallo')).toBe(CORALLO_THEME)
-  expect(CORALLO_THEME).toMatchObject({ font: 'system', color: '#dc4c3e', iconPack: 'tabler' })
-  expect(CORALLO_THEME).not.toHaveProperty('frame')
-  expect(themePalettes('corallo')).toHaveLength(8)
+  const andante = themeSpec('andante')
+  expect(themePresetById('andante')).toBe(ANDANTE_THEME)
+  expect(ANDANTE_THEME).toMatchObject({ id: 'andante', label: 'Andante', font: 'system', color: '#dc4c3e', iconPack: 'tabler' })
+  expect(CORALLO_THEME).toBe(ANDANTE_THEME)
+  expect(themePresetById('corallo')).toBe(ANDANTE_THEME)
+  expect(THEME_PRESET_IDS).not.toContain('corallo')
+  expect(ANDANTE_THEME).not.toHaveProperty('frame')
+  expect(themePalettes('andante')).toHaveLength(8)
   for (const scheme of ['light', 'dark'] as const) {
-    const { colors, shape } = tokensFor(corallo, scheme)
+    const { colors, shape } = tokensFor(andante, scheme)
     expect([colors.paper, colors['sidebar-paper'], colors.line]).toEqual(
       scheme === 'light' ? ['#ffffff', '#fcfaf8', '#eeeeee'] : ['#1f1f1f', '#262626', '#3d3d3d'],
     )
     expect(shape).toMatchObject({ '--radius-checkbox': '9999px', '--radius-button': '6px', '--radius-sm': '4px' })
-    expect(Math.abs(fromHex(colors.primary!).h - 27)).toBeGreaterThanOrEqual(23)
-    const custom = tokensFor(themeSpec(extendTheme('corallo', { color: '#00857a' })), scheme)
+    const fill = ANDANTE_THEME.look.ownAccent![scheme]!.fill
+    expect(colors.primary).toBe(fill)
+    if (scheme === 'dark') expect(shape['--primary-edge']).toContain('inset')
+    const custom = tokensFor(themeSpec(extendTheme('andante', { color: '#00857a' })), scheme)
     expect(custom.colors.primary).not.toBe(colors.primary)
     expect(custom.colors.paper).toBe(colors.paper)
     expect(custom.shape).toEqual(shape)
@@ -136,6 +143,12 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(tokensFor(ashfall, 'light').attributes['data-attention']).toBeUndefined()
 
   const dd = themeSpec({ theme: 'dreamdiver' })
+  for (const scheme of ['light', 'dark'] as const) {
+    const { colors } = tokensFor(dd, scheme)
+    expect(colors.paper).not.toBe(colors.raised)
+    expect(colors.paper).not.toBe(tokensFor(ashfall, scheme).colors.paper)
+    expect(contrast(colors.ink!, colors.paper!)).toBeGreaterThanOrEqual(LABEL_WCAG)
+  }
   expect(dd.keys).toBe('boxed')
   expect(dd.tabs).toBe('bold')
   expect(dd.statusStrip).toBe('tall')
@@ -147,7 +160,7 @@ test('every theme preset is pure declarative data over the base engine with zero
 
   expect(extendTheme('kinetic', { motion: { pace: 1.2 } }).motion).toEqual({ ease: 'ease-out', pace: 1.2, figures: 'normal' })
   expect(themePresetById('margin')).toMatchObject({ iconPack: 'carbon', motion: { figures: 'still' } })
-  expect(themePresetById('meridian')).toMatchObject({ iconPack: 'carbon', motion: { figures: 'faster' } })
+  expect(themePresetById('meridian')).toMatchObject({ iconPack: 'remix', motion: { figures: 'faster' } })
 
   // `extendTheme` and `defineTheme` derive custom complete themes cleanly while preserving all inherited dials.
   const branded = extendTheme(ASHFALL_THEME, {
@@ -231,7 +244,7 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(el.getAttribute('data-scheme')).toBe('dark')
   expect(el.getAttribute('data-font')).toBe('figtree')
   expect(el.style.getPropertyValue('--density-control-md')).toBe('44px')
-  expect(el.style.getPropertyValue('--radius-button')).toBe('12px')
+  expect(el.style.getPropertyValue('--radius-button')).toBe('11px')
 
   // `ashfall` accepts an explicit `density` override (e.g. `compact` for dense workbenches) and updates base dials even without `scheme`.
   applyThemePreset(el, 'ashfall', { density: 'compact' })
@@ -295,23 +308,32 @@ test('extendTheme drops stale ownAccent on color change and fixed surfaces on gr
 })
 
 test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose orthogonally with ThemePresets', () => {
+  const overrides = {
+    palette: 'cosmic-latte', harmony: 'tetradic', tone: null, iconPack: 'xiox',
+    tints: { card: { role: 'primary', grade: -20, saturation: 75 } },
+  } as const
+  const params = new URLSearchParams(benchSearch({ theme: 'kinetic', app: 'brera' }, false, overrides))
+  expect(params.get('animated')).toBe('0')
+  expect(readStagePick(params)).toEqual(overrides)
+  expect(readStagePick(new URLSearchParams('color=bad&harmony=bad&tone=bad&palette=bad&iconPack=constructor&tint.card=primary,x,0'))).toEqual({})
   expect(PALETTE_PRESETS.map((p) => p.id)).toEqual([...PALETTE_PRESET_IDS])
   expect(new Set(PALETTE_PRESETS.map((p) => p.label)).size).toBe(PALETTE_PRESETS.length)
   const nitro = palettePresetById('nitro-orange')
   expect(nitro).toMatchObject({ label: 'Nitro Orange', color: '#ff6a00' })
   expect(themePresetById('kinetic').palettes).toContainEqual({ id: 'nitro', label: nitro.label, color: nitro.color })
   expect(paletteDef('royal-blue').label).toBe('Voltage Blue')
-  const orangeCorallo = extendTheme('corallo', { palette: nitro.id })
-  expect(orangeCorallo.color).toBe(nitro.color)
-  expect(orangeCorallo.look.radii).toEqual(CORALLO_THEME.look.radii)
-  expect(orangeCorallo.font).toBe(CORALLO_THEME.font)
+  const orangeAndante = extendTheme('andante', { palette: nitro.id })
+  expect(orangeAndante.label).toBe('Andante')
+  expect(orangeAndante.color).toBe(nitro.color)
+  expect(orangeAndante.look.radii).toEqual(ANDANTE_THEME.look.radii)
+  expect(orangeAndante.font).toBe(ANDANTE_THEME.font)
   expect(isPalettePresetId('cosmic-latte')).toBe(true)
   expect(palettePresetById('cosmic-latte')).toMatchObject({
     color: '#fff8e7', companion: { label: 'Espresso', hex: '#9a6532' },
   })
   for (const scheme of ['light', 'dark'] as const) {
     expect(tokensFor(paletteDef('cosmic-latte'), scheme).colors.primary).toBe('#fff8e7')
-    for (const theme of [paletteDef(nitro), themeSpec('kinetic'), themeSpec(orangeCorallo), themeSpec({ theme: 'ashfall', palette: nitro.id })]) {
+    for (const theme of [paletteDef(nitro), themeSpec('kinetic'), themeSpec(orangeAndante), themeSpec({ theme: 'ashfall', palette: nitro.id })]) {
       const { colors } = tokensFor(theme, scheme)
       expect(colors.primary).toBe('#ffa300')
       const foreground = colors['primary-foreground']!
@@ -321,9 +343,11 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
       }
     }
   }
+  const black = tokensFor(paletteDef('royal-black'), 'dark').colors
+  expect(contrast(black.primary!, black.popover!)).toBeGreaterThanOrEqual(3)
   expect(paletteDef(nitro, { color: '#00857a' }).primaryFill).toBeUndefined()
   expect(themeSpec({ theme: 'kinetic', color: '#00857a' }).primaryFill).toBeUndefined()
-  expect(extendTheme(orangeCorallo, { color: '#00857a' }).look.primaryFill).toBeUndefined()
+  expect(extendTheme(orangeAndante, { color: '#00857a' }).look.primaryFill).toBeUndefined()
   expect(isPalettePresetId('unknown-palette')).toBe(false)
   const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
   expect(palettePresetById('unknown-palette' as never).id).toBe('sigrid-teal')

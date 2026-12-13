@@ -18,6 +18,7 @@ import * as React from "react"
 import { Select as SelectPrimitive, createListCollection, type UseSelectContext } from "@ark-ui/react/select"
 import { ChevronDown } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
+import { Badge } from "./badge"
 import { cn } from "../lib/utils"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from "../lib/rows"
 import { FOCUS_FIELD } from "../lib/focus"
@@ -37,6 +38,8 @@ export type SelectOption = {
   label: string
   /** Optional short secondary line shown under `label` inside the open list or card grid. */
   description?: string | undefined
+  /** Short, distinct labels shown as badges in the open list or card grid. The trigger keeps just the name and mark. */
+  tags?: readonly string[] | undefined
   style?: React.CSSProperties | undefined
 }
 export type SelectGroup<O extends SelectOption = SelectOption> = { label: string; options: readonly O[] }
@@ -86,7 +89,7 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
 }
 
 /** The row of every list (`LIST_ROW`), with room at its end for the check of the chosen one. */
-const ITEM_CLASS = cn(LIST_ROW, "pe-8 max-md:pointer-coarse:text-base")
+const ITEM_CLASS = cn(LIST_ROW, "pe-8 max-md:pointer-coarse:text-base data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ring")
 const CARD_ITEM_CLASS =
   "group relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-md border border-line bg-popover text-start text-sm text-ink select-none outline-hidden motion-safe:transition-[border-color] motion-safe:duration-(--motion-t-hover) motion-safe:ease-(--motion-ease-hover) data-highlighted:border-ring data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ring data-[state=checked]:border-accent-mark data-[disabled]:pointer-events-none data-[disabled]:opacity-50 pointer-coarse:min-h-11"
 const CARD_GRID_ONE = "grid grid-cols-1 gap-2"
@@ -136,6 +139,11 @@ function OptionItem<O extends SelectOption>({
   renderMark?: ((option: O) => React.ReactNode) | undefined
   renderPreview?: ((option: O) => React.ReactNode) | undefined
 }) {
+  const tags = o.tags?.length ? (
+    <span className={cn("flex min-w-0 flex-wrap gap-1", renderPreview ? "mt-1" : "ms-auto justify-end")}>
+      {o.tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
+    </span>
+  ) : null
   if (renderPreview) {
     return (
       <SelectPrimitive.Item item={o} data-slot="select-item" data-card="" className={CARD_ITEM_CLASS}>
@@ -162,6 +170,7 @@ function OptionItem<O extends SelectOption>({
                 {o.description}
               </span>
             ) : null}
+            {tags}
           </div>
           <SelectPrimitive.ItemIndicator className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
             <Icon name="check" className="size-3.5" />
@@ -171,7 +180,7 @@ function OptionItem<O extends SelectOption>({
     )
   }
   return (
-    <SelectPrimitive.Item item={o} data-slot="select-item" className={cn(ITEM_CLASS, o.description && "h-auto py-2")}>
+    <SelectPrimitive.Item item={o} data-slot="select-item" className={cn(ITEM_CLASS, o.description && "h-auto py-2", tags && "flex-wrap")}>
       {renderMark ? renderMark(o) : null}
       {o.description ? (
         <span className="flex min-w-0 flex-1 flex-col">
@@ -183,6 +192,7 @@ function OptionItem<O extends SelectOption>({
       ) : (
         <SelectPrimitive.ItemText style={o.style}>{o.label}</SelectPrimitive.ItemText>
       )}
+      {tags}
       <SelectPrimitive.ItemIndicator className="absolute end-2 flex size-4 items-center justify-center">
         <Icon name="check" className="size-4" />
       </SelectPrimitive.ItemIndicator>
@@ -315,8 +325,9 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
                 onKeyDownCapture={(event) => tabOut(event, api, trigger.current)}
                 className={cn(
                   LIST_CARD,
+                  (renderPreview || all.some((option) => option.tags?.length)) && "max-h-[min(--spacing(96),var(--available-height,--spacing(96)))]",
                   renderPreview
-                    ? "@container overflow-x-hidden max-h-[min(--spacing(96),var(--available-height,--spacing(96)))] p-2 w-[min(var(--available-width,26rem),26rem)] max-w-[min(var(--available-width,100%),30rem)]"
+                    ? "@container overflow-x-hidden p-2 w-[min(var(--available-width,26rem),26rem)] max-w-[min(var(--available-width,100%),30rem)]"
                     : "min-w-[min(var(--available-width,100%),max(var(--reference-width,0px),10rem))]",
                   PHONE_SHEET_SURFACE,
                   "max-md:pointer-coarse:p-2",
