@@ -231,7 +231,7 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Meridian Console',
     origin: 'Executive dashboard and reporting console',
     icon: 'stats',
-    description: 'Boardroom report theme: navy title bar over labelled keys, ivory paper, flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
+    description: 'Boardroom report theme: navy title bar with the places as tabs, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
   },
 ] as const
 

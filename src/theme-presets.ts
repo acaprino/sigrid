@@ -405,7 +405,7 @@ export const ASHFALL_THEME: ThemePreset = {
 export const MERIDIAN_THEME: ThemePreset = {
   id: 'meridian',
   label: 'Meridian',
-  description: 'Boardroom report console: navy title bar over labelled keys, ivory paper, ruled cards, serif titles and figures, brass spot',
+  description: 'Boardroom report console: navy title bar with the places as tabs, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
   // design-check-ignore-next-line color-value: default seed colour for the Meridian theme
   color: '#17386b',
   look: {
@@ -418,6 +418,8 @@ export const MERIDIAN_THEME: ThemePreset = {
     radii: { sm: 2, md: 3, lg: 4, xl: 6, button: 3, chip: 2 },
     elevation: 'flat',
     typeScale: 'editorial',
+    room: 'airy',
+    chrome: 'quiet',
     surfaces: {
       // design-check-ignore-next-line color-value: ivory paper light surface ladder for Meridian, the page of a printed report
       light: { paper: '#f6f2ea', sidebar: '#ece6da', raised: '#fffdf8', overlay: '#fffdf8', popover: '#fffdf8', line: '#d9d0bf', ink: '#161b26', mute: '#5d5a52' },
@@ -446,7 +448,7 @@ export const MERIDIAN_THEME: ThemePreset = {
   iconPack: 'tabler',
   soundPack: 'editorial',
   motion: { ease: 'ease-in-out', pace: 0.95 },
-  frame: { id: 'scoreboard', shell: 'line', top: 'bar', nav: 'keys', statusBar: true, ground: 'paper', measure: 'full', bar: 'regular', searchBar: 'inset', foot: 'status' },
+  frame: { id: 'suite', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'tall', searchBar: 'inset', foot: 'status', tabSeparator: true, tabIcons: false },
   tints: {
     sidebar: 'classic',
     titleBar: { role: 'primary', shade: 'darker' },

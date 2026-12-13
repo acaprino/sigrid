@@ -9,6 +9,7 @@ import {
   Card,
   Cluster,
   Column,
+  Grid,
   Heading,
   Icon,
   Input,
@@ -47,9 +48,9 @@ const MONTHS = [
 
 const AREAS = [
   { name: 'Nord', value: 2_050_000 },
-  { name: 'Centro', value: 1_340_000 },
-  { name: 'Sud', value: 860_000 },
-  { name: 'Estero', value: 570_000 },
+  { name: 'Centro', value: 1_340_000, hue: 'amber' },
+  { name: 'Sud', value: 860_000, hue: 'slate' },
+  { name: 'Estero', value: 570_000, hue: 'burgundy' },
 ] as const
 
 type Health = 'solid' | 'watch' | 'risk'
@@ -115,6 +116,12 @@ const INITIAL_REPORTS: readonly Report[] = [
   { id: 'r2', name: 'Margine per area', cadence: 'Il primo del mese', audience: 'Responsabili di area', active: true },
   { id: 'r3', name: 'Clienti a rischio', cadence: 'Ogni giorno, 07:30', audience: 'Customer success', active: false },
 ]
+
+const SENT = [
+  { id: 's1', name: 'Clienti a rischio', when: 'Oggi, 07:30', recipients: 6, opened: 0.83 },
+  { id: 's2', name: 'Sintesi direzionale', when: 'Lunedì 7 dicembre, 08:00', recipients: 9, opened: 0.78 },
+  { id: 's3', name: 'Margine per area', when: 'Martedì 1 dicembre, 08:00', recipients: 14, opened: 0.57 },
+] as const
 
 type Segment = 'all' | 'risk' | 'growth'
 
@@ -235,7 +242,6 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
               footer={
                 selected ? (
                   <>
-                    <Text variant="note">{`Rinnovo ${selected.renewal}`}</Text>
                     <Spacer />
                     <Button size="sm" onClick={() => notify(`Revisione pianificata con ${selected.name}.`)}>Pianifica revisione</Button>
                   </>
@@ -246,7 +252,7 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                 <Column gap="lg">
                   <Cluster gap="sm" align="center" wrap>
                     <Badge tone={HEALTH[selected.health].tone}>{HEALTH[selected.health].label}</Badge>
-                    <Text variant="note">{`${selected.sector} · ${selected.owner}`}</Text>
+                    <Text variant="note">{`${selected.sector} · ${selected.owner} · rinnovo ${selected.renewal}`}</Text>
                   </Cluster>
                   <Metric
                     variant="plain"
@@ -284,8 +290,9 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
               {desktop ? (
                 <Split>
                   <Column gap="xs">
+                    <Text variant="kicker">Quarto trimestre 2026</Text>
                     <Heading size="page" level={2}>Andamento del trimestre</Heading>
-                    <Text variant="note">Quarto trimestre 2026 · aggiornato alle 09:40</Text>
+                    <Text variant="note">Dati consolidati al 13 dicembre, aggiornati alle 09:40</Text>
                   </Column>
                   <Cluster gap="sm" wrap>
                     <Button variant="outline" size="sm" onClick={() => notify('Esportazione avviata: la trovi in Report.')}>Esporta</Button>
@@ -297,12 +304,15 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                 </Split>
               ) : null}
 
-              <div className="grid grid-cols-2 gap-4 @3xl/meridian:grid-cols-4">
-                <Metric label="Ricavi" value="4,82 M€" delta={{ value: '+8,4%', direction: 'up' }} caption="sul trimestre scorso" sparkline={MONTHS.map((m) => m.revenue)} />
-                <Metric label="Margine operativo" value="23,1%" delta={{ value: '+1,2 pt', direction: 'up' }} caption="obiettivo 22%" sparkline={MONTHS.map((m) => m.margin)} />
-                <Metric label="Nuovi contratti" value={37} delta={{ value: '-5%', direction: 'down' }} caption="39 il trimestre scorso" />
-                <Metric label="Clienti a rischio" value={atRisk.length} delta={{ value: '0', direction: 'flat' }} caption="rinnovi entro gennaio" />
-              </div>
+              {/* The figures of the quarter in one ruled band, as the opening table of a report: the revenue is the one the page is about. */}
+              <Card>
+                <Grid min="sm" gap="xl">
+                  <Metric variant="plain" size="lg" label="Ricavi del trimestre" value="4,82 M€" delta={{ value: '+8,4%', direction: 'up' }} caption="sul trimestre scorso" />
+                  <Metric variant="plain" label="Margine operativo" value="23,1%" delta={{ value: '+1,2 pt', direction: 'up' }} caption="obiettivo 22%" />
+                  <Metric variant="plain" label="Nuovi contratti" value={37} delta={{ value: '-5%', direction: 'down' }} caption="39 il trimestre scorso" />
+                  <Metric variant="plain" label="Clienti a rischio" value={atRisk.length} delta={{ value: '0', direction: 'flat' }} caption="rinnovi entro gennaio" />
+                </Grid>
+              </Card>
 
               <div className="grid grid-cols-1 gap-4 @3xl/meridian:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Card title="Ricavi e margine" description="Ultimi sei mesi, con l'obiettivo mensile">
@@ -325,7 +335,7 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                   <PieChart
                     aria-label="Ricavi per area"
                     data={AREAS}
-                    height={200}
+                    height={248}
                     centerValue="4,82 M€"
                     centerLabel="Totale"
                     formatValue={(value) => euro.format(value)}
@@ -366,8 +376,7 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                 </ToggleGroup>
                 {desktop ? null : <SearchField aria-label="Cerca clienti" placeholder="Cerca clienti…" value={query} onValueChange={setQuery} />}
               </Cluster>
-              <Card pad="xs">
-                <DataTable
+              <DataTable
                   aria-label="Clienti"
                   columns={columns}
                   rows={visibleAccounts}
@@ -375,11 +384,9 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                   defaultSort={{ column: 'revenue', descending: true }}
                   current={selectedId}
                   onRowPress={(row) => setSelectedId(row.id)}
-                  surface="raised"
                   animated={animated}
                   empty={<Text variant="note">Nessun cliente corrisponde alla ricerca. Togli un filtro per rivederli.</Text>}
                 />
-              </Card>
             </Column>
           </Page>
         ) : place === 'pipeline' ? (
@@ -404,24 +411,22 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                   showLegend={false}
                 />
               </Card>
-              <Card pad="sm">
-                <ItemList aria-label="Trattative per fase" divided>
-                  {STAGES.map((stage) => (
-                    <ItemGroup key={stage.id} title={stage.label} count={stage.deals.length}>
-                      {stage.deals.map((deal) => (
-                        <ItemRow
-                          key={deal.id}
-                          title={deal.name}
-                          description={`${deal.account} · chiusura ${deal.close}`}
-                          meta={euro.format(deal.amount)}
-                          end={<Badge variant="secondary">{`${deal.chance}%`}</Badge>}
-                          onClick={() => notify(`${deal.name}: ${deal.chance}% di probabilità, chiusura ${deal.close}.`)}
-                        />
-                      ))}
-                    </ItemGroup>
-                  ))}
-                </ItemList>
-              </Card>
+              {STAGES.map((stage) => (
+                <ItemGroup key={stage.id} title={stage.label} count={stage.deals.length} level={3} prominent variant="raised">
+                  <ItemList aria-label={stage.label}>
+                    {stage.deals.map((deal) => (
+                      <ItemRow
+                        key={deal.id}
+                        title={deal.name}
+                        description={`${deal.account} · chiusura ${deal.close}`}
+                        meta={euro.format(deal.amount)}
+                        end={<Badge variant="secondary">{`${deal.chance}%`}</Badge>}
+                        onClick={() => notify(`${deal.name}: ${deal.chance}% di probabilità, chiusura ${deal.close}.`)}
+                      />
+                    ))}
+                  </ItemList>
+                </ItemGroup>
+              ))}
             </Column>
           </Page>
         ) : place === 'reports' ? (
@@ -456,7 +461,9 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                       description={`${report.cadence} · ${report.audience}`}
                       control={
                         <Cluster gap="sm" align="center">
-                          <Button variant="ghost" size="sm" onClick={() => setRemoving(report)}>Elimina</Button>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Elimina ${report.name}`} onClick={() => setRemoving(report)}>
+                            <Icon name="delete" />
+                          </Button>
                           <Switch
                             checked={report.active}
                             aria-label={`Invio di ${report.name}`}
@@ -474,12 +481,29 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                   ) : null}
                 </Column>
               </Card>
+              <Card title="Ultimi invii" description="Gli invii della settimana, dal più recente">
+                <ItemList aria-label="Ultimi invii" divided flush>
+                  {SENT.map((sent) => (
+                    <ItemRow
+                      key={sent.id}
+                      title={sent.name}
+                      description={`${sent.when} · ${sent.recipients} destinatari`}
+                      end={<Badge tone={sent.opened >= 0.6 ? 'success' : 'warning'}>{`${percent.format(sent.opened)} aperture`}</Badge>}
+                    />
+                  ))}
+                </ItemList>
+              </Card>
             </Column>
           </Page>
         ) : (
           <Page>
             <Column gap="lg">
-              {desktop ? <Heading size="page" level={2}>Opzioni</Heading> : null}
+              {desktop ? (
+                <Column gap="xs">
+                  <Heading size="page" level={2}>Opzioni</Heading>
+                  <Text variant="note">Avvisi e misure valgono per tutto il tuo spazio di lavoro</Text>
+                </Column>
+              ) : null}
               <Card title="Avvisi" description="Quando Meridian ti scrive">
                 <Column gap="xs">
                   <SettingRow label="Sintesi del lunedì" description="Un riepilogo per email all'inizio della settimana" control={<Switch checked={settings.digest} aria-label="Sintesi del lunedì" onCheckedChange={(digest) => setSettings((s) => ({ ...s, digest }))} />} />
@@ -488,7 +512,7 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                 </Column>
               </Card>
               <Card title="Misure" description="Come sono scritti gli importi e le soglie">
-                <div className="grid grid-cols-1 gap-4 @xl/content:grid-cols-2">
+                <Grid min="md" gap="lg">
                   <FormField label="Valuta">
                     <Select
                       aria-label="Valuta"
@@ -504,12 +528,11 @@ function MeridianDemoInner({ scheme, onToggleScheme, themePreset = 'meridian', u
                   <FormField label="Soglia di calo" help="Percentuale sull'anno oltre la quale un cliente è a rischio">
                     <Input inputMode="numeric" value={settings.threshold} onChange={(event) => setSettings((s) => ({ ...s, threshold: event.target.value }))} />
                   </FormField>
-                </div>
+                </Grid>
                 <Cluster>
                   <Spacer />
                   <Button
                     morph
-                    variant="outline"
                     confirmText="Salvato"
                     animated={animated}
                     onAction={async () => {

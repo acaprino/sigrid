@@ -286,11 +286,11 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     originApp: 'Meridian Console · executive reporting',
     // design-check-ignore-next-line color-value: documented theme surface hex
     surfacesSummary: 'Ivory paper (#f6f2ea) under warm white ruled cards with a navy title bar and status bar in light; midnight navy (#0a1120) under #111a2d cards in dark',
-    physicsSummary: 'Flat ruled cards with no shadow, navy tinted title and status bars, labelled keys for the places, serif titles and figures on a grotesque body',
+    physicsSummary: 'Flat ruled cards with no shadow, navy tinted title and status bars with the places as bold tabs, roomy 24 px cards, quiet controls, serif titles and figures on a grotesque body',
     cornersSummary: 'Tight 2 / 3 / 4 px corners (3 px buttons, 2 px chips)',
     selectionSummary: 'Navy accent with a complementary brass spot for charts and highlights',
     defaultDevice: 'desktop',
-    defaultFrameId: 'scoreboard',
+    defaultFrameId: 'suite',
     places: [
       { id: 'overview', label: 'Sintesi', icon: 'stats' },
       { id: 'accounts', label: 'Clienti', icon: 'contacts' },
