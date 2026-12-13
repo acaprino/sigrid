@@ -78,7 +78,8 @@ timers or animations by hand:
   just added), give `<Attention trigger={…}>` the thing that changed: one pass of light in the theme's form, once per
   change and never in a loop, beside a still `Dot`, `Count` or `Badge` that stays until the person has seen it. Opt-in button and control micro-interactions stay strictly off until
   requested: `Button pop` (radial burst + filled icon on `aria-pressed="true"`), `Button disabled disabledReason="..."`
-  (anchored info tooltip + `reject` feedback explaining why it is unavailable), `Button glass={true | 'light' | 'dark'}`
+  (anchored info tooltip + `reject` feedback explaining why it is unavailable),
+  `Button glass={true | 'light' | 'dark' | 'clear' | 'blur' | 'frosted'}`
   (translucent frosted control over photos/media with opaque fallbacks), `CopyButton confirmFill`, `Switch bouncy` (elastic
   spring in `Rich` when `effects.bounce` is on), `PinInput` (segmented OTP/PIN with `FormField errorKey` shake recoil),
   `SpeedDial` (`+` → `×` fanned 2–5 quick actions), and `origin` on `Dialog`/`DialogContent`/`SheetContent`/`NavPages`
@@ -232,8 +233,9 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   [design laws](design-laws.md#what-the-eye-corrects)).
 - On the base scale, radii default to `soft` 4/6/10px through the tokens (a theme may choose `square` 0/0/0, `sharp` 2/4/6 or `round` 6/10/14); a 4px spacing grid; interface text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
-- Keep interface surfaces clear. Blur belongs inside `Thumbnail` image previews and opt-in `Button glass` controls placed
-  over photos or media (which fall back to opaque surfaces under `prefers-reduced-transparency` and `forced-colors`). No
+- Use the toolkit's `tint="glass"`, `tint="blur"` or `tint="frosted"` on a surface that sits above changing content.
+  Give the effect to one layer. Keep `Button glass` over photos or media. These effects fall back to opaque surfaces
+  with reduced transparency or forced colours. `Thumbnail` owns its image preview blur. No
   gradient, emoji in the interface, decorative icon or idle looping animation; the only toolkit-owned busy loop is an
   explicit opt-in `Button morph` while its promise runs (static under reduced motion). Window glass comes from a theme's
   `material` (`'glass'` by default; `'solid'` opts out; the window's own material behind the page's ground), never drawn by

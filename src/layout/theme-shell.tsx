@@ -17,6 +17,7 @@
 //   or more, with `status` and `footer` strips omitted.
 import * as React from "react"
 import { frameById, type FrameDef, type FrameGround, type FrameId, type FrameMeasure, type FrameNav } from "../frame"
+import { FrameTintsContext } from "../internal/frame"
 import type { ThemeRegionTints } from "../internal/tint"
 import { Icon, type IconName } from "../icons"
 import { useSwipePages } from "../internal/swipe-pages"
@@ -492,6 +493,7 @@ function ThemeShell({
 
   const narrowTitleBar = (
     <PageHead
+      tint={pageHead?.tint ?? tints?.titleBar}
       level={pageHead?.level ?? 1}
       title={pageHead?.title ?? activePlace?.label ?? brandName}
       titleRef={pageHead?.titleRef}
@@ -612,7 +614,7 @@ function ThemeShell({
     measuredContent
   )
 
-  return (
+  const shell = (
     <AppShell
       frame={resolved.shell}
       top={useUnifiedTop ? "unified" : "bar"}
@@ -648,6 +650,7 @@ function ThemeShell({
       {overlays}
     </AppShell>
   )
+  return <FrameTintsContext.Provider value={tints}>{shell}</FrameTintsContext.Provider>
 }
 
 /** `ThemeShell` under the name that says what drives it: a `FrameId` preset or `FrameDef`. */

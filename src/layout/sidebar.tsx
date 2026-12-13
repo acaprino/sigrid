@@ -97,7 +97,7 @@ export type SidebarProps = {
    * (off by default, never with prefers-reduced-motion).
    */
   animated?: boolean | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   className?: string | undefined
   children?: React.ReactNode
@@ -262,10 +262,12 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       id={panelId}
       data-slot="sidebar"
       data-collapsed={rail || undefined}
-      {...tintAttrs(tint, { region: "sidebar", style: widthStyle })}
+      // The mobile sheet paints the sidebar's surface once, behind this transparent body.
+      {...(narrow ? {} : tintAttrs(tint, { region: "sidebar", style: widthStyle }))}
       // design-check-ignore-next-line dimension-value: the rail is one row wide (or wide enough to align with the macOS titlebar start cell when unified) and the sidebar's own 8px of padding on each side
       className={cn(
-        "flex h-full shrink-0 flex-col gap-2 bg-sidebar-paper p-2 text-sm text-sidebar-ink",
+        "flex h-full shrink-0 flex-col gap-2 p-2 text-sm text-sidebar-ink",
+        !narrow && "bg-sidebar-paper",
         rail ? (owned ? "w-[max(calc(var(--row-height)_+_1rem),calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]" : "w-[calc(var(--row-height)_+_1rem)]") : autoWidth ? "w-fit min-w-(--sidebar-min) max-w-(--sidebar-max)" : customWidth ? "w-(--sidebar-width)" : "w-64",
         narrow && "w-full",
         className,
@@ -341,7 +343,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   if (narrow) {
     return (
       <Sheet open={open} onOpenChange={(next) => onOpenChange?.(next)}>
-        <SheetContent side="left" showCloseButton={false} animated={animated} tint={tint} data-tint-region="sidebar" className="gap-0 bg-sidebar-paper">
+        <SheetContent side="left" showCloseButton={false} animated={animated} {...tintAttrs(tint, { region: "sidebar" })} className="gap-0 bg-sidebar-paper">
           <SheetTitle className="sr-only">{props["aria-label"]}</SheetTitle>
           {body}
         </SheetContent>
@@ -370,7 +372,7 @@ export type SidebarGroupProps = {
    * the button that opens and closes it. Not on the rail.
    */
   actions?: React.ReactNode
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   className?: string | undefined
   children?: React.ReactNode
@@ -380,7 +382,7 @@ export type SidebarGroupProps = {
  * A group of rows of the sidebar. On the rail the heading is not shown and every group is open, so no icon is hidden;
  * while a search is on every group is open too, and one with no row left is hidden.
  */
-function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, actions, className, children }: SidebarGroupProps) {
+function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, actions, tint, className, children }: SidebarGroupProps) {
   const { rail, query, animated } = React.useContext(SidebarContext)
   const motion = useMotion(animated)
   const [open, setOpen] = React.useState(defaultOpen)
@@ -406,7 +408,7 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ac
     </>
   )
   return (
-    <div data-slot="sidebar-group" hidden={none} className={cn("flex flex-col gap-0.5", className)}>
+    <div data-slot="sidebar-group" {...tintAttrs(tint, { surface: "sidebar" })} hidden={none} className={cn("flex flex-col gap-0.5", className)}>
       {label === undefined || rail ? null : (
         <div data-slot="sidebar-group-head" className="flex items-center gap-1">
           {collapsible ? (

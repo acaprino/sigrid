@@ -307,10 +307,10 @@ export type ButtonProps = React.ComponentProps<"button"> &
      */
     pop?: boolean | undefined
     /**
-     * Opt-in refractive Liquid Glass surface (`true` adapts to the active scheme; `'dark'` / `'light'` locks smoked or
-     * frosted glass for controls laid over rich media). Falls back cleanly under `prefers-reduced-transparency` and `forced-colors`.
+     * Glass over media. `true` follows the active scheme, `'dark'` and `'light'` lock its polarity, and
+     * `'frosted'` diffuses more of the backdrop. Respects reduced transparency and forced colours.
      */
-    glass?: boolean | "light" | "dark" | undefined
+    glass?: boolean | "light" | "dark" | "clear" | "blur" | "frosted" | undefined
     /**
      * Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in
      * the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an
@@ -587,7 +587,7 @@ function Button({
   const morphState: "idle" | "busy" | "done" = isBusy ? "busy" : confirmed ? "done" : "idle"
   const morphMotion = morphActive && motionAllowed && movementPlays("button-morph", motionSettings)
   const popMotion = pop && !asChild && motionAllowed && movementPlays("pop-burst", motionSettings)
-  const glassAttr = glass === true ? "" : glass === "light" || glass === "dark" ? glass : undefined
+  const glassAttr = glass === true ? "" : glass || undefined
   const actionLabel =
     props["aria-label"] ??
     (typeof content === "string" ? content : typeof expandLabel === "string" ? expandLabel : undefined)

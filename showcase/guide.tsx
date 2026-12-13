@@ -450,7 +450,7 @@ const SCREEN_CHECKS = [
       'Keep elevation monotonic: never place bg-paper-2 or a nested Card inside a raised card; use PreviewCard for gallery tiles.',
       'Use outline fields for standalone forms, soft (or FieldDefaults) for lighter mobile stacks, and FieldGroup (raised on pages, quiet flush inside Sheet/Dialog/Card) for dense metadata.',
       'Reserve accent bars for selected rows and compose screens with Sigrid components only (own-class).',
-      'Take colours from the theme engine, show user colours as 8px dots, and draw no gradients or hand-written blur (only ThemeDef.material, Thumbnail previews and opt-in media Button glass).',
+      'Take colours from the theme engine, show user colours as 8px dots, and draw no gradients or hand-written blur (use component tints for Clear, Blur and Frosted, Button glass over media and Thumbnail for image previews).',
     ],
   },
   {

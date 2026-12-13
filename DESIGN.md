@@ -64,7 +64,7 @@ x-zsd:
       - Key hints as boxes unless `keys` is boxed.
       - Decorative sparkles, bolts or info icons.
       - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight` and the one pass of light of `Attention`).
-      - Blur on UI surfaces outside `ThemeDef.material` or media `Button glass`.
+      - Blur on UI surfaces outside toolkit component finishes (`tint.material`), window material or media `Button glass`.
       - Emoji in the interface (R6).
       - Looping animation except skeletons and busy `Button morph`.
       - Colour values outside the theme engine.

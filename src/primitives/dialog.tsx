@@ -20,6 +20,7 @@ import { usePortalContainer } from "../internal/portal-container"
 import { useMotionAllowed } from "../internal/motion"
 import { useContainerExpand } from "../internal/container-expand"
 import { useMergedRef } from "../lib/refs"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 
 type FocusConfig = {
   initialFocus?: React.RefObject<HTMLElement | null> | false | undefined
@@ -311,10 +312,13 @@ function DialogContent({
   finalFocus,
   movable = false,
   origin,
+  tint,
   style,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /** Palette tint and optional glass, blur or frosted finish on the dialog window. */
+  tint?: ComponentTint | undefined
   /**
    * The person moves the window by its `DialogHeader` with the mouse or a pen, as a window of the system by its title
    * bar. It stays whole inside the room of the dialog and opens at the centre again.
@@ -384,7 +388,7 @@ function DialogContent({
           )}
           {...props}
           data-moved={offset ? "" : undefined}
-          style={offset ? { ...style, left: offset.x, top: offset.y } : style}
+          {...tintAttrs(tint, { surface: "raised", style: offset ? { ...style, left: offset.x, top: offset.y } : style })}
           inert={!open || props.inert}
         >
           <DialogMove.Provider value={start}>{children}</DialogMove.Provider>

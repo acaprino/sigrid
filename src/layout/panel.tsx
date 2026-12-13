@@ -25,7 +25,7 @@ export type PanelProps = {
   hideHeader?: boolean | undefined
   /** The level of the heading: 2 (the default), or 3 for a panel inside a region that has its own heading. */
   level?: 2 | 3 | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   className?: string | undefined
   /** The body: it scrolls by itself. */

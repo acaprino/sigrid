@@ -258,7 +258,7 @@ export function Buttons({ animated }: { animated: boolean }) {
             </Button>
           </Cluster>
         </Cell>
-        <Cell label="liquid glass (over media)">
+        <Cell label="glass and frosted (over media)">
           <div className="relative w-56 overflow-hidden rounded-lg border border-line">
             <Picture src={SAMPLE_PICTURE} alt="Coastline preview" ratio="wide" />
             <div className="absolute inset-0 flex items-center justify-center">
@@ -281,7 +281,7 @@ export function Buttons({ animated }: { animated: boolean }) {
                 variant="outline"
                 size="xs"
                 shape="pill"
-                glass="dark"
+                glass="frosted"
                 animated={animated}
                 onClick={() => setPlaying((was) => !was)}
               >

@@ -631,12 +631,13 @@ bold tabs on the preset they were approved for.
 
 ## Added on 2026-11-25: glass, a theme's material
 
-The owner asked for it on 2026-11-25: a glass effect each app turns on or off. Off unless asked; without it every
-surface is opaque as before. `test/glass.test.ts` holds it and prints what the engine measured (`[glass]` lines).
+Window glass lets a transparent host show through the frame. Component finishes work independently
+inside the page, including in an ordinary browser tab.
 
 | Look | What a theme writes | What changes, and only then | Rule it is an exception to |
 |---|---|---|---|
-| Glass | `ThemeDef.material: 'glass'` (the default is `solid`); the engine writes `data-material="glass"` on the root and the ground as `--glass-ground` (`#rrggbbaa`), and the next theme takes both away | The page (`html`) paints nothing and `body` is the ground; the frame paints no ground of its own, so the title bar, the tabs, the bottom bar and a sidebar in the content's colours sit on that one ground, through which the window's own material shows. The work area of `AppShell` (the sheet, or the content with its status strip, inspector, actions and footer) is the paper, opaque: parts inside it paint the paper to cover what scrolls under them. A sidebar with colours of its own, and everything that opens over the page (menus, dialogs, popovers, sheets, the sidebar as a drawer, notices), stay opaque. Only on the document's root; a frame inside a work area is a sample and draws as without glass | The must-avoid list banned glass; it now bans blur, and glass without `material`. The toolkit still draws no blur |
+| Window glass | `ThemeDef.material` | `glass` exposes the host through the measured ground. `solid` keeps the window opaque. A palette may state its sheet and float levels. | Native window material |
+| Component glass | `ThemePreset.tints` or the surface's `tint` | Clear, Blur and Frosted affect one component or region. See [Component glass](reference.md#component-glass). | Toolkit backdrop filter |
 
 - **How thin the ground is** is computed, not chosen (`glassGround` in `src/theme-engine.ts`): one of the theme's own
   backgrounds, as thin as it can be while every text colour that may sit on it (`ink`, `ink-soft`, `ink-mute`, the
@@ -649,7 +650,7 @@ surface is opaque as before. `test/glass.test.ts` holds it and prints what the e
   `material: 'glass'`): `ground`, `sheet` and `float`, each a `#rrggbbaa`. The ground is then the palette's colour
   instead of the computed one; the work area takes `sheet` (`--glass-sheet`), and menus, lists, popovers and dialogs
   take `float` (`--glass-float`, with `data-float="glass"` on the root). The work area and what opens over the page
-  take glass only when stated; sheets, the sidebar as a drawer, notices and hints (the ink) are always opaque. The
+  take window glass only when stated. Sheets, drawers, notices and hints skip the window effect. The
   engine keeps each level as stated unless a text colour (4.5:1) or the control border or a user's colour (3:1) falls
   short over the worst behind it: the two desktops for the ground, the ground over them for the sheet, the sheet and
   the ground over them and the ink for what floats. Then it raises that level's opacity only, never its colour, and

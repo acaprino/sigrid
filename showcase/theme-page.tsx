@@ -48,8 +48,6 @@ import {
   type FrameId,
   type IconPackId,
   type InteractionSoundPackId,
-  type PalettePresetId,
-  type PaletteRole,
   type ThemePresetId,
   type ThemeRegionTints,
   type ThemeScheme,
@@ -107,23 +105,20 @@ import { MotionScope } from '../src/internal/motion'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
 import { ANDANTE_PLACES, AndanteDemo } from './andante-demo'
 import { BreraDemo, type BreraPlaceId } from './brera-demo'
+import { SurfaceMaterial } from './surface-material'
 import { lookConfigSnippet, tintsEqual } from './look-state'
 import { NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
 import { FRONT_DESK_PLACES, FrontDeskApp, SPECIMEN_PLACES, SpecimenApp } from './theme-bench-apps'
 import { touchDensity } from './phone'
 import { FaceSample } from './typography'
-import { benchSearch, type StagePick } from './theme-address'
+import { benchSearch, type PalettePick, type StagePick } from './theme-address'
 import { ICON_PACK_IMPORTS, isIconPackId } from './icon-pack-imports'
 import { ComparisonCopy, ExampleData } from './example-state'
 
 export type ThemeChoice = 'base' | ThemePresetId
 
-export type StagedThemeLook = {
+export type StagedThemeLook = PalettePick & {
   readonly themeId: ThemePresetId
-  readonly palette?: PalettePresetId | undefined
-  readonly color?: string | undefined
-  readonly harmony?: ColorHarmony | undefined
-  readonly tone?: ThemeTone | null | undefined
   readonly nonce: number
 }
 
@@ -157,13 +152,14 @@ const FRAME_META: Readonly<Record<FrameId, { readonly label: string; readonly de
   scoreboard: { label: 'Scoreboard', description: 'Labelled keys' },
 }
 
-const STAGE_TINT_REGIONS = ['sidebar', 'menu', 'titleBar', 'statusBar', 'card'] as const satisfies readonly ThemeTintRegion[]
+const STAGE_TINT_REGIONS = ['sidebar', 'menu', 'titleBar', 'toolbar', 'statusBar', 'card'] as const satisfies readonly ThemeTintRegion[]
 type StageTintRegion = (typeof STAGE_TINT_REGIONS)[number]
 
 const STAGE_REGION_LABELS: Readonly<Record<StageTintRegion, string>> = {
   sidebar: 'Sidebar',
   menu: 'Menu & Popovers',
   titleBar: 'Title Bar',
+  toolbar: 'Toolbar',
   statusBar: 'Status Bar',
   card: 'Cards',
 }
@@ -428,6 +424,7 @@ function applyChoiceToElement(
         color: pick.color ?? pal?.color ?? '#3b6ef5',
         primaryFill: pick.color ? undefined : pal?.primaryFill,
         harmony: pick.harmony ?? pal?.harmony,
+        spot: pick.spot !== undefined ? pick.spot : pal?.spot,
         ground: pal?.ground,
       }),
       scheme,
@@ -448,6 +445,7 @@ function applyChoiceToElement(
     palette: pick.palette,
     color: pick.color,
     harmony: pick.harmony,
+    spot: pick.spot,
     ...(pick.tone !== undefined ? { tone: pick.tone } : {}),
     ...(pick.tints !== undefined ? { tints: pick.tints } : {}),
   })
@@ -810,8 +808,10 @@ export default function ThemePage({
   const [settingsTab, setSettingsTab] = React.useState<SettingsTab>('colours')
   const [brandOverride, setBrandOverride] = React.useState(stagedLook?.color)
   const seedColor = brandOverride ?? def.color
+  const [spotOverride, setSpotOverride] = React.useState(stagedLook?.spot)
   const [activePalette, setActivePalette] = React.useState(stagedLook?.palette)
   const chooseBrandColour = (hex: string) => {
+    setSpotOverride(undefined)
     setActivePalette(undefined)
     setBrandOverride(hex === def.color ? undefined : hex)
   }
@@ -819,7 +819,7 @@ export default function ThemePage({
   const [toneOverride, setToneOverride] = React.useState<ThemeTone | null | undefined>(() => stagedLook?.tone)
   const [iconOverride, setIconOverride] = React.useState<IconPackId>()
   const [soundOverride, setSoundOverride] = React.useState<InteractionSoundPackId | null>(null)
-  const [tintOverrides, setTintOverrides] = React.useState<Partial<ThemeRegionTints>>({})
+  const [tintOverrides, setTintOverrides] = React.useState<Partial<ThemeRegionTints>>(stagedLook?.tints ?? {})
   const [selectedRegion, setSelectedRegion] = React.useState<StageTintRegion>('sidebar')
   const [frameId, setFrameId] = React.useState<FrameId>('workspace')
 
@@ -834,9 +834,11 @@ export default function ThemePage({
   const [lastNonce, setLastNonce] = React.useState<number | null>(stagedLook?.nonce ?? null)
   if (stagedLook && stagedLook.nonce !== lastNonce) {
     setLastNonce(stagedLook.nonce)
+    if (stagedLook.tints) setTintOverrides(stagedLook.tints)
     if (stagedLook.palette) setActivePalette(stagedLook.palette)
     else if (stagedLook.color) chooseBrandColour(stagedLook.color)
-    if (stagedLook.harmony) setHarmonyOverride(stagedLook.harmony)
+    setSpotOverride(stagedLook.spot)
+    setHarmonyOverride(stagedLook.harmony ?? null)
     if (stagedLook.tone !== undefined) setToneOverride(stagedLook.tone)
   }
 
@@ -860,17 +862,7 @@ export default function ThemePage({
     (r) => !tintsEqual(effectiveTints[r], defaultTints[r]),
   ).length
   const activeRegionTint = effectiveTints[selectedRegion]
-  const resolvedRegionTint = React.useMemo(
-    () =>
-      normalizeTint(activeRegionTint) ?? {
-        mode: 'classic' as const,
-        role: 'surface' as PaletteRole,
-        shade: 'classic' as CanonicalTintShade,
-        grade: 0,
-        saturation: 100,
-      },
-    [activeRegionTint],
-  )
+  const resolvedRegionTint = normalizeTint(activeRegionTint) ?? normalizeTint('classic')!
   const isSelectedRegionCustomized = !tintsEqual(activeRegionTint, defaultTints[selectedRegion])
   const updateSelectedRegionTint = React.useCallback(
     (next: ComponentTint) => {
@@ -887,9 +879,8 @@ export default function ThemePage({
   )
 
   const chooseShade = (shade: CanonicalTintShade) => {
-    const { role } = resolvedRegionTint
-    if (role === 'surface' && shade !== 'soft') updateSelectedRegionTint(shade)
-    else updateSelectedRegionTint({ role: role === 'surface' ? 'primary' : role, shade })
+    const { role, material } = resolvedRegionTint
+    updateSelectedRegionTint({ role: role === 'surface' && shade === 'soft' ? 'primary' : role, shade, material })
   }
 
   const stagePick = React.useMemo<StagePick>(
@@ -898,10 +889,11 @@ export default function ThemePage({
       palette: activePalette,
       color: activePalette ? undefined : brandOverride,
       harmony: harmonyOverride ?? undefined,
+      spot: spotOverride,
       tone: isToneCustomized ? effectiveTone : undefined,
       tints: customizedRegionCount > 0 ? tintOverrides : undefined,
     }),
-    [iconOverride, activePalette, brandOverride, harmonyOverride, isToneCustomized, effectiveTone, customizedRegionCount, tintOverrides],
+    [iconOverride, activePalette, brandOverride, spotOverride, harmonyOverride, isToneCustomized, effectiveTone, customizedRegionCount, tintOverrides],
   )
 
   const harmonySwatches = React.useMemo(() => {
@@ -910,6 +902,7 @@ export default function ThemePage({
         theme: def,
         palette: stagePick.palette,
         color: stagePick.color,
+        spot: stagePick.spot,
         harmony: mode,
       })
       const vars = themeVariables({ theme: compiled, scheme, tone: effectiveTone })
@@ -923,12 +916,13 @@ export default function ThemePage({
       analogous: swatchesFor('analogous'),
       tetradic: swatchesFor('tetradic'),
     } satisfies Record<ColorHarmony, readonly string[]>
-  }, [def, stagePick.palette, stagePick.color, scheme, effectiveTone])
+  }, [def, stagePick.palette, stagePick.color, stagePick.spot, scheme, effectiveTone])
 
   const isStageCustomized =
     iconOverride !== undefined ||
     activePalette !== undefined ||
     brandOverride !== undefined ||
+    spotOverride !== undefined ||
     harmonyOverride !== null ||
     isToneCustomized ||
     customizedRegionCount > 0 ||
@@ -938,6 +932,7 @@ export default function ThemePage({
     setIconOverride(undefined)
     setActivePalette(undefined)
     setBrandOverride(undefined)
+    setSpotOverride(undefined)
     setHarmonyOverride(null)
     setToneOverride(undefined)
     setTintOverrides({})
@@ -961,7 +956,7 @@ export default function ThemePage({
         defaultThemeColor: def.color,
         harmony: effectiveHarmony,
         defaultHarmony,
-        spot: undefined,
+        spot: spotOverride,
         tone: effectiveTone,
         defaultTone: defaultThemeTone,
         soundPack: effectiveSoundPack,
@@ -969,7 +964,7 @@ export default function ThemePage({
         tints: effectiveTints,
         defaultTints,
       }),
-    [themeId, iconOverride, activePalette, effectiveSeed, def, effectiveHarmony, defaultHarmony, effectiveTone, defaultThemeTone, effectiveSoundPack, effectiveTints, defaultTints],
+    [themeId, iconOverride, activePalette, spotOverride, effectiveSeed, def, effectiveHarmony, defaultHarmony, effectiveTone, defaultThemeTone, effectiveSoundPack, effectiveTints, defaultTints],
   )
 
   const paletteGroups = React.useMemo(() => {
@@ -1192,8 +1187,10 @@ export default function ThemePage({
                         renderMark={themeMark}
                         value={activePalette ?? seedColor}
                         onValueChange={(next) => {
-                          if (isPalettePresetId(next)) setActivePalette(next)
-                          else if (isAccentColor(next)) chooseBrandColour(next)
+                          if (isPalettePresetId(next)) {
+                            setActivePalette(next)
+                            setSpotOverride(undefined)
+                          } else if (isAccentColor(next)) chooseBrandColour(next)
                         }}
                         animated={animated}
                       />
@@ -1256,6 +1253,9 @@ export default function ThemePage({
                           animated={animated}
                         />
                       </FieldRow>
+                      <FieldRow label="Material">
+                        <SurfaceMaterial tint={resolvedRegionTint} onChange={updateSelectedRegionTint} animated={animated} />
+                      </FieldRow>
                       <FieldRow label="Tint colour">
                         <Select
                           aria-label="Tint colour"
@@ -1264,7 +1264,7 @@ export default function ThemePage({
                           animated={animated}
                           onValueChange={(next) => {
                             if (isPaletteRole(next)) {
-                              updateSelectedRegionTint({ role: next, grade: resolvedRegionTint.grade, saturation: resolvedRegionTint.saturation })
+                              updateSelectedRegionTint({ ...resolvedRegionTint, role: next })
                             }
                           }}
                         />
@@ -1295,7 +1295,7 @@ export default function ThemePage({
                           max={100}
                           step={5}
                           value={resolvedRegionTint.grade}
-                          onValueChange={(grade) => updateSelectedRegionTint({ role: resolvedRegionTint.role, grade, saturation: resolvedRegionTint.saturation })}
+                          onValueChange={(grade) => updateSelectedRegionTint({ ...resolvedRegionTint, grade })}
                         />
                       </FieldRow>
                       <FieldRow
@@ -1310,8 +1310,8 @@ export default function ThemePage({
                           value={resolvedRegionTint.saturation}
                           onValueChange={(saturation) =>
                             updateSelectedRegionTint({
+                              ...resolvedRegionTint,
                               role: resolvedRegionTint.role === 'surface' && saturation > 100 ? 'primary' : resolvedRegionTint.role,
-                              grade: resolvedRegionTint.grade,
                               saturation,
                             })
                           }

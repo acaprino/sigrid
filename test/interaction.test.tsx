@@ -650,6 +650,7 @@ describe('opt-in button and micro-interaction patterns', () => {
           <Button variant="outline" disabled disabledReason="Pick a time first" onClick={disabledClicked}>Book class</Button>
           <Button variant="ghost" disabled={!running} disabledReason={running ? undefined : 'Not running'} onClick={() => setRunning(false)}>Stop</Button>
           <Button variant="outline" glass="dark">Play media</Button>
+          <Button glass="frosted">Pause media</Button>
           <Button variant="outline">Plain button</Button>
           <Switch bouncy size="lg" animated aria-label="Living room" />
           <Switch aria-label="Plain switch" />
@@ -726,6 +727,7 @@ describe('opt-in button and micro-interaction patterns', () => {
 
     // 11. Liquid glass is opt-in only
     expect(screen.getByRole('button', { name: 'Play media' }).getAttribute('data-glass')).toBe('dark')
+    expect(screen.getByRole('button', { name: 'Pause media' }).getAttribute('data-glass')).toBe('frosted')
     expect(screen.getByRole('button', { name: 'Plain button' }).hasAttribute('data-glass')).toBe(false)
 
     // 10. Bouncy switch + size="lg" are opt-in and respect Calm preset
@@ -813,7 +815,7 @@ describe('opt-in button and micro-interaction patterns', () => {
             >
               Open growing dialog
             </button>
-            <Dialog open={dialogOrigin !== null} onOpenChange={(o) => { if (!o) setDialogOrigin(null) }} origin={dialogOrigin} title="Expanded card" animated>
+            <Dialog open={dialogOrigin !== null} onOpenChange={(o) => { if (!o) setDialogOrigin(null) }} origin={dialogOrigin} title="Expanded card" animated tint="glass">
               <p>Dialog body</p>
             </Dialog>
 
@@ -878,7 +880,7 @@ describe('opt-in button and micro-interaction patterns', () => {
         fireEvent.paste(pinInputs[0]!, { clipboardData: { getData: () => '0000' } })
       })
       await flush()
-      expect(screen.getByText('Wrong code')).toBeTruthy()
+      expect(await screen.findByText('Wrong code')).toBeTruthy()
       expect(events.some((e) => e.kind === 'reject')).toBe(true)
 
       const formField = screen.getByLabelText('Email').closest('[data-slot="field"]')!
@@ -912,7 +914,9 @@ describe('opt-in button and micro-interaction patterns', () => {
       // 6. Grows to screen (origin FLIP on Dialog, Sheet, NavPages)
       fireEvent.click(screen.getByRole('button', { name: 'Open growing dialog' }))
       await flush()
-      expect(document.querySelector('[data-slot="dialog-content"]')?.hasAttribute('data-expand-origin')).toBe(true)
+      const dialog = document.querySelector('[data-slot="dialog-content"]')
+      expect(dialog?.hasAttribute('data-expand-origin')).toBe(true)
+      expect(dialog?.getAttribute('data-tint-material')).toBe('glass')
       fireEvent.keyDown(document, { key: 'Escape' })
       await flush()
 

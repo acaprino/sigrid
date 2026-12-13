@@ -8,6 +8,7 @@
 // the head keeps its height and the content does not jump.
 // On a wide frame keep the `TitleBar`: an app chooses between the two with `useAppShell()`.
 import * as React from "react"
+import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { ShellContentRefContext, ShellScrollContext } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
@@ -21,6 +22,8 @@ const COLLAPSE_DEFAULT_PX = 48
 const COLLAPSE_HYSTERESIS_PX = 12
 
 export type PageHeadProps = {
+  /** Palette tint or finish on the phone title bar, including its collapsed form. */
+  tint?: ComponentTint | undefined
   /** The name of the screen: its `h1`, 24px. */
   title: React.ReactNode
   /** Ref to the title heading (sets `tabIndex={-1}` so the app can move focus to it on view transitions). */
@@ -66,6 +69,7 @@ export type PageHeadProps = {
 
 /** The head of a screen on a phone: a large title and what belongs to the whole screen under it. */
 function PageHead({
+  tint,
   title,
   titleRef,
   level = 1,
@@ -159,6 +163,7 @@ function PageHead({
       ref={headRef}
       data-slot="title-bar"
       data-head="page"
+      {...tintAttrs(tint, { region: "titleBar" })}
       data-collapsed={isCollapsed ? "" : undefined}
       className={cn(
         "flex shrink-0 flex-col gap-3 bg-paper px-4 pt-3 pb-3 text-ink",

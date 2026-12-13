@@ -52,7 +52,7 @@ export type BottomTabsProps = {
    * Counted as the screen's single solid primary action (R3).
    */
   action?: BottomTabsAction | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   className?: string | undefined
   /** Two to five `BottomTab` (or `ToolbarTab`) entries, each with an icon and short label. */

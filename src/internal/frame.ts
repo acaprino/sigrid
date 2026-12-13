@@ -4,6 +4,10 @@
 import { createContext, type RefObject } from 'react'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
+import type { ThemeRegionTints } from './tint'
+
+/** Scoped defaults for surfaces in the frame, including children that render in portals. */
+export const FrameTintsContext = createContext<Partial<ThemeRegionTints> | undefined>(undefined)
 
 export type AppShellLayout = {
   /** `full`: the user's choice holds. `rail`: forced to its icons. `drawer`: out of the layout, opened over the page. */

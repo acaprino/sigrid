@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/re
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { FRAME_IDS, extendFrame, frameById, type FrameDef } from '../src/index'
 import { FrameShell, NavItem, SidebarGroup, ThemeShell, type FramePlace, type ThemePlace } from '../src/layout'
-import { Button, Icon, ScrollArea } from '../src/primitives'
+import { Button, Card, Icon, ScrollArea } from '../src/primitives'
 import { primaryConflicts } from '../src/internal/primary-actions'
 
 const FOUR_PLACES: readonly ThemePlace[] = [
@@ -56,6 +56,7 @@ describe('ThemeShell', () => {
       const { container, unmount } = render(
         <ThemeShell
           frame={def}
+          tints={{ sidebar: 'frosted', card: 'blur', titleBar: 'glass' }}
           brand="Workspace"
           places={FOUR_PLACES}
           place="today"
@@ -66,12 +67,16 @@ describe('ThemeShell', () => {
           onDrawerOpenChange={onDrawerChange}
           status={<span>Synced · 2 due</span>}
         >
-          <div>Main content</div>
+          <Card>Main content</Card>
+          <Card tint="classic">Opaque</Card>
         </ThemeShell>,
       )
 
       const shell = container.querySelector('[data-slot="app-shell"]')!
       expect(shell.getAttribute('data-frame'), label).toBe(def.shell)
+      expect(shell.querySelector('[data-slot="card"]')?.getAttribute('data-tint-material')).toBe('blur')
+      expect(shell.querySelector('[data-slot="card"][data-tint="classic"]')?.hasAttribute('data-tint-material')).toBe(false)
+      if (def.top !== 'none') expect(shell.querySelector('[data-slot="title-bar"]')?.getAttribute('data-tint-material')).toBe('glass')
       expect(shell.getAttribute('data-top'), label).toBe(def.top === 'unified' ? 'unified' : 'bar')
       if (def.top === 'none') expect(container.querySelector('[data-slot="title-bar"]'), `${label} frameless`).toBeNull()
 
@@ -152,6 +157,8 @@ describe('ThemeShell', () => {
           return found!
         })
         expect(drawer.querySelector('[data-test="account-switcher"]'), `${label} drawer header`).not.toBeNull()
+        expect(drawer.closest('[data-slot="sheet-content"]')?.getAttribute('data-tint-material')).toBe('frosted')
+        expect(drawer.hasAttribute('data-tint-material')).toBe(false)
         for (const p of FOUR_PLACES) expect(within(drawer).getByRole('button', { name: new RegExp(p.label) })).toBeTruthy()
         fireEvent.click(within(drawer).getByRole('button', { name: /Inbox/ }))
         expect(onPlaceChange).toHaveBeenCalledWith('inbox')

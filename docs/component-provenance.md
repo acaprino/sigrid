@@ -13,6 +13,16 @@ These catalogues supplied the colour reference only. Espresso is Sigrid's compan
 Nitro Orange is the owner's name for the saturated orange used for sport and movement in Sigrid.
 The current seed and button fill are Sigrid choices, independent of the original Phazly values.
 
+The supplied **Citrus** and **Mulberry** colour cards by [dyslove.design](https://www.instagram.com/dyslove.design/)
+give the two names and seed values `#e4fd97` and `#32292f` in [`PALETTE_PRESETS`](../src/color-palette.ts).
+The car and fruit photographs inspired the companion and spot colours. The original post URLs and
+publication dates were unavailable. Sigrid includes neither the photographs nor the card designs.
+The other ten three-colour palettes are original Sigrid combinations.
+
+The supplied material comparison labelled “Frosted / Concept”, “Clear / iOS” and “Blur / One UI”
+informed the differences in diffusion, texture and edge highlights. The image had no author credit
+or source URL. Sigrid implements the effects in CSS with its own generated grain.
+
 ## Andante and Ritmo
 
 [`ANDANTE_THEME`](../src/theme-presets.ts) adapts the [Red surface and accent values](https://cdn.jsdelivr.net/npm/@todoist/product-libraries-tokens@3.0.0/dist/colors/themes/red.css),

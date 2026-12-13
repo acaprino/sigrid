@@ -965,7 +965,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\"",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | \"citrus\" | \"mulberry\" …",
          "required": true
         },
         {
@@ -3026,7 +3026,7 @@
     },
     {
      "file": "src/internal/tint.ts",
-     "about": "Chromatic surface and region variants strictly bound to the active Palette and Harmony.\nComponents never pick an arbitrary out-of-palette `#rrggbb` fill: instead, a surface or chrome region (`Sidebar`,\n`DropdownMenuContent`, `TitleBar`, `Toolbar`, `Menubar`, `StatusBar`, `BottomTabs`, `Drawer`, `Rail`, `Card`,\n`Panel`, `Inspector`, `PopoverContent`, `SheetContent`) chooses a palette/harmony role (`surface`, `primary`, `spot`,\n`harmony-1..4`) and modulates its tonality via named presets (`lighter`, `classic`, `soft`, `darker`) or continuous\n`grade` (-100..+100) and `saturation` (0..200) dials while preserving WCAG >= 4.5:1 text contrast in both schemes.",
+     "about": "Chromatic surface and region variants strictly bound to the active Palette and Harmony.\nComponents never pick an arbitrary out-of-palette `#rrggbb` fill: instead, a surface or chrome region (`Sidebar`,\n`DropdownMenuContent`, `TitleBar`, `Toolbar`, `Menubar`, `StatusBar`, `BottomTabs`, `Drawer`, `Rail`, `Card`,\n`Panel`, `Inspector`, `PopoverContent`, `SheetContent`, `Dialog`) chooses a palette/harmony role (`surface`, `primary`, `spot`,\n`harmony-1..4`) and modulates its tonality via named presets (`lighter`, `classic`, `soft`, `darker`) or continuous\n`grade` (-100..+100) and `saturation` (0..200) dials while preserving WCAG >= 4.5:1 text contrast in both schemes.",
      "functions": [
       {
        "name": "applyThemeRegionTints",
@@ -3049,6 +3049,10 @@
        "doc": "True when `value` is one of the six `ThemeTintRegion` identifiers."
       },
       {
+       "name": "isTintMaterial",
+       "call": "(value: unknown) => value is TintMaterial"
+      },
+      {
        "name": "isTintShade",
        "call": "(value: unknown) => value is TintShade",
        "doc": "True when `value` is a named `TintShade`."
@@ -3056,7 +3060,7 @@
       {
        "name": "normalizeTint",
        "call": "(tint: ComponentTint | null | undefined) => NormalizedTint | null",
-       "doc": "Normalizes any `ComponentTint` into `{ mode, role, shade, grade, saturation }`. Rejects arbitrary hex strings or unknown tokens (with a one-time dev warning) so components stay strictly within the active Palette and Harmony."
+       "doc": "Normalizes any `ComponentTint` into `{ mode, role, shade, grade, saturation, material? }`. Rejects arbitrary hex strings or unknown tokens (with a one-time dev warning) so components stay strictly within the active Palette and Harmony."
       },
       {
        "name": "tintAttrs",
@@ -3069,6 +3073,11 @@
        "name": "ComponentTint",
        "doc": "Value accepted by the `tint` prop on surface and chrome components and by `ThemePreset.tints`.",
        "fields": [
+        {
+         "name": "material",
+         "type": "\"glass\" | \"blur\" | \"frosted\"",
+         "doc": "Clear glass, diffused blur or lightly textured frosted glass. Falls back to the opaque tint."
+        },
         {
          "name": "role",
          "type": "\"spot\" | \"surface\" | \"primary\" | \"harmony-1\" | \"harmony-2\" | \"harmony-3\" | \"harmony-4\"",
@@ -3095,6 +3104,10 @@
        "name": "NormalizedTint",
        "doc": "Normalized chromatic tint with resolved mode, role, canonical shade, grade and saturation.",
        "fields": [
+        {
+         "name": "material",
+         "type": "\"glass\" | \"blur\" | \"frosted\""
+        },
         {
          "name": "mode",
          "type": "\"classic\" | \"toned\"",
@@ -3126,6 +3139,10 @@
        "name": "TintAttrs",
        "doc": "Root DOM attributes and CSS custom properties emitted by `tintAttrs`.",
        "fields": [
+        {
+         "name": "data-tint-material",
+         "type": "\"glass\" | \"blur\" | \"frosted\""
+        },
         {
          "name": "data-tint",
          "type": "\"classic\" | \"toned\""
@@ -3173,6 +3190,11 @@
        "doc": "Structured chromatic variant descriptor bound to the active Palette and Harmony.",
        "fields": [
         {
+         "name": "material",
+         "type": "\"glass\" | \"blur\" | \"frosted\"",
+         "doc": "Clear glass, diffused blur or lightly textured frosted glass. Falls back to the opaque tint."
+        },
+        {
          "name": "role",
          "type": "\"spot\" | \"surface\" | \"primary\" | \"harmony-1\" | \"harmony-2\" | \"harmony-3\" | \"harmony-4\"",
          "doc": "Active palette/harmony role supplying the hue (`'surface'` by default, or `'primary'` when saturating/softening)."
@@ -3210,8 +3232,10 @@
       "ThemeRegionTints",
       "ThemeTintRegion",
       "TINT_GRADE_RANGE",
+      "TINT_MATERIALS",
       "TINT_SATURATION_RANGE",
       "TINT_SHADES",
+      "TintMaterial",
       "TintShade"
      ]
     },
@@ -4122,7 +4146,7 @@
         },
         {
          "name": "palette",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | PalettePreset",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | \"citrus\" | \"mulberry\" …",
          "doc": "Optional global Sigrid colour palette preset (`PALETTE_PRESETS`) applied over the theme's geometry."
         }
        ]
@@ -4387,7 +4411,7 @@
         },
         {
          "name": "palette",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | PalettePreset",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | \"citrus\" | \"mulberry\" …",
          "doc": "Optional global Sigrid colour palette preset (`PALETTE_PRESETS`), applied before explicit `color`/`harmony`/`sidebar`/`ground`/`spot` overrides."
         },
         {
@@ -4484,7 +4508,7 @@
         },
         {
          "name": "palette",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | PalettePreset",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | \"citrus\" | \"mulberry\" …",
          "doc": "Optional global Sigrid colour palette preset (`PALETTE_PRESETS`) applied over the theme's geometry."
         },
         {
@@ -5677,6 +5701,7 @@
     "ThemeShape",
     "ThemeTintRegion",
     "ThemeTypeScale",
+    "TintMaterial",
     "TintShade",
     "TonePreset",
     "WeekDay"
@@ -6090,8 +6115,8 @@
         },
         {
          "name": "glass",
-         "type": "boolean | \"light\" | \"dark\"",
-         "doc": "Opt-in refractive Liquid Glass surface (`true` adapts to the active scheme; `'dark'` / `'light'` locks smoked or frosted glass for controls laid over rich media). Falls back cleanly under `prefers-reduced-transparency` and `forced-colors`."
+         "type": "boolean | \"clear\" | \"blur\" | \"frosted\" | \"light\" | \"dark\"",
+         "doc": "Glass over media. `true` follows the active scheme, `'dark'` and `'light'` lock its polarity, and `'frosted'` diffuses more of the backdrop. Respects reduced transparency and forced colours."
         },
         {
          "name": "disabledReason",
@@ -6219,7 +6244,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "children",
@@ -6491,6 +6516,11 @@
          "type": "boolean"
         },
         {
+         "name": "tint",
+         "type": "ComponentTint",
+         "doc": "Palette tint and optional glass, blur or frosted finish on the dialog window."
+        },
+        {
          "name": "movable",
          "type": "boolean",
          "doc": "The person moves the window by its `DialogHeader` with the mouse or a pen, as a window of the system by its title bar. It stays whole inside the room of the dialog and opens at the centre again."
@@ -6683,7 +6713,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         }
        ],
        "passesOn": true
@@ -7689,7 +7719,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         }
        ],
        "passesOn": true
@@ -8318,7 +8348,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         }
        ],
        "passesOn": true
@@ -10264,8 +10294,8 @@
         },
         {
          "name": "glass",
-         "type": "boolean | \"light\" | \"dark\"",
-         "doc": "Opt-in refractive Liquid Glass surface (`true` adapts to the active scheme; `'dark'` / `'light'` locks smoked or frosted glass for controls laid over rich media). Falls back cleanly under `prefers-reduced-transparency` and `forced-colors`."
+         "type": "boolean | \"clear\" | \"blur\" | \"frosted\" | \"light\" | \"dark\"",
+         "doc": "Glass over media. `true` follows the active scheme, `'dark'` and `'light'` lock its polarity, and `'frosted'` diffuses more of the backdrop. Respects reduced transparency and forced colours."
         },
         {
          "name": "undo",
@@ -10646,8 +10676,8 @@
         },
         {
          "name": "glass",
-         "type": "boolean | \"light\" | \"dark\"",
-         "doc": "Opt-in refractive Liquid Glass surface (`true` adapts to the active scheme; `'dark'` / `'light'` locks smoked or frosted glass for controls laid over rich media). Falls back cleanly under `prefers-reduced-transparency` and `forced-colors`."
+         "type": "boolean | \"clear\" | \"blur\" | \"frosted\" | \"light\" | \"dark\"",
+         "doc": "Glass over media. `true` follows the active scheme, `'dark'` and `'light'` lock its polarity, and `'frosted'` diffuses more of the backdrop. Respects reduced transparency and forced colours."
         },
         {
          "name": "undo",
@@ -11402,6 +11432,11 @@
        "name": "Dialog",
        "doc": "Modal window on a raised surface: a name to change, a profile, confirmations. Built like a window of the system: the title stays at the top with the close button, and the person moves the window by it with the mouse; the buttons stay at the foot; only what is between them, the description and the content, scrolls when it is longer than the window.",
        "props": [
+        {
+         "name": "tint",
+         "type": "ComponentTint",
+         "doc": "Palette tint and optional glass, blur or frosted finish, also in drawer mode."
+        },
         {
          "name": "open",
          "type": "boolean",
@@ -15750,7 +15785,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "tabs",
@@ -15806,7 +15841,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "className",
@@ -15870,7 +15905,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         }
        ]
       }
@@ -16140,7 +16175,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "className",
@@ -16275,7 +16310,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "className",
@@ -16723,7 +16758,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "className",
@@ -17335,6 +17370,11 @@
        "doc": "The head of a screen on a phone: a large title and what belongs to the whole screen under it.",
        "props": [
         {
+         "name": "tint",
+         "type": "ComponentTint",
+         "doc": "Palette tint or finish on the phone title bar, including its collapsed form."
+        },
+        {
          "name": "title",
          "type": "React.ReactNode",
          "required": true,
@@ -17459,7 +17499,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "className",
@@ -17779,7 +17819,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "className",
@@ -18116,7 +18156,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "className",
@@ -18160,7 +18200,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "className",
@@ -18272,7 +18312,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         }
        ],
        "passesOn": true
@@ -18978,7 +19018,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "children",
@@ -19215,7 +19255,7 @@
         {
          "name": "tint",
          "type": "ComponentTint",
-         "doc": "Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`)."
+         "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
          "name": "className",

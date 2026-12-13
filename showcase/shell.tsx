@@ -17,7 +17,6 @@ import {
   type ColorHarmony,
   type MotionEase,
   type MotionSettings,
-  type PalettePresetId,
   type SigridLanguage,
   type ThemePresetId,
   type ThemeScheme,
@@ -200,6 +199,7 @@ import {
   ThemeShellSample,
   Toolbars,
 } from './demos/layouts'
+import type { PalettePick } from './theme-address'
 import type { StagedThemeLook } from './theme-page'
 
 const IconNavigator = React.lazy(() => import('./icon-navigator'))
@@ -372,7 +372,7 @@ export function ShowcaseShell({
   }, [visit])
 
   const handleTryOnTheme = React.useCallback(
-    (targetTheme: ThemePresetId, pick: { palette?: PalettePresetId; color?: string; harmony?: ColorHarmony; tone?: ThemeTone | null }) => {
+    (targetTheme: ThemePresetId, pick: PalettePick) => {
       setStagedThemeLook({ themeId: targetTheme, ...pick, nonce: Date.now() })
       go(themeViewOf(targetTheme))
     },

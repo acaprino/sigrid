@@ -109,6 +109,11 @@ const BUTTON_VARIANTS: readonly Option[] = [['default', 'Solid'], ['outline', 'O
 const TONES = { soft: 'soft', ink: 'body', mute: 'muted', note: 'note', caption: 'caption' } as const
 /** The narrowest column of a grid of so many columns: the grid takes as many as the width holds (`Grid min`). */
 const COLUMNS = { '2': 'lg', '3': 'md', '4': 'sm' } as const
+const MATERIAL_FIELD = { kind: 'choice', label: 'Material', options: [['solid', 'Solid'], ['glass', 'Clear'], ['blur', 'Blur'], ['frosted', 'Frosted']] } as const
+function surfaceTint(p: Props) {
+  const value = oneOf(p['material'], ['solid', 'glass', 'blur', 'frosted'] as const)
+  return value === 'solid' ? undefined : value
+}
 /** The padding of a card, as a step of the scale: 8, 16 or 24px. */
 const PADS = { sm: 'sm', md: 'lg', lg: 'xl' } as const
 /**
@@ -497,11 +502,12 @@ export const CATALOG = {
     about: 'A raised surface that holds components, with a subtle shadow and no border.',
     into: ['content'],
     fields: {
+      material: MATERIAL_FIELD,
       pad: { kind: 'choice', label: 'Padding', options: [['sm', '8'], ['md', '16'], ['lg', '24']] },
       items: { kind: 'slot', label: 'Components', takes: 'content' },
     },
-    fresh: { pad: 'md', items: [] },
-    build: (p, ctx) => ctx.box('items', 'Card', { pad: PADS[oneOf(p['pad'], ['md', 'sm', 'lg'] as const)] === 'lg' ? undefined : PADS[oneOf(p['pad'], ['md', 'sm', 'lg'] as const)] }),
+    fresh: { material: 'solid', pad: 'md', items: [] },
+    build: (p, ctx) => ctx.box('items', 'Card', { tint: surfaceTint(p), pad: PADS[oneOf(p['pad'], ['md', 'sm', 'lg'] as const)] === 'lg' ? undefined : PADS[oneOf(p['pad'], ['md', 'sm', 'lg'] as const)] }),
   },
   Panel: {
     label: 'Panel',
@@ -510,13 +516,14 @@ export const CATALOG = {
     about: 'A titled part of the content, as in Xiox: a heading with a quieter line beside it, and a body under it.',
     into: ['content'],
     fields: {
+      material: MATERIAL_FIELD,
       title: { kind: 'text', label: 'Title' },
       subtitle: { kind: 'text', label: 'Line beside it', placeholder: '12 items · 3 selected' },
       items: { kind: 'slot', label: 'Body', takes: 'content' },
     },
-    fresh: { title: 'Items', subtitle: '', items: [] },
+    fresh: { material: 'solid', title: 'Items', subtitle: '', items: [] },
     box: () => `${BOX} min-h-0 flex-1`,
-    build: (p, ctx) => h('Panel', { title: text(p['title'], 'Panel'), subtitle: text(p['subtitle']) || undefined }, ctx.box('items', 'Column', { gap: 'md', pad: 'lg' })),
+    build: (p, ctx) => h('Panel', { tint: surfaceTint(p), title: text(p['title'], 'Panel'), subtitle: text(p['subtitle']) || undefined }, ctx.box('items', 'Column', { gap: 'md', pad: 'lg' })),
   },
   Divider: {
     label: 'Line',
@@ -584,7 +591,7 @@ export const CATALOG = {
       icon: { kind: 'icon', label: 'Icon' },
       wide: { kind: 'toggle', label: 'As wide as its place' },
       effect: { kind: 'choice', label: 'Feedback', options: [['none', 'Standard'], ['morph', 'Morph'], ['hold', 'Hold to confirm']] },
-      glass: { kind: 'choice', label: 'Glass (over media)', options: [['none', 'Off'], ['light', 'Light'], ['dark', 'Dark']] },
+      glass: { kind: 'choice', label: 'Glass (over media)', options: [['none', 'Off'], ['auto', 'Auto'], ['clear', 'Clear'], ['blur', 'Blur'], ['frosted', 'Frosted'], ['light', 'Light'], ['dark', 'Dark']] },
       disabledReason: { kind: 'text', label: 'Disabled reason', placeholder: 'Optional tooltip explaining why' },
       action: ACTION,
       said: SAID,
@@ -594,7 +601,7 @@ export const CATALOG = {
     build: (p, ctx) => {
       const variant = oneOf(p['variant'], ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const)
       const effect = oneOf(p['effect'], ['none', 'morph', 'hold'] as const)
-      const glass = oneOf(p['glass'], ['none', 'light', 'dark'] as const)
+      const glass = oneOf(p['glass'], ['none', 'auto', 'clear', 'blur', 'frosted', 'light', 'dark'] as const)
       const disabledReason = text(p['disabledReason']) || undefined
       const trigger = handler(ctx.act(p['action'], p['said']))
       const button = h(
@@ -604,7 +611,7 @@ export const CATALOG = {
           size: p['size'] === 'sm' ? 'sm' : undefined,
           morph: effect === 'morph' ? true : undefined,
           hold: effect === 'hold' ? true : undefined,
-          glass: glass === 'none' ? undefined : glass,
+          glass: glass === 'none' ? undefined : glass === 'auto' ? true : glass,
           disabled: disabledReason ? true : waits(p, ctx),
           disabledReason,
           onAction: effect === 'none' ? undefined : trigger,

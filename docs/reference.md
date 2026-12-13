@@ -140,14 +140,53 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    the system's monospace). A curated palette can also state
    its muted text (`surfaces.<scheme>.mute`, held at 4.5:1 by the engine), and a `ToolbarButton variant="quiet"` is
    an outline with the muted ink that keeps its hairline under strong control borders. By default `material` is `'glass'`
-   (pass `material: 'solid'` for fully opaque surfaces): it lets the window's own material (Windows' acrylic behind a transparent window, which the host
+   (pass `material: 'solid'` for an opaque window). It lets the window's own material (Windows' acrylic behind a transparent window, which the host
    gives) show through the ground of the page and of the frame, as thin as the engine measures its text allows; the
    work area and what opens over the page stay opaque unless the palette states its glass (`surfaces.<scheme>.glass`: the
-   `ground`, `sheet` and `float` as `#rrggbbaa`, each kept as stated or raised in opacity where its text needs it), the toolkit adds no backdrop filter, and with forced colours or less
-   transparency asked every surface is opaque again (`docs/component-inventory.md`). In light a theme stands on the catalogue's ladder (a gray page with the sidebar a clear step below it) unless it
+   `ground`, `sheet` and `float` as `#rrggbbaa`, each kept as stated or raised in opacity where its text needs it). Window glass adds no backdrop filter.
+   Forced colours or a request for reduced transparency restore opaque fills (`docs/component-inventory.md`). In light a theme stands on the catalogue's ladder (a gray page with the sidebar a clear step below it) unless it
    asks for the bright one (`ThemeDef.light: 'bright'`): the ground of a colour palette (`colorPalette`), a near-white page,
    the sidebar a small step under it and white sheets. The baseline (`BASE_THEME`) is on the bright ladder, so an app's
    first paint and its own colour theme share their surfaces.
+
+### Component glass
+
+Open **Customize → Surfaces**, choose the region, then set **Material**. In **Palettes & OKLCH Generator**,
+choose a component above the two previews. **Try on** carries the adjustments into the target theme.
+The **Window glass** switch controls the host window independently.
+
+| Material | Component prop | Appearance |
+|---|---|---|
+| Solid | `tint="classic"` | Opt out of the region tint and finish |
+| Clear | `tint="glass"` | Keep details visible behind a translucent pane with a fine rim |
+| Blur | `tint="blur"` | Diffuse the background without adding grain |
+| Frosted | `tint="frosted"` | Stronger diffusion with a fine grain and a soft rim |
+
+Omit `tint` to follow the theme. A local tint replaces the whole regional setting. Combine a finish with
+a palette role, shade, grade or saturation when the surface should also carry a colour.
+
+```ts
+const look = extendTheme('ashfall', {
+  palette: 'cathedral-pine',
+  tints: { sidebar: 'glass', menu: 'blur', card: 'frosted' },
+})
+```
+
+For example, the card below keeps a primary tint while the dialog blurs what is behind it.
+
+```tsx
+<>
+  <Card tint={{ role: 'primary', material: 'frosted' }}>…</Card>
+  <Dialog open={open} onOpenChange={setOpen} title="Details" tint="blur">…</Dialog>
+</>
+```
+
+Regions cover `sidebar`, `titleBar`, `toolbar`, `menu`, `statusBar` and raised `card` surfaces.
+Panels, sheets, inspectors and dialogs also accept a local finish. For controls over media, use
+`<Button glass="clear">`, `glass="blur"` or `glass="frosted"`. Existing `glass`, `glass="dark"` and
+`glass="light"` keep their media treatments. A uniform backdrop shows little diffusion. Check the
+surface against the actual content behind it. The toolkit falls back to solid fills with forced
+colours, reduced transparency or missing backdrop support.
 
 ## Credits
 
@@ -243,6 +282,26 @@ The gallery shows the exact seed and companion separately from contrast-adjusted
 uses `#ff6a00` with graphite for sport and nutrition. Kinetic starts with this palette. Cosmic Latte uses
 `#fff8e7` with Espresso as its companion. A palette may specify `primaryFill` for labelled actions.
 The engine verifies the foreground in the resting, hover and pressed states. A different brand seed clears this preference.
+
+For a three-colour palette, try `paletteDef('citrus')` or `extendTheme('ashfall', { palette: 'mulberry' })`.
+The gallery strip shows the seed, the companion that tints the surfaces, and the spot colour used for
+emphasis. Select a swatch to inspect the original hex value. The spot stays fixed when you change the
+wheel harmony. Pass `spot: null` to use the primary for both roles.
+
+| Palette | ID | Seed | Companion | Spot |
+|---|---|---|---|---|
+| Citrus | `citrus` | `#E4FD97` | Carbon `#111114` | `#FF3927` |
+| Mulberry | `mulberry` | `#32292F` | Blackcurrant `#101E2B` | `#C52962` |
+| Night Swim | `night-swim` | `#09DAFA` | Abyss `#071A3A` | `#FF754D` |
+| Etna | `etna` | `#BA492A` | Basalt `#29242A` | `#FFAD42` |
+| Blacklight | `blacklight` | `#6926FC` | Optic White `#EDEAFF` | `#C5F22C` |
+| Salt Flats | `salt-flats` | `#FFB79F` | Chalk `#FFF2DE` | `#00777D` |
+| Cathedral Pine | `cathedral-pine` | `#155343` | Limestone `#DDDCCA` | `#A4BF54` |
+| Pink Noise | `pink-noise` | `#FB1683` | Plum Ink `#2C1037` | `#45F2BD` |
+| Blue Hour | `blue-hour` | `#405D83` | Silver Mist `#D4E0ED` | `#58C0CF` |
+| Saffron | `saffron` | `#FFBC38` | Indigo Ink `#1E2146` | `#3454CE` |
+| Amarena | `amarena` | `#920F38` | Vanilla `#FFEBCA` | `#9BCB7B` |
+| Aurora | `aurora` | `#3AF0A3` | Polar Night `#082731` | `#A065F8` |
 
 A theme carries no frame. The window around the app is the app's own `FrameDef` (`src/frame.ts`), given to
 `ThemeShell` and the same under every theme. It chooses:
