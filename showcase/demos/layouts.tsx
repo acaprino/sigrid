@@ -24,6 +24,7 @@ import { VirtualList } from '../../src/virtual'
 import { THEME_ICON_PACKS } from '../hosts'
 import { AccountMenu } from '../nav-components'
 import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
+import { APP_PATTERNS, AppPatternFrame, AppPatternMiniPreview, type AppPatternId } from '../app-patterns'
 import { touchDensity } from '../phone'
 import { Forced, SAMPLE_PICTURE, useSampleTaskRows } from './shared'
 
@@ -605,10 +606,19 @@ const PATTERNS = {
   focus: { name: 'Focus', advice: 'For one thing at a time. No sidebar and no inspector: what to do, how many are left, and the way out.' },
   documents: { name: 'Documents', advice: 'For several things kept open (notes, files, pages). The sheet frame with one top row (AppShell frame="sheet" top="unified"): the row is the title bar of the window. Over the sidebar, as wide as it, the button that shrinks it to the rail (always in the same place; at 700px the frame forces the rail and the button waits, disabled) and the app; then the open notes (DocumentTabs), which rise from the sheet as one piece with it, room that moves the window, the tools and the buttons of the window. Add notes with the plus until the row scrolls. At 480px there is no drawer: the places are tabs at the foot and the notes take the row.' },
 } as const
-type PatternId = keyof typeof PATTERNS
+type CorePatternId = keyof typeof PATTERNS
+/** The five common patterns, then the five taken from the example apps (`showcase/app-patterns.tsx`). */
+type PatternId = CorePatternId | AppPatternId
+const isAppPattern = (id: PatternId): id is AppPatternId => id in APP_PATTERNS
+const CORE_PATTERN_IDS = Object.keys(PATTERNS) as CorePatternId[]
+const APP_PATTERN_IDS = Object.keys(APP_PATTERNS) as AppPatternId[]
+const PATTERN_IDS: readonly PatternId[] = [...CORE_PATTERN_IDS, ...APP_PATTERN_IDS]
+const patternName = (id: PatternId) => (isAppPattern(id) ? APP_PATTERNS[id].name : PATTERNS[id].name)
+const patternUse = (id: PatternId) => (isAppPattern(id) ? APP_PATTERNS[id].use : PATTERN_USE[id])
+const patternAdvice = (id: PatternId) => (isAppPattern(id) ? APP_PATTERNS[id].advice : PATTERNS[id].advice)
 
 /** What each pattern is for, in a few words: the line under its name in the gallery. */
-const PATTERN_USE: Record<PatternId, string> = {
+const PATTERN_USE: Record<CorePatternId, string> = {
   'list-detail': 'Read and act: mail, tasks, files',
   page: 'Settings and documents',
   board: 'Work that moves through stages',
@@ -625,7 +635,7 @@ const WIDTH_SAYS: Record<string, string> = {
 }
 
 /** A small drawing of a pattern's regions, shown inside its option before it is chosen. */
-function PatternMiniPreview({ id }: { id: PatternId }) {
+function PatternMiniPreview({ id }: { id: CorePatternId }) {
   const side = (
     <div className="flex w-7 shrink-0 flex-col gap-1 border-e border-line bg-sidebar-paper p-2">
       <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
@@ -772,7 +782,7 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
       animated={animated}
       commands={[
         { id: 'find', label: 'Search in this view', shortcut: 'Ctrl F', onSelect: () => {} },
-        ...(Object.keys(PATTERNS) as PatternId[]).map((id, i) => ({ id, label: `Go to ${PATTERNS[id].name}`, group: 'Go to', shortcut: String(i + 1), onSelect: () => setPattern(id) })),
+        ...PATTERN_IDS.map((id, i) => ({ id, label: `Go to ${patternName(id)}`, group: 'Go to', shortcut: i < 9 ? String(i + 1) : undefined, onSelect: () => setPattern(id) })),
         ...['1040', '900', '700', '480'].map((w) => ({ id: `w${w}`, label: `Frame ${w}px wide`, group: 'Width', keywords: 'size narrow', onSelect: () => setWidth(w) })),
         ...schemeCommands,
       ]}
@@ -787,7 +797,7 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
       {commands}
     </TitleBar>
   )
-  const frames: Record<PatternId, React.ReactNode> = {
+  const frames: Record<CorePatternId, React.ReactNode> = {
     'list-detail': (
       <AppShell
         desktop
@@ -1072,23 +1082,22 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
     ),
   }
   const pickerLayout = 'max-w-full flex-wrap pointer-coarse:gap-y-2'
+  const fixedBar = pattern === 'documents' || isAppPattern(pattern)
   return (
-    <Section id="patterns" icon="column" title="Layout patterns" note="Five frames composed whole, each a working screen with its menus, palette and keys. Choose one, then narrow its frame and watch it give way.">
-      <Step n={1} title="Choose a pattern" hint={PATTERN_USE[pattern]}>
+    <Section id="patterns" icon="column" title="Layout patterns" note="Ten frames composed whole, each a working screen with neutral content: five common ones and the five the example apps are built on. Choose one, then narrow its frame and watch it give way.">
+      <Step n={1} title="Choose a pattern" hint={patternUse(pattern)}>
         <ChoiceGallery<PatternId>
           label="Pattern"
           narrow="wrap"
           value={pattern}
           onValueChange={setPattern}
-          options={(Object.keys(PATTERNS) as PatternId[]).map((id) => ({
-            value: id,
-            label: PATTERNS[id].name,
-            description: PATTERN_USE[id],
-            preview: <PatternMiniPreview id={id} />,
-          }))}
+          groups={[
+            { label: 'Common patterns', options: CORE_PATTERN_IDS.map((id) => ({ value: id, label: patternName(id), description: patternUse(id), preview: <PatternMiniPreview id={id} /> })) },
+            { label: 'The structures of the example apps', options: APP_PATTERN_IDS.map((id) => ({ value: id, label: patternName(id), description: patternUse(id), preview: <AppPatternMiniPreview id={id} /> })) },
+          ]}
         />
       </Step>
-      <Step n={2} title="Resize and adjust" hint={WIDTH_SAYS[width]}>
+      <Step n={2} title="Resize and adjust" hint={isAppPattern(pattern) ? (width === '480' ? 'At 480px the frame takes its phone form.' : undefined) : WIDTH_SAYS[width]}>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <Column gap="xs">
             <Text variant="note">Frame width (px)</Text>
@@ -1108,13 +1117,13 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
               <ToggleGroupItem value="480">480</ToggleGroupItem>
             </ToggleGroup>
           </Column>
-          {/* The Documents pattern has no bar of its own (the one top row is the bar): the choice keeps its place, off. */}
+          {/* Documents has no bar of its own (the one top row is the bar) and an app's pattern has the bar its frame names: the choice keeps its place, off. */}
           <Column gap="xs">
             <Text variant="note">Title bar</Text>
             <ToggleGroup aria-label="Style of the bar" value={barStyle} onValueChange={(v) => v && setBarStyle(v as typeof barStyle)} animated={animated} className={pickerLayout}>
-              <ToggleGroupItem value="regular" disabled={pattern === 'documents'}>Regular</ToggleGroupItem>
-              <ToggleGroupItem value="compact" disabled={pattern === 'documents'}>Compact</ToggleGroupItem>
-              <ToggleGroupItem value="classic" disabled={pattern === 'documents'}>Classic</ToggleGroupItem>
+              <ToggleGroupItem value="regular" disabled={fixedBar}>Regular</ToggleGroupItem>
+              <ToggleGroupItem value="compact" disabled={fixedBar}>Compact</ToggleGroupItem>
+              <ToggleGroupItem value="classic" disabled={fixedBar}>Classic</ToggleGroupItem>
             </ToggleGroup>
           </Column>
           {/* Only the Board has views to place: on the other patterns the choice keeps its place, off (R14). */}
@@ -1131,15 +1140,21 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
       </Step>
       <div className="max-w-full overflow-x-auto p-1 pb-6">
         <div data-sample="app-shell" style={{ width: `${width}px` }} className="h-112 overflow-hidden rounded-lg shadow-lg">
-          {frames[pattern]}
+          {isAppPattern(pattern) ? <AppPatternFrame key={pattern} id={pattern} animated={animated} /> : frames[pattern]}
         </div>
       </div>
       <p data-sample="pattern-advice" className="max-w-3xl text-sm text-ink-soft">
-        <span className="font-semibold text-ink">{PATTERNS[pattern].name}.</span> {PATTERNS[pattern].advice}
+        <span className="font-semibold text-ink">{patternName(pattern)}.</span> {patternAdvice(pattern)}
       </p>
+      {isAppPattern(pattern) ? (
+        <Cluster gap="xs" align="center">
+          <Text variant="note">The example app built on it:</Text>
+          <See view={APP_PATTERNS[pattern].usedBy.view}>{APP_PATTERNS[pattern].usedBy.app}</See>
+        </Cluster>
+      ) : null}
       <Disclosure label="How the frame gives way" animated={animated}>
         <Column gap="sm" pad="sm" width="prose">
-          <Text as="p" variant="soft">Each pattern sits in the one frame (AppShell), which measures its own width: from 1000px the inspector is docked, under it a panel over the content; from 850px the sidebar is whole, from 620px a rail, under 620px a drawer opened from the bar. An app can pass its own steps.</Text>
+          <Text as="p" variant="soft">Each common pattern sits in the one frame (AppShell), which measures its own width: from 1000px the inspector is docked, under it a panel over the content; from 850px the sidebar is whole, from 620px a rail, under 620px a drawer opened from the bar. An app can pass its own steps.</Text>
           <Text as="p" variant="soft">Documents is the frame&apos;s second form with its one top row (frame=&quot;sheet&quot; top=&quot;unified&quot;). The frames here are desktop ones: what opens over them (the inspector&apos;s panel, the sidebar&apos;s drawer, a menu) stays under their title bar. These are recommendations, not rules (docs/patterns.md).</Text>
         </Column>
       </Disclosure>

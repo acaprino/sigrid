@@ -523,6 +523,7 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 - `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Checked controls, progress, charts (3:1).
 - `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1), tint.
 - `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Today, unread, due (4.5:1 / 3:1).
+- `place-mark`, `sidebar-place-mark`, `sidebar-place-count`: the slim bar of the current place, the line under the current tab and the count of the current place. They take the harmony's spot (the brand's own mark in `monochromatic`), 3:1 on the grounds and on the chosen row. Actions and the selection stay on the brand hue.
 - `selected`, `on-selected`: Active row tint and ink.
 - `surface`, `on-surface`, `surface-ground`, `surface-raised`, `surface-overlay`, `surface-popover`: Monotonic surfaces.
 - `text-soft`, `text-muted`: Secondary text, metadata, keys (4.5:1).

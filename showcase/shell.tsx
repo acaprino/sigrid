@@ -200,7 +200,7 @@ import {
   ThemeShellSample,
   Toolbars,
 } from './demos/layouts'
-import type { StagedThemeLook } from './theme-page'
+import type { ExampleId, StagedThemeLook } from './theme-page'
 
 const IconNavigator = React.lazy(() => import('./icon-navigator'))
 const TutorialView = React.lazy(() => import('./tutorial'))
@@ -343,6 +343,9 @@ export function ShowcaseShell({
 
   const { view, id, revision, go: visit } = useShowcaseNav(initialParams)
   const activeThemeChapter = findThemeChapter(view)
+  // The example app in sight on the Themes page, kept when its theme selector changes the theme. A link to a theme
+  // from elsewhere opens that theme's own app.
+  const [themeExample, setThemeExample] = React.useState<{ theme: ThemePresetId; example: ExampleId } | null>(null)
 
   const clearRecentVisits = React.useCallback(() => {
     setRecentVisits([])
@@ -749,7 +752,8 @@ export function ShowcaseShell({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<><FrameComposer animated={animated} density="normal" /><Shells animated={animated} choice={linkScheme ?? kept.choice} onChoose={chooseScheme} /></>}
+            gallery={<Shells animated={animated} choice={linkScheme ?? kept.choice} onChoose={chooseScheme} />}
+            compose={<FrameComposer animated={animated} density="normal" />}
             phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density="normal" /></>}
             parts={<CatalogGroups view="layouts" />}
           />
@@ -766,6 +770,12 @@ export function ShowcaseShell({
               sound={sound}
               onScheme={chooseScheme}
               stagedLook={stagedThemeLook?.themeId === activeThemeChapter.theme ? stagedThemeLook : null}
+              onTheme={(theme, example) => {
+                setThemeExample({ theme, example })
+                go(themeViewOf(theme))
+              }}
+              example={themeExample?.theme === activeThemeChapter.theme ? themeExample.example : null}
+              onExample={(example) => setThemeExample({ theme: activeThemeChapter.theme, example })}
             />
           </React.Suspense>
         ) : (

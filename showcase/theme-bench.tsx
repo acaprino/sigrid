@@ -4,7 +4,7 @@
 import './showcase.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
-import { MotionProvider, THEME_PRESETS, applyTheme, applyThemePreset, colorPalette, isThemePresetId, type ThemeScheme } from '../src/index'
+import { MotionProvider, THEME_PRESETS, applyTheme, applyThemePreset, colorPalette, isColorHarmony, isThemePresetId, type ThemeScheme } from '../src/index'
 import { Select, ToggleGroup, ToggleGroupItem, type SelectOption } from '../src/primitives'
 import { Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer } from '../src/layout'
 import { Icon } from '../src/primitives'
@@ -17,7 +17,9 @@ const THEME_OPTIONS: readonly SelectOption[] = [
 // Solid, as the showcase's own page: the glass rules are keyed on the root and would clear a stage's sidebar ground.
 // design-check-ignore-next-line color-value: neutral seed of the bench's own bar, as on the theme pages
 const BENCH_LOOK = colorPalette({ id: 'bench', label: 'Bench', color: '#3b6ef5', material: 'solid' })
-const NO_PICK = {}
+// `?harmony=` tries a colour harmony on the stage; without it the theme keeps its own.
+const HARMONY = new URLSearchParams(location.search).get('harmony')
+const NO_PICK = isColorHarmony(HARMONY) ? { harmony: HARMONY } : {}
 
 function readAddress() {
   const params = new URLSearchParams(location.search)

@@ -47,6 +47,11 @@ function pairs(c: Record<string, string>, sidebar: SidebarKind = 'tenue'): [stri
   // The edge of a checkbox, radio, switch or slider holds 3:1 on a chosen row too, and the off thumb of a switch
   // (`raised` in light, a ground above; the ink in dark) stands 3:1 on it.
   part('control-edge on a chosen row', at('control-edge'), at('selected'))
+  // The mark of the current place holds on its chosen row, on the content and on the bar, and its count reads.
+  part('place-mark on a chosen row', at('place-mark'), at('selected'))
+  part('sidebar-place-mark on sidebar-selected', at('sidebar-place-mark'), at('sidebar-selected'))
+  text('sidebar-place-count-ink on sidebar-place-count', at('sidebar-place-count-ink'), at('sidebar-place-count'))
+  text('spot-foreground on spot', at('spot-foreground'), at('spot'))
   part('the off thumb of a switch in dark on control-edge', at('ink'), at('control-edge'))
   for (const ground of ['paper', 'raised']) {
     out.push([`input hairline on ${ground}`, contrast(at('input'), at(ground)), 1.65])
