@@ -661,7 +661,7 @@ export function destination(rawView: string | null, id = '', open = ''): Destina
   if (id.startsWith('flow-')) return { view: 'ux-flows', id }
   if (id.startsWith('tutorial-')) return { view: 'tutorial', id }
   if (id.startsWith('adhd-')) return { view: 'adhd-flows', id }
-  if (id === 'patterns' || id.startsWith('practices-')) return { view: 'layouts', id }
+  if (id === 'patterns' || id === 'app-layouts' || id.startsWith('practices-')) return { view: 'layouts', id }
   if (id.startsWith('examples-')) {
     return { view: LEGACY_EXAMPLE_THEME[id] ?? 'theme-dreamdiver', id: '' }
   }

@@ -962,24 +962,30 @@ const AVOID = [
   'Empty regions kept for symmetry. A frame with three regions is a good frame.',
 ]
 
-type LayoutTab = 'recipes' | 'parts' | 'mobile' | 'rules'
+type LayoutTab = 'recipes' | 'compose' | 'parts' | 'mobile' | 'rules'
 
 function layoutTabForHash(hash: string): LayoutTab {
+  if (hash === 'compose' || hash === 'practices-frame' || hash === 'practices-forms') return 'compose'
   if (hash === 'practices-parts') return 'parts'
   if (hash === 'practices-nav-patterns' || hash === 'practices-phone' || hash === 'practices-navigation' || hash === 'practices-phone-advice') return 'mobile'
   if (hash === 'practices-bar' || hash === 'practices-narrow' || hash === 'practices-avoid') return 'rules'
   return 'recipes'
 }
 
-/** Layout recipes, organized into four focused tabs instead of one 10,000px scroll wall. */
+/**
+ * The Layouts chapter, in the order a person needs it: look at whole layouts that work, compose one when none fits,
+ * then the parts, the phone and the rules. One job a tab, instead of one 10,000px scroll wall.
+ */
 export function PracticesView({
   activeHash = '',
   gallery,
+  compose,
   phones,
   parts,
 }: {
   activeHash?: string
   gallery: React.ReactNode
+  compose: React.ReactNode
   phones: React.ReactNode
   parts?: React.ReactNode
 }) {
@@ -992,22 +998,37 @@ export function PracticesView({
   const layoutPartCount = demoCount('layouts')
 
   return (
-    <Page title="Layouts" lead="Combine Sigrid parts into responsive desktop and phone screens. Switch tabs below to explore interactive shell recipes, reusable navigation parts, phone patterns, and review rules.">
+    <Page title="Layouts" lead="Start in the Gallery: whole layouts that work, from the example apps and the common patterns. When none fits, compose your own. Parts, phone and rules follow.">
       <Tabs<LayoutTab> value={tab} onValueChange={setTab} className="gap-6">
         <TabsList
           aria-label="Layout sections"
           className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
         >
-          <TabsTrigger value="recipes" className="shrink-0 whitespace-nowrap">Shell recipes</TabsTrigger>
+          <TabsTrigger value="recipes" className="shrink-0 whitespace-nowrap">Gallery</TabsTrigger>
+          <TabsTrigger value="compose" className="shrink-0 whitespace-nowrap">Compose</TabsTrigger>
           <TabsTrigger value="parts" className="shrink-0 whitespace-nowrap">Parts ({layoutPartCount})</TabsTrigger>
-          <TabsTrigger value="mobile" className="shrink-0 whitespace-nowrap">Mobile &amp; nav</TabsTrigger>
-          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Layout rules</TabsTrigger>
+          <TabsTrigger value="mobile" className="shrink-0 whitespace-nowrap">Phone &amp; navigation</TabsTrigger>
+          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Rules</TabsTrigger>
         </TabsList>
 
         <TabsContent value="recipes" className="space-y-4">
           {tab === 'recipes' ? (
             <>
               {gallery}
+              <Lines
+                items={[
+                  <>Every named frame, in any theme and width: <See view="layouts" id="theme-shell">FrameShell</See></>,
+                  <>None of these fits? <See view="layouts" id="compose">Compose a frame</See> region by region.</>,
+                ]}
+              />
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="compose" className="space-y-4">
+          {tab === 'compose' ? (
+            <>
+              {compose}
           <Section id="practices-frame" icon="layout" title="App shell regions" note="Use AppShell for the window and fill only the regions your screen needs.">
             <Anatomy />
             <Table caption="The regions of the frame" head={['Region', 'Put there', 'Leave out when']} rows={REGIONS} />

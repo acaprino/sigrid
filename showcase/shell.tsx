@@ -206,6 +206,7 @@ const IconNavigator = React.lazy(() => import('./icon-navigator'))
 const TutorialView = React.lazy(() => import('./tutorial'))
 const AdhdFlowsView = React.lazy(() => import('./adhd-flows'))
 const ThemePage = React.lazy(() => import('./theme-page'))
+const AppLayouts = React.lazy(() => import('./app-layouts'))
 
 const TUTORIAL_STORAGE_KEY = 'sigrid.showcase.tutorial.v1'
 const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
@@ -749,7 +750,15 @@ export function ShowcaseShell({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<><FrameComposer animated={animated} density="normal" /><Shells animated={animated} choice={linkScheme ?? kept.choice} onChoose={chooseScheme} /></>}
+            gallery={
+              <>
+                <React.Suspense fallback={<Text role="status">Loading the example apps…</Text>}>
+                  <AppLayouts animated={animated} scheme={scheme} />
+                </React.Suspense>
+                <Shells animated={animated} choice={linkScheme ?? kept.choice} onChoose={chooseScheme} />
+              </>
+            }
+            compose={<FrameComposer animated={animated} density="normal" />}
             phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density="normal" /></>}
             parts={<CatalogGroups view="layouts" />}
           />
