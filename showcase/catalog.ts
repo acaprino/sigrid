@@ -2,7 +2,7 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall, Meridian) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Meridian, Brera) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import type { ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -232,6 +232,15 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     origin: 'Map exploration and spatial analysis',
     icon: 'map',
     description: 'Cool multi-pane workspace with a live map, a graphite results panel and resizable columns.',
+  },
+  {
+    id: 'theme-brera',
+    theme: 'brera',
+    label: 'Brera',
+    appName: 'Brera Console',
+    origin: 'Executive dashboard and reporting console',
+    icon: 'stats',
+    description: 'Boardroom report theme: navy title bar with the places as tabs, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
   },
 ] as const
 

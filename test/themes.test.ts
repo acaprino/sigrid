@@ -65,10 +65,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   // Axiom 1: zero archetype/ambient/theme-name selectors in theme.css — every visual trait comes from generic base-engine dials.
   expect(css).not.toMatch(/\[data-archetype=/)
   expect(css).not.toMatch(/\[data-ambient=/)
-  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|clean)"\]/)
+  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|clean)"\]/)
 
   // Axiom 2: zero theme-name branches inside base components or helpers (`src/` outside preset tables).
-  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|clean)['"]/
+  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|clean)['"]/
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))

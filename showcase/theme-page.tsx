@@ -99,9 +99,11 @@ import { MarginDemo, type MarginPlaceId } from './margin-demo'
 import { DreamdiverDemo, type DreamdiverPlaceId } from './dreamdiver-demo'
 import { THEME_ICON_PACKS } from './hosts'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
+import { BreraDemo, type BreraPlaceId } from './brera-demo'
 import { formatTintLiteral, lookConfigSnippet, tintsEqual } from './look-state'
 import { NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
 import { Page } from './parts'
+import { FRONT_DESK_PLACES, FrontDeskApp, SPECIMEN_PLACES, SpecimenApp } from './theme-bench-apps'
 import { touchDensity } from './phone'
 
 export type ThemeChoice = 'base' | ThemePresetId
@@ -294,7 +296,52 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
       { id: 'settings', label: 'Opzioni', icon: 'settings' },
     ],
   },
+  brera: {
+    audience: 'Executive dashboards, BI consoles, sales and finance reporting, account management and board packs',
+    originApp: 'Brera Console · executive reporting',
+    // design-check-ignore-next-line color-value: documented theme surface hex
+    surfacesSummary: 'Ivory paper (#f6f2ea) under warm white ruled cards with a navy title bar and status bar in light; midnight navy (#0a1120) under #111a2d cards in dark',
+    physicsSummary: 'Flat ruled cards with no shadow, navy tinted title and status bars with the places as bold tabs, roomy 24 px cards, quiet controls, serif titles and figures on a grotesque body',
+    cornersSummary: 'Tight 2 / 3 / 4 px corners (3 px buttons, 2 px chips)',
+    selectionSummary: 'Navy accent with a complementary brass spot for charts and highlights',
+    defaultDevice: 'desktop',
+    defaultFrameId: 'suite',
+    places: [
+      { id: 'overview', label: 'Sintesi', icon: 'stats' },
+      { id: 'accounts', label: 'Clienti', icon: 'contacts' },
+      { id: 'pipeline', label: 'Pipeline', icon: 'branch' },
+      { id: 'reports', label: 'Report', icon: 'file' },
+      { id: 'settings', label: 'Opzioni', icon: 'settings' },
+    ],
+  },
 }
+
+/** The test apps that belong to no theme: drawn in whichever theme the page or the bench is showing. */
+export const EXTRA_EXAMPLES = [
+  { id: 'specimen', appName: 'Specimen', description: 'Every control in its states', places: SPECIMEN_PLACES },
+  { id: 'frontdesk', appName: 'Front Desk', description: 'Queue, request form and confirmation', places: FRONT_DESK_PLACES },
+] as const satisfies readonly { id: string; appName: string; description: string; places: readonly FramePlace[] }[]
+export type ExtraExampleId = (typeof EXTRA_EXAMPLES)[number]['id']
+/** An example app of the theme pages: a theme's own flagship app, or one of the theme-neutral test apps. */
+export type ExampleId = ThemePresetId | ExtraExampleId
+
+const isExtraExample = (id: string): id is ExtraExampleId => EXTRA_EXAMPLES.some((entry) => entry.id === id)
+export const isExampleId = (id: string | null | undefined): id is ExampleId =>
+  typeof id === 'string' && (isExtraExample(id) || THEME_CHAPTERS.some((chapter) => chapter.theme === id))
+
+/** The name, the places and the starting device of an example app. */
+export function exampleInfo(id: ExampleId): { readonly appName: string; readonly places: readonly FramePlace[]; readonly defaultDevice: 'desktop' | 'phone'; readonly fullWindow?: string | undefined } {
+  const extra = EXTRA_EXAMPLES.find((entry) => entry.id === id)
+  if (extra) return { appName: extra.appName, places: extra.places, defaultDevice: 'desktop' }
+  const theme = id as ThemePresetId
+  return { appName: THEME_CHAPTERS.find((chapter) => chapter.theme === theme)!.appName, places: THEME_META[theme].places, defaultDevice: THEME_META[theme].defaultDevice, fullWindow: THEME_META[theme].fullWindow }
+}
+
+/** Every example app, the themes' own first, as the options of a `Select`. */
+export const EXAMPLE_OPTIONS: readonly SelectOption[] = [
+  ...THEME_CHAPTERS.map((entry) => ({ value: entry.theme, label: entry.appName, description: `${entry.label} flagship` })),
+  ...EXTRA_EXAMPLES.map((entry) => ({ value: entry.id, label: entry.appName, description: entry.description })),
+]
 
 type StageColorPick = {
   readonly palette?: PalettePresetId | undefined
@@ -352,7 +399,7 @@ function applyChoiceToElement(
 }
 
 /** Self-contained theme host: isolates CSS tokens, fonts, density, icon pack, and overlay portals from the neutral gray/anthracite showcase. */
-function IsolatedThemeStage({
+export function IsolatedThemeStage({
   stageId,
   choice,
   scheme,
@@ -542,7 +589,7 @@ function FrameAnatomyShell({
   )
 }
 
-function ExampleAppRenderer({
+export function ExampleAppRenderer({
   colors,
   exampleId,
   choice,
@@ -555,7 +602,7 @@ function ExampleAppRenderer({
   keysIn,
 }: {
   colors: StageColorPick
-  exampleId: ThemePresetId
+  exampleId: ExampleId
   choice: ThemeChoice
   scheme: ThemeScheme
   onToggleScheme: () => void
@@ -568,6 +615,10 @@ function ExampleAppRenderer({
   const effectivePreset: ThemePresetId | null = choice === 'base' ? null : choice
 
   switch (exampleId) {
+    case 'specimen':
+      return <SpecimenApp scheme={scheme} onToggleScheme={onToggleScheme} themePreset={effectivePreset} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'frontdesk':
+      return <FrontDeskApp scheme={scheme} onToggleScheme={onToggleScheme} themePreset={effectivePreset} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'dreamdiver':
       return (
         <DreamdiverDemo
@@ -646,6 +697,20 @@ function ExampleAppRenderer({
           keysIn={keysIn}
         />
       )
+    case 'brera':
+      return (
+        <BreraDemo
+          scheme={scheme}
+          onToggleScheme={onToggleScheme}
+          themePreset={effectivePreset}
+          useThemeFrame={choice !== 'base'}
+          desktop={desktop}
+          place={activePlace as BreraPlaceId}
+          onPlaceChange={onPlaceChange}
+          animated={animated}
+          keysIn={keysIn}
+        />
+      )
   }
 }
 
@@ -686,7 +751,7 @@ export default function ThemePage({
   const [selectedRegion, setSelectedRegion] = React.useState<StageTintRegion>('sidebar')
   const [frameId, setFrameId] = React.useState<FrameId>(meta.defaultFrameId)
 
-  const [exampleApp, setExampleApp] = React.useState<ThemePresetId>(themeId)
+  const [exampleApp, setExampleApp] = React.useState<ExampleId>(themeId)
   const [activePlace, setActivePlace] = React.useState<string>(meta.places[0]!.id)
   const [appDevice, setAppDevice] = React.useState<'desktop' | 'phone'>(meta.defaultDevice)
   const [compareTarget, setCompareTarget] = React.useState<ThemeChoice>('base')
@@ -817,8 +882,8 @@ export default function ThemePage({
     setSoundOverride(null)
   }
 
-  const exampleChapter = THEME_CHAPTERS.find((c) => c.theme === exampleApp) ?? chapter
-  const exampleMeta = THEME_META[exampleApp]
+  const exampleChapter = exampleInfo(exampleApp)
+  const exampleMeta = exampleChapter
   const fullRow = exampleMeta.fullWindow && appDevice === 'desktop'
   const examplePlace = exampleMeta.places.some((p) => p.id === activePlace) ? activePlace : exampleMeta.places[0]!.id
 
@@ -894,10 +959,7 @@ export default function ThemePage({
     return [baseOpt, ...others]
   }, [themeId])
 
-  const exampleOptions = React.useMemo<readonly SelectOption[]>(
-    () => THEME_CHAPTERS.map((entry) => ({ value: entry.theme, label: entry.appName })),
-    [],
-  )
+  const exampleOptions = EXAMPLE_OPTIONS
 
   const uiFont = fontById(def.font).label
   const headingFont = def.heading ? `${fontById(def.heading.font).label} (${def.heading.weight})` : `${uiFont} (shared)`
@@ -938,9 +1000,9 @@ export default function ThemePage({
                   animated={animated}
                   onValueChange={(next) => {
                     if (next && next !== exampleApp) {
-                      const id = next as ThemePresetId
+                      const id = next as ExampleId
                       setExampleApp(id)
-                      setActivePlace(THEME_META[id].places[0]!.id)
+                      setActivePlace(exampleInfo(id).places[0]!.id)
                     }
                   }}
                 />
@@ -953,6 +1015,17 @@ export default function ThemePage({
                   <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
                   <ToggleGroupItem value="phone">Phone 390 px</ToggleGroupItem>
                 </ToggleGroup>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    const params = new URLSearchParams({ theme: themeId, app: exampleApp, scheme, device: appDevice, place: examplePlace })
+                    window.open(`theme-bench.html?${params.toString()}`, '_blank', 'noopener,noreferrer')
+                  }}
+                >
+                  <Icon name="external" />
+                  Open full window
+                </Button>
               </Cluster>
             </Cluster>
 

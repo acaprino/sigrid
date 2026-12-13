@@ -83,7 +83,9 @@ function useProgress({ value, max = 100, valueText, status, countdown }: Pick<Pr
     "aria-valuetext": text,
     "data-state": mood,
   }
-  return { mood, now, top, fraction: now / top, text, aria }
+  // The toolkit's own word for a state is a word; the app's text keeps the figures' font, so a step count never changes width at its end (R14).
+  const word = valueText === undefined && mood !== "active"
+  return { mood, now, top, fraction: now / top, text, word, aria }
 }
 
 /** The colour the app gave to the range, unless the task failed: a failure is red, whatever is measured. */
@@ -101,12 +103,13 @@ const BAR_HEIGHT = { sm: "h-(--progress-height-sm,0.25rem)", md: "h-(--progress-
 
 /**
  * The text beside the shape: the value, or what became of the task. Said once to screen readers, by `aria-valuetext`.
- * With `mark`, a failure starts with the `error` icon (the ring holds its own, inside it).
+ * With `mark`, a failure starts with the `error` icon (the ring holds its own, inside it). The toolkit's own words
+ * («Complete», «Failed», «In progress») are words, in the interface's font; a value and the app's text are figures.
  */
-const Text = ({ mood, mark = false, inline = false, own = false, children }: { mood: Mood; mark?: boolean; inline?: boolean; own?: boolean; children: React.ReactNode }) => {
+const Text = ({ mood, mark = false, inline = false, own = false, word = false, children }: { mood: Mood; mark?: boolean; inline?: boolean; own?: boolean; word?: boolean; children: React.ReactNode }) => {
   const failed = mark && mood === "error"
   return (
-    <span data-slot="progress-text" aria-hidden="true" className={cn("text-xs leading-4 font-medium font-numeric", own ? TEXT.active : TEXT[mood], failed && "inline-flex items-center gap-1", inline && "shrink-0 whitespace-nowrap")}>
+    <span data-slot="progress-text" aria-hidden="true" className={cn("text-xs leading-4 font-medium", !word && "font-numeric", own ? TEXT.active : TEXT[mood], failed && "inline-flex items-center gap-1", inline && "shrink-0 whitespace-nowrap")}>
       {failed ? <Icon name="error" className="size-3.5" /> : null}
       {children}
     </span>
@@ -132,7 +135,7 @@ function Progress({ size = "md", showValue, inline = false, color, className, ..
         />
       </div>
       {showValue || p.mood !== "active" ? (
-        <Text mood={p.mood} mark inline={inline} own={c.own}>
+        <Text mood={p.mood} mark inline={inline} own={c.own} word={p.word}>
           {p.text}
         </Text>
       ) : null}
@@ -224,7 +227,7 @@ function ProgressRing({ size = "md", showValue, children, caption, tip, color, c
           ) : null}
         </span>
       </div>
-      {p.mood !== "active" ? <Text mood={p.mood} own={c.own}>{p.text}</Text> : null}
+      {p.mood !== "active" ? <Text mood={p.mood} own={c.own} word={p.word}>{p.text}</Text> : null}
     </div>
   )
 }
@@ -242,7 +245,7 @@ function ProgressSegments({ size = "md", showValue, color, className, max = 10, 
         ))}
       </div>
       {showValue || p.mood !== "active" ? (
-        <Text mood={p.mood} mark own={c.own}>
+        <Text mood={p.mood} mark own={c.own} word={p.word}>
           {p.text}
         </Text>
       ) : null}

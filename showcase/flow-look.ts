@@ -100,6 +100,7 @@ export const THEME_LABELS: Readonly<Record<ThemePresetId, string>> = {
   dreamdiver: 'Dreamdiver',
   ashfall: 'Ashfall',
   meridian: 'Meridian',
+  brera: 'Brera',
 }
 
 export const SOUND_PACK_LABELS: Readonly<Record<InteractionSoundPackId, string>> = {

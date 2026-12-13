@@ -300,7 +300,7 @@ function TraceWaterfall({
             data-slot="trace-waterfall-state"
             className={cn(
               'inline-flex items-center gap-2 font-medium',
-              runState === 'live' && 'text-spot',
+              runState === 'live' && 'text-spot-ink',
               runState === 'done' && 'text-success',
               runState === 'failed' && 'text-destructive',
             )}

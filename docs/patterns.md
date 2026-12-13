@@ -261,6 +261,7 @@ switching an app's theme changes its frame while keeping every destination and c
 | `kinetic` | `feed` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
 | `ashfall` | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 | `meridian` | `workspace` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
+| `brera` | `suite` | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 
 - **No hidden default.** Pass either `theme` (a built-in id or a `ThemePreset` from `defineTheme` / `extendTheme`, with optional partial `frame` overrides) or a complete `frame` `FrameDef`.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).
@@ -618,6 +619,10 @@ empty room that pushes what follows to the end. None has a breakpoint: each meas
 screen holds beside an open inspector and on a phone. Keep surfaces monotonic (R4): `Card` is always a single raised
 surface (`bg-raised shadow-xs`); separate sections inside a card with `Column` gaps or `Separator`, never sunken
 `bg-paper-2` trays or nested `Card`s (`window.__sigridSurfaces`, `sigrid-check` `surface-nesting`).
+
+The body of a screen is a `Page`: centred and no wider than `content-max` (1152px), the width a page is read at. A
+dashboard, a board or a table of many columns is a `Page wide`, as wide as its region with the same margins: its
+`Grid` then gains columns on a large screen and falls to one on a phone, with no breakpoint of the app's own.
 
 Words are a `Text`: `truncate` keeps a long name on one line with its whole as a hint (in a table, inside a
 `TableCell grow`), `mono` sets a path or an id in the monospace face, `tone` colours a status beside its word, `srOnly`

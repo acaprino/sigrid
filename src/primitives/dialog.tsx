@@ -199,7 +199,8 @@ function Dialog({ open: openProp, defaultOpen = false, modal = true, onOpenChang
 }
 
 function DialogTrigger(props: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
+  // As a child it stays the part it is (a `Button` keeps `data-slot="button"`, and with it the theme's button chrome).
+  return <DialogPrimitive.Trigger {...(props.asChild ? {} : { 'data-slot': 'dialog-trigger' })} {...props} />
 }
 
 function DialogPortal({ children, container }: { children: React.ReactNode; container?: HTMLElement | null | undefined }) {

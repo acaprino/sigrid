@@ -18,8 +18,8 @@ import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './th
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
-/** The six built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian'] as const
+/** The built-in complete generic themes offered by Sigrid. */
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 
 /** A curated seed colour bundled with a theme and compiled by the OKLCH colour engine (`themePalettes`). */
@@ -449,8 +449,65 @@ export const MERIDIAN_THEME: ThemePreset = {
   frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', window: 'soft' },
 }
 
+export const BRERA_THEME: ThemePreset = {
+  id: 'brera',
+  label: 'Brera',
+  description: 'Boardroom report console: navy title bar with the places as tabs, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
+  // design-check-ignore-next-line color-value: default seed colour for the Brera theme
+  color: '#17386b',
+  look: {
+    harmony: 'complementary',
+    sidebar: 'piena',
+    material: 'solid',
+    controls: 'strong',
+    keys: 'plain',
+    tabs: 'bold',
+    radii: { sm: 2, md: 3, lg: 4, xl: 6, button: 3, chip: 2 },
+    elevation: 'flat',
+    typeScale: 'editorial',
+    room: 'airy',
+    chrome: 'quiet',
+    surfaces: {
+      // design-check-ignore-next-line color-value: ivory paper light surface ladder for Brera, the page of a printed report
+      light: { paper: '#f6f2ea', sidebar: '#ece6da', raised: '#fffdf8', overlay: '#fffdf8', popover: '#fffdf8', line: '#d9d0bf', ink: '#161b26', mute: '#5d5a52' },
+      // design-check-ignore-next-line color-value: deep navy dark surface ladder with ivory ink for Brera
+      dark: { paper: '#0a1120', sidebar: '#070c18', raised: '#111a2d', overlay: '#152038', popover: '#192641', line: '#26334f', ink: '#f2ede2', mute: '#a5a9b5' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Brera navy palette seed
+    { id: 'navy', label: 'Navy', color: '#17386b' },
+    // design-check-ignore-next-line color-value: Brera forest green palette seed
+    { id: 'forest', label: 'Forest', color: '#1d5b45' },
+    // design-check-ignore-next-line color-value: Brera bordeaux palette seed
+    { id: 'bordeaux', label: 'Bordeaux', color: '#7c2740' },
+    // design-check-ignore-next-line color-value: Brera graphite palette seed
+    { id: 'graphite', label: 'Graphite', color: '#39424f' },
+    // design-check-ignore-next-line color-value: Brera aubergine palette seed
+    { id: 'aubergine', label: 'Aubergine', color: '#53356f' },
+  ],
+  tone: 'balanced',
+  density: densityById(DEFAULT_DENSITY),
+  font: 'archivo',
+  heading: { font: 'serif', weight: 600 },
+  numeric: { font: 'serif' },
+  monoFont: null,
+  iconPack: 'tabler',
+  soundPack: 'editorial',
+  motion: { ease: 'ease-in-out', pace: 0.95 },
+  frame: { id: 'suite', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'tall', searchBar: 'inset', foot: 'status', tabSeparator: true, tabIcons: false },
+  tints: {
+    sidebar: 'classic',
+    titleBar: { role: 'primary', shade: 'darker' },
+    menu: 'classic',
+    toolbar: 'classic',
+    statusBar: { role: 'primary', shade: 'darker' },
+    card: 'classic',
+  },
+}
+
 /**
- * The six built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
+ * The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
  * `FrameDef` options — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
  * `defineTheme` without touching CSS or core components.
  */
@@ -461,6 +518,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   KINETIC_THEME,
   ASHFALL_THEME,
   MERIDIAN_THEME,
+  BRERA_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */

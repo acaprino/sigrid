@@ -1309,11 +1309,11 @@ function Face({ node, tinted, compact, words, dim = false }: { node: GraphNode; 
       {/* Beside «external» the name keeps 64px: in a narrow box the word is cut first. */}
       <span className={cn('flex flex-1 flex-col', !compact && node.external ? 'min-w-16' : 'min-w-0')}>
         <span className="truncate">{node.label}</span>
-        {!compact && node.detail ? <span className={cn('truncate text-xs font-normal', tinted ? 'opacity-80' : 'text-ink-mute')}>{node.detail}</span> : null}
+        {!compact && node.detail ? <span className={cn('truncate text-xs font-normal', !tinted && 'text-ink-mute')}>{node.detail}</span> : null}
       </span>
       {/* Said in words, 12px in the muted ink (on the tint, as the line under the name is): never a dashed border (R4). Read in the thing's name. */}
       {!compact && node.external ? (
-        <span aria-hidden="true" data-slot="graph-external" className={cn('min-w-0 truncate text-2xs font-normal', tinted ? 'opacity-80' : 'text-ink-mute')}>
+        <span aria-hidden="true" data-slot="graph-external" className={cn('min-w-0 truncate text-2xs font-normal', !tinted && 'text-ink-mute')}>
           {words.external}
         </span>
       ) : null}

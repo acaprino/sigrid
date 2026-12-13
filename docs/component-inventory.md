@@ -715,7 +715,8 @@ drawn as before, attribute for attribute (`test/layout.test.tsx`).
 | `Button size="inline"` | `<Button variant="link" size="inline">`, in a sentence or a cell; with `<Text truncate>` in it for a long name | No side padding and no height of a control: the line is as tall as its words, 24px at least (the least target, `test/targets.test.tsx`), 44px with a finger; its words start where the line does; it gives way (`min-w-0 max-w-full shrink`), so a `Text truncate` in it is cut | For `link`; the other variants keep a control's height. R3 is untouched: a link is never the solid action |
 | `TableRow` in a `TableHeader` | Nothing | The row of the headings takes no tint under the pointer (it took the share of the selection tint of a row of the body, where the heading was not `sticky`) | R1: the tint under the pointer says «about to be chosen», and a heading row is never chosen. A row of the body is as it was |
 
-Not added: a page wider than 768px is `Page`, which is `content-max` (1152px) wide (768px is `Column width="page"`); a
+Not added: a page wider than 768px is `Page`, which is `content-max` (1152px) wide (768px is `Column width="page"`), and
+`Page wide` is as wide as its region, for a dashboard, a board or a table of many columns; a
 failure in a box is a `Note tone="error"`; a status as a label is a `Badge tone`.
 
 ## Asked on 2026-11-26: a graph that does not throw the reader off (not built)

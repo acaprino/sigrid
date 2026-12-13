@@ -20,7 +20,7 @@ npm exec --no -- sigrid-colors '#00857a' --harmony analogous --tone calm
 ## Apply the theme
 
 1. Preserve the current preset unless asked to change it. Use `extendTheme` to customize `dreamdiver`,
-   `neotokyo`, `margin`, `kinetic`, `ashfall` or `meridian`. Use `defineTheme` for a complete generic preset.
+   `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian` or `brera`. Use `defineTheme` for a complete generic preset.
    For a standalone palette, use `colorPalette`. Keep appearance in Sigrid's settings without app CSS.
 2. Start from one six-digit brand seed. Keep the starter's reasoned `color-value` annotation.
    Use `palette` for a preset palette. Explicit `color` overrides its seed. A standalone palette defaults to
