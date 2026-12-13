@@ -173,8 +173,8 @@ function PageHead({
             tabIndex={titleRef ? -1 : undefined}
             data-slot="page-head-title"
             className={cn(
-              "m-0 truncate font-heading [font-weight:max(var(--font-heading-weight,500),600)] tracking-tight text-ink",
-              isCollapsed ? "text-base leading-6" : "text-2xl leading-8",
+              "m-0 truncate text-ink",
+              isCollapsed ? "type-headline" : "type-title",
               titleRef && FOCUS_TARGET,
             )}
           >

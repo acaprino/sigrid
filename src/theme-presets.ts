@@ -387,7 +387,7 @@ export const ASHFALL_THEME: ThemePreset = {
 export const MERIDIAN_THEME: ThemePreset = {
   id: 'meridian',
   label: 'Meridian',
-  description: 'Cool work surfaces, blue selection, compact tools and monospaced readings',
+  description: 'Cool work surfaces, blue selection, compact tools, one-weight Swiss type and monospaced readings',
   // design-check-ignore-next-line color-value: Meridian's default signal blue
   color: '#086bff',
   look: {
@@ -400,7 +400,7 @@ export const MERIDIAN_THEME: ThemePreset = {
     radii: { sm: 5, md: 8, lg: 12, xl: 14, button: 9, chip: 9999 },
     elevation: 'soft',
     room: 'compact',
-    typeScale: 'editorial',
+    typeScale: 'swiss',
     charts: 'minimal',
     surfaces: {
       // design-check-ignore-next-line color-value: Meridian's cool porcelain panels and white work surfaces
@@ -422,7 +422,7 @@ export const MERIDIAN_THEME: ThemePreset = {
   tone: 'balanced',
   density: densityById('normal'),
   font: 'geist',
-  heading: { font: 'geist', weight: 600 },
+  heading: { font: 'geist', weight: 400 },
   numeric: { font: 'geist-mono' },
   monoFont: 'geist-mono',
   iconPack: 'carbon',

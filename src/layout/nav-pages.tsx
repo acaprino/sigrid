@@ -258,7 +258,7 @@ function NavPages({ pages, onBack, origin, animated, children, actions, headingL
               </ol>
             </nav>
           ) : null}
-          <Title ref={title} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className={cn("text-2xl font-heading text-balance text-ink", FOCUS_TARGET)}>
+          <Title ref={title} id={titleId} tabIndex={-1} data-slot="nav-pages-title" className={cn("type-title text-balance text-ink", FOCUS_TARGET)}>
             {top.title}
           </Title>
         </header>

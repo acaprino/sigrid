@@ -1,6 +1,8 @@
 // The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,
-// a small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the
-// interface font at 600 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,
+// a small title 16px (a dialog, a message in a card), all in the ink and in the titles' font, each one a typographic
+// role (`type-title`, `type-heading`, `type-subheading`, `type-headline`) whose size, interlinea, tracking, weight and
+// case the theme's type scale tunes (`data-type-scale`; unset, the interface font at 600 unless the app sets an
+// override with `applyHeadingFont`); or the small label over a group (`type-label`: 12px,
 // medium, muted, in capitals with calm tracking as `GROUP_LABEL` (the label over a group of a menu, of the sidebar, of a `FieldGroup`), always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.
 // An icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it
 // writes none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of
@@ -14,10 +16,10 @@ import { GROUP_LABEL } from "../lib/rows"
 import { FOCUS_TARGET } from "../internal/focus-target"
 
 const SIZE = {
-  page: "text-2xl font-heading text-ink",
-  section: "text-xl font-heading text-ink",
-  card: "text-lg font-heading text-ink",
-  small: "text-base leading-5 font-heading text-ink",
+  page: "type-title text-ink",
+  section: "type-heading text-ink",
+  card: "type-subheading text-ink",
+  small: "type-headline text-ink",
   label: `${GROUP_LABEL} text-ink-mute`,
 } as const
 

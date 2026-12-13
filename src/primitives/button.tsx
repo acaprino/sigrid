@@ -106,7 +106,7 @@ function resolveMagneticPx(magnetic: boolean | number | undefined): number {
 
 const buttonVariants = cva(
   cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
     FOCUS_RING
   ),
   {
@@ -134,7 +134,7 @@ const buttonVariants = cva(
         xs: "h-(--control-xs) min-w-(--control-xs) px-(--pad-xs)",
         sm: "h-(--control-sm) min-w-(--control-sm) px-(--pad-sm)",
         // R7 caps a control at the default height: `lg` keeps its name for compatibility and differs from `default` only by its 16px label.
-        lg: "h-(--control-md) min-w-(--control-md) px-4 text-base",
+        lg: "h-(--control-md) min-w-(--control-md) px-4 [--type-button-size:var(--text-base)] [--type-button-leading:var(--text-base--line-height)]",
         icon: "size-(--control-md) [&_svg]:opacity-100",
         "icon-xs": "size-(--control-xs) [&_svg]:opacity-100",
         "icon-sm": "size-(--control-sm) [&_svg]:opacity-100",

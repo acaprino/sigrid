@@ -248,7 +248,7 @@ function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running'
     <TransferSection rootRef={setRoot} queue={queue} steps={steps} movedNotes={allowed && movementPlays('note-transfer', motionSettings)} data-slot="agent-steering" data-status={status} data-entering={(allowed && shown) || undefined} aria-label={title} className={cn('flex min-w-0 flex-col gap-4', className)}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h3 data-slot="agent-steering-title" className="font-heading text-base text-ink">
+          <h3 data-slot="agent-steering-title" className="type-headline text-ink">
             {title}
           </h3>
           <p data-slot="agent-steering-state" className="flex items-center gap-2 text-xs text-ink-mute tabular-nums">
