@@ -37,7 +37,7 @@ const PRESS = "text-start outline-hidden before:absolute before:inset-0 before:r
 // description 12px on two lines at most. With a finger the card's text keeps these sizes (theme.css, `data-head`).
 // Those sizes, and the room inside a card when the caller names none, follow the active theme's room dial (`--card-*`
 // in theme.css): 16px inside and a 16px title by default, more room and an 18px title in an airy theme.
-const TITLE = "min-w-0 flex-1 text-(length:--card-title-size) leading-(--card-title-leading) font-heading [font-weight:max(var(--font-heading-weight,500),600)] text-ink"
+const TITLE = "min-w-0 flex-1 type-card text-ink"
 
 export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   /**

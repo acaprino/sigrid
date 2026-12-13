@@ -91,6 +91,9 @@ test('every theme preset is pure declarative data over the base engine with zero
 
   const meridian = themePresetById('meridian')
   expect(meridian.numeric?.font).toBe('geist-mono')
+  // Meridian carries the one-weight Swiss scale: titles at 400, the hierarchy from size, interlinea and tracking.
+  expect(meridian.heading?.weight).toBe(400)
+  expect(tokensFor(themeSpec(meridian), 'light').attributes['data-type-scale']).toBe('swiss')
   expect(tokensFor(themeSpec(meridian), 'dark').colors['paper']).toBe('#161a21')
 
   const ashfall = themeSpec({ theme: 'ashfall' })

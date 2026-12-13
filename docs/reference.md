@@ -177,6 +177,30 @@ Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108
 `applyNumericFont(el, 'archivo', { stretch: '108%' })` sets a dedicated tabular face for numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`) without affecting prose (`--font-sans`) or code (`--font-mono`). Load any face outside `BUNDLED_FONT_IDS` locally.
 Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherited role. See **Foundations → Typography** in the showcase.
 
+### Typographic roles and type scales
+
+Every title, overline, button and figure of the toolkit is one of nine typographic roles, each drawn by one utility
+and tuned by five variables (`--type-<role>-size`, `-leading`, `-tracking`, `-weight` and `-case`):
+
+| Role | Utility | Used by | Unset |
+|---|---|---|---|
+| Display | `type-display` | `Metric size="lg"`, `ProgressRing size="lg"` | 40px, 600, tight |
+| Title | `type-title` | `Heading size="page"`, `PageHead`, `NavPages`, `FocusCard` | 24px, titles' weight |
+| Heading | `type-heading` | `Heading size="section"`, `Wizard`, `AuthForm` | 20px, titles' weight |
+| Subheading | `type-subheading` | `Heading size="card"`, a level-2 `Section`, a prominent `ItemGroup` | 18px, titles' weight |
+| Headline | `type-headline` | `Heading size="small"`, dialog, sheet and popover titles, `Empty`, a collapsed `PageHead` | 16px/20px, titles' weight |
+| Card | `type-card` | `Card` title | 16px, at least 600 |
+| Figure | `type-figure` | `Metric size="md"` | 24px, 600 |
+| Label | `type-label` | `Heading size="label"`, the overline over a group (menus, sidebar, `FieldGroup`) | 12px, 600, capitals |
+| Button | `type-button` | `Button` and every control drawn with its variants | 14px, 500 |
+
+Unset, a role falls back to the Sigrid scale (`--text-*`) and the titles' weight (`applyHeadingFont`). A theme
+retunes them all with its `typeScale` dial, which only writes variables: `default`, `dense` (13px card titles),
+`editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (700 titles
+for a phone) and `swiss` (one weight, the hierarchy from scale alone: every title at 400, 500 under 18px, tracking
+and interlinea that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
+`swiss` with Geist at 400.
+
 ## Themes
 
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
@@ -194,7 +218,7 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
-| `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside | Geist + Geist Mono figures, `CARBON_ICONS`, `precision` |
+| `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | Geist at one weight (`swiss` type scale) + Geist Mono figures, `CARBON_ICONS`, `precision` |
 | `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 
 A theme carries no frame. The window around the app is the app's own `FrameDef` (`src/frame.ts`), given to

@@ -70,15 +70,19 @@ export function isThemeRoom(value: unknown): value is ThemeRoom {
 }
 
 /**
- * Typographic hierarchy preset (`ThemeDef.typeScale`):
+ * Typographic hierarchy preset (`ThemeDef.typeScale`): it tunes the typographic roles every title, label, button and
+ * figure of the toolkit reads (`display`, `title`, `heading`, `subheading`, `headline`, `card`, `figure`, `label`,
+ * `button`: size, interlinea, tracking, weight and case, as `--type-<role>-*` variables in styles/theme.css):
  * - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600).
  * - `dense`: compact 13px card titles for dense analytical panes.
  * - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers.
  * - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars.
  * - `expressive`: mobile display hierarchy with weight 700 page/section/figure titles and uppercase labels.
+ * - `swiss`: one voice at one weight, the hierarchy carried by scale alone: every title at 400 (500 under 18px), tight
+ *   tracking and interlinea that grow with the size, 13px quiet buttons, 12px spaced capital labels, figures at 400.
  */
-export type ThemeTypeScale = 'default' | 'dense' | 'editorial' | 'telemetry' | 'expressive'
-export const THEME_TYPE_SCALES = ['default', 'dense', 'editorial', 'telemetry', 'expressive'] as const satisfies readonly ThemeTypeScale[]
+export type ThemeTypeScale = 'default' | 'dense' | 'editorial' | 'telemetry' | 'expressive' | 'swiss'
+export const THEME_TYPE_SCALES = ['default', 'dense', 'editorial', 'telemetry', 'expressive', 'swiss'] as const satisfies readonly ThemeTypeScale[]
 export const DEFAULT_TYPE_SCALE: ThemeTypeScale = 'default'
 export function isThemeTypeScale(value: unknown): value is ThemeTypeScale {
   return (THEME_TYPE_SCALES as readonly unknown[]).includes(value)

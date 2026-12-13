@@ -1204,7 +1204,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
   return (
     <section {...rest} aria-labelledby={headingId} data-slot="item-group" data-open={shown ? "" : undefined} data-flush={flush || undefined} data-variant={variant} className="flex min-w-0 flex-col gap-0.5">
       <div data-slot="item-group-heading" data-sticky={sticky || undefined} data-prominent={prominent || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
-        <Heading id={headingId} className={cn("flex min-w-0 flex-1", prominent ? "text-lg font-heading text-ink" : GROUP_LABEL)}>
+        <Heading id={headingId} className={cn("flex min-w-0 flex-1", prominent ? "type-subheading text-ink" : GROUP_LABEL)}>
           {collapsible ? (
             <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush && "-mx-3", FOCUS_RING_INSET)}>
               {name}

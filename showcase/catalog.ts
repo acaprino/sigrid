@@ -164,7 +164,7 @@ export const BASE_ENGINES_CHAPTERS = [
   { id: 'foundations', label: 'Color & Palettes', icon: 'colors', description: 'OKLCH palette generator, colour harmonies, curated palettes, semantic tokens, and hue scales.' },
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
   { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural Web Audio interaction sound packs, cue by cue.' },
-  { id: 'typography', label: 'Typography', icon: 'font', description: '7-step UI type scale, 16 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
+  { id: 'typography', label: 'Typography', icon: 'font', description: 'Typographic roles tuned by six type scales, 16 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
   { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
 
@@ -584,7 +584,7 @@ const GROUPS = {
   ],
   typography: [
     { label: 'Typography engine', icon: 'font', items: [
-      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo Geist Plus Jakarta Sans IBM Plex Mono numeric tabular titles body reading prose code' },
+      { id: 'typography', title: 'Typography', description: 'Typographic roles and type scales, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont, THEME_TYPE_SCALES } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo Geist Plus Jakarta Sans IBM Plex Mono numeric tabular titles body reading prose code type scale roles swiss editorial telemetry expressive dense tracking interlinea display label button tipografia' },
     ] },
   ],
 } as const satisfies Partial<Record<ViewId, readonly DemoGroup[]>>

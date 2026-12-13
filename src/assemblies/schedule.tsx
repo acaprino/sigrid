@@ -474,7 +474,7 @@ function Schedule<T extends ScheduleEvent = ScheduleEvent>({
               </Button>
             </div>
           </div>
-          <Title data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere font-heading text-ink', compact ? 'text-base' : 'text-lg')}>
+          <Title data-slot="schedule-title" className={cn('min-w-0 wrap-anywhere text-ink', compact ? 'type-headline' : 'type-subheading')}>
             {title}
           </Title>
         </div>
