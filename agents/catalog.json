@@ -7157,7 +7157,7 @@
       },
       {
        "name": "Page",
-       "doc": "The body of a page in the content region: as wide as the content may be (`--content-max`), centred, with its margins and the sections spaced `xl` apart. With `fit`, one screen exactly, the body giving way between its head and its foot. The margins are the same with or without `fit`, so what is at the head stays where it is when a page turns to fit.",
+       "doc": "The body of a page in the content region: as wide as the content may be (`--content-max`), centred, with its margins and the sections spaced `xl` apart. With `wide`, as wide as the region (a dashboard). With `fit`, one screen exactly, the body giving way between its head and its foot. The margins are the same with or without `fit`, so what is at the head stays where it is when a page turns to fit.",
        "props": [
         {
          "name": "fit",
@@ -7173,6 +7173,11 @@
          "name": "footer",
          "type": "React.ReactNode",
          "doc": "At the foot: the answers, the solid one last (R3). In a `fit` page it never gives way and stays in sight."
+        },
+        {
+         "name": "wide",
+         "type": "boolean",
+         "doc": "As wide as the region, with the same margins: a dashboard, a board, a table of many columns, which use a large screen instead of leaving it empty. Absent: the body stops at `--content-max`, the width a page is read at."
         },
         {
          "name": "children",

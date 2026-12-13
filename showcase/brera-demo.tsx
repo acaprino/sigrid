@@ -141,6 +141,23 @@ const TODOS: readonly Todo[] = [
   { id: 't4', title: 'Margine per area di novembre', detail: 'In attesa della tua firma da martedì', action: 'Firma', done: 'Report firmato e inviato ai responsabili di area.', place: 'reports' },
 ]
 
+const SPAN_2 = '@3xl/brera:col-span-2'
+const CLOSING = STAGES.flatMap((stage) => stage.deals).sort((x, y) => y.chance - x.chance).slice(0, 4)
+
+/** True on a large, tall screen (a wall display, a 27\" monitor): the charts take the height that is there. */
+function useLargeScreen() {
+  const query = '(min-width: 1900px) and (min-height: 1000px)'
+  return React.useSyncExternalStore(
+    (notify) => {
+      const list = window.matchMedia(query)
+      list.addEventListener('change', notify)
+      return () => list.removeEventListener('change', notify)
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  )
+}
+
 type Segment = 'all' | 'risk' | 'growth'
 
 export type BreraDemoProps = {
@@ -172,6 +189,8 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
   const [removing, setRemoving] = React.useState<Report | null>(null)
   const [settings, setSettings] = React.useState({ currency: 'eur', threshold: '15', digest: true, riskAlerts: true, weekend: false })
   const [todos, setTodos] = React.useState<readonly Todo[]>(TODOS)
+  const large = useLargeScreen()
+  const chartHeight = !desktop ? 200 : large ? 380 : 236
   const [notices, setNotices] = React.useState<ToastItem[]>([])
 
   const notify = React.useCallback((text: string) => {
@@ -305,7 +324,7 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
         }
       >
         {place === 'overview' ? (
-          <Page>
+          <Page wide>
             <div className="@container/brera flex min-w-0 flex-col gap-6">
               {desktop ? (
                 <Split>
@@ -324,8 +343,10 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                 </Split>
               ) : null}
 
-              {/* The page opens on the one figure it is about, with the curve that explains it, and on what waits for a decision; the analysis comes after. */}
-              <div className="grid grid-cols-1 gap-4 @3xl/brera:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              {/* One grid for the whole dashboard, as wide as the window: four columns on a desktop (the figure and its curve, the
+                  figures beside it, what waits for a decision; then the analysis), three on a small one, one on a phone. */}
+              <div className="grid grid-cols-1 gap-4 @3xl/brera:grid-cols-3 @7xl/brera:grid-cols-4 @7xl/brera:gap-5">
+                <div className={`grid min-w-0 ${SPAN_2}`}>
                 <Card>
                   <Metric variant="plain" size="lg" label="Ricavi del trimestre" value="4,82 M€" delta={{ value: '+8,4%', direction: 'up' }} caption="sul trimestre scorso · 370 mila € sopra il piano" />
                   <LineChart
@@ -333,7 +354,7 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                     data={WEEKS}
                     xKey="week"
                     area
-                    height={desktop ? 236 : 200}
+                    height={chartHeight}
                     xTickCount={6}
                     yDomain={[300_000, 600_000]}
                     series={[
@@ -344,6 +365,18 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                     formatValue={(value) => euro.format(value)}
                   />
                 </Card>
+                </div>
+                {/* The three figures beside the main one: a column of their own on a wide screen, a band across on a narrower one. */}
+                <div className="grid min-w-0 @container/figures order-3 @3xl/brera:col-span-3 @7xl/brera:order-none @7xl/brera:col-span-1">
+                <Card>
+                  <div className="grid h-full grid-cols-1 gap-6 @2xl/figures:grid-cols-3 @2xl/figures:gap-8">
+                    <Metric variant="plain" label="Margine operativo" value="23,1%" delta={{ value: '+1,2 pt', direction: 'up' }} caption="obiettivo 22%" sparkline={<Sparkline values={MONTHS.map((month) => month.margin)} label="Margine operativo negli ultimi sei mesi" tone="neutral" highlightLast height={32} />} />
+                    <Metric variant="plain" label="Nuovi contratti" value={37} delta={{ value: '-5%', direction: 'down' }} caption="39 il trimestre scorso" sparkline={<Sparkline values={[9, 11, 14, 12, 13, 12]} label="Nuovi contratti negli ultimi sei mesi" tone="neutral" highlightLast height={32} />} />
+                    <Metric variant="plain" label="Clienti a rischio" value={atRisk.length} delta={{ value: '0', direction: 'flat' }} caption="rinnovi entro gennaio" sparkline={<Sparkline values={[1, 1, 2, 3, 2, 2]} label="Clienti a rischio negli ultimi sei mesi" tone="neutral" highlightLast height={32} />} />
+                  </div>
+                </Card>
+                </div>
+                <div className="grid min-w-0 order-2 @7xl/brera:order-none">
                 <Card title="Da fare oggi" description={todos.length ? `${todos.length} in attesa di te` : undefined}>
                   {todos.length ? (
                     <ItemList aria-label="Da fare oggi" divided flush>
@@ -378,23 +411,14 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                     </Column>
                   )}
                 </Card>
-              </div>
-
-              <Card>
-                <Grid min="sm" gap="xl">
-                  <Metric variant="plain" label="Margine operativo" value="23,1%" delta={{ value: '+1,2 pt', direction: 'up' }} caption="obiettivo 22%" sparkline={<Sparkline values={MONTHS.map((month) => month.margin)} label="Margine operativo negli ultimi sei mesi" tone="neutral" highlightLast height={32} />} />
-                  <Metric variant="plain" label="Nuovi contratti" value={37} delta={{ value: '-5%', direction: 'down' }} caption="39 il trimestre scorso" sparkline={<Sparkline values={[9, 11, 14, 12, 13, 12]} label="Nuovi contratti negli ultimi sei mesi" tone="neutral" highlightLast height={32} />} />
-                  <Metric variant="plain" label="Clienti a rischio" value={atRisk.length} delta={{ value: '0', direction: 'flat' }} caption="rinnovi entro gennaio" sparkline={<Sparkline values={[1, 1, 2, 3, 2, 2]} label="Clienti a rischio negli ultimi sei mesi" tone="neutral" highlightLast height={32} />} />
-                </Grid>
-              </Card>
-
-              <div className="grid grid-cols-1 gap-4 @3xl/brera:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                </div>
+                <div className={`grid min-w-0 order-4 ${SPAN_2}`}>
                 <Card title="Ricavi e margine" description="Ultimi sei mesi, con l'obiettivo mensile">
                   <ComboChart
                     aria-label="Ricavi e margine operativo per mese"
                     data={MONTHS}
                     xKey="month"
-                    height={260}
+                    height={chartHeight + 24}
                     series={[
                       { key: 'revenue', label: 'Ricavi' },
                       { key: 'margin', label: 'Margine', as: 'line', axis: 'end', hue: 'amber' },
@@ -405,25 +429,43 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                     referenceLines={[{ value: 1_500_000, label: 'Obiettivo' }]}
                   />
                 </Card>
+                </div>
+                <div className="grid min-w-0 order-5">
                 <Card title="Ricavi per area" description="Sul trimestre, in euro">
                   <BarChart
                     aria-label="Ricavi per area"
                     data={AREAS}
                     xKey="name"
                     horizontal
-                    height={260}
+                    height={chartHeight + 24}
                     series={[{ key: 'value', label: 'Ricavi' }]}
                     formatAxis={(value) => compactEuro.format(value)}
                     formatValue={(value) => euro.format(value)}
                     showLegend={false}
                   />
                 </Card>
+                </div>
+                <div className="grid min-w-0 order-6 @3xl/brera:col-span-3 @7xl/brera:col-span-1">
+                <Card title="Chiusure attese" description="Le trattative più vicine alla firma" end={<Button variant="ghost" size="sm" onClick={() => setPlace('pipeline')}>Pipeline</Button>}>
+                  <ItemList aria-label="Chiusure attese" divided flush>
+                    {CLOSING.map((deal) => (
+                      <ItemRow
+                        key={deal.id}
+                        title={deal.name}
+                        description={`${deal.account} · ${deal.close}`}
+                        meta={compactEuro.format(deal.amount)}
+                        end={<Badge variant="secondary">{`${deal.chance}%`}</Badge>}
+                        onClick={() => setPlace('pipeline')}
+                      />
+                    ))}
+                  </ItemList>
+                </Card>
+                </div>
               </div>
-
             </div>
           </Page>
         ) : place === 'accounts' ? (
-          <Page>
+          <Page wide>
             <Column gap="lg">
               {desktop ? (
                 <Column gap="xs">
@@ -453,7 +495,7 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
             </Column>
           </Page>
         ) : place === 'pipeline' ? (
-          <Page>
+          <Page wide>
             <Column gap="lg">
               {desktop ? (
                 <Column gap="xs">
@@ -474,6 +516,7 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                   showLegend={false}
                 />
               </Card>
+              <Grid min="lg" gap="lg">
               {STAGES.map((stage) => (
                 <ItemGroup key={stage.id} title={stage.label} count={stage.deals.length} level={3} prominent variant="raised">
                   <ItemList aria-label={stage.label}>
@@ -490,10 +533,11 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                   </ItemList>
                 </ItemGroup>
               ))}
+              </Grid>
             </Column>
           </Page>
         ) : place === 'reports' ? (
-          <Page>
+          <Page wide>
             <Column gap="lg">
               {desktop ? (
                 <Split>
@@ -515,6 +559,7 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                   </Button>
                 </Split>
               ) : null}
+              <Grid min="lg" gap="lg">
               <Card title="Report pianificati" description="Attiva o sospendi un invio: il report resta salvato">
                 <Column gap="xs">
                   {reports.map((report) => (
@@ -556,10 +601,11 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                   ))}
                 </ItemList>
               </Card>
+              </Grid>
             </Column>
           </Page>
         ) : (
-          <Page>
+          <Page wide>
             <Column gap="lg">
               {desktop ? (
                 <Column gap="xs">
@@ -567,6 +613,7 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                   <Text variant="note">Avvisi e misure valgono per tutto il tuo spazio di lavoro</Text>
                 </Column>
               ) : null}
+              <Grid min="lg" gap="lg">
               <Card title="Avvisi" description="Quando Brera ti scrive">
                 <Column gap="xs">
                   <SettingRow label="Sintesi del lunedì" description="Un riepilogo per email all'inizio della settimana" control={<Switch checked={settings.digest} aria-label="Sintesi del lunedì" onCheckedChange={(digest) => setSettings((s) => ({ ...s, digest }))} />} />
@@ -607,6 +654,7 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
                   </Button>
                 </Cluster>
               </Card>
+              </Grid>
             </Column>
           </Page>
         )}
