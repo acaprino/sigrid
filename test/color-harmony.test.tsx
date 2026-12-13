@@ -9,6 +9,7 @@ import {
   DEFAULT_TONE_INTENSITY,
   PALETTE_ROLES,
   TONE_PRESETS,
+  accentSuggestions,
   apca,
   applyTheme,
   colorPalette,
@@ -64,6 +65,15 @@ test('harmonyColors returns 1, 2, 3 and 4 colours for monochromatic, complementa
   expect(spotOf({ color: '#00857a', harmony: 'complementary' })).toMatch(/^#[0-9a-f]{6}$/)
   expect(spotOf({ color: '#00857a', spot: '#ff8a00' })).toBe('#ff8a00')
   expect(spotOf({ color: '#00857a', spot: null })).toBeUndefined()
+  const red = '#dc4c3e'
+  const suggestions = accentSuggestions(red)
+  expect(suggestions.find((choice) => choice.harmony === 'mono')).toBeDefined()
+  for (const choice of suggestions) {
+    expect(choice.moved).toBe(false)
+    expect(huesApart(fromHex(choice.color).h, fromHex(red).h + choice.turn)).toBeLessThan(2)
+  }
+  const wheel = harmonyColors(red, 'tetradic')
+  wheel.forEach((color, i) => expect(huesApart(fromHex(color).h, fromHex(red).h + i * 90)).toBeLessThan(2))
 })
 
 test('each harmony assigns 4-layer roles cleanly while keeping primary and accent-mark on brand hue H', () => {
@@ -92,13 +102,21 @@ test('each harmony assigns 4-layer roles cleanly while keeping primary and accen
   expect(huesApart(fromHex(comp.colors['selected-ink']!).h, brandHue)).toBeLessThan(6)
   expect(comp.colors['accent-mark']).toBe(mono.colors['accent-mark'])
   expect(comp.colors['spot']).not.toBe(comp.colors['primary'])
-  expect(huesApart(fromHex(comp.colors['spot']!).h, 27)).toBeGreaterThanOrEqual(23)
+  expect(huesApart(fromHex(comp.colors['spot']!).h, brandHue + 180)).toBeLessThan(2)
   expect(huesApart(fromHex(comp.colors['harmony-2']!).h, brandHue)).toBeGreaterThan(90)
-  // A red seed (Redline, #e61e32 at 24°): the action family leaves the error band, so «Save» never reads as «Delete»
+  // Both reds and red-oranges keep the chosen hue in the controls, selection and charts.
   for (const scheme of ['light', 'dark'] as const) {
-    const red = tokensFor(colorPalette({ id: 'red', label: 'Red', color: '#e61e32', harmony: 'complementary' }), scheme).colors
-    for (const role of ['primary', 'accent', 'accent-mark', 'ring']) expect(huesApart(fromHex(red[role]!).h, 27), `${scheme} ${role}`).toBeGreaterThanOrEqual(23)
+    for (const color of ['#e61e32', '#dc4c3e', '#e95312']) {
+      const palette = colorPalette({ id: 'brand', label: 'Brand', color, harmony: 'complementary' })
+      const red = tokensFor(palette, scheme).colors
+      for (const role of ['primary', 'accent', 'accent-mark', 'ring', 'selected-ink', 'harmony-1']) {
+        expect(huesApart(fromHex(red[role]!).h, fromHex(color).h), `${color} ${scheme} ${role}`).toBeLessThan(3)
+      }
+      expect(huesApart(fromHex(red.spot!).h, fromHex(color).h + 180)).toBeLessThan(2)
+      expect(red.destructive).toBe(tokensFor(base, scheme).colors.destructive)
+    }
   }
+  expect(tokensFor({ ...base, primaryFill: '#d33322' }, 'light').colors.primary).toBe('#d33322')
 
   // Calm ADHD-first defaults: monochromatic harmony, Balanced tone, pure neutral ground
   expect(DEFAULT_COLOR_HARMONY).toBe('monochromatic')
@@ -113,13 +131,11 @@ test('each harmony assigns 4-layer roles cleanly while keeping primary and accen
   expect(huesApart(fromHex(analog.colors['primary']!).h, fromHex(analog.colors['spot']!).h)).toBeGreaterThan(15)
   expect(huesApart(fromHex(analog.colors['harmony-2']!).h, fromHex(analog.colors['spot']!).h)).toBeGreaterThan(35)
 
-  // Tetradic: 4 distinct hues across harmony-1..4 while keeping selected on brand hue H and all derived hues clear of error red
+  // Tetradic: four distinct hues spaced a quarter turn apart, even when a derived hue is red.
   expect(tetrad.attributes['data-harmony']).toBe('tetradic')
   expect(huesApart(fromHex(tetrad.colors['primary']!).h, fromHex(tetrad.colors['selected-ink']!).h)).toBeLessThan(6)
   const violetTet = tokensFor(colorPalette({ id: 'v', label: 'V', color: '#7d5cc7', harmony: 'tetradic' }), 'light')
-  expect(huesApart(fromHex(violetTet.colors['harmony-2']!).h, 27)).toBeGreaterThanOrEqual(23)
-  const compTeal = tokensFor(colorPalette({ id: 'ct', label: 'CT', color: '#00857a', harmony: 'complementary' }), 'light')
-  expect(huesApart(fromHex(compTeal.colors['spot']!).h, 27)).toBeGreaterThanOrEqual(23)
+  expect(huesApart(fromHex(violetTet.colors['harmony-2']!).h, fromHex('#7d5cc7').h + 90)).toBeLessThan(2)
   const pienaLight = tokensFor({ ...base, sidebar: 'piena' }, 'light')
   expect(pienaLight.colors['sidebar-selected']).not.toBe(pienaLight.colors['primary'])
   const tetradHues = [
@@ -613,11 +629,11 @@ test('sigrid-colors refuses an input without a colour, and prints the four harmo
   expect(dark.attributes['data-harmony']).toBe('tetradic')
 })
 
-test('Select renders renderMark colour previews in both the closed trigger and open dropdown options', async () => {
+test('Select keeps colour marks in the trigger and shows tags only in the open list', async () => {
   type SwatchOption = SelectOption & { swatches: readonly string[] }
   const options: SwatchOption[] = [
     { value: 'blue', label: 'Blue', swatches: ['#f0f5f4', '#297abc'] },
-    { value: 'teal', label: 'Teal', swatches: ['#f0f5f4', '#00857a'] },
+    { value: 'teal', label: 'Teal', swatches: ['#f0f5f4', '#00857a'], tags: ['Cool', 'Muted'] },
   ]
   function Harness() {
     const [value, setValue] = React.useState('blue')
@@ -643,10 +659,13 @@ test('Select renders renderMark colour previews in both the closed trigger and o
   fireEvent.click(trigger)
   const tealOption = await screen.findByRole('option', { name: /Teal/ })
   expect(within(tealOption).getByRole('img', { name: 'Teal preview' })).toBeTruthy()
+  expect(within(tealOption).getByText('Cool')).toBeTruthy()
+  expect(within(tealOption).getByText('Muted')).toBeTruthy()
 
   fireEvent.pointerDown(tealOption)
   fireEvent.click(tealOption)
   expect(await within(trigger).findByRole('img', { name: 'Teal preview' })).toBeTruthy()
+  expect(within(trigger).queryByText('Muted')).toBeNull()
 })
 
 test('BaseColorChoice keeps its radiogroup keyboard-reachable when a custom hex outside presets is active', () => {

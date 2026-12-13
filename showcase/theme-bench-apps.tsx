@@ -3,7 +3,8 @@
 // glance, and `FrontDeskApp` is a short service-desk flow (a queue, a request form that validates, a confirmation)
 // that exercises lists, fields, dialogs and feedback together.
 import * as React from 'react'
-import { frameById, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { useExampleState } from './example-state'
+import { type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -56,16 +57,12 @@ import { CommandPalette, CommandsProvider, useCommand } from '../src/assemblies'
 export type BenchAppProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
   desktop?: boolean
   place?: string
   onPlaceChange?: (place: string) => void
   animated?: boolean
   keysIn?: string
 }
-
-/** A theme's own frame, or the workspace frame on the neutral base. */
-const shellTargetOf = (themePreset: ThemePresetId | null | undefined) => (themePreset ? { theme: themePreset } : { frame: frameById('workspace') })
 
 function useNotices() {
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -101,7 +98,7 @@ export const SPECIMEN_PLACES = [
 const BADGE_TONES = ['success', 'warning', 'danger', 'info'] as const
 const BUTTON_VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive'] as const
 
-function SpecimenInner({ scheme, onToggleScheme, themePreset, desktop = true, place: controlledPlace, onPlaceChange, animated = true }: BenchAppProps) {
+function SpecimenInner({ scheme, onToggleScheme, desktop = true, place: controlledPlace, onPlaceChange, animated = true }: BenchAppProps) {
   const [internalPlace, setInternalPlace] = React.useState<string>('controls')
   const place = SPECIMEN_PLACES.some((p) => p.id === controlledPlace) ? controlledPlace! : internalPlace
   const setPlace = (next: string) => {
@@ -109,19 +106,19 @@ function SpecimenInner({ scheme, onToggleScheme, themePreset, desktop = true, pl
     onPlaceChange?.(next)
   }
   const { notices, notify, dismiss } = useNotices()
-  const [toggle, setToggle] = React.useState('week')
-  const [tab, setTab] = React.useState('general')
-  const [volume, setVolume] = React.useState(60)
-  const [plan, setPlan] = React.useState('team')
-  const [region, setRegion] = React.useState('eu')
-  const [checks, setChecks] = React.useState({ a: true, b: false })
+  const [toggle, setToggle] = useExampleState('toggle', 'week')
+  const [tab, setTab] = useExampleState('tab', 'general')
+  const [volume, setVolume] = useExampleState('volume', 60)
+  const [plan, setPlan] = useExampleState('plan', 'team')
+  const [region, setRegion] = useExampleState('region', 'eu')
+  const [checks, setChecks] = useExampleState('checks', { a: true, b: false })
   const [dialogOpen, setDialogOpen] = React.useState(false)
-  const [search, setSearch] = React.useState('')
+  const [search, setSearch] = useExampleState('search', '')
 
   return (
     <>
       <ThemeShell
-        {...shellTargetOf(themePreset)}
+        frame="workspace"
         desktop={desktop}
         animated={animated}
         brand="Specimen"
@@ -409,7 +406,7 @@ const URGENCY: Readonly<Record<Urgency, { readonly label: string; readonly tone:
   high: { label: 'High', tone: 'danger' },
 }
 
-function FrontDeskInner({ scheme, onToggleScheme, themePreset, desktop = true, place: controlledPlace, onPlaceChange, animated = true }: BenchAppProps) {
+function FrontDeskInner({ scheme, onToggleScheme, desktop = true, place: controlledPlace, onPlaceChange, animated = true }: BenchAppProps) {
   const [internalPlace, setInternalPlace] = React.useState<string>('queue')
   const place = FRONT_DESK_PLACES.some((p) => p.id === controlledPlace) ? controlledPlace! : internalPlace
   const setPlace = (next: string) => {
@@ -417,11 +414,11 @@ function FrontDeskInner({ scheme, onToggleScheme, themePreset, desktop = true, p
     onPlaceChange?.(next)
   }
   const { notices, notify, dismiss } = useNotices()
-  const [tickets, setTickets] = React.useState<readonly Ticket[]>(INITIAL_TICKETS)
-  const [filter, setFilter] = React.useState<'all' | 'high'>('all')
+  const [tickets, setTickets] = useExampleState<readonly Ticket[]>('tickets', INITIAL_TICKETS)
+  const [filter, setFilter] = useExampleState<'all' | 'high'>('filter', 'all')
   const [closing, setClosing] = React.useState<Ticket | null>(null)
-  const [form, setForm] = React.useState({ title: '', area: 'it', urgency: 'normal' as Urgency, details: '', notify: true })
-  const [submitted, setSubmitted] = React.useState(0)
+  const [form, setForm] = useExampleState('form', { title: '', area: 'it', urgency: 'normal' as Urgency, details: '', notify: true })
+  const [submitted, setSubmitted] = useExampleState('submitted', 0)
   const titleError = submitted > 0 && form.title.trim().length < 6 ? 'Describe the request in a few words (at least 6 characters).' : undefined
 
   const waiting = tickets.filter((ticket) => ticket.waiting)
@@ -459,7 +456,7 @@ function FrontDeskInner({ scheme, onToggleScheme, themePreset, desktop = true, p
   return (
     <>
       <ThemeShell
-        {...shellTargetOf(themePreset)}
+        frame="workspace"
         desktop={desktop}
         animated={animated}
         brand="Front Desk"

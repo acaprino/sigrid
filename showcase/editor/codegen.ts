@@ -3,7 +3,8 @@
 // the entry file with the look) and the few lines that make it a native app in Tauri. Nothing here is a template with
 // holes: the regions are printed from the same elements the run page draws, so the export is what was seen.
 // The frame printed by `frameSource` is the one render.tsx draws (`Frame`, `RunApp`): change the two together.
-import { DEFAULT_SHAPE, DENSITIES, themePresetById, type IconPackId } from '../../src/index'
+import { DEFAULT_SHAPE, DENSITIES, themePresetById } from '../../src/index'
+import { ICON_PACK_IMPORTS } from '../icon-pack-imports'
 import { byEntry } from './entries'
 import { TAURI_PERMISSIONS } from '../../tauri/permissions'
 import { openDocs } from './catalog'
@@ -358,17 +359,6 @@ body {
  * light, dark or the system's look. The scheme chosen in the editor is the one its preview draws: the app follows the
  * system until its person chooses.
  */
-const THEME_ICON_PACK_IMPORTS: Readonly<Record<Exclude<IconPackId, 'dreamdiver'>, { readonly entry: string; readonly symbol: string }>> = {
-  neotokyo: { entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS' },
-  xiox: { entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS' },
-  lucide: { entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS' },
-  tabler: { entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS' },
-  phosphor: { entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS' },
-  hugeicons: { entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS' },
-  remix: { entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS' },
-  carbon: { entry: '@acaprino/sigrid/icons-carbon', symbol: 'CARBON_ICONS' },
-}
-
 function mainSource(app: AppModel): string {
   const look = app.look
   const preset = DENSITIES.find((d) => d.id === look.density.id)
@@ -376,7 +366,7 @@ function mainSource(app: AppModel): string {
   const own = look.colors === 'own'
   if (look.themePreset) {
     const basePreset = themePresetById(look.themePreset)
-    const iconPackImport = basePreset.iconPack === 'dreamdiver' ? null : THEME_ICON_PACK_IMPORTS[basePreset.iconPack]
+    const iconPackImport = basePreset.iconPack === 'dreamdiver' ? null : ICON_PACK_IMPORTS[basePreset.iconPack]
     const parts = ['MotionProvider', 'extendTheme', 'presetTone', ...(iconPackImport ? ['IconProvider'] : [])].sort((a, b) => a.localeCompare(b))
     const colorLine = own ? `    // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from\n    color: ${lit(look.accent)},\n` : ''
     const groundLine = own && look.page ? `    // design-check-ignore-next-line color-value: optional page surface tint\n    ground: ${lit(look.page)},\n` : ''

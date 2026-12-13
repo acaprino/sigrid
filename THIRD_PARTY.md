@@ -20,6 +20,13 @@ app's own package, with its own `THIRD_PARTY.md`) are not listed here.
   toast recipe and carries both headers. The current motion implementation is Sigrid's. The Unlumen UI adaptations
   were removed in the 2026-11-20 rewrite.
 
+## Todoist design reference
+
+Andante adapts numerical colour and radius values from Doist’s
+[`@todoist/product-libraries-tokens` 3.0.0](https://cdn.jsdelivr.net/npm/@todoist/product-libraries-tokens@3.0.0/package.json) (MIT).
+The system font stack in [`@doist/reactist` 37.4.0](https://cdn.jsdelivr.net/npm/@doist/reactist@37.4.0/package.json)
+(MIT) served as a typography reference. Neither package is a dependency. Sigrid ships its own styles and components.
+
 ## Stringers showcase reference
 
 The showcase cites the [Stringers repository](https://github.com/komako-workshop/stringers/tree/c43a644a4865fd52ee4da3d54de94d18b4e6ad80) and links to the original studies. Its repository code is MIT. Stringers retains its hosted teardowns and datasets. The reconstructions use original Sigrid code and sample content.
@@ -671,6 +678,7 @@ copyright and the licence below are the ones written in the files' own name tabl
 - **Inter** 4.001 (**SIL Open Font License 1.1**, Copyright 2016 The Inter Project Authors, https://github.com/rsms/inter):
   `inter-0.woff2` to `inter-6.woff2`, at the same three weights. The fallback in every stack, for the glyphs outside
   Latin.
+- **Source Sans 3** ([SIL Open Font License 1.1](src/styles/fonts/source-sans-3-OFL.txt), Copyright 2010–2020 Adobe, Reserved Font Name “Source”). Unmodified Latin and extended Latin variable WOFF2 files (normal and italic) from [@fontsource-variable/source-sans-3 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-sans-3/v/5.3.2).
 - **Plus Jakarta Sans** ([SIL Open Font License 1.1](src/styles/fonts/plus-jakarta-sans-OFL.txt), Copyright 2020 The Plus Jakarta Sans Project Authors). Unmodified Latin and extended Latin WOFF2 files from [@fontsource-variable/plus-jakarta-sans 5.3.1](https://www.npmjs.com/package/@fontsource-variable/plus-jakarta-sans/v/5.3.1).
 - **Geist** ([SIL Open Font License 1.1](src/styles/fonts/geist-OFL.txt), Copyright 2024 The Geist Project Authors). Unmodified Latin and extended Latin WOFF2 files from [@fontsource-variable/geist 5.3.1](https://www.npmjs.com/package/@fontsource-variable/geist/v/5.3.1).
 - **Geist Mono** ([SIL Open Font License 1.1](src/styles/fonts/geist-mono-OFL.txt), Copyright 2024 The Geist Project Authors). Unmodified Latin and extended Latin WOFF2 files from [@fontsource-variable/geist-mono 5.3.1](https://www.npmjs.com/package/@fontsource-variable/geist-mono/v/5.3.1).

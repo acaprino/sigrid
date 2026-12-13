@@ -1,9 +1,10 @@
 // Live Brera (Executive Dashboard Console) example: quarter overview with KPI figures and charts, a sortable
 // accounts table with an inspector, a staged pipeline, scheduled reports and alert settings, using only Sigrid's
-// `ThemeShell theme="brera"` and standard parts.
+// `ThemeShell` and standard parts. The frame below is this app's own: it keeps it under any theme.
 import * as React from 'react'
+import { useExampleState } from './example-state'
 import { useDashboardChartHeight } from './dashboard'
-import { ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { ITALIAN_WORDS, WordsProvider, type FrameDef, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -34,6 +35,9 @@ import { CommandPalette, CommandsProvider, formatKeys, useCommand } from '../src
 
 export type BreraPlaceId = 'overview' | 'accounts' | 'pipeline' | 'reports' | 'settings'
 type PlaceId = BreraPlaceId
+
+// A report console: the places as tabs in a tall title bar with the search in it, the status at the foot.
+const FRAME: FrameDef = { id: 'suite', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'tall', searchBar: 'inset', foot: 'status', tabSeparator: true, tabIcons: false }
 
 const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 const compactEuro = new Intl.NumberFormat('it-IT', { notation: 'compact', maximumFractionDigits: 1 })
@@ -151,8 +155,6 @@ type Segment = 'all' | 'risk' | 'growth'
 export type BreraDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
-  useThemeFrame?: boolean
   desktop?: boolean
   initialPlace?: PlaceId
   place?: PlaceId
@@ -161,7 +163,7 @@ export type BreraDemoProps = {
   keysIn?: string
 }
 
-function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: BreraDemoProps) {
+function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: BreraDemoProps) {
   const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
   const place = controlledPlace ?? internalPlace
   const setPlace = React.useCallback((next: PlaceId) => {
@@ -169,14 +171,14 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
     onPlaceChange?.(next)
   }, [onPlaceChange])
 
-  const [query, setQuery] = React.useState('')
-  const [segment, setSegment] = React.useState<Segment>('all')
-  const [selectedId, setSelectedId] = React.useState<string | null>(null)
-  const [reports, setReports] = React.useState<readonly Report[]>(INITIAL_REPORTS)
-  const [nextAction, setNextAction] = React.useState('call')
+  const [query, setQuery] = useExampleState('query', '')
+  const [segment, setSegment] = useExampleState<Segment>('segment', 'all')
+  const [selectedId, setSelectedId] = useExampleState<string | null>('selectedId', null)
+  const [reports, setReports] = useExampleState<readonly Report[]>('reports', INITIAL_REPORTS)
+  const [nextAction, setNextAction] = useExampleState('nextAction', 'call')
   const [removing, setRemoving] = React.useState<Report | null>(null)
-  const [settings, setSettings] = React.useState({ currency: 'eur', threshold: '15', digest: true, riskAlerts: true, weekend: false })
-  const [todos, setTodos] = React.useState<readonly Todo[]>(TODOS)
+  const [settings, setSettings] = useExampleState('settings', { currency: 'eur', threshold: '15', digest: true, riskAlerts: true, weekend: false })
+  const [todos, setTodos] = useExampleState<readonly Todo[]>('todos', TODOS)
   const [dashboard, chartHeight] = useDashboardChartHeight(desktop, 200)
   const [notices, setNotices] = React.useState<ToastItem[]>([])
 
@@ -225,12 +227,11 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
     ]
   }, [desktop])
 
-  const shellTarget = useThemeFrame && themePreset ? { theme: themePreset } : { frame: themeFrame('brera') }
 
   return (
     <>
       <ThemeShell
-        {...shellTarget}
+        frame={FRAME}
         desktop={desktop}
         animated={animated}
         brand="Brera Console"
@@ -312,7 +313,7 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
       >
         {place === 'overview' ? (
           <Page wide>
-            <div ref={dashboard} className="@container/brera flex min-w-0 flex-col gap-5">
+            <div ref={dashboard} className="@container/brera flex min-w-0 flex-col gap-4">
               {desktop ? (
                 <Split>
                   <Column gap="xs">
@@ -332,7 +333,7 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
 
               {/* One grid for the whole dashboard, as wide as the window: four columns on a desktop (the figure and its curve, the
                   figures beside it, what waits for a decision; then the analysis), three on a small one, one on a phone. */}
-              <div className="grid grid-cols-1 gap-4 @3xl/brera:grid-cols-3 @7xl/brera:grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,0.96fr)_minmax(0,1.42fr)] @7xl/brera:gap-5">
+              <div className="grid grid-cols-1 gap-4 @3xl/brera:grid-cols-3 @7xl/brera:grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,0.96fr)_minmax(0,1.42fr)] @7xl/brera:gap-6">
                 <div className={`grid min-w-0 ${SPAN_2}`}>
                 <Card pad="lg" gap="sm">
                   <Metric variant="plain" size="lg" label="Ricavi del trimestre" value="4,82 M€" delta={{ value: '+8,4%', direction: 'up' }} caption="sul trimestre scorso · 370 mila € sopra il piano" />

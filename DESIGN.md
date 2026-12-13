@@ -44,7 +44,7 @@ x-zsd:
     must-use:
       - "R1: chosen row uses calm selection tint, medium text, slim accent-mark bar; one tint per view."
       - "R2: one accent guides attention; spot marks today/unread."
-      - "R3: one primary action per region (solid button or BottomTabs action); none in menus; red deletes."
+      - "R3: one primary action per region (solid button or BottomTabs action), none in menus. Name destructive actions and use the destructive variant."
       - "R4: monotonic elevation, no nested cards (shadows, hairline, or top-hairline+drop by direction)."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
       - "R6: nav rows, headings, menus, settings carry a Sigrid icon or empty slot, weight-matched."
@@ -77,7 +77,7 @@ x-zsd:
       - "Colours: engine only (colorPalette neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows/targets, >=36px controls, body-lg text/fields, phone sheets."
       - "R10 exception: colour picker uses 24px swatches; part `color` overrides accent."
-      - "Fonts: Instrument Sans default; 12 OFL faces; numeric role."
+      - "Fonts: Instrument Sans default; 17 OFL families; numeric role."
   implementation:
     token-source: src/styles/theme.css
     component-sources:
@@ -296,7 +296,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.43
   body-md-plex:
-    fontFamily: "IBM Plex Sans, Lexend, Nunito, Figtree, Archivo, Geist, Exo 2, Chakra Petch, sans-serif"
+    fontFamily: "IBM Plex Sans, Lexend, Nunito, Figtree, Archivo, Source Sans 3, Geist, Exo 2, Chakra Petch, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
@@ -509,20 +509,21 @@ Read `agents/catalog.json` and `docs/tokens.css` before a UI change; `npm run sh
 
 Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle:
 
-| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `meridian` | `brera` |
-|---|---|---|---|---|---|---|---|---|
-| R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot |
-| R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base |
-| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards |
-| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, `Exo` | 26px, 0px, `Plex`+`Mono` | +15/17/22 & 700, 44px, 8/12/20 | 36px, 6/8/10, `Inter` | 36px, 5/8/12, `Inter` + `Mono` | 36px, 2/3/4, `Archivo` + serif titles and figures |
-| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 |
+| Rule | Base | `dreamdiver` | `neotokyo` | `margin` | `kinetic` | `ashfall` | `meridian` | `brera` | `andante` |
+|---|---|---|---|---|---|---|---|---|---|
+| R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot | `monochromatic` |
+| R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base | Base |
+| R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards | Flat with fine dividers |
+| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Figtree + Plus Jakarta Sans display figures | 36px, 6/8/10, Inter | 36px, 5/8/12, Geist + Geist Mono | 36px, 2/3/4, Source Sans 3 + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes |
+| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 | `ease-out` 0.9 |
 
 ## Colors
 
-- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1). Accent, ring and selection keep 24° from error red (27°). Red seeds shift to 3° or 51°.
+- `primary`, `primary-hover`, `primary-active`, `on-primary`: Solid action (|Lc| 65, 4.5:1). The palette chooses the action, accent, ring and selection hues. Red is a valid brand colour.
 - `accent-mark`, `accent-mark-hover`, `accent-mark-active`, `on-accent-mark`: Checked controls, progress, charts (3:1).
 - `accent-text`, `accent-soft`: Add actions, links, focus ring (4.5:1), tint.
 - `spot`, `on-spot`, `spot-mark`, `spot-soft`, `spot-text`: Today, unread, due (4.5:1 / 3:1).
+- `place-mark`, `sidebar-place-mark`, `sidebar-place-count`: the slim bar of the current place, the line under the current tab and the count of the current place. They take the harmony's spot (the brand's own mark in `monochromatic`), 3:1 on the grounds and on the chosen row. Actions and the selection stay on the brand hue.
 - `selected`, `on-selected`: Active row tint and ink.
 - `surface`, `on-surface`, `surface-ground`, `surface-raised`, `surface-overlay`, `surface-popover`: Monotonic surfaces.
 - `text-soft`, `text-muted`: Secondary text, metadata, keys (4.5:1).
@@ -544,7 +545,9 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 - `body-sm`, `reading`: Metadata (`body-sm`), long prose (`Column width="prose"`).
 - `label-md`, `label-sm`, `code-sm`: Labels, badges, key hints, inline code (`font-mono`).
 
-12 OFL faces (`applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`). Weights 400–600 (700 bold tabs/`kinetic`); tabular counts.
+17 OFL families (`applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`). Weights 400–600 (700 bold tabs/`kinetic`); tabular counts.
+
+Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, interlinea, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian) sets every title at 400 and carries the hierarchy by scale, interlinea and tracking alone.
 
 ## Layout
 

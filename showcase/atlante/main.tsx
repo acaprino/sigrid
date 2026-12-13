@@ -2,7 +2,7 @@
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 import { applyThemePreset, IconProvider, MotionProvider, type ThemeScheme } from '../../src/index'
-import { CARBON_ICONS } from '../../src/icons-carbon'
+import { REMIX_ICONS } from '../../src/icons-remix'
 import { MeridianDemo, MERIDIAN_PLACES } from '../meridian-demo'
 import '../run.css'
 
@@ -18,7 +18,7 @@ function Atlante() {
   }, [])
   return (
     <MotionProvider animated={new URLSearchParams(location.search).get('animated') !== '0'}>
-      <IconProvider pack={CARBON_ICONS}>
+      <IconProvider pack={REMIX_ICONS}>
         <MeridianDemo scheme={scheme} onToggleScheme={() => setScheme(scheme === 'light' ? 'dark' : 'light')}
           place={place} onPlaceChange={p => { window.location.hash = p }} themePreset="meridian" standalone />
       </IconProvider>

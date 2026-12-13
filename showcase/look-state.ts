@@ -1,5 +1,6 @@
 // Showcase URL helpers, invariant neutral gray/anthracite shell baseline, and compiled `ThemeDef` wrappers over `@acaprino/sigrid`'s `PALETTE_PRESETS`.
 import {
+  ASHFALL_THEME,
   BASE_THEME,
   COLORS,
   DEFAULT_COLOR_HARMONY,
@@ -16,6 +17,7 @@ import {
   type ColorHarmony,
   type ComponentTint,
   type DensityId,
+  type IconPackId,
   type PalettePreset,
   type PalettePresetGroup,
   type PalettePresetId,
@@ -27,6 +29,7 @@ import {
   type ThemeShape,
   type ThemeTone,
 } from '../src/index'
+import { ICON_PACK_IMPORTS } from './icon-pack-imports'
 
 export const initialParams = new URLSearchParams(
   location.search || (window as { SIGRID_SHOWCASE_DEFAULTS?: string }).SIGRID_SHOWCASE_DEFAULTS || '',
@@ -56,18 +59,10 @@ export const SHOWCASE_BASE_THEME: ThemeDef = {
 }
 
 /** Five calm, curated single-accent colours for quick switching inside isolated colour demos (capped at 5 for ADHD clarity). */
-export const CURATED_ACCENTS = [
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#00857a', label: 'Teal' },
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#3b6ef5', label: 'Cobalt' },
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#4f46e5', label: 'Indigo' },
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#16a34a', label: 'Emerald' },
-  // design-check-ignore-next-line color-value: curated demo accent swatch
-  { hex: '#18181b', label: 'Obsidian' },
-] as const
+export const CURATED_ACCENTS = ['teal', 'blue', 'indigo', 'emerald', 'obsidian'].map((id) => {
+  const { color, label } = ASHFALL_THEME.palettes.find((accent) => accent.id === id)!
+  return { hex: color, label }
+})
 
 export type PresetPaletteGroup = PalettePresetGroup
 export type PresetPaletteMeta = Omit<PalettePreset, 'color'> & { readonly seed: string }
@@ -86,20 +81,7 @@ export type Spot = string | null | undefined
 
 /** Metadata map for every global `PalettePreset` exported by `@acaprino/sigrid`. */
 export const PRESET_META: ReadonlyMap<PaletteId, PresetPaletteMeta> = new Map(
-  PACKAGE_PALETTE_PRESETS.map((preset) => [
-    preset.id,
-    {
-      id: preset.id,
-      label: preset.label,
-      group: preset.group,
-      pair: preset.pair,
-      seed: preset.color,
-      harmony: preset.harmony,
-      spot: preset.spot,
-      ground: preset.ground,
-      companion: preset.companion,
-    },
-  ] as const),
+  PACKAGE_PALETTE_PRESETS.map(({ color, ...preset }) => [preset.id, { ...preset, seed: color }] as const),
 )
 
 const LEGACY_PALETTE_ALIASES: Readonly<Record<string, PaletteId>> = {
@@ -237,6 +219,7 @@ function formatToneLiteral(tone: ThemeTone | null | undefined, defaultTone: Them
 /** Generates copyable `src/look.ts` setup code for an isolated Theme or standalone OKLCH Palette recipe. */
 export function lookConfigSnippet(input: {
   themePreset?: ThemePresetId | null
+  iconPack?: IconPackId | undefined
   palette?: PaletteId
   paletteOverride?: PalettePresetId | null
   color: string
@@ -256,6 +239,8 @@ export function lookConfigSnippet(input: {
 }): string {
   if (input.themePreset) {
     const overrides: string[] = []
+    const icons = input.iconPack && ICON_PACK_IMPORTS[input.iconPack]
+    if (input.iconPack) overrides.push(`  iconPack: '${input.iconPack}',`)
     if (input.paletteOverride) {
       overrides.push(`  palette: '${input.paletteOverride}',`)
     } else if (!input.defaultThemeColor || input.color.toLowerCase() !== input.defaultThemeColor.toLowerCase()) {
@@ -297,6 +282,14 @@ export function lookConfigSnippet(input: {
     return [
       `import { extendTheme } from '@acaprino/sigrid'`,
       `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
+      ...(icons ? [
+        ``,
+        `// Use this pack at the app root in main.tsx.`,
+        `// import { ICONS } from './look'`,
+        `// import { IconProvider } from '@acaprino/sigrid'`,
+        `// <IconProvider pack={ICONS}><App /></IconProvider>`,
+        `export { ${icons.symbol} as ICONS } from '${icons.entry}'`,
+      ] : []),
       ``,
       `export const THEME = extendTheme('${input.themePreset}', {`,
       `  id: 'my-app',`,

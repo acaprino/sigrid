@@ -341,7 +341,7 @@ export function ShowcaseShell({
   const [completedLessons, setCompletedLessons] = React.useState<TutorialLessonId[]>(readCompletedLessons)
   const [recentVisits, setRecentVisits] = React.useState<RecentVisit[]>(readRecentVisits)
 
-  const { view, id, revision, go: visit } = useShowcaseNav(initialParams)
+  const { view, id, revision, go: visit, themeExample, keepExample } = useShowcaseNav(initialParams)
   const activeThemeChapter = findThemeChapter(view)
 
   const clearRecentVisits = React.useCallback(() => {
@@ -749,7 +749,8 @@ export function ShowcaseShell({
         content = (
           <PracticesView
             activeHash={id}
-            gallery={<><FrameComposer animated={animated} density="normal" /><Shells animated={animated} choice={linkScheme ?? kept.choice} onChoose={chooseScheme} /></>}
+            gallery={<Shells animated={animated} choice={linkScheme ?? kept.choice} onChoose={chooseScheme} />}
+            compose={<FrameComposer animated={animated} density="normal" />}
             phones={<><NavPatterns animated={animated} /><PhoneLayouts animated={animated} density="normal" /></>}
             parts={<CatalogGroups view="layouts" />}
           />
@@ -759,13 +760,15 @@ export function ShowcaseShell({
         content = activeThemeChapter ? (
           <React.Suspense fallback={<Column pad="xl"><Text role="status">Loading theme…</Text></Column>}>
             <ThemePage
-              key={activeThemeChapter.theme}
               themeId={activeThemeChapter.theme}
               scheme={scheme}
               animated={animated}
               sound={sound}
               onScheme={chooseScheme}
               stagedLook={stagedThemeLook?.themeId === activeThemeChapter.theme ? stagedThemeLook : null}
+              onTheme={(theme, example) => visit(themeViewOf(theme), undefined, false, example)}
+              example={themeExample}
+              onExample={keepExample}
             />
           </React.Suspense>
         ) : (
@@ -824,9 +827,9 @@ export function ShowcaseShell({
           >
             {/* Standalone gallery samples follow their own frames, not the outer showcase shell. */}
             <AppShellContext.Provider value={undefined}>
-              <div id="showcase-content" className={`@container/showcase relative mx-auto w-full max-w-6xl px-4 @2xl/showcase:px-8 ${stepped ? 'h-full' : 'pb-16'}`}>
+              <div id="showcase-content" className={`@container/showcase relative mx-auto w-full px-4 ${activeThemeChapter ? '' : 'max-w-6xl @2xl/showcase:px-8'} ${stepped ? 'h-full' : 'pb-16'}`}>
                 <ViewBoundary resetKey={`${view}:${id}`}>
-                  <div key={view} className={stepped ? 'h-full' : undefined} data-reveal={revision > 0 && animated ? 'page' : undefined}>
+                  <div key={activeThemeChapter ? 'themes' : view} className={stepped ? 'h-full' : undefined} data-reveal={revision > 0 && animated ? 'page' : undefined}>
                     {content}
                   </div>
                 </ViewBoundary>

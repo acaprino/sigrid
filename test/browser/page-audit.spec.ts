@@ -14,17 +14,68 @@ const found = async (page: Page, touch: boolean) => (await page.evaluate(auditPa
 })).findings.filter((finding) => !finding.known)
 
 test('the example apps pass on a computer', async ({ page }) => {
-  for (const url of ['/settings.html', '/?view=theme-dreamdiver']) {
-    await page.goto(url)
-    await expect(page.locator('[data-slot="app-shell"]').first()).toBeVisible()
-    expect(await found(page, false), url).toEqual([])
-  }
+  await page.goto('/settings.html')
+  await expect(page.locator('[data-slot="app-shell"]').first()).toBeVisible()
+  expect(await found(page, false), 'Settings').toEqual([])
+
+  await test.step('the app fills the available width and keeps its viewport when the theme changes', async () => {
+    await page.goto('/?view=theme-dreamdiver')
+    const app = page.getByRole('group', { name: 'Daodan Studio live preview' })
+    const stage = app.locator('[data-sample="theme-stage"]')
+    await expect(stage).toBeVisible()
+    expect(await found(page, false), 'Themes').toEqual([])
+    const width = async () => (await stage.boundingBox())!.width
+    const initial = await width()
+    expect(initial).toBeGreaterThan(1000)
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await expect.poll(width).toBeGreaterThan(initial + 400)
+    await expect(stage).toBeInViewport({ ratio: 1 })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const board = app.getByRole('button', { name: 'Board', exact: true })
+    await board.click()
+    await page.getByRole('combobox', { name: 'Theme', exact: true }).press('Enter')
+    const options = page.getByRole('option')
+    await expect(options.first()).toBeVisible()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.locator('[role="option"][data-highlighted]')).toHaveCSS('outline-style', 'solid')
+    await expect(options.last()).toBeInViewport({ ratio: 1 })
+    for (const option of await options.all()) {
+      await expect(option.locator('[data-slot="badge"]')).toHaveCount(2)
+    }
+    await page.getByRole('option', { name: /Kinetic/ }).click()
+    await expect(page).toHaveURL(/view=theme-kinetic/)
+    await expect(stage).toHaveAttribute('data-device', 'desktop')
+    await expect(page.getByRole('combobox', { name: 'Theme', exact: true })).toBeFocused()
+    await expect(board).toHaveAttribute('aria-current', 'page')
+    await expect.poll(width).toBe(initial)
+    const frame = page.getByRole('group', { name: 'Kinetic desktop frame preview' })
+    await frame.getByRole('button', { name: 'Vault', exact: true }).last().click()
+    await expect(app.getByRole('button', { name: 'Vault', exact: true })).toHaveAttribute('aria-current', 'page')
+    await page.goBack()
+    await expect(board).toHaveAttribute('aria-current', 'page')
+    await page.getByRole('combobox', { name: 'Theme', exact: true }).press('Enter')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('combobox', { name: 'Example app' })).toBeFocused()
+  })
+
+  await test.step('the wide Brera frame keeps its current and hovered sidebar rows readable', async () => {
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await page.goto('/?view=theme-brera')
+    const frame = page.getByRole('group', { name: 'Brera desktop frame preview' })
+    await frame.locator('[data-slot="nav-item"]:not([aria-current])').first().hover()
+    expect((await found(page, false)).filter((finding) => finding.rule === 'contrast')).toEqual([])
+  })
 })
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
   test('an example app passes, and what is off the scale by a class or by hand is found', async ({ page }) => {
+    await page.goto('/theme-bench.html?theme=andante&device=phone')
+    await expect(page.getByRole('button', { name: 'Aggiungi attività' })).toBeVisible()
+    expect(await found(page, true)).toEqual([])
+
     await page.goto('/settings.html')
     const main = page.locator('main').first()
     await expect(main).toBeVisible()

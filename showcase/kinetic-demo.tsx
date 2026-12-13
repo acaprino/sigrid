@@ -2,7 +2,8 @@
 // Profilo and Quick-Add Sheet with live Voice Dictation & Undo notices) plus Coach AI (`Chat` & `CardCarousel`),
 // composed exclusively from Sigrid primitives, components, chart, avatar-picker, layout and assemblies.
 import * as React from 'react'
-import { ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { useExampleState } from './example-state'
+import { ITALIAN_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -134,7 +135,6 @@ const fmtInt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!
 export type KineticDemoProps = {
   scheme?: ThemeScheme
   onToggleScheme?: () => void
-  themePreset?: ThemePresetId | null
   desktop?: boolean
   place?: KineticPlaceId
   onPlaceChange?: (place: KineticPlaceId) => void
@@ -143,7 +143,6 @@ export type KineticDemoProps = {
 }
 
 function KineticDemoInner({
-  themePreset = 'kinetic',
   desktop = false,
   place: controlledPlace,
   onPlaceChange,
@@ -156,20 +155,20 @@ function KineticDemoInner({
     onPlaceChange?.(next)
   }, [onPlaceChange])
 
-  const [selectedDay, setSelectedDay] = React.useState('thu')
-  const [lunchLogged, setLunchLogged] = React.useState(false)
-  const [period, setPeriod] = React.useState<'day' | 'week' | 'month' | 'year'>('week')
-  const [profileSection, setProfileSection] = React.useState('essentials')
-  const [phase, setPhase] = React.useState('definizione')
-  const [supps, setSupps] = React.useState({ creatina: true, vitd: true, magnesio: false })
-  const [prefs, setPrefs] = React.useState({ reminders: true, rebalance: true, smartTips: false })
-  const [recipeIndex, setRecipeIndex] = React.useState(0)
-  const [savedRecipes, setSavedRecipes] = React.useState<readonly string[]>(['rec-1'])
-  const [avatarChoice, setAvatarChoice] = React.useState<{ displayName: string; seed: string } | null>(null)
+  const [selectedDay, setSelectedDay] = useExampleState('selectedDay', 'thu')
+  const [lunchLogged, setLunchLogged] = useExampleState('lunchLogged', false)
+  const [period, setPeriod] = useExampleState<'day' | 'week' | 'month' | 'year'>('period', 'week')
+  const [profileSection, setProfileSection] = useExampleState('profileSection', 'essentials')
+  const [phase, setPhase] = useExampleState('phase', 'definizione')
+  const [supps, setSupps] = useExampleState('supps', { creatina: true, vitd: true, magnesio: false })
+  const [prefs, setPrefs] = useExampleState('prefs', { reminders: true, rebalance: true, smartTips: false })
+  const [recipeIndex, setRecipeIndex] = useExampleState('recipeIndex', 0)
+  const [savedRecipes, setSavedRecipes] = useExampleState<readonly string[]>('savedRecipes', ['rec-1'])
+  const [avatarChoice, setAvatarChoice] = useExampleState<{ displayName: string; seed: string } | null>('avatarChoice', null)
   const [quickAddOrigin, setQuickAddOrigin] = React.useState<HTMLElement | null>(null)
 
   // Coach AI chat state
-  const [coachMessages, setCoachMessages] = React.useState<readonly ChatMessage[]>(INITIAL_COACH_CHAT)
+  const [coachMessages, setCoachMessages] = useExampleState<readonly ChatMessage[]>('coachMessages', INITIAL_COACH_CHAT)
   const [coachBusy, setCoachBusy] = React.useState(false)
   const coachTimerRef = React.useRef<number | null>(null)
 
@@ -359,24 +358,26 @@ function KineticDemoInner({
             <Count figure value={remaining} showZero format={fmtInt} />
           </ProgressRing>
 
-          <div ref={heroMacrosRef} className="grid w-full grid-cols-4 gap-2 text-center">
-            {[
-              { label: 'Proteine', value: day.p, target: 148, color: 'coral' },
-              { label: 'Carbo', value: day.c, target: 241, color: 'amber' },
-              { label: 'Grassi', value: day.f, target: 73, color: 'blue' },
-              { label: 'Fibre', value: day.fi, target: 32, color: 'teal' },
-            ].map((m) => (
-              <Column key={m.label} align="center" gap="xs">
-                <Text numeric variant="strong">
-                  {m.value}
-                  <Text variant="muted">/{m.target}</Text>
-                </Text>
-                <Text variant="caption" truncate>
-                  {m.label}
-                </Text>
-                <Progress size="sm" value={m.value} max={m.target} color={m.color} aria-label={m.label} />
-              </Column>
-            ))}
+          <div ref={heroMacrosRef} className="@container/nutrients w-full">
+            <div className="grid grid-cols-2 gap-2 text-center @[16rem]/nutrients:grid-cols-4">
+              {[
+                { label: 'Proteine', value: day.p, target: 148, color: 'coral' },
+                { label: 'Carbo', value: day.c, target: 241, color: 'amber' },
+                { label: 'Grassi', value: day.f, target: 73, color: 'blue' },
+                { label: 'Fibre', value: day.fi, target: 32, color: 'teal' },
+              ].map((m) => (
+                <Column key={m.label} align="center" gap="xs">
+                  <Text numeric variant="strong">
+                    {m.value}
+                    <Text variant="muted">/{m.target}</Text>
+                  </Text>
+                  <Text variant="caption" truncate>
+                    {m.label}
+                  </Text>
+                  <Progress size="sm" value={m.value} max={m.target} color={m.color} aria-label={m.label} />
+                </Column>
+              ))}
+            </div>
           </div>
 
           <Text variant="note">
@@ -1046,11 +1047,10 @@ function KineticDemoInner({
   )
 
   if (desktop) {
-    const shellTarget = themePreset ? { theme: themePreset } : { frame: themeFrame('kinetic') }
     return (
       <>
         <ThemeShell
-          {...shellTarget}
+          frame="feed"
           pageHead={{ level: 2 }}
           desktop
           animated={animated}

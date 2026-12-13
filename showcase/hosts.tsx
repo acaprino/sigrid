@@ -50,6 +50,10 @@ export const THEME_ICON_PACKS: Readonly<Record<IconPackId, IconPack>> = {
   hugeicons: HUGEICONS,
 }
 
+export function iconsForTheme(theme: ThemePresetId | null | undefined) {
+  return theme ? THEME_ICON_PACKS[themePresetById(theme).iconPack] : DREAMDIVER_ICONS
+}
+
 /** What the page chose in Look, which an example app's preview follows: scheme, shape, custom radii, harmony, tone, sidebar, ground, sound and optional complete theme preset. */
 export type Look = {
   scheme: ThemeScheme

@@ -112,7 +112,7 @@ function AccentDemo() {
 
 const PRINCIPLES: readonly { icon: IconName; title: string; refs: string; text: string }[] = [
   { icon: 'pin', title: 'Keep a reference as context changes', refs: 'Layout patterns', text: 'Keep the content people follow recognizable across a change. A week can stay in view as its daily plan changes. A payment can keep its payee and amount together from review to receipt.' },
-  { icon: 'now', title: 'Show what matters first', refs: 'R2, R3', text: 'One solid primary action on each screen, and a solid red one only to delete. The other actions are outline or text buttons, so the eye has one place to land.' },
+  { icon: 'now', title: 'Show what matters first', refs: 'R2, R3', text: 'Use the palette’s accent for the main action. Keep other actions as outline or text buttons so the eye has one place to land.' },
   { icon: 'layers', title: 'Climb elevation, never invert it', refs: 'R4, Surfaces', text: 'Five monotonic levels from sunken chrome (paper-2) through page (paper) to raised cards, overlays and popovers. Cards stay clean raised surfaces separated inside by space or a hairline — never grey sunken trays or boxes inside boxes.' },
   { icon: 'tasks', title: 'Keep state in sight', refs: 'R1, R5', text: 'The chosen row has a tint, stronger text and a short accent bar. What is on shows in the accent. Counts are tabular numbers, so they do not jump.' },
   { icon: 'tag', title: 'Draw anchors, not decoration', refs: 'R6', text: "Every navigation item, section heading, menu entry and settings group has an icon from Sigrid's one set, the same in every app. The icon and label read together when their visual weight is balanced. Sparkles, bolts and info icons as decoration are out." },
@@ -232,7 +232,7 @@ export function PhilosophyView({
           </dl>
         </div>
       )
-      takeaway = 'Red is reserved exclusively for irreversible danger and real failures — never for ordinary highlights or overdue counts.'
+      takeaway = 'Any hue can be the accent, including red. Give destructive actions a clear verb and use the destructive variant.'
       footerLink = <See view="adhd-flows">Try the 9 ADHD flows in practice</See>
       break
     case 'philosophy-principles':
@@ -633,7 +633,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
               </Cluster>
             }
           >
-            One solid primary button on each screen, and a solid red one to delete. Other actions are outline or text buttons.
+            Use one solid action per region. Choose the destructive variant for deletion and name what will be deleted.
           </Rule>
           <Rule id="R11" title="Tone" see={<See view="foundations" id="palettes">See the three tones</See>}>
             The default tone is Balanced: moderate saturation between accents and neutral surfaces. The settings offer Calm, Balanced and Vivid; each moves the accents, the selection and the data colours, never a surface, so the three read apart at a glance.
@@ -746,6 +746,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                 </div>
                 <See view="theme-ashfall">Follow multi-pane mail and case records in Ashfall</See>
                 <See view="theme-meridian">Try the map and results workspace in Meridian</See>
+                <See view="theme-andante">Complete a task and undo it in Andante</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
                 <dl className="@container flex max-w-3xl flex-col">
@@ -962,24 +963,30 @@ const AVOID = [
   'Empty regions kept for symmetry. A frame with three regions is a good frame.',
 ]
 
-type LayoutTab = 'recipes' | 'parts' | 'mobile' | 'rules'
+type LayoutTab = 'recipes' | 'compose' | 'parts' | 'mobile' | 'rules'
 
 function layoutTabForHash(hash: string): LayoutTab {
+  if (hash === 'compose' || hash === 'practices-frame' || hash === 'practices-forms') return 'compose'
   if (hash === 'practices-parts') return 'parts'
   if (hash === 'practices-nav-patterns' || hash === 'practices-phone' || hash === 'practices-navigation' || hash === 'practices-phone-advice') return 'mobile'
   if (hash === 'practices-bar' || hash === 'practices-narrow' || hash === 'practices-avoid') return 'rules'
   return 'recipes'
 }
 
-/** Layout recipes, organized into four focused tabs instead of one 10,000px scroll wall. */
+/**
+ * The Layouts chapter, in the order a person needs it: look at whole layouts that work, compose one when none fits,
+ * then the parts, the phone and the rules. One job a tab, instead of one 10,000px scroll wall.
+ */
 export function PracticesView({
   activeHash = '',
   gallery,
+  compose,
   phones,
   parts,
 }: {
   activeHash?: string
   gallery: React.ReactNode
+  compose: React.ReactNode
   phones: React.ReactNode
   parts?: React.ReactNode
 }) {
@@ -992,22 +999,37 @@ export function PracticesView({
   const layoutPartCount = demoCount('layouts')
 
   return (
-    <Page title="Layouts" lead="Combine Sigrid parts into responsive desktop and phone screens. Switch tabs below to explore interactive shell recipes, reusable navigation parts, phone patterns, and review rules.">
+    <Page title="Layouts" lead="Start in the Gallery: whole layouts that work, from the example apps and the common patterns. When none fits, compose your own. Parts, phone and rules follow.">
       <Tabs<LayoutTab> value={tab} onValueChange={setTab} className="gap-6">
         <TabsList
           aria-label="Layout sections"
           className="w-full flex-nowrap overflow-x-auto border-b border-line pb-2 [scrollbar-width:none]"
         >
-          <TabsTrigger value="recipes" className="shrink-0 whitespace-nowrap">Shell recipes</TabsTrigger>
+          <TabsTrigger value="recipes" className="shrink-0 whitespace-nowrap">Gallery</TabsTrigger>
+          <TabsTrigger value="compose" className="shrink-0 whitespace-nowrap">Compose</TabsTrigger>
           <TabsTrigger value="parts" className="shrink-0 whitespace-nowrap">Parts ({layoutPartCount})</TabsTrigger>
-          <TabsTrigger value="mobile" className="shrink-0 whitespace-nowrap">Mobile &amp; nav</TabsTrigger>
-          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Layout rules</TabsTrigger>
+          <TabsTrigger value="mobile" className="shrink-0 whitespace-nowrap">Phone &amp; navigation</TabsTrigger>
+          <TabsTrigger value="rules" className="shrink-0 whitespace-nowrap">Rules</TabsTrigger>
         </TabsList>
 
         <TabsContent value="recipes" className="space-y-4">
           {tab === 'recipes' ? (
             <>
               {gallery}
+              <Lines
+                items={[
+                  <>Every named frame, in any theme and width: <See view="layouts" id="theme-shell">FrameShell</See></>,
+                  <>None of these fits? <See view="layouts" id="compose">Compose a frame</See> region by region.</>,
+                ]}
+              />
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="compose" className="space-y-4">
+          {tab === 'compose' ? (
+            <>
+              {compose}
           <Section id="practices-frame" icon="layout" title="App shell regions" note="Use AppShell for the window and fill only the regions your screen needs.">
             <Anatomy />
             <Table caption="The regions of the frame" head={['Region', 'Put there', 'Leave out when']} rows={REGIONS} />

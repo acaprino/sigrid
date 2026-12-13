@@ -327,7 +327,7 @@ function PopoverTitle({ className, id, ...props }: React.ComponentProps<typeof P
   const parts = React.useContext(PopoverPartsContext)
   const own = id ?? parts?.ids.title
   useNamesCard("title", own)
-  return <PopoverPrimitive.Title data-slot="popover-title" className={cn("text-base font-heading", className)} {...props} {...(own ? { id: own } : {})} />
+  return <PopoverPrimitive.Title data-slot="popover-title" className={cn("type-headline", className)} {...props} {...(own ? { id: own } : {})} />
 }
 
 /** The card's description: inside a `PopoverContent` it describes the card (`aria-describedby`); elsewhere a plain line. */

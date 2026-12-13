@@ -20,7 +20,7 @@ See [AI tools and document review](ai-documents.md) for provider wiring, cancell
 
 ## Start from the one frame
 
-Use `AppShell` for explicit regions or [`ThemeShell`](#theme-frames-themeshell) to follow a theme’s frame.
+Use `AppShell` for explicit regions or [`ThemeShell`](#app-frames-themeshell) to lay the app out from a named frame.
 Keep one page heading. If a parent already supplies the page title, use `level={2}` on `PageHead` or
 `headingLevel={2}` on `NavPages`, `ArticleHeader`, `CoverLayout` or `AuthForm` for a nested title.
 Check both widths, since a mobile header can replace a desktop toolbar.
@@ -245,31 +245,36 @@ For a custom `AppShell`, pass `places`, `value`, `onValueChange` and an `aria-la
 place. Arrows explore other places without changing the route. Enter or Space chooses the focused place.
 When the route changes outside a strip, the new place scrolls into view without moving the page.
 
-## Theme frames (`ThemeShell`)
+## App frames (`ThemeShell`)
 
-Each Sigrid complete theme (`THEME_PRESETS`, `themeFrame(theme)` from `@acaprino/sigrid`) pairs its visual look with a
-preferred structural `FrameDef` (`shell`, `top`, `nav`, `statusBar`, `ground`, `measure`, `bar`, `searchBar`, `window`,
-`foot`). `ThemeShell` (`@acaprino/sigrid/layout`) composes `AppShell`, `TitleBar`, `Toolbar`, `ToolbarTabs`, `Sidebar`,
-`Rail`, `Drawer`, `DrawerButton`, `BottomTabs` and `PageHead` from that definition without redrawing any part, so
-switching an app's theme changes its frame while keeping every destination and content screen intact:
+The frame is a part of the app, like any other component: the app chooses it for what it does, and keeps it under
+every theme. A theme carries no frame, so switching theme changes the look and never the structure. A `FrameDef`
+(`shell`, `top`, `nav`, `statusBar`, `ground`, `measure`, `bar`, `searchBar`, `window`, `foot`) names the structure, and
+`ThemeShell` (`@acaprino/sigrid/layout`, also exported as `FrameShell`) composes `AppShell`, `TitleBar`, `Toolbar`,
+`ToolbarTabs`, `Sidebar`, `Rail`, `Drawer`, `DrawerButton`, `BottomTabs` and `PageHead` from it without redrawing any
+part. The named frames (`FRAME_PRESETS` from `@acaprino/sigrid`) are a starting point, and `extendFrame(base, overrides)`
+changes any field. The showcase's example apps use these (Atlante composes `AppShell` directly):
 
-| Theme | Frame id | `shell` | `top` | `nav` | `statusBar` | `ground` | `measure` |
+| Example app | Frame | `shell` | `top` | `nav` | `statusBar` | `ground` | `measure` |
 |---|---|---|---|---|---|---|---|
-| `dreamdiver` | `workspace` | `sheet` | `bar` | `tabs` | `true` | `paper` | `full` |
-| `neotokyo` | `hud` | `line` | `bar` | `rail` | `true` | `paper` | `full` |
-| `margin` | `workstation` | `sheet` | `menu` | `tabs` | `true` | `paper` | `full` |
-| `kinetic` | `feed` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
-| `ashfall` | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
-| `meridian` | `workspace` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
-| `brera` | `suite` | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
+| Daodan Studio | `suite` | `sheet` | `bar` | `tabs` | `true` | `paper` | `full` |
+| Relay HUD | `hud` | `line` | `bar` | `rail` | `true` | `paper` | `full` |
+| Margin Workstation | `workstation`, square window | `sheet` | `menu` | `tabs` | `true` | `paper` | `full` |
+| Phazly | `feed` | `line` | `none` | `sidebar` | `false` | `paper` | `full` |
+| Ritmo | `feed` with page measure | `line` | `none` | `sidebar` | `false` | `paper` | `page` |
+| Venti Workspace | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
+| Brera Console | `suite` on lines, tall bar, inset search | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 
-- **No hidden default.** Pass either `theme` (a built-in id or a `ThemePreset` from `defineTheme` / `extendTheme`, with optional partial `frame` overrides) or a complete `frame` `FrameDef`.
+The showcase shows these structures apart from the apps, with neutral content, under «Layout patterns» in the Layouts
+chapter: Explorer (Atlante's four columns on `AppShell`), Workstation, Report console, Monitor (`hud`) and Feed.
+
+- **No hidden default.** `frame` is required: a `FrameId` or a complete `FrameDef`. No theme supplies one.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).
 - **Per-place `measure` and `ground`.** `FrameDef.measure` (`'full'`, `'page'`, `'prose'`, matching `Column`) and `FrameDef.ground` (`'paper'`, `'quiet'`) are defaults; each `ThemePlace` may override them so a Kanban board or split pane stays `full` width on `paper` and `quiet` applies only to card feeds (R4).
 - **Short navigation rows.** When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
 - **Account only.** A tabbed frame with just a `sidebarFooter` keeps the work area full width. Open the drawer to reach the account. Supplying a header or secondary group enables the configured secondary sidebar.
-- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (`ashfall`, `kinetic`, `meridian` and `dreamdiver` via `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
-- **Narrow frames (`useAppShell().sidebar === 'drawer'`).** Every theme converges to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
+- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (a `sidebar` frame, or a tabbed one with `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
+- **Narrow frames (`useAppShell().sidebar === 'drawer'`).** Every frame converges to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
 
 ## The title bar and its toolbar
 

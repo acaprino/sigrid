@@ -30,13 +30,16 @@ export interface ThemeRadii {
   readonly xl: number
   readonly button?: number | undefined
   readonly chip?: number | undefined
+  /** Checkbox corner in px. Defaults to sm, or a circle under tactile chrome. */
+  readonly checkbox?: number | undefined
 }
 export function isThemeRadii(value: unknown): value is ThemeRadii {
   if (typeof value !== 'object' || value === null) return false
   const r = value as Record<string, unknown>
   const whole = (n: unknown, most: number) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= most
-  // `button` and `chip` may be a pill (9999); the four steps of the scale stay under 64.
-  return whole(r.sm, 64) && whole(r.md, 64) && whole(r.lg, 64) && whole(r.xl, 64) && (r.button === undefined || whole(r.button, 9999)) && (r.chip === undefined || whole(r.chip, 9999))
+  // Buttons, chips and checkboxes can be fully round. The four scale steps stay within 64px.
+  return whole(r.sm, 64) && whole(r.md, 64) && whole(r.lg, 64) && whole(r.xl, 64) &&
+    [r.button, r.chip, r.checkbox].every((radius) => radius === undefined || whole(radius, 9999))
 }
 
 export function isThemeShape(value: unknown): value is ThemeShape {
@@ -70,15 +73,19 @@ export function isThemeRoom(value: unknown): value is ThemeRoom {
 }
 
 /**
- * Typographic hierarchy preset (`ThemeDef.typeScale`):
+ * Typographic hierarchy preset (`ThemeDef.typeScale`): it tunes the typographic roles every title, label, button and
+ * figure of the toolkit reads (`display`, `title`, `heading`, `subheading`, `headline`, `card`, `figure`, `label`,
+ * `button`: size, interlinea, tracking, weight and case, as `--type-<role>-*` variables in styles/theme.css):
  * - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600).
  * - `dense`: compact 13px card titles for dense analytical panes.
  * - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers.
  * - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars.
  * - `expressive`: mobile display hierarchy with weight 700 page/section/figure titles and uppercase labels.
+ * - `swiss`: one voice at one weight, the hierarchy carried by scale alone: every title at 400 (500 under 18px), tight
+ *   tracking and interlinea that grow with the size, 13px quiet buttons, 12px spaced capital labels, figures at 400.
  */
-export type ThemeTypeScale = 'default' | 'dense' | 'editorial' | 'telemetry' | 'expressive'
-export const THEME_TYPE_SCALES = ['default', 'dense', 'editorial', 'telemetry', 'expressive'] as const satisfies readonly ThemeTypeScale[]
+export type ThemeTypeScale = 'default' | 'dense' | 'editorial' | 'telemetry' | 'expressive' | 'swiss'
+export const THEME_TYPE_SCALES = ['default', 'dense', 'editorial', 'telemetry', 'expressive', 'swiss'] as const satisfies readonly ThemeTypeScale[]
 export const DEFAULT_TYPE_SCALE: ThemeTypeScale = 'default'
 export function isThemeTypeScale(value: unknown): value is ThemeTypeScale {
   return (THEME_TYPE_SCALES as readonly unknown[]).includes(value)
@@ -114,9 +121,9 @@ export function isThemeCharts(value: unknown): value is ThemeCharts {
  * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`)
  * always keep the brand hue `H` so one view never splits selection and accent onto clashing hues:
  * - `monochromatic` (default): 1 hue (`primary`, `selected`, `spot` and `harmony-1..4` all share `H`);
- * - `complementary`: 2 hues (`primary` and `selected` stay on `H`; `spot` and `harmony-2` take `H + 180°`, kept clear of error red);
- * - `analogous`: 3 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 30°`, `spot` / `harmony-3` on `H − 30°`, kept clear of error red);
- * - `tetradic`: 4 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 90°`, `spot` / `harmony-3` on `H + 180°`, `harmony-4` on `H + 270°`, kept clear of error red).
+ * - `complementary`: 2 hues (`primary` and `selected` stay on `H`; `spot` and `harmony-2` take `H + 180°`);
+ * - `analogous`: 3 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 30°`, `spot` / `harmony-3` on `H − 30°`);
+ * - `tetradic`: 4 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 90°`, `spot` / `harmony-3` on `H + 180°`, `harmony-4` on `H + 270°`).
  */
 export type ColorHarmony = 'monochromatic' | 'complementary' | 'analogous' | 'tetradic'
 export const COLOR_HARMONIES = ['monochromatic', 'complementary', 'analogous', 'tetradic'] as const satisfies readonly ColorHarmony[]
@@ -192,7 +199,7 @@ export interface ThemeDef {
   /**
    * The corner radii in px, for an app whose corners are none of the four shapes (for example 4/6/8/12): `sm`, `md`, `lg`
    * and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole
-   * numbers (0 to 64; `button` and `chip` to 9999, a pill): the radii of `shape`.
+   * numbers (0 to 64, or up to 9999 for `button`, `chip` and `checkbox`): the radii of `shape`.
    */
   readonly radii?: ThemeRadii | undefined
   /**
@@ -273,6 +280,8 @@ export interface ThemeDef {
    * accent as text in light, and a deeper tone of it in dark. The engine still guarantees the label and the 3:1.
    */
   readonly fill?: readonly [number, number]
+  /** Preferred solid fill for labelled actions. Marks and text keep the original accent. */
+  readonly primaryFill?: string | undefined
   /**
    * A second color (OKLCH chroma and hue) for the selected item, when it is not the accent's: the page and the selection
    * are one calm color, the filled button another that stands out ("teal to focus, orange to act").
@@ -287,8 +296,8 @@ export interface ThemeDef {
   /**
    * The spot color (`#rrggbb` or `'none'`): a second, louder color for the few things that ask for attention now (what
    * is due, what is running), never for structure. Absent: derived automatically from the active `harmony` (none in
-   * `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`, always kept clear of
-   * error red). `'none'`: the spot tokens mirror the theme's own fill and accent.
+   * `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`).
+   * `'none'` makes the spot tokens mirror the theme's own fill and accent.
    */
   readonly spot?: string | undefined
   /**
@@ -372,8 +381,8 @@ export interface FontDef {
 }
 
 /**
- * Sixteen OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
- * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist, Geist Mono and IBM Plex Mono.
+ * Seventeen OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback),
+ * Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Sans 3, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist, Geist Mono and IBM Plex Mono.
  * The remaining OFL faces can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.
  */
 export const FONTS = [
@@ -381,7 +390,7 @@ export const FONTS = [
   { id: 'instrument', label: 'Instrument Sans', stack: '"Instrument Sans", "Inter", system-ui, sans-serif' },
   { id: 'lexend', label: 'Lexend', stack: '"Lexend", "Inter", system-ui, sans-serif' },
   { id: 'plex', label: 'IBM Plex Sans', stack: '"IBM Plex Sans", "Inter", system-ui, sans-serif' },
-  { id: 'source', label: 'Source Sans', stack: '"Source Sans 3", "Inter", system-ui, sans-serif' },
+  { id: 'source', label: 'Source Sans 3', stack: '"Source Sans 3", "Inter", system-ui, sans-serif' },
   { id: 'atkinson', label: 'Atkinson Hyperlegible Next', stack: '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Inter", system-ui, sans-serif' },
   { id: 'jakarta', label: 'Plus Jakarta Sans', stack: '"Plus Jakarta Sans", "Inter", system-ui, sans-serif' },
   { id: 'dm', label: 'DM Sans', stack: '"DM Sans", "Inter", system-ui, sans-serif' },
@@ -400,7 +409,7 @@ export const FONTS = [
 ] as const satisfies readonly FontDef[]
 
 /** Font ids whose WOFF2 files ship bundled in `@acaprino/sigrid/fonts.css` (and `styles.css`). */
-export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'serif', 'exo', 'chakra', 'mono', 'jakarta', 'geist', 'geist-mono', 'plex-mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
+export const BUNDLED_FONT_IDS = ['instrument', 'plex', 'inter', 'lexend', 'atkinson', 'nunito', 'figtree', 'archivo', 'source', 'serif', 'exo', 'chakra', 'mono', 'jakarta', 'geist', 'geist-mono', 'plex-mono'] as const satisfies readonly (typeof FONTS)[number]['id'][]
 
 /**
  * The system's own interface font (Segoe UI on Windows): nothing is shipped or fetched for it, and it has a 700. It is

@@ -20,7 +20,7 @@ npm exec --no -- sigrid-colors '#00857a' --harmony analogous --tone calm
 ## Apply the theme
 
 1. Preserve the current preset unless asked to change it. Use `extendTheme` to customize `dreamdiver`,
-   `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian` or `brera`. Use `defineTheme` for a complete generic preset.
+   `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera` or `andante`. Use `defineTheme` for a complete generic preset.
    For a standalone palette, use `colorPalette`. Keep appearance in Sigrid's settings without app CSS.
 2. Start from one six-digit brand seed. Keep the starter's reasoned `color-value` annotation.
    Use `palette` for a preset palette. Explicit `color` overrides its seed. A standalone palette defaults to
@@ -30,8 +30,8 @@ npm exec --no -- sigrid-colors '#00857a' --harmony analogous --tone calm
    radii with the round scale use `look: { shape: 'round', radii: undefined }`. Use the toolkit's type roles
    and bundled faces. Preserve `fonts.css` and `theme.css` when compiling Tailwind.
 4. Apply the same options through `applyKeptScheme` before paint and `useSchemeCommands` inside
-   `CommandsProvider`. Let the palette select Light, Dark or System. `ThemeShell` takes the preferred frame
-   from the preset. An explicit `AppShell` keeps its own regions.
+   `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
+   takes the app's own `frame`, and changing the theme never changes the structure.
 5. Check the provider import when changing presets. `THEME.iconPack` is an ID. Pass the corresponding pack
    **object** to `IconProvider` once. The starter pairs Ashfall with `LUCIDE_ICONS`. Use `Icon` for every
    semantic name, with no cross-pack fallback or user-facing pack picker.

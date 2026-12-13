@@ -1,5 +1,6 @@
 // Atlante, the Meridian flagship. Sidebar and MultiPane handle the standalone app, the theme page and its phone preview.
 import * as React from 'react'
+import { ComparisonCopy, useExampleState } from './example-state'
 import { ITALIAN_WORDS, WordsProvider, type ApplyThemePresetOptions, type ThemePresetId, type ThemeScheme } from '../src/index'
 import { Badge, Button, Cluster, Column, Heading, Icon, Separator, Spacer, Split, Switch, Text, Tooltip } from '../src/primitives'
 import { ItemList, ItemRow } from '../src/components'
@@ -62,20 +63,20 @@ function MapTools({ setDrawer, children }: { setDrawer: React.Dispatch<React.Set
 const titleOf = (id: MeridianPlaceId) => MERIDIAN_PLACES.find(p => p.id === id)!.label
 
 export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, place, onPlaceChange, animated, standalone }: Props) {
-  const [history, setHistory] = React.useState(examples)
-  const [saved, setSaved] = React.useState(['dining'])
-  const [draft, setDraft] = React.useState(initial)
-  const [report, setReport] = React.useState(examples[0]!)
-  const [job, setJob] = React.useState<Scan | null>(null)
-  const [paused, setPaused] = React.useState(false)
-  const [count, setCount] = React.useState(0)
+  const [history, setHistory] = useExampleState('history', examples)
+  const [saved, setSaved] = useExampleState('saved', ['dining'])
+  const [draft, setDraft] = useExampleState('draft', initial)
+  const [report, setReport] = useExampleState('report', examples[0]!)
+  const [job, setJob] = useExampleState<Scan | null>('job', null)
+  const [paused, setPaused] = useExampleState('paused', false)
+  const [count, setCount] = useExampleState('count', 0)
   const [visible, setVisible] = React.useState<readonly string[]>(ids)
   const [drawer, setDrawer] = React.useState<string | null>(null)
   const [collapsed, collapseSidebar] = usePanelPreference('atlante.sidebar.collapsed', standalone)
   const [hidden, setHidden] = usePanelPreference('atlante.report.hidden', standalone)
-  const [selected, setSelected] = React.useState<Result>()
-  const [dots, setDots] = React.useState(true)
-  const [graphite, setGraphite] = React.useState(true)
+  const [selected, setSelected] = useExampleState<Result | undefined>('selected', undefined)
+  const [dots, setDots] = useExampleState('dots', true)
+  const [graphite, setGraphite] = useExampleState('graphite', true)
   const dark = scheme === 'dark'
   const scan = job ?? report
   const cells = React.useMemo(() => samples(scan.query), [scan.query])
@@ -83,19 +84,20 @@ export function MeridianDemo({ scheme, onToggleScheme, themePreset, colors, plac
   const modified = !sameArea(draft, scan.query)
   const running = !!job
   const bookmarked = saved.includes(scan.id)
+  const copy = React.useContext(ComparisonCopy)
 
   React.useEffect(() => {
-    if (!job || paused) return
+    if (copy || !job || paused) return
     const timer = window.setInterval(() => setCount(c => c + 1), cellMs)
     return () => window.clearInterval(timer)
-  }, [job, paused])
+  }, [copy, job, paused, setCount])
   React.useEffect(() => {
-    if (job && count >= cells.length) {
+    if (!copy && job && count >= cells.length) {
       setHistory(items => [job, ...items])
       setReport(job)
       setJob(null)
     }
-  }, [job, count, cells.length])
+  }, [copy, job, count, cells.length, setHistory, setReport, setJob])
 
   function navigate(next: MeridianPlaceId) {
     onPlaceChange(next)

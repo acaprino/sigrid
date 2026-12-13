@@ -21,11 +21,13 @@ import {
   findTutorialLesson,
   themeViewOf,
   type DemoEntry,
+  type ThemeViewId,
   type Destination,
   type ViewId,
   type ViewTarget,
 } from './catalog'
 import { showcaseHref, useShowcaseLinks } from './parts'
+import type { ThemeExample } from './theme-page'
 
 function readLocation(search = new URLSearchParams(location.search)) {
   const hash = location.hash.slice(1)
@@ -40,8 +42,14 @@ function readLocation(search = new URLSearchParams(location.search)) {
 
 export function useShowcaseNav(initialParams: URLSearchParams) {
   const [route, setRoute] = React.useState(() => ({ ...readLocation(initialParams), revision: 0, fromHistory: false }))
+  const [themeExample, setThemeExample] = React.useState<ThemeExample | null>(() => history.state?.themeExample ?? null)
 
-  const go = React.useCallback((view: ViewTarget, id?: string, replace = false) => {
+  const keepExample = React.useCallback((example: ThemeExample) => {
+    history.replaceState({ ...history.state, themeExample: example }, '')
+    setThemeExample(example)
+  }, [])
+
+  const go = React.useCallback((view: ViewTarget, id?: string, replace = false, example?: ThemeExample) => {
     const target = destination(view, id)
     const url = showcaseHref(target)
     if (url !== `${location.search}${location.hash}`) {
@@ -57,12 +65,15 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
       if (replace) history.replaceState(history.state, '', url)
       else history.pushState(null, '', url)
     }
+    if (example) keepExample(example)
+    else setThemeExample(null)
     setRoute((previous) => ({ ...target, revision: previous.revision + 1, fromHistory: false }))
-  }, [])
+  }, [keepExample])
 
   React.useEffect(() => {
     const sync = () => {
       const target = readLocation()
+      setThemeExample(history.state?.themeExample ?? null)
       setRoute((previous) => ({ ...target, revision: previous.revision + 1, fromHistory: true }))
     }
     window.addEventListener('popstate', sync)
@@ -89,7 +100,12 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
       }
       const target = id ? document.getElementById(id) : null
       const heading = document.getElementById(id ? `${id}-title` : 'showcase-title') ?? (route.view === 'ux-flows' ? document.getElementById('showcase-title') : null)
-      if (revision > 0 && !new URLSearchParams(location.search).has('open')) heading?.focus({ preventScroll: true })
+      if (revision > 0 && !new URLSearchParams(location.search).has('open')) {
+        // The live picker keeps its focus on selection and lets Tab move on to the next control.
+        if (findThemeChapter(route.view) && history.state?.themeExample) {
+          if (route.fromHistory) document.getElementById('theme-picker')?.focus({ preventScroll: true })
+        } else heading?.focus({ preventScroll: true })
+      }
       if (findDemo(id) || findThemeChapter(route.view) || findTutorialLesson(id) || id.startsWith('adhd-') || id.startsWith('philosophy-') || id.startsWith('flow-')) {
         document.getElementById('showcase-content')?.closest('main')?.scrollTo(0, 0)
       } else if (target) {
@@ -101,7 +117,7 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
     return () => cancelAnimationFrame(frame)
   }, [route])
 
-  return { ...route, go }
+  return { ...route, go, themeExample, keepExample }
 }
 
 /** Compact in-page sibling switcher for component detail pages so the sidebar never jumps with 20+ injected items. */
@@ -197,6 +213,11 @@ export function ShowcaseIndex({
     active?.scrollIntoView({ block: 'nearest' })
   }, [view])
 
+  // The Themes place opens the theme last seen (Dreamdiver the first time).
+  const themeOpen = THEME_CHAPTERS.some((entry) => entry.id === view)
+  const [themeHome, setThemeHome] = React.useState<ThemeViewId>(THEME_CHAPTERS[0]!.id)
+  if (themeOpen && themeHome !== view) setThemeHome(view as ThemeViewId)
+
   const nav = (entry: (typeof VIEWS)[number], end?: React.ReactNode) => (
     <NavItem
       key={entry.id}
@@ -251,7 +272,10 @@ export function ShowcaseIndex({
       </SidebarGroup>
 
       <SidebarGroup label="Themes" icon={<Icon name="colors" />}>
-        {THEME_CHAPTERS.map((entry) => nav(entry))}
+        {/* One place for every theme: the page holds the theme, the example app and the colours. */}
+        <NavItem {...link(themeHome)} current={themeOpen} icon={<Icon name="layers" />}>
+          Themes and example apps
+        </NavItem>
       </SidebarGroup>
 
       <SidebarGroup label="Agents" icon={<Icon name="ai" />}>

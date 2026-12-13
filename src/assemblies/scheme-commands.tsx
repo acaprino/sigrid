@@ -16,7 +16,7 @@ import { useMedia } from "../internal/media"
 import { applyThemeRegionTints } from "../internal/tint"
 import { Icon } from "../icons"
 import type { ThemeScheme } from "../theme-engine"
-import { applyThemePreset, isThemePreset, isThemePresetId, type ThemePreset, type ThemePresetId } from "../theme-presets"
+import { applyThemePreset, isThemePreset, type ThemeSpecPick } from "../theme-presets"
 import { applyTheme, type ThemePick } from "../themes"
 import { useWords } from "../words"
 import { useCommand } from "./commands"
@@ -27,7 +27,7 @@ export type SchemeChoice = ThemeScheme | "system"
 /** The app's look (a complete `ThemePreset`, built-in `ThemePresetId`, or low-level `ThemeDef`) and where the scheme choice is kept. */
 export type SchemeCommandsOptions = Omit<ThemePick, "scheme" | "theme"> & {
   /** Complete generic `ThemePreset`, built-in `ThemePresetId`, or low-level `ThemeDef` (from `colorPalette` / `paletteDef`). */
-  theme: ThemePick["theme"] | ThemePreset | ThemePresetId
+  theme: ThemePick["theme"] | ThemeSpecPick["theme"]
   /** The key of the browser's storage (`localStorage`) the choice is kept under: one for the app, the same in each of its pages. */
   storageKey: string
 }
@@ -99,7 +99,7 @@ const notYet = () => false
 const drawn = (choice: SchemeChoice, systemDark: boolean): ThemeScheme => (choice === "system" ? (systemDark ? "dark" : "light") : choice)
 
 function applyOption(el: HTMLElement, look: SchemeCommandsOptions, scheme: ThemeScheme): void {
-  if (isThemePreset(look.theme) || isThemePresetId(look.theme)) {
+  if (isThemePreset(look.theme) || typeof look.theme === "string") {
     applyThemePreset(el, look.theme, {
       scheme,
       ...(look.own !== undefined ? { own: look.own } : {}),

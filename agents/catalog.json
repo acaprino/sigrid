@@ -848,6 +848,11 @@
          "doc": "The brand seed colour, `#rrggbb`."
         },
         {
+         "name": "primaryFill",
+         "type": "string",
+         "doc": "Preferred fill for labelled actions when the raw seed is meant for graphics. Contrast still applies."
+        },
+        {
          "name": "harmony",
          "type": "ColorHarmony",
          "doc": "Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on the brand hue. Absent: `monochromatic`."
@@ -960,7 +965,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\"",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\"",
          "required": true
         },
         {
@@ -984,6 +989,11 @@
          "type": "string",
          "required": true,
          "doc": "Primary seed colour (`#rrggbb`)."
+        },
+        {
+         "name": "primaryFill",
+         "type": "string",
+         "doc": "Optional starting fill for controls with text in both schemes."
         },
         {
          "name": "harmony",
@@ -1170,7 +1180,7 @@
     },
     {
      "file": "src/frame.ts",
-     "about": "Structural application frames (`FrameDef`, `FRAME_PRESETS`) and official icon pack identifiers shared by\n`FrameShell` (`ThemeShell`) and Sigrid's themes. Layout (`FrameDef`) and visual style (`ThemePreset`) are orthogonal:\nan app may pick any named `FrameId` preset, pass a custom `FrameDef`, or compose `AppShell` directly.",
+     "about": "Structural application frames (`FrameDef`, `FRAME_PRESETS`) and official icon pack identifiers shared by\n`FrameShell` (`ThemeShell`) and Sigrid's themes. Layout (`FrameDef`) and visual style (`ThemePreset`) are orthogonal:\nthe frame is the app's own, no theme carries one. An app may pick any named `FrameId` preset, pass a custom `FrameDef`, or compose `AppShell` directly.",
      "functions": [
       {
        "name": "extendFrame",
@@ -1191,7 +1201,7 @@
      "types": [
       {
        "name": "FrameDef",
-       "doc": "Structural application frame carried by a Sigrid theme and consumed by `ThemeShell`.",
+       "doc": "Structural application frame an app chooses for itself and gives `ThemeShell`.",
        "fields": [
         {
          "name": "id",
@@ -1283,7 +1293,7 @@
     },
     {
      "file": "src/harmony.ts",
-     "about": "Accent colour suggestions paired with a page base colour on the OKLCH wheel:\n- The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (OKLCH\n  lightness 0.985 and chroma 0.018 at most), so the page stays calm and readable.\n- Accent candidates come from classical wheel relationships (split complement 150°, complement 180°, triad 120°,\n  analogous 30°, same hue 0°), ranked away from error red, status hues and olive-yellow mud.",
+     "about": "Accent colour suggestions paired with a page base colour on the OKLCH wheel:\n- The base is the page. Whatever colour is chosen, only its hue stays: it is brought to a very light tone (OKLCH\n  lightness 0.985 and chroma 0.018 at most), so the page stays calm and readable.\n- Accent candidates come from classical wheel relationships (split complement 150°, complement 180°, triad 120°,\n  analogous 30°, same hue 0°), ranked away from success, warning and olive-yellow mud.",
      "functions": [
       {
        "name": "accentSuggestions",
@@ -1332,8 +1342,7 @@
         {
          "name": "moved",
          "type": "boolean",
-         "required": true,
-         "doc": "The hue fell in the red of errors and was moved out of it."
+         "required": true
         }
        ]
       }
@@ -3528,7 +3537,7 @@
         {
          "name": "radii",
          "type": "ThemeRadii",
-         "doc": "The corner radii in px, for an app whose corners are none of the four shapes (for example 4/6/8/12): `sm`, `md`, `lg` and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole numbers (0 to 64; `button` and `chip` to 9999, a pill): the radii of `shape`."
+         "doc": "The corner radii in px, for an app whose corners are none of the four shapes (for example 4/6/8/12): `sm`, `md`, `lg` and `xl` go to `--radius-sm`, `-md`, `-lg` and `-xl`; `button` and `chip` default to `md`. Absent, or not whole numbers (0 to 64, or up to 9999 for `button`, `chip` and `checkbox`): the radii of `shape`."
         },
         {
          "name": "keys",
@@ -3606,6 +3615,11 @@
          "doc": "A strong accent: the OKLCH lightness and chroma of the fill (the hue is the accent's). Without it the fill is the accent as text in light, and a deeper tone of it in dark. The engine still guarantees the label and the 3:1."
         },
         {
+         "name": "primaryFill",
+         "type": "string",
+         "doc": "Preferred solid fill for labelled actions. Marks and text keep the original accent."
+        },
+        {
          "name": "second",
          "type": "readonly [number, number]",
          "doc": "A second color (OKLCH chroma and hue) for the selected item, when it is not the accent's: the page and the selection are one calm color, the filled button another that stands out (\"teal to focus, orange to act\")."
@@ -3618,7 +3632,7 @@
         {
          "name": "spot",
          "type": "string",
-         "doc": "The spot color (`#rrggbb` or `'none'`): a second, louder color for the few things that ask for attention now (what is due, what is running), never for structure. Absent: derived automatically from the active `harmony` (none in `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`, always kept clear of error red). `'none'`: the spot tokens mirror the theme's own fill and accent."
+         "doc": "The spot color (`#rrggbb` or `'none'`): a second, louder color for the few things that ask for attention now (what is due, what is running), never for structure. Absent: derived automatically from the active `harmony` (none in `monochromatic`, opposite hue in `complementary`/`tetradic`, adjacent hue in `analogous`). `'none'` makes the spot tokens mirror the theme's own fill and accent."
         },
         {
          "name": "surfaces",
@@ -3663,6 +3677,11 @@
         {
          "name": "chip",
          "type": "number"
+        },
+        {
+         "name": "checkbox",
+         "type": "number",
+         "doc": "Checkbox corner in px. Defaults to sm, or a circle under tactile chrome."
         }
        ]
       }
@@ -3746,7 +3765,7 @@
       {
        "name": "harmonyColors",
        "call": "(color: string, harmony?: ColorHarmony) => readonly string[]",
-       "doc": "The 1, 2, 3 or 4 representative wheel colours of a base `#rrggbb` under a colour harmony: the colour as given first, then the hues the harmony turns to from the hue the actions take (`harmonyHues`, clear of the error band)."
+       "doc": "The 1, 2, 3 or 4 representative wheel colours of a base `#rrggbb` under a colour harmony: the colour as given first, followed by the palette's chosen harmony at the same angles used for controls and charts."
       },
       {
        "name": "hoverOf",
@@ -3970,11 +3989,11 @@
     },
     {
      "file": "src/theme-presets.ts",
-     "about": "Generic complete themes built exclusively from Sigrid's base engine.\nEvery theme bundles base-engine dials with zero custom CSS and zero component branches:\n  1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).\n  2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).\n  3. Typography, density, icons, sounds & motion.\n  4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).\nAny app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.",
+     "about": "Generic complete themes built exclusively from Sigrid's base engine.\nEvery theme bundles base-engine dials with zero custom CSS and zero component branches:\n  1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).\n  2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).\n  3. Typography, density, icons, sounds & motion.\nThe window around an app (title bar, where the places stand, the foot) is the app's own: a `FrameDef` it gives\n`ThemeShell`, never part of a theme.\nAny app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.",
      "functions": [
       {
        "name": "applyThemePreset",
-       "call": "(el: HTMLElement, theme: ThemePreset | ThemePresetId | null, options?: ApplyThemePresetOptions) => void",
+       "call": "(el: HTMLElement, theme: ThemePreset | PresetIdInput | null, options?: ApplyThemePresetOptions) => void",
        "doc": "Applies a complete generic Sigrid theme (`ThemePreset` or built-in `ThemePresetId`) onto an element using Sigrid's base engine APIs: `applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyDensity`, `applyMotionFeel`, base look-dial attributes and (when `options.scheme` is given) `applyTheme`. Passing `null` clears typography, density, motion feel and look-dial overrides back to Sigrid's neutral base defaults."
       },
       {
@@ -3984,8 +4003,8 @@
       },
       {
        "name": "extendTheme",
-       "call": "(base: ThemePreset | ThemePresetId, overrides: ThemePresetOverride) => ThemePreset",
-       "doc": "Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour, global palette or frame)."
+       "call": "(base: ThemePreset | PresetIdInput, overrides: ThemePresetOverride) => ThemePreset",
+       "doc": "Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour or global palette)."
       },
       {
        "name": "isThemePreset",
@@ -3998,43 +4017,38 @@
        "doc": "True when `value` is one of Sigrid's built-in theme preset ids."
       },
       {
-       "name": "themeFrame",
-       "call": "(theme: ThemePreset | ThemePresetId) => FrameDef",
-       "doc": "The preferred structural `FrameDef` of a theme preset, ready for `ThemeShell`."
-      },
-      {
        "name": "themePalettes",
-       "call": "(theme: ThemePreset | ThemePresetId) => readonly ThemeDef[]",
+       "call": "(theme: ThemePreset | PresetIdInput) => readonly ThemeDef[]",
        "doc": "Compiles all curated palette presets bundled with a theme through the base OKLCH colour engine."
       },
       {
        "name": "themePresetById",
-       "call": "(id: ThemePresetId) => ThemePreset",
+       "call": "(id: PresetIdInput) => ThemePreset",
        "doc": "Looks up a built-in theme preset by id; an unknown id falls back to the first one."
       },
       {
        "name": "themePresetTone",
-       "call": "(theme: ThemePreset | ThemePresetId) => ThemeTone | null",
+       "call": "(theme: ThemePreset | PresetIdInput) => ThemeTone | null",
        "doc": "The `ThemeTone` of a theme preset (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`."
       },
       {
        "name": "themeProfile",
-       "call": "(theme: ThemePreset | ThemePresetId) => ProfileId",
+       "call": "(theme: ThemePreset | PresetIdInput) => ProfileId",
        "doc": "The starting sensory profile (`calm`, `balanced`, `vivid`) of a theme preset."
       },
       {
        "name": "themeSounds",
-       "call": "(theme: ThemePreset | ThemePresetId) => InteractionSoundMap | null",
+       "call": "(theme: ThemePreset | PresetIdInput) => InteractionSoundMap | null",
        "doc": "The seven-cue procedural sound map of a theme preset, ready for `InteractionSound`."
       },
       {
        "name": "themeSpec",
-       "call": "(input: ThemeSpecPick | ThemePreset | ThemePresetId) => ThemeDef",
+       "call": "(input: ThemeSpecPick | ThemePreset | PresetIdInput) => ThemeDef",
        "doc": "Compiles a `ThemePreset` (or `{ theme, palette?, color?, spot?, harmony?, sidebar?, ground? }`) into a contrast-safe `ThemeDef` purely through Sigrid's base `colorPalette` OKLCH engine."
       },
       {
        "name": "themeTints",
-       "call": "(theme: ThemePreset | ThemePresetId) => ThemeRegionTints",
+       "call": "(theme: ThemePreset | PresetIdInput) => ThemeRegionTints",
        "doc": "The resolved regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) of a theme preset."
       }
      ],
@@ -4108,7 +4122,7 @@
         },
         {
          "name": "palette",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | PalettePreset",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | PalettePreset",
          "doc": "Optional global Sigrid colour palette preset (`PALETTE_PRESETS`) applied over the theme's geometry."
         }
        ]
@@ -4135,6 +4149,11 @@
          "name": "keys",
          "type": "\"plain\" | \"boxed\"",
          "doc": "Optional key-hint presentation (`plain` or `boxed`)."
+        },
+        {
+         "name": "primaryFill",
+         "type": "string",
+         "doc": "Preferred fill for labelled actions when the raw seed is meant for graphics. Contrast still applies."
         },
         {
          "name": "harmony",
@@ -4251,7 +4270,7 @@
       },
       {
        "name": "ThemePreset",
-       "doc": "One complete generic Sigrid theme: base-engine look dials, typography, density, icons, sounds, motion, preferred frame and palette seeds.",
+       "doc": "One complete generic Sigrid theme: base-engine look dials, typography, density, icons, sounds, motion and palette seeds.",
        "fields": [
         {
          "name": "id",
@@ -4344,12 +4363,6 @@
          "doc": "The curve, pace and default motion of figures. The app and system decide whether motion is enabled."
         },
         {
-         "name": "frame",
-         "type": "FrameDef",
-         "required": true,
-         "doc": "Preferred structural navigation frame (`FrameDef`) for `<ThemeShell>`."
-        },
-        {
          "name": "tints",
          "type": "Partial<Readonly<Record<\"menu\" | \"sidebar\" | \"titleBar\" | \"toolbar\" | \"statusBar\" | \"card\", ComponentTint>>>",
          "doc": "Predefined regional tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) bound to the active Palette & Harmony."
@@ -4374,7 +4387,7 @@
         },
         {
          "name": "palette",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | PalettePreset",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | PalettePreset",
          "doc": "Optional global Sigrid colour palette preset (`PALETTE_PRESETS`), applied before explicit `color`/`harmony`/`sidebar`/`ground`/`spot` overrides."
         },
         {
@@ -4446,10 +4459,6 @@
          "type": "Partial<MotionFeel>"
         },
         {
-         "name": "frame",
-         "type": "Partial<FrameDef>"
-        },
-        {
          "name": "tints",
          "type": "Partial<Readonly<Record<\"menu\" | \"sidebar\" | \"titleBar\" | \"toolbar\" | \"statusBar\" | \"card\", ComponentTint>>>",
          "doc": "Regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) derived strictly from the active Palette & Harmony."
@@ -4462,7 +4471,7 @@
        "fields": [
         {
          "name": "theme",
-         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\"",
+         "type": "ThemePreset | PresetIdInput",
          "required": true
         },
         {
@@ -4475,7 +4484,7 @@
         },
         {
          "name": "palette",
-         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | PalettePreset",
+         "type": "\"sigrid-teal\" | \"matcha-moss\" | \"redline\" | \"fusion\" | \"orchid\" | \"wine-ash\" | \"royal-black\" | \"cosmic-latte\" | \"laser-lemon\" | \"tokyo-indigo\" | \"royal-blue\" | \"nitro-orange\" | PalettePreset",
          "doc": "Optional global Sigrid colour palette preset (`PALETTE_PRESETS`) applied over the theme's geometry."
         },
         {
@@ -4507,8 +4516,10 @@
       }
      ],
      "also": [
+      "ANDANTE_THEME",
       "ASHFALL_THEME",
       "BRERA_THEME",
+      "CORALLO_THEME",
       "DREAMDIVER_THEME",
       "KINETIC_THEME",
       "MARGIN_THEME",
@@ -6224,7 +6235,7 @@
     },
     {
      "file": "src/primitives/checkbox.tsx",
-     "about": "Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)\nFrom Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid\nvariant: when checked the box is a fill with the mark in the contrast color). The border at rest uses our\n`control-edge` token (3:1 on every surface, WCAG 1.4.11: nothing else names the box). The fill is `accent-mark`, with `accent-mark-foreground`\npaired for the mark (the owner's design of 2026-11-22; it was the ink). An app may round its own boxes in its own CSS, through the shape token `--radius-check`.\nBehaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type=\"checkbox\">` inside a `<label>`, with\nnative Space toggle, Enter ignored, and native `\"indeterminate\"` state). With `animated` the mark grows once, with\nthe Web animation from `motion-impl` (`popCheck`), only after the user's click, never on a mark already present at\nmount and never with `prefers-reduced-motion`.\nWith `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the\nrow as tall as the smallest control (44px with a finger), in the text of what is around it.",
+     "about": "Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)\nFrom Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid\nvariant: when checked the box is a fill with the mark in the contrast color). The border at rest uses our\n`control-edge` token (3:1 on every surface, WCAG 1.4.11: nothing else names the box). The fill is `accent-mark`, with `accent-mark-foreground`\npaired for the mark (the owner's design of 2026-11-22; it was the ink). A theme can round the control independently with `radii.checkbox`.\nBehaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type=\"checkbox\">` inside a `<label>`, with\nnative Space toggle, Enter ignored, and native `\"indeterminate\"` state). With `animated` the mark grows once, with\nthe Web animation from `motion-impl` (`popCheck`), only after the user's click, never on a mark already present at\nmount and never with `prefers-reduced-motion`.\nWith `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the\nrow as tall as the smallest control (44px with a finger), in the text of what is around it.",
      "components": [
       {
        "name": "Checkbox",
@@ -6860,7 +6871,7 @@
     },
     {
      "file": "src/primitives/heading.tsx",
-     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font (`font-heading`: the\ninterface font at 600 unless the app sets an override with `applyHeadingFont`); or the small label over a group (12px,\nmedium, muted, in capitals with calm tracking as `GROUP_LABEL` (the label over a group of a menu, of the sidebar, of a `FieldGroup`), always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
+     "about": "The title of a part of a screen, at the size DESIGN.md gives it (Typography): a page 24px, a section 20px, a card 18px,\na small title 16px (a dialog, a message in a card), all in the ink and in the titles' font, each one a typographic\nrole (`type-title`, `type-heading`, `type-subheading`, `type-headline`) whose size, interlinea, tracking, weight and\ncase the theme's type scale tunes (`data-type-scale`; unset, the interface font at 600 unless the app sets an\noverride with `applyHeadingFont`); or the small label over a group (`type-label`: 12px,\nmedium, muted, in capitals with calm tracking as `GROUP_LABEL` (the label over a group of a menu, of the sidebar, of a `FieldGroup`), always in the interface font: «Now», «In the stack»). The level of the element is the screen's outline, chosen apart from the size.\nAn icon before it (R6) sits in a muted 16px slot. It takes no class or style: an app that titles a part with it\nwrites none (the owner's rule of 2026-11-23). With `truncate` it is one line, cut where its place ends. A title of\nseveral lines is balanced (no word alone on the last one), and one that opens with a quotation mark hangs the mark\ninto the margin by half its width, so its edge reads straight (internal/hang.ts).",
      "components": [
       {
        "name": "Heading",
@@ -8165,6 +8176,11 @@
          "name": "description",
          "type": "string",
          "doc": "Optional short secondary line shown under `label` inside the open list or card grid."
+        },
+        {
+         "name": "tags",
+         "type": "readonly string[]",
+         "doc": "Short, distinct labels shown as badges in the open list or card grid. The trigger keeps just the name and mark."
         },
         {
          "name": "style",
@@ -18290,11 +18306,11 @@
     },
     {
      "file": "src/layout/theme-shell.tsx",
-     "about": "A theme-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to a `FrameDef` — either looked up from a Sigrid `theme` preset (or custom\n`ThemePreset`, with optional partial overrides) or passed directly as `frame`. Every part is composed from Sigrid's\nexisting layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,\n`Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar`, `unified`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),\n  whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or\n  `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) whenever the sidebar is absent.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all themes converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
+     "about": "A frame-driven application shell: receives an app's brand, primary places, tools, status, inspector and content\nonce and lays them out according to the app's own `frame` (a `FrameId` preset or a `FrameDef`). The frame is a part\nof the app like any other, never of its theme: the same app keeps its frame under every theme. Every part is composed from Sigrid's\nexisting layout components (`AppShell`, `TitleBar`, `Toolbar`, `ToolbarBrand`, `ToolbarTabs`, `Sidebar`, `Rail`,\n`Drawer`, `DrawerButton`, `BottomTabs`, `PageHead`): nothing is redrawn.\n- On wide frames (`useAppShell().sidebar !== 'drawer'`), `FrameDef` picks the `AppShell` form (`line` or `sheet`),\n  top row (`bar`, `unified`, `none`, `menu`, `app-menu`), primary navigation (see `FrameNav`),\n  whether the `status` strip renders in `AppShell`'s `status` region under the bar, the default `ground` (`paper` or\n  `quiet`), and the default content `measure` (`full`, `page`, or `prose`, matching `Column`).\n- Individual places may override `measure` and `ground` (e.g. keeping a Kanban board or split pane at `full` width on\n  `paper` while a card feed uses `quiet`, R4).\n- When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.\n- Optional `sidebarExtra` groups live inside `Sidebar` when docked and remain reachable via the same gesture\n  (`DrawerButton` opening `Drawer`, without duplicating primary places) whenever the sidebar is absent.\n- On narrow frames (`useAppShell().sidebar === 'drawer'`), all frames converge to the same mobile layout\n  (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` for up to five places, or `Drawer` for six\n  or more, with `status` and `footer` strips omitted.",
      "components": [
       {
        "name": "FrameShell",
-       "doc": "Theme-independent structural application shell driven strictly by a `FrameId` preset or `FrameDef`.",
+       "doc": "`ThemeShell` under the name that says what drives it: a `FrameId` preset or `FrameDef`.",
        "props": [
         {
          "name": "brand",
@@ -18488,32 +18504,36 @@
          "name": "frame",
          "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
          "required": true,
-         "doc": "Named `FrameId` preset or custom `FrameDef` driving the layout independently of any theme."
+         "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }
        ]
       },
       {
        "name": "ThemeShell",
-       "doc": "Theme-driven application shell composing `AppShell` and Sigrid's navigation parts from a `FrameDef`.",
+       "doc": "Application shell composing `AppShell` and Sigrid's navigation parts from the app's `FrameDef`.",
        "props": [
         {
          "name": "brand",
          "type": "ThemeBrand",
+         "required": true,
          "doc": "App identity shown in `ToolbarBrand` (wide frames) and fallback `Drawer` header."
         },
         {
          "name": "places",
          "type": "readonly ThemePlace[]",
+         "required": true,
          "doc": "Ordered primary destinations rendered identically in every frame (R6, R14)."
         },
         {
          "name": "place",
          "type": "string",
+         "required": true,
          "doc": "Id of the current destination."
         },
         {
          "name": "onPlaceChange",
          "type": "(id: string) => void",
+         "required": true,
          "doc": "Called when the user selects another destination."
         },
         {
@@ -18681,14 +18701,10 @@
          "doc": "Application content; constrained to the active `measure` when `'page'` or `'prose'`."
         },
         {
-         "name": "theme",
-         "type": "\"dreamdiver\" | \"neotokyo\" | ThemePreset | \"margin\" | \"kinetic\" | \"ashfall\" | \"meridian\" | \"brera\"",
-         "doc": "Built-in theme id or custom `ThemePreset` whose preferred `frame` drives the shell unless overridden by `frame`."
-        },
-        {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | Partial<FrameDef>",
-         "doc": "Optional `FrameId` preset or partial overrides applied on top of `themeFrame(theme)`."
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
+         "required": true,
+         "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }
        ]
       }
@@ -24997,7 +25013,7 @@
     },
     {
      "file": "src/assemblies/ThemeGallery.tsx",
-     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. The tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 352px of its own width (a container query: it fits a narrow settings panel). A name is always whole: in a\nnarrow tile it goes on to a second line, and the heads of a row grow together so their sketches stay level.",
+     "about": "The theme gallery: a compact picker of the app's themes, one tile each. A tile is drawn in its own theme, in the\nscheme, tone, harmony and material the app shows now (`themeVariables` on the tile alone): its name and harmony\nswatch dots on the theme's primary fill, then a small sketch of a window (the sidebar with a chosen row, two rows\nwith a spot indicator, a button, and translucent `--glass-*` surfaces when glass is on), so the person sees the\ntheme before choosing it. With swatches, the strip shows the source colours and the label sits on paper.\nThe tiles are one radio group: one Tab stop, the arrows, Home and End move and choose\n(`radioArrows`, as the look settings' cards), and the chosen tile has the accent edge and a check in a dot (the\nchoice is not shown by the edge alone). An optional last tile, dashed, stands for a theme of the person's own:\nchoosing it calls the app, which opens its own editor; it is the chosen one when `selected` is null. Two columns,\nthree from 448px of its own width (a container query: it fits a narrow settings panel). A name is always whole: in a\nnarrow tile it goes on to a second line, and the heads of a row grow together so their sketches stay level.",
      "components": [
       {
        "name": "ThemeGallery",
@@ -25041,6 +25057,11 @@
          "name": "onTheme",
          "type": "(theme: T) => void",
          "required": true
+        },
+        {
+         "name": "swatches",
+         "type": "((theme: T) => readonly string[])",
+         "doc": "Show the exact seed and optional companion as swatches instead of a window preview."
         },
         {
          "name": "custom",

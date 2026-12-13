@@ -391,7 +391,7 @@ function ToolbarMore({ ids, tools, small }: { ids: readonly string[]; tools: Rea
 // The menu's button while the current view is folded into it: the short line of the current view under it, as a view
 // of the bar has it (drawn with `before`, as `after` is the button's wider target).
 const MORE_CURRENT =
-  "data-current:text-ink data-current:before:absolute data-current:before:inset-x-2 data-current:before:bottom-0 data-current:before:h-0.5 data-current:before:rounded-full data-current:before:bg-accent-mark [:where([data-selection=neutral])_&]:data-current:before:bg-ink data-current:before:content-['']"
+  "data-current:text-ink data-current:before:absolute data-current:before:inset-x-2 data-current:before:bottom-0 data-current:before:h-0.5 data-current:before:rounded-full data-current:before:bg-place-mark [:where([data-selection=neutral])_&]:data-current:before:bg-ink data-current:before:content-['']"
 
 export type ToolbarButtonProps = Omit<React.ComponentProps<"button">, "aria-label" | "aria-pressed"> & {
   /** The name of the action: the accessible name, and the hint of a button that shows an icon alone. */
@@ -582,7 +582,7 @@ export type ToolbarTabProps = {
 // motion on): the same look when still, and the choice is seen to move when it changes.
 const TAB = cn(
   "relative flex cursor-default data-folded:hidden items-center whitespace-nowrap text-ink-soft hover:text-ink not-aria-[current=page]:hover:bg-ink/6 active:bg-ink/10 active:text-ink data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-4 [&_svg]:shrink-0",
-  "after:absolute after:inset-x-3 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-accent-mark [:where([data-selection=neutral])_&]:after:bg-ink after:content-['']",
+  "after:absolute after:inset-x-3 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-place-mark [:where([data-selection=neutral])_&]:after:bg-ink after:content-['']",
   "aria-[current=page]:font-semibold aria-[current=page]:text-ink aria-[current=page]:after:scale-x-100",
   FOCUS_RING_INSET,
 )

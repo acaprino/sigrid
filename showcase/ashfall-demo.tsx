@@ -1,8 +1,9 @@
 // Live Ashfall (Quiet Editorial Workspace) example: reproduces 3-column Mail, Tasks/Records with Inspector,
 // team schedule and airy hairline Settings/Admin using only Sigrid's `ThemeShell theme="ashfall"` and standard parts.
 import * as React from 'react'
+import { useExampleState } from './example-state'
 import { useDashboardChartHeight } from './dashboard'
-import { COLORS, ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { COLORS, ITALIAN_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -304,8 +305,6 @@ const INITIAL_AGENDA: readonly ScheduleEvent[] = [
 export type AshfallDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
-  useThemeFrame?: boolean
   desktop?: boolean
   initialPlace?: PlaceId
   place?: PlaceId
@@ -314,7 +313,7 @@ export type AshfallDemoProps = {
   keysIn?: string
 }
 
-function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: AshfallDemoProps) {
+function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: AshfallDemoProps) {
   const [dashboard, chartHeight] = useDashboardChartHeight(desktop, 150)
   const sparklineHeight = Math.max(28, Math.round(chartHeight * 0.145))
   const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
@@ -323,19 +322,19 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
     setInternalPlace(next)
     onPlaceChange?.(next)
   }, [onPlaceChange])
-  const [messages, setMessages] = React.useState<readonly MailMessage[]>(INITIAL_MAIL)
-  const [mailFilter, setMailFilter] = React.useState<MailFilter>('all')
-  const [mailQuery, setMailQuery] = React.useState('')
-  const [activeMailId, setActiveMailId] = React.useState<string>('m1')
-  const [mailPane, setMailPane] = React.useState<'aside' | 'main'>('aside')
+  const [messages, setMessages] = useExampleState<readonly MailMessage[]>('messages', INITIAL_MAIL)
+  const [mailFilter, setMailFilter] = useExampleState<MailFilter>('mailFilter', 'all')
+  const [mailQuery, setMailQuery] = useExampleState('mailQuery', '')
+  const [activeMailId, setActiveMailId] = useExampleState<string>('activeMailId', 'm1')
+  const [mailPane, setMailPane] = useExampleState<'aside' | 'main'>('mailPane', 'aside')
   const [panes, setPanes] = React.useState<1 | 2>(desktop ? 2 : 1)
-  const [replyText, setReplyText] = React.useState('')
+  const [replyText, setReplyText] = useExampleState('replyText', '')
 
-  const [tasks, setTasks] = React.useState<readonly TaskRecord[]>(INITIAL_TASKS)
-  const [quickTask, setQuickTask] = React.useState('')
-  const [selectedTaskId, setSelectedTaskId] = React.useState<string | null>(desktop ? 't1' : null)
+  const [tasks, setTasks] = useExampleState<readonly TaskRecord[]>('tasks', INITIAL_TASKS)
+  const [quickTask, setQuickTask] = useExampleState('quickTask', '')
+  const [selectedTaskId, setSelectedTaskId] = useExampleState<string | null>('selectedTaskId', desktop ? 't1' : null)
 
-  const [settings, setSettings] = React.useState({
+  const [settings, setSettings] = useExampleState('settings', {
     endpoint: 'https://api.openai.com/v1',
     model: 'gpt-4o-mini',
     dailyDigest: true,
@@ -346,11 +345,11 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
   const [viewerOpen, setViewerOpen] = React.useState(false)
   const [viewerZoom, setViewerZoom] = React.useState(1)
   const [viewerRotation, setViewerRotation] = React.useState(0)
-  const [agendaEvents, setAgendaEvents] = React.useState<readonly ScheduleEvent[]>(INITIAL_AGENDA)
-  const [wizardStep, setWizardStep] = React.useState(0)
-  const [workspaceName, setWorkspaceName] = React.useState('Studio Venti · Milano')
-  const [workspacePlan, setWorkspacePlan] = React.useState('team')
-  const [workspaceQuery, setWorkspaceQuery] = React.useState('')
+  const [agendaEvents, setAgendaEvents] = useExampleState<readonly ScheduleEvent[]>('agendaEvents', INITIAL_AGENDA)
+  const [wizardStep, setWizardStep] = useExampleState('wizardStep', 0)
+  const [workspaceName, setWorkspaceName] = useExampleState('workspaceName', 'Studio Venti · Milano')
+  const [workspacePlan, setWorkspacePlan] = useExampleState('workspacePlan', 'team')
+  const [workspaceQuery, setWorkspaceQuery] = useExampleState('workspaceQuery', '')
   const [searchOpen, setSearchOpen] = React.useState(false)
   const palette = useCommandPalette()
 
@@ -440,9 +439,6 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
     notify(`Risposta inviata a ${activeMail.from}.`)
   }
 
-  const shellTarget = useThemeFrame && themePreset
-    ? { theme: themePreset }
-    : { frame: themeFrame('ashfall') }
 
   const menuOf = (id: string, label: string, entries: readonly (readonly [string, () => void])[]): MenubarMenu => ({
     id,
@@ -459,7 +455,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
   return (
     <>
       <ThemeShell
-        {...shellTarget}
+        frame="workspace"
         desktop={desktop}
         animated={animated}
         brand="Venti Workspace"

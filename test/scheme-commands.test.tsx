@@ -162,6 +162,8 @@ test('useSchemeCommands forwards ground: null and own overrides on a ThemePreset
 })
 
 test('applyKeptScheme and useSchemeCommands accept ThemePresetId strings, clean up region tints on ThemeDef switch, and match lookConfigSnippet outputs', () => {
+  applyKeptScheme({ theme: 'corallo', storageKey: key() })
+  expect(root.getAttribute('data-theme')).toBe('andante')
   const state = applyKeptScheme({ theme: 'neotokyo', storageKey: key() })
   expect(state).toEqual({ choice: 'system', scheme: 'light' })
   expect(root.getAttribute('data-theme')).toBe('neotokyo')
@@ -189,6 +191,7 @@ test('applyKeptScheme and useSchemeCommands accept ThemePresetId strings, clean 
   // Overriding harmony back to the theme's default on top of a global palette with a different default harmony emits `harmony`.
   const palHarmonyOverride = lookConfigSnippet({
     themePreset: 'dreamdiver',
+    iconPack: 'hugeicons',
     paletteOverride: 'sigrid-teal',
     color: '#00857a',
     defaultThemeColor: '#006398',
@@ -198,12 +201,15 @@ test('applyKeptScheme and useSchemeCommands accept ThemePresetId strings, clean 
     tone: null,
   })
   expect(palHarmonyOverride).toContain("palette: 'sigrid-teal'")
+  expect(palHarmonyOverride).toContain("iconPack: 'hugeicons'")
+  expect(palHarmonyOverride).toContain("export { HUGEICONS as ICONS } from '@acaprino/sigrid/icons-hugeicons'")
+  expect(palHarmonyOverride).toContain('<IconProvider pack={ICONS}>')
   expect(palHarmonyOverride).toContain("harmony: 'complementary'")
 
   // Tweaking harmony on a standalone global palette (e.g. Cosmic Latte) preserves `paletteDef` + `applyKeptScheme`.
   const latteCustomized = lookConfigSnippet({
     palette: 'cosmic-latte',
-    color: '#9a6532',
+    color: '#fff8e7',
     harmony: 'complementary',
     spot: null,
     tone: null,

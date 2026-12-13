@@ -105,10 +105,12 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    (`tenue`, `piena`, `scura`) and an optional `ground` tint (`null`/`'neutral'` for pure grays or `#rrggbb`);
    `colorPalette`'s `accentAt: 'scheme'` takes only the hue of the colour given and puts it where each scheme reads it
    best (one colour per app, a suite that reads alike). Primary interactive controls (`primary`, `accent-mark`, `accent`,
-   `ring`) stay anchored on the brand hue `H`, `selected*` stays anchored on brand hue `H` (where `H` lies inside the
-   error red band, 3° to 51°, the action hue is turned to the nearer edge of the band, at least 24° from the error
-   hue, so a primary action never reads as a delete; destructive stays red), `spot*` derives from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
-   analogous, `H` in mono) and `--color-harmony-1..4` expose 3:1 contrast-solved role marks consumed by `LookPanel`,
+   `ring`) and selection (`selected*`) follow the palette, including reds and oranges. The palette can set the button
+   fill separately. The engine adjusts contrast within the chosen hue. The `destructive` role is independent.
+   The `spot*` tokens derive from the harmony spot (`H + 180°` in comp/tetradic, `H − 30°` in
+   analogous, `H` in mono), `--color-place-mark` (the bar of the current place in `NavItem` and `ItemRow`, the line under the
+   current `ToolbarTab` and `DocumentTab`, and the count of the current place) takes the spot so that every screen with a
+   navigation shows the harmony, and `--color-harmony-1..4` expose 3:1 contrast-solved role marks consumed by `LookPanel`,
    `ColorMatch` and categorical charts (`Chart` adds dashes, marker shapes and bar/slice textures in mono and comp for
    WCAG 1.4.1, while `Heatmap` stays a single-hue intensity scale). `TONE_PRESETS` (`calm`, `balanced`, `vivid`) scale
    vividness/lightness across accents and spot without changing hues, and `ThemePick` accepts `harmony`, `sidebar` and
@@ -116,7 +118,7 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    representative wheel colours, `spotFor` computes a harmony's derived spot (`Badge`, `Dot` and `Text` draw it with
    `tone="spot"`), and `ColorMatch` lets a user configure theme colour, harmony, spot, sidebar, surface tint and tone.
    `src/harmony.ts` also exports `pageTint` (bringing any base colour to a very light tint) and `accentSuggestions(base)`
-   (proposing ranked OKLCH accents clear of error red). A theme can also be written by
+   (proposing ranked OKLCH accents at their original wheel angles). A theme can also be written by
    names (`src/hues.ts`): the eighteen free colours are the tints (`HUE_NAMES`, from `red` to `burgundy`), and
    `namedTheme({ id, label, accent: 'blue' })` is a theme definition with that colour as its accent on the tint's own
    gray (`ground` takes another tint or `gray`, `second` another tint for the selection). Each tint also has a scale
@@ -161,7 +163,7 @@ versions and licences.
 Instrument Sans is the shared interface default. The stylesheet uses weight 400 for body text and weight 500 for
 titles. `Prose` uses the interface face at 16px with 28px line spacing, and code uses the platform monospace stack.
 `styles.css` includes the bundled faces (`BUNDLED_FONT_IDS`): `instrument` (default), `plex` (IBM Plex Sans), `inter`
-(fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `figtree` (Figtree), `archivo` (Archivo), `serif` (Source Serif 4),
+(fallback), `lexend` (Lexend), `atkinson` (Atkinson Hyperlegible Next), `nunito` (Nunito), `figtree` (Figtree), `archivo` (Archivo), `source` (Source Sans 3), `serif` (Source Serif 4),
 `exo` (Exo 2), `chakra` (Chakra Petch), `mono` (JetBrains Mono), `jakarta` (Plus Jakarta Sans), `geist` (Geist),
 `geist-mono` (Geist Mono) and `plex-mono` (IBM Plex Mono). When compiling Tailwind, import
 `@acaprino/sigrid/fonts.css` alongside the theme stylesheet to load the faces locally; browsers download a `.woff2`
@@ -175,33 +177,81 @@ Source Serif 4 as the title face and weight (plus optional `stretch`, e.g. `'108
 `applyNumericFont(el, 'archivo', { stretch: '108%' })` sets a dedicated tabular face for numeric figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes and `font-numeric`) without affecting prose (`--font-sans`) or code (`--font-mono`). Load any face outside `BUNDLED_FONT_IDS` locally.
 Passing `null` to `applyHeadingFont` or `applyNumericFont` restores the inherited role. See **Foundations → Typography** in the showcase.
 
+### Typographic roles and type scales
+
+Every title, overline, button and figure of the toolkit is one of nine typographic roles, each drawn by one utility
+and tuned by five variables (`--type-<role>-size`, `-leading`, `-tracking`, `-weight` and `-case`):
+
+| Role | Utility | Used by | Unset |
+|---|---|---|---|
+| Display | `type-display` | `Metric size="lg"`, `ProgressRing size="lg"` | 40px, 600, tight |
+| Title | `type-title` | `Heading size="page"`, `PageHead`, `NavPages`, `FocusCard` | 24px, titles' weight |
+| Heading | `type-heading` | `Heading size="section"`, `Wizard`, `AuthForm` | 20px, titles' weight |
+| Subheading | `type-subheading` | `Heading size="card"`, a level-2 `Section`, a prominent `ItemGroup` | 18px, titles' weight |
+| Headline | `type-headline` | `Heading size="small"`, dialog, sheet and popover titles, `Empty`, a collapsed `PageHead` | 16px/20px, titles' weight |
+| Card | `type-card` | `Card` title | 16px, at least 600 |
+| Figure | `type-figure` | `Metric size="md"` | 24px, 600 |
+| Label | `type-label` | `Heading size="label"`, the overline over a group (menus, sidebar, `FieldGroup`) | 12px, 600, capitals |
+| Button | `type-button` | `Button` and every control drawn with its variants | 14px, 500 |
+
+Unset, a role falls back to the Sigrid scale (`--text-*`) and the titles' weight (`applyHeadingFont`). A theme
+retunes them all with its `typeScale` dial, which only writes variables: `default`, `dense` (13px card titles),
+`editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (700 titles
+for a phone) and `swiss` (one weight, the hierarchy from scale alone: every title at 400, 500 under 18px, tracking
+and interlinea that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
+`swiss` with Geist at 400.
+
 ## Themes
 
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
 look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, controls, keys, tabs,
 statusStrip, attention, the colours of code `syntax`), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
-sound pack, motion feel, and preferred structural navigation frame (`FrameDef`). Zero CSS rules or core components
+sound pack and motion feel. A theme carries no navigation frame: that is the app's own (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
 `applyFont`, `applyMotionFeel` and `AppShell`. Any app can choose one of the built-in themes (`THEME_PRESETS`),
-override only its brand colour or frame with `extendTheme`, or define a brand-new generic theme with `defineTheme`.
+override only its brand colour with `extendTheme`, or define a brand-new generic theme with `defineTheme`.
 
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
 | `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
-| `kinetic` (Kinetic) | Calm roomy consumer mobile look | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 12px buttons, pill chips, 20px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
-| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards, regular menu bar + inset search | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
-| `meridian` (Meridian) | Full-height workspace | Cool porcelain and graphite | Soft elevation, thin dividers, sidebar without a top bar | 36px, 5/8/12px | 16px inside | Geist + Geist Mono figures, `CARBON_ICONS`, `precision` |
-| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars with the places as bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Archivo + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
+| `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
+| `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
+| `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | Geist at one weight (`swiss` type scale) + Geist Mono figures, `REMIX_ICONS`, `precision` |
+| `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Source Sans 3 + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
+| `andante` (Andante) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
 
-A theme's preferred frame (`FrameDef` in `src/frame.ts`, read by `ThemeShell`) chooses the window around the app:
+Andante keeps the same quiet rhythm across all eight palettes. Older projects using `corallo` open as `andante`.
+The default Lava Red palette starts from `#dc4c3e`. Its primary action uses `#d33322` in light mode and `#d04348`
+in dark mode. Use `extendTheme('andante', { color: '#297abc' })` for the Capri Blue accent.
+The optional `look.radii.checkbox` sets the checkbox corner in pixels independently of the other controls.
+Use `9999` for a circle. When omitted, the checkbox uses `sm` or a circle under tactile chrome.
+
+Choose a global palette by its stable ID. For example, `extendTheme('andante', { palette: 'nitro-orange' })`
+uses Nitro Orange with Andante's typography and controls. Display `palettePresetById(id).label`
+in menus. Previously saved IDs still work, including `royal-blue` for Voltage Blue and `sigrid-teal` for Tidal Teal.
+
+In the Themes showcase, open **Customize**. **Colours** groups the theme's colours and global palettes in
+one menu. **Surfaces** adjusts one region at a time. **Icons & sound → Icon set** previews any of the
+nine official packs. A choice applies to
+both sides of a comparison and follows **Open full window**. Choose the set marked **Default** to restore each
+theme's own icons while keeping the palette. **Copy code** includes the selected pack and its import.
+In an app, pass that pack to one `IconProvider` at the root.
+
+The gallery shows the exact seed and companion separately from contrast-adjusted controls. Nitro Orange
+uses `#ff6a00` with graphite for sport and nutrition. Kinetic starts with this palette. Cosmic Latte uses
+`#fff8e7` with Espresso as its companion. A palette may specify `primaryFill` for labelled actions.
+The engine verifies the foreground in the resting, hover and pressed states. A different brand seed clears this preference.
+
+A theme carries no frame. The window around the app is the app's own `FrameDef` (`src/frame.ts`), given to
+`ThemeShell` and the same under every theme. It chooses:
 `top` (`'bar'`, `'unified'`, `'none'`, `'menu'` or `'app-menu'`),
 `nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, `'keys'`, `'dock'`, `'strip'` or `'switcher'`),
 `bar` (`'low'`, `'regular'` or `'tall'`), `searchBar` (`'inset'` or `'icon'`), `window` (`'square'`, `'soft'` 8px or
 `'round'` 14px, never rounder than the theme's corners: square under a square theme) and `foot` (`'none'`,
-`'status'`, `'keys'`, or `'both'`). An app overrides any field in `extendTheme`
-or directly on `<ThemeShell frame={…}>`.
+`'status'`, `'keys'`, or `'both'`). An app starts from a named frame (`FRAME_PRESETS`) and changes any field with
+`extendFrame`, then passes the result to `<ThemeShell frame={…}>`.
 
 In the [starter](../agents/starter/src/look.ts) the theme and scheme options are defined together.
 
@@ -225,11 +275,13 @@ with a base shape.
 The [app root](../agents/starter/src/App.tsx) connects the remaining choices.
 
 - `THEME.iconPack` is an ID. Use `npm exec --no -- sigrid-catalog --packs` to find the matching pack object.
-  For Ashfall and Meridian, import `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide` and pass it to `IconProvider`.
+  Pass the matching pack to `IconProvider`. Ashfall uses `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`,
+  Meridian uses `REMIX_ICONS` from `@acaprino/sigrid/icons-remix` and Kinetic uses `PHOSPHOR_ICONS` from `@acaprino/sigrid/icons-phosphor`.
+  Andante uses `TABLER_ICONS` from `@acaprino/sigrid/icons-tabler`.
 - Pass `pack={THEME.soundPack ?? undefined}` to both `InteractionSound` and `SoundSettings`.
   Keep the person's motion and sound choices across visits.
-- `ThemeShell` takes `theme={THEME}` to use the preferred frame. The starter explicitly composes
-  `AppShell` regions. Review those regions and the icon import when changing presets.
+- `ThemeShell` takes the app's `frame` and never reads the theme. The starter explicitly composes
+  `AppShell` regions. Review the icon import when changing presets.
 
 ### Profiles
 
@@ -245,7 +297,9 @@ With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPa
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
 its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall` or `?view=theme-meridian`).
+(`?view=theme-ashfall`, `?view=theme-meridian` or `?view=theme-andante`). **Compare** keeps the example, its data and the current
+page in sync. Each theme uses its own colours until you choose a shared override in **Customize**.
+**Open full window** carries the palette or brand colour, harmony, tone and regional tints into the bench.
 
 In [Atlante](../showcase/meridian-demo.tsx), `applyThemePreset(document.documentElement, 'meridian', { scheme: 'light' })`
 sets the workspace. Calling `applyThemePreset(report, 'meridian', { scheme: 'dark' })` on the report sets its local
@@ -1730,7 +1784,8 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   when choosing controls and arranging surfaces.
 - `docs/patterns.md`: how to put the parts together into a whole screen (the frame and its regions, the title bar,
   which form of navigation, five screens to start from, narrow windows). Recommendations, not rules: the showcase
-  shows each one live under «Layout patterns», in the Layouts chapter.
+  shows each one live under «Layout patterns», in the Layouts chapter, beside the five structures of its example apps
+  (Explorer, Workstation, Report console, Monitor, Feed) with neutral content.
 - `docs/mobile.md`: the system on a phone. The idea (the same app in one column, one job on each screen, act at the
   foot, undo and do not ask), what the toolkit does by itself (44px with a finger, 16px text and fields, the drawer, the date
   card as a sheet…) with the measures at 390px, what an app adds (which navigation, the bar, actions, forms, sheets),

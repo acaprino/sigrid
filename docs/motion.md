@@ -16,6 +16,7 @@ Apply the preset once with `applyThemePreset(document.documentElement, preset)` 
 | Kinetic | normal | 190 ms | Calories remaining when logging a meal or undoing it |
 | Brera | normal | 181 ms | Decisions awaiting approval |
 | Dreamdiver | fast | 126 ms | Numeric metrics in a workspace |
+| Andante | fast | 126 ms | Remaining tasks after completion or Undo |
 | Neo-Tokyo | fast | 105 ms | Open gates |
 | Ashfall | faster | 95 ms | Unread mail |
 | Meridian | faster | 77 ms | Businesses found during a scan |

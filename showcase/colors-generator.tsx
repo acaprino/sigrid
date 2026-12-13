@@ -764,11 +764,8 @@ export function ThemesAndColors({
     const companionIsGround = Boolean(
       presetMeta?.companion && presetMeta.ground && presetMeta.companion.hex.toLowerCase() === presetMeta.ground.toLowerCase(),
     )
-    const primaryLabel = presetMeta
-      ? (presetMeta.companion?.label === presetMeta.label ? 'Primary' : presetMeta.label)
-      : 'Primary'
-
-    push('primary', primaryLabel, 'Primary fill', currentVars['--color-primary'])
+    if (presetMeta) push('seed', presetMeta.label, 'Palette seed', presetMeta.seed)
+    push('primary', 'Primary', 'Button fill', currentVars['--color-primary'])
     if (spot !== null) {
       push('spot', 'Spot', isAccentColor(spot) ? 'Custom spot' : `Spot · ${HARMONY_SHORT[harmony]}`, currentVars['--color-spot'])
     }
@@ -801,9 +798,11 @@ export function ThemesAndColors({
 
   // Tab 2: 12-step OKLCH scale + semantic roles computed for the currently analyzed colour.
   const scale = React.useMemo(() => seedScale(analyzedHex, effectiveTone, scaleScheme), [analyzedHex, effectiveTone, scaleScheme])
+  const isCurrentSeed = analyzedHex.toLowerCase() === seedHex.toLowerCase()
+  const primaryFill = isCurrentSeed ? activeDef.primaryFill : undefined
   const analyzedThemeDef = React.useMemo(
-    () => colorPalette({ id: 'analyze', label: analyzedLabel, color: analyzedHex, harmony, spot, ground: effectiveGround ?? undefined, material }),
-    [analyzedLabel, analyzedHex, harmony, spot, effectiveGround, material],
+    () => colorPalette({ id: 'analyze', label: analyzedLabel, color: analyzedHex, primaryFill, harmony, spot, ground: effectiveGround ?? undefined, material }),
+    [analyzedLabel, analyzedHex, primaryFill, harmony, spot, effectiveGround, material],
   )
   const analyzedTokens = React.useMemo(
     () => tokensFor(analyzedThemeDef, scaleScheme, effectiveTone),
@@ -895,7 +894,6 @@ export function ThemesAndColors({
   const ownSpot = isAccentColor(spot)
   const spotMode = spot === null ? 'none' : ownSpot ? 'custom' : 'auto'
   const galleryHarmony: ColorHarmony | null = harmonyMode === 'preset' ? null : harmonyMode
-  const isCurrentSeed = analyzedHex.toLowerCase() === seedHex.toLowerCase()
   const activeTitle = yours ? `Your colours (${seedHex.toUpperCase()})` : activeDef.label
   const activeSubtitle = presetMeta?.pair ?? (palette === BASE_THEME.id ? 'Pure neutral gray baseline' : 'Custom palette recipe')
 
@@ -1058,7 +1056,7 @@ export function ThemesAndColors({
                     <Column gap="xs">
                       <Heading level={2} size="small">Palette presets</Heading>
                       <Text variant="note">
-                        Global OKLCH colour palettes exported by `@acaprino/sigrid`. Switch Harmony to preview every palette across colour-wheel modes, or keep Preset to use each palette&apos;s curated default.
+                        Each strip shows the original colour and its companion. The dots preview the selected harmony. Controls adapt these colours for contrast.
                       </Text>
                     </Column>
                     <ToggleGroup
@@ -1088,6 +1086,11 @@ export function ThemesAndColors({
 
                   <ThemeGallery
                     themes={PALETTE_PRESETS}
+                    swatches={(theme) => {
+                      const preset = PRESET_META.get(theme.id)
+                      if (!preset) return []
+                      return preset.companion ? [preset.seed, preset.companion.hex] : [preset.seed]
+                    }}
                     selected={yours ? null : palette}
                     label="Choose a curated palette"
                     scheme={scheme}

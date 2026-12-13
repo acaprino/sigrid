@@ -3,10 +3,11 @@
 //   1. Look & physics: base-engine dials (`colorPalette` options: surfaces, elevation, room, typeScale, chrome, charts, corners, controls, keys, tabs, statusStrip, attention).
 //   2. Palette & harmony: default brand seed (`color`), wheel harmony, spot, sidebar style and curated palette seeds (`palettes`).
 //   3. Typography, density, icons, sounds & motion.
-//   4. Preferred navigation frame (`FrameDef` consumed by `ThemeShell`).
+// The window around an app (title bar, where the places stand, the foot) is the app's own: a `FrameDef` it gives
+// `ThemeShell`, never part of a theme.
 // Any app can pick a built-in theme, override its palette with `extendTheme`, or author a brand-new generic theme with `defineTheme`.
 import { profileTone, type ProfileId } from './profiles'
-import type { FrameDef, IconPackId } from './frame'
+import type { IconPackId } from './frame'
 import { colorPalette, isPalettePresetId, palettePresetById, type ColorPalettePick, type PalettePreset, type PalettePresetId } from './color-palette'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
 import { warnDevOnce } from './internal/dev-warn'
@@ -19,8 +20,9 @@ import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type 
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
 /** The built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera'] as const
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
+type PresetIdInput = ThemePresetId | 'corallo'
 
 /** A curated seed colour bundled with a theme and compiled by the OKLCH colour engine (`themePalettes`). */
 export interface ThemePalettePreset {
@@ -41,7 +43,7 @@ export interface ThemeLook extends Omit<ColorPalettePick, 'id' | 'label' | 'colo
   } | undefined
 }
 
-/** One complete generic Sigrid theme: base-engine look dials, typography, density, icons, sounds, motion, preferred frame and palette seeds. */
+/** One complete generic Sigrid theme: base-engine look dials, typography, density, icons, sounds, motion and palette seeds. */
 export interface ThemePreset {
   readonly id: string
   readonly label: string
@@ -70,8 +72,6 @@ export interface ThemePreset {
   readonly soundPack: InteractionSoundPackId | null
   /** The curve, pace and default motion of figures. The app and system decide whether motion is enabled. */
   readonly motion: MotionFeel
-  /** Preferred structural navigation frame (`FrameDef`) for `<ThemeShell>`. */
-  readonly frame: FrameDef
   /** Predefined regional tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) bound to the active Palette & Harmony. */
   readonly tints?: Partial<ThemeRegionTints> | undefined
 }
@@ -100,7 +100,6 @@ export interface ThemePresetOverride {
   readonly iconPack?: IconPackId | undefined
   readonly soundPack?: InteractionSoundPackId | null | undefined
   readonly motion?: Partial<MotionFeel> | undefined
-  readonly frame?: Partial<FrameDef> | undefined
   /** Regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) derived strictly from the active Palette & Harmony. */
   readonly tints?: Partial<ThemeRegionTints> | undefined
 }
@@ -108,7 +107,7 @@ export interface ThemePresetOverride {
 export const DREAMDIVER_THEME: ThemePreset = {
   id: 'dreamdiver',
   label: 'Dreamdiver',
-  description: 'Native desktop suite: slate sheet frame, bold tabs, compact density, boxed keys',
+  description: 'Native desktop suite: slate ground, bold tabs, compact density, boxed keys',
   // design-check-ignore-next-line color-value: default seed colour for the Dreamdiver theme
   color: '#006398',
   look: {
@@ -126,20 +125,22 @@ export const DREAMDIVER_THEME: ThemePreset = {
     room: 'compact',
     surfaces: {
       // design-check-ignore-next-line color-value: slate light surface ladder for Dreamdiver, so the sheet reads on its window ground
-      light: { paper: '#f7f9fd', sidebar: '#e2e7f0', line: '#d5dae3', ink: '#131823', mute: '#5b6474' },
+      light: { paper: '#eff3f9', sidebar: '#dce3ee', raised: '#ffffff', line: '#d0d8e4', ink: '#131823', mute: '#535f70' },
+      // design-check-ignore-next-line color-value: slate depth behind the raised work surface at night
+      dark: { paper: '#121923', sidebar: '#0d131c', raised: '#1e2836', overlay: '#232e3e', popover: '#283445', line: '#354153', ink: '#f0f4fb', mute: '#a3b2c7' },
     },
   },
   palettes: [
     // design-check-ignore-next-line color-value: Dreamdiver cobalt palette seed
-    { id: 'cobalt', label: 'Cobalt', color: '#006398' },
+    { id: 'cobalt', label: 'Abyss Blue', color: '#006398' },
     // design-check-ignore-next-line color-value: Dreamdiver amber palette seed
-    { id: 'amber', label: 'Amber', color: '#844c00' },
+    { id: 'amber', label: 'Smoked Amber', color: '#844c00' },
     // design-check-ignore-next-line color-value: Dreamdiver emerald palette seed
-    { id: 'emerald', label: 'Emerald', color: '#00714f' },
+    { id: 'emerald', label: 'Deep Jade', color: '#00714f' },
     // design-check-ignore-next-line color-value: Dreamdiver rose palette seed
-    { id: 'rose', label: 'Rose', color: '#90355e' },
+    { id: 'rose', label: 'Dusk Rose', color: '#90355e' },
     // design-check-ignore-next-line color-value: Dreamdiver violet palette seed
-    { id: 'violet', label: 'Violet', color: '#674698' },
+    { id: 'violet', label: 'Haze Violet', color: '#674698' },
   ],
   tone: 'balanced',
   density: densityById('compact'),
@@ -150,18 +151,6 @@ export const DREAMDIVER_THEME: ThemePreset = {
   iconPack: 'dreamdiver',
   soundPack: 'precision',
   motion: { ease: 'fluent', pace: 0.9, figures: 'fast' },
-  frame: {
-    id: 'workspace',
-    shell: 'sheet',
-    top: 'bar',
-    nav: 'tabs',
-    statusBar: true,
-    ground: 'paper',
-    measure: 'full',
-    secondaryDock: 'sidebar',
-    tabSeparator: false,
-    tabIcons: false,
-  },
   tints: {
     sidebar: 'classic',
     titleBar: 'classic',
@@ -201,12 +190,12 @@ export const NEOTOKYO_THEME: ThemePreset = {
   palettes: [
     // design-check-ignore-next-line color-value: Neo-Tokyo electric cyan palette seed
     { id: 'cyber', label: 'Electric Cyan', color: '#00b4e6' },
-    // design-check-ignore-next-line color-value: Neo-Tokyo Ghost Ice blue palette seed
-    { id: 'ghost', label: 'Ghost Ice', color: '#3b82f6' },
-    // design-check-ignore-next-line color-value: Neo-Tokyo Amber 2049 palette seed
-    { id: 'amber', label: 'Amber 2049', color: '#d97706' },
+    // design-check-ignore-next-line color-value: Neo-Tokyo ghost blue palette seed
+    { id: 'ghost', label: 'Ghost Blue', color: '#3b82f6' },
+    // design-check-ignore-next-line color-value: Neo-Tokyo solar amber palette seed
+    { id: 'amber', label: 'Solar Amber', color: '#d97706' },
     // design-check-ignore-next-line color-value: Neo-Tokyo phosphor green palette seed
-    { id: 'phosphor', label: 'Phosphor', color: '#10b981' },
+    { id: 'phosphor', label: 'Neon Jade', color: '#10b981' },
     // design-check-ignore-next-line color-value: Neo-Tokyo signal red palette seed
     { id: 'signal', label: 'Signal Red', color: '#dc2626' },
   ],
@@ -219,7 +208,6 @@ export const NEOTOKYO_THEME: ThemePreset = {
   iconPack: 'neotokyo',
   soundPack: 'telemetry',
   motion: { ease: 'ease-out', pace: 0.75, figures: 'fast' },
-  frame: { id: 'hud', shell: 'line', top: 'bar', nav: 'rail', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: { role: 'primary', shade: 'soft', grade: -12, saturation: 45 },
     titleBar: 'classic',
@@ -233,7 +221,7 @@ export const NEOTOKYO_THEME: ThemePreset = {
 export const MARGIN_THEME: ThemePreset = {
   id: 'margin',
   label: 'Margin',
-  description: 'High-density workstation: modular docked panes, low menu+tabs bar, 22px rows, monospaced figures',
+  description: 'High-density workstation: square flat panes, 22px rows, monospaced figures',
   // design-check-ignore-next-line color-value: default seed colour for the Margin theme
   color: '#b86a00',
   look: {
@@ -257,11 +245,11 @@ export const MARGIN_THEME: ThemePreset = {
     // design-check-ignore-next-line color-value: Margin terminal amber palette seed
     { id: 'amber', label: 'Terminal Amber', color: '#b86a00' },
     // design-check-ignore-next-line color-value: Margin cobalt palette seed
-    { id: 'cobalt', label: 'Cobalt', color: '#0b62c4' },
+    { id: 'cobalt', label: 'Ion Blue', color: '#0b62c4' },
     // design-check-ignore-next-line color-value: Margin phosphor green palette seed
     { id: 'green', label: 'Phosphor Green', color: '#1f7a4d' },
     // design-check-ignore-next-line color-value: Margin violet palette seed
-    { id: 'violet', label: 'Violet', color: '#6a4bc4' },
+    { id: 'violet', label: 'Flux Violet', color: '#6a4bc4' },
   ],
   tone: 'balanced',
   density: densityWith('compact', { control: { md: 26, sm: 24, xs: 22 }, pad: { md: 8, sm: 6, xs: 4 }, row: { height: 22, pad: 2 } }),
@@ -272,7 +260,6 @@ export const MARGIN_THEME: ThemePreset = {
   iconPack: 'carbon',
   soundPack: 'mechanical',
   motion: { ease: 'ease-out', pace: 0.7, figures: 'still' },
-  frame: { id: 'workstation', shell: 'sheet', top: 'menu', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'low', window: 'square', foot: 'both' },
   tints: {
     sidebar: 'classic',
     titleBar: { role: 'surface', shade: 'soft', grade: -6, saturation: 45 },
@@ -283,18 +270,27 @@ export const MARGIN_THEME: ThemePreset = {
   },
 }
 
+// A shared colour keeps its global name and the theme's existing local id. The theme sets its own harmony.
+function paletteSeed(id: string, palette: PalettePresetId): ThemePalettePreset {
+  const { label, color } = palettePresetById(palette)
+  return { id, label, color }
+}
+
+const nitro = paletteSeed('nitro', 'nitro-orange')
+const teal = paletteSeed('teal', 'sigrid-teal')
+
 export const KINETIC_THEME: ThemePreset = {
   id: 'kinetic',
   label: 'Kinetic',
-  description: 'Tactile mobile-first theme: cool neutral ground, 20px white cards, graphite selection, 44px controls',
-  // design-check-ignore-next-line color-value: default seed colour for the Kinetic theme
-  color: '#d14500',
+  description: 'Tactile mobile theme for sport, activity and nutrition with Nitro Orange and graphite controls',
+  color: nitro.color,
   look: {
+    primaryFill: palettePresetById('nitro-orange').primaryFill,
     material: 'solid',
     selection: 'neutral',
     controls: 'divider',
     keys: 'plain',
-    radii: { sm: 8, md: 12, lg: 20, xl: 20, button: 12, chip: 9999 },
+    radii: { sm: 8, md: 11, lg: 18, xl: 18, button: 11, chip: 9999 },
     elevation: 'soft',
     room: 'compact',
     typeScale: 'expressive',
@@ -307,23 +303,19 @@ export const KINETIC_THEME: ThemePreset = {
       dark: { paper: '#161719', sidebar: '#111214', raised: '#212224', overlay: '#262729', popover: '#2b2d30', line: '#3a3d42', ink: '#f1f3f5', mute: '#b3b8be', input: '#777c83' },
     },
     ownAccent: {
-      // design-check-ignore-next-line color-value: curated default light accent and fill for Kinetic
-      light: { accent: '#b83a00', fill: '#d14500' },
-      // design-check-ignore-next-line color-value: curated default dark accent and fill for Kinetic
-      dark: { accent: '#ffa476', fill: '#ffa476' },
+      light: { accent: nitro.color, fill: nitro.color },
+      dark: { accent: nitro.color, fill: nitro.color },
     },
   },
   palettes: [
-    // design-check-ignore-next-line color-value: Kinetic nitro orange palette seed
-    { id: 'nitro', label: 'Nitro', color: '#d14500' },
+    nitro,
     // design-check-ignore-next-line color-value: Kinetic ocean blue palette seed
-    { id: 'ocean', label: 'Ocean', color: '#0284c7' },
+    { id: 'ocean', label: 'Surf Blue', color: '#0284c7' },
     // design-check-ignore-next-line color-value: Kinetic emerald palette seed
-    { id: 'emerald', label: 'Emerald', color: '#059669' },
+    { id: 'emerald', label: 'Sprint Green', color: '#059669' },
     // design-check-ignore-next-line color-value: Kinetic berry violet palette seed
-    { id: 'berry', label: 'Berry', color: '#9333ea' },
-    // design-check-ignore-next-line color-value: Kinetic teal palette seed
-    { id: 'teal', label: 'Teal', color: '#00857a' },
+    { id: 'berry', label: 'Ultra Violet', color: '#9333ea' },
+    teal,
   ],
   tone: 'balanced',
   density: densityWith('large', { control: { md: 44, sm: 36, xs: 28 }, row: { height: 52, pad: 14 } }),
@@ -334,7 +326,6 @@ export const KINETIC_THEME: ThemePreset = {
   iconPack: 'phosphor',
   soundPack: 'chrono',
   motion: { ease: 'ease-out', pace: 1, figures: 'normal' },
-  frame: { id: 'feed', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full' },
   tints: {
     sidebar: { role: 'surface', shade: 'lighter', grade: 18, saturation: 45 },
     titleBar: 'classic',
@@ -348,7 +339,7 @@ export const KINETIC_THEME: ThemePreset = {
 export const ASHFALL_THEME: ThemePreset = {
   id: 'ashfall',
   label: 'Ashfall',
-  description: 'Quiet editorial workspace: pure white/charcoal canvas, regular menu bar with inset search, soft 6/8/10px corners, Inter',
+  description: 'Quiet editorial workspace: pure white/charcoal canvas, hairline cards, soft 6/8/10px corners, Inter',
   // design-check-ignore-next-line color-value: default seed colour for the Ashfall theme
   color: '#3b6ef5',
   look: {
@@ -372,15 +363,14 @@ export const ASHFALL_THEME: ThemePreset = {
   },
   palettes: [
     // design-check-ignore-next-line color-value: Ashfall cobalt palette seed
-    { id: 'blue', label: 'Cobalt', color: '#3b6ef5' },
+    { id: 'blue', label: 'Atlas Blue', color: '#3b6ef5' },
     // design-check-ignore-next-line color-value: Ashfall emerald palette seed
-    { id: 'emerald', label: 'Emerald', color: '#16a34a' },
+    { id: 'emerald', label: 'Fern Green', color: '#16a34a' },
     // design-check-ignore-next-line color-value: Ashfall indigo palette seed
-    { id: 'indigo', label: 'Indigo', color: '#4f46e5' },
-    // design-check-ignore-next-line color-value: Ashfall teal palette seed
-    { id: 'teal', label: 'Teal', color: '#00857a' },
+    { id: 'indigo', label: 'Ink Indigo', color: '#4f46e5' },
+    teal,
     // design-check-ignore-next-line color-value: Ashfall obsidian palette seed
-    { id: 'obsidian', label: 'Obsidian', color: '#18181b' },
+    { id: 'obsidian', label: 'Onyx Black', color: '#18181b' },
   ],
   tone: 'balanced',
   density: densityById(DEFAULT_DENSITY),
@@ -391,7 +381,6 @@ export const ASHFALL_THEME: ThemePreset = {
   iconPack: 'lucide',
   soundPack: 'felt',
   motion: { ease: 'ease-out', pace: 1.05, figures: 'faster' },
-  frame: { id: 'workspace', shell: 'line', top: 'menu', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', bar: 'regular', searchBar: 'inset' },
   tints: {
     sidebar: 'classic',
     titleBar: 'classic',
@@ -405,7 +394,7 @@ export const ASHFALL_THEME: ThemePreset = {
 export const MERIDIAN_THEME: ThemePreset = {
   id: 'meridian',
   label: 'Meridian',
-  description: 'Cool work surfaces, blue selection, compact tools and monospaced readings in a full-height workspace',
+  description: 'Cool work surfaces, blue selection, compact tools, one-weight Swiss type and monospaced readings',
   // design-check-ignore-next-line color-value: Meridian's default signal blue
   color: '#086bff',
   look: {
@@ -418,7 +407,7 @@ export const MERIDIAN_THEME: ThemePreset = {
     radii: { sm: 5, md: 8, lg: 12, xl: 14, button: 9, chip: 9999 },
     elevation: 'soft',
     room: 'compact',
-    typeScale: 'editorial',
+    typeScale: 'swiss',
     charts: 'minimal',
     surfaces: {
       // design-check-ignore-next-line color-value: Meridian's cool porcelain panels and white work surfaces
@@ -429,30 +418,29 @@ export const MERIDIAN_THEME: ThemePreset = {
   },
   palettes: [
     // design-check-ignore-next-line color-value: Meridian blue palette seed
-    { id: 'signal', label: 'Signal', color: '#086bff' },
+    { id: 'signal', label: 'Signal Blue', color: '#086bff' },
     // design-check-ignore-next-line color-value: Meridian green palette seed
-    { id: 'lagoon', label: 'Lagoon', color: '#007f82' },
+    { id: 'lagoon', label: 'Reef Teal', color: '#007f82' },
     // design-check-ignore-next-line color-value: Meridian indigo palette seed
-    { id: 'iris', label: 'Iris', color: '#664ee8' },
+    { id: 'iris', label: 'Iris Violet', color: '#664ee8' },
     // design-check-ignore-next-line color-value: Meridian ochre palette seed
-    { id: 'dune', label: 'Dune', color: '#aa6014' },
+    { id: 'dune', label: 'Dune Ochre', color: '#aa6014' },
   ],
   tone: 'balanced',
   density: densityById('normal'),
   font: 'geist',
-  heading: { font: 'geist', weight: 600 },
+  heading: { font: 'geist', weight: 400 },
   numeric: { font: 'geist-mono' },
   monoFont: 'geist-mono',
-  iconPack: 'carbon',
+  iconPack: 'remix',
   soundPack: 'precision',
   motion: { ease: 'fluent', pace: 0.85, figures: 'faster' },
-  frame: { id: 'workspace', shell: 'line', top: 'none', nav: 'sidebar', statusBar: false, ground: 'paper', measure: 'full', window: 'soft' },
 }
 
 export const BRERA_THEME: ThemePreset = {
   id: 'brera',
   label: 'Brera',
-  description: 'Boardroom report console: navy title bar with the places as tabs, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
+  description: 'Boardroom report console: navy title bar, ivory paper, roomy ruled cards, serif titles and figures, brass spot',
   // design-check-ignore-next-line color-value: default seed colour for the Brera theme
   color: '#17386b',
   look: {
@@ -476,26 +464,25 @@ export const BRERA_THEME: ThemePreset = {
   },
   palettes: [
     // design-check-ignore-next-line color-value: Brera navy palette seed
-    { id: 'navy', label: 'Navy', color: '#17386b' },
+    { id: 'navy', label: 'Midnight Navy', color: '#17386b' },
     // design-check-ignore-next-line color-value: Brera forest green palette seed
-    { id: 'forest', label: 'Forest', color: '#1d5b45' },
+    { id: 'forest', label: 'Pine Green', color: '#1d5b45' },
     // design-check-ignore-next-line color-value: Brera bordeaux palette seed
-    { id: 'bordeaux', label: 'Bordeaux', color: '#7c2740' },
+    { id: 'bordeaux', label: 'Opera Wine', color: '#7c2740' },
     // design-check-ignore-next-line color-value: Brera graphite palette seed
-    { id: 'graphite', label: 'Graphite', color: '#39424f' },
+    { id: 'graphite', label: 'Steel Grey', color: '#39424f' },
     // design-check-ignore-next-line color-value: Brera aubergine palette seed
-    { id: 'aubergine', label: 'Aubergine', color: '#53356f' },
+    { id: 'aubergine', label: 'Regal Plum', color: '#53356f' },
   ],
   tone: 'balanced',
   density: densityById(DEFAULT_DENSITY),
-  font: 'archivo',
+  font: 'source',
   heading: { font: 'serif', weight: 600 },
   numeric: { font: 'serif', displayOnly: true },
   monoFont: null,
   iconPack: 'tabler',
   soundPack: 'editorial',
   motion: { ease: 'ease-in-out', pace: 0.95, figures: 'normal' },
-  frame: { id: 'suite', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'tall', searchBar: 'inset', foot: 'status', tabSeparator: true, tabIcons: false },
   tints: {
     sidebar: 'classic',
     titleBar: { role: 'primary', shade: 'darker' },
@@ -506,9 +493,69 @@ export const BRERA_THEME: ThemePreset = {
   },
 }
 
+// Adapted from Todoist's Product Libraries colours and radii. A new brand replaces the preset's action colours.
+export const ANDANTE_THEME: ThemePreset = {
+  id: 'andante',
+  label: 'Andante',
+  description: 'A steady pace for everyday work, with quiet dividers, round checkboxes and familiar system type',
+  // design-check-ignore-next-line color-value: Andante brand seed
+  color: '#dc4c3e',
+  look: {
+    harmony: 'monochromatic',
+    sidebar: 'tenue',
+    material: 'solid',
+    controls: 'divider',
+    keys: 'plain',
+    radii: { sm: 4, md: 6, lg: 10, xl: 12, button: 6, chip: 8, checkbox: 9999 },
+    elevation: 'flat',
+    charts: 'minimal',
+    surfaces: {
+      // design-check-ignore-next-line color-value: white page with warm navigation and light dividers
+      light: { paper: '#ffffff', sidebar: '#fcfaf8', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#eeeeee', input: '#e5e5e5', ink: '#202020', mute: '#666666' },
+      // design-check-ignore-next-line color-value: charcoal page with raised graphite panels
+      dark: { paper: '#1f1f1f', sidebar: '#262626', raised: '#282828', overlay: '#333333', popover: '#3d3d3d', line: '#3d3d3d', input: '#3d3d3d', ink: '#ffffff', mute: '#cccccc' },
+    },
+    ownAccent: {
+      // design-check-ignore-next-line color-value: default text accent and primary action in light mode
+      light: { accent: '#d33322', fill: '#d33322' },
+      // design-check-ignore-next-line color-value: lighter text accent on graphite and deeper primary action
+      dark: { accent: '#e26a60', fill: '#d04348' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Andante red seed
+    { id: 'red', label: 'Lava Red', color: '#dc4c3e' },
+    // design-check-ignore-next-line color-value: Andante blueberry seed
+    { id: 'blueberry', label: 'Capri Blue', color: '#297abc' },
+    // design-check-ignore-next-line color-value: Andante kale seed
+    { id: 'kale', label: 'Wild Olive', color: '#4c7a45' },
+    // design-check-ignore-next-line color-value: Andante lavender seed
+    { id: 'lavender', label: 'Dusk Lilac', color: '#766bbd' },
+    // design-check-ignore-next-line color-value: Andante gold seed
+    { id: 'gold', label: 'Lido Gold', color: '#997800' },
+    // design-check-ignore-next-line color-value: Andante moonstone seed
+    { id: 'moonstone', label: 'Lunar Slate', color: '#39485e' },
+    // design-check-ignore-next-line color-value: Andante raspberry seed
+    { id: 'raspberry', label: 'Berry Rose', color: '#c5496c' },
+    // design-check-ignore-next-line color-value: Andante tangerine seed
+    { id: 'tangerine', label: 'Spritz Orange', color: '#d68400' },
+  ],
+  tone: 'balanced',
+  density: densityById('normal'),
+  font: 'system',
+  heading: null,
+  numeric: null,
+  monoFont: null,
+  iconPack: 'tabler',
+  soundPack: 'felt',
+  motion: { ease: 'ease-out', pace: 0.9, figures: 'fast' },
+}
+
+/** @deprecated Use ANDANTE_THEME. */
+export const CORALLO_THEME = ANDANTE_THEME
+
 /**
- * The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials and
- * `FrameDef` options — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
+ * The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials — any app can pick one, customize its palette with `extendTheme`, or author a new theme with
  * `defineTheme` without touching CSS or core components.
  */
 export const THEME_PRESETS: readonly ThemePreset[] = [
@@ -519,6 +566,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   ASHFALL_THEME,
   MERIDIAN_THEME,
   BRERA_THEME,
+  ANDANTE_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */
@@ -526,31 +574,36 @@ export function isThemePresetId(value: unknown): value is ThemePresetId {
   return (THEME_PRESET_IDS as readonly unknown[]).includes(value)
 }
 
+/** Read saved choices without adding old names to the picker. */
+export function readThemePresetId(value: unknown): ThemePresetId | null {
+  if (value === 'corallo') return 'andante'
+  return isThemePresetId(value) ? value : null
+}
+
 /** True when `value` is a full `ThemePreset` object (as opposed to a low-level `ThemeDef`). */
 export function isThemePreset(value: unknown): value is ThemePreset {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   const v = value as Record<string, unknown>
   const look = v['look']
-  const frame = v['frame']
   const density = v['density']
   return (
     typeof v['id'] === 'string' &&
     typeof v['color'] === 'string' &&
     typeof look === 'object' && look !== null && !Array.isArray(look) &&
-    typeof frame === 'object' && frame !== null && !Array.isArray(frame) && typeof (frame as Record<string, unknown>)['nav'] === 'string' &&
     typeof density === 'object' && density !== null && !Array.isArray(density) && typeof (density as Record<string, unknown>)['control'] === 'object' && (density as Record<string, unknown>)['control'] !== null
   )
 }
 
 /** Looks up a built-in theme preset by id; an unknown id falls back to the first one. */
-export function themePresetById(id: ThemePresetId): ThemePreset {
-  const found = THEME_PRESETS.find((t) => t.id === id)
+export function themePresetById(id: PresetIdInput): ThemePreset {
+  const canonical = readThemePresetId(id)
+  const found = THEME_PRESETS.find((t) => t.id === canonical)
   if (found) return found
   warnDevOnce(`preset:${String(id)}`, `[sigrid] Unknown theme preset "${String(id)}"; falling back to "${THEME_PRESETS[0]!.id}". Expected: ${THEME_PRESET_IDS.join(', ')}.`)
   return THEME_PRESETS[0]!
 }
 
-function resolvePreset(theme: ThemePreset | ThemePresetId): ThemePreset {
+function resolvePreset(theme: ThemePreset | PresetIdInput): ThemePreset {
   return typeof theme === 'string' ? themePresetById(theme) : theme
 }
 
@@ -569,8 +622,8 @@ function resolvePaletteOverride(palette: PalettePresetId | PalettePreset | undef
   return palette
 }
 
-/** Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour, global palette or frame). */
-export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemePresetOverride): ThemePreset {
+/** Derives a customized `ThemePreset` from a built-in id or existing `ThemePreset` (for example swapping only the brand colour or global palette). */
+export function extendTheme(base: ThemePreset | PresetIdInput, overrides: ThemePresetOverride): ThemePreset {
   const source = resolvePreset(base)
   const pal = resolvePaletteOverride(overrides.palette, 'extendTheme')
   let density = source.density
@@ -599,7 +652,8 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
   const effectiveGround = overrides.ground !== undefined ? overrides.ground : pal?.ground
   const colorChanged = nextColor !== source.color || Boolean(pal)
   const groundChanged = effectiveGround !== undefined
-  const { ownAccent: sourceOwnAccent, surfaces: sourceSurfaces, spot: sourceSpot, ...restSourceLook } = source.look
+  const { ownAccent: sourceOwnAccent, primaryFill: sourceFill, surfaces: sourceSurfaces, spot: sourceSpot, ...restSourceLook } = source.look
+  const primaryFill = pal && nextColor === pal.color.toLowerCase() ? pal.primaryFill : !colorChanged ? sourceFill : undefined
   const inheritedSpot = harmonyChanged && sourceSpot === null ? undefined : sourceSpot
   const effectiveSpot = overrides.spot !== undefined ? overrides.spot : (pal?.spot !== undefined ? pal.spot : inheritedSpot)
   const look: ThemeLook = {
@@ -607,6 +661,7 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
     // Drop preset-pinned accent overrides when the app swaps the brand seed, and pinned surface ladders when overriding ground/palette,
     // unless the caller explicitly provides replacement `look.ownAccent` or `look.surfaces`.
     ...(!colorChanged && sourceOwnAccent ? { ownAccent: sourceOwnAccent } : {}),
+    ...(primaryFill ? { primaryFill } : {}),
     ...(!groundChanged && sourceSurfaces ? { surfaces: sourceSurfaces } : {}),
     ...overrides.look,
     ...(effectiveSpot !== undefined ? { spot: effectiveSpot } : {}),
@@ -647,41 +702,35 @@ export function extendTheme(base: ThemePreset | ThemePresetId, overrides: ThemeP
     ...(overrides.iconPack !== undefined ? { iconPack: overrides.iconPack } : {}),
     ...(overrides.soundPack !== undefined ? { soundPack: overrides.soundPack } : {}),
     ...(overrides.motion !== undefined ? { motion: { ...source.motion, ...overrides.motion } } : {}),
-    frame: overrides.frame ? { ...source.frame, ...overrides.frame } : source.frame,
     ...(source.tints || overrides.tints ? { tints: { ...DEFAULT_THEME_TINTS, ...source.tints, ...overrides.tints } } : {}),
   }
 }
 
 /** The `ThemeTone` of a theme preset (`null` for `balanced`), ready for `applyTheme` or `applyKeptScheme`. */
-export function themePresetTone(theme: ThemePreset | ThemePresetId): ThemeTone | null {
+export function themePresetTone(theme: ThemePreset | PresetIdInput): ThemeTone | null {
   const def = resolvePreset(theme)
   return def.customTone !== undefined ? def.customTone : presetTone(def.tone)
 }
 
 /** The starting sensory profile (`calm`, `balanced`, `vivid`) of a theme preset. */
-export function themeProfile(theme: ThemePreset | ThemePresetId): ProfileId {
+export function themeProfile(theme: ThemePreset | PresetIdInput): ProfileId {
   return resolvePreset(theme).tone
 }
 
-/** The preferred structural `FrameDef` of a theme preset, ready for `ThemeShell`. */
-export function themeFrame(theme: ThemePreset | ThemePresetId): FrameDef {
-  return resolvePreset(theme).frame
-}
-
 /** The resolved regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) of a theme preset. */
-export function themeTints(theme: ThemePreset | ThemePresetId): ThemeRegionTints {
+export function themeTints(theme: ThemePreset | PresetIdInput): ThemeRegionTints {
   return { ...DEFAULT_THEME_TINTS, ...resolvePreset(theme).tints }
 }
 
 /** The seven-cue procedural sound map of a theme preset, ready for `InteractionSound`. */
-export function themeSounds(theme: ThemePreset | ThemePresetId): InteractionSoundMap | null {
+export function themeSounds(theme: ThemePreset | PresetIdInput): InteractionSoundMap | null {
   const pack = resolvePreset(theme).soundPack
   return pack ? INTERACTION_SOUND_PACKS[pack] : null
 }
 
 /** Inputs for compiling a `ThemePreset` into a contrast-verified `ThemeDef` with optional palette overrides. */
 export interface ThemeSpecPick {
-  readonly theme: ThemePreset | ThemePresetId
+  readonly theme: ThemePreset | PresetIdInput
   readonly id?: string | undefined
   readonly label?: string | undefined
   /** Optional global Sigrid colour palette preset (`PALETTE_PRESETS`) applied over the theme's geometry. */
@@ -702,7 +751,7 @@ export interface ThemeSpecPick {
  * Compiles a `ThemePreset` (or `{ theme, palette?, color?, spot?, harmony?, sidebar?, ground? }`) into a contrast-safe
  * `ThemeDef` purely through Sigrid's base `colorPalette` OKLCH engine.
  */
-export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): ThemeDef {
+export function themeSpec(input: ThemeSpecPick | ThemePreset | PresetIdInput): ThemeDef {
   const pick: ThemeSpecPick =
     typeof input === 'string' || isThemePreset(input)
       ? { theme: input }
@@ -717,7 +766,7 @@ export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): T
   }
   const color = isAccentColor(pick.color) ? pick.color.toLowerCase() : pal ? pal.color.toLowerCase() : def.color
   const ownColor = color === def.color && !pal
-  const { ownAccent, surfaces: baseSurfaces, spot: defaultSpot, harmony: defaultHarmony, sidebar: defaultSidebar, ground: defaultGround, ...dials } = def.look
+  const { ownAccent, primaryFill, surfaces: baseSurfaces, spot: defaultSpot, harmony: defaultHarmony, sidebar: defaultSidebar, ground: defaultGround, ...dials } = def.look
   const harmony = pick.harmony ?? pal?.harmony ?? defaultHarmony
   const harmonyChanged = harmony !== undefined && harmony !== defaultHarmony
   const inheritedSpot = harmonyChanged && defaultSpot === null ? undefined : defaultSpot
@@ -750,6 +799,7 @@ export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): T
     label: pick.label ?? def.label,
     color,
     ...dials,
+    primaryFill: ownColor ? primaryFill : pal && color === pal.color.toLowerCase() ? pal.primaryFill : undefined,
     ...(harmony !== undefined ? { harmony } : {}),
     ...(sidebar !== undefined ? { sidebar } : {}),
     ...(ground !== undefined ? { ground } : {}),
@@ -759,7 +809,7 @@ export function themeSpec(input: ThemeSpecPick | ThemePreset | ThemePresetId): T
 }
 
 /** Compiles all curated palette presets bundled with a theme through the base OKLCH colour engine. */
-export function themePalettes(theme: ThemePreset | ThemePresetId): readonly ThemeDef[] {
+export function themePalettes(theme: ThemePreset | PresetIdInput): readonly ThemeDef[] {
   const def = resolvePreset(theme)
   return def.palettes.map((preset) =>
     themeSpec({ theme: def, id: `${def.id}-${preset.id}`, label: preset.label, color: preset.color }),
@@ -807,7 +857,7 @@ function syncLookDialAttributes(el: HTMLElement, look: ThemeLook | null): void {
  * look-dial attributes and (when `options.scheme` is given) `applyTheme`. Passing `null` clears typography, density,
  * motion feel and look-dial overrides back to Sigrid's neutral base defaults.
  */
-export function applyThemePreset(el: HTMLElement, theme: ThemePreset | ThemePresetId | null, options: ApplyThemePresetOptions = {}): void {
+export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdInput | null, options: ApplyThemePresetOptions = {}): void {
   const root = el === el.ownerDocument.documentElement
   if (theme === null) {
     syncLookDialAttributes(el, null)

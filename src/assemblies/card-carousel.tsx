@@ -255,7 +255,7 @@ export function CardCarousel<T>({
       <div
         data-slot="card-carousel-stage"
         className={cn(
-          "relative grid min-w-0 place-items-center overflow-x-clip py-4",
+          "relative isolate grid min-w-0 place-items-center overflow-x-clip py-4",
           layout === "fan" ? "px-6 md:px-14" : "px-4 pb-6",
         )}
       >

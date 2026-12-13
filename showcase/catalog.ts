@@ -2,8 +2,8 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall, Meridian, Brera) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
-import type { ThemePresetId } from '../src/index'
+//   Kinetic, Ashfall, Meridian, Brera, Andante) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+import { PALETTE_PRESETS, type ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
 export type Chapter = {
@@ -164,7 +164,7 @@ export const BASE_ENGINES_CHAPTERS = [
   { id: 'foundations', label: 'Color & Palettes', icon: 'colors', description: 'OKLCH palette generator, colour harmonies, curated palettes, semantic tokens, and hue scales.' },
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
   { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural Web Audio interaction sound packs, cue by cue.' },
-  { id: 'typography', label: 'Typography', icon: 'font', description: '7-step UI type scale, 16 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
+  { id: 'typography', label: 'Typography', icon: 'font', description: 'Typographic roles tuned by six type scales, 17 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
   { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
 
@@ -186,7 +186,7 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Daodan Studio',
     origin: 'Imago desktop suite (Daodan, Xiox, Muro, Shinatama, Mukade)',
     icon: 'layers',
-    description: 'Native desktop theme: slate sheet frame, bold tabs, boxed keys, decisions, Kanban, voice studio & vault.',
+    description: 'Native desktop theme: slate ground, bold tabs, boxed keys, decisions, Kanban, voice studio & vault.',
   },
   {
     id: 'theme-neotokyo',
@@ -204,16 +204,16 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Margin Workstation',
     origin: 'High-density trading & operations workstation',
     icon: 'stats',
-    description: 'Dense workstation theme: low menu+tabs bar, 22px monospaced rows, docked blotters, bento board, strategy DAG & wiki.',
+    description: 'Dense workstation theme: square flat panes, 22px monospaced rows, docked blotters, bento board, strategy DAG & wiki.',
   },
   {
     id: 'theme-kinetic',
     theme: 'kinetic',
     label: 'Kinetic',
     appName: 'Phazly',
-    origin: 'Calm consumer mobile app',
+    origin: 'Sports nutrition and wellness',
     icon: 'trophy',
-    description: 'Tactile mobile theme: cool ground, 20px white cards, graphite selection, macro ring, 7-day diary, AI coach & streaks.',
+    description: 'Track your training and fuel with a calorie ring, a seven-day diary and a coach.',
   },
   {
     id: 'theme-ashfall',
@@ -222,7 +222,7 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Venti Workspace',
     origin: 'Quiet editorial office workspace',
     icon: 'mail',
-    description: 'Pure white/charcoal office theme with a regular menu bar and inset search: 3-column mail, filtered case tables, team schedule & onboarding.',
+    description: 'Pure white/charcoal office theme with hairline cards: 3-column mail, filtered case tables, team schedule & onboarding.',
   },
   {
     id: 'theme-meridian',
@@ -240,13 +240,24 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     appName: 'Brera Console',
     origin: 'Executive dashboard and reporting console',
     icon: 'stats',
-    description: 'Boardroom report theme: navy title bar with the places as tabs, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
+    description: 'Boardroom report theme: navy title bar, ivory paper, roomy flat ruled cards, serif titles and figures, brass spot, combined charts, sortable accounts table & scheduled reports.',
+  },
+  {
+    id: 'theme-andante',
+    theme: 'andante',
+    label: 'Andante',
+    appName: 'Ritmo',
+    origin: 'A steady rhythm for everyday work',
+    icon: 'checkCircle',
+    description: 'Plan the day one task at a time. Fine dividers separate the hours and round checkboxes mark what’s done.',
   },
 ] as const
 
 export const themeViewOf = (theme: ThemePresetId): ThemeViewId => `theme-${theme}`
 
 const LEGACY_THEME_VIEW_MAP: Readonly<Record<string, ThemePresetId>> = {
+  'theme-corallo': 'andante',
+  corallo: 'andante',
   'direction-dreamdiver': 'dreamdiver',
   'direction-neotokyo': 'neotokyo',
   'direction-desk': 'margin',
@@ -395,7 +406,7 @@ const GROUPS = {
     ] },
     { label: 'Fields', icon: 'rename', items: [
       { id: 'input', title: 'Input and Textarea', description: 'Single-line, monospace, and auto-growing text inputs', importSnippet: "import { Input, Textarea } from '@acaprino/sigrid/primitives'", keywords: 'text field mono' },
-      { id: 'select', title: 'Select', description: 'Accessible dropdowns with groups and bottom-sheet mobile mode', importSnippet: "import { Select } from '@acaprino/sigrid/primitives'", keywords: 'dropdown picker options' },
+      { id: 'select', title: 'Select', description: 'Dropdowns with groups, tags and a bottom sheet on mobile', importSnippet: "import { Select } from '@acaprino/sigrid/primitives'", keywords: 'dropdown picker options tags badges' },
       { id: 'radio', title: 'RadioGroup', description: 'Single-choice lists in vertical or horizontal layouts', importSnippet: "import { RadioGroup, RadioGroupItem } from '@acaprino/sigrid/primitives'", keywords: 'radio choice selection' },
       { id: 'slider', title: 'Slider', description: 'Continuous range control with keyboard detents', importSnippet: "import { Slider } from '@acaprino/sigrid/primitives'", keywords: 'range continuous value' },
       { id: 'color-picker', title: 'ColorPicker', description: 'Interactive colour area, hue rail, swatches, and hex input', importSnippet: "import { ColorPicker } from '@acaprino/sigrid/primitives'", keywords: 'color colour picker palette hex eyedropper swatches harmony' },
@@ -556,7 +567,7 @@ const GROUPS = {
   ],
   foundations: [
     { label: 'Color & tokens', icon: 'colors', items: [
-      { id: 'themes-colors', title: 'Palettes & OKLCH Generator', description: 'Global Sigrid PALETTE_PRESETS with harmony & glass previews, plus a 12-step OKLCH brand seed analyzer', importSnippet: "import { PALETTE_PRESETS, colorPalette, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: 'PALETTE_PRESETS palette palettes gallery colors generator scale hex oklch harmony glass contrast sigrid teal matcha moss redline fusion orchid wine ash cosmic latte laser lemon royal blue tokyo indigo' },
+      { id: 'themes-colors', title: 'Palettes & OKLCH Generator', description: 'Global Sigrid PALETTE_PRESETS with harmony & glass previews, plus a 12-step OKLCH brand seed analyzer', importSnippet: "import { PALETTE_PRESETS, colorPalette, applyTheme, tokensFor } from '@acaprino/sigrid'", keywords: `PALETTE_PRESETS palette palettes gallery colors generator scale hex oklch harmony glass contrast ${PALETTE_PRESETS.map((p) => `${p.label} ${p.id.replace(/-/g, ' ')}`).join(' ')}` },
       { id: 'palettes', title: 'Palette comparison', description: 'Compare light, dark, and all 3 tones side by side', importSnippet: "import { colorPalette, presetTone } from '@acaprino/sigrid'", keywords: 'theme colors strip tone' },
       { id: 'tokens', title: 'Tokens', description: 'Semantic surfaces, inks, accents, radii, shadows', importSnippet: "import { tokensFor, themeVariables } from '@acaprino/sigrid'", keywords: 'surfaces inks borders radii shadows spacing typography' },
       { id: 'hue-scales', title: 'Tints and scales', description: '18 OKLCH hues across 12 perceptual steps', importSnippet: "import { hueScale, grayScale } from '@acaprino/sigrid'", keywords: 'hue scale gray radix' },
@@ -584,7 +595,7 @@ const GROUPS = {
   ],
   typography: [
     { label: 'Typography engine', icon: 'font', items: [
-      { id: 'typography', title: 'Typography', description: '7-step UI scale, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo Geist Plus Jakarta Sans IBM Plex Mono numeric tabular titles body reading prose code' },
+      { id: 'typography', title: 'Typography', description: 'Typographic roles and type scales, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont, THEME_TYPE_SCALES } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo Source Sans 3 Source Serif 4 Geist Plus Jakarta Sans IBM Plex Mono numeric tabular titles body reading prose code type scale roles swiss editorial telemetry expressive dense tracking interlinea display label button tipografia' },
     ] },
   ],
 } as const satisfies Partial<Record<ViewId, readonly DemoGroup[]>>

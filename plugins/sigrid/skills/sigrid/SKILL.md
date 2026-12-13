@@ -45,8 +45,8 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
 
 ## Compose and connect
 
-1. Keep the existing frame. For explicit regions use `AppShell`, for a theme's preferred navigation use
-   `ThemeShell`. Keep the same places and reference content across widths. Use `docs/mobile.md` for
+1. Keep the existing frame. For explicit regions use `AppShell`, for a named frame use
+   `ThemeShell frame`. The frame is the app's own and stays the same under every theme. Keep the same places and reference content across widths. Use `docs/mobile.md` for
    narrow layouts. Give each new route an address and add it to `sigrid-look.config.json`.
 2. Follow `DESIGN.md` and the screen rules in `AGENTS.md` and `docs/screen-rules.md` when present.
    Keep one primary action per region, one page heading and stable controls. Take every space from the

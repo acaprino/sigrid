@@ -163,9 +163,9 @@ export type ProgressRingProps = Omit<ProgressProps, "size"> & {
 // Each ring draws in its own CSS-pixel coordinate space so strokes land crisply with no wasted outer margin, and
 // round caps are inset by half their width so the arc begins flush at 12 o'clock and reflects the exact fraction.
 const RING = {
-  sm: { box: "size-10", view: 40, r: 17.5, stroke: 3, text: "text-2xs font-medium", icon: "size-4" },
-  md: { box: "size-16", view: 64, r: 28.5, stroke: 5, text: "text-sm font-semibold", icon: "size-5" },
-  lg: { box: "size-48", view: 192, r: 87, stroke: 14, text: "text-4xl font-semibold", icon: "size-10" },
+  sm: { box: "size-10", view: 40, r: 17.5, stroke: 3, text: "text-2xs font-medium leading-none", icon: "size-4" },
+  md: { box: "size-16", view: 64, r: 28.5, stroke: 5, text: "text-sm font-semibold leading-none", icon: "size-5" },
+  lg: { box: "size-48", view: 192, r: 87, stroke: 14, text: "type-display [--type-display-leading:1]", icon: "size-10" },
 } as const
 
 /** A ring that fills from the top, clockwise. With the value falling (the time left) it empties: a countdown. */
@@ -219,7 +219,7 @@ function ProgressRing({ size = "md", showValue, children, caption, tip, color, c
           <span aria-hidden="true" data-slot="progress-ring-tip" />
         ) : null}
         <span aria-hidden="true" className={cn("absolute flex max-w-full flex-col items-center font-numeric", ink, large && "gap-2 px-6 text-center", size === "md" && caption && "gap-0.5 px-2 text-center")}>
-          {inside != null ? <span data-slot="progress-ring-value" className={cn("leading-none", ring.text)}>{inside}</span> : null}
+          {inside != null ? <span data-slot="progress-ring-value" className={ring.text}>{inside}</span> : null}
           {(large || size === "md") && caption ? (
             <span data-slot="progress-ring-caption" className="max-w-32 font-sans font-stretch-normal text-2xs leading-4 font-medium tracking-normal text-balance text-ink-mute">
               {caption}

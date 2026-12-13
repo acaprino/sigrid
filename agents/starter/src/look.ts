@@ -8,8 +8,8 @@ import type { SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
 export const APP = { id: 'sigrid-app', name: 'Sigrid app' }
 
 /**
- * The complete theme of the app: pick one of Sigrid's six built-in themes (`dreamdiver`, `neotokyo`, `margin`,
- * `kinetic`, `ashfall`, `meridian`, `brera`) and override only what is yours — typically `color` (the single brand seed colour from which
+ * The complete theme of the app: pick one of Sigrid's built-in themes (`dreamdiver`, `neotokyo`, `margin`,
+ * `kinetic`, `ashfall`, `meridian`, `brera`, `andante`) and override only what is yours — typically `color` (the single brand seed colour from which
  * the OKLCH engine computes light & dark tokens), optional `harmony` (`monochromatic`, `complementary`, `analogous`,
  * `tetradic`), `spot`, `density`, `font`, or `frame`. Preview a seed with `npm exec --no -- sigrid-colors` followed by the quoted colour.
  */

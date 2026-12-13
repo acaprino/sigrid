@@ -46,7 +46,7 @@ export const layoutPreviews = {
   'theme-shell': (
     <div className="h-28 w-full overflow-hidden rounded-lg border border-line bg-paper">
       <ThemeShell
-        theme="dreamdiver"
+        frame="suite"
         brand="Ops"
         places={[
           { id: 'today', label: 'Today', icon: 'now' },

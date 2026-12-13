@@ -261,7 +261,7 @@ if (existsSync(distEntry)) {
       stdin: {
         contents: [
           "export { DEFAULT_COLOR_HARMONY, colorPalette, isColorHarmony, isPalettePresetId, paletteDef, palettePresetById } from './src/color-palette'",
-          "export { isThemePresetId, themePresetById, themeSpec } from './src/theme-presets'",
+          "export { THEME_PRESET_IDS, isThemePresetId, themePresetById, themeSpec } from './src/theme-presets'",
           "export { isSidebarKind } from './src/theme-catalog'",
           "export { contrast, tokensFor } from './src/theme-engine'",
         ].join('\n'),
@@ -473,7 +473,7 @@ for (const rel of files) {
               line,
               column,
               baseId,
-              `Unknown base theme "${baseId}" in extendTheme; use dreamdiver, neotokyo, margin, kinetic, ashfall, meridian, or brera.`,
+              `Unknown base theme "${baseId}" in extendTheme; use one of ${sigridEngine.THEME_PRESET_IDS.join(', ')}.`,
               lines,
             )
             return

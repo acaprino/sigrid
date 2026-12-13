@@ -388,6 +388,7 @@ function ColorPicker({
                 disabled && FIELD_OFF_NOW,
                 FOCUS_FIELD,
                 size === "sm" ? cn(FIELD_HEIGHT_SM, "ps-2 pe-3") : cn(FIELD_HEIGHT, "ps-3 pe-(--pad-xs)"),
+                row?.inRow && row.layout === "inline" && row.quietGroup && "pe-0",
               )}
             >
               <span className="flex min-w-0 items-center gap-2">

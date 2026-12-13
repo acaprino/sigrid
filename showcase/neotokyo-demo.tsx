@@ -1,7 +1,8 @@
 // Live Neo-Tokyo HUD example ("Relay HUD"): multi-agent AI engineering studio built exclusively from
 // Sigrid's `ThemeShell theme="neotokyo"` and standard primitives, components, layout, code, terminal and assemblies.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { ComparisonCopy, useExampleState } from './example-state'
+import { DEFAULT_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Attention,
   Badge,
@@ -353,7 +354,6 @@ const TERM_BOOT = [
 export type NeoTokyoDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
   desktop?: boolean
   place?: NeoTokyoPlaceId
   onPlaceChange?: (place: NeoTokyoPlaceId) => void
@@ -364,7 +364,6 @@ export type NeoTokyoDemoProps = {
 function NeoTokyoDemoInner({
   scheme,
   onToggleScheme,
-  themePreset = 'neotokyo',
   desktop = true,
   place: controlledPlace,
   onPlaceChange,
@@ -381,35 +380,35 @@ function NeoTokyoDemoInner({
   const [notices, setNotices] = React.useState<ToastItem[]>([])
 
   // Session (Chat + ResponseStream + AgentSteering) state
-  const [prompts, setPrompts] = React.useState<readonly { id: string; text: string }[]>([
+  const [prompts, setPrompts] = useExampleState<readonly { id: string; text: string }[]>('prompts', [
     { id: 'u1', text: 'Fix the intermittent lock failure during multi-agent session handoffs.' },
   ])
-  const [chatDraft, setChatDraft] = React.useState('')
-  const [toolStatus, setToolStatus] = React.useState<ToolCallCardStatus>('success')
-  const [streamCount, setStreamCount] = React.useState(ALL_STREAM_WORDS.length)
-  const [streamStatus, setStreamStatus] = React.useState<'streaming' | 'stopped' | 'done'>('done')
-  const [streamChips, setStreamChips] = React.useState<readonly ResponseSteer[]>([])
-  const [streamBends, setStreamBends] = React.useState<readonly ResponseBend[]>([
+  const [chatDraft, setChatDraft] = useExampleState('chatDraft', '')
+  const [toolStatus, setToolStatus] = useExampleState<ToolCallCardStatus>('toolStatus', 'success')
+  const [streamCount, setStreamCount] = useExampleState('streamCount', ALL_STREAM_WORDS.length)
+  const [streamStatus, setStreamStatus] = useExampleState<'streaming' | 'stopped' | 'done'>('streamStatus', 'done')
+  const [streamChips, setStreamChips] = useExampleState<readonly ResponseSteer[]>('streamChips', [])
+  const [streamBends, setStreamBends] = useExampleState<readonly ResponseBend[]>('streamBends', [
     { at: BEND_AT, text: 'Keep summary concise with test count' },
   ])
 
-  const [runStatus, setRunStatus] = React.useState<'running' | 'paused' | 'done'>('running')
-  const [steerSteps, setSteerSteps] = React.useState<readonly SteeringStep[]>(INITIAL_STEER_STEPS)
-  const [steerQueue, setSteerQueue] = React.useState<readonly SteeringNote[]>([
+  const [runStatus, setRunStatus] = useExampleState<'running' | 'paused' | 'done'>('runStatus', 'running')
+  const [steerSteps, setSteerSteps] = useExampleState<readonly SteeringStep[]>('steerSteps', INITIAL_STEER_STEPS)
+  const [steerQueue, setSteerQueue] = useExampleState<readonly SteeringNote[]>('steerQueue', [
     { id: 'n-init', text: 'Preserve backwards-compatible CLI exit codes' },
   ])
-  const [steerDraft, setSteerDraft] = React.useState('')
+  const [steerDraft, setSteerDraft] = useExampleState('steerDraft', '')
 
   // Relay (AgentTrail + AgentHandoff) state
-  const [trailSteps, setTrailSteps] = React.useState<readonly TrailStep[]>(INITIAL_TRAIL)
-  const [relayTasks, setRelayTasks] = React.useState<readonly HandoffTask[]>(INITIAL_RELAY_TASKS)
-  const [handoffs, setHandoffs] = React.useState<readonly Handoff[]>(INITIAL_HANDOFFS)
+  const [trailSteps, setTrailSteps] = useExampleState<readonly TrailStep[]>('trailSteps', INITIAL_TRAIL)
+  const [relayTasks, setRelayTasks] = useExampleState<readonly HandoffTask[]>('relayTasks', INITIAL_RELAY_TASKS)
+  const [handoffs, setHandoffs] = useExampleState<readonly Handoff[]>('handoffs', INITIAL_HANDOFFS)
 
   // Code + Terminal state
-  const [selectedFile, setSelectedFile] = React.useState<string>('checkpoint.ts')
-  const [files, setFiles] = React.useState<Record<string, string>>(() => ({ ...REPO_FILES }))
+  const [selectedFile, setSelectedFile] = useExampleState<string>('selectedFile', 'checkpoint.ts')
+  const [files, setFiles] = useExampleState<Record<string, string>>('files', () => ({ ...REPO_FILES }))
   const [saveState, setSaveState] = React.useState<'saved' | 'saving' | 'unsaved'>('saved')
-  const [codePane, setCodePane] = React.useState<'split' | 'editor' | 'terminal'>('split')
+  const [codePane, setCodePane] = useExampleState<'split' | 'editor' | 'terminal'>('codePane', 'split')
   const terminalRef = React.useRef<TerminalHandle>(null)
   const terminalId = React.useId()
   const typedRef = React.useRef('')
@@ -417,15 +416,15 @@ function NeoTokyoDemoInner({
   const [termTick, setTermTick] = React.useState(0)
 
   // Gates (PermissionRequest + DecisionInbox) state
-  const [netDecision, setNetDecision] = React.useState<{ allowed: boolean; text: string } | undefined>(undefined)
-  const [netScope, setNetScope] = React.useState('session')
-  const [fsDecision, setFsDecision] = React.useState<{ allowed: boolean; text: string } | undefined>(undefined)
-  const [decisionLog, setDecisionLog] = React.useState<string>('2 open gates awaiting operator decision')
-  const [schemaLive, setSchemaLive] = React.useState(false)
+  const [netDecision, setNetDecision] = useExampleState<{ allowed: boolean; text: string } | undefined>('netDecision', undefined)
+  const [netScope, setNetScope] = useExampleState('netScope', 'session')
+  const [fsDecision, setFsDecision] = useExampleState<{ allowed: boolean; text: string } | undefined>('fsDecision', undefined)
+  const [decisionLog, setDecisionLog] = useExampleState<string>('decisionLog', '2 open gates awaiting operator decision')
+  const [schemaLive, setSchemaLive] = useExampleState('schemaLive', false)
   const [operatorPin, setOperatorPin] = React.useState('')
   const [pinError, setPinError] = React.useState<string | null>(null)
   const [pinAttempts, setPinAttempts] = React.useState(0)
-  const [pinVerified, setPinVerified] = React.useState(false)
+  const [pinVerified, setPinVerified] = useExampleState('pinVerified', false)
   const toolTimerRef = React.useRef<number | null>(null)
   const saveTimerRef = React.useRef<number | null>(null)
 
@@ -436,8 +435,9 @@ function NeoTokyoDemoInner({
     }
   }, [])
 
+  const copy = React.useContext(ComparisonCopy)
   React.useEffect(() => {
-    if (streamStatus !== 'streaming') return
+    if (copy || streamStatus !== 'streaming') return
     if (streamCount >= ALL_STREAM_WORDS.length) {
       setStreamStatus('done')
       return
@@ -446,7 +446,7 @@ function NeoTokyoDemoInner({
       setStreamCount((prev) => Math.min(ALL_STREAM_WORDS.length, prev + 1))
     }, 35)
     return () => window.clearInterval(timer)
-  }, [streamStatus, streamCount])
+  }, [copy, streamStatus, streamCount, setStreamCount, setStreamStatus])
 
   React.useEffect(() => {
     if (place !== 'code') return
@@ -568,12 +568,11 @@ function NeoTokyoDemoInner({
 
   const streamText = ALL_STREAM_WORDS.slice(0, streamCount).join('')
 
-  const shellTarget = themePreset ? { theme: themePreset } : { frame: themeFrame('neotokyo') }
 
   return (
     <>
       <ThemeShell
-        {...shellTarget}
+        frame="hud"
         pageHead={{ level: 2 }}
         desktop={desktop}
         animated={animated}

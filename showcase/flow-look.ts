@@ -17,6 +17,7 @@ import {
   type IconPack,
   type InteractionSoundPackId,
   type MotionPresetName,
+  type PalettePresetId,
   type ThemePresetId,
   type ThemeScheme,
   type TonePreset,
@@ -40,6 +41,7 @@ export type FlowArchetype =
 export type FlowLook = {
   readonly theme: ThemePresetId
   readonly scheme: ThemeScheme
+  readonly palette?: PalettePresetId | undefined
   readonly color: string
   readonly harmony: ColorHarmony
   readonly tone: TonePreset
@@ -101,6 +103,7 @@ export const THEME_LABELS: Readonly<Record<ThemePresetId, string>> = {
   ashfall: 'Ashfall',
   meridian: 'Meridian',
   brera: 'Brera',
+  andante: 'Andante',
 }
 
 export const SOUND_PACK_LABELS: Readonly<Record<InteractionSoundPackId, string>> = {
@@ -220,13 +223,14 @@ const previewCache = new Map<string, PreviewThemeOutput>()
 
 /** Fast memoized Sigrid OKLCH CSS variables + look attributes for gallery thumbnail cards (zero DOM layout thrash). */
 export function previewThemeProps(look: FlowLook): PreviewThemeOutput {
-  const key = `${look.theme}|${look.scheme}|${look.color}|${look.harmony}|${look.tone}|${look.ground ?? ''}`
+  const key = `${look.theme}|${look.scheme}|${look.palette ?? ''}|${look.color}|${look.harmony}|${look.tone}|${look.ground ?? ''}`
   const cached = previewCache.get(key)
   if (cached) return cached
 
   const preset = themePresetById(look.theme)
   const spec = themeSpec({
     theme: preset,
+    palette: look.palette,
     color: look.color,
     harmony: look.harmony,
     ...(look.ground !== undefined ? { ground: look.ground } : {}),
@@ -243,7 +247,7 @@ export function previewThemeProps(look: FlowLook): PreviewThemeOutput {
     vars[HEADING_WEIGHT_VARIABLE] = String(preset.heading.weight)
   }
   if (preset.numeric) {
-    vars[NUMERIC_FONT_VARIABLE] = fontById(preset.numeric.font).stack
+    vars[preset.numeric.displayOnly ? '--font-figure' : NUMERIC_FONT_VARIABLE] = fontById(preset.numeric.font).stack
   }
   if (preset.monoFont) {
     vars[MONO_FONT_VARIABLE] = fontById(preset.monoFont).stack
@@ -273,6 +277,7 @@ export function applyFlowLook(el: HTMLElement, look: FlowLook, phone: boolean): 
   const preset = themePresetById(look.theme)
   applyThemePreset(el, preset, {
     scheme: look.scheme,
+    palette: look.palette,
     color: look.color,
     harmony: look.harmony,
     tone: presetTone(look.tone),

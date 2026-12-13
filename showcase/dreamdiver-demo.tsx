@@ -1,7 +1,8 @@
 // Live Dreamdiver desktop example ("Daodan Studio"): built exclusively from Sigrid's
 // `ThemeShell theme="dreamdiver"` and standard primitives, components, layout, reorder and assemblies.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { useExampleState } from './example-state'
+import { DEFAULT_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -237,8 +238,6 @@ function marksForCapture(text: string): TextMark[] {
 export type DreamdiverDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
-  useThemeFrame?: boolean
   desktop?: boolean
   place?: DreamdiverPlaceId
   onPlaceChange?: (place: DreamdiverPlaceId) => void
@@ -249,8 +248,6 @@ export type DreamdiverDemoProps = {
 function DreamdiverDemoInner({
   scheme,
   onToggleScheme,
-  themePreset = 'dreamdiver',
-  useThemeFrame = true,
   desktop = true,
   place: controlledPlace,
   onPlaceChange,
@@ -267,15 +264,15 @@ function DreamdiverDemoInner({
   const [notices, setNotices] = React.useState<ToastItem[]>([])
 
   // Triage state
-  const [focusDone, setFocusDone] = React.useState(false)
-  const [tasks, setTasks] = React.useState<readonly TriageTask[]>(INITIAL_TASKS)
-  const [deck, setDeck] = React.useState<readonly ReviewCard[]>(INITIAL_DECK)
-  const [deckStatus, setDeckStatus] = React.useState('3 suite proposals ready for review')
-  const [captureDraft, setCaptureDraft] = React.useState('Review @xiox window chrome today\nSync @muro skill catalog Friday')
+  const [focusDone, setFocusDone] = useExampleState('focusDone', false)
+  const [tasks, setTasks] = useExampleState<readonly TriageTask[]>('tasks', INITIAL_TASKS)
+  const [deck, setDeck] = useExampleState<readonly ReviewCard[]>('deck', INITIAL_DECK)
+  const [deckStatus, setDeckStatus] = useExampleState('deckStatus', '3 suite proposals ready for review')
+  const [captureDraft, setCaptureDraft] = useExampleState('captureDraft', 'Review @xiox window chrome today\nSync @muro skill catalog Friday')
 
   // Board & Reorder state
-  const [lanes, setLanes] = React.useState<readonly BoardColumn<BoardTask>[]>(INITIAL_LANES)
-  const [priorities, setPriorities] = React.useState(INITIAL_PRIORITIES)
+  const [lanes, setLanes] = useExampleState<readonly BoardColumn<BoardTask>[]>('lanes', INITIAL_LANES)
+  const [priorities, setPriorities] = useExampleState('priorities', INITIAL_PRIORITIES)
 
   // Voice & Audio state
   const [callUrl, setCallUrl] = React.useState<string | null>(null)
@@ -285,15 +282,15 @@ function DreamdiverDemoInner({
   const [lastTake, setLastTake] = React.useState<string>('Record a quick voice note to review its waveform')
 
   // Vault state
-  const [activeDoc, setActiveDoc] = React.useState<'storage' | 'gallery'>('storage')
-  const [selectedTile, setSelectedTile] = React.useState<string>('v-cache')
-  const [cachePurged, setCachePurged] = React.useState(false)
+  const [activeDoc, setActiveDoc] = useExampleState<'storage' | 'gallery'>('activeDoc', 'storage')
+  const [selectedTile, setSelectedTile] = useExampleState<string>('selectedTile', 'v-cache')
+  const [cachePurged, setCachePurged] = useExampleState('cachePurged', false)
   const [confirmPurge, setConfirmPurge] = React.useState(false)
   const [lightboxOpen, setLightboxOpen] = React.useState(false)
   const [lightboxIndex, setLightboxIndex] = React.useState(0)
 
   // Suite settings state
-  const [prefs, setPrefs] = React.useState({ nativeSnap: true, focusShield: true, backgroundIndex: true })
+  const [prefs, setPrefs] = useExampleState('prefs', { nativeSnap: true, focusShield: true, backgroundIndex: true })
 
   React.useEffect(() => {
     if (place !== 'studio') return
@@ -385,12 +382,11 @@ function DreamdiverDemoInner({
     [tasks.length],
   )
 
-  const shellTarget = useThemeFrame && themePreset ? { theme: themePreset } : { frame: themeFrame('dreamdiver') }
 
   return (
     <>
       <ThemeShell
-        {...shellTarget}
+        frame="suite"
         pageHead={{ level: 2 }}
         desktop={desktop}
         animated={animated}
@@ -484,8 +480,9 @@ function DreamdiverDemoInner({
                         />
                       ) : (
                         <div className="@container/tasks">
-                          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))] gap-3 border-b border-line py-2 ps-10.5 pe-3 text-xs text-ink-mute @lg/tasks:grid">
-                            <span>Task</span><span>Project</span><span className="text-end">Due</span>
+                          {/* The first track reserves the checkbox column of each task row. */}
+                          <div aria-hidden="true" className="hidden grid-cols-[calc(4.5*var(--spacing))_minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))] gap-3 border-b border-line px-3 py-2 text-xs text-ink-mute @lg/tasks:grid">
+                            <span className="col-start-2">Task</span><span>Project</span><span className="text-end">Due</span>
                           </div>
                           <ItemList aria-label="Other due tasks" divided animated={animated}>
                             {tasks.map((task) => (
@@ -816,9 +813,9 @@ function DreamdiverDemoInner({
         ) : (
           <ScrollArea aria-label="Daodan workspace" fill>
             <Page>
-              <div className="grid gap-4 @2xl/content:grid-cols-2">
+              <Grid min="lg" gap="lg">
                 <Card title="Imago host behaviour" description="Shared native window & ADHD protection">
-                  <Column gap="md">
+                  <Column gap="xs">
                     <SettingRow
                       label="Native Snap Layouts & DWM sheet"
                       description="Keep window drag regions and rounded work sheet synced"
@@ -832,7 +829,6 @@ function DreamdiverDemoInner({
                         />
                       }
                     />
-                    <Separator />
                     <SettingRow
                       label="Focus shield during active blocks"
                       description="Hold non-urgent suite pings in Triage"
@@ -846,7 +842,6 @@ function DreamdiverDemoInner({
                         />
                       }
                     />
-                    <Separator />
                     <SettingRow
                       label="Background symbol & asset indexing"
                       description="Run scans without locking the active sheet"
@@ -865,7 +860,6 @@ function DreamdiverDemoInner({
 
                 <Card title="Theme profile" description="Generic Dreamdiver theme specification" gap="md">
                   <DescriptionList
-                    values="end"
                     items={[
                       { name: 'Frame', value: 'Sheet · bold top tabs · tall status bar' },
                       { name: 'Controls & keys', value: '32px compact · boxed shortcuts' },
@@ -896,7 +890,7 @@ function DreamdiverDemoInner({
                     </Button>
                   </Cluster>
                 </Card>
-              </div>
+              </Grid>
             </Page>
           </ScrollArea>
         )}

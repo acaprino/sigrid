@@ -19,6 +19,8 @@ export interface ColorPalettePick {
   readonly label: string
   /** The brand seed colour, `#rrggbb`. */
   readonly color: string
+  /** Preferred fill for labelled actions when the raw seed is meant for graphics. Contrast still applies. */
+  readonly primaryFill?: string | undefined
   /**
    * Colour-wheel harmony mode (`monochromatic`, `complementary`, `analogous`, `tetradic`). Controls how CSS tokens
    * (`--color-spot*`, `--color-harmony-1..4`) are derived from `color` while keeping primary controls and selection on
@@ -209,6 +211,7 @@ export function colorPalette(pick: ColorPalettePick): ThemeDef {
     : baseSurfaces
   return {
     id: pick.id, label: pick.label, hue: p.C >= GRAY ? p.h : NEUTRAL_SLATE_HUE, chroma: 0, accent: [chroma, p.h], sidebar, palette: 'crisp', harmony,
+    ...(isAccentColor(pick.primaryFill) ? { primaryFill: pick.primaryFill } : {}),
     ...(pick.material ? { material: pick.material } : {}),
     ...(isThemeShape(pick.shape) ? { shape: pick.shape } : {}),
     ...(isThemeRadii(pick.radii) ? { radii: pick.radii } : {}),
@@ -243,6 +246,7 @@ export const PALETTE_PRESET_IDS = [
   'laser-lemon',
   'tokyo-indigo',
   'royal-blue',
+  'nitro-orange',
 ] as const
 export type PalettePresetId = (typeof PALETTE_PRESET_IDS)[number]
 export type PalettePresetGroup = 'calm' | 'signature' | 'editorial'
@@ -256,6 +260,8 @@ export interface PalettePreset {
   readonly pair: string
   /** Primary seed colour (`#rrggbb`). */
   readonly color: string
+  /** Optional starting fill for controls with text in both schemes. */
+  readonly primaryFill?: string | undefined
   readonly harmony: ColorHarmony
   readonly spot?: string | null | undefined
   readonly ground?: string | undefined
@@ -263,22 +269,25 @@ export interface PalettePreset {
   readonly companion?: { readonly label: string; readonly hex: string } | undefined
 }
 
+// design-check-ignore-next-line color-value: Cosmic Latte, the published average colour of the universe
+const COSMIC_LATTE = '#fff8e7'
+
 /** Global curated OKLCH colour palettes usable standalone (`paletteDef`) or over any `ThemePreset` (`extendTheme(id, { palette })`). */
 export const PALETTE_PRESETS: readonly PalettePreset[] = [
   {
     id: 'sigrid-teal',
-    label: 'Sigrid Teal',
+    label: 'Tidal Teal',
     group: 'calm',
-    pair: 'Pure neutral + Sigrid Teal',
+    pair: 'Pure Neutral + Tidal Teal',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#00857a',
     harmony: DEFAULT_COLOR_HARMONY,
   },
   {
     id: 'matcha-moss',
-    label: 'Matcha Moss',
+    label: 'Alpine Moss',
     group: 'calm',
-    pair: 'Soft Sage + Matcha Moss',
+    pair: 'Soft Sage + Alpine Moss',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#3b7a57',
     // design-check-ignore-next-line color-value: curated global palette ground
@@ -289,36 +298,36 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
   },
   {
     id: 'redline',
-    label: 'Redline',
+    label: 'Pulse Red',
     group: 'editorial',
-    pair: 'Crimson + Cyan complementary',
+    pair: 'Pulse Red + Cyan',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#e61e32',
     harmony: 'complementary',
   },
   {
     id: 'fusion',
-    label: 'Fusion',
+    label: 'Polar Blue',
     group: 'editorial',
-    pair: 'Ice Blue tetradic',
+    pair: 'Polar Blue tetrad',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#d7efff',
     harmony: 'tetradic',
   },
   {
     id: 'orchid',
-    label: 'Orchid',
+    label: 'Silk Orchid',
     group: 'editorial',
-    pair: 'Soft Orchid analogous',
+    pair: 'Silk Orchid analogous',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#e5bddf',
     harmony: 'analogous',
   },
   {
     id: 'wine-ash',
-    label: 'Wine Ash',
+    label: 'Glacier Mint',
     group: 'editorial',
-    pair: 'Wine Ash + Turquoise',
+    pair: 'Wine Ash + Glacier Mint',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#99e1d9',
     // design-check-ignore-next-line color-value: curated global palette ground
@@ -329,9 +338,9 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
   },
   {
     id: 'royal-black',
-    label: 'Royal Black',
+    label: 'Velvet Black',
     group: 'editorial',
-    pair: 'Royal Black Monochrome',
+    pair: 'Velvet Black Monochrome',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#121212',
     harmony: 'monochromatic',
@@ -341,19 +350,18 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     label: 'Cosmic Latte',
     group: 'signature',
     pair: 'Cosmic Latte + Espresso',
-    // design-check-ignore-next-line color-value: curated global palette seed
-    color: '#9a6532',
-    // design-check-ignore-next-line color-value: curated global palette ground
-    ground: '#fff8e7',
+    color: COSMIC_LATTE,
+    primaryFill: COSMIC_LATTE,
+    ground: COSMIC_LATTE,
     harmony: 'analogous',
     // design-check-ignore-next-line color-value: curated global palette companion
-    companion: { label: 'Cosmic Latte', hex: '#fff8e7' },
+    companion: { label: 'Espresso', hex: '#9a6532' },
   },
   {
     id: 'laser-lemon',
     label: 'Laser Lemon',
     group: 'signature',
-    pair: 'Laser Lemon + Violet complementary',
+    pair: 'Laser Lemon + Violet',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#f5e81d',
     harmony: 'complementary',
@@ -362,18 +370,31 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     id: 'tokyo-indigo',
     label: 'Tokyo Indigo',
     group: 'signature',
-    pair: 'Tokyo Indigo + Amber complementary',
+    pair: 'Tokyo Indigo + Amber',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#4338ca',
     harmony: 'complementary',
   },
   {
     id: 'royal-blue',
-    label: 'Royal Blue',
+    label: 'Voltage Blue',
     group: 'signature',
-    pair: 'Royal Blue Monochrome',
+    pair: 'Voltage Blue Monochrome',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#2563eb',
+    harmony: 'monochromatic',
+  },
+  {
+    id: 'nitro-orange',
+    label: 'Nitro Orange',
+    group: 'signature',
+    pair: 'Nitro Orange + Graphite',
+    // design-check-ignore-next-line color-value: saturated sports and training accent
+    color: '#ff6a00',
+    // design-check-ignore-next-line color-value: brighter orange for dark lettering
+    primaryFill: '#ffa300',
+    // design-check-ignore-next-line color-value: companion graphite for sports interfaces
+    companion: { label: 'Graphite', hex: '#212529' },
     harmony: 'monochromatic',
   },
 ]
@@ -399,12 +420,13 @@ export function paletteDef(
   overrides: Partial<Omit<ColorPalettePick, 'id' | 'label' | 'color'>> & { id?: string; label?: string; color?: string } = {},
 ): ThemeDef {
   const resolved = typeof preset === 'string' ? palettePresetById(preset) : preset
-  const { id, label, color, harmony, spot, ground, ...rest } = overrides
+  const { id, label, color, primaryFill, harmony, spot, ground, ...rest } = overrides
   return colorPalette({
     ...rest,
     id: id ?? resolved.id,
     label: label ?? resolved.label,
     color: color ?? resolved.color,
+    primaryFill: primaryFill ?? (color === undefined || (isAccentColor(color) && color.toLowerCase() === resolved.color.toLowerCase()) ? resolved.primaryFill : undefined),
     harmony: harmony ?? resolved.harmony,
     ...(spot !== undefined ? { spot } : resolved.spot !== undefined ? { spot: resolved.spot } : {}),
     ...(ground !== undefined ? { ground } : resolved.ground !== undefined ? { ground: resolved.ground } : {}),

@@ -41,13 +41,17 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 
 Every app that uses Sigrid behaves the same: the same component for the same need (a file tree is the same component
 in every app), the same keys and gestures, the same rules (R1 to R14). Every app sharing a complete generic theme also
-looks the same: the same surfaces, shadows, spacing, type, icons, motion and preferred window frame (the title bar and
-its height, where the places stand, the corners of the window, the foot). From one theme to the next the look and the
-frame differ (the owner's rule of 2026-12-10): `margin` is a dense square desktop terminal with menus and workspace tabs,
-`kinetic` is a roomy consumer phone look, `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with monospaced figures and
-`brera` is a boardroom report console with a navy title bar, ivory paper and serif figures. A theme only chooses among the parts
+looks the same: the same surfaces, shadows, spacing, type, icons and motion. From one theme to the next the look
+differs: `margin` is a dense square desktop terminal,
+`kinetic` is a mobile sports nutrition and wellness theme with Figtree and Phosphor, `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
+`brera` is a boardroom report console with a navy title bar, ivory paper and serif figures, and
+`andante` has warm surfaces, round checkboxes and system type. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
-Sigrid lacks is added to Sigrid, generic, and then chosen. Inside a theme, what differs from one app to the next is the
+Sigrid lacks is added to Sigrid, generic, and then chosen. **The frame is the app's, never the theme's (the owner's
+rule of 2026-12-13, which replaces that of 2026-12-10):** the window around an app (the title bar and its height, where
+the places stand, the corners of the window, the foot) is a component like any other, chosen by the app for what it
+does through `AppShell` or `ThemeShell frame`. A theme carries no frame, and the same app keeps its frame under every
+theme. Inside a theme, what differs from one app to the next is the
 layout, which follows what the app does, its brand colour (palette) and its app mark. An app's icon is its
 own mark (the picture of the app, its window and its brand); the icons of its interface are drawn through `Icon`
 from Sigrid's default original set (`DREAMDIVER_ICONS`, Dreamdiver) or another official pack chosen once at the app root
@@ -107,7 +111,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 ## The look of an app
 
 Read [the theme and provider guide](docs/screen-rules.md#the-look-of-an-app) before changing appearance.
-Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian` or `brera` with `extendTheme`. Use `defineTheme` for a
+Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera` or `andante` with `extendTheme`. Use `defineTheme` for a
 complete generic preset or `colorPalette` for a standalone palette. Preview a seed in both schemes with
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.
@@ -118,7 +122,7 @@ Pass the language's words and locale to `WordsProvider` and update `document.doc
 
 The starter pairs Ashfall with an explicit `AppShell` and a Lucide `IconProvider`. If you change the base
 theme, review both. `THEME.iconPack` is an ID. Import the corresponding pack object using the entry shown
-by `sigrid-catalog --packs`. To follow the preset's navigation automatically, use `ThemeShell`.
+by `sigrid-catalog --packs`. The frame is the app's own: a theme change never moves the navigation.
 
 ## How to build a screen
 
@@ -127,7 +131,7 @@ source for the reference in each view. Before finishing, follow one item through
 you can still identify it. See [Keep a reference across views](docs/patterns.md#keep-a-reference-across-views)
 and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 
-1. Start from `AppShell` — or `ThemeShell` (`@acaprino/sigrid/layout`) when an app follows a theme's preferred frame (`theme: ThemePresetId | ThemePreset`, or an explicit `frame: FrameDef`, no hidden default) — and fill only the regions the screen needs (`docs/patterns.md` says what goes where). `ThemeShell` takes brand, places, tools, status (placed in `AppShell status` under the bar), inspector and content once, allows overriding any `FrameDef` field as well as per-place `measure`/`ground`, falls back from `tabs` or `dock` to `sidebar` above five places, keeps `sidebarExtra` reachable with the same `DrawerButton` → `Drawer` gesture across `rail`/`tabs`/`drawer`/`keys`/`dock`/`strip`/`switcher`, and converges on narrow frames (`useAppShell().sidebar === 'drawer'`) to `PageHead` + `BottomTabs` (up to five places) or `Drawer`. Choose
+1. Start from `AppShell` — or `ThemeShell` (`@acaprino/sigrid/layout`) when a named frame fits the app (`frame: FrameId | FrameDef`, required: no hidden default, and no theme supplies one) — and fill only the regions the screen needs (`docs/patterns.md` says what goes where). `ThemeShell` takes brand, places, tools, status (placed in `AppShell status` under the bar), inspector and content once, allows overriding any `FrameDef` field as well as per-place `measure`/`ground`, falls back from `tabs` or `dock` to `sidebar` above five places, keeps `sidebarExtra` reachable with the same `DrawerButton` → `Drawer` gesture across `rail`/`tabs`/`drawer`/`keys`/`dock`/`strip`/`switcher`, and converges on narrow frames (`useAppShell().sidebar === 'drawer'`) to `PageHead` + `BottomTabs` (up to five places) or `Drawer`. Choose
    the navigation before the screens (`docs/patterns.md`, «Choosing how to move around»): one part holds the places of
    the app, the same places on a computer and on a phone. The
    frame measures its own width and gives way by itself: do not write breakpoints for the sidebar or the inspector.
