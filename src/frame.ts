@@ -1,6 +1,6 @@
 // Structural application frames (`FrameDef`, `FRAME_PRESETS`) and official icon pack identifiers shared by
 // `FrameShell` (`ThemeShell`) and Sigrid's themes. Layout (`FrameDef`) and visual style (`ThemePreset`) are orthogonal:
-// an app may pick any named `FrameId` preset, pass a custom `FrameDef`, or compose `AppShell` directly.
+// the frame is the app's own, no theme carries one. An app may pick any named `FrameId` preset, pass a custom `FrameDef`, or compose `AppShell` directly.
 import { warnDevOnce } from './internal/dev-warn'
 
 /** Named structural frame patterns for `FrameShell` / `ThemeShell`. */
@@ -43,7 +43,7 @@ export type FrameWindow = 'square' | 'soft' | 'round'
 /** What the foot of the window holds on wide frames: nothing, the app's status, the keys that work now, or both. */
 export type FrameFoot = 'none' | 'status' | 'keys' | 'both'
 
-/** Structural application frame carried by a Sigrid theme and consumed by `ThemeShell`. */
+/** Structural application frame an app chooses for itself and gives `ThemeShell`. */
 export interface FrameDef {
   readonly id: FrameId
   readonly shell: FrameShell

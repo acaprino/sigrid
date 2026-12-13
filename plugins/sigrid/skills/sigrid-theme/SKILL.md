@@ -30,8 +30,8 @@ npm exec --no -- sigrid-colors '#00857a' --harmony analogous --tone calm
    radii with the round scale use `look: { shape: 'round', radii: undefined }`. Use the toolkit's type roles
    and bundled faces. Preserve `fonts.css` and `theme.css` when compiling Tailwind.
 4. Apply the same options through `applyKeptScheme` before paint and `useSchemeCommands` inside
-   `CommandsProvider`. Let the palette select Light, Dark or System. `ThemeShell` takes the preferred frame
-   from the preset. An explicit `AppShell` keeps its own regions.
+   `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
+   takes the app's own `frame`, and changing the theme never changes the structure.
 5. Check the provider import when changing presets. `THEME.iconPack` is an ID. Pass the corresponding pack
    **object** to `IconProvider` once. The starter pairs Ashfall with `LUCIDE_ICONS`. Use `Icon` for every
    semantic name, with no cross-pack fallback or user-facing pack picker.

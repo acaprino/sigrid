@@ -190,7 +190,6 @@ type ThemeMeta = {
   readonly cornersSummary: string
   readonly selectionSummary: string
   readonly defaultDevice: 'desktop' | 'phone'
-  readonly defaultFrameId: FrameId
   readonly places: readonly FramePlace[]
 }
 
@@ -203,7 +202,6 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     cornersSummary: 'Soft 4 / 6 / 10 px (4 px compact chips)',
     selectionSummary: 'Brand accent selection tint and indicator bar',
     defaultDevice: 'desktop',
-    defaultFrameId: 'suite',
     places: [
       { id: 'triage', label: 'Triage', icon: 'tasks' },
       { id: 'board', label: 'Board', icon: 'structure' },
@@ -221,7 +219,6 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     cornersSummary: 'Machined 0 / 2 / 2 px edges with 45° card chamfers',
     selectionSummary: 'Complementary Electric Cyan × Amber 2049 vivid signal with luminous rail bar',
     defaultDevice: 'desktop',
-    defaultFrameId: 'hud',
     places: [
       { id: 'session', label: 'Session', icon: 'ai' },
       { id: 'relay', label: 'Relay', icon: 'branch' },
@@ -235,11 +232,10 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     originApp: 'Margin Workstation · high-density terminal',
     // design-check-ignore-next-line color-value: documented theme surface hex
     surfacesSummary: 'Warm paper gutters under white panels in light; true black under near-black panels with warm ink in dark',
-    physicsSummary: 'Flat controls, modular 4 px guttered Dock panes, flush menu + workspace tabs bar (expandable to icon ribbon), dual status + keys footer',
+    physicsSummary: 'Flat controls, modular 4 px guttered Dock panes, square corners everywhere, tinted title and status bars',
     cornersSummary: 'Square: no rounding on panes, controls or menus',
     selectionSummary: 'Monochromatic brand accent with tabular monospaced figures everywhere',
     defaultDevice: 'desktop',
-    defaultFrameId: 'workstation',
     places: [
       { id: 'terminal', label: 'Terminal', icon: 'stats' },
       { id: 'board', label: 'Board', icon: 'layout' },
@@ -257,7 +253,6 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     cornersSummary: 'Generous 8 / 12 / 20 px cards, 12 px buttons, 9999 px pill chips',
     selectionSummary: 'Neutral graphite selection — leaving the brand accent strictly to one primary action and live data',
     defaultDevice: 'phone',
-    defaultFrameId: 'feed',
     places: [
       { id: 'home', label: 'Home', icon: 'home' },
       { id: 'diario', label: 'Diario', icon: 'notebook' },
@@ -275,7 +270,6 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     cornersSummary: '5 / 8 / 12 px corners with 9 px buttons',
     selectionSummary: 'Signal blue for selections, map marks and the primary action',
     defaultDevice: 'desktop',
-    defaultFrameId: 'workspace',
     places: MERIDIAN_PLACES,
   },
   ashfall: {
@@ -288,7 +282,6 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     cornersSummary: 'Soft 6 / 8 / 10 px corners (8 px buttons, 6 px chips)',
     selectionSummary: 'Monochromatic single brand accent with quiet plain keyboard hints',
     defaultDevice: 'desktop',
-    defaultFrameId: 'workspace',
     places: [
       { id: 'overview', label: 'Sintesi', icon: 'stats' },
       { id: 'records', label: 'Oggi', icon: 'check' },
@@ -302,11 +295,10 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     originApp: 'Brera Console · executive reporting',
     // design-check-ignore-next-line color-value: documented theme surface hex
     surfacesSummary: 'Ivory paper (#f6f2ea) under warm white ruled cards with a navy title bar and status bar in light; midnight navy (#0a1120) under #111a2d cards in dark',
-    physicsSummary: 'Flat ruled cards with no shadow, navy tinted title and status bars with the places as bold tabs, roomy 24 px cards, quiet controls, serif titles and figures on a grotesque body',
+    physicsSummary: 'Flat ruled cards with no shadow, navy tinted title and status bars, bold tabs, roomy 24 px cards, quiet controls, serif titles and figures on a grotesque body',
     cornersSummary: 'Tight 2 / 3 / 4 px corners (3 px buttons, 2 px chips)',
     selectionSummary: 'Navy accent with a complementary brass spot for charts and highlights',
     defaultDevice: 'desktop',
-    defaultFrameId: 'suite',
     places: [
       { id: 'overview', label: 'Sintesi', icon: 'stats' },
       { id: 'accounts', label: 'Clienti', icon: 'contacts' },
@@ -622,16 +614,14 @@ export function ExampleAppRenderer({
 
   switch (exampleId) {
     case 'specimen':
-      return <SpecimenApp scheme={scheme} onToggleScheme={onToggleScheme} themePreset={effectivePreset} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+      return <SpecimenApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'frontdesk':
-      return <FrontDeskApp scheme={scheme} onToggleScheme={onToggleScheme} themePreset={effectivePreset} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+      return <FrontDeskApp scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'dreamdiver':
       return (
         <DreamdiverDemo
           scheme={scheme}
           onToggleScheme={onToggleScheme}
-          themePreset={effectivePreset}
-          useThemeFrame={choice !== 'base'}
           desktop={desktop}
           place={activePlace as DreamdiverPlaceId}
           onPlaceChange={onPlaceChange}
@@ -644,7 +634,6 @@ export function ExampleAppRenderer({
         <NeoTokyoDemo
           scheme={scheme}
           onToggleScheme={onToggleScheme}
-          themePreset={effectivePreset}
           desktop={desktop}
           place={activePlace as NeoTokyoPlaceId}
           onPlaceChange={onPlaceChange}
@@ -657,7 +646,6 @@ export function ExampleAppRenderer({
         <MarginDemo
           scheme={scheme}
           onToggleScheme={onToggleScheme}
-          themePreset={effectivePreset ?? null}
           phone={!desktop}
           place={activePlace as MarginPlaceId}
           onPlaceChange={onPlaceChange}
@@ -669,7 +657,6 @@ export function ExampleAppRenderer({
         <KineticDemo
           scheme={scheme}
           onToggleScheme={onToggleScheme}
-          themePreset={effectivePreset}
           desktop={desktop}
           place={activePlace as KineticPlaceId}
           onPlaceChange={onPlaceChange}
@@ -694,8 +681,6 @@ export function ExampleAppRenderer({
         <AshfallDemo
           scheme={scheme}
           onToggleScheme={onToggleScheme}
-          themePreset={effectivePreset}
-          useThemeFrame={choice !== 'base'}
           desktop={desktop}
           place={activePlace as AshfallPlaceId}
           onPlaceChange={onPlaceChange}
@@ -708,8 +693,6 @@ export function ExampleAppRenderer({
         <BreraDemo
           scheme={scheme}
           onToggleScheme={onToggleScheme}
-          themePreset={effectivePreset}
-          useThemeFrame={choice !== 'base'}
           desktop={desktop}
           place={activePlace as BreraPlaceId}
           onPlaceChange={onPlaceChange}
@@ -755,7 +738,7 @@ export default function ThemePage({
   const [soundOverride, setSoundOverride] = React.useState<InteractionSoundPackId | null>(null)
   const [tintOverrides, setTintOverrides] = React.useState<Partial<ThemeRegionTints>>({})
   const [selectedRegion, setSelectedRegion] = React.useState<StageTintRegion>('sidebar')
-  const [frameId, setFrameId] = React.useState<FrameId>(meta.defaultFrameId)
+  const [frameId, setFrameId] = React.useState<FrameId>('workspace')
 
   const [exampleApp, setExampleApp] = React.useState<ExampleId>(themeId)
   const [activePlace, setActivePlace] = React.useState<string>(meta.places[0]!.id)
@@ -773,7 +756,6 @@ export default function ThemePage({
     setToneOverride(stagedLook?.themeId === themeId ? stagedLook.tone : undefined)
     setSoundOverride(null)
     setTintOverrides({})
-    setFrameId(meta.defaultFrameId)
     setExampleApp(themeId)
     setActivePlace(meta.places[0]!.id)
     setAppDevice(meta.defaultDevice)

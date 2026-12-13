@@ -6,14 +6,15 @@
 // chosen day: its picture, its name, what is in it. A press on a card opens the meal, which on a phone is a page.
 // On a phone each screen begins with its own name, large (`PageHead`); in a window the app keeps its title bar.
 import { useState, type ReactNode } from 'react'
-import { themeFrame, type FrameDef, type ThemePresetId } from '@acaprino/sigrid'
+import { extendFrame, type ThemePresetId } from '@acaprino/sigrid'
 import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, ProgressSegments, Section, Spacer, Split, Text } from '@acaprino/sigrid/primitives'
 import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Sparkline, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { Inspector, StatusBar, StatusCell, ThemeShell, ToolbarButton, useAppShell, type ThemePlace } from '@acaprino/sigrid/layout'
 import { WidgetGrid, type WidgetGridItem, type WidgetSize } from '@acaprino/sigrid/widget-grid'
 
 const APP_NAME = 'Plate'
-const DEFAULT_FRAME: FrameDef = { ...themeFrame('ashfall'), top: 'bar', searchBar: undefined, measure: 'page' }
+// The app's own frame, the same under any theme: a sidebar of places under a plain title bar, the content at page width.
+const FRAME = extendFrame('workspace', { top: 'bar', searchBar: undefined, measure: 'page' })
 const VIEWS = [
   { id: 'today', label: 'Today', icon: 'home', description: 'Monday 2 November', ground: 'quiet', measure: 'page' },
   { id: 'plan', label: 'Plan', icon: 'date', description: '2 – 8 November', ground: 'quiet', measure: 'page' },
@@ -412,12 +413,11 @@ export function App({ themePreset }: { themePreset?: ThemePresetId | null } = {}
   const logNext = <Button disabled={!next} onClick={() => next && log(next)}><Icon name="plus" /> Log meal</Button>
   const shop = () => setNotices((list) => [...list, { id: `shop-${Date.now()}`, text: 'Shopping list made for the week' }])
   const viewLabel = VIEWS.find((item) => item.id === view)?.label ?? APP_NAME
-  const shellFrame = themePreset ? { theme: themePreset } : { frame: DEFAULT_FRAME }
 
   return (
     <>
       <ThemeShell
-        {...shellFrame}
+        frame={FRAME}
         brand={APP_NAME}
         places={VIEWS}
         place={view}

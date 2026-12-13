@@ -2,7 +2,7 @@
 // team schedule and airy hairline Settings/Admin using only Sigrid's `ThemeShell theme="ashfall"` and standard parts.
 import * as React from 'react'
 import { useDashboardChartHeight } from './dashboard'
-import { COLORS, ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { COLORS, ITALIAN_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -304,8 +304,6 @@ const INITIAL_AGENDA: readonly ScheduleEvent[] = [
 export type AshfallDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
-  useThemeFrame?: boolean
   desktop?: boolean
   initialPlace?: PlaceId
   place?: PlaceId
@@ -314,7 +312,7 @@ export type AshfallDemoProps = {
   keysIn?: string
 }
 
-function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: AshfallDemoProps) {
+function AshfallDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: AshfallDemoProps) {
   const [dashboard, chartHeight] = useDashboardChartHeight(desktop, 150)
   const sparklineHeight = Math.max(28, Math.round(chartHeight * 0.145))
   const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
@@ -440,9 +438,6 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
     notify(`Risposta inviata a ${activeMail.from}.`)
   }
 
-  const shellTarget = useThemeFrame && themePreset
-    ? { theme: themePreset }
-    : { frame: themeFrame('ashfall') }
 
   const menuOf = (id: string, label: string, entries: readonly (readonly [string, () => void])[]): MenubarMenu => ({
     id,
@@ -459,7 +454,7 @@ function AshfallDemoInner({ scheme, onToggleScheme, themePreset = 'ashfall', use
   return (
     <>
       <ThemeShell
-        {...shellTarget}
+        frame="workspace"
         desktop={desktop}
         animated={animated}
         brand="Venti Workspace"

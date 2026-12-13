@@ -2,7 +2,7 @@
 // Profilo and Quick-Add Sheet with live Voice Dictation & Undo notices) plus Coach AI (`Chat` & `CardCarousel`),
 // composed exclusively from Sigrid primitives, components, chart, avatar-picker, layout and assemblies.
 import * as React from 'react'
-import { ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { ITALIAN_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -134,7 +134,6 @@ const fmtInt = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!
 export type KineticDemoProps = {
   scheme?: ThemeScheme
   onToggleScheme?: () => void
-  themePreset?: ThemePresetId | null
   desktop?: boolean
   place?: KineticPlaceId
   onPlaceChange?: (place: KineticPlaceId) => void
@@ -143,7 +142,6 @@ export type KineticDemoProps = {
 }
 
 function KineticDemoInner({
-  themePreset = 'kinetic',
   desktop = false,
   place: controlledPlace,
   onPlaceChange,
@@ -1046,11 +1044,10 @@ function KineticDemoInner({
   )
 
   if (desktop) {
-    const shellTarget = themePreset ? { theme: themePreset } : { frame: themeFrame('kinetic') }
     return (
       <>
         <ThemeShell
-          {...shellTarget}
+          frame="feed"
           pageHead={{ level: 2 }}
           desktop
           animated={animated}

@@ -1,9 +1,9 @@
 // Live Brera (Executive Dashboard Console) example: quarter overview with KPI figures and charts, a sortable
 // accounts table with an inspector, a staged pipeline, scheduled reports and alert settings, using only Sigrid's
-// `ThemeShell theme="brera"` and standard parts.
+// `ThemeShell` and standard parts. The frame below is this app's own: it keeps it under any theme.
 import * as React from 'react'
 import { useDashboardChartHeight } from './dashboard'
-import { ITALIAN_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { ITALIAN_WORDS, WordsProvider, type FrameDef, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Badge,
   Button,
@@ -34,6 +34,9 @@ import { CommandPalette, CommandsProvider, formatKeys, useCommand } from '../src
 
 export type BreraPlaceId = 'overview' | 'accounts' | 'pipeline' | 'reports' | 'settings'
 type PlaceId = BreraPlaceId
+
+// A report console: the places as tabs in a tall title bar with the search in it, the status at the foot.
+const FRAME: FrameDef = { id: 'suite', shell: 'line', top: 'bar', nav: 'tabs', statusBar: true, ground: 'paper', measure: 'full', bar: 'tall', searchBar: 'inset', foot: 'status', tabSeparator: true, tabIcons: false }
 
 const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 const compactEuro = new Intl.NumberFormat('it-IT', { notation: 'compact', maximumFractionDigits: 1 })
@@ -151,8 +154,6 @@ type Segment = 'all' | 'risk' | 'growth'
 export type BreraDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
-  useThemeFrame?: boolean
   desktop?: boolean
   initialPlace?: PlaceId
   place?: PlaceId
@@ -161,7 +162,7 @@ export type BreraDemoProps = {
   keysIn?: string
 }
 
-function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThemeFrame = true, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: BreraDemoProps) {
+function BreraDemoInner({ scheme, onToggleScheme, desktop = true, initialPlace = 'overview', place: controlledPlace, onPlaceChange, animated = true }: BreraDemoProps) {
   const [internalPlace, setInternalPlace] = React.useState<PlaceId>(initialPlace)
   const place = controlledPlace ?? internalPlace
   const setPlace = React.useCallback((next: PlaceId) => {
@@ -225,12 +226,11 @@ function BreraDemoInner({ scheme, onToggleScheme, themePreset = 'brera', useThem
     ]
   }, [desktop])
 
-  const shellTarget = useThemeFrame && themePreset ? { theme: themePreset } : { frame: themeFrame('brera') }
 
   return (
     <>
       <ThemeShell
-        {...shellTarget}
+        frame={FRAME}
         desktop={desktop}
         animated={animated}
         brand="Brera Console"

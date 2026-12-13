@@ -3,7 +3,7 @@
 // glance, and `FrontDeskApp` is a short service-desk flow (a queue, a request form that validates, a confirmation)
 // that exercises lists, fields, dialogs and feedback together.
 import * as React from 'react'
-import { frameById, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Avatar,
   Badge,
@@ -56,16 +56,12 @@ import { CommandPalette, CommandsProvider, useCommand } from '../src/assemblies'
 export type BenchAppProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
   desktop?: boolean
   place?: string
   onPlaceChange?: (place: string) => void
   animated?: boolean
   keysIn?: string
 }
-
-/** A theme's own frame, or the workspace frame on the neutral base. */
-const shellTargetOf = (themePreset: ThemePresetId | null | undefined) => (themePreset ? { theme: themePreset } : { frame: frameById('workspace') })
 
 function useNotices() {
   const [notices, setNotices] = React.useState<ToastItem[]>([])
@@ -101,7 +97,7 @@ export const SPECIMEN_PLACES = [
 const BADGE_TONES = ['success', 'warning', 'danger', 'info'] as const
 const BUTTON_VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive'] as const
 
-function SpecimenInner({ scheme, onToggleScheme, themePreset, desktop = true, place: controlledPlace, onPlaceChange, animated = true }: BenchAppProps) {
+function SpecimenInner({ scheme, onToggleScheme, desktop = true, place: controlledPlace, onPlaceChange, animated = true }: BenchAppProps) {
   const [internalPlace, setInternalPlace] = React.useState<string>('controls')
   const place = SPECIMEN_PLACES.some((p) => p.id === controlledPlace) ? controlledPlace! : internalPlace
   const setPlace = (next: string) => {
@@ -121,7 +117,7 @@ function SpecimenInner({ scheme, onToggleScheme, themePreset, desktop = true, pl
   return (
     <>
       <ThemeShell
-        {...shellTargetOf(themePreset)}
+        frame="workspace"
         desktop={desktop}
         animated={animated}
         brand="Specimen"
@@ -409,7 +405,7 @@ const URGENCY: Readonly<Record<Urgency, { readonly label: string; readonly tone:
   high: { label: 'High', tone: 'danger' },
 }
 
-function FrontDeskInner({ scheme, onToggleScheme, themePreset, desktop = true, place: controlledPlace, onPlaceChange, animated = true }: BenchAppProps) {
+function FrontDeskInner({ scheme, onToggleScheme, desktop = true, place: controlledPlace, onPlaceChange, animated = true }: BenchAppProps) {
   const [internalPlace, setInternalPlace] = React.useState<string>('queue')
   const place = FRONT_DESK_PLACES.some((p) => p.id === controlledPlace) ? controlledPlace! : internalPlace
   const setPlace = (next: string) => {
@@ -459,7 +455,7 @@ function FrontDeskInner({ scheme, onToggleScheme, themePreset, desktop = true, p
   return (
     <>
       <ThemeShell
-        {...shellTargetOf(themePreset)}
+        frame="workspace"
         desktop={desktop}
         animated={animated}
         brand="Front Desk"

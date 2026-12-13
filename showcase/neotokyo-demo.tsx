@@ -1,7 +1,7 @@
 // Live Neo-Tokyo HUD example ("Relay HUD"): multi-agent AI engineering studio built exclusively from
 // Sigrid's `ThemeShell theme="neotokyo"` and standard primitives, components, layout, code, terminal and assemblies.
 import * as React from 'react'
-import { DEFAULT_WORDS, WordsProvider, themeFrame, type ThemePresetId, type ThemeScheme } from '../src/index'
+import { DEFAULT_WORDS, WordsProvider, type ThemePresetId, type ThemeScheme } from '../src/index'
 import {
   Attention,
   Badge,
@@ -353,7 +353,6 @@ const TERM_BOOT = [
 export type NeoTokyoDemoProps = {
   scheme: ThemeScheme
   onToggleScheme: () => void
-  themePreset?: ThemePresetId | null
   desktop?: boolean
   place?: NeoTokyoPlaceId
   onPlaceChange?: (place: NeoTokyoPlaceId) => void
@@ -364,7 +363,6 @@ export type NeoTokyoDemoProps = {
 function NeoTokyoDemoInner({
   scheme,
   onToggleScheme,
-  themePreset = 'neotokyo',
   desktop = true,
   place: controlledPlace,
   onPlaceChange,
@@ -568,12 +566,11 @@ function NeoTokyoDemoInner({
 
   const streamText = ALL_STREAM_WORDS.slice(0, streamCount).join('')
 
-  const shellTarget = themePreset ? { theme: themePreset } : { frame: themeFrame('neotokyo') }
 
   return (
     <>
       <ThemeShell
-        {...shellTarget}
+        frame="hud"
         pageHead={{ level: 2 }}
         desktop={desktop}
         animated={animated}
