@@ -264,6 +264,9 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 | Venti Workspace | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 | Brera Console | `suite` on lines, tall bar, inset search | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
 
+The showcase shows these structures apart from the apps, with neutral content, under «Layout patterns» in the Layouts
+chapter: Explorer (Atlante's four columns on `AppShell`), Workstation, Report console, Monitor (`hud`) and Feed.
+
 - **No hidden default.** `frame` is required: a `FrameId` or a complete `FrameDef`. No theme supplies one.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).
 - **Per-place `measure` and `ground`.** `FrameDef.measure` (`'full'`, `'page'`, `'prose'`, matching `Column`) and `FrameDef.ground` (`'paper'`, `'quiet'`) are defaults; each `ThemePlace` may override them so a Kanban board or split pane stays `full` width on `paper` and `quiet` applies only to card feeds (R4).

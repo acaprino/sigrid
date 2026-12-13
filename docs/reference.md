@@ -1731,7 +1731,8 @@ explores different days. See [layout patterns](patterns.md#keep-a-reference-acro
   when choosing controls and arranging surfaces.
 - `docs/patterns.md`: how to put the parts together into a whole screen (the frame and its regions, the title bar,
   which form of navigation, five screens to start from, narrow windows). Recommendations, not rules: the showcase
-  shows each one live under «Layout patterns», in the Layouts chapter.
+  shows each one live under «Layout patterns», in the Layouts chapter, beside the five structures of its example apps
+  (Explorer, Workstation, Report console, Monitor, Feed) with neutral content.
 - `docs/mobile.md`: the system on a phone. The idea (the same app in one column, one job on each screen, act at the
   foot, undo and do not ask), what the toolkit does by itself (44px with a finger, 16px text and fields, the drawer, the date
   card as a sheet…) with the measures at 390px, what an app adds (which navigation, the bar, actions, forms, sheets),
