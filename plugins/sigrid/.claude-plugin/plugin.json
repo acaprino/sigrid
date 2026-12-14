@@ -1,6 +1,6 @@
 {
   "name": "sigrid",
-  "version": "0.0.39",
+  "version": "0.0.40",
   "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue.",
   "icon": "./assets/icon.png",
   "author": {
