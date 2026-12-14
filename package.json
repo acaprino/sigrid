@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "repository": "github:acaprino/sigrid",
-  "description": "A UI system for React apps in four levels, made for coding agents: primitives (on Ark UI with Park UI's form), components, assemblies and example applications, on one theme engine, with the frame of an app and the wiring of a Tauri window.",
+  "description": "A React UI system for developers and coding agents. Primitives, components, assemblies and layouts share one theme engine, with Ark UI behaviour, Park UI recipes and Tauri window integration.",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",

@@ -3,6 +3,7 @@
 Start with [AGENTS.md](../AGENTS.md). Use this guide for the details of the screen you are changing.
 File paths in code spans start at the installed package root.
 
+- [Choosing parts](#choosing-parts)
 - [Theme, type, icons, motion and language](#the-look-of-an-app)
 - [Commands and Undo](#commands-and-undo)
 - [Interaction, selection and native behaviour](#interaction-philosophy-for-developers-and-coding-agents)
@@ -13,6 +14,25 @@ File paths in code spans start at the installed package root.
 - [Icons, focus, touch and locale](#icons-focus-touch-and-locale)
 - [Reading and screen height](#reading-and-screen-height)
 - [Source and browser checks](checks.md)
+
+## Choosing parts
+
+Use [the job of each part](../AGENTS.md#choose-a-part-by-its-job) to decide how much of the
+interaction the toolkit should handle. For example, use `PromptInput` in a custom message form.
+When the task also includes the conversation and the reply cycle, use `Chat`.
+
+| Need | Primitive | Component | Assembly |
+|---|---|---|---|
+| Identity | `Avatar` | `AvatarGroup` | `AvatarPicker` |
+| Colour | `Swatches` | `ColorPicker` | `ColorMatch` |
+| Audio | `Waveform` | `AudioPlayer` | `VoiceRecorder` |
+| Messages | `Textarea` | `PromptInput` | `Chat` |
+| Verification | `Input` | `ExtractionField` | `ExtractionReview` |
+
+Choose the frame and navigation separately under **Layouts**. Run
+`npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker` to see the imports for the installed
+version. A single optional entry can contain parts with different jobs. For example, `/code` supplies
+both the `CodeBox` component and the `CodeView` assembly.
 
 ## The look of an app
 
@@ -73,7 +93,7 @@ timers or animations by hand:
   over manual `loading` state and `try/catch` boilerplate, and opt into `morph` when an async button should contract
   into a busy spinner capsule and settle in success green with a drawn check without shifting siblings (R14). For
   destructive or high-stakes actions that should not need a modal dialog, add `hold` (`<Button variant="destructive" hold holdText="Keep holding…" onAction={...}>Hold to delete</Button>`, 900 ms
-  pointer or Space/Enter hold with progressive fill sweep) or use `<SlideToConfirm>` (`@acaprino/sigrid/components`,
+  pointer or Space/Enter hold with progressive fill sweep) or use `<SlideToConfirm>` (`@acaprino/sigrid/primitives`,
   1:1 thumb drag with detent and spring snap-back). To point at something new (an update behind a toolbar button, a row
   just added), give `<Attention trigger={…}>` the thing that changed: one pass of light in the theme's form, once per
   change and never in a loop, beside a still `Dot`, `Count` or `Badge` that stays until the person has seen it. Opt-in button and control micro-interactions stay strictly off until

@@ -3,7 +3,8 @@
 // field where many things are written as lines and kept with a command (`LinesComposer`), on the same mirror.
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
-import { LinesComposer, PromptInput } from '../src/assemblies'
+import { LinesComposer } from '../src/assemblies'
+import { PromptInput } from '../src/components'
 
 describe('PromptInput', () => {
   test('colours its marks in a mirror, skips those that do not fit; with enter="newline" Enter makes a new line and Ctrl+Enter sends; a read-only text is not sent', () => {

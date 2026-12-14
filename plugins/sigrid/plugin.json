@@ -3,11 +3,11 @@
   "name": "sigrid",
   "displayName": "Sigrid UI",
   "version": "0.0.39",
-  "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid using the installed toolkit’s catalogue and checks.",
+  "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Start a new app with Sigrid UI",
-    "Build a screen using Sigrid layout and components",
+    "Choose Sigrid parts for a chat screen and show the imports for my installed version",
     "Audit this app's adherence to Sigrid design, OKLCH colour and ADHD principles"
   ],
   "author": {
@@ -29,7 +29,7 @@
       "interface": {
         "displayName": "Sigrid UI",
         "shortDescription": "Build and review React apps with @acaprino/sigrid",
-        "longDescription": "Scaffold a project, build screens, configure a theme, review interactions and audit source and rendered pages with the installed Sigrid toolkit.",
+        "longDescription": "Choose primitives, components, assemblies and layouts by what they do. Use the installed Sigrid catalogue to build screens, configure a theme, review interactions and audit source and rendered pages.",
         "developerName": "acaprino",
         "category": "Developer Tools",
         "capabilities": [
@@ -39,7 +39,7 @@
         "websiteURL": "https://github.com/acaprino/sigrid",
         "defaultPrompt": [
           "Start a new app with Sigrid UI",
-          "Build a screen using Sigrid layout and components",
+          "Choose Sigrid parts for a chat screen and show the imports for my installed version",
           "Run a Sigrid design check and review on this app"
         ],
         "brandColor": "#202522",

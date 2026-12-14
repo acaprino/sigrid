@@ -1,8 +1,8 @@
 // Voice and audio: a voice recorder, a turntable player, a record player, a recording with its transcript, dictation and the wave on its own.
 // The samples are made in the page, so the showcase carries no audio files.
 import * as React from 'react'
-import { AudioPlayer, type AudioPlayerHandle, Dictation, Transcript, type TranscriptSegment, type TranscriptSpeaker, TurntablePlayer, type TurntableTrack, VoiceRecorder, type VoiceTake, useDictation, useVoiceRecorder } from '../src/assemblies'
-import { CopyButton } from '../src/components'
+import { Dictation, TurntablePlayer, VoiceRecorder, useDictation, useVoiceRecorder, type TurntableTrack, type VoiceTake } from '../src/assemblies'
+import { CopyButton, AudioPlayer, Transcript, type AudioPlayerHandle, type TranscriptSegment, type TranscriptSpeaker } from '../src/components'
 import { Button, Card, LevelMeter, Separator, Text, Waveform } from '../src/primitives'
 import { formatClock } from '../src/internal/clock-time'
 import { Cell, Row, Section } from './parts'
@@ -288,9 +288,33 @@ function LiveVoiceRecorderDemo({ animated }: { animated: boolean }) {
 
 const WAVE = Array.from({ length: 120 }, (_, at) => (at % 30 > 22 ? 0 : Math.abs(Math.sin(at * 0.7)) * (0.35 + 0.65 * Math.abs(Math.sin(at * 0.13)))))
 
+export function AudioPlayback({ animated }: { animated: boolean }) {
+  return (
+    <Section id="audio-player" title="AudioPlayer and Transcript" unframed note="Select a passage to hear it. The transcript highlights the current speaker and follows playback.">
+      <Row label="AudioPlayer record variant">
+        <div className="w-full">
+          <div className="max-w-xs">
+            <RecordDemo animated={animated} />
+          </div>
+        </div>
+      </Row>
+      <Row label="a recording and its transcript">
+        <Recording animated={animated} />
+      </Row>
+      <Row label="AudioPlayer on its own: a voice note">
+        <div className="w-full">
+          <div className="max-w-sm">
+            <VoiceNote animated={animated} />
+          </div>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
 export function Voice({ animated }: { animated: boolean }) {
   return (
-    <Section id="voice" title="VoiceRecorder, AudioPlayer, TurntablePlayer, Transcript, Dictation, Waveform" unframed note="Use VoiceRecorder for compact voice capture with a live scrolling waveform, take playback, seeking, and discard/send (adapting automatically to a thumb-first compact layout on narrow/mobile screens). Use AudioPlayer for a single recording or vinyl face, or TurntablePlayer for a multi-track turntable card. Transcript follows the recording and Dictation displays speech as it arrives.">
+    <Section id="voice" title="VoiceRecorder, TurntablePlayer and Dictation" unframed note="Record and review a take before sending it, move through a playlist or dictate text. The recorder switches to compact controls on narrow screens.">
       <Row label="VoiceRecorder: capture, playback and send (auto responsive)">
         <VoiceRecorderDemo animated={animated} />
       </Row>
@@ -304,28 +328,11 @@ export function Voice({ animated }: { animated: boolean }) {
           </div>
         </div>
       </Row>
-      <Row label="AudioPlayer record variant">
-        <div className="w-full">
-          <div className="max-w-xs">
-            <RecordDemo animated={animated} />
-          </div>
-        </div>
-      </Row>
-      <Row label="a recording and its transcript">
-        <Recording animated={animated} />
-      </Row>
       <Row label="Dictation with useDictation: the browser's microphone">
         <LiveDictation animated={animated} />
       </Row>
       <Row label="Dictation from the app's own data (a sample voice)">
         <SampleDictation animated={animated} />
-      </Row>
-      <Row label="AudioPlayer on its own: a voice note">
-        <div className="w-full">
-          <div className="max-w-sm">
-            <VoiceNote animated={animated} />
-          </div>
-        </div>
       </Row>
       <Row label="Waveform">
         <Cell label="a recording, a third played" className="w-full max-w-64">

@@ -69,39 +69,6 @@ export type AttachmentView<A = unknown> = {
   remove: A
 }
 
-export type AttachmentSummary = { kinds: AttachmentKind[]; count: number }
-
-/** The summary `{ kinds, count }`, or the attachments themselves (`AttachmentView[]`): the `kind` of each is enough. */
-export type AttachmentMarksInput = AttachmentSummary | readonly { kind: AttachmentKind }[]
-
-export function summarize(input: AttachmentMarksInput): AttachmentSummary {
-  if ('count' in input && !Array.isArray(input)) return input as AttachmentSummary
-  const list = input as readonly { kind: AttachmentKind }[]
-  return { kinds: list.map((a) => a.kind), count: list.length }
-}
-
-/** Indicator of the attachments on a row or a details sheet: one mark per kind and the number. Nothing at zero. */
-export function AttachmentMarks(props: AttachmentSummary | { attachments: AttachmentMarksInput }) {
-  const words = useWords()
-  const { kinds, count } = 'attachments' in props ? summarize(props.attachments) : props
-  if (count <= 0) return null
-  const unique = Array.from(new Set(kinds))
-  return (
-    // `role="img"`: an `aria-label` on a `<span>` without a role is not exposed to assistive technology.
-    <span role="img" aria-label={words.attachments.count(count)} className="inline-flex items-center gap-1 text-ink-mute">
-      {/* One kind only: its mark; several kinds: the paperclip (sketch `lista-attivita.html`), not a row of icons. */}
-      <AttachmentIcon kind={unique.length === 1 ? unique[0] : undefined} />
-      <span className="text-xs tabular-nums">{count}</span>
-    </span>
-  )
-}
-
-function AttachmentIcon({ kind }: { kind: AttachmentKind | undefined }) {
-  if (kind === undefined) return <Icon name="attach" className="size-3.5" />
-  const Glyph = kindIcon(kind)
-  return <Glyph aria-hidden="true" className="size-3.5" />
-}
-
 /** The state in calm words; null for a ready attachment (or a text-only one). */
 export function stateText(state: AttachmentState, maxFileBytes: number, words: Words = DEFAULT_WORDS): string | null {
   switch (state) {

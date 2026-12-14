@@ -56,7 +56,6 @@ import {
   Card,
   Checkbox,
   Cluster,
-  ColorPicker,
   Column,
   Count,
   Heading,
@@ -84,6 +83,7 @@ import {
   ItemRow,
   Note,
   Toasts,
+  ColorPicker,
   type ToastItem,
 } from '../src/components'
 import { APP_SHELL_STEPS, NavItem, NavList } from '../src/layout'

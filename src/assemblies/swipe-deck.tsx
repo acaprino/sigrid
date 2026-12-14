@@ -23,6 +23,7 @@ import { useWords } from "../words"
 import { useMotion, useMotionAllowed } from "../internal/motion"
 import { useInteractionBridge, type InteractionSource } from "../internal/interaction"
 import { Button } from "../primitives/button"
+import { SWIPE_DISTANCE_PX, SWIPE_FLICK } from "../internal/card-swipe"
 
 const SWIPE_DETENT_HYSTERESIS_PX = 12
 
@@ -31,14 +32,6 @@ export type SwipeDirection = "left" | "right"
 
 /** Visual arrangement of upcoming cards behind the top card: layered `stack` (default) or flush `flat`. */
 export type SwipeDeckLayout = "stack" | "flat"
-
-/** How far, in px, a card is dragged before letting go decides it. */
-export const SWIPE_DISTANCE_PX = 96
-/**
- * A quicker throw decides from nearer: at least this far, in px, and this fast, in px per millisecond, when the finger
- * left the card no later than `within` milliseconds after its last move (a card held still is not thrown).
- */
-export const SWIPE_FLICK = { distance: 24, speed: 0.5, within: 100 } as const
 
 export type SwipeDeckProps<T> = {
   /** The cards still to decide; the first is on top. The app takes a card out when it is decided. */

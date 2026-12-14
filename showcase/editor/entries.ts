@@ -1,5 +1,5 @@
-// The entry of the package each part is imported from, by level: every name the main entry and the entries of the
-// levels export. Written out, and not read from the modules, so the code export runs where the parts themselves
+// The entry of the package each part is imported from, by level: every canonical name the entries of the
+// package export. Written out, and not read from the modules, so the code export runs where the parts themselves
 // cannot be loaded (scripts/agents.mjs, in Node); test/editor-export.test.ts holds it against what each entry really
 // exports, so a part added to the toolkit is added here too.
 export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
@@ -38,7 +38,9 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@acaprino/sigrid/icons-neotokyo': ['NEOTOKYO_ICONS'],
   '@acaprino/sigrid/icons-xiox': ['XIOX_ICONS'],
   '@acaprino/sigrid/primitives': [
-    'Attention', 'Avatar', 'AvatarGroup', 'Badge', 'badgeVariants', 'Button', 'buttonVariants', 'Card', 'Cell', 'Checkbox', 'Cluster', 'Collapsible', 'ColorPicker',
+    'Combobox', 'DotMatrix', 'FrameSurface', 'MaterialSurface', 'Milestone', 'MotionText', 'PinInput', 'Rating',
+    'RotaryDial', 'RulerSlider', 'SlideToConfirm', 'Sparkline', 'Swatches', 'VoiceOrb', 'WheelPicker', 'frameRect',
+    'Attention', 'Avatar', 'Badge', 'badgeVariants', 'Button', 'buttonVariants', 'Card', 'Cell', 'Checkbox', 'Cluster', 'Collapsible',
     'Column', 'Count', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader',
     'DialogOverlay', 'DialogPortal', 'DialogRoot', 'DialogTitle', 'DialogTrigger', 'Dot', 'DropdownMenu',
     'DropdownMenuCheckboxItem', 'DropdownMenuContent', 'DropdownMenuGroup', 'DropdownMenuHeader', 'DropdownMenuItem', 'DropdownMenuLabel',
@@ -55,16 +57,19 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/avatar-picker': ['AvatarPicker', 'GeneratedAvatar', 'avatarSeed'],
   '@acaprino/sigrid/components': [
-    'FlipCard', 'MotionText', 'DotMatrix', 'Milestone', 'MaterialSurface', 'VoiceOrb',
-    'MediaCard', 'MediaGrid', 'MediaShelf', 'MediaStage', 'RotaryDial', 'RulerSlider', 'Rating', 'WheelPicker', 'ImageCompare',
-    'Citation', 'CitedAnswer', 'ContextMeter', 'ContextPicker', 'DocumentSearch', 'ExtractionField', 'ModelSelector', 'PromptTemplate', 'RedactionPreview', 'ResponseBranches', 'ResponseFeedback', 'SourceExcerpt', 'SourceList', 'TextDiff', 'TokenAlternatives', 'redactText',
+    'AttachmentMarks', 'AudioPlayer', 'AvatarGroup', 'CONVERSATION_NEAR_PX', 'CardCarousel', 'ColorPicker',
+    'Conversation', 'Lightbox', 'PromptInput', 'SwipePager', 'Transcript', 'Tree', 'carouselVisibleCards',
+    'resolveCarouselIndex', 'summarize',
+    'FlipCard',
+    'MediaCard', 'MediaGrid', 'MediaShelf', 'MediaStage', 'ImageCompare',
+    'Citation', 'CitedAnswer', 'ContextMeter', 'ContextPicker', 'DocumentSearch', 'ExtractionField', 'ModelSelector', 'RedactionPreview', 'ResponseBranches', 'ResponseFeedback', 'SourceExcerpt', 'SourceList', 'TextDiff', 'TokenAlternatives', 'redactText',
     'SaveStatus',
-    'AgentTrail', 'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',
-    'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChangeSummary', 'ChipStrip', 'ChipsInput', 'Combobox', 'ConfirmButton', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
-    'CopyButton', 'DayStrip', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DecisionInbox', 'DescriptionList', 'Dialog',
-    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'HoverCard', 'HubGrid', 'frameRect', 'FrameSurface', 'InlineMarkdown', 'InputGroup',
+    'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',
+    'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChangeSummary', 'ChipStrip', 'ChipsInput', 'ConfirmButton', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
+    'CopyButton', 'DayStrip', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DescriptionList', 'Dialog',
+    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'HoverCard', 'HubGrid', 'InlineMarkdown', 'InputGroup',
     'InputGroupButton', 'InputGroupPills', 'InputGroupText', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
-    'pastRangePicks', 'PermissionRequest', 'PinInput', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'ResponseStream', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'SlideToConfirm', 'Sparkline', 'SpeedDial', 'Steps', 'Suggestions', 'Swatches', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup',
+    'pastRangePicks', 'PermissionRequest', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'SpeedDial', 'Steps', 'Suggestions', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup',
   ],
   '@acaprino/sigrid/layout': [
     'AppMenu', 'Breadcrumbs', 'HistoryButtons', 'NavDock', 'NavStrip', 'PlaceSwitcher', 'Ribbon', 'SelectionToolbar', 'ToolbarMenu', 'ToolbarSplitButton', 'ToolRail',
@@ -75,14 +80,15 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'WindowControls',
   ],
   '@acaprino/sigrid/assemblies': [
+    'AgentTrail', 'DecisionInbox', 'PromptTemplate', 'ResponseStream',
     'DocumentAssistant', 'ExtractionReview', 'RedactionReview', 'RevisionReview', 'applyDocumentEdits', 'searchPassages',
-    'AgentHandoff', 'AgentSteering', 'applyKeptScheme', 'AudioPlayer', 'TurntablePlayer', 'Dictation', 'Transcript', 'useDictation', 'VoiceRecorder', 'useVoiceRecorder', 'AttachmentMarks', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
+    'AgentHandoff', 'AgentSteering', 'applyKeptScheme', 'TurntablePlayer', 'Dictation', 'useDictation', 'VoiceRecorder', 'useVoiceRecorder', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
     'Board', 'BOARD_COLUMN_TYPE', 'BOARD_ITEM_TYPE', 'BoardCard',
-    'BaseColorChoice', 'CardCarousel', 'carouselVisibleCards', 'Chat', 'ChoiceCard', 'ChoiceCards', 'ChoiceGroup', 'ChoicePreview', 'ColorMatch',
-    'CommandMenubar', 'CommandPalette', 'CommandsProvider', 'CommandToolbarItems', 'ContactForm', 'Conversation', 'CONVERSATION_NEAR_PX', 'DEFAULT_MOTION_CHOICE_TEXT', 'DEFAULT_SOUND_SETTINGS_TEXT', 'DensityChoice', 'EaseCurveChoice', 'filterCommands', 'fuzzyMatch',
-    'formatKeys', 'ITALIAN_MOTION_CHOICE_TEXT', 'ITALIAN_SOUND_SETTINGS_TEXT', 'KeyHints', 'Lightbox', 'LinesComposer', 'LOOK_TEXT_BY_LANGUAGE', 'MOTION_CHOICE_TEXT_BY_LANGUAGE', 'PALETTE_COMMAND', 'PaletteStrip', 'PromptInput',
-    'radioArrows', 'resolveCarouselIndex', 'SOUND_SETTINGS_TEXT_BY_LANGUAGE', 'SoundChoice', 'SoundSettings', 'stateText', 'summarize', 'SWIPE_DISTANCE_PX', 'SWIPE_FLICK', 'SwipeDeck', 'SwipePager', 'ThemeCatalogChoice',
-    'ThemeGallery', 'TonePresetChoice', 'TonePreview', 'TraceWaterfall', 'Tree', 'typedUrl', 'UNDO_COMMAND', 'UNDO_STACK_MAX', 'useCommand', 'useCommandKey',
+    'BaseColorChoice', 'Chat', 'ChoiceCard', 'ChoiceCards', 'ChoiceGroup', 'ChoicePreview', 'ColorMatch',
+    'CommandMenubar', 'CommandPalette', 'CommandsProvider', 'CommandToolbarItems', 'ContactForm', 'DEFAULT_MOTION_CHOICE_TEXT', 'DEFAULT_SOUND_SETTINGS_TEXT', 'DensityChoice', 'EaseCurveChoice', 'filterCommands', 'fuzzyMatch',
+    'formatKeys', 'ITALIAN_MOTION_CHOICE_TEXT', 'ITALIAN_SOUND_SETTINGS_TEXT', 'KeyHints', 'LinesComposer', 'LOOK_TEXT_BY_LANGUAGE', 'MOTION_CHOICE_TEXT_BY_LANGUAGE', 'PALETTE_COMMAND', 'PaletteStrip',
+    'radioArrows', 'SOUND_SETTINGS_TEXT_BY_LANGUAGE', 'SoundChoice', 'SoundSettings', 'stateText', 'SWIPE_DISTANCE_PX', 'SWIPE_FLICK', 'SwipeDeck', 'ThemeCatalogChoice',
+    'ThemeGallery', 'TonePresetChoice', 'TonePreview', 'TraceWaterfall', 'typedUrl', 'UNDO_COMMAND', 'UNDO_STACK_MAX', 'useCommand', 'useCommandKey',
     'useCommandPalette', 'useCommands', 'useInteractionUndo', 'useSchemeCommands', 'VIEWER_ZOOMS', 'Wizard',
     'applyKeptMotion', 'MOTION_SPEED_STEPS', 'MotionChoice', 'useKeptMotion', 'useKeptSound', 'useMotionCommands',
     'SCHEDULE_EVENT_TYPE', 'Schedule', 'ScheduleEventItem', 'ScheduleSpanBar', 'ScheduleTimeBlock',

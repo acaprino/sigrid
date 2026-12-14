@@ -1,8 +1,7 @@
 // Real targets and local artwork for the media, instrument and motion pages. Previews never request a graphics context.
 import * as React from 'react'
-import { MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, RotaryDial, RulerSlider, WheelPicker, Rating, FlipCard, MotionText, DotMatrix, Milestone, MaterialSurface, VoiceOrb, type MediaGridProps } from '../../src/components'
-import { Lightbox } from '../../src/assemblies'
-import { Button, Cluster, Column, Heading, Select, Text } from '../../src/primitives'
+import { MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Lightbox, type MediaGridProps } from '../../src/components'
+import { Button, Cluster, Column, Heading, Select, Text, RotaryDial, RulerSlider, WheelPicker, Rating, MotionText, DotMatrix, Milestone, MaterialSurface, VoiceOrb } from '../../src/primitives'
 import { Section } from '../parts'
 
 const covers = [
@@ -49,7 +48,7 @@ export function MediaSample({ id, animated = false, preview = false }: SamplePro
   const [rating, setRating] = React.useState(3.5)
   const [wheel, setWheel] = React.useState('35 mm')
   const [count, setCount] = React.useState(0)
-  const [texture, setTexture] = React.useState<'silk' | 'paper' | 'mesh'>('silk')
+  const [texture, setTexture] = React.useState<'silk' | 'paper' | 'mesh' | 'ember-glow' | 'fibra'>('silk')
   const [unit, setUnit] = React.useState<'character' | 'word' | 'flap'>('word')
   const change = <Button variant="outline" onAction={() => setCount(c => c + 1)}>Next reading</Button>
   const dial = { value, onValueChange: setValue, min: 0, max: 100, formatValue: (n: number) => n + ' mm', 'aria-label': 'Focal length' }
@@ -72,7 +71,10 @@ export function MediaSample({ id, animated = false, preview = false }: SamplePro
       <Button onAction={() => setCount(c => c + 1)}>Finish a walk</Button></Column>
     case 'material-surface': return <Column>
       <MaterialSurface texture={texture} level={value / 100} shader={!preview} animated={animated} />
-      {!preview && <><Select aria-label="Texture" options={['paper', 'mesh', 'silk'].map(value => ({ value, label: value }))} value={texture} onValueChange={v => setTexture(v as typeof texture)} />
+      {!preview && <><Select aria-label="Texture" options={[
+        { value: 'paper', label: 'Paper' }, { value: 'mesh', label: 'Mesh' }, { value: 'silk', label: 'Silk' },
+        { value: 'ember-glow', label: 'Ember glow' }, { value: 'fibra', label: 'Fibra' },
+      ]} value={texture} onValueChange={v => setTexture(v as typeof texture)} />
         {texture === 'silk' && <RulerSlider {...dial} aria-label="Silk position" formatValue={v => v + '%'} />}</>}
     </Column>
     case 'voice-orb': return <Column><VoiceOrb label={value > 0 ? 'Listening' : 'Silent'} level={value / 100} animated={animated} />

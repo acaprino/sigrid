@@ -25,10 +25,10 @@ finish for each of the six regions also carry into the exported app. The app kee
 `applyFont(root, font, { monoFont: 'geist-mono' })` picks the code face for a manual theme. Pass `null` for
 `monoFont` to clear it. Omitting the option preserves the current code face.
 
-From `@acaprino/sigrid/components`, use `RotaryDial` for circular adjustment, `RulerSlider` for a graduated
+From `@acaprino/sigrid/primitives`, use `RotaryDial` for circular adjustment, `RulerSlider` for a graduated
 linear value and `WheelPicker` for a discrete list of labelled string values. Supply a controlled value,
 `onValueChange` and an accessible name. Numeric controls accept `formatValue` to announce units.
-`Rating step={0.5}` previews fractions. `ImageCompare` takes two pictures, `before` and `after`, and the
+`Rating step={0.5}` previews fractions. `ImageCompare` from `@acaprino/sigrid/components` takes two pictures, `before` and `after`, and the
 percentage of the first image to reveal. Both images occupy the same rectangle.
 
 For read-only scales in `@acaprino/sigrid/chart`, use `RadialGauge arc needle` to show the first series on
@@ -36,28 +36,28 @@ a graduated 270-degree arc. Use `referencePoints={[{ category: 'Mar', value: 101
 on a line, bar or combination chart for a marker that remains visible without hover. Pass the original category
 value and select `axis: 'end'` for a secondary numeric axis.
 
-Sigrid is the UI system shared by a suite of React apps, ADHD first, in four levels, each made of the ones before it:
+## Where to find a part
 
-1. **Primitives** (`@acaprino/sigrid/primitives`). One control or one surface each, with no idea of what it holds: a
-   button, a field, a check, a menu, a sheet, a hint, an icon, and the parts a screen is laid out with (`Column`,
-   `Cluster`, `Text`…).
-2. **Components** (`@acaprino/sigrid/components`). Primitives put together for one need: a field with its label and
-   its error, a date, a search box, a note, a row that opens, a list of items, a message, a notice.
-3. **Assemblies** (`@acaprino/sigrid/assemblies`). Components that do a whole function together, with a state of
-   their own: the command palette, a conversation and its field, a deck decided one card at a time, a tree, the
-   attachments and their viewer, the look settings. Those that rest on a library an app may not need have entries of
-   their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`), so an app loads only what it uses.
-4. **Applications, as examples** (`agents/examples`, and the showcase). Whole apps made of the three levels above and
-   nothing else: a to-do app, a mail client, a workspace, a screen that fits. They are there to start from and to
-   read; no app is part of the package's code.
+[Choose a part by its job](../AGENTS.md#choose-a-part-by-its-job). The showcase lists these sections in order.
 
-Under the levels is the ground, the main entry (`@acaprino/sigrid`): the theme engine, the tokens, the fonts, the
-words and the helpers, with nothing that draws. Beside them are the frame of an app (`@acaprino/sigrid/layout`:
-`AppShell` in two forms, with lines or as a sheet, its regions and the widths where it gives way, `Panel`, and the
-patterns of `docs/patterns.md` and `docs/mobile.md`) and the wiring of a Tauri window from the page
-(`@acaprino/sigrid/tauri`; the native skeleton, `src-tauri`, is the tauri-app-builder plugin's). A level never imports
-from one after it (`test/layers.test.ts`), and in the source each is a folder: `src/primitives`, `src/components`,
-`src/layout`, `src/assemblies`.
+1. **Primitives** (`@acaprino/sigrid/primitives`) provide one control, display, gesture or surface.
+   Examples include `Combobox`, `PinInput`, `Sparkline`, `SlideToConfirm` and `Column`.
+2. **Components** (`@acaprino/sigrid/components`) combine parts for a local need, such as a labelled
+   field, a tree or an audio player. `Conversation` displays messages and `PromptInput` composes a message.
+3. **Assemblies** (`@acaprino/sigrid/assemblies`) coordinate complete tasks. For example, `Chat` handles
+   the conversation and the reply cycle. Other examples include `DecisionInbox` and `ResponseStream`.
+4. **Layouts** (`@acaprino/sigrid/layout`) provide the app frame, navigation and regions. See
+   [screen patterns](patterns.md) and [phone layouts](mobile.md) for `AppShell`, `ThemeShell` and `Panel`.
+
+Use `sigrid-catalog` to find the current import. Optional entries group related dependencies and can
+span levels. For example, `/terminal` exports the `OverviewStrip` component and the `Terminal` assembly.
+The other dedicated entries are `/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`,
+`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid` and `/chart`.
+
+The main entry (`@acaprino/sigrid`) provides themes, tokens, fonts, words and helpers. The page side
+of a Tauri window lives in `@acaprino/sigrid/tauri`. The native skeleton belongs to the tauri-app-builder plugin.
+Source dependencies may point to the same or earlier levels in the order `src/primitives`, `src/components`,
+`src/layout`, `src/assemblies` (see `test/layers.test.ts`). Example apps live in `agents/examples` and the showcase.
 
 The installed package includes [agent instructions](../AGENTS.md), a source-derived catalogue, examples and
 [app checks](checks.md). The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid)

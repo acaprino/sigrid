@@ -1,62 +1,58 @@
 // Compact visual examples for the assemblies in the showcase catalog.
-import { edits, fields, original, passages } from '../demos/document-data'
-import { DocumentAssistant, ExtractionReview, RevisionReview } from '../../src/assemblies'
-import { RedactionPreview } from '../../src/components'
+import { edits, fields, original, passages, template } from '../demos/document-data'
+import { avatarSeed, GeneratedAvatar } from '../../src/avatar-picker'
+import {
+  AgentTrail, AuthForm, Board, BoardCard, ContactForm, DecisionInbox, DocumentAssistant, ExtractionReview,
+  LinesComposer, PromptTemplate, ResponseStream, RevisionReview, ScheduleEventItem, ScheduleSpanBar, SwipeDeck,
+  TraceWaterfall,
+} from '../../src/assemblies'
+import { AttachmentMarks, ItemList, ItemRow, Message, RedactionPreview, SearchField, Steps } from '../../src/components'
 import { WidgetGridExample } from '../widget-grid'
 import type { ReactNode } from 'react'
-import { AttachmentMarks, AuthForm, Board, BoardCard, CardCarousel, ContactForm, LinesComposer, ScheduleEventItem, ScheduleSpanBar, SwipeDeck, SwipePager, TraceWaterfall, Tree } from '../../src/assemblies'
-import { Heatmap } from '../../src/assemblies/Heatmap'
-import { Treemap } from '../../src/assemblies/Treemap'
-import { LineChart } from '../../src/chart'
-import { ItemList, ItemRow, Message, SearchField, Steps } from '../../src/components'
 import { ToolbarPager } from '../../src/layout'
 import {
-  Badge, Button, Card, Cluster, Column, Heading, Icon, Input, Kbd, Separator, Split,
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text, Thumbnail,
-  ToggleGroup, ToggleGroupItem, Waveform,
+  Badge, Button, Card, Cluster, Column, Heading, Icon, Input, Kbd, Separator, Split, Table, TableBody, TableCell,
+  TableHead, TableHeader, TableRow, Text, ToggleGroup, ToggleGroupItem, Waveform,
 } from '../../src/primitives'
 
 const voiceWave = Array.from({ length: 60 }, (_, at) => (at % 20 > 15 ? 0 : Math.abs(Math.sin(at * 0.8)) * (0.4 + 0.6 * Math.abs(Math.sin(at * 0.17)))))
 
 const noAction = () => {}
 
-const tree = [
-  {
-    id: 'release',
-    name: 'Release notes',
-    icon: 'folder' as const,
-    openIcon: 'folderOpen' as const,
-    children: [
-      { id: 'changes', name: 'changes.md', icon: 'file' as const },
-      { id: 'checklist', name: 'checklist.md', icon: 'file' as const },
-    ],
-  },
-]
-
-const activity = [
-  { date: '2026-04-06', value: 4 }, { date: '2026-04-08', value: 1 },
-  { date: '2026-04-13', value: 2 }, { date: '2026-04-16', value: 3 },
-  { date: '2026-04-20', value: 2 }, { date: '2026-04-23', value: 4 },
-  { date: '2026-04-24', value: 3 }, { date: '2026-04-28', value: 2 },
-  { date: '2026-05-04', value: 3 }, { date: '2026-05-06', value: 2 },
-  { date: '2026-05-08', value: 4 }, { date: '2026-05-11', value: 2 },
-  { date: '2026-05-12', value: 4 }, { date: '2026-05-14', value: 1 },
-  { date: '2026-05-19', value: 2 }, { date: '2026-05-22', value: 3 },
-  { date: '2026-05-25', value: 3 }, { date: '2026-05-27', value: 4 },
-  { date: '2026-05-29', value: 2 },
-]
-
-const storage = [
-  { id: 'images', label: 'Images', value: 55 },
-  { id: 'docs', label: 'Documents', value: 25 },
-  { id: 'audio', label: 'Audio', value: 12 },
-  { id: 'other', label: 'Other', value: 8 },
-]
-
-// The sample is a small local illustration, encoded in Thumbnail's accepted format.
-const hill = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAD1BMVEXT4+zqyW95k5NQd2mzx7rLQUGQAAAAUklEQVR4nOXKQQqAUAgAURu7/5lLKDD1K7SLZjtP5M9t1vQ78Q4wAKAFkEX6XoSgF9ALKIQu/iXUqr8JvSs/6stAQ9LvAPJ+gGo7UO8T7EOfAAdmVAXskQ3RYQAAAABJRU5ErkJggg=='
-
 export const assemblyPreviews = {
+  'prompt-template': <PromptTemplate template={template} defaults={{ Document: 'Estimate', Audience: 'editors' }} />,
+  'avatar-picker': <div className="size-16"><GeneratedAvatar seed={avatarSeed('Robin Vale', 0)} label="Robin Vale" /></div>,
+  'decision-inbox': (
+    <DecisionInbox
+      animated={false}
+      decisions={[
+        { id: 'p-1', title: 'Replace legacy hook?', tags: ['muro'], primary: 'Replace', secondary: 'Keep' },
+        { id: 'p-2', title: 'Remove shadowed copy', primary: 'Remove', secondary: 'Skip', collapsed: true },
+      ]}
+    />
+  ),
+  'agent-trail': (
+    <AgentTrail
+      title="Harmonize plugins"
+      animated={false}
+      steps={[
+        { id: 'p-1', title: 'Validate inputs', state: 'done', duration: 2400 },
+        { id: 'p-2', title: 'Sync manifests', state: 'running', status: 'Writing' },
+        { id: 'p-3', title: 'Save changes', state: 'pending', gate: true },
+      ]}
+    />
+  ),
+  'response-stream': (
+    <ResponseStream
+      agent={{ id: 'atlas', name: 'Atlas' }}
+      text="Ship behind a flag for the team, then open to 10 % of new sign-ups."
+      status="streaming"
+      steer={[{ id: 'p-steer', kind: 'steer', text: 'Keep it shorter' }]}
+      escToStop={false}
+      animated={false}
+      onStop={noAction}
+    />
+  ),
   'document-assistant': <DocumentAssistant sources={passages.slice(0, 1)} defaultQuestion="budget" />,
   'revision-review': <RevisionReview original={original} edits={edits.slice(0, 1)} />,
   'extraction-review': <ExtractionReview fields={fields.slice(0, 1)} />,
@@ -189,23 +185,6 @@ export const assemblyPreviews = {
       )}
     </SwipeDeck>
   ),
-  'swipe-pager': (
-    <Column fill>
-      <SwipePager
-        aria-label="Field notes"
-        items={['At the station', 'Through the city', 'By the river']}
-        getKey={(item) => item}
-        defaultIndex={1}
-        animated={false}
-        renderPage={(item, { index }) => (
-          <Column gap="sm" pad="lg">
-            <Text variant="caption">Field note {index + 1} of 3</Text>
-            <Heading size="small">{item}</Heading>
-          </Column>
-        )}
-      />
-    </Column>
-  ),
   'data-table': (
     <Table aria-label="Tickets by priority">
       <TableHeader>
@@ -222,28 +201,7 @@ export const assemblyPreviews = {
       </TableBody>
     </Table>
   ),
-  tree: <Tree aria-label="Files" nodes={tree} defaultExpanded={['release']} defaultSelected="changes" animated={false} />,
-  'virtual-list': (
-    <Column gap="xs">
-      <Split>
-        <Heading size="label">Event log</Heading>
-        <Text variant="caption">10,000 rows</Text>
-      </Split>
-      <ItemList aria-label="Event log excerpt" animated={false}>
-        <ItemRow plain title="7,114 · Session opened" meta="09:42" />
-        <ItemRow plain title="7,115 · Draft saved" meta="09:43" />
-        <ItemRow plain title="7,116 · Sync complete" meta="09:43" />
-      </ItemList>
-    </Column>
-  ),
   'widget-grid': <WidgetGridExample preview />,
-  reorder: (
-    <ItemList aria-label="Task order" animated={false}>
-      <ItemRow plain leading={<Icon name="all" />} title="Collect notes" meta="1" />
-      <ItemRow plain leading={<Icon name="all" />} title="Review plan" meta="2" />
-      <ItemRow plain leading={<Icon name="all" />} title="Publish draft" meta="3" />
-    </ItemList>
-  ),
   kanban: (
     <Board
       aria-label="Workshop launch board"
@@ -275,22 +233,6 @@ export const assemblyPreviews = {
       <Cluster justify="center"><Badge variant="secondary" tone="success">Run complete</Badge></Cluster>
     </Column>
   ),
-  'statistical-charts': (
-    <LineChart aria-label="Monthly revenue" xKey="month" height={116} showLegend={false}
-      data={[{ month: 'Apr', recorded: 8, planned: 9 }, { month: 'May', recorded: 10, planned: 11 }, { month: 'Jun', recorded: 14, planned: 12 }]}
-      series={[{ key: 'recorded', label: 'Recorded' }, { key: 'planned', label: 'Planned', dashed: true }]} />
-  ),
-  treemap: <Treemap aria-label="Storage by type" items={storage} height={96} showLegend={false} />,
-  heatmap: (
-    <Heatmap
-      aria-label="Daily activity"
-      data={activity}
-      from="2026-04-05"
-      to="2026-05-30"
-      showTooltip={false}
-      showWeekdays={false}
-    />
-  ),
   attachments: (
     <Column gap="xs">
       <Split>
@@ -316,35 +258,6 @@ export const assemblyPreviews = {
       </Column>
       <ToolbarPager position={1} total={4} direction="horizontal" onPrevious={noAction} onNext={noAction} />
     </Column>
-  ),
-  lightbox: (
-    <Column gap="xs">
-      <Split>
-        <Text variant="strong">Site photos</Text>
-        <Icon name="close" />
-      </Split>
-      <Cluster justify="center"><Thumbnail kind="file" size="sheet" src={hill} label={null} /></Cluster>
-      <ToolbarPager position={2} total={3} direction="horizontal" onPrevious={noAction} onNext={noAction} />
-    </Column>
-  ),
-  'card-carousel': (
-    <CardCarousel
-      aria-label="Team events"
-      items={['Design review', 'Studio lunch', 'Release recap']}
-      getKey={(item) => item}
-      getLabel={(item) => item}
-      defaultIndex={1}
-      animated={false}
-      showControls={false}
-    >
-      {(item) => (
-        <Column gap="xs" align="start">
-          <Badge variant="secondary">Friday</Badge>
-          <Heading size="small">{item}</Heading>
-          <Text variant="note">12:30 · Studio North</Text>
-        </Column>
-      )}
-    </CardCarousel>
   ),
   'rich-text': (
     <Column gap="sm">
@@ -403,24 +316,6 @@ export const assemblyPreviews = {
       <Heading size="label" icon={<Icon name="code" />}>format.ts</Heading>
       <Text as="div" variant="caption" mono pre>{'1  export function title(name) {\n2    return name.trim()\n3  }'}</Text>
     </Column>
-  ),
-  'code-box': (
-    <Card pad="sm" gap="sm">
-      <Split>
-        <Heading size="label" icon={<Icon name="code" />}>theme.ts</Heading>
-        <Badge>TS</Badge>
-      </Split>
-      <Text as="div" variant="caption" mono pre>{'1  const theme = colorPalette(...)\n2  + applyTheme(root, { theme })'}</Text>
-    </Card>
-  ),
-  'mermaid-diagram': (
-    <Cluster>
-      <Badge>develop</Badge>
-      <Icon name="arrowRight" />
-      <Badge>main</Badge>
-      <Icon name="arrowRight" />
-      <Badge>release</Badge>
-    </Cluster>
   ),
   'markdown-document': (
     <Column gap="sm">

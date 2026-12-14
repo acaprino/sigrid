@@ -4,7 +4,7 @@
 // soft-wrap toggle, and expandable height capping (`maxHeight` with «Show all» / «Show less»).
 // Exported from `@acaprino/sigrid/code` so apps that display no code never pull Lezer/CodeMirror into their bundle.
 import * as React from 'react'
-import { CopyButton } from '../components/copy-button'
+import { CopyButton } from './copy-button'
 import { Icon } from '../icons'
 import {
   highlightDiffLines,

@@ -271,7 +271,7 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
           <Row label="Try the components">
             <See view="foundations" id="motion-surfaces">Opening and closing</See>
             <See view="foundations" id="motion-choices">Archive and Undo</See>
-            <See view="assemblies" id="lightbox">Image expansion</See>
+            <See view="components" id="lightbox">Image expansion</See>
           </Row>
         </Card>
       </div>

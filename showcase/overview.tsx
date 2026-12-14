@@ -171,7 +171,7 @@ export function Overview({
               icon="layers"
               title="Parts catalog"
               meta="4 levels"
-              description="Primitives, Components, Layouts, and Assemblies — each shown once and re-styled live by the top theme picker."
+              description="Primitives, Components, Assemblies, and Layouts — each shown once and re-styled live by the top theme picker."
               view="components"
             />
             <TrackCard

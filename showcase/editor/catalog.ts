@@ -331,11 +331,11 @@ export const CATALOG = {
     build: p => h('VoiceOrb', { label: text(p.label) || 'Voice', level: number(p.value) / 100 }),
   },
   MaterialSurface: {
-    label: 'Material surface', group: 'Layout', into: ['content'], icon: 'image', about: 'A static texture or optional procedural silk.',
-    fields: { texture: { kind: 'choice', label: 'Texture', options: [['mesh', 'Mesh'], ['silk', 'Silk'], ['paper', 'Paper']] },
-      value: readingField, shader: { kind: 'toggle', label: 'Use WebGL for silk' } },
+    label: 'Material surface', group: 'Layout', into: ['content'], icon: 'image', about: 'A static texture or a WebGL backdrop with a still fallback.',
+    fields: { texture: { kind: 'choice', label: 'Texture', options: [['mesh', 'Mesh'], ['silk', 'Silk'], ['paper', 'Paper'], ['ember-glow', 'Ember glow'], ['fibra', 'Fibra']] },
+      value: readingField, shader: { kind: 'toggle', label: 'Use WebGL for silk, Ember glow or Fibra' } },
     fresh: { texture: 'mesh', value: 50, shader: false },
-    build: p => h('MaterialSurface', { texture: oneOf(p.texture, ['mesh', 'silk', 'paper'] as const), level: number(p.value) / 100, shader: flag(p.shader) }),
+    build: p => h('MaterialSurface', { texture: oneOf(p.texture, ['mesh', 'silk', 'paper', 'ember-glow', 'fibra'] as const), level: number(p.value) / 100, shader: flag(p.shader) }),
   },
   MotionText: {
     label: 'Motion text', group: 'Text', into: ['content'], icon: 'font', about: 'Animate the current screen name when it changes.',

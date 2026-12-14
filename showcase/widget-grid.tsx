@@ -2,8 +2,7 @@
 // spans, with direct drag reorder, live corner resize, cutting-mat slot guides, and spring physics.
 import { useState } from 'react'
 import { WidgetGrid, sizeForSpan, type WidgetGridItem, type WidgetSize } from '../src/widget-grid'
-import { Sparkline } from '../src/components'
-import { Checkbox, Column, Progress, Text } from '../src/primitives'
+import { Checkbox, Column, Progress, Text, Sparkline } from '../src/primitives'
 
 const INITIAL: WidgetGridItem[] = [
   { id: 'revenue', title: 'Revenue', icon: 'trendUp', span: 2, size: 'small' },

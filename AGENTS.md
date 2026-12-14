@@ -17,6 +17,7 @@ The app commands below expect a consuming project.
 
 ```bash
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
+npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker
 npm exec --no -- sigrid-catalog --search-icons "scontrino" --category finance
 npm exec --no -- sigrid-catalog --packs
 ```
@@ -126,6 +127,23 @@ The starter pairs Ashfall with an explicit `AppShell` and a Lucide `IconProvider
 theme, review both. `THEME.iconPack` is an ID. Import the corresponding pack object using the entry shown
 by `sigrid-catalog --packs`. The frame is the app's own: a theme change never moves the navigation.
 
+## Choose a part by its job
+
+Classify each exported part by what it does for the person using it. Pick the part that covers the
+requested interaction. State, implementation size and the weight of a dependency do not determine the level.
+
+| Showcase section | What the part provides | Examples |
+|---|---|---|
+| Primitives | One reusable control, gesture, surface or display | `Avatar`, `Swatches`, `Combobox`, `PinInput`, `Sparkline` |
+| Components | A combination of parts for one local need | `AvatarGroup`, `ColorPicker`, `Tree`, `PromptInput`, `Conversation` |
+| Assemblies | A complete task coordinating parts, actions and states | `AvatarPicker`, `ColorMatch`, `Chat`, `DecisionInbox`, `ExtractionReview` |
+| Layouts | The frame, navigation and regions of the app | `AppShell`, `ThemeShell`, `Panel` |
+
+Use the import returned by the **installed** `sigrid-catalog` for each name, including its types.
+For example, `AvatarPicker` is an assembly available from `/avatar-picker`. Charts are components
+available from `/chart`. Older imports can remain valid through compatibility exports.
+Use the catalogue path in new code, examples and generated code. See [screen rules](docs/screen-rules.md#choosing-parts).
+
 ## How to build a screen
 
 When a task spans views or states, identify what the person follows and what changes around it. Use the same
@@ -147,8 +165,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    forms and irreversible questions in Sigrid `Dialog` and `ConfirmDialog`) from the same entry; it is page side only
    (inert in browsers), and the native skeleton (`InsetsOwner.kt`, `tauri-plugin-haptics`, `set_system_bars`,
    `TAURI_PERMISSIONS.mobile`) is the tauri-app-builder plugin's.
-2. Take every control from the toolkit, each from the entry of its level: `@acaprino/sigrid/primitives`,
-   `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not
+2. [Choose a part by its job](#choose-a-part-by-its-job). The usual entries are `@acaprino/sigrid/primitives`,
+   `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
    `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
@@ -257,10 +275,14 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
 
 ### Change toolkit code
 
-- Add a part only when an app needs a missing function that other apps can reuse. Choose its level
-  (`src/primitives`, `src/components`, `src/layout` or `src/assemblies`), export it there and keep
-  dependencies within that level or the levels below it. See `test/layers.test.ts`. Register the name
-  in `showcase/editor/entries.ts` for code export.
+- Add a part only when an app needs a missing function that other apps can reuse. [Classify each part by
+  its job](#choose-a-part-by-its-job), even when several share a demo or an optional entry. Keep the showcase
+  sidebar in the order **Primitives → Components → Assemblies → Layouts**. Give each part a discoverable
+  example in its own section.
+- Source dependencies follow `src/primitives` → `src/components` → `src/layout` → `src/assemblies`.
+  Import only from the same or earlier levels (see `test/layers.test.ts`). Export the part from its level
+  or dedicated entry. Keep compatibility exports in `src/compat` and use the canonical path in
+  `showcase/editor/entries.ts`, the catalogue and examples.
 - Start a new source file with a comment describing it. The catalogue reads that comment. Regenerate
   after changes to props, arguments, comments, public entries or example sources. Keep `agents/starter`
   hand-written. Its tests check the types, app rules and shared files of the editor export.

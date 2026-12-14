@@ -16,6 +16,8 @@ import frost from './frost.webp'
 import ruby from './ruby.webp'
 import spark from './spark.webp'
 import ember from './ember.webp'
+import emberGlow from './ember-glow.webp'
+import fibra from './fibra.webp'
 import cinder from './cinder.webp'
 import halo from './halo.webp'
 import blue from './blue.webp'
@@ -394,6 +396,49 @@ export const scenes: Scene[] = [
     `,
   },
   {
+    name: 'Ember glow', poster: emberGlow, grain: 0.08,
+    controls: { fxCoreWidth: 'Core width', fxGlowHeight: 'Glow height', fxBend: 'Distortion', fxPlume: 'Plume scale' },
+    motion: { moveFlame: 'Flame drift', moveSmoke: 'Smoke drift' },
+    paint: `
+      let point = vec2f(p.x * aspect, 0.58 - p.y);
+      let samplePoint = point * (1.3 / fxPlume);
+      let clock = (seconds + 12.0) * 0.3;
+      let flame = clock * moveFlame;
+      let smokeTime = clock * moveSmoke;
+      let bend = vec2f(terrain(samplePoint + vec2f(2.9, flame)), terrain(samplePoint + vec2f(flame, 7.1)))
+        + 0.22 * vec2f(terrain(samplePoint * 1.7 + vec2f(-smokeTime, 4.3)), terrain(samplePoint * 1.7 + vec2f(1.7, -smokeTime)));
+      let pos = point * vec2f(0.62 / fxCoreWidth, 1.0 / fxGlowHeight) + bend * (0.26 * fxBend);
+      let d = clamp(pow(length(pos) / 0.86, 1.3), 0.0, 1.0);
+      let fire = mix(vec3f(1.0, 0.812, 0.361), vec3f(0.878, 0.259, 0.106), min(1.0, d / 0.3));
+      let smoke = mix(fire, vec3f(0.353, 0.051, 0.051), clamp((d - 0.3) / 0.35, 0.0, 1.0));
+      let color = mix(smoke, vec3f(0.051, 0.012, 0.012), max(0.0, (d - 0.65) / 0.35));
+    `,
+  },
+  {
+    name: 'Fibra', poster: fibra, grain: 0,
+    controls: { fxWeave: 'Weave density', fxRadius: 'Dot radius', fxClear: 'Clear centre', fxLight: 'Light intensity' },
+    motion: { moveWeave: 'Weave motion', movePulse: 'Light pulse' },
+    paint: `
+      let point = p * frame;
+      let x = point.x;
+      let y = point.y;
+      let clock = (seconds + 1.6) * 0.94;
+      let weaveTime = clock * moveWeave;
+      let wave = y - 0.165 * sin(x * 3.6 + 0.96 * weaveTime) + 0.17 * x;
+      let depth = exp(-13.0 * wave * wave);
+      let row = y * 25.0 * fxWeave + 1.36 * sin(x * 3.0 - 0.86 * weaveTime) + 1.35 * depth;
+      let col = x * 24.0 * fxWeave + 0.88 * sin(y * 4.7 + x * 1.3 + 0.72 * weaveTime) + 0.5 * row;
+      let radius = (0.12 + 0.17 * depth) * fxRadius;
+      let dots = 1.0 - smoothstep(radius - 0.056, radius + 0.056, length(fract(vec2f(col, row)) - 0.5));
+      let pulse = 0.5 + 0.5 * sin(x * 3.3 - clock * 1.28 * movePulse + depth * 2.1);
+      let light = min(1.0, 1.32 * depth * pulse * pulse * (0.08 + 0.93 * dots) * fxLight);
+      let graphite = depth * (0.03 + dots * 0.76) * (1.0 - light);
+      let edge = min(0.5 - abs(y), 0.5 * aspect - abs(x));
+      let mask = smoothstep(0.47 * fxClear, 0.54 * fxClear, length(point)) * smoothstep(0.0, 0.16, edge);
+      let color = vec3f(0.041, 0.055, 0.082) + mask * (vec3f(0.7, 0.74, 0.8) * graphite + vec3f(0.14, 0.91, 0.79) * light);
+    `,
+  },
+  {
     name: 'Ember fold', poster: ember, grain: 0.079,
     controls: { fxRidgeHeight: 'Ridge height', fxFrequency: 'Frequency', fxEmberWidth: 'Ember width', fxHeat: 'Heat' },
     motion: { moveRidgeSpeed: 'Ridge speed', moveHeatTravel: 'Heat travel' },
@@ -649,10 +694,10 @@ export const scenes: Scene[] = [
       let image = pow(textureSampleLevel(childTexture, childSampler, sceneUV, 0.0).rgb, vec3f(1.0 / 2.2));
       let mist = terrain(q * vec2f(3.0, 11.0) + vec2f(t * 0.13 * moveMistSpeed, 0.0)) * 0.37 + 0.43;
       let sun = glow(p - vec2f(0.27, -0.016), vec2f(0.34, 0.35)) * fxMist * mist;
-      let trees = image * vec3f(0.89, 0.91, 0.87) + vec3f(0.014, 0.034, 0.043) + vec3f(0.45, 0.33, 0.169) * sun;
+      let litImage = image * vec3f(0.89, 0.91, 0.87) + vec3f(0.014, 0.034, 0.043) + vec3f(0.45, 0.33, 0.169) * sun;
       let gate = 1.0 - smoothstep(0.039, 0.043, abs(p.x - 0.168) / fxSilkWidth);
       let silk = vec3f(0.38, 0.003, 0.053) + vec3f(0.53, 0.021, 0.029) * bell((p.y + 0.151 * moveSilkSway * cos(t)) / 0.17);
-      let processed = mix(trees, silk, gate * smoothstep(0.053, 0.44, luminance)) * (1.0 - 0.22 * step(waterline, p.y));
+      let processed = mix(litImage, silk, gate * smoothstep(0.053, 0.44, luminance)) * (1.0 - 0.22 * step(waterline, p.y));
     `,
   },
   {

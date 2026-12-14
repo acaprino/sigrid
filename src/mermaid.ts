@@ -2,4 +2,4 @@
 // colours) and `mermaidPlugin`, which draws the «```mermaid» fences of a `MarkdownBlocks` or a `MarkdownDocument`.
 // Kept separate because it uses Mermaid, which the app installs itself (an optional peer dependency) and which is
 // loaded when the first diagram is drawn.
-export { MermaidDiagram, mermaidPlugin, type MermaidDiagramProps } from './assemblies/MermaidDiagram'
+export { MermaidDiagram, mermaidPlugin, type MermaidDiagramProps } from './components/MermaidDiagram'

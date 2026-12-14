@@ -1,52 +1,14 @@
 // Compact visual examples for the primitives chapter of the showcase.
 import type { ReactNode } from 'react'
+import { MediaSample } from '../demos/media'
 import { COLORS, usePhone } from '../../src'
 import { FormField } from '../../src/components'
 import {
-  Avatar,
-  AvatarGroup,
-  Badge,
-  Button,
-  Card,
-  Cell,
-  Checkbox,
-  Cluster,
-  ColorPicker,
-  Column,
-  Dot,
-  DropdownMenuShortcut,
-  Heading,
-  Icon,
-  Input,
-  Kbd,
-  Loading,
-  Logo,
-  PopoverDescription,
-  PopoverHeader,
-  Progress,
-  RadioGroup,
-  RadioGroupItem,
-  Select,
-  Separator,
-  Shortcut,
-  Skeleton,
-  Slider,
-  Split,
-  Switch,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Text,
-  Textarea,
-  ToggleGroup,
-  ToggleGroupItem,
+  Avatar, Badge, Button, Card, Cell, Checkbox, Cluster, Column, Combobox, Dot, DropdownMenuShortcut, Heading, Icon,
+  Input, Kbd, Loading, Logo, PinInput, PopoverDescription, PopoverHeader, Progress, RadioGroup, RadioGroupItem,
+  Select, Separator, Shortcut, Skeleton, Slider, SlideToConfirm, Sparkline, Split, Swatches, Switch, Table,
+  TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea,
+  ToggleGroup, ToggleGroupItem,
 } from '../../src/primitives'
 
 const keepSample = () => {}
@@ -66,7 +28,33 @@ function ShortcutPreview() {
   )
 }
 
+const swatchColors = COLORS.slice(0, 5)
+
 export const primitivePreviews = {
+  combobox: <Combobox aria-label="Assignee" options={[{ value: 'ada', label: 'Ada Lovelace' }]} value="ada" onValueChange={keepSample} />,
+  sparkline: <Sparkline values={[8, 14, 12, 21, 17, 26, 34]} label="Orders rose from 8 to 34" height={48} width={148} highlightLast />,
+  'rotary-dial': <MediaSample id="rotary-dial" preview />,
+  'ruler-slider': <MediaSample id="ruler-slider" preview />,
+  'wheel-picker': <MediaSample id="wheel-picker" preview />,
+  'rating': <MediaSample id="rating" preview />,
+  'motion-text': <MediaSample id="motion-text" preview />,
+  'dot-matrix': <MediaSample id="dot-matrix" preview />,
+  'milestone': <MediaSample id="milestone" preview />,
+  'material-surface': <MediaSample id="material-surface" preview />,
+  'voice-orb': <MediaSample id="voice-orb" preview />,
+  swatches: <Swatches label="Project colour" colors={swatchColors} value={swatchColors[0]!} onChange={keepSample} />,
+  'pin-input': <PinInput label="Code" length={4} value="49" animated={false} onValueChange={keepSample} />,
+  'slide-to-confirm': <div className="w-full"><SlideToConfirm label="Slide to confirm" animated={false} onConfirm={keepSample} /></div>,
+  'frame-surface': (
+    <Card pad="sm" gap="sm">
+      <Heading size="card" level={3} icon={<Icon name="device" />}>Remote view</Heading>
+      <Column gap="xs">
+        <Skeleton width="70%" />
+        <Skeleton width="95%" />
+        <Skeleton width="90%" />
+      </Column>
+    </Card>
+  ),
   button: (
     <Cluster justify="center">
       <Button size="sm"><Icon name="check" />Save changes</Button>
@@ -144,12 +132,6 @@ export const primitivePreviews = {
         <Text mono>40%</Text>
       </Split>
       <Slider aria-label="Playback volume" min={0} max={100} value={40} onValueChange={keepSample} />
-    </Column>
-  ),
-  'color-picker': (
-    <Column gap="sm">
-      <Text variant="note">Brand colour</Text>
-      <ColorPicker aria-label="Brand colour" size="sm" value={COLORS[9]} harmony="complementary" onValueChange={keepSample} animated={false} />
     </Column>
   ),
   menu: (
@@ -239,11 +221,6 @@ export const primitivePreviews = {
   avatar: (
     <Cluster gap="lg" justify="center">
       <Avatar size="md" name="Ada Lovelace" />
-      <AvatarGroup
-        label="Project members"
-        max={3}
-        items={[{ name: 'Grace Hopper' }, { name: 'Katherine Johnson' }, { name: 'Alan Turing' }, { name: 'Annie Easley' }]}
-      />
     </Cluster>
   ),
   logo: (

@@ -9,7 +9,7 @@ import {
 import { Page } from '../parts'
 import type { Tuning } from './artwork'
 import source from './artwork.tsx?raw'
-import { PhotoPicker, saveFrame, usePhoto } from './photo'
+import { PhotoPicker, saveFrame, stillPhoto, usePhoto } from './photo'
 import { plasmaShapes } from './plasma'
 import { scenes, type Scene } from './scenes'
 import { initialTuning, Settings } from './settings'
@@ -94,6 +94,8 @@ function Preview({ panel, preset, photo, tuning, speed, active, onUnavailable }:
 }) {
   const [spot, setSpot] = useState<{ x: number; y: number }>()
   const ripple = preset.name === 'Dot ripple' && active
+  const still = !active && photo.url && preset.sample ? stillPhoto(preset.name, tuning.values) : undefined
+  const { zoom, panX, panY, strength } = photo.settings
   function aim(event: PointerEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
     setSpot({ x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height })
@@ -105,7 +107,7 @@ function Preview({ panel, preset, photo, tuning, speed, active, onUnavailable }:
           role="img"
           aria-label={preset.name}
           ref={panel}
-          className={photo.url ? 'relative max-w-full' : 'relative size-full'}
+          className={photo.url ? 'relative max-w-full overflow-hidden' : 'relative size-full'}
           onPointerMove={ripple ? aim : undefined}
           onPointerDown={ripple ? aim : undefined}
           onPointerLeave={ripple ? (event) => {
@@ -113,12 +115,18 @@ function Preview({ panel, preset, photo, tuning, speed, active, onUnavailable }:
           } : undefined}
         >
           <img alt="" draggable={false} src={photo.url ?? preset.poster}
+            style={still ? {
+              filter: still.blur ? `blur(${still.blur * strength}px)` : undefined,
+              transform: `scale(${zoom})`, transformOrigin: `${panX * 100}% ${panY * 100}%`,
+            } : undefined}
             className={photo.url ? 'block max-h-[100cqh] max-w-full' : 'absolute inset-0 size-full object-cover'} />
+          {still?.overlay && <span aria-hidden="true" className="pointer-events-none absolute inset-0"
+            style={{ background: still.overlay, opacity: strength }} />}
           {active && (
             <Suspense fallback={null}>
               <div className="pointer-events-none absolute inset-0">
                 <ShaderArtwork
-                  key={preset.shape}
+                  key={photo.url ?? preset.shape}
                   preset={preset}
                   photo={photo.url ?? preset.sample}
                   settings={photo.settings}
@@ -170,11 +178,13 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
   const preset: Scene = plasma ?? scenes.find((scene) => slug(scene) === id) ?? scenes[0]!
   const panel = useRef<HTMLDivElement>(null)
   const phone = usePhone()
-  const photo = usePhoto()
+  const localPhoto = usePhoto()
   const [plasmaId, setPlasmaId] = useState(plasma?.id ?? plasmaShapes[0].id)
   const [edits, setEdits] = useState<Record<string, Tuning>>({})
   const [paused, setPaused] = useState(false)
   const [unavailable, setUnavailable] = useState(() => typeof navigator !== 'undefined' && !('gpu' in navigator))
+  // Keep the local file when switching back to a photo filter. Procedural studies need WebGPU to relight it.
+  const photo = unavailable && !preset.sample ? { ...localPhoto, url: undefined } : localPhoto
   const motion = useMotionAllowed()
   const live = motion && !unavailable
   const index = scenes.findIndex((scene) => scene.name === preset.name)
@@ -212,7 +222,7 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
       title="Shaders"
       actions={
         <>
-          {!unavailable && <PhotoPicker photo={photo} />}
+          {!unavailable && !preset.sample && <PhotoPicker photo={photo} />}
           <CopyButton label="Copy React code" showLabel={!phone} value={exampleCode(preset, photo, tuning)} variant="outline" />
         </>
       }
@@ -228,10 +238,7 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
               tuning={tuning}
               speed={paused || !motion ? 0 : tuning.speed}
               active={active}
-              onUnavailable={() => {
-                setUnavailable(true)
-                void photo.choose()
-              }}
+              onUnavailable={() => setUnavailable(true)}
             />
             <Cluster justify="between" gap="md" wrap={false}>
               {live ? (
@@ -245,7 +252,10 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
                   <Text numeric variant="soft">{tuning.speed.toFixed(2)}×</Text>
                 </div>
               ) : (
-                <Text role="status" variant="muted">{unavailable ? 'Still preview. WebGPU is unavailable.' : 'Still preview. Motion is off.'}</Text>
+                <Text role="status" variant="muted">
+                  {unavailable && photo.url ? 'Static preview. Full effects need WebGPU.'
+                    : unavailable ? 'Still preview. WebGPU is unavailable.' : 'Still preview. Motion is off.'}
+                </Text>
               )}
               {!unavailable && <Button onAction={save} disabled={!active}><Icon name="download" />Save PNG</Button>}
             </Cluster>
@@ -268,6 +278,15 @@ export default function ShaderGallery({ id, onSelect }: { id: string; onSelect: 
                 <Icon name="moveRight" className="rtl:rotate-180" />
               </Button>
             </Cluster>
+            {preset.sample && (
+              <Cluster justify="between" gap="sm">
+                <Cluster gap="sm" wrap={false}>
+                  <img alt="" className="size-8 rounded-sm object-cover" src={photo.url ?? preset.sample} />
+                  <Text variant="soft">Background photo</Text>
+                </Cluster>
+                <PhotoPicker photo={photo} />
+              </Cluster>
+            )}
             <Settings
               key={photo.url}
               preset={preset}

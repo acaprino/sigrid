@@ -6,9 +6,8 @@
 import * as React from 'react'
 import { PortalContainerProvider } from '../src/index'
 import { Button, Card, Column, Count, Heading, Icon, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
-import { HubGrid, ItemList, ItemRow, SettingRow } from '../src/components'
+import { HubGrid, ItemList, ItemRow, SettingRow, SwipePager } from '../src/components'
 import { AppShell, NavDock, NavStrip, PlaceSwitcher, DrawerButton, NavItem, NavPages, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, ToolbarTab, ToolbarTabs, type NavPage } from '../src/layout'
-import { SwipePager } from '../src/assemblies'
 import { Section, See } from './parts'
 
 const PATTERNS = [
@@ -289,7 +288,7 @@ export function NavPatterns({ animated }: { animated: boolean }) {
         <p data-sample="nav-pattern-advice" className="max-w-3xl text-sm text-ink-soft">
           <span className="font-semibold text-ink">{chosen.line}</span> Use it for: {chosen.when} Not for: {chosen.not} Built with: {chosen.parts}.
         </p>
-        <See view={pattern === 'swipe' ? 'assemblies' : pattern === 'sheet' ? 'primitives' : pattern === 'hub' ? 'components' : 'layouts'} id={chosen.componentId}>
+        <See view={pattern === 'sheet' ? 'primitives' : pattern === 'swipe' || pattern === 'hub' ? 'components' : 'layouts'} id={chosen.componentId}>
           {chosen.componentName}
         </See>
       </div>

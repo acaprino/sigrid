@@ -3,8 +3,9 @@
 // with Ctrl+Enter or sorts them with Ctrl+Shift+Enter, and empties the text itself once a command has done its work.
 // A second field shows a command that fails: the text stays as it was.
 import * as React from 'react'
-import { LinesComposer, type TextMark } from '../src/assemblies'
+import { LinesComposer } from '../src/assemblies'
 import { Text } from '../src/primitives'
+import { type TextMark } from '../src/components'
 import { Row, Section } from './parts'
 
 /** What the sample reads in the text: a day (the accent), a time and a person. */

@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { DEFAULT_MOTION_SETTINGS, MOTION_EASE_NAMES, MOTION_TIMES, applyMotionSettings, movementPlays, useInteractionBridge, useInteractionEvents, type InteractionEvent, type MotionEase } from '../src'
 import { CommandsProvider, CommandPalette, EaseCurveChoice, MotionChoice, filterCommands, fuzzyMatch, useCommand, useInteractionUndo, type Command, type UndoEntry } from '../src/assemblies'
-import { CopyButton, Dialog, FormField, Metric, PinInput, SlideToConfirm, SpeedDial } from '../src/components'
+import { CopyButton, Dialog, FormField, Metric, SpeedDial } from '../src/components'
 import { primaryConflicts } from '../src/internal/primary-actions'
 import { DrawerButton, NavPages, Toolbar, ToolbarButton, type NavPage } from '../src/layout'
-import { Button, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Input, MorphIcon, Select, Sheet, SheetContent, SheetTitle, Switch } from '../src/primitives'
+import { Button, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Input, MorphIcon, Select, Sheet, SheetContent, SheetTitle, Switch, PinInput, SlideToConfirm } from '../src/primitives'
 import { flush } from './helpers'
 
 function deferred<T = void>() {

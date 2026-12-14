@@ -126,7 +126,7 @@ Sigrid implements these interactions and marks with Recharts and its own theme t
 | `src/primitives/switch.tsx` | `switch` | `@ark-ui/react/switch` |
 | `src/primitives/slider.tsx` | `slider` | `@ark-ui/react/slider` |
 | `src/primitives/avatar.tsx` | `avatar` | `@ark-ui/react/avatar` |
-| `src/components/combobox.tsx` | `combobox` | `@ark-ui/react/combobox` |
+| `src/primitives/combobox.tsx` | `combobox` | `@ark-ui/react/combobox` |
 | `src/layout/menubar.tsx` | `menu` | `@ark-ui/react/menu` |
 | `src/primitives/tabs.tsx` | `tabs` | `@ark-ui/react/tabs` |
 | `src/components/calendar.tsx` | `date-picker` | `@ark-ui/react/date-picker` |
@@ -134,8 +134,8 @@ Sigrid implements these interactions and marks with Recharts and its own theme t
 | `src/components/ChipsInput.tsx` | `tags-input` | `@ark-ui/react/tags-input` |
 | `src/assemblies/Attachments.tsx` | `file-upload` | `@ark-ui/react/file-upload` |
 | `src/components/file-drop.tsx` | `file-upload` | `@ark-ui/react/file-upload` |
-| `src/assemblies/tree.tsx` | `tree-view` | `@ark-ui/react/tree-view` |
-| `src/components/pin-input.tsx` | `pin-input` | `@ark-ui/react/pin-input` |
+| `src/components/tree.tsx` | `tree-view` | `@ark-ui/react/tree-view` |
+| `src/primitives/pin-input.tsx` | `pin-input` | `@ark-ui/react/pin-input` |
 | `src/primitives/button.tsx` | `factory` | `@ark-ui/react/factory` |
 | `src/primitives/badge.tsx` | `factory` | `@ark-ui/react/factory` |
 | `src/primitives/input.tsx` | `field` | `@ark-ui/react/field` |
@@ -232,7 +232,7 @@ Each file carries the comment `// Park UI (MIT) <recipe> 102769c — recipe tran
 | `src/primitives/switch.tsx` | `switch` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/switch.ts |
 | `src/primitives/slider.tsx` | `slider` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/slider.ts |
 | `src/primitives/avatar.tsx` | `avatar` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/avatar.ts |
-| `src/components/combobox.tsx` | `combobox` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/combobox.ts |
+| `src/primitives/combobox.tsx` | `combobox` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/combobox.ts |
 | `src/primitives/tabs.tsx` | `tabs` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tabs.ts |
 | `src/components/form-field.tsx` | `field` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/field.ts |
 | `src/components/calendar.tsx` | `date-picker` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/date-picker.ts |
@@ -241,7 +241,7 @@ Each file carries the comment `// Park UI (MIT) <recipe> 102769c — recipe tran
 | `src/components/ChipsInput.tsx` | `tags-input` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tags-input.ts |
 | `src/assemblies/Attachments.tsx` | `file-upload` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/file-upload.ts |
 | `src/components/file-drop.tsx` | `file-upload` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/file-upload.ts |
-| `src/assemblies/tree.tsx` | `tree-view` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tree-view.ts |
+| `src/components/tree.tsx` | `tree-view` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tree-view.ts |
 | `src/components/note.tsx` | `alert` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/alert.ts |
 
 Also following Park, without a recipe of their own: the shape and elevation in `src/theme-engine.ts` (its `radii` and
@@ -556,8 +556,8 @@ reached with `import()` in `code-languages.ts` and pinned in `package.json`.
 | File | Library | Entry of the package |
 |---|---|---|
 | `src/assemblies/DataTable.tsx` | `@tanstack/react-table`, `@tanstack/react-virtual` | `./table` |
-| `src/assemblies/virtual-list.tsx` | `@tanstack/react-virtual` | `./virtual` |
-| `src/assemblies/reorder-list.tsx` | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | `./reorder` |
+| `src/components/virtual-list.tsx` | `@tanstack/react-virtual` | `./virtual` |
+| `src/components/reorder-list.tsx` | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | `./reorder` |
 | `src/assemblies/RichTextField.tsx` | `@tiptap/react`, `@tiptap/starter-kit` | `./rich-text` |
 | `src/assemblies/GraphCanvas.tsx` | `@dagrejs/dagre`, `@xyflow/react` | `./graph` |
 | `src/assemblies/Terminal.tsx` | `@xterm/addon-fit`, `@xterm/xterm` | `./terminal` |
@@ -566,7 +566,7 @@ reached with `import()` in `code-languages.ts` and pinned in `package.json`.
 | `src/assemblies/CodeView.tsx` | `@codemirror/commands`, `@codemirror/language`, `@codemirror/search`, `@codemirror/state`, `@codemirror/view` | `./code` |
 | `src/assemblies/code-theme.ts` | `@codemirror/language`, `@codemirror/state`, `@codemirror/view`, `@lezer/highlight` | `./code` |
 | `src/assemblies/code-languages.ts` | `@codemirror/state` | `./code` |
-| `src/assemblies/Chart.tsx` | `recharts` | `./chart` |
+| `src/components/Chart.tsx` | `recharts` | `./chart` |
 
 ## Tauri's API
 
@@ -589,7 +589,7 @@ of a Markdown text).
 - **Mermaid**: `mermaid` 12.4.1 (**MIT**, Copyright (c) 2014 - 2022 Knut Sveidqvist, https://github.com/mermaid-js/mermaid).
   Not a dependency: an optional peer (`^12.0.0`), which an app installs only if it imports `@acaprino/sigrid/mermaid`,
   and a development dependency pinned to the exact version, for the types, the showcase and the tests. Installed and
-  unmodified, never copied. `src/assemblies/MermaidDiagram.tsx` imports it with `import()` when the first diagram is
+  unmodified, never copied. `src/components/MermaidDiagram.tsx` imports it with `import()` when the first diagram is
   drawn, and the build keeps it out of the bundle. It is run in its `strict` security level and given the toolkit's
   tokens as the variables of its `base` theme.
 

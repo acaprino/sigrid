@@ -10,9 +10,8 @@ import * as React from "react"
 import { Avatar as AvatarPrimitive } from "@ark-ui/react/avatar"
 import { cn } from "../lib/utils"
 import { fillLabel, fromHex, toHex } from "../theme-engine"
-import { useWords } from "../words"
 
-const SIZES = {
+export const AVATAR_SIZES = {
   md: "size-(--control-md) text-sm",
   sm: "size-(--control-sm) text-2xs",
   xs: "size-(--control-xs) text-2xs",
@@ -23,7 +22,7 @@ export type AvatarProps = {
   name: string
   /** The picture. Without one, or while it loads, or if it fails: the initials. */
   src?: string | undefined
-  size?: keyof typeof SIZES | undefined
+  size?: keyof typeof AVATAR_SIZES | undefined
   /** The name is written beside the avatar: hide it from screen readers. */
   decorative?: boolean | undefined
   /**
@@ -64,7 +63,7 @@ function Avatar({ name, src, size = "md", decorative, color, children, className
       data-slot="avatar"
       {...(fill ? { "data-tinted": "", style: { backgroundColor: fill, color: inkOn(fill) } } : {})}
       {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": name })}
-      className={cn("relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink/6 align-top font-medium text-ink select-none", SIZES[size], className)}
+      className={cn("relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink/6 align-top font-medium text-ink select-none", AVATAR_SIZES[size], className)}
     >
       <AvatarPrimitive.Fallback data-slot="avatar-fallback" aria-hidden="true" className="leading-none">
         {children ?? initials(name)}
@@ -74,56 +73,4 @@ function Avatar({ name, src, size = "md", decorative, color, children, className
   )
 }
 
-const GROUP_SURFACE = {
-  paper: { bg: "bg-paper", ring: "ring-paper", badge: "bg-paper-2" },
-  raised: { bg: "bg-raised", ring: "ring-raised", badge: "bg-paper-2" },
-  quiet: { bg: "bg-paper-2", ring: "ring-paper-2", badge: "bg-raised" },
-} as const
-
-/** One person in an `AvatarGroup`. */
-export type AvatarGroupItem = Pick<AvatarProps, "name" | "src" | "color">
-
-export type AvatarGroupProps = {
-  /** The people shown in the stack. */
-  items: readonly AvatarGroupItem[]
-  /** How many avatars are shown before the `+N` counter. Default 4. */
-  max?: number | undefined
-  size?: keyof typeof SIZES | undefined
-  /** The surface behind the stack, for the ring that parts overlapping avatars. Default `paper`. */
-  surface?: keyof typeof GROUP_SURFACE | undefined
-  /** What the group represents («Assignees», «Participants»), for screen readers. */
-  label: string
-  className?: string | undefined
-}
-
-/** A tight stack of avatars for a group of people, with a `+N` counter when there are more than `max`. */
-function AvatarGroup({ items, max = 4, size = "sm", surface = "paper", label, className }: AvatarGroupProps) {
-  const words = useWords()
-  if (items.length === 0) return null
-  const limit = Number.isFinite(max) ? Math.max(1, Math.floor(max)) : 4
-  const visible = items.slice(0, limit)
-  const overflow = items.length - visible.length
-  const style = GROUP_SURFACE[surface]
-  const ring = cn("ring-2", style.ring)
-  return (
-    <div role="group" aria-label={label} data-slot="avatar-group" className={cn("inline-flex items-center [&>*+*]:-ms-2", className)}>
-      {visible.map((item, index) => (
-        // Opaque surface base prevents translucent `bg-ink/6` initials from bleeding through the avatar underneath.
-        <span key={`${item.name}-${index}`} className={cn("relative inline-flex shrink-0 rounded-full", style.bg, ring)}>
-          <Avatar name={item.name} src={item.src} color={item.color} size={size} />
-        </span>
-      ))}
-      {overflow > 0 ? (
-        <span
-          data-slot="avatar-overflow"
-          className={cn("relative inline-flex shrink-0 items-center justify-center rounded-full font-medium text-ink-soft tabular-nums select-none", SIZES[size], style.badge, ring)}
-        >
-          <span aria-hidden="true">+{overflow}</span>
-          <span className="sr-only">{words.list.more(overflow)}</span>
-        </span>
-      ) : null}
-    </div>
-  )
-}
-
-export { Avatar, AvatarGroup }
+export { Avatar }

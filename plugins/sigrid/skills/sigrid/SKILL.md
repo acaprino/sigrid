@@ -1,6 +1,6 @@
 ---
 name: sigrid
-description: Build or change a React screen in an existing @acaprino/sigrid app. Use for layout, navigation, controls, lists, forms, commands, interaction feedback and responsive behaviour.
+description: Build or change a React screen in an existing @acaprino/sigrid app. Choose primitives, components, assemblies and layouts, find their imports, and wire navigation, forms, commands and feedback.
 ---
 
 # Build a screen with Sigrid
@@ -18,13 +18,24 @@ review and `sigrid-audit` for a measured report. For an Imago app, consult the i
 
 ## Look up the parts
 
+Use the installed `AGENTS.md` section “Choose a part by its job” and `docs/screen-rules.md` when available.
+Match the requested behaviour to the part that provides it.
+
+- **Primitives** provide one control, gesture, surface or display, such as `Avatar` or `Swatches`.
+- **Components** combine parts for one local need, such as `AvatarGroup` or `ColorPicker`.
+- **Assemblies** coordinate a complete task, such as `AvatarPicker` or `ColorMatch`.
+- **Layouts** provide the app frame and regions, such as `AppShell` and `Panel`.
+
 ```bash
+npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
 npm exec --no -- sigrid-catalog --search-icons "prova di pagamento"
 npm exec --no -- sigrid-catalog --packs
 ```
 
-Read the exact entry, props and types. A partial match is a suggestion. For inherited props or shortened
+Copy the exact import for each symbol from the installed catalogue. A part can have a dedicated
+entry such as `/avatar-picker` or `/chart`. Prefer the catalogue path over a compatibility export.
+Read the props and types. A partial match is a suggestion. For inherited props or shortened
 types, read the source named in the result. If a necessary part or icon is absent, describe the missing
 function. Add it generically in Sigrid before using it. Never copy a control, add a second UI library
 or supply app-specific CSS. Keep all interface icons and chrome in one official pack with no fallback.

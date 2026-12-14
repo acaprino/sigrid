@@ -36,7 +36,6 @@ import {
   Badge,
   Button,
   Card,
-  ColorPicker,
   Dot,
   DropdownMenuItem,
   DropdownMenuSub,
@@ -46,6 +45,7 @@ import {
   Select,
   type SelectOption,
 } from '../src/primitives'
+import { ColorPicker } from '../src/components'
 import { root } from './helpers'
 
 const huesApart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)

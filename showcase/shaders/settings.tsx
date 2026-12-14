@@ -2,9 +2,10 @@
 import { useState, type ReactNode } from 'react'
 import { toHex } from '../../src'
 import { useInteractionUndo } from '../../src/assemblies'
-import { Toasts, type ToastItem } from '../../src/components'
+import { Toasts, ColorPicker, type ToastItem } from '../../src/components'
 import {
-  Button, Cluster, ColorPicker, Column, Icon, Select, Slider, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
+  Button, Cluster, Column, Icon, Select, Slider, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup,
+  ToggleGroupItem,
 } from '../../src/primitives'
 import type { Control, Tuning } from './artwork'
 import { defaults, type usePhoto } from './photo'

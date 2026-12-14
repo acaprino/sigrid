@@ -1,7 +1,7 @@
 // A select with a stable button and a search field in its popup. The interaction follows Ariakit's Searchable
 // Combobox Select example (https://ariakit.com/examples/select-combobox), implemented with Ark UI's combobox.
 import * as React from 'react'
-import { ComboboxOptionRow, ComboboxPrimitive, createListCollection, type ComboboxOption } from './combobox'
+import { ComboboxOptionRow, ComboboxPrimitive, createListCollection, type ComboboxOption } from '../primitives/combobox'
 import { Icon } from '../icons'
 import { Input } from '../primitives/input'
 import { useEntrance } from '../internal/motion'

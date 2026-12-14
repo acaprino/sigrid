@@ -58,7 +58,7 @@ import { Icon, type IconName } from "../icons"
 import { useWords } from "../words"
 import { Count } from "../primitives/count"
 import { Logo } from "../primitives/logo"
-import { SearchField } from "../components/search-field"
+import { SearchField } from "./search-field"
 
 /** A thing of the tree: a row, and the rows it holds. */
 export type TreeNode = {

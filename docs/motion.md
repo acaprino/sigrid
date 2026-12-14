@@ -13,8 +13,25 @@ Keep the completed state in its children. The animation alone cannot convey comp
 
 `DotMatrix` reads rows of intensities between zero and one. Give it a label that describes the data.
 `VoiceOrb` displays a host-supplied level and status. Neither reads a microphone.
-`MaterialSurface` offers paper, mesh and silk. The optional `shader` prop requests WebGL 2 for silk,
-with a static mesh underneath. The surface draws on input or resize. No idle animation is needed.
+`MaterialSurface` from `@acaprino/sigrid/primitives` offers five textures. Paper and mesh are static.
+Set `shader` to request WebGL 2 for the other three. Each keeps a CSS fallback when WebGL is unavailable.
+
+| Texture | Behaviour |
+|---|---|
+| `silk` | `level` moves the sheen from 0 to 1. It redraws on input or resize. |
+| `ember-glow` | A warm light rises from the lower edge. Keep light text in the dark upper area. |
+| `fibra` | A wave of dots uses the local accent with a clear centre for a reading. Give it a wide area. |
+
+```tsx
+import { MaterialSurface } from '@acaprino/sigrid/primitives'
+
+<MaterialSurface texture="ember-glow" shader />
+<MaterialSurface texture="fibra" shader />
+```
+
+Ember glow and Fibra hold a single frame unless motion is enabled and the system allows it.
+Their animation pauses offscreen and in hidden tabs. In the showcase, use **Primitives → MaterialSurface**
+for the toolkit versions and **Shaders** for editable WebGPU studies with photo controls.
 
 ## Numeric updates by theme
 

@@ -1152,7 +1152,7 @@ export function PracticesView({
                 [
                   'Swipe pages',
                   'Full-screen items browsed one at a time',
-                  <See key="swipe-pager" view="assemblies" id="swipe-pager">SwipePager</See>,
+                  <See key="swipe-pager" view="components" id="swipe-pager">SwipePager</See>,
                 ],
                 [
                   'In-page index',
@@ -1175,7 +1175,7 @@ export function PracticesView({
                   <span key="list-tree" className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <See view="layouts" id="nav-list">NavList</See>
                     <span>·</span>
-                    <See view="assemblies" id="tree">Tree</See>
+                    <See view="components" id="tree">Tree</See>
                   </span>,
                 ],
                 [

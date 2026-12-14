@@ -4,9 +4,9 @@ import { StrictMode, useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { InteractionProvider, useInteraction } from '../src'
 import { AppShellContext, Inspector, WindowControls } from '../src/layout'
-import { SearchableSelect, SpeedDial } from '../src/components'
+import { SearchableSelect, SpeedDial, ColorPicker } from '../src/components'
 import { Dialog } from '../src/components/Dialog'
-import { ColorPicker, Popover, PopoverContent, PopoverTrigger, Sheet, SheetContent, SheetTitle } from '../src/primitives'
+import { Popover, PopoverContent, PopoverTrigger, Sheet, SheetContent, SheetTitle } from '../src/primitives'
 import {
   TauriNative,
   createNativeDialogs,

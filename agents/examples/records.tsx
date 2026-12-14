@@ -8,9 +8,9 @@
 // keeps its title bar and its sidebar, with the turntable beside the track list.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Badge, Button, Cell, Column, Grid, Heading, Icon, Picture, Split, Text, ToggleGroup, ToggleGroupItem, type IconName } from '@acaprino/sigrid/primitives'
-import { DescriptionList, ItemList, ItemRow, Metric } from '@acaprino/sigrid/components'
+import { DescriptionList, ItemList, ItemRow, Metric, type AudioPlayerHandle } from '@acaprino/sigrid/components'
 import { AppShell, BottomTab, BottomTabs, Inspector, NavItem, PageHead, Sidebar, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, useAppShell } from '@acaprino/sigrid/layout'
-import { TurntablePlayer, type AudioPlayerHandle, type TurntableTrack } from '@acaprino/sigrid/assemblies'
+import { TurntablePlayer, type TurntableTrack } from '@acaprino/sigrid/assemblies'
 
 const APP_NAME = 'Needle'
 const VIEWS = [

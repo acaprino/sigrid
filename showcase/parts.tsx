@@ -306,7 +306,7 @@ export function Section({
           {/* What to import is reference: it follows the preview, so the preview stands near the title. */}
             {detail.importSnippet ? (
             <div className="flex items-center justify-between gap-3 rounded-lg bg-paper-2 px-3 py-2">
-              <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink whitespace-nowrap [scrollbar-width:none]">
+              <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink whitespace-pre [scrollbar-width:none]">
                 {detail.importSnippet}
               </code>
               <CopyButton size="xs" label="Copy import" value={detail.importSnippet} />

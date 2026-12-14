@@ -34,7 +34,15 @@ import {
   Metric,
   SettingRow,
   Toasts,
+  AudioPlayer,
+  Lightbox,
+  Transcript,
   type ToastItem,
+  type AudioPlayerHandle,
+  type LightboxImage,
+  type TextMark,
+  type TranscriptSegment,
+  type TranscriptSpeaker,
 } from '../src/components'
 import {
   DocumentTab,
@@ -47,31 +55,23 @@ import {
   type ThemePlace,
 } from '../src/layout'
 import {
-  AudioPlayer,
   Board,
   BoardCard,
   CommandPalette,
   CommandsProvider,
   KeyHints,
-  Lightbox,
   LinesComposer,
   SwipeDeck,
-  Transcript,
   TurntablePlayer,
   UNDO_COMMAND,
   VoiceRecorder,
   useCommand,
   useCommandPalette,
   useInteractionUndo,
-  type AudioPlayerHandle,
   type BoardColumn,
-  type LightboxImage,
-  type TextMark,
-  type TranscriptSegment,
-  type TranscriptSpeaker,
   type TurntableTrack,
 } from '../src/assemblies'
-import { Treemap, type TreemapItem } from '../src/assemblies/Treemap'
+import { Treemap, type TreemapItem } from '../src/components/Treemap'
 import { ReorderList } from '../src/reorder'
 
 export type DreamdiverPlaceId = 'triage' | 'board' | 'studio' | 'vault' | 'preferences'

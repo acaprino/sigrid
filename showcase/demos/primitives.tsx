@@ -1,24 +1,29 @@
 // Live demos for @acaprino/sigrid/primitives.
 import * as React from 'react'
-import { COLOR_HARMONIES, COLORS, COLOR_NAMES, TAG_COLOR, TAG_HUES, TAG_PILL, cn, harmonyColors, isColorHarmony, markHueAttrs, usePhone, type ColorHarmony } from '../../src/index'
+import { COLORS, markHueAttrs, usePhone } from '../../src/index'
 import {
-  Avatar, Badge, Button, Card as SampleCard, Cell as LayoutCell, Checkbox, Cluster, ColorPicker, Column, Count, Dot,
+  Avatar, Badge, Button, Card as SampleCard, Cell as LayoutCell, Checkbox, Cluster, Column, Combobox, Count, Dot,
   DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuHeader,
-  DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
-  DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent,
-  DropdownMenuSubTrigger, DropdownMenuTrigger, Grid, Heading, Icon, Input, Kbd, Loading, Logo, MorphIcon,
-  Picture, Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle,
-  PopoverTrigger, Progress, ProgressRing, ProgressSegments, RadioGroup, RadioGroupItem, Select,
-  Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Shortcut,
-  Skeleton, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea,
-  ToggleGroup, ToggleGroupItem, Tooltip,
+  DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator,
+  DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
+  FrameSurface, Grid, Heading, Icon, Input, Kbd, Loading, Logo, MorphIcon, Picture, PinInput, Popover, PopoverAnchor,
+  PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, ProgressRing,
+  ProgressSegments, RadioGroup, RadioGroupItem, Select, Separator, Sheet, SheetContent, SheetDescription,
+  SheetFooter, SheetHeader, SheetTitle, Shortcut, Skeleton, Slider, SlideToConfirm, Sparkline, Swatches, Switch,
+  Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea, ToggleGroup, ToggleGroupItem, Tooltip, type FrameSize,
+  type FrameSurfaceHandle,
 } from '../../src/primitives'
-import { DescriptionList, Empty, FormField, ItemList, ItemRow, Metric, SearchField } from '../../src/components'
+import {
+  DescriptionList, Empty, FormField, ItemList, ItemRow, Metric, Note, SearchField,
+} from '../../src/components'
 import { StatusBar, StatusCell } from '../../src/layout'
 import { CommandsProvider, KeyHints, PALETTE_COMMAND, useCommand } from '../../src/assemblies'
-import { Cell, Code, Row, Section, See } from '../parts'
+import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
-import { Forced, SAMPLE_FACE, SAMPLE_LOGO, SAMPLE_PICTURE, SELECT_GROUPS, SELECT_OPTIONS, STATES, TONE_SAMPLES, stateProps, type State } from './shared'
+import {
+  Forced, PEOPLE, SAMPLE_FACE, SAMPLE_LOGO, SAMPLE_PICTURE, SELECT_GROUPS, SELECT_OPTIONS, stateProps, STATES,
+  TONE_SAMPLES, type State,
+} from './shared'
 
 const VARIANTS = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const
 const SIZES = ['xs', 'sm', 'default', 'lg'] as const
@@ -460,7 +465,6 @@ export function TabSets({ animated }: { animated: boolean }) {
   )
 }
 
-
 const RUNS = [
   { id: 'r1', who: 'Ana Ruiz', what: 'Deploy to production', when: '2 min ago' },
   { id: 'r2', who: 'Li Wei', what: 'Nightly build', when: '1 h ago' },
@@ -676,7 +680,6 @@ export function ProgressSection() {
   )
 }
 
-
 export function Sliders() {
   const [volume, setVolume] = React.useState(40)
   return (
@@ -702,7 +705,6 @@ export function Sliders() {
   )
 }
 
-
 export function Logos() {
   return (
     <Section id="logo" title="Logo" note="Identify a connected service." example={
@@ -723,6 +725,17 @@ export function Logos() {
             <span className="text-sm">Sample library</span>
           </div>
         </Cell>
+      </Row>
+    </Section>
+  )
+}
+
+export function Sparklines() {
+  return (
+    <Section id="sparkline" title="Sparkline" note="Use a short series to show the direction of a metric. Describe the trend in its accessible label.">
+      <Row label="Past seven days">
+        <Cell label="Orders"><Sparkline values={[12, 16, 15, 21, 18, 24, 28]} label="Orders rose from 12 to 28" highlightLast /></Cell>
+        <Cell label="Open tickets"><Sparkline values={[22, 23, 18, 14, 17, 15, 12]} label="Open tickets fell from 22 to 12" tone="neutral" area /></Cell>
       </Row>
     </Section>
   )
@@ -751,7 +764,6 @@ export function Avatars() {
     </Section>
   )
 }
-
 
 export function Checkboxes({ animated }: { animated: boolean }) {
   const values = [false, true, 'indeterminate'] as const
@@ -818,67 +830,10 @@ export function Radios() {
           <RadioGroupItem value="two">Two lines</RadioGroupItem>
         </RadioGroup>
       </Row>
-      <See view="components" id="swatches">See Swatches for color choices</See>
+      <See view="primitives" id="swatches">See Swatches for color choices</See>
     </Section>
   )
 }
-
-
-export function ColorPickers({ animated }: { animated: boolean }) {
-  const [color, setColor] = React.useState<string>(COLORS[9])
-  const [harmony, setHarmony] = React.useState<ColorHarmony>('complementary')
-  return (
-    <Section
-      id="color-picker"
-      title="ColorPicker"
-      note="Pick any colour with a 2D saturation-brightness area, hue slider, hex input, native EyeDropper and preset swatches. Works as a popover field or inline inside settings panels."
-    >
-      <Row label="popover field" align="end">
-        <Cell label="default">
-          <div className="w-48">
-            <ColorPicker aria-label="Brand colour" value={color} harmony={harmony} onValueChange={setColor} animated={animated} />
-          </div>
-        </Cell>
-        <Cell label="compact sm">
-          <ColorPicker aria-label="Compact colour" size="sm" value={color} harmony={harmony} onValueChange={setColor} animated={animated} />
-        </Cell>
-        <Cell label="soft">
-          <div className="w-44">
-            <ColorPicker aria-label="Soft colour" variant="soft" value={color} onValueChange={setColor} animated={animated} />
-          </div>
-        </Cell>
-        <Cell label="disabled">
-          <div className="w-44">
-            <ColorPicker aria-label="Disabled colour" value={color} onValueChange={setColor} disabled />
-          </div>
-        </Cell>
-      </Row>
-      <Row label="inline with harmony preview">
-        <div className="flex w-full flex-col gap-3">
-          {/* Each harmony by its name, with the colours it gives the chosen colour (one for monochromatic). */}
-          <ToggleGroup
-            aria-label="ColorPicker harmony"
-            value={harmony}
-            onValueChange={(v) => isColorHarmony(v) && setHarmony(v)}
-            animated={animated}
-          >
-            {COLOR_HARMONIES.map((mode) => (
-              <ToggleGroupItem key={mode} value={mode}>
-                {harmonyColors(color, mode).map((hex) => <Dot key={hex} color={hex} />)}
-                {HARMONY_WORDS[mode]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          <div className="w-full max-w-xs">
-            <ColorPicker aria-label="Inline palette colour" inline value={color} harmony={harmony} onValueChange={setColor} />
-          </div>
-        </div>
-      </Row>
-    </Section>
-  )
-}
-
-const HARMONY_WORDS: Record<ColorHarmony, string> = { monochromatic: 'Monochromatic', complementary: 'Complementary', analogous: 'Analogous', tetradic: 'Tetradic' }
 
 export function Toggles({ animated }: { animated: boolean }) {
   const [view, setView] = React.useState('list')
@@ -1134,7 +1089,6 @@ export function Menus({ animated }: { animated: boolean }) {
     </Section>
   )
 }
-
 
 /** A card that hangs from a search field, not from a button: the field keeps the focus, and a press on it keeps the card. */
 function FieldPopover({ animated }: { animated: boolean }) {
@@ -1418,7 +1372,6 @@ export function Composition({ animated }: { animated: boolean }) {
   )
 }
 
-
 export function Sheets({ animated }: { animated: boolean }) {
   const [sheet, setSheet] = React.useState<'right' | 'left' | null>(isOpenDemo('sheet') ? 'right' : isOpenDemo('sheet-left') ? 'left' : null)
   const [panel, setPanel] = React.useState(false)
@@ -1480,3 +1433,283 @@ export function Sheets({ animated }: { animated: boolean }) {
   )
 }
 
+function DirectoryPicker() {
+  const [query, setQuery] = React.useState('')
+  const [value, setValue] = React.useState<string | null>(null)
+  const [result, setResult] = React.useState({ query: '', options: PEOPLE })
+
+  React.useEffect(() => {
+    if (query === '') return
+    const timer = window.setTimeout(() => {
+      setResult({ query, options: PEOPLE.filter((person) => person.label.toLowerCase().includes(query.toLowerCase())) })
+    }, 350)
+    return () => window.clearTimeout(timer)
+  }, [query])
+
+  const settled = query === '' || result.query === query
+  return (
+    <FormField label="Directory" help="Search by name. Type “offline” to see a connection error." className="w-64 max-w-full">
+      <Combobox options={query === '' ? PEOPLE : result.options} value={value} onValueChange={setValue} onQuery={setQuery}
+        loading={!settled} error={settled && query.toLowerCase() === 'offline' ? 'Directory unavailable.' : false}
+        placeholder="Search people" />
+    </FormField>
+  )
+}
+
+export function Comboboxes() {
+  const [person, setPerson] = React.useState<string | null>('ada')
+  return (
+    <Section id="combobox" title="Combobox" note="Type to filter a list, then choose a match. The directory example also shows loading, no results and a failed search.">
+      <Row label="combobox">
+        <FormField label="Assignee" className="w-64">
+          <Combobox options={PEOPLE} value={person} onValueChange={setPerson} placeholder="Nobody" />
+        </FormField>
+        <FormField label="Reviewer" error="Choose a person." className="w-64">
+          <Combobox options={PEOPLE} value={null} onValueChange={() => {}} placeholder="Nobody" />
+        </FormField>
+        <DirectoryPicker />
+      </Row>
+    </Section>
+  )
+}
+
+export function SwatchPickers() {
+  const [color, setColor] = React.useState<string>(COLORS[10])
+  return (
+    <Section id="swatches" title="Swatches" note="Choose a color from a set of named swatches.">
+      <Row label="palette">
+        <Swatches value={color} onChange={setColor} />
+      </Row>
+      <See view="components" id="color-picker">See ColorPicker for full spectrum and hex picking</See>
+    </Section>
+  )
+}
+
+/** A surface for pictures an app pushes, and the input it tells back: here a grid at the box's own size and a dot where the person presses. */
+/** A frame for the sample: the box's size and where the person pressed, drawn with the page's own colours (`--color-*`). */
+async function sampleFrame(size: FrameSize, mark: { x: number; y: number } | null): Promise<ImageBitmap> {
+  const style = getComputedStyle(document.documentElement)
+  const cssToken = (name: string) => style.getPropertyValue(name).trim() || 'CanvasText'
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(size.width * size.dpr))
+  canvas.height = Math.max(1, Math.round(size.height * size.dpr))
+  const context = canvas.getContext('2d')!
+  context.scale(size.dpr, size.dpr)
+  context.fillStyle = cssToken('--color-paper')
+  context.fillRect(0, 0, size.width, size.height)
+  context.strokeStyle = cssToken('--color-border')
+  for (let x = 0; x <= size.width; x += 40) { context.beginPath(); context.moveTo(x, 0); context.lineTo(x, size.height); context.stroke() }
+  for (let y = 0; y <= size.height; y += 40) { context.beginPath(); context.moveTo(0, y); context.lineTo(size.width, y); context.stroke() }
+  context.fillStyle = cssToken('--color-ink')
+  context.font = `14px ${cssToken('--font-sans')}`
+  context.fillText(`${Math.round(size.width)} × ${Math.round(size.height)} px`, 12, 24)
+  if (mark) {
+    context.fillStyle = cssToken('--color-accent')
+    context.beginPath()
+    context.arc(mark.x, mark.y, 6, 0, Math.PI * 2)
+    context.fill()
+  }
+  return createImageBitmap(canvas)
+}
+
+export function FrameSurfaces() {
+  const surface = React.useRef<FrameSurfaceHandle>(null)
+  const [last, setLast] = React.useState('Nothing pressed yet')
+  const draw = (size: FrameSize, mark: { x: number; y: number } | null) => { void sampleFrame(size, mark).then((frame) => surface.current?.draw(frame)) }
+  return (
+    <Section id="frame-surface" title="FrameSurface" note="A box that shows pictures the app pushes to it with `draw` (JPEG bytes or a bitmap) and tells the app its size, once it holds still, and what the person does on it: here the app draws a grid at the box's own size and a dot where it is pressed. `fit=contain` keeps a picture whole in the box, with the quiet ground around it.">
+      <Row label="a stream the app draws">
+        <div data-sample="frame-surface" className="h-56 w-full max-w-md overflow-hidden rounded-lg border border-line">
+          <FrameSurface
+            ref={surface}
+            label="Drawing"
+            onSize={(size) => draw(size, null)}
+            onPointer={(event) => {
+              if (event.kind !== 'down') return
+              setLast(`Pressed at ${Math.round(event.x)}, ${Math.round(event.y)}`)
+              const size = surface.current?.size
+              if (size) draw(size, { x: event.x, y: event.y })
+            }}
+          />
+        </div>
+        <Text variant="note">{last}</Text>
+      </Row>
+    </Section>
+  )
+}
+
+export function SlideToConfirms({ animated }: { animated: boolean }) {
+  const [booked, setBooked] = React.useState(false)
+  const [wiped, setWiped] = React.useState(false)
+  const [rejectedNote, setRejectedNote] = React.useState('Slide to simulate a rejected server check.')
+  return (
+    <Section
+      id="slide-to-confirm"
+      title="SlideToConfirm"
+      note="High-stakes confirmation where a stray tap must never commit. Drag the thumb across the track (or focus the track and press End / Enter) to commit, release early to spring back."
+    >
+      <Row label="ticket booking">
+        <div className="w-full max-w-sm">
+          <SampleCard pad="md" gap="md">
+            <Cluster justify="between" align="center">
+              <Column gap="xs">
+                <Text variant="kicker">Nozomi 24 · Car 7</Text>
+                <Heading size="card">Kyoto → Tokyo</Heading>
+              </Column>
+              <Badge variant={booked ? undefined : 'secondary'} tone={booked ? 'success' : undefined}>{booked ? 'Seat 16A' : '€89'}</Badge>
+            </Cluster>
+            <SlideToConfirm
+              label="Slide to confirm"
+              confirmedLabel="Confirmed"
+              confirmed={booked}
+              animated={animated}
+              data-sample="slide-confirm-booking"
+              onConfirm={async () => {
+                await new Promise((resolve) => setTimeout(resolve, 450))
+                setBooked(true)
+              }}
+            />
+            {booked ? (
+              <Cluster justify="between" align="center">
+                <Text variant="caption">Boarding pass saved to Wallet.</Text>
+                <Button variant="link" size="sm" onClick={() => setBooked(false)}>Reset</Button>
+              </Cluster>
+            ) : null}
+          </SampleCard>
+        </div>
+      </Row>
+      <Row label="destructive & refusal">
+        <div className="flex w-full max-w-sm flex-col gap-3">
+          <SlideToConfirm
+            variant="destructive"
+            label="Slide to purge cache"
+            confirmedLabel="Cache purged"
+            confirmed={wiped}
+            animated={animated}
+            data-sample="slide-confirm-destructive"
+            onConfirm={() => setWiped(true)}
+          />
+          {wiped ? <Button variant="link" size="sm" className="self-start" onClick={() => setWiped(false)}>Reset purge</Button> : null}
+        </div>
+        <div className="flex w-full max-w-sm flex-col gap-2">
+          <SlideToConfirm
+            label="Slide to test server refusal"
+            animated={animated}
+            onConfirm={async () => {
+              await new Promise((resolve) => setTimeout(resolve, 300))
+              setRejectedNote('Server declined the transfer — track snapped back.')
+              return false
+            }}
+          />
+          <Text variant="caption" role="status">{rejectedNote}</Text>
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+const DEMO_OTP = '491307'
+
+export function PinInputs({ animated }: { animated: boolean }) {
+  const [value, setValue] = React.useState('')
+  const [attempts, setAttempts] = React.useState(0)
+  const [error, setError] = React.useState<string | null>(null)
+  const [verified, setVerified] = React.useState(false)
+  const [shortPin, setShortPin] = React.useState('12')
+
+  const verifyCode = (code: string) => {
+    if (code === DEMO_OTP) {
+      setVerified(true)
+      setError(null)
+      return true
+    }
+    setVerified(false)
+    setAttempts((n) => n + 1)
+    setError('Wrong code. Try 491307.')
+    return false
+  }
+
+  return (
+    <Section
+      id="pin-input"
+      title="PinInput"
+      note="Segmented verification code input with paste, Backspace, arrow navigation, and horizontal recoil shake on every failed attempt. Valid demo code: 491307."
+    >
+      <Row label="6-digit OTP with shake on error">
+        <div className="w-full max-w-md">
+          <SampleCard pad="md" gap="md">
+            <Column gap="xs">
+              <Heading size="card">Verify your sign-in</Heading>
+              <Text variant="soft">Enter the 6-digit code sent to your device (demo code: 491307).</Text>
+            </Column>
+            <PinInput
+              label="Verification code"
+              length={6}
+              otp
+              value={value}
+              onValueChange={(next) => {
+                setValue(next)
+                if (verified) setVerified(false)
+                if (error && next.length < 6) setError(null)
+              }}
+              onComplete={verifyCode}
+              invalid={Boolean(error)}
+              error={error ?? undefined}
+              errorKey={attempts}
+              animated={animated}
+              data-sample="pin-input-otp"
+            />
+            <Cluster gap="xs" wrap align="center">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setValue('000000')
+                  verifyCode('000000')
+                }}
+              >
+                Try wrong code
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setValue(DEMO_OTP)
+                  verifyCode(DEMO_OTP)
+                }}
+              >
+                Fill valid code
+              </Button>
+              {value || error || verified ? (
+                <Button
+                  size="sm"
+                  variant="link"
+                  onClick={() => {
+                    setValue('')
+                    setError(null)
+                    setVerified(false)
+                  }}
+                >
+                  Reset
+                </Button>
+              ) : null}
+            </Cluster>
+            {verified ? <Note tone="success" title="Device verified" /> : null}
+          </SampleCard>
+        </div>
+      </Row>
+      <Row label="4-digit masked & disabled">
+        <PinInput
+          label="Vault PIN"
+          length={4}
+          mask
+          value={shortPin}
+          onValueChange={setShortPin}
+          animated={animated}
+          data-sample="pin-input-masked"
+        />
+        <PinInput label="Locked code" length={4} value="8204" disabled />
+      </Row>
+    </Section>
+  )
+}

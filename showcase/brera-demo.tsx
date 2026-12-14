@@ -26,8 +26,9 @@ import {
   Text,
   ToggleGroup,
   ToggleGroupItem,
+  Sparkline,
 } from '../src/primitives'
-import { ConfirmDialog, FormField, ItemGroup, ItemList, ItemRow, Metric, SearchField, SettingRow, Sparkline, Toasts, type ToastItem } from '../src/components'
+import { ConfirmDialog, FormField, ItemGroup, ItemList, ItemRow, Metric, SearchField, SettingRow, Toasts, type ToastItem } from '../src/components'
 import { BarChart, ComboChart, LineChart } from '../src/chart'
 import { DataTable, type DataColumn } from '../src/table'
 import { Inspector, SidebarAccount, ThemeShell, ToolbarButton, type ThemePlace } from '../src/layout'

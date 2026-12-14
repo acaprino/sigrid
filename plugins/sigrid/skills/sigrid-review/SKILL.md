@@ -22,11 +22,16 @@ the user asks for changes.
 
 Follow the eight steps in `docs/design-laws.md`. Identify the user's job, rank the tasks and list missing
 states or evidence. Compare the screen with `DESIGN.md`, `docs/patterns.md`, `docs/mobile.md` and the
-closest example indexed by `llms.txt`.
+closest example indexed by `llms.txt`. Use the installed `docs/screen-rules.md` for interaction details.
+
+Check whether the chosen part covers the task. For example, a primitive enters text (`Textarea`),
+a component composes a message (`PromptInput`) and an assembly coordinates the exchange (`Chat`).
+Review the app frame separately. Before recommending a replacement, verify its behaviour and import
+with the installed `sigrid-catalog`. A supported compatibility import alone is no usability defect.
 
 ## Check the implementation
 
-Follow the `sigrid-audit` skill for one report. Reuse an existing report for the same revision and
+Follow the `sigrid-audit` skill and the installed `docs/checks.md` for one report. Reuse an existing report for the same revision and
 scope. Verify `own-class` and the actual pages covered. For a trusted running preview, use
 `--no-serve` if supported. Start a preview only after confirming its script and data are safe for review.
 

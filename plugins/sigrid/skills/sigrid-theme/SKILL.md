@@ -19,6 +19,11 @@ npm exec --no -- sigrid-colors '#00857a' --harmony analogous --tone calm
 
 ## Apply the theme
 
+When adding appearance controls, follow the installed `docs/screen-rules.md` and compare
+`npm exec --no -- sigrid-catalog Swatches ColorPicker ColorMatch`. Use the primitive for a fixed choice,
+the component for editing a colour or the assembly for the matching task. Take each import from that
+catalogue. Keep the layout and the selected controls stable across theme changes.
+
 1. Preserve the current preset unless asked to change it. Use `extendTheme` to customize `dreamdiver`,
    `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante` or `velina`. Use `defineTheme` for a complete generic preset.
    For a standalone palette, use `colorPalette`. Keep appearance in Sigrid's settings without app CSS.
@@ -43,6 +48,8 @@ npm exec --no -- sigrid-colors '#00857a' --harmony analogous --tone calm
 Use `MotionSettings` and the active preset for `Button morph` and `pop`, `Switch bouncy`, `SpeedDial`
 and `origin` expansion. Preserve Calm, Minimal and reduced-motion behaviour. Avoid idle animation.
 Keep `Button glass` over media and preserve opaque fills under reduced transparency and forced colours.
+For a procedural backdrop, look up `MaterialSurface` in the installed catalogue and follow `docs/motion.md`.
+Check which textures the installed version supports. Keep motion opt-in and verify the static fallback.
 
 ## Verify
 

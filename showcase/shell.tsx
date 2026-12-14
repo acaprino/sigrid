@@ -93,7 +93,7 @@ import { AvatarExample, SaveExample } from './editing-examples'
 import { MediaExample } from './demos/media'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
-import { Voice } from './voice'
+import { AudioPlayback, Voice } from './voice'
 import { ModelDemo, TemplateDemo, BranchDemo, AlternativeDemo, CitedDemo, SearchDemo, DiffDemo, FieldDemo, MaskDemo, AssistantDemo, RevisionDemo, ExtractionDemo, RedactionDemo } from './demos/ai-documents'
 import { ResponseStreamShowcase } from './response-stream'
 import {
@@ -133,26 +133,36 @@ import {
   Badges,
   Buttons,
   Checkboxes,
-  ColorPickers,
+  Comboboxes,
   Composition,
   Fields,
+  FrameSurfaces,
   Keys,
   Logos,
   Menus,
+  PinInputs,
   Popovers,
   ProgressSection,
   Radios,
   Selects,
   Sheets,
   SkeletonSection,
+  SlideToConfirms,
   Sliders,
+  Sparklines,
+  SwatchPickers,
   Switches,
   TabSets,
   Toggles,
 } from './demos/primitives'
 import {
+  AttachmentIndicators,
+  AvatarGroups,
+  CardCarousels,
+  ColorPickers,
   Confirms,
   Content,
+  ConversationParts,
   Dates,
   DescriptionRows,
   Dialogs,
@@ -160,33 +170,28 @@ import {
   FileDrops,
   FilterBars,
   FormFields,
-  FrameSurfaces,
+  Heatmaps,
   ItemRows,
+  Lightboxes,
   Notes,
   Notices,
   OtherFields,
   OverflowLists,
   Permissions,
   Pickers,
-  PinInputs,
-  SlideToConfirms,
   SpeedDials,
+  StatisticalCharts,
   StepsSection,
-  SwatchPickers,
+  Treemaps,
+  Trees,
 } from './demos/components'
 import {
   AuthForms,
-  CardCarousels,
   ChatParts,
   ContactForms,
   Deck,
   Files,
-  Heatmaps,
-  Lightboxes,
-  StatisticalCharts,
   Steering,
-  Treemaps,
-  Trees,
   ViewerDemo,
   Wizards,
 } from './demos/assemblies'
@@ -503,6 +508,8 @@ export function ShowcaseShell({
       case 'swatches': return <SwatchPickers />
       case 'avatar-picker': return <AvatarExample />
       case 'save-status': return <SaveExample />
+      case 'avatar-group': return <AvatarGroups />
+      case 'sparkline': return <Sparklines />
       case 'avatar': return <Avatars />
       case 'logo': return <Logos />
       case 'media-grid': return <MediaExample id="media-grid" title="MediaGrid" animated={animated} />
@@ -537,6 +544,7 @@ export function ShowcaseShell({
       case 'composition-panes': return <CompositionPanes animated={animated} />
       case 'frame-surface': return <FrameSurfaces />
       case 'form-field': return <FormFields />
+      case 'combobox': return <Comboboxes />
       case 'pickers': return <Pickers />
       case 'searchable-select': return <SearchableSelectExample animated={animated} />
       case 'filter-bar': return <FilterBars animated={animated} />
@@ -584,11 +592,13 @@ export function ShowcaseShell({
       case 'article': return <ArticleSample />
       case 'command-palette': return <CommandPaletteSample animated={animated} />
       case 'toolbar-pager': return <ToolbarPagerSample />
+      case 'conversation': return <ConversationParts />
       case 'chat': return <ChatParts />
       case 'agent-steering': return <Steering animated={animated} />
       case 'agent-handoff': return <AgentHandoffShowcase animated={animated} />
       case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />
       case 'lines-composer': return <LinesComposers animated={animated} />
+      case 'audio-player': return <AudioPlayback animated={animated} />
       case 'voice': return <Voice animated={animated} />
       case 'statistical-charts': return <StatisticalCharts />
       case 'treemap': return <Treemaps />
@@ -620,6 +630,7 @@ export function ShowcaseShell({
       case 'card-carousel': return <CardCarousels animated={animated} />
       case 'swipe-pager': return <SwipePagerSample animated={animated} />
       case 'tree': return <Trees animated={animated} />
+      case 'attachment-marks': return <AttachmentIndicators />
       case 'attachments': return <Files />
       case 'attachment-viewer': return <ViewerDemo animated={animated} />
       case 'virtual-list': return <LongLists />
@@ -635,6 +646,7 @@ export function ShowcaseShell({
       case 'rich-text-editor': return <RichTextEditors />
       case 'graph': return <Graphs />
       case 'dock': return <Docks animated={animated} />
+      case 'overview-strip': return <Terminals overview />
       case 'terminal': return <Terminals />
       case 'code': return <CodeViews />
       case 'code-box': return <CodeBoxes animated={animated} />

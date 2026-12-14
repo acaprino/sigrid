@@ -6,20 +6,20 @@ import {
   type ColorHarmony, type DensityId, type MotionEase, type ThemeDef, type ThemeScheme, type ThemeTone, type TonePreset,
 } from '../../src/index'
 import {
-  Attention, Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Dot, DropdownMenu,
-  DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, HoverFollow, Icon, Input,
-  Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger,
-  Select, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Shortcut,
-  Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, Tooltip,
+  Attention, Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Dot, DropdownMenu, DropdownMenuContent,
+  DropdownMenuItem, DropdownMenuTrigger, HoverFollow, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription,
+  PopoverHeader, PopoverTitle, PopoverTrigger, Select, Sheet, SheetContent, SheetDescription, SheetHeader,
+  SheetTitle, Shortcut, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
+  Tooltip, Combobox,
 } from '../../src/primitives'
-import { Combobox, DateField, Dialog, Disclosure, FormField, ItemList, ItemRow, Reasoning, ToolCall } from '../../src/components'
+import { DateField, Dialog, Disclosure, FormField, ItemList, ItemRow, Reasoning, ToolCall, Tree } from '../../src/components'
 import { DrawerButton, NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../../src/layout'
-import { BaseColorChoice, ColorMatch, DensityChoice, LOOK_TEXT_BY_LANGUAGE, ThemeCatalogChoice, TonePresetChoice, Tree } from '../../src/assemblies'
+import { BaseColorChoice, ColorMatch, DensityChoice, LOOK_TEXT_BY_LANGUAGE, ThemeCatalogChoice, TonePresetChoice } from '../../src/assemblies'
 import { cn } from '../../src/lib/utils'
 import { Cell, Row, Section } from '../parts'
 import { AS_CHOSEN, CURATED_ACCENTS, DEFAULT_SHOWCASE_SEED, PALETTE_PRESETS, STRIP, paletteById, type PaletteId } from '../look-state'
 import { PEOPLE, SwipeRowsDemo, TONE_SAMPLES } from './shared'
-import { TREE_OUTLINE } from './assemblies'
+import { TREE_OUTLINE } from './components'
 
 export function Tokens() {
   const swatch = (name: string, cls: string) => (

@@ -18,6 +18,7 @@ import {
   Split,
   Text,
   Textarea,
+  Sparkline,
 } from '../src/primitives'
 import {
   ArticleHeader,
@@ -34,7 +35,6 @@ import {
   PermissionRequest,
   Prose,
   SaveStatus,
-  Sparkline,
   Steps,
 } from '../src/components'
 import { ChoiceCard, ChoiceCards } from '../src/assemblies'

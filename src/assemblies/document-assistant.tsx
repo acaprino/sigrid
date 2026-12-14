@@ -6,7 +6,7 @@ import { useWords } from '../words'
 import { Button } from '../primitives/button'
 import { CitedAnswer, ContextPicker, distinctDocumentIds, SourceList, type AnswerPart, type DocumentSource } from '../components/cited-answer'
 import { CopyButton } from '../components/copy-button'
-import { PromptInput } from './prompt-input'
+import { PromptInput } from '../components/prompt-input'
 
 export type DocumentQuestion = {
   question: string

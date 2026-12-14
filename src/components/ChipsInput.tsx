@@ -16,7 +16,7 @@
 // reached, Esc closes the list only. Any other text is still a label of its own (Enter, the comma, leaving the box).
 // No animation.
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { ComboboxPrimitive as Combobox, createListCollection } from './combobox'
+import { ComboboxPrimitive as Combobox, createListCollection } from '../primitives/combobox'
 import { FieldErrorContext } from './form-field'
 import { TagsInput, useTagsInputContext, type TagsInputRootProps } from '@ark-ui/react/tags-input'
 import { Icon } from '../icons'

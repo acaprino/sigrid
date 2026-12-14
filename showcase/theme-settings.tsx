@@ -34,7 +34,6 @@ import {
   Button,
   Card,
   Cluster,
-  ColorPicker,
   Column,
   Icon,
   Select,
@@ -50,6 +49,7 @@ import {
   type IconName,
   type SelectOption,
 } from '../src/primitives'
+import { ColorPicker } from '../src/components'
 import { THEME_ICON_PACKS } from './hosts'
 import { isIconPackId } from './icon-pack-imports'
 import { SurfaceMaterial } from './surface-material'

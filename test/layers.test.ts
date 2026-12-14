@@ -36,7 +36,7 @@ function importsOf(file: string): Import[] {
 /** The file a relative specifier names, or null for a package. */
 function target(from: string, specifier: string): string | null {
   if (!specifier.startsWith('.')) return null
-  const base = resolve(dirname(from), specifier)
+  const base = resolve(dirname(from), specifier.replace(/\?inline$/, ''))
   for (const candidate of [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts'), join(base, 'index.tsx')]) {
     if (existsSync(candidate) && statSync(candidate).isFile()) return candidate
   }
@@ -51,18 +51,24 @@ const LEVELS = ['primitives', 'components', 'layout', 'assemblies'] as const
 /** Optional subpath entries mapped to the level folder they re-export from. */
 const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
   table: 'assemblies',
-  virtual: 'assemblies',
-  reorder: 'assemblies',
+  virtual: 'components',
+  reorder: 'components',
   'widget-grid': 'assemblies',
-  'avatar-picker': 'components',
+  'avatar-picker': 'assemblies',
   'rich-text': 'assemblies',
   graph: 'assemblies',
   terminal: 'assemblies',
   dock: 'assemblies',
   code: 'assemblies',
   markdown: 'assemblies',
-  mermaid: 'assemblies',
-  chart: 'assemblies',
+  mermaid: 'components',
+  chart: 'components',
+}
+// These optional entries also expose one independently usable component.
+const SHARED_COMPONENTS: Readonly<Record<string, string>> = {
+  'avatar-picker': './components/generated-avatar',
+  code: './components/CodeBox',
+  terminal: './components/OverviewStrip',
 }
 const NON_GROUND_ROOTS = new Set([...LEVELS, ...Object.keys(SUBPATH_LEVELS)].map((name) => `src/${name}.ts`))
 const isGroundRoot = (file: string) => /^src\/[^/]+\.tsx?$/.test(rel(file)) && !NON_GROUND_ROOTS.has(rel(file))
@@ -74,17 +80,16 @@ describe('the layers of the source', () => {
     const wrong: string[] = []
     for (const file of sources) {
       const level = rank(file)
-      if (level === LEVELS.length - 1) continue
       if (level < 0 && !under('lib')(file) && !under('internal')(file) && !isGroundRoot(file)) continue
       for (const { specifier } of importsOf(file)) {
         const imported = target(file, specifier)
-        if (imported && rank(imported) > level) wrong.push(`${rel(file)} → ${rel(imported)}`)
+        if (imported && (rank(imported) > level || under('compat')(imported))) wrong.push(`${rel(file)} → ${rel(imported)}`)
       }
     }
     expect(wrong).toEqual([])
   })
 
-  test('an entry exports only from its own level (the ground: from none of them)', () => {
+  test('entries export from their declared levels and only forward their own compatibility exports', () => {
     const wrong: string[] = []
     const expected: readonly (readonly [string, string | undefined])[] = [
       ['index', undefined],
@@ -97,7 +102,9 @@ describe('the layers of the source', () => {
         const imported = target(file, specifier)
         const level = imported === null ? undefined : LEVELS.find((name) => under(name)(imported))
         // The icons and the Markdown parts are files of the ground that a level's entry hands out.
-        if (level !== undefined && level !== ownLevel) wrong.push(`${entry} → ${rel(imported!)}`)
+        const expectedLevel = specifier === SHARED_COMPONENTS[entry] ? 'components' : ownLevel
+        if (level !== undefined && level !== expectedLevel) wrong.push(`${entry} → ${rel(imported!)}`)
+        if (imported && under('compat')(imported) && specifier !== `./compat/${entry}`) wrong.push(`${entry} → ${specifier}`)
       }
     }
     expect(wrong).toEqual([])

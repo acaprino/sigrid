@@ -532,6 +532,9 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   Keep three levels on a screen: inside a group, between siblings, between sections.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
 - Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
+  Follow “Choose a part by its job” in the installed \`AGENTS.md\` and \`docs/screen-rules.md\`. Use a primitive
+  for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
+  Use the catalogue's import for each name, including dedicated entries such as \`/chart\`.
   Find icons with \`npm exec --no -- sigrid-catalog --search-icons "scontrino"\` and preview a brand seed
   with \`npm exec --no -- sigrid-colors\` followed by the quoted colour.
 
@@ -542,6 +545,7 @@ The browser check starts or reuses the app on port 5173. It measures the initial
 and 1440px in light and dark. Navigation lives in React state. Exercise other screens and dialogs
 with disposable test data in a local preview or open them in Playwright and run \`auditPage\` from \`@acaprino/sigrid/page-audit\`.
 Add new addressable pages to \`sigrid-look.config.json\`. Report findings, fixes and unverified states.
+See the installed \`docs/checks.md\` for coverage and exit codes.
 `
 
 const CHECK_CONFIG = `{

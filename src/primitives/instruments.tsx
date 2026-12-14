@@ -5,29 +5,23 @@ import { FOCUS_RING } from "../lib/focus"
 import { useInteractionBridge } from "../internal/interaction"
 import { pointerAngle } from "../internal/rotary"
 import { Icon } from "../icons"
-import { Picture, type PictureProps } from "../primitives/picture"
-import { Slider, type SliderProps } from "../primitives/slider"
+import { Slider, type SliderProps } from "./slider"
 
 export type RotaryDialProps = Omit<SliderProps, "className" | "color">
 export type RulerSliderProps = RotaryDialProps & { /** Intervals on the scale, independent of step. */ divisions?: number }
-type FixedRange = Omit<RotaryDialProps, "min" | "max">
+export type FixedRange = Omit<RotaryDialProps, "min" | "max">
 export type RatingProps = FixedRange & { /** One to ten stars, default five. */ max?: number }
-export type ImageCompareProps = FixedRange & {
-  before: Pick<PictureProps, "src" | "alt" | "focus">
-  after: Pick<PictureProps, "src" | "alt" | "focus">
-  ratio?: PictureProps["ratio"]
-}
 
 const limit = (n: number, min: number, max: number) => Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min
 const rtl = (node: HTMLElement) => getComputedStyle(node).direction === "rtl"
 type Pointer = React.PointerEvent<HTMLDivElement>
-function fraction(event: Pointer) {
+export function fraction(event: Pointer) {
   const box = event.currentTarget.getBoundingClientRect()
   const x = (event.clientX - box.left) / box.width
   return limit(rtl(event.currentTarget) ? 1 - x : x, 0, 1)
 }
 
-function useRange({ min, max, value, step = 1, formatValue = String, disabled, feedback = true, onValueChange, "aria-label": label }: RotaryDialProps, listOrder = false) {
+export function useRange({ min, max, value, step = 1, formatValue = String, disabled, feedback = true, onValueChange, "aria-label": label }: RotaryDialProps, listOrder = false) {
   const bridge = useInteractionBridge()
   const last = React.useRef(0)
   const stride = Number.isFinite(step) && step > 0 ? step : 1
@@ -154,43 +148,6 @@ function Rating({ max = 5, ...input }: RatingProps) {
   )
 }
 
-function ImageCompare({ before, after, ratio = "photo", formatValue = n => n + "%", ...input }: ImageCompareProps) {
-  const descriptions = React.useId()
-  const range = useRange({ ...input, min: 0, max: 100, formatValue })
-  const drag = React.useRef<{ pointer: number; x: number; y: number; active: boolean } | null>(null)
-  function update(event: Pointer, release = false) {
-    const start = drag.current
-    if (!start || start.pointer !== event.pointerId) return
-    const x = Math.abs(event.clientX - start.x)
-    const y = Math.abs(event.clientY - start.y)
-    if (!start.active && y > x && y > 5) { drag.current = null; return }
-    if (!start.active && x < 5 && !release) return
-    start.active = true
-    range.change(fraction(event) * 100)
-    if (release) drag.current = null
-  }
-  return (
-    <div data-slot="image-compare" className="flex flex-col gap-2">
-      <div role="slider" aria-valuenow={range.current} {...range.props} aria-describedby={descriptions} onPointerDown={event => {
-        if (!event.isPrimary) { drag.current = null; return }
-        if (range.stop || event.button !== 0) return
-        range.props.onPointerDown(event)
-        drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, active: false }
-      }} onPointerMove={update} onPointerUp={event => update(event, true)}
-        onPointerCancel={() => { drag.current = null }} onLostPointerCapture={() => { drag.current = null }}
-        className={cn("relative isolate touch-pan-y overflow-hidden rounded-md select-none", FOCUS_RING, range.stop ? "opacity-50" : "cursor-ew-resize")}>
-        <Picture {...after} ratio={ratio} />
-        <div className="absolute inset-0 overflow-hidden [clip-path:inset(0_calc(100%_-_var(--split))_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%_-_var(--split)))]"
-          style={{ "--split": range.current + "%" } as React.CSSProperties}><Picture {...before} ratio={ratio} /></div>
-        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 grid w-0.5 place-content-center bg-white outline-1 outline-black/80" style={{ insetInlineStart: `clamp(0px, ${range.current}%, 100% - 2px)` }}>
-          <span className="flex size-9 items-center justify-center rounded-full bg-raised text-ink shadow-md"><Icon name="back" /><Icon name="chevron" className="rtl:-scale-x-100" /></span>
-        </span>
-      </div>
-      <div id={descriptions} className="flex justify-between gap-2 text-xs text-ink-soft"><span>{before.alt} · {range.current}%</span><span>{after.alt} · {Number((100 - range.current).toPrecision(12))}%</span></div>
-    </div>
-  )
-}
-
 export type WheelPickerProps = {
   "aria-label": string
   options: readonly { label: string; value: string }[]
@@ -238,4 +195,4 @@ function WheelPicker({ options, value, onValueChange, disabled, "aria-label": la
   )
 }
 
-export { RotaryDial, RulerSlider, Rating, WheelPicker, ImageCompare }
+export { RotaryDial, RulerSlider, Rating, WheelPicker }

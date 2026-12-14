@@ -41,7 +41,7 @@ import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
 import { Note } from '../components/note'
 import { useWords } from '../words'
-import type { AudioPlayerHandle } from './audio-player'
+import type { AudioPlayerHandle } from '../components/audio-player'
 
 /** The three states of `VoiceRecorder`. */
 export type VoiceRecorderMode = 'idle' | 'recording' | 'review'

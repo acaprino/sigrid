@@ -30,7 +30,7 @@ test('dialogs take keyboard focus and return it to their openers on Escape', asy
   ] as const) {
     await test.step(`Lightbox with animated=${animated} and prefers-reduced-motion=${reducedMotion}`, async () => {
       await page.emulateMedia({ reducedMotion })
-      await page.goto(`/?view=assemblies&animated=${animated ? '1' : '0'}#lightbox`)
+      await page.goto(`/?view=components&animated=${animated ? '1' : '0'}#lightbox`)
       const thumbnail = page.getByRole('button', { name: 'Open: A hill under a morning sun' })
       await thumbnail.press('Enter')
 

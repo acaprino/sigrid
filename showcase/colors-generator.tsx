@@ -47,7 +47,6 @@ import {
   Button,
   Checkbox,
   Cluster,
-  ColorPicker,
   Column,
   Heading,
   Icon,
@@ -65,7 +64,7 @@ import {
   ToggleGroupItem,
   type SelectOption,
 } from '../src/primitives'
-import { CopyButton, Dialog, Disclosure, FieldGroup, FieldRow } from '../src/components'
+import { CopyButton, Dialog, Disclosure, FieldGroup, FieldRow, ColorPicker } from '../src/components'
 import { ThemeGallery, type ThemeGalleryProps } from '../src/assemblies'
 import {
   DEFAULT_SHOWCASE_PALETTE,
