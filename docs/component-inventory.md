@@ -805,3 +805,9 @@ there — a gap recorded, not invented).
 | `Infobox` (`title`, `items`) | The facts of the thing a page is about: a `Card` named by its title, holding a `DescriptionList`, with room over it for a picture | The card's raised surface; the title a 12px muted label | R4: never inside another card | The side of a page of a wiki |
 | `PageTurn` (`previous`, `next`) | The page before and the page after: links with `href`, buttons without; the next page keeps its side when there is no page before | A `nav` named `words.article.turn` over a hairline; a 12px muted word over the 14px medium name, a chevron outside; 44px with a finger | R8; words through `WordsProvider` | The foot of a page of a wiki or a handbook |
 | `ReadingLayout` (`header`, `index`, `aside`, `footer`, `onBesideChange`; `./layout`) | The frame of a page of reading. From 840px of its own width the index and the side stand beside the text and stay in sight; under it one column: the index in a closed `Disclosure` above the text, the side after it. Each part is drawn once | Text on `max-w-prose`; the side 224px, 48px away; margins 24/48px beside, 16/32px in one column | Sets no height and holds no scroll | The content of a wiki, a handbook, a blog |
+
+## Added on 2026-12-14: the sidebar that shrinks back when it loses focus
+
+| Part | What an app writes | What changes, and only then |
+|---|---|---|
+| `Sidebar collapseOnBlur` | `collapseOnBlur` with `onCollapsedChange` (or inside `AppShell top="unified"` with `onSidebarCollapsedChange`); `ThemeShell sidebarCollapseOnBlur` | The widened sidebar asks to shrink to its rail when the focus moves out of it or a pointer goes down outside it. A menu or dialog it opened (a portal) and the frame's button over it count as inside; switching window does not shrink it. Off by default; the drawer and a rail change nothing |

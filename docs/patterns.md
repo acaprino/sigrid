@@ -177,6 +177,10 @@ view Components, section «DocumentTabs». The app editor starts it as the `Note
   `onSidebarCollapsedChange`) and passes the `Sidebar` as it is: inside this row the sidebar draws no button or head of
   its own and follows the frame. The button is always in the same place, in the column and on the rail (R14); where
   the width forces the rail (620px to 850px) it stays there, disabled, and on the rail the app's name is not drawn.
+- A sidebar the user widens only for a moment (`Sidebar collapseOnBlur`, `ThemeShell sidebarCollapseOnBlur`) shrinks
+  back to its rail by itself when the focus or a press goes outside it; a menu it opened, and the frame's button over
+  it, count as inside. It asks through the same `onCollapsedChange` (or `onSidebarCollapsedChange` in this row). Off by
+  default: a sidebar the user widened stays wide.
 - `top="unified"` takes effect only with `frame="sheet"`. With `frame="line"` the frame draws the ordinary bar and
   ignores `windowControls`, `dragProps`, `topActions` and `sidebarHead`: do not pair them. The row is for an app with
   a sidebar, which it shares the row with (the app editor offers it only then); an app without one keeps the ordinary

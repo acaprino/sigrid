@@ -66,6 +66,7 @@ describe('ThemeShell', () => {
           sidebarExtraLabel="Workspace projects"
           onDrawerOpenChange={onDrawerChange}
           status={<span>Synced · 2 due</span>}
+          sidebarCollapseOnBlur
         >
           <Card>Main content</Card>
           <Card tint="classic">Opaque</Card>
@@ -87,7 +88,7 @@ describe('ThemeShell', () => {
       expect(container.querySelector('[data-slot="app-shell-footer"]'), `${label} footer`).toBeNull()
 
       // Default ground and measure from FrameDef.
-      const main = container.querySelector('[data-slot="app-shell-content"]')!
+      const main = container.querySelector<HTMLElement>('[data-slot="app-shell-content"]')!
       expect(main.getAttribute('data-ground'), `${label} ground`).toBe(def.ground === 'quiet' ? 'quiet' : null)
       const measure = container.querySelector('[data-slot="theme-shell-measure"]')
       expect(measure?.getAttribute('data-measure') ?? 'full', `${label} measure`).toBe(def.measure)
@@ -105,6 +106,18 @@ describe('ThemeShell', () => {
         expect(onExtraPick).toHaveBeenCalledWith('project:kitchen')
         fireEvent.click(within(sidebar).getByRole('button', { name: /Inbox/ }))
         expect(onPlaceChange).toHaveBeenCalledWith('inbox')
+        // `sidebarCollapseOnBlur`: a press inside keeps it wide, focus or a press outside shrinks it to its rail.
+        fireEvent.pointerDown(within(sidebar).getByRole('button', { name: /Inbox/ }))
+        expect(sidebar.hasAttribute('data-collapsed'), `${label} press inside`).toBe(false)
+        within(sidebar).getByRole('button', { name: /Inbox/ }).focus()
+        main.focus()
+        await waitFor(() => expect(sidebar.hasAttribute('data-collapsed'), `${label} focus outside`).toBe(true))
+        const widen = container.querySelector<HTMLElement>('[data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]')!
+        fireEvent.pointerDown(widen)
+        fireEvent.click(widen)
+        expect(sidebar.hasAttribute('data-collapsed'), `${label} widened`).toBe(false)
+        fireEvent.pointerDown(main)
+        expect(sidebar.hasAttribute('data-collapsed'), `${label} press outside`).toBe(true)
       } else if (def.nav === 'rail') {
         const rail = container.querySelector<HTMLElement>('[data-slot="rail"]')!
         expect(rail, label).not.toBeNull()
