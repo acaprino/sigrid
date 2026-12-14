@@ -1,9 +1,9 @@
 // Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`
 // chooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as
-// `NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).
+// `COOLICONS` from `@acaprino/sigrid/icons-coolicons` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).
 // Axiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never
-// falling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's
-// three original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest
+// falling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in
+// Dreamdiver and mapped in every upstream pack using its exact match or the semantically/graphically closest
 // glyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware
 // chrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.
 import { DREAMDIVER_ICONS } from './internal/DreamdiverIcons'

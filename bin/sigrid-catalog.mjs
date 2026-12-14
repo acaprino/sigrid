@@ -74,7 +74,12 @@ process.stdout.on('error', () => {})
 
 if (listingPacks) {
   const packs = catalog.iconPacks ?? []
-  const lines = packs.map((pack) => `${pack.id.padEnd(10)} ${pack.label.padEnd(13)} import { ${pack.export} } from '${pack.import}'`)
+  const lines = packs.map((pack) => {
+    const entry = `${pack.id.padEnd(10)} ${pack.label.padEnd(13)} import { ${pack.export} } from '${pack.import}'`
+    if (!pack.variants?.length) return entry
+    const corners = pack.corners.length ? "   corners: " + pack.corners.join(", ") : ""
+    return entry + "\n  styles: " + pack.variants.join(", ") + corners
+  })
   process.stdout.write(`${json ? JSON.stringify(packs, null, 2) : lines.join('\n')}\n`)
 } else if (listingCategories) {
   const meta = catalog.iconCategoryMeta ?? {}

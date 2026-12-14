@@ -172,7 +172,7 @@ export const BASE_ENGINES_CHAPTERS = [
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
   { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural Web Audio interaction sound packs, cue by cue.' },
   { id: 'typography', label: 'Typography', icon: 'font', description: 'Typographic roles tuned by six type scales, 17 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
-  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 9 official icon packs and search semantic icons in English or Italian.' },
+  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 14 official icon packs and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
 
 export type ThemeViewId = `theme-${ThemePresetId}`

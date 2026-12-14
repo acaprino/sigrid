@@ -372,8 +372,16 @@ test.describe('narrow shell', () => {
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('receipt')
     await expect(page.getByRole('region', { name: 'Selected icon' })).toBeVisible()
 
-    await page.getByRole('button', { name: 'Neo-Tokyo' }).tap()
-    await expect(page.getByText("import { NEOTOKYO_ICONS } from '@acaprino/sigrid/icons-neotokyo'")).toBeVisible()
+    await page.getByRole('combobox', { name: 'Icon pack' }).tap()
+    await page.getByRole('option', { name: /coolicons/ }).tap()
+    await expect(receipt).toHaveAttribute('data-glyph-sharp', '')
+    await page.getByRole('combobox', { name: 'Icon style' }).tap()
+    await page.getByRole('option', { name: 'Filled' }).tap()
+    await page.getByRole('combobox', { name: 'Icon corners' }).tap()
+    await page.getByRole('option', { name: 'Round' }).tap()
+    await expect(receipt).toHaveAttribute('data-glyph', 'fill')
+    await page.getByRole('button', { name: 'Copy pack setup' }).tap()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('/icon-variants/coolicons-round-filled')
 
     await page.evaluate(() => {
       Object.defineProperty(navigator.clipboard, 'writeText', {
@@ -385,6 +393,12 @@ test.describe('narrow shell', () => {
     await expect(copyReceipt).toContainText('Could not copy')
     await expect(copyReceipt.locator('[data-icon="alert"]')).toBeVisible()
 
+    await search.clear()
+    await page.getByRole('combobox', { name: 'Icon pack' }).tap()
+    await page.getByRole('option', { name: /Keyline/ }).tap()
+    await expect(page.getByRole('combobox', { name: 'Icon style' })).toContainText('Stroke')
+    await page.locator('[data-icon-progress]').scrollIntoViewIfNeeded()
+    await expect.poll(() => results.getByRole('listitem').count()).toBeGreaterThan(96)
     await search.fill('xyzzynonexistent')
     await expect(page.getByText('No icons found')).toBeVisible()
 

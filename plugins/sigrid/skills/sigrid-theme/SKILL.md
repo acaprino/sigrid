@@ -39,7 +39,8 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    takes the app's own `frame`, and changing the theme never changes the structure.
 5. Check the provider import when changing presets. `THEME.iconPack` is an ID. Pass the corresponding pack
    **object** to `IconProvider` once. The starter pairs Ashfall with `LUCIDE_ICONS`. Use `Icon` for every
-   semantic name, with no cross-pack fallback or user-facing pack picker.
+   semantic name, with no cross-pack fallback or user-facing pack picker. Use the same export from the
+   variant entry in `docs/icons/README.md` for a native style such as `filled` or `round-filled`.
 6. Coordinate the sensory profile with saved preferences. Keep motion and sound opt-in with
    `useKeptMotion`, `MotionProvider`, `MotionChoice` and `useKeptSound`. Use the same
    `pack={THEME.soundPack ?? undefined}` for `InteractionSound` and `SoundSettings`.

@@ -112,7 +112,7 @@ describe('the layers of the source', () => {
 
   test('the main entry and the entries of the levels reach none of the heavy libraries or optional icon packs by a static import', () => {
     const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|motion($|\/))/
-    const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?:lucide|tabler|phosphor|hugeicons|remix|carbon|neotokyo|xiox)\.ts|internal\/(?:LucideIcons|TablerIcons|PhosphorIcons|HugeiconsIcons|RemixIcons|CarbonIcons|NeoTokyoIcons|XioxIcons)\/)/
+    const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?!dreamdiver\.)[\w-]+\.ts|icon-variants\/|internal\/(?!DreamdiverIcons\/)\w+Icons\/)/
     const seen = new Set<string>()
     const found: string[] = []
     const queue = ['index', ...LEVELS].map((entry) => join(src, `${entry}.ts`))
@@ -130,7 +130,7 @@ describe('the layers of the source', () => {
       }
     }
     // Every icon pack is self-contained (no cross-pack fallback): no pack imports another pack's directory.
-    const PACK_DIRS = ['DreamdiverIcons', 'NeoTokyoIcons', 'XioxIcons', 'LucideIcons', 'TablerIcons', 'PhosphorIcons', 'HugeiconsIcons', 'RemixIcons', 'CarbonIcons']
+    const PACK_DIRS = ['DreamdiverIcons', 'CooliconsIcons', 'KeylineIcons', 'TDesignIcons', 'SiemensIxIcons', 'IconautIcons', 'FluentIcons', 'MingCuteIcons', 'LucideIcons', 'TablerIcons', 'PhosphorIcons', 'HugeiconsIcons', 'RemixIcons', 'CarbonIcons']
     for (const dir of PACK_DIRS) {
       const own = join(src, 'internal', dir, 'index.tsx')
       for (const { specifier, typeOnly } of importsOf(own)) {

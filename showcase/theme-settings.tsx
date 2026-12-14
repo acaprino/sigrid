@@ -6,7 +6,6 @@ import {
   COLOR_HARMONIES,
   COLORS,
   DEFAULT_SOUND_VOLUME,
-  IconProvider,
   TONE_PRESETS,
   interactionSoundFor,
   isAccentColor,
@@ -50,8 +49,8 @@ import {
   type SelectOption,
 } from '../src/primitives'
 import { ColorPicker } from '../src/components'
-import { THEME_ICON_PACKS } from './hosts'
-import { isIconPackId } from './icon-pack-imports'
+import { IconStyleFields, PreviewIcons } from './preview-icons'
+import { ICON_PACK_IMPORTS, isIconPackId } from './icon-pack-imports'
 import { SurfaceMaterial } from './surface-material'
 
 export type SettingsTab = 'colours' | 'surfaces' | 'media'
@@ -174,6 +173,8 @@ export type ThemeSettingsPanelProps = {
   // Icons & sound
   iconOptions: readonly (SelectOption & { readonly value: IconPackId })[]
   activeIconSet: IconPackId
+  iconVariant: string
+  onIconVariantChange: (variant: string) => void
   onIconChange: (next: IconPackId | undefined) => void
   soundOptions: readonly SelectOption[]
   effectiveSoundPack: InteractionSoundPackId | null
@@ -214,13 +215,15 @@ export function ThemeSettingsPanel({
   onResetSelectedRegion,
   iconOptions,
   activeIconSet,
+  iconVariant,
+  onIconVariantChange,
   onIconChange,
   soundOptions,
   effectiveSoundPack,
   onSoundChange,
 }: ThemeSettingsPanelProps) {
   const dock = layout === 'dock'
-  const icons = THEME_ICON_PACKS[activeIconSet]
+  const icons = ICON_PACK_IMPORTS[activeIconSet]
   // Keep five quick choices at most. The Palette field also offers the remaining seeds.
   const quickPalettes = def.palettes.slice(0, 5)
 
@@ -500,13 +503,6 @@ export function ThemeSettingsPanel({
                   onValueChange={(next) => {
                     if (isIconPackId(next)) onIconChange(next === def.iconPack ? undefined : next)
                   }}
-                  renderMark={({ value }) => (
-                    <IconProvider pack={THEME_ICON_PACKS[value]}>
-                      <span aria-hidden="true" className="flex shrink-0 items-center gap-2">
-                        <Icon name="home" /><Icon name="search" /><Icon name="settings" />
-                      </span>
-                    </IconProvider>
-                  )}
                 />
               </FieldSlot>
 
@@ -523,19 +519,20 @@ export function ThemeSettingsPanel({
                   }}
                 />
               </FieldSlot>
+              <IconStyleFields id={activeIconSet} variant={iconVariant} onChange={onIconVariantChange} />
             </div>
 
             {dock && <Separator />}
 
             <Cluster justify="between" align="center" gap="sm" wrap>
-              <IconProvider pack={icons}>
+              <PreviewIcons id={activeIconSet} variant={iconVariant}>
                 <Cluster gap="sm" align="center" wrap>
                   <Text variant="caption">{icons.label}</Text>
                   <Cluster gap="sm" align="center" wrap={false}>
                     {ICON_PREVIEW_NAMES.map((name) => <Icon key={name} name={name} />)}
                   </Cluster>
                 </Cluster>
-              </IconProvider>
+              </PreviewIcons>
 
               <Cluster gap="xs" align="center" wrap>
                 <Text variant="caption">Preview sounds</Text>

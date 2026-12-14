@@ -1,13 +1,13 @@
 // Interactive 8-step single-screen guided tour of Sigrid's core systems:
 // Keeps one persistent StepStage mounted so Progress glides smoothly and each step slides directionally (`nav-page`).
 import * as React from 'react'
+import { IconStyleFields, PreviewIcons } from './preview-icons'
+import { ICON_OPTIONS, iconImport, isIconPackId } from './icon-pack-imports'
 import {
   COLOR_HARMONIES,
   COLORS,
   DENSITIES,
   DEFAULT_FONT,
-  DREAMDIVER_ICONS,
-  IconProvider,
   InteractionProvider,
   InteractionSound,
   MOTION_PRESETS,
@@ -34,7 +34,7 @@ import {
   type ColorHarmony,
   type DensityId,
   type FontId,
-  type IconPack,
+  type IconPackId,
   type MotionEase,
   type MotionPresetName,
   type MotionSettings,
@@ -42,14 +42,6 @@ import {
   type ThemeShape,
   type ThemeTone,
 } from '../src/index'
-import { HUGEICONS } from '../src/icons-hugeicons'
-import { LUCIDE_ICONS } from '../src/icons-lucide'
-import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
-import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
-import { REMIX_ICONS } from '../src/icons-remix'
-import { CARBON_ICONS } from '../src/icons-carbon'
-import { TABLER_ICONS } from '../src/icons-tabler'
-import { XIOX_ICONS } from '../src/icons-xiox'
 import {
   Badge,
   Button,
@@ -585,30 +577,17 @@ function FieldsStep({ animated }: { animated: boolean }) {
 
 /* ———— Step 5: Type & icons ———— */
 
-const PACK_OPTIONS: readonly { value: string; id: string; label: string; description: string; pack: IconPack; entry: string; symbol: string }[] = [
-  { value: 'dreamdiver', id: 'dreamdiver', label: 'Dreamdiver', description: 'Editorial butt-cap (default)', pack: DREAMDIVER_ICONS, entry: '@acaprino/sigrid', symbol: 'DREAMDIVER_ICONS' },
-  { value: 'neotokyo', id: 'neotokyo', label: 'Neo-Tokyo', description: 'Sharp 45° HUD chamfers', pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS' },
-  { value: 'xiox', id: 'xiox', label: 'Xiox', description: 'Carved solid silhouettes', pack: XIOX_ICONS, entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS' },
-  { value: 'lucide', id: 'lucide', label: 'Lucide', description: 'Clean balanced strokes', pack: LUCIDE_ICONS, entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS' },
-  { value: 'tabler', id: 'tabler', label: 'Tabler', description: 'Technical UI outlines', pack: TABLER_ICONS, entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS' },
-  { value: 'phosphor', id: 'phosphor', label: 'Phosphor', description: 'Friendly soft contours', pack: PHOSPHOR_ICONS, entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS' },
-  { value: 'hugeicons', id: 'hugeicons', label: 'Hugeicons', description: 'Superellipse outlines', pack: HUGEICONS, entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS' },
-  { value: 'remix', id: 'remix', label: 'Remix', description: 'Crisp geometric contours', pack: REMIX_ICONS, entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS' },
-  { value: 'carbon', id: 'carbon', label: 'Carbon', description: 'Technical instruments and maps', pack: CARBON_ICONS, entry: '@acaprino/sigrid/icons-carbon', symbol: 'CARBON_ICONS' },
-]
-
-const PACK_PREVIEW_ICONS: readonly IconName[] = ['home', 'search', 'tasks', 'settings']
-
 const SAMPLE_ICONS: readonly IconName[] = ['home', 'inbox', 'search', 'tasks', 'date', 'receipt', 'folder', 'settings']
 
 function TypographyStep({ animated }: { animated: boolean }) {
   const [font, setFont] = React.useState<FontId>(DEFAULT_FONT)
-  const [packId, setPackId] = React.useState('dreamdiver')
-  const activePack = PACK_OPTIONS.find((p) => p.id === packId) ?? PACK_OPTIONS[0]!
+  const [packId, setPackId] = React.useState<IconPackId>('dreamdiver')
+  const [variant, setVariant] = React.useState('')
+  const activePack = iconImport(packId, variant)
 
   const code = [
     `import { IconProvider, applyFont } from '@acaprino/sigrid'`,
-    activePack.id === 'dreamdiver' ? `// Dreamdiver ships built-in.` : `import { ${activePack.symbol} } from '${activePack.entry}'`,
+    `import { ${activePack.symbol} } from '${activePack.entry}'`,
     ``,
     `applyFont(document.documentElement, '${font}')`,
     `<IconProvider pack={${activePack.symbol}}><App /></IconProvider>`,
@@ -631,31 +610,18 @@ function TypographyStep({ animated }: { animated: boolean }) {
               <Select
                 aria-label="Icon pack"
                 value={packId}
-                onValueChange={setPackId}
+                onValueChange={value => { if (isIconPackId(value)) { setPackId(value); setVariant('') } }}
                 animated={animated}
-                options={PACK_OPTIONS}
-                renderMark={(o) => (
-                  <IconProvider pack={o.pack}>
-                    <Icon name="home" className="size-4 shrink-0" />
-                  </IconProvider>
-                )}
-                renderPreview={(o) => (
-                  <IconProvider pack={o.pack}>
-                    <span className="flex items-center justify-center gap-3 text-ink">
-                      {PACK_PREVIEW_ICONS.map((name) => (
-                        <Icon key={name} name={name} className="size-4" />
-                      ))}
-                    </span>
-                  </IconProvider>
-                )}
+                options={ICON_OPTIONS}
               />
             </div>
           </Column>
+          <IconStyleFields id={packId} variant={variant} onChange={setVariant} />
         </Cluster>
 
         <Separator decorative />
 
-        <IconProvider pack={activePack.pack}>
+        <PreviewIcons id={packId} variant={variant}>
           <div
             ref={(node) => { if (node) applyFont(node, font) }}
             className="grid gap-6 sm:grid-cols-2"
@@ -680,7 +646,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
               <NavItem icon={<Icon name="settings" />}>Preferences</NavItem>
             </NavList>
           </div>
-        </IconProvider>
+        </PreviewIcons>
       </Card>
 
       <StepExtras
@@ -690,7 +656,7 @@ function TypographyStep({ animated }: { animated: boolean }) {
         footerLink={
           <>
             <See view="foundations" id="typography">Typography reference</See>
-            <See view="icons">Browse all 8 icon packs</See>
+            <See view="icons">Browse all {ICON_OPTIONS.length} icon packs</See>
           </>
         }
         animated={animated}

@@ -345,7 +345,7 @@ test('extendTheme drops stale ownAccent on color change and fixed surfaces on gr
 
 test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose orthogonally with ThemePresets', () => {
   const overrides = {
-    palette: 'cosmic-latte', harmony: 'tetradic', tone: null, iconPack: 'xiox',
+    palette: 'cosmic-latte', harmony: 'tetradic', tone: null, iconPack: 'coolicons', iconVariant: 'round-filled',
     tints: { card: { role: 'primary', grade: -20, saturation: 75, material: 'frosted' } },
   } as const
   const params = new URLSearchParams(benchSearch({ theme: 'kinetic', app: 'brera' }, false, overrides))
@@ -450,7 +450,7 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   expect(latteNeo.look.sidebar).toBe(themePresetById('neotokyo').look.sidebar)
   expect(extendTheme('ashfall', { palette: 'redline' }).look.sidebar).toBe(themePresetById('ashfall').look.sidebar)
   expect(latteNeo.font).toBe('plex')
-  expect(latteNeo.iconPack).toBe('neotokyo')
+  expect(latteNeo.iconPack).toBe('coolicons')
   expect(latteNeo.soundPack).toBe('telemetry')
   expect(latteNeo.look.elevation).toBe('anodized')
   expect(latteNeo.look.chrome).toBe('instrument')

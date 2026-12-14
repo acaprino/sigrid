@@ -22,17 +22,17 @@ Default icon pack of `@acaprino/sigrid`. Sigrid's quiet editorial & poetic focus
 
 **Character:** Classy, poetic, concise, direct, and ADHD-calm. Zero cybernetic clutter, zero heavy black blocks, zero decorative frills. Every line is concrete and grounded — combining the warmth of classic editorial illustration (*Monocle*, *Kinfolk*, *Aesop*, quiet architectural arches and natural profiles) with razor-clean technical precision.
 
-1. **Crisp `butt` Terminals + Calm `round` Joins:** Open stroke ends (`home` eaves, `key` wards, `cat` tail tip, `settings` ticks, `plus`/`minus`/`close`, chevrons) slice cleanly with `butt` caps so every mark feels milled and concrete rather than rubbery, while all corners and curves stay `round` so there are zero aggressive miter spikes (those belong exclusively to `Neo-Tokyo`).
+1. **Crisp `butt` Terminals + Calm `round` Joins:** Open stroke ends (`home` eaves, `key` wards, `cat` tail tip, `settings` ticks, `plus`/`minus`/`close`, chevrons) slice cleanly with `butt` caps so every mark feels milled and concrete rather than rubbery, while all corners and curves stay `round` so there are zero aggressive miter spikes.
 2. **ADHD-First Focus Economy (Zero Decorative Noise):** Every single primitive must carry meaning. Never tack decorative sparkles, ornamental stars, or extra ticks onto unrelated icons (the 4-point star belongs strictly to `ai`). Prefer 1–3 crisp, unmistakable primitives with generous `≥ 2.2`-unit clearances so an ADHD eye parses any row in under 50 ms at `14px`–`16px`.
-3. **Poetic Editorial Metaphors (Distinct from Neo-Tokyo & Xiox):** Rather than tracing generic office clip-art with a different pen, `Dreamdiver` chooses timeless, poised forms that stay instantly recognizable:
+3. **Poetic Editorial Metaphors:** Rather than tracing generic office clip-art with a different pen, `Dreamdiver` chooses timeless, poised forms that stay instantly recognizable:
    - `home`: Italian architectural villa with a pure semicircular Roman arch doorway.
    - `cat`: Graceful seated profile cat with a single sweeping curved tail (no symmetrical emoji face).
    - `key`: Vertical heirloom library key with a pure geometric circle bow and crisp horizontal wards.
    - `ai`: Pure mathematically symmetric 4-point astronomical star + 1 clean dot (never a boxy toy robot).
    - `cheese`: Clean rounded-rind tasting wedge with 1 crisp open eye ring + 1 concrete dot.
    - `settings`: Calm watchmaker/compass ring with 4 crisp cardinal `butt` ticks + 1 solid center pivot dot.
-4. **Delicate Solid Focal Dots Only (No Heavy Slabs):** `solidFillNoStroke: true` keeps solid dots (`r = 1.0..1.8`) crisp without stroke-width bloat. Never fill large headers, tabs, bars, roofs, or silhouettes (those belong to `Xiox`).
-5. **No Technical 45° Corner Chamfers:** Rectangular containers use soft, warm rounded corners (`rx = 1.8..2.5` or smooth `C`/`Q` curves), keeping `Dreamdiver` unmistakably distinct from `Neo-Tokyo`'s sharp HUD octagons and chamfers.
+4. **Delicate Solid Focal Dots Only (No Heavy Slabs):** `solidFillNoStroke: true` keeps solid dots (`r = 1.0..1.8`) crisp without stroke-width bloat. Never fill large headers, tabs, bars, roofs, or silhouettes.
+5. **No Technical 45° Corner Chamfers:** Rectangular containers use soft, warm rounded corners (`rx = 1.8..2.5` or smooth `C`/`Q` curves).
 
 ## 3. Distinctive Signatures (Recurring Visual Vocabulary)
 
@@ -49,7 +49,7 @@ Default icon pack of `@acaprino/sigrid`. Sigrid's quiet editorial & poetic focus
    - Round coordinates to at most **1 decimal place** (up to 2 decimal places on elliptical `A` arc endpoints and small focal dot radii).
 2. **Curves & Corners:**
    - Standard container corner radius: `2.0–2.5` (`rx` or smooth `C`/`Q`).
-   - Never add `45°` bevel chamfers to containers (those belong to `Neo-Tokyo`).
+   - Never add `45°` bevel chamfers to containers.
    - Never split a continuous closed silhouette into two touching open paths (under `cap: 'butt'`, abutting endpoints can leave a hairline seam at large sizes — close continuous outlines in a single `Z` path).
 3. **Primitive & Solid-Dot Budget:**
    - **1–4 SVG primitives** per icon (up to 6 for multi-dot grids like `gripVertical` or `calculator`).
@@ -100,8 +100,8 @@ const Settings = svgGlyph('DreamdiverSettings', [
 
 | Do | Don't |
 |---|---|
-| Keep live geometry inside `2..22` with `stroke: 1.35, cap: 'butt', solidFillNoStroke: true`. | Use `sharp: true`, miter corners, or 45° tech chamfers (those belong to `Neo-Tokyo`). |
-| Limit `fill: 'currentColor'` strictly to crisp circular focal dots (`r = 1.0..1.8`). | Fill solid bars, tabs, roofs, arrowheads, or heavy geometric blocks (those belong to `Xiox`). |
+| Keep live geometry inside `2..22` with `stroke: 1.35, cap: 'butt', solidFillNoStroke: true`. | Use `sharp: true`, miter corners, or 45° tech chamfers. |
+| Limit `fill: 'currentColor'` strictly to crisp circular focal dots (`r = 1.0..1.8`). | Fill solid bars, tabs, roofs, arrowheads, or heavy geometric blocks. |
 | Close continuous silhouettes in a single `Z` path so `butt` caps never create seam notches. | Split one silhouette into two open paths that meet end-to-end. |
 | Keep every glyph concise and ADHD-calm (zero decorative stars or ornamental clutter). | Add floating decorative sparkles or busy inner hatches to everyday objects. |
 | Lock exact base coordinates across all 16 shared-skeleton state families. | Shift frames, circles, or handles across sibling state icons (`date`/`addDate`, `search`/`zoomIn`, `account`/`addUser`). |

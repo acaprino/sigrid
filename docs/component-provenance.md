@@ -160,8 +160,8 @@ and simulated records are original to this example. The example uses no third-pa
 
 ### Icon packs provenance
 
-Sigrid ships nine official icon packs (zero runtime dependencies): `DREAMDIVER_ICONS` is the built-in default exported
-from `@acaprino/sigrid` (and re-exported from `@acaprino/sigrid/icons-dreamdiver`), and eight optional subpath entries
+Sigrid ships 14 official icon packs (zero runtime dependencies): `DREAMDIVER_ICONS` is the built-in default exported
+from `@acaprino/sigrid` (and re-exported from `@acaprino/sigrid/icons-dreamdiver`), and 13 optional subpath entries
 supply additional packs for `IconProvider` with zero bundle cost for apps staying on `DREAMDIVER_ICONS`. Each pack is
 self-contained and maps all 261 semantic `IconName` meanings and all 18 `ChromeGlyphName` drawings natively from its
 own set (**no cross-pack fallback axiom**: choosing pack X always renders X — when an upstream dataset lacks a literal
@@ -169,18 +169,13 @@ match for a meaning, it maps to the semantically or graphically closest glyph fr
 falling back to `DREAMDIVER_ICONS`). Technical specification sheets and
 authoring guidelines live in [docs/icons/README.md](icons/README.md).
 
-#### Sigrid original packs
-
-Three packs are original Sigrid artwork created specifically for the toolkit (266 original 24px vector drawings each on
-the `2..22` live grid, with no third-party assets or licences):
+#### Original artwork
 
 - `@acaprino/sigrid` / [`@acaprino/sigrid/icons-dreamdiver`](../src/icons-dreamdiver.ts) (`DREAMDIVER_ICONS`, Dreamdiver, built-in default) — quiet editorial & poetic focus drawings with crisp `butt` terminals, calm `round` joins (`data-glyph-cap="butt"`), and unbloated focal dots (`stroke="none"`).
-- [`@acaprino/sigrid/icons-neotokyo`](../src/icons-neotokyo.ts) (`NEOTOKYO_ICONS`, Neo-Tokyo) — technical HUD reticle, chamfered octagon, and bracket drawings with sharp `butt`/`miter` edges (`data-glyph-sharp`).
-- [`@acaprino/sigrid/icons-xiox`](../src/icons-xiox.ts) (`XIOX_ICONS`, Xiox) — quiet editorial solid silhouettes carved with `evenodd` negative-space incisions.
 
 #### Upstream packs
 
-Six packs extract geometry from their pinned upstream packages (covering all 261 `IconName` + 18 `ChromeGlyphName` slots with zero cross-pack fallback; where an upstream dataset has no literal match, the closest semantic or graphic icon from that same package is used):
+These six base entries integrate geometry from directly pinned packages.
 
 - [`@acaprino/sigrid/icons-lucide`](../src/icons-lucide.ts) (`LUCIDE_ICONS`) — 259 drawings from `lucide-static` 1.88.0 (ISC + Feather MIT; closest-match mappings: `bread` → `croissant`, `queue` → `list-end`).
 - [`@acaprino/sigrid/icons-tabler`](../src/icons-tabler.ts) (`TABLER_ICONS`) — 260 drawings from `@tabler/icons` 3.55.0 (MIT).
@@ -188,6 +183,27 @@ Six packs extract geometry from their pinned upstream packages (covering all 261
 - [`@acaprino/sigrid/icons-hugeicons`](../src/icons-hugeicons.ts) (`HUGEICONS`) — 260 drawings from `@hugeicons/core-free-icons` 4.4.0 (MIT; closest-match mapping: `queue` → `GalleryHorizontalEnd`).
 - [`@acaprino/sigrid/icons-carbon`](../src/icons-carbon.ts) (`CARBON_ICONS`) uses the 32px drawings from `@carbon/icons` 11.92.0 (Apache 2.0). See [Carbon](icons/carbon.md) for mappings and optical sizing.
 - [`@acaprino/sigrid/icons-remix`](../src/icons-remix.ts) (`REMIX_ICONS`) — 256 drawings (`line` + `check-fill`) from `remixicon` 4.9.1 (Remix Icon License v1.0; closest-match mappings include `grains` → `plant-line`, `cheese` → `cookie-line`, `egg` → `bowl-line`, `queue` → `order-play-line`, `feature` → `apps-2-add-line`).
+
+#### Integrated native styles
+
+Sigrid converts selected SVGs from the following Iconify snapshots to React glyphs. It adapts the stroke and
+colour properties to the shared renderer and maps upstream names to semantic icons and chrome. The
+[selection by name](../scripts/icon-map.json) and [generator](../scripts/icon-packs.mjs) also identify the
+source of each [style entry](../src/icon-variants). The Neo-Tokyo theme uses the sharp coolicons base entry.
+
+| Original project | Snapshot | Sigrid symbol and representative module | Adapted drawings |
+|---|---|---|---|
+| [coolicons](https://github.com/krystonschwarze/coolicons) | [`@iconify-json/coolicons` 1.2.6](https://www.npmjs.com/package/@iconify-json/coolicons/v/1.2.6) | [`COOLICONS`](../src/internal/CooliconsIcons/index.tsx) | Base and native variants |
+| [Keyline](https://github.com/keyline-icons/keyline-icons) | [`@iconify-json/keyline-icons` 1.2.29](https://www.npmjs.com/package/@iconify-json/keyline-icons/v/1.2.29) | [`KEYLINE_ICONS`](../src/internal/KeylineIcons/index.tsx) | Base and native variants |
+| [TDesign](https://github.com/Tencent/tdesign-icons) | [`@iconify-json/tdesign` 1.2.20](https://www.npmjs.com/package/@iconify-json/tdesign/v/1.2.20) | [`TDESIGN_ICONS`](../src/internal/TDesignIcons/index.tsx) | Base and native variants |
+| [Siemens iX](https://github.com/siemens/ix-icons) | [`@iconify-json/ix` 1.2.14](https://www.npmjs.com/package/@iconify-json/ix/v/1.2.14) | [`SIEMENS_IX_ICONS`](../src/internal/SiemensIxIcons/index.tsx) | Base and native variants |
+| [Iconaut](https://github.com/iconaut-design/icons) | [`@iconify-json/iconaut` 1.2.5](https://www.npmjs.com/package/@iconify-json/iconaut/v/1.2.5) | [`ICONAUT_ICONS`](../src/internal/IconautIcons/index.tsx) | Base and native variants |
+| [Fluent UI](https://github.com/microsoft/fluentui-system-icons) | [`@iconify-json/fluent` 1.2.63](https://www.npmjs.com/package/@iconify-json/fluent/v/1.2.63) | [`FLUENT_ICONS`](../src/internal/FluentIcons/index.tsx) | Base and native variants |
+| [MingCute](https://github.com/mingcute-design/mingcute-icons) | [`@iconify-json/mingcute` 1.2.10](https://www.npmjs.com/package/@iconify-json/mingcute/v/1.2.10) | [`MINGCUTE_ICONS`](../src/internal/MingCuteIcons/index.tsx) | Base and native variants |
+| [Phosphor](https://github.com/phosphor-icons/core) | [`@iconify-json/ph` 1.2.2](https://www.npmjs.com/package/@iconify-json/ph/v/1.2.2) | [`PHOSPHOR_ICONS`](../src/internal/PhosphorIcons/filled.ts) | Additional weights, filled and duotone |
+| [Tabler](https://github.com/tabler/tabler-icons) | [`@iconify-json/tabler` 1.2.51](https://www.npmjs.com/package/@iconify-json/tabler/v/1.2.51) | [`TABLER_ICONS`](../src/internal/TablerIcons/filled.ts) | Filled counterparts |
+| [Remix Icon](https://github.com/Remix-Design/RemixIcon) | [`@iconify-json/ri` 1.2.10](https://www.npmjs.com/package/@iconify-json/ri/v/1.2.10) | [`REMIX_ICONS`](../src/internal/RemixIcons/filled.ts) | Filled counterparts |
+| [Carbon](https://github.com/carbon-design-system/carbon/tree/main/packages/icons) | [`@iconify-json/carbon` 1.2.30](https://www.npmjs.com/package/@iconify-json/carbon/v/1.2.30) | [`CARBON_ICONS`](../src/internal/CarbonIcons/filled.ts) | Filled counterparts |
 
 See the [icon licence notices](../THIRD_PARTY.md#icons).
 

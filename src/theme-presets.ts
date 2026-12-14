@@ -207,7 +207,7 @@ export const NEOTOKYO_THEME: ThemePreset = {
   heading: { font: 'chakra', weight: 600 },
   numeric: { font: 'mono' },
   monoFont: 'mono',
-  iconPack: 'neotokyo',
+  iconPack: 'coolicons',
   soundPack: 'telemetry',
   motion: { ease: 'ease-out', pace: 0.75, figures: 'fast' },
   tints: {

@@ -1,7 +1,7 @@
 // Live demos for @acaprino/sigrid/layout (AppShell patterns, sidebars, toolbars, document tabs, panes).
 import * as React from 'react'
 import {
-  BASE_THEME, COLORS, DREAMDIVER_ICONS, FRAME_PRESETS, IconProvider, PortalContainerProvider, THEME_PRESETS,
+  BASE_THEME, COLORS, FRAME_PRESETS, PortalContainerProvider, THEME_PRESETS,
   applyDensity, applyTheme, applyThemePreset, cn, densityVariables, frameById, isFrameId, isThemePresetId, themePresetById, themePresetTone, themeSpec, themeVariables, useMedia, useWords,
   type FrameId, type ThemePresetId, type ThemeScheme,
 } from '../../src/index'
@@ -22,7 +22,7 @@ import {
 } from '../../src/layout'
 import { CommandPalette, useCommandKey, type SchemeChoice } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
-import { THEME_ICON_PACKS } from '../hosts'
+import { PreviewIcons } from '../preview-icons'
 import { AccountMenu } from '../nav-components'
 import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
 import { APP_PATTERNS, AppPatternFrame, AppPatternMiniPreview, type AppPatternId } from '../app-patterns'
@@ -372,7 +372,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
           )}
         >
           <PortalContainerProvider container={layer}>
-            <IconProvider pack={themeChoice === 'base' ? DREAMDIVER_ICONS : THEME_ICON_PACKS[themePresetById(themeChoice).iconPack]}>
+            <PreviewIcons id={themeChoice === 'base' ? 'dreamdiver' : themePresetById(themeChoice).iconPack}>
               <FrameShell
                 frame={frameId}
                 brand="Workspace"
@@ -436,7 +436,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
               >
                 {body}
               </FrameShell>
-            </IconProvider>
+            </PreviewIcons>
           </PortalContainerProvider>
           <div ref={setLayer} data-host-layer="" className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
         </div>

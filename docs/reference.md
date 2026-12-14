@@ -285,7 +285,7 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
 | `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
-| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
+| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `COOLICONS` (sharp), `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Nunito text and titles, Figtree figures, `expressive` scale, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
@@ -310,7 +310,7 @@ in menus. Previously saved IDs still work, including `royal-blue` for Voltage Bl
 
 In the Themes showcase, open **Customize**. **Colours** groups the theme's colours and global palettes in
 one menu. **Surfaces** adjusts one region at a time. **Icons & sound → Icon set** previews any of the
-nine official packs. A choice applies to
+14 official packs. The selected family determines which **Icon style** and **Icon corners** options appear. A choice applies to
 both sides of a comparison and follows **Open full window**. Choose the set marked **Default** to restore each
 theme's own icons while keeping the palette. **Copy code** includes the selected pack and its import.
 In an app, pass that pack to one `IconProvider` at the root.
@@ -1810,18 +1810,15 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   as their last argument, and `useWords()` gives them to an app's own component.
 - `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default original icon pack for all Sigrid apps. An app may switch its
   whole interface to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`,
-  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among eight optional zero-cost entries: two
-  other Sigrid original packs — `NEOTOKYO_ICONS` (`@acaprino/sigrid/icons-neotokyo`) and `XIOX_ICONS`
-  (`@acaprino/sigrid/icons-xiox`) — and six upstream packs — `LUCIDE_ICONS`
-  (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS` (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS`
-  (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`), `CARBON_ICONS`
-  (`@acaprino/sigrid/icons-carbon`) and `REMIX_ICONS`
-  (`@acaprino/sigrid/icons-remix`). `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
+  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`). The 13 optional packs are
+  Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, and MingCute.
+  The [icon guide](icons/README.md) lists the available style and corner combinations and shows their imports.
+  When a filled variant is absent, the regular drawing from the selected family stays in place.
+  `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
   Both `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds)
   follow the active pack and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs;
   `Dreamdiver` preserves crisp `butt` terminals with calm `round` joins via `data-glyph-cap="butt"` and renders
-  unbloated solid focal dots without stroke bleed, `Neo-Tokyo` preserves sharp `butt`/`miter` edges via
-  `data-glyph-sharp`, and `Xiox` draws `evenodd` solid silhouettes). **No cross-pack fallback (axiom):** every official
+  unbloated solid focal dots without stroke bleed, sharp outlines in coolicons, Keyline and TDesign use `data-glyph-sharp`). **No cross-pack fallback (axiom):** every official
   pack is self-contained and maps all 261 semantic meanings and 18 chrome glyphs natively from its own set — when an
   upstream set lacks an exact match, it selects the semantically or graphically closest icon from that same set, never
   falling back to `DREAMDIVER_ICONS` or another pack. Packs are chosen once by the app at its root, not by the user.

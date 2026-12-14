@@ -337,9 +337,66 @@ NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to t
 
 ## Icons
 
-Sigrid's three original icon packs (`DREAMDIVER_ICONS` built-in default, `NEOTOKYO_ICONS`, `XIOX_ICONS`)
-are original Sigrid artwork with no third-party assets or licences. The five optional shadcn-aligned packs extract
-selected geometries from their pinned upstream packages with zero runtime dependency:
+Dreamdiver is original Sigrid artwork. The 13 optional families use upstream drawings without a runtime dependency
+on their source packages. Sigrid converts SVGs to React glyph nodes, adjusts stroke and colour handling, and
+maps the names to its public icons and control glyphs.
+
+### Iconify snapshots
+
+These build-time sources supply seven complete families and extra styles for four existing ones.
+The SHA-512 pins live in `scripts/icon-sources.json` in the toolkit checkout. Redistribution of each
+drawing follows its upstream licence.
+
+| Project | Pinned snapshot | Licence |
+|---|---|---|
+| [coolicons](https://github.com/krystonschwarze/coolicons) | [`@iconify-json/coolicons` 1.2.6](https://www.npmjs.com/package/@iconify-json/coolicons/v/1.2.6) | MIT |
+| [Keyline](https://github.com/keyline-icons/keyline-icons) | [`@iconify-json/keyline-icons` 1.2.29](https://www.npmjs.com/package/@iconify-json/keyline-icons/v/1.2.29) | MIT |
+| [TDesign](https://github.com/Tencent/tdesign-icons) | [`@iconify-json/tdesign` 1.2.20](https://www.npmjs.com/package/@iconify-json/tdesign/v/1.2.20) | MIT |
+| [Siemens iX](https://github.com/siemens/ix-icons) | [`@iconify-json/ix` 1.2.14](https://www.npmjs.com/package/@iconify-json/ix/v/1.2.14) | MIT |
+| [Iconaut](https://github.com/iconaut-design/icons) | [`@iconify-json/iconaut` 1.2.5](https://www.npmjs.com/package/@iconify-json/iconaut/v/1.2.5) | MIT |
+| [Fluent UI](https://github.com/microsoft/fluentui-system-icons) | [`@iconify-json/fluent` 1.2.63](https://www.npmjs.com/package/@iconify-json/fluent/v/1.2.63) | MIT |
+| [MingCute](https://github.com/mingcute-design/mingcute-icons) | [`@iconify-json/mingcute` 1.2.10](https://www.npmjs.com/package/@iconify-json/mingcute/v/1.2.10) | Apache 2.0 |
+| [Phosphor](https://github.com/phosphor-icons/core) | [`@iconify-json/ph` 1.2.2](https://www.npmjs.com/package/@iconify-json/ph/v/1.2.2) | MIT |
+| [Tabler](https://github.com/tabler/tabler-icons) | [`@iconify-json/tabler` 1.2.51](https://www.npmjs.com/package/@iconify-json/tabler/v/1.2.51) | MIT |
+| [Remix Icon](https://github.com/Remix-Design/RemixIcon) | [`@iconify-json/ri` 1.2.10](https://www.npmjs.com/package/@iconify-json/ri/v/1.2.10) | Remix Icon License v1.0 |
+| [Carbon](https://github.com/carbon-design-system/carbon/tree/main/packages/icons) | [`@iconify-json/carbon` 1.2.30](https://www.npmjs.com/package/@iconify-json/carbon/v/1.2.30) | Apache 2.0 |
+
+The following MIT notice covers coolicons, Keyline, TDesign, Siemens iX, Iconaut and Fluent UI.
+
+```text
+MIT License
+
+Copyright (c) 2026 Keyline Icons
+Copyright (c) 2020 Microsoft Corporation
+Copyright (c) 2022 Siemens AG
+Copyright (c) 2026 Kryston Schwarze
+Copyright (c) 2026 Iconaut
+Copyright (c) 2021-present TDesign
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+[MingCute](https://github.com/mingcute-design/mingcute-icons/blob/main/LICENSE) by MingCute Design is
+distributed under the [Apache License 2.0](src/internal/CarbonIcons/LICENSE). The conversion and mapping
+above apply to both the line and fill drawings. Notices for the other four projects follow with their base packs.
+
+### Direct sources
 
 The optional Lucide icon pack (`@acaprino/sigrid/icons-lucide`, [`src/internal/LucideIcons/index.tsx`](src/internal/LucideIcons/index.tsx))
 extracts 259 24px outline SVG geometries verbatim from **Lucide Icons**

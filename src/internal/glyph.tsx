@@ -1,7 +1,7 @@
-// Shared SVG glyph factory for Sigrid icon packs (Sigrid's three original packs and six upstream packs).
+// Shared SVG glyph factory for Sigrid icon packs.
 // Outline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`
-// via `data-glyph=""`. `Neo-Tokyo` marks `data-glyph-sharp=""` to preserve `butt`/`miter` joins, while `Dreamdiver`
-// marks `data-glyph-cap="butt"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill="currentColor"` and
+// via `data-glyph=""`. Sharp styles mark `data-glyph-sharp=""` to preserve `butt`/`miter` joins, while `Dreamdiver`
+// marks `data-glyph-cap="butt"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `MingCute`) render with `fill="currentColor"` and
 // `data-glyph="fill"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.
 import { createElement, forwardRef, type ForwardRefExoticComponent, type RefAttributes, type SVGProps } from 'react'
 
@@ -84,7 +84,7 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
 
 /**
  * A filled-contour glyph (`fill="currentColor"`, no stroke) for icon sets whose drawings are baked as filled paths
- * (such as Phosphor on `0 0 256 256`, Remix Icon on `0 0 24 24`, or Xiox with `fillRule="evenodd"`). Marks
+ * (such as Phosphor on `0 0 256 256`, Remix Icon on `0 0 24 24`, or a contour with `fillRule="evenodd"`). Marks
  * `data-glyph="fill"` so touch sizing matches stroke packs without applying `stroke-width` overrides.
  */
 export function fillGlyph(name: string, nodes: readonly GlyphNode[], viewBox: string = '0 0 24 24', weight: 'standard' | 'emphasis' = 'standard'): Glyph {

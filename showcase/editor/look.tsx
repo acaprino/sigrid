@@ -1,8 +1,11 @@
 // The look of an app as data, and the panel that sets it: everything the toolkit lets an app configure (scheme, the
 // two colours of the theme, the tone of the accents, the corner shape, the font, the density and each of its measures,
-// motion). The theme supplies the icon pack for the canvas, the run page and the exported app.
+// motion). One icon choice follows the canvas, the run page and the exported app.
 import * as React from 'react'
 import { applyHeadingFont, applyNumericFont, applyDisplayType, applyThemeRegionTints } from '../../src/index'
+import type { IconPackId } from '../../src/index'
+import { ICON_OPTIONS, isIconPackId, readIconVariant } from '../icon-pack-imports'
+import { IconStyleFields } from '../preview-icons'
 import { DesignPicker } from '../stringers'
 import { DialFields, readDials, type Dials } from './dials'
 import { BASE_THEME, COLORS, COLOR_NAMES, DEFAULT_SHAPE, DENSITIES, DENSITY_LIMITS, FONTS, SYSTEM_FONT, THEME_PRESETS, THEME_SHAPES, TONE_PRESETS, accentSuggestions, applyDensity, applyFont, applyTheme, applyThemePreset, cn, colorPalette, densityWith, extendTheme, isThemePresetId, pageTint, presetTone, themePresetById, toneHasEffect, type AccentSuggestionHarmony, type DensityDef, type FontId, type ThemePresetId, type ThemeScheme, type ThemeShape, type TonePreset, isFontId, densityOf } from '../../src/index'
@@ -12,6 +15,8 @@ import { readThemePresetId } from '../../src/theme-presets'
 export type Look = {
   /** Optional complete generic Sigrid theme preset; `null` uses the Base neutral baseline + manual dials. */
   themePreset?: ThemePresetId | null
+  iconPack?: IconPackId
+  iconVariant?: string
   scheme: ThemeScheme
   dials?: Dials
   /** The toolkit's gray baseline, or a colour palette from a base page tint and brand accent. */
@@ -45,6 +50,7 @@ export function readLook(value: unknown): Look {
   const given = value as Record<string, unknown>
   const among = <T extends string>(it: unknown, all: readonly T[], otherwise: T): T => (typeof it === 'string' && (all as readonly string[]).includes(it) ? (it as T) : otherwise)
   return {
+    ...(isIconPackId(given['iconPack']) && { iconPack: given['iconPack'], iconVariant: readIconVariant(given['iconPack'], given['iconVariant']) }),
     themePreset: readThemePresetId(given['themePreset']),
     dials: readDials(given['dials']),
     scheme: among(given['scheme'], ['light', 'dark'] as const, start.scheme),
@@ -147,8 +153,13 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
   )
 }
 
+export function editorIcons(look: Look): IconPackId {
+  return look.iconPack ?? (look.themePreset ? themePresetById(look.themePreset).iconPack : 'dreamdiver')
+}
+
 /** The controls of the look, in the inspector: each changes the whole canvas at once. */
 export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Partial<Look>) => void }) {
+  const iconPack = editorIcons(look)
   const [design, setDesign] = React.useState('')
   const d = look.density
   const density = (override: Parameters<typeof densityWith>[1]) => onLook({ density: densityWith(d, { id: 'custom', label: 'Custom', ...override }) })
@@ -160,7 +171,7 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
     <div className="flex flex-col gap-4">
       <DesignPicker value={design} onChange={setDesign} onApply={mapped => {
         const preset = themePresetById(mapped.theme)
-        onLook({ themePreset: mapped.theme, scheme: mapped.scheme ?? look.scheme, accent: mapped.color ?? preset.color, accentAuto: false,
+        onLook({ iconPack: undefined, iconVariant: undefined, themePreset: mapped.theme, scheme: mapped.scheme ?? look.scheme, accent: mapped.color ?? preset.color, accentAuto: false,
           font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, colors: 'own', page: null, dials: readDials(mapped.overrides) })
       }} />
       <Group label="Theme">
@@ -174,12 +185,18 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
           onValueChange={(v) => {
             if (isThemePresetId(v)) {
               const preset = themePresetById(v)
-              onLook({ themePreset: v, dials: undefined, font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
+              onLook({ iconPack: undefined, iconVariant: undefined, themePreset: v, dials: undefined, font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
             } else {
-              onLook({ themePreset: null, dials: undefined })
+              onLook({ iconPack: undefined, iconVariant: undefined, themePreset: null, dials: undefined })
             }
           }}
         />
+      </Group>
+      <Group label="Icons">
+        <Select aria-label="Icon set" options={ICON_OPTIONS} value={iconPack} onValueChange={value => {
+          if (isIconPackId(value)) onLook({ iconPack: value, iconVariant: undefined })
+        }} />
+        <IconStyleFields id={iconPack} variant={look.iconVariant ?? ''} onChange={iconVariant => onLook({ iconPack, iconVariant })} />
       </Group>
       <Group label="Scheme">
         <ToggleGroup aria-label="Scheme" value={look.scheme} onValueChange={(v) => v && onLook({ scheme: v as ThemeScheme })}>

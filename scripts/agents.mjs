@@ -14,6 +14,7 @@ import ts from 'typescript'
 
 // With `/` on every system: the compiler names files so, and the paths written in the catalogue are the same everywhere.
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\\/g, '/')
+const iconPacks = JSON.parse(readFileSync(`${root}showcase/icon-packs.json`, 'utf8'))
 const check = process.argv.includes('--check')
 
 /** The entries of the package, as an app imports them, and the file each one starts from. */
@@ -36,15 +37,10 @@ const ENTRIES = [
   ['@acaprino/sigrid/markdown', 'src/markdown.ts'],
   ['@acaprino/sigrid/mermaid', 'src/mermaid.ts'],
   ['@acaprino/sigrid/chart', 'src/chart.ts'],
-  ['@acaprino/sigrid/icons-lucide', 'src/icons-lucide.ts'],
-  ['@acaprino/sigrid/icons-tabler', 'src/icons-tabler.ts'],
-  ['@acaprino/sigrid/icons-phosphor', 'src/icons-phosphor.ts'],
-  ['@acaprino/sigrid/icons-hugeicons', 'src/icons-hugeicons.ts'],
-  ['@acaprino/sigrid/icons-remix', 'src/icons-remix.ts'],
-  ['@acaprino/sigrid/icons-carbon', 'src/icons-carbon.ts'],
-  ['@acaprino/sigrid/icons-dreamdiver', 'src/icons-dreamdiver.ts'],
-  ['@acaprino/sigrid/icons-neotokyo', 'src/icons-neotokyo.ts'],
-  ['@acaprino/sigrid/icons-xiox', 'src/icons-xiox.ts'],
+  ...Object.keys(iconPacks).map(id => [`@acaprino/sigrid/icons-${id}`, `src/icons-${id}.ts`]),
+  ...readdirSync(`${root}src/icon-variants`).filter(name => name.endsWith('.ts')).sort().map(file => [
+    `@acaprino/sigrid/icon-variants/${file.slice(0, -3)}`, `src/icon-variants/${file}`,
+  ]),
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
   // The browser audit ships as JavaScript with a public TypeScript declaration alongside it.
@@ -226,17 +222,10 @@ function catalog() {
     about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and optional features with their own entries): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` lists library re-exports. Among `also` and `fromLibraries`, use `import type` for the names in `typeOnly`. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
     rules: 'DESIGN.md',
     icons: iconNames(),
-    iconPacks: [
-      { id: 'dreamdiver', label: 'Dreamdiver', import: '@acaprino/sigrid', export: 'DREAMDIVER_ICONS', style: 'stroke', default: true },
-      { id: 'neotokyo', label: 'Neo-Tokyo', import: '@acaprino/sigrid/icons-neotokyo', export: 'NEOTOKYO_ICONS', style: 'stroke-sharp' },
-      { id: 'xiox', label: 'Xiox', import: '@acaprino/sigrid/icons-xiox', export: 'XIOX_ICONS', style: 'fill' },
-      { id: 'lucide', label: 'Lucide', import: '@acaprino/sigrid/icons-lucide', export: 'LUCIDE_ICONS', style: 'stroke' },
-      { id: 'tabler', label: 'Tabler', import: '@acaprino/sigrid/icons-tabler', export: 'TABLER_ICONS', style: 'stroke' },
-      { id: 'phosphor', label: 'Phosphor', import: '@acaprino/sigrid/icons-phosphor', export: 'PHOSPHOR_ICONS', style: 'fill' },
-      { id: 'hugeicons', label: 'Hugeicons', import: '@acaprino/sigrid/icons-hugeicons', export: 'HUGEICONS', style: 'stroke' },
-      { id: 'remix', label: 'Remix Icon', import: '@acaprino/sigrid/icons-remix', export: 'REMIX_ICONS', style: 'fill' },
-      { id: 'carbon', label: 'Carbon', import: '@acaprino/sigrid/icons-carbon', export: 'CARBON_ICONS', style: 'fill' },
-    ],
+    iconPacks: Object.entries(iconPacks).map(([id, { label, symbol, style, variants, corners }]) => ({
+      id, label, import: id === 'dreamdiver' ? '@acaprino/sigrid' : `@acaprino/sigrid/icons-${id}`,
+      export: symbol, style, variants, corners, ...(id === 'dreamdiver' && { default: true }),
+    })),
     iconCategories: categories,
     iconCategoryMeta: categoryMeta,
     entries,

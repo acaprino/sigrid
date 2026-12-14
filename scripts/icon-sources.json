@@ -1,0 +1,68 @@
+{
+  "coolicons": {
+    "key": "coolicons",
+    "version": "1.2.6",
+    "integrity": "sha512-BmVilyzs4COyvwVx7XG6f9zgjDVY9vdbGsWrjdEDQJnyJmRX/9arQzjiMeB7nTuExclomBIC1BEtUfoUl5aQgw==",
+    "dir": "Coolicons"
+  },
+  "keyline": {
+    "key": "keyline-icons",
+    "version": "1.2.29",
+    "integrity": "sha512-tKmiQQM3MC0yfTy7znfCyTzMUNgn6flmdHqoSDl8D/fAKX/oMKydoXVnYanLdFnZ3OOnPB/QzB0Oz2tZCyc4wg==",
+    "dir": "Keyline"
+  },
+  "tdesign": {
+    "key": "tdesign",
+    "version": "1.2.20",
+    "integrity": "sha512-zdcWyIqBQDxvevS87ZdkF0mvnL2B/PXkvJoGQ/q/FYrNButlCCXfwkX8Bv9Z6UJtmKcGJSVwvoPeMGXYfa8FFw==",
+    "dir": "TDesign"
+  },
+  "siemens-ix": {
+    "key": "ix",
+    "version": "1.2.14",
+    "integrity": "sha512-cAOb00fbDsRPNG9udWo9jSzmaycRgcLIeHJ9d5mu7G5oAyo/siZRxlryweptV/YVs0LglCUdw7aCIsGETbAp2g==",
+    "dir": "SiemensIx"
+  },
+  "iconaut": {
+    "key": "iconaut",
+    "version": "1.2.5",
+    "integrity": "sha512-1wjbakxQlHKoQ4s7OzAlSKjEFPXANQ8oo2ln6/weiVfqTKGEgflfq2RxCSAJb4P15qeNj9xZyO/EM9Lj0UO/PA==",
+    "dir": "Iconaut"
+  },
+  "fluent": {
+    "key": "fluent",
+    "version": "1.2.63",
+    "integrity": "sha512-AsuOrEiEuafjzjPrTM2Etv7NpZR+U4Ae3W6Fcp24sFHTGJC2+XbbIDDZmDbmYihmq/5OCED9bSJS29b/wgvxRw==",
+    "dir": "Fluent"
+  },
+  "mingcute": {
+    "key": "mingcute",
+    "version": "1.2.10",
+    "integrity": "sha512-TK1iGbnEpR8vcM3VMbKxWT2V3+PN1EYorh0HV4V5Fi4mF+2i/PRG4IJi84Sdu2jIMAqeYghN1wiAUOu8R7EPCg==",
+    "dir": "MingCute"
+  },
+  "phosphor": {
+    "key": "ph",
+    "version": "1.2.2",
+    "integrity": "sha512-PgkEZNtqa8hBGjHXQa4pMwZa93hmfu8FUSjs/nv4oUU6yLsgv+gh9nu28Kqi8Fz9CCVu4hj1MZs9/60J57IzFw==",
+    "dir": "Phosphor"
+  },
+  "tabler": {
+    "key": "tabler",
+    "version": "1.2.51",
+    "integrity": "sha512-tZjrrdcWfggzvlLx2vSzRPXda3bevheByusmQOAA/5otOkB1HRR6WuSy+t9sbxb2zxp6aoUHMMmtmp+m9sUVVQ==",
+    "dir": "Tabler"
+  },
+  "remix": {
+    "key": "ri",
+    "version": "1.2.10",
+    "integrity": "sha512-WWMhoncVVM+Xmu9T5fgu2lhYRrKTEWhKk3Com0KiM111EeEsRLiASjpsFKnC/SrB6covhUp95r2mH8tGxhgd5Q==",
+    "dir": "Remix"
+  },
+  "carbon": {
+    "key": "carbon",
+    "version": "1.2.30",
+    "integrity": "sha512-54GoLfi17qzhbdwOAbYvzpRBz2QNYAekghLyEHv1GpQN/Jmd3c/la8T71109n8lfmyWknPcLi/+OTAIT1VL0IA==",
+    "dir": "Carbon"
+  }
+}

@@ -4,9 +4,10 @@ import {
   isPaletteRole, isTintMaterial, normalizeTint, presetTone, tonePresetOf,
   type ColorHarmony, type ComponentTint, type IconPackId, type PalettePresetId, type ThemeRegionTints, type ThemeTintRegion, type ThemeTone,
 } from '../src/index'
-import { isIconPackId } from './icon-pack-imports'
+import { isIconPackId, readIconVariant } from './icon-pack-imports'
 
 export type StagePick = {
+  readonly iconVariant?: string | undefined
   readonly iconPack?: IconPackId | undefined
   readonly palette?: PalettePresetId | undefined
   readonly color?: string | undefined
@@ -16,12 +17,13 @@ export type StagePick = {
   readonly tints?: Partial<ThemeRegionTints> | undefined
 }
 
-export type PalettePick = Omit<StagePick, 'iconPack'>
+export type PalettePick = Omit<StagePick, 'iconPack' | 'iconVariant'>
 
 export function benchSearch(view: Record<string, string>, animated: boolean, pick: StagePick) {
   const params = new URLSearchParams(view)
   if (!animated) params.set('animated', '0')
   if (pick.iconPack) params.set('iconPack', pick.iconPack)
+  if (pick.iconPack && pick.iconVariant) params.set('iconVariant', pick.iconVariant)
   if (pick.palette) params.set('palette', pick.palette)
   if (pick.color) params.set('color', pick.color)
   if (pick.spot !== undefined) params.set('spot', pick.spot ?? 'none')
@@ -53,6 +55,7 @@ export function readStagePick(params: URLSearchParams): StagePick {
   }
   return {
     iconPack: isIconPackId(iconPack) ? iconPack : undefined,
+    ...(isIconPackId(iconPack) && params.has('iconVariant') && { iconVariant: readIconVariant(iconPack, params.get('iconVariant')) }),
     palette: isPalettePresetId(palette) ? palette : undefined,
     color: !isPalettePresetId(palette) && isAccentColor(color) ? color : undefined,
     spot: spot === 'none' ? null : isAccentColor(spot) ? spot : undefined,

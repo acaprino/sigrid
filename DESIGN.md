@@ -98,8 +98,14 @@ x-zsd:
     image-assets: []
     icon-assets:
       - src/internal/DreamdiverIcons/index.tsx
-      - src/internal/NeoTokyoIcons/index.tsx
-      - src/internal/XioxIcons/index.tsx
+      - src/internal/CarbonIcons/index.tsx
+      - src/internal/CooliconsIcons/index.tsx
+      - src/internal/KeylineIcons/index.tsx
+      - src/internal/TDesignIcons/index.tsx
+      - src/internal/SiemensIxIcons/index.tsx
+      - src/internal/IconautIcons/index.tsx
+      - src/internal/FluentIcons/index.tsx
+      - src/internal/MingCuteIcons/index.tsx
       - src/internal/LucideIcons/index.tsx
       - src/internal/TablerIcons/index.tsx
       - src/internal/PhosphorIcons/index.tsx

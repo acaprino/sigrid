@@ -79,11 +79,11 @@ await build({
   plugins: [syncExternalStore, chartDepsEsm, compilerRuntime, inlineCss],
   // The main entry (the ground: themes, words, helpers), one for each level that draws (primitives, components, the
   // frame, assemblies), optional subpath entries (`table`, `virtual`, `reorder`, `widget-grid`, `avatar-picker`, `rich-text`,
-  // `graph`, `terminal`, `dock`, `code`, `markdown`, `mermaid`, `chart`), and the 8 icon packs: what they share is in common chunks.
+  // `graph`, `terminal`, `dock`, `code`, `markdown`, `mermaid`, `chart`), and the icon packs and their variants: what they share is in common chunks.
   // The Tauri entry's source is outside `src/` (the toolkit knows no shell): the entries are named, so each one is
   // `dist/<name>.js` wherever its source is.
   entryPoints: {
-    ...Object.fromEntries(['index', 'primitives', 'components', 'layout', 'assemblies', 'table', 'virtual', 'reorder', 'widget-grid', 'avatar-picker', 'rich-text', 'graph', 'terminal', 'dock', 'code', 'markdown', 'mermaid', 'chart', 'icons-lucide', 'icons-tabler', 'icons-phosphor', 'icons-hugeicons', 'icons-remix', 'icons-carbon', 'icons-dreamdiver', 'icons-neotokyo', 'icons-xiox'].map((entry) => [entry, `${root}src/${entry}.ts`])),
+    ...Object.fromEntries(['index', 'primitives', 'components', 'layout', 'assemblies', 'table', 'virtual', 'reorder', 'widget-grid', 'avatar-picker', 'rich-text', 'graph', 'terminal', 'dock', 'code', 'markdown', 'mermaid', 'chart', ...readdirSync(`${root}src`).filter(name => /^icons-.*\.ts$/.test(name)).map(name => name.slice(0, -3)), ...readdirSync(`${root}src/icon-variants`).filter(name => name.endsWith('.ts')).map(name => 'icon-variants/' + name.slice(0, -3))].map((entry) => [entry, `${root}src/${entry}.ts`])),
     tauri: `${root}tauri/index.ts`,
   },
   // `splitting`: Motion (src/internal/motion-impl.tsx) stays in a separate chunk, loaded only with animations on.
@@ -111,4 +111,4 @@ writeFileSync(`${root}dist/tauri.d.ts`, "export * from './tauri/index'\n")
 run('@tailwindcss/cli/dist/index.mjs', ['-i', 'src/styles/entry.css', '-o', 'dist/styles.css'])
 
 for (const f of readdirSync(`${root}src/styles/fonts`)) cpSync(`${root}src/styles/fonts/${f}`, `${root}dist/fonts/${f}`)
-console.log('@acaprino/sigrid: dist/index.js and its twenty-seven entries (primitives, components, layout, assemblies, table, virtual, reorder, widget-grid, avatar-picker, rich-text, graph, terminal, dock, code, markdown, mermaid, chart, icons-*, tauri), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')
+console.log('@acaprino/sigrid: dist/index.js and its entries (primitives, components, layout, assemblies, table, virtual, reorder, widget-grid, avatar-picker, rich-text, graph, terminal, dock, code, markdown, mermaid, chart, icons-*, icon-variants/*, tauri), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')

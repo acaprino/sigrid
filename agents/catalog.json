@@ -271,63 +271,177 @@
    "import": "@acaprino/sigrid",
    "export": "DREAMDIVER_ICONS",
    "style": "stroke",
+   "variants": [],
+   "corners": [],
    "default": true
-  },
-  {
-   "id": "neotokyo",
-   "label": "Neo-Tokyo",
-   "import": "@acaprino/sigrid/icons-neotokyo",
-   "export": "NEOTOKYO_ICONS",
-   "style": "stroke-sharp"
-  },
-  {
-   "id": "xiox",
-   "label": "Xiox",
-   "import": "@acaprino/sigrid/icons-xiox",
-   "export": "XIOX_ICONS",
-   "style": "fill"
   },
   {
    "id": "lucide",
    "label": "Lucide",
    "import": "@acaprino/sigrid/icons-lucide",
    "export": "LUCIDE_ICONS",
-   "style": "stroke"
+   "style": "stroke",
+   "variants": [],
+   "corners": []
   },
   {
    "id": "tabler",
    "label": "Tabler",
    "import": "@acaprino/sigrid/icons-tabler",
    "export": "TABLER_ICONS",
-   "style": "stroke"
+   "style": "stroke",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
   },
   {
    "id": "phosphor",
    "label": "Phosphor",
    "import": "@acaprino/sigrid/icons-phosphor",
    "export": "PHOSPHOR_ICONS",
-   "style": "fill"
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled",
+    "thin",
+    "light",
+    "bold",
+    "duotone"
+   ],
+   "corners": []
   },
   {
    "id": "hugeicons",
    "label": "Hugeicons",
    "import": "@acaprino/sigrid/icons-hugeicons",
    "export": "HUGEICONS",
-   "style": "stroke"
+   "style": "stroke",
+   "variants": [],
+   "corners": []
   },
   {
    "id": "remix",
    "label": "Remix Icon",
    "import": "@acaprino/sigrid/icons-remix",
    "export": "REMIX_ICONS",
-   "style": "fill"
+   "style": "fill",
+   "variants": [
+    "line",
+    "filled"
+   ],
+   "corners": []
   },
   {
    "id": "carbon",
    "label": "Carbon",
    "import": "@acaprino/sigrid/icons-carbon",
    "export": "CARBON_ICONS",
-   "style": "fill"
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
+  },
+  {
+   "id": "coolicons",
+   "label": "coolicons",
+   "import": "@acaprino/sigrid/icons-coolicons",
+   "export": "COOLICONS",
+   "style": "stroke-sharp",
+   "variants": [
+    "line",
+    "filled",
+    "duotone",
+    "duocolor",
+    "bulk"
+   ],
+   "corners": [
+    "sharp",
+    "regular",
+    "round"
+   ]
+  },
+  {
+   "id": "keyline",
+   "label": "Keyline",
+   "import": "@acaprino/sigrid/icons-keyline",
+   "export": "KEYLINE_ICONS",
+   "style": "stroke-sharp",
+   "variants": [
+    "stroke",
+    "filled",
+    "two-tone",
+    "duotone"
+   ],
+   "corners": [
+    "sharp",
+    "round"
+   ]
+  },
+  {
+   "id": "tdesign",
+   "label": "TDesign",
+   "import": "@acaprino/sigrid/icons-tdesign",
+   "export": "TDESIGN_ICONS",
+   "style": "stroke-sharp",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
+  },
+  {
+   "id": "siemens-ix",
+   "label": "Siemens iX",
+   "import": "@acaprino/sigrid/icons-siemens-ix",
+   "export": "SIEMENS_IX_ICONS",
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
+  },
+  {
+   "id": "iconaut",
+   "label": "Iconaut",
+   "import": "@acaprino/sigrid/icons-iconaut",
+   "export": "ICONAUT_ICONS",
+   "style": "stroke",
+   "variants": [
+    "line",
+    "filled",
+    "two-tone",
+    "duotone"
+   ],
+   "corners": []
+  },
+  {
+   "id": "fluent",
+   "label": "Fluent UI",
+   "import": "@acaprino/sigrid/icons-fluent",
+   "export": "FLUENT_ICONS",
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
+  },
+  {
+   "id": "mingcute",
+   "label": "MingCute",
+   "import": "@acaprino/sigrid/icons-mingcute",
+   "export": "MINGCUTE_ICONS",
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
   }
  ],
  "iconCategories": {
@@ -1450,7 +1564,7 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's\nthree original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`COOLICONS` from `@acaprino/sigrid/icons-coolicons` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in\nDreamdiver and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
      "functions": [
       {
        "name": "useIconPack",
@@ -1689,7 +1803,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's three original packs and six upstream packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. `Neo-Tokyo` marks `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
+     "about": "Shared SVG glyph factory for Sigrid icon packs.\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Sharp styles mark `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `MingCute`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -5798,7 +5912,7 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's\nthree original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`COOLICONS` from `@acaprino/sigrid/icons-coolicons` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in\nDreamdiver and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
      "components": [
       {
        "name": "Icon",
@@ -31577,6 +31691,18 @@
    ]
   },
   {
+   "import": "@acaprino/sigrid/icons-dreamdiver",
+   "files": [
+    {
+     "file": "src/internal/DreamdiverIcons/index.tsx",
+     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-dreamdiver`).",
+     "also": [
+      "DREAMDIVER_ICONS"
+     ]
+    }
+   ]
+  },
+  {
    "import": "@acaprino/sigrid/icons-lucide",
    "files": [
     {
@@ -31649,37 +31775,517 @@
    ]
   },
   {
-   "import": "@acaprino/sigrid/icons-dreamdiver",
+   "import": "@acaprino/sigrid/icons-coolicons",
    "files": [
     {
-     "file": "src/internal/DreamdiverIcons/index.tsx",
-     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-dreamdiver`).",
+     "file": "src/internal/CooliconsIcons/index.tsx",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
      "also": [
-      "DREAMDIVER_ICONS"
+      "COOLICONS"
      ]
     }
    ]
   },
   {
-   "import": "@acaprino/sigrid/icons-neotokyo",
+   "import": "@acaprino/sigrid/icons-keyline",
    "files": [
     {
-     "file": "src/internal/NeoTokyoIcons/index.tsx",
-     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-neotokyo` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
+     "file": "src/internal/KeylineIcons/index.tsx",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
      "also": [
-      "NEOTOKYO_ICONS"
+      "KEYLINE_ICONS"
      ]
     }
    ]
   },
   {
-   "import": "@acaprino/sigrid/icons-xiox",
+   "import": "@acaprino/sigrid/icons-tdesign",
    "files": [
     {
-     "file": "src/internal/XioxIcons/index.tsx",
-     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
+     "file": "src/internal/TDesignIcons/index.tsx",
+     "about": "TDesign via @iconify-json/tdesign 1.2.20. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
      "also": [
-      "XIOX_ICONS"
+      "TDESIGN_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-siemens-ix",
+   "files": [
+    {
+     "file": "src/internal/SiemensIxIcons/index.tsx",
+     "about": "Siemens iX via @iconify-json/ix 1.2.14. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "SIEMENS_IX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-iconaut",
+   "files": [
+    {
+     "file": "src/internal/IconautIcons/index.tsx",
+     "about": "Iconaut via @iconify-json/iconaut 1.2.5. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "ICONAUT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-fluent",
+   "files": [
+    {
+     "file": "src/internal/FluentIcons/index.tsx",
+     "about": "Fluent UI via @iconify-json/fluent 1.2.63. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "FLUENT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-mingcute",
+   "files": [
+    {
+     "file": "src/internal/MingCuteIcons/index.tsx",
+     "about": "MingCute via @iconify-json/mingcute 1.2.10. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "MINGCUTE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/carbon-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/carbon-filled.ts",
+     "about": "Carbon via @iconify-json/carbon 1.2.30. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "CARBON_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-bulk",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-bulk.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-duocolor",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-duocolor.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-duotone.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-filled.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-bulk",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-bulk.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-duocolor",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-duocolor.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-duotone.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-filled.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-line",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-line.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-bulk",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-bulk.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-duocolor",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-duocolor.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-duotone.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-filled.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-line",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-line.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/fluent-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/fluent-filled.ts",
+     "about": "Fluent UI via @iconify-json/fluent 1.2.63. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "FLUENT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/iconaut-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/iconaut-duotone.ts",
+     "about": "Iconaut via @iconify-json/iconaut 1.2.5. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "ICONAUT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/iconaut-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/iconaut-filled.ts",
+     "about": "Iconaut via @iconify-json/iconaut 1.2.5. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "ICONAUT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/iconaut-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/iconaut-two-tone.ts",
+     "about": "Iconaut via @iconify-json/iconaut 1.2.5. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "ICONAUT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-duotone.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-filled.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-round-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-round-duotone.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-round-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-round-filled.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-round-stroke",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-round-stroke.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-round-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-round-two-tone.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-two-tone.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/mingcute-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/mingcute-filled.ts",
+     "about": "MingCute via @iconify-json/mingcute 1.2.10. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "MINGCUTE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-bold",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-bold.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-duotone.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-filled.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-light",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-light.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-thin",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-thin.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/remix-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/remix-filled.ts",
+     "about": "Remix Icon via @iconify-json/ri 1.2.10. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "REMIX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/siemens-ix-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/siemens-ix-filled.ts",
+     "about": "Siemens iX via @iconify-json/ix 1.2.14. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "SIEMENS_IX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/tabler-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/tabler-filled.ts",
+     "about": "Tabler via @iconify-json/tabler 1.2.51. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "TABLER_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/tdesign-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/tdesign-filled.ts",
+     "about": "TDesign via @iconify-json/tdesign 1.2.20. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "TDESIGN_ICONS"
      ]
     }
    ]

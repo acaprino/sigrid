@@ -4,7 +4,8 @@
 // holes: the regions are printed from the same elements the run page draws, so the export is what was seen.
 // The frame printed by `frameSource` is the one render.tsx draws (`Frame`, `RunApp`): change the two together.
 import { DEFAULT_SHAPE, DENSITIES, themePresetById } from '../../src/index'
-import { ICON_PACK_IMPORTS } from '../icon-pack-imports'
+import { editorIcons } from './look'
+import { iconImport } from '../icon-pack-imports'
 import { byEntry } from './entries'
 import { TAURI_PERMISSIONS } from '../../tauri/permissions'
 import { openDocs } from './catalog'
@@ -365,9 +366,28 @@ function mainSource(app: AppModel): string {
   const density = preset ? lit(preset.id) : literal(look.density)
   const own = look.colors === 'own'
   const { heading, numeric, display, monoFont, tints, harmony, look: surface } = look.dials ?? {}
+  const pack = editorIcons(look)
+  const iconPackImport = pack === 'dreamdiver' ? null : iconImport(pack, look.iconVariant)
+  const iconImportLine = iconPackImport ? `import { ${iconPackImport.symbol} } from '${iconPackImport.entry}'\n` : ''
+  const tree = iconPackImport
+    ? `    <IconProvider pack={${iconPackImport.symbol}}>
+      <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
+        <CommandsProvider>
+          <SchemeCommands />
+          <App />
+          <CommandPalette />
+        </CommandsProvider>
+      </MotionProvider>
+    </IconProvider>`
+    : `    <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
+      <CommandsProvider>
+        <SchemeCommands />
+        <App />
+        <CommandPalette />
+      </CommandsProvider>
+    </MotionProvider>`
   if (look.themePreset) {
     const basePreset = themePresetById(look.themePreset)
-    const iconPackImport = basePreset.iconPack === 'dreamdiver' ? null : ICON_PACK_IMPORTS[basePreset.iconPack]
     const parts = ['MotionProvider', 'extendTheme', 'presetTone', ...(iconPackImport ? ['IconProvider'] : [])].sort((a, b) => a.localeCompare(b))
     const colorLine = own ? `    // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from\n    color: ${lit(look.accent)},\n` : ''
     const groundLine = own && look.page ? `    // design-check-ignore-next-line color-value: optional page surface tint\n    ground: ${lit(look.page)},\n` : ''
@@ -377,24 +397,6 @@ function mainSource(app: AppModel): string {
     const lookLine = roles + (look.shape !== defaultShape
       ? `    look: { ${surface ? `...${literal(surface)} as const, ` : ''}shape: ${lit(look.shape)}, radii: undefined },\n`
       : surface ? `    look: ${literal(surface)},\n` : '')
-    const iconImportLine = iconPackImport ? `import { ${iconPackImport.symbol} } from '${iconPackImport.entry}'\n` : ''
-    const tree = iconPackImport
-      ? `    <IconProvider pack={${iconPackImport.symbol}}>
-      <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
-        <CommandsProvider>
-          <SchemeCommands />
-          <App />
-          <CommandPalette />
-        </CommandsProvider>
-      </MotionProvider>
-    </IconProvider>`
-      : `    <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
-      <CommandsProvider>
-        <SchemeCommands />
-        <App />
-        <CommandPalette />
-      </CommandsProvider>
-    </MotionProvider>`
     return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ${parts.join(', ')} } from '@acaprino/sigrid'
@@ -407,7 +409,7 @@ const LOOK: SchemeCommandsOptions = {
   theme: extendTheme(${lit(look.themePreset)}, {
     id: ${lit(slug(app.name, 'app'))},
     label: ${lit(app.name)},
-${colorLine}${groundLine}${fontLine}${lookLine}    density: ${density},
+${pack !== basePreset.iconPack ? `    iconPack: ${lit(pack)},\n` : ''}${colorLine}${groundLine}${fontLine}${lookLine}    density: ${density},
   }),
   tone: presetTone(${lit(look.tone)}),
   storageKey: ${lit(`${slug(app.name, 'app')}.scheme`)},
@@ -430,14 +432,14 @@ ${tree}
 `
   }
   const surfaceSource = (harmony ? `, harmony: ${lit(harmony)}` : '') + (surface ? `, ...${literal(surface)} as const` : '')
-  const parts = [...(tints ? ['applyThemeRegionTints'] : []), ...(heading ? ['applyHeadingFont'] : []), ...(numeric ? ['applyNumericFont'] : []), ...(display ? ['applyDisplayType'] : []), 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
+  const parts = [...(iconPackImport ? ['IconProvider'] : []), ...(tints ? ['applyThemeRegionTints'] : []), ...(heading ? ['applyHeadingFont'] : []), ...(numeric ? ['applyNumericFont'] : []), ...(display ? ['applyDisplayType'] : []), 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
   const themeExpr = own
     ? `colorPalette({ id: ${lit(slug(app.name, 'app'))}, label: ${lit(app.name)}, color: ${lit(look.accent)}, ground: ${lit(look.page ?? 'neutral')}, shape: ${lit(look.shape)}${surfaceSource} })`
     : `{ ...BASE_THEME, shape: ${lit(look.shape)}${surfaceSource} }`
   return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ${parts.join(', ')} } from '@acaprino/sigrid'
-import { CommandPalette, CommandsProvider, applyKeptScheme, useSchemeCommands, type SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
+${iconImportLine}import { CommandPalette, CommandsProvider, applyKeptScheme, useSchemeCommands, type SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
 import { App } from './App'
 import './app.css'
 
@@ -463,13 +465,7 @@ function SchemeCommands() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
-      <CommandsProvider>
-        <SchemeCommands />
-        <App />
-        <CommandPalette />
-      </CommandsProvider>
-    </MotionProvider>
+${tree}
   </StrictMode>,
 )
 `
