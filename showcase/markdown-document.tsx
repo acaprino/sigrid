@@ -189,7 +189,7 @@ export function MarkdownDocuments() {
       <Row label="read, edit, side by side">
         <div data-sample="markdown-document" className="flex w-full max-w-5xl flex-col gap-2">
           <div className="h-[32rem] overflow-hidden rounded-md border border-line">
-            <MarkdownDocument fill aria-label="Release handbook" docId="handbook.md" value={text} onChange={setText} onLink={setFollowed} plugins={PLUGINS} resolveImage={(src) => images[src] ?? src} onUploadImage={uploadImage} />
+            <MarkdownDocument fill aria-label="Release handbook" docId="handbook.md" font="serif" sourceFont="mono" value={text} onChange={setText} onLink={setFollowed} plugins={PLUGINS} resolveImage={(src) => images[src] ?? src} onUploadImage={uploadImage} />
           </div>
           <p data-sample="markdown-document-state" className="text-xs text-ink-mute">
             {text.length} characters · {followed ? `the app was asked to open ${followed}` : 'a link hands its address to the app'}

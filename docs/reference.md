@@ -1651,8 +1651,9 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   - `./markdown`: `MarkdownDocument`, a Markdown document that is read, searched and edited in one place. `value` in,
     `onChange(value)` out; with no `onChange` it is only read and has no views to choose. Three views (`mode`,
     `defaultMode`, `onModeChange`): `read` draws the text as `MarkdownBlocks variant="article"` on a `ReadingLayout`,
-    with an `OnThisPage` of its sections where it has at least two (`outline`, on by default; `size` is the text's
-    scale); `edit` is the source in a `CodeView` under a bar of marks (bold Ctrl B, italic Ctrl I, code, link Ctrl K,
+    with an `OnThisPage` of its sections where it has at least two (`outline`, on by default). `size` sets both panes
+    to `md` (16px) or `lg` (18px). Choose a `FontId` for the body with `font` and for the source with `sourceFont`.
+    `edit` is the source in a `CodeView` under a bar of marks (bold Ctrl B, italic Ctrl I, code, link Ctrl K,
     bulleted, numbered and check lists, quote) that write Markdown around the selection or before its lines and take
     it away when it is already there; `split` is both side by side, offered from 720px of its own width (narrower, it
     is the editor). One search in the bar serves every view: it finds the text as it is read in `read` (a match may

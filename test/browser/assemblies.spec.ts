@@ -546,6 +546,9 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   const mdDoc = page.locator('[data-sample="markdown-document"] [data-slot="markdown-document"]')
   const mdCount = mdDoc.locator('[data-slot="markdown-document-count"]')
   await expect(mdDoc).toHaveAttribute('data-mode', 'read')
+  const prose = mdDoc.locator('[data-slot="prose"]').first()
+  await expect(prose).toHaveCSS('font-family', /Source Serif 4/)
+  const textSize = await prose.evaluate(node => getComputedStyle(node).fontSize)
   await expect(mdDoc.locator('table')).toHaveCount(1)
   await expect(mdDoc.getByRole('navigation', { name: 'On this page' }).getByRole('link')).toHaveCount(5)
   // A callout is a Note in its tone, never an alert; a list under an item is the item's; an image the app keeps is drawn
@@ -571,7 +574,12 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await mdDoc.getByRole('button', { name: 'Side by side' }).click()
   await expect(mdDoc).toHaveAttribute('data-mode', 'split')
   await expect(mdCount).toHaveText('17 of 20')
-  await expect(mdDoc.locator('.cm-searchMatch-selected')).toHaveCount(1)
+  const currentHit = mdDoc.locator('.cm-searchMatch-selected')
+  await expect(currentHit).toHaveCount(1)
+  await expect(currentHit).toHaveCSS('font-size', textSize)
+  await expect(currentHit).toHaveCSS('font-family', /JetBrains Mono/)
+  await expect(currentHit).toHaveCSS('text-decoration-line', 'underline')
+  await expect(currentHit).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   expect(await page.evaluate(() => CSS.highlights.has('sigrid-find'))).toBe(false)
   // Esc empties the search; the marks write Markdown around the selection and take it away again.
   await page.keyboard.press('Control+f')
