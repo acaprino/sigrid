@@ -1,9 +1,7 @@
-// One live example in one or two themes, followed by the frame and theme specification.
+// Live theme studio: visual 8-theme preview gallery, always-visible settings workbench and full-width example app preview,
+// followed by orthogonal layout frames and the theme specification.
 import * as React from 'react'
 import {
-  CANONICAL_TINT_SHADES,
-  COLOR_HARMONIES,
-  COLORS,
   DEFAULT_COLOR_HARMONY,
   DEFAULT_SOUND_VOLUME,
   FRAME_PRESETS,
@@ -13,7 +11,6 @@ import {
   PALETTE_PRESETS,
   PortalContainerProvider,
   THEME_PRESET_IDS,
-  TONE_PRESETS,
   applyDensity,
   applyNumericFont,
   applyTheme,
@@ -24,17 +21,11 @@ import {
   fontById,
   frameById,
   interactionSoundFor,
-  isAccentColor,
-  isColorHarmony,
   isFrameId,
-  isInteractionSoundPackId,
-  isPalettePresetId,
-  isPaletteRole,
   isThemePresetId,
   normalizeTint,
   palettePresetById,
   playInteractionSound,
-  presetTone,
   themePresetById,
   themePresetTone,
   themeSpec,
@@ -51,9 +42,7 @@ import {
   type ThemePresetId,
   type ThemeRegionTints,
   type ThemeScheme,
-  type ThemeTintRegion,
   type ThemeTone,
-  type TonePreset,
 } from '../src/index'
 import type { KeptSound } from '../src/assemblies'
 import {
@@ -61,32 +50,21 @@ import {
   Button,
   Card,
   Cluster,
-  ColorPicker,
   Column,
-  Dot,
   DropdownMenuItem,
   DropdownMenuSeparator,
   Heading,
   Icon,
   Page as InnerPage,
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
   Select,
   Separator,
-  Slider,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
   Text,
   ToggleGroup,
   ToggleGroupItem,
   type IconName,
   type SelectOption,
 } from '../src/primitives'
-import { CopyButton, DescriptionList, FieldGroup, FieldRow, Metric } from '../src/components'
+import { CopyButton, DescriptionList, Metric } from '../src/components'
 import {
   APP_SHELL_STEPS,
   FrameShell,
@@ -105,7 +83,6 @@ import { MotionScope } from '../src/internal/motion'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
 import { ANDANTE_PLACES, AndanteDemo } from './andante-demo'
 import { BreraDemo, type BreraPlaceId } from './brera-demo'
-import { SurfaceMaterial } from './surface-material'
 import { lookConfigSnippet, tintsEqual } from './look-state'
 import { NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
 import { FRONT_DESK_PLACES, FrontDeskApp, SPECIMEN_PLACES, SpecimenApp } from './theme-bench-apps'
@@ -114,19 +91,21 @@ import { FaceSample } from './typography'
 import { benchSearch, type PalettePick, type StagePick } from './theme-address'
 import { ICON_PACK_IMPORTS, isIconPackId } from './icon-pack-imports'
 import { ComparisonCopy, ExampleData } from './example-state'
+import { ThemePresetGallery } from './theme-picker'
+import {
+  HARMONY_LABELS,
+  STAGE_TINT_REGIONS,
+  ThemeSettingsPanel,
+  type SettingsTab,
+  type StageTintRegion,
+  type SwatchSelectOption,
+} from './theme-settings'
 
 export type ThemeChoice = 'base' | ThemePresetId
 
 export type StagedThemeLook = PalettePick & {
   readonly themeId: ThemePresetId
   readonly nonce: number
-}
-
-const HARMONY_LABELS: Readonly<Record<ColorHarmony, string>> = {
-  monochromatic: 'Monochrome',
-  complementary: 'Complementary',
-  analogous: 'Analogous',
-  tetradic: 'Tetradic',
 }
 
 const HARMONY_DOT_COUNT: Readonly<Record<ColorHarmony, number>> = {
@@ -151,45 +130,6 @@ const FRAME_META: Readonly<Record<FrameId, { readonly label: string; readonly de
   sections: { label: 'Sections', description: 'Section index' },
   scoreboard: { label: 'Scoreboard', description: 'Labelled keys' },
 }
-
-const STAGE_TINT_REGIONS = ['sidebar', 'menu', 'titleBar', 'toolbar', 'statusBar', 'card'] as const satisfies readonly ThemeTintRegion[]
-type StageTintRegion = (typeof STAGE_TINT_REGIONS)[number]
-
-const STAGE_REGION_LABELS: Readonly<Record<StageTintRegion, string>> = {
-  sidebar: 'Sidebar',
-  menu: 'Menu & Popovers',
-  titleBar: 'Title Bar',
-  toolbar: 'Toolbar',
-  statusBar: 'Status Bar',
-  card: 'Cards',
-}
-
-const HARMONY_OPTIONS = COLOR_HARMONIES.map((value) => ({ value, label: HARMONY_LABELS[value] }))
-const SURFACE_OPTIONS = STAGE_TINT_REGIONS.map((value) => ({ value, label: STAGE_REGION_LABELS[value] }))
-type SettingsTab = 'colours' | 'surfaces' | 'media'
-
-const STAGE_ROLE_OPTIONS: readonly SelectOption[] = [
-  { value: 'surface', label: 'Neutral', description: 'Theme surface' },
-  { value: 'primary', label: 'Primary', description: 'Brand seed' },
-  { value: 'spot', label: 'Spot', description: 'Attention hue' },
-  { value: 'harmony-2', label: 'Harmony 2' },
-  { value: 'harmony-3', label: 'Harmony 3' },
-]
-
-const STAGE_SHADE_LABELS: Readonly<Record<CanonicalTintShade, string>> = {
-  lighter: 'Lighter',
-  classic: 'Classic',
-  soft: 'Soft',
-  darker: 'Darker',
-}
-
-const STAGE_TONE_LABELS: Readonly<Record<TonePreset, string>> = {
-  calm: 'Calm',
-  balanced: 'Balanced',
-  vivid: 'Vivid',
-}
-
-type SwatchSelectOption<V extends string = string> = SelectOption & { readonly value: V; readonly swatch: string }
 
 type ThemeMeta = {
   readonly lang?: 'it'
@@ -342,6 +282,17 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
       { id: 'settings', label: 'Opzioni', icon: 'settings' },
     ],
   },
+}
+
+const THEME_TAGS: Readonly<Record<ThemePresetId, readonly [string, string]>> = {
+  dreamdiver: THEME_META.dreamdiver.tags,
+  neotokyo: THEME_META.neotokyo.tags,
+  margin: THEME_META.margin.tags,
+  kinetic: THEME_META.kinetic.tags,
+  ashfall: THEME_META.ashfall.tags,
+  meridian: THEME_META.meridian.tags,
+  brera: THEME_META.brera.tags,
+  andante: THEME_META.andante.tags,
 }
 
 /** The test apps that belong to no theme: drawn in whichever theme the page or the bench is showing. */
@@ -499,7 +450,9 @@ export function IsolatedThemeStage({
   return (
     <div role="group" aria-label={label} className="flex max-w-full min-w-0 flex-col gap-2">
       {caption ? (
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-ink-mute">
+        <div
+          className={`flex items-center justify-between gap-2 text-xs font-medium text-ink-mute ${width && !desktop ? 'mx-auto w-full max-w-97.5' : ''}`}
+        >
           <span>{caption}</span>
         </div>
       ) : null}
@@ -787,6 +740,25 @@ export type ThemePageProps = {
   onExample: (example: ThemeExample) => void
 }
 
+function useMeasuredWidth() {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [width, setWidth] = React.useState(0)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const update = (next: number) => {
+      if (next > 0) setWidth(Math.round(next))
+    }
+    update(el.getBoundingClientRect().width)
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) update(entry.contentRect.width)
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, width] as const
+}
+
 export default function ThemePage({
   themeId,
   scheme,
@@ -804,7 +776,6 @@ export default function ThemePage({
   const meta = THEME_META[themeId]
   const defaultTints = React.useMemo(() => themeTints(def), [def])
 
-  const [customizing, setCustomizing] = React.useState(false)
   const [settingsTab, setSettingsTab] = React.useState<SettingsTab>('colours')
   const [brandOverride, setBrandOverride] = React.useState(stagedLook?.color)
   const seedColor = brandOverride ?? def.color
@@ -823,7 +794,8 @@ export default function ThemePage({
   const [selectedRegion, setSelectedRegion] = React.useState<StageTintRegion>('sidebar')
   const [frameId, setFrameId] = React.useState<FrameId>('workspace')
 
-  const { viewport, stageHeight, stageWidth } = useStageHeight()
+  const [studioRef, studioWidth] = useMeasuredWidth()
+  const [stageRef, stageWidth] = useMeasuredWidth()
   const current = example && isExampleId(example.id) ? example : { id: themeId, device: meta.defaultDevice, place: meta.places[0]!.id }
   const { id: exampleApp, device: appDevice, place: activePlace } = current
   const setActivePlace = (place: string) => onExample({ ...current, place })
@@ -1016,11 +988,15 @@ export default function ThemePage({
     tags: value === def.iconPack ? ['Default'] : undefined,
   })), [def.iconPack])
   const phone = appDevice === 'phone'
-  const sideBySide = stageWidth >= (phone ? 804 : 1024)
-  const showSpecimen = phone && !compareOpen && stageWidth >= 768 && stageHeight >= 440
+  const docked = studioWidth >= 1216 && !compareOpen
+  const effectiveStageWidth = stageWidth || studioWidth
+  const sideBySide = effectiveStageWidth >= (phone ? 804 : 1024)
+  const showSpecimen = phone && !compareOpen && effectiveStageWidth >= 768
   const comparisonName = compareTarget === 'base' ? 'Base' : themePresetById(compareTarget).label
-  const previewHeight = phone ? Math.min(stageHeight, 800) : stageHeight
-  const wideFrame = stageWidth >= APP_SHELL_STEPS.rail + 2
+  const previewHeight = phone
+    ? studioWidth > 0 && studioWidth < 640 ? 580 : 720
+    : docked ? 680 : 640
+  const wideFrame = studioWidth >= APP_SHELL_STEPS.rail + 2
   const sampleColors = React.useMemo(() => themeVariables({
     theme: themeSpec({ theme: def, ...stagePick }),
     scheme,
@@ -1085,31 +1061,60 @@ export default function ThemePage({
     )
   }
 
-  const toolbar = (
-    <Cluster justify="between" gap="sm" wrap>
-      <Cluster gap="sm" wrap>
-        <label htmlFor="theme-picker" className="hidden text-sm text-ink-soft @4xl/showcase:inline">Theme</label>
-        <Select
-          id="theme-picker"
-          size="sm"
-          aria-label="Theme"
-          className="@md/showcase:w-40"
-          options={THEME_OPTIONS}
-          value={themeId}
-          animated={animated}
-          onValueChange={(next) => {
-            if (isThemePresetId(next) && next !== themeId) {
-              onTheme(next, current)
-            }
-          }}
-          renderMark={themeMark}
-        />
-        <label htmlFor="example-picker" className="ms-2 hidden text-sm text-ink-soft @4xl/showcase:inline">App</label>
+  const settingsPanel = (
+    <ThemeSettingsPanel
+      layout={docked ? 'dock' : 'deck'}
+      def={def}
+      animated={animated}
+      sound={sound}
+      settingsTab={settingsTab}
+      onSettingsTabChange={setSettingsTab}
+      isStageCustomized={isStageCustomized}
+      onResetStageLook={resetStageLook}
+      paletteGroups={paletteGroups}
+      activePalette={activePalette}
+      seedColor={seedColor}
+      effectiveSeed={effectiveSeed}
+      onSelectPalettePreset={(next) => {
+        setActivePalette(next)
+        setSpotOverride(undefined)
+      }}
+      onChooseBrandColour={chooseBrandColour}
+      effectiveHarmony={effectiveHarmony}
+      defaultHarmony={defaultHarmony}
+      onHarmonyChange={setHarmonyOverride}
+      harmonySwatches={harmonySwatches}
+      effectiveTonePreset={effectiveTonePreset}
+      defaultTonePreset={defaultTonePreset}
+      onToneChange={setToneOverride}
+      sampleColors={sampleColors}
+      renderThemeMark={themeMark}
+      selectedRegion={selectedRegion}
+      onSelectedRegionChange={setSelectedRegion}
+      customizedRegionCount={customizedRegionCount}
+      resolvedRegionTint={resolvedRegionTint}
+      isSelectedRegionCustomized={isSelectedRegionCustomized}
+      onUpdateSelectedRegionTint={updateSelectedRegionTint}
+      onChooseShade={chooseShade}
+      onResetSelectedRegion={() => updateSelectedRegionTint(defaultTints[selectedRegion])}
+      iconOptions={iconOptions}
+      activeIconSet={activeIconSet}
+      onIconChange={setIconOverride}
+      soundOptions={soundOptions}
+      effectiveSoundPack={effectiveSoundPack}
+      onSoundChange={setSoundOverride}
+    />
+  )
+
+  const previewToolbar = (
+    <Cluster justify="between" align="center" gap="sm" wrap>
+      <Cluster gap="sm" align="center" wrap>
+        <label htmlFor="example-picker" className="text-sm text-ink-soft">App</label>
         <Select
           id="example-picker"
           size="sm"
           aria-label="Example app"
-          className="@md/showcase:w-48"
+          className="w-48"
           options={EXAMPLE_OPTIONS}
           value={exampleApp}
           animated={animated}
@@ -1119,16 +1124,18 @@ export default function ThemePage({
           }}
         />
       </Cluster>
-      <Cluster gap="xs" wrap>
-        <ToggleGroup
-          aria-label="Example app viewport"
-          value={appDevice}
-          onValueChange={(device) => onExample({ ...current, device })}
-          animated={animated}
-        >
-          <ToggleGroupItem value="desktop" className="@max-sm/showcase:px-1.5">Desktop</ToggleGroupItem>
-          <ToggleGroupItem value="phone" className="@max-sm/showcase:px-1.5"><span>Phone<span className="hidden @md/showcase:inline"> 390 px</span></span></ToggleGroupItem>
-        </ToggleGroup>
+      <Cluster gap="xs" align="center" wrap>
+        <div className="hidden @md/showcase:block">
+          <ToggleGroup
+            aria-label="Example app viewport"
+            value={appDevice}
+            onValueChange={(device) => onExample({ ...current, device })}
+            animated={animated}
+          >
+            <ToggleGroupItem value="desktop">Desktop</ToggleGroupItem>
+            <ToggleGroupItem value="phone"><span>Phone<span className="hidden @lg/showcase:inline"> 390 px</span></span></ToggleGroupItem>
+          </ToggleGroup>
+        </div>
         <Button
           size="sm"
           variant={compareOpen ? 'outline' : 'ghost'}
@@ -1138,259 +1145,8 @@ export default function ThemePage({
           onClick={() => setCompareOpen((open) => !open)}
         >
           <Icon name={compareOpen ? 'close' : 'split'} />
-          <span className="hidden @5xl/showcase:inline">Compare</span>
+          <span>Compare</span>
         </Button>
-        <Popover open={customizing} onOpenChange={setCustomizing}>
-          <PopoverTrigger asChild hint="Customize">
-            <Button size="sm" variant="outline" aria-label="Customize">
-              <Icon name="sliders" />
-              <span className="hidden @3xl/showcase:inline">Customize</span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" width="sm" animated={animated}>
-            <Column gap="md">
-              <Cluster justify="between" align="center" gap="xs" wrap={false}>
-                <PopoverTitle className="flex min-w-0 items-center gap-2">
-                  <Dot color={effectiveSeed} />
-                  <span className="truncate">{def.label}</span>
-                </PopoverTitle>
-                <Cluster gap="xs" align="center" wrap={false}>
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    aria-label={`Reset ${def.label}`}
-                    aria-disabled={!isStageCustomized}
-                    className="aria-disabled:opacity-50"
-                    onAction={isStageCustomized ? resetStageLook : undefined}
-                  >
-                    Reset
-                  </Button>
-                  <CopyButton size="xs" label="Copy code" value={lookSnippet} showLabel />
-                  <Button variant="ghost" size="icon-sm" edge="end" aria-label="Close customization" onAction={() => setCustomizing(false)}>
-                    <Icon name="close" />
-                  </Button>
-                </Cluster>
-              </Cluster>
-              <Tabs<SettingsTab> value={settingsTab} onValueChange={setSettingsTab} animated={animated}>
-                <TabsList aria-label="Theme settings">
-                  <TabsTrigger value="colours" className="flex-auto justify-center px-2">Colours</TabsTrigger>
-                  <TabsTrigger value="surfaces" className="flex-auto justify-center px-2">Surfaces</TabsTrigger>
-                  <TabsTrigger value="media" className="flex-auto justify-center px-2">Icons &amp; sound</TabsTrigger>
-                </TabsList>
-                <TabsContent value="colours">
-                  <FieldGroup variant="quiet" aria-label="Colours">
-                    <FieldRow label="Palette">
-                      <Select<SwatchSelectOption>
-                        aria-label="Palette"
-                        options={[]}
-                        groups={paletteGroups}
-                        renderMark={themeMark}
-                        value={activePalette ?? seedColor}
-                        onValueChange={(next) => {
-                          if (isPalettePresetId(next)) {
-                            setActivePalette(next)
-                            setSpotOverride(undefined)
-                          } else if (isAccentColor(next)) chooseBrandColour(next)
-                        }}
-                        animated={animated}
-                      />
-                    </FieldRow>
-                    <FieldRow label="Brand colour">
-                      <ColorPicker
-                        aria-label="Brand colour"
-                        className="ms-auto w-fit"
-                        value={effectiveSeed}
-                        harmony={effectiveHarmony}
-                        swatches={COLORS}
-                        animated={animated}
-                        onValueChange={chooseBrandColour}
-                      />
-                    </FieldRow>
-                    <FieldRow label="Harmony">
-                      <Select
-                        aria-label="Harmony"
-                        options={HARMONY_OPTIONS}
-                        value={effectiveHarmony}
-                        animated={animated}
-                        onValueChange={(next) => {
-                          if (isColorHarmony(next)) setHarmonyOverride(next === defaultHarmony ? null : next)
-                        }}
-                        renderMark={({ value }) => (
-                          <span aria-hidden="true" className="inline-flex shrink-0 -space-x-1">
-                            {harmonySwatches[value].map((hex) => (
-                              <span key={hex} className="size-2.5 rounded-full ring-1 ring-raised" style={{ backgroundColor: hex }} />
-                            ))}
-                          </span>
-                        )}
-                      />
-                    </FieldRow>
-                    <FieldRow label="Intensity">
-                      <ToggleGroup<TonePreset>
-                        aria-label="Colour intensity"
-                        value={effectiveTonePreset}
-                        onValueChange={(next) => setToneOverride(next === defaultTonePreset ? undefined : presetTone(next))}
-                        animated={animated}
-                      >
-                        {TONE_PRESETS.map((preset) => (
-                          <ToggleGroupItem key={preset} value={preset}>{STAGE_TONE_LABELS[preset]}</ToggleGroupItem>
-                        ))}
-                      </ToggleGroup>
-                    </FieldRow>
-                  </FieldGroup>
-                </TabsContent>
-                <TabsContent value="surfaces">
-                  <Column gap="sm">
-                    <FieldGroup variant="quiet" aria-label="Surface tint">
-                      <FieldRow label="Surface">
-                        <Select
-                          aria-label="Surface"
-                          options={SURFACE_OPTIONS}
-                          value={selectedRegion}
-                          onValueChange={(next) => {
-                            const region = STAGE_TINT_REGIONS.find((id) => id === next)
-                            if (region) setSelectedRegion(region)
-                          }}
-                          animated={animated}
-                        />
-                      </FieldRow>
-                      <FieldRow label="Material">
-                        <SurfaceMaterial tint={resolvedRegionTint} onChange={updateSelectedRegionTint} animated={animated} />
-                      </FieldRow>
-                      <FieldRow label="Tint colour">
-                        <Select
-                          aria-label="Tint colour"
-                          options={STAGE_ROLE_OPTIONS}
-                          value={resolvedRegionTint.role}
-                          animated={animated}
-                          onValueChange={(next) => {
-                            if (isPaletteRole(next)) {
-                              updateSelectedRegionTint({ ...resolvedRegionTint, role: next })
-                            }
-                          }}
-                        />
-                      </FieldRow>
-                      <FieldRow label="Shade">
-                        <ToggleGroup<CanonicalTintShade>
-                          aria-label="Region tonal preset"
-                          value={resolvedRegionTint.shade}
-                          onValueChange={chooseShade}
-                          animated={animated}
-                        >
-                          {CANONICAL_TINT_SHADES.map((shade) => (
-                            <ToggleGroupItem key={shade} value={shade} className="px-2">{STAGE_SHADE_LABELS[shade]}</ToggleGroupItem>
-                          ))}
-                        </ToggleGroup>
-                      </FieldRow>
-                      <FieldRow
-                        label={<span className="inline-block w-20">Lightness</span>}
-                        end={
-                          <span className="w-12 text-end font-numeric text-xs text-ink-soft tabular-nums">
-                            {resolvedRegionTint.grade > 0 ? '+' : ''}{resolvedRegionTint.grade}%
-                          </span>
-                        }
-                      >
-                        <Slider
-                          aria-label="Lightness"
-                          min={-100}
-                          max={100}
-                          step={5}
-                          value={resolvedRegionTint.grade}
-                          onValueChange={(grade) => updateSelectedRegionTint({ ...resolvedRegionTint, grade })}
-                        />
-                      </FieldRow>
-                      <FieldRow
-                        label={<span className="inline-block w-20">Saturation</span>}
-                        end={<span className="w-12 text-end font-numeric text-xs text-ink-soft tabular-nums">{resolvedRegionTint.saturation}%</span>}
-                      >
-                        <Slider
-                          aria-label="Saturation"
-                          min={0}
-                          max={200}
-                          step={5}
-                          value={resolvedRegionTint.saturation}
-                          onValueChange={(saturation) =>
-                            updateSelectedRegionTint({
-                              ...resolvedRegionTint,
-                              role: resolvedRegionTint.role === 'surface' && saturation > 100 ? 'primary' : resolvedRegionTint.role,
-                              saturation,
-                            })
-                          }
-                        />
-                      </FieldRow>
-                    </FieldGroup>
-                    <Cluster justify="end">
-                      <Button
-                        size="xs"
-                        variant="ghost"
-                        aria-disabled={!isSelectedRegionCustomized}
-                        className="aria-disabled:opacity-50"
-                        onAction={isSelectedRegionCustomized ? () => updateSelectedRegionTint(defaultTints[selectedRegion]) : undefined}
-                      >
-                        <Icon name="refresh" /> Reset {STAGE_REGION_LABELS[selectedRegion]}
-                      </Button>
-                    </Cluster>
-                  </Column>
-                </TabsContent>
-                <TabsContent value="media">
-                  <Column gap="lg">
-                    <FieldGroup variant="quiet" aria-label="Icons and sound">
-                      <FieldRow label="Icon set">
-                        <Select
-                          aria-label="Icon set"
-                          options={iconOptions}
-                          value={activeIconSet}
-                          animated={animated}
-                          onValueChange={(next) => {
-                            if (isIconPackId(next)) setIconOverride(next === def.iconPack ? undefined : next)
-                          }}
-                          renderMark={({ value }) => (
-                            <IconProvider pack={THEME_ICON_PACKS[value]}>
-                              <span aria-hidden="true" className="flex shrink-0 items-center gap-2">
-                                <Icon name="home" /><Icon name="search" /><Icon name="settings" />
-                              </span>
-                            </IconProvider>
-                          )}
-                        />
-                      </FieldRow>
-                      <FieldRow label="Sound pack">
-                        <Select
-                          aria-label="Sound pack"
-                          options={soundOptions}
-                          value={effectiveSoundPack ?? ''}
-                          animated={animated}
-                          onValueChange={(next) => {
-                            if (isInteractionSoundPackId(next)) setSoundOverride(next === def.soundPack ? null : next)
-                          }}
-                        />
-                      </FieldRow>
-                    </FieldGroup>
-                    <Column gap="sm">
-                      <Text variant="soft">Preview sounds</Text>
-                      <Cluster gap="xs" wrap>
-                        {(['commit', 'toggle', 'undo'] as const).map((cue) => (
-                          <Button
-                            key={cue}
-                            aria-label={`Play ${cue} sound`}
-                            size="sm"
-                            variant="ghost"
-                            onAction={() => {
-                              playInteractionSound(interactionSoundFor(effectiveSoundPack ?? undefined, cue), {
-                                volume: sound.volume ?? DEFAULT_SOUND_VOLUME,
-                                respectReducedMotion: false,
-                              })
-                            }}
-                          >
-                            <Icon name="volume" /> {cue.charAt(0).toUpperCase() + cue.slice(1)}
-                          </Button>
-                        ))}
-                      </Cluster>
-                    </Column>
-                  </Column>
-                </TabsContent>
-              </Tabs>
-            </Column>
-          </PopoverContent>
-        </Popover>
         {exampleChapter.fullWindow && (
           <Button asChild size="sm" variant="outline">
             <a href={exampleChapter.fullWindow} target="_blank" rel="noreferrer">Open {exampleChapter.appName} <Icon name="external" /></a>
@@ -1407,92 +1163,122 @@ export default function ThemePage({
           }}
         >
           <Icon name="external" />
-          <span className="hidden @6xl/showcase:inline">Open full window</span>
+          <span className="hidden @3xl/showcase:inline">Open full window</span>
         </Button>
       </Cluster>
     </Cluster>
   )
 
+  const previewWorkspace = (
+    <Column gap="sm">
+      {previewToolbar}
+      {compareOpen && (
+        <Cluster justify="between" align="center" gap="sm" wrap>
+          <Cluster gap="sm" align="center" wrap>
+            <Text variant="soft">{def.label} vs.</Text>
+            <Select<SwatchSelectOption<ThemeChoice>>
+              size="sm"
+              aria-label="Comparison theme"
+              options={compareOptions}
+              value={compareTarget}
+              animated={animated}
+              onValueChange={(v) => (v === 'base' || isThemePresetId(v)) && setCompareTarget(v)}
+              renderMark={themeMark}
+            />
+          </Cluster>
+          <Text variant="caption">
+            {exampleChapter.appName} · {activePalettePreset?.label ?? (brandOverride ? 'Shared brand colour' : 'Each theme’s own colours')}
+            {iconOverride && ` · ${icons.label}`}
+          </Text>
+        </Cluster>
+      )}
+      <div ref={stageRef} className="min-w-0">
+        <div className={`grid min-w-0 items-start gap-6 ${
+          compareOpen && sideBySide
+            ? phone ? 'mx-auto max-w-5xl grid-cols-2' : 'grid-cols-2'
+            : showSpecimen ? 'mx-auto max-w-4xl grid-cols-[390px_minmax(0,1fr)]' : ''
+        }`}>
+          {preview(false)}
+          {compareOpen && sideBySide && preview(true)}
+          {showSpecimen && (
+            <aside aria-label={`${def.label} samples`} className="min-w-0 self-center px-4">
+              <Column gap="xl">
+                <Column gap="sm">
+                  <Cluster gap="sm" align="center" wrap>
+                    <Heading level={2} size="section">
+                      <FaceSample font={headingFont} data-type-scale={def.look.typeScale} className="type-title">{def.label}</FaceSample>
+                    </Heading>
+                    {meta.tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
+                  </Cluster>
+                  <Text variant="soft">{chapter.origin}</Text>
+                </Column>
+                <Column gap="sm">
+                  <Text variant="caption">{activePalettePreset?.label ?? def.palettes.find((p) => p.color === effectiveSeed)?.label ?? 'Custom'} · {HARMONY_LABELS[effectiveHarmony]}</Text>
+                  <div className="flex gap-2">
+                    {['paper', 'paper-2', 'line', 'ink', 'accent', 'spot'].map((role) => (
+                      <span key={role} title={role} className="size-10 rounded-sm border border-line" style={{ backgroundColor: sampleColors[`--color-${role}`] }} />
+                    ))}
+                  </div>
+                </Column>
+                <Column gap="sm">
+                  <Text variant="caption">Typography</Text>
+                  <FaceSample font={def.font} className="text-xl">{fontById(def.font).label}</FaceSample>
+                  {figureSample}
+                </Column>
+                <Column gap="sm">
+                  <Text variant="caption">Icons</Text>
+                  {iconSample}
+                </Column>
+              </Column>
+            </aside>
+          )}
+        </div>
+      </div>
+      {compareOpen && !sideBySide && (
+        <Column gap="sm">
+          <Heading level={2} size="section">{comparisonName}</Heading>
+          {preview(true)}
+        </Column>
+      )}
+    </Column>
+  )
+
   return (
-    <div data-showcase-page={def.label.toLowerCase()}>
+    <div ref={studioRef} data-showcase-page={def.label.toLowerCase()} className="py-4">
       <Column gap="2xl">
         <ExampleData app={exampleApp}>
-          <section aria-labelledby="showcase-title">
-            <div className="flex h-[calc(var(--app-height)-var(--titlebar-height))] min-h-min min-w-0 flex-col gap-3 py-3">
-              <div className="sr-only">
-                <Heading id="showcase-title" tabIndex={-1} size="page">{def.label}</Heading>
-              </div>
-              {toolbar}
-              {compareOpen && (
-                <Cluster justify="between" align="center" gap="sm" wrap>
-                  <Cluster gap="sm" wrap>
-                    <Text variant="soft">{def.label} vs.</Text>
-                    <Select<SwatchSelectOption<ThemeChoice>>
-                      size="sm"
-                      aria-label="Comparison theme"
-                      options={compareOptions}
-                      value={compareTarget}
-                      animated={animated}
-                      onValueChange={(v) => (v === 'base' || isThemePresetId(v)) && setCompareTarget(v)}
-                      renderMark={themeMark}
-                    />
-                  </Cluster>
-                  <Text variant="caption">
-                    {exampleChapter.appName} · {activePalettePreset?.label ?? (brandOverride ? 'Shared brand colour' : 'Each theme’s own colours')}
-                    {iconOverride && ` · ${icons.label}`}
-                  </Text>
+          <Column as="section" aria-labelledby="showcase-title" gap="lg">
+            <Cluster justify="between" align="center" gap="md" wrap>
+              <Column gap="xs">
+                <Cluster gap="sm" align="center" wrap>
+                  <Heading id="showcase-title" tabIndex={-1} size="page">{def.label}</Heading>
+                  {meta.tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
                 </Cluster>
-              )}
-              <div ref={viewport} className="min-h-96 flex-1 [contain:size]">
-                <div className={`grid min-w-0 items-start gap-6 ${
-                  compareOpen && sideBySide
-                    ? phone ? 'mx-auto max-w-5xl grid-cols-2' : 'grid-cols-2'
-                    : showSpecimen ? 'mx-auto max-w-4xl grid-cols-[390px_minmax(0,1fr)]' : ''
-                }`}>
-                  {preview(false)}
-                  {compareOpen && sideBySide && preview(true)}
-                  {showSpecimen && (
-                    <aside aria-label={`${def.label} samples`} className="min-w-0 self-center px-4">
-                      <Column gap="xl">
-                        <Column gap="sm">
-                          <Cluster gap="sm" align="center" wrap>
-                            <Heading level={2} size="section">
-                              <FaceSample font={headingFont} data-type-scale={def.look.typeScale} className="type-title">{def.label}</FaceSample>
-                            </Heading>
-                            {meta.tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
-                          </Cluster>
-                          <Text variant="soft">{chapter.origin}</Text>
-                        </Column>
-                        <Column gap="sm">
-                          <Text variant="caption">{activePalettePreset?.label ?? def.palettes.find((p) => p.color === effectiveSeed)?.label ?? 'Custom'} · {HARMONY_LABELS[effectiveHarmony]}</Text>
-                          <div className="flex gap-2">
-                            {['paper', 'paper-2', 'line', 'ink', 'accent', 'spot'].map((role) => (
-                              <span key={role} title={role} className="size-10 rounded-sm border border-line" style={{ backgroundColor: sampleColors[`--color-${role}`] }} />
-                            ))}
-                          </div>
-                        </Column>
-                        <Column gap="sm">
-                          <Text variant="caption">Typography</Text>
-                          <FaceSample font={def.font} className="text-xl">{fontById(def.font).label}</FaceSample>
-                          {figureSample}
-                        </Column>
-                        <Column gap="sm">
-                          <Text variant="caption">Icons</Text>
-                          {iconSample}
-                        </Column>
-                      </Column>
-                    </aside>
-                  )}
-                </div>
+                <Text variant="soft">{chapter.description}</Text>
+              </Column>
+              <CopyButton size="sm" variant="outline" label="Copy look.ts" value={lookSnippet} showLabel />
+            </Cluster>
+
+            <ThemePresetGallery
+              selected={themeId}
+              scheme={scheme}
+              activePick={stagePick}
+              tagsByTheme={THEME_TAGS}
+              onSelect={(next) => onTheme(next, current)}
+            />
+
+            {docked ? (
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_21.5rem] items-start gap-4">
+                {previewWorkspace}
+                {settingsPanel}
               </div>
-            </div>
-            {compareOpen && !sideBySide && (
-              <Column gap="sm">
-                <Heading level={2} size="section">{comparisonName}</Heading>
-                {preview(true)}
+            ) : (
+              <Column gap="lg">
+                {settingsPanel}
+                {previewWorkspace}
               </Column>
             )}
-          </section>
+          </Column>
         </ExampleData>
 
         <Separator decorative />
@@ -1524,13 +1310,13 @@ export default function ThemePage({
             </Cluster>}
           </Cluster>
 
-          <div className="grid min-w-0 items-start gap-6 @6xl/showcase:grid-cols-[minmax(0,1fr)_24.5rem]">
+          <div className="grid min-w-0 items-start gap-6 @[68rem]/showcase:grid-cols-[minmax(0,1fr)_24.5rem]">
             {wideFrame && <IsolatedThemeStage
               choice={themeId}
               scheme={scheme}
               pick={stagePick}
               desktop
-              height={320}
+              height={360}
               label={`${def.label} desktop frame preview`}
               caption={`${def.label} · FrameShell frame="${frameId}"`}
             >
@@ -1552,7 +1338,7 @@ export default function ThemePage({
               pick={stagePick}
               desktop={false}
               width={390}
-              height={320}
+              height={360}
               label={`${def.label} phone frame preview`}
               caption={`${def.label} · Phone (PageHead + BottomTabs)`}
             >

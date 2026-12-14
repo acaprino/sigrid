@@ -141,6 +141,13 @@ export const AGENTS_GUIDE = {
   description: 'Scaffold, inspect, and check Sigrid apps with Claude Code, Codex, Cursor, or any agent.',
 } as const satisfies Chapter
 
+export const SHADERS = {
+  id: 'shaders',
+  label: 'Shaders',
+  icon: 'image',
+  description: 'Animated WebGPU effects for your photos. Fluted glass, ion beam, dot ripple, nebula, blue plasma, gradients, particles and landscapes. Foto, vetro rigato, fascio di luce, sfumature, onda, Unicorn.',
+} as const satisfies Chapter
+
 /** Tier 1 · Rules & principles (capped at 5 items in the sidebar). */
 export const BASE_RULES_CHAPTERS = [
   OVERVIEW,
@@ -374,6 +381,7 @@ export const VIEWS = [
   ...BASE_PARTS_CHAPTERS,
   ...BASE_ENGINES_CHAPTERS,
   ...THEME_CHAPTERS,
+  SHADERS,
   AGENTS_GUIDE,
 ] as const
 

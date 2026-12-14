@@ -63,6 +63,7 @@ import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } 
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { DemoSound } from './demo-sound'
 import { SoundSetsSection } from './sound-sets'
+import ShaderGallery from './shaders'
 import { FormatSample, MenuSample, PlacesSample, SelectionSample, TrailSample } from './demos/navigation'
 import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
@@ -735,6 +736,9 @@ export function ShowcaseShell({
         break
       case 'agents':
         content = <AgentsView activeHash={id} />
+        break
+      case 'shaders':
+        content = <ShaderGallery id={id} onSelect={(next) => go('shaders', next, true)} />
         break
       case 'icons':
         content = (

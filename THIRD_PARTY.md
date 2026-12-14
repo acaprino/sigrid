@@ -753,6 +753,32 @@ SOFTWARE.
 `npm run design:check`). It comes with the package since `sigrid-check` runs it in an app. Its licence and the
 notices of what it bundles are in that folder: `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
+## Showcase shaders
+
+The [Shaders gallery](showcase/shaders/index.tsx) uses [`shaders` 5.0.1](https://www.npmjs.com/package/shaders/v/5.0.1)
+as a development dependency. Its React renderer and shader tools load for animation or photo processing.
+The npm toolkit has no runtime dependency on them.
+
+| Package | Licence | Copyright |
+|---|---|---|
+| `shaders` 5.0.1 | [MIT](https://unpkg.com/shaders@5.0.1/LICENSE) | 2026 Shader Effects Inc. |
+| `typegpu` 0.12.11 | [MIT](https://unpkg.com/typegpu@0.12.11/LICENSE) | 2025 Software Mansion |
+| `tinyest` 0.3.4 | [MIT](https://unpkg.com/tinyest@0.3.4/LICENSE) | 2025 Software Mansion |
+| `typed-binary` 4.3.5 | [MIT](https://unpkg.com/typed-binary@4.3.5/LICENSE) | 2026 Iwo Plaza |
+| `tsover-runtime` 0.0.7 | [Apache 2.0](https://unpkg.com/tsover-runtime@0.0.7/LICENSE) | See package licence |
+
+The gallery bundles four example images in `showcase/shaders/` under the
+[Pexels License](https://www.pexels.com/license/). The JPEGs were retrieved on 2026-12-13
+at up to 1440 × 1440 pixels. The corresponding WebP previews include the effects.
+`aftertouch.mp4` shows the animated Aftertouch effect on `palm.jpg`.
+
+| Study | File | Original | Photographer |
+|---|---|---|---|
+| Red grasp | `grip.jpg` | [Close-up of Hand](https://www.pexels.com/photo/close-up-of-hand-18782640/) | Anastasiya Badun |
+| Frosted figure | `portrait.jpg` | [Close-up Shot of a Man Wearing Black Shirt on White Background](https://www.pexels.com/photo/close-up-shot-of-a-man-wearing-black-shirt-on-white-background-15014092/) | Casey Bebernes |
+| Aftertouch | `palm.jpg` | [Person's Left Palm on Black Background](https://www.pexels.com/photo/persons-left-palm-on-black-background-3667652/) | KEHN HERMANO |
+| Vermilion mist | `pines.jpg` | [Forest and Mountains on Foggy Day](https://www.pexels.com/photo/forest-and-mountains-on-foggy-day-19474882/) | Clément Proust |
+
 ## Showcase photographs
 
 The example app Farther ([`showcase/written/farther.tsx`](showcase/written/farther.tsx)) shows five photographs from

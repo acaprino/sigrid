@@ -4,6 +4,54 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Shader gallery
+
+The [showcase gallery](../showcase/shaders/index.tsx) integrates the React renderer and
+[custom WGSL interface](https://shaders.com/docs/guide/custom-shaders) from
+[Shaders 5.0.1](https://www.npmjs.com/package/shaders/v/5.0.1). Sigrid's
+[`ShaderArtwork`](../showcase/shaders/artwork.tsx) renders the selected
+[study](../showcase/shaders/scenes.ts) as a procedural painting or a WGSL effect sampling
+an `ImageTexture`. The [photo controls](../showcase/shaders/photo.tsx) use a local object URL
+for the visitor's image. Each WebP preview is a rendered frame of the corresponding study.
+
+The owner's [YouTube thumbnail](https://i.ytimg.com/vi/j07zhX9FpAU/maxresdefault.jpg)
+inspired Ion beam. The [Dot ripple still](https://pub-d6a2670aeab04d30a443390cfb3b71da.r2.dev/p/dot-ripple-v1.jpg)
+inspired the moving orange halftone and the [Unicorn homepage screenshot on Codrops](https://tympanus.net/codrops/wp-content/uploads/2026/03/unicorn_homepage-800x424.png?x11376)
+inspired Nebula's illuminated clouds. Sigrid uses these three images as visual references only.
+The table identifies the owner's local posters by filename or unique prefix. No author or URL
+metadata was available. Two identical copies of the green poster inspired separate studies.
+The owner identified the diffuse X in
+the FOCUS poster as the basis for [Blue plasma](../showcase/shaders/plasma.ts). The circle
+and wave are original variations of that light treatment.
+
+Red grasp, Frosted figure, Aftertouch and Vermilion mist apply original shaders to four
+bundled Pexels photographs. The [photograph credits](../THIRD_PARTY.md#showcase-shaders)
+identify the original items, authors and local files for each study.
+The [Aftertouch video](../showcase/shaders/aftertouch.mp4) contains one five-second cycle
+of the same WGSL filter applied to the bundled palm photograph. It plays on request
+when the live sample is unavailable or motion is off.
+
+| Poster | Study | Poster | Study |
+|---|---|---|---|
+| `03dc9bad` | Signal rain | `88368110` | Aftertouch |
+| `0a0645bb` | Red grasp | `88f49991` | Nocturne |
+| `11fce2ab` | Dusk | | |
+| `131e185b` | Copper trails | `95a83412` | Autumn |
+| `14fb05c6` | Frosted figure | `9641d1c0` | Light leaks |
+| `19f319d3` | Ruby lens | `a6571a4b` | Lattice |
+| `227519df` | Violet spark | `b72bddc1` | Dot wave |
+| `23e000af` | Spectrum | `cb7ba6da` | Vermilion mist |
+| `275bb4b0` | Ember fold | `cb98e8aa` | Fluted glass |
+| `33aaae4f` | Cinder screen | `d41be65c` | Silver leaf |
+| `470b5a8e` | Amber halo | `dadead15` | Solar pillar |
+| `4a7bb4d5` | Blue hour | `ddc0ca01` | Ultraviolet |
+| `63bfd8c8` | Night atlas | `download (1).png` | Phosphor |
+| `78a03599` | Blue plasma | `download.png` | Prism balance |
+| `7aedd1e7` | Window light | `e1990662` | Reeded moss |
+| `81571b6e` | Jade | `e506cad5` | Contour drift |
+| `81571b6e` (copy) | Jade tide | `f9056d67` | Tidal type |
+| `876144c1` | Molten glass | `f9bf7b70` | Solar arc |
+
 ## Colour references
 
 [Cosmic Latte](../src/color-palette.ts) uses the sRGB value `#fff8e7` listed by

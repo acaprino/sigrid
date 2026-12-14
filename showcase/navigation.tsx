@@ -10,6 +10,7 @@ import {
   BASE_PARTS_CHAPTERS,
   BASE_RULES_CHAPTERS,
   DEMOS,
+  SHADERS,
   THEME_CHAPTERS,
   TUTORIAL,
   TUTORIAL_CHAPTERS,
@@ -86,6 +87,8 @@ export function useShowcaseNav(initialParams: URLSearchParams) {
 
   React.useLayoutEffect(() => {
     const { id, revision } = route
+    // A preset changes the artwork in place. Keep the controls under the pointer.
+    if (route.view === SHADERS.id && id.startsWith('shader-') && !route.fromHistory) return
     const frame = requestAnimationFrame(() => {
       const saved = history.state?.catalogReturn
       if (route.fromHistory && !id && saved?.view === route.view) {
@@ -271,11 +274,12 @@ export function ShowcaseIndex({
         {BASE_ENGINES_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
-      <SidebarGroup label="Themes" icon={<Icon name="colors" />}>
+      <SidebarGroup label="Themes & artwork" icon={<Icon name="colors" />}>
         {/* One place for every theme: the page holds the theme, the example app and the colours. */}
         <NavItem {...link(themeHome)} current={themeOpen} icon={<Icon name="layers" />}>
-          Themes and example apps
+          Themes &amp; apps
         </NavItem>
+        {nav(SHADERS)}
       </SidebarGroup>
 
       <SidebarGroup label="Agents" icon={<Icon name="ai" />}>
