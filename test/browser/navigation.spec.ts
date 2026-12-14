@@ -265,7 +265,8 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
 
     const trail = await example('breadcrumbs')
     await trail.getByRole('button', { name: 'Parent folders' }).press('ArrowDown')
-    await expect(page.getByRole('menuitem', { name: 'Projects' })).toBeVisible()
+    // The menu shows a frame before it takes the keys: Enter waits for the first folder to be the chosen row.
+    await expect(page.getByRole('menuitem', { name: 'Projects' })).toHaveAttribute('data-highlighted', '')
     await page.keyboard.press('Enter')
     await expect(trail.locator('[aria-current="page"]')).toHaveText('Projects')
     await expect(trail.locator('[aria-current="page"]')).toBeFocused()
@@ -305,6 +306,8 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('menuitem', { name: 'Large' })).toBeVisible()
+    // Escape belongs to the menu once it has the focus, a frame after it shows.
+    await expect(page.getByRole('menu')).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(size).toBeFocused()
     await palette.getByRole('button', { name: 'Bold' }).press('ArrowDown')
@@ -314,6 +317,8 @@ test('desktop navigation supports the sidebar, browser Back, keyboard search and
     await expect(italic).toHaveAttribute('aria-pressed', 'true')
 
     const ribbon = await example('ribbon')
+    // The toolbar of a tab not chosen yet already has its stop, so Tab enters it as soon as the tab shows.
+    await expect(ribbon.locator('[role="tabpanel"][hidden] [data-toolbar-nav]').first()).toHaveAttribute('tabindex', '0')
     await ribbon.getByRole('tab', { name: 'Format' }).press('ArrowRight')
     await expect(ribbon.getByRole('tab', { name: 'Size' })).toHaveAttribute('aria-selected', 'true')
     await page.keyboard.press('Tab')

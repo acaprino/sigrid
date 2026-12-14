@@ -143,14 +143,26 @@ const ToolbarFoldContext = React.createContext<((id: string, tool: { readonly cu
 
 const NAV_SELECTOR = "[data-toolbar-nav]"
 
+function ownItems(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(NAV_SELECTOR)).filter((item) => item.closest("[data-roving]") === root && !item.matches(":disabled"))
+}
+
 function navItems(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>(NAV_SELECTOR)).filter(
-    (item) => item.closest("[data-roving]") === root && !item.matches(":disabled") && item.closest("[hidden], [inert], [data-folded]") === null && (item.checkVisibility?.({ visibilityProperty: true }) ?? true),
-  )
+  return ownItems(root).filter((item) => item.closest("[hidden], [inert], [data-folded]") === null && (item.checkVisibility?.({ visibilityProperty: true }) ?? true))
+}
+
+/** The bar's stops while the bar itself is out of sight (a tab not chosen yet): what it hides or folds inside stays out. */
+function hiddenBarItems(root: HTMLElement): HTMLElement[] {
+  return ownItems(root).filter((item) => {
+    const off = item.closest("[hidden], [inert], [data-folded]")
+    return off === null || !root.contains(off)
+  })
 }
 
 function syncTabStop(el: HTMLElement, preferPage = false, active = el.ownerDocument.activeElement) {
-  const items = navItems(el)
+  // A bar out of sight keeps a stop too: when its tab is chosen, Tab enters it at once, not a frame later once it is measured.
+  const shown = navItems(el)
+  const items = shown.length > 0 ? shown : hiddenBarItems(el)
   const current = items.find((item) => item === active)
     ?? (preferPage ? items.find((item) => item.getAttribute("aria-current") === "page") : undefined)
     ?? items.find((item) => item.tabIndex === 0) ?? items[0]

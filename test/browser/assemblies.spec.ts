@@ -58,12 +58,16 @@ test('a node selected from the keyboard stays selected after editing and fitting
 })
 
 test('a keyboard drag can be cancelled and retried without losing focus', async ({ page }) => {
+  // dnd-kit listens for the keys of a drag from a timer it sets when the drag starts, and the browser may run a key
+  // before a timer: the next key waits for a timer set now, which runs after dnd-kit's.
+  const dragKeysReady = () => page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve)))
   await page.goto('/?view=components#reorder')
   const list = page.getByRole('list', { name: 'Columns' })
   const inbox = list.getByRole('button', { name: 'Move Inbox' })
   const firstHandle = list.getByRole('button').first()
   await inbox.press('Space')
   await expect(inbox).toHaveAttribute('aria-pressed', 'true')
+  await dragKeysReady()
   await page.keyboard.press('ArrowDown')
   await expect(page.getByText('Inbox at 2 of 5', { exact: true })).toBeAttached()
   await page.keyboard.press('Escape')
@@ -73,6 +77,7 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
 
   await inbox.press('Space')
   await expect(inbox).toHaveAttribute('aria-pressed', 'true')
+  await dragKeysReady()
   await page.keyboard.press('ArrowDown')
   await expect(page.getByText('Inbox at 2 of 5', { exact: true })).toBeAttached()
   await page.keyboard.press('Space')
@@ -109,6 +114,7 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
   await revenueGrip.press('Space')
   await expect(revenueGrip).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('[data-slot="widget-slots"]')).toBeVisible()
+  await dragKeysReady()
   await page.keyboard.press('ArrowRight')
   await expect(revenueGrip).toBeFocused()
   await expect(widgets.getByRole('heading').first()).toHaveText('Active users')
@@ -118,6 +124,7 @@ test('a keyboard drag can be cancelled and retried without losing focus', async 
   await expect(revenueGrip).toBeFocused()
 
   await revenueGrip.press('Space')
+  await dragKeysReady()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Space')
   await expect(revenueGrip).toHaveAttribute('aria-pressed', 'false')

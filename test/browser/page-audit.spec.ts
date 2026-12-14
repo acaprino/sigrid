@@ -24,7 +24,8 @@ test('the example apps pass on a computer', async ({ page }) => {
     const stage = app.locator('[data-sample="theme-stage"]')
     await expect(stage).toBeVisible()
     expect(await found(page, false), 'Themes').toEqual([])
-    const width = async () => (await stage.boundingBox())!.width
+    // While the page docks or undocks its settings panel the stage is laid out again and has no box for a moment.
+    const width = async () => (await stage.boundingBox())?.width ?? 0
     const initial = await width()
     expect(initial).toBeGreaterThan(1000)
     await page.setViewportSize({ width: 1920, height: 1080 })
