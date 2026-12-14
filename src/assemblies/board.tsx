@@ -491,7 +491,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
         }}
         data-scroll-x=""
         data-scroll-shade="x"
-        className={cn("flex min-h-0 flex-1 items-start gap-3 overflow-x-auto overscroll-x-contain px-3 pb-3 scroll-px-3", !dragging && "pointer-coarse:snap-x pointer-coarse:snap-mandatory")}
+        className={cn("flex min-h-0 flex-1 items-start gap-4 overflow-x-auto overscroll-x-contain px-3 pb-3 scroll-px-3", !dragging && "pointer-coarse:snap-x pointer-coarse:snap-mandatory")}
       >
         {columns.map((col) =>
           col.dropOnly ? (
@@ -573,7 +573,8 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
       onDrop={onDrop}
       className={cn(
         // As tall as its cards, up to the board's height: the foot sits right under the last card.
-        "flex max-h-full min-h-40 max-w-full shrink-0 snap-start flex-col rounded-lg bg-paper-2 p-2",
+        // No fill of its own: the lane is the room its cards stand in, on the board's paper, and lights only as a target.
+        "flex max-h-full min-h-40 max-w-full shrink-0 snap-start flex-col rounded-lg p-2",
         FOCUS_TARGET,
         narrow ? "w-11/12 max-w-96" : "w-75",
         "data-item-target:bg-selected",
@@ -590,8 +591,8 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         {col.actions ? <span className="ms-auto flex shrink-0 items-center">{col.actions}</span> : null}
       </div>
       {/* Leave room for the focus ring and for a card settling above its final position. */}
-      <div data-slot="board-items" data-scroll-shade="" className="min-h-0 flex-1 overflow-y-auto overscroll-held px-0.5 pt-2 pb-0.5">
-        <ul role="list" aria-labelledby={id} aria-hidden={col.items.length === 0 || undefined} className="peer space-y-2 empty:hidden">
+      <div data-slot="board-items" data-scroll-shade="" className="min-h-0 flex-1 overflow-y-auto overscroll-held px-0.5 pt-3 pb-0.5">
+        <ul role="list" aria-labelledby={id} aria-hidden={col.items.length === 0 || undefined} className="peer space-y-3 empty:hidden">
           {children}
         </ul>
         {col.items.length === 0 ? (
@@ -634,10 +635,10 @@ function BoardCard({ title, titleLabel, onClick, done = false, control, leading,
   const pressed = facts?.filter((fact) => fact.onClick) ?? []
   const titleStyle = cn("min-w-0 text-start font-medium wrap-break-word text-ink", done && "text-ink-mute line-through")
   return (
-    <div data-slot="board-card" className="relative flex items-start gap-2 p-3 text-sm text-ink-soft">
+    <div data-slot="board-card" className="relative flex items-start gap-2 p-4 text-sm text-ink-soft">
       {control ? <span className={cn("flex h-lh shrink-0 items-center", ABOVE)}>{control}</span> : null}
       {leading ? <span className="flex h-lh shrink-0 items-center text-ink-mute [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         {onClick ? (
           <button
             type="button"

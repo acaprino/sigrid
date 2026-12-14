@@ -134,7 +134,7 @@ timers or animations by hand:
   `window.__sigridPrimaryActions.conflicts()` gives the same to a test. Nothing is counted in production. Fix it by
   making all but one `outline` or `ghost`; never silence it with `data-primary-free`, which is for a gallery of buttons.
 - **Monotonic surface elevation, watched while you build (R4)**: elevation climbs in one direction only — sunken chrome
-  (`paper-2`: sidebar, Kanban lanes, segment track, code blocks) → base page (`paper`) → raised cards (`raised`: `Card`,
+  (`paper-2`: sidebar, segment track, code blocks) → base page (`paper`) → raised cards (`raised`: `Card`,
   `PreviewCard`, `Metric`) → `overlay` → `popover`. A feed of cards may lie on the sunken ground instead of the page
   (`AppShell ground="quiet"`): the ladder still climbs. `Card` is always a single raised surface (`bg-raised shadow-xs`);
   never place a sunken `bg-paper-2` tray, a quiet `Metric`, or another `Card` inside a raised card — separate internal

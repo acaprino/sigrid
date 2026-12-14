@@ -23,7 +23,7 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
   to the content stays clear. In Pocket Ledger the payee, amount and reference identify the same payment before and
   after confirmation. In Ridge the week stays visible while the selected day's walk changes.
 - **Lines and space, not boxes — and monotonic elevation (R4).** A group is told first by the space around it, then by
-  a hairline (`Separator`). Elevation climbs strictly in one direction: sunken chrome (`paper-2`: sidebar, Kanban lanes,
+  a hairline (`Separator`). Elevation climbs strictly in one direction: sunken chrome (`paper-2`: sidebar,
   segment track, code blocks) → page (`paper`) → raised cards (`raised`: `Card`, `PreviewCard`, `Metric`) → modal
   overlays (`overlay`) → floating popovers (`popover`). A `Card` is always one clean raised surface (`bg-raised` with
   `shadow-xs`, never a sunken grey box): never punch a `bg-paper-2` hole into a raised card or stack a `Card` inside
