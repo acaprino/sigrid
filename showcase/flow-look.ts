@@ -7,6 +7,7 @@ import {
   MONO_FONT_VARIABLE,
   NUMERIC_FONT_VARIABLE,
   applyThemePreset,
+  extendTheme,
   densityVariables,
   fontById,
   presetTone,
@@ -39,6 +40,7 @@ export type FlowArchetype =
   | 'Paywall & upgrade'
 
 export type FlowLook = {
+  readonly design?: import('./stringers').Design
   readonly theme: ThemePresetId
   readonly scheme: ThemeScheme
   readonly palette?: PalettePresetId | undefined
@@ -224,11 +226,11 @@ const previewCache = new Map<string, PreviewThemeOutput>()
 
 /** Fast memoized Sigrid OKLCH CSS variables + look attributes for gallery thumbnail cards (zero DOM layout thrash). */
 export function previewThemeProps(look: FlowLook): PreviewThemeOutput {
-  const key = `${look.theme}|${look.scheme}|${look.palette ?? ''}|${look.color}|${look.harmony}|${look.tone}|${look.ground ?? ''}`
+  const key = `${look.theme}|${look.scheme}|${look.palette ?? ''}|${look.color}|${look.harmony}|${look.tone}|${look.ground ?? ''}|${JSON.stringify(look.design)}`
   const cached = previewCache.get(key)
   if (cached) return cached
 
-  const preset = themePresetById(look.theme)
+  const preset = look.design ? extendTheme(look.theme, look.design.overrides) : themePresetById(look.theme)
   const spec = themeSpec({
     theme: preset,
     palette: look.palette,
@@ -244,10 +246,12 @@ export function previewThemeProps(look: FlowLook): PreviewThemeOutput {
     [FONT_VARIABLE]: fontById(preset.font).stack,
   }
   if (preset.heading) {
+    if (preset.heading.stretch) vars['--font-heading-stretch'] = preset.heading.stretch
     vars[HEADING_FONT_VARIABLE] = fontById(preset.heading.font).stack
     vars[HEADING_WEIGHT_VARIABLE] = String(preset.heading.weight)
   }
   if (preset.numeric) {
+    if (preset.numeric.stretch) vars['--font-numeric-stretch'] = preset.numeric.stretch
     vars[preset.numeric.displayOnly ? '--font-figure' : NUMERIC_FONT_VARIABLE] = fontById(preset.numeric.font).stack
   }
   if (preset.monoFont) {
@@ -275,7 +279,7 @@ export function previewThemeProps(look: FlowLook): PreviewThemeOutput {
 
 /** Applies a study's full Sigrid theme preset, OKLCH palette, typography, density, and touch scale onto an isolated stage element. */
 export function applyFlowLook(el: HTMLElement, look: FlowLook, phone: boolean): void {
-  const preset = themePresetById(look.theme)
+  const preset = look.design ? extendTheme(look.theme, look.design.overrides) : themePresetById(look.theme)
   applyThemePreset(el, preset, {
     scheme: look.scheme,
     palette: look.palette,

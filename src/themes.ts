@@ -98,7 +98,7 @@ export const NUMERIC_STRETCH_VARIABLE = '--font-numeric-stretch'
  */
 export const THEME_VARIABLES: readonly string[] = (() => {
   const t = themeTokens(BASE_THEME, 'light')
-  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, FIGURE_FONT_VARIABLE, ...DENSITY_VARIABLES]
+  return [...Object.keys(t.colors).map((k) => `--color-${k}`), ...Object.keys(t.shape), ...GLASS_VARIABLES, ...THEME_REGION_TINT_VARIABLES, FONT_VARIABLE, MONO_FONT_VARIABLE, FONT_ICON_STROKE_VARIABLE, HEADING_FONT_VARIABLE, HEADING_WEIGHT_VARIABLE, HEADING_STRETCH_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, FIGURE_FONT_VARIABLE, '--poster-size', '--poster-weight', '--poster-tracking', ...DENSITY_VARIABLES]
 })()
 
 export function isFontId(value: unknown): value is FontId {
@@ -176,12 +176,16 @@ export function applyTheme(el: HTMLElement, pick: ThemePick): void {
 }
 
 export interface FontOptions {
+  /** Code font. Omit to keep the current face, pass null to restore the default. */
+  readonly monoFont?: FontId | null | undefined
   /** Shared standard icon stroke in CSS pixels. Omit it to inherit the stroke (1.5px by default). */
   readonly iconStroke?: number
 }
 
 /** Puts the interface font and optional icon stroke on an element. The default face clears the font override. */
-export function applyFont(el: HTMLElement, font: FontId, { iconStroke }: FontOptions = {}): void {
+export function applyFont(el: HTMLElement, font: FontId, { iconStroke, monoFont }: FontOptions = {}): void {
+  if (monoFont) el.style.setProperty(MONO_FONT_VARIABLE, fontById(monoFont).stack)
+  else if (monoFont === null) el.style.removeProperty(MONO_FONT_VARIABLE)
   if (typeof iconStroke === 'number' && Number.isFinite(iconStroke) && iconStroke > 0) {
     el.style.setProperty(FONT_ICON_STROKE_VARIABLE, String(iconStroke))
   } else {
@@ -197,7 +201,24 @@ export function applyFont(el: HTMLElement, font: FontId, { iconStroke }: FontOpt
 }
 
 /** The weights a heading font may take (R7). */
-export type HeadingWeight = 400 | 500 | 600
+export type HeadingWeight = 400 | 500 | 600 | 700 | 800
+
+export interface DisplayType {
+  readonly size?: 'compact' | 'poster' | 'hero'
+  readonly weight?: HeadingWeight
+  readonly tracking?: 'tight' | 'normal' | 'open'
+}
+
+/** Override the display role without resizing page titles or figures. Passing null restores the type scale. */
+export function applyDisplayType(el: HTMLElement, display: DisplayType | null): void {
+  const size = display?.size && { compact: '2rem', poster: 'clamp(2.25rem, 6vw, 3.5rem)', hero: 'clamp(2.5rem, 8vw, 5rem)' }[display.size]
+  const tracking = display?.tracking && { tight: '-0.04em', normal: '0em', open: '0.04em' }[display.tracking]
+  const weight = display?.weight && String(display.weight)
+  for (const [key, value] of Object.entries({ size, weight, tracking })) {
+    if (value) el.style.setProperty('--poster-' + key, value)
+    else el.style.removeProperty('--poster-' + key)
+  }
+}
 
 export interface NumericFontOptions {
   /** Limit this face to display figures, keeping table cells and small counts in the interface font. */
@@ -218,7 +239,7 @@ function validStretch(value: string | null | undefined): string | null {
  * Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in
  * `--font-heading-weight`, optional width stretch in `--font-heading-stretch`, and `data-font-heading`. Passing `null`
  * clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An
- * explicit font can use 400, 500 or 600.
+ * explicit font can use weights 400 through 800.
  */
 export function applyHeadingFont(el: HTMLElement, font: FontId | null, weight: HeadingWeight = 600, stretch?: string | null): void {
   if (font === null) {

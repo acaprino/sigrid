@@ -1,4 +1,5 @@
 // Small, static examples of the Components chapter for its catalogue grid.
+import { MediaSample } from '../demos/media'
 import { answer, drafts, fields, models, passages, personal, template, wording } from '../demos/document-data'
 import { CitedAnswer, DocumentSearch, ExtractionField, ModelSelector, PromptTemplate, RedactionPreview, ResponseBranches, TextDiff, TokenAlternatives } from '../../src/components'
 import { GeneratedAvatar, avatarSeed } from '../../src/avatar-picker'
@@ -17,6 +18,21 @@ const noop = () => {}
 const swatchColors = COLORS.slice(0, 5)
 
 export const componentPreviews = {
+  'media-grid': <MediaSample id="media-grid" preview />,
+  'media-card': <MediaSample id="media-card" preview />,
+  'media-shelf': <MediaSample id="media-shelf" preview />,
+  'media-stage': <MediaSample id="media-stage" preview />,
+  'image-compare': <MediaSample id="image-compare" preview />,
+  'rotary-dial': <MediaSample id="rotary-dial" preview />,
+  'ruler-slider': <MediaSample id="ruler-slider" preview />,
+  'wheel-picker': <MediaSample id="wheel-picker" preview />,
+  'rating': <MediaSample id="rating" preview />,
+  'flip-card': <MediaSample id="flip-card" preview />,
+  'motion-text': <MediaSample id="motion-text" preview />,
+  'dot-matrix': <MediaSample id="dot-matrix" preview />,
+  'milestone': <MediaSample id="milestone" preview />,
+  'material-surface': <MediaSample id="material-surface" preview />,
+  'voice-orb': <MediaSample id="voice-orb" preview />,
   'model-selector': <ModelSelector models={models} value={{ model: 'reader', effort: 'low' }} onValueChange={noop} />,
   'prompt-template': <PromptTemplate template={template} defaults={{ Document: 'Estimate', Audience: 'editors' }} />,
   'response-branches': <ResponseBranches branches={drafts} value="first" onValueChange={noop} onFeedback={noop} />,

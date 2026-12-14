@@ -4355,13 +4355,17 @@
         },
         {
          "name": "heading",
-         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null",
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string; } | null",
          "required": true
         },
         {
          "name": "numeric",
-         "type": "{ readonly font: FontId; readonly displayOnly?: boolean; } | null",
+         "type": "{ readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string; } | null",
          "required": true
+        },
+        {
+         "name": "display",
+         "type": "DisplayType"
         },
         {
          "name": "monoFont",
@@ -4460,11 +4464,15 @@
         },
         {
          "name": "heading",
-         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; } | null"
+         "type": "{ readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string; } | null"
         },
         {
          "name": "numeric",
-         "type": "{ readonly font: FontId; readonly displayOnly?: boolean; } | null"
+         "type": "{ readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string; } | null"
+        },
+        {
+         "name": "display",
+         "type": "DisplayType"
         },
         {
          "name": "monoFont",
@@ -4560,14 +4568,19 @@
      "about": "The theme and the font on an element: how a choice (a theme definition in a scheme, with its own colours, a tone or a\npalette; a font) becomes CSS variables and attributes. Parametric: the app passes its own theme definitions. The\nblocks of `styles/theme.css` carry `BASE_THEME` for the first paint before the app sets its chosen theme.",
      "functions": [
       {
+       "name": "applyDisplayType",
+       "call": "(el: HTMLElement, display: DisplayType | null) => void",
+       "doc": "Override the display role without resizing page titles or figures. Passing null restores the type scale."
+      },
+      {
        "name": "applyFont",
-       "call": "(el: HTMLElement, font: FontId, { iconStroke }?: FontOptions) => void",
+       "call": "(el: HTMLElement, font: FontId, { iconStroke, monoFont }?: FontOptions) => void",
        "doc": "Puts the interface font and optional icon stroke on an element. The default face clears the font override."
       },
       {
        "name": "applyHeadingFont",
        "call": "(el: HTMLElement, font: FontId | null, weight?: HeadingWeight, stretch?: string | null) => void",
-       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight`, optional width stretch in `--font-heading-stretch`, and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use 400, 500 or 600."
+       "doc": "Puts a font on the titles of an element (`Heading`, the `font-heading` class): `--font-heading`, its weight in `--font-heading-weight`, optional width stretch in `--font-heading-stretch`, and `data-font-heading`. Passing `null` clears the overrides so titles use the inherited heading role, which defaults to the interface font at 500. An explicit font can use weights 400 through 800."
       },
       {
        "name": "applyNumericFont",
@@ -4605,8 +4618,30 @@
      ],
      "types": [
       {
+       "name": "DisplayType",
+       "fields": [
+        {
+         "name": "size",
+         "type": "\"compact\" | \"poster\" | \"hero\""
+        },
+        {
+         "name": "weight",
+         "type": "HeadingWeight"
+        },
+        {
+         "name": "tracking",
+         "type": "\"tight\" | \"normal\" | \"open\""
+        }
+       ]
+      },
+      {
        "name": "FontOptions",
        "fields": [
+        {
+         "name": "monoFont",
+         "type": "FontId | null",
+         "doc": "Code font. Omit to keep the current face, pass null to restore the default."
+        },
         {
          "name": "iconStroke",
          "type": "number",
@@ -4751,7 +4786,7 @@
         },
         {
          "name": "mouth",
-         "type": "\"calm\" | \"slight\" | \"open\" | \"wide\"",
+         "type": "\"calm\" | \"open\" | \"slight\" | \"wide\"",
          "required": true
         },
         {
@@ -6910,8 +6945,8 @@
        "props": [
         {
          "name": "size",
-         "type": "\"page\" | \"label\" | \"card\" | \"section\" | \"small\"",
-         "doc": "`page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group, in capitals (`GROUP_LABEL`)."
+         "type": "\"page\" | \"label\" | \"card\" | \"section\" | \"small\" | \"display\"",
+         "doc": "`display` cover title, `page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group, in capitals (`GROUP_LABEL`)."
         },
         {
          "name": "level",
@@ -7202,8 +7237,13 @@
        "props": [
         {
          "name": "min",
-         "type": "\"md\" | \"sm\" | \"lg\"",
-         "doc": "The narrowest a column may be before the grid takes one column fewer: `sm` 12rem, `md` 17rem (the default), `lg` 24rem."
+         "type": "\"md\" | \"sm\" | \"xs\" | \"lg\"",
+         "doc": "The narrowest a column may be before the grid takes one column fewer: `xs` 8rem, `sm` 12rem, `md` 17rem (the default), `lg` 24rem."
+        },
+        {
+         "name": "maxColumns",
+         "type": "number",
+         "doc": "Cap a row even on wide screens. The minimum still wins on a phone."
         },
         {
          "name": "gap",
@@ -7593,7 +7633,7 @@
     },
     {
      "file": "src/primitives/picture.tsx",
-     "about": "A picture of the thing a card, a row or a page is about: the dish of a meal, the cover of an album, the place of a\nbooking. It is content, not decoration: on a phone it is often what tells one card from the next before a word is\nread. It keeps its place from the first render (the ratio, or the square of its size), so nothing moves when the\nfile arrives; until then, and when there is no picture or it fails, the place holds the quiet ground with the mark of\na picture. The picture covers its place, cropped around its centre.\n- By itself it is as wide as its place and as tall as its `ratio`, with the small corner and a hairline around it.\n- With `size` it is a square of that side, for the start of a row (`ItemRow leading`).\n- As the `media` of a `Card` it has no corner or line of its own: it runs to the card's edges and the card's corner\n  cuts it.\n`Thumbnail` is the other part with a picture in it: the preview of a file, from a data URL the app made. `Avatar` is a\nperson.",
+     "about": "A picture of the thing a card, a row or a page is about: the dish of a meal, the cover of an album, the place of a\nbooking. It is content, not decoration: on a phone it is often what tells one card from the next before a word is\nread. It keeps its place from the first render (the ratio, or the square of its size), so nothing moves when the\nfile arrives. A picture covers its place around a focal point or fits inside it without cropping.\n- By itself it is as wide as its place and as tall as its `ratio`, with the small corner and a hairline around it.\n- With `size` it is a square of that side, for the start of a row (`ItemRow leading`).\n- As the `media` of a `Card` it has no corner or line of its own: it runs to the card's edges and the card's corner\n  cuts it.\n`Thumbnail` is the other part with a picture in it: the preview of a file, from a data URL the app made. `Avatar` is a\nperson.",
      "components": [
       {
        "name": "Picture",
@@ -7615,6 +7655,15 @@
          "name": "ratio",
          "type": "\"tall\" | \"square\" | \"wide\" | \"photo\"",
          "doc": "Its shape when it is as wide as its place: `photo` 4:3 (the default), `wide` 16:9, `square`, `tall` 3:4."
+        },
+        {
+         "name": "fit",
+         "type": "\"cover\" | \"contain\""
+        },
+        {
+         "name": "focus",
+         "type": "readonly [number, number]",
+         "doc": "Horizontal and vertical percentages, measured from the top left."
         },
         {
          "name": "size",
@@ -8484,6 +8533,11 @@
          "name": "feedback",
          "type": "boolean",
          "doc": "Emit step feedback on the interaction bridge. Default true."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "A value with its unit, announced when the thumb moves."
         },
         {
          "name": "disabled",
@@ -12827,6 +12881,256 @@
      ]
     },
     {
+     "file": "src/components/instruments.tsx",
+     "about": "Tactile controls. Each has one tab stop, a readable value and a pointer alternative to dragging.",
+     "components": [
+      {
+       "name": "ImageCompare",
+       "props": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the slider for screen readers."
+        },
+        {
+         "name": "feedback",
+         "type": "boolean",
+         "doc": "Emit step feedback on the interaction bridge. Default true."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "step",
+         "type": "number",
+         "doc": "The distance between two values. Default 1."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: number) => void",
+         "required": true,
+         "doc": "Called with each value while the thumb moves."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "A value with its unit, announced when the thumb moves."
+        },
+        {
+         "name": "before",
+         "type": "Pick<PictureProps, \"focus\" | \"src\" | \"alt\">",
+         "required": true
+        },
+        {
+         "name": "after",
+         "type": "Pick<PictureProps, \"focus\" | \"src\" | \"alt\">",
+         "required": true
+        },
+        {
+         "name": "ratio",
+         "type": "\"tall\" | \"square\" | \"wide\" | \"photo\""
+        }
+       ]
+      },
+      {
+       "name": "Rating",
+       "props": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the slider for screen readers."
+        },
+        {
+         "name": "feedback",
+         "type": "boolean",
+         "doc": "Emit step feedback on the interaction bridge. Default true."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "step",
+         "type": "number",
+         "doc": "The distance between two values. Default 1."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: number) => void",
+         "required": true,
+         "doc": "Called with each value while the thumb moves."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "A value with its unit, announced when the thumb moves."
+        },
+        {
+         "name": "max",
+         "type": "number"
+        }
+       ]
+      },
+      {
+       "name": "RotaryDial",
+       "doc": "Turn through 270 degrees. Release the pointer and start anywhere on the rim to continue at an end stop.",
+       "props": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "max",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "min",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the slider for screen readers."
+        },
+        {
+         "name": "feedback",
+         "type": "boolean",
+         "doc": "Emit step feedback on the interaction bridge. Default true."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "step",
+         "type": "number",
+         "doc": "The distance between two values. Default 1."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: number) => void",
+         "required": true,
+         "doc": "Called with each value while the thumb moves."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "A value with its unit, announced when the thumb moves."
+        }
+       ]
+      },
+      {
+       "name": "RulerSlider",
+       "props": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "max",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "min",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "The name of the slider for screen readers."
+        },
+        {
+         "name": "feedback",
+         "type": "boolean",
+         "doc": "Emit step feedback on the interaction bridge. Default true."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "step",
+         "type": "number",
+         "doc": "The distance between two values. Default 1."
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: number) => void",
+         "required": true,
+         "doc": "Called with each value while the thumb moves."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "A value with its unit, announced when the thumb moves."
+        },
+        {
+         "name": "divisions",
+         "type": "number"
+        }
+       ]
+      },
+      {
+       "name": "WheelPicker",
+       "doc": "Discrete values snap to the centre. Clicking a neighbour or pressing an arrow makes the same choice.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "options",
+         "type": "readonly { label: string; value: string; }[]",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "onValueChange",
+         "type": "(value: string) => void",
+         "required": true
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ImageCompareProps",
+      "RatingProps",
+      "RotaryDialProps",
+      "RulerSliderProps",
+      "WheelPickerProps"
+     ]
+    },
+    {
      "file": "src/components/item-list.tsx",
      "about": "A list of things to read and act on (messages, files, records): the content of the «list and detail» layout. Each\nrow has a title and, if the app has them, a second line under it, something before the title (an avatar, an icon), a\nshort fact at the end (a date, a size) and whatever else the caller adds there (a `Count`, a label).\nIt speaks the one language of every list of the toolkit:\n- the row the user chose has the selection tint, stronger text and a short accent bar at its start (R1), and under\n  the pointer a row takes a share of that tint;\n- a row not read yet has a dot in the theme's spot colour (the accent itself, in a theme with no second colour) before its title and the title in semibold (R2: unread is one of the\n  accent's places); the dot's slot stays when empty, so the titles line up;\n- a row is one line as tall as the density's row, or two lines; with a finger it is at least 44px.\nWith `animated` the share of the tint under the pointer is one background for the whole list, which follows the\npointer from row to row (`HoverFollow`); the chosen row keeps its own tint over it, and the keyboard's focus ring\nis the row's own, as without it.\nThe second line is a sentence (`description`), or short facts side by side (`facts`: a label with its dot, a project,\nthe day, a count of steps), which wrap rather than cut.\nA row is a button, or a link with `href`, so nothing in it is a control: a button cannot hold a button. A thing one\nboth ticks and opens (a task, a file to clean) carries its one control beside the button (`control`, at the start or\nthe end): the list item is then the row, with the tint, the bar and the hover, and the control and the button are\ntwo tab stops with their own names; a press on the control is the control's and never opens the row.\nThe rows of a navigation are `NavItem`: those are places, these are things.\nA row only to read (`plain`: what a dictation has caught so far, as it arrives) is the same row without the button:\nno press, no hover, no focus, not chosen; its words and facts are drawn the same.",
      "components": [
@@ -13326,6 +13630,223 @@
      ]
     },
     {
+     "file": "src/components/material-surface.tsx",
+     "about": "A procedural backdrop over a static, token-coloured base. GPU work is bounded and only happens on input or resize.",
+     "components": [
+      {
+       "name": "MaterialSurface",
+       "props": [
+        {
+         "name": "texture",
+         "type": "\"paper\" | \"mesh\" | \"silk\""
+        },
+        {
+         "name": "shader",
+         "type": "boolean",
+         "doc": "Enable the optional WebGL silk layer. No graphics context is created by default."
+        },
+        {
+         "name": "level",
+         "type": "number",
+         "doc": "A stationary input from 0 to 1."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "VoiceOrb",
+       "doc": "A voice level, driven by the host. A static label still communicates the current state.",
+       "props": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Description of the current state, also shown below the orb."
+        },
+        {
+         "name": "level",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MaterialSurfaceProps",
+      "VoiceOrbProps"
+     ]
+    },
+    {
+     "file": "src/components/media.tsx",
+     "about": "Cover links, aligned collections and a stage for a picture or a live feed. Media never supplies the accessible name of a control.",
+     "components": [
+      {
+       "name": "MediaCard",
+       "props": [
+        {
+         "name": "focus",
+         "type": "readonly [number, number]",
+         "doc": "Horizontal and vertical percentages, measured from the top left."
+        },
+        {
+         "name": "src",
+         "type": "string | null",
+         "required": true,
+         "doc": "The file: an address (https, a path), a `blob:` or a `data:image/…`. Absent or broken: the quiet ground and a mark."
+        },
+        {
+         "name": "alt",
+         "type": "string",
+         "required": true,
+         "doc": "What the picture shows, for who cannot see it. Empty (`\"\"`) when the title beside it already says it."
+        },
+        {
+         "name": "ratio",
+         "type": "\"tall\" | \"square\" | \"wide\" | \"photo\"",
+         "doc": "Its shape when it is as wide as its place: `photo` 4:3 (the default), `wide` 16:9, `square`, `tall` 3:4."
+        },
+        {
+         "name": "fit",
+         "type": "\"cover\" | \"contain\""
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "href",
+         "type": "string"
+        },
+        {
+         "name": "onClick",
+         "type": "React.MouseEventHandler<HTMLElement>"
+        },
+        {
+         "name": "row",
+         "type": "boolean",
+         "doc": "A compact row keeps the same target when a collection switches to list view."
+        }
+       ]
+      },
+      {
+       "name": "MediaGrid",
+       "doc": "A list in reading order. Measure the actual captions too, since text can grow beyond a cover's preferred ratio.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "items",
+         "type": "readonly (Omit<PictureProps, \"size\"> & { title: string; description?: string | undefined; href?: string | undefined; onClick?: React.MouseEventHandler<HTMLElement> | undefined; row?: boolean | undefi…",
+         "required": true
+        },
+        {
+         "name": "layout",
+         "type": "\"grid\" | \"list\" | \"mosaic\" | \"masonry\""
+        },
+        {
+         "name": "maxColumns",
+         "type": "number"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MediaShelf",
+       "doc": "A non-overlapping row of cards with scroll snapping and explicit paging in either writing direction.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MediaStage",
+       "doc": "Two independently reachable edges of a visual preview. Leave the middle free even when controls wrap.",
+       "props": [
+        {
+         "name": "focus",
+         "type": "readonly [number, number]",
+         "doc": "Horizontal and vertical percentages, measured from the top left."
+        },
+        {
+         "name": "src",
+         "type": "string | null",
+         "doc": "The file: an address (https, a path), a `blob:` or a `data:image/…`. Absent or broken: the quiet ground and a mark."
+        },
+        {
+         "name": "alt",
+         "type": "string",
+         "doc": "What the picture shows, for who cannot see it. Empty (`\"\"`) when the title beside it already says it."
+        },
+        {
+         "name": "fit",
+         "type": "\"cover\" | \"contain\""
+        },
+        {
+         "name": "media",
+         "type": "React.ReactNode",
+         "doc": "A map, a live viewfinder or artwork in place of the picture. Supply its own accessible controls."
+        },
+        {
+         "name": "tools",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "title",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "fill",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MediaCardProps",
+      "MediaGridProps",
+      "MediaShelfProps",
+      "MediaStageProps"
+     ]
+    },
+    {
      "file": "src/components/message.tsx",
      "about": "One turn of a conversation: what the user wrote is a quiet block at the end of the row, what was answered is plain\ntext on the page (the answer is the content, not a bubble), with Markdown when it is a string. Each message says who\nit is from before its text, for screen readers. Under it, in a place that never changes, the quiet actions the app\nasks for: copy, try again, good or bad answer, and the app's own. Nothing is revealed by the pointer: what can be\ndone is there for a finger and for the keyboard too.",
      "components": [
@@ -13621,6 +14142,110 @@
       "ContextMeterProps",
       "ModelOption",
       "ModelSelectorProps"
+     ]
+    },
+    {
+     "file": "src/components/motion-display.tsx",
+     "about": "Discrete state changes: both faces stay mounted and all information remains available without motion.",
+     "components": [
+      {
+       "name": "DotMatrix",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "rows",
+         "type": "readonly (readonly number[])[]",
+         "required": true,
+         "doc": "Rows of intensity values from 0 to 1."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "FlipCard",
+       "props": [
+        {
+         "name": "front",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "back",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the fixed switch, independent of the visible side."
+        },
+        {
+         "name": "flipped",
+         "type": "boolean"
+        },
+        {
+         "name": "onFlippedChange",
+         "type": "((flipped: boolean) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "Milestone",
+       "props": [
+        {
+         "name": "trigger",
+         "type": "string | number",
+         "required": true,
+         "doc": "A change marks a completed event, never a mount or an idle loop."
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionText",
+       "doc": "Replace a line in place. Assistive technology reads the unbroken phrase.",
+       "props": [
+        {
+         "name": "children",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "by",
+         "type": "\"word\" | \"character\" | \"flap\""
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DotMatrixProps",
+      "FlipCardProps",
+      "MilestoneProps",
+      "MotionTextProps"
      ]
     },
     {
@@ -14910,6 +15535,11 @@
          "doc": "Direction items fan out relative to the trigger: `up` (default) or `down`."
         },
         {
+         "name": "radial",
+         "type": "boolean",
+         "doc": "A quarter circle from the end edge, with compact icon targets and their names on hover."
+        },
+        {
          "name": "placement",
          "type": "\"inline\" | \"floating\"",
          "doc": "`inline` (default, anchored within its container) or `floating` (pinned to bottom-end over a screen)."
@@ -15636,6 +16266,7 @@
     "DialogProps",
     "DisclosureProps",
     "DocumentSearchProps",
+    "DotMatrixProps",
     "DurationFieldProps",
     "EmptyProps",
     "ExtractionFieldProps",
@@ -15647,6 +16278,7 @@
     "FilterBarProps",
     "FilterOperator",
     "FilterPopoverProps",
+    "FlipCardProps",
     "FocusCardProps",
     "FocusCardTone",
     "FootnoteRefProps",
@@ -15659,6 +16291,7 @@
     "FrameWheelEvent",
     "HoverCardProps",
     "HubGridProps",
+    "ImageCompareProps",
     "InfoboxProps",
     "InputGroupButtonProps",
     "InputGroupPillsProps",
@@ -15669,13 +16302,20 @@
     "ItemRowData",
     "ItemRowProps",
     "MarkdownBlocksProps",
+    "MaterialSurfaceProps",
+    "MediaCardProps",
+    "MediaGridProps",
+    "MediaShelfProps",
+    "MediaStageProps",
     "MessageProps",
     "MessageVote",
     "MetricDeltaDirection",
     "MetricDeltaTone",
     "MetricProps",
+    "MilestoneProps",
     "ModelOption",
     "ModelSelectorProps",
+    "MotionTextProps",
     "NoteProps",
     "NoteTone",
     "OnThisPageProps",
@@ -15687,6 +16327,7 @@
     "PromptTemplateProps",
     "ProseProps",
     "PullQuoteProps",
+    "RatingProps",
     "ReasoningProps",
     "RedactionPreviewProps",
     "ResponseBranchesProps",
@@ -15694,6 +16335,8 @@
     "ResponseSteerKind",
     "ResponseStreamProps",
     "ResponseStreamStatus",
+    "RotaryDialProps",
+    "RulerSliderProps",
     "SaveStatusProps",
     "SearchableSelectProps",
     "SearchFieldProps",
@@ -15718,7 +16361,9 @@
     "ToolCallProps",
     "ToolCallStatus",
     "TrailStepState",
-    "TrailSubstepState"
+    "TrailSubstepState",
+    "VoiceOrbProps",
+    "WheelPickerProps"
    ]
   },
   {
@@ -29720,6 +30365,10 @@
          "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
         },
         {
+         "name": "referencePoints",
+         "type": "readonly ChartReferencePoint[]"
+        },
+        {
          "name": "referenceBands",
          "type": "readonly ChartReferenceBand[]",
          "doc": "Shaded spans behind the series: a range of values, or a stretch of the category axis."
@@ -29858,6 +30507,11 @@
          "doc": "Accessible name of the chart («Monthly revenue»)."
         },
         {
+         "name": "formatValue",
+         "type": "((value: number, seriesKey: string) => string)",
+         "doc": "Format tooltip values. Also used for the numeric axis when `formatAxis` is absent, with an empty series key."
+        },
+        {
          "name": "xKey",
          "type": "keyof Row & string",
          "required": true,
@@ -29874,11 +30528,6 @@
          "doc": "Format x-axis ticks and tooltip heading."
         },
         {
-         "name": "formatValue",
-         "type": "((value: number, seriesKey: string) => string)",
-         "doc": "Format tooltip values. Also used for the numeric axis when `formatAxis` is absent, with an empty series key."
-        },
-        {
          "name": "formatAxis",
          "type": "((value: number) => string)",
          "doc": "Format numeric axis ticks independently of the tooltip."
@@ -29887,6 +30536,10 @@
          "name": "referenceLines",
          "type": "readonly ChartReferenceLine[]",
          "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
+        },
+        {
+         "name": "referencePoints",
+         "type": "readonly ChartReferencePoint[]"
         },
         {
          "name": "referenceBands",
@@ -29968,6 +30621,10 @@
          "name": "referenceLines",
          "type": "readonly ChartReferenceLine[]",
          "doc": "Labeled thresholds on the numeric axis. The axis extends to include them."
+        },
+        {
+         "name": "referencePoints",
+         "type": "readonly ChartReferencePoint[]"
         },
         {
          "name": "referenceBands",
@@ -30076,6 +30733,15 @@
          "required": true
         },
         {
+         "name": "arc",
+         "type": "boolean",
+         "doc": "Open a 270° graduated scale. The needle reads the first series."
+        },
+        {
+         "name": "needle",
+         "type": "boolean"
+        },
+        {
          "name": "max",
          "type": "number",
          "doc": "Upper bound of the radial scale (must be positive). Default 100."
@@ -30182,6 +30848,31 @@
          "name": "axis",
          "type": "\"end\"",
          "doc": "In a `ComboChart` with a second value axis: read the value on that axis. Without one it is read on the first."
+        }
+       ]
+      },
+      {
+       "name": "ChartReferencePoint",
+       "doc": "A persistent point at a category and numeric value, independent of hover.",
+       "fields": [
+        {
+         "name": "category",
+         "type": "string | number",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "axis",
+         "type": "\"end\""
         }
        ]
       },
@@ -30630,14 +31321,14 @@
          "doc": "With it each tile is a button; the tile of the others («Other») is not."
         },
         {
-         "name": "selected",
-         "type": "string | null",
-         "doc": "The chosen part, by its `id`: its tile is pressed."
-        },
-        {
          "name": "formatValue",
          "type": "((value: number) => string)",
          "doc": "A value as the reader sees it («412 files», «1.2 MB»). Absent: the number."
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "The chosen part, by its `id`: its tile is pressed."
         },
         {
          "name": "showLegend",

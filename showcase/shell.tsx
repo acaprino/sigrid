@@ -90,6 +90,7 @@ import {
 import { DataTables, Graphs, LongLists, Reorders, RichTexts, Tables } from './data'
 import { RichTextEditors } from './rich-text-editor'
 import { AvatarExample, SaveExample } from './editing-examples'
+import { MediaExample } from './demos/media'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
 import { Voice } from './voice'
@@ -504,6 +505,21 @@ export function ShowcaseShell({
       case 'save-status': return <SaveExample />
       case 'avatar': return <Avatars />
       case 'logo': return <Logos />
+      case 'media-grid': return <MediaExample id="media-grid" title="MediaGrid" animated={animated} />
+      case 'media-card': return <MediaExample id="media-card" title="MediaCard" animated={animated} />
+      case 'media-shelf': return <MediaExample id="media-shelf" title="MediaShelf" animated={animated} />
+      case 'media-stage': return <MediaExample id="media-stage" title="MediaStage" animated={animated} />
+      case 'image-compare': return <MediaExample id="image-compare" title="ImageCompare" animated={animated} />
+      case 'rotary-dial': return <MediaExample id="rotary-dial" title="RotaryDial" animated={animated} />
+      case 'ruler-slider': return <MediaExample id="ruler-slider" title="RulerSlider" animated={animated} />
+      case 'wheel-picker': return <MediaExample id="wheel-picker" title="WheelPicker" animated={animated} />
+      case 'rating': return <MediaExample id="rating" title="Rating" animated={animated} />
+      case 'flip-card': return <MediaExample id="flip-card" title="FlipCard" animated={animated} />
+      case 'motion-text': return <MediaExample id="motion-text" title="MotionText" animated={animated} />
+      case 'dot-matrix': return <MediaExample id="dot-matrix" title="DotMatrix" animated={animated} />
+      case 'milestone': return <MediaExample id="milestone" title="Milestone" animated={animated} />
+      case 'material-surface': return <MediaExample id="material-surface" title="MaterialSurface" animated={animated} />
+      case 'voice-orb': return <MediaExample id="voice-orb" title="VoiceOrb" animated={animated} />
       case 'slider': return <Sliders />
       case 'switch': return <Switches animated={animated} />
       case 'tabs': return <TabSets animated={animated} />

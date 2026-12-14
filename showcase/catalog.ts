@@ -446,6 +446,27 @@ const GROUPS = {
     ] },
   ],
   components: [
+    { label: 'Media and covers', icon: 'image', items: [
+      { id: 'media-grid', title: 'MediaGrid', description: 'Responsive photo covers in a grid, list, mosaic or masonry layout', importSnippet: "import { MediaGrid } from '@acaprino/sigrid/components'", keywords: 'media grid Stringers Media and covers' },
+      { id: 'media-card', title: 'MediaCard', description: 'One accessible poster target with a high contrast caption', importSnippet: "import { MediaCard } from '@acaprino/sigrid/components'", keywords: 'media card Stringers Media and covers' },
+      { id: 'media-shelf', title: 'MediaShelf', description: 'A row of covers with scroll snapping and paging', importSnippet: "import { MediaShelf } from '@acaprino/sigrid/components'", keywords: 'media shelf Stringers Media and covers' },
+      { id: 'media-stage', title: 'MediaStage', description: 'Live media and tools anchored at the edges', importSnippet: "import { MediaStage } from '@acaprino/sigrid/components'", keywords: 'media stage Stringers Media and covers' },
+      { id: 'image-compare', title: 'ImageCompare', description: 'Compare aligned images with a movable divider', importSnippet: "import { ImageCompare } from '@acaprino/sigrid/components'", keywords: 'image compare Stringers Media and covers' },
+    ] },
+    { label: 'Tactile controls', icon: 'settings', items: [
+      { id: 'rotary-dial', title: 'RotaryDial', description: 'Turn or use the keyboard to set a precise value', importSnippet: "import { RotaryDial } from '@acaprino/sigrid/components'", keywords: 'rotary dial Stringers Tactile controls' },
+      { id: 'ruler-slider', title: 'RulerSlider', description: 'A graduated scale with a unit readout', importSnippet: "import { RulerSlider } from '@acaprino/sigrid/components'", keywords: 'ruler slider Stringers Tactile controls' },
+      { id: 'wheel-picker', title: 'WheelPicker', description: 'Snap a single choice into the centre of a wheel', importSnippet: "import { WheelPicker } from '@acaprino/sigrid/components'", keywords: 'wheel picker Stringers Tactile controls' },
+      { id: 'rating', title: 'Rating', description: 'Preview and select fractional star ratings', importSnippet: "import { Rating } from '@acaprino/sigrid/components'", keywords: 'rating Stringers Tactile controls' },
+    ] },
+    { label: 'Motion and materials', icon: 'layers', items: [
+      { id: 'flip-card', title: 'FlipCard', description: 'Turn a card while keeping each side and its controls in place', importSnippet: "import { FlipCard } from '@acaprino/sigrid/components'", keywords: 'flip card Stringers Motion and materials' },
+      { id: 'motion-text', title: 'MotionText', description: 'Change words, characters or split-flap digits', importSnippet: "import { MotionText } from '@acaprino/sigrid/components'", keywords: 'motion text Stringers Motion and materials' },
+      { id: 'dot-matrix', title: 'DotMatrix', description: 'Show custom data in a programmable matrix of dots', importSnippet: "import { DotMatrix } from '@acaprino/sigrid/components'", keywords: 'dot matrix Stringers Motion and materials' },
+      { id: 'milestone', title: 'Milestone', description: 'A brief particle burst when a goal is reached', importSnippet: "import { Milestone } from '@acaprino/sigrid/components'", keywords: 'milestone Stringers Motion and materials' },
+      { id: 'material-surface', title: 'MaterialSurface', description: 'Paper, mesh and optional WebGL silk with a static fallback', importSnippet: "import { MaterialSurface } from '@acaprino/sigrid/components'", keywords: 'material surface Stringers Motion and materials' },
+      { id: 'voice-orb', title: 'VoiceOrb', description: 'A level meter for voice or processing activity', importSnippet: "import { VoiceOrb } from '@acaprino/sigrid/components'", keywords: 'voice orb Stringers Motion and materials' },
+    ] },
     { label: 'Forms and picking', icon: 'rename', items: [
       { id: 'form-field', title: 'FormField and FieldGroup', description: 'Labelled inputs, validation errors, soft stacks, and inset groups', importSnippet: "import { FormField, FieldGroup, FieldRow, FieldDefaults } from '@acaprino/sigrid/components'", keywords: 'label error validation help FieldGroup FieldRow quiet mobile inset form' },
       { id: 'pickers', title: 'Pickers and search', description: 'SearchField, Combobox, InputGroup, CopyButton, and Disclosure', importSnippet: "import { SearchField, Combobox, InputGroup, CopyButton, Disclosure } from '@acaprino/sigrid/components'", keywords: 'SearchField InputGroup InputGroupPills pills CopyButton Disclosure Combobox' },
@@ -459,7 +480,7 @@ const GROUPS = {
     ] },
     { label: 'Feedback and decisions', icon: 'tasks', items: [
       { id: 'slide-to-confirm', title: 'SlideToConfirm', description: 'Drag-to-confirm pill with spring snap-back and keyboard commit for high-stakes actions', importSnippet: "import { SlideToConfirm } from '@acaprino/sigrid/components'", keywords: 'slide swipe confirm drag checkout payment destructive' },
-      { id: 'speed-dial', title: 'SpeedDial', description: 'Expandable plus-to-close trigger fanning 2 to 5 labelled quick actions with staggered spring motion', importSnippet: "import { SpeedDial } from '@acaprino/sigrid/components'", keywords: 'fab plus menu quick add actions speed dial' },
+      { id: 'speed-dial', title: 'SpeedDial', description: 'Vertical or radial plus-to-close trigger fanning 2 to 5 labelled quick actions with staggered spring motion', importSnippet: "import { SpeedDial } from '@acaprino/sigrid/components'", keywords: 'fab plus menu quick add actions speed dial' },
       { id: 'steps', title: 'Steps', description: 'Vertical and responsive horizontal progress paths', importSnippet: "import { Steps } from '@acaprino/sigrid/components'", keywords: 'stepper progress pipeline' },
       { id: 'save-status', title: 'Save status', description: 'Honest autosave indicator with retry on failure', importSnippet: "import { SaveStatus } from '@acaprino/sigrid/components'", keywords: 'saved document retry autosave error' },
       { id: 'avatar-picker', title: 'Avatar picker', description: 'Deterministic portrait generator with shuffle coin', importSnippet: "import { AvatarPicker } from '@acaprino/sigrid/avatar-picker'", keywords: 'portrait generated face profile name coin shuffle' },

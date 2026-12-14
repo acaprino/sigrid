@@ -8,6 +8,10 @@ behaviour of the components rests on a headless library, the form comes from Par
 durations and curves from Fluent 2's tokens, the motion code and the rest of the look are ours, on top of SmoothUI pieces copied into the package and adapted. An app's product components (in the
 app's own package, with its own `THIRD_PARTY.md`) are not listed here.
 
+- **Stringers** supplies reference metadata for the showcase. The [web style index](https://stringers.io/styles/index.tsv)
+  was consulted on 2026-12-14. The [repository](https://github.com/komako-workshop/stringers/tree/00db918e6065574dca19ae48a9d73e42f53c8655)
+  and hosted index are separate sources. The lookup contains classification fields and colour values only.
+  Original card copy, screenshots, application source and third-party shaders are excluded from this integration.
 - **Ark UI** (`@ark-ui/react`, npm dependency) is the single base for behaviour: state, keyboard, focus, ARIA across
   all primitives and interactive components (dialog, sheet/drawer, select, popover, menu, tooltip, checkbox, radio group,
   toggle group, field, collapsible, notices, date field and calendar, labels field, upload zone, combobox, slider,

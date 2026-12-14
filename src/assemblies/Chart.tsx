@@ -21,6 +21,7 @@ import {
   RadialBarChart,
   DefaultZIndexes,
   ReferenceArea,
+  ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   Sector,
@@ -539,6 +540,18 @@ function referenceBands(bands: readonly ChartReferenceBand[] | undefined, horizo
   })
 }
 
+/** A persistent point at a category and numeric value, independent of hover. */
+export type ChartReferencePoint = { category: string | number; value: number; label: string; axis?: 'end' }
+
+function referencePoints(points: readonly ChartReferencePoint[] | undefined, horizontal = false, twoAxes = false) {
+  return points?.filter(p => Number.isFinite(p.value)).map(({ category, value, label, axis }, i) => (
+    <ReferenceDot key={i} x={horizontal ? value : category} y={horizontal ? category : value}
+      {...(twoAxes && axis === 'end' ? { yAxisId: END_AXIS } : {})}
+      r={5} fill="var(--color-ink)" stroke="var(--color-paper)" strokeWidth={2}
+      label={{ value: label, position: 'top', ...AXIS_TICK, ...OVER_PLOT }} />
+  ))
+}
+
 function referenceLines(lines: readonly ChartReferenceLine[] | undefined, horizontal = false, endAxis = false, onFit?: (label: string, fits: boolean) => void) {
   return lines?.filter((line) => Number.isFinite(line.value)).map(({ value, label, axis }, index) => (
     <ReferenceLine
@@ -589,6 +602,7 @@ type CartesianBaseProps<Row extends Record<string, unknown>> = {
   formatAxis?: ((value: number) => string) | undefined
   /** Labeled thresholds on the numeric axis. The axis extends to include them. */
   referenceLines?: readonly ChartReferenceLine[] | undefined
+  referencePoints?: readonly ChartReferencePoint[] | undefined
   /** Shaded spans behind the series: a range of values, or a stretch of the category axis. */
   referenceBands?: readonly ChartReferenceBand[] | undefined
   /** Tone preset for `hueScale` series colours. Absent: follows the active theme's `data-tone` (`balanced` by default). */
@@ -650,6 +664,7 @@ export function LineChart<Row extends Record<string, unknown>>({
   formatAxis,
   formatValue,
   referenceLines: targets,
+  referencePoints: points,
   referenceBands: bands,
   tone,
   area = false,
@@ -696,6 +711,7 @@ export function LineChart<Row extends Record<string, unknown>>({
               ? <Area key={s.key} {...style} stackId={stacked ? 'stack' : undefined} fill={color} fillOpacity={0.12} />
               : <Line key={s.key} {...style} />
           })}
+          {referencePoints(points)}
         </Plot>
       </ResponsiveContainer>
     </ChartFrame>
@@ -724,6 +740,7 @@ export function BarChart<Row extends Record<string, unknown>>({
   formatAxis,
   formatValue,
   referenceLines: targets,
+  referencePoints: points,
   referenceBands: bands,
   tone,
   stacked = false,
@@ -797,6 +814,7 @@ export function BarChart<Row extends Record<string, unknown>>({
               isAnimationActive={false}
             />
           ))}
+          {referencePoints(points, horizontal)}
         </RechartsBarChart>
       </ResponsiveContainer>
     </ChartFrame>
@@ -836,6 +854,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
   formatEndAxis,
   formatValue,
   referenceLines: targets,
+  referencePoints: points,
   referenceBands: bands,
   tone,
   stacked = false,
@@ -896,6 +915,7 @@ export function ComboChart<Row extends Record<string, unknown>>({
               ? <Area key={s.key} {...axisId} {...style} fill={color} fillOpacity={0.12} />
               : <Line key={s.key} {...axisId} {...style} />
           })}
+          {referencePoints(points, false, twoAxes)}
         </ComposedChart>
       </ResponsiveContainer>
     </ChartFrame>
@@ -1087,6 +1107,9 @@ export type RadialGaugeItem = {
 export type RadialGaugeProps = {
   'aria-label': string
   data: readonly RadialGaugeItem[]
+  /** Open a 270° graduated scale. The needle reads the first series. */
+  arc?: boolean
+  needle?: boolean
   /** Upper bound of the radial scale (must be positive). Default 100. */
   max?: number | undefined
   /** Primary figure drawn in the middle of the rings. */
@@ -1108,6 +1131,8 @@ export function RadialGauge({
   'aria-label': ariaLabel,
   data,
   max = 100,
+  arc = false,
+  needle = false,
   centerValue,
   centerLabel,
   formatValue,
@@ -1134,9 +1159,16 @@ export function RadialGauge({
           {showLegend ? <ChartLegend align="center" payload={items.map(({ name, fill, shape }) => ({ value: name, color: fill, shape }))} /> : null}
         </>
       )}
-      center={<ChartCenter value={centerValue} label={centerLabel} hole={GAUGE_HOLE + (GAUGE_OUTER - GAUGE_HOLE) / Math.max(1, data.length) / 10} onCrowded={setCrowded} under={underRef} />}>
+      center={<>
+        {arc && <svg aria-hidden="true" data-slot="gauge-scale" viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 size-full">
+          {Array.from({ length: 31 }, (_, i) => <path key={i} transform={`rotate(${i * 9 - 135} 50 50)`}
+            d={i % 5 ? 'M50 1v1' : 'M50 1v3'} className="stroke-ink-mute" strokeWidth=".6" />)}
+          {needle && <path transform={`rotate(${270 * Math.min(1, Math.max(0, (items[0]?.value ?? 0) / top)) - 135} 50 50)`}
+            d="M50 4 52 16H48Z" className="fill-ink stroke-paper" strokeWidth=".6" />}
+        </svg>}
+        <ChartCenter value={centerValue} label={centerLabel} hole={GAUGE_HOLE + (GAUGE_OUTER - GAUGE_HOLE) / Math.max(1, data.length) / 10} onCrowded={setCrowded} under={underRef} /></>}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 280, height }}>
-        <RadialBarChart title={ariaLabel} aria-label={ariaLabel} data={items} innerRadius={`${Math.round(GAUGE_HOLE * 100)}%`} outerRadius={`${Math.round(GAUGE_OUTER * 100)}%`} startAngle={90} endAngle={-270}>
+        <RadialBarChart title={ariaLabel} aria-label={ariaLabel} data={items} innerRadius={`${Math.round(GAUGE_HOLE * 100)}%`} outerRadius={`${Math.round(GAUGE_OUTER * 100)}%`} startAngle={arc ? 225 : 90} endAngle={arc ? -45 : -270}>
           <PolarAngleAxis type="number" domain={[0, top]} tick={false} />
           <RadialBar dataKey="value" cornerRadius={6} background={{ fill: 'var(--line-subtle)' }} shape={inspectionSector} isAnimationActive={false} />
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip nameFromPayload series={items.map(({ name, fill, shape }) => ({ key: name, label: name, color: fill, shape }))} formatValue={formatValue} />} />

@@ -1603,10 +1603,11 @@ export function SpeedDials({ animated }: { animated: boolean }) {
           </div>
         </div>
       </Row>
-      <Row label="opens down (outline trigger)">
+      <Row label="radial · opens down (outline trigger)">
         <div className="flex min-h-48 w-full max-w-sm flex-col items-end gap-3 rounded-lg border border-line bg-paper p-4">
           <SpeedDial
             label="Quick actions"
+            radial
             direction="down"
             variant="outline"
             animated={animated}

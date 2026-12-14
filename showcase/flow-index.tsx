@@ -5,7 +5,23 @@ import { Button, Cluster, Column, Grid, Icon, Input, Select, Text, ToggleGroup, 
 import { Empty, PreviewCard } from '../src/components'
 import { Page, useShowcaseLinks } from './parts'
 import { THEME_LABELS, type FlowPlatform } from './flow-look'
-import type { FlowStudy } from './flow-studies'
+import { faces, families, materials, optionsOf, defaultTags } from './stringers'
+import type { FlowStudy, StudyScreen } from './flow-studies'
+
+const familyByKind: Record<string, string> = {
+  collection: 'visual-grid', photo: 'atmosphere-media', cover: 'atmosphere-media', player: 'atmosphere-media',
+  list: 'editorial-list', reader: 'editorial-list', bars: 'hero-metric', pass: 'hero-metric',
+  editor: 'tactile-tool', capture: 'tactile-tool', choice: 'playful-guide', check: 'playful-guide',
+  permission: 'playful-guide', paywall: 'playful-guide', agenda: 'timeline-tracker', route: 'timeline-tracker',
+  code: 'data-console', ledger: 'data-console',
+}
+
+export function tagsFor(flow: FlowStudy, screen: StudyScreen) {
+  const [material, face] = defaultTags(flow.look.theme)
+  const mapped = flow.look.design
+  const family = familyByKind[screen.specimen?.kind ?? screen.layout]
+  return { material: mapped?.material ?? material, face: mapped?.face ?? face, families: mapped?.families.length ? mapped.families : family ? [family] : [] }
+}
 
 const pageSize = 12
 
@@ -43,6 +59,9 @@ export function FlowIndex({ catalog, preview, hidden }: {
   const [platform, setPlatform] = React.useState<'all' | FlowPlatform>('all')
   const [themeFilter, setThemeFilter] = React.useState<'' | ThemePresetId>('')
   const [query, setQuery] = React.useState('')
+  const [family, setFamily] = React.useState('all')
+  const [face, setFace] = React.useState('all')
+  const [material, setMaterial] = React.useState('all')
   const [category, setCategory] = React.useState('')
   const [page, setPage] = React.useState(0)
   const resultsGrid = React.useRef<HTMLDivElement>(null)
@@ -65,13 +84,15 @@ export function FlowIndex({ catalog, preview, hidden }: {
         THEME_LABELS[flow.look.theme],
         flow.look.scheme,
         flow.origin,
+        flow.look.design?.name,
       ].join(' ').toLowerCase()
+      const tags = flow.screens.map(s => tagsFor(flow, s))
       const screenKeywords = flow.screens.map(s =>
         [s.title, s.detail, s.specimen?.kind, s.specimen?.subtitle, ...(s.specimen?.rows.flat() ?? s.items ?? [])]
           .join(' ')
           .toLowerCase(),
       )
-      return { flow, order, category: cat, base, screenKeywords, allText: `${base} ${screenKeywords.join(' ')}` }
+      return { flow, order, category: cat, base, tags, screenKeywords, allText: `${base} ${screenKeywords.join(' ')}` }
     })
     return { categories, totalScreens, mobileFlows, desktopFlows, entries }
   }, [catalog])
@@ -85,13 +106,18 @@ export function FlowIndex({ catalog, preview, hidden }: {
       if (platform !== 'all' && flow.platform !== platform) continue
       if (themeFilter && flow.look.theme !== themeFilter) continue
       if (category && category !== cat) continue
+      const visual = (i: number) => {
+        const tag = entry.tags[i]!
+        return (family === 'all' || tag.families.includes(family)) && (material === 'all' || material === tag.material) && (face === 'all' || face === tag.face)
+      }
       if (mode === 'flows') {
+        if (!entry.tags.some((_, i) => visual(i))) continue
         if (matches(allText)) list.push({ flow, index: 0, round: 0 })
         continue
       }
       const first = coverScreen[flow.id] ?? order % Math.max(1, flow.screens.length)
       for (let i = 0; i < flow.screens.length; i += 1) {
-        if (matches(`${base} ${screenKeywords[i] ?? ''}`)) {
+        if (visual(i) && matches(`${base} ${screenKeywords[i] ?? ''}`)) {
           const round = (i - first + flow.screens.length) % flow.screens.length
           list.push({ flow, index: i, round })
         }
@@ -100,7 +126,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
     // Spread opening passes across studies so the gallery showcases varied themes, platforms, and screen archetypes.
     list.sort((a, b) => a.round - b.round)
     return list
-  }, [indexed, platform, themeFilter, category, mode, query])
+  }, [indexed, platform, themeFilter, category, mode, query, family, material, face])
 
   if (hidden) return null
 
@@ -111,6 +137,9 @@ export function FlowIndex({ catalog, preview, hidden }: {
 
   const resetFilters = () => {
     setQuery('')
+    setFamily('all')
+    setFace('all')
+    setMaterial('all')
     setPlatform('all')
     setThemeFilter('')
     setCategory('')
@@ -216,6 +245,9 @@ export function FlowIndex({ catalog, preview, hidden }: {
               ...THEME_PRESET_IDS.map(themeId => ({ value: themeId, label: THEME_LABELS[themeId] })),
             ]}
           />
+          <Select aria-label="Filter by family" value={family} onValueChange={v => { setFamily(v); setPage(0) }} options={optionsOf(families, 'All families')} />
+          <Select aria-label="Filter by material" value={material} onValueChange={v => { setMaterial(v); setPage(0) }} options={optionsOf(materials, 'All materials')} />
+          <Select aria-label="Filter by typeface" value={face} onValueChange={v => { setFace(v); setPage(0) }} options={optionsOf(faces, 'All typefaces')} />
           <Select
             aria-label="Filter by category"
             value={category || 'all'}
@@ -253,6 +285,7 @@ export function FlowIndex({ catalog, preview, hidden }: {
                   flow.origin === 'Imported sequence' ? undefined : flow.reference,
                   deviceLabel,
                   flow.origin,
+        flow.look.design?.name,
                   caption,
                 ]
                   .filter(Boolean)

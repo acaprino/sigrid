@@ -12,6 +12,14 @@ The gallery shows all of it live: `npm run showcase`, view Philosophy («On a ph
 phone»), view Practices («Phone layouts»: one small app in a frame as wide as a phone). Open the showcase on a phone,
 or in the browser's device mode, to see what follows the pointer itself.
 
+## Choosing a touch control
+
+At a width of 390px, two 8rem tracks and the standard gap fit inside a regular page.
+Choose `MediaGrid` for covers, `MediaShelf` for a horizontal row and `MediaStage` for tools around
+a viewfinder. Keep a visible subject between the two edges. Pair a value with its unit and let the person
+tap a tick position or a neighbouring wheel option. A radial `SpeedDial` needs space toward the start
+edge and in its opening direction. Its actions remain available through the trigger and arrow keys.
+
 ## The idea
 
 Sigrid is ADHD first: calm surfaces, one accent, one clear action at a time (`DESIGN.md`, R1 to R14). A phone does not

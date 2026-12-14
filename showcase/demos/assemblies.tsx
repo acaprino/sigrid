@@ -502,6 +502,7 @@ export function StatisticalCharts() {
             <Heading size="section">Monthly revenue</Heading>
             <LineChart aria-label="Monthly revenue" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
               series={[{ key: 'recorded', label: 'Actual revenue' }, { key: 'planned', label: 'Forecast', dashed: true }]}
+              referencePoints={[{ category: 'Mar', value: 10150, label: 'Review' }]}
               referenceLines={[{ value: 16000, label: 'Half-year target' }]} />
           </Column>
         </div>
@@ -531,6 +532,7 @@ export function StatisticalCharts() {
         <div className="min-w-0 p-4">
           <Column gap="md">
             <Heading size="section">Progress</Heading>
+            <RadialGauge arc needle aria-label="First target" data={COMPLETION.slice(0, 1)} centerValue="80%" centerLabel="Sales" height={212} />
             <RadialGauge aria-label="Progress" data={COMPLETION} centerValue="80%" centerLabel="Sales" formatValue={(value) => `${value}%`} height={212} />
           </Column>
         </div>

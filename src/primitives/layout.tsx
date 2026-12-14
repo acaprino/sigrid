@@ -165,8 +165,8 @@ function Split({ gap = "md", pad, as = "div", children, ...props }: SplitProps) 
 
 // The column tracks are custom properties of theme.css: `repeat(auto-fit, minmax(min(<width>, 100%), 1fr))` by default,
 // or `auto-fill` with `stretch={false}` so a sparse row keeps empty tracks instead of widening its items across the page.
-const COLUMNS = { sm: "grid-cols-(--grid-columns-sm)", md: "grid-cols-(--grid-columns-md)", lg: "grid-cols-(--grid-columns-lg)" } as const
-const COLUMNS_FILL = { sm: "grid-cols-(--grid-columns-sm-fill)", md: "grid-cols-(--grid-columns-md-fill)", lg: "grid-cols-(--grid-columns-lg-fill)" } as const
+const COLUMNS = { xs: "grid-cols-(--grid-columns-xs)", sm: "grid-cols-(--grid-columns-sm)", md: "grid-cols-(--grid-columns-md)", lg: "grid-cols-(--grid-columns-lg)" } as const
+const COLUMNS_FILL = { xs: "grid-cols-(--grid-columns-xs-fill)", sm: "grid-cols-(--grid-columns-sm-fill)", md: "grid-cols-(--grid-columns-md-fill)", lg: "grid-cols-(--grid-columns-lg-fill)" } as const
 // A cell two columns wide (`Cell span={2}`). A span wider than the grid would make a column of its own and push the
 // grid out of its place, so the cell is two columns wide only where the grid has two: the grid measures itself (a
 // container, and only when it holds such a cell, so every other grid is as it was) and the cell reads that width. The
@@ -174,14 +174,17 @@ const COLUMNS_FILL = { sm: "grid-cols-(--grid-columns-sm-fill)", md: "grid-cols-
 // has its second column a little before the cell takes it, never after.
 const MEASURED = "has-[>[data-span]]:@container"
 const SPAN_TWO = {
+  xs: "@[20rem]:[&>[data-span='2']]:col-span-2",
   sm: "@[28rem]:[&>[data-span='2']]:col-span-2",
   md: "@[38rem]:[&>[data-span='2']]:col-span-2",
   lg: "@[52rem]:[&>[data-span='2']]:col-span-2",
 } as const
 
 export type GridProps = LayoutAttributes & {
-  /** The narrowest a column may be before the grid takes one column fewer: `sm` 12rem, `md` 17rem (the default), `lg` 24rem. */
+  /** The narrowest a column may be before the grid takes one column fewer: `xs` 8rem, `sm` 12rem, `md` 17rem (the default), `lg` 24rem. */
   min?: keyof typeof COLUMNS | undefined
+  /** Cap a row even on wide screens. The minimum still wins on a phone. */
+  maxColumns?: number | undefined
   /** The space between the cells (default `md`). */
   gap?: Space | undefined
   /** False: keep empty column tracks (`auto-fill`) so a row with fewer items than columns keeps the same column width instead of stretching across the page. Default true. */
@@ -195,10 +198,15 @@ export type GridProps = LayoutAttributes & {
  * Cells in as many columns as the width holds, each at least `min` wide: tiles and panels that reflow with the window.
  * Every part is one cell; one that asks for more room than the others (a chart among numbers) is a `Cell` with `span`.
  */
-function Grid({ min = "md", gap = "md", stretch = true, as = "div", children, ...props }: GridProps) {
+function Grid({ min = "md", maxColumns, gap = "md", stretch = true, as = "div", children, ...props }: GridProps) {
   const Tag = as
+  const limit = maxColumns && Number.isFinite(maxColumns) ? Math.max(1, Math.floor(maxColumns)) : undefined
+  const width = { xs: 8, sm: 12, md: 17, lg: 24 }[min]
+  const space = { xs: 1, sm: 2, md: 3, lg: 4, xl: 6, "2xl": 8, "3xl": 12, "4xl": 16 }[gap]
+  const tracks = limit && `repeat(${stretch ? "auto-fit" : "auto-fill"}, minmax(min(100%, max(${width}rem, (100% - var(--spacing) * ${space * (limit - 1)}) / ${limit})), 1fr))`
   return (
-    <Tag role={listRole(as)} {...own(props)} data-slot="grid" className={cn("grid min-w-0", stretch ? COLUMNS[min] : COLUMNS_FILL[min], GAP[gap], MEASURED, SPAN_TWO[min])}>
+    <Tag role={listRole(as)} {...own(props)} data-slot="grid" style={tracks ? { gridTemplateColumns: tracks } : undefined}
+      className={cn("grid min-w-0", stretch ? COLUMNS[min] : COLUMNS_FILL[min], GAP[gap], MEASURED, limit !== 1 && SPAN_TWO[min])}>
       {children}
     </Tag>
   )

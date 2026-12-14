@@ -21,6 +21,7 @@ export {
   type ChartMarkerShape,
   type ChartReferenceBand,
   type ChartReferenceLine,
+  type ChartReferencePoint,
   type ChartSeries,
   type ChartSeriesStyle,
   type ChartTooltipProps,

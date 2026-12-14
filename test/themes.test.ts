@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { expect, test, vi } from 'vitest'
+import { styles } from '../showcase/style-index'
+import { mapDesign } from '../showcase/stringers'
 import {
   ASHFALL_THEME,
   ANDANTE_THEME,
@@ -24,6 +26,7 @@ import {
   WritingDirectionProvider,
   apca,
   applyDensity,
+  applyDisplayType,
   applyFont,
   applyHeadingFont,
   applyNumericFont,
@@ -231,11 +234,11 @@ test('every theme preset is pure declarative data over the base engine with zero
           }
         : {}),
     })
-    applyFont(fromBase, def.font)
-    applyHeadingFont(fromBase, def.heading ? def.heading.font : null, def.heading?.weight)
-    applyNumericFont(fromBase, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly })
-    if (def.monoFont) fromBase.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
-    else fromBase.style.removeProperty(MONO_FONT_VARIABLE)
+    applyFont(fromBase, def.font, { monoFont: def.monoFont })
+    expect(fromBase.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe(def.monoFont ? fontById(def.monoFont).stack : '')
+    applyDisplayType(fromBase, def.display ?? null)
+    applyHeadingFont(fromBase, def.heading?.font ?? null, def.heading?.weight, def.heading?.stretch)
+    applyNumericFont(fromBase, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly, stretch: def.numeric?.stretch })
     applyDensity(fromBase, def.density)
     applyTheme(fromBase, { theme: manualTheme, scheme: 'dark', tone: themePresetTone(def) })
     applyThemeRegionTints(fromBase, def.tints)
@@ -261,6 +264,21 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(el.getAttribute('data-font')).toBe('figtree')
   expect(el.style.getPropertyValue('--density-control-md')).toBe('44px')
   expect(el.style.getPropertyValue('--radius-button')).toBe('11px')
+
+  const poster = extendTheme('kinetic', {
+    heading: { font: 'archivo', weight: 700, stretch: '80%' },
+    numeric: { font: 'archivo', stretch: '108%' },
+    display: { size: 'poster', weight: 800, tracking: 'tight' },
+  })
+  applyThemePreset(el, poster)
+  const cloned = document.createElement('div')
+  copyTheme(el, cloned)
+  expect(cloned.style.getPropertyValue('--font-heading-stretch')).toBe('80%')
+  expect(cloned.style.getPropertyValue('--font-numeric-stretch')).toBe('108%')
+  expect(cloned.style.getPropertyValue('--poster-tracking')).toBe('-0.04em')
+  expect(cloned.style.getPropertyValue('--poster-weight')).toBe('800')
+  applyThemePreset(el, null)
+  expect(el.style.getPropertyValue('--poster-size')).toBe('')
 
   // `ashfall` accepts an explicit `density` override (e.g. `compact` for dense workbenches) and updates base dials even without `scheme`.
   applyThemePreset(el, 'ashfall', { density: 'compact' })
@@ -397,6 +415,23 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
           expect(apca(foreground, colors[key]!), `${preset.id} ${scheme} ${key} APCA`).toBeGreaterThanOrEqual(LABEL_LC)
         }
       }
+    }
+  }
+
+  const fromText = mapDesign('name: Hertz Mosaic\ncolors:\n  primary: "#ee1100"\n  accent: "#1199cc"\nappearance: dark-only')
+  expect(fromText).toMatchObject({ name: 'hertz-mosaic', color: '#1199cc', scheme: 'dark' })
+  expect(mapDesign('unrelated notes')).toBeUndefined()
+  expect(new Set(styles.map(row => row[0])).size).toBe(styles.length)
+  for (const [slug, color, scheme, both, material, face, tags] of styles) {
+    const design = mapDesign(slug)!
+    expect(design, slug).toMatchObject({ name: slug, color, scheme, both, material, face })
+    expect(design.families.sort()).toEqual(tags.split(',').sort())
+    const theme = extendTheme(design.theme, design.overrides)
+    const def = themeSpec({ theme, color })
+    for (const mode of ['light', 'dark'] as const) {
+      const { colors } = tokensFor(def, mode)
+      expect(contrast(colors.ink!, colors.paper!), `${slug} ${mode} label`).toBeGreaterThanOrEqual(LABEL_WCAG)
+      expect(contrast(colors.accent!, colors.paper!), `${slug} ${mode} accent`).toBeGreaterThanOrEqual(3)
     }
   }
 

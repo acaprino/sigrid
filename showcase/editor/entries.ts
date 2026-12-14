@@ -4,7 +4,7 @@
 // exports, so a part added to the toolkit is added here too.
 export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@acaprino/sigrid': [
-    'accentSuggestions', 'activeOf', 'apca', 'APP_HEIGHT_VAR', 'APP_OFFSET_TOP_VAR', 'applyDensity', 'applyFont', 'applyHeadingFont', 'applyMotionFeel', 'applyNumericFont', 'applyTheme', 'applyThemePreset', 'ASHFALL_THEME', 'BACKDROP',
+    'accentSuggestions', 'activeOf', 'apca', 'APP_HEIGHT_VAR', 'APP_OFFSET_TOP_VAR', 'applyDensity', 'applyDisplayType', 'applyFont', 'applyHeadingFont', 'applyMotionFeel', 'applyNumericFont', 'applyTheme', 'applyThemePreset', 'ASHFALL_THEME', 'BACKDROP',
     'BASE_THEME', 'BOTTOM_BAR_ROOM_VAR', 'BUNDLED_FONT_IDS', 'cn', 'COARSE', 'COLOR_HARMONIES', 'COLOR_NAMES', 'colorHue', 'COLORS', 'colorPalette',
     'contrast', 'copyTheme', 'createInteractionBridge', 'CHROME_GLYPH_NAMES', 'CUE_COOLDOWN_MS', 'DARK_DEPTHS', 'DARK_POLARITY_LC', 'DARK_TINTS', 'DEFAULT_COLOR_HARMONY', 'DEFAULT_DARK_DEPTH', 'DEFAULT_DARK_TINT',
     'DEFAULT_CHARTS', 'DEFAULT_CHROME', 'DEFAULT_DENSITY', 'DEFAULT_ELEVATION', 'DEFAULT_FONT', 'DEFAULT_MOTION_FEEL', 'DEFAULT_ROOM', 'DEFAULT_SHAPE', 'DEFAULT_SOUND_VOLUME', 'DEFAULT_TONE_INTENSITY', 'DEFAULT_TYPE_SCALE',
@@ -55,6 +55,8 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/avatar-picker': ['AvatarPicker', 'GeneratedAvatar', 'avatarSeed'],
   '@acaprino/sigrid/components': [
+    'FlipCard', 'MotionText', 'DotMatrix', 'Milestone', 'MaterialSurface', 'VoiceOrb',
+    'MediaCard', 'MediaGrid', 'MediaShelf', 'MediaStage', 'RotaryDial', 'RulerSlider', 'Rating', 'WheelPicker', 'ImageCompare',
     'Citation', 'CitedAnswer', 'ContextMeter', 'ContextPicker', 'DocumentSearch', 'ExtractionField', 'ModelSelector', 'PromptTemplate', 'RedactionPreview', 'ResponseBranches', 'ResponseFeedback', 'SourceExcerpt', 'SourceList', 'TextDiff', 'TokenAlternatives', 'redactText',
     'SaveStatus',
     'AgentTrail', 'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',

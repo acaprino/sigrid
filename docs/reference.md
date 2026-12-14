@@ -4,6 +4,38 @@
 
 Paths in code examples start at the repository or installed package root.
 
+## Cover type and instruments
+
+Use `Heading size="display"` once for a cover. Choose its semantic level independently. A large figure still
+uses the numeric face. A variable face such as Archivo supports different widths for titles and figures.
+
+```tsx
+const theme = extendTheme('ashfall', {
+  heading: { font: 'archivo', weight: 700, stretch: '80%' },
+  numeric: { font: 'archivo', stretch: '108%', displayOnly: true },
+  display: { size: 'poster', weight: 800, tracking: 'tight' },
+})
+```
+
+The display sizes are `compact`, `poster` and `hero`. Tracking is `tight`, `normal` or `open`.
+`applyDisplayType(root, null)` restores the scale. Stretch accepts 50% to 200% and depends on the loaded face.
+In the builder, open **Cover titles, figures and surfaces**. The project saves these choices, the type scale,
+elevation, material, room, chrome, charts and attention in the look. Code font, colour harmony and a tint or
+finish for each of the six regions also carry into the exported app. The app keeps its frame.
+`applyFont(root, font, { monoFont: 'geist-mono' })` picks the code face for a manual theme. Pass `null` for
+`monoFont` to clear it. Omitting the option preserves the current code face.
+
+From `@acaprino/sigrid/components`, use `RotaryDial` for circular adjustment, `RulerSlider` for a graduated
+linear value and `WheelPicker` for a discrete list of labelled string values. Supply a controlled value,
+`onValueChange` and an accessible name. Numeric controls accept `formatValue` to announce units.
+`Rating step={0.5}` previews fractions. `ImageCompare` takes two pictures, `before` and `after`, and the
+percentage of the first image to reveal. Both images occupy the same rectangle.
+
+For read-only scales in `@acaprino/sigrid/chart`, use `RadialGauge arc needle` to show the first series on
+a graduated 270-degree arc. Use `referencePoints={[{ category: 'Mar', value: 10150, label: 'Review' }]}`
+on a line, bar or combination chart for a marker that remains visible without hover. Pass the original category
+value and select `axis: 'end'` for a secondary numeric axis.
+
 Sigrid is the UI system shared by a suite of React apps, ADHD first, in four levels, each made of the ones before it:
 
 1. **Primitives** (`@acaprino/sigrid/primitives`). One control or one surface each, with no idea of what it holds: a

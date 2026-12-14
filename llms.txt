@@ -2,6 +2,10 @@
 
 > @acaprino/sigrid is a React 19 UI system for browsers and Tauri 2. Compose primitives, components and assemblies inside a responsive app frame. Keep one clear action per region and shared controls in stable positions.
 
+For cover grids, tactile controls, display typography, gauges and image comparison, see
+[media layouts](docs/patterns.md#browsing-media), [instruments](docs/reference.md#cover-type-and-instruments)
+and [motion](docs/motion.md#media-state-changes-and-feedback).
+
 Paths start at the installed package root. From the app workspace, locate it with `node -p "require.resolve('@acaprino/sigrid/package.json')"`. Use the instructions and catalogue from that version.
 
 ## Start here

@@ -224,6 +224,7 @@ export function Typography() {
             <Separator decorative />
             <Column gap="xs">
               <Heading level={3} size="small">Typographic roles</Heading>
+              <Heading level={4} size="display">Field notes</Heading>
               <div className="divide-y divide-line">
                 {SCALE_ROWS.map((row, index) => (
                   <div key={row.role} className="grid grid-cols-[10rem_minmax(0,1fr)] items-baseline gap-3 py-2">

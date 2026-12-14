@@ -138,7 +138,7 @@ function StageInner({
   const screen = flow.screens[index] ?? flow.screens[0]
   if (!screen) return null
 
-  const plate = plates?.[index] ?? screen.specimen
+  const plate = screen.layout === 'note' ? undefined : plates?.[index] ?? screen.specimen
   const isFinal = index === flow.screens.length - 1
   const isPermission = plate?.kind === 'permission'
   const permissionDecided = isPermission && plate.input.allowed !== undefined
@@ -175,6 +175,7 @@ function StageInner({
   const primaryButton = (
     <Button
       disabled={isPrimaryDisabled}
+      className={device === 'phone' ? 'h-auto min-h-11 w-full py-2 whitespace-normal wrap-anywhere' : 'h-auto min-h-(--control-md) w-64 max-w-full py-2 whitespace-normal wrap-anywhere'}
       cue={isFinal ? 'flow-done' : undefined}
       undo={
         isFinal
@@ -199,7 +200,9 @@ function StageInner({
       <Button
         variant="ghost"
         size="sm"
+        className="h-auto min-h-9 max-w-full py-1 whitespace-normal wrap-anywhere"
         onAction={() => {
+          if (plate.secondaryPick !== undefined) onInput({ picked: plate.secondaryPick })
           notify(`Chose “${plate.secondaryCta}”`)
           if (!isFinal) onAdvance()
         }}
@@ -257,14 +260,14 @@ function StageInner({
                 </PageHead>
               }
               footer={
-                <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-line bg-paper px-4 py-3">
+                <div className="grid w-full min-w-0 grid-cols-1 items-center gap-2 border-t border-line bg-paper px-4 py-3">
                   {secondaryAction ?? (index > 0 ? (
-                    <Button size="sm" variant="ghost" onAction={onBack}>
+                    <Button size="sm" variant="ghost" className="min-h-9" onAction={onBack}>
                       <Icon name="moveLeft" />
                       Back
                     </Button>
                   ) : (
-                    <Text variant="caption">{index + 1}/{flow.screens.length}</Text>
+                    <div className="flex min-h-9 items-center justify-center"><Text variant="caption">{index + 1}/{flow.screens.length}</Text></div>
                   ))}
                   {primaryButton}
                 </div>
@@ -284,7 +287,7 @@ function StageInner({
         <div style={WINDOW_HEIGHT} className="relative h-full bg-paper text-ink">
           <AppShell
             contentLabel={`${flow.reference} desktop preview`}
-            frame={look.theme === 'dreamdiver' ? 'sheet' : 'line'}
+            frame="line"
             titleBar={
               <TitleBar>
                 <Toolbar aria-label={`${flow.reference} toolbar`}>

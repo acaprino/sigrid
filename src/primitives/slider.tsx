@@ -30,6 +30,8 @@ export type SliderProps = {
   "aria-label": string
   /** Emit step feedback on the interaction bridge. Default true. */
   feedback?: boolean | undefined
+  /** A value with its unit, announced when the thumb moves. */
+  formatValue?: ((value: number) => string) | undefined
   disabled?: boolean | undefined
   className?: string | undefined
   /**
@@ -51,7 +53,7 @@ function vertical(event: React.KeyboardEvent<HTMLDivElement>) {
   resendKey(event.currentTarget, key, event)
 }
 
-function Slider({ value, onValueChange, min, max, step = 1, disabled, className, color, feedback = true, ...aria }: SliderProps) {
+function Slider({ value, onValueChange, min, max, step = 1, disabled, className, color, feedback = true, formatValue, ...aria }: SliderProps) {
   const bridge = useInteractionBridge()
   const sourceRef = React.useRef<InteractionSource>("pointer")
   const lastDetentAt = React.useRef(0)
@@ -61,6 +63,7 @@ function Slider({ value, onValueChange, min, max, step = 1, disabled, className,
       data-slot="slider"
       {...ownColorAttrs(color)}
       value={[value]}
+      getAriaValueText={formatValue && (details => formatValue(details.value))}
       min={min}
       max={max}
       step={step}

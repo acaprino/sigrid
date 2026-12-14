@@ -217,7 +217,141 @@ const PASSAGES: FieldSpec = {
 }
 const sourceRows = (p: Props) => list(p['sources']).map((row, i) => ({ id: String(i), title: text(row['title']), text: text(row['text']) }))
 
+const imageFields = {
+  src: { kind: 'text', label: 'Image address' }, alt: { kind: 'text', label: 'Image description' },
+  title: { kind: 'text', label: 'Title' }, description: { kind: 'text', label: 'Caption' },
+} as const
+const imageStart = { src: '', alt: '', title: 'Field notes', description: 'The northern coast' }
+const imageData = (p: Props) => ({ src: text(p.src), alt: text(p.alt), title: text(p.title) || 'Field notes', description: text(p.description) })
+const coversField = { kind: 'rows', label: 'Covers', named: 'title', of: { ...imageFields, action: ACTION, said: SAID }, fresh: { ...imageStart, action: 'none' } } as const
+const coversStart = [imageStart, { ...imageStart, title: 'Crossings', description: 'The sea route' }]
+const labelField = { kind: 'text', label: 'Name' } as const
+const readingField = { kind: 'number', label: 'Initial value', min: 0, max: 100 } as const
+
+function instrument(tag: 'RotaryDial' | 'RulerSlider' | 'Rating' | 'ImageCompare', label: string): Def {
+  const rating = tag === 'Rating'
+  const compare = tag === 'ImageCompare'
+  return {
+    label, icon: rating ? 'favorite' : compare ? 'image' : 'settings', group: 'Fields', into: ['content'],
+    about: 'Set a value by touch, pointer or keyboard.',
+    fields: {
+      label: labelField, value: { ...readingField, max: rating ? 5 : 100 },
+      ...(compare ? { before: { kind: 'text', label: 'First image' } as const, after: { kind: 'text', label: 'Second image' } as const,
+        first: { kind: 'text', label: 'First caption' } as const, last: { kind: 'text', label: 'Second caption' } as const } : {}),
+      ...(!rating && !compare ? { min: { kind: 'number', label: 'Minimum' } as const, max: { kind: 'number', label: 'Maximum' } as const } : {}),
+      step: { kind: 'number', label: 'Step', min: 0.01 }, disabled: { kind: 'toggle', label: 'Disabled' },
+    },
+    fresh: { label, value: rating ? 3.5 : 50, step: rating ? 0.5 : 1, min: 0, max: 100, first: 'Before', last: 'After' },
+    build: (p, ctx) => {
+      const min = rating || compare ? 0 : number(p.min)
+      const max = rating ? 5 : compare ? 100 : Math.max(min + 1, number(p.max, 100))
+      const state = ctx.state('reading', Math.max(min, Math.min(max, number(p.value))))
+      return h(tag, {
+        'aria-label': text(p.label) || label, value: state.value, onValueChange: state.set, disabled: flag(p.disabled) || undefined,
+        step: Math.max(0.01, Math.min(max - min, number(p.step, 1))),
+        ...(rating || compare ? {} : { min, max }),
+        ...(compare ? { before: json({ src: text(p.before), alt: text(p.first) }), after: json({ src: text(p.after), alt: text(p.last) }) } : {}),
+      })
+    },
+  }
+}
+
 export const CATALOG = {
+  Picture: {
+    label: 'Picture', group: 'Layout', into: ['content'], icon: 'image', about: 'A picture with a fixed ratio and focal point.',
+    fields: {
+      src: imageFields.src, alt: imageFields.alt,
+      fit: { kind: 'choice', label: 'Fit', options: [['cover', 'Crop'], ['contain', 'Whole picture']] },
+      ratio: { kind: 'choice', label: 'Ratio', options: [['photo', '4:3'], ['tall', '3:4'], ['square', '1:1'], ['wide', '16:9']] },
+      x: { ...readingField, label: 'Focus X (%)' }, y: { ...readingField, label: 'Focus Y (%)' },
+    },
+    fresh: { src: '', alt: '', fit: 'cover', ratio: 'photo', x: 50, y: 50 },
+    build: p => h('Picture', { src: text(p.src), alt: text(p.alt), fit: oneOf(p.fit, ['cover', 'contain'] as const),
+      ratio: oneOf(p.ratio, ['photo', 'tall', 'square', 'wide'] as const), focus: json([number(p.x, 50), number(p.y, 50)]) }),
+  },
+  MediaCard: {
+    label: 'Media card', group: 'Layout', into: ['content'], icon: 'image', about: 'A cover with text over the photograph.',
+    fields: { ...imageFields, action: ACTION, said: SAID }, fresh: { ...imageStart, action: 'none' },
+    build: (p, ctx) => h('MediaCard', { ...imageData(p), onClick: handler(ctx.act(p.action, p.said)) }),
+  },
+  MediaGrid: {
+    label: 'Media grid', group: 'Layout', into: ['content'], icon: 'layout', about: 'Covers in reading order.',
+    fields: { label: labelField, layout: { kind: 'choice', label: 'Layout', options: [['grid', 'Grid'], ['list', 'List'], ['mosaic', 'Mosaic'], ['masonry', 'Masonry']] },
+      columns: { kind: 'number', label: 'Maximum columns', min: 1, max: 12 }, covers: coversField },
+    fresh: { label: 'Guides', layout: 'grid', columns: 3, covers: coversStart },
+    build: (p, ctx) => {
+      const cards = list(p.covers).map((row, i) => ({ card: { ...imageData(row), id: String(i) }, click: handler(ctx.act(row.action, row.said)) }))
+      const items: Expr = {
+        $expr: `[${cards.map(({ card, click }) => click ? `{ ...${lit(card)}, onClick: ${click.$expr} }` : lit(card)).join(', ')}]`,
+        run: scope => cards.map(({ card, click }) => ({ ...card, onClick: click?.run(scope) })),
+      }
+      return h('MediaGrid', { 'aria-label': text(p.label) || 'Guides', layout: oneOf(p.layout, ['grid', 'list', 'mosaic', 'masonry'] as const),
+        maxColumns: number(p.columns, 3), items })
+    },
+  },
+  MediaShelf: {
+    label: 'Media shelf', group: 'Layout', into: ['content'], icon: 'image', about: 'A horizontally scrollable row of covers.',
+    fields: { label: labelField, covers: coversField }, fresh: { label: 'Guides', covers: coversStart },
+    build: (p, ctx) => h('MediaShelf', { 'aria-label': text(p.label) || 'Guides' }, list(p.covers).map(row => h('MediaCard', { ...imageData(row), onClick: handler(ctx.act(row.action, row.said)) }))),
+  },
+  MediaStage: {
+    label: 'Media stage', group: 'Layout', into: ['content'], icon: 'image', about: 'A visual preview with an anchored action.',
+    fields: { src: imageFields.src, alt: imageFields.alt, title: imageFields.title, button: { kind: 'text', label: 'Action label' }, action: ACTION, said: SAID },
+    fresh: { ...imageStart, button: 'Open', action: 'say', said: 'Opened' },
+    build: (p, ctx) => h('MediaStage', { title: text(p.title), src: text(p.src), alt: text(p.alt) },
+      text(p.button) && h('Button', { variant: 'outline', glass: true, onAction: handler(ctx.act(p.action, p.said)) }, text(p.button))),
+  },
+  RotaryDial: instrument('RotaryDial', 'Rotary dial'),
+  RulerSlider: instrument('RulerSlider', 'Graduated slider'),
+  ImageCompare: instrument('ImageCompare', 'Image comparison'),
+  Rating: instrument('Rating', 'Rating'),
+  WheelPicker: {
+    label: 'Wheel picker', group: 'Fields', into: ['content'], icon: 'listOrdered', about: 'Centre one value from a short list.',
+    fields: { label: labelField, values: { kind: 'area', label: 'One choice per line' } }, fresh: { label: 'Lens', values: '18 mm\n35 mm\n50 mm' },
+    build: (p, ctx) => {
+      const options = text(p.values).split('\n').map(s => s.trim()).filter(Boolean).map((label, i) => ({ label, value: String(i) }))
+      const state = ctx.state('lens', options[0]?.value ?? '')
+      return h('WheelPicker', { 'aria-label': text(p.label) || 'Choice', options: json(options), value: state.value, onValueChange: state.set })
+    },
+  },
+  FlipCard: {
+    label: 'Flip card', group: 'Layout', into: ['content'], icon: 'layout', about: 'One question with a revealable answer.',
+    fields: { label: labelField, front: { kind: 'area', label: 'Front' }, back: { kind: 'area', label: 'Back' } },
+    fresh: { label: 'Turn card', front: 'What is the capital of Italy?', back: 'Rome' },
+    build: p => h('FlipCard', { label: text(p.label) || 'Turn card', front: text(p.front), back: text(p.back) }),
+  },
+  DotMatrix: {
+    label: 'Dot matrix', group: 'Data', into: ['content'], icon: 'layout', about: 'A dot for every intensity digit.',
+    fields: { label: labelField, rows: { kind: 'area', label: 'Intensity rows, 0 to 9' } }, fresh: { label: 'Signal', rows: '00009\n00079\n00579\n03579\n13579' },
+    build: p => h('DotMatrix', { 'aria-label': text(p.label) || 'Signal', rows: json(text(p.rows).split('\n').slice(0, 64).map(row => Array.from(row.slice(0, 128), n => (Number(n) || 0) / 9))) }),
+  },
+  VoiceOrb: {
+    label: 'Voice orb', group: 'Status', into: ['content'], icon: 'mic', about: 'A voice level with an accessible status.',
+    fields: { label: labelField, value: readingField }, fresh: { label: 'Listening', value: 50 },
+    build: p => h('VoiceOrb', { label: text(p.label) || 'Voice', level: number(p.value) / 100 }),
+  },
+  MaterialSurface: {
+    label: 'Material surface', group: 'Layout', into: ['content'], icon: 'image', about: 'A static texture or optional procedural silk.',
+    fields: { texture: { kind: 'choice', label: 'Texture', options: [['mesh', 'Mesh'], ['silk', 'Silk'], ['paper', 'Paper']] },
+      value: readingField, shader: { kind: 'toggle', label: 'Use WebGL for silk' } },
+    fresh: { texture: 'mesh', value: 50, shader: false },
+    build: p => h('MaterialSurface', { texture: oneOf(p.texture, ['mesh', 'silk', 'paper'] as const), level: number(p.value) / 100, shader: flag(p.shader) }),
+  },
+  MotionText: {
+    label: 'Motion text', group: 'Text', into: ['content'], icon: 'font', about: 'Animate the current screen name when it changes.',
+    fields: { by: { kind: 'choice', label: 'Change', options: [['word', 'Words'], ['character', 'Characters'], ['flap', 'Flap']] } },
+    fresh: { by: 'word' }, build: (p, ctx) => h('MotionText', { by: oneOf(p.by, ['word', 'character', 'flap'] as const) }, ctx.screenName),
+  },
+  Milestone: {
+    label: 'Milestone', group: 'Status', into: ['content'], icon: 'favorite', about: 'Mark a completed step with optional particles.',
+    fields: { label: labelField }, fresh: { label: 'Finish step' },
+    build: (p, ctx) => {
+      const state = ctx.state('step', 0)
+      const next: Expr = { $expr: '() => ' + state.setter + '(n => n + 1)', run: scope => () => (scope[state.setter] as (n: number) => void)(Number(scope[state.name]) + 1) }
+      return h('Milestone', { trigger: state.value }, h('Button', { variant: 'outline', onAction: next }, text(p.label) + ' ', state.value))
+    },
+  },
+
   // The model has flat screens. Hierarchies, visit histories and live selections are app state,
   // so Breadcrumbs, HistoryButtons and SelectionToolbar belong in the exported app.
   PlaceSwitcher: placeControl('PlaceSwitcher', 'Place switcher', 'chevronDown', 'bar', 'Open the list of screens from the current screen name.'),
@@ -491,9 +625,9 @@ export const CATALOG = {
     group: 'Layout',
     about: 'Columns that become one where the place is narrow.',
     into: ['content'],
-    fields: { columns: { kind: 'choice', label: 'Columns', options: [['2', '2'], ['3', '3'], ['4', '4']] }, items: { kind: 'slot', label: 'Components', takes: 'content' } },
+    fields: { columns: { kind: 'choice', label: 'Maximum columns', options: [['2', '2'], ['3', '3'], ['4', '4']] }, compact: { kind: 'toggle', label: 'Small covers on phones' }, items: { kind: 'slot', label: 'Components', takes: 'content' } },
     fresh: { columns: '2', items: [] },
-    build: (p, ctx) => ctx.box('items', 'Grid', { min: COLUMNS[oneOf(p['columns'], ['2', '3', '4'] as const)], gap: 'lg' }),
+    build: (p, ctx) => ctx.box('items', 'Grid', { min: p['compact'] ? 'xs' : COLUMNS[oneOf(p['columns'], ['2', '3', '4'] as const)], maxColumns: Number(oneOf(p['columns'], ['2', '3', '4'] as const)), gap: 'lg' }),
   },
   Card: {
     label: 'Card',
@@ -543,10 +677,10 @@ export const CATALOG = {
     group: 'Text',
     about: 'The title of a page, a section or a card.',
     into: ['content'],
-    fields: { text: { kind: 'text', label: 'Text' }, level: { kind: 'choice', label: 'Of', options: [['page', 'A page'], ['section', 'A section'], ['card', 'A card'], ['small', 'A dialog']] } },
+    fields: { text: { kind: 'text', label: 'Text' }, level: { kind: 'choice', label: 'Of', options: [['display', 'A cover'], ['page', 'A page'], ['section', 'A section'], ['card', 'A card'], ['small', 'A dialog']] } },
     fresh: { text: 'Today', level: 'section' },
     build: (p) => {
-      const size = oneOf(p['level'], ['section', 'page', 'card', 'small'] as const)
+      const size = oneOf(p['level'], ['section', 'page', 'card', 'small', 'display'] as const)
       return h('Heading', { size: size === 'section' ? undefined : size }, text(p['text'], 'Heading'))
     },
   },
@@ -656,6 +790,7 @@ export const CATALOG = {
     fields: {
       label: { kind: 'text', label: 'Accessible name' },
       variant: { kind: 'choice', label: 'Look', options: [['outline', 'Outline'], ['default', 'Solid']] },
+      radial: { kind: 'toggle', label: 'Radial menu' },
       direction: { kind: 'choice', label: 'Opens', options: [['up', 'Up'], ['down', 'Down']] },
       entries: {
         kind: 'rows',
@@ -705,6 +840,7 @@ export const CATALOG = {
           }
       return own(
         h('SpeedDial', {
+          radial: flag(p.radial) || undefined,
           label: text(p['label'], 'Quick actions'),
           variant: variant === 'default' ? undefined : variant,
           direction: direction === 'up' ? undefined : direction,

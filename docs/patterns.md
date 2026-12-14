@@ -10,6 +10,31 @@ The app editor of the showcase (`/builder.html`) is these patterns as a tool: an
 regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
 source.
 
+## Browsing media
+
+Use `Grid min="xs" maxColumns={3}` for 8rem tracks and up to three columns. Use `Picture fit="contain"`
+to keep an illustration whole, or `focus={[40, 25]}` to crop around a point measured in percentages.
+A `MediaCard` uses one destination or action for the whole cover. Give a cover a stable id in a `MediaGrid`.
+Keep the opener mounted when a `Lightbox` takes focus. The same collection accepts `grid`, `list`, `mosaic`
+and `masonry`. A `MediaShelf` takes children in reading order and offers buttons alongside horizontal scrolling.
+For separate controls over a picture or a live feed, put them in the `tools` and children of `MediaStage`.
+The app supplies any map, camera feed and permission handling. Use `Button glass` over the media.
+
+## Importing studies
+
+In the showcase, open **UX flow gallery → Import a flow**. Paste a screen table from FLOW.md or one
+`Title | Detail` per line. Select the table, review each model and leave unknown screens as notes.
+Each option uses its own line. A plan uses `Name | Terms | Action`. Append milestones such as
+`| Today · free | Day 7 · first charge` to show a timeline for just that plan. Write `{{1}}` in a later model's
+description to reuse the first answer. A table's Options column accepts line breaks written as `<br>`.
+Choices stay in this tab across reloads. The study definition is stored locally. Purchase and permission
+prompts demonstrate a flow and do not call a payment or permission service.
+
+**Stringers styles** accepts a style id or DESIGN.md. Family, material and typeface filters narrow the
+index. Only recognised fields are mapped to Sigrid settings. The companion scheme uses the same seed.
+The thumbnails and filters of untagged built-in examples use the screen kind and base theme as estimates.
+Choose the actual layout and assets separately. The builder exports the chosen settings.
+
 ## Build a document workspace
 
 Start with [Document desk](../agents/examples/document-desk.tsx) in the editor. Its four tabs hold local passage

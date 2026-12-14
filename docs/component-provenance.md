@@ -4,6 +4,21 @@ This register maps Sigrid's components, tokens and behaviours to the material th
 
 The register covers the source and Git history available from [`f09a717`](https://github.com/acaprino/sigrid/commit/f09a71707be2a1d8e8f8fa94452476b103031440), with earlier decisions recovered from the suite's ADRs. An exact registry URL can identify a historical item even when the registry no longer serves that revision. Where the source relationship or the old revision remains unverified, the entry says so.
 
+## Stringers studies and controls
+
+The [Stringers design guide](https://github.com/komako-workshop/stringers/blob/00db918e6065574dca19ae48a9d73e42f53c8655/skills/stringers/references/design.md)
+informed the distinction between an app's task, layout and theme. The following web references were read on
+2026-12-14. Their cards have no immutable revision in the index.
+
+| Reference | Use in Sigrid |
+| --- | --- |
+| [Style index](https://stringers.io/styles/index.tsv) | `showcase/style-index.ts` derives a lookup of 301 style identifiers, accent seeds, mode, availability of both schemes, materials, typefaces and families. `showcase/stringers.tsx` maps them to Sigrid settings. |
+| [Hertz Mosaic](https://stringers.io/styles/cards/hertz-mosaic.md) and [Lichen Compass](https://stringers.io/styles/cards/lichen-compass.md) | Layout inspiration for `Grid`, `Picture`, the four media components in `src/components/media.tsx` and the display role. The photos are the existing showcase assets. |
+| [Cinnabar Reel](https://stringers.io/styles/cards/cinnabar-reel.md), [Laurel Stanza](https://stringers.io/styles/cards/laurel-stanza.md) and [Seam Parlor](https://stringers.io/styles/cards/seam-parlor.md) | Gesture references for `src/components/instruments.tsx`. The dial shares the audio record's angle calculation and the ruler uses the existing Ark slider. |
+| [Citron Cadre](https://stringers.io/styles/cards/citron-cadre.md) and [Slack Water](https://stringers.io/styles/cards/slack-water.md) | Inspiration for the instrument scale and persistent points in `src/assemblies/Chart.tsx`, implemented on the existing Recharts dependency. |
+| [Motion index](https://stringers.io/motion/index.tsv) | Interaction ideas for rating, radial actions, text changes, card turns, particles, level and dot displays. The WebGL silk, static textures and movement code in `src/components` are original. |
+| [Flow index](https://stringers.io/flows/index.tsv) and [PDF Expert](https://stringers.io/flows/pdfexpert/) | The study sequence and conditional offer in `showcase/flow-studies.ts` and the input format in `showcase/flow-intake.tsx`. Simulated decisions only. |
+
 ## Shader gallery
 
 The [showcase gallery](../showcase/shaders/index.tsx) integrates the React renderer and

@@ -2,6 +2,9 @@
 // two colours of the theme, the tone of the accents, the corner shape, the font, the density and each of its measures,
 // motion). The theme supplies the icon pack for the canvas, the run page and the exported app.
 import * as React from 'react'
+import { applyHeadingFont, applyNumericFont, applyDisplayType, applyThemeRegionTints } from '../../src/index'
+import { DesignPicker } from '../stringers'
+import { DialFields, readDials, type Dials } from './dials'
 import { BASE_THEME, COLORS, COLOR_NAMES, DEFAULT_SHAPE, DENSITIES, DENSITY_LIMITS, FONTS, SYSTEM_FONT, THEME_PRESETS, THEME_SHAPES, TONE_PRESETS, accentSuggestions, applyDensity, applyFont, applyTheme, applyThemePreset, cn, colorPalette, densityWith, extendTheme, isThemePresetId, pageTint, presetTone, themePresetById, toneHasEffect, type AccentSuggestionHarmony, type DensityDef, type FontId, type ThemePresetId, type ThemeScheme, type ThemeShape, type TonePreset, isFontId, densityOf } from '../../src/index'
 import { Select, Slider, Switch, ToggleGroup, ToggleGroupItem } from '../../src/primitives'
 import { readThemePresetId } from '../../src/theme-presets'
@@ -10,6 +13,7 @@ export type Look = {
   /** Optional complete generic Sigrid theme preset; `null` uses the Base neutral baseline + manual dials. */
   themePreset?: ThemePresetId | null
   scheme: ThemeScheme
+  dials?: Dials
   /** The toolkit's gray baseline, or a colour palette from a base page tint and brand accent. */
   colors: 'base' | 'own'
   /** The base: the colour of the page, brought to a very light tone. Null: neutral gray/white. */
@@ -42,6 +46,7 @@ export function readLook(value: unknown): Look {
   const among = <T extends string>(it: unknown, all: readonly T[], otherwise: T): T => (typeof it === 'string' && (all as readonly string[]).includes(it) ? (it as T) : otherwise)
   return {
     themePreset: readThemePresetId(given['themePreset']),
+    dials: readDials(given['dials']),
     scheme: among(given['scheme'], ['light', 'dark'] as const, start.scheme),
     colors: among(given['colors'], ['own', 'base'] as const, start.colors),
     page: typeof given['page'] === 'string' && HEX.test(given['page']) ? given['page'] : null,
@@ -59,8 +64,8 @@ export function readLook(value: unknown): Look {
 /** Builds the OKLCH `ThemeDef` for the editor's look when using the Base baseline + custom colours. */
 export const paletteOf = (look: Look) =>
   look.colors === 'own'
-    ? colorPalette({ id: 'app', label: 'App', color: look.accent, ground: look.page ?? 'neutral', shape: look.shape })
-    : { ...BASE_THEME, shape: look.shape }
+    ? colorPalette({ id: 'app', label: 'App', color: look.accent, ground: look.page ?? 'neutral', shape: look.shape, ...(look.dials?.harmony && { harmony: look.dials.harmony }), ...look.dials?.look })
+    : { ...BASE_THEME, shape: look.shape, ...(look.dials?.harmony && { harmony: look.dials.harmony }), ...look.dials?.look }
 
 /** The principle behind a suggested accent, in words. */
 const HARMONY: Record<AccentSuggestionHarmony, string> = { split: 'Split', complement: 'Complement', triad: 'Triad', analogous: 'Neighbour', mono: 'Same hue', spread: 'Hue' }
@@ -74,10 +79,11 @@ export function applyLook(root: HTMLElement, look: Look, scheme: ThemeScheme = l
     const defaultShape = basePreset.look.shape ?? DEFAULT_SHAPE
     const shapeChanged = look.shape !== defaultShape
     const effectivePreset =
-      look.font !== basePreset.font || shapeChanged
+      look.font !== basePreset.font || shapeChanged || look.dials
         ? extendTheme(basePreset, {
+            ...look.dials,
             ...(look.font !== basePreset.font ? { font: look.font } : {}),
-            ...(shapeChanged ? { look: { shape: look.shape, radii: undefined } } : {}),
+            ...(shapeChanged ? { look: { ...look.dials?.look, shape: look.shape, radii: undefined } } : {}),
           })
         : basePreset
     applyThemePreset(root, effectivePreset, {
@@ -92,7 +98,12 @@ export function applyLook(root: HTMLElement, look: Look, scheme: ThemeScheme = l
   applyThemePreset(root, null)
   applyTheme(root, { theme: paletteOf(look), scheme, tone: presetTone(look.tone) })
   applyDensity(root, look.density)
-  applyFont(root, look.font)
+  const { heading, numeric, display, monoFont, tints } = look.dials ?? {}
+  applyFont(root, look.font, { monoFont })
+  if (tints) applyThemeRegionTints(root, tints)
+  if (heading) applyHeadingFont(root, heading.font, heading.weight, heading.stretch)
+  if (numeric) applyNumericFont(root, numeric.font, numeric)
+  if (display) applyDisplayType(root, display)
 }
 
 /** One measure of the density: its name, its value in px, and the slider that changes it within the toolkit's limits. */
@@ -138,6 +149,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 
 /** The controls of the look, in the inspector: each changes the whole canvas at once. */
 export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Partial<Look>) => void }) {
+  const [design, setDesign] = React.useState('')
   const d = look.density
   const density = (override: Parameters<typeof densityWith>[1]) => onLook({ density: densityWith(d, { id: 'custom', label: 'Custom', ...override }) })
   const suggestions = React.useMemo(() => accentSuggestions(look.page), [look.page])
@@ -146,6 +158,11 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
   const L = DENSITY_LIMITS
   return (
     <div className="flex flex-col gap-4">
+      <DesignPicker value={design} onChange={setDesign} onApply={mapped => {
+        const preset = themePresetById(mapped.theme)
+        onLook({ themePreset: mapped.theme, scheme: mapped.scheme ?? look.scheme, accent: mapped.color ?? preset.color, accentAuto: false,
+          font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, colors: 'own', page: null, dials: readDials(mapped.overrides) })
+      }} />
       <Group label="Theme">
         <Select
           aria-label="Theme"
@@ -157,9 +174,9 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
           onValueChange={(v) => {
             if (isThemePresetId(v)) {
               const preset = themePresetById(v)
-              onLook({ themePreset: v, font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
+              onLook({ themePreset: v, dials: undefined, font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
             } else {
-              onLook({ themePreset: null })
+              onLook({ themePreset: null, dials: undefined })
             }
           }}
         />
@@ -248,6 +265,10 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
       <Group label="Font">
         <Select aria-label="Font" options={[SYSTEM_FONT, ...FONTS].map((font) => ({ value: font.id, label: font.label }))} value={look.font} onValueChange={(v) => onLook({ font: v as FontId })} />
       </Group>
+      <details>
+        <summary className="mb-3 cursor-pointer text-sm font-medium">Cover titles, figures and surfaces</summary>
+        <DialFields value={look.dials} onChange={dials => onLook({ dials })} />
+      </details>
       <Group label="Density and spacing">
         <ToggleGroup aria-label="Density" value={d.id} onValueChange={(v) => v && onLook({ density: DENSITIES.find((preset) => preset.id === v) ?? NORMAL })}>
           {DENSITIES.map((preset) => (

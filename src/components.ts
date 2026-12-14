@@ -64,3 +64,7 @@ export { DocumentSearch, type DocumentSearchProps } from './components/document-
 export { TextDiff, type TextDiffProps } from './components/text-diff'
 export { ExtractionField, type ExtractedValue, type ExtractedField, type ExtractionFieldProps } from './components/extraction-field'
 export { redactText, RedactionPreview, type RedactionOptions, type RedactionPreviewProps } from './components/redaction-preview'
+export { MediaCard, type MediaCardProps, MediaGrid, type MediaGridProps, MediaShelf, type MediaShelfProps, MediaStage, type MediaStageProps } from './components/media'
+export { RotaryDial, type RotaryDialProps, RulerSlider, type RulerSliderProps, Rating, type RatingProps, WheelPicker, type WheelPickerProps, ImageCompare, type ImageCompareProps } from './components/instruments'
+export { FlipCard, type FlipCardProps, MotionText, type MotionTextProps, DotMatrix, type DotMatrixProps, Milestone, type MilestoneProps } from './components/motion-display'
+export { MaterialSurface, type MaterialSurfaceProps, VoiceOrb, type VoiceOrbProps } from './components/material-surface'

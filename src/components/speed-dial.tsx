@@ -42,6 +42,8 @@ export type SpeedDialProps = {
   closeLabel?: string | undefined
   /** Direction items fan out relative to the trigger: `up` (default) or `down`. */
   direction?: "up" | "down" | undefined
+  /** A quarter circle from the end edge, with compact icon targets and their names on hover. */
+  radial?: boolean | undefined
   /** `inline` (default, anchored within its container) or `floating` (pinned to bottom-end over a screen). */
   placement?: "inline" | "floating" | undefined
   /** Dim the surface behind the open dial. Defaults to `true` when `placement="floating"`, `false` when `inline`. */
@@ -55,6 +57,7 @@ export type SpeedDialProps = {
 
 /** Expandable `+` → `×` quick-action menu that fans out labelled pill actions with staggered spring motion. */
 function SpeedDial({
+  radial = false,
   items,
   open: openProp,
   defaultOpen = false,
@@ -80,6 +83,9 @@ function SpeedDial({
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([])
   const menuId = React.useId()
+  const gesture = React.useRef<{ pointer: number; x: number; y: number; moved: boolean } | null>(null)
+  const [aim, setAim] = React.useState(-1)
+  const skipClick = React.useRef(false)
 
   const setOpen = React.useCallback(
     (next: boolean, source: "pointer" | "keyboard" | "program" = "pointer") => {
@@ -108,6 +114,11 @@ function SpeedDial({
       if (event.key === "Escape") {
         event.preventDefault()
         event.stopPropagation()
+        if (gesture.current) {
+          gesture.current = null
+          skipClick.current = true
+          setAim(-1)
+        }
         setOpen(false, "keyboard")
         triggerRef.current?.focus({ preventScroll: true })
       }
@@ -120,14 +131,37 @@ function SpeedDial({
     }
   }, [open, setOpen])
 
-  const focusItem = (index: number) => {
-    const enabled = items.map((item, i) => (item.disabled ? -1 : i)).filter((i) => i >= 0)
-    if (enabled.length === 0) return
-    const clamped = enabled[((index % enabled.length) + enabled.length) % enabled.length]!
-    itemRefs.current[clamped]?.focus()
+  const arc = radial && items.length >= 2 && items.length <= 5
+  const ordered = direction === "up" ? [...items].reverse() : items
+
+  const enabledIndices = ordered.map((item, i) => (item.disabled ? -1 : i)).filter(i => i >= 0)
+  function closeOnExit(event: React.FocusEvent<HTMLButtonElement>) {
+    if (open && event.relatedTarget && !rootRef.current?.contains(event.relatedTarget)) setOpen(false, "keyboard")
   }
 
-  const ordered = direction === "up" ? [...items].reverse() : items
+  function focusItem() {
+    const first = direction === "up" ? enabledIndices[enabledIndices.length - 1] : enabledIndices[0]
+    if (first !== undefined) itemRefs.current[first]?.focus()
+  }
+
+  function select(item: SpeedDialItem, source: "pointer" | "keyboard") {
+    if (item.disabled) return
+    setOpen(false, source)
+    triggerRef.current?.focus({ preventScroll: true })
+    bridge?.emit({ kind: "commit", source, tone: item.tone === "destructive" ? "delete" : "commit", label: item.label })
+    item.onSelect()
+  }
+
+  function directionAt(event: React.PointerEvent<HTMLButtonElement>) {
+    const start = gesture.current
+    if (!start || event.pointerId !== start.pointer) return -1
+    const dx = (start.x - event.clientX) * (getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1)
+    const dy = (start.y - event.clientY) * (direction === "up" ? 1 : -1)
+    if (Math.hypot(dx, dy) < 32) return -1
+    const position = Math.round(Math.atan2(dy, dx) * 2 / Math.PI * (ordered.length - 1))
+    const index = direction === "up" ? ordered.length - 1 - position : position
+    return ordered[index] && !ordered[index]?.disabled ? index : -1
+  }
 
   return (
     <>
@@ -145,6 +179,7 @@ function SpeedDial({
         data-slot="speed-dial"
         data-state={open ? "open" : "closed"}
         data-direction={direction}
+        data-radial={arc || undefined}
         data-placement={placement}
         data-motion={dialMotion ? "" : undefined}
         className={cn(
@@ -161,17 +196,24 @@ function SpeedDial({
             data-slot="speed-dial-menu"
             className={cn(
               "absolute end-0 flex flex-col items-end gap-2",
-              direction === "up" ? "bottom-full mb-3" : "top-full mt-3",
+              arc && "pointer-events-none size-12",
+              arc ? "bottom-0" : direction === "up" ? "bottom-full mb-3" : "top-full mt-3",
             )}
             onKeyDown={(event) => {
-              const enabledIndices = ordered.map((item, i) => (item.disabled ? -1 : i)).filter((i) => i >= 0)
+              if (event.key === "Tab") {
+                triggerRef.current?.focus({ preventScroll: true })
+                setOpen(false, "keyboard")
+                return
+              }
+              const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+              const forward = (direction === "down") !== rtl ? "ArrowRight" : "ArrowLeft"
               if (enabledIndices.length === 0) return
               const currentIndex = itemRefs.current.findIndex((el) => el === event.currentTarget.ownerDocument.activeElement)
               const pos = enabledIndices.indexOf(currentIndex)
-              if (event.key === "ArrowDown") {
+              if (event.key === "ArrowDown" || (arc && event.key === forward)) {
                 event.preventDefault()
                 itemRefs.current[enabledIndices[(pos + 1) % enabledIndices.length]!]?.focus()
-              } else if (event.key === "ArrowUp") {
+              } else if (event.key === "ArrowUp" || (arc && event.key === (forward === "ArrowRight" ? "ArrowLeft" : "ArrowRight"))) {
                 event.preventDefault()
                 itemRefs.current[enabledIndices[(pos - 1 + enabledIndices.length) % enabledIndices.length]!]?.focus()
               } else if (event.key === "Home") {
@@ -186,35 +228,35 @@ function SpeedDial({
             {ordered.map((item, index) => {
               // Items closest to the trigger arrive first when fanning upward.
               const staggerOrder = direction === "up" ? ordered.length - 1 - index : index
+              const angle = Math.PI / 2 * staggerOrder / Math.max(1, ordered.length - 1)
+              const radius = Math.max(80, 34 * (ordered.length - 1))
+              const offset: React.CSSProperties = arc ? {
+                insetInlineEnd: radius * Math.cos(angle), [direction === "up" ? "bottom" : "top"]: radius * Math.sin(angle),
+              } : {}
               return (
                 <button
                   key={item.id}
                   ref={(node) => { itemRefs.current[index] = node }}
                   type="button"
                   role="menuitem"
+                  onBlur={closeOnExit}
+                  tabIndex={-1}
                   disabled={item.disabled}
                   data-slot="speed-dial-item"
                   data-tone={item.tone === "destructive" ? "destructive" : undefined}
-                  style={{ "--i": staggerOrder } as React.CSSProperties}
+                  title={arc ? item.label : undefined}
+                  style={{ ...offset, "--i": staggerOrder } as React.CSSProperties & { "--i": number }}
                   className={cn(
                     "inline-flex h-10 shrink-0 items-center gap-3 rounded-full bg-raised px-4 text-sm font-medium whitespace-nowrap text-ink shadow-md hover:bg-paper-2 active:bg-ink/8 disabled:pointer-events-none disabled:opacity-50 touch-area",
+                    arc && "pointer-events-auto absolute size-12 justify-center px-0",
+                    arc && aim === index && "bg-selected text-selected-ink outline-2 outline-ring",
                     item.tone === "destructive" && "text-destructive hover:bg-destructive-soft",
                     FOCUS_RING,
                   )}
-                  onClick={(event) => {
-                    if (item.disabled) return
-                    setOpen(false, event.detail === 0 ? "keyboard" : "pointer")
-                    bridge?.emit({
-                      kind: "commit",
-                      source: event.detail === 0 ? "keyboard" : "pointer",
-                      tone: item.tone === "destructive" ? "delete" : "commit",
-                      label: item.label,
-                    })
-                    item.onSelect()
-                  }}
+                  onClick={event => select(item, event.detail === 0 ? "keyboard" : "pointer")}
                 >
                   <Icon name={item.icon} />
-                  <span>{item.label}</span>
+                  <span className={arc ? "sr-only" : undefined}>{item.label}</span>
                 </button>
               )
             })}
@@ -232,16 +274,61 @@ function SpeedDial({
           aria-haspopup="menu"
           aria-controls={open ? menuId : undefined}
           data-slot="speed-dial-trigger"
-          className="size-12 rounded-full shadow-md [&_svg]:size-5"
-          onClick={(event) => setOpen(!open, event.detail === 0 ? "keyboard" : "pointer")}
+          onBlur={closeOnExit}
+          className={cn("size-12 rounded-full shadow-md [&_svg]:size-5", arc && "touch-none")}
+          onPointerDown={event => {
+            if (!event.isPrimary && gesture.current) {
+              gesture.current = null
+              setAim(-1)
+              skipClick.current = true
+              setOpen(false)
+              return
+            }
+            if (!arc || !event.isPrimary || event.button !== 0) return
+            skipClick.current = false
+            gesture.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, moved: false }
+            event.currentTarget.setPointerCapture(event.pointerId)
+          }}
+          onPointerMove={event => {
+            const start = gesture.current
+            if (!start || start.pointer !== event.pointerId) return
+            if (!start.moved && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 12) return
+            if (!start.moved) setOpen(true)
+            start.moved = true
+            setAim(directionAt(event))
+          }}
+          onPointerUp={event => {
+            if (gesture.current?.pointer !== event.pointerId) return
+            if (gesture.current.moved) {
+              skipClick.current = true
+              const item = ordered[directionAt(event)]
+              if (item) select(item, "pointer")
+              else setOpen(false)
+            }
+            gesture.current = null
+            setAim(-1)
+          }}
+          onPointerCancel={event => {
+            if (gesture.current?.pointer === event.pointerId && gesture.current.moved) setOpen(false)
+          }}
+          onLostPointerCapture={event => {
+            if (gesture.current?.pointer !== event.pointerId) return
+            gesture.current = null
+            setAim(-1)
+          }}
+          onClick={event => {
+            if (event.detail !== 0 && skipClick.current) { skipClick.current = false; return }
+            setOpen(!open, event.detail === 0 ? "keyboard" : "pointer")
+            if (!open && event.detail === 0) requestAnimationFrame(focusItem)
+          }}
           onKeyDown={(event) => {
             if (event.key === "ArrowUp" || event.key === "ArrowDown") {
               event.preventDefault()
               if (!open) {
                 setOpen(true, "keyboard")
-                requestAnimationFrame(() => focusItem(direction === "up" ? ordered.length - 1 : 0))
+                requestAnimationFrame(focusItem)
               } else {
-                focusItem(direction === "up" ? ordered.length - 1 : 0)
+                focusItem()
               }
             }
           }}

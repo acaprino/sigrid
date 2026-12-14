@@ -17,7 +17,7 @@ import type { InteractionSoundMap } from './internal/interaction-sound'
 import { applyThemeRegionTints, DEFAULT_THEME_TINTS, type ThemeRegionTints } from './internal/tint'
 import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
-import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
+import { applyDisplayType, type DisplayType, applyFont, applyHeadingFont, applyNumericFont, applyTheme, type HeadingWeight } from './themes'
 
 /** The built-in complete generic themes offered by Sigrid. */
 export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante', 'velina'] as const
@@ -63,8 +63,9 @@ export interface ThemePreset {
   readonly density: DensityDef
   /** The interface font, and the titles', figures' and code's where they have another. */
   readonly font: FontId
-  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight } | null
-  readonly numeric: { readonly font: FontId; readonly displayOnly?: boolean } | null
+  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string } | null
+  readonly numeric: { readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string } | null
+  readonly display?: DisplayType | undefined
   readonly monoFont: FontId | null
   /** The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack). */
   readonly iconPack: IconPackId
@@ -94,8 +95,9 @@ export interface ThemePresetOverride {
   readonly profile?: ProfileId | undefined
   readonly density?: DensityId | DensityDef | undefined
   readonly font?: FontId | undefined
-  readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight } | null | undefined
-  readonly numeric?: { readonly font: FontId; readonly displayOnly?: boolean } | null | undefined
+  readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string } | null | undefined
+  readonly numeric?: { readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string } | null | undefined
+  readonly display?: DisplayType | undefined
   readonly monoFont?: FontId | null | undefined
   readonly iconPack?: IconPackId | undefined
   readonly soundPack?: InteractionSoundPackId | null | undefined
@@ -743,6 +745,7 @@ export function extendTheme(base: ThemePreset | PresetIdInput, overrides: ThemeP
     ...(nextCustomTone !== undefined ? { customTone: nextCustomTone } : {}),
     density,
     ...(overrides.font !== undefined ? { font: overrides.font } : {}),
+    ...(overrides.display !== undefined ? { display: overrides.display } : {}),
     ...(overrides.heading !== undefined ? { heading: overrides.heading } : {}),
     ...(overrides.numeric !== undefined ? { numeric: overrides.numeric } : {}),
     ...(overrides.monoFont !== undefined ? { monoFont: overrides.monoFont } : {}),
@@ -909,8 +912,8 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdI
   if (theme === null) {
     syncLookDialAttributes(el, null)
     applyThemeRegionTints(el, null)
-    el.style.removeProperty(MONO_FONT_VARIABLE)
-    applyFont(el, 'instrument')
+    applyFont(el, 'instrument', { monoFont: null })
+    applyDisplayType(el, null)
     applyHeadingFont(el, null)
     applyNumericFont(el, null)
     applyDensity(el, DEFAULT_DENSITY)
@@ -918,11 +921,10 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdI
     return
   }
   const def = resolvePreset(theme)
-  applyFont(el, def.font)
-  applyHeadingFont(el, def.heading ? def.heading.font : null, def.heading?.weight)
-  applyNumericFont(el, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly })
-  if (def.monoFont) el.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
-  else el.style.removeProperty(MONO_FONT_VARIABLE)
+  applyFont(el, def.font, { monoFont: def.monoFont })
+  applyDisplayType(el, def.display ?? null)
+  applyHeadingFont(el, def.heading?.font ?? null, def.heading?.weight, def.heading?.stretch)
+  applyNumericFont(el, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly, stretch: def.numeric?.stretch })
   let chosenDensity = def.density
   if (options.density !== undefined) {
     if (typeof options.density === 'string') {

@@ -4,6 +4,18 @@ Sigrid uses motion to show direction, respond to a gesture, or explain a change 
 `MotionProvider` or a component's `animated` prop. Settings are available through `MotionChoice` and can be saved
 with `useKeptMotion`. The operating system's reduced-motion preference takes priority over both.
 
+## Media, state changes and feedback
+
+`MediaGrid` moves the same keyed targets when its layout changes. `FlipCard` keeps a separate switch
+and makes the hidden face inert. `MotionText` accepts `word`, `character` or `flap` and keeps the full
+phrase available to assistive technology. `Milestone` emits one burst when its trigger changes.
+Keep the completed state in its children. The animation alone cannot convey completion.
+
+`DotMatrix` reads rows of intensities between zero and one. Give it a label that describes the data.
+`VoiceOrb` displays a host-supplied level and status. Neither reads a microphone.
+`MaterialSurface` offers paper, mesh and silk. The optional `shader` prop requests WebGL 2 for silk,
+with a static mesh underneath. The surface draws on input or resize. No idle animation is needed.
+
 ## Numeric updates by theme
 
 Apply the preset once with `applyThemePreset(document.documentElement, preset)` and enable movement with
