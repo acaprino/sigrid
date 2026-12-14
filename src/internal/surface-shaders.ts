@@ -220,7 +220,7 @@ export function drawSurface(canvas: HTMLCanvasElement, texture: keyof typeof fra
     sync()
   }
   const look = () => {
-    const rgb = parseInt(readColor(canvas, "--color-accent-mark", "#00857a").slice(1, 7), 16)
+    const rgb = parseInt(readColor(canvas, "--color-accent-mark", "#1f1f1f").slice(1, 7), 16)
     gl.uniform3f(gl.getUniformLocation(program, "accent"), (rgb >> 16) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255)
     gl.uniform1i(gl.getUniformLocation(program, "dark"), Number(isDarkColor(readColor(canvas, "--color-paper", "#ffffff"))))
   }

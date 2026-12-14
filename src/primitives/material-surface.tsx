@@ -64,11 +64,7 @@ function MaterialSurface({ texture = "mesh", shader = false, level = 0, children
   return (
     <div data-slot="material-surface" data-texture={texture}
       className={cn("relative isolate size-full min-h-32 overflow-hidden rounded-lg bg-paper",
-        texture === "ember-glow" ? "bg-[radial-gradient(ellipse_120%_86%_at_50%_108%,#ffcf5c,#e0421b_30%,#5a0d0d_65%,#0d0303)]" :
-        texture === "node-pulse" ? "bg-[radial-gradient(circle_at_54%_48%,#ffdd8a_1px,#764417_5px,#091320_28px,#05080d)]" :
-        texture === "fibra" ? "text-ink" :
-        texture === "paper" ? "[background-image:radial-gradient(var(--color-line)_1px,transparent_1px)] [background-size:6px_6px]" :
-        "bg-[radial-gradient(ellipse_at_18%_20%,var(--color-accent-mark),transparent_65%),radial-gradient(ellipse_at_90%_85%,var(--color-ink-soft),transparent_62%)]")}>
+        texture === "fibra" && "text-ink")}>
       {gpu && <canvas ref={ref} aria-hidden="true" className={cn(
         "peer pointer-events-none invisible absolute inset-0 -z-10 size-full data-[live]:visible",
         texture === "fibra" && "opacity-50 blur-[2px]",
@@ -78,20 +74,16 @@ function MaterialSurface({ texture = "mesh", shader = false, level = 0, children
           {pulseLinks.map(([a, b], i) => (
             <line key={i} x1={pulseNodes[a]![0] + "%"} y1={pulseNodes[a]![1] + "%"}
               x2={pulseNodes[b]![0] + "%"} y2={pulseNodes[b]![1] + "%"}
-              stroke={i >= 1 && i <= 3 ? "#ffc574" : "#71a6c8"} opacity={i < pulseSteps ? 0.6 : 0.25} />
+              stroke={i >= 1 && i <= 3 ? "var(--pulse-link-lit)" : "var(--pulse-link)"} opacity={i < pulseSteps ? 0.6 : 0.25} />
           ))}
           {pulseNodes.map(([x, y], i) => (
             <circle key={i} cx={x + "%"} cy={y + "%"} r={i < pulseSteps ? 2 : 1}
-              fill={i >= 1 && i <= 4 ? "#ffdc96" : "#86afc9"} />
+              fill={i >= 1 && i <= 4 ? "var(--pulse-node-lit)" : "var(--pulse-node)"} />
           ))}
         </svg>
       )}
       {texture === "fibra" && (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-20 blur-[2px] peer-data-[live]:hidden"
-          style={{
-            background: "radial-gradient(circle, currentColor 1.6px, transparent 2px) center / 8px 8px",
-            mask: "radial-gradient(circle closest-side, transparent 96%, currentColor 112%) intersect, linear-gradient(170deg, transparent 20%, currentColor 50%, transparent 80%)",
-          }} />
+        <span data-slot="fibra-still" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-20 blur-[2px] peer-data-[live]:hidden" />
       )}
       {children != null && (texture === "fibra" || texture === "ember-glow" || texture === "node-pulse"
         ? children
@@ -115,7 +107,7 @@ function VoiceOrb({ label, level, animated }: VoiceOrbProps) {
     <div data-slot="voice-orb" className="grid justify-items-center gap-2">
       <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(amount * 100)}
         className="grid aspect-square w-32 max-w-full place-items-center rounded-full bg-selected">
-        <span className="size-full rounded-full bg-[radial-gradient(circle_at_34%_24%,var(--color-paper),var(--color-accent-mark)_44%,var(--color-ink)_98%)]"
+        <span data-slot="voice-orb-level" className="size-full rounded-full"
           style={{ transform: `scale(${0.42 + amount * 0.58})`, transition: allowed ? `transform ${moveMs("live")}ms linear` : undefined }} />
       </div>
       <span role="status" className="text-sm text-ink-soft">{label}</span>

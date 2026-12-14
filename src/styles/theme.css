@@ -2928,6 +2928,36 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
   border-radius: var(--segment-track-radius);
 }
+/* MaterialSurface stills. Ember glow and Node pulse keep the artwork's colours when WebGL is unavailable. */
+[data-slot="material-surface"][data-texture="paper"] {
+  background-image: radial-gradient(var(--color-line) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+[data-slot="material-surface"]:is([data-texture="mesh"], [data-texture="silk"]) {
+  background-image:
+    radial-gradient(ellipse at 18% 20%, var(--color-accent-mark), transparent 65%),
+    radial-gradient(ellipse at 90% 85%, var(--color-ink-soft), transparent 62%);
+}
+[data-slot="material-surface"][data-texture="ember-glow"] {
+  background-image: radial-gradient(ellipse 120% 86% at 50% 108%, #ffcf5c, #e0421b 30%, #5a0d0d 65%, #0d0303);
+}
+[data-slot="material-surface"][data-texture="node-pulse"] {
+  --pulse-link: #71a6c8;
+  --pulse-link-lit: #ffc574;
+  --pulse-node: #86afc9;
+  --pulse-node-lit: #ffdc96;
+  background-image: radial-gradient(circle at 54% 48%, #ffdd8a 1px, #764417 5px, #091320 28px, #05080d);
+}
+[data-slot="fibra-still"] {
+  background: radial-gradient(circle, currentColor 1.6px, transparent 2px) center / 8px 8px;
+  mask:
+    radial-gradient(circle closest-side, transparent 96%, currentColor 112%) intersect,
+    linear-gradient(170deg, transparent 20%, currentColor 50%, transparent 80%);
+}
+[data-slot="voice-orb-level"] {
+  background-image: radial-gradient(circle at 34% 24%, var(--color-paper), var(--color-accent-mark) 44%, var(--color-ink) 98%);
+}
+
 /* Calendar heatmap (`Heatmap`): five intensity steps following the active theme's accent over any surface, overridden
    on the figure when a named Sigrid hue (`hueScale`) is chosen. */
 [data-slot="heatmap"] {
