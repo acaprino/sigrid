@@ -11,6 +11,8 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 - Follow “Choose a part by its job” in the installed `AGENTS.md` and `docs/screen-rules.md`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
   Use the catalogue's import for each name, including dedicated entries such as `/chart`.
+- For decorative backgrounds, check the installed `MaterialSurface` textures in `docs/motion.md`.
+  `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges. Keep motion opt-in.
 - Compose Sigrid parts and wire them to app data. Keep `src/app.css` limited to the starter setup.
   Add no custom classes, inline styling, replacement controls or other UI library.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.

@@ -1,7 +1,6 @@
 // Paint generates light. The filter samples the chosen photo or the study’s built-in example.
 import type { Study } from './artwork'
 import glass from './glass.webp'
-import beam from './beam.webp'
 import ripple from './ripple.webp'
 import nebula from './nebula.webp'
 import arc from './arc.webp'
@@ -14,7 +13,6 @@ import dusk from './dusk.webp'
 import trails from './trails.webp'
 import frost from './frost.webp'
 import ruby from './ruby.webp'
-import spark from './spark.webp'
 import ember from './ember.webp'
 import emberGlow from './ember-glow.webp'
 import fibra from './fibra.webp'
@@ -22,6 +20,8 @@ import cinder from './cinder.webp'
 import halo from './halo.webp'
 import blue from './blue.webp'
 import atlas from './atlas.webp'
+import nodePulse from './node-pulse.webp'
+import { pulseLinks, pulseNodes, pulseSteps } from '../../src/internal/node-pulse'
 import { plasmaShapes } from './plasma'
 import windowLight from './windowLight.webp'
 import tide from './tide.webp'
@@ -32,7 +32,6 @@ import nocturne from './nocturne.webp'
 import autumn from './autumn.webp'
 import leaks from './leaks.webp'
 import lattice from './lattice.webp'
-import forest from './forest.webp'
 import silver from './silver.webp'
 import pillar from './pillar.webp'
 import ultraviolet from './ultraviolet.webp'
@@ -44,7 +43,6 @@ import crest from './crest.webp'
 import grip from './grip.jpg'
 import portrait from './portrait.jpg'
 import palm from './palm.jpg'
-import pines from './pines.jpg'
 
 export type Scene = Study & { poster: string; sample?: string; clip?: string; id?: string; shape?: string }
 
@@ -80,44 +78,6 @@ export const scenes: Scene[] = [
       let image = pow(textureSampleLevel(childTexture, childSampler, refractUV, 0.0).rgb, vec3f(1.0 / 2.2));
       let lit = image * (1.0 - edge * 0.53 + 0.18 * caustic);
       let processed = lit * (vec3f(0.91, 0.79, 0.67) + color * 0.28) + color * (0.42 - 0.22 * lit);
-    `,
-  },
-  {
-    name: 'Ion beam', poster: beam, grain: 0.015,
-    controls: { fxBeamWidth: 'Beam width', fxSmoke: 'Smoke', fxSparks: 'Sparks', fxFlare: 'Flare' },
-    motion: { moveSmokeRise: 'Smoke rise', moveSparkSpeed: 'Spark speed' },
-    paint: `
-      let axis = mix(0.54, 0.692, smoothstep(0.78, 1.68, aspect));
-      let v = vec2f((coord.x - axis) * min(aspect, 2.15), 1.0 - coord.y);
-      let distance = abs(v.x);
-      let drift = vec2f(0.08 * sin(t * 0.67), -0.084 * t * moveSmokeRise);
-      let whorl = terrain(v * 3.8 + drift);
-      let flow = v * 3.5 + drift + vec2f(whorl * 0.54, 0.22 * sin(v.x * 6.0 - t));
-      let fog = terrain(flow * 1.7) + 0.51 * terrain(3.2 * flow - 0.14 * t * moveSmokeRise)
-              + 0.22 * terrain(9.8 * flow + t * 0.24 * moveSmokeRise) + 0.121 * terrain(103.0 * v + drift);
-      let smoke = fxSmoke * clamp(0.51 + 0.86 * fog, 0.035, 1.18);
-      let pulse = 0.96 + 0.049 * sin(3.27 * t) + 0.028 * sin(7.5 * t);
-      let flare = exp(-4.2 * abs(v.y) / fxFlare);
-      let width = fxBeamWidth * (0.0024 + 0.022 * flare + 0.005 * bell((v.y - 0.34 - 0.045 * sin(t)) / 0.08));
-      let core = (1.0 - smoothstep(width - px, width + px, distance)) * 0.72;
-      let beam = 0.49 * bell(distance / (0.005 + 1.52 * width)) + 0.53 * bell(distance / (0.029 + 2.0 * width));
-      let scatter = exp(-distance * 14.0) * (0.34 + 0.39 * smoke + 1.23 * flare);
-      let aura = bell(v.x / 0.55) * (0.49 + 0.87 * flare) * (0.22 + smoke);
-      let base = exp(-abs(v.y) * 33.0 / fxFlare) * 0.68 * bell(v.x / 0.57) + 0.88 * glow(v, vec2f(0.112, 0.148));
-      var sparks = 0.0;
-      for (var i = 0; i < 2; i++) {
-        let k = f32(i);
-        let x = v.x * (103.0 + k * 22.0) + 0.39 * sin(v.y * 7.0 - t + k);
-        let seed = noise(vec2f(floor(x), k));
-        let cell = vec2f(x, v.y * 18.0 - t * moveSparkSpeed * (4.7 + seed * 5.7) + seed * 19.0);
-        let id = floor(cell);
-        let point = fract(cell) - 0.5 - vec2f(noise(id), noise(id + 7.0)) * 0.67;
-        let dust = glow(point, vec2f(max(0.058, px * 56.0), 0.042 + 0.08 * seed));
-        sparks += dust * fxSparks * smoothstep(0.5 - 0.28 * fxSparks, 0.5, noise(id * 1.7)) * bell((v.x + 0.132 * seed) / 0.345);
-      }
-      let plasma = vec3f(0.35, 0.39, 0.89) * (scatter + aura) + vec3f(0.53, 0.62, 1.0) * beam;
-      let color = (plasma + vec3f(0.77, 0.88, 1.0) * base) * pulse
-                + vec3f(core) + vec3f(0.76, 0.81, 1.0) * sparks * (0.86 + 2.1 * flare);
     `,
   },
   {
@@ -385,17 +345,6 @@ export const scenes: Scene[] = [
     `,
   },
   {
-    name: 'Violet spark', poster: spark, grain: 0.01,
-    controls: { fxSparkLength: 'Spark length', fxSparkWidth: 'Spark width', fxCoreLight: 'Core light', fxAura: 'Aura' },
-    motion: { moveSparkSwing: 'Spark swing', moveCorePulse: 'Core pulse' },
-    paint: `
-      let v = rotate(q, 0.59 + 0.45 * moveSparkSwing * sin(t));
-      let light = glow(v, vec2f(0.192 * fxSparkLength, (0.065 + 0.017 * moveCorePulse * cos(1.7 * t)) * fxSparkWidth));
-      let core = glow(v - vec2f(0.035 * moveCorePulse * sin(t), 0.0), vec2f(0.126 * fxSparkLength, 0.028 * fxSparkWidth));
-      let color = vec3f(0.49, 0.043, 0.66) * light * fxAura + vec3f(0.64, 0.22, 0.57) * core * fxCoreLight;
-    `,
-  },
-  {
     name: 'Ember glow', poster: emberGlow, grain: 0.08,
     controls: { fxCoreWidth: 'Core width', fxGlowHeight: 'Glow height', fxBend: 'Distortion', fxPlume: 'Plume scale' },
     motion: { moveFlame: 'Flame drift', moveSmoke: 'Smoke drift' },
@@ -526,6 +475,66 @@ export const scenes: Scene[] = [
       let pulse = glow(vec2f(road, v.y - 0.39 * moveLightTravel * sin(t)), vec2f(0.024, 0.031));
       let color = vec3f(0.034) + vec3f(0.17, 0.18, 0.2) * (streets * 0.77 + paths * 0.47 + banks)
                 + vec3f(0.94, 0.76, 0.49) * (bell(road / (px * 1.33 * fxRoadWidth)) * (0.27 + 0.51 * pulse) + 0.51 * pulse);
+    `,
+  },
+  {
+    name: 'Node pulse', poster: nodePulse, grain: 0.012,
+    controls: { fxNodeSize: 'Node size', fxLinkWidth: 'Link width', fxNodeGlow: 'Node glow', fxTrailLength: 'Trail length' },
+    motion: { movePulseSpeed: 'Pulse speed' },
+    paint: `
+      let nodes = array(${pulseNodes.map(([x, y]) => `vec2f(${x},${y})`).join(',')});
+      let links = array(${pulseLinks.map(([a, b]) => `vec2i(${a},${b})`).join(',')});
+      let steps = ${pulseSteps}.0;
+      let phase = fract((4.04 + seconds * 0.68 * movePulseSpeed) / steps) * steps;
+      let start = i32(phase);
+      let head = mix(nodes[start], nodes[(start + 1) % ${pulseSteps}], fract(phase));
+      let unit = frame / min(1.0, aspect) * 0.01;
+      let size = max(px, 0.0014);
+      let ink = max(0.42 * px, size * 0.58 * fxLinkWidth);
+      let radius = size * 3.25 * fxNodeSize;
+      let v = coord * 100.0;
+      let hills = terrain(q * 2.4);
+      let contours = bell((fract(hills * 9.0) - 0.5) / 0.048);
+      let night = vec3f(0.018, 0.030, 0.049) + vec3f(0.08, 0.12, 0.16) * (contours * 0.46 + 0.32 * bell(hills * 4.0));
+      var wire = 0.0;
+      var trace = 0.0;
+      for (var i = 0; i < ${pulseLinks.length}; i++) {
+        let link = links[i];
+        let a = nodes[link.x];
+        let ab = (nodes[link.y] - a) * unit;
+        let av = (v - a) * unit;
+        let along = clamp(dot(av, ab) / dot(ab, ab), 0.0, 1.0);
+        let d = length(av - ab * along);
+        let line = 1.0 - smoothstep(ink * 0.3, ink + px * 0.8, d);
+        let onRoute = f32(i) < steps;
+        wire = max(wire, line * select(0.31, 0.57, onRoute));
+        if (onRoute) {
+          let age = fract((phase - f32(i) - along) / steps) * steps;
+          trace = max(trace, exp(-age * 0.64 / fxTrailLength) * (line + 0.24 * bell(d / (ink * 7.0))));
+        }
+      }
+      var marks = 0.0;
+      var lit = 0.0;
+      for (var i = 0; i < ${pulseNodes.length}; i++) {
+        let d = length((v - nodes[i]) * unit);
+        let onRoute = f32(i) < steps;
+        let r = radius * select(0.56, 1.0, onRoute);
+        let core = 1.0 - smoothstep(r * 0.6, r + px, d);
+        let ring = bell((d - 2.7 * r) / max(px * 0.76, 0.00094));
+        marks = max(marks, (core + 0.64 * ring) * select(0.54, 1.0, onRoute));
+        if (onRoute) {
+          let age = fract((phase - f32(i)) / steps) * steps;
+          let heat = exp(-age * 0.58 / fxTrailLength);
+          let halo = bell(d / (r * 6.5)) + 0.36 * bell(d / (r * 17.0));
+          let ripple = bell((d - (4.0 + 10.0 * age) * r) / size) * exp(-2.2 * age);
+          lit = max(lit, heat * (core + ring + 0.55 * ripple + 0.5 * fxNodeGlow * halo));
+        }
+      }
+      let dist = length((v - head) * unit) / size;
+      let spark = 1.9 * bell(dist / 3.5) + fxNodeGlow * (1.1 * bell(dist / 9.0) + 0.42 * bell(dist / 29.0));
+      let light = trace + lit + spark;
+      let color = night + vec3f(0.48, 0.68, 0.81) * (wire + marks) * max(0.0, 1.0 - light * 3.0)
+                + vec3f(1.0, 0.69, 0.29) * light + vec3f(0.0, 0.18, 0.39) * max(light - 1.0, 0.0);
     `,
   },
   { ...plasmaShapes[0] },
@@ -680,24 +689,6 @@ export const scenes: Scene[] = [
       let size = 0.081 + 0.024 * moveDotPulse * sin(length(floor(dots)) * 0.9 - t * 4.0);
       let dotMask = 1.0 - smoothstep(size - 0.017, size + 0.012, length(loc) / fxDotSize);
       let color = vec3f(0.42, 0.055, 0.009) + orange + vec3f(0.41, 0.48, 0.43) * dotMask;
-    `,
-  },
-  {
-    name: 'Vermilion mist', poster: forest, sample: pines, grain: 0.058,
-    controls: { fxLakeDepth: 'Lake depth', fxRipples: 'Ripples', fxMist: 'Mist', fxSilkWidth: 'Silk width' },
-    motion: { moveMistSpeed: 'Mist speed', moveSilkSway: 'Silk sway' },
-    filter: `
-      let waterline = 0.5 - 0.14 * fxLakeDepth;
-      let lake = max(p.y - waterline, 0.0);
-      let ripple = fxRipples * step(waterline, p.y) * (0.012 * noise(vec2f(pixel.y, 3.0)) + 0.009 * cos(183.0 * lake - t * 3.0));
-      let sceneUV = sourceUV + vec2f(ripple, -2.0 * lake) / zoom;
-      let image = pow(textureSampleLevel(childTexture, childSampler, sceneUV, 0.0).rgb, vec3f(1.0 / 2.2));
-      let mist = terrain(q * vec2f(3.0, 11.0) + vec2f(t * 0.13 * moveMistSpeed, 0.0)) * 0.37 + 0.43;
-      let sun = glow(p - vec2f(0.27, -0.016), vec2f(0.34, 0.35)) * fxMist * mist;
-      let litImage = image * vec3f(0.89, 0.91, 0.87) + vec3f(0.014, 0.034, 0.043) + vec3f(0.45, 0.33, 0.169) * sun;
-      let gate = 1.0 - smoothstep(0.039, 0.043, abs(p.x - 0.168) / fxSilkWidth);
-      let silk = vec3f(0.38, 0.003, 0.053) + vec3f(0.53, 0.021, 0.029) * bell((p.y + 0.151 * moveSilkSway * cos(t)) / 0.17);
-      let processed = mix(litImage, silk, gate * smoothstep(0.053, 0.44, luminance)) * (1.0 - 0.22 * step(waterline, p.y));
     `,
   },
   {

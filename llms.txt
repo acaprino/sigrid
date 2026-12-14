@@ -41,6 +41,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [Layout patterns](docs/patterns.md) and [mobile layouts](docs/mobile.md) for navigation, stable controls and continuity across views
 - [Design laws](docs/design-laws.md) for a review in task order
 - [Technical reference](docs/reference.md) for setup, themes, locale, Tauri and public entries, including `/widget-grid` and `/page-audit`
+- [App and website backgrounds](docs/motion.md#media-state-changes-and-feedback) for `MaterialSurface`, including Node pulse. Use `GraphCanvas` for interactive data.
 - [Motion](docs/motion.md) for the registry, sensory presets and opt-in interactions such as `Button morph`, `hold`, `pop`, `glass`, `Switch bouncy`, `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and the one-pass `Attention` light
 - [Icons](docs/icons/README.md) for the eight packs. Search meanings in English or Italian with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`. Choose one pack at the root and keep every glyph in it.
 

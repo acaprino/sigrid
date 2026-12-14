@@ -41,6 +41,10 @@ Flag hand-written blurs and spinners in app code. Allow toolkit-managed `Thumbna
 `ThemeDef.material` and opt-in `Button glass` over media. Only `Button morph` may show a busy
 spinner while a promise runs. Verify it stays static under reduced motion.
 
+For `MaterialSurface` shaders such as `node-pulse`, check the still frame with reduced motion and
+the fallback when WebGL 2 is unavailable. Follow `docs/motion.md`. Record which states you observed
+manually. A static scan cannot establish contrast throughout a moving background.
+
 On older releases such as v0.0.34, a zero exit status can conceal skipped or empty checks.
 If the combined report lacks view details, use `sigrid-look --json` in a safe preview. Confirm the
 HTTP response and visible app independently. Never infer a verified page from a skipped check.

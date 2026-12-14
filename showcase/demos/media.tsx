@@ -2,7 +2,7 @@
 import * as React from 'react'
 import { MediaGrid, MediaCard, MediaShelf, MediaStage, ImageCompare, FlipCard, Lightbox, type MediaGridProps } from '../../src/components'
 import { Button, Cluster, Column, Heading, Select, Text, RotaryDial, RulerSlider, WheelPicker, Rating, MotionText, DotMatrix, Milestone, MaterialSurface, VoiceOrb } from '../../src/primitives'
-import { Section } from '../parts'
+import { Section, useShowcaseLinks } from '../parts'
 
 const covers = [
   ['hebrides', 'Outer Hebrides', 'A walking guide'], ['faroe', 'Faroe Islands', 'Above the cliffs'],
@@ -44,11 +44,12 @@ function Collection({ id, animated, preview }: SampleProps) {
 export type SampleProps = { id: string; animated?: boolean; preview?: boolean }
 
 export function MediaSample({ id, animated = false, preview = false }: SampleProps) {
+  const link = useShowcaseLinks()
   const [value, setValue] = React.useState(40)
   const [rating, setRating] = React.useState(3.5)
   const [wheel, setWheel] = React.useState('35 mm')
   const [count, setCount] = React.useState(0)
-  const [texture, setTexture] = React.useState<'silk' | 'paper' | 'mesh' | 'ember-glow' | 'fibra'>('silk')
+  const [texture, setTexture] = React.useState<'silk' | 'paper' | 'mesh' | 'ember-glow' | 'fibra' | 'node-pulse'>('silk')
   const [unit, setUnit] = React.useState<'character' | 'word' | 'flap'>('word')
   const change = <Button variant="outline" onAction={() => setCount(c => c + 1)}>Next reading</Button>
   const dial = { value, onValueChange: setValue, min: 0, max: 100, formatValue: (n: number) => n + ' mm', 'aria-label': 'Focal length' }
@@ -70,10 +71,16 @@ export function MediaSample({ id, animated = false, preview = false }: SamplePro
     case 'milestone': return <Column><Milestone animated={animated} trigger={count}><Heading size="card">{count} walks completed</Heading></Milestone>
       <Button onAction={() => setCount(c => c + 1)}>Finish a walk</Button></Column>
     case 'material-surface': return <Column>
-      <MaterialSurface texture={texture} level={value / 100} shader={!preview} animated={animated} />
+      <MaterialSurface texture={texture} level={value / 100} shader={!preview} animated={animated}>
+        {texture === 'node-pulse' ? <Cluster pad="md">
+          <Button asChild size="sm" variant="outline" glass="dark">
+            <a {...link('shaders', 'shader-node-pulse')}>Open in Shaders</a>
+          </Button>
+        </Cluster> : null}
+      </MaterialSurface>
       {!preview && <><Select aria-label="Texture" options={[
         { value: 'paper', label: 'Paper' }, { value: 'mesh', label: 'Mesh' }, { value: 'silk', label: 'Silk' },
-        { value: 'ember-glow', label: 'Ember glow' }, { value: 'fibra', label: 'Fibra' },
+        { value: 'ember-glow', label: 'Ember glow' }, { value: 'fibra', label: 'Fibra' }, { value: 'node-pulse', label: 'Node pulse' },
       ]} value={texture} onValueChange={v => setTexture(v as typeof texture)} />
         {texture === 'silk' && <RulerSlider {...dial} aria-label="Silk position" formatValue={v => v + '%'} />}</>}
     </Column>

@@ -161,12 +161,29 @@ test('the document desk keeps work and focus through touch and keyboard navigati
     const surface = page.getByRole('region', { name: 'Live preview' })
     const canvas = surface.locator('canvas')
     const webgl = await canvas.evaluate(el => el instanceof HTMLCanvasElement && Boolean(el.getContext('webgl2')))
-    for (const texture of ['Ember glow', 'Fibra']) {
+    for (const texture of ['Ember glow', 'Node pulse', 'Fibra']) {
       await surface.getByRole('combobox', { name: 'Texture' }).tap()
       await page.getByRole('option', { name: texture }).tap()
       await expect(surface.getByRole('combobox', { name: 'Texture' })).toHaveText(texture)
       if (webgl) await expect(canvas).toBeVisible()
       else await expect(canvas).toBeHidden()
+      if (texture === 'Node pulse') {
+        const link = surface.getByRole('link', { name: 'Open in Shaders' })
+        await expect(link).toHaveAttribute('href', /#shader-node-pulse$/)
+        const still = surface.locator('[data-texture="node-pulse"] > svg')
+        await expect(still).toHaveAttribute('aria-hidden', 'true')
+        if (webgl) {
+          await expect(still).toBeHidden()
+          await canvas.evaluate(el => el.dispatchEvent(new Event('webglcontextlost', { cancelable: true })))
+        }
+        await expect(still).toBeVisible()
+        await expect(link).toBeVisible()
+        await canvas.evaluate(el => el.dispatchEvent(new Event('webglcontextrestored')))
+        if (webgl) {
+          await expect(canvas).toBeVisible()
+          await expect(still).toBeHidden()
+        }
+      }
     }
     await canvas.evaluate(el => el.dispatchEvent(new Event('webglcontextlost', { cancelable: true })))
     await expect(canvas).toBeHidden()

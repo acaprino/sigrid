@@ -75,6 +75,14 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
    Use concrete times, avoid brief loading flashes and let long jobs continue in the background. Keep
    overdue items neutral and validate after blur or submit.
 
+## Choose a background or a graph
+
+For a decorative network, run `npm exec --no -- sigrid-catalog MaterialSurface GraphCanvas`.
+If the installed texture list includes `node-pulse`, use `<MaterialSurface texture="node-pulse" shader />`
+from `@acaprino/sigrid/primitives`. Inherit the app’s motion preference. Omit `shader` for the static version.
+Use the installed `docs/motion.md` for other textures. Keep gallery controls out of app props.
+For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
+
 ## Choose feedback only when it helps
 
 Consult `docs/motion.md` and the installed catalogue. For buttons use `morph` for async progress without

@@ -56,6 +56,9 @@ measurements after an interaction.
   (`Button morph`, `hold`, `pop`, `glass` and `disabledReason`, `CopyButton confirmFill`, `Switch bouncy`,
   `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and `Attention`). Flag custom blurs, spinners, classes
   and any highlight that loops or stands in for a still `Dot`, `Count` or `Badge`.
+- For an animated background, check foreground contrast and focus against its brightest frame and
+  its still fallback. A `node-pulse` texture is decorative. Flag status or relationships conveyed only by
+  the pulse. Look for an accessible label and real data on `GraphCanvas` when people explore connections.
 - Check all five ADHD-first principles. Use test fixtures to check draft recovery, return anchors, one-field capture,
   five or fewer visible primary choices, previews before selection and one stage per walkthrough.
   Review opt-in feedback, concrete time cues, loading delays, neutral overdue states and validation timing.

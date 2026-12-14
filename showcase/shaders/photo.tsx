@@ -11,15 +11,6 @@ export function stillPhoto(name: string, values: Record<string, number>): { blur
   switch (name) {
     case 'Frosted figure':
       return { blur: 8 * (values.fxBlurRadius ?? 1) }
-    case 'Vermilion mist': {
-      const width = 4 * (values.fxSilkWidth ?? 1)
-      const depth = 14 * (values.fxLakeDepth ?? 1)
-      return { overlay: [
-        `linear-gradient(to top, #10192255 ${depth}%, transparent ${depth}%)`,
-        `linear-gradient(to right, transparent ${66.8 - width}%, #ac0921df ${66.8 - width}%, #900319ef ${66.8 + width}%, transparent ${66.8 + width}%)`,
-        `radial-gradient(ellipse at 77% 48%, rgb(255 198 139 / ${0.38 * (values.fxMist ?? 1)}), transparent 58%)`,
-      ].join(', ') }
-    }
     case 'Red grasp':
       return { overlay: 'repeating-linear-gradient(90deg, #ed10205c 0, transparent 6%), radial-gradient(#ff142b88, transparent 65%)' }
     case 'Aftertouch':

@@ -22,6 +22,7 @@ release, use its own command help and available options.
 ```bash
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
 npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker
+npm exec --no -- sigrid-catalog MaterialSurface GraphCanvas
 npm exec --no -- sigrid-catalog --search-icons "scontrino"
 npm exec --no -- sigrid-audit --help
 ```
@@ -30,6 +31,10 @@ Use “Choose a part by its job” in the installed `AGENTS.md` and the examples
 The showcase groups a single display (`Avatar`) under Primitives, a local composition (`AvatarGroup`)
 under Components and the full selection task (`AvatarPicker`) under Assemblies. Layouts covers the app
 frame. Use the import printed by the installed catalogue, including dedicated entries such as `/avatar-picker`.
+
+For an app header, try “Use the Node pulse background if my installed version supports it and
+check the still view.” The theme skill uses `MaterialSurface` and the installed `docs/motion.md`.
+Use `GraphCanvas` for data that people need to navigate.
 
 Follow [the audit skill](skills/sigrid-audit/SKILL.md) and the installed `docs/checks.md` when available.
 Use a trusted preview and isolated test data. Review and audit requests leave the project and real data unchanged.

@@ -771,7 +771,7 @@ The npm toolkit has no runtime dependency on them.
 | `typed-binary` 4.3.5 | [MIT](https://unpkg.com/typed-binary@4.3.5/LICENSE) | 2026 Iwo Plaza |
 | `tsover-runtime` 0.0.7 | [Apache 2.0](https://unpkg.com/tsover-runtime@0.0.7/LICENSE) | See package licence |
 
-The gallery bundles four example images in `showcase/shaders/` under the
+The gallery bundles three example images in `showcase/shaders/` under the
 [Pexels License](https://www.pexels.com/license/). The JPEGs were retrieved on 2026-12-13
 at up to 1440 × 1440 pixels. The corresponding WebP previews include the effects.
 `aftertouch.mp4` shows the animated Aftertouch effect on `palm.jpg`.
@@ -781,7 +781,6 @@ at up to 1440 × 1440 pixels. The corresponding WebP previews include the effect
 | Red grasp | `grip.jpg` | [Close-up of Hand](https://www.pexels.com/photo/close-up-of-hand-18782640/) | Anastasiya Badun |
 | Frosted figure | `portrait.jpg` | [Close-up Shot of a Man Wearing Black Shirt on White Background](https://www.pexels.com/photo/close-up-shot-of-a-man-wearing-black-shirt-on-white-background-15014092/) | Casey Bebernes |
 | Aftertouch | `palm.jpg` | [Person's Left Palm on Black Background](https://www.pexels.com/photo/persons-left-palm-on-black-background-3667652/) | KEHN HERMANO |
-| Vermilion mist | `pines.jpg` | [Forest and Mountains on Foggy Day](https://www.pexels.com/photo/forest-and-mountains-on-foggy-day-19474882/) | Clément Proust |
 
 ## Showcase photographs
 

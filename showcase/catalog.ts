@@ -145,7 +145,7 @@ export const SHADERS = {
   id: 'shaders',
   label: 'Shaders',
   icon: 'image',
-  description: 'Animated WebGPU effects for your photos. Fluted glass, Frosted figure, Ember glow, Fibra, ion beam, dot ripple, nebula, blue plasma, gradients, particles and landscapes. Foto, vetro rigato, fascio di luce, sfumature, onda, Unicorn.',
+  description: 'Animated WebGPU effects for your photos. Fluted glass, Frosted figure, Ember glow, Fibra, Night atlas, Node pulse, Dot ripple, Nebula, Blue plasma, gradients, particles and landscapes. Foto, grafo a nodi, vetro rigato, sfumature, onda, Unicorn.',
 } as const satisfies Chapter
 
 /** Tier 1 · Rules & principles (capped at 5 items in the sidebar). */
@@ -453,7 +453,7 @@ const GROUPS = {
       { id: 'motion-text', title: 'MotionText', description: 'Change words, characters or split-flap digits', importSnippet: "import { MotionText } from '@acaprino/sigrid/primitives'", keywords: 'motion text Stringers Motion and materials' },
       { id: 'dot-matrix', title: 'DotMatrix', description: 'Show custom data in a programmable matrix of dots', importSnippet: "import { DotMatrix } from '@acaprino/sigrid/primitives'", keywords: 'dot matrix Stringers Motion and materials' },
       { id: 'milestone', title: 'Milestone', description: 'A brief particle burst when a goal is reached', importSnippet: "import { Milestone } from '@acaprino/sigrid/primitives'", keywords: 'milestone Stringers Motion and materials' },
-      { id: 'material-surface', title: 'MaterialSurface', description: 'Paper, mesh, silk, Ember glow and Fibra with static fallbacks', importSnippet: "import { MaterialSurface } from '@acaprino/sigrid/primitives'", keywords: 'material surface WebGL shader EmberGlow Fibra Stringers Motion and materials' },
+      { id: 'material-surface', title: 'MaterialSurface', description: 'Paper, mesh, silk, Ember glow, Fibra and Node pulse with static fallbacks', importSnippet: "import { MaterialSurface } from '@acaprino/sigrid/primitives'", keywords: 'material surface WebGL shader EmberGlow Fibra Stringers Node pulse graph grafo nodi Motion and materials' },
       { id: 'voice-orb', title: 'VoiceOrb', description: 'A level meter for voice or processing activity', importSnippet: "import { VoiceOrb } from '@acaprino/sigrid/primitives'", keywords: 'voice orb Stringers Motion and materials' },
       { id: 'frame-surface', title: 'FrameSurface', description: 'Remote/interactive canvas preview host with pointer mapping', importSnippet: "import { FrameSurface } from '@acaprino/sigrid/primitives'", keywords: 'preview host frame' },
     ] },

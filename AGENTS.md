@@ -144,6 +144,10 @@ For example, `AvatarPicker` is an assembly available from `/avatar-picker`. Char
 available from `/chart`. Older imports can remain valid through compatibility exports.
 Use the catalogue path in new code, examples and generated code. See [screen rules](docs/screen-rules.md#choosing-parts).
 
+For an app or website background, check the installed `MaterialSurface` textures in the
+[motion guide](docs/motion.md#media-state-changes-and-feedback). `node-pulse` is decorative. For a graph
+people read or navigate, use `GraphCanvas` from `/graph` with the app’s nodes, edges and accessible label.
+
 ## How to build a screen
 
 When a task spans views or states, identify what the person follows and what changes around it. Use the same
@@ -334,6 +338,10 @@ leaving composers, galleries, the builder or docs showing an older subset.
   - *Frames, top bars and navigation (`src/layout/app-shell.tsx`, `src/layout/theme-shell.tsx`, `src/frame.ts`):*
     `showcase/frame-composer.tsx`, `showcase/demos/layouts.tsx`, `showcase/nav-patterns.tsx`,
     `showcase/editor/model.ts`, `showcase/builder.tsx`, `showcase/editor/codegen.ts`, `docs/patterns.md`.
+  - *Shaders:* Keep studies useful for app surfaces, website backgrounds or photo treatments. Document the
+    use case and provide a still preview. For textures offered by `MaterialSurface`, update the primitive,
+    its static fallback, the showcase demo, the editor and `docs/motion.md`. Gallery studies have their own
+    controls. Only textures in the installed catalogue are valid for apps.
   - *Look dials, palettes, typography, motion and sound:*
     `showcase/look-panel.tsx`, `showcase/look-state.ts`, `showcase/colors-generator.tsx`, `showcase/typography.tsx`,
     `showcase/motion-gallery.tsx`, `showcase/sound-sets.tsx`, `showcase/editor/look.tsx`, `docs/reference.md`.

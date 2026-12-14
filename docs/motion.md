@@ -13,25 +13,41 @@ Keep the completed state in its children. The animation alone cannot convey comp
 
 `DotMatrix` reads rows of intensities between zero and one. Give it a label that describes the data.
 `VoiceOrb` displays a host-supplied level and status. Neither reads a microphone.
-`MaterialSurface` from `@acaprino/sigrid/primitives` offers five textures. Paper and mesh are static.
-Set `shader` to request WebGL 2 for the other three. Each keeps a CSS fallback when WebGL is unavailable.
+`MaterialSurface` from `@acaprino/sigrid/primitives` offers six textures. Paper and mesh are static.
+Set `shader` to request WebGL 2 for the four textures below. Each keeps a static fallback when
+WebGL is disabled, unavailable or loses its context.
 
 | Texture | Behaviour |
 |---|---|
 | `silk` | `level` moves the sheen from 0 to 1. It redraws on input or resize. |
 | `ember-glow` | A warm light rises from the lower edge. Keep light text in the dark upper area. |
 | `fibra` | A wave of dots uses the local accent with a clear centre for a reading. Give it a wide area. |
+| `node-pulse` | A gold pulse follows a fixed route over dark contours. Each node lights up on arrival and fades. Use it behind a site header or an app welcome panel. |
 
 ```tsx
-import { MaterialSurface } from '@acaprino/sigrid/primitives'
+import { Button, Cluster, MaterialSurface } from '@acaprino/sigrid/primitives'
 
-<MaterialSurface texture="ember-glow" shader />
-<MaterialSurface texture="fibra" shader />
+export function Welcome({ onStart }: { onStart: () => void }) {
+  return (
+    <MaterialSurface texture="node-pulse" shader>
+      <Cluster pad="md">
+        <Button variant="outline" glass="dark" onAction={onStart}>Get started</Button>
+      </Cluster>
+    </MaterialSurface>
+  )
+}
 ```
 
-Ember glow and Fibra hold a single frame unless motion is enabled and the system allows it.
+Ember glow, Fibra and Node pulse hold a single frame unless motion is enabled and the system allows it.
 Their animation pauses offscreen and in hidden tabs. In the showcase, use **Primitives → MaterialSurface**
 for the toolkit versions and **Shaders** for editable WebGPU studies with photo controls.
+
+In **Shaders → Node pulse**, adjust node size, link width, glow, trail length and pulse speed.
+The `MaterialSurface` texture uses a fixed design and inherits the app’s motion preference.
+Use the static SVG by omitting `shader`. Children appear directly on the network. Give text a solid
+surface and check controls against the brightest part of the animation.
+For actual relationships, import `GraphCanvas` from `@acaprino/sigrid/graph` and include
+`@acaprino/sigrid/graph.css`. Pass `model="graph"`, an `aria-label`, `nodes` and `edges`.
 
 ## Numeric updates by theme
 

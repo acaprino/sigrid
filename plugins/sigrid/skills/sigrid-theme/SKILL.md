@@ -1,6 +1,6 @@
 ---
 name: sigrid-theme
-description: Configure a theme, brand colour, palette, typography, density, icon pack, motion, sounds or language in a React app using @acaprino/sigrid.
+description: Configure a theme, brand colour, palette, typography, density, icon pack, motion, shader background, sounds or language in a React app using @acaprino/sigrid.
 ---
 
 # Configure a Sigrid app
@@ -49,7 +49,9 @@ Use `MotionSettings` and the active preset for `Button morph` and `pop`, `Switch
 and `origin` expansion. Preserve Calm, Minimal and reduced-motion behaviour. Avoid idle animation.
 Keep `Button glass` over media and preserve opaque fills under reduced transparency and forced colours.
 For a procedural backdrop, look up `MaterialSurface` in the installed catalogue and follow `docs/motion.md`.
-Check which textures the installed version supports. Keep motion opt-in and verify the static fallback.
+Choose among supported textures. Use `ember-glow` for a warm lower edge, `fibra` around a central reading
+or `node-pulse` for a decorative network. Keep the texture on the app surface, outside the theme.
+The `shader` prop requests WebGL 2. Keep motion opt-in and verify the static fallback.
 
 ## Verify
 

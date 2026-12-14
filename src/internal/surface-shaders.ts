@@ -1,5 +1,6 @@
-// WebGL 2 programs for MaterialSurface. The two time-based textures share a full-screen triangle with silk.
+// WebGL 2 programs for MaterialSurface. The time-based textures share a full-screen triangle with silk.
 import { isDarkColor, readColor, watchLook } from "./look"
+import { pulseLinks, pulseNodes, pulseSteps } from "./node-pulse"
 
 const vertex = `#version 300 es
 out vec2 uv;
@@ -106,7 +107,60 @@ void main() {
   color = mask * vec4(ink * graphite + accent * light, graphite + light);
 }`
 
-const fragments = { silk, "ember-glow": emberGlow, fibra }
+const nodePulse = `#version 300 es
+precision highp float;
+uniform vec2 viewport;
+uniform float time;
+out vec4 color;
+
+const vec2 nodes[] = vec2[](${pulseNodes.map(([x, y]) => `vec2(${x},${y})`).join(",")});
+const ivec2 links[] = ivec2[](${pulseLinks.map(([a, b]) => `ivec2(${a},${b})`).join(",")});
+const int steps = ${pulseSteps};
+
+void main() {
+  vec2 point = vec2(gl_FragCoord.x, viewport.y - gl_FragCoord.y);
+  vec2 unit = viewport * 0.01;
+  float phase = mod(4.04 + time * 0.68, float(steps));
+  int start = int(phase);
+  vec2 head = mix(nodes[start], nodes[(start + 1) % steps], fract(phase)) * unit;
+  float size = max(0.66, min(viewport.x, viewport.y) * 0.0014);
+  float wire = 0.0, trace = 0.0;
+  for (int i = 0; i < links.length(); ++i) {
+    vec2 a = nodes[links[i].x] * unit;
+    vec2 ab = nodes[links[i].y] * unit - a;
+    float along = clamp(dot(point - a, ab) / dot(ab, ab), 0.0, 1.0);
+    float d = length(point - a - ab * along);
+    float line = 1.0 - smoothstep(0.12, 1.36, d);
+    wire = max(wire, line * (i < steps ? 0.57 : 0.31));
+    if (i < steps) {
+      float age = mod(phase - float(i) - along, float(steps));
+      trace = max(trace, exp(-age * 0.64) * (line + 0.24 * exp(-d * d * 0.09)));
+    }
+  }
+  float marks = 0.0, lit = 0.0;
+  for (int i = 0; i < nodes.length(); ++i) {
+    float d = length(point - nodes[i] * unit) / size;
+    float r = i < steps ? 3.25 : 1.82;
+    float core = 1.0 - smoothstep(0.6 * r, r + 1.0, d);
+    float ring = 1.0 - smoothstep(0.0, 1.6, abs(d - 2.7 * r));
+    marks = max(marks, (core + 0.64 * ring) * (i < steps ? 1.0 : 0.54));
+    if (i < steps) {
+      float age = mod(phase - float(i), float(steps));
+      lit = max(lit, exp(-age * 0.58) * (core + ring + 0.6 * exp(-d * d * 0.002)));
+    }
+  }
+  vec2 delta = (point - head) / size;
+  float d2 = dot(delta, delta);
+  float light = trace + lit + 1.9 * exp(-d2 / 12.25) + 1.1 * exp(-d2 / 81.0) + 0.42 * exp(-d2 / 841.0);
+  vec2 p = point / max(viewport.y, 240.0) * 8.0;
+  float hills = sin(p.x + sin(p.y * 1.6)) + cos(p.y + cos(p.x * 2.4));
+  float contour = 1.0 - smoothstep(0.0, 0.08, abs(fract(hills * 2.6) - 0.5));
+  vec3 night = vec3(0.018, 0.03, 0.049) + vec3(0.036, 0.054, 0.072) * contour;
+  vec3 sky = night + vec3(0.48, 0.68, 0.81) * (wire + marks) * max(0.0, 1.0 - light * 3.0);
+  color = vec4(sky + vec3(1.0, 0.69, 0.29) * light + vec3(0.0, 0.18, 0.39) * max(light - 1.0, 0.0), 1.0);
+}`
+
+const fragments = { silk, "ember-glow": emberGlow, fibra, "node-pulse": nodePulse }
 
 export function drawSurface(canvas: HTMLCanvasElement, texture: keyof typeof fragments, phase: number, animated: boolean) {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false, powerPreference: "low-power" })
@@ -129,7 +183,7 @@ export function drawSurface(canvas: HTMLCanvasElement, texture: keyof typeof fra
   const doc = canvas.ownerDocument
   const moving = animated && texture !== "silk"
   let current = phase
-  let seconds = texture === "fibra" ? 1.6 : 12
+  let seconds = texture === "fibra" ? 1.6 : texture === "node-pulse" ? 0 : 12
   let frame = 0
   let last = 0
   let visible = !moving

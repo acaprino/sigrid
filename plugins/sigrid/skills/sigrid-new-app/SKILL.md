@@ -43,6 +43,9 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   for a whole task. Keep the starter layout unless the task needs a different frame. For example, run
   `npm exec --no -- sigrid-catalog Textarea PromptInput Chat` and use the installed import for each
   part you need. Mockups can use local sample data.
+- For a requested app or website background, check `sigrid-catalog MaterialSurface` and `docs/motion.md`
+  in the installed toolkit. A supported `node-pulse` texture can illustrate a network on a welcome screen.
+  Keep the starter’s saved motion preference and check the first action with motion off.
 - Give new destinations addresses and update `sigrid-look.config.json`. Keep one recognizable reference
   when moving between views, as in `agents/examples/wallet.tsx`.
 

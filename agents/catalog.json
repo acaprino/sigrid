@@ -7920,12 +7920,13 @@
        "props": [
         {
          "name": "texture",
-         "type": "\"paper\" | \"mesh\" | \"silk\" | \"ember-glow\" | \"fibra\""
+         "type": "\"paper\" | \"mesh\" | \"silk\" | \"ember-glow\" | \"fibra\" | \"node-pulse\"",
+         "doc": "Node pulse is a decorative network. Use GraphCanvas for data."
         },
         {
          "name": "shader",
          "type": "boolean",
-         "doc": "Enable WebGL 2 for silk, ember-glow or fibra. No graphics context is created by default."
+         "doc": "Enable WebGL 2 for silk, ember-glow, fibra or node-pulse. No graphics context is created by default."
         },
         {
          "name": "level",

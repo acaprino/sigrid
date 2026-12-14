@@ -29,6 +29,11 @@ The [showcase gallery](../showcase/shaders/index.tsx) integrates the React rende
 an `ImageTexture`. The [photo controls](../showcase/shaders/photo.tsx) use a local object URL
 for the visitor's image. Each WebP preview is a rendered frame of the corresponding study.
 
+**Node pulse** is an original Sigrid design inspired by the contours and moving light in Night atlas.
+The [route and links](../src/internal/node-pulse.ts) drive the [WebGPU study](../showcase/shaders/scenes.ts),
+the [WebGL 2 texture](../src/internal/surface-shaders.ts) and its [static SVG](../src/primitives/material-surface.tsx).
+The [preview](../showcase/shaders/node-pulse.webp) is a frame from the study.
+
 The [WebGL 2 textures](../src/internal/surface-shaders.ts) in [`MaterialSurface`](../src/primitives/material-surface.tsx)
 adapt two shaders from Phazly at `14451bf919795357b7636916a27f257d79914914`.
 The gallery also includes [WGSL adaptations](../showcase/shaders/scenes.ts) with editable parameters.
@@ -38,22 +43,20 @@ The gallery also includes [WGSL adaptations](../showcase/shaders/scenes.ts) with
 | Phazly landing page [`EmberGlow`](https://github.com/acaprino/phazly/blob/14451bf919795357b7636916a27f257d79914914/landing-app/src/components/landing/EmberGlow.tsx) | **Ember glow** uses the original noise, colour ramp and lower-edge light. The original cites Craftwork's [Ember Core](https://craftwork.design/shaders/studio?preset=ember-core) as visual inspiration. |
 | Phazly web app [`Fibra`](https://github.com/acaprino/phazly/blob/14451bf919795357b7636916a27f257d79914914/react-app/src/components/home/calm/Fibra.tsx) | **Fibra** adapts the moving dot pattern and transparent centre. The primitive reads Sigrid's colour tokens. The gallery uses a teal highlight on dark ground. |
 
-The owner's [YouTube thumbnail](https://i.ytimg.com/vi/j07zhX9FpAU/maxresdefault.jpg)
-inspired Ion beam. The [Dot ripple still](https://pub-d6a2670aeab04d30a443390cfb3b71da.r2.dev/p/dot-ripple-v1.jpg)
+The [Dot ripple still](https://pub-d6a2670aeab04d30a443390cfb3b71da.r2.dev/p/dot-ripple-v1.jpg)
 inspired the moving orange halftone and the [Unicorn homepage screenshot on Codrops](https://tympanus.net/codrops/wp-content/uploads/2026/03/unicorn_homepage-800x424.png?x11376)
-inspired Nebula's illuminated clouds. Sigrid uses these three images as visual references only.
+inspired Nebula's illuminated clouds. Sigrid uses both images as visual references only.
 The table identifies the owner's local posters by filename or unique prefix. No author or URL
 metadata was available. Two identical copies of the green poster inspired separate studies.
 The owner identified the diffuse X in
 the FOCUS poster as the basis for [Blue plasma](../showcase/shaders/plasma.ts). The circle
 and wave are original variations of that light treatment.
 
-Red grasp, Frosted figure, Aftertouch and Vermilion mist apply original shaders to four
-bundled Pexels photographs. The [photograph credits](../THIRD_PARTY.md#showcase-shaders)
+Red grasp, Frosted figure and Aftertouch each apply an original shader to a bundled
+Pexels photograph. The [photograph credits](../THIRD_PARTY.md#showcase-shaders)
 identify the original items, authors and local files for each study.
-All four filters accept a local background photo. The portrait in Frosted figure and the
-trees in Vermilion mist are sample images. When WebGPU is unavailable, the gallery applies a
-static CSS treatment to the chosen photo. Removing the photo restores the sample.
+All three filters accept a local background photo. When WebGPU is unavailable, the gallery applies
+a static CSS treatment to the chosen photo. Removing the photo restores the sample.
 The [Aftertouch video](../showcase/shaders/aftertouch.mp4) contains one five-second cycle
 of the same WGSL filter applied to the bundled palm photograph. It plays on request
 when the live sample is unavailable or motion is off.
@@ -62,12 +65,11 @@ when the live sample is unavailable or motion is off.
 |---|---|---|---|
 | `03dc9bad` | Signal rain | `88368110` | Aftertouch |
 | `0a0645bb` | Red grasp | `88f49991` | Nocturne |
-| `11fce2ab` | Dusk | | |
+| `11fce2ab` | Dusk | `b72bddc1` | Dot wave |
 | `131e185b` | Copper trails | `95a83412` | Autumn |
 | `14fb05c6` | Frosted figure | `9641d1c0` | Light leaks |
 | `19f319d3` | Ruby lens | `a6571a4b` | Lattice |
-| `227519df` | Violet spark | `b72bddc1` | Dot wave |
-| `23e000af` | Spectrum | `cb7ba6da` | Vermilion mist |
+| `23e000af` | Spectrum | | |
 | `275bb4b0` | Ember fold | `cb98e8aa` | Fluted glass |
 | `33aaae4f` | Cinder screen | `d41be65c` | Silver leaf |
 | `470b5a8e` | Amber halo | `dadead15` | Solar pillar |
