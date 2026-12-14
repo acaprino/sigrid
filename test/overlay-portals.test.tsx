@@ -1,12 +1,23 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { Dialog, ItemList, ItemRow, Toasts } from '../src/components'
-import { PortalContainerProvider, focusContent, focusCurrent } from '../src/index'
+import { PortalContainerProvider, focusContent, focusCurrent, usePortalContainer } from '../src/index'
 import { AppShell } from '../src/layout'
 import { Button, DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
 import { settle } from './helpers'
 
-test('notices inside a desktop shell stay available when an outer dialog opens', async () => {
+let portalReads = 0
+function PortalReader() {
+  usePortalContainer()
+  portalReads++
+  return null
+}
+const portalReader = <PortalReader />
+function PortalFrame({ host, step }: { host: HTMLElement; step: number }) {
+  return <PortalContainerProvider container={host}><span>{step}</span>{portalReader}</PortalContainerProvider>
+}
+
+test('notices inside a desktop shell stay available when an outer dialog opens, and a redraw above them redraws no overlay', async () => {
   const undo = vi.fn()
   const portalHost = document.createElement('div')
   document.body.append(portalHost)
@@ -41,6 +52,13 @@ test('notices inside a desktop shell stay available when an outer dialog opens',
     expect(screen.queryByRole('dialog', { name: 'Project' })).not.toBeNull()
     view.unmount()
     expect(portalHost.style.getPropertyValue('--toasts-room')).toBe('')
+
+    // The same element gives the overlays the same value: the frame draws again at each step of a resize, they do not.
+    portalReads = 0
+    const frame = render(<PortalFrame host={portalHost} step={0} />)
+    frame.rerender(<PortalFrame host={portalHost} step={1} />)
+    expect(portalReads).toBe(1)
+    frame.unmount()
   } finally {
     portalHost.remove()
   }

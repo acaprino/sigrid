@@ -1,6 +1,6 @@
 // Where the overlays of a subtree mount (menus, popovers, selects, tooltips, dialogs, sheets): the page's body, or the
 // element a `PortalContainerProvider` names. Below the primitives: they read it, and it imports none of them.
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
 type PortalContainers = { overlay: HTMLElement | null; notice: HTMLElement | null }
 
@@ -14,13 +14,18 @@ const Context = createContext<PortalContainers>({ overlay: null, notice: null })
  * its place in the tree, so nothing under it is mounted twice when the element arrives.
  */
 export function PortalContainerProvider({ container, children }: { container: HTMLElement | null; children: ReactNode }) {
-  return <Context.Provider value={{ overlay: container, notice: container }}>{children}</Context.Provider>
+  // The same value while the element is the same: every overlay below reads it, and a new object would draw them all again.
+  const value = useMemo(() => ({ overlay: container, notice: container }), [container])
+  return <Context.Provider value={value}>{children}</Context.Provider>
 }
 
 /** A desktop frame clips its dialogs beneath the title bar. Notices keep the outer window's layer and live region. */
 export function FramePortalContainerProvider({ container, children }: { container: HTMLElement | null; children: ReactNode }) {
   const outer = useContext(Context)
-  return <Context.Provider value={{ overlay: container ?? outer.overlay, notice: outer.notice }}>{children}</Context.Provider>
+  // The frame draws again at each step of a resize: the overlays below it do not, while their elements stay the same.
+  const overlay = container ?? outer.overlay
+  const value = useMemo(() => ({ overlay, notice: outer.notice }), [overlay, outer.notice])
+  return <Context.Provider value={value}>{children}</Context.Provider>
 }
 
 /** The element the overlays mount into; `undefined` is the page's body, the primitives' default. */
