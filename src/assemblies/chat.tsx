@@ -17,8 +17,8 @@ import { Message, type MessageVote } from '../components/message'
 import { Note } from '../components/note'
 import { Reasoning, ToolCall, type ToolCallStatus } from '../components/reasoning'
 import { Suggestions, type Suggestion } from '../components/suggestions'
-import { Conversation } from './conversation'
-import { PromptInput } from './prompt-input'
+import { Conversation } from '../components/conversation'
+import { PromptInput } from '../components/prompt-input'
 
 /** A tool an assistant used on the way to an answer. */
 export type ChatTool = {

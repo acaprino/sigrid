@@ -17,7 +17,6 @@ import {
   type ColorHarmony,
   type MotionEase,
   type MotionSettings,
-  type PalettePresetId,
   type SigridLanguage,
   type ThemePresetId,
   type ThemeScheme,
@@ -64,6 +63,7 @@ import { Code, Go, LookSearch, Page, Section, SectionTools, See, showcaseHref } 
 import { CatalogGroups, ChapterIndex, Overview, type RecentVisit } from './overview'
 import { DemoSound } from './demo-sound'
 import { SoundSetsSection } from './sound-sets'
+import ShaderGallery from './shaders'
 import { FormatSample, MenuSample, PlacesSample, SelectionSample, TrailSample } from './demos/navigation'
 import { FrameComposer } from './frame-composer'
 import { DEMO_MOVEMENTS, DemoMotionSettings, MotionNavigation, MotionSettingsSection } from './motion-gallery'
@@ -90,9 +90,10 @@ import {
 import { DataTables, Graphs, LongLists, Reorders, RichTexts, Tables } from './data'
 import { RichTextEditors } from './rich-text-editor'
 import { AvatarExample, SaveExample } from './editing-examples'
+import { MediaExample } from './demos/media'
 import { WidgetGridExample } from './widget-grid'
 import { Kanban } from './kanban'
-import { Voice } from './voice'
+import { AudioPlayback, Voice } from './voice'
 import { ModelDemo, TemplateDemo, BranchDemo, AlternativeDemo, CitedDemo, SearchDemo, DiffDemo, FieldDemo, MaskDemo, AssistantDemo, RevisionDemo, ExtractionDemo, RedactionDemo } from './demos/ai-documents'
 import { ResponseStreamShowcase } from './response-stream'
 import {
@@ -132,26 +133,36 @@ import {
   Badges,
   Buttons,
   Checkboxes,
-  ColorPickers,
+  Comboboxes,
   Composition,
   Fields,
+  FrameSurfaces,
   Keys,
   Logos,
   Menus,
+  PinInputs,
   Popovers,
   ProgressSection,
   Radios,
   Selects,
   Sheets,
   SkeletonSection,
+  SlideToConfirms,
   Sliders,
+  Sparklines,
+  SwatchPickers,
   Switches,
   TabSets,
   Toggles,
 } from './demos/primitives'
 import {
+  AttachmentIndicators,
+  AvatarGroups,
+  CardCarousels,
+  ColorPickers,
   Confirms,
   Content,
+  ConversationParts,
   Dates,
   DescriptionRows,
   Dialogs,
@@ -159,33 +170,28 @@ import {
   FileDrops,
   FilterBars,
   FormFields,
-  FrameSurfaces,
+  Heatmaps,
   ItemRows,
+  Lightboxes,
   Notes,
   Notices,
   OtherFields,
   OverflowLists,
   Permissions,
   Pickers,
-  PinInputs,
-  SlideToConfirms,
   SpeedDials,
+  StatisticalCharts,
   StepsSection,
-  SwatchPickers,
+  Treemaps,
+  Trees,
 } from './demos/components'
 import {
   AuthForms,
-  CardCarousels,
   ChatParts,
   ContactForms,
   Deck,
   Files,
-  Heatmaps,
-  Lightboxes,
-  StatisticalCharts,
   Steering,
-  Treemaps,
-  Trees,
   ViewerDemo,
   Wizards,
 } from './demos/assemblies'
@@ -200,6 +206,7 @@ import {
   ThemeShellSample,
   Toolbars,
 } from './demos/layouts'
+import type { PalettePick } from './theme-address'
 import type { StagedThemeLook } from './theme-page'
 
 const IconNavigator = React.lazy(() => import('./icon-navigator'))
@@ -372,7 +379,7 @@ export function ShowcaseShell({
   }, [visit])
 
   const handleTryOnTheme = React.useCallback(
-    (targetTheme: ThemePresetId, pick: { palette?: PalettePresetId; color?: string; harmony?: ColorHarmony; tone?: ThemeTone | null }) => {
+    (targetTheme: ThemePresetId, pick: PalettePick) => {
       setStagedThemeLook({ themeId: targetTheme, ...pick, nonce: Date.now() })
       go(themeViewOf(targetTheme))
     },
@@ -501,8 +508,25 @@ export function ShowcaseShell({
       case 'swatches': return <SwatchPickers />
       case 'avatar-picker': return <AvatarExample />
       case 'save-status': return <SaveExample />
+      case 'avatar-group': return <AvatarGroups />
+      case 'sparkline': return <Sparklines />
       case 'avatar': return <Avatars />
       case 'logo': return <Logos />
+      case 'media-grid': return <MediaExample id="media-grid" title="MediaGrid" animated={animated} />
+      case 'media-card': return <MediaExample id="media-card" title="MediaCard" animated={animated} />
+      case 'media-shelf': return <MediaExample id="media-shelf" title="MediaShelf" animated={animated} />
+      case 'media-stage': return <MediaExample id="media-stage" title="MediaStage" animated={animated} />
+      case 'image-compare': return <MediaExample id="image-compare" title="ImageCompare" animated={animated} />
+      case 'rotary-dial': return <MediaExample id="rotary-dial" title="RotaryDial" animated={animated} />
+      case 'ruler-slider': return <MediaExample id="ruler-slider" title="RulerSlider" animated={animated} />
+      case 'wheel-picker': return <MediaExample id="wheel-picker" title="WheelPicker" animated={animated} />
+      case 'rating': return <MediaExample id="rating" title="Rating" animated={animated} />
+      case 'flip-card': return <MediaExample id="flip-card" title="FlipCard" animated={animated} />
+      case 'motion-text': return <MediaExample id="motion-text" title="MotionText" animated={animated} />
+      case 'dot-matrix': return <MediaExample id="dot-matrix" title="DotMatrix" animated={animated} />
+      case 'milestone': return <MediaExample id="milestone" title="Milestone" animated={animated} />
+      case 'material-surface': return <MediaExample id="material-surface" title="MaterialSurface" animated={animated} />
+      case 'voice-orb': return <MediaExample id="voice-orb" title="VoiceOrb" animated={animated} />
       case 'slider': return <Sliders />
       case 'switch': return <Switches animated={animated} />
       case 'tabs': return <TabSets animated={animated} />
@@ -520,6 +544,7 @@ export function ShowcaseShell({
       case 'composition-panes': return <CompositionPanes animated={animated} />
       case 'frame-surface': return <FrameSurfaces />
       case 'form-field': return <FormFields />
+      case 'combobox': return <Comboboxes />
       case 'pickers': return <Pickers />
       case 'searchable-select': return <SearchableSelectExample animated={animated} />
       case 'filter-bar': return <FilterBars animated={animated} />
@@ -567,11 +592,13 @@ export function ShowcaseShell({
       case 'article': return <ArticleSample />
       case 'command-palette': return <CommandPaletteSample animated={animated} />
       case 'toolbar-pager': return <ToolbarPagerSample />
+      case 'conversation': return <ConversationParts />
       case 'chat': return <ChatParts />
       case 'agent-steering': return <Steering animated={animated} />
       case 'agent-handoff': return <AgentHandoffShowcase animated={animated} />
       case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />
       case 'lines-composer': return <LinesComposers animated={animated} />
+      case 'audio-player': return <AudioPlayback animated={animated} />
       case 'voice': return <Voice animated={animated} />
       case 'statistical-charts': return <StatisticalCharts />
       case 'treemap': return <Treemaps />
@@ -603,6 +630,7 @@ export function ShowcaseShell({
       case 'card-carousel': return <CardCarousels animated={animated} />
       case 'swipe-pager': return <SwipePagerSample animated={animated} />
       case 'tree': return <Trees animated={animated} />
+      case 'attachment-marks': return <AttachmentIndicators />
       case 'attachments': return <Files />
       case 'attachment-viewer': return <ViewerDemo animated={animated} />
       case 'virtual-list': return <LongLists />
@@ -618,6 +646,7 @@ export function ShowcaseShell({
       case 'rich-text-editor': return <RichTextEditors />
       case 'graph': return <Graphs />
       case 'dock': return <Docks animated={animated} />
+      case 'overview-strip': return <Terminals overview />
       case 'terminal': return <Terminals />
       case 'code': return <CodeViews />
       case 'code-box': return <CodeBoxes animated={animated} />
@@ -735,6 +764,9 @@ export function ShowcaseShell({
         break
       case 'agents':
         content = <AgentsView activeHash={id} />
+        break
+      case 'shaders':
+        content = <ShaderGallery id={id} onSelect={(next) => go('shaders', next, true)} />
         break
       case 'icons':
         content = (

@@ -32,13 +32,20 @@ available, report what is missing and avoid recreating the starter from memory.
 
 ## Wire the first screen
 
-After the command sequence succeeds, read the generated `AGENTS.md` and the installed
-`node_modules/@acaprino/sigrid/AGENTS.md`. Use `npm run dev` to try the app.
+After installation, locate the toolkit from the new app with
+`node -p "require.resolve('@acaprino/sigrid/package.json')"`. Read the generated `AGENTS.md` and the
+toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run dev` to try the app.
 
 - Set the theme and brand seed in `src/look.ts`. Preview it with `npm exec --no -- sigrid-colors '#00857a'`.
   Follow `sigrid-theme` for the icon pack and frame.
 - Replace the sample steps in `src/App.tsx`. Keep the providers, palette, Undo and saved preferences.
-  Follow `sigrid` to find the right controls and examples. Mockups can use local sample data.
+  Follow `sigrid` to choose a primitive for one control, a component for a local need or an assembly
+  for a whole task. Keep the starter layout unless the task needs a different frame. For example, run
+  `npm exec --no -- sigrid-catalog Textarea PromptInput Chat` and use the installed import for each
+  part you need. Mockups can use local sample data.
+- For a requested app or website background, check `sigrid-catalog MaterialSurface` and `docs/motion.md`
+  in the installed toolkit. A supported `node-pulse` texture can illustrate a network on a welcome screen.
+  Keep the starter’s saved motion preference and check the first action with motion off.
 - Give new destinations addresses and update `sigrid-look.config.json`. Keep one recognizable reference
   when moving between views, as in `agents/examples/wallet.tsx`.
 

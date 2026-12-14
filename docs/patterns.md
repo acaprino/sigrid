@@ -10,6 +10,31 @@ The app editor of the showcase (`/builder.html`) is these patterns as a tool: an
 regions of the frame, each region takes only what the table below puts there, and the result runs and is exported as
 source.
 
+## Browsing media
+
+Use `Grid min="xs" maxColumns={3}` for 8rem tracks and up to three columns. Use `Picture fit="contain"`
+to keep an illustration whole, or `focus={[40, 25]}` to crop around a point measured in percentages.
+A `MediaCard` uses one destination or action for the whole cover. Give a cover a stable id in a `MediaGrid`.
+Keep the opener mounted when a `Lightbox` takes focus. The same collection accepts `grid`, `list`, `mosaic`
+and `masonry`. A `MediaShelf` takes children in reading order and offers buttons alongside horizontal scrolling.
+For separate controls over a picture or a live feed, put them in the `tools` and children of `MediaStage`.
+The app supplies any map, camera feed and permission handling. Use `Button glass` over the media.
+
+## Importing studies
+
+In the showcase, open **UX flow gallery → Import a flow**. Paste a screen table from FLOW.md or one
+`Title | Detail` per line. Select the table, review each model and leave unknown screens as notes.
+Each option uses its own line. A plan uses `Name | Terms | Action`. Append milestones such as
+`| Today · free | Day 7 · first charge` to show a timeline for just that plan. Write `{{1}}` in a later model's
+description to reuse the first answer. A table's Options column accepts line breaks written as `<br>`.
+Choices stay in this tab across reloads. The study definition is stored locally. Purchase and permission
+prompts demonstrate a flow and do not call a payment or permission service.
+
+**Stringers styles** accepts a style id or DESIGN.md. Family, material and typeface filters narrow the
+index. Only recognised fields are mapped to Sigrid settings. The companion scheme uses the same seed.
+The thumbnails and filters of untagged built-in examples use the screen kind and base theme as estimates.
+Choose the actual layout and assets separately. The builder exports the chosen settings.
+
 ## Build a document workspace
 
 Start with [Document desk](../agents/examples/document-desk.tsx) in the editor. Its four tabs hold local passage
@@ -264,6 +289,7 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 | Ritmo | `feed` with page measure | `line` | `none` | `sidebar` | `false` | `paper` | `page` |
 | Venti Workspace | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 | Brera Console | `suite` on lines, tall bar, inset search | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
+| [Distinta](../showcase/velina-demo.tsx) | `suite` on lines with a centred register | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
 
 The showcase shows these structures apart from the apps, with neutral content, under «Layout patterns» in the Layouts
 chapter: Explorer (Atlante's four columns on `AppShell`), Workstation, Report console, Monitor (`hud`) and Feed.
@@ -790,7 +816,7 @@ Use the pattern that fits the task on both touch and desktop. Review the waiting
 | Consistent corners | Use the theme's shape presets and concentric inner and outer radii from R7. Shared controls and surfaces carry the corner geometry. |
 | Swipe to dismiss | Use `Sheet` for a dismissible bottom panel. Keep its explicit close action and focus restoration for keyboard and assistive technology. |
 | Continuity between views | Use `SheetPile` for a sheet that grows into a page, `Lightbox` with an `origin` for a photo that grows from its thumbnail, and opt-in `origin` (`DOMRect` / `HTMLElement` / ref) on `Dialog`, `DialogContent`, `SheetContent` or `NavPages` for FLIP container-transform expansion from a tapped card or button (`screen-expand`). Destinations and focus behaviour work with motion disabled, reduced motion and without View Transitions support. See [Motion patterns](motion.md). |
-| Verification code autofill | Use `PinInput` (`@acaprino/sigrid/components`, Ark UI) when the code belongs in segmented cells (paste, SMS/device autofill, optional `mask`, and `errorKey` shake recoil), or one labelled `Input` with `type="text"` and `autoComplete="one-time-code"` (`inputMode="numeric"` for digits) when a single field reads cleaner. Support both paste and manual entry. |
+| Verification code autofill | Use `PinInput` (`@acaprino/sigrid/primitives`, Ark UI) when the code belongs in segmented cells (paste, SMS/device autofill, optional `mask`, and `errorKey` shake recoil), or one labelled `Input` with `type="text"` and `autoComplete="one-time-code"` (`inputMode="numeric"` for digits) when a single field reads cleaner. Support both paste and manual entry. |
 | Undo and intentional confirmation | Attach `undo` to a command or `Button onAction` when an action can be restored (`morph` and `confirmText` confirm in place without layout shift; `CopyButton confirmFill` confirms a copy in success green). With `useInteractionUndo`, show the action in `Toasts` on `onOffer`, dismiss it on `onConsumed` and show a retry using the same `entry.undo` on `onFailed`. For irreversible or high-stakes actions, use `Button hold` (with optional `holdText`), `SlideToConfirm` (1:1 slide-to-confirm track) or `ConfirmDialog`. Explain unavailable buttons with `Button disabled disabledReason="…"`, and fan 2–5 contextual quick actions with `SpeedDial`. See the [starter](../agents/starter/src/App.tsx). |
 | Balanced titles | Use `Heading` for short multi-line titles and let it balance the lines, including beside an icon. Keep body copy in its normal reading flow. |
 | Image previews | Give `Thumbnail` a small `previewSrc` for the same image, or pass `thumbnailPreviews` by attachment ID to `AttachmentsSection`. A decoded preview or neutral icon holds the space until the final image is ready. Both sources use validated JPEG or PNG data URLs, and the frame keeps the same size and outline. |

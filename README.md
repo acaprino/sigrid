@@ -31,7 +31,7 @@
 
 Sigrid provides React 19 components, a responsive app frame, and tools that check how screens are built and rendered. Its design rules keep navigation predictable and limit each region to one solid primary action.
 
-- **Compose a screen from small controls to complete workflows.** Use forms, lists, and responsive navigation alongside assemblies such as command palettes, transcripts, and schedules.
+- **[Choose a part by its job](AGENTS.md#choose-a-part-by-its-job).** Start with a single control such as `Textarea`, a component such as `PromptInput` or a complete assembly such as `Chat`. Layouts provide the app frame and navigation.
 - **Theme from one brand colour.** Generate light and dark palettes with contrast checks. Choose an icon pack, motion, and interaction sounds, and use built-in English or Italian labels.
 - **Share actions across inputs.** `useCommand` connects buttons, shortcuts, and the palette. Reversible actions can also offer undo through notices and the keyboard.
 - **Use the same parts on the web and in Tauri 2.** `AppShell` adapts to phone layouts. The optional host adapter adds native window controls, dialogs, and back navigation.
@@ -129,6 +129,9 @@ The [Brera theme page](http://127.0.0.1:5180/?view=theme-brera) shows a boardroo
 [Andante](http://127.0.0.1:5180/?view=theme-andante) gives daily work a steady rhythm with fine dividers, round checkboxes and familiar system type.
 Its [Ritmo planner](http://127.0.0.1:5180/theme-bench.html?theme=andante) lets you add a task, filter by project
 and undo completion. The example resets when you reload it.
+
+[Velina](http://127.0.0.1:5180/?view=theme-velina) pairs Instrument Sans with IBM Plex Mono on warm paper.
+Open [Distinta](http://127.0.0.1:5180/theme-bench.html?theme=velina) to record a sample payment, see the balance change and undo it.
 
 Try [Compose a frame](http://127.0.0.1:5180/?view=layouts#compose) to compare a sidebar, a dock, a section strip and a compact place switcher. In the editor, start with **Canvas**, **Sections** or **Studio** and try the same project at phone and desktop widths.
 

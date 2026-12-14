@@ -141,6 +141,7 @@ test('the source of every app the editor starts from, and of every component, ty
     look: {
       ...themedBase.look,
       themePreset: 'ashfall',
+      dials: { harmony: 'analogous', tints: { card: 'frosted', titleBar: 'primary' }, monoFont: 'geist-mono', heading: { font: 'archivo', weight: 700, stretch: '80%' }, numeric: { font: 'archivo', stretch: '108%' }, display: { size: 'poster', weight: 800, tracking: 'tight' } },
       colors: 'own',
       accent: '#00857a',
       page: '#eef2f6',
@@ -148,16 +149,23 @@ test('the source of every app the editor starts from, and of every component, ty
       shape: 'round',
     },
   }
-  const apps: Record<string, AppModel> = { everything: everything(), 'everything-unified': everythingUnified(), bare: bare(), 'ashfall-themed': themedApp, ...Object.fromEntries(STARTERS.map((starter) => [starter.id, starter.make()])) }
+  const manual: AppModel = { ...themedBase, look: { ...themedBase.look, themePreset: null, dials: { ...themedApp.look.dials, look: { elevation: 'flat', typeScale: 'expressive' } } } }
+  const apps: Record<string, AppModel> = { manual, everything: everything(), 'everything-unified': everythingUnified(), bare: bare(), 'ashfall-themed': themedApp, ...Object.fromEntries(STARTERS.map((starter) => [starter.id, starter.make()])) }
   const files: Record<string, string> = {}
   for (const [id, app] of Object.entries(apps)) {
     const made = exportFiles(app, { version: '0.0.0' })
     for (const file of made) if (/^src\/.*\.tsx?$/.test(file.path)) files[`${id}/${file.path}`] = file.text.replace("import './app.css'\n", '')
   }
   expect(files['everything/src/App.tsx']).toContain("tags: ['Dense', 'Square']")
+  expect(files['manual/src/main.tsx']).toContain("applyDisplayType(root, { size: 'poster', weight: 800, tracking: 'tight' })")
+  expect(files['manual/src/main.tsx']).toContain("applyThemeRegionTints(root, { card: 'frosted', titleBar: 'primary' })")
   const themedMain = files['ashfall-themed/src/main.tsx']!
   expect(themedMain).toContain("extendTheme('ashfall'")
   expect(themedMain).toContain("font: 'plex'")
+  expect(themedMain).toContain("monoFont: 'geist-mono'")
+  expect(themedMain).toContain("harmony: 'analogous'")
+  expect(themedMain).toContain("stretch: '80%'")
+  expect(themedMain).toContain("stretch: '108%'")
   expect(themedMain).toContain("look: { shape: 'round', radii: undefined }")
   expect(themedMain).toContain("import { LUCIDE_ICONS } from '@acaprino/sigrid/icons-lucide'")
   expect(themedMain).toContain('<IconProvider pack={LUCIDE_ICONS}>')

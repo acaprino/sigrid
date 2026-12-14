@@ -3,6 +3,7 @@
 Start with [AGENTS.md](../AGENTS.md). Use this guide for the details of the screen you are changing.
 File paths in code spans start at the installed package root.
 
+- [Choosing parts](#choosing-parts)
 - [Theme, type, icons, motion and language](#the-look-of-an-app)
 - [Commands and Undo](#commands-and-undo)
 - [Interaction, selection and native behaviour](#interaction-philosophy-for-developers-and-coding-agents)
@@ -14,6 +15,25 @@ File paths in code spans start at the installed package root.
 - [Reading and screen height](#reading-and-screen-height)
 - [Source and browser checks](checks.md)
 
+## Choosing parts
+
+Use [the job of each part](../AGENTS.md#choose-a-part-by-its-job) to decide how much of the
+interaction the toolkit should handle. For example, use `PromptInput` in a custom message form.
+When the task also includes the conversation and the reply cycle, use `Chat`.
+
+| Need | Primitive | Component | Assembly |
+|---|---|---|---|
+| Identity | `Avatar` | `AvatarGroup` | `AvatarPicker` |
+| Colour | `Swatches` | `ColorPicker` | `ColorMatch` |
+| Audio | `Waveform` | `AudioPlayer` | `VoiceRecorder` |
+| Messages | `Textarea` | `PromptInput` | `Chat` |
+| Verification | `Input` | `ExtractionField` | `ExtractionReview` |
+
+Choose the frame and navigation separately under **Layouts**. Run
+`npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker` to see the imports for the installed
+version. A single optional entry can contain parts with different jobs. For example, `/code` supplies
+both the `CodeBox` component and the `CodeView` assembly.
+
 ## The look of an app
 
 Define the look once in [`src/look.ts`](../agents/starter/src/look.ts) and apply it in the entry file before paint.
@@ -21,7 +41,7 @@ Use the functions exported by Sigrid. Keep app-specific CSS, classes and inline 
 
 | | Set with | To know |
 |---|---|---|
-| Themes | `THEME_PRESETS`, `extendTheme(base, overrides)`, `defineTheme(preset)`, `themeSpec`, `themePalettes`, `themePresetTone` and `applyThemePreset(root, theme)` from `@acaprino/sigrid`; pass a `ThemePreset` straight as `theme` to `applyKeptScheme` and `useSchemeCommands` (`/assemblies`) | Eight declarative themes built exclusively from Sigrid's base-engine dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, density, fonts, icons, sounds, motion) and curated palette seeds (`palettes`): `dreamdiver` (Dreamdiver: native desktop suite), `neotokyo` (Neo-Tokyo: industrial AI/DevOps HUD), `margin` (Margin: warm paper or true black square workstation), `kinetic` (Kinetic for sports nutrition and wellness), `ashfall` (Ashfall: pure white/charcoal workspace with hairline cards), `meridian` (cool surfaces, one-weight Swiss type and monospaced figures), `brera` (boardroom report console: navy title bar, ivory paper, serif titles and figures) and `andante` (warm surfaces, round checkboxes and the system font). Zero CSS rules or core components branch on a theme name — every theme is natively reproducible through `colorPalette`, `applyTheme`, `applyDensity`, `applyFont`, `applyMotionFeel` and `AppShell`. A theme carries no frame: the frame is the app's own (`ThemeShell frame`). Any app overrides its brand colour in one `extendTheme` call, or authors its own generic theme with `defineTheme`. See [Themes](reference.md#themes) |
+| Themes | `THEME_PRESETS`, `extendTheme(base, overrides)`, `defineTheme(preset)`, `themeSpec`, `themePalettes`, `themePresetTone` and `applyThemePreset(root, theme)` from `@acaprino/sigrid`; pass a `ThemePreset` straight as `theme` to `applyKeptScheme` and `useSchemeCommands` (`/assemblies`) | Nine declarative themes built exclusively from Sigrid's base-engine dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, density, fonts, icons, sounds, motion) and curated palette seeds (`palettes`): `dreamdiver` (Dreamdiver: native desktop suite), `neotokyo` (Neo-Tokyo: industrial AI/DevOps HUD), `margin` (Margin: warm paper or true black square workstation), `kinetic` (Kinetic for sports nutrition and wellness), `ashfall` (Ashfall: pure white/charcoal workspace with hairline cards), `meridian` (cool surfaces, one-weight Swiss type and monospaced figures), `brera` (boardroom report console: navy title bar, ivory paper, serif titles and figures), `andante` (warm surfaces, round checkboxes and the system font) and `velina` (white sheets on warm paper, Instrument Sans and IBM Plex Mono). Zero CSS rules or core components branch on a theme name — every theme is natively reproducible through `colorPalette`, `applyTheme`, `applyDensity`, `applyFont`, `applyMotionFeel` and `AppShell`. A theme carries no frame: the frame is the app's own (`ThemeShell frame`). Any app overrides its brand colour in one `extendTheme` call, or authors its own generic theme with `defineTheme`. See [Themes](reference.md#themes) |
 | Palettes & colours | `colorPalette({ id, label, color, harmony, spot, sidebar, ground })` (standalone OKLCH palette builder) or `color` / `harmony` / `spot` / `sidebar` / `ground` overrides on `extendTheme`, given via `applyKeptScheme` (entry file) and `useSchemeCommands` (inside `CommandsProvider`), both from `/assemblies` | One colour of the app's own on pure neutral gray surfaces (`#fafafa`/`#111111`) by default, or overlaid on top of any complete theme without discarding its shapes, typography or frame. The OKLCH engine works out every token from the seed, in light and in dark, and holds the contrast (4.5:1 text, 3:1 non-text indicators, APCA \|Lc\| ≥ 65 on fills). Preview any candidate hex in both schemes with `npm exec --no -- sigrid-colors '#00857a'` or the showcase's **Themes & Colors** (`?view=foundations#themes-colors`) before choosing it. `tone` (`calm`, `balanced` default, `vivid`) scales vividness/lightness across accents, spot, marks, charts, terminal and `color` props via `data-tone` without changing hues. `sidebar` chooses `'tenue'` (subtle), `'piena'` (dark brand-tinted bar with a calm tinted active row) or `'scura'` (sober near-black); `ground` defaults to pure neutral grays (`'neutral'`/`null`/omitted) or accepts a `#rrggbb` surface tint. Never hand-pick shade arrays or override `--color-*` CSS variables. The seed is the one hex an app writes, with `// design-check-ignore-next-line color-value: <reason>` on the line above |
 | Harmony & spot | `harmony: 'monochromatic' \| 'complementary' \| 'analogous' \| 'tetradic'` and optional `spot: '#rrggbb' \| null` in the same call (or `harmony`, `sidebar`, `ground` on `applyTheme` / `applyThemePreset`) | Defaults to `'monochromatic'`. Primary controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected*`) follow the palette across all four harmonies. Any hue `H` is available. The harmony assigns hues to `spot*` (`H+180°` in comp/tetradic, `H-30°` in analogous, `H` in mono) and `--color-harmony-1..4` (3:1 marks for previews and categorical charts), and writes `data-harmony`. Mono/comp charts also add shapes, dashes and patterns for WCAG 1.4.1. Omitting `spot` derives it from the harmony (`null` turns it off, `#rrggbb` sets a custom spot) |
 | Light and dark | nothing more: the two calls above | The system's until the person chooses «Light theme», «Dark theme» or «System theme» in the palette; kept under `storageKey`. No app draws a switch for it |
@@ -73,12 +93,13 @@ timers or animations by hand:
   over manual `loading` state and `try/catch` boilerplate, and opt into `morph` when an async button should contract
   into a busy spinner capsule and settle in success green with a drawn check without shifting siblings (R14). For
   destructive or high-stakes actions that should not need a modal dialog, add `hold` (`<Button variant="destructive" hold holdText="Keep holding…" onAction={...}>Hold to delete</Button>`, 900 ms
-  pointer or Space/Enter hold with progressive fill sweep) or use `<SlideToConfirm>` (`@acaprino/sigrid/components`,
+  pointer or Space/Enter hold with progressive fill sweep) or use `<SlideToConfirm>` (`@acaprino/sigrid/primitives`,
   1:1 thumb drag with detent and spring snap-back). To point at something new (an update behind a toolbar button, a row
   just added), give `<Attention trigger={…}>` the thing that changed: one pass of light in the theme's form, once per
   change and never in a loop, beside a still `Dot`, `Count` or `Badge` that stays until the person has seen it. Opt-in button and control micro-interactions stay strictly off until
   requested: `Button pop` (radial burst + filled icon on `aria-pressed="true"`), `Button disabled disabledReason="..."`
-  (anchored info tooltip + `reject` feedback explaining why it is unavailable), `Button glass={true | 'light' | 'dark'}`
+  (anchored info tooltip + `reject` feedback explaining why it is unavailable),
+  `Button glass={true | 'light' | 'dark' | 'clear' | 'blur' | 'frosted'}`
   (translucent frosted control over photos/media with opaque fallbacks), `CopyButton confirmFill`, `Switch bouncy` (elastic
   spring in `Rich` when `effects.bounce` is on), `PinInput` (segmented OTP/PIN with `FormField errorKey` shake recoil),
   `SpeedDial` (`+` → `×` fanned 2–5 quick actions), and `origin` on `Dialog`/`DialogContent`/`SheetContent`/`NavPages`
@@ -232,8 +253,9 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   [design laws](design-laws.md#what-the-eye-corrects)).
 - On the base scale, radii default to `soft` 4/6/10px through the tokens (a theme may choose `square` 0/0/0, `sharp` 2/4/6 or `round` 6/10/14); a 4px spacing grid; interface text sizes 12, 13, 14, 16, 18, 20 and 24px; weights
   400, 500 and 600; icons 16 or 14px (R7).
-- Keep interface surfaces clear. Blur belongs inside `Thumbnail` image previews and opt-in `Button glass` controls placed
-  over photos or media (which fall back to opaque surfaces under `prefers-reduced-transparency` and `forced-colors`). No
+- Use the toolkit's `tint="glass"`, `tint="blur"` or `tint="frosted"` on a surface that sits above changing content.
+  Give the effect to one layer. Keep `Button glass` over photos or media. These effects fall back to opaque surfaces
+  with reduced transparency or forced colours. `Thumbnail` owns its image preview blur. No
   gradient, emoji in the interface, decorative icon or idle looping animation; the only toolkit-owned busy loop is an
   explicit opt-in `Button morph` while its promise runs (static under reduced motion). Window glass comes from a theme's
   `material` (`'glass'` by default; `'solid'` opts out; the window's own material behind the page's ground), never drawn by

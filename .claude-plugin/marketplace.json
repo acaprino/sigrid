@@ -6,7 +6,7 @@
     {
       "name": "sigrid",
       "source": "./plugins/sigrid",
-      "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid using the installed toolkit’s catalogue and checks."
+      "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue."
     }
   ]
 }

@@ -1,5 +1,6 @@
 // The record face and its rotary seek gesture, used by AudioPlayer's record variant.
 import * as React from "react"
+import { pointerAngle } from "../internal/rotary"
 import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
 import { Picture, safePicture } from "../primitives/picture"
@@ -16,15 +17,6 @@ function pointAt(angle: number) {
 }
 
 const ARC = `M ${pointAt(GAP).join(" ")} A ${RADIUS} ${RADIUS} 0 1 1 ${pointAt(360 - GAP).join(" ")}`
-
-function pointerAngle(event: React.PointerEvent<HTMLDivElement>, direction: number): number | undefined {
-  const box = event.currentTarget.getBoundingClientRect()
-  const x = event.clientX - (box.left + box.width / 2)
-  const y = event.clientY - (box.top + box.height / 2)
-  // The angle is unstable close to the spindle. Let a drag pass through it without jumping.
-  if (Math.hypot(x, y) < box.width / 10) return undefined
-  return (Math.atan2(-x * direction, y) * 180) / Math.PI
-}
 
 type RecordDrag = {
   pointer: number

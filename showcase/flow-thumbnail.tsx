@@ -1,8 +1,8 @@
 // Compact Sigrid-native gallery thumbnail renderer (zero raw CSS overrides, zero R3/R4 conflicts).
 import * as React from 'react'
 import { IconProvider } from '../src/index'
-import { Badge, Cluster, Column, Dot, Heading, Icon, Picture, Progress, Separator, Split, Text } from '../src/primitives'
-import { DescriptionList, Metric, Sparkline, Steps } from '../src/components'
+import { Badge, Cluster, Column, Dot, Heading, Icon, Picture, Progress, Separator, Split, Text, Sparkline } from '../src/primitives'
+import { DescriptionList, Metric, Steps } from '../src/components'
 import { CATEGORY_ICONS, STUDY_PHOTO_ALT, THEME_LABELS, photoFor, previewThemeProps, studyPhotos } from './flow-look'
 import type { Specimen } from './flow-responses'
 import type { FlowStudy, StudyScreen } from './flow-studies'

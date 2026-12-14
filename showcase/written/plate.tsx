@@ -5,8 +5,8 @@
 // On a phone each screen begins with its own name, large (`PageHead`); in a window the app keeps its title bar.
 import { useState, type ReactNode } from 'react'
 import { extendFrame, type ThemePresetId } from '@acaprino/sigrid'
-import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, ProgressSegments, Section, Spacer, Split, Text } from '@acaprino/sigrid/primitives'
-import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Sparkline, Toasts, type ToastItem } from '@acaprino/sigrid/components'
+import { Badge, Button, Card, Cluster, Column, Grid, Heading, Icon, Picture, Progress, ProgressRing, ProgressSegments, Section, Spacer, Split, Text, Sparkline } from '@acaprino/sigrid/primitives'
+import { DayStrip, DescriptionList, ItemList, ItemRow, Metric, Toasts, type ToastItem } from '@acaprino/sigrid/components'
 import { Inspector, StatusBar, StatusCell, ThemeShell, ToolbarButton, useAppShell, type ThemePlace } from '@acaprino/sigrid/layout'
 import { WidgetGrid, type WidgetGridItem, type WidgetSize } from '@acaprino/sigrid/widget-grid'
 

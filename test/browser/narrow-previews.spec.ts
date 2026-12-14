@@ -130,6 +130,84 @@ test('the document desk keeps work and focus through touch and keyboard navigati
     expect(await position()).toEqual(before)
   })
 
+  await test.step('browse covers, restore focus and select a fractional value', async () => {
+    await page.goto('/?view=components#media-grid')
+    const gallery = page.getByRole('list', { name: 'Island guides' })
+    const covers = gallery.getByRole('button')
+    await expect(covers).toHaveCount(6)
+    const columns = () => gallery.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length)
+    expect(await columns()).toBe(2)
+    const origin = covers.nth(1)
+    await origin.tap()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(origin).toBeFocused()
+    await page.getByRole('button', { name: 'List', exact: true }).tap()
+    expect(await columns()).toBe(1)
+    await page.goto('/?view=primitives#rating')
+    const rating = page.getByRole('slider', { name: 'Rate this guide' })
+    await rating.press('ArrowLeft')
+    await expect(rating).toHaveAttribute('aria-valuenow', '3')
+    await rating.press('End')
+    await expect(rating).toHaveAttribute('aria-valuenow', '5')
+    await page.goto('/?view=primitives#wheel-picker')
+    const wheel = page.getByRole('listbox', { name: 'Lens' })
+    await wheel.press('ArrowDown')
+    await expect(wheel.getByRole('option', { selected: true })).toHaveText('50 mm')
+    await wheel.getByRole('option', { name: '35 mm' }).tap()
+    await expect(wheel.getByRole('option', { selected: true })).toHaveText('35 mm')
+    await expect(wheel).toBeFocused()
+    await page.goto('/?view=primitives#material-surface')
+    const surface = page.getByRole('region', { name: 'Live preview' })
+    const canvas = surface.locator('canvas')
+    const webgl = await canvas.evaluate(el => el instanceof HTMLCanvasElement && Boolean(el.getContext('webgl2')))
+    for (const texture of ['Ember glow', 'Node pulse', 'Fibra']) {
+      await surface.getByRole('combobox', { name: 'Texture' }).tap()
+      await page.getByRole('option', { name: texture }).tap()
+      await expect(surface.getByRole('combobox', { name: 'Texture' })).toHaveText(texture)
+      if (webgl) await expect(canvas).toBeVisible()
+      else await expect(canvas).toBeHidden()
+      if (texture === 'Node pulse') {
+        const link = surface.getByRole('link', { name: 'Open in Shaders' })
+        await expect(link).toHaveAttribute('href', /#shader-node-pulse$/)
+        const still = surface.locator('[data-texture="node-pulse"] > svg')
+        await expect(still).toHaveAttribute('aria-hidden', 'true')
+        if (webgl) {
+          await expect(still).toBeHidden()
+          await canvas.evaluate(el => el.dispatchEvent(new Event('webglcontextlost', { cancelable: true })))
+        }
+        await expect(still).toBeVisible()
+        await expect(link).toBeVisible()
+        await canvas.evaluate(el => el.dispatchEvent(new Event('webglcontextrestored')))
+        if (webgl) {
+          await expect(canvas).toBeVisible()
+          await expect(still).toBeHidden()
+        }
+      }
+    }
+    await canvas.evaluate(el => el.dispatchEvent(new Event('webglcontextlost', { cancelable: true })))
+    await expect(canvas).toBeHidden()
+    await expect(surface.locator('[data-texture="fibra"] > span')).toBeVisible()
+    await canvas.evaluate(el => el.dispatchEvent(new Event('webglcontextrestored')))
+    if (webgl) await expect(canvas).toBeVisible()
+    await page.goto('/?view=components')
+    await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeVisible()
+    await page.goto('/?view=components#speed-dial')
+    // Hash navigation restores the section heading on the next frame before keys go to its controls.
+    await expect(page.getByRole('heading', { name: 'SpeedDial', exact: true })).toBeFocused()
+    const quick = page.locator('[data-radial="true"] [data-slot="speed-dial-trigger"]')
+    await quick.press('Enter')
+    await expect(page.getByRole('menuitem', { name: 'New task' })).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('Opened a blank note.', { exact: true })).toBeVisible()
+    await expect(quick).toBeFocused()
+    await page.goto('/?view=components#flip-card')
+    await page.getByRole('button', { name: 'Turn card' }).tap()
+    await expect(page.getByRole('button', { name: /Save for review/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /Clear review/ })).toBeVisible()
+  })
+
   await test.step('keep touch targets separate and return focus from actions at their limits', async () => {
     await page.goto('/?view=components#document-search')
     const prev = (await page.getByRole('button', { name: 'Previous match' }).boundingBox())!
@@ -236,7 +314,7 @@ test('attachments, toast actions and chart details stay readable on a narrow pho
   await expect(liveNotice).toBeHidden()
 
   await page.setViewportSize({ width: 390, height: 900 })
-  await page.goto('/?view=assemblies&scheme=light#statistical-charts')
+  await page.goto('/?view=components&scheme=light#statistical-charts')
   const revenue = page.getByRole('figure', { name: 'Monthly revenue' })
   const chart = revenue.getByRole('application', { name: 'Monthly revenue' })
   const tick = chart.getByText(/^€16,000$/)
@@ -293,7 +371,7 @@ test('all layout pattern choices fit in the chapter on a narrow phone', async ({
   await trail.tap()
   await expect(stack.getByRole('button', { name: 'Notifications' })).toBeVisible()
 
-  await page.goto('/?view=assemblies#heatmap')
+  await page.goto('/?view=components#heatmap')
   const day = page.locator('button[data-slot="heatmap-cell"]').first()
   await expect.poll(() => day.evaluate((el) => {
     const area = getComputedStyle(el, '::after')

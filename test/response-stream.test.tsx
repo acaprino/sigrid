@@ -5,7 +5,7 @@ import * as React from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { ITALIAN_WORDS, MotionProvider, WordsProvider } from '../src'
-import { ResponseStream } from '../src/components'
+import { ResponseStream } from '../src/assemblies'
 import {
   RESPONSE_WORD_WINDOW,
   agentMarkCells,

@@ -1,0 +1,10 @@
+// Previous /assemblies imports. Forward only the original names to the same implementations.
+export { AttachmentMarks, summarize, type AttachmentMarksInput, type AttachmentSummary } from '../components/attachment-marks'
+export { CardCarousel, carouselVisibleCards, resolveCarouselIndex, type CardCarouselLayout, type CardCarouselProps } from '../components/card-carousel'
+export { AudioPlayer, type AudioPlayerHandle, type AudioPlayerProps } from '../components/audio-player'
+export { Transcript, type TranscriptProps, type TranscriptSegment, type TranscriptSpeaker } from '../components/transcript'
+export { CONVERSATION_NEAR_PX, Conversation, type ConversationProps } from '../components/conversation'
+export { PromptInput, type PromptInputMark, type PromptInputProps, type TextMark } from '../components/prompt-input'
+export { SwipePager, type SwipePagerProps } from '../components/swipe-pager'
+export { Tree, type TreeNode, type TreeProps } from '../components/tree'
+export { Lightbox, type LightboxImage, type LightboxProps } from '../components/lightbox'

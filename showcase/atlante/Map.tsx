@@ -1,7 +1,6 @@
 // The demo's illustrated city and scan geometry share a local plane. No tile service or location permissions.
 import * as React from 'react'
-import { Button, Icon, Separator } from '../../src/primitives'
-import { Combobox } from '../../src/components'
+import { Button, Icon, Separator, Combobox } from '../../src/primitives'
 import { districts, nearby, unitsPerKm, type Point, type Query, type Result } from './scan'
 import city from './barcelona.svg'
 

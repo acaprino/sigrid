@@ -1,10 +1,10 @@
-// The entry of the package each part is imported from, by level: every name the main entry and the entries of the
-// levels export. Written out, and not read from the modules, so the code export runs where the parts themselves
+// The entry of the package each part is imported from, by level: every canonical name the entries of the
+// package export. Written out, and not read from the modules, so the code export runs where the parts themselves
 // cannot be loaded (scripts/agents.mjs, in Node); test/editor-export.test.ts holds it against what each entry really
 // exports, so a part added to the toolkit is added here too.
 export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@acaprino/sigrid': [
-    'accentSuggestions', 'activeOf', 'apca', 'APP_HEIGHT_VAR', 'APP_OFFSET_TOP_VAR', 'applyDensity', 'applyFont', 'applyHeadingFont', 'applyMotionFeel', 'applyNumericFont', 'applyTheme', 'applyThemePreset', 'ASHFALL_THEME', 'BACKDROP',
+    'accentSuggestions', 'activeOf', 'apca', 'APP_HEIGHT_VAR', 'APP_OFFSET_TOP_VAR', 'applyDensity', 'applyDisplayType', 'applyFont', 'applyHeadingFont', 'applyMotionFeel', 'applyNumericFont', 'applyTheme', 'applyThemePreset', 'ASHFALL_THEME', 'BACKDROP',
     'BASE_THEME', 'BOTTOM_BAR_ROOM_VAR', 'BUNDLED_FONT_IDS', 'cn', 'COARSE', 'COLOR_HARMONIES', 'COLOR_NAMES', 'colorHue', 'COLORS', 'colorPalette',
     'contrast', 'copyTheme', 'createInteractionBridge', 'CHROME_GLYPH_NAMES', 'CUE_COOLDOWN_MS', 'DARK_DEPTHS', 'DARK_POLARITY_LC', 'DARK_TINTS', 'DEFAULT_COLOR_HARMONY', 'DEFAULT_DARK_DEPTH', 'DEFAULT_DARK_TINT',
     'DEFAULT_CHARTS', 'DEFAULT_CHROME', 'DEFAULT_DENSITY', 'DEFAULT_ELEVATION', 'DEFAULT_FONT', 'DEFAULT_MOTION_FEEL', 'DEFAULT_ROOM', 'DEFAULT_SHAPE', 'DEFAULT_SOUND_VOLUME', 'DEFAULT_TONE_INTENSITY', 'DEFAULT_TYPE_SCALE',
@@ -12,7 +12,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'densityOf', 'densityVariables', 'densityWith', 'DirectionProvider', 'DISPLAY_FONT', 'DREAMDIVER_ICONS', 'DREAMDIVER_THEME', 'eventToSoundCue', 'extendFrame', 'extendTheme', 'fillLabel', 'fit', 'FIXED', 'focusContent', 'focusCurrent', 'focusInvalid', 'FONT_VARIABLE', 'fontById', 'FONTS', 'FRAME_IDS', 'FRAME_PRESETS', 'frameById', 'fromHex',
     'grayScale', 'guardDesktop', 'harmonyColors', 'hasMarkdown', 'HEADING_FONT_VARIABLE', 'HEADING_STRETCH_VARIABLE', 'HEADING_WEIGHT_VARIABLE', 'hoverOf', 'HUE_NAMES', 'hueColor', 'hueScale', 'IconProvider', 'ignoreToasts', 'INTERACTION_SOUND_CUES', 'INTERACTION_SOUND_PACK_IDS', 'INTERACTION_SOUND_PACKS', 'INTERACTION_SOUNDS', 'interactionSoundFor', 'INTERACTION_TRACE_LIMIT', 'InteractionProvider', 'InteractionSound', 'isAccentColor', 'isBrowserKey', 'isColorHarmony', 'isDensityId',
     'isFontId', 'isFrameId', 'isHueName', 'isInteractionSoundPackId', 'isMotionEase', 'isPalettePresetId', 'isProfileId', 'isSidebarKind', 'isThemeCharts', 'isThemeChrome', 'isThemeElevation', 'isThemePreset', 'isThemePresetId', 'isThemeRadii', 'isThemeRoom', 'isThemeShape', 'isThemeTypeScale', 'ITALIAN_WORDS', 'kindIcon', 'kindLabel', 'KINETIC_THEME', 'LABEL_LC', 'LABEL_WCAG', 'labelReads', 'limitLabel',
-    'loadMotion', 'LOCALE_BY_LANGUAGE', 'luminance', 'MARGIN_THEME', 'MERIDIAN_THEME', 'BRERA_THEME', 'ANDANTE_THEME', 'CORALLO_THEME', 'markdownHeadings', 'markHueAttrs', 'MAX_FILE_BYTES', 'MONO_FONT_VARIABLE', 'MOTION_EASE_NAMES', 'MOTION_EASES', 'MOTION_PACE', 'MOTION_PRESET_EASES', 'MOTION_SPRING',
+    'loadMotion', 'LOCALE_BY_LANGUAGE', 'luminance', 'MARGIN_THEME', 'MERIDIAN_THEME', 'BRERA_THEME', 'ANDANTE_THEME', 'VELINA_THEME', 'CORALLO_THEME', 'markdownHeadings', 'markHueAttrs', 'MAX_FILE_BYTES', 'MONO_FONT_VARIABLE', 'MOTION_EASE_NAMES', 'MOTION_EASES', 'MOTION_PACE', 'MOTION_PRESET_EASES', 'MOTION_SPRING',
     'motionFeel', 'MotionProvider', 'motionVariables', 'namedTheme', 'NARROW', 'NEOTOKYO_THEME', 'NUMERIC_FONT_VARIABLE', 'NUMERIC_STRETCH_VARIABLE', 'over', 'overLimitNotice', 'OWN_BACKGROUNDS',
     'OWN_SECONDS', 'OWN_SIDEBARS', 'OWN_TINTS', 'ownTheme', 'pageTint', 'PALETTE_PRESET_IDS', 'PALETTE_PRESETS', 'paletteDef', 'palettePresetById',
     'parseBlocks', 'parseInline', 'payloadFromDataTransfer', 'plainText', 'playInteractionSound', 'PortalContainerProvider',
@@ -23,7 +23,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'TONE_LIGHTS', 'TONE_PRESETS', 'TONE_SATURATION_RANGE', 'toneHasEffect', 'tonePresetOf', 'toneValues', 'TOUCH_TARGET', 'useAppHeight', 'useDesktopGuard',
     'useDropTarget', 'useEdgeAutoScroll', 'useIconPack', 'useInteraction', 'useInteractionBridge', 'useInteractionCue', 'useInteractionEvents', 'useInteractionSound', 'useLocale', 'useMedia', 'useMotion', 'usePhone', 'usePortalContainer', 'useSwipePages', 'useWords',
     'withinLimit', 'withWords', 'WORDS_BY_LANGUAGE', 'WordsProvider', 'WritingDirectionProvider',
-    'applyThemeRegionTints', 'CANONICAL_TINT_SHADES', 'CONTROL_PALETTE_ROLES', 'DEFAULT_THEME_TINTS', 'isControlPaletteRole', 'isPaletteRole', 'isThemeTintRegion', 'isTintShade', 'normalizeTint', 'PALETTE_ROLES', 'THEME_REGION_TINT_ATTR', 'THEME_REGION_TINT_VARIABLES', 'THEME_TINT_REGIONS', 'themeTints', 'TINT_GRADE_RANGE', 'TINT_SATURATION_RANGE', 'TINT_SHADES', 'tintAttrs',
+    'applyThemeRegionTints', 'CANONICAL_TINT_SHADES', 'CONTROL_PALETTE_ROLES', 'DEFAULT_THEME_TINTS', 'isControlPaletteRole', 'isPaletteRole', 'isThemeTintRegion', 'isTintMaterial', 'isTintShade', 'normalizeTint', 'PALETTE_ROLES', 'THEME_REGION_TINT_ATTR', 'THEME_REGION_TINT_VARIABLES', 'THEME_TINT_REGIONS', 'themeTints', 'TINT_GRADE_RANGE', 'TINT_MATERIALS', 'TINT_SATURATION_RANGE', 'TINT_SHADES', 'tintAttrs',
     'applyMotionSettings', 'DEFAULT_MOTION_PRESET', 'DEFAULT_MOTION_SETTINGS', 'effectPlays', 'isMotionEffect', 'isMotionPreset', 'MOTION_EFFECTS', 'isMovementName', 'motionSettings', 'MOTION_PRESET_NAMES', 'MOTION_PRESETS', 'MOTION_RESIST', 'MOTION_SCALE', 'MOTION_SPEED', 'MOTION_SPRINGS', 'MOTION_TIMES', 'MOTION_TIMING', 'MOTION_TRAVEL', 'moveMs', 'moves', 'MOVEMENT_GROUPS', 'MOVEMENT_NAMES', 'movementMs', 'movementPlays', 'MOVEMENTS', 'movementsOf', 'onMotionChange', 'readMotionSettings', 'registryVariables', 'rubberBand', 'useMotionSettings',
   ],
   '@acaprino/sigrid/reorder': ['ReorderList', 'moveItem'],
@@ -38,7 +38,9 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   '@acaprino/sigrid/icons-neotokyo': ['NEOTOKYO_ICONS'],
   '@acaprino/sigrid/icons-xiox': ['XIOX_ICONS'],
   '@acaprino/sigrid/primitives': [
-    'Attention', 'Avatar', 'AvatarGroup', 'Badge', 'badgeVariants', 'Button', 'buttonVariants', 'Card', 'Cell', 'Checkbox', 'Cluster', 'Collapsible', 'ColorPicker',
+    'Combobox', 'DotMatrix', 'FrameSurface', 'MaterialSurface', 'Milestone', 'MotionText', 'PinInput', 'Rating',
+    'RotaryDial', 'RulerSlider', 'SlideToConfirm', 'Sparkline', 'Swatches', 'VoiceOrb', 'WheelPicker', 'frameRect',
+    'Attention', 'Avatar', 'Badge', 'badgeVariants', 'Button', 'buttonVariants', 'Card', 'Cell', 'Checkbox', 'Cluster', 'Collapsible',
     'Column', 'Count', 'DialogClose', 'DialogContent', 'DialogDescription', 'DialogFooter', 'DialogHeader',
     'DialogOverlay', 'DialogPortal', 'DialogRoot', 'DialogTitle', 'DialogTrigger', 'Dot', 'DropdownMenu',
     'DropdownMenuCheckboxItem', 'DropdownMenuContent', 'DropdownMenuGroup', 'DropdownMenuHeader', 'DropdownMenuItem', 'DropdownMenuLabel',
@@ -55,14 +57,19 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/avatar-picker': ['AvatarPicker', 'GeneratedAvatar', 'avatarSeed'],
   '@acaprino/sigrid/components': [
-    'Citation', 'CitedAnswer', 'ContextMeter', 'ContextPicker', 'DocumentSearch', 'ExtractionField', 'ModelSelector', 'PromptTemplate', 'RedactionPreview', 'ResponseBranches', 'ResponseFeedback', 'SourceExcerpt', 'SourceList', 'TextDiff', 'TokenAlternatives', 'redactText',
+    'AttachmentMarks', 'AudioPlayer', 'AvatarGroup', 'CONVERSATION_NEAR_PX', 'CardCarousel', 'ColorPicker',
+    'Conversation', 'Lightbox', 'PromptInput', 'SwipePager', 'Transcript', 'Tree', 'carouselVisibleCards',
+    'resolveCarouselIndex', 'summarize',
+    'FlipCard',
+    'MediaCard', 'MediaGrid', 'MediaShelf', 'MediaStage', 'ImageCompare',
+    'Citation', 'CitedAnswer', 'ContextMeter', 'ContextPicker', 'DocumentSearch', 'ExtractionField', 'ModelSelector', 'RedactionPreview', 'ResponseBranches', 'ResponseFeedback', 'SourceExcerpt', 'SourceList', 'TextDiff', 'TokenAlternatives', 'redactText',
     'SaveStatus',
-    'AgentTrail', 'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',
-    'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChangeSummary', 'ChipStrip', 'ChipsInput', 'Combobox', 'ConfirmButton', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
-    'CopyButton', 'DayStrip', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DecisionInbox', 'DescriptionList', 'Dialog',
-    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'HoverCard', 'HubGrid', 'frameRect', 'FrameSurface', 'InlineMarkdown', 'InputGroup',
+    'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',
+    'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChangeSummary', 'ChipStrip', 'ChipsInput', 'ConfirmButton', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
+    'CopyButton', 'DayStrip', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DescriptionList', 'Dialog',
+    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'HoverCard', 'HubGrid', 'InlineMarkdown', 'InputGroup',
     'InputGroupButton', 'InputGroupPills', 'InputGroupText', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
-    'pastRangePicks', 'PermissionRequest', 'PinInput', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'ResponseStream', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'SlideToConfirm', 'Sparkline', 'SpeedDial', 'Steps', 'Suggestions', 'Swatches', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup',
+    'pastRangePicks', 'PermissionRequest', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'SpeedDial', 'Steps', 'Suggestions', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup',
   ],
   '@acaprino/sigrid/layout': [
     'AppMenu', 'Breadcrumbs', 'HistoryButtons', 'NavDock', 'NavStrip', 'PlaceSwitcher', 'Ribbon', 'SelectionToolbar', 'ToolbarMenu', 'ToolbarSplitButton', 'ToolRail',
@@ -73,14 +80,15 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'WindowControls',
   ],
   '@acaprino/sigrid/assemblies': [
+    'AgentTrail', 'DecisionInbox', 'PromptTemplate', 'ResponseStream',
     'DocumentAssistant', 'ExtractionReview', 'RedactionReview', 'RevisionReview', 'applyDocumentEdits', 'searchPassages',
-    'AgentHandoff', 'AgentSteering', 'applyKeptScheme', 'AudioPlayer', 'TurntablePlayer', 'Dictation', 'Transcript', 'useDictation', 'VoiceRecorder', 'useVoiceRecorder', 'AttachmentMarks', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
+    'AgentHandoff', 'AgentSteering', 'applyKeptScheme', 'TurntablePlayer', 'Dictation', 'useDictation', 'VoiceRecorder', 'useVoiceRecorder', 'AttachmentsSection', 'AttachmentViewer', 'AUTH_PASSWORD_MIN', 'AuthForm',
     'Board', 'BOARD_COLUMN_TYPE', 'BOARD_ITEM_TYPE', 'BoardCard',
-    'BaseColorChoice', 'CardCarousel', 'carouselVisibleCards', 'Chat', 'ChoiceCard', 'ChoiceCards', 'ChoiceGroup', 'ChoicePreview', 'ColorMatch',
-    'CommandMenubar', 'CommandPalette', 'CommandsProvider', 'CommandToolbarItems', 'ContactForm', 'Conversation', 'CONVERSATION_NEAR_PX', 'DEFAULT_MOTION_CHOICE_TEXT', 'DEFAULT_SOUND_SETTINGS_TEXT', 'DensityChoice', 'EaseCurveChoice', 'filterCommands', 'fuzzyMatch',
-    'formatKeys', 'ITALIAN_MOTION_CHOICE_TEXT', 'ITALIAN_SOUND_SETTINGS_TEXT', 'KeyHints', 'Lightbox', 'LinesComposer', 'LOOK_TEXT_BY_LANGUAGE', 'MOTION_CHOICE_TEXT_BY_LANGUAGE', 'PALETTE_COMMAND', 'PaletteStrip', 'PromptInput',
-    'radioArrows', 'resolveCarouselIndex', 'SOUND_SETTINGS_TEXT_BY_LANGUAGE', 'SoundChoice', 'SoundSettings', 'stateText', 'summarize', 'SWIPE_DISTANCE_PX', 'SWIPE_FLICK', 'SwipeDeck', 'SwipePager', 'ThemeCatalogChoice',
-    'ThemeGallery', 'TonePresetChoice', 'TonePreview', 'TraceWaterfall', 'Tree', 'typedUrl', 'UNDO_COMMAND', 'UNDO_STACK_MAX', 'useCommand', 'useCommandKey',
+    'BaseColorChoice', 'Chat', 'ChoiceCard', 'ChoiceCards', 'ChoiceGroup', 'ChoicePreview', 'ColorMatch',
+    'CommandMenubar', 'CommandPalette', 'CommandsProvider', 'CommandToolbarItems', 'ContactForm', 'DEFAULT_MOTION_CHOICE_TEXT', 'DEFAULT_SOUND_SETTINGS_TEXT', 'DensityChoice', 'EaseCurveChoice', 'filterCommands', 'fuzzyMatch',
+    'formatKeys', 'ITALIAN_MOTION_CHOICE_TEXT', 'ITALIAN_SOUND_SETTINGS_TEXT', 'KeyHints', 'LinesComposer', 'LOOK_TEXT_BY_LANGUAGE', 'MOTION_CHOICE_TEXT_BY_LANGUAGE', 'PALETTE_COMMAND', 'PaletteStrip',
+    'radioArrows', 'SOUND_SETTINGS_TEXT_BY_LANGUAGE', 'SoundChoice', 'SoundSettings', 'stateText', 'SWIPE_DISTANCE_PX', 'SWIPE_FLICK', 'SwipeDeck', 'ThemeCatalogChoice',
+    'ThemeGallery', 'TonePresetChoice', 'TonePreview', 'TraceWaterfall', 'typedUrl', 'UNDO_COMMAND', 'UNDO_STACK_MAX', 'useCommand', 'useCommandKey',
     'useCommandPalette', 'useCommands', 'useInteractionUndo', 'useSchemeCommands', 'VIEWER_ZOOMS', 'Wizard',
     'applyKeptMotion', 'MOTION_SPEED_STEPS', 'MotionChoice', 'useKeptMotion', 'useKeptSound', 'useMotionCommands',
     'SCHEDULE_EVENT_TYPE', 'Schedule', 'ScheduleEventItem', 'ScheduleSpanBar', 'ScheduleTimeBlock',

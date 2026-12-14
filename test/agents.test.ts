@@ -13,7 +13,17 @@ test('the published agent catalogue matches the source and finds icons by meanin
   const typed = Object.keys(pkg.exports).filter((key) => pkg.exports[key].types)
   expect(catalog.entries.map((entry: { import: string }) => entry.import).sort())
     .toEqual(typed.map((key) => pkg.name + key.slice(1)).sort())
-  const lookup = execFileSync(process.execPath, [`${root}bin/sigrid-catalog.mjs`, 'auditPage', 'AuditOptions', 'AuditRule', 'RULES', 'DockviewApi'], { encoding: 'utf8' })
+  const lookup = execFileSync(process.execPath, [
+    `${root}bin/sigrid-catalog.mjs`, 'auditPage', 'AuditOptions', 'AuditRule', 'RULES', 'DockviewApi',
+    'Combobox', 'AvatarGroup', 'AvatarGroupProps', 'AvatarPicker', 'Conversation', 'DecisionInbox', 'Heatmap',
+  ], { encoding: 'utf8' })
+  expect(lookup).toContain("import { Combobox } from '@acaprino/sigrid/primitives'")
+  expect(lookup).toContain("import { AvatarGroup } from '@acaprino/sigrid/components'")
+  expect(lookup).toContain("import type { AvatarGroupProps } from '@acaprino/sigrid/components'")
+  expect(lookup).toContain("import { AvatarPicker } from '@acaprino/sigrid/avatar-picker'")
+  expect(lookup).toContain("import { Conversation } from '@acaprino/sigrid/components'")
+  expect(lookup).toContain("import { DecisionInbox } from '@acaprino/sigrid/assemblies'")
+  expect(lookup).toContain("import { Heatmap } from '@acaprino/sigrid/chart'")
   expect(lookup).toContain("import { auditPage } from '@acaprino/sigrid/page-audit'")
   expect(lookup).toContain("import type { AuditOptions } from '@acaprino/sigrid/page-audit'")
   expect(lookup).toContain("import type { AuditRule } from '@acaprino/sigrid/page-audit'")

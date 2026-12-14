@@ -247,6 +247,18 @@ export const PALETTE_PRESET_IDS = [
   'tokyo-indigo',
   'royal-blue',
   'nitro-orange',
+  'citrus',
+  'mulberry',
+  'night-swim',
+  'etna',
+  'blacklight',
+  'salt-flats',
+  'cathedral-pine',
+  'pink-noise',
+  'blue-hour',
+  'saffron',
+  'amarena',
+  'aurora',
 ] as const
 export type PalettePresetId = (typeof PALETTE_PRESET_IDS)[number]
 export type PalettePresetGroup = 'calm' | 'signature' | 'editorial'
@@ -271,6 +283,23 @@ export interface PalettePreset {
 
 // design-check-ignore-next-line color-value: Cosmic Latte, the published average colour of the universe
 const COSMIC_LATTE = '#fff8e7'
+// design-check-ignore-next-line color-value: Citrus paint from the supplied dyslove.design swatch
+const CITRUS = '#e4fd97'
+// design-check-ignore-next-line color-value: Mulberry from the supplied dyslove.design swatch, also Glacier Mint's ground
+const MULBERRY = '#32292f'
+
+// In these three-colour palettes the named companion tints the surfaces, with a separate spot for emphasis.
+function trio({ groundName, ...preset }: Omit<PalettePreset, 'pair' | 'companion'> & {
+  groundName: string
+  ground: string
+  spot: string
+}): PalettePreset {
+  return {
+    ...preset,
+    pair: `${preset.label} + ${groundName}`,
+    companion: { label: groundName, hex: preset.ground },
+  }
+}
 
 /** Global curated OKLCH colour palettes usable standalone (`paletteDef`) or over any `ThemePreset` (`extendTheme(id, { palette })`). */
 export const PALETTE_PRESETS: readonly PalettePreset[] = [
@@ -300,10 +329,12 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     id: 'redline',
     label: 'Pulse Red',
     group: 'editorial',
-    pair: 'Pulse Red + Cyan',
+    pair: 'Pulse Red + Petrol',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#e61e32',
     harmony: 'complementary',
+    // design-check-ignore-next-line color-value: a deep petrol (oklch 0.50 0.09 205) instead of the derived light cyan
+    spot: '#00717c',
   },
   {
     id: 'fusion',
@@ -330,11 +361,9 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     pair: 'Wine Ash + Glacier Mint',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#99e1d9',
-    // design-check-ignore-next-line color-value: curated global palette ground
-    ground: '#32292f',
+    ground: MULBERRY,
     harmony: 'complementary',
-    // design-check-ignore-next-line color-value: curated global palette companion
-    companion: { label: 'Wine Ash', hex: '#32292f' },
+    companion: { label: 'Wine Ash', hex: MULBERRY },
   },
   {
     id: 'royal-black',
@@ -397,6 +426,67 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     companion: { label: 'Graphite', hex: '#212529' },
     harmony: 'monochromatic',
   },
+  trio({
+    id: 'citrus', label: 'Citrus', group: 'signature', harmony: 'complementary',
+    color: CITRUS, primaryFill: CITRUS,
+    // design-check-ignore-next-line color-value: carbon bodywork and red tail lights
+    groundName: 'Carbon', ground: '#111114', spot: '#ff3927',
+  }),
+  trio({
+    id: 'mulberry', label: 'Mulberry', group: 'calm', harmony: 'analogous',
+    // design-check-ignore-next-line color-value: blue-black berry skin and crushed currant
+    color: MULBERRY, groundName: 'Blackcurrant', ground: '#101e2b', spot: '#c52962',
+  }),
+  trio({
+    id: 'night-swim', label: 'Night Swim', group: 'signature', harmony: 'tetradic',
+    // design-check-ignore-next-line color-value: pool lights, deep water and a coral buoy
+    color: '#09dafa', groundName: 'Abyss', ground: '#071a3a', spot: '#ff754d',
+  }),
+  trio({
+    id: 'etna', label: 'Etna', group: 'editorial', harmony: 'analogous',
+    // design-check-ignore-next-line color-value: iron oxide, basalt and molten rock
+    color: '#ba492a', groundName: 'Basalt', ground: '#29242a', spot: '#ffad42',
+  }),
+  trio({
+    id: 'blacklight', label: 'Blacklight', group: 'signature', harmony: 'tetradic',
+    // design-check-ignore-next-line color-value: ultraviolet light on white fabric and fluorescent lime
+    color: '#6926fc', groundName: 'Optic White', ground: '#edeaff', spot: '#c5f22c',
+  }),
+  trio({
+    id: 'salt-flats', label: 'Salt Flats', group: 'calm', harmony: 'complementary',
+    // design-check-ignore-next-line color-value: pink salt, warm chalk and a brine pool
+    color: '#ffb79f', groundName: 'Chalk', ground: '#fff2de', spot: '#00777d',
+  }),
+  trio({
+    id: 'cathedral-pine', label: 'Cathedral Pine', group: 'calm', harmony: 'analogous',
+    // design-check-ignore-next-line color-value: pine needles, limestone and sunlit lichen
+    color: '#155343', groundName: 'Limestone', ground: '#dddcca', spot: '#a4bf54',
+  }),
+  trio({
+    id: 'pink-noise', label: 'Pink Noise', group: 'editorial', harmony: 'complementary',
+    // design-check-ignore-next-line color-value: hot pink, dark plum and a mint signal
+    color: '#fb1683', groundName: 'Plum Ink', ground: '#2c1037', spot: '#45f2bd',
+  }),
+  trio({
+    id: 'blue-hour', label: 'Blue Hour', group: 'calm', harmony: 'analogous',
+    // design-check-ignore-next-line color-value: dusk, silvery mist and rain reflections
+    color: '#405d83', groundName: 'Silver Mist', ground: '#d4e0ed', spot: '#58c0cf',
+  }),
+  trio({
+    id: 'saffron', label: 'Saffron', group: 'editorial', harmony: 'complementary',
+    // design-check-ignore-next-line color-value: saffron, indigo dye and glazed cobalt
+    color: '#ffbc38', groundName: 'Indigo Ink', ground: '#1e2146', spot: '#3454ce',
+  }),
+  trio({
+    id: 'amarena', label: 'Amarena', group: 'editorial', harmony: 'complementary',
+    // design-check-ignore-next-line color-value: sour cherry syrup, cream and pistachio
+    color: '#920f38', groundName: 'Vanilla', ground: '#ffebca', spot: '#9bcb7b',
+  }),
+  trio({
+    id: 'aurora', label: 'Aurora', group: 'signature', harmony: 'tetradic',
+    // design-check-ignore-next-line color-value: green and violet auroral bands in a polar sky
+    color: '#3af0a3', groundName: 'Polar Night', ground: '#082731', spot: '#a065f8',
+  }),
 ]
 
 /** True when `value` is one of Sigrid's built-in global colour palette preset ids. */

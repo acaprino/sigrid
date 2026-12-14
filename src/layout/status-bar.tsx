@@ -10,7 +10,7 @@ import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { cn } from "../lib/utils"
 
 export type StatusBarProps = React.ComponentProps<"div"> & {
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
 }
 

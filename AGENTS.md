@@ -17,6 +17,7 @@ The app commands below expect a consuming project.
 
 ```bash
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
+npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker
 npm exec --no -- sigrid-catalog --search-icons "scontrino" --category finance
 npm exec --no -- sigrid-catalog --packs
 ```
@@ -43,9 +44,11 @@ Every app that uses Sigrid behaves the same: the same component for the same nee
 in every app), the same keys and gestures, the same rules (R1 to R14). Every app sharing a complete generic theme also
 looks the same: the same surfaces, shadows, spacing, type, icons and motion. From one theme to the next the look
 differs: `margin` is a dense square desktop terminal,
-`kinetic` is a mobile sports nutrition and wellness theme with Figtree and Phosphor, `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
-`brera` is a boardroom report console with a navy title bar, ivory paper and serif figures, and
-`andante` has warm surfaces, round checkboxes and system type. A theme only chooses among the parts
+`kinetic` pairs Nunito text, Figtree figures and Phosphor icons for mobile sports nutrition and wellness,
+`ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
+`brera` is a boardroom report console with a navy title bar, ivory paper and serif figures,
+`andante` has warm surfaces, round checkboxes and system type, and `velina` pairs warm paper and white sheets
+with Instrument Sans titles and IBM Plex Mono figures. A theme only chooses among the parts
 and base-engine dials Sigrid already has; it never brings a part or stylesheet of its own. A form a theme needs and
 Sigrid lacks is added to Sigrid, generic, and then chosen. **The frame is the app's, never the theme's (the owner's
 rule of 2026-12-13, which replaces that of 2026-12-10):** the window around an app (the title bar and its height, where
@@ -111,7 +114,7 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 ## The look of an app
 
 Read [the theme and provider guide](docs/screen-rules.md#the-look-of-an-app) before changing appearance.
-Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera` or `andante` with `extendTheme`. Use `defineTheme` for a
+Choose `dreamdiver`, `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante` or `velina` with `extendTheme`. Use `defineTheme` for a
 complete generic preset or `colorPalette` for a standalone palette. Preview a seed in both schemes with
 `npm exec --no -- sigrid-colors '#00857a'`. Keep the palette, density, typography and shape in the theme.
 Do not override tokens, classes or styles in the app.
@@ -123,6 +126,27 @@ Pass the language's words and locale to `WordsProvider` and update `document.doc
 The starter pairs Ashfall with an explicit `AppShell` and a Lucide `IconProvider`. If you change the base
 theme, review both. `THEME.iconPack` is an ID. Import the corresponding pack object using the entry shown
 by `sigrid-catalog --packs`. The frame is the app's own: a theme change never moves the navigation.
+
+## Choose a part by its job
+
+Classify each exported part by what it does for the person using it. Pick the part that covers the
+requested interaction. State, implementation size and the weight of a dependency do not determine the level.
+
+| Showcase section | What the part provides | Examples |
+|---|---|---|
+| Primitives | One reusable control, gesture, surface or display | `Avatar`, `Swatches`, `Combobox`, `PinInput`, `Sparkline` |
+| Components | A combination of parts for one local need | `AvatarGroup`, `ColorPicker`, `Tree`, `PromptInput`, `Conversation` |
+| Assemblies | A complete task coordinating parts, actions and states | `AvatarPicker`, `ColorMatch`, `Chat`, `DecisionInbox`, `ExtractionReview` |
+| Layouts | The frame, navigation and regions of the app | `AppShell`, `ThemeShell`, `Panel` |
+
+Use the import returned by the **installed** `sigrid-catalog` for each name, including its types.
+For example, `AvatarPicker` is an assembly available from `/avatar-picker`. Charts are components
+available from `/chart`. Older imports can remain valid through compatibility exports.
+Use the catalogue path in new code, examples and generated code. See [screen rules](docs/screen-rules.md#choosing-parts).
+
+For an app or website background, check the installed `MaterialSurface` textures in the
+[motion guide](docs/motion.md#media-state-changes-and-feedback). `node-pulse` is decorative. For a graph
+people read or navigate, use `GraphCanvas` from `/graph` with the app’s nodes, edges and accessible label.
 
 ## How to build a screen
 
@@ -145,8 +169,8 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    forms and irreversible questions in Sigrid `Dialog` and `ConfirmDialog`) from the same entry; it is page side only
    (inert in browsers), and the native skeleton (`InsetsOwner.kt`, `tauri-plugin-haptics`, `set_system_bars`,
    `TAURI_PERMISSIONS.mobile`) is the tauri-app-builder plugin's.
-2. Take every control from the toolkit, each from the entry of its level: `@acaprino/sigrid/primitives`,
-   `/components`, `/layout` (the frame) and `/assemblies`; the main entry, `@acaprino/sigrid`, holds what does not
+2. [Choose a part by its job](#choose-a-part-by-its-job). The usual entries are `@acaprino/sigrid/primitives`,
+   `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
    `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
@@ -255,10 +279,14 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
 
 ### Change toolkit code
 
-- Add a part only when an app needs a missing function that other apps can reuse. Choose its level
-  (`src/primitives`, `src/components`, `src/layout` or `src/assemblies`), export it there and keep
-  dependencies within that level or the levels below it. See `test/layers.test.ts`. Register the name
-  in `showcase/editor/entries.ts` for code export.
+- Add a part only when an app needs a missing function that other apps can reuse. [Classify each part by
+  its job](#choose-a-part-by-its-job), even when several share a demo or an optional entry. Keep the showcase
+  sidebar in the order **Primitives → Components → Assemblies → Layouts**. Give each part a discoverable
+  example in its own section.
+- Source dependencies follow `src/primitives` → `src/components` → `src/layout` → `src/assemblies`.
+  Import only from the same or earlier levels (see `test/layers.test.ts`). Export the part from its level
+  or dedicated entry. Keep compatibility exports in `src/compat` and use the canonical path in
+  `showcase/editor/entries.ts`, the catalogue and examples.
 - Start a new source file with a comment describing it. The catalogue reads that comment. Regenerate
   after changes to props, arguments, comments, public entries or example sources. Keep `agents/starter`
   hand-written. Its tests check the types, app rules and shared files of the editor export.
@@ -310,6 +338,10 @@ leaving composers, galleries, the builder or docs showing an older subset.
   - *Frames, top bars and navigation (`src/layout/app-shell.tsx`, `src/layout/theme-shell.tsx`, `src/frame.ts`):*
     `showcase/frame-composer.tsx`, `showcase/demos/layouts.tsx`, `showcase/nav-patterns.tsx`,
     `showcase/editor/model.ts`, `showcase/builder.tsx`, `showcase/editor/codegen.ts`, `docs/patterns.md`.
+  - *Shaders:* Keep studies useful for app surfaces, website backgrounds or photo treatments. Document the
+    use case and provide a still preview. For textures offered by `MaterialSurface`, update the primitive,
+    its static fallback, the showcase demo, the editor and `docs/motion.md`. Gallery studies have their own
+    controls. Only textures in the installed catalogue are valid for apps.
   - *Look dials, palettes, typography, motion and sound:*
     `showcase/look-panel.tsx`, `showcase/look-state.ts`, `showcase/colors-generator.tsx`, `showcase/typography.tsx`,
     `showcase/motion-gallery.tsx`, `showcase/sound-sets.tsx`, `showcase/editor/look.tsx`, `docs/reference.md`.

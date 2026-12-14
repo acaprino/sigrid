@@ -74,10 +74,12 @@ test('a picture keeps its place with no file, with a file that fails and with an
   expect(screen.getByRole('img', { name: 'The dish' })).toBe(place())
   expect(place().className).toContain('size-20')
 
-  rerender(<Picture src="/dish.jpg" alt="The dish" />)
+  rerender(<Picture src="/dish.jpg" alt="The dish" fit="contain" focus={[-1, 72]} />)
   expect(place().getAttribute('data-state')).toBe('image')
   const image = container.querySelector('img')!
   expect(image.getAttribute('alt')).toBe('The dish')
+  expect(image.classList.contains('object-contain')).toBe(true)
+  expect(image.style.objectPosition).toBe('0% 72%')
   fireEvent.error(image)
   expect(place().getAttribute('data-state')).toBe('placeholder')
 

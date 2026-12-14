@@ -36,7 +36,7 @@ import { Button, QUIET_ICON } from '../primitives/button'
 import { Kbd } from '../primitives/kbd'
 import { Tooltip } from '../primitives/tooltip'
 import { useLocale, useWords, type Words } from '../words'
-import { CopyButton } from './copy-button'
+import { CopyButton } from '../components/copy-button'
 
 export type {
   ResponseAgent,

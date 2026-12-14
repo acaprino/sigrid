@@ -34,6 +34,7 @@ import {
   Text,
   ToggleGroup,
   ToggleGroupItem,
+  Sparkline,
 } from '../src/primitives'
 import {
   Calendar,
@@ -45,15 +46,14 @@ import {
   ItemList,
   ItemRow,
   SettingRow,
-  Sparkline,
   SpeedDial,
   Toasts,
+  CardCarousel,
   type DayStripItem,
   type ToastItem,
 } from '../src/components'
 import { AppShell, BottomTab, BottomTabs, PageHead, SidebarAccount, ThemeShell } from '../src/layout'
 import {
-  CardCarousel,
   Chat,
   CommandsProvider,
   Dictation,

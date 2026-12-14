@@ -182,6 +182,11 @@ export function buildShowcaseSearch(
 export function formatTintLiteral(tint: ComponentTint | null | undefined): string {
   const resolved = normalizeTint(tint)
   if (!resolved || resolved.mode === 'classic') return `'classic'`
+  if (resolved.material) {
+    const { material, role, grade, saturation } = resolved
+    if (role === 'surface' && grade === 0 && saturation === 100) return `'${material}'`
+    return `{ role: '${role}', grade: ${grade}, saturation: ${saturation}, material: '${material}' }`
+  }
   if (resolved.role === 'surface' && resolved.shade === 'lighter' && resolved.grade === 42 && resolved.saturation === 95) return `'lighter'`
   if (resolved.role === 'surface' && resolved.shade === 'darker' && resolved.grade === -76 && resolved.saturation === 120) return `'darker'`
   if (resolved.role === 'primary' && resolved.shade === 'soft' && resolved.grade === -16 && resolved.saturation === 105) return `'soft'`
@@ -194,9 +199,9 @@ export function formatTintLiteral(tint: ComponentTint | null | undefined): strin
 }
 
 export function tintsEqual(a: ComponentTint | null | undefined, b: ComponentTint | null | undefined): boolean {
-  const na = normalizeTint(a) ?? { mode: 'classic', role: 'surface', shade: 'classic', grade: 0, saturation: 100 }
-  const nb = normalizeTint(b) ?? { mode: 'classic', role: 'surface', shade: 'classic', grade: 0, saturation: 100 }
-  return na.mode === nb.mode && na.role === nb.role && na.grade === nb.grade && na.saturation === nb.saturation
+  const na = normalizeTint(a) ?? normalizeTint('classic')!
+  const nb = normalizeTint(b) ?? normalizeTint('classic')!
+  return na.material === nb.material && na.mode === nb.mode && na.role === nb.role && na.grade === nb.grade && na.saturation === nb.saturation
 }
 
 function formatToneLiteral(tone: ThemeTone | null | undefined, defaultTone: ThemeTone | null = null): string | null {

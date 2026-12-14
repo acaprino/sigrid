@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { expect, test, vi } from 'vitest'
+import { styles } from '../showcase/style-index'
+import { mapDesign } from '../showcase/stringers'
 import {
   ASHFALL_THEME,
   ANDANTE_THEME,
@@ -20,9 +22,11 @@ import {
   TONE_GRADE_RANGE,
   TONE_SATURATION_RANGE,
   TOUCH_TARGET,
+  VELINA_THEME,
   WritingDirectionProvider,
   apca,
   applyDensity,
+  applyDisplayType,
   applyFont,
   applyHeadingFont,
   applyNumericFont,
@@ -67,10 +71,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   // Axiom 1: zero archetype/ambient/theme-name selectors in theme.css — every visual trait comes from generic base-engine dials.
   expect(css).not.toMatch(/\[data-archetype=/)
   expect(css).not.toMatch(/\[data-ambient=/)
-  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|clean)"\]/)
+  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|clean)"\]/)
 
   // Axiom 2: zero theme-name branches inside base components or helpers (`src/` outside preset tables).
-  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|clean)['"]/
+  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|clean)['"]/
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))
@@ -121,6 +125,21 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(meridian.heading?.weight).toBe(400)
   expect(tokensFor(themeSpec(meridian), 'light').attributes['data-type-scale']).toBe('swiss')
   expect(tokensFor(themeSpec(meridian), 'dark').colors['paper']).toBe('#161a21')
+
+  expect(themePresetById('velina')).toBe(VELINA_THEME)
+  expect(VELINA_THEME).toMatchObject({
+    font: 'instrument', heading: { font: 'instrument', weight: 400 },
+    numeric: { font: 'plex-mono' }, monoFont: 'plex-mono',
+    look: { typeScale: 'swiss', harmony: 'monochromatic', elevation: 'hairline' },
+  })
+  for (const scheme of ['light', 'dark'] as const) {
+    const { colors } = tokensFor(themeSpec('velina'), scheme)
+    expect(colors.paper).not.toBe(colors.raised)
+    for (const surface of [colors.paper!, colors.raised!]) {
+      expect(contrast(colors.ink!, surface)).toBeGreaterThanOrEqual(LABEL_WCAG)
+      expect(contrast(colors['ink-mute']!, surface)).toBeGreaterThanOrEqual(LABEL_WCAG)
+    }
+  }
 
   const ashfall = themeSpec({ theme: 'ashfall' })
   const ashLight = tokensFor(ashfall, 'light').colors as Record<string, string>
@@ -215,11 +234,11 @@ test('every theme preset is pure declarative data over the base engine with zero
           }
         : {}),
     })
-    applyFont(fromBase, def.font)
-    applyHeadingFont(fromBase, def.heading ? def.heading.font : null, def.heading?.weight)
-    applyNumericFont(fromBase, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly })
-    if (def.monoFont) fromBase.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
-    else fromBase.style.removeProperty(MONO_FONT_VARIABLE)
+    applyFont(fromBase, def.font, { monoFont: def.monoFont })
+    expect(fromBase.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe(def.monoFont ? fontById(def.monoFont).stack : '')
+    applyDisplayType(fromBase, def.display ?? null)
+    applyHeadingFont(fromBase, def.heading?.font ?? null, def.heading?.weight, def.heading?.stretch)
+    applyNumericFont(fromBase, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly, stretch: def.numeric?.stretch })
     applyDensity(fromBase, def.density)
     applyTheme(fromBase, { theme: manualTheme, scheme: 'dark', tone: themePresetTone(def) })
     applyThemeRegionTints(fromBase, def.tints)
@@ -242,9 +261,26 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(el.getAttribute('data-chrome')).toBe('tactile')
   expect(el.getAttribute('data-charts')).toBe('minimal')
   expect(el.getAttribute('data-scheme')).toBe('dark')
-  expect(el.getAttribute('data-font')).toBe('figtree')
+  expect(el.getAttribute('data-font')).toBe('nunito')
+  expect(el.getAttribute('data-font-numeric')).toBe('figtree')
+  expect(el.getAttribute('data-type-scale')).toBe('expressive')
   expect(el.style.getPropertyValue('--density-control-md')).toBe('44px')
   expect(el.style.getPropertyValue('--radius-button')).toBe('11px')
+
+  const poster = extendTheme('kinetic', {
+    heading: { font: 'archivo', weight: 700, stretch: '80%' },
+    numeric: { font: 'archivo', stretch: '108%' },
+    display: { size: 'poster', weight: 800, tracking: 'tight' },
+  })
+  applyThemePreset(el, poster)
+  const cloned = document.createElement('div')
+  copyTheme(el, cloned)
+  expect(cloned.style.getPropertyValue('--font-heading-stretch')).toBe('80%')
+  expect(cloned.style.getPropertyValue('--font-numeric-stretch')).toBe('108%')
+  expect(cloned.style.getPropertyValue('--poster-tracking')).toBe('-0.04em')
+  expect(cloned.style.getPropertyValue('--poster-weight')).toBe('800')
+  applyThemePreset(el, null)
+  expect(el.style.getPropertyValue('--poster-size')).toBe('')
 
   // `ashfall` accepts an explicit `density` override (e.g. `compact` for dense workbenches) and updates base dials even without `scheme`.
   applyThemePreset(el, 'ashfall', { density: 'compact' })
@@ -310,12 +346,16 @@ test('extendTheme drops stale ownAccent on color change and fixed surfaces on gr
 test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose orthogonally with ThemePresets', () => {
   const overrides = {
     palette: 'cosmic-latte', harmony: 'tetradic', tone: null, iconPack: 'xiox',
-    tints: { card: { role: 'primary', grade: -20, saturation: 75 } },
+    tints: { card: { role: 'primary', grade: -20, saturation: 75, material: 'frosted' } },
   } as const
   const params = new URLSearchParams(benchSearch({ theme: 'kinetic', app: 'brera' }, false, overrides))
   expect(params.get('animated')).toBe('0')
   expect(readStagePick(params)).toEqual(overrides)
-  expect(readStagePick(new URLSearchParams('color=bad&harmony=bad&tone=bad&palette=bad&iconPack=constructor&tint.card=primary,x,0'))).toEqual({})
+  for (const spot of [null, '#c52962']) {
+    const custom = { color: '#32292f', spot, tints: { menu: { role: 'spot', grade: 0, saturation: 100 } } } as const
+    expect(readStagePick(new URLSearchParams(benchSearch({}, true, custom)))).toEqual(custom)
+  }
+  expect(readStagePick(new URLSearchParams('color=bad&harmony=bad&tone=bad&palette=bad&iconPack=constructor&tint.card=primary,x,0&tint.menu=primary,0,100,other'))).toEqual({})
   expect(PALETTE_PRESETS.map((p) => p.id)).toEqual([...PALETTE_PRESET_IDS])
   expect(new Set(PALETTE_PRESETS.map((p) => p.label)).size).toBe(PALETTE_PRESETS.length)
   const nitro = palettePresetById('nitro-orange')
@@ -331,8 +371,11 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   expect(palettePresetById('cosmic-latte')).toMatchObject({
     color: '#fff8e7', companion: { label: 'Espresso', hex: '#9a6532' },
   })
+  expect(palettePresetById('citrus').color).toBe('#e4fd97')
+  expect(palettePresetById('mulberry').color).toBe('#32292f')
   for (const scheme of ['light', 'dark'] as const) {
     expect(tokensFor(paletteDef('cosmic-latte'), scheme).colors.primary).toBe('#fff8e7')
+    expect(tokensFor(paletteDef('citrus'), scheme).colors.primary).toBe('#e4fd97')
     for (const theme of [paletteDef(nitro), themeSpec('kinetic'), themeSpec(orangeAndante), themeSpec({ theme: 'ashfall', palette: nitro.id })]) {
       const { colors } = tokensFor(theme, scheme)
       expect(colors.primary).toBe('#ffa300')
@@ -357,12 +400,40 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   for (const preset of PALETTE_PRESETS) {
     expect(palettePresetById(preset.id)).toBe(preset)
     const def = paletteDef(preset.id)
+    if (preset.spot) {
+      expect(def.spot).toBe(preset.spot)
+      expect(themeSpec(extendTheme('ashfall', { palette: preset.id })).spot).toBe(preset.spot)
+      expect(themeSpec({ theme: 'ashfall', palette: preset.id, spot: null }).spot).toBe('none')
+    }
     for (const scheme of ['light', 'dark'] as const) {
       const { colors } = tokensFor(def, scheme)
       expect(contrast(colors.ink!, colors.paper!), `${preset.id} ${scheme} ink/paper`).toBeGreaterThanOrEqual(LABEL_WCAG)
       expect(contrast(colors.accent!, colors.paper!), `${preset.id} ${scheme} accent/paper`).toBeGreaterThanOrEqual(3)
-      expect(contrast(colors['primary-foreground']!, colors.primary!), `${preset.id} ${scheme} primary`).toBeGreaterThanOrEqual(3)
-      expect(Math.abs(apca(colors['primary-foreground']!, colors.primary!)), `${preset.id} ${scheme} APCA`).toBeGreaterThanOrEqual(LABEL_LC - 0.5)
+      for (const role of ['primary', 'spot'] as const) {
+        const foreground = colors[`${role}-foreground`]!
+        const state = role === 'primary' ? 'accent' : 'spot'
+        for (const key of [role, `${state}-hover`, `${state}-active`]) {
+          expect(contrast(foreground, colors[key]!), `${preset.id} ${scheme} ${key}`).toBeGreaterThanOrEqual(4.5)
+          expect(apca(foreground, colors[key]!), `${preset.id} ${scheme} ${key} APCA`).toBeGreaterThanOrEqual(LABEL_LC)
+        }
+      }
+    }
+  }
+
+  const fromText = mapDesign('name: Hertz Mosaic\ncolors:\n  primary: "#ee1100"\n  accent: "#1199cc"\nappearance: dark-only')
+  expect(fromText).toMatchObject({ name: 'hertz-mosaic', color: '#1199cc', scheme: 'dark' })
+  expect(mapDesign('unrelated notes')).toBeUndefined()
+  expect(new Set(styles.map(row => row[0])).size).toBe(styles.length)
+  for (const [slug, color, scheme, both, material, face, tags] of styles) {
+    const design = mapDesign(slug)!
+    expect(design, slug).toMatchObject({ name: slug, color, scheme, both, material, face })
+    expect(design.families.sort()).toEqual(tags.split(',').sort())
+    const theme = extendTheme(design.theme, design.overrides)
+    const def = themeSpec({ theme, color })
+    for (const mode of ['light', 'dark'] as const) {
+      const { colors } = tokensFor(def, mode)
+      expect(contrast(colors.ink!, colors.paper!), `${slug} ${mode} label`).toBeGreaterThanOrEqual(LABEL_WCAG)
+      expect(contrast(colors.accent!, colors.paper!), `${slug} ${mode} accent`).toBeGreaterThanOrEqual(3)
     }
   }
 
@@ -419,6 +490,8 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
     const redlineFromExtend = tokensFor(themeSpec(extendTheme(id, { palette: 'redline' })), 'light').colors
     const redlineDelta = Math.abs(((fromHex(redlineFromExtend.primary!).h - fromHex(redlineFromExtend.spot!).h + 540) % 360) - 180)
     expect(redlineDelta, `${id} + redline spot hue separation`).toBeGreaterThan(90)
+    // Pulse Red's spot is its curated deep petrol, not the light cyan the wheel derives.
+    expect(fromHex(redlineFromExtend.spot!).L, `${id} + redline spot depth`).toBeLessThan(0.56)
   }
   // Explicit `spot: null` still suppresses the derived spot even in complementary harmony.
   const explicitNoSpot = tokensFor(themeSpec({ theme: 'ashfall', harmony: 'complementary', spot: null }), 'light').colors
@@ -508,25 +581,30 @@ test('every theme preset declares predefined regional tints and supports extendT
   const customized = extendTheme('ashfall', {
     tints: {
       sidebar: 'darker',
-      menu: { role: 'spot', grade: -20, saturation: 145 },
+      menu: { role: 'spot', grade: -20, saturation: 145, material: 'glass' },
     },
   })
   expect(themeTints(customized).sidebar).toBe('darker')
-  expect(themeTints(customized).menu).toEqual({ role: 'spot', grade: -20, saturation: 145 })
+  expect(themeTints(customized).menu).toEqual({ role: 'spot', grade: -20, saturation: 145, material: 'glass' })
   expect(themeTints(customized).titleBar).toBe('classic')
 
   const host = document.createElement('div')
   const portal = document.createElement('div')
   applyThemePreset(host, customized, { scheme: 'light' })
   expect(host.getAttribute('data-region-tints')).toBe('sidebar menu')
+  expect(host.getAttribute('data-region-materials')).toBe('menu')
   expect(host.style.getPropertyValue('--region-sidebar-paper-l')).toContain('--color-tint-surface-dark')
   expect(host.style.getPropertyValue('--region-menu-paper-l')).toContain('--color-tint-spot-light')
 
   copyTheme(host, portal)
   expect(portal.getAttribute('data-region-tints')).toBe('sidebar menu')
+  expect(portal.getAttribute('data-region-materials')).toBe('menu')
+  expect(portal.style.getPropertyValue('--region-menu-filter')).toBe('var(--surface-glass-filter)')
   expect(portal.style.getPropertyValue('--region-sidebar-paper-l')).toBe(host.style.getPropertyValue('--region-sidebar-paper-l'))
 
   applyThemePreset(host, null)
   expect(host.getAttribute('data-region-tints')).toBeNull()
+  expect(host.getAttribute('data-region-materials')).toBeNull()
+  expect(host.style.getPropertyValue('--region-menu-filter')).toBe('')
   expect(host.style.getPropertyValue('--region-sidebar-paper-l')).toBe('')
 })

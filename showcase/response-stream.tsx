@@ -4,11 +4,8 @@ import * as React from 'react'
 import { Button, Cluster, Column, Icon, Text } from '../src/primitives'
 import {
   Message,
-  ResponseStream,
-  type ResponseBend,
-  type ResponseSteer,
-  type ResponseStreamStatus,
 } from '../src/components'
+import { ResponseStream, type ResponseBend, type ResponseSteer, type ResponseStreamStatus } from '../src/assemblies'
 import { Row, Section, See } from './parts'
 
 const PART_ONE =

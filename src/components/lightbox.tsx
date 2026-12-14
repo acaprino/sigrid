@@ -12,7 +12,7 @@ import { useWords } from '../words'
 import { Button } from '../primitives/button'
 import { DialogContent, Dialog as DialogRoot, DialogTitle } from '../primitives/dialog'
 import { Tooltip } from '../primitives/tooltip'
-import { useCloseFocus } from '../components/Dialog'
+import { useCloseFocus } from './Dialog'
 import { moveMs, moves, springEasing, useMotionAllowed, useMotionSettings } from '../internal/motion'
 import { visibleBox } from '../internal/visible-box'
 

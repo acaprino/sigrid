@@ -16,6 +16,7 @@ import { cn } from "../lib/utils"
 import { KEY_CAP } from "./kbd"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, ROW_POPUP_OPEN } from "../lib/rows"
 import { useMotionAllowed } from "../internal/motion"
+import { FrameTintsContext } from "../internal/frame"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useMergedRef } from "../lib/refs"
 import { OverlayPortal, PresentOverlayPortal } from "../internal/portal"
@@ -234,7 +235,7 @@ type DropdownMenuContentProps = React.ComponentProps<"div"> & {
   finalFocus?: React.RefObject<HTMLElement | null> | undefined
   /** The card enters with a short fade (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
 }
 
@@ -270,6 +271,8 @@ function DropdownMenuContent({
   children,
   ...props
 }: DropdownMenuContentProps) {
+  const frameTints = React.useContext(FrameTintsContext)
+  const effectiveTint = tint ?? frameTints?.menu
   const ctx = React.useContext(MenuStateContext)
   const setConfig = ctx?.setConfig
   const setContentEl = ctx?.setContentEl
@@ -306,7 +309,7 @@ function DropdownMenuContent({
           ref={refs}
           className={cn(CARD, className)}
           {...props}
-          {...tintAttrs(tint, { region: "menu", style })}
+          {...tintAttrs(effectiveTint, { region: "menu", style })}
           {...headed}
           onFocus={(event) => {
             if (rejectClosingFocus(event)) return
@@ -321,7 +324,7 @@ function DropdownMenuContent({
           }}
         >
           <MenuAnimatedContext.Provider value={animated}>
-            <MenuTintContext.Provider value={tint}>
+            <MenuTintContext.Provider value={effectiveTint}>
               <MenuHeaderContext.Provider value={setHeader}>{children}</MenuHeaderContext.Provider>
             </MenuTintContext.Provider>
           </MenuAnimatedContext.Provider>

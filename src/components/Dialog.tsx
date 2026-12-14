@@ -15,9 +15,12 @@ import { restoreFocus, SHEET_TOASTS_ROOM } from '../internal/overlay'
 import { cn } from '../lib/utils'
 import { usePortalContainer } from '../internal/portal-container'
 import { useScrollEdges } from '../internal/scroll-edges'
+import type { ComponentTint } from '../internal/tint'
 import { Sheet, SheetBar, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '../primitives/sheet'
 
 export type DialogProps = {
+  /** Palette tint and optional glass, blur or frosted finish, also in drawer mode. */
+  tint?: ComponentTint | undefined
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Accessible title of the window. */
@@ -99,7 +102,7 @@ export function useCloseFocus(open: boolean, onCloseAutoFocus: DialogProps['onCl
  * title stays at the top with the close button, and the person moves the window by it with the mouse; the buttons stay
  * at the foot; only what is between them, the description and the content, scrolls when it is longer than the window.
  */
-export function Dialog({ open, onOpenChange, title, description, children, footer, restoreFocusTo, onCloseAutoFocus, drawer = false, width, origin, animated }: DialogProps) {
+export function Dialog({ open, onOpenChange, title, description, children, footer, restoreFocusTo, onCloseAutoFocus, drawer = false, width, origin, animated, tint }: DialogProps) {
   const finalFocus = useCloseFocus(open, onCloseAutoFocus, restoreFocusTo)
   // Keep the last open content during close animations when callers clear title/children/footer as `open` turns false.
   const snapshot = useRef({ title, description, children, footer })
@@ -109,7 +112,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   // The sheet gives focus back by itself to whoever had it before it opened.
   if (drawer) return (
     <Sheet open={open} onOpenChange={(next) => onOpenChange(next)}>
-      <SheetContent side="right" cover origin={origin} animated={animated} data-padded="" className={cn('gap-6 overflow-hidden p-6 @[40rem]/sheet:max-w-xl', SHEET_TOASTS_ROOM)} onCloseAutoFocus={restoreFocus(onCloseAutoFocus, restoreFocusTo)}>
+      <SheetContent side="right" tint={tint} cover origin={origin} animated={animated} data-padded="" className={cn('gap-6 overflow-hidden p-6 @[40rem]/sheet:max-w-xl', SHEET_TOASTS_ROOM)} onCloseAutoFocus={restoreFocus(onCloseAutoFocus, restoreFocusTo)}>
         {/* The title's line holds the sheet's close button at its end (`SheetBar`): both centred on one line, the cross on
             the content's end line. */}
         <SheetHeader className="shrink-0 p-0">
@@ -126,7 +129,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   const hasBody = Boolean(shown.description) || (shown.children !== undefined && shown.children !== null && shown.children !== false)
   return (
     <DialogRoot open={open} onOpenChange={(next) => onOpenChange(next)}>
-      <DialogContent animated={animated} origin={origin} width={width} finalFocus={finalFocus} movable className="flex flex-col gap-0 overflow-hidden p-0 md:p-0">
+      <DialogContent tint={tint} animated={animated} origin={origin} width={width} finalFocus={finalFocus} movable className="flex flex-col gap-0 overflow-hidden p-0 md:p-0">
         {/* The title bar: room at the end for the close button, which stays in its corner however long the message. */}
         <DialogHeader className={cn('shrink-0 border-b px-4 pt-4 pe-12 md:px-6 md:pt-6 md:pe-14', edges.above ? 'border-line' : 'border-transparent', 'pb-3')}>
           <DialogTitle>{shown.title}</DialogTitle>

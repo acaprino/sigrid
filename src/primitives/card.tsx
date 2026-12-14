@@ -22,6 +22,7 @@ import { ChevronRight } from "../internal/chrome-glyphs"
 import { useMotionAllowed, useMotionSettings } from "../internal/motion"
 import { movementPlays } from "../internal/motion-registry"
 import { trackSurface } from "../internal/surfaces"
+import { FrameTintsContext } from "../internal/frame"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import type { LayoutAttributes, Space } from "./layout"
 import { CardMediaContext } from "./picture"
@@ -86,7 +87,7 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   spotlight?: boolean | undefined
   /** Motion override for `expandable` and `spotlight`. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   children?: React.ReactNode
 }
@@ -118,6 +119,7 @@ function Card({
   const Tag = as
   const ref = React.useRef<HTMLElement>(null)
   const raised = variant !== "section"
+  const frameTints = React.useContext(FrameTintsContext)
   const motionAllowed = useMotionAllowed(animated)
   const motionSettings = useMotionSettings()
   const hasExpandable = expandable !== undefined
@@ -265,7 +267,7 @@ function Card({
     : cn("min-w-0 rounded-none border-t border-line bg-transparent shadow-none", (pressed || spotlightOn) && "relative")
   const paddingClass = pad ? PAD[pad] : raised ? "p-(--card-pad)" : "px-0.5 pt-4 pb-0"
   const gapClass = gap ? GAP[gap] : "gap-(--card-gap)"
-  const tintProps = tintAttrs(tint, { region: raised ? "card" : undefined })
+  const tintProps = tintAttrs(tint ?? (raised ? frameTints?.card : undefined), { region: raised ? "card" : undefined })
   const sharedAttrs = {
     ...rest,
     ...tintProps,

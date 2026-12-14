@@ -2,8 +2,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { ITALIAN_WORDS, WordsProvider } from '../src'
-import { CitedAnswer, DocumentSearch, PromptTemplate, RedactionPreview, redactText, type AnswerPart } from '../src/components'
-import { applyDocumentEdits, DocumentAssistant, ExtractionReview, RevisionReview, searchPassages, type DocumentQuestion } from '../src/assemblies'
+import { CitedAnswer, DocumentSearch, RedactionPreview, redactText, type AnswerPart } from '../src/components'
+import { applyDocumentEdits, DocumentAssistant, ExtractionReview, RevisionReview, searchPassages, PromptTemplate, type DocumentQuestion } from '../src/assemblies'
 import { diffText } from '../src/internal/document-edits'
 
 const sources = [

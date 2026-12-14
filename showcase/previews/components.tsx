@@ -1,24 +1,198 @@
 // Small, static examples of the Components chapter for its catalogue grid.
-import { answer, drafts, fields, models, passages, personal, template, wording } from '../demos/document-data'
-import { CitedAnswer, DocumentSearch, ExtractionField, ModelSelector, PromptTemplate, RedactionPreview, ResponseBranches, TextDiff, TokenAlternatives } from '../../src/components'
-import { GeneratedAvatar, avatarSeed } from '../../src/avatar-picker'
+import { MediaSample } from '../demos/media'
+import { answer, drafts, fields, models, passages, personal, wording } from '../demos/document-data'
+import { OverviewStrip } from '../../src/terminal'
+import { ToolbarPager } from '../../src/layout'
+import { Heatmap, LineChart, Treemap } from '../../src/chart'
+import {
+  ArticleHeader, AttachmentMarks, AvatarGroup, CardCarousel, ChangeSummary, ChipsInput, CitedAnswer, ColorPicker,
+  DateField, DateRangeField, DescriptionList, DocumentSearch, DurationField, Empty, ExtractionField, FileDrop,
+  FilterBar, FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
+  OverflowList, PermissionRequest, RedactionPreview, ResponseBranches, SaveStatus, SearchField, SettingRow,
+  SpeedDial, Steps, SwipePager, TextDiff, Toasts, TokenAlternatives, ToolCallCard, ToolCallGroup, Tree,
+} from '../../src/components'
 import type { ReactNode } from 'react'
 import { COLORS } from '../../src/index'
 import {
-  AgentTrail, SaveStatus, ArticleHeader, ChangeSummary, ChipsInput, DateField, DateRangeField, DecisionInbox, DescriptionList, DurationField, Empty,
-  FileDrop, FilterBar, FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Note, OnThisPage,
-  OverflowList, PermissionRequest, PinInput, ResponseStream, SearchField, SettingRow, SlideToConfirm, SpeedDial, Steps, Swatches, Toasts, ToolCallCard, ToolCallGroup,
-} from '../../src/components'
-import { Badge, Button, Card, Checkbox, Cluster, Column, Heading, Icon, Input, Skeleton, Switch, Text } from '../../src/primitives'
+  Badge, Button, Card, Checkbox, Cluster, Column, Heading, Icon, Input, Split, Switch, Text, Thumbnail, Waveform,
+} from '../../src/primitives'
 import { ContactPreview, ProjectPicker } from '../interaction-examples'
 
 const noop = () => {}
 
-const swatchColors = COLORS.slice(0, 5)
+const tree = [
+  {
+    id: 'release',
+    name: 'Release notes',
+    icon: 'folder' as const,
+    openIcon: 'folderOpen' as const,
+    children: [
+      { id: 'changes', name: 'changes.md', icon: 'file' as const },
+      { id: 'checklist', name: 'checklist.md', icon: 'file' as const },
+    ],
+  },
+]
+
+const activity = [
+  { date: '2026-04-06', value: 4 }, { date: '2026-04-08', value: 1 },
+  { date: '2026-04-13', value: 2 }, { date: '2026-04-16', value: 3 },
+  { date: '2026-04-20', value: 2 }, { date: '2026-04-23', value: 4 },
+  { date: '2026-04-24', value: 3 }, { date: '2026-04-28', value: 2 },
+  { date: '2026-05-04', value: 3 }, { date: '2026-05-06', value: 2 },
+  { date: '2026-05-08', value: 4 }, { date: '2026-05-11', value: 2 },
+  { date: '2026-05-12', value: 4 }, { date: '2026-05-14', value: 1 },
+  { date: '2026-05-19', value: 2 }, { date: '2026-05-22', value: 3 },
+  { date: '2026-05-25', value: 3 }, { date: '2026-05-27', value: 4 },
+  { date: '2026-05-29', value: 2 },
+]
+
+const storage = [
+  { id: 'images', label: 'Images', value: 55 },
+  { id: 'docs', label: 'Documents', value: 25 },
+  { id: 'audio', label: 'Audio', value: 12 },
+  { id: 'other', label: 'Other', value: 8 },
+]
+
+// The sample is a small local illustration, encoded in Thumbnail's accepted format.
+const hill = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAD1BMVEXT4+zqyW95k5NQd2mzx7rLQUGQAAAAUklEQVR4nOXKQQqAUAgAURu7/5lLKDD1K7SLZjtP5M9t1vQ78Q4wAKAFkEX6XoSgF9ALKIQu/iXUqr8JvSs/6stAQ9LvAPJ+gGo7UO8T7EOfAAdmVAXskQ3RYQAAAABJRU5ErkJggg=='
 
 export const componentPreviews = {
+  'avatar-group': (
+    <AvatarGroup
+        label="Project members"
+        max={3}
+        items={[{ name: 'Grace Hopper' }, { name: 'Katherine Johnson' }, { name: 'Alan Turing' }, { name: 'Annie Easley' }]}
+      />
+  ),
+  'attachment-marks': <AttachmentMarks attachments={[{ kind: 'link' }, { kind: 'file' }]} />,
+  conversation: (
+    <Column gap="sm">
+      <Message from="assistant">Which draft should I send?</Message>
+      <Input aria-label="Message" defaultValue="The latest one" />
+    </Column>
+  ),
+  'audio-player': (
+    <Cluster wrap={false}>
+      <Button variant="secondary" size="icon-sm" aria-label="Play"><Icon name="play" /></Button>
+      <Waveform peaks={[0.2, 0.6, 0.9, 0.6, 0.1, 0.4, 0.8, 0.4, 0.2, 0.6, 0.9, 0.4, 0.3]} label="Recording" progress={0.4} size="sm" />
+      <Text variant="caption">0:12</Text>
+    </Cluster>
+  ),
+  'overview-strip': <OverviewStrip count={60} extent={i => [0, 20 + i * 19 % 57]} viewport={{ start: 17, size: 12 }} onSeek={noop} className="h-28" />,
+  'color-picker': (
+    <Column gap="sm">
+      <Text variant="note">Brand colour</Text>
+      <ColorPicker aria-label="Brand colour" size="sm" value={COLORS[9]} harmony="complementary" onValueChange={noop} animated={false} />
+    </Column>
+  ),
+  'swipe-pager': (
+    <Column fill>
+      <SwipePager
+        aria-label="Field notes"
+        items={['At the station', 'Through the city', 'By the river']}
+        getKey={(item) => item}
+        defaultIndex={1}
+        animated={false}
+        renderPage={(item, { index }) => (
+          <Column gap="sm" pad="lg">
+            <Text variant="caption">Field note {index + 1} of 3</Text>
+            <Heading size="small">{item}</Heading>
+          </Column>
+        )}
+      />
+    </Column>
+  ),
+  tree: <Tree aria-label="Files" nodes={tree} defaultExpanded={['release']} defaultSelected="changes" animated={false} />,
+  'virtual-list': (
+    <Column gap="xs">
+      <Split>
+        <Heading size="label">Event log</Heading>
+        <Text variant="caption">10,000 rows</Text>
+      </Split>
+      <ItemList aria-label="Event log excerpt" animated={false}>
+        <ItemRow plain title="7,114 · Session opened" meta="09:42" />
+        <ItemRow plain title="7,115 · Draft saved" meta="09:43" />
+        <ItemRow plain title="7,116 · Sync complete" meta="09:43" />
+      </ItemList>
+    </Column>
+  ),
+  reorder: (
+    <ItemList aria-label="Task order" animated={false}>
+      <ItemRow plain leading={<Icon name="all" />} title="Collect notes" meta="1" />
+      <ItemRow plain leading={<Icon name="all" />} title="Review plan" meta="2" />
+      <ItemRow plain leading={<Icon name="all" />} title="Publish draft" meta="3" />
+    </ItemList>
+  ),
+  'statistical-charts': (
+    <LineChart aria-label="Monthly revenue" xKey="month" height={116} showLegend={false}
+      data={[{ month: 'Apr', recorded: 8, planned: 9 }, { month: 'May', recorded: 10, planned: 11 }, { month: 'Jun', recorded: 14, planned: 12 }]}
+      series={[{ key: 'recorded', label: 'Recorded' }, { key: 'planned', label: 'Planned', dashed: true }]} />
+  ),
+  treemap: <Treemap aria-label="Storage by type" items={storage} height={96} showLegend={false} />,
+  heatmap: (
+    <Heatmap
+      aria-label="Daily activity"
+      data={activity}
+      from="2026-04-05"
+      to="2026-05-30"
+      showTooltip={false}
+      showWeekdays={false}
+    />
+  ),
+  lightbox: (
+    <Column gap="xs">
+      <Split>
+        <Text variant="strong">Site photos</Text>
+        <Icon name="close" />
+      </Split>
+      <Cluster justify="center"><Thumbnail kind="file" size="sheet" src={hill} label={null} /></Cluster>
+      <ToolbarPager position={2} total={3} direction="horizontal" onPrevious={noop} onNext={noop} />
+    </Column>
+  ),
+  'card-carousel': (
+    <CardCarousel
+      aria-label="Team events"
+      items={['Design review', 'Studio lunch', 'Release recap']}
+      getKey={(item) => item}
+      getLabel={(item) => item}
+      defaultIndex={1}
+      animated={false}
+      showControls={false}
+    >
+      {(item) => (
+        <Column gap="xs" align="start">
+          <Badge variant="secondary">Friday</Badge>
+          <Heading size="small">{item}</Heading>
+          <Text variant="note">12:30 · Studio North</Text>
+        </Column>
+      )}
+    </CardCarousel>
+  ),
+  'code-box': (
+    <Card pad="sm" gap="sm">
+      <Split>
+        <Heading size="label" icon={<Icon name="code" />}>theme.ts</Heading>
+        <Badge>TS</Badge>
+      </Split>
+      <Text as="div" variant="caption" mono pre>{'1  const theme = colorPalette(...)\n2  + applyTheme(root, { theme })'}</Text>
+    </Card>
+  ),
+  'mermaid-diagram': (
+    <Cluster>
+      <Badge>develop</Badge>
+      <Icon name="arrowRight" />
+      <Badge>main</Badge>
+      <Icon name="arrowRight" />
+      <Badge>release</Badge>
+    </Cluster>
+  ),
+  'media-grid': <MediaSample id="media-grid" preview />,
+  'media-card': <MediaSample id="media-card" preview />,
+  'media-shelf': <MediaSample id="media-shelf" preview />,
+  'media-stage': <MediaSample id="media-stage" preview />,
+  'image-compare': <MediaSample id="image-compare" preview />,
+  'flip-card': <MediaSample id="flip-card" preview />,
   'model-selector': <ModelSelector models={models} value={{ model: 'reader', effort: 'low' }} onValueChange={noop} />,
-  'prompt-template': <PromptTemplate template={template} defaults={{ Document: 'Estimate', Audience: 'editors' }} />,
   'response-branches': <ResponseBranches branches={drafts} value="first" onValueChange={noop} onFeedback={noop} />,
   'token-alternatives': <TokenAlternatives pieces={wording} value={{}} onValueChange={noop} />,
   'cited-answer': <CitedAnswer sources={passages} parts={answer.slice(0, 1)} />,
@@ -26,7 +200,6 @@ export const componentPreviews = {
   'text-diff': <TextDiff before="The first proof is due in May." after="The final proof is due in June." />,
   'extraction-field': <ExtractionField field={fields[0]!} value={{ value: '800', verified: true }} onValueChange={noop} />,
   'redaction-preview': <RedactionPreview text={personal} terms={['AT-042', 'Dana']} />,
-  'avatar-picker': <div className="size-16"><GeneratedAvatar seed={avatarSeed('Robin Vale', 0)} label="Robin Vale" /></div>,
   'save-status': <SaveStatus state="saved" />,
   'form-field': (
     <FormField label="Work email" help="We’ll send the invitation here.">
@@ -69,9 +242,6 @@ export const componentPreviews = {
       <DurationField value={{ hours: 1, minutes: 30 }} onChange={noop} />
     </Column>
   ),
-  swatches: <Swatches label="Project colour" colors={swatchColors} value={swatchColors[0]!} onChange={noop} />,
-  'pin-input': <PinInput label="Code" length={4} value="49" animated={false} onValueChange={noop} />,
-  'slide-to-confirm': <div className="w-full"><SlideToConfirm label="Slide to confirm" animated={false} onConfirm={noop} /></div>,
   'speed-dial': (
     <SpeedDial
       label="New entry"
@@ -141,42 +311,11 @@ export const componentPreviews = {
       ]}
     />
   ),
-  'decision-inbox': (
-    <DecisionInbox
-      animated={false}
-      decisions={[
-        { id: 'p-1', title: 'Replace legacy hook?', tags: ['muro'], primary: 'Replace', secondary: 'Keep' },
-        { id: 'p-2', title: 'Remove shadowed copy', primary: 'Remove', secondary: 'Skip', collapsed: true },
-      ]}
-    />
-  ),
   'tool-call-card': (
     <ToolCallGroup animated={false}>
       <ToolCallCard name="read_file" summary="receipt.ts" status="success" duration={180} animated={false} />
       <ToolCallCard name="search_web" summary="3 matches" status="success" duration={640} animated={false} />
     </ToolCallGroup>
-  ),
-  'agent-trail': (
-    <AgentTrail
-      title="Harmonize plugins"
-      animated={false}
-      steps={[
-        { id: 'p-1', title: 'Validate inputs', state: 'done', duration: 2400 },
-        { id: 'p-2', title: 'Sync manifests', state: 'running', status: 'Writing' },
-        { id: 'p-3', title: 'Save changes', state: 'pending', gate: true },
-      ]}
-    />
-  ),
-  'response-stream': (
-    <ResponseStream
-      agent={{ id: 'atlas', name: 'Atlas' }}
-      text="Ship behind a flag for the team, then open to 10 % of new sign-ups."
-      status="streaming"
-      steer={[{ id: 'p-steer', kind: 'steer', text: 'Keep it shorter' }]}
-      escToStop={false}
-      animated={false}
-      onStop={noop}
-    />
   ),
   'item-rows': (
     <ItemList aria-label="Tasks" animated={false}>
@@ -223,14 +362,4 @@ export const componentPreviews = {
   ),
   // The tile centres what it holds: the header takes the tile's width, or its lines break at every word.
   article: <div className="w-full"><ArticleHeader headingLevel={2} kicker="Design" title="A page of reading" lead="Larger steps, a narrower measure, more air." /></div>,
-  'frame-surface': (
-    <Card pad="sm" gap="sm">
-      <Heading size="card" level={3} icon={<Icon name="device" />}>Remote view</Heading>
-      <Column gap="xs">
-        <Skeleton width="70%" />
-        <Skeleton width="95%" />
-        <Skeleton width="90%" />
-      </Column>
-    </Card>
-  ),
 } as const satisfies Record<string, ReactNode>

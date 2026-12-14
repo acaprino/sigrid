@@ -36,8 +36,9 @@ import {
   Textarea,
   ToggleGroup,
   ToggleGroupItem,
+  Sparkline,
 } from '../src/primitives'
-import { CopyButton, FormField, ItemList, ItemRow, SearchField, SettingRow, Sparkline, Toasts, type ToastItem } from '../src/components'
+import { CopyButton, FormField, ItemList, ItemRow, SearchField, SettingRow, Toasts, type ToastItem } from '../src/components'
 import { BarChart } from '../src/chart'
 import {
   ContentSplit,

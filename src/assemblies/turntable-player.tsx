@@ -54,7 +54,7 @@ import { Button } from '../primitives/button'
 import { safePicture } from '../primitives/picture'
 import { Tooltip } from '../primitives/tooltip'
 import { DEFAULT_WORDS, useWords } from '../words'
-import type { AudioPlayerHandle } from './audio-player'
+import type { AudioPlayerHandle } from '../components/audio-player'
 
 /** Built-in lopsided geometric centre label designs printed on the disc so rotation reads at a glance. */
 export type TurntableLabelArt = 0 | 1 | 2

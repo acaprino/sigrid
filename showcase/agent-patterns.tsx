@@ -3,23 +3,23 @@
 import * as React from 'react'
 import { Button, Cluster, Column, Icon, Text } from '../src/primitives'
 import {
-  AgentTrail,
   ChangeSummary,
-  DecisionInbox,
   ToolCallCard,
   ToolCallGroup,
-  type DecisionItem,
   type MetricChange,
   type ToolCallCardStatus,
-  type TrailStep,
 } from '../src/components'
 import {
   AgentHandoff,
   TraceWaterfall,
+  AgentTrail,
+  DecisionInbox,
   type Handoff,
   type HandoffAgent,
   type HandoffTask,
   type TraceSpan,
+  type DecisionItem,
+  type TrailStep,
 } from '../src/assemblies'
 import { Code, Row, Section } from './parts'
 

@@ -1,4 +1,4 @@
-> **Aggiornamento (modello unificato `Tema + Palette`):** i concetti sovrapposti `Ambient`, `Direction` e `Archetype` discussi in questa bozza sono stati unificati in un unico modello generico: **`ThemePreset`** (`src/theme-presets.ts`: `DREAMDIVER_THEME`, `NEOTOKYO_THEME`, `MARGIN_THEME`, `KINETIC_THEME`, `ASHFALL_THEME`, `MERIDIAN_THEME`, `BRERA_THEME`, `ANDANTE_THEME`, `defineTheme`, `extendTheme`, `applyThemePreset`), **`colorPalette`** (`src/color-palette.ts`, motore OKLCH unico) e **`ThemeShell`** (`src/layout/theme-shell.tsx` su `src/frame.ts`), con zero selettori CSS legati al nome del tema. Vedi [docs/reference.md](../reference.md#themes).
+> **Aggiornamento (modello unificato `Tema + Palette`):** i concetti sovrapposti `Ambient`, `Direction` e `Archetype` discussi in questa bozza sono stati unificati in un unico modello generico: **`ThemePreset`** (`src/theme-presets.ts`: `DREAMDIVER_THEME`, `NEOTOKYO_THEME`, `MARGIN_THEME`, `KINETIC_THEME`, `ASHFALL_THEME`, `MERIDIAN_THEME`, `BRERA_THEME`, `ANDANTE_THEME`, `VELINA_THEME`, `defineTheme`, `extendTheme`, `applyThemePreset`), **`colorPalette`** (`src/color-palette.ts`, motore OKLCH unico) e **`ThemeShell`** (`src/layout/theme-shell.tsx` su `src/frame.ts`), con zero selettori CSS legati al nome del tema. Vedi [docs/reference.md](../reference.md#themes).
 
 # Direzioni: le vesti del sistema
 
@@ -344,7 +344,7 @@ Per app di sport, allenamento e alimentazione. Le superfici provengono da Phazly
 | Titolo di una card | 17/22px | 17px, 600, spaziatura −0,015em |
 | Riga sotto il titolo | 13/18px | 13px |
 | Pagina | 16px di margine, 14px di passo | `page-shell`: 16px; 14px tra le card |
-| Carattere | Figtree | Figtree Variable |
+| Carattere | Nunito per testi e titoli, Figtree per i numeri, scala `expressive` | Figtree Variable |
 | Icone | `PHOSPHOR_ICONS` | Phosphor |
 | Suoni | `kinetic` | — |
 | Movimento | `ease-out`, passo 1 | Transizioni da 120 a 200 ms |
@@ -570,8 +570,8 @@ Il punto 3 oggi sono quattro righe. **[da fare]** Un solo componente `DirectionR
 ## 18. Percorsi d'uso
 
 **P1. Una nuova app di consumo.** Lo sviluppatore lancia `sigrid-new` con `--direction kinetic` e il suo colore.
-L'app che parte ha Figtree, le icone Phosphor, le card bianche sul fondo freddo, le schede in basso con l'azione
-centrale. Non ha scritto un font, un raggio, un'ombra.
+L'app usa Nunito per testi e titoli, Figtree per i numeri e Phosphor per le icone. Ha card bianche sul fondo
+freddo e schede in basso con l'azione centrale. Lo sviluppatore non ha scritto un font, un raggio, un'ombra.
 
 **P2. Un'app della suite.** Nessuno tocca nulla. Dopo l'aggiornamento della base, Muro disegna identico: stessi
 token, stesse misure.

@@ -4,7 +4,8 @@ import * as React from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
 import { ITALIAN_WORDS, WordsProvider } from '../src'
-import { AudioPlayer, type AudioPlayerHandle, Dictation, Transcript, TurntablePlayer, type TurntableTrack, VoiceRecorder } from '../src/assemblies'
+import { Dictation, TurntablePlayer, VoiceRecorder, type TurntableTrack } from '../src/assemblies'
+import { AudioPlayer, type AudioPlayerHandle, Transcript } from '../src/components'
 import { peaksOf } from '../src/internal/audio-peaks'
 import {
   VOICE_DEFAULT_BARS,

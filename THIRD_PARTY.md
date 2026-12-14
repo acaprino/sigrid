@@ -8,6 +8,10 @@ behaviour of the components rests on a headless library, the form comes from Par
 durations and curves from Fluent 2's tokens, the motion code and the rest of the look are ours, on top of SmoothUI pieces copied into the package and adapted. An app's product components (in the
 app's own package, with its own `THIRD_PARTY.md`) are not listed here.
 
+- **Stringers** supplies reference metadata for the showcase. The [web style index](https://stringers.io/styles/index.tsv)
+  was consulted on 2026-12-14. The [repository](https://github.com/komako-workshop/stringers/tree/00db918e6065574dca19ae48a9d73e42f53c8655)
+  and hosted index are separate sources. The lookup contains classification fields and colour values only.
+  Original card copy, screenshots, application source and third-party shaders are excluded from this integration.
 - **Ark UI** (`@ark-ui/react`, npm dependency) is the single base for behaviour: state, keyboard, focus, ARIA across
   all primitives and interactive components (dialog, sheet/drawer, select, popover, menu, tooltip, checkbox, radio group,
   toggle group, field, collapsible, notices, date field and calendar, labels field, upload zone, combobox, slider,
@@ -122,7 +126,7 @@ Sigrid implements these interactions and marks with Recharts and its own theme t
 | `src/primitives/switch.tsx` | `switch` | `@ark-ui/react/switch` |
 | `src/primitives/slider.tsx` | `slider` | `@ark-ui/react/slider` |
 | `src/primitives/avatar.tsx` | `avatar` | `@ark-ui/react/avatar` |
-| `src/components/combobox.tsx` | `combobox` | `@ark-ui/react/combobox` |
+| `src/primitives/combobox.tsx` | `combobox` | `@ark-ui/react/combobox` |
 | `src/layout/menubar.tsx` | `menu` | `@ark-ui/react/menu` |
 | `src/primitives/tabs.tsx` | `tabs` | `@ark-ui/react/tabs` |
 | `src/components/calendar.tsx` | `date-picker` | `@ark-ui/react/date-picker` |
@@ -130,8 +134,8 @@ Sigrid implements these interactions and marks with Recharts and its own theme t
 | `src/components/ChipsInput.tsx` | `tags-input` | `@ark-ui/react/tags-input` |
 | `src/assemblies/Attachments.tsx` | `file-upload` | `@ark-ui/react/file-upload` |
 | `src/components/file-drop.tsx` | `file-upload` | `@ark-ui/react/file-upload` |
-| `src/assemblies/tree.tsx` | `tree-view` | `@ark-ui/react/tree-view` |
-| `src/components/pin-input.tsx` | `pin-input` | `@ark-ui/react/pin-input` |
+| `src/components/tree.tsx` | `tree-view` | `@ark-ui/react/tree-view` |
+| `src/primitives/pin-input.tsx` | `pin-input` | `@ark-ui/react/pin-input` |
 | `src/primitives/button.tsx` | `factory` | `@ark-ui/react/factory` |
 | `src/primitives/badge.tsx` | `factory` | `@ark-ui/react/factory` |
 | `src/primitives/input.tsx` | `field` | `@ark-ui/react/field` |
@@ -228,7 +232,7 @@ Each file carries the comment `// Park UI (MIT) <recipe> 102769c — recipe tran
 | `src/primitives/switch.tsx` | `switch` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/switch.ts |
 | `src/primitives/slider.tsx` | `slider` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/slider.ts |
 | `src/primitives/avatar.tsx` | `avatar` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/avatar.ts |
-| `src/components/combobox.tsx` | `combobox` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/combobox.ts |
+| `src/primitives/combobox.tsx` | `combobox` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/combobox.ts |
 | `src/primitives/tabs.tsx` | `tabs` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tabs.ts |
 | `src/components/form-field.tsx` | `field` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/field.ts |
 | `src/components/calendar.tsx` | `date-picker` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/date-picker.ts |
@@ -237,7 +241,7 @@ Each file carries the comment `// Park UI (MIT) <recipe> 102769c — recipe tran
 | `src/components/ChipsInput.tsx` | `tags-input` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tags-input.ts |
 | `src/assemblies/Attachments.tsx` | `file-upload` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/file-upload.ts |
 | `src/components/file-drop.tsx` | `file-upload` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/file-upload.ts |
-| `src/assemblies/tree.tsx` | `tree-view` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tree-view.ts |
+| `src/components/tree.tsx` | `tree-view` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tree-view.ts |
 | `src/components/note.tsx` | `alert` | https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/alert.ts |
 
 Also following Park, without a recipe of their own: the shape and elevation in `src/theme-engine.ts` (its `radii` and
@@ -552,8 +556,8 @@ reached with `import()` in `code-languages.ts` and pinned in `package.json`.
 | File | Library | Entry of the package |
 |---|---|---|
 | `src/assemblies/DataTable.tsx` | `@tanstack/react-table`, `@tanstack/react-virtual` | `./table` |
-| `src/assemblies/virtual-list.tsx` | `@tanstack/react-virtual` | `./virtual` |
-| `src/assemblies/reorder-list.tsx` | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | `./reorder` |
+| `src/components/virtual-list.tsx` | `@tanstack/react-virtual` | `./virtual` |
+| `src/components/reorder-list.tsx` | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | `./reorder` |
 | `src/assemblies/RichTextField.tsx` | `@tiptap/react`, `@tiptap/starter-kit` | `./rich-text` |
 | `src/assemblies/GraphCanvas.tsx` | `@dagrejs/dagre`, `@xyflow/react` | `./graph` |
 | `src/assemblies/Terminal.tsx` | `@xterm/addon-fit`, `@xterm/xterm` | `./terminal` |
@@ -562,7 +566,7 @@ reached with `import()` in `code-languages.ts` and pinned in `package.json`.
 | `src/assemblies/CodeView.tsx` | `@codemirror/commands`, `@codemirror/language`, `@codemirror/search`, `@codemirror/state`, `@codemirror/view` | `./code` |
 | `src/assemblies/code-theme.ts` | `@codemirror/language`, `@codemirror/state`, `@codemirror/view`, `@lezer/highlight` | `./code` |
 | `src/assemblies/code-languages.ts` | `@codemirror/state` | `./code` |
-| `src/assemblies/Chart.tsx` | `recharts` | `./chart` |
+| `src/components/Chart.tsx` | `recharts` | `./chart` |
 
 ## Tauri's API
 
@@ -585,7 +589,7 @@ of a Markdown text).
 - **Mermaid**: `mermaid` 12.4.1 (**MIT**, Copyright (c) 2014 - 2022 Knut Sveidqvist, https://github.com/mermaid-js/mermaid).
   Not a dependency: an optional peer (`^12.0.0`), which an app installs only if it imports `@acaprino/sigrid/mermaid`,
   and a development dependency pinned to the exact version, for the types, the showcase and the tests. Installed and
-  unmodified, never copied. `src/assemblies/MermaidDiagram.tsx` imports it with `import()` when the first diagram is
+  unmodified, never copied. `src/components/MermaidDiagram.tsx` imports it with `import()` when the first diagram is
   drawn, and the build keeps it out of the bundle. It is run in its `strict` security level and given the toolkit's
   tokens as the variables of its `base` theme.
 
@@ -690,8 +694,8 @@ copyright and the licence below are the ones written in the files' own name tabl
   Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
   [`@fontsource-variable/atkinson-hyperlegible-next` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/atkinson-hyperlegible-next/v/5.3.1). Available through `applyFont(el, 'atkinson')`.
 - **Nunito** (**SIL Open Font License 1.1**, Copyright 2014 The Nunito Project Authors, https://github.com/googlefonts/nunito):
-  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
-  [`@fontsource-variable/nunito` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/nunito/v/5.3.1). Available through `applyFont(el, 'nunito')`.
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–700) from
+  [`@fontsource-variable/nunito` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/nunito/v/5.3.1). Available through `applyFont(el, 'nunito')`. Kinetic uses Nunito for text and titles.
 - **Source Serif 4** (**SIL Open Font License 1.1**, Copyright Adobe / Google Fonts, https://github.com/adobe-fonts/source-serif):
   Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
   [`@fontsource-variable/source-serif-4` 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-serif-4/v/5.3.2). Available through `applyFont(el, 'serif')` and `applyHeadingFont(el, 'serif')`.
@@ -705,8 +709,8 @@ copyright and the licence below are the ones written in the files' own name tabl
   Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
   [`@fontsource-variable/jetbrains-mono` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono/v/5.3.1). Available through `applyFont(el, 'mono')`, `applyNumericFont(el, 'mono')` and the `neotokyo` / `margin` themes.
 - **Figtree** (**SIL Open Font License 1.1**, Copyright 2022 The Figtree Project Authors, https://github.com/erikdkennedy/figtree):
-  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
-  [`@fontsource-variable/figtree` 5.2.10](https://www.npmjs.com/package/@fontsource-variable/figtree/v/5.2.10). Available through `applyFont(el, 'figtree')` and the `kinetic` theme.
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–700) from
+  [`@fontsource-variable/figtree` 5.2.10](https://www.npmjs.com/package/@fontsource-variable/figtree/v/5.2.10). Available through `applyFont(el, 'figtree')`. Kinetic uses Figtree for numeric roles via `applyNumericFont`.
 - **Archivo** (**SIL Open Font License 1.1**, Copyright 2020 The Archivo Project Authors, https://github.com/Omnibus-Type/Archivo):
   Latin and extended Latin variable weight+width WOFF2 files (normal, weights 400–600, stretch 62%–125%) from
   [`@fontsource-variable/archivo` 5.3.0](https://www.npmjs.com/package/@fontsource-variable/archivo/v/5.3.0). Available through `applyFont(el, 'archivo')`, `applyHeadingFont(el, 'archivo', 600, '108%')` and `applyNumericFont(el, 'archivo', { stretch: '108%' })`.
@@ -752,6 +756,31 @@ SOFTWARE.
 `tools/zero-slop-design/` is the tool that lints `DESIGN.md` and checks sources against it (`npm run design:lint`,
 `npm run design:check`). It comes with the package since `sigrid-check` runs it in an app. Its licence and the
 notices of what it bundles are in that folder: `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+
+## Showcase shaders
+
+The [Shaders gallery](showcase/shaders/index.tsx) uses [`shaders` 5.0.1](https://www.npmjs.com/package/shaders/v/5.0.1)
+as a development dependency. Its React renderer and shader tools load for animation or photo processing.
+The npm toolkit has no runtime dependency on them.
+
+| Package | Licence | Copyright |
+|---|---|---|
+| `shaders` 5.0.1 | [MIT](https://unpkg.com/shaders@5.0.1/LICENSE) | 2026 Shader Effects Inc. |
+| `typegpu` 0.12.11 | [MIT](https://unpkg.com/typegpu@0.12.11/LICENSE) | 2025 Software Mansion |
+| `tinyest` 0.3.4 | [MIT](https://unpkg.com/tinyest@0.3.4/LICENSE) | 2025 Software Mansion |
+| `typed-binary` 4.3.5 | [MIT](https://unpkg.com/typed-binary@4.3.5/LICENSE) | 2026 Iwo Plaza |
+| `tsover-runtime` 0.0.7 | [Apache 2.0](https://unpkg.com/tsover-runtime@0.0.7/LICENSE) | See package licence |
+
+The gallery bundles three example images in `showcase/shaders/` under the
+[Pexels License](https://www.pexels.com/license/). The JPEGs were retrieved on 2026-12-13
+at up to 1440 × 1440 pixels. The corresponding WebP previews include the effects.
+`aftertouch.mp4` shows the animated Aftertouch effect on `palm.jpg`.
+
+| Study | File | Original | Photographer |
+|---|---|---|---|
+| Red grasp | `grip.jpg` | [Close-up of Hand](https://www.pexels.com/photo/close-up-of-hand-18782640/) | Anastasiya Badun |
+| Frosted figure | `portrait.jpg` | [Close-up Shot of a Man Wearing Black Shirt on White Background](https://www.pexels.com/photo/close-up-shot-of-a-man-wearing-black-shirt-on-white-background-15014092/) | Casey Bebernes |
+| Aftertouch | `palm.jpg` | [Person's Left Palm on Black Background](https://www.pexels.com/photo/persons-left-palm-on-black-background-3667652/) | KEHN HERMANO |
 
 ## Showcase photographs
 

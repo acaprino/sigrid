@@ -35,7 +35,7 @@ const GREETING = [
 /** The lines of output, enough to scroll. */
 const OUTPUT = Array.from({ length: 80 }, (_, i) => (i % 17 === 5 ? `${sgr(31)}error${RESET}: step ${i + 1} failed, retrying` : `${sgr(2)}${String(i + 1).padStart(3, '0')}${RESET}  compiled module ${i + 1}${i % 3 === 0 ? ' ' + 'ok'.repeat(i % 7) : ''}`)).join('\r\n')
 
-export function Terminals() {
+export function Terminals({ overview = false }: { overview?: boolean }) {
   const terminal = React.useRef<TerminalHandle>(null)
   const terminalId = React.useId()
   const typed = React.useRef('')
@@ -76,15 +76,15 @@ export function Terminals() {
   }, [buffer, tick])
   return (
     <Section
-      id="terminal"
-      title="Terminal"
-      note={
+      id={overview ? "overview-strip" : "terminal"}
+      title={overview ? "OverviewStrip" : "Terminal"}
+      note={overview ? "The strip beside the terminal shows the full buffer. Drag the frame or use the arrow keys to reach another line. Coloured ticks mark errors." : (
         <>
           A terminal from the entry <Code>@acaprino/sigrid/terminal</Code> (xterm.js, with its fit addon; its own stylesheet comes with the part). The colours are not written anywhere: the ground, the ink, the cursor and the selection are the tokens of the page, the sixteen colours of ANSI are the text steps of the six tints in the scheme the ground says (black and white are the page's own grays), and all of it is read again when the theme, the scheme or the density changes. The font is <Code>--font-mono</Code>, after the families the app asks for with <Code>fontFamily</Code> (a choice of the person's, in the app's settings): the cells are measured again and the terminal fits its box again, and a name the machine lacks leaves the toolkit's font. The program is the app's: <Code>ref.write</Code> gives it output, <Code>onData</Code> says what was typed and <Code>onResize</Code> the size of the pseudo-terminal, at the first fit and at every change. The terminal keeps every key for the program and stops it there; the keys named by <Code>appKeys</Code> go on to the app's commands. An address of the text, or a hyperlink the program wrote, opens through <Code>onLinkOpen</Code>. <Code>OverviewStrip</Code> is a scroll bar by another face: the lines in miniature, a frame on the ones in sight, ticks on the lines the app marks.
         </>
-      }
+      )}
     >
-      <Row label="a live terminal">
+      <Row label={overview ? "Navigate the buffer" : "a live terminal"}>
         <div data-sample="terminal" className="flex w-full max-w-4xl flex-col gap-3">
           <Cluster>
             <Button variant="outline" size="sm" onClick={() => terminal.current?.clear()}>

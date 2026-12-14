@@ -6,20 +6,20 @@ import {
   type ColorHarmony, type DensityId, type MotionEase, type ThemeDef, type ThemeScheme, type ThemeTone, type TonePreset,
 } from '../../src/index'
 import {
-  Attention, Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Dot, DropdownMenu,
-  DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, HoverFollow, Icon, Input,
-  Kbd, Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger,
-  Select, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Shortcut,
-  Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem, Tooltip,
+  Attention, Badge, Button, Card as SampleCard, Checkbox, Cluster, Column, Dot, DropdownMenu, DropdownMenuContent,
+  DropdownMenuItem, DropdownMenuTrigger, HoverFollow, Icon, Input, Kbd, Popover, PopoverContent, PopoverDescription,
+  PopoverHeader, PopoverTitle, PopoverTrigger, Select, Sheet, SheetContent, SheetDescription, SheetHeader,
+  SheetTitle, Shortcut, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem,
+  Tooltip, Combobox,
 } from '../../src/primitives'
-import { Combobox, DateField, Dialog, Disclosure, FormField, ItemList, ItemRow, Reasoning, ToolCall } from '../../src/components'
+import { DateField, Dialog, Disclosure, FormField, ItemList, ItemRow, Reasoning, ToolCall, Tree } from '../../src/components'
 import { DrawerButton, NavItem, Sidebar, SidebarGroup, Toolbar, ToolbarButton, ToolbarSearch, ToolbarSpacer, ToolbarTab, ToolbarTabs } from '../../src/layout'
-import { BaseColorChoice, ColorMatch, DensityChoice, LOOK_TEXT_BY_LANGUAGE, ThemeCatalogChoice, TonePresetChoice, Tree } from '../../src/assemblies'
+import { BaseColorChoice, ColorMatch, DensityChoice, LOOK_TEXT_BY_LANGUAGE, ThemeCatalogChoice, TonePresetChoice } from '../../src/assemblies'
 import { cn } from '../../src/lib/utils'
 import { Cell, Row, Section } from '../parts'
 import { AS_CHOSEN, CURATED_ACCENTS, DEFAULT_SHOWCASE_SEED, PALETTE_PRESETS, STRIP, paletteById, type PaletteId } from '../look-state'
 import { PEOPLE, SwipeRowsDemo, TONE_SAMPLES } from './shared'
-import { TREE_OUTLINE } from './assemblies'
+import { TREE_OUTLINE } from './components'
 
 export function Tokens() {
   const swatch = (name: string, cls: string) => (
@@ -433,7 +433,7 @@ function BoldTabsSample({ animated }: { animated: boolean }) {
 /** The looks a theme asks for by name (2026-11-24), each drawn under its own attribute so it shows whatever the page's theme says. */
 export function ThemeHooks({ scheme, animated }: { scheme: ThemeScheme; animated: boolean }) {
   return (
-    <Section id="theme-hooks" title="Looks a theme asks for" note="Five looks that are off unless a theme asks for them by name: bold tabs (tabs), boxed keys (keys), a status tone on a badge, strong control borders (controls) and a control border the palette states (surfaces.input). Each sample below is drawn under its own attribute, so it shows the look whatever this page's theme asks for. A tall status strip (statusStrip), the form of the passing light (attention: 'laser', seen in «Passing light») and the system's font are asked for the same way; the strip is seen in the frames of «Layout patterns». Glass (material: 'glass') lets what is behind the window show through the ground of a frame; material: 'solid', this page's, keeps every surface opaque.">
+    <Section id="theme-hooks" title="Looks a theme asks for" note="Five looks that are off unless a theme asks for them by name: bold tabs (tabs), boxed keys (keys), a status tone on a badge, strong control borders (controls) and a control border the palette states (surfaces.input). Each sample below is drawn under its own attribute, so it shows the look whatever this page's theme asks for. A tall status strip (statusStrip), the form of the passing light (attention: 'laser', seen in «Passing light») and the system's font are asked for the same way; the strip is seen in the frames of «Layout patterns». Window glass lets the desktop show through a frame. Component tints can add Clear, Blur or Frosted independently, even on a solid window.">
       <Row label="bold tabs">
         <BoldTabsSample animated={animated} />
       </Row>

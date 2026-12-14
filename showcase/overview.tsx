@@ -114,7 +114,7 @@ export function Overview({
           <Column gap="sm">
             <Heading id="showcase-title" tabIndex={-1} size="page">Build with Sigrid</Heading>
             <p className="max-w-prose text-base leading-7 text-ink-soft">
-              One invariant ADHD-first Base (rules, four levels of parts, structural frames, and five interactive engines) presented in a calm gray/anthracite showcase — with {THEME_CHAPTERS.length} themes to try in isolated previews.
+              Explore Sigrid’s ADHD-first rules, four levels of components, shared frames and five engines. Try {THEME_CHAPTERS.length} themes in working apps, including Distinta’s invoice register in Velina.
             </p>
           </Column>
           <Cluster gap="sm" wrap>
@@ -171,7 +171,7 @@ export function Overview({
               icon="layers"
               title="Parts catalog"
               meta="4 levels"
-              description="Primitives, Components, Layouts, and Assemblies — each shown once and re-styled live by the top theme picker."
+              description="Primitives, Components, Assemblies, and Layouts — each shown once and re-styled live by the top theme picker."
               view="components"
             />
             <TrackCard

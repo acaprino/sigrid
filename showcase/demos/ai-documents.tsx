@@ -2,10 +2,10 @@
 import { useState } from 'react'
 import {
   CitedAnswer, ContextMeter, ContextPicker, DocumentSearch, ExtractionField, FormField, ModelSelector,
-  PromptTemplate, RedactionPreview, ResponseBranches, SourceList, TextDiff, TokenAlternatives,
-  type ExtractedValue, type ModelSelection, type ResponseBranch,
+  RedactionPreview, ResponseBranches, SourceList, TextDiff, TokenAlternatives, type ExtractedValue,
+  type ModelSelection, type ResponseBranch,
 } from '../../src/components'
-import { DocumentAssistant, ExtractionReview, RedactionReview, RevisionReview } from '../../src/assemblies'
+import { DocumentAssistant, ExtractionReview, RedactionReview, RevisionReview, PromptTemplate } from '../../src/assemblies'
 import { Textarea } from '../../src/primitives'
 import { Section, See } from '../parts'
 import { answer, drafts, edits, fields, models, original, passages, personal, segments, template, wording } from './document-data'

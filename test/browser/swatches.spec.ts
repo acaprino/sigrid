@@ -18,7 +18,10 @@ test('scrollable previews keep the swatches and chat composer focus indicators v
     })).toBe(true)
   })
 
+  // A bookmark from before the move should open the primitive in its new section.
   await page.goto('/?theme=blue-clean&scheme=light&view=components#swatches')
+  await expect(page.getByRole('navigation', { name: 'Showcase navigation' })
+    .getByRole('link', { name: 'Primitives', exact: true })).toHaveAttribute('aria-current', 'page')
   const group = preview.getByRole('radiogroup', { name: 'Color' })
 
   await group.getByRole('radio', { checked: true }).press('End')

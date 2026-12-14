@@ -2,11 +2,16 @@
 
 > @acaprino/sigrid is a React 19 UI system for browsers and Tauri 2. Compose primitives, components and assemblies inside a responsive app frame. Keep one clear action per region and shared controls in stable positions.
 
+For cover grids, tactile controls, display typography, gauges and image comparison, see
+[media layouts](docs/patterns.md#browsing-media), [instruments](docs/reference.md#cover-type-and-instruments)
+and [motion](docs/motion.md#media-state-changes-and-feedback).
+
 Paths start at the installed package root. From the app workspace, locate it with `node -p "require.resolve('@acaprino/sigrid/package.json')"`. Use the instructions and catalogue from that version.
 
 ## Start here
 
 - [Agent instructions](AGENTS.md) for existing apps, new apps and toolkit contributors
+- [Choose a part by its job](AGENTS.md#choose-a-part-by-its-job) for primitives, components, assemblies and layouts. Look up each import in the installed catalogue, including dedicated entries such as `/avatar-picker` and `/chart`.
 - [Quick start](README.md#quick-start) to scaffold an app with `sigrid-new` from a release
 - [Starter instructions](agents/starter/AGENTS.md) for the routes, commands, preferences and checks
 - [Theme](agents/starter/src/look.ts), [entry file](agents/starter/src/main.tsx), [app shell](agents/starter/src/App.tsx) and [settings](agents/starter/src/Settings.tsx) for working provider and Undo wiring
@@ -36,6 +41,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [Layout patterns](docs/patterns.md) and [mobile layouts](docs/mobile.md) for navigation, stable controls and continuity across views
 - [Design laws](docs/design-laws.md) for a review in task order
 - [Technical reference](docs/reference.md) for setup, themes, locale, Tauri and public entries, including `/widget-grid` and `/page-audit`
+- [App and website backgrounds](docs/motion.md#media-state-changes-and-feedback) for `MaterialSurface`, including Node pulse. Use `GraphCanvas` for interactive data.
 - [Motion](docs/motion.md) for the registry, sensory presets and opt-in interactions such as `Button morph`, `hold`, `pop`, `glass`, `Switch bouncy`, `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and the one-pass `Attention` light
 - [Icons](docs/icons/README.md) for the eight packs. Search meanings in English or Italian with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`. Choose one pack at the root and keep every glyph in it.
 

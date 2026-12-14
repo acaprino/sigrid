@@ -36,7 +36,6 @@ import {
   Badge,
   Button,
   Card,
-  ColorPicker,
   Dot,
   DropdownMenuItem,
   DropdownMenuSub,
@@ -46,6 +45,7 @@ import {
   Select,
   type SelectOption,
 } from '../src/primitives'
+import { ColorPicker } from '../src/components'
 import { root } from './helpers'
 
 const huesApart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
@@ -404,6 +404,8 @@ test('component tint and control palette roles respect active Palette & Harmony,
   warnSpy.mockRestore()
 
   expect(normalizeTint('classic')).toEqual({ mode: 'classic', role: 'surface', shade: 'classic', grade: 0, saturation: 100 })
+  expect(normalizeTint('glass')).toEqual({ mode: 'toned', role: 'surface', material: 'glass', grade: 0, saturation: 100, shade: 'classic' })
+  expect(tintAttrs('frosted')['data-tint-material']).toBe('frosted')
   expect(normalizeTint('lighter')).toMatchObject({ mode: 'toned', role: 'surface', shade: 'lighter', grade: 42 })
   expect(normalizeTint('subtle')).toMatchObject({ mode: 'toned', role: 'surface', shade: 'lighter', grade: 42 })
   expect(normalizeTint('soft')).toMatchObject({ mode: 'toned', role: 'primary', shade: 'soft', grade: -16 })
@@ -464,7 +466,7 @@ test('component tint and control palette roles respect active Palette & Harmony,
           <NavItem current icon={<Icon name="inbox" />}>Inbox</NavItem>
         </SidebarGroup>
       </Sidebar>
-      <Card title="Tinted card" tint="lighter">Body</Card>
+      <Card title="Tinted card" tint={{ shade: 'lighter', material: 'frosted' }}>Body</Card>
       <Button color="harmony-2">Harmony action</Button>
       <Badge color="spot">Spot badge</Badge>
     </div>,
@@ -475,7 +477,9 @@ test('component tint and control palette roles respect active Palette & Harmony,
   const nav = screen.getByRole('navigation', { name: 'Primary navigation' })
   expect(nav.closest('[data-slot="sidebar"]')?.getAttribute('data-tint-role')).toBe('primary')
   expect(nav.closest('[data-slot="sidebar"]')?.getAttribute('data-tint-shade')).toBe('darker')
-  expect(screen.getByRole('heading', { name: 'Tinted card' }).closest('[data-slot="card"]')?.getAttribute('data-tint-shade')).toBe('lighter')
+  const card = screen.getByRole('heading', { name: 'Tinted card' }).closest('[data-slot="card"]')
+  expect(card?.getAttribute('data-tint-shade')).toBe('lighter')
+  expect(card?.getAttribute('data-tint-material')).toBe('frosted')
 
   const harmonyBtn = screen.getByRole('button', { name: 'Harmony action' })
   expect(harmonyBtn.getAttribute('data-own-color')).toBe('role')
@@ -733,7 +737,7 @@ test('Dot supports ControlPaletteRole, normalizeTint({}) preserves region inheri
   render(
     <Menubar
       aria-label="Main menu"
-      menuTint="darker"
+      menuTint={{ shade: 'darker', material: 'blur' }}
       menus={[
         {
           id: 'file',
@@ -756,5 +760,6 @@ test('Dot supports ControlPaletteRole, normalizeTint({}) preserves region inheri
     expect(sub).not.toBeNull()
     expect(sub?.getAttribute('data-tint')).toBe('toned')
     expect(sub?.getAttribute('data-tint-shade')).toBe('darker')
+    expect(sub?.getAttribute('data-tint-material')).toBe('blur')
   })
 })

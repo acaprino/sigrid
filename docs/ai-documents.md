@@ -1,7 +1,10 @@
 # AI tools and document review
 
 Start with [Document desk](../agents/examples/document-desk.tsx) for a working four-screen app.
-In the showcase, open **Components → AI and documents** for the individual controls or **Assemblies → AI and documents** for complete tasks. The app editor exports the same parts as React code. Use fictional data in editor fields because the editor saves and exports its inputs.
+In the showcase, open **Components → AI and documents** for parts such as `PromptInput` and `Conversation`.
+Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `PromptTemplate`, `AgentTrail` and document reviews.
+Use **Assemblies → Workflows and communication** for `DecisionInbox`. The app editor exports React code.
+Use fictional data in editor fields because the editor saves and exports its inputs.
 
 The running example keeps drafts, selected passages, the last answer, verified fields and revision decisions in app state.
 Switching tabs preserves them. Reloading the app discards changes made while it was running.

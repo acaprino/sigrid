@@ -16,6 +16,7 @@ import { GROUP_LABEL } from "../lib/rows"
 import { FOCUS_TARGET } from "../internal/focus-target"
 
 const SIZE = {
+  display: "font-heading type-display text-ink wrap-anywhere",
   page: "type-title text-ink",
   section: "type-heading text-ink",
   card: "type-subheading text-ink",
@@ -24,10 +25,10 @@ const SIZE = {
 } as const
 
 /** The level each size takes when none is given. */
-const LEVEL = { page: 1, section: 2, card: 3, small: 3, label: 3 } as const
+const LEVEL = { display: 1, page: 1, section: 2, card: 3, small: 3, label: 3 } as const
 
 export type HeadingProps = Omit<LayoutAttributes, "title"> & {
-  /** `page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group, in capitals (`GROUP_LABEL`). */
+  /** `display` cover title, `page` 24px, `section` 20px (the default), `card` 18px, `small` 16px; `label` the small muted label over a group, in capitals (`GROUP_LABEL`). */
   size?: keyof typeof SIZE | undefined
   /** The level of the heading in the screen's outline (1 to 6). Absent: 1 for a page, 2 for a section, 3 for the others. */
   level?: 1 | 2 | 3 | 4 | 5 | 6 | undefined

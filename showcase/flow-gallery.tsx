@@ -5,6 +5,8 @@ import {
   COLOR_HARMONIES,
   INTERACTION_SOUND_PACK_IDS,
   MOTION_PRESET_NAMES,
+  NARROW,
+  useMedia,
   PALETTE_PRESETS,
   THEME_PRESET_IDS,
   TONE_PRESETS,
@@ -53,6 +55,7 @@ import {
 } from './flow-look'
 import { decisionTrail, resolvePlates, type StudyInput } from './flow-responses'
 import { FlowPreviewThumbnail, FlowStage, stepLawFor } from './flow-stage'
+import { DesignPicker } from './stringers'
 import { studies, type FlowStudy } from './flow-studies'
 
 const HARMONY_LABELS: Readonly<Record<ColorHarmony, string>> = {
@@ -66,6 +69,27 @@ const TONE_LABELS: Readonly<Record<TonePreset, string>> = {
   calm: 'Calm',
   balanced: 'Balanced',
   vivid: 'Vivid',
+}
+
+// Resume only the choices in this tab. Commits, free text and simulated permission grants are not restored as real actions.
+function resumeChoices(key: string, flow: FlowStudy) {
+  const values: Record<number, StudyInput> = {}
+  try {
+    const saved: unknown = JSON.parse(sessionStorage.getItem(key) ?? 'null')
+    if (!Array.isArray(saved)) return values
+    flow.templates?.forEach((template, i) => {
+      const row = saved[i]
+      if (!row || typeof row !== 'object') return
+      const input: StudyInput = {}
+      const inRange = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < template.rows.length
+      if (inRange(row.picked)) input.picked = row.picked
+      if (Array.isArray(row.checked)) input.checked = row.checked.filter(inRange)
+      if (template.slider && Number.isFinite(row.level)) input.level = Math.max(template.slider.min, Math.min(template.slider.max, row.level))
+      if (template.kind === 'permission' && typeof row.allowed === 'boolean') input.allowed = row.allowed
+      values[i] = input
+    })
+  } catch { /* An unavailable or corrupt session starts at the study defaults. */ }
+  return values
 }
 
 function Walkthrough({
@@ -85,21 +109,41 @@ function Walkthrough({
   // Flow interaction state (preserved across step navigation inside this flow)
   const [task, setTask] = React.useState('Sketch tomorrow’s route')
   const [position, setPosition] = React.useState(12)
-  const [inputs, setInputs] = React.useState<Record<number, StudyInput>>({})
+  const resumeKey = 'sigrid.ux-choices.v1.' + flow.id
+  const [inputs, setInputs] = React.useState<Record<number, StudyInput>>(() => resumeChoices(resumeKey, flow))
+  React.useEffect(() => {
+    if (!flow.templates || !Object.keys(inputs).length) return
+    const saved = flow.templates.map((_, i) => {
+      const { picked, checked, allowed, level } = inputs[i] ?? {}
+      return { picked, checked, allowed, level }
+    })
+    try { sessionStorage.setItem(resumeKey, JSON.stringify(saved)) } catch { /* Choices still work in memory. */ }
+  }, [flow, inputs, resumeKey])
 
   // Live Sigrid workbench state (starts from the study's Stringers-grounded look; user can remix live)
-  const [device, setDevice] = React.useState<'phone' | 'desktop'>(flow.platform === 'desktop' ? 'desktop' : 'phone')
+  const narrow = useMedia(NARROW)
+  const defaultDevice = !narrow && flow.platform === 'desktop' ? 'desktop' : 'phone'
+  const [previewDevice, setDevice] = React.useState<'phone' | 'desktop'>()
+  const device = previewDevice ?? defaultDevice
   const [look, setLook] = React.useState<FlowLook>(flow.look)
+  const [design, setDesign] = React.useState('')
   const [animatedOverride, setAnimatedOverride] = React.useState<boolean | null>(null)
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(false)
   const [soundNotice, setSoundNotice] = React.useState<string>('')
 
   const stageAnimated = animatedOverride ?? showcaseAnimated
   const plates = React.useMemo(() => flow.templates && resolvePlates(flow.templates, inputs), [flow, inputs])
+  const resolved = React.useMemo(() => plates ? {
+    ...flow,
+    screens: flow.screens.map((step, i) => ({
+      ...step, title: plates[i]?.title ?? step.title, detail: plates[i]?.subtitle ?? step.detail,
+      action: plates[i]?.cta ?? step.action,
+    })),
+  } : flow, [flow, plates])
   const trail = React.useMemo(() => (plates ? decisionTrail(plates, index) : []), [plates, index])
   const harmonyDots = React.useMemo(() => harmonyColors(look.color, look.harmony), [look.color, look.harmony])
 
-  const screen = flow.screens[index] ?? flow.screens[0]
+  const screen = resolved.screens[index] ?? resolved.screens[0]
   if (!screen) return null
 
   const law = stepLawFor(screen)
@@ -123,7 +167,8 @@ function Walkthrough({
   }
 
   const isCustomized =
-    device !== (flow.platform === 'desktop' ? 'desktop' : 'phone') ||
+    device !== defaultDevice ||
+    look.design !== flow.look.design ||
     look.theme !== flow.look.theme ||
     look.scheme !== flow.look.scheme ||
     look.palette !== flow.look.palette ||
@@ -136,8 +181,9 @@ function Walkthrough({
     animatedOverride !== null
 
   const resetLook = () => {
-    setDevice(flow.platform === 'desktop' ? 'desktop' : 'phone')
+    setDevice(undefined)
     setLook(flow.look)
+    setDesign('')
     setAnimatedOverride(null)
     setSoundNotice('')
   }
@@ -147,6 +193,7 @@ function Walkthrough({
     setLook(curr => ({
       ...curr,
       theme: themeId,
+      design: undefined,
       soundPack: preset.soundPack ?? curr.soundPack,
     }))
   }
@@ -202,7 +249,7 @@ function Walkthrough({
           <Text variant="caption">Screen {index + 1} of {flow.screens.length}</Text>
         </Split>
         <nav aria-label="Screen sequence" className="flex flex-col items-start gap-1">
-          {flow.screens.map((step, i) => (
+          {resolved.screens.map((step, i) => (
             <Button key={i} size="sm" variant={i === index ? 'outline' : 'ghost'} asChild>
               <a {...link('ux-flows', stepId(i))} aria-current={i === index ? 'step' : undefined}>
                 <span className="tabular-nums text-ink-mute">{i + 1}</span>
@@ -350,6 +397,10 @@ function Walkthrough({
         </Cluster>
       </div>
 
+      <DesignPicker value={design} onChange={setDesign} onApply={mapped => setLook(curr => ({
+        ...curr, design: mapped, theme: mapped.theme, scheme: mapped.scheme ?? curr.scheme,
+        color: mapped.color ?? curr.color, palette: undefined, ground: null,
+      }))} />
       <Disclosure
         label="Palette, motion & sound"
         summary={`${HARMONY_LABELS[look.harmony]} · ${TONE_LABELS[look.tone]} · ${SOUND_PACK_LABELS[look.soundPack]}`}
@@ -490,7 +541,7 @@ function Walkthrough({
         }
       >
         <FlowStage
-          flow={flow}
+          flow={resolved}
           index={index}
           plates={plates}
           stepCommitted={Boolean(inputs[index]?.committed)}

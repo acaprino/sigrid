@@ -21,7 +21,7 @@ import { cn, isEmptyNode } from "../lib/utils"
 import { Button } from "../primitives/button"
 import { Tooltip } from "../primitives/tooltip"
 import { useWords } from "../words"
-import { SWIPE_DISTANCE_PX, SWIPE_FLICK } from "./swipe-deck"
+import { SWIPE_DISTANCE_PX, SWIPE_FLICK } from "../internal/card-swipe"
 
 /** Visual arrangement of cards in a `CardCarousel`: fanned side peek (`fan`, default) or stacked pile (`stack`). */
 export type CardCarouselLayout = "fan" | "stack"

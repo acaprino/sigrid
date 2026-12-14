@@ -79,7 +79,7 @@ export type ToolbarProps = {
   wrap?: boolean | undefined
   /** Handle keys from the tools. Prevent the default to take over an arrow key. */
   onKeyDown?: React.KeyboardEventHandler<HTMLDivElement> | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   className?: string | undefined
   children?: React.ReactNode

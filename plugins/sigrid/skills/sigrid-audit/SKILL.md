@@ -26,6 +26,11 @@ when startup is safe. For a requested implementation, use a trusted development 
 
 ## Interpret the evidence
 
+For a suspected part or import mismatch, consult the installed `AGENTS.md` and `docs/screen-rules.md`.
+Look up the exact symbol with `sigrid-catalog`. A component can ship under a dedicated entry
+such as `/chart`, and an older path may still resolve. Keep any manual recommendation about the
+choice of primitive, component, assembly or layout separate from the CLI scorecard.
+
 Read `root`, `files`, `source`, `scorecard`, `themesChecked`, `findings`, `browser` and `manualChecks`.
 Confirm the expected files and visible views, including URLs, widths and schemes. Inspect coverage
 gaps and known issues. Include measured ratios for each seed. Dynamic values need visual review.
@@ -35,6 +40,10 @@ the same viewport. Follow “Measure a state after an interaction” in `docs/ch
 Flag hand-written blurs and spinners in app code. Allow toolkit-managed `Thumbnail` previews,
 `ThemeDef.material` and opt-in `Button glass` over media. Only `Button morph` may show a busy
 spinner while a promise runs. Verify it stays static under reduced motion.
+
+For `MaterialSurface` shaders such as `node-pulse`, check the still frame with reduced motion and
+the fallback when WebGL 2 is unavailable. Follow `docs/motion.md`. Record which states you observed
+manually. A static scan cannot establish contrast throughout a moving background.
 
 On older releases such as v0.0.34, a zero exit status can conceal skipped or empty checks.
 If the combined report lacks view details, use `sigrid-look --json` in a safe preview. Confirm the

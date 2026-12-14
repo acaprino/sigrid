@@ -76,7 +76,7 @@
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
-import { AppShellContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, ShellTabsContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
+import { AppShellContext, FrameTintsContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, ShellTabsContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
@@ -496,6 +496,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </Button>
     </Tooltip>
   ) : null
+  const frameTints = React.useContext(FrameTintsContext)
   const sidebarTint = React.isValidElement<{ tint?: ComponentTint }>(sidebar) ? sidebar.props.tint : undefined
   const band = unified ? (
     // The window's title bar (theme.css: its height, the drag, the room for the system's buttons): one bar, not the
@@ -504,7 +505,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     // and under the overlays' layer.
     <header
       data-slot="title-bar"
-      data-tint-region="titleBar"
+      {...tintAttrs(frameTints?.titleBar, { region: "titleBar" })}
       data-unified=""
       data-window-controls={windowControls ? "" : undefined}
       {...dragProps}
@@ -592,7 +593,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
             </div>
           ) : null}
           {footer ? (
-            <footer ref={footerBox} data-slot="app-shell-footer" data-tint-region="statusBar" className={cn(STRIP, "min-h-(--control-xs) border-t border-line", STRIP_BODY_TEXT)}>
+            <footer ref={footerBox} data-slot="app-shell-footer" {...tintAttrs(frameTints?.statusBar, { region: "statusBar" })} className={cn(STRIP, "min-h-(--control-xs) border-t border-line", STRIP_BODY_TEXT)}>
               {footer}
             </footer>
           ) : null}
@@ -749,7 +750,7 @@ export type InspectorProps = {
   storageKey?: string | undefined
   /** The drawer slides in (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   className?: string | undefined
   children?: React.ReactNode

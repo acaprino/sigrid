@@ -58,7 +58,7 @@ test('a node selected from the keyboard stays selected after editing and fitting
 })
 
 test('a keyboard drag can be cancelled and retried without losing focus', async ({ page }) => {
-  await page.goto('/?view=assemblies#reorder')
+  await page.goto('/?view=components#reorder')
   const list = page.getByRole('list', { name: 'Columns' })
   const inbox = list.getByRole('button', { name: 'Move Inbox' })
   const firstHandle = list.getByRole('button').first()
@@ -391,7 +391,7 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
 
   // ResponseStream live lifecycle: Stop -> Continue -> Dismiss -> Replay, plus narrow 390px container collapse without overflow.
   await page.setViewportSize({ width: 1280, height: 840 })
-  await page.goto('/?view=components#response-stream')
+  await page.goto('/?view=assemblies#response-stream')
   const stream = page.locator('[data-sample="response-stream-live"] [data-slot="response-stream"]')
   await expect(stream).toBeVisible()
   await expect(stream).toHaveAttribute('data-status', 'streaming')
@@ -448,11 +448,11 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
   // DecisionInbox & AgentTrail live controls.
-  await page.goto('/?view=components#decision-inbox')
+  await page.goto('/?view=assemblies#decision-inbox')
   await page.getByRole('button', { name: 'Replace hook' }).click()
   await expect(page.getByText('2 need your input')).toBeVisible()
 
-  await page.goto('/?view=components#agent-trail')
+  await page.goto('/?view=assemblies#agent-trail')
   await page.getByRole('button', { name: 'Needs you' }).click()
   await page.getByRole('button', { name: 'Approve' }).click()
   await expect(page.getByLabel('5 of 5 steps done')).toBeVisible()
@@ -484,7 +484,7 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
 
   // CodeBox: lazy Lezer syntax highlighting, line numbers, diff marks, multi-file tabs, wrap toggle, maxHeight expand, and 390px fit.
   await page.setViewportSize({ width: 1280, height: 840 })
-  await page.goto('/?view=assemblies#code-box')
+  await page.goto('/?view=components#code-box')
   const mainBox = page.locator('[data-sample="code-box-main"] [data-slot="code-box"]')
   await expect(mainBox).toBeVisible()
   await expect(mainBox).toHaveAttribute('data-highlighted', '')
@@ -604,7 +604,7 @@ test('TurntablePlayer switches to the compact console deck on narrow/mobile view
   await expect(mdDoc.locator('[data-slot="markdown-document-text"] li img[alt="route map"]')).toHaveAttribute('src', /^blob:/)
   await mdDoc.getByRole('button', { name: 'Edit' }).click()
   // A text that is no diagram shows its source under a line that says so; an app's own plugin draws its fence.
-  await page.goto('/?view=assemblies#mermaid-diagram')
+  await page.goto('/?view=components#mermaid-diagram')
   const wrongDiagram = page.locator('[data-sample="mermaid-diagram-wrong"] [data-slot="mermaid-diagram"]')
   await expect(wrongDiagram).toHaveAttribute('data-state', 'failed', { timeout: 20_000 })
   await expect(wrongDiagram.locator('[data-slot="mermaid-diagram-failed"]')).toHaveText('This diagram could not be drawn')

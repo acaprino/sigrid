@@ -17,6 +17,21 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   tabs: ['tab-pill', 'tab-panel'],
   select: ['colour', 'popup'],
   radio: ['colour', 'stamp'],
+  'media-grid': ['reorder', 'media-expand'],
+  'media-card': ['media-expand'],
+  'media-stage': ['media-expand'],
+  'media-shelf': ['media-expand'],
+  'rotary-dial': ['detent'],
+  'ruler-slider': ['detent'],
+  'wheel-picker': ['detent'],
+  'image-compare': ['detent'],
+  rating: ['detent'],
+  'flip-card': ['card-expand'],
+  'motion-text': ['count-up'],
+  'voice-orb': ['live'],
+  'material-surface': ['live'],
+  'dot-matrix': ['live'],
+  milestone: ['peak'],
   slider: ['colour', 'detent', 'live'],
   menu: ['popup', 'stamp'],
   popover: ['popup', 'tooltip'],
@@ -256,7 +271,7 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
           <Row label="Try the components">
             <See view="foundations" id="motion-surfaces">Opening and closing</See>
             <See view="foundations" id="motion-choices">Archive and Undo</See>
-            <See view="assemblies" id="lightbox">Image expansion</See>
+            <See view="components" id="lightbox">Image expansion</See>
           </Row>
         </Card>
       </div>

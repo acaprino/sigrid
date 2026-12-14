@@ -287,7 +287,7 @@ type SheetContentProps = React.ComponentProps<typeof SheetPrimitive.Content> & {
    * directly from that element's visible geometry on Sigrid's calm spring.
    */
   origin?: HTMLElement | null | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
 }
 

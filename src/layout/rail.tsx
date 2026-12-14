@@ -21,7 +21,7 @@ export type RailProps = {
   footer?: React.ReactNode
   /** The tint of the chosen row slides to the row chosen next and one hover background glides between rows (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   className?: string | undefined
   /** Navigation rows (`NavItem`), each with an icon (R6) and a text label used for its tooltip and accessible name. */

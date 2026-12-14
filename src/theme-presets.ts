@@ -17,10 +17,10 @@ import type { InteractionSoundMap } from './internal/interaction-sound'
 import { applyThemeRegionTints, DEFAULT_THEME_TINTS, type ThemeRegionTints } from './internal/tint'
 import type { ColorHarmony, FontId, SidebarKind, Surfaces, ThemeDef } from './theme-catalog'
 import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type OwnTheme, type ThemeScheme, type ThemeTone, type TonePreset } from './theme-engine'
-import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
+import { applyDisplayType, type DisplayType, applyFont, applyHeadingFont, applyNumericFont, applyTheme, type HeadingWeight } from './themes'
 
 /** The built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante'] as const
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante', 'velina'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 type PresetIdInput = ThemePresetId | 'corallo'
 
@@ -63,8 +63,9 @@ export interface ThemePreset {
   readonly density: DensityDef
   /** The interface font, and the titles', figures' and code's where they have another. */
   readonly font: FontId
-  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight } | null
-  readonly numeric: { readonly font: FontId; readonly displayOnly?: boolean } | null
+  readonly heading: { readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string } | null
+  readonly numeric: { readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string } | null
+  readonly display?: DisplayType | undefined
   readonly monoFont: FontId | null
   /** The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack). */
   readonly iconPack: IconPackId
@@ -94,8 +95,9 @@ export interface ThemePresetOverride {
   readonly profile?: ProfileId | undefined
   readonly density?: DensityId | DensityDef | undefined
   readonly font?: FontId | undefined
-  readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight } | null | undefined
-  readonly numeric?: { readonly font: FontId; readonly displayOnly?: boolean } | null | undefined
+  readonly heading?: { readonly font: FontId; readonly weight: HeadingWeight; readonly stretch?: string } | null | undefined
+  readonly numeric?: { readonly font: FontId; readonly displayOnly?: boolean; readonly stretch?: string } | null | undefined
+  readonly display?: DisplayType | undefined
   readonly monoFont?: FontId | null | undefined
   readonly iconPack?: IconPackId | undefined
   readonly soundPack?: InteractionSoundPackId | null | undefined
@@ -319,9 +321,9 @@ export const KINETIC_THEME: ThemePreset = {
   ],
   tone: 'balanced',
   density: densityWith('large', { control: { md: 44, sm: 36, xs: 28 }, row: { height: 52, pad: 14 } }),
-  font: 'figtree',
+  font: 'nunito',
   heading: null,
-  numeric: { font: 'jakarta', displayOnly: true },
+  numeric: { font: 'figtree' },
   monoFont: null,
   iconPack: 'phosphor',
   soundPack: 'chrono',
@@ -551,6 +553,52 @@ export const ANDANTE_THEME: ThemePreset = {
   motion: { ease: 'ease-out', pace: 0.9, figures: 'fast' },
 }
 
+export const VELINA_THEME: ThemePreset = {
+  id: 'velina',
+  label: 'Velina',
+  description: 'Warm paper, white work surfaces, light Instrument Sans titles and IBM Plex Mono figures',
+  // design-check-ignore-next-line color-value: Velina's malachite action colour
+  color: '#006b56',
+  look: {
+    harmony: 'monochromatic',
+    sidebar: 'tenue',
+    material: 'solid',
+    controls: 'divider',
+    keys: 'plain',
+    radii: { sm: 4, md: 8, lg: 12, xl: 16, button: 8, chip: 4 },
+    elevation: 'hairline',
+    room: 'airy',
+    typeScale: 'swiss',
+    chrome: 'quiet',
+    charts: 'minimal',
+    surfaces: {
+      // design-check-ignore-next-line color-value: warm paper separates the white working surfaces
+      light: { paper: '#f6f5f0', sidebar: '#efeee7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#deddd5', ink: '#1c201c', mute: '#60635c' },
+      // design-check-ignore-next-line color-value: warm graphite surfaces retain the same order in the dark
+      dark: { paper: '#171916', sidebar: '#121411', raised: '#222520', overlay: '#292c26', popover: '#30332c', line: '#3c4038', ink: '#f5f4ec', mute: '#b2b6aa' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Velina malachite seed
+    { id: 'malachite', label: 'Malachite', color: '#006b56' },
+    // design-check-ignore-next-line color-value: Velina deep blue seed
+    { id: 'lapis', label: 'Lapis', color: '#304bc2' },
+    // design-check-ignore-next-line color-value: Velina burnt orange seed
+    { id: 'sienna', label: 'Burnt Sienna', color: '#a53b19' },
+    // design-check-ignore-next-line color-value: Velina deep rose seed
+    { id: 'madder', label: 'Rose Madder', color: '#a02a53' },
+  ],
+  tone: 'balanced',
+  density: densityById('normal'),
+  font: 'instrument',
+  heading: { font: 'instrument', weight: 400 },
+  numeric: { font: 'plex-mono' },
+  monoFont: 'plex-mono',
+  iconPack: 'lucide',
+  soundPack: 'felt',
+  motion: { ease: 'ease-out', pace: 1, figures: 'still' },
+}
+
 /** @deprecated Use ANDANTE_THEME. */
 export const CORALLO_THEME = ANDANTE_THEME
 
@@ -567,6 +615,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   MERIDIAN_THEME,
   BRERA_THEME,
   ANDANTE_THEME,
+  VELINA_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */
@@ -696,6 +745,7 @@ export function extendTheme(base: ThemePreset | PresetIdInput, overrides: ThemeP
     ...(nextCustomTone !== undefined ? { customTone: nextCustomTone } : {}),
     density,
     ...(overrides.font !== undefined ? { font: overrides.font } : {}),
+    ...(overrides.display !== undefined ? { display: overrides.display } : {}),
     ...(overrides.heading !== undefined ? { heading: overrides.heading } : {}),
     ...(overrides.numeric !== undefined ? { numeric: overrides.numeric } : {}),
     ...(overrides.monoFont !== undefined ? { monoFont: overrides.monoFont } : {}),
@@ -862,8 +912,8 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdI
   if (theme === null) {
     syncLookDialAttributes(el, null)
     applyThemeRegionTints(el, null)
-    el.style.removeProperty(MONO_FONT_VARIABLE)
-    applyFont(el, 'instrument')
+    applyFont(el, 'instrument', { monoFont: null })
+    applyDisplayType(el, null)
     applyHeadingFont(el, null)
     applyNumericFont(el, null)
     applyDensity(el, DEFAULT_DENSITY)
@@ -871,11 +921,10 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdI
     return
   }
   const def = resolvePreset(theme)
-  applyFont(el, def.font)
-  applyHeadingFont(el, def.heading ? def.heading.font : null, def.heading?.weight)
-  applyNumericFont(el, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly })
-  if (def.monoFont) el.style.setProperty(MONO_FONT_VARIABLE, fontById(def.monoFont).stack)
-  else el.style.removeProperty(MONO_FONT_VARIABLE)
+  applyFont(el, def.font, { monoFont: def.monoFont })
+  applyDisplayType(el, def.display ?? null)
+  applyHeadingFont(el, def.heading?.font ?? null, def.heading?.weight, def.heading?.stretch)
+  applyNumericFont(el, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly, stretch: def.numeric?.stretch })
   let chosenDensity = def.density
   if (options.density !== undefined) {
     if (typeof options.density === 'string') {

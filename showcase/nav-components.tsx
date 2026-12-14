@@ -6,7 +6,7 @@
 import * as React from 'react'
 import { PortalContainerProvider } from '../src/index'
 import { Avatar, Button, Card, Column, Count, DropdownMenu, DropdownMenuContent, DropdownMenuHeader, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Heading, Icon, Switch, Text, Tooltip, type IconName } from '../src/primitives'
-import { DayStrip, HubGrid, ItemList, ItemRow, OnThisPage, SettingRow } from '../src/components'
+import { DayStrip, HubGrid, ItemList, ItemRow, OnThisPage, SettingRow, SwipePager } from '../src/components'
 import {
   AppShell,
   BottomTab,
@@ -31,7 +31,7 @@ import {
   ToolbarTabs,
   type NavPage,
 } from '../src/layout'
-import { CommandPalette, SwipePager, type Command } from '../src/assemblies'
+import { CommandPalette, type Command } from '../src/assemblies'
 import { Code, Row, Section } from './parts'
 
 const NAV_PLACES: readonly { id: string; label: string; icon: IconName; count?: number }[] = [

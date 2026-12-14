@@ -18,6 +18,7 @@ import {
   Split,
   Text,
   Textarea,
+  Sparkline,
 } from '../src/primitives'
 import {
   ArticleHeader,
@@ -34,7 +35,6 @@ import {
   PermissionRequest,
   Prose,
   SaveStatus,
-  Sparkline,
   Steps,
 } from '../src/components'
 import { ChoiceCard, ChoiceCards } from '../src/assemblies'
@@ -312,7 +312,7 @@ function SpecimenBody({
             : studyPhotos.azores
       return (
         <Card
-          media={<Picture src={coverPic} alt={hero} ratio="wide" />}
+          media={<Picture src={coverPic} alt="" ratio="wide" fit={flow.flowType === 'Onboarding & permissions' ? 'contain' : 'cover'} />}
           title={hero}
           description={meta}
           end={<Badge tone="spot">{flow.flowType}</Badge>}
@@ -510,9 +510,8 @@ function SpecimenBody({
               />
             ))}
           </ChoiceCards>
-          <Note tone="info" title="Transparent billing terms">
-            {spec.subtitle ?? 'Auto-renews unless canceled at least 24 hours before the current period ends.'}
-          </Note>
+          <Text as="p" variant="soft" role="status">{spec.subtitle ?? rows[picked]?.[1]}</Text>
+          {spec.timeline && <Steps aria-label="Plan timeline" current={0} steps={spec.timeline.map(label => ({ label }))} />}
           <Cluster gap="sm" wrap>
             <Button size="xs" variant="ghost" edge="start" onAction={() => onNotify('Checked existing purchases — none found on this demo account.')}>
               Restore purchases
@@ -862,7 +861,7 @@ export function InteractiveScreenBody({
           </div>
         ) : (
           <Column gap="xs">
-            {spec.subtitle ? <Text variant="note">{spec.subtitle}</Text> : null}
+            {spec.kind !== 'paywall' && spec.subtitle ? <Text variant="note">{spec.subtitle}</Text> : null}
             <Heading id={headingId} tabIndex={headingId ? -1 : undefined} size="section" level={headingLevel}>
               {spec.title}
             </Heading>

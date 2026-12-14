@@ -4,28 +4,60 @@
 
 Paths in code examples start at the repository or installed package root.
 
-Sigrid is the UI system shared by a suite of React apps, ADHD first, in four levels, each made of the ones before it:
+## Cover type and instruments
 
-1. **Primitives** (`@acaprino/sigrid/primitives`). One control or one surface each, with no idea of what it holds: a
-   button, a field, a check, a menu, a sheet, a hint, an icon, and the parts a screen is laid out with (`Column`,
-   `Cluster`, `Text`…).
-2. **Components** (`@acaprino/sigrid/components`). Primitives put together for one need: a field with its label and
-   its error, a date, a search box, a note, a row that opens, a list of items, a message, a notice.
-3. **Assemblies** (`@acaprino/sigrid/assemblies`). Components that do a whole function together, with a state of
-   their own: the command palette, a conversation and its field, a deck decided one card at a time, a tree, the
-   attachments and their viewer, the look settings. Those that rest on a library an app may not need have entries of
-   their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`), so an app loads only what it uses.
-4. **Applications, as examples** (`agents/examples`, and the showcase). Whole apps made of the three levels above and
-   nothing else: a to-do app, a mail client, a workspace, a screen that fits. They are there to start from and to
-   read; no app is part of the package's code.
+Use `Heading size="display"` once for a cover. Choose its semantic level independently. A large figure still
+uses the numeric face. A variable face such as Archivo supports different widths for titles and figures.
 
-Under the levels is the ground, the main entry (`@acaprino/sigrid`): the theme engine, the tokens, the fonts, the
-words and the helpers, with nothing that draws. Beside them are the frame of an app (`@acaprino/sigrid/layout`:
-`AppShell` in two forms, with lines or as a sheet, its regions and the widths where it gives way, `Panel`, and the
-patterns of `docs/patterns.md` and `docs/mobile.md`) and the wiring of a Tauri window from the page
-(`@acaprino/sigrid/tauri`; the native skeleton, `src-tauri`, is the tauri-app-builder plugin's). A level never imports
-from one after it (`test/layers.test.ts`), and in the source each is a folder: `src/primitives`, `src/components`,
-`src/layout`, `src/assemblies`.
+```tsx
+const theme = extendTheme('ashfall', {
+  heading: { font: 'archivo', weight: 700, stretch: '80%' },
+  numeric: { font: 'archivo', stretch: '108%', displayOnly: true },
+  display: { size: 'poster', weight: 800, tracking: 'tight' },
+})
+```
+
+The display sizes are `compact`, `poster` and `hero`. Tracking is `tight`, `normal` or `open`.
+`applyDisplayType(root, null)` restores the scale. Stretch accepts 50% to 200% and depends on the loaded face.
+In the builder, open **Cover titles, figures and surfaces**. The project saves these choices, the type scale,
+elevation, material, room, chrome, charts and attention in the look. Code font, colour harmony and a tint or
+finish for each of the six regions also carry into the exported app. The app keeps its frame.
+`applyFont(root, font, { monoFont: 'geist-mono' })` picks the code face for a manual theme. Pass `null` for
+`monoFont` to clear it. Omitting the option preserves the current code face.
+
+From `@acaprino/sigrid/primitives`, use `RotaryDial` for circular adjustment, `RulerSlider` for a graduated
+linear value and `WheelPicker` for a discrete list of labelled string values. Supply a controlled value,
+`onValueChange` and an accessible name. Numeric controls accept `formatValue` to announce units.
+`Rating step={0.5}` previews fractions. `ImageCompare` from `@acaprino/sigrid/components` takes two pictures, `before` and `after`, and the
+percentage of the first image to reveal. Both images occupy the same rectangle.
+
+For read-only scales in `@acaprino/sigrid/chart`, use `RadialGauge arc needle` to show the first series on
+a graduated 270-degree arc. Use `referencePoints={[{ category: 'Mar', value: 10150, label: 'Review' }]}`
+on a line, bar or combination chart for a marker that remains visible without hover. Pass the original category
+value and select `axis: 'end'` for a secondary numeric axis.
+
+## Where to find a part
+
+[Choose a part by its job](../AGENTS.md#choose-a-part-by-its-job). The showcase lists these sections in order.
+
+1. **Primitives** (`@acaprino/sigrid/primitives`) provide one control, display, gesture or surface.
+   Examples include `Combobox`, `PinInput`, `Sparkline`, `SlideToConfirm` and `Column`.
+2. **Components** (`@acaprino/sigrid/components`) combine parts for a local need, such as a labelled
+   field, a tree or an audio player. `Conversation` displays messages and `PromptInput` composes a message.
+3. **Assemblies** (`@acaprino/sigrid/assemblies`) coordinate complete tasks. For example, `Chat` handles
+   the conversation and the reply cycle. Other examples include `DecisionInbox` and `ResponseStream`.
+4. **Layouts** (`@acaprino/sigrid/layout`) provide the app frame, navigation and regions. See
+   [screen patterns](patterns.md) and [phone layouts](mobile.md) for `AppShell`, `ThemeShell` and `Panel`.
+
+Use `sigrid-catalog` to find the current import. Optional entries group related dependencies and can
+span levels. For example, `/terminal` exports the `OverviewStrip` component and the `Terminal` assembly.
+The other dedicated entries are `/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`,
+`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid` and `/chart`.
+
+The main entry (`@acaprino/sigrid`) provides themes, tokens, fonts, words and helpers. The page side
+of a Tauri window lives in `@acaprino/sigrid/tauri`. The native skeleton belongs to the tauri-app-builder plugin.
+Source dependencies may point to the same or earlier levels in the order `src/primitives`, `src/components`,
+`src/layout`, `src/assemblies` (see `test/layers.test.ts`). Example apps live in `agents/examples` and the showcase.
 
 The installed package includes [agent instructions](../AGENTS.md), a source-derived catalogue, examples and
 [app checks](checks.md). The optional [agent plugin](https://github.com/acaprino/sigrid/tree/main/plugins/sigrid)
@@ -140,14 +172,53 @@ TypeScript and stylesheet imports and Tailwind source paths together.
    the system's monospace). A curated palette can also state
    its muted text (`surfaces.<scheme>.mute`, held at 4.5:1 by the engine), and a `ToolbarButton variant="quiet"` is
    an outline with the muted ink that keeps its hairline under strong control borders. By default `material` is `'glass'`
-   (pass `material: 'solid'` for fully opaque surfaces): it lets the window's own material (Windows' acrylic behind a transparent window, which the host
+   (pass `material: 'solid'` for an opaque window). It lets the window's own material (Windows' acrylic behind a transparent window, which the host
    gives) show through the ground of the page and of the frame, as thin as the engine measures its text allows; the
    work area and what opens over the page stay opaque unless the palette states its glass (`surfaces.<scheme>.glass`: the
-   `ground`, `sheet` and `float` as `#rrggbbaa`, each kept as stated or raised in opacity where its text needs it), the toolkit adds no backdrop filter, and with forced colours or less
-   transparency asked every surface is opaque again (`docs/component-inventory.md`). In light a theme stands on the catalogue's ladder (a gray page with the sidebar a clear step below it) unless it
+   `ground`, `sheet` and `float` as `#rrggbbaa`, each kept as stated or raised in opacity where its text needs it). Window glass adds no backdrop filter.
+   Forced colours or a request for reduced transparency restore opaque fills (`docs/component-inventory.md`). In light a theme stands on the catalogue's ladder (a gray page with the sidebar a clear step below it) unless it
    asks for the bright one (`ThemeDef.light: 'bright'`): the ground of a colour palette (`colorPalette`), a near-white page,
    the sidebar a small step under it and white sheets. The baseline (`BASE_THEME`) is on the bright ladder, so an app's
    first paint and its own colour theme share their surfaces.
+
+### Component glass
+
+Open **Customize → Surfaces**, choose the region, then set **Material**. In **Palettes & OKLCH Generator**,
+choose a component above the two previews. **Try on** carries the adjustments into the target theme.
+The **Window glass** switch controls the host window independently.
+
+| Material | Component prop | Appearance |
+|---|---|---|
+| Solid | `tint="classic"` | Opt out of the region tint and finish |
+| Clear | `tint="glass"` | Keep details visible behind a translucent pane with a fine rim |
+| Blur | `tint="blur"` | Diffuse the background without adding grain |
+| Frosted | `tint="frosted"` | Stronger diffusion with a fine grain and a soft rim |
+
+Omit `tint` to follow the theme. A local tint replaces the whole regional setting. Combine a finish with
+a palette role, shade, grade or saturation when the surface should also carry a colour.
+
+```ts
+const look = extendTheme('ashfall', {
+  palette: 'cathedral-pine',
+  tints: { sidebar: 'glass', menu: 'blur', card: 'frosted' },
+})
+```
+
+For example, the card below keeps a primary tint while the dialog blurs what is behind it.
+
+```tsx
+<>
+  <Card tint={{ role: 'primary', material: 'frosted' }}>…</Card>
+  <Dialog open={open} onOpenChange={setOpen} title="Details" tint="blur">…</Dialog>
+</>
+```
+
+Regions cover `sidebar`, `titleBar`, `toolbar`, `menu`, `statusBar` and raised `card` surfaces.
+Panels, sheets, inspectors and dialogs also accept a local finish. For controls over media, use
+`<Button glass="clear">`, `glass="blur"` or `glass="frosted"`. Existing `glass`, `glass="dark"` and
+`glass="light"` keep their media treatments. A uniform backdrop shows little diffusion. Check the
+surface against the actual content behind it. The toolkit falls back to solid fills with forced
+colours, reduced transparency or missing backdrop support.
 
 ## Credits
 
@@ -199,7 +270,7 @@ retunes them all with its `typeScale` dial, which only writes variables: `defaul
 `editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (700 titles
 for a phone) and `swiss` (one weight, the hierarchy from scale alone: every title at 400, 500 under 18px, tracking
 and interlinea that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
-`swiss` with Geist at 400.
+`swiss` with Geist at 400. Velina uses the same scale with Instrument Sans at 400 and IBM Plex Mono for amounts.
 
 ## Themes
 
@@ -216,11 +287,16 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
 | `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
-| `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Figtree + Plus Jakarta Sans display figures, `PHOSPHOR_ICONS`, `chrono` |
+| `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Nunito text and titles, Figtree figures, `expressive` scale, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
 | `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | Geist at one weight (`swiss` type scale) + Geist Mono figures, `REMIX_ICONS`, `precision` |
 | `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Source Sans 3 + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 | `andante` (Andante) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
+| `velina` (Velina) | Daily registers and studio billing | White on warm paper, warm graphite in dark mode | Hairlines, plain keys, one malachite accent | 36px, 4/8/12px | 24px inside, 16px title at 500 | Instrument Sans (`swiss`), IBM Plex Mono figures and code, `LUCIDE_ICONS`, `felt` |
+
+In [Distinta](../showcase/velina-demo.tsx), the 24px page title and 12px uppercase group label share a family.
+The balance uses the 40px display role and stays still when a payment changes it. `extendTheme('velina', { color: '#304bc2' })`
+switches to the Lapis seed while preserving that hierarchy and the app’s frame.
 
 Andante keeps the same quiet rhythm across all eight palettes. Older projects using `corallo` open as `andante`.
 The default Lava Red palette starts from `#dc4c3e`. Its primary action uses `#d33322` in light mode and `#d04348`
@@ -243,6 +319,26 @@ The gallery shows the exact seed and companion separately from contrast-adjusted
 uses `#ff6a00` with graphite for sport and nutrition. Kinetic starts with this palette. Cosmic Latte uses
 `#fff8e7` with Espresso as its companion. A palette may specify `primaryFill` for labelled actions.
 The engine verifies the foreground in the resting, hover and pressed states. A different brand seed clears this preference.
+
+For a three-colour palette, try `paletteDef('citrus')` or `extendTheme('ashfall', { palette: 'mulberry' })`.
+The gallery strip shows the seed, the companion that tints the surfaces, and the spot colour used for
+emphasis. Select a swatch to inspect the original hex value. The spot stays fixed when you change the
+wheel harmony. Pass `spot: null` to use the primary for both roles.
+
+| Palette | ID | Seed | Companion | Spot |
+|---|---|---|---|---|
+| Citrus | `citrus` | `#E4FD97` | Carbon `#111114` | `#FF3927` |
+| Mulberry | `mulberry` | `#32292F` | Blackcurrant `#101E2B` | `#C52962` |
+| Night Swim | `night-swim` | `#09DAFA` | Abyss `#071A3A` | `#FF754D` |
+| Etna | `etna` | `#BA492A` | Basalt `#29242A` | `#FFAD42` |
+| Blacklight | `blacklight` | `#6926FC` | Optic White `#EDEAFF` | `#C5F22C` |
+| Salt Flats | `salt-flats` | `#FFB79F` | Chalk `#FFF2DE` | `#00777D` |
+| Cathedral Pine | `cathedral-pine` | `#155343` | Limestone `#DDDCCA` | `#A4BF54` |
+| Pink Noise | `pink-noise` | `#FB1683` | Plum Ink `#2C1037` | `#45F2BD` |
+| Blue Hour | `blue-hour` | `#405D83` | Silver Mist `#D4E0ED` | `#58C0CF` |
+| Saffron | `saffron` | `#FFBC38` | Indigo Ink `#1E2146` | `#3454CE` |
+| Amarena | `amarena` | `#920F38` | Vanilla `#FFEBCA` | `#9BCB7B` |
+| Aurora | `aurora` | `#3AF0A3` | Polar Night `#082731` | `#A065F8` |
 
 A theme carries no frame. The window around the app is the app's own `FrameDef` (`src/frame.ts`), given to
 `ThemeShell` and the same under every theme. It chooses:
@@ -297,7 +393,7 @@ With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPa
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
 its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall`, `?view=theme-meridian` or `?view=theme-andante`). **Compare** keeps the example, its data and the current
+(`?view=theme-ashfall`, `?view=theme-meridian`, `?view=theme-andante` or `?view=theme-velina`). **Compare** keeps the example, its data and the current
 page in sync. Each theme uses its own colours until you choose a shared override in **Customize**.
 **Open full window** carries the palette or brand colour, harmony, tone and regional tints into the bench.
 

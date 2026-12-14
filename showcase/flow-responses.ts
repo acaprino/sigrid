@@ -48,8 +48,10 @@ export type SpecimenTemplate = {
   subtitle?: Cell
   rows: [Cell, Cell?][]
   initial?: StudyInput
-  cta?: string
+  offers?: { terms: Cell; action: Cell; timeline?: Cell[] }[]
+  cta?: Cell
   secondaryCta?: string
+  secondaryPick?: number
   uxLaw?: StepLawNote
   slider?: StepSliderSpec
 }
@@ -60,8 +62,10 @@ export type Specimen = {
   subtitle?: string
   rows: [string, string?][]
   input: StudyInput
+  timeline?: string[]
   cta?: string
   secondaryCta?: string
+  secondaryPick?: number
   uxLaw?: StepLawNote
   slider?: StepSliderSpec
 }
@@ -112,7 +116,7 @@ export function byChoice(step: number, ...values: string[]): Cell {
 export function resolvePlates(plates: readonly SpecimenTemplate[], inputs: Record<number, StudyInput> = {}): Specimen[] {
   const answers: Answer[] = []
   const read = (cell: Cell) => (typeof cell === 'string' ? cell : cell(answers))
-  return plates.map(({ kind, title, subtitle, rows: source, initial, cta, secondaryCta, uxLaw, slider }, index) => {
+  return plates.map(({ kind, title, subtitle, rows: source, initial, cta, secondaryCta, secondaryPick, offers, uxLaw, slider }, index) => {
     const rows = source.map(([label, detail]): [string, string?] =>
       detail === undefined ? [read(label)] : [read(label), read(detail)],
     )
@@ -127,7 +131,12 @@ export function resolvePlates(plates: readonly SpecimenTemplate[], inputs: Recor
     if (kind === 'permission') value = input.allowed === false ? 'Skipped for now' : input.allowed ? 'Allowed' : 'Pending'
     if (kind === 'photo') value = rows[1]?.[0] ?? value
     const resolvedTitle = read(title)
-    const resolvedSubtitle = subtitle !== undefined ? read(subtitle) : undefined
+    const offer = offers?.[picked]
+    const terms = offer?.terms ?? subtitle
+    const resolvedSubtitle = terms !== undefined ? read(terms) : undefined
+    const timeline = offer?.timeline?.map(read)
+    const actionText = offer?.action ?? cta
+    const action = actionText !== undefined ? read(actionText) : undefined
     answers.push({ picked, value, ...(detail !== undefined ? { detail } : {}) })
     return {
       kind,
@@ -135,8 +144,10 @@ export function resolvePlates(plates: readonly SpecimenTemplate[], inputs: Recor
       ...(resolvedSubtitle !== undefined ? { subtitle: resolvedSubtitle } : {}),
       rows,
       input: { ...input, picked },
-      ...(cta !== undefined ? { cta } : {}),
-      ...(secondaryCta !== undefined ? { secondaryCta } : {}),
+      ...(timeline?.length ? { timeline } : {}),
+      ...(action !== undefined ? { cta: action } : {}),
+      ...(secondaryCta !== undefined && picked !== secondaryPick ? { secondaryCta } : {}),
+      ...(secondaryPick !== undefined ? { secondaryPick } : {}),
       ...(uxLaw !== undefined ? { uxLaw } : {}),
       ...(slider !== undefined ? { slider } : {}),
     }

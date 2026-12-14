@@ -38,7 +38,7 @@ export type TitleBarProps = Omit<React.ComponentProps<"header">, "children"> & {
   dragProps?: TitleBarDragProps | undefined
   /** The window's buttons (`WindowControls`), at the end of the bar and flush with its corner. */
   windowControls?: React.ReactNode
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   children?: React.ReactNode
 }

@@ -16,6 +16,7 @@ import * as React from "react"
 import { Popover as PopoverPrimitive, usePopoverContext } from "@ark-ui/react/popover"
 import { cn } from "../lib/utils"
 import { useMotionAllowed } from "../internal/motion"
+import { FrameTintsContext } from "../internal/frame"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useMergedRef } from "../lib/refs"
 import { inFloatingOverlay, inToasts } from "../internal/overlay"
@@ -238,7 +239,7 @@ type PopoverContentProps = React.ComponentProps<"div"> & {
   animated?: boolean | undefined
   /** How wide the card is: absent, 320px; `sm` 384px, `md` 448px, `lg` 512px, `xl` 576px, and never wider than the room the window leaves. */
   width?: PopoverWidth | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
 }
 
@@ -274,6 +275,7 @@ function PopoverContent({
   }, [setConfig, side, align, sideOffset, alignOffset, collisionPadding, initialFocus])
 
   const popover = usePopoverContext()
+  const frameTints = React.useContext(FrameTintsContext)
   const open = popover.open
   const motion = useMotionAllowed(animated)
   // The title and the description drawn in the card name and describe it (`PopoverTitle`, `PopoverDescription`).
@@ -302,7 +304,7 @@ function PopoverContent({
             aria-labelledby={props["aria-label"] ? undefined : named.title}
             aria-describedby={named.description}
             {...props}
-            {...tintAttrs(tint, { region: "menu", style })}
+            {...tintAttrs(tint ?? frameTints?.menu, { region: "menu", style })}
             inert={!open || props.inert}
           />
         </PopoverPartsContext.Provider>

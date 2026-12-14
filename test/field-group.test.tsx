@@ -2,8 +2,8 @@
 // coarse-pointer 44px height parity across pickers, and phone bottom-sheet positioning.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
-import { ChipsInput, Combobox, DateField, Dialog, FieldDefaults, FieldGroup, FieldRow, FormField, InputGroup, SearchableSelect } from '../src/components'
-import { Card, Checkbox, Heading, Icon, Input, Select, SheetBody, Textarea } from '../src/primitives'
+import { ChipsInput, DateField, Dialog, FieldDefaults, FieldGroup, FieldRow, FormField, InputGroup, SearchableSelect } from '../src/components'
+import { Card, Checkbox, Heading, Icon, Input, Select, SheetBody, Textarea, Combobox } from '../src/primitives'
 import { GROUP_LABEL } from '../src/lib/rows'
 import { surfaceConflicts } from '../src/internal/surfaces'
 

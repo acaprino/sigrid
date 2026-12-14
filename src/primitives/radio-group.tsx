@@ -225,6 +225,7 @@ function RadioGroupItem({
   return (
     <RadioGroupPrimitive.Item
       value={value}
+      htmlFor={id}
       disabled={disabled}
       title={title}
       // With a finger the row is 44px tall, as a checkbox with its words: what a finger presses never reaches the next row.

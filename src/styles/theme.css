@@ -1372,6 +1372,10 @@
      buttons untouched and respecting the active Palette & Harmony. */
   [data-region-tints~="sidebar"] [data-tint-region="sidebar"]:not([data-tint]),
   [data-region-tints~="sidebar"][data-tint-region="sidebar"]:not([data-tint]) {
+    --tint-filter: var(--region-sidebar-filter);
+    --tint-opacity: var(--region-sidebar-opacity);
+    --tint-texture: var(--region-sidebar-texture);
+    --tint-rim: var(--region-sidebar-rim);
     --tint-paper-l: var(--region-sidebar-paper-l); --tint-paper-d: var(--region-sidebar-paper-d);
     --tint-paper2-l: var(--region-sidebar-paper2-l); --tint-paper2-d: var(--region-sidebar-paper2-d);
     --tint-raised-l: var(--region-sidebar-raised-l); --tint-raised-d: var(--region-sidebar-raised-d);
@@ -1399,6 +1403,10 @@
   }
   [data-region-tints~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]),
   [data-region-tints~="titleBar"][data-tint-region="titleBar"]:not([data-tint]) {
+    --tint-filter: var(--region-titleBar-filter);
+    --tint-opacity: var(--region-titleBar-opacity);
+    --tint-texture: var(--region-titleBar-texture);
+    --tint-rim: var(--region-titleBar-rim);
     --tint-paper-l: var(--region-titleBar-paper-l); --tint-paper-d: var(--region-titleBar-paper-d);
     --tint-paper2-l: var(--region-titleBar-paper2-l); --tint-paper2-d: var(--region-titleBar-paper2-d);
     --tint-raised-l: var(--region-titleBar-raised-l); --tint-raised-d: var(--region-titleBar-raised-d);
@@ -1426,6 +1434,10 @@
   }
   [data-region-tints~="menu"] [data-tint-region="menu"]:not([data-tint]),
   [data-region-tints~="menu"][data-tint-region="menu"]:not([data-tint]) {
+    --tint-filter: var(--region-menu-filter);
+    --tint-opacity: var(--region-menu-opacity);
+    --tint-texture: var(--region-menu-texture);
+    --tint-rim: var(--region-menu-rim);
     --tint-paper-l: var(--region-menu-paper-l); --tint-paper-d: var(--region-menu-paper-d);
     --tint-paper2-l: var(--region-menu-paper2-l); --tint-paper2-d: var(--region-menu-paper2-d);
     --tint-raised-l: var(--region-menu-raised-l); --tint-raised-d: var(--region-menu-raised-d);
@@ -1453,6 +1465,10 @@
   }
   [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
   [data-region-tints~="toolbar"][data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]) {
+    --tint-filter: var(--region-toolbar-filter);
+    --tint-opacity: var(--region-toolbar-opacity);
+    --tint-texture: var(--region-toolbar-texture);
+    --tint-rim: var(--region-toolbar-rim);
     --tint-paper-l: var(--region-toolbar-paper-l); --tint-paper-d: var(--region-toolbar-paper-d);
     --tint-paper2-l: var(--region-toolbar-paper2-l); --tint-paper2-d: var(--region-toolbar-paper2-d);
     --tint-raised-l: var(--region-toolbar-raised-l); --tint-raised-d: var(--region-toolbar-raised-d);
@@ -1480,6 +1496,10 @@
   }
   [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]),
   [data-region-tints~="statusBar"][data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]) {
+    --tint-filter: var(--region-statusBar-filter);
+    --tint-opacity: var(--region-statusBar-opacity);
+    --tint-texture: var(--region-statusBar-texture);
+    --tint-rim: var(--region-statusBar-rim);
     --tint-paper-l: var(--region-statusBar-paper-l); --tint-paper-d: var(--region-statusBar-paper-d);
     --tint-paper2-l: var(--region-statusBar-paper2-l); --tint-paper2-d: var(--region-statusBar-paper2-d);
     --tint-raised-l: var(--region-statusBar-raised-l); --tint-raised-d: var(--region-statusBar-raised-d);
@@ -1507,6 +1527,10 @@
   }
   [data-region-tints~="card"] [data-tint-region="card"]:not([data-tint]),
   [data-region-tints~="card"][data-tint-region="card"]:not([data-tint]) {
+    --tint-filter: var(--region-card-filter);
+    --tint-opacity: var(--region-card-opacity);
+    --tint-texture: var(--region-card-texture);
+    --tint-rim: var(--region-card-rim);
     --tint-paper-l: var(--region-card-paper-l); --tint-paper-d: var(--region-card-paper-d);
     --tint-paper2-l: var(--region-card-paper2-l); --tint-paper2-d: var(--region-card-paper2-d);
     --tint-raised-l: var(--region-card-raised-l); --tint-raised-d: var(--region-card-raised-d);
@@ -1969,11 +1993,13 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   border-top-color: var(--color-line);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  [data-chrome="tactile"] [data-slot="app-shell-bottom"],
-  [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-slot="app-shell-bottom"] *) {
-    background-color: color-mix(in oklab, var(--color-raised) 82%, transparent);
-    -webkit-backdrop-filter: blur(20px) saturate(1.4);
-    backdrop-filter: blur(20px) saturate(1.4);
+  @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+    [data-chrome="tactile"] [data-slot="app-shell-bottom"]:not(:has(> [data-slot="bottom-tabs"][data-tint])),
+    [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-slot="app-shell-bottom"] *):not([data-tint]) {
+      background-color: color-mix(in oklab, var(--color-raised) 82%, transparent);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      backdrop-filter: blur(20px) saturate(1.4);
+    }
   }
 }
 [data-chrome="tactile"] [data-slot="bottom-tabs"] {
@@ -2301,10 +2327,12 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   letter-spacing: -0.015em;
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  [data-chrome="tactile"] [data-head="page"][data-collapsed] {
-    background-color: color-mix(in oklab, var(--color-raised) 82%, transparent);
-    -webkit-backdrop-filter: blur(20px) saturate(1.4);
-    backdrop-filter: blur(20px) saturate(1.4);
+  @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+    [data-chrome="tactile"] [data-head="page"][data-collapsed]:not([data-tint]) {
+      background-color: color-mix(in oklab, var(--color-raised) 82%, transparent);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      backdrop-filter: blur(20px) saturate(1.4);
+    }
   }
 }
 [data-type-scale="expressive"] [data-slot="page-head-description"] {
@@ -2900,6 +2928,36 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
   border-radius: var(--segment-track-radius);
 }
+/* MaterialSurface stills. Ember glow and Node pulse keep the artwork's colours when WebGL is unavailable. */
+[data-slot="material-surface"][data-texture="paper"] {
+  background-image: radial-gradient(var(--color-line) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+[data-slot="material-surface"]:is([data-texture="mesh"], [data-texture="silk"]) {
+  background-image:
+    radial-gradient(ellipse at 18% 20%, var(--color-accent-mark), transparent 65%),
+    radial-gradient(ellipse at 90% 85%, var(--color-ink-soft), transparent 62%);
+}
+[data-slot="material-surface"][data-texture="ember-glow"] {
+  background-image: radial-gradient(ellipse 120% 86% at 50% 108%, #ffcf5c, #e0421b 30%, #5a0d0d 65%, #0d0303);
+}
+[data-slot="material-surface"][data-texture="node-pulse"] {
+  --pulse-link: #71a6c8;
+  --pulse-link-lit: #ffc574;
+  --pulse-node: #86afc9;
+  --pulse-node-lit: #ffdc96;
+  background-image: radial-gradient(circle at 54% 48%, #ffdd8a 1px, #764417 5px, #091320 28px, #05080d);
+}
+[data-slot="fibra-still"] {
+  background: radial-gradient(circle, currentColor 1.6px, transparent 2px) center / 8px 8px;
+  mask:
+    radial-gradient(circle closest-side, transparent 96%, currentColor 112%) intersect,
+    linear-gradient(170deg, transparent 20%, currentColor 50%, transparent 80%);
+}
+[data-slot="voice-orb-level"] {
+  background-image: radial-gradient(circle at 34% 24%, var(--color-paper), var(--color-accent-mark) 44%, var(--color-ink) 98%);
+}
+
 /* Calendar heatmap (`Heatmap`): five intensity steps following the active theme's accent over any surface, overridden
    on the figure when a named Sigrid hue (`hueScale`) is chosen. */
 [data-slot="heatmap"] {
@@ -3864,7 +3922,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     0 2px 8px -2px color-mix(in oklab, var(--color-drop) 24%, transparent);
 }
 [data-slot="button"][data-glass="dark"] {
-  background-color: color-mix(in oklab, var(--color-picture-ink-dark) 82%, transparent);
+  background-color: var(--color-picture-ink-dark);
   color: var(--color-picture-ink-light);
   box-shadow:
     inset 0 1px 0 color-mix(in oklab, white 34%, transparent),
@@ -3873,7 +3931,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     0 6px 20px -4px color-mix(in oklab, black 42%, transparent);
 }
 [data-slot="button"][data-glass="light"] {
-  background-color: color-mix(in oklab, var(--color-picture-ink-light) 84%, transparent);
+  background-color: var(--color-picture-ink-light);
   color: var(--color-picture-ink-dark);
   box-shadow:
     inset 0 1px 0 color-mix(in oklab, white 88%, transparent),
@@ -5769,6 +5827,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
    outside `@layer`, winning over utility defaults (`bg-raised` on `Card`, `bg-transparent` on `BottomTabs` inside
    `app-shell-bottom`, and `background-color: transparent` on `frame="sheet"` `TitleBar` / `app-shell-top-start`). */
 :is(
+  [data-tint="toned"][data-slot="sidebar-group"],
   [data-tint="toned"]:is([data-slot="status-bar"], [data-slot="app-shell-footer"], [data-slot="toolbar"], [data-slot="menubar"], [data-slot="panel"], [data-slot="bottom-tabs"], [data-slot="title-bar"], [data-slot="app-shell-top-start"]),
   [data-tint="toned"][data-slot="card"][data-variant="raised"],
   [data-region-tints~="sidebar"] [data-tint-region="sidebar"][data-slot="app-shell-top-start"]:not([data-tint]),
@@ -5783,10 +5842,87 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"][data-tint="toned"]),
 [data-region-tints~="toolbar"] [data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"]:not([data-tint])) {
   padding-inline: 0;
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 [data-slot="app-shell-bottom"] > [data-slot="bottom-tabs"][data-tint="toned"],
 [data-region-tints~="toolbar"] [data-slot="app-shell-bottom"] > [data-slot="bottom-tabs"]:not([data-tint]) {
   padding-inline: calc(var(--spacing) * 2);
+}
+
+/* Component finishes are independent of native window acrylic. The grain is one small, static,
+   monochrome tile. Browsers that disallow data images still render the diffuse glass and rim. */
+:root {
+  --surface-glass-filter: blur(1.5px) saturate(1.15);
+  --surface-glass-opacity: 72%;
+  --surface-glass-rim: rgb(255 255 255 / 46%);
+  --surface-glass-texture: none;
+  --surface-blur-filter: blur(18px) saturate(1.4);
+  --surface-blur-opacity: 72%;
+  --surface-blur-rim: transparent;
+  --surface-blur-texture: none;
+  --surface-frosted-filter: blur(28px) saturate(1.25);
+  --surface-frosted-opacity: 78%;
+  --surface-frosted-rim: rgb(255 255 255 / 32%);
+  --surface-frosted-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='white' opacity='.10' filter='url(%23n)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
+}
+[data-slot="button"][data-glass="clear"] {
+  --tint-filter: var(--surface-glass-filter);
+  --tint-opacity: var(--surface-glass-opacity);
+  --tint-texture: var(--surface-glass-texture);
+  --tint-rim: var(--surface-glass-rim);
+}
+[data-slot="button"][data-glass="blur"] {
+  --tint-filter: var(--surface-blur-filter);
+  --tint-opacity: var(--surface-blur-opacity);
+  --tint-texture: var(--surface-blur-texture);
+  --tint-rim: var(--surface-blur-rim);
+}
+[data-slot="button"][data-glass="frosted"] {
+  --tint-filter: var(--surface-frosted-filter);
+  --tint-opacity: var(--surface-frosted-opacity);
+  --tint-texture: var(--surface-frosted-texture);
+  --tint-rim: var(--surface-frosted-rim);
+}
+
+/* Match only the surface that owns the material. A local tint (including classic) wins over
+   a region, and a toolbar or status bar painted by its parent must not blur a second time.
+   Keep the same specificity as the opaque rules above, including the raised card variant. */
+:is(
+  [data-tint-material],
+  [data-region-materials~="sidebar"] [data-tint-region="sidebar"]:not([data-tint]),
+  [data-region-materials~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]),
+  [data-region-materials~="menu"] [data-tint-region="menu"]:not([data-tint]),
+  [data-region-materials~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
+  [data-region-materials~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]),
+  [data-region-materials~="card"] [data-tint-region="card"][data-slot="card"][data-variant="raised"]:not([data-tint]),
+  [data-slot="button"]:is([data-glass="clear"], [data-glass="blur"], [data-glass="frosted"])
+) {
+  --surface-base: var(--color-paper);
+  background-color: var(--surface-base);
+  color: var(--color-ink);
+  &[data-slot="button"] {
+    --surface-base: var(--color-raised);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+      background-color: color-mix(in srgb, var(--surface-base) var(--tint-opacity, 100%), transparent);
+      background-image: var(--tint-texture, none);
+      -webkit-backdrop-filter: var(--tint-filter, none);
+      backdrop-filter: var(--tint-filter, none);
+      &:not(:focus-visible) {
+        outline: 1px solid var(--tint-rim, transparent);
+        outline-offset: -1px;
+      }
+      &[data-slot="button"]:hover:not(:disabled, [data-disabled]) {
+        background-color: color-mix(in srgb, var(--surface-base) 90%, transparent);
+      }
+      &[data-slot="button"]:active:not(:disabled, [data-disabled]) {
+        background-color: var(--surface-base);
+      }
+    }
+  }
 }
 
 /* The chosen tab of a strip joined to the sheet (`DocumentTabs` attached, src/layout/document-tabs.tsx) is cut from the
@@ -5807,6 +5943,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
    widest the body of a page (`Page`) grows, DESIGN.md's `content-max`. */
 @layer theme {
   :root {
+    --grid-columns-xs: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    --grid-columns-xs-fill: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
     --grid-columns-sm: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
     --grid-columns-md: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
     --grid-columns-lg: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
@@ -5887,6 +6025,13 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   font-weight: var(--type-display-weight, 600);
   text-transform: var(--type-display-case, none);
 }
+[data-slot="heading"][data-size="display"] {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--poster-size, var(--type-display-size, var(--text-4xl)));
+  font-weight: var(--poster-weight, var(--type-display-weight, var(--font-heading-weight, 600)));
+  letter-spacing: var(--poster-tracking, var(--type-display-tracking, -0.025em));
+}
 @utility type-title {
   font-family: var(--font-heading, var(--font-sans));
   font-stretch: var(--font-heading-stretch, normal);
@@ -5963,6 +6108,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 
 [data-slot="count"][data-figure], [data-slot="progress-ring-value"] {
   font-family: var(--font-figure, var(--font-numeric, var(--font-sans)));
+  font-stretch: var(--font-numeric-stretch, normal);
   font-variant-numeric: tabular-nums;
 }
 [data-slot="count"][data-figure] {

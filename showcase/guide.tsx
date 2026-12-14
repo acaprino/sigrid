@@ -450,7 +450,7 @@ const SCREEN_CHECKS = [
       'Keep elevation monotonic: never place bg-paper-2 or a nested Card inside a raised card; use PreviewCard for gallery tiles.',
       'Use outline fields for standalone forms, soft (or FieldDefaults) for lighter mobile stacks, and FieldGroup (raised on pages, quiet flush inside Sheet/Dialog/Card) for dense metadata.',
       'Reserve accent bars for selected rows and compose screens with Sigrid components only (own-class).',
-      'Take colours from the theme engine, show user colours as 8px dots, and draw no gradients or hand-written blur (only ThemeDef.material, Thumbnail previews and opt-in media Button glass).',
+      'Take colours from the theme engine, show user colours as 8px dots, and draw no gradients or hand-written blur (use component tints for Clear, Blur and Frosted, Button glass over media and Thumbnail for image previews).',
     ],
   },
   {
@@ -747,6 +747,7 @@ export function GuidelinesView({ activeHash = '' }: { activeHash?: string }) {
                 <See view="theme-ashfall">Follow multi-pane mail and case records in Ashfall</See>
                 <See view="theme-meridian">Try the map and results workspace in Meridian</See>
                 <See view="theme-andante">Complete a task and undo it in Andante</See>
+                <See view="theme-velina">Record an invoice payment in Velina</See>
               </Section>
               <Section id="guidelines-checks" icon="service" title="Automated design checks" note={<>These commands run in CI on every push alongside the typecheck. Document exceptions on the preceding line with <Code>{'design-check-ignore-next-line <rule>: <cause>'}</Code>.</>}>
                 <dl className="@container flex max-w-3xl flex-col">
@@ -1151,7 +1152,7 @@ export function PracticesView({
                 [
                   'Swipe pages',
                   'Full-screen items browsed one at a time',
-                  <See key="swipe-pager" view="assemblies" id="swipe-pager">SwipePager</See>,
+                  <See key="swipe-pager" view="components" id="swipe-pager">SwipePager</See>,
                 ],
                 [
                   'In-page index',
@@ -1174,7 +1175,7 @@ export function PracticesView({
                   <span key="list-tree" className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <See view="layouts" id="nav-list">NavList</See>
                     <span>·</span>
-                    <See view="assemblies" id="tree">Tree</See>
+                    <See view="components" id="tree">Tree</See>
                   </span>,
                 ],
                 [

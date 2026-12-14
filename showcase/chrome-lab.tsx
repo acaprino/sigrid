@@ -9,9 +9,9 @@ import { applyDensity, applyFont, colorPalette, densityWith, type ThemeDef } fro
 import { Badge, Dot, Heading, Icon, Text } from '../src/primitives'
 import { DataTable, type DataColumn } from '../src/table'
 import { AppShell, Inspector, StatusBar, StatusCell, TitleBar, Toolbar, ToolbarBrand, ToolbarSpacer, WindowControls } from '../src/layout'
-import { ConfirmButton, DescriptionList, Disclosure, Empty, ItemList, ItemRow, Metric, Steps, type StepItem } from '../src/components'
+import { ConfirmButton, DescriptionList, Disclosure, Empty, ItemList, ItemRow, Metric, Steps, Tree, type StepItem, type TreeNode } from '../src/components'
 import { LineChart } from '../src/chart'
-import { CommandMenubar, CommandToolbarItems, CommandsProvider, KeyHints, Tree, useCommand, useSchemeCommands, type CommandMenu, type CommandToolbarNode, type TreeNode } from '../src/assemblies'
+import { CommandMenubar, CommandToolbarItems, CommandsProvider, KeyHints, useCommand, useSchemeCommands, type CommandMenu, type CommandToolbarNode } from '../src/assemblies'
 import { Dock, DockTab, type DockviewApi, type IDockviewPanelHeaderProps, type IDockviewPanelProps } from '../src/dock'
 import type { IconName } from '../src/icons'
 

@@ -28,7 +28,7 @@ export type DrawerProps = {
   search?: boolean | undefined
   /** The drawer slides in, group arrows turn and the selection tint slides (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
-  /** Chromatic variant derived strictly from the active Palette & Harmony (`'lighter'`, `'classic'`, `'soft'`, `'darker'`, a `PaletteRole`, or `{ role, shade, grade, saturation }`). */
+  /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
   className?: string | undefined
   /** Navigation groups (`SidebarGroup` with `NavItem` rows). */
@@ -46,9 +46,9 @@ function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side={side} showCloseButton={false} animated={animated} tint={tint} data-tint-region="sidebar" className="gap-0 bg-sidebar-paper">
+      <SheetContent side={side} showCloseButton={false} animated={animated} {...tintAttrs(tint, { region: "sidebar" })} className="gap-0 bg-sidebar-paper">
         <SheetTitle className="sr-only">{label}</SheetTitle>
-        <div data-slot="drawer" {...tintAttrs(tint, { region: "sidebar" })} className={cn("flex h-full w-full shrink-0 flex-col gap-2 bg-sidebar-paper p-2 text-sm text-sidebar-ink", className)}>
+        <div data-slot="drawer" className={cn("flex h-full w-full shrink-0 flex-col gap-2 p-2 text-sm text-sidebar-ink", className)}>
           {header ? (
             <div data-slot="drawer-header" className="shrink-0">
               {header}

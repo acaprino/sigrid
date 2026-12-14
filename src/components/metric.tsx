@@ -9,7 +9,7 @@ import { Icon, type IconName } from "../icons"
 import { trackSurface } from "../internal/surfaces"
 import { cn, isEmptyNode } from "../lib/utils"
 import { useWords } from "../words"
-import { Sparkline, type SparklineTone } from "./sparkline"
+import { Sparkline, type SparklineTone } from "../primitives/sparkline"
 
 export type MetricDeltaDirection = "up" | "down" | "flat"
 export type MetricDeltaTone = "success" | "danger" | "neutral"

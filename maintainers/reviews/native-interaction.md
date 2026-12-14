@@ -48,7 +48,7 @@ The original review blocked the commit and classified 40 findings as 7 critical,
 | 10 | NavPages blocked pinch zoom and started gestures over edge controls. SheetPile moved in the wrong direction in RTL, fought vertical scroll and missed editable or gesture-owning targets. Test sliders, editors, row swipes and horizontal strips. |
 | 11 | [AppShell](../../src/layout/app-shell.tsx) retapping a tab chose the outermost pane, ignored other scrollers and did not honor motion preferences. Check nested and hidden panes, tables, virtual lists and ScrollArea. |
 | 12 | The [Tauri bridge](../../tauri/) missed several overlay types, treated refusals as dismissals, checked only one layer's overlay preference and retained the first error callback. Check late commit of props, mobile status-bar commands, old API compatibility, and overlapping host-marker mounts. A PillBar in the shell's bottom bar must be measured and advertise a popup only when its action opens one. |
-| 13 | [CardCarousel](../../src/assemblies/card-carousel.tsx) pulled the wrong neighbor in RTL, captured before horizontal lock and recomputed direction on every move. Read direction at gesture start and defer capture until the gesture is horizontal. |
+| 13 | [CardCarousel](../../src/components/card-carousel.tsx) pulled the wrong neighbor in RTL, captured before horizontal lock and recomputed direction on every move. Read direction at gesture start and defer capture until the gesture is horizontal. |
 
 ### Defects already present in touched files
 

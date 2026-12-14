@@ -26,7 +26,7 @@ import { Icon } from '../icons'
 import { Button } from '../primitives/button'
 import { Steps, type StepItem } from '../components/steps'
 import { formatKeys } from './commands'
-import { PromptInput } from './prompt-input'
+import { PromptInput } from '../components/prompt-input'
 
 /** A note for the agent: what the person asked of it while it works. */
 export type SteeringNote = {

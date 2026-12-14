@@ -364,6 +364,7 @@ function mainSource(app: AppModel): string {
   const preset = DENSITIES.find((d) => d.id === look.density.id)
   const density = preset ? lit(preset.id) : literal(look.density)
   const own = look.colors === 'own'
+  const { heading, numeric, display, monoFont, tints, harmony, look: surface } = look.dials ?? {}
   if (look.themePreset) {
     const basePreset = themePresetById(look.themePreset)
     const iconPackImport = basePreset.iconPack === 'dreamdiver' ? null : ICON_PACK_IMPORTS[basePreset.iconPack]
@@ -372,7 +373,10 @@ function mainSource(app: AppModel): string {
     const groundLine = own && look.page ? `    // design-check-ignore-next-line color-value: optional page surface tint\n    ground: ${lit(look.page)},\n` : ''
     const fontLine = look.font !== basePreset.font ? `    font: ${lit(look.font)},\n` : ''
     const defaultShape = basePreset.look.shape ?? DEFAULT_SHAPE
-    const lookLine = look.shape !== defaultShape ? `    look: { shape: ${lit(look.shape)}, radii: undefined },\n` : ''
+    const roles = Object.entries({ heading, numeric, display, monoFont, tints, harmony }).filter(([, v]) => v).map(([k, v]) => `    ${k}: ${literal(v)},\n`).join('')
+    const lookLine = roles + (look.shape !== defaultShape
+      ? `    look: { ${surface ? `...${literal(surface)} as const, ` : ''}shape: ${lit(look.shape)}, radii: undefined },\n`
+      : surface ? `    look: ${literal(surface)},\n` : '')
     const iconImportLine = iconPackImport ? `import { ${iconPackImport.symbol} } from '${iconPackImport.entry}'\n` : ''
     const tree = iconPackImport
       ? `    <IconProvider pack={${iconPackImport.symbol}}>
@@ -425,10 +429,11 @@ ${tree}
 )
 `
   }
-  const parts = ['MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
+  const surfaceSource = (harmony ? `, harmony: ${lit(harmony)}` : '') + (surface ? `, ...${literal(surface)} as const` : '')
+  const parts = [...(tints ? ['applyThemeRegionTints'] : []), ...(heading ? ['applyHeadingFont'] : []), ...(numeric ? ['applyNumericFont'] : []), ...(display ? ['applyDisplayType'] : []), 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
   const themeExpr = own
-    ? `colorPalette({ id: ${lit(slug(app.name, 'app'))}, label: ${lit(app.name)}, color: ${lit(look.accent)}, ground: ${lit(look.page ?? 'neutral')}, shape: ${lit(look.shape)} })`
-    : `{ ...BASE_THEME, shape: ${lit(look.shape)} }`
+    ? `colorPalette({ id: ${lit(slug(app.name, 'app'))}, label: ${lit(app.name)}, color: ${lit(look.accent)}, ground: ${lit(look.page ?? 'neutral')}, shape: ${lit(look.shape)}${surfaceSource} })`
+    : `{ ...BASE_THEME, shape: ${lit(look.shape)}${surfaceSource} }`
   return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ${parts.join(', ')} } from '@acaprino/sigrid'
@@ -448,7 +453,7 @@ ${own ? `  // design-check-ignore-next-line color-value: the app's own colours, 
 const root = document.documentElement
 applyKeptScheme(LOOK)
 applyDensity(root, ${density})
-applyFont(root, ${lit(look.font)})
+applyFont(root, ${lit(look.font)}${monoFont ? `, { monoFont: ${lit(monoFont)} }` : ''})${tints ? `\napplyThemeRegionTints(root, ${literal(tints)})` : ''}${heading ? `\napplyHeadingFont(root, ${lit(heading.font)}, ${heading.weight}, ${literal(heading.stretch ?? null)})` : ''}${numeric ? `\napplyNumericFont(root, ${lit(numeric.font)}, ${literal({ stretch: numeric.stretch, displayOnly: numeric.displayOnly })})` : ''}${display ? `\napplyDisplayType(root, ${literal(display)})` : ''}
 
 /** Light, dark and the system's look: three commands of the palette, the same in every app. */
 function SchemeCommands() {
@@ -523,10 +528,15 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   and preserve the identifying reference when an item moves from a list to its detail view.
 - Set the look and providers in \`src/main.tsx\`. Keep \`src/app.css\` limited to the exported setup.
   Compose Sigrid parts without custom classes, inline styles or other UI libraries.
+- For decorative backgrounds, check the installed \`MaterialSurface\` textures in \`docs/motion.md\`.
+  \`node-pulse\` draws a fixed network. Use \`GraphCanvas\` for real nodes and edges. Keep motion opt-in.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the \`gap\` of \`Column\`, \`Cluster\` and \`Grid\`.
   Keep three levels on a screen: inside a group, between siblings, between sections.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
 - Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
+  Follow “Choose a part by its job” in the installed \`AGENTS.md\` and \`docs/screen-rules.md\`. Use a primitive
+  for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
+  Use the catalogue's import for each name, including dedicated entries such as \`/chart\`.
   Find icons with \`npm exec --no -- sigrid-catalog --search-icons "scontrino"\` and preview a brand seed
   with \`npm exec --no -- sigrid-colors\` followed by the quoted colour.
 
@@ -537,6 +547,7 @@ The browser check starts or reuses the app on port 5173. It measures the initial
 and 1440px in light and dark. Navigation lives in React state. Exercise other screens and dialogs
 with disposable test data in a local preview or open them in Playwright and run \`auditPage\` from \`@acaprino/sigrid/page-audit\`.
 Add new addressable pages to \`sigrid-look.config.json\`. Report findings, fixes and unverified states.
+See the installed \`docs/checks.md\` for coverage and exit codes.
 `
 
 const CHECK_CONFIG = `{

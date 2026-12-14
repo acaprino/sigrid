@@ -1,7 +1,7 @@
 // Chromatic surface and region variants strictly bound to the active Palette and Harmony.
 // Components never pick an arbitrary out-of-palette `#rrggbb` fill: instead, a surface or chrome region (`Sidebar`,
 // `DropdownMenuContent`, `TitleBar`, `Toolbar`, `Menubar`, `StatusBar`, `BottomTabs`, `Drawer`, `Rail`, `Card`,
-// `Panel`, `Inspector`, `PopoverContent`, `SheetContent`) chooses a palette/harmony role (`surface`, `primary`, `spot`,
+// `Panel`, `Inspector`, `PopoverContent`, `SheetContent`, `Dialog`) chooses a palette/harmony role (`surface`, `primary`, `spot`,
 // `harmony-1..4`) and modulates its tonality via named presets (`lighter`, `classic`, `soft`, `darker`) or continuous
 // `grade` (-100..+100) and `saturation` (0..200) dials while preserving WCAG >= 4.5:1 text contrast in both schemes.
 import type * as React from 'react'
@@ -24,6 +24,13 @@ export type CanonicalTintShade = (typeof CANONICAL_TINT_SHADES)[number]
 export const TINT_SHADES = ['lighter', 'classic', 'soft', 'darker', 'subtle', 'deep'] as const
 export type TintShade = (typeof TINT_SHADES)[number]
 
+/** Optional component finishes, independent of the window material. Omit for a solid tint. */
+export const TINT_MATERIALS = ['glass', 'blur', 'frosted'] as const
+export type TintMaterial = (typeof TINT_MATERIALS)[number]
+export function isTintMaterial(value: unknown): value is TintMaterial {
+  return (TINT_MATERIALS as readonly unknown[]).includes(value)
+}
+
 /** Distinctive application regions for which every `ThemePreset` declares a predefined tonality (`ThemePreset.tints`). */
 export const THEME_TINT_REGIONS = ['sidebar', 'titleBar', 'menu', 'toolbar', 'statusBar', 'card'] as const
 export type ThemeTintRegion = (typeof THEME_TINT_REGIONS)[number]
@@ -36,6 +43,8 @@ export const TINT_SATURATION_RANGE = [0, 200] as const
 
 /** Structured chromatic variant descriptor bound to the active Palette and Harmony. */
 export interface TintSpec {
+  /** Clear glass, diffused blur or lightly textured frosted glass. Falls back to the opaque tint. */
+  readonly material?: TintMaterial | undefined
   /** Active palette/harmony role supplying the hue (`'surface'` by default, or `'primary'` when saturating/softening). */
   readonly role?: PaletteRole | undefined
   /** Named tonal preset (`'lighter'`/`'subtle'`, `'classic'`, `'soft'`, `'darker'`/`'deep'`). */
@@ -47,13 +56,14 @@ export interface TintSpec {
 }
 
 /** Value accepted by the `tint` prop on surface and chrome components and by `ThemePreset.tints`. */
-export type ComponentTint = TintShade | PaletteRole | TintSpec
+export type ComponentTint = TintShade | PaletteRole | TintMaterial | TintSpec
 
 /** Predefined or customized tonalities per distinctive region on a `ThemePreset`. */
 export type ThemeRegionTints = Readonly<Record<ThemeTintRegion, ComponentTint>>
 
 /** Normalized chromatic tint with resolved mode, role, canonical shade, grade and saturation. */
 export interface NormalizedTint {
+  readonly material?: TintMaterial | undefined
   readonly mode: 'classic' | 'toned'
   readonly role: PaletteRole
   readonly shade: CanonicalTintShade
@@ -63,6 +73,7 @@ export interface NormalizedTint {
 
 /** Root DOM attributes and CSS custom properties emitted by `tintAttrs`. */
 export type TintAttrs = {
+  'data-tint-material'?: TintMaterial
   'data-tint'?: 'classic' | 'toned'
   'data-tint-role'?: PaletteRole
   'data-tint-shade'?: CanonicalTintShade
@@ -90,7 +101,10 @@ const REGION_BASE_SURFACE: Readonly<Record<ThemeTintRegion, BaseSurfaceSlot>> = 
   card: 'raised',
 }
 
+// The same material tokens apply to inline tints, themed regions and their portals.
+const FINISH_KEYS = ['filter', 'opacity', 'texture', 'rim'] as const
 const TINT_VAR_KEYS = [
+  ...FINISH_KEYS,
   'paper-l', 'paper-d',
   'paper2-l', 'paper2-d',
   'raised-l', 'raised-d',
@@ -119,6 +133,7 @@ const TINT_VAR_KEYS = [
 
 /** Root attribute listing space-separated `ThemeTintRegion`s that have an active non-classic theme-level tint. */
 export const THEME_REGION_TINT_ATTR = 'data-region-tints'
+export const THEME_REGION_MATERIAL_ATTR = 'data-region-materials'
 
 /** All CSS custom properties written by `applyThemeRegionTints`, registered in `THEME_VARIABLES` so `copyTheme` syncs portals. */
 export const THEME_REGION_TINT_VARIABLES: readonly string[] = THEME_TINT_REGIONS.flatMap((region) =>
@@ -194,12 +209,13 @@ function inferShade(grade: number, role: PaletteRole, saturation: number): Canon
 }
 
 /**
- * Normalizes any `ComponentTint` into `{ mode, role, shade, grade, saturation }`.
+ * Normalizes any `ComponentTint` into `{ mode, role, shade, grade, saturation, material? }`.
  * Rejects arbitrary hex strings or unknown tokens (with a one-time dev warning) so components stay strictly within
  * the active Palette and Harmony.
  */
 export function normalizeTint(tint: ComponentTint | null | undefined): NormalizedTint | null {
   if (tint === undefined || tint === null) return null
+  if (isTintMaterial(tint)) tint = { material: tint }
   if (typeof tint === 'string') {
     if (isTintShade(tint)) {
       const shade = canonicalShade(tint)
@@ -216,14 +232,18 @@ export function normalizeTint(tint: ComponentTint | null | undefined): Normalize
       }
       return { mode: 'toned', role: tint, shade: 'classic', grade: 0, saturation: 100 }
     }
-    warnDevOnce(`tint:invalid:${tint}`, `[sigrid] Invalid tint "${tint}". Component tints must use a palette/harmony role (${PALETTE_ROLES.join(', ')}) or tonal shade (${TINT_SHADES.join(', ')}), never a raw colour.`)
+    warnDevOnce(`tint:invalid:${tint}`, `[sigrid] Invalid tint "${tint}". Choose a palette role, tonal shade or surface material (${TINT_MATERIALS.join(', ')}).`)
     return null
   }
   if (typeof tint !== 'object' || Array.isArray(tint)) {
-    warnDevOnce(`tint:type:${String(tint)}`, `[sigrid] Invalid tint value "${String(tint)}"; expected a TintShade, PaletteRole, or TintSpec object.`)
+    warnDevOnce(`tint:type:${String(tint)}`, `[sigrid] Invalid tint value "${String(tint)}"; expected a TintShade, TintMaterial, PaletteRole, or TintSpec object.`)
     return null
   }
-  if (tint.role === undefined && tint.shade === undefined && tint.grade === undefined && tint.saturation === undefined) {
+  if (tint.material !== undefined && !isTintMaterial(tint.material)) {
+    warnDevOnce(`tint:material:${String(tint.material)}`, `[sigrid] Invalid component material. Choose ${TINT_MATERIALS.join(' or ')}.`)
+    return null
+  }
+  if (tint.material === undefined && tint.role === undefined && tint.shade === undefined && tint.grade === undefined && tint.saturation === undefined) {
     return null
   }
 
@@ -251,8 +271,10 @@ export function normalizeTint(tint: ComponentTint | null | undefined): Normalize
     tint.role ??
     (baseShade === 'soft' || (tint.saturation !== undefined && saturation > 100) ? 'primary' : 'surface')
   const shade = baseShade && tint.grade === undefined ? baseShade : inferShade(grade, role, saturation)
-  const isClassicSurface = role === 'surface' && grade === 0 && saturation === 100
+  // Even a neutral glass surface needs the local high-contrast ink and an opaque fallback.
+  const isClassicSurface = !tint.material && role === 'surface' && grade === 0 && saturation === 100
   return {
+    ...(tint.material ? { material: tint.material } : {}),
     mode: isClassicSurface ? 'classic' : 'toned',
     role,
     shade: isClassicSurface ? 'classic' : shade,
@@ -330,7 +352,25 @@ function buildSchemeVars(
     paper = mix === 0 ? anchor : `color-mix(in oklab, ${anchor}, ${tintLightVar} ${mix}%)`
   }
 
-  const inkTint = Math.min(14, Math.round(7 * (saturation / 100)))
+  // Keep the hierarchy legible when the backdrop moves in the opposite direction to the ink.
+  const inkTint = Math.min(resolved.material ? 5 : 14, Math.round(7 * (saturation / 100)))
+  const soft = lightPolarity ? SOFT_ON_LIGHT : SOFT_ON_DARK
+  const muted = resolved.material ? soft : lightPolarity ? MUTE_ON_LIGHT : MUTE_ON_DARK
+  const ink = lightPolarity ? INK_ON_LIGHT : INK_ON_DARK
+  const accent = lightPolarity ? 'var(--color-tint-accent-on-light)' : 'var(--color-tint-accent-on-dark)'
+  const tintInk = (value: string) =>
+    inkTint > 0 ? `color-mix(in oklab, ${value}, ${lightPolarity ? tintDarkVar : tintLightVar} ${inkTint}%)` : value
+  // The text colours also label solid controls. Move each towards the local ink so both
+  // foreground and fill gain contrast, even on a surface with inverted polarity.
+  const readable = (value: string) => resolved.material
+    ? `color-mix(in oklab, ${value}, ${ink} ${resolved.material === 'frosted' ? 50 : 64}%)`
+    : value
+  const foreground = {
+    [`ink-${end}`]: tintInk(ink),
+    [`soft-${end}`]: tintInk(resolved.material ? `color-mix(in oklab, ${soft}, ${ink} 50%)` : soft),
+    [`mute-${end}`]: tintInk(muted),
+    [`accent-${end}`]: readable(accent),
+  }
   const softRole = role === 'surface' ? 'primary' : role
   if (lightPolarity) {
     return {
@@ -338,27 +378,24 @@ function buildSchemeVars(
       [`paper2-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 3.5%)`,
       [`raised-${end}`]: `color-mix(in oklab, ${paper}, ${WHITE_LABEL} 46%)`,
       [`sel-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 6.2%)`,
-      [`ink-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${INK_ON_LIGHT}, ${tintDarkVar} ${inkTint}%)` : INK_ON_LIGHT,
-      [`soft-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${SOFT_ON_LIGHT}, ${tintDarkVar} ${inkTint}%)` : SOFT_ON_LIGHT,
-      [`mute-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${MUTE_ON_LIGHT}, ${tintDarkVar} ${inkTint}%)` : MUTE_ON_LIGHT,
+      ...foreground,
       [`line-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 11%)`,
       // The resting field border; under `controls: 'strong'` theme.css takes the edge below in its place (3:1).
       [`input-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 22%)`,
       // `control-edge` on a toned surface: halfway to the ink holds 3:1 on its paper, raised and selected row (WCAG 1.4.11).
-      [`edge-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 50%)`,
-      [`accent-${end}`]: 'var(--color-tint-accent-on-light)',
+      [`edge-${end}`]: `color-mix(in oklab, ${paper}, ${ink} ${resolved.material ? 75 : 50}%)`,
       [`asoft-${end}`]: `color-mix(in oklab, ${WHITE_LABEL}, var(--color-tint-${softRole}-light) 42%)`,
       [`mark-${end}`]: 'var(--color-tint-mark-on-light)',
       [`place-${end}`]: 'var(--color-tint-place-on-light)',
       [`mark-fg-${end}`]: 'var(--color-tint-mark-on-light-fg)',
       [`on-accent-${end}`]: WHITE_LABEL,
-      [`dest-${end}`]: FIXED.light.destructive,
+      [`dest-${end}`]: readable(FIXED.light.destructive),
       [`dest-soft-${end}`]: FIXED.light['destructive-soft'],
-      [`ok-${end}`]: STATUS.light.success,
+      [`ok-${end}`]: readable(STATUS.light.success),
       [`ok-soft-${end}`]: STATUS.light['success-soft'],
-      [`warn-${end}`]: STATUS.light.warning,
+      [`warn-${end}`]: readable(STATUS.light.warning),
       [`warn-soft-${end}`]: STATUS.light['warning-soft'],
-      [`info-${end}`]: STATUS.light.info,
+      [`info-${end}`]: readable(STATUS.light.info),
       [`info-soft-${end}`]: STATUS.light['info-soft'],
     }
   }
@@ -367,25 +404,22 @@ function buildSchemeVars(
     [`paper2-${end}`]: `color-mix(in oklab, ${paper}, ${DARK_FLOOR_ANCHOR} 22%)`,
     [`raised-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 4.5%)`,
     [`sel-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 8.5%)`,
-    [`ink-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${INK_ON_DARK}, ${tintLightVar} ${inkTint}%)` : INK_ON_DARK,
-    [`soft-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${SOFT_ON_DARK}, ${tintLightVar} ${inkTint}%)` : SOFT_ON_DARK,
-    [`mute-${end}`]: inkTint > 0 ? `color-mix(in oklab, ${MUTE_ON_DARK}, ${tintLightVar} ${inkTint}%)` : MUTE_ON_DARK,
+    ...foreground,
     [`line-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 12%)`,
     [`input-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 24%)`,
-    [`edge-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 50%)`,
-    [`accent-${end}`]: 'var(--color-tint-accent-on-dark)',
+    [`edge-${end}`]: `color-mix(in oklab, ${paper}, ${ink} ${resolved.material ? 75 : 50}%)`,
     [`asoft-${end}`]: `color-mix(in oklab, ${DARK_NEUTRAL_MID}, var(--color-tint-${softRole}-dark) 58%)`,
     [`mark-${end}`]: 'var(--color-tint-mark-on-dark)',
     [`place-${end}`]: 'var(--color-tint-place-on-dark)',
     [`mark-fg-${end}`]: 'var(--color-tint-mark-on-dark-fg)',
     [`on-accent-${end}`]: DARK_LABEL,
-    [`dest-${end}`]: FIXED.dark.destructive,
+    [`dest-${end}`]: readable(FIXED.dark.destructive),
     [`dest-soft-${end}`]: FIXED.dark['destructive-soft'],
-    [`ok-${end}`]: STATUS.dark.success,
+    [`ok-${end}`]: readable(STATUS.dark.success),
     [`ok-soft-${end}`]: STATUS.dark['success-soft'],
-    [`warn-${end}`]: STATUS.dark.warning,
+    [`warn-${end}`]: readable(STATUS.dark.warning),
     [`warn-soft-${end}`]: STATUS.dark['warning-soft'],
-    [`info-${end}`]: STATUS.dark.info,
+    [`info-${end}`]: readable(STATUS.dark.info),
     [`info-soft-${end}`]: STATUS.dark['info-soft'],
   }
 }
@@ -396,6 +430,9 @@ function buildPrefixedTintVariables(resolved: NormalizedTint, prefix: string, su
   const out: Record<string, string> = {}
   for (const [k, v] of Object.entries(lightVars)) out[`--${prefix}${k}`] = v
   for (const [k, v] of Object.entries(darkVars)) out[`--${prefix}${k}`] = v
+  for (const key of FINISH_KEYS) {
+    out[`--${prefix}${key}`] = resolved.material ? `var(--surface-${resolved.material}-${key})` : 'initial'
+  }
   return out
 }
 
@@ -435,6 +472,7 @@ export function tintAttrs(tint: ComponentTint | null | undefined, options: TintA
   const vars = buildPrefixedTintVariables(resolved, 'tint-', surface)
   return {
     'data-tint': 'toned',
+    ...(resolved.material ? { 'data-tint-material': resolved.material } : {}),
     'data-tint-role': resolved.role,
     'data-tint-shade': resolved.shade,
     ...(region ? { 'data-tint-region': region } : {}),
@@ -448,17 +486,21 @@ export function tintAttrs(tint: ComponentTint | null | undefined, options: TintA
  */
 export function applyThemeRegionTints(el: HTMLElement, tints?: Partial<ThemeRegionTints> | null): void {
   const activeRegions: ThemeTintRegion[] = []
+  const materials: ThemeTintRegion[] = []
   for (const region of THEME_TINT_REGIONS) {
     const resolved = tints ? normalizeTint(tints[region]) : null
     const prefix = `region-${region}-`
     if (resolved && resolved.mode === 'toned') {
       activeRegions.push(region)
+      if (resolved.material) materials.push(region)
       const vars = buildPrefixedTintVariables(resolved, prefix, REGION_BASE_SURFACE[region])
       for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v)
     } else {
       for (const key of TINT_VAR_KEYS) el.style.removeProperty(`--${prefix}${key}`)
     }
   }
+  if (materials.length) el.setAttribute(THEME_REGION_MATERIAL_ATTR, materials.join(' '))
+  else el.removeAttribute(THEME_REGION_MATERIAL_ATTR)
   if (activeRegions.length > 0) {
     el.setAttribute(THEME_REGION_TINT_ATTR, activeRegions.join(' '))
   } else {

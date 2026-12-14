@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { useWords } from '../words'
 import { Button } from '../primitives/button'
 import { Input } from '../primitives/input'
-import { CopyButton } from './copy-button'
-import { FormField } from './form-field'
+import { CopyButton } from '../components/copy-button'
+import { FormField } from '../components/form-field'
 
 export type PromptTemplateProps = {
   /** A variable between double braces, e.g. {{Language}}, becomes a required field. */

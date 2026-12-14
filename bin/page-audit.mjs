@@ -10,7 +10,7 @@
 /** The rules of the audit, in the order they are reported, and what each one asks. */
 export const RULES = {
   'type-size': 'Text uses the base R7 scale (12, 13, 14, 16, 18, 20, 24px) or the active theme’s typeScale (R7)',
-  'type-weight': 'Text uses 400, 500 or 600, or 700 where the active theme or role declares it (R7)',
+  'type-weight': 'Text uses 400, 500 or 600, or 700 and 800 where the active theme or role declares them (R7)',
   spacing: 'Padding and gaps are steps of the space scale (2, 4, 8, 12, 16, 24, 32, 48, 64px) or, for padding, the density of a control (R7)',
   radius: "A corner is one of the theme's radii, concentric to one, or round (R7)",
   'inline-style': 'No colour, size, space, radius or shadow written by hand in a style attribute',
@@ -112,6 +112,11 @@ export function auditPage(options) {
   //                          contrast to measure
   const OWN_PARTS = {
     'article-title': { sizes: [30, 40] },
+    // The display heading has two fluid sizes. Measure both at this viewport, including browser zoom.
+    'display-heading': {
+      sizes: [32, 36, 40, unit(lengthOf('font-size', 'clamp(2.25rem, 6vw, 3.5rem)')), unit(lengthOf('font-size', 'clamp(2.5rem, 8vw, 5rem)'))],
+      weights: [700, 800],
+    },
     'sheet-pile-title': { sizes: [17] },
     'sheet-pile-head': { radii: [22] },
     // A sheet that rises from the foot of a phone has the corners of the phone's own sheets.
@@ -176,7 +181,10 @@ export function auditPage(options) {
     ['[data-slot="graph-add"]', 'target-size'],
   ]
   const partsAround = function* (el) {
-    for (let part = el.closest('[data-slot]'); part; part = part.parentElement?.closest('[data-slot]') ?? null) yield part.getAttribute('data-slot')
+    for (let part = el.closest('[data-slot]'); part; part = part.parentElement?.closest('[data-slot]') ?? null) {
+      if (part.matches('[data-slot="heading"][data-size="display"]')) yield 'display-heading'
+      yield part.getAttribute('data-slot')
+    }
   }
   /** The steps the parts around an element add to a scale. */
   const stepsOf = (el, what) => {

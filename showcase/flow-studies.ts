@@ -88,7 +88,13 @@ const rawFlagshipTeardowns: readonly Omit<FlowStudy, 'screens'>[] = [
     templates: [
       { kind: 'list', title: 'Recent documents', subtitle: 'Select a PDF to review and sign', cta: 'Inspect annotations', rows: [['Studio lease renewal.pdf', '12 pages · Ready to sign'], ['Q4 vendor brief.pdf', '4 pages · 3 comments'], ['Invoice #412.pdf', '2 pages · Approved']] },
       { kind: 'check', title: 'Review edits before signing', subtitle: answer(1), initial: { checked: [0, 1] }, cta: 'Compare free vs Pro export', rows: [['Highlights & comments verified'], ['Signature placed on page 12'], ['Flatten form fields on export']] },
-      { kind: 'paywall', title: 'Unlock Pro PDF editing', subtitle: '7-day free trial · Auto-renews at €79.99/yr unless canceled 24 h before trial ends', cta: 'Start 7-day free trial', secondaryCta: 'Continue on free reader', rows: [['Yearly · €79.99/yr', '€6.66/mo · 7-day free trial'], ['Monthly · €12.99/mo', 'Cancel anytime · No trial'], ['Free reader', 'View, highlight, and sign basic forms at €0']], uxLaw: { law: 'Anti-Backlash Floor', detail: 'Shows recurring total, renewal timing, free-tier scope, and Restore Purchases — zero fake countdowns.' } },
+      { kind: 'paywall', title: 'Unlock Pro PDF editing', secondaryCta: 'Continue on free reader', secondaryPick: 2,
+        offers: [
+          { terms: 'Auto-renews at €79.99/year. Cancel 24 h before the 7-day trial ends.', action: 'Start 7-day free trial',
+            timeline: ['Today · €0', 'Day 6 · cancellation deadline', 'Day 7 · €79.99 per year'] },
+          { terms: '€12.99 today and monthly until canceled. No trial.', action: 'Subscribe monthly' },
+          { terms: 'No payment or renewal. Basic forms, highlights and reading are free.', action: 'Continue on free reader' },
+        ], rows: [['Yearly · €79.99/yr', '€6.66/mo · 7-day free trial'], ['Monthly · €12.99/mo', 'Cancel anytime · No trial'], ['Free reader', 'View, highlight, and sign basic forms at €0']], uxLaw: { law: 'Anti-Backlash Floor', detail: 'Shows recurring total, renewal timing, free-tier scope, and Restore Purchases — zero fake countdowns.' } },
       { kind: 'pass', title: 'Document ready', subtitle: answer(1), cta: 'Export signed PDF', rows: [['SIGNED', answer(1)], ['Plan selected', answer(3)], ['Undo available', 'Original copy preserved']] },
     ],
   },

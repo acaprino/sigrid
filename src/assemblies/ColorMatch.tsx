@@ -16,7 +16,7 @@ import {
 import { themeVariables } from '../themes'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
-import { ColorPicker } from '../primitives/color-picker'
+import { ColorPicker } from '../components/color-picker'
 import { RadioGroup, RadioGroupItem } from '../primitives/radio-group'
 import { choiceBorder, radioArrows } from './LookSettings'
 

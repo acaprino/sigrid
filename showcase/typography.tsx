@@ -16,8 +16,8 @@ const FONT_ROLES: Readonly<Record<(typeof BUNDLED_FONT_IDS)[number], string>> = 
   inter: 'Neutral fallback sans',
   lexend: 'ADHD · low crowding',
   atkinson: 'High glyph clarity',
-  nunito: 'Friendly · warm consumer',
-  figtree: 'Geometric · sport & apps',
+  nunito: 'Kinetic text and titles',
+  figtree: 'Kinetic figures',
   archivo: 'Extended athletic display',
   source: 'Brera menus & tables',
   serif: 'Editorial headings & prose',
@@ -27,7 +27,7 @@ const FONT_ROLES: Readonly<Record<(typeof BUNDLED_FONT_IDS)[number], string>> = 
   geist: 'Maps and workspaces',
   'geist-mono': 'Coordinates and time',
   'plex-mono': 'Prices and positions',
-  jakarta: 'Kinetic display figures',
+  jakarta: 'Geometric display figures',
 }
 
 type FontSelectOption = SelectOption & { fontId: (typeof BUNDLED_FONT_IDS)[number] }
@@ -45,13 +45,13 @@ const NUMERIC_OPTIONS: NumericSelectOption[] = [
   { value: 'inherit', fontId: null, label: 'Inherit interface font', description: 'Follows --font-sans' },
   { value: 'archivo', fontId: 'archivo', stretch: '108%', label: 'Archivo (108%)', description: 'Athletic extended figures' },
   { value: 'serif', fontId: 'serif', label: 'Source Serif 4', description: 'Brera report figures' },
-  { value: 'jakarta', fontId: 'jakarta', label: 'Plus Jakarta Sans', description: 'Kinetic display figures' },
+  { value: 'jakarta', fontId: 'jakarta', label: 'Plus Jakarta Sans', description: FONT_ROLES.jakarta },
   { value: 'geist-mono', fontId: 'geist-mono', label: 'Geist Mono', description: 'Meridian coordinates' },
-  { value: 'plex-mono', fontId: 'plex-mono', label: 'IBM Plex Mono', description: 'Margin quotes' },
+  { value: 'plex-mono', fontId: 'plex-mono', label: 'IBM Plex Mono', description: 'Margin quotes and Velina invoices' },
   { value: 'mono', fontId: 'mono', label: 'JetBrains Mono', description: 'Monospace telemetry' },
   { value: 'chakra', fontId: 'chakra', label: 'Chakra Petch', description: 'Angular HUD digits' },
   { value: 'plex', fontId: 'plex', label: 'IBM Plex Sans', description: 'Crisp financial tabular' },
-  { value: 'figtree', fontId: 'figtree', label: 'Figtree', description: 'Clean geometric figures' },
+  { value: 'figtree', fontId: 'figtree', label: 'Figtree', description: FONT_ROLES.figtree },
 ]
 
 // The typographic roles, each drawn by its own utility (`type-*`): the type scale chosen above retunes them all, and
@@ -224,6 +224,7 @@ export function Typography() {
             <Separator decorative />
             <Column gap="xs">
               <Heading level={3} size="small">Typographic roles</Heading>
+              <Heading level={4} size="display">Field notes</Heading>
               <div className="divide-y divide-line">
                 {SCALE_ROWS.map((row, index) => (
                   <div key={row.role} className="grid grid-cols-[10rem_minmax(0,1fr)] items-baseline gap-3 py-2">
