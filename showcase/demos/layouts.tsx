@@ -460,7 +460,7 @@ export function SidebarSample({ animated }: { animated: boolean }) {
     </NavItem>
   )
   return (
-    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. The account at the foot (SidebarAccount) is one row as wide as the foot up to the bell, and opens its menu, headed by who is signed in (DropdownMenuHeader); on the rail it is the avatar alone. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
+    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample, which with collapseOnBlur also shrinks back by itself once the focus or a press goes outside it) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. The account at the foot (SidebarAccount) is one row as wide as the foot up to the bell, and opens its menu, headed by who is signed in (DropdownMenuHeader); on the rail it is the avatar alone. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
       <Row label="in an app">
         <div data-sample="sidebar" className="flex h-112 w-full max-w-3xl overflow-hidden rounded-lg border border-line bg-paper">
           <Sidebar
@@ -504,6 +504,7 @@ export function SidebarSample({ animated }: { animated: boolean }) {
             toggle="head"
             collapsed={headCollapsed}
             onCollapsedChange={setHeadCollapsed}
+            collapseOnBlur
             open={headOpen}
             onOpenChange={setHeadOpen}
             animated={animated}

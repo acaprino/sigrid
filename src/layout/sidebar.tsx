@@ -7,6 +7,7 @@
 //   that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);
 //   inside an `AppShell frame="sheet"` that draws the one top row (`UnifiedShellContext`) the sidebar has no button
 //   and no head of its own: the frame's button shrinks it and the sidebar follows the frame's `collapsed`;
+//   with `collapseOnBlur` the widened sidebar shrinks back by itself when the focus or a press goes outside it;
 // - groups (`SidebarGroup`): a heading with its icon (R6) and, if `collapsible`, an arrow that turns as the group opens;
 //   the rows a user reaches most are simply the first group («Favorites»);
 // - a search box at the top (`search`) hides, as the user types, the rows whose name does not hold the text, and the
@@ -62,6 +63,13 @@ export type SidebarProps = {
    * forces, a frame that draws the top row itself) it changes nothing.
    */
   toggle?: "foot" | "head" | "head-start" | undefined
+  /**
+   * The widened sidebar shrinks back to its rail by itself when it loses focus: the focus moves out of it (into a menu
+   * it opened it stays) or the pointer goes down outside it (the frame's own button over it excepted). It asks through
+   * `onCollapsedChange`, or the frame's where the frame draws the one top row. Off by default; where the sidebar is a
+   * drawer or already a rail it changes nothing.
+   */
+  collapseOnBlur?: boolean | undefined
   /**
    * Where the sidebar is a drawer, the drawer is open: inside an `AppShell` under 620px of frame, alone under 860px of
    * screen. Where it is a column or a rail, it is always there and this is not read.
@@ -179,7 +187,53 @@ const CONTROL = cn(
 // design-check-ignore-next-line dimension-value: the frame's place of the sidebar's button less the sidebar's own 8px
 const HEAD_START = cn(SIDEBAR_TOGGLE_INSET, "ps-[calc(var(--sidebar-toggle-inset)_-_0.5rem)]")
 
-function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: place = "foot", open = false, onOpenChange, resizable, width, defaultWidth, minWidth, maxWidth, onWidthChange, storageKey, header, footer, search = false, animated, tint, className, children, ...props }: SidebarProps) {
+// The frame's start cell over the sidebar holds its button: a press there is the button's, not a press outside.
+const KEEPS_OPEN = '[data-slot="app-shell-top-start"]'
+
+/**
+ * `collapseOnBlur`: while `active`, asks `collapse(true)` once the focus has left the sidebar's React tree (portals it
+ * opened included) or a pointer goes down outside it. The handlers go on the sidebar's root.
+ */
+function useCollapseOnBlur(active: boolean, collapse: ((collapsed: boolean) => void) | undefined) {
+  // The last press that went through the sidebar's tree: the document's listener compares it with the one it hears.
+  const inside = React.useRef<Event | null>(null)
+  const leaving = React.useRef(0)
+  const latest = React.useRef(collapse)
+  React.useLayoutEffect(() => {
+    latest.current = collapse
+  })
+  React.useEffect(() => {
+    if (!active) return
+    const down = (event: PointerEvent) => {
+      if (inside.current === event || (event.target instanceof Element && event.target.closest(KEEPS_OPEN))) return
+      latest.current?.(true)
+    }
+    document.addEventListener("pointerdown", down)
+    return () => {
+      document.removeEventListener("pointerdown", down)
+      cancelAnimationFrame(leaving.current)
+    }
+  }, [active])
+  return {
+    // React's events cross portals, so a press or a focus in a menu the sidebar opened still counts as inside.
+    onPointerDownCapture: (event: React.PointerEvent) => {
+      inside.current = event.nativeEvent
+    },
+    onFocus: () => cancelAnimationFrame(leaving.current),
+    onBlur: () => {
+      if (!active) return
+      cancelAnimationFrame(leaving.current)
+      // After the focus has landed: back inside cancels it (onFocus); switching window or a focused row removed
+      // (focus on the body) is no choice of the user's to go elsewhere.
+      leaving.current = requestAnimationFrame(() => {
+        const now = document.activeElement
+        if (document.hasFocus() && now !== null && now !== document.body) latest.current?.(true)
+      })
+    },
+  }
+}
+
+function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: place = "foot", collapseOnBlur = false, open = false, onOpenChange, resizable, width, defaultWidth, minWidth, maxWidth, onWidthChange, storageKey, header, footer, search = false, animated, tint, className, children, ...props }: SidebarProps) {
   const words = useWords()
   // A frame that draws the one top row owns the button and the sidebar's form: the sidebar follows it and keeps no
   // button or head of its own.
@@ -194,6 +248,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   const narrow = shell ? shell.sidebar === "drawer" : media
   const forced = shell?.sidebar === "rail"
   const rail = (collapsed || forced) && !narrow
+  const blur = useCollapseOnBlur(collapseOnBlur && !rail && !narrow, owned ? unified.onCollapsedChange : onCollapsedChange)
   const panelId = React.useId()
   const panelRef = React.useRef<HTMLDivElement>(null)
   const canResize = resizable ?? shellResize?.sidebar.resizable ?? true
@@ -351,7 +406,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
     )
   }
   return (
-    <aside className="relative flex h-full shrink-0">
+    <aside className="relative flex h-full shrink-0" {...blur}>
       {body}
       {showResize ? <ResizeHandle edge="end" label={words.sidebar.resize} controls={panelId} slot="sidebar-resize" state={sizing} /> : null}
     </aside>

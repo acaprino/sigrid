@@ -147,6 +147,8 @@ type ThemeShellBaseProps = {
   sidebarExtra?: React.ReactNode | undefined
   /** Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`. */
   sidebarExtraLabel?: string | undefined
+  /** A widened `Sidebar` shrinks back to its rail when it loses focus (`Sidebar collapseOnBlur`). Off by default. */
+  sidebarCollapseOnBlur?: boolean | undefined
   /** Footer for Sidebar, Rail or Drawer. A footer alone opens in a drawer on a tabbed frame. */
   sidebarFooter?: React.ReactNode | undefined
   /** Controlled open state of the navigation or secondary-groups `Drawer`. Omit for uncontrolled state. */
@@ -234,6 +236,7 @@ function ThemeShell({
   sidebarHeader,
   sidebarExtra,
   sidebarExtraLabel,
+  sidebarCollapseOnBlur,
   sidebarFooter,
   drawerOpen: drawerOpenProp,
   onDrawerOpenChange,
@@ -529,6 +532,7 @@ function ThemeShell({
             aria-label={navAriaLabel}
             collapsed={useUnifiedTop ? undefined : collapsed}
             onCollapsedChange={useUnifiedTop ? undefined : setCollapsed}
+            collapseOnBlur={sidebarCollapseOnBlur}
             animated={animated}
             tint={tints?.sidebar}
             header={useUnifiedTop ? undefined : (sidebarHeader ?? framelessHeader)}
@@ -551,6 +555,7 @@ function ThemeShell({
               aria-label={extraAriaLabel}
               collapsed={collapsed}
               onCollapsedChange={setCollapsed}
+              collapseOnBlur={sidebarCollapseOnBlur}
               animated={animated}
               tint={tints?.sidebar}
               header={sidebarHeader}
