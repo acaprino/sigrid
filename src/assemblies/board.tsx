@@ -573,9 +573,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
       onDrop={onDrop}
       className={cn(
         // As tall as its cards, up to the board's height: the foot sits right under the last card.
-        // No fill of its own: a hairline says where the lane starts and ends, its cards stand on the board's paper,
-        // and it lights only as a target.
-        "flex max-h-full min-h-40 max-w-full shrink-0 snap-start flex-col rounded-lg border border-line p-2",
+        "flex max-h-full min-h-40 max-w-full shrink-0 snap-start flex-col rounded-lg bg-paper-2 p-2",
         FOCUS_TARGET,
         narrow ? "w-11/12 max-w-96" : "w-75",
         "data-item-target:bg-selected",
