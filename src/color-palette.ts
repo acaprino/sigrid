@@ -329,10 +329,12 @@ export const PALETTE_PRESETS: readonly PalettePreset[] = [
     id: 'redline',
     label: 'Pulse Red',
     group: 'editorial',
-    pair: 'Pulse Red + Cyan',
+    pair: 'Pulse Red + Petrol',
     // design-check-ignore-next-line color-value: curated global palette seed
     color: '#e61e32',
     harmony: 'complementary',
+    // design-check-ignore-next-line color-value: a deep petrol (oklch 0.50 0.09 205) instead of the derived light cyan
+    spot: '#00717c',
   },
   {
     id: 'fusion',

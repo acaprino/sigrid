@@ -437,6 +437,8 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
     const redlineFromExtend = tokensFor(themeSpec(extendTheme(id, { palette: 'redline' })), 'light').colors
     const redlineDelta = Math.abs(((fromHex(redlineFromExtend.primary!).h - fromHex(redlineFromExtend.spot!).h + 540) % 360) - 180)
     expect(redlineDelta, `${id} + redline spot hue separation`).toBeGreaterThan(90)
+    // Pulse Red's spot is its curated deep petrol, not the light cyan the wheel derives.
+    expect(fromHex(redlineFromExtend.spot!).L, `${id} + redline spot depth`).toBeLessThan(0.56)
   }
   // Explicit `spot: null` still suppresses the derived spot even in complementary harmony.
   const explicitNoSpot = tokensFor(themeSpec({ theme: 'ashfall', harmony: 'complementary', spot: null }), 'light').colors
