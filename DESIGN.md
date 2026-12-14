@@ -514,7 +514,7 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 | R2 | Accent + selection | `complementary` | `vivid` | `monochromatic` | Graphite selection | `monochromatic` | `monochromatic` | `complementary` brass spot | `monochromatic` | `monochromatic` |
 | R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base | Base | Base |
 | R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards | Flat with fine dividers | White panels on warm paper, hairlines |
-| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Figtree + Plus Jakarta Sans display figures | 36px, 6/8/10, Inter | 36px, 5/8/12, Geist + Geist Mono | 36px, 2/3/4, Source Sans 3 + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes | 36px, 4/8/12, Instrument Sans + IBM Plex Mono |
+| R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Nunito + Figtree figures, Expressive | 36px, 6/8/10, Inter | 36px, 5/8/12, Geist + Geist Mono | 36px, 2/3/4, Source Sans 3 + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes | 36px, 4/8/12, Instrument Sans + IBM Plex Mono |
 | Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 | `ease-out` 0.9 | `ease-out` 1, still figures |
 
 ## Colors

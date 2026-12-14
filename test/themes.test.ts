@@ -261,7 +261,9 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(el.getAttribute('data-chrome')).toBe('tactile')
   expect(el.getAttribute('data-charts')).toBe('minimal')
   expect(el.getAttribute('data-scheme')).toBe('dark')
-  expect(el.getAttribute('data-font')).toBe('figtree')
+  expect(el.getAttribute('data-font')).toBe('nunito')
+  expect(el.getAttribute('data-font-numeric')).toBe('figtree')
+  expect(el.getAttribute('data-type-scale')).toBe('expressive')
   expect(el.style.getPropertyValue('--density-control-md')).toBe('44px')
   expect(el.style.getPropertyValue('--radius-button')).toBe('11px')
 

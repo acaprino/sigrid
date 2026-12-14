@@ -633,7 +633,7 @@ const GROUPS = {
   ],
   typography: [
     { label: 'Typography engine', icon: 'font', items: [
-      { id: 'typography', title: 'Typography', description: 'Typographic roles and type scales, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont, THEME_TYPE_SCALES } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Figtree Archivo Source Sans 3 Source Serif 4 Geist Plus Jakarta Sans IBM Plex Mono numeric tabular titles body reading prose code type scale roles swiss editorial telemetry expressive dense tracking interlinea display label button tipografia' },
+      { id: 'typography', title: 'Typography', description: 'Typographic roles and type scales, fonts, numeric pairing, icon strokes, and prose', importSnippet: "import { applyFont, applyHeadingFont, applyNumericFont, THEME_TYPE_SCALES } from '@acaprino/sigrid'", keywords: 'font system Instrument Sans Nunito Figtree Archivo Source Sans 3 Source Serif 4 Geist Plus Jakarta Sans IBM Plex Mono numeric tabular titles body reading prose code type scale roles swiss editorial telemetry expressive dense tracking interlinea display label button tipografia' },
     ] },
   ],
 } as const satisfies Partial<Record<ViewId, readonly DemoGroup[]>>

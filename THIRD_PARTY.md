@@ -694,8 +694,8 @@ copyright and the licence below are the ones written in the files' own name tabl
   Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
   [`@fontsource-variable/atkinson-hyperlegible-next` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/atkinson-hyperlegible-next/v/5.3.1). Available through `applyFont(el, 'atkinson')`.
 - **Nunito** (**SIL Open Font License 1.1**, Copyright 2014 The Nunito Project Authors, https://github.com/googlefonts/nunito):
-  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
-  [`@fontsource-variable/nunito` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/nunito/v/5.3.1). Available through `applyFont(el, 'nunito')`.
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–700) from
+  [`@fontsource-variable/nunito` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/nunito/v/5.3.1). Available through `applyFont(el, 'nunito')`. Kinetic uses Nunito for text and titles.
 - **Source Serif 4** (**SIL Open Font License 1.1**, Copyright Adobe / Google Fonts, https://github.com/adobe-fonts/source-serif):
   Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
   [`@fontsource-variable/source-serif-4` 5.3.2](https://www.npmjs.com/package/@fontsource-variable/source-serif-4/v/5.3.2). Available through `applyFont(el, 'serif')` and `applyHeadingFont(el, 'serif')`.
@@ -709,8 +709,8 @@ copyright and the licence below are the ones written in the files' own name tabl
   Latin and extended Latin variable WOFF2 files (normal, weights 400–600) from
   [`@fontsource-variable/jetbrains-mono` 5.3.1](https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono/v/5.3.1). Available through `applyFont(el, 'mono')`, `applyNumericFont(el, 'mono')` and the `neotokyo` / `margin` themes.
 - **Figtree** (**SIL Open Font License 1.1**, Copyright 2022 The Figtree Project Authors, https://github.com/erikdkennedy/figtree):
-  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–600) from
-  [`@fontsource-variable/figtree` 5.2.10](https://www.npmjs.com/package/@fontsource-variable/figtree/v/5.2.10). Available through `applyFont(el, 'figtree')` and the `kinetic` theme.
+  Latin and extended Latin variable WOFF2 files (normal and italic, weights 400–700) from
+  [`@fontsource-variable/figtree` 5.2.10](https://www.npmjs.com/package/@fontsource-variable/figtree/v/5.2.10). Available through `applyFont(el, 'figtree')`. Kinetic uses Figtree for numeric roles via `applyNumericFont`.
 - **Archivo** (**SIL Open Font License 1.1**, Copyright 2020 The Archivo Project Authors, https://github.com/Omnibus-Type/Archivo):
   Latin and extended Latin variable weight+width WOFF2 files (normal, weights 400–600, stretch 62%–125%) from
   [`@fontsource-variable/archivo` 5.3.0](https://www.npmjs.com/package/@fontsource-variable/archivo/v/5.3.0). Available through `applyFont(el, 'archivo')`, `applyHeadingFont(el, 'archivo', 600, '108%')` and `applyNumericFont(el, 'archivo', { stretch: '108%' })`.

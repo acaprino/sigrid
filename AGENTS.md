@@ -43,7 +43,8 @@ Every app that uses Sigrid behaves the same: the same component for the same nee
 in every app), the same keys and gestures, the same rules (R1 to R14). Every app sharing a complete generic theme also
 looks the same: the same surfaces, shadows, spacing, type, icons and motion. From one theme to the next the look
 differs: `margin` is a dense square desktop terminal,
-`kinetic` is a mobile sports nutrition and wellness theme with Figtree and Phosphor, `ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
+`kinetic` pairs Nunito text, Figtree figures and Phosphor icons for mobile sports nutrition and wellness,
+`ashfall` is a quiet hairline workspace, `meridian` pairs cool surfaces with one-weight Swiss type and monospaced figures,
 `brera` is a boardroom report console with a navy title bar, ivory paper and serif figures,
 `andante` has warm surfaces, round checkboxes and system type, and `velina` pairs warm paper and white sheets
 with Instrument Sans titles and IBM Plex Mono figures. A theme only chooses among the parts
