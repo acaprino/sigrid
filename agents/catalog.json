@@ -30237,7 +30237,17 @@
         {
          "name": "size",
          "type": "\"md\" | \"lg\"",
-         "doc": "The scale of the drawn text: `md` (the default) or `lg`, for a page read whole."
+         "doc": "Text size in both panes: `md` (default) or `lg`."
+        },
+        {
+         "name": "font",
+         "type": "FontId",
+         "doc": "Body font for the rendered Markdown. Defaults to the inherited face."
+        },
+        {
+         "name": "sourceFont",
+         "type": "FontId",
+         "doc": "Font for the Markdown source. Defaults to the theme's monospace face."
         },
         {
          "name": "onLink",

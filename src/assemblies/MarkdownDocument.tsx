@@ -33,6 +33,8 @@ import { markdownHeadings, type MarkdownPlugin } from '../internal/markdown'
 import { findInText, findTextRanges, paintFound } from '../internal/text-find'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
+import type { FontId } from '../theme-catalog'
+import { fontById, MONO_FONT_VARIABLE } from '../themes'
 import { useWords } from '../words'
 import { MarkdownBlocks } from '../components/markdown-blocks'
 import { OnThisPage, type OnThisPageItem } from '../components/on-this-page'
@@ -68,8 +70,12 @@ export type MarkdownDocumentProps = {
   docId?: string | undefined
   /** The index of the sections beside the drawn text (`OnThisPage`), where the document has at least two. On by default. */
   outline?: boolean | undefined
-  /** The scale of the drawn text: `md` (the default) or `lg`, for a page read whole. */
+  /** Text size in both panes: `md` (default) or `lg`. */
   size?: 'md' | 'lg' | undefined
+  /** Body font for the rendered Markdown. Defaults to the inherited face. */
+  font?: FontId | undefined
+  /** Font for the Markdown source. Defaults to the theme's monospace face. */
+  sourceFont?: FontId | undefined
   /** Follows a link, given its address as written. A link to a heading of this document is followed here. */
   onLink?: ((href: string) => void) | undefined
   /** What draws a fenced block of its language in place of the code box (`MarkdownBlocks plugins`). A constant: the same list at every render. */
@@ -272,7 +278,7 @@ function outlineOf(text: string): OnThisPageItem[] {
 }
 
 /** A Markdown document: read with its index, searched, and edited as source with a bar of marks. */
-function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 'read', onModeChange, 'aria-label': ariaLabel, docId, outline = true, size = 'md', onLink, plugins, resolveImage, onUploadImage, tools, fill = false, className }: MarkdownDocumentProps) {
+function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 'read', onModeChange, 'aria-label': ariaLabel, docId, outline = true, size = 'md', font, sourceFont, onLink, plugins, resolveImage, onUploadImage, tools, fill = false, className }: MarkdownDocumentProps) {
   const words = useWords().markdownDocument
   const root = React.useRef<HTMLElement>(null)
   const text = React.useRef<HTMLDivElement>(null)
@@ -483,9 +489,18 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
   const sections = React.useMemo(() => (outline ? outlineOf(value) : []), [outline, value])
   const label = ariaLabel ?? words.label
   // Under a bar that stays in sight a heading lands clear of it.
-  const drawn = <MarkdownBlocks variant="article" size={size} text={value} onLink={follow} plugins={plugins} resolveImage={resolveImage} className={fill ? undefined : '[&_:is(h1,h2,h3,h4,h5,h6)]:scroll-mt-16'} />
+  const drawn = (
+    <div ref={text} style={font ? { fontFamily: fontById(font).stack } : undefined}>
+      <MarkdownBlocks variant="article" size={size} text={value} onLink={follow} plugins={plugins} resolveImage={resolveImage} className={fill ? undefined : '[&_:is(h1,h2,h3,h4,h5,h6)]:scroll-mt-16'} />
+    </div>
+  )
   const source = (
-    <div data-slot="markdown-document-source" className={cn('flex min-w-0 flex-col', fill && 'min-h-0 flex-1')}>
+    <div
+      data-slot="markdown-document-source"
+      data-size={size}
+      style={sourceFont ? { [MONO_FONT_VARIABLE]: fontById(sourceFont).stack } as React.CSSProperties : undefined}
+      className={cn('flex min-w-0 flex-col', fill && 'min-h-0 flex-1')}
+    >
       <div className="border-b border-line px-(--pad-sm) py-1">
         <Toolbar aria-label={words.format} size="sm">
           <ToolbarButton label={words.bold} shortcut="Ctrl+B" icon={<Icon name="bold" />} onClick={withEditor((view) => toggleMark(view, '**'))} />
@@ -566,7 +581,7 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
             <ToolbarSearch label={words.find} value={query} onValueChange={search} open={searching} onOpenChange={setSearching} closed="field" shortcut="Ctrl F" className="w-40 @md/toolbar:w-64" />
             {query.trim() ? (
               <>
-                <span data-slot="markdown-document-count" aria-live="polite" aria-atomic="true" className="px-1 text-xs whitespace-nowrap text-ink-mute tabular-nums">
+                <span data-slot="markdown-document-count" aria-live="polite" aria-atomic="true" className="px-1 text-sm font-medium whitespace-nowrap text-ink tabular-nums">
                   {total === 0 ? words.none : words.count(current + 1, total)}
                 </span>
                 <ToolbarButton label={words.previous} shortcut="Shift+Enter" icon={<ChevronUp aria-hidden="true" className="size-4" />} disabled={total === 0} onClick={() => step(-1)} />
@@ -589,7 +604,7 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
           {source}
           {shown === 'split' ? (
             <div data-slot="markdown-document-text" role="group" aria-label={words.preview} {...(fill ? { tabIndex: 0 } : {})} className={cn('min-w-0 p-6', fill && 'min-h-0 overflow-y-auto overscroll-contain', fill && FOCUS_RING_INSET)}>
-              <div ref={text}>{drawn}</div>
+              {drawn}
             </div>
           ) : null}
         </div>
@@ -597,7 +612,7 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
       {shown === 'read' ? (
         <div data-slot="markdown-document-text" {...(fill ? { tabIndex: 0, role: 'group', 'aria-label': label } : {})} className={cn(fill && 'min-h-0 flex-1 overflow-y-auto overscroll-contain', fill && FOCUS_RING_INSET)}>
           <ReadingLayout index={sections.length > 1 ? <OnThisPage items={sections} /> : undefined}>
-            <div ref={text}>{drawn}</div>
+            {drawn}
           </ReadingLayout>
         </div>
       ) : null}
