@@ -104,6 +104,7 @@ export const THEME_LABELS: Readonly<Record<ThemePresetId, string>> = {
   meridian: 'Meridian',
   brera: 'Brera',
   andante: 'Andante',
+  velina: 'Velina',
 }
 
 export const SOUND_PACK_LABELS: Readonly<Record<InteractionSoundPackId, string>> = {

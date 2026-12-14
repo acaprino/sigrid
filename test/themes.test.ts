@@ -20,6 +20,7 @@ import {
   TONE_GRADE_RANGE,
   TONE_SATURATION_RANGE,
   TOUCH_TARGET,
+  VELINA_THEME,
   WritingDirectionProvider,
   apca,
   applyDensity,
@@ -67,10 +68,10 @@ test('every theme preset is pure declarative data over the base engine with zero
   // Axiom 1: zero archetype/ambient/theme-name selectors in theme.css — every visual trait comes from generic base-engine dials.
   expect(css).not.toMatch(/\[data-archetype=/)
   expect(css).not.toMatch(/\[data-ambient=/)
-  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|clean)"\]/)
+  expect(css).not.toMatch(/\[data-theme="(dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|clean)"\]/)
 
   // Axiom 2: zero theme-name branches inside base components or helpers (`src/` outside preset tables).
-  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|clean)['"]/
+  const themeBranch = /(?:theme|direction|archetype|ambient)\s*={2,3}\s*['"](dreamdiver|neotokyo|margin|desk|kinetic|ashfall|meridian|brera|andante|velina|clean)['"]/
   const branchOffenders = walk(join(root, 'src'))
     .map((file) => relative(root, file).replaceAll('\\', '/'))
     .filter((rel) => rel.endsWith('.ts') || rel.endsWith('.tsx'))
@@ -121,6 +122,21 @@ test('every theme preset is pure declarative data over the base engine with zero
   expect(meridian.heading?.weight).toBe(400)
   expect(tokensFor(themeSpec(meridian), 'light').attributes['data-type-scale']).toBe('swiss')
   expect(tokensFor(themeSpec(meridian), 'dark').colors['paper']).toBe('#161a21')
+
+  expect(themePresetById('velina')).toBe(VELINA_THEME)
+  expect(VELINA_THEME).toMatchObject({
+    font: 'instrument', heading: { font: 'instrument', weight: 400 },
+    numeric: { font: 'plex-mono' }, monoFont: 'plex-mono',
+    look: { typeScale: 'swiss', harmony: 'monochromatic', elevation: 'hairline' },
+  })
+  for (const scheme of ['light', 'dark'] as const) {
+    const { colors } = tokensFor(themeSpec('velina'), scheme)
+    expect(colors.paper).not.toBe(colors.raised)
+    for (const surface of [colors.paper!, colors.raised!]) {
+      expect(contrast(colors.ink!, surface)).toBeGreaterThanOrEqual(LABEL_WCAG)
+      expect(contrast(colors['ink-mute']!, surface)).toBeGreaterThanOrEqual(LABEL_WCAG)
+    }
+  }
 
   const ashfall = themeSpec({ theme: 'ashfall' })
   const ashLight = tokensFor(ashfall, 'light').colors as Record<string, string>

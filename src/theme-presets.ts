@@ -20,7 +20,7 @@ import { TONE_PRESETS, isAccentColor, presetTone, themeTone, tonePresetOf, type 
 import { applyFont, applyHeadingFont, applyNumericFont, applyTheme, fontById, MONO_FONT_VARIABLE, type HeadingWeight } from './themes'
 
 /** The built-in complete generic themes offered by Sigrid. */
-export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante'] as const
+export const THEME_PRESET_IDS = ['dreamdiver', 'neotokyo', 'margin', 'kinetic', 'ashfall', 'meridian', 'brera', 'andante', 'velina'] as const
 export type ThemePresetId = (typeof THEME_PRESET_IDS)[number]
 type PresetIdInput = ThemePresetId | 'corallo'
 
@@ -551,6 +551,52 @@ export const ANDANTE_THEME: ThemePreset = {
   motion: { ease: 'ease-out', pace: 0.9, figures: 'fast' },
 }
 
+export const VELINA_THEME: ThemePreset = {
+  id: 'velina',
+  label: 'Velina',
+  description: 'Warm paper, white work surfaces, light Instrument Sans titles and IBM Plex Mono figures',
+  // design-check-ignore-next-line color-value: Velina's malachite action colour
+  color: '#006b56',
+  look: {
+    harmony: 'monochromatic',
+    sidebar: 'tenue',
+    material: 'solid',
+    controls: 'divider',
+    keys: 'plain',
+    radii: { sm: 4, md: 8, lg: 12, xl: 16, button: 8, chip: 4 },
+    elevation: 'hairline',
+    room: 'airy',
+    typeScale: 'swiss',
+    chrome: 'quiet',
+    charts: 'minimal',
+    surfaces: {
+      // design-check-ignore-next-line color-value: warm paper separates the white working surfaces
+      light: { paper: '#f6f5f0', sidebar: '#efeee7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#deddd5', ink: '#1c201c', mute: '#60635c' },
+      // design-check-ignore-next-line color-value: warm graphite surfaces retain the same order in the dark
+      dark: { paper: '#171916', sidebar: '#121411', raised: '#222520', overlay: '#292c26', popover: '#30332c', line: '#3c4038', ink: '#f5f4ec', mute: '#b2b6aa' },
+    },
+  },
+  palettes: [
+    // design-check-ignore-next-line color-value: Velina malachite seed
+    { id: 'malachite', label: 'Malachite', color: '#006b56' },
+    // design-check-ignore-next-line color-value: Velina deep blue seed
+    { id: 'lapis', label: 'Lapis', color: '#304bc2' },
+    // design-check-ignore-next-line color-value: Velina burnt orange seed
+    { id: 'sienna', label: 'Burnt Sienna', color: '#a53b19' },
+    // design-check-ignore-next-line color-value: Velina deep rose seed
+    { id: 'madder', label: 'Rose Madder', color: '#a02a53' },
+  ],
+  tone: 'balanced',
+  density: densityById('normal'),
+  font: 'instrument',
+  heading: { font: 'instrument', weight: 400 },
+  numeric: { font: 'plex-mono' },
+  monoFont: 'plex-mono',
+  iconPack: 'lucide',
+  soundPack: 'felt',
+  motion: { ease: 'ease-out', pace: 1, figures: 'still' },
+}
+
 /** @deprecated Use ANDANTE_THEME. */
 export const CORALLO_THEME = ANDANTE_THEME
 
@@ -567,6 +613,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   MERIDIAN_THEME,
   BRERA_THEME,
   ANDANTE_THEME,
+  VELINA_THEME,
 ]
 
 /** True when `value` is one of Sigrid's built-in theme preset ids. */

@@ -264,6 +264,7 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 | Ritmo | `feed` with page measure | `line` | `none` | `sidebar` | `false` | `paper` | `page` |
 | Venti Workspace | `workspace` | `line` | `menu` | `sidebar` | `false` | `paper` | `full` |
 | Brera Console | `suite` on lines, tall bar, inset search | `line` | `bar` | `tabs` | `true` | `paper` | `full` |
+| [Distinta](../showcase/velina-demo.tsx) | `suite` on lines with a centred register | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
 
 The showcase shows these structures apart from the apps, with neutral content, under «Layout patterns» in the Layouts
 chapter: Explorer (Atlante's four columns on `AppShell`), Workstation, Report console, Monitor (`hud`) and Feed.

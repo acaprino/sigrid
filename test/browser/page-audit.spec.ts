@@ -36,7 +36,7 @@ test('the example apps pass on a computer', async ({ page }) => {
     await board.click()
     const gallery = page.getByRole('radiogroup', { name: 'Theme', exact: true })
     const tiles = gallery.getByRole('radio')
-    await expect(tiles).toHaveCount(8)
+    await expect(tiles).toHaveCount(9)
     await expect(tiles.first()).toBeInViewport({ ratio: 1 })
     await expect(tiles.last()).toBeInViewport({ ratio: 1 })
     const dreamdiver = gallery.getByRole('radio', { name: /Dreamdiver/ })

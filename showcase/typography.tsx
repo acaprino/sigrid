@@ -47,7 +47,7 @@ const NUMERIC_OPTIONS: NumericSelectOption[] = [
   { value: 'serif', fontId: 'serif', label: 'Source Serif 4', description: 'Brera report figures' },
   { value: 'jakarta', fontId: 'jakarta', label: 'Plus Jakarta Sans', description: 'Kinetic display figures' },
   { value: 'geist-mono', fontId: 'geist-mono', label: 'Geist Mono', description: 'Meridian coordinates' },
-  { value: 'plex-mono', fontId: 'plex-mono', label: 'IBM Plex Mono', description: 'Margin quotes' },
+  { value: 'plex-mono', fontId: 'plex-mono', label: 'IBM Plex Mono', description: 'Margin quotes and Velina invoices' },
   { value: 'mono', fontId: 'mono', label: 'JetBrains Mono', description: 'Monospace telemetry' },
   { value: 'chakra', fontId: 'chakra', label: 'Chakra Petch', description: 'Angular HUD digits' },
   { value: 'plex', fontId: 'plex', label: 'IBM Plex Sans', description: 'Crisp financial tabular' },

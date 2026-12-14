@@ -1,4 +1,4 @@
-// Visual 8-theme gallery: each tile renders a live miniature window in its own Sigrid preset (surfaces, corners,
+// Visual theme gallery: each tile renders a live miniature window in its own Sigrid preset (surfaces, corners,
 // elevation, region tints and heading font) in the active light/dark scheme so themes are compared before clicking.
 import * as React from 'react'
 import {
@@ -207,7 +207,7 @@ export function ThemePresetGallery({
       role="radiogroup"
       aria-label="Theme"
       onKeyDown={handleKeyDown}
-      className="-m-1 flex snap-x gap-2 overflow-x-auto p-1 @2xl/showcase:grid @2xl/showcase:grid-cols-4 @2xl/showcase:overflow-visible @5xl/showcase:grid-cols-8"
+      className="-m-1 flex snap-x gap-2 overflow-x-auto p-1 @2xl/showcase:grid @2xl/showcase:grid-cols-3 @2xl/showcase:overflow-visible @5xl/showcase:grid-cols-[repeat(9,minmax(max-content,1fr))]"
     >
       {THEME_PRESETS.map((preset) => {
         const id = preset.id as ThemePresetId

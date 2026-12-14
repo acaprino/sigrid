@@ -1,6 +1,6 @@
 // The theme bench: one example app at the full size of the window, in any theme, scheme and device, to check a theme
 // without the showcase navigation. The address holds the whole state:
-// `?theme=brera&app=specimen&scheme=dark&device=phone&place=fields` (`theme=base` is the neutral base engine).
+// `?theme=velina&app=velina&scheme=dark&device=phone&place=open` (`theme=base` is the neutral base engine).
 import './showcase.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'

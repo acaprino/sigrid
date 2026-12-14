@@ -1,4 +1,4 @@
-// Live theme studio: visual 8-theme preview gallery, always-visible settings workbench and full-width example app preview,
+// Live theme studio: visual theme gallery, always-visible settings workbench and full-width example app preview,
 // followed by orthogonal layout frames and the theme specification.
 import * as React from 'react'
 import {
@@ -82,6 +82,7 @@ import { THEME_ICON_PACKS, usePreviewMotion } from './hosts'
 import { MotionScope } from '../src/internal/motion'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
 import { ANDANTE_PLACES, AndanteDemo } from './andante-demo'
+import { VELINA_PLACES, VelinaDemo } from './velina-demo'
 import { BreraDemo, type BreraPlaceId } from './brera-demo'
 import { lookConfigSnippet, tintsEqual } from './look-state'
 import { NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
@@ -263,6 +264,18 @@ const THEME_META: Readonly<Record<ThemePresetId, ThemeMeta>> = {
     defaultDevice: 'desktop',
     places: ANDANTE_PLACES,
   },
+  velina: {
+    lang: 'it',
+    tags: ['Warm', 'Mono'],
+    audience: 'Studios, invoicing tools and daily cash registers',
+    originApp: 'Distinta · invoice register',
+    surfacesSummary: 'White sheets on warm paper in light mode, lighter panels on warm graphite in dark mode',
+    physicsSummary: 'Fine outlines separate surfaces. Roomy cards keep amounts clear of the surrounding text.',
+    cornersSummary: '4 / 8 / 12 px corners with 8 px buttons',
+    selectionSummary: 'A single hue for the main action and a lighter tint for selections',
+    defaultDevice: 'desktop',
+    places: VELINA_PLACES,
+  },
   brera: {
     lang: 'it',
     tags: ['Ivory', 'Serif'],
@@ -293,6 +306,7 @@ const THEME_TAGS: Readonly<Record<ThemePresetId, readonly [string, string]>> = {
   meridian: THEME_META.meridian.tags,
   brera: THEME_META.brera.tags,
   andante: THEME_META.andante.tags,
+  velina: THEME_META.velina.tags,
 }
 
 /** The test apps that belong to no theme: drawn in whichever theme the page or the bench is showing. */
@@ -711,6 +725,8 @@ export function ExampleAppRenderer({
       )
     case 'andante':
       return <AndanteDemo scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
+    case 'velina':
+      return <VelinaDemo scheme={scheme} onToggleScheme={onToggleScheme} desktop={desktop} place={activePlace} onPlaceChange={onPlaceChange} animated={animated} keysIn={keysIn} />
     case 'brera':
       return (
         <BreraDemo

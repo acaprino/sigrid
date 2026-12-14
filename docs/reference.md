@@ -238,7 +238,7 @@ retunes them all with its `typeScale` dial, which only writes variables: `defaul
 `editorial` (titles at 600 and -0.02em), `telemetry` (tracked capital titles, 12px labels), `expressive` (700 titles
 for a phone) and `swiss` (one weight, the hierarchy from scale alone: every title at 400, 500 under 18px, tracking
 and interlinea that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
-`swiss` with Geist at 400.
+`swiss` with Geist at 400. Velina uses the same scale with Instrument Sans at 400 and IBM Plex Mono for amounts.
 
 ## Themes
 
@@ -260,6 +260,11 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | `meridian` (Meridian) | Cool compact workspace | Cool porcelain and graphite | Soft elevation, thin dividers | 36px, 5/8/12px | 16px inside, 16px title at 500 | Geist at one weight (`swiss` type scale) + Geist Mono figures, `REMIX_ICONS`, `precision` |
 | `brera` (Brera) | Boardroom report console | Ivory paper under warm white cards; midnight navy in dark | Navy tinted title and status bars, bold tabs, flat ruled cards, quiet controls, plain keys | 36px, 2/3/4px | 24px inside, serif title | Source Sans 3 + Source Serif 4 titles and display figures, `TABLER_ICONS`, `editorial` |
 | `andante` (Andante) | Daily planner | White page with a warm sidebar in light mode, charcoal and graphite in dark mode | Flat controls, fine dividers and round checkboxes | 36px, 4/6/10px | 16px inside | System font, `TABLER_ICONS`, `felt` |
+| `velina` (Velina) | Daily registers and studio billing | White on warm paper, warm graphite in dark mode | Hairlines, plain keys, one malachite accent | 36px, 4/8/12px | 24px inside, 16px title at 500 | Instrument Sans (`swiss`), IBM Plex Mono figures and code, `LUCIDE_ICONS`, `felt` |
+
+In [Distinta](../showcase/velina-demo.tsx), the 24px page title and 12px uppercase group label share a family.
+The balance uses the 40px display role and stays still when a payment changes it. `extendTheme('velina', { color: '#304bc2' })`
+switches to the Lapis seed while preserving that hierarchy and the app’s frame.
 
 Andante keeps the same quiet rhythm across all eight palettes. Older projects using `corallo` open as `andante`.
 The default Lava Red palette starts from `#dc4c3e`. Its primary action uses `#d33322` in light mode and `#d04348`
@@ -356,7 +361,7 @@ With no theme preset the toolkit draws its neutral Base (`BASE_THEME` + `colorPa
 a single preview container: `applyThemePreset(el, 'kinetic', { scheme: 'dark', color })`, and cleared with
 `applyThemePreset(el, null)`. `sigrid-look` reads the computed radii of each scope so every theme is verified against
 its own geometry. Preview all built-in themes and switch live examples across themes in **Themes**
-(`?view=theme-ashfall`, `?view=theme-meridian` or `?view=theme-andante`). **Compare** keeps the example, its data and the current
+(`?view=theme-ashfall`, `?view=theme-meridian`, `?view=theme-andante` or `?view=theme-velina`). **Compare** keeps the example, its data and the current
 page in sync. Each theme uses its own colours until you choose a shared override in **Customize**.
 **Open full window** carries the palette or brand colour, harmony, tone and regional tints into the bench.
 

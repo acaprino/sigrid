@@ -2,7 +2,7 @@
 // - Tier 1 · Base (invariant engine): Rules (R1–R14 & ADHD flows), Parts (Primitives, Components, Layouts, Assemblies),
 //   and Engines (Color & Palettes, Motion, Sound, Typography, Icons) — zero apps shown here.
 // - Tier 2 · Themes (generic complete themes): one uniform page per built-in theme (Dreamdiver, Neo-Tokyo, Margin,
-//   Kinetic, Ashfall, Meridian, Brera, Andante) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
+//   Kinetic, Ashfall, Meridian, Brera, Andante, Velina) with Spec Card, Desktop + Phone Frame, Example App, and Side-by-Side Comparison.
 import { PALETTE_PRESETS, type ThemePresetId } from '../src/index'
 import type { IconName } from '../src/primitives'
 
@@ -257,6 +257,15 @@ export const THEME_CHAPTERS: readonly ThemeChapter[] = [
     origin: 'A steady rhythm for everyday work',
     icon: 'checkCircle',
     description: 'Plan the day one task at a time. Fine dividers separate the hours and round checkboxes mark what’s done.',
+  },
+  {
+    id: 'theme-velina',
+    theme: 'velina',
+    label: 'Velina',
+    appName: 'Distinta',
+    origin: 'Studio invoicing and collections',
+    icon: 'receipt',
+    description: 'Track invoices on warm paper. Instrument Sans sets the headings and labels, while IBM Plex Mono lines up the amounts.',
   },
 ] as const
 

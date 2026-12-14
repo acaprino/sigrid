@@ -221,6 +221,7 @@ export function ThemeSettingsPanel({
 }: ThemeSettingsPanelProps) {
   const dock = layout === 'dock'
   const icons = THEME_ICON_PACKS[activeIconSet]
+  // Keep five quick choices at most. The Palette field also offers the remaining seeds.
   const quickPalettes = def.palettes.slice(0, 5)
 
   const controlGridClass = dock
