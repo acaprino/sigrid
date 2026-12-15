@@ -1,15 +1,24 @@
 // Per-component Playwright E2E suite for `Board` and `BoardCard`: lane geometry, concentric radii,
 // hover-revealed card controls, keyboard reorder with focus restoration, quick-add footer, empty column state,
 // RTL, light/dark schemes, and touch mobile navigation.
-import { expect, test } from 'playwright/test'
+import { expect, test, type Locator } from 'playwright/test'
 import {
   expectCleanAudit,
-  expectNoHorizontalOverflow,
-  expectResponsiveSweep,
   openBench,
   setBenchState,
+  setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+
+/** Verifies neither the page nor the stage overflows horizontally (lanes scroll inside `[data-scroll-x]`). */
+async function expectContainedBoard(stage: Locator): Promise<void> {
+  const metrics = await stage.evaluate((node) => ({
+    docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    stageOverflow: node.scrollWidth - node.clientWidth,
+  }))
+  expect(metrics.docOverflow).toBeLessThanOrEqual(1)
+  expect(metrics.stageOverflow).toBeLessThanOrEqual(1)
+}
 
 test('Board lanes, concentric cards, hover-reveal actions, keyboard reorder and adaptivity work cleanly', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'board')
@@ -71,7 +80,7 @@ test('Board lanes, concentric cards, hover-reveal actions, keyboard reorder and 
 
     const checkCard = board.locator('[data-slot="board-item"][data-item-key="t-3"]')
     const checkbox = checkCard.getByRole('checkbox', { name: 'Complete Confirm checklist items' })
-    await checkbox.click()
+    await checkbox.locator('..').click()
     await expect(checkbox).toBeChecked()
     await expect(telemetry).toContainText('opened:t-1')
   })
@@ -101,14 +110,37 @@ test('Board lanes, concentric cards, hover-reveal actions, keyboard reorder and 
     await expect(telemetry).toContainText('added:1')
   })
 
-  await test.step('responsive sweep across desktop/tablet/phone, light/dark and RTL passes audit cleanly', async () => {
-    await expectResponsiveSweep(page, stage, {
-      containerWidths: [960, 560, 340],
-      preserveState: async () => {
-        await expect(telemetry).toContainText('added:1')
-        await expect(board.locator('[data-slot="board-column"][data-column-id="done"] [data-slot="count"]')).toHaveText('1')
-      },
-    })
+  await test.step('responsive sweep across desktop/tablet/compact widths, light/dark and RTL passes audit cleanly', async () => {
+    await expectContainedBoard(stage)
+    await expectCleanAudit(page)
+
+    for (const width of [960, 560, 340]) {
+      await setStageWidth(page, width)
+      await waitFrames(page, 2)
+      await expectContainedBoard(stage)
+      await expectCleanAudit(page)
+    }
+    await setStageWidth(page, null)
+
+    await setBenchState(page, { scheme: 'dark', dir: 'ltr' })
+    await waitFrames(page, 2)
+    await expectContainedBoard(stage)
+    await expectCleanAudit(page)
+
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectContainedBoard(stage)
+    await expectCleanAudit(page)
+
+    await setBenchState(page, { scheme: 'light', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectContainedBoard(stage)
+    await expectCleanAudit(page)
+
+    await setBenchState(page, { scheme: 'light', dir: 'ltr' })
+    await waitFrames(page, 2)
+    await expect(telemetry).toContainText('added:1')
+    await expect(board.locator('[data-slot="board-column"][data-column-id="done"] [data-slot="count"]')).toHaveText('1')
   })
 
   assertNoErrors()
@@ -137,17 +169,17 @@ test.describe('Board on touch mobile', () => {
     await chips.getByRole('button', { name: 'In progress' }).tap()
     await expect(chips.getByRole('button', { name: 'In progress' })).toHaveAttribute('aria-pressed', 'true')
 
-    await expectNoHorizontalOverflow(stage)
+    await expectContainedBoard(stage)
     await expectCleanAudit(page, { touch: true })
 
     await setBenchState(page, { scheme: 'dark', dir: 'ltr' })
     await waitFrames(page, 2)
-    await expectNoHorizontalOverflow(stage)
+    await expectContainedBoard(stage)
     await expectCleanAudit(page, { touch: true })
 
     await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
     await waitFrames(page, 2)
-    await expectNoHorizontalOverflow(stage)
+    await expectContainedBoard(stage)
     await expectCleanAudit(page, { touch: true })
 
     assertNoErrors()

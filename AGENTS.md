@@ -228,6 +228,10 @@ Consult [the detailed screen rules](docs/screen-rules.md#the-rules-that-are-brok
 you use. In particular, keep one clear visual priority and at most one solid action per region. Never nest
 raised cards. Keep navigation, shared tools and filters in place while content changes. Use `Count` on
 navigation only for actionable queues. Keep list rows aligned and group them with `ItemGroup`.
+Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons,
+indicators or labels, ignoring hover/selection highlight padding; outer card edge only over visible bordered card
+grids) across sidebars, menus, selects, command palettes, lists, field groups and pickers (owner's rule of 2026-12-15,
+checked by `auditPage` `group-align`).
 Take every space from the scale (4, 8, 12, 16, 24, 32px through `Column`, `Cluster` and `Grid` `gap`), keep three
 levels on a screen (inside a group, between siblings, between sections) and more room above a large title than under it.
 Maintain one page heading and use the component's heading level when nesting sections.
@@ -334,7 +338,9 @@ Give each component its own Playwright E2E spec in `test/browser/components/<par
 shell system its own spec in `test/browser/systems/<system>.spec.ts`), mounted in the isolated
 bench (`showcase/test-bench.html` via `showcase/bench/<part>.tsx`) and validated with the shared contract helper
 (`test/browser/helpers/component-contract.ts`) for behavior, keyboard/pointer/touch interaction, Web Audio cues, live
-viewport and container resizing, adaptivity (390px and 1440px, light/dark, `dir="rtl"`), and `auditPage`. Retire legacy
+viewport and container resizing, adaptivity (390px and 1440px, light/dark, `dir="rtl"`), and `auditPage`. Follow the
+full specification, authoring rules, templates and retirement checklist in
+[the Sigrid testing framework guide](maintainers/testing.md). Retire legacy
 jsdom UI tests and bundled browser cases progressively only after the Playwright spec covers every assertion; keep
 Vitest for pure non-UI contracts (layers, tokens, contrast, i18n words, CLI tools, release files and export checks).
 If local compilation is unavailable, the `agents` artifact from a failed CI run contains the regenerated
@@ -374,7 +380,10 @@ leaving composers, galleries, the builder or docs showing an older subset.
     `showcase/look-panel.tsx`, `AGENTS.md`, `docs/reference.md`.
   - *Components, primitives, assemblies and icon packs:*
     `showcase/catalog.ts`, `showcase/shell.tsx`, `showcase/demos/`, `showcase/previews/`, `showcase/editor/entries.ts`,
-    `showcase/editor/catalog.ts`, `showcase/icon-navigator.tsx`, and `npm run agents` (`agents/catalog.json`).
+    `showcase/editor/catalog.ts`, `showcase/icon-navigator.tsx`, `npm run agents` (`agents/catalog.json`), and the
+    matching isolated bench (`showcase/bench/<part>.tsx`, `showcase/bench/registry.ts`) + Playwright E2E spec
+    (`test/browser/components/<part>.spec.ts` or `test/browser/systems/<system>.spec.ts`) per
+    [maintainers/testing.md](maintainers/testing.md).
 - **Keep `src/` decoupled from `showcase/`:** do not enforce showcase parity through compile-time type coupling that
   breaks `src/` when exploring or adding toolkit options, and do not add automated checks on Markdown documentation.
   Enforce parity by auditing sibling references before finishing. When a composer or builder intentionally omits a

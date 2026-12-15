@@ -60,6 +60,13 @@ function subscribe(notify: () => void): () => void {
 /** The `dir` of the nearest `WritingDirectionProvider` above that was given one: what a provider without `dir` follows first. */
 const GivenDir = createContext<'ltr' | 'rtl' | null>(null)
 
+/** The effective writing direction (`'ltr'` or `'rtl'`) from the nearest `WritingDirectionProvider` or `<html dir>`. */
+export function useWritingDirection(): 'ltr' | 'rtl' {
+  const given = useContext(GivenDir)
+  const pageDir = useSyncExternalStore(subscribe, readPageDir, () => 'ltr' as const)
+  return given ?? pageDir
+}
+
 /**
  * The direction of writing of the Ark-based parts under it (their keys, where they open, how they slide): with `dir`,
  * that one; with no `dir`, the one of the nearest `WritingDirectionProvider` above that has a `dir`, else the page's, followed

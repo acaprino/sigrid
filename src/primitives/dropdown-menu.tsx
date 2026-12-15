@@ -222,7 +222,7 @@ function DropdownMenuTrigger({ asChild, children, hint, hintShortcut, animated, 
  * The card of a menu and of a submenu: the list's card (`LIST_CARD`) with l3 corners (Park's menu). It is at least
  * 160px wide when there is room, and a menu taller than the space on its side scrolls.
  */
-const CARD = cn(LIST_CARD, "max-h-(--available-height) min-w-[min(--spacing(40),var(--available-width,100%))] origin-(--transform-origin) overflow-x-hidden rounded-lg p-1.5 outline-hidden")
+const CARD = cn(LIST_CARD, "max-h-(--available-height) min-w-[min(--spacing(40),var(--available-width,100%))] origin-(--transform-origin) overflow-x-hidden rounded-lg p-1 outline-hidden")
 
 type DropdownMenuContentProps = React.ComponentProps<"div"> & {
   align?: Align | undefined
@@ -338,10 +338,16 @@ function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof Menu.ItemGr
   return <Menu.ItemGroup data-slot="dropdown-menu-group" {...props} />
 }
 
+// design-check-ignore-next-line dimension-value: row side padding plus 16px icon/indicator slot and 10px gap (gap-2.5)
+const INSET_START = "ps-[calc(var(--row-pad)_+_1.625rem)]"
+// design-check-ignore-next-line dimension-value: row side padding plus 16px icon/indicator slot and 10px gap (gap-2.5)
+const DATA_INSET_START = "data-[inset]:ps-[calc(var(--row-pad)_+_1.625rem)]"
+
 /** A row of the menu: the row of every list (`LIST_ROW`) with l2 corners, Park's menu item. */
 const ITEM = cn(
   LIST_ROW,
-  "gap-2.5 rounded-md px-2.5 outline-hidden focus-visible:bg-selected/60 focus-visible:text-ink data-[inset]:ps-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "gap-2.5 rounded-md px-(--row-pad) outline-hidden focus-visible:bg-selected/60 focus-visible:text-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  DATA_INSET_START,
 )
 
 type DropdownMenuItemProps = Omit<React.ComponentProps<"div">, "onSelect"> & {
@@ -415,10 +421,10 @@ function DropdownMenuCheckboxItem({ className, value: valueProp, children, ...pr
     <Menu.CheckboxItem
       value={valueProp ?? autoId}
       data-slot="dropdown-menu-checkbox-item"
-      className={cn(ITEM, "pe-2 ps-8", className)}
+      className={cn(ITEM, "pe-(--row-pad)", INSET_START, className)}
       {...props}
     >
-      <span className="pointer-events-none absolute start-2 flex size-4 items-center justify-center">
+      <span data-slot="dropdown-menu-item-mark" className="pointer-events-none absolute start-(--row-pad) flex size-4 items-center justify-center">
         <Menu.ItemIndicator data-slot="dropdown-menu-indicator">
           <CheckIcon className="size-4" />
         </Menu.ItemIndicator>
@@ -449,8 +455,8 @@ function DropdownMenuRadioGroup({ onValueChange, value, ...props }: Omit<React.C
 
 function DropdownMenuRadioItem({ className, children, value, ...props }: React.ComponentProps<typeof Menu.RadioItem>) {
   return (
-    <Menu.RadioItem data-slot="dropdown-menu-radio-item" value={inside(value) ?? value} className={cn(ITEM, "pe-2 ps-8", className)} {...props}>
-      <span className="pointer-events-none absolute start-2 flex size-4 items-center justify-center">
+    <Menu.RadioItem data-slot="dropdown-menu-radio-item" value={inside(value) ?? value} className={cn(ITEM, "pe-(--row-pad)", INSET_START, className)} {...props}>
+      <span data-slot="dropdown-menu-item-mark" className="pointer-events-none absolute start-(--row-pad) flex size-4 items-center justify-center">
         <Menu.ItemIndicator data-slot="dropdown-menu-indicator">
           <CircleIcon className="size-2 fill-current" />
         </Menu.ItemIndicator>
@@ -468,7 +474,7 @@ function DropdownMenuLabel({ className, inset, ...props }: React.ComponentProps<
     <div
       data-slot="dropdown-menu-label"
       data-inset={inset}
-      className={cn("flex min-h-6 items-center px-2.5 pt-1.5 pb-0.5 text-ink-mute data-[inset]:ps-8", GROUP_LABEL, className)}
+      className={cn("flex min-h-6 items-center px-(--row-pad) pt-2 pb-0.5 text-ink-mute", DATA_INSET_START, GROUP_LABEL, className)}
       {...props}
     />
   )
@@ -485,7 +491,7 @@ type DropdownMenuHeaderProps = Omit<React.ComponentProps<"div">, "title" | "chil
 
 /**
  * The head of a menu that belongs to someone or something (the account's menu): at the top of `DropdownMenuContent`,
- * a leading slot, the title and its lines, in normal case, at the items' 8px from the sides with 8px above and below;
+ * a leading slot, the title and its lines, in normal case, at the items' side padding (`--row-pad`) with 8px above and below;
  * follow it with a `DropdownMenuSeparator`. It is not an item: the arrows, Tab and type-ahead pass it by, and a press
  * on it does nothing. The menu is named by its title and described by its lines (`aria-labelledby`,
  * `aria-describedby` on the card), unless the app gave the content an `aria-label` of its own. Unlike
@@ -506,7 +512,7 @@ function DropdownMenuHeader({ leading, title, lines, className, ...props }: Drop
     return () => register(null)
   }, [register, titleId, describedBy])
   return (
-    <div data-slot="dropdown-menu-header" className={cn("flex min-w-0 cursor-default items-center gap-3 px-2 py-2", className)} {...props}>
+    <div data-slot="dropdown-menu-header" className={cn("flex min-w-0 cursor-default items-center gap-3 px-(--row-pad) py-2", className)} {...props}>
       {leading !== undefined && leading !== null && leading !== false ? <span className="flex shrink-0 items-center">{leading}</span> : null}
       <div className="flex max-w-64 min-w-0 flex-1 flex-col">
         <span id={titleId} data-slot="dropdown-menu-header-title" className="truncate text-sm font-medium">

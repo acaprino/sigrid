@@ -1343,6 +1343,11 @@
 }
 [data-slot="emoji-picker-section-header"] {
   height: var(--emoji-picker-header);
+  /* Align section labels at 0px with column 1's visible glyph, ignoring the cell's hover box. */
+  padding-inline: calc(
+    var(--emoji-picker-gutter) +
+      max(0px, ((100% - var(--emoji-picker-gutter) * 2) / var(--emoji-picker-columns) - var(--emoji-picker-glyph)) / 2)
+  );
   background-color: var(--emoji-picker-surface);
 }
 [data-slot="emoji-picker-row"] {

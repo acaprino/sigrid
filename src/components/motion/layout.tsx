@@ -1,6 +1,6 @@
 // Layout, group and scroll motion primitives (`AnimatedBackground`, `AnimatedGroup`, `InView`, `TransitionPanel`,
 // `InfiniteSlider`, `ScrollProgress`) adapted from Motion Primitives (MIT) under Sigrid's configurability shell.
-import React, { Children, cloneElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react'
+import React, { Children, cloneElement, useEffect, useId, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
 import { animate } from 'motion'
 import {
   AnimatePresence,
@@ -407,12 +407,14 @@ export function InfiniteSlider({
     }
   }, [bridge.plays, width, height, gap, currentSpeed, direction, reverse, translation])
 
+  const sliderStyle = { '--slider-gap': `${gap}px` } as CSSProperties
+
   if (!bridge.plays) {
     return (
       <div data-slot="infinite-slider" className={cn('overflow-x-auto', className)}>
         <div
-          className="flex w-max"
-          style={{ gap: `${gap}px`, flexDirection: direction === 'horizontal' ? 'row' : 'column' }}
+          className={cn('flex w-max gap-(--slider-gap)', direction === 'horizontal' ? 'flex-row' : 'flex-col')}
+          style={sliderStyle}
         >
           {children}
         </div>
@@ -425,11 +427,10 @@ export function InfiniteSlider({
       <div data-slot="infinite-slider" className={cn('overflow-hidden', className)}>
         <m.div
           ref={measureRef}
-          className="flex w-max"
+          className={cn('flex w-max gap-(--slider-gap)', direction === 'horizontal' ? 'flex-row' : 'flex-col')}
           style={{
+            ...sliderStyle,
             ...(direction === 'horizontal' ? { x: translation } : { y: translation }),
-            gap: `${gap}px`,
-            flexDirection: direction === 'horizontal' ? 'row' : 'column',
           }}
           {...(speedOnHover
             ? {
@@ -470,7 +471,7 @@ export function ScrollProgress({ className, springOptions, containerRef, animate
       <m.div
         aria-hidden="true"
         data-slot="scroll-progress"
-        className={cn('inset-x-0 top-0 h-1 origin-left bg-accent', className)}
+        className={cn('inset-x-0 top-0 h-1 origin-left rtl:origin-right bg-accent', className)}
         style={{ scaleX }}
       />
     </MotionEngineRoot>

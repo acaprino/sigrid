@@ -100,6 +100,7 @@ test('Select behavior, interaction, resizing and adaptivity', async ({ page }) =
     const reportsOption = folderList.getByRole('option', { name: /Reports/ })
     await expect(reportsOption).toContainText('Quarterly snapshots')
     await expect(reportsOption.locator('[data-slot="badge"]')).toHaveText(['Read only', 'Shared'])
+    await expectCleanAudit(page)
 
     await reportsOption.click()
     await expect(folderList).toBeHidden()
@@ -155,6 +156,7 @@ test('Select behavior, interaction, resizing and adaptivity', async ({ page }) =
     await expect(kineticDesc).toHaveAttribute('title', KINETIC_DESC)
     await expect(kineticDesc).toHaveCSS('-webkit-line-clamp', '2')
     await expect(kineticDesc).toHaveCSS('overflow', 'hidden')
+    await expectCleanAudit(page)
 
     await cardList.getByRole('option', { name: /Kinetic/ }).click()
     await expect(cardList).toBeHidden()

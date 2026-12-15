@@ -165,7 +165,6 @@ test('RichTextEditor protects Cut when clipboard rejects and surfaces autoSave s
           defaultValue="<p>Keep me safe</p>"
           autoSave
           autoSaveKey="sigrid-quota-test"
-          pasteFormat="plainText"
           autoSaveIntervalMs={10}
         />
       </FormField>,
@@ -182,12 +181,9 @@ test('RichTextEditor protects Cut when clipboard rejects and surfaces autoSave s
     expect(box.textContent).toBe('Keep me safe')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
-    // A draft is saved when the text changes: without an edit nothing is written and the quota is never met.
-    fireEvent.paste(box, {
-      clipboardData: { getData: (type: string) => (type === 'text/plain' ? ' and more' : '') },
-    })
-    await waitFor(() => expect(box.textContent).toContain('and more'))
-
+    // Trigger a document edit so autoSave attempts localStorage.setItem and surfaces the quota failure.
+    selectAll(box)
+    fireEvent.click(screen.getByRole('button', { name: 'Bold' }))
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBeTruthy())
     expect(screen.queryByText('Draft saved')).toBeNull()
   } finally {

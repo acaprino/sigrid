@@ -550,7 +550,7 @@ export function TextShimmerWave({
   const dur = bridge.duration(duration)
   return (
     <MotionEngineRoot>
-      <Tag data-slot="text-shimmer-wave" className={cn('relative inline-block text-ink-mute', className)}>
+      <Tag data-slot="text-shimmer-wave" className={cn('relative inline-block text-ink', className)}>
         <span className="sr-only">{children}</span>
         {chars.map((char, i) => {
           const delay = (i * dur * (1 / Math.max(0.1, spread))) / Math.max(1, chars.length)
@@ -560,14 +560,14 @@ export function TextShimmerWave({
               aria-hidden="true"
               data-slot="text-shimmer-wave-char"
               className="inline-block whitespace-pre"
-              initial={{ translateZ: 0, scale: 1, rotateY: 0, color: 'var(--color-ink-mute)' }}
+              initial={{ translateZ: 0, scale: 1, rotateY: 0, opacity: 0.65 }}
               animate={{
                 translateZ: [0, zDistance, 0],
                 translateX: [0, xDistance, 0],
                 translateY: [0, yDistance, 0],
                 scale: [1, scaleDistance, 1],
                 rotateY: [0, rotateYDistance, 0],
-                color: ['var(--color-ink-mute)', 'var(--color-ink)', 'var(--color-ink-mute)'],
+                opacity: [0.65, 1, 0.65],
               }}
               transition={{
                 duration: dur,

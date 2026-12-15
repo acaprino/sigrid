@@ -716,7 +716,7 @@ function CommandPalette({
               aria-busy={running?.phase === "pending" || undefined}
               data-slot="command-palette-list"
               hidden={rows.length === 0}
-              className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1"
+              className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain py-1"
             >
               {sections.map((section, sectionIndex) => {
                 const headingId = section.label ? `${id}-group-${sectionIndex}` : undefined

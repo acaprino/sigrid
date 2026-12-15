@@ -168,7 +168,7 @@ function Dictation({ listening, busy, autoFocus = false, onStart, onStop, text, 
           animated={animated}
           disabled={disabled}
           loading={working}
-          className="shrink-0"
+          className={cn("shrink-0", stopForm || primary ? "border border-transparent" : undefined)}
           onClick={listening ? onStop : onStart}
         >
           <Icon name={stopForm ? "stop" : "mic"} />

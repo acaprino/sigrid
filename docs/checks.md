@@ -168,6 +168,7 @@ needed and stops only the server it started. Widths below 600px use touch input.
 | `clipped-content` | a control, a label or a line of text cut by a box that hides what overflows it and does not scroll (a task cut by its widget); what is wholly hidden, inert or `aria-hidden` is not |
 | `one-primary` | multiple solid primary actions in a region, including the centre action of `BottomTabs` (R3), where the page is not a production build |
 | `surface-order` | a sunken tray or a card inside a raised card (R4), where the page is not a production build |
+| `group-align` | a group heading or menu/palette header horizontally offset (>1.5px) from the inline-start edge of the row content below it (icons, indicators or labels, ignoring hover/selection highlight boxes) |
 
 A finding includes the page, affected views, element, nearby text and rule. Find the component using
 the text and its surrounding region. `known` identifies issues already recorded against the toolkit.
@@ -210,3 +211,6 @@ For R14, compare states in the same viewport. A single `auditPage` call measures
 record each shared control's `boundingBox()` and check that it stays fully in view with the same position
 and size after each interaction. In a walkthrough, try a short step, a long one, expanded details, Back
 and the final action. Check that the body scrolls independently and each new step starts at the top.
+
+Toolkit contributors working inside Sigrid's repository follow the full per-component and per-system Playwright bench
+specification in [`maintainers/testing.md`](../maintainers/testing.md) alongside `auditPage`.

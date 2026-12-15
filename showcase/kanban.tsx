@@ -19,7 +19,7 @@ const LANES: readonly BoardColumn<Task>[] = [
   {
     id: 'todo',
     title: 'To do',
-    color: 'slate',
+    tone: 'neutral',
     items: [
       {
         id: 'invite',
@@ -52,7 +52,7 @@ const LANES: readonly BoardColumn<Task>[] = [
   {
     id: 'working',
     title: 'In progress',
-    color: 'blue',
+    tone: 'accent',
     items: [
       {
         id: 'agenda',
@@ -60,7 +60,7 @@ const LANES: readonly BoardColumn<Task>[] = [
         title: 'Draft the workshop agenda',
         note: 'Balance hands-on lab slots with short breaks',
         area: 'Program',
-        priority: { label: 'Due soon', tone: 'spot' },
+        priority: { label: 'Due soon', tone: 'info' },
         owner: 'Maya',
         due: 'Today',
       },
@@ -77,7 +77,7 @@ const LANES: readonly BoardColumn<Task>[] = [
   {
     id: 'review',
     title: 'In review',
-    color: 'amber',
+    tone: 'warning',
     items: [
       {
         id: 'slides',
@@ -92,7 +92,7 @@ const LANES: readonly BoardColumn<Task>[] = [
   {
     id: 'done',
     title: 'Done',
-    color: 'green',
+    tone: 'success',
     items: [],
   },
 ]
@@ -126,7 +126,7 @@ function QuickAdd({ columnTitle, onAdd }: { columnTitle: string; onAdd: (title: 
         ref={triggerRef}
         variant="ghost"
         size="sm"
-        className="w-full justify-start text-ink-mute hover:text-ink"
+        className="w-full text-ink-mute hover:text-ink"
         onClick={() => setOpen(true)}
       >
         <Icon name="plus" />
@@ -223,10 +223,13 @@ export function KanbanExample({ animated }: { animated: boolean }) {
         renderItem={(task, { column, moveAction }) => (
           <BoardCard
             eyebrow={
-              <Cluster gap="xs" align="center">
+              <Cluster gap="sm" align="center" wrap={false}>
                 <Text variant="kicker" numeric>{task.key}</Text>
-                <Badge variant="secondary">{task.area}</Badge>
-                {task.priority ? <Badge tone={task.priority.tone}>{task.priority.label}</Badge> : null}
+                {task.priority ? (
+                  <Badge tone={task.priority.tone}>{task.priority.label}</Badge>
+                ) : (
+                  <Badge variant="secondary">{task.area}</Badge>
+                )}
               </Cluster>
             }
             title={task.title}

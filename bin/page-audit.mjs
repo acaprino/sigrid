@@ -22,6 +22,7 @@ export const RULES = {
   'clipped-content': 'Nothing that says something or answers a press is cut by a box that hides what overflows it',
   'one-primary': 'One solid primary action in a region, including BottomTabs center action (R3)',
   'surface-order': 'Elevation climbs one way: no sunken tray or card inside a raised card (R4)',
+  'group-align': 'Group headings share the inline-start edge (0px offset) of the row content below them, ignoring hover or selection highlight padding',
 }
 
 /**
@@ -33,7 +34,7 @@ export const RULES = {
  */
 export function auditPage(options) {
   const { rules = {}, ignore = [], touch = false } = options ?? {}
-  const ALL = ['type-size', 'type-weight', 'spacing', 'radius', 'inline-style', 'contrast', 'clipped-text', 'target-size', 'overlap', 'overflow', 'clipped-content', 'one-primary', 'surface-order']
+  const ALL = ['type-size', 'type-weight', 'spacing', 'radius', 'inline-style', 'contrast', 'clipped-text', 'target-size', 'overlap', 'overflow', 'clipped-content', 'one-primary', 'surface-order', 'group-align']
   const on = (rule) => rules[rule] !== 'off'
   const findings = []
   const seen = new Set()
@@ -145,6 +146,10 @@ export function auditPage(options) {
     // A row of a tree starts at the density's row padding and one indent (20px) per level, the width of a chevron and
     // its gap, so a child's chevron stands under its parent's name.
     'tree-row': { spaces: true },
+    // An inset menu group label pads by row-pad + icon + gap across densities to share the indented items' start edge.
+    'dropdown-menu-label': { spaces: true },
+    // Category headers track column 1's centered glyph edge dynamically across sizes and container widths.
+    'emoji-picker-section-header': { spaces: true },
     // A drawing of a density at a quarter of its size: its gaps are the density's, scaled.
     'density-preview': { spaces: true },
     'treemap-tile': { styles: true, small: true },
@@ -325,7 +330,7 @@ export function auditPage(options) {
     return over(ground, scheme.includes('dark') && !scheme.includes('light') ? [18, 18, 18, 1] : [255, 255, 255, 1])
   }
 
-  const CONTROLS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"], [role="slider"]'
+  const CONTROLS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="slider"]'
   const OFF = ':disabled, [aria-disabled="true"], [data-disabled], [inert], [aria-hidden="true"]'
   const SPACES = [['padding-top', 'border-top-width'], ['padding-right', 'border-right-width'], ['padding-bottom', 'border-bottom-width'], ['padding-left', 'border-left-width'], ['row-gap'], ['column-gap']]
   // What a part is laid out and coloured with: in a style attribute each of these is a value written by hand.
@@ -409,11 +414,12 @@ export function auditPage(options) {
   // A cut that is seen: the line ends in an ellipsis, or the lines in a clamp.
   const ellipsis = (style) => style.textOverflow === 'ellipsis'
   const clamp = (style) => !['', 'none'].includes(style.getPropertyValue('-webkit-line-clamp') || 'none') || !['', 'none'].includes(style.getPropertyValue('line-clamp') || 'none')
-  /** The part pinned to the window or to its scroll around an element: what is pinned is laid over what scrolls under it. */
+  /** The part pinned to the window, its scroll, or a floating popup layer: what is pinned/floating is laid over what scrolls under it. */
   const pinOf = (el) => {
     for (let node = el; node && node !== document.body; node = node.parentElement) {
       const { position } = getComputedStyle(node)
       if (position === 'fixed' || position === 'sticky') return node
+      if (position === 'absolute' && node.matches('[data-part="positioner"], [data-slot$="-positioner"], [role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]')) return node
     }
     return null
   }
@@ -734,6 +740,213 @@ export function auditPage(options) {
     }
     for (const [node, [left, top]] of moved) node.scrollTo({ left, top, behavior: 'instant' })
     window.scrollTo(scrolled[0], scrolled[1])
+  }
+
+  if (on('group-align')) {
+    const startOf = (rect, rtl) => (rtl ? rect.right : rect.left)
+    const hasGraphic = (el) => {
+      for (const mark of el.querySelectorAll('svg, img, [data-slot="dot"], [data-slot="avatar"]')) {
+        if (drawn(mark)) return true
+      }
+      return false
+    }
+    /** Inline-start edge of a heading's visible content (leading populated mark or first non-empty label, skipping empty icon slots). */
+    const headingStartOf = (el, rtl) => {
+      const iconSlot = el.querySelector('[data-slot="sidebar-group-icon"], [data-slot="item-group-icon"], [data-slot="section-icon"]')
+      if (iconSlot && drawn(iconSlot) && (hasGraphic(iconSlot) || iconSlot.textContent.trim() !== '')) {
+        return startOf(iconSlot.getBoundingClientRect(), rtl)
+      }
+      let best = null
+      const take = (x) => {
+        if (best === null || (rtl ? x > best : x < best)) best = x
+      }
+      for (const child of el.children) {
+        if (!drawn(child)) continue
+        if (child.matches('[data-slot$="-actions"], [data-slot$="-count"], [data-slot="count"], [data-slot="dropdown-menu-shortcut"]')) continue
+        if (child.getAttribute('aria-hidden') === 'true') {
+          if (hasGraphic(child)) take(startOf(child.getBoundingClientRect(), rtl))
+          continue
+        }
+        if (child.textContent.trim() !== '' || hasGraphic(child)) {
+          take(startOf(child.getBoundingClientRect(), rtl))
+        }
+      }
+      if (best !== null) return best
+      return startOf(contentBox(el), rtl)
+    }
+    const checkPair = (heading, headX, rowX, rtl, label) => {
+      if (!Number.isFinite(headX) || !Number.isFinite(rowX)) return
+      const delta = rtl ? headX - rowX : rowX - headX
+      if (Math.abs(delta) > 1.5) {
+        const dir = delta > 0 ? 'before' : 'past'
+        report(
+          'group-align',
+          heading,
+          `${round(Math.abs(delta))}px ${dir} ${label}`,
+          'Group headings align at 0px with the inline-start edge of the row content below them (icons, indicators or labels), ignoring hover or selection highlight padding.',
+        )
+      }
+    }
+    const menuItemSelector = '[data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="dropdown-menu-sub-trigger"]'
+    const menuRowStartOf = (row, rtl, inset) => {
+      if (inset) {
+        const itemText = row.querySelector('[data-part="item-text"]')
+        if (itemText && drawn(itemText)) return startOf(itemText.getBoundingClientRect(), rtl)
+        const textBox = textBoxOf(row)
+        if (textBox) return startOf(textBox, rtl)
+      }
+      const mark = row.querySelector('[data-slot="dropdown-menu-item-mark"]')
+      if (mark && drawn(mark)) return startOf(mark.getBoundingClientRect(), rtl)
+      return startOf(contentBox(row), rtl)
+    }
+    const checkedGroups = new Set()
+    const skipGroup = (el) => !drawn(el) || Boolean(el.closest('[inert], [aria-hidden="true"]'))
+
+    // 1. Sidebar / Drawer navigation groups
+    for (const group of document.body.querySelectorAll('[data-slot="sidebar-group"]')) {
+      if (skipGroup(group)) continue
+      checkedGroups.add(group)
+      const heading = group.querySelector(':scope > [data-slot="sidebar-group-head"] [data-slot="sidebar-group-heading"]')
+      if (!heading || !drawn(heading)) continue
+      const navItems = [...group.querySelectorAll(':scope > ul > [data-slot="nav-item-row"] [data-slot="nav-item"]')].filter(drawn)
+      if (navItems.length === 0) continue
+      const rtl = getComputedStyle(group).direction === 'rtl'
+      const topRow = navItems.reduce((pick, row) => {
+        const a = parseFloat(getComputedStyle(pick).paddingInlineStart) || 0
+        const b = parseFloat(getComputedStyle(row).paddingInlineStart) || 0
+        return b < a ? row : pick
+      })
+      const icon = topRow.querySelector('[data-slot="nav-item-icon"]')
+      const rowX = icon && drawn(icon) ? startOf(icon.getBoundingClientRect(), rtl) : startOf(contentBox(topRow), rtl)
+      checkPair(heading, headingStartOf(heading, rtl), rowX, rtl, 'row content')
+    }
+
+    // 2. DropdownMenu / ContextMenu / Menubar popups
+    for (const menu of document.body.querySelectorAll('[data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]')) {
+      if (skipGroup(menu)) continue
+      const rtl = getComputedStyle(menu).direction === 'rtl'
+      const firstItem = [...menu.querySelectorAll(menuItemSelector)].find(drawn)
+      const header = menu.querySelector(':scope > [data-slot="dropdown-menu-header"]')
+      if (header && drawn(header) && firstItem) {
+        checkPair(header, startOf(contentBox(header), rtl), menuRowStartOf(firstItem, rtl, false), rtl, 'menu items')
+      }
+      const ordered = [...menu.querySelectorAll(`[data-slot="dropdown-menu-label"], [data-slot="dropdown-menu-separator"], ${menuItemSelector}`)].filter(drawn)
+      for (let i = 0; i < ordered.length; i += 1) {
+        const label = ordered[i]
+        if (label.getAttribute('data-slot') !== 'dropdown-menu-label') continue
+        const parentGroup = label.closest('[data-slot="dropdown-menu-group"]')
+        if (parentGroup) checkedGroups.add(parentGroup)
+        let target = null
+        for (let j = i + 1; j < ordered.length; j += 1) {
+          const next = ordered[j]
+          const slot = next.getAttribute('data-slot')
+          if (slot === 'dropdown-menu-label' || slot === 'dropdown-menu-separator') break
+          if (parentGroup && !parentGroup.contains(next)) break
+          target = next
+          break
+        }
+        if (!target) continue
+        const inset = label.hasAttribute('data-inset') && label.getAttribute('data-inset') !== 'false'
+        checkPair(label, startOf(contentBox(label), rtl), menuRowStartOf(target, rtl, inset), rtl, 'menu items')
+      }
+    }
+
+    // 3. Select option groups (list rows vs bordered card grid)
+    for (const group of document.body.querySelectorAll('[data-slot="select-group"]')) {
+      if (skipGroup(group)) continue
+      checkedGroups.add(group)
+      const label = group.querySelector(':scope > [data-slot="select-group-label"]')
+      const firstItem = [...group.querySelectorAll('[data-slot="select-item"]')].find(drawn)
+      if (!label || !drawn(label) || !firstItem) continue
+      const rtl = getComputedStyle(group).direction === 'rtl'
+      const rowX = firstItem.hasAttribute('data-card')
+        ? startOf(firstItem.getBoundingClientRect(), rtl)
+        : startOf(contentBox(firstItem), rtl)
+      checkPair(label, startOf(contentBox(label), rtl), rowX, rtl, firstItem.hasAttribute('data-card') ? 'option cards' : 'option rows')
+    }
+
+    // 4. CommandPalette groups and search header
+    for (const palette of document.body.querySelectorAll('[data-slot="command-palette"]')) {
+      if (skipGroup(palette)) continue
+      const rtl = getComputedStyle(palette).direction === 'rtl'
+      const firstRow = [...palette.querySelectorAll('[data-slot="command-palette-item"]')].find(drawn)
+      const header = palette.querySelector('[data-slot="command-palette-header"]')
+      if (header && drawn(header) && firstRow) {
+        checkPair(header, startOf(contentBox(header), rtl), startOf(contentBox(firstRow), rtl), rtl, 'command rows')
+      }
+      for (const group of palette.querySelectorAll('[data-slot="command-palette-list"] > [role="group"]')) {
+        if (!drawn(group)) continue
+        checkedGroups.add(group)
+        const label = group.querySelector(':scope > [data-slot="command-palette-group-label"]')
+        const row = [...group.querySelectorAll(':scope > [data-slot="command-palette-item"]')].find(drawn)
+        if (!label || !drawn(label) || !row) continue
+        checkPair(label, startOf(contentBox(label), rtl), startOf(contentBox(row), rtl), rtl, 'command rows')
+      }
+    }
+
+    // 5. ItemGroup headings vs ItemRow content (or card outer edge when explicit flush + raised)
+    for (const group of document.body.querySelectorAll('[data-slot="item-group"]')) {
+      if (skipGroup(group)) continue
+      checkedGroups.add(group)
+      const headWrap = group.querySelector(':scope > [data-slot="item-group-heading"]')
+      const rowsWrap = group.querySelector(':scope > [data-slot="item-group-rows"]')
+      if (!headWrap || !drawn(headWrap) || !rowsWrap || !drawn(rowsWrap)) continue
+      const rtl = getComputedStyle(group).direction === 'rtl'
+      const headingInner = headWrap.querySelector(':scope > :is(h2, h3, h4) > :is(button, span)') ?? headWrap
+      const headX = headingStartOf(headingInner, rtl)
+      if (group.hasAttribute('data-flush') && group.getAttribute('data-variant') === 'raised') {
+        checkPair(headWrap, headX, startOf(rowsWrap.getBoundingClientRect(), rtl), rtl, 'raised group card')
+        continue
+      }
+      const firstRow = [...rowsWrap.querySelectorAll('[data-slot="item-row"]')].find((r) => drawn(r) && !r.closest('[data-slot="item-row-below"]'))
+      if (!firstRow) continue
+      const startControl = firstRow.getAttribute('data-control') === 'start' ? firstRow.querySelector(':scope > [data-slot="item-row-control"]') : null
+      const rowButton = firstRow.querySelector(':scope > [data-slot="item-row-button"], :scope > [data-slot="item-row-main"] > [data-slot="item-row-button"]')
+      const rowTarget = startControl && drawn(startControl) ? startControl : rowButton && drawn(rowButton) ? rowButton : firstRow
+      checkPair(headWrap, headX, startOf(contentBox(rowTarget), rtl), rtl, 'row content')
+    }
+
+    // 6. FieldGroup header vs FieldRow labels
+    for (const section of document.body.querySelectorAll('[data-slot="field-group-section"]')) {
+      if (skipGroup(section)) continue
+      const header = section.querySelector(':scope > [data-slot="field-group-header"]')
+      const fieldGroup = section.querySelector(':scope > [data-slot="field-group"]')
+      if (fieldGroup) checkedGroups.add(fieldGroup)
+      if (!header || !drawn(header) || !fieldGroup || !drawn(fieldGroup)) continue
+      const firstLabel = [...fieldGroup.querySelectorAll('[data-slot="field-row-label"]')].find((l) => drawn(l) && l.closest('[data-slot="field-group"]') === fieldGroup)
+      if (!firstLabel) continue
+      const rtl = getComputedStyle(section).direction === 'rtl'
+      checkPair(header, startOf(contentBox(header), rtl), startOf(firstLabel.getBoundingClientRect(), rtl), rtl, 'field row labels')
+    }
+
+    // 7. EmojiPicker section headers vs column 1 glyph edge
+    for (const section of document.body.querySelectorAll('[data-slot="emoji-picker-section"]')) {
+      if (skipGroup(section)) continue
+      checkedGroups.add(section)
+      const header = section.querySelector(':scope > [data-slot="emoji-picker-section-header"]')
+      const firstCell = section.querySelector(':scope > [data-slot="emoji-picker-row"] > [data-slot="emoji-picker-emoji"]')
+      if (!header || !drawn(header) || !firstCell || !drawn(firstCell)) continue
+      const rtl = getComputedStyle(section).direction === 'rtl'
+      const cellRect = firstCell.getBoundingClientRect()
+      const glyphPx = parseFloat(getComputedStyle(section).getPropertyValue('--emoji-picker-glyph')) || 20
+      const expectedGlyphX = rtl
+        ? cellRect.right - Math.max(0, (cellRect.width - glyphPx) / 2)
+        : cellRect.left + Math.max(0, (cellRect.width - glyphPx) / 2)
+      checkPair(header, startOf(contentBox(header), rtl), expectedGlyphX, rtl, 'picker column 1 glyphs')
+    }
+
+    // 8. Generic ARIA option/menu/tree groups (catches custom grouped lists too)
+    for (const group of document.body.querySelectorAll('[role="group"][aria-labelledby]')) {
+      if (checkedGroups.has(group) || skipGroup(group)) continue
+      const id = group.getAttribute('aria-labelledby')?.trim()
+      if (!id || id.includes(' ')) continue
+      const heading = document.getElementById(id)
+      if (!heading || !drawn(heading) || (!group.contains(heading) && heading.nextElementSibling !== group)) continue
+      const firstRow = [...group.querySelectorAll('[role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="treeitem"]')].find(drawn)
+      if (!firstRow) continue
+      const rtl = getComputedStyle(group).direction === 'rtl'
+      checkPair(heading, headingStartOf(heading, rtl), startOf(contentBox(firstRow), rtl), rtl, 'row content')
+    }
   }
 
   // What the toolkit counts by itself while an app is being made, where the page is not a production build.

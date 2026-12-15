@@ -484,10 +484,10 @@ function DreamdiverDemoInner({
                       ) : (
                         <div className="@container/tasks">
                           {/* The first track reserves the checkbox column of each task row. */}
-                          <div aria-hidden="true" className="hidden grid-cols-[calc(4.5*var(--spacing))_minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))] gap-3 border-b border-line px-3 py-2 text-xs text-ink-mute @lg/tasks:grid">
+                          <div aria-hidden="true" className="hidden grid-cols-[calc(4.5*var(--spacing))_minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))] gap-3 border-b border-line py-2 text-xs text-ink-mute @lg/tasks:grid">
                             <span className="col-start-2">Task</span><span>Project</span><span className="text-end">Due</span>
                           </div>
-                          <ItemList aria-label="Other due tasks" divided animated={animated}>
+                          <ItemList aria-label="Other due tasks" flush divided animated={animated}>
                             {tasks.map((task) => (
                               <ItemRow
                                 key={task.id}

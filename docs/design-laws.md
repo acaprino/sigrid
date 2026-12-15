@@ -88,10 +88,11 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 
 ## Where the toolkit chooses otherwise
 
-- **An icon on every navigation row, heading and menu entry (R6).** Occam's razor counts «an icon beside every
+- **An icon on every navigation row and menu entry (R6).** Occam's razor counts «an icon beside every
   label» among the usual extras. Here it is a function: the suite is made for people who find a row by its drawing
-  before its word, and a row without one keeps the slot so the words stay in one column. An icon never stands alone
-  where its meaning is not common to everyone.
+  before its word, and a row without one keeps the slot so the words stay in one column. A group or section heading
+  without an icon omits that slot so its title starts directly on the row icons' vertical edge (0px). An icon never
+  stands alone where its meaning is not common to everyone.
 - **A notice at the end of an action (R12).** Peak-end asks never to end on a notice that fades. One action that can
   be taken back is done at once and says so in a notice with Undo, which is faster than asking first. A task of
   several steps is a different thing and ends on its result.
@@ -121,6 +122,17 @@ corrections by itself, so an app writes nothing for them and none is undone by h
   balanced, so no word is left alone on the last one.
 - **Groups.** The room before a group is clearly more than the room inside it (`SidebarGroup`: 20px before a group,
   2px between its rows), so a group is told by its space before its label is read.
+- **One edge for headings and rows (0px, never the hover box).** A group title or section heading shares the exact
+  inline-start edge (0px offset) of the visible row content below it — the column of leading icons or check/radio
+  indicators when rows carry them, or the first letter of the labels when iconless — never the outer edge of an
+  invisible hover or selection highlight pill. Inside a bounded container (`Sidebar`, `Drawer`, `DropdownMenu`,
+  `ContextMenu`, `Select`, `CommandPalette`, `ItemGroup`, `FieldGroup`, `EmojiPicker`), the heading steps in to match
+  the row content's padding (`--row-pad`, `--pad-sm`, or column 1's glyph edge) and omits any empty icon slot when it
+  has no icon of its own. In an open column (`Page`, `Card`, `Sheet`, `Inspector`), interactive rows and controls hold
+  that same single vertical axis by bleeding their hover box outward (`ItemList flush`, `ItemGroup flush`,
+  `Button edge="start"`, `Select edge="start"`, `Disclosure`, clickable `SettingRow`). Only an always-visible container
+  edge (a bordered card grid such as `Section` over `Card`s or `Select` with `renderPreview`) anchors a heading to the
+  outer card edge. `sigrid-look` measures this offset on the rendered page (rule `group-align`).
 - **One scale of space.** Every gap, margin and padding between elements and around a region is a step of one scale:
   4, 8, 12, 16, 24 and 32px (`xs` to `2xl` of `Column`, `Cluster`, `Split`, `Grid` and `Section`), with 48 and 64px
   (`3xl`, `4xl`) for a page that is read once. 6, 10, 14, 20 and 28px are not on it. The 2px hairline stands only

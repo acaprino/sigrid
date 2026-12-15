@@ -1140,7 +1140,7 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
    * steers by while the rows scroll. Without an icon it keeps no slot for one, so the title starts where the rows do.
    */
   prominent?: boolean | undefined
-  /** Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up. */
+  /** Optional leading mark (a `Dot` or `Icon`) before the group title. Omit so the title starts directly on the row content's edge (0px). */
   icon?: React.ReactNode
   /** How many things it holds, beside the name (a `Count`); nothing is drawn without it. */
   count?: number | string | undefined
@@ -1201,13 +1201,14 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
     onOpenChange?.(!shown)
   }
   const arrow = <Icon name="chevron" className="size-3.5" />
+  const hasIcon = icon !== undefined && icon !== null && icon !== false
   const name = (
     <>
-      {prominent && (icon === undefined || icon === null || icon === false) ? null : (
+      {hasIcon ? (
         <span aria-hidden="true" data-slot="item-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
           {icon}
         </span>
-      )}
+      ) : null}
       <span className="min-w-0 truncate">{title}</span>
       {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute"><Count value={count} animated={animated} showZero className="text-xs" /></span> : <Count value={count} animated={animated} />}
     </>
@@ -1217,7 +1218,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
       <div data-slot="item-group-heading" data-sticky={sticky || undefined} data-prominent={prominent || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
         <Heading id={headingId} className={cn("flex min-w-0 flex-1", prominent ? "type-subheading text-ink" : GROUP_LABEL)}>
           {collapsible ? (
-            <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush && "-mx-3", FOCUS_RING_INSET)}>
+            <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush ? "-mx-3 px-3" : raised ? "px-4" : "px-3", FOCUS_RING_INSET)}>
               {name}
               {motion ? (
                 <motion.Turn key={reveal.changes} open={shown}>
@@ -1230,11 +1231,11 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
               )}
             </button>
           ) : (
-            <span className={cn("flex min-w-0 flex-1 items-center gap-2", !flush && "px-3")}>{name}</span>
+            <span className={cn("flex min-w-0 flex-1 items-center gap-2", !flush && (raised ? "px-4" : "px-3"))}>{name}</span>
           )}
         </Heading>
         {actions === undefined || actions === null || actions === false ? null : (
-          <span data-slot="item-group-actions" className="flex shrink-0 items-center gap-1 pe-2">
+          <span data-slot="item-group-actions" className={cn("flex shrink-0 items-center gap-1", !flush && raised ? "pe-3" : "pe-2")}>
             {actions}
           </span>
         )}
