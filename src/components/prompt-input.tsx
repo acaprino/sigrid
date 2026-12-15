@@ -105,6 +105,7 @@ export type PromptInputProps = {
 
 /** The box's text and its padding, the same on the mirror under it. */
 const TEXT = cn("px-3 pt-3 pb-2", FIELD_TEXT)
+const MIRROR_SLOTS = { body: "prompt-input-body", mirror: "prompt-input-mirror", mark: "prompt-input-mark" }
 
 /** The field a message is written in, with the button that sends it or stops the answer. */
 function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubmitNow, enter = "send", marks, sendLabel, busy = false, onStop, disabled = false, readOnly = false, label, describedBy, placeholder, maxLength, attachments, tools, autoFocus, ref, animated, variant, className }: PromptInputProps) {
@@ -203,7 +204,7 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
       {marks === undefined ? (
         box
       ) : (
-        <MirroredText slot="prompt-input" text={text} marks={marks} textClassName={TEXT} mirror={mirror}>
+        <MirroredText slots={MIRROR_SLOTS} text={text} marks={marks} textClassName={TEXT} mirror={mirror}>
           {box}
         </MirroredText>
       )}

@@ -88,6 +88,7 @@ export type LinesComposerProps = {
 
 /** The box's text and its padding, the same on the mirror under it: the body's large size, the large pads at the sides. */
 const TEXT = "px-(--pad-md) py-(--pad-sm) text-base placeholder:text-muted-foreground"
+const MIRROR_SLOTS = { body: 'lines-composer-body', mirror: 'lines-composer-mirror', mark: 'lines-composer-mark' }
 
 /** The field where many things are written as lines, with the commands that keep them under it. */
 function LinesComposer({ value, onValueChange, primary, secondary, tools, marks, minRows = 3, maxRows, placeholder, label, describedBy, disabled = false, readOnly = false, autoFocus, ref, animated, className }: LinesComposerProps) {
@@ -181,7 +182,7 @@ function LinesComposer({ value, onValueChange, primary, secondary, tools, marks,
       {marks === undefined ? (
         box
       ) : (
-        <MirroredText slot="lines-composer" text={value} marks={marks} textClassName={TEXT} mirror={mirror}>
+        <MirroredText slots={MIRROR_SLOTS} text={value} marks={marks} textClassName={TEXT} mirror={mirror}>
           {box}
         </MirroredText>
       )}

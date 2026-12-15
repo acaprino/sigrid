@@ -107,6 +107,9 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
   motion and the toolkit language.
 - **Editor export** — `src/main.tsx` holds the look and providers. `src/App.tsx` contains the screens and
   state-driven navigation. `app.json` reopens the design in the editor. Edit the TypeScript for runtime changes.
+- **Build** — keep `sigrid()` from `@acaprino/sigrid/vite` in the app's Vite plugins, after Tailwind's. A production
+  build then carries only the rules of the parts and classes the app uses, and one icon pack. Write a class and a
+  `data-slot` whole, never from pieces. See [Build only what the app uses](docs/reference.md#build-only-what-the-app-uses).
 - **Existing app** — reuse its structure. If `@acaprino/imago` is installed, read its `docs/design-file.md`
   and `docs/using-imago.md` before editing the shell. Run `npm exec --no -- imago-check --root .` after shell changes.
 
@@ -325,7 +328,8 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
   4. End every selector with a class, an attribute or a tag outside any `:is()`/`:where()` list, say a long list once,
      and keep `color-mix()` declarations together.
   5. Keep a default that weighs (an icon pack, a sound bank, words) out of the code every app loads, give heavy parts
-     their own entry and leave nothing with an effect at the top level of a module.
+     their own entry and leave nothing with an effect at the top level of a module. Write every class and every
+     `data-slot` whole: an app's build keeps only the rules whose names it finds (`sigrid()`, `bin/css-optimize.mjs`).
   6. Measure the built starter against `develop` at the same moment, in Chromium and Firefox, with
      `scripts/perf.mjs`, and write the numbers in the pull request. A faster form that would change the look or a
      default is the owner's decision. A whole pass is the agent `.claude/agents/sigrid-optimizer.md`, step by step.

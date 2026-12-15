@@ -65,6 +65,10 @@ rule it cannot file is tried against every element at every recalculation. In th
 were two thirds of the time spent matching, and taking them out cut a full recalculation from 10.3 ms to 4.9 ms.
 Firefox files these rules well either way, so nothing is lost there.
 
+- An attribute is filed by its name alone. Every `[data-slot="…"]` rule is tried on every element that has a
+  `data-slot`, two elements in three on a Sigrid page, whatever the value. So a rule for a part costs something on
+  every page, also where the part is absent: this is why an app's build takes away the rules of the parts it does not
+  have (below), and why moving a rule from "every element" to "every element with `data-slot`" wins a third, not all.
 - The last compound of a selector carries a class, an attribute or a tag **outside** any list. `[data-tint]:is(…)` is
   filed; `:is([data-tint="toned"], [data-slot="badge"], …)` alone is not.
 - A list with one argument is looked through (`:where(.card)` is filed by `.card`). A list with several is not: write
@@ -76,7 +80,8 @@ Firefox files these rules well either way, so nothing is lost there.
 - Keep the declarations that use `color-mix()` together and apart from the others. Tailwind wraps each of them in
   `@supports (color: color-mix(in lab, red, red))` after a flat fallback, and a rule that mixes them with other
   declarations comes out in pieces. Every browser Sigrid supports has `color-mix()`, so `bin/css-optimize.mjs` removes
-  the fallback from the compiled stylesheet.
+  the fallback from the compiled stylesheet (`dist/styles.css` and an app's own): 14% of its bytes and a fifth of the
+  time of a restyle in Chromium, because each piece was a rule to try.
 - A token on `:root` that changes while the app runs (`--bottom-bar-room`, `--app-height`) restyles the page each time.
   Put a value that only one region reads on that region.
 
@@ -84,6 +89,15 @@ Firefox files these rules well either way, so nothing is lost there.
 
 The starter's JavaScript is 335 KB compressed and its stylesheet 70 KB. An app's bundler drops the code it does not
 import; it cannot drop what Sigrid imports for it.
+
+- **A class and a `data-slot` are written whole.** `sigrid()` (`bin/css-optimize.mjs`, `@acaprino/sigrid/vite`)
+  keeps in an app's stylesheet the rules whose class or slot name is in the app's bundled JavaScript, and removes the
+  others: 34% of the starter's stylesheet, and a third of the time Chromium takes to restyle it. A name put together
+  at run time (`` `schedule-${view}` ``, `slot + '-body'`) is not in the bundle and its rules would go. Write each name
+  as a literal, in a map if it depends on a value (`test/css-optimize.test.ts` refuses a composed `data-slot`).
+- **The default icon pack goes through `src/internal/default-icons.ts`.** An app that mounts its own pack is built
+  without Dreamdiver (16 KB compressed) because nothing else imports it statically. A new default that weighs takes
+  the same road: one module, one build-time name the plugin can define, and an error that says what to mount.
 
 - No part imports another level's heavy code for a default that the app may replace. A default that weighs (an icon
   pack, a sound bank, a language's words) is reached through the provider or loaded when first needed.

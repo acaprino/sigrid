@@ -776,7 +776,7 @@ export function TimeGridView<T extends ScheduleEvent>({
 
   return (
     <div
-      data-slot={`schedule-${view}`}
+      data-slot={view === 'week' ? 'schedule-week' : 'schedule-day'}
       data-compact={compact || undefined}
       // Narrow, the view is never pressed under the least height of its hours: the calendar around it scrolls instead.
       className={cn('flex flex-1 flex-col', !compact && 'min-h-0 overflow-hidden')}
