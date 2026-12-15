@@ -30,9 +30,9 @@ export interface DensityOverride {
 }
 
 /**
- * The three presets. `normal` is a 4px step under Park UI's md form (36/32/28px controls, 12/10/8px side padding; Park's
- * are 40/36/32px and 14/12/10px, which is `large` here), with Park's 40px menu rows; `compact` and `large` move every
- * height one 4px step, every side padding one 2px step, and a row two steps.
+ * The three presets. `normal` has 36/32/28px controls, 16/12/10px side padding and 40px rows; `compact` and `large`
+ * move every height one 4px step and a row two steps. The side padding is 12/10/8px at `compact` and 18/14/12px at
+ * `large`: it is a measure inside a control, so it need not be a step of the space scale.
  */
 export const DENSITIES = [
   { id: 'compact', label: 'Compact', control: { md: 32, sm: 28, xs: 24 }, pad: { md: 12, sm: 10, xs: 8 }, row: { height: 32, pad: 8 } },
