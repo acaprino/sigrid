@@ -37329,8 +37329,8 @@
       },
       {
        "name": "usedIn",
-       "call": "(...texts: string[]) => (name: string) => boolean",
-       "doc": "A test for \"is this name in the app\": true when it is in one of the texts (the bundled JavaScript and HTML)."
+       "call": "(...texts: string[]) => ((name: string) => boolean) & { seek(names: Iterable<string>): void; }",
+       "doc": "A test for \"is this name in the app\": true when it is in one of the texts (the bundled JavaScript and HTML). `seek` answers for many names in one reading of the texts."
       }
      ],
      "types": [
