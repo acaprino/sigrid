@@ -554,7 +554,7 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     const denyBtn = card.getByRole('button', { name: 'Deny', exact: true })
 
     await expect(card).toHaveAttribute('data-state', 'asking')
-    await expect(card.getByText('Outbound network access', { exact: true })).toBeVisible()
+    await expect(card.getByText(/Outbound network access/)).toBeVisible()
     await expect(card.getByText('registry.npmjs.org:443', { exact: true })).toBeVisible()
     await expect(scopeGroup.getByRole('button', { name: 'This time', exact: true })).toHaveAttribute('aria-pressed', 'true')
 

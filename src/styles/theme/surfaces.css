@@ -72,7 +72,10 @@
     --page-gap: 1.5rem;
     --sidebar-pad: 0.75rem;
     --sidebar-gap: 0.75rem;
-    --nav-icon-gap: 0.625rem;
+    --nav-icon-gap: 0.5rem;
+    --panel-pad: 1rem;
+    --panel-head-pad: 0.5rem 0;
+    --panel-tools-pad: 0.5rem;
   }
 
   /* Elevation: `hairline` — crisp 1px edges with soft diffused light elevation and subtle top solid-button highlight. */
@@ -177,43 +180,36 @@
     --surface-field-dark: var(--flat);
   }
 
-  /* Room: inner padding and rhythm of cards and pages (`data-room`). Every value is a step of the space scale
-     (4, 8, 12, 16, 24, 32px), and the room between the parts of a card stays under the room between cards. */
-  [data-room="tight"] {
-    --card-pad: 0.5rem;
+  /* Room: inner padding and rhythm of cards, pages, the sidebar and panels (`data-room`). A preset only writes the
+     variables above, each a step of the space scale (4, 8, 12, 16, 24, 32px): what it leaves out is the default's.
+     The room between the parts of a card stays under the room between cards. */
+  [data-room="tight"],
+  [data-room="snug"] {
     --card-gap: 0.5rem;
-    --page-pad: 0.5rem;
-    --page-gap: 0.5rem;
     --sidebar-pad: 0.5rem;
     --sidebar-gap: 0.5rem;
-    --nav-icon-gap: 0.5rem;
+  }
+  [data-room="tight"] {
+    --card-pad: 0.5rem;
+    --page-pad: 0.5rem;
+    --page-gap: 0.5rem;
   }
   [data-room="snug"] {
     --card-pad: 0.75rem;
-    --card-gap: 0.5rem;
-    --page-pad: 1rem;
-    --page-gap: 1rem;
-    --sidebar-pad: 0.5rem;
-    --sidebar-gap: 0.5rem;
-    --nav-icon-gap: 0.5rem;
   }
-  [data-room="compact"],
-  [data-room="compact"] :where([data-scheme]) {
-    --card-pad: 1rem;
-    --card-gap: 0.75rem;
+  [data-room="snug"],
+  [data-room="compact"] {
     --page-pad: 1rem;
     --page-gap: 1rem;
-    --sidebar-pad: 0.625rem;
-    --sidebar-gap: 0.625rem;
-    --nav-icon-gap: 0.5rem;
   }
   [data-room="airy"] {
     --card-pad: 1.5rem;
     --card-gap: 1rem;
     --page-gap: 2rem;
-    --sidebar-pad: 0.875rem;
-    --sidebar-gap: 0.75rem;
-    --nav-icon-gap: 0.625rem;
+    --sidebar-pad: 1rem;
+    --panel-pad: 1.5rem;
+    --panel-head-pad: 1rem 0.5rem;
+    --panel-tools-pad: 0.75rem;
   }
   @media (width >= 860px) {
     [data-room="airy"] { --page-pad: 2rem; }
@@ -222,10 +218,13 @@
   /* Type scale: the typographic roles of every title, label, button and figure (`data-type-scale`). Each role is a
      set of variables read by one utility (`type-title`, `type-heading`, … below, outside the layers): its size,
      interlinea, tracking, weight and case (`--type-<role>-size|leading|tracking|weight|case`). Unset, a role falls
-     back to the Sigrid scale (`--text-*`) and the titles' weight (`--font-heading-weight`). A preset only writes
-     variables here: no component and no slot is restyled for a theme. Roles: `display` (the one figure a screen is
-     about), `title` (a page), `heading` (a section), `subheading` (a card or panel), `headline` (a dialog, a small
-     title), `card` (the title of a `Card`), `figure` (a `Metric`), `label` (the overline over a group), `button`. */
+     back to the Sigrid scale (`--text-*`) and the titles' weight (`--font-heading-weight`). A preset writes
+     variables here; a new need is a new variable of a role, never a rule on a slot. A part whose text is none of
+     the roles reads variables of its own where it is drawn (`--type-bar-*`, `--type-ring-*`, `--type-row-figure-*`,
+     `--type-control-*`, `--type-readout-*` in chrome.css and below): unset, it keeps what the part gives it. Roles: `display` (the one
+     figure a screen is about), `title` (a page), `heading` (a section), `subheading` (a card), `headline` (a dialog,
+     a small title), `card` (the title of a `Card`), `panel` (the title of a `Panel`), `figure` (a `Metric`), `label`
+     (the overline over a group), `table-head` (the heading of a column), `button`. */
   [data-type-scale="dense"] {
     --type-card-size: 0.8125rem;
     --type-card-leading: 1.125rem;
@@ -235,8 +234,9 @@
     --type-title-leading: 2rem;
     --type-heading-default-tracking: -0.02em;
     --type-heading-default-weight: 600;
-    --type-card-size: 1rem;
     --type-card-leading: 1.375rem;
+    --type-panel-size: 1.125rem;
+    --type-panel-leading: 1.5rem;
     --card-description-size: 0.8125rem;
     --card-description-leading: 1.125rem;
     letter-spacing: -0.006em;
@@ -249,18 +249,25 @@
     --type-card-leading: 1.25rem;
     --type-label-size: 0.75rem;
     --type-label-leading: 1rem;
-    --type-label-weight: 600;
     --type-label-tracking: 0.09em;
+    --type-table-head-family: var(--font-mono);
+    --type-table-head-weight: 600;
+    --type-table-head-tracking: 0.08em;
+    --type-table-head-case: uppercase;
+    --type-heading-family: var(--font-heading, var(--font-sans));
+    --type-control-family: var(--font-heading, var(--font-sans));
+    --type-control-weight: 600;
+    --type-control-tracking: 0.06em;
+    --type-control-case: uppercase;
+    --type-readout-family: var(--font-mono);
+    --type-readout-tracking: 0.04em;
+    --type-readout-case: uppercase;
   }
-  [data-type-scale="telemetry"] :where([data-slot="status-bar"], [data-slot="badge"], [data-slot="kbd"]) {
-    font-family: var(--font-mono);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  [data-type-scale="telemetry"] [data-slot="metric-label"] {
-    font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
+  /* Short readouts: a status bar, a badge, a key, the label of a metric (`--type-readout-*`). */
+  :where([data-slot="status-bar"], [data-slot="badge"], [data-slot="kbd"], [data-slot="metric-label"]) {
+    font-family: var(--type-readout-family, revert-layer);
+    letter-spacing: var(--type-readout-tracking, revert-layer);
+    text-transform: var(--type-readout-case, revert-layer);
   }
   [data-type-scale="expressive"] {
     --type-title-size: 1.375rem;
@@ -283,8 +290,32 @@
     --card-description-leading: 1.125rem;
     --type-label-size: 0.8125rem;
     --type-label-leading: 1.125rem;
-    --type-label-weight: 600;
-    --type-label-tracking: 0.08em;
+    --type-card-section-weight: 700;
+    --type-bar-size: 1.0625rem;
+    --type-bar-leading: 1.375rem;
+    --type-bar-weight: 700;
+    --type-bar-tracking: -0.015em;
+    --type-page-description-size: 0.84375rem;
+    --type-page-description-leading: 1.4;
+    --type-ring-size: 1.625rem;
+    --type-ring-weight: 700;
+    --type-ring-tracking: -0.04em;
+    --type-ring-ink: var(--color-ink);
+    --type-ring-lg-size: 3rem;
+    --type-ring-lg-leading: 1.12;
+    --type-ring-lg-tracking: -0.022em;
+    --type-ring-caption-size: 0.8125rem;
+    --type-ring-caption-weight: 400;
+    --type-ring-caption-leading: 1.3;
+    --type-row-figure-size: 1.1875rem;
+    --type-row-figure-weight: 700;
+    --type-row-figure-leading: 1.2;
+    --type-row-figure-tracking: -0.03em;
+    --type-row-figure-total-size: 0.78125rem;
+    --type-row-figure-title-size: 1.0625rem;
+    --type-row-figure-title-weight: 700;
+    --type-row-figure-title-leading: 1.25;
+    --type-row-figure-title-tracking: -0.01em;
   }
   /* `swiss`: one voice, the scale does the rest (after the neo-grotesque workspaces of 2026, read in
      analisi-design/ramp-homepage.md). Every title stands at 400: a page, a section and a card differ by size,
@@ -298,18 +329,14 @@
     --type-display-leading: 1.05;
     --type-display-tracking: -0.03em;
     --type-display-weight: 400;
-    --type-title-leading: calc(1.75 / 1.5);
     --type-title-tracking: -0.022em;
     --type-title-weight: 400;
-    --type-heading-leading: 1.2;
     --type-heading-tracking: -0.016em;
     --type-heading-weight: 400;
-    --type-subheading-leading: calc(1.5 / 1.125);
     --type-subheading-tracking: -0.01em;
     --type-subheading-weight: 400;
     --type-headline-tracking: -0.008em;
     --type-headline-weight: 500;
-    --type-card-size: 1rem;
     --type-card-leading: 1.375rem;
     --type-card-tracking: -0.008em;
     --type-card-weight: 500;
@@ -322,7 +349,6 @@
     --type-label-weight: 500;
     --type-label-tracking: 0.06em;
     --type-button-size: 0.8125rem;
-    --type-button-weight: 500;
     --type-button-tracking: 0;
   }
 

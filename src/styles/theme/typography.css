@@ -61,6 +61,23 @@
   font-weight: var(--type-card-weight, var(--type-heading-default-weight, max(var(--font-heading-weight, 500), 600)));
   text-transform: var(--type-card-case, var(--type-heading-default-case, none));
 }
+@utility type-panel {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-panel-size, var(--text-sm));
+  line-height: var(--type-panel-leading, var(--text-sm--line-height));
+  letter-spacing: var(--type-panel-tracking, var(--type-heading-default-tracking, var(--text-sm--letter-spacing)));
+  font-weight: var(--type-panel-weight, var(--type-heading-default-weight, var(--font-heading-weight, 600)));
+  text-transform: var(--type-panel-case, var(--type-heading-default-case, none));
+}
+@utility type-table-head {
+  font-family: var(--type-table-head-family, inherit);
+  font-size: var(--text-2xs);
+  line-height: var(--text-2xs--line-height);
+  letter-spacing: var(--type-table-head-tracking, var(--text-2xs--letter-spacing));
+  font-weight: var(--type-table-head-weight, 500);
+  text-transform: var(--type-table-head-case, none);
+}
 @utility type-figure {
   font-size: var(--type-figure-size, var(--text-2xl));
   line-height: var(--type-figure-leading, var(--text-2xl--line-height));

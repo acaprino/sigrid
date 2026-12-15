@@ -293,9 +293,11 @@ and tuned by five variables (`--type-<role>-size`, `-leading`, `-tracking`, `-we
 | Subheading | `type-subheading` | `Heading size="card"`, a level-2 `Section`, a prominent `ItemGroup` | 18px, titles' weight |
 | Headline | `type-headline` | `Heading size="small"`, dialog, sheet and popover titles, `Empty`, a collapsed `PageHead` | 16px/20px, titles' weight |
 | Card | `type-card` | `Card` title | 16px, at least 600 |
+| Panel | `type-panel` | `Panel` title | 14px/20px, titles' weight |
 | Figure | `type-figure` | `Metric size="md"` | 24px, 600 |
 | Label | `type-label` | `Heading size="label"`, the overline over a group (menus, sidebar, `FieldGroup`) | 12px, 600, capitals |
 | Button | `type-button` | `Button` and every control drawn with its variants | 14px, 500 |
+| Table head | `type-table-head` | `TableHead`, the heading of a column | 12px, 500 |
 
 Unset, a role falls back to the Sigrid scale (`--text-*`) and the titles' weight (`applyHeadingFont`). A theme
 retunes them all with its `typeScale` dial, which only writes variables: `default`, `dense` (13px card titles),
@@ -303,6 +305,44 @@ retunes them all with its `typeScale` dial, which only writes variables: `defaul
 for a phone) and `swiss` (one weight, the hierarchy from scale alone: every title at 400, 500 under 18px, tracking
 and interlinea that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
 `swiss` with Geist at 400. Velina uses the same scale with Instrument Sans at 400 and IBM Plex Mono for amounts.
+
+### What the base sets and what a theme may set
+
+The base is one model, and every part is drawn with it. A theme changes it through variables and dials, never
+through a rule on a part:
+
+| What | The base | How a theme sets its own |
+|---|---|---|
+| Text sizes | `--text-2xs` to `--text-4xl` (12, 13, 14, 16, 18, 20, 24, 30, 40px), each with its line and tracking | not a theme's: the scale is the same in every theme |
+| Typographic roles | the table above, `--type-<role>-size`, `-leading`, `-tracking`, `-weight`, `-case` | `typeScale` |
+| Faces | `--font-sans`, `--font-heading` and its weight, `--font-numeric`, `--font-mono` | `font`, `heading`, `numeric`, `monoFont` of the preset |
+| Space between things | 4, 8, 12, 16, 24, 32px (`gap` of `Column`, `Cluster`, `Grid`) | not a theme's |
+| Room inside surfaces | `--card-pad` 16px, `--card-gap` 12px, `--page-pad` and `--page-gap` 24px, `--sidebar-pad` and `--sidebar-gap` 12px, `--nav-icon-gap` 8px, `--panel-pad` 16px | `room`; every value a step of the space scale |
+| Measures of a control | `--control-md/sm/xs` 36/32/28px, `--pad-md/sm/xs` 16/12/10px, `--row-height` 40px, `--row-pad` 10px | `density` (a preset or `densityWith`) |
+| Corners | `--radius-sm/md/lg` 4/6/10px | `shape` or `radii` |
+| Depth | `--shadow-xs` to `--shadow-float` | `elevation` |
+
+A form a theme needs and the base lacks is a new variable of the role or of the room, with the base's value as its
+fallback. The variable is then set by a dial.
+
+Some text belongs to one part and is none of the roles. A type scale reaches it through variables of that part, and
+unset the part keeps its own text:
+
+| Variables | What they set | Set by |
+|---|---|---|
+| `--type-bar-size`, `-leading`, `-weight`, `-tracking` | the title of a collapsed `PageHead` | `expressive` |
+| `--type-page-description-size`, `-leading` | the line under the title of a `PageHead` | `expressive` |
+| `--type-card-section-weight` | the title of a `Card variant="section"` | `expressive` |
+| `--type-ring-size`, `-weight`, `-tracking`, `-ink` | the figure inside a `ProgressRing size="md"` | `expressive` |
+| `--type-ring-lg-size`, `-leading`, `-tracking` and `--type-ring-caption-size`, `-weight`, `-leading` | the figure and the words inside a `ProgressRing size="lg"` | `expressive` |
+| `--type-row-figure-size`, `-weight`, `-leading`, `-tracking`, `--type-row-figure-total-size` | the figure of an `ItemRow` and its total | `expressive` |
+| `--type-row-figure-title-size`, `-weight`, `-leading`, `-tracking` | the title of a row with a figure, in a section card | `expressive` |
+| `--type-heading-family` | the face of `Heading size="label"` | `telemetry` |
+| `--type-control-family`, `-weight`, `-tracking`, `-case` | the words of a `Button` (not `link` or `inline`) | `telemetry` |
+| `--type-readout-family`, `-tracking`, `-case` | a status bar, a `Badge`, a `Kbd`, the label of a `Metric` | `telemetry` |
+
+No text of the toolkit is under 12px (R7): the words of the tabs at the foot and of a strip of days under `tactile`
+chrome are `--text-2xs`.
 
 ## Themes
 

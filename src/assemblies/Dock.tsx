@@ -669,7 +669,9 @@ export function DockTab({ api, params, tabLocation, count, countLabel, icon, col
           data-slot="dock-tab-close"
           aria-hidden="true"
           title={words.close(title)}
-          className="grid cursor-pointer size-(--control-xs) shrink-0 place-items-center rounded-sm text-ink-mute opacity-0 hover:bg-selected hover:text-ink in-[.dv-active-tab]:opacity-100 in-[.dv-tab:hover]:opacity-100 pointer-coarse:opacity-100"
+          // On touch only the chosen tab has its cross: a finger near the cross of a short tab would close it instead of
+          // choosing it (the browser gives the tap to the nearest control). It keeps its room, so no tab changes width.
+          className="grid cursor-pointer size-(--control-xs) shrink-0 place-items-center rounded-sm text-ink-mute opacity-0 hover:bg-selected hover:text-ink in-[.dv-active-tab]:opacity-100 in-[.dv-tab:hover]:opacity-100 pointer-coarse:in-[.dv-inactive-tab]:invisible"
           // Not the start of a drag of the tab.
           onPointerDown={(event) => event.preventDefault()}
           onClick={(event) => {
