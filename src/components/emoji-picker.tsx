@@ -2026,7 +2026,7 @@ const EmojiVirtualRow = React.memo(function EmojiVirtualRow({
               onCellSelect(item, event.shiftKey, 'pointer')
             }}
             className={cn(
-              'relative flex cursor-default items-center justify-center rounded-sm text-ink select-none transition-colors duration-100',
+              'relative flex cursor-default items-center justify-center rounded-sm text-ink select-none motion-safe:transition-colors motion-safe:duration-100',
               isDisabled && 'opacity-40',
             )}
           >
