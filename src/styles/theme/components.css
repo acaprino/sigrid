@@ -423,6 +423,15 @@
   grid-row: 4;
   margin-top: 0.75rem;
 }
+/* Under 256px the three keys no longer fit beside the platter: they take a row of their own under the scrubber. */
+@container turntable-player (inline-size < 16rem) {
+  [data-slot="turntable-player-controls"] {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    justify-self: center;
+    margin-top: 0.75rem;
+  }
+}
 @media (width >= 860px) {
   @container turntable-player (inline-size >= 368px) {
     [data-slot="turntable-player-grid"] {
@@ -561,7 +570,7 @@
   transform: scaleX(0);
   transition: transform var(--motion-t-hold) var(--motion-ease-leave);
 }
-[data-slot="button"][data-hold]:dir(rtl)::before {
+[data-slot="button"][data-hold]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])::before {
   transform-origin: right center;
 }
 [data-slot="button"][data-holding]::before {
@@ -681,7 +690,7 @@
 [data-slot="button"][data-pop][data-icon-side="start"] > [data-slot="button-pop-burst"] {
   inset-inline-start: calc(var(--pad-md) - 0.1875rem + 0.5rem);
 }
-[data-slot="button"][data-pop]:dir(rtl) > [data-slot="button-pop-burst"] {
+[data-slot="button"][data-pop]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) > [data-slot="button-pop-burst"] {
   translate: 50% -50%;
 }
 [data-slot="button"][data-pop][data-own][aria-pressed="true"]:not([data-variant="default"]) {
@@ -844,10 +853,10 @@
   scale: 1.25 0.96;
 }
 [data-slot="switch-control"][data-bouncy][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"],
-[data-slot="switch-control"][data-bouncy]:not([data-state="checked"]):active:not([data-disabled]):dir(rtl) [data-slot="switch-thumb"] {
+[data-slot="switch-control"][data-bouncy]:not([data-state="checked"]):active:not([data-disabled]):is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="switch-thumb"] {
   transform-origin: right center;
 }
-[data-slot="switch-control"][data-bouncy][data-state="checked"]:active:not([data-disabled]):dir(rtl) [data-slot="switch-thumb"] {
+[data-slot="switch-control"][data-bouncy][data-state="checked"]:active:not([data-disabled]):is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="switch-thumb"] {
   transform-origin: left center;
 }
 

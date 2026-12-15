@@ -637,10 +637,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     scale: 1.22 0.96;
   }
   & [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"],
-  & [data-slot="switch-control"]:not([data-state="checked"]):active:not([data-disabled]):dir(rtl) [data-slot="switch-thumb"] {
+  & [data-slot="switch-control"]:not([data-state="checked"]):active:not([data-disabled]):is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="switch-thumb"] {
     transform-origin: right center;
   }
-  & [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]):dir(rtl) [data-slot="switch-thumb"] {
+  & [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]):is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="switch-thumb"] {
     transform-origin: left center;
   }
 

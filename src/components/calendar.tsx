@@ -79,7 +79,7 @@ function Header({ view }: { view: View }) {
         <DatePicker.RangeText />
       </DatePicker.ViewTrigger>
       <DatePicker.NextTrigger className={NAV_CLASS}>
-        <Icon name="chevron" className="size-4" />
+        <Icon name="chevron" className="size-4 rtl:-scale-x-100" />
       </DatePicker.NextTrigger>
     </DatePicker.ViewControl>
   )

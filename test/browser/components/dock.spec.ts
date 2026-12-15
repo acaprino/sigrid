@@ -235,12 +235,17 @@ test.describe('Dock on touch mobile', () => {
     await expect(region).toHaveAttribute('data-narrow', '')
     await expect(region.locator('.dv-groupview')).toHaveCount(1)
 
-    // Tap tab titles to switch visible panel content (on coarse pointers the close × spans past the center of short 3-letter tabs).
-    await region.getByRole('tab', { name: 'Build', exact: true }).getByText('Build', { exact: true }).tap()
+    // A tap in the middle of a tab chooses it and never closes it, also on the short one (`Log`, whose close × starts
+    // at its middle): on touch only the chosen tab has its ×.
+    await region.getByRole('tab', { name: 'Build', exact: true }).tap()
     await expect(region.getByText('body of build', { exact: true })).toBeVisible()
 
-    await region.getByRole('tab', { name: 'Log', exact: true }).getByText('Log', { exact: true }).tap()
+    const logTab = region.getByRole('tab', { name: 'Log', exact: true })
+    await logTab.tap()
     await expect(region.getByText('body of log', { exact: true })).toBeVisible()
+    await expect(telemetry).toContainText('panels:build,log,notes')
+    await expect(logTab.locator('[data-slot="dock-tab-close"]')).toBeVisible()
+    await expect(region.getByRole('tab', { name: 'Build', exact: true }).locator('[data-slot="dock-tab-close"]')).toBeHidden()
 
     await stage.getByRole('button', { name: 'Add panel', exact: true }).tap()
     await expect(region.getByText('body of shell-1', { exact: true })).toBeVisible()

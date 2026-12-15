@@ -55,7 +55,10 @@ export function choiceBorder(chosen: boolean): string {
  * (`Swatches`, the theme colour of `ColorMatch`).
  */
 export function radioArrows(e: KeyboardEvent<HTMLDivElement>): void {
-  const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+  // Right-to-left the options run the other way, so the horizontal arrows swap; up and down keep their sense.
+  const forward = getComputedStyle(e.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+  const back = forward === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft'
+  const step = e.key === forward || e.key === 'ArrowDown' ? 1 : e.key === back || e.key === 'ArrowUp' ? -1 : 0
   if (step === 0 && e.key !== 'Home' && e.key !== 'End') return
   const entries = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]'))
   const here = entries.indexOf(document.activeElement as HTMLElement)
