@@ -84,6 +84,8 @@ test('RichTextField, RichTextEditor and EmailComposer behavior, resizing, RTL an
     const reviewBtn = fieldSection.getByRole('button', { name: 'Review selection', exact: true })
     await expect(reviewBtn).toBeDisabled()
     await fieldBox.click()
+    // The keys that select go to the editor only once it holds the focus.
+    await expect(fieldBox).toBeFocused()
     await page.keyboard.press('Home')
     await page.keyboard.press('Shift+End')
     await expect(reviewBtn).toBeEnabled()

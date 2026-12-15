@@ -159,6 +159,15 @@ export async function openBench(page: Page, part: string, options: OpenBenchOpti
   }
 }
 
+/**
+ * Escape on an open layer (a popover, a dialog), pressed once the layer holds the focus: it takes the focus in the
+ * same step that starts its own Escape handling, so a key pressed while it is only visible can be lost.
+ */
+export async function escapeLayer(page: Page, layer: Locator): Promise<void> {
+  await expect.poll(() => layer.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+  await page.keyboard.press('Escape')
+}
+
 /** Waits N animation frames so ResizeObserver, Floating UI and CSS layout settle deterministically. */
 export async function waitFrames(page: Page, count = 2): Promise<void> {
   await page.evaluate(

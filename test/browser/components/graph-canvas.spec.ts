@@ -166,8 +166,8 @@ test('GraphCanvas nodes, edges, selection, drag move & reset, zoom/fit, GraphLeg
     expect(nudgedStore.x).toBeGreaterThan(beforeStore.x + 10)
     await resetBtn.click()
     await expect(resetBtn).toHaveCount(0)
-    const restoredAfterKey = await requireBox(storeNode)
-    expect(Math.abs(restoredAfterKey.x - beforeStore.x)).toBeLessThanOrEqual(2)
+    // The button goes one frame before the node is drawn back in its place.
+    await expect.poll(async () => Math.abs((await requireBox(storeNode)).x - beforeStore.x)).toBeLessThanOrEqual(2)
   })
 
   await test.step('Zoom in, Zoom out and Fit the view toolbar controls update scale cleanly', async () => {
