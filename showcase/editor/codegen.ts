@@ -344,6 +344,10 @@ const CSS = `/* design-check-ignore own-class: the one stylesheet of the app, wh
 @import "@acaprino/sigrid/theme.css";
 @source "../node_modules/@acaprino/sigrid/src";
 @source not "../node_modules/@acaprino/sigrid/src/internal/motion-impl.tsx";
+@source not "../node_modules/@acaprino/sigrid/src/internal/*Icons";
+@source not "../node_modules/@acaprino/sigrid/src/icons-*.ts";
+@source not "../node_modules/@acaprino/sigrid/src/icon-variants";
+@source not "../node_modules/@acaprino/sigrid/src/words*.ts*";
 
 /* Nothing more: the frame (AppShell) is as tall as what is seen, in a browser what its bars and the keyboard leave,
    and on a phone it keeps clear of the clock, the notch and the home indicator by itself (viewport-fit=cover in

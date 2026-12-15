@@ -36,6 +36,8 @@ export type OwnColorAttrs = {
 }
 
 const SCALES = new Map<HueName, React.CSSProperties>()
+const GIVEN_CACHE_LIMIT = 64
+const GIVEN_SCALES = new Map<string, React.CSSProperties>()
 
 function expandHex(hex: string): string {
   if (hex.length === 7) return hex.toLowerCase()
@@ -127,12 +129,24 @@ export function ownColorAttrs(color: string | null | undefined): OwnColorAttrs {
   if (hue) return { 'data-own-color': 'hue', 'data-hue': hue, style: hueVariables(hue) }
   if (HEX.test(color)) {
     const full = expandHex(color)
-    const base = fromHex(full)
-    const calm = fit({ L: base.L, C: base.C * toneChroma('calm'), h: base.h })
-    const style: Record<string, string> = { '--mark-dot': full }
-    writeGivenTone(style, base, '')
-    writeGivenTone(style, calm, 'calm-')
-    return { 'data-own-color': 'given', style: style as React.CSSProperties }
+    let cached = GIVEN_SCALES.get(full)
+    if (cached) {
+      GIVEN_SCALES.delete(full)
+      GIVEN_SCALES.set(full, cached)
+    } else {
+      const base = fromHex(full)
+      const calm = fit({ L: base.L, C: base.C * toneChroma('calm'), h: base.h })
+      const style: Record<string, string> = { '--mark-dot': full }
+      writeGivenTone(style, base, '')
+      writeGivenTone(style, calm, 'calm-')
+      cached = style as React.CSSProperties
+      if (GIVEN_SCALES.size >= GIVEN_CACHE_LIMIT) {
+        const oldest = GIVEN_SCALES.keys().next().value
+        if (oldest !== undefined) GIVEN_SCALES.delete(oldest)
+      }
+      GIVEN_SCALES.set(full, cached)
+    }
+    return { 'data-own-color': 'given', style: cached }
   }
   if (color !== '') {
     warnDevOnce(`own-color:${color}`, `[sigrid] Invalid control color "${color}"; expected a palette/harmony role, hue name, COLORS entry, or #rrggbb.`)

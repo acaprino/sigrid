@@ -709,7 +709,7 @@ SOFTWARE.
 
 ## Motion and class helpers
 
-Four more npm dependencies, pinned to the exact version, installed and unmodified, never copied into `src/`. Each
+Three more npm dependencies, pinned to the exact version, installed and unmodified, never copied into `src/`. Each
 licence is the one in the package's own folder in `node_modules`.
 
 - **Motion**: `motion` 14.6.0 (**MIT**, Copyright (c) 2024 Motion B.V., https://github.com/motiondivision/motion),
@@ -717,8 +717,6 @@ licence is the one in the package's own folder in `node_modules`.
   depends on. The core levels load it only through `src/internal/motion-impl.tsx` in a separate chunk when an app turns
   motion on (`animated` or `MotionProvider`); optional subpath entries `./avatar-picker` and `./widget-grid`
   import `motion/react` on demand when used.
-- **class-variance-authority**: `class-variance-authority` 0.7.1 (**Apache-2.0**, Joe Bell,
-  https://github.com/joe-bell/cva). The variants and sizes of `primitives/button.tsx` and `primitives/badge.tsx`.
 - **clsx**: `clsx` 2.1.1 (**MIT**, Copyright (c) Luke Edwards, https://github.com/lukeed/clsx), and **tailwind-merge**:
   `tailwind-merge` 3.7.0 (**MIT**, Copyright (c) 2021 Dany Castillo, https://github.com/dcastil/tailwind-merge). Joined
   in `cn` (`src/lib/utils.ts`), which every part uses to put its classes together.

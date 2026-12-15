@@ -90,7 +90,7 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
   })
 
   // Smooth numeric interpolation (`interpolate`): interrupts seamlessly from the currently drawn value.
-  const [interpolated, setInterpolated] = useState<number | null>(() => (isNumeric ? value : null))
+  const [interpolated, setInterpolated] = useState<number | null>(() => (canInterpolate && isNumeric ? value : null))
   const currentNumericRef = useRef<number | null>(isNumeric ? value : null)
   const targetNumericRef = useRef<number | null>(isNumeric ? value : null)
   const rafRef = useRef<number | null>(null)
@@ -99,7 +99,7 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
     if (!isNumeric) {
       currentNumericRef.current = null
       targetNumericRef.current = null
-      setInterpolated(null)
+      setInterpolated((prev) => (prev === null ? prev : null))
       return
     }
     const previousTarget = targetNumericRef.current
@@ -108,11 +108,16 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
       cancelAnimationFrame(rafRef.current)
       rafRef.current = null
     }
-    const from = currentNumericRef.current
-    const duration = canInterpolate ? Math.round(movementMs('count-up', settings) * feel.pace) : 0
-    if (!canInterpolate || duration <= 0 || from === null || previousTarget === null || Object.is(from, value)) {
+    if (!canInterpolate) {
       currentNumericRef.current = value
-      setInterpolated(value)
+      setInterpolated((prev) => (prev === null ? prev : null))
+      return
+    }
+    const from = currentNumericRef.current
+    const duration = Math.round(movementMs('count-up', settings) * feel.pace)
+    if (duration <= 0 || from === null || previousTarget === null || Object.is(from, value)) {
+      currentNumericRef.current = value
+      setInterpolated((prev) => (Object.is(prev, value) ? prev : value))
       return
     }
     const started = performance.now()

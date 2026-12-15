@@ -31,7 +31,7 @@ import { NARROW, useMedia } from "../internal/media"
 import { useMotion } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
 import { useWords } from "../words"
-import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellContext } from "../internal/frame"
+import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellContext, useShellEffectiveMax } from "../internal/frame"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { AppShellContext } from "./app-shell"
@@ -258,7 +258,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   const resolvedMax = maxWidth ?? shellResize?.sidebar.maxWidth ?? SIDEBAR_MAX_WIDTH
   const resolvedOnChange = onWidthChange ?? shellResize?.sidebar.onWidthChange
   const resolvedKey = storageKey ?? shellResize?.sidebar.storageKey
-  const effectiveMax = shellResize && shellResize.shellWidth > 0 ? Math.max(resolvedMin, Math.min(resolvedMax, shellResize.shellWidth - SHELL_MIN_CONTENT)) : resolvedMax
+  const effectiveMax = useShellEffectiveMax(shellResize, resolvedMin, resolvedMax, SHELL_MIN_CONTENT)
   const sizing = useResizableWidth({
     width: resolvedWidth,
     defaultWidth: resolvedDefault,

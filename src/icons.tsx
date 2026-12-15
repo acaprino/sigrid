@@ -323,9 +323,11 @@ export const ICON_NAMES = [
 ] as const
 export type IconName = (typeof ICON_NAMES)[number]
 
+const ICON_NAME_SET = new Set<string>(ICON_NAMES)
+
 /** True for a value that names an icon (a name that comes from data, as a sidebar item's `icon`). */
 export function isIconName(value: unknown): value is IconName {
-  return typeof value === 'string' && (ICON_NAMES as readonly string[]).includes(value)
+  return typeof value === 'string' && ICON_NAME_SET.has(value)
 }
 
 export { DREAMDIVER_ICONS }
@@ -343,9 +345,10 @@ export function useIconPack(): IconPack {
 export function Icon({ name, filled = false, className }: { name: IconName | (string & {}); filled?: boolean | undefined; className?: string | undefined }) {
   const pack = useIconPack()
   const Glyph = isIconName(name) ? (filled ? pack.filled?.[name] : undefined) ?? pack.icons[name] : undefined
+  const iconClass = className ? cn('size-4', className) : 'size-4'
   return (
     <span aria-hidden="true" data-icon={name} data-filled={filled ? '' : undefined} className="inline-flex shrink-0">
-      {Glyph ? <Glyph className={cn('size-4', className)} /> : <span data-icon-empty="" className={cn('size-4', className)} />}
+      {Glyph ? <Glyph className={iconClass} /> : <span data-icon-empty="" className={iconClass} />}
     </span>
   )
 }

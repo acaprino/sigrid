@@ -1,0 +1,826 @@
+/* Sigrid's layered elevation recipes. Light uses contact, ambient and edge shadows. Dark uses a deeper drop and
+   inset highlights. Tailwind utilities read the resolved elevation token. Recompute the recipes where a theme scope
+   (`[data-scheme]`) is applied, so the drop and ink come from that scope. */
+@layer theme {
+  :where(:root, :host, [data-scheme]) {
+    --elevation-light-xs: 0 1px 2px -1px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 1px 1px 0 color-mix(in srgb, var(--color-drop) 5%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
+    --elevation-light-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 3px 6px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-md: 0 2px 4px -1px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 8px 18px -4px color-mix(in srgb, var(--color-drop) 11%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-light-lg: 0 4px 10px -2px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 16px 32px -6px color-mix(in srgb, var(--color-drop) 15%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
+    --elevation-light-float: 0 8px 16px -4px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 22px 40px -8px color-mix(in srgb, var(--color-drop) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 10%, transparent);
+
+    --elevation-dark-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 52%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 10%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --elevation-dark-sm: 0 2px 6px -1px color-mix(in srgb, var(--color-drop) 58%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 11%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+    --elevation-dark-md: 0 4px 12px -2px color-mix(in srgb, var(--color-drop) 56%, transparent), 0 12px 28px -6px color-mix(in srgb, var(--color-drop) 66%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --elevation-dark-lg: 0 8px 20px -4px color-mix(in srgb, var(--color-drop) 62%, transparent), 0 20px 44px -8px color-mix(in srgb, var(--color-drop) 74%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 11%, transparent);
+    --elevation-dark-float: 0 10px 24px -4px color-mix(in srgb, var(--color-drop) 66%, transparent), 0 24px 48px -8px color-mix(in srgb, var(--color-drop) 78%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 12%, transparent);
+
+    /* Machined control surface specular highlights and tight contact shadows. */
+    --surface-button-solid-light: inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-drop) 16%, transparent), 0 1px 2px color-mix(in srgb, var(--color-drop) 14%, transparent);
+    --surface-button-solid-dark: inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-drop) 36%, transparent), 0 1px 2px color-mix(in srgb, var(--color-drop) 48%, transparent);
+    --surface-button-pressed: inset 0 1px 2px color-mix(in srgb, var(--color-drop) 24%, transparent);
+    --surface-button-outline-light: 0 1px 2px color-mix(in srgb, var(--color-drop) 5%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
+    --surface-button-outline-dark: 0 1px 2px color-mix(in srgb, var(--color-drop) 38%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 7%, transparent);
+    --surface-field-light: 0 1px 2px color-mix(in srgb, var(--color-drop) 4%, transparent);
+    --surface-field-dark: inset 0 1px 2px color-mix(in srgb, var(--color-drop) 40%, transparent);
+    --surface-thumb-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 26%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
+
+    /* Quiet hairlines use local ink; content image inset outlines stay pure achromatic black/white. */
+    --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --image-outline: oklch(0 0 0 / 0.1);
+  }
+
+  :where(:root, :host, [data-scheme]) {
+    --surface-button-solid: var(--own-light, var(--surface-button-solid-light)) var(--own-dark, var(--surface-button-solid-dark));
+    --surface-button-outline: var(--own-light, var(--surface-button-outline-light)) var(--own-dark, var(--surface-button-outline-dark));
+    --surface-field: var(--own-light, var(--surface-field-light)) var(--own-dark, var(--surface-field-dark));
+  }
+
+  :root,
+  :host {
+    --elevation-xs: var(--elevation-light-xs);
+    --elevation-sm: var(--elevation-light-sm);
+    --elevation-md: var(--elevation-light-md);
+    --elevation-lg: var(--elevation-light-lg);
+    --elevation-float: var(--elevation-light-float);
+  }
+
+  /* Before an explicit theme is applied, follow the system scheme. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme]),
+    :host:not([data-scheme]) {
+      --elevation-xs: var(--elevation-dark-xs);
+      --elevation-sm: var(--elevation-dark-sm);
+      --elevation-md: var(--elevation-dark-md);
+      --elevation-lg: var(--elevation-dark-lg);
+      --elevation-float: var(--elevation-dark-float);
+    }
+  }
+}
+
+/* Base-engine look dials (`ThemeDef`: `elevation`, `room`, `typeScale`, `chrome`, `charts`), written as semantic
+   `data-*` attributes by `applyTheme` (`theme-engine.ts` / `themes.ts`). Every complete theme and app composes these
+   generic dials — no stylesheet rule targets a theme name. The elevation and surface recipes are restated wherever
+   a nested `[data-scheme]` scope recomputes them. A flat recipe writes a transparent shadow, never `none`. */
+@layer theme {
+  :where(:root, :host) {
+    --card-pad: 1rem;
+    --card-gap: 0.75rem;
+    --card-description-size: 0.75rem;
+    --card-description-leading: 1rem;
+    --page-pad: 1.5rem;
+    --page-gap: 1.5rem;
+  }
+
+  /* Elevation: `hairline` — crisp 1px edges with soft diffused light elevation and subtle top solid-button highlight. */
+  [data-elevation="hairline"],
+  [data-elevation="hairline"] :where([data-scheme]) {
+    --flat: 0 0 0 0 transparent;
+    --edge: 0 0 0 1px var(--color-line);
+    --elevation-light-xs: var(--edge);
+    --elevation-light-sm: var(--edge), 0 1px 3px 0 color-mix(in srgb, var(--color-drop) 6%, transparent);
+    --elevation-light-md: var(--edge), 0 4px 12px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 2px 4px -2px color-mix(in srgb, var(--color-drop) 5%, transparent);
+    --elevation-light-lg: var(--edge), 0 12px 24px -4px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 4px 8px -4px color-mix(in srgb, var(--color-drop) 6%, transparent);
+    --elevation-light-float: var(--edge), 0 20px 32px -6px color-mix(in srgb, var(--color-drop) 12%, transparent), 0 8px 12px -6px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    --elevation-dark-xs: var(--edge);
+    --elevation-dark-sm: var(--edge), 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 40%, transparent);
+    --elevation-dark-md: var(--edge), 0 6px 16px -4px color-mix(in srgb, var(--color-drop) 58%, transparent);
+    --elevation-dark-lg: var(--edge), 0 14px 28px -6px color-mix(in srgb, var(--color-drop) 68%, transparent);
+    --elevation-dark-float: var(--edge), 0 22px 36px -8px color-mix(in srgb, var(--color-drop) 76%, transparent);
+    --surface-button-solid-light: inset 0 1px 0 rgb(255 255 255 / 0.16);
+    --surface-button-solid-dark: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    --surface-button-pressed: var(--flat);
+    --surface-button-outline-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 5%, transparent);
+    --surface-button-outline-dark: var(--flat);
+    --surface-field-light: 0 1px 2px 0 color-mix(in srgb, var(--color-drop) 4%, transparent);
+    --surface-field-dark: var(--flat);
+  }
+
+  /* Elevation: `soft` — top specular hairline with soft diffused drop, flat solid buttons and inset outline hairlines. */
+  [data-elevation="soft"],
+  [data-elevation="soft"] :where([data-scheme]) {
+    --flat: 0 0 0 0 transparent;
+    --top-edge: inset 0 1px 0 rgb(255 255 255 / 0.9);
+    --elevation-light-xs: var(--top-edge), 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--color-drop) 22%, transparent);
+    --elevation-light-sm: var(--elevation-light-xs);
+    --elevation-light-md: 0 0 0 1px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 2px 4px color-mix(in srgb, var(--color-drop) 5%, transparent), 0 12px 28px -6px color-mix(in srgb, var(--color-drop) 12%, transparent);
+    --elevation-light-lg: 0 0 0 1px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 4px 8px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 16px 28px -8px color-mix(in srgb, var(--color-drop) 16%, transparent);
+    --elevation-light-float: var(--elevation-light-lg);
+    --ring: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --elevation-dark-xs: inset 0 0 0 1px rgb(255 255 255 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 0 color-mix(in srgb, var(--color-drop) 50%, transparent), 0 14px 26px -18px color-mix(in srgb, var(--color-drop) 90%, transparent);
+    --elevation-dark-sm: var(--elevation-dark-xs);
+    --elevation-dark-md: var(--ring), 0 4px 10px color-mix(in srgb, var(--color-drop) 40%, transparent), 0 14px 30px -8px color-mix(in srgb, var(--color-drop) 60%, transparent);
+    --elevation-dark-lg: var(--ring), 0 6px 14px color-mix(in srgb, var(--color-drop) 48%, transparent), 0 20px 40px -10px color-mix(in srgb, var(--color-drop) 70%, transparent);
+    --elevation-dark-float: var(--elevation-dark-lg);
+    --surface-button-solid-light: var(--flat);
+    --surface-button-solid-dark: var(--flat);
+    --surface-button-pressed: var(--flat);
+    --surface-button-outline-light: inset 0 0 0 1px var(--color-input);
+    --surface-button-outline-dark: inset 0 0 0 1px var(--color-input);
+    --surface-field-light: var(--flat);
+    --surface-field-dark: var(--flat);
+  }
+
+  /* Elevation: `anodized` — crisp inset steel hairlines with an anodized top rim (accent-tinted in dark, calibrated
+     clinical hairline in light), 45-degree machined card chamfers and flat controls. */
+  [data-elevation="anodized"],
+  [data-elevation="anodized"] :where([data-scheme]) {
+    --flat: 0 0 0 0 transparent;
+    --edge: inset 0 0 0 1px var(--color-line), inset 0 2px 0 color-mix(in srgb, var(--color-primary) 24%, transparent);
+    --edge-float: 0 0 0 1px var(--color-line);
+    --edge-dark: inset 0 0 0 1px var(--color-line), inset 0 1px 0 color-mix(in srgb, var(--color-accent-mark) 28%, rgb(255 255 255 / 0.06));
+    --edge-dark-float: inset 0 1px 0 color-mix(in srgb, var(--color-accent-mark) 24%, rgb(255 255 255 / 0.06)), 0 0 0 1px var(--color-line);
+    --elevation-light-xs: var(--edge);
+    --elevation-light-sm: var(--edge);
+    --elevation-light-md: var(--edge-float), 0 8px 20px -8px color-mix(in srgb, var(--color-drop) 18%, transparent);
+    --elevation-light-lg: var(--edge-float), 0 12px 26px -8px color-mix(in srgb, var(--color-drop) 22%, transparent);
+    --elevation-light-float: var(--edge-float), 0 16px 32px -10px color-mix(in srgb, var(--color-drop) 26%, transparent);
+    --elevation-dark-xs: var(--edge-dark);
+    --elevation-dark-sm: var(--edge-dark);
+    --elevation-dark-md: var(--edge-dark-float), 0 8px 20px -6px color-mix(in srgb, var(--color-drop) 65%, transparent);
+    --elevation-dark-lg: var(--edge-dark-float), 0 12px 28px -8px color-mix(in srgb, var(--color-drop) 72%, transparent);
+    --elevation-dark-float: var(--edge-dark-float), 0 16px 34px -10px color-mix(in srgb, var(--color-drop) 78%, transparent);
+    --surface-button-solid-light: var(--flat);
+    --surface-button-solid-dark: 0 0 12px color-mix(in srgb, var(--color-accent-mark) 34%, transparent);
+    --surface-button-pressed: var(--flat);
+    --surface-button-outline-light: var(--flat);
+    --surface-button-outline-dark: var(--flat);
+    --surface-field-light: var(--flat);
+    --surface-field-dark: var(--flat);
+    --anodized-chamfer: 10px;
+  }
+
+  /* Elevation: `flat` — hard 1px divider edge in place of card shadows, flat controls and compact float drops. */
+  [data-elevation="flat"],
+  [data-elevation="flat"] :where([data-scheme]) {
+    --flat: 0 0 0 0 transparent;
+    --edge: 0 0 0 1px var(--color-line);
+    --elevation-light-xs: var(--edge);
+    --elevation-light-sm: var(--edge);
+    --elevation-light-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 22%, transparent);
+    --elevation-light-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 26%, transparent);
+    --elevation-light-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 30%, transparent);
+    --elevation-dark-xs: var(--edge);
+    --elevation-dark-sm: var(--edge);
+    --elevation-dark-md: var(--edge), 0 6px 14px -6px color-mix(in srgb, var(--color-drop) 60%, transparent);
+    --elevation-dark-lg: var(--edge), 0 10px 22px -8px color-mix(in srgb, var(--color-drop) 68%, transparent);
+    --elevation-dark-float: var(--edge), 0 14px 28px -10px color-mix(in srgb, var(--color-drop) 74%, transparent);
+    --surface-button-solid-light: var(--flat);
+    --surface-button-solid-dark: var(--flat);
+    --surface-button-pressed: var(--flat);
+    --surface-button-outline-light: var(--flat);
+    --surface-button-outline-dark: var(--flat);
+    --surface-field-light: var(--flat);
+    --surface-field-dark: var(--flat);
+  }
+
+  /* Room: inner padding and rhythm of cards and pages (`data-room`). Every value is a step of the space scale
+     (4, 8, 12, 16, 24, 32px), and the room between the parts of a card stays under the room between cards. */
+  [data-room="tight"] {
+    --card-pad: 0.5rem;
+    --card-gap: 0.5rem;
+    --page-pad: 0.5rem;
+    --page-gap: 0.5rem;
+  }
+  [data-room="snug"] {
+    --card-pad: 0.75rem;
+    --card-gap: 0.5rem;
+    --page-pad: 1rem;
+    --page-gap: 1rem;
+  }
+  [data-room="compact"],
+  [data-room="compact"] :where([data-scheme]) {
+    --card-pad: 1rem;
+    --card-gap: 0.75rem;
+    --page-pad: 1rem;
+    --page-gap: 1rem;
+  }
+  [data-room="airy"] {
+    --card-pad: 1.5rem;
+    --card-gap: 1rem;
+    --page-gap: 2rem;
+  }
+  @media (width >= 860px) {
+    [data-room="airy"] { --page-pad: 2rem; }
+  }
+
+  /* Type scale: the typographic roles of every title, label, button and figure (`data-type-scale`). Each role is a
+     set of variables read by one utility (`type-title`, `type-heading`, … below, outside the layers): its size,
+     interlinea, tracking, weight and case (`--type-<role>-size|leading|tracking|weight|case`). Unset, a role falls
+     back to the Sigrid scale (`--text-*`) and the titles' weight (`--font-heading-weight`). A preset only writes
+     variables here: no component and no slot is restyled for a theme. Roles: `display` (the one figure a screen is
+     about), `title` (a page), `heading` (a section), `subheading` (a card or panel), `headline` (a dialog, a small
+     title), `card` (the title of a `Card`), `figure` (a `Metric`), `label` (the overline over a group), `button`. */
+  [data-type-scale="dense"] {
+    --type-card-size: 0.8125rem;
+    --type-card-leading: 1.125rem;
+  }
+  [data-type-scale="editorial"] {
+    /* Leave room for the ascenders and descenders of serif titles on one line. */
+    --type-title-leading: 2rem;
+    --type-heading-default-tracking: -0.02em;
+    --type-heading-default-weight: 600;
+    --type-card-size: 1rem;
+    --type-card-leading: 1.375rem;
+    --card-description-size: 0.8125rem;
+    --card-description-leading: 1.125rem;
+    letter-spacing: -0.006em;
+  }
+  [data-type-scale="telemetry"] {
+    --type-heading-default-case: uppercase;
+    --type-heading-default-tracking: 0.06em;
+    --type-heading-default-weight: 600;
+    --type-card-size: 0.875rem;
+    --type-card-leading: 1.25rem;
+    --type-label-size: 0.75rem;
+    --type-label-leading: 1rem;
+    --type-label-weight: 600;
+    --type-label-tracking: 0.09em;
+  }
+  [data-type-scale="telemetry"] :where([data-slot="status-bar"], [data-slot="badge"], [data-slot="kbd"]) {
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  [data-type-scale="telemetry"] [data-slot="metric-label"] {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+  }
+  [data-type-scale="expressive"] {
+    --type-title-size: 1.375rem;
+    --type-title-leading: 1.65rem;
+    --type-title-weight: 700;
+    --type-title-tracking: -0.025em;
+    --type-heading-size: 0.9375rem;
+    --type-heading-leading: 1.25rem;
+    --type-heading-weight: 700;
+    --type-heading-tracking: -0.01em;
+    --type-subheading-size: 1.0625rem;
+    --type-subheading-leading: 1.375rem;
+    --type-subheading-weight: 600;
+    --type-subheading-tracking: -0.015em;
+    --type-card-size: 1.0625rem;
+    --type-card-leading: 1.375rem;
+    --type-card-weight: 600;
+    --type-card-tracking: -0.015em;
+    --card-description-size: 0.8125rem;
+    --card-description-leading: 1.125rem;
+    --type-label-size: 0.8125rem;
+    --type-label-leading: 1.125rem;
+    --type-label-weight: 600;
+    --type-label-tracking: 0.08em;
+  }
+  /* `swiss`: one voice, the scale does the rest (after the neo-grotesque workspaces of 2026, read in
+     analisi-design/ramp-homepage.md). Every title stands at 400: a page, a section and a card differ by size,
+     interlinea and tracking, never by weight. The larger a title, the tighter its lines and letters (24px at 1.17
+     and -0.022em, a display figure at 1.05 and -0.03em); small text stays open. Below 18px a step of size alone is
+     too small to carry a title (16 over 14 is 1.14), so a card's and a dialog's title take 500. Buttons are a step
+     under the body, quiet (13px, 500); the overline is 12px at 500 in spaced capitals, the floor of R7. Figures keep
+     the theme's figure face and lose their weight, so a monospaced figure reads as a measure, not a shout. */
+  [data-type-scale="swiss"] {
+    --type-display-size: 2.5rem;
+    --type-display-leading: 1.05;
+    --type-display-tracking: -0.03em;
+    --type-display-weight: 400;
+    --type-title-leading: calc(1.75 / 1.5);
+    --type-title-tracking: -0.022em;
+    --type-title-weight: 400;
+    --type-heading-leading: 1.2;
+    --type-heading-tracking: -0.016em;
+    --type-heading-weight: 400;
+    --type-subheading-leading: calc(1.5 / 1.125);
+    --type-subheading-tracking: -0.01em;
+    --type-subheading-weight: 400;
+    --type-headline-tracking: -0.008em;
+    --type-headline-weight: 500;
+    --type-card-size: 1rem;
+    --type-card-leading: 1.375rem;
+    --type-card-tracking: -0.008em;
+    --type-card-weight: 500;
+    --card-description-size: 0.8125rem;
+    --card-description-leading: 1.125rem;
+    --type-figure-tracking: -0.01em;
+    --type-figure-weight: 400;
+    --type-label-size: 0.75rem;
+    --type-label-leading: 1rem;
+    --type-label-weight: 500;
+    --type-label-tracking: 0.06em;
+    --type-button-size: 0.8125rem;
+    --type-button-weight: 500;
+    --type-button-tracking: 0;
+  }
+
+  /* Chrome & data-viz tokens (`data-chrome`, `data-charts`). */
+  [data-chrome="instrument"] {
+    --progress-height-sm: 2px;
+    --progress-height-md: 4px;
+    --progress-radius: 0px;
+    --switch-width: 38px;
+    --switch-height: 20px;
+    --switch-thumb: 14px;
+  }
+  [data-chrome="tactile"],
+  [data-chrome="tactile"] :where([data-scheme]),
+  [data-charts="minimal"],
+  [data-charts="minimal"] :where([data-scheme]) {
+    --surface-muted: var(--own-light, var(--color-paper-2)) var(--own-dark, var(--color-popover));
+    --data-gradient-start: var(--color-accent-mark);
+    --data-gradient-end: var(--own-light, color-mix(in oklab, var(--color-accent-mark) 94%, white)) var(--own-dark, color-mix(in oklab, var(--color-accent-mark) 96%, white));
+    --data-gradient: linear-gradient(135deg, var(--data-gradient-start) 0%, var(--data-gradient-end) 100%);
+  }
+  [data-chrome="tactile"] {
+    --radius-nest: 0px;
+    --radius-icon-button: 9999px;
+    --ring-stroke-sm: 3px;
+    --ring-stroke-md: 5px;
+    --ring-stroke-lg: 6.5px;
+    --ring-track: var(--surface-muted);
+    --progress-height-sm: 3px;
+    --progress-height-md: 3px;
+    --progress-radius: 0px;
+    --switch-width: 46px;
+    --switch-height: 28px;
+    --switch-thumb: 22px;
+  }
+}
+
+@layer theme {
+  [data-own-color="hue"] {
+    --color-primary: var(--own-light, var(--own-fill-l)) var(--own-dark, var(--own-fill-d));
+    --color-accent-hover: var(--own-light, var(--own-hover-l)) var(--own-dark, var(--own-hover-d));
+    --color-accent-active: var(--own-light, var(--own-active-l)) var(--own-dark, var(--own-active-d));
+    --color-primary-foreground: var(--own-light, var(--own-on-l)) var(--own-dark, var(--own-on-d));
+    --color-accent-mark: var(--own-light, var(--own-mark-l)) var(--own-dark, var(--own-mark-d));
+    --color-accent-mark-hover: var(--own-light, var(--own-mark-hover-l)) var(--own-dark, var(--own-mark-hover-d));
+    --color-accent-mark-active: var(--own-light, var(--own-mark-active-l)) var(--own-dark, var(--own-mark-active-d));
+    --color-accent-mark-foreground: var(--own-light, var(--own-mark-on-l)) var(--own-dark, var(--own-mark-on-d));
+    --color-accent: var(--own-light, var(--own-text-l)) var(--own-dark, var(--own-text-d));
+    --color-accent-soft: var(--own-light, var(--own-soft-l)) var(--own-dark, var(--own-soft-d));
+    --primary-edge: var(--own-light, var(--own-edge-l)) var(--own-dark, var(--own-edge-d));
+  }
+  [data-tone="calm"] [data-own-color="hue"],
+  [data-tone="calm"][data-own-color="hue"] {
+    --color-primary: var(--own-light, var(--own-calm-fill-l)) var(--own-dark, var(--own-calm-fill-d));
+    --color-accent-hover: var(--own-light, var(--own-calm-hover-l)) var(--own-dark, var(--own-calm-hover-d));
+    --color-accent-active: var(--own-light, var(--own-calm-active-l)) var(--own-dark, var(--own-calm-active-d));
+    --color-primary-foreground: var(--own-light, var(--own-calm-on-l)) var(--own-dark, var(--own-calm-on-d));
+    --color-accent-mark: var(--own-light, var(--own-calm-mark-l)) var(--own-dark, var(--own-calm-mark-d));
+    --color-accent-mark-hover: var(--own-light, var(--own-calm-mark-hover-l)) var(--own-dark, var(--own-calm-mark-hover-d));
+    --color-accent-mark-active: var(--own-light, var(--own-calm-mark-active-l)) var(--own-dark, var(--own-calm-mark-active-d));
+    --color-accent-mark-foreground: var(--own-light, var(--own-calm-mark-on-l)) var(--own-dark, var(--own-calm-mark-on-d));
+    --color-accent: var(--own-light, var(--own-calm-text-l)) var(--own-dark, var(--own-calm-text-d));
+    --color-accent-soft: var(--own-light, var(--own-calm-soft-l)) var(--own-dark, var(--own-calm-soft-d));
+    --primary-edge: var(--own-light, var(--own-calm-edge-l)) var(--own-dark, var(--own-calm-edge-d));
+  }
+  [data-tone="vivid"] [data-own-color="hue"],
+  [data-tone="vivid"][data-own-color="hue"] {
+    --color-primary: var(--own-light, var(--own-vivid-fill-l)) var(--own-dark, var(--own-vivid-fill-d));
+    --color-accent-hover: var(--own-light, var(--own-vivid-hover-l)) var(--own-dark, var(--own-vivid-hover-d));
+    --color-accent-active: var(--own-light, var(--own-vivid-active-l)) var(--own-dark, var(--own-vivid-active-d));
+    --color-primary-foreground: var(--own-light, var(--own-vivid-on-l)) var(--own-dark, var(--own-vivid-on-d));
+    --color-accent-mark: var(--own-light, var(--own-vivid-mark-l)) var(--own-dark, var(--own-vivid-mark-d));
+    --color-accent-mark-hover: var(--own-light, var(--own-vivid-mark-hover-l)) var(--own-dark, var(--own-vivid-mark-hover-d));
+    --color-accent-mark-active: var(--own-light, var(--own-vivid-mark-active-l)) var(--own-dark, var(--own-vivid-mark-active-d));
+    --color-accent-mark-foreground: var(--own-light, var(--own-vivid-mark-on-l)) var(--own-dark, var(--own-vivid-mark-on-d));
+    --color-accent: var(--own-light, var(--own-vivid-text-l)) var(--own-dark, var(--own-vivid-text-d));
+    --color-accent-soft: var(--own-light, var(--own-vivid-soft-l)) var(--own-dark, var(--own-vivid-soft-d));
+    --primary-edge: var(--own-light, var(--own-vivid-edge-l)) var(--own-dark, var(--own-vivid-edge-d));
+  }
+  /* A given colour solves readable fills (WCAG >= 4.5:1, APCA >= 65) and 3:1 borderless marks in both schemes, softening under Calm. */
+  [data-own-color="given"] {
+    --own-fallback-on: #ffffff;
+    --own-fallback-hover: color-mix(in oklab, var(--mark-dot) 88%, var(--color-ink));
+    --own-fallback-active: color-mix(in oklab, var(--mark-dot) 78%, var(--color-ink));
+    --color-primary: var(--own-light, var(--own-given-fill-l, var(--mark-dot))) var(--own-dark, var(--own-given-fill-d, var(--mark-dot)));
+    --color-accent-hover: var(--own-light, var(--own-given-hover-l, var(--own-fallback-hover))) var(--own-dark, var(--own-given-hover-d, var(--own-fallback-hover)));
+    --color-accent-active: var(--own-light, var(--own-given-active-l, var(--own-fallback-active))) var(--own-dark, var(--own-given-active-d, var(--own-fallback-active)));
+    --color-accent-mark: var(--own-light, var(--own-given-mark-l, var(--mark-dot))) var(--own-dark, var(--own-given-mark-d, var(--mark-dot)));
+    --color-accent-mark-hover: var(--own-light, var(--own-given-mark-hover-l, var(--own-fallback-hover))) var(--own-dark, var(--own-given-mark-hover-d, var(--own-fallback-hover)));
+    --color-accent-mark-active: var(--own-light, var(--own-given-mark-active-l, var(--own-fallback-active))) var(--own-dark, var(--own-given-mark-active-d, var(--own-fallback-active)));
+    --color-accent-soft: color-mix(in oklab, var(--mark-dot) 14%, transparent);
+    --color-accent: var(--own-light, var(--own-given-text-l, color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink)))) var(--own-dark, var(--own-given-text-d, color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink))));
+    --color-primary-foreground: var(--own-light, var(--own-given-on-l, var(--own-fallback-on))) var(--own-dark, var(--own-given-on-d, var(--own-fallback-on)));
+    --color-accent-mark-foreground: var(--own-light, var(--own-given-mark-on-l, var(--own-fallback-on))) var(--own-dark, var(--own-given-mark-on-d, var(--own-fallback-on)));
+    --primary-edge: var(--own-light, var(--own-edge-l, 0 0 0 0 transparent)) var(--own-dark, var(--own-edge-d, 0 0 0 0 transparent));
+  }
+  [data-tone="calm"] [data-own-color="given"],
+  [data-tone="calm"][data-own-color="given"] {
+    --color-primary: var(--own-light, var(--own-given-calm-fill-l, var(--mark-dot))) var(--own-dark, var(--own-given-calm-fill-d, var(--mark-dot)));
+    --color-accent-hover: var(--own-light, var(--own-given-calm-hover-l, var(--own-fallback-hover))) var(--own-dark, var(--own-given-calm-hover-d, var(--own-fallback-hover)));
+    --color-accent-active: var(--own-light, var(--own-given-calm-active-l, var(--own-fallback-active))) var(--own-dark, var(--own-given-calm-active-d, var(--own-fallback-active)));
+    --color-accent-mark: var(--own-light, var(--own-given-calm-mark-l, var(--mark-dot))) var(--own-dark, var(--own-given-calm-mark-d, var(--mark-dot)));
+    --color-accent-mark-hover: var(--own-light, var(--own-given-calm-mark-hover-l, var(--own-fallback-hover))) var(--own-dark, var(--own-given-calm-mark-hover-d, var(--own-fallback-hover)));
+    --color-accent-mark-active: var(--own-light, var(--own-given-calm-mark-active-l, var(--own-fallback-active))) var(--own-dark, var(--own-given-calm-mark-active-d, var(--own-fallback-active)));
+    --color-accent: var(--own-light, var(--own-given-calm-text-l, color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink)))) var(--own-dark, var(--own-given-calm-text-d, color-mix(in oklab, var(--mark-dot) 70%, var(--color-ink))));
+    --color-primary-foreground: var(--own-light, var(--own-given-calm-on-l, var(--own-fallback-on))) var(--own-dark, var(--own-given-calm-on-d, var(--own-fallback-on)));
+    --color-accent-mark-foreground: var(--own-light, var(--own-given-calm-mark-on-l, var(--own-fallback-on))) var(--own-dark, var(--own-given-calm-mark-on-d, var(--own-fallback-on)));
+    --primary-edge: var(--own-light, var(--own-calm-edge-l, 0 0 0 0 transparent)) var(--own-dark, var(--own-calm-edge-d, 0 0 0 0 transparent));
+  }
+  @supports (color: oklch(from red l c h)) {
+    [data-own-color="given"] {
+      --own-fallback-on: oklch(from var(--mark-dot) clamp(0, (0.74 - l) * 1000, 1) 0 0);
+    }
+  }
+  /* Active Palette & Harmony roles on controls (`color="spot"`, `color="harmony-2"`, etc., via `ownColorAttrs`):
+     every fill, hover, active, foreground, mark, soft wash and text accent resolves live from the active theme engine. */
+  [data-own-color="role"][data-own-role="primary"],
+  [data-own-color="role"][data-own-role="harmony-1"] {
+    --mark-dot: var(--color-harmony-1);
+    --color-primary: var(--color-harmony-1-fill);
+    --color-primary-foreground: var(--color-harmony-1-foreground);
+    --color-accent-hover: var(--color-harmony-1-hover);
+    --color-accent-active: var(--color-harmony-1-active);
+    --color-accent-mark: var(--color-harmony-1);
+    --color-accent-mark-hover: var(--color-harmony-1-mark-hover);
+    --color-accent-mark-active: var(--color-harmony-1-mark-active);
+    --color-accent-mark-foreground: var(--color-harmony-1-mark-foreground);
+    --color-accent-soft: var(--color-harmony-1-soft);
+    --color-accent: var(--color-harmony-1-ink);
+  }
+  [data-own-color="role"][data-own-role="spot"] {
+    --mark-dot: var(--color-spot-mark);
+    --color-primary: var(--color-spot);
+    --color-primary-foreground: var(--color-spot-foreground);
+    --color-accent-hover: var(--color-spot-hover);
+    --color-accent-active: var(--color-spot-active);
+    --color-accent-mark: var(--color-spot-mark);
+    --color-accent-mark-hover: var(--color-spot-mark-hover);
+    --color-accent-mark-active: var(--color-spot-mark-active);
+    --color-accent-mark-foreground: var(--color-spot-mark-foreground);
+    --color-accent-soft: var(--color-spot-soft);
+    --color-accent: var(--color-spot-ink);
+  }
+  [data-own-color="role"][data-own-role="harmony-2"] {
+    --mark-dot: var(--color-harmony-2);
+    --color-primary: var(--color-harmony-2-fill);
+    --color-primary-foreground: var(--color-harmony-2-foreground);
+    --color-accent-hover: var(--color-harmony-2-hover);
+    --color-accent-active: var(--color-harmony-2-active);
+    --color-accent-mark: var(--color-harmony-2);
+    --color-accent-mark-hover: var(--color-harmony-2-mark-hover);
+    --color-accent-mark-active: var(--color-harmony-2-mark-active);
+    --color-accent-mark-foreground: var(--color-harmony-2-mark-foreground);
+    --color-accent-soft: var(--color-harmony-2-soft);
+    --color-accent: var(--color-harmony-2-ink);
+  }
+  [data-own-color="role"][data-own-role="harmony-3"] {
+    --mark-dot: var(--color-harmony-3);
+    --color-primary: var(--color-harmony-3-fill);
+    --color-primary-foreground: var(--color-harmony-3-foreground);
+    --color-accent-hover: var(--color-harmony-3-hover);
+    --color-accent-active: var(--color-harmony-3-active);
+    --color-accent-mark: var(--color-harmony-3);
+    --color-accent-mark-hover: var(--color-harmony-3-mark-hover);
+    --color-accent-mark-active: var(--color-harmony-3-mark-active);
+    --color-accent-mark-foreground: var(--color-harmony-3-mark-foreground);
+    --color-accent-soft: var(--color-harmony-3-soft);
+    --color-accent: var(--color-harmony-3-ink);
+  }
+  [data-own-color="role"][data-own-role="harmony-4"] {
+    --mark-dot: var(--color-harmony-4);
+    --color-primary: var(--color-harmony-4-fill);
+    --color-primary-foreground: var(--color-harmony-4-foreground);
+    --color-accent-hover: var(--color-harmony-4-hover);
+    --color-accent-active: var(--color-harmony-4-active);
+    --color-accent-mark: var(--color-harmony-4);
+    --color-accent-mark-hover: var(--color-harmony-4-mark-hover);
+    --color-accent-mark-active: var(--color-harmony-4-mark-active);
+    --color-accent-mark-foreground: var(--color-harmony-4-mark-foreground);
+    --color-accent-soft: var(--color-harmony-4-soft);
+    --color-accent: var(--color-harmony-4-ink);
+  }
+  [data-own-color="role"] {
+    --primary-edge: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+  /* Component and theme-region chromatic tonalities (`tintAttrs` & `applyThemeRegionTints` in `src/internal/tint.ts`):
+     each region passes only primary scheme inputs; derived surface gradations and polarity-only status/mark tokens
+     are computed once below via `--_tl` / `--_td` polarity switches without triple-nested `color-mix()` chains. */
+  [data-region-tints~="sidebar"] [data-tint-region="sidebar"]:not([data-tint]),
+  [data-region-tints~="sidebar"][data-tint-region="sidebar"]:not([data-tint]) {
+    --tint-filter: var(--region-sidebar-filter); --tint-opacity: var(--region-sidebar-opacity);
+    --tint-texture: var(--region-sidebar-texture); --tint-rim: var(--region-sidebar-rim);
+    --tint-edge-pct: var(--region-sidebar-edge-pct); --tint-read-pct: var(--region-sidebar-read-pct);
+    --tint-paper-l: var(--region-sidebar-paper-l); --tint-paper-d: var(--region-sidebar-paper-d);
+    --tint-ink-l: var(--region-sidebar-ink-l); --tint-ink-d: var(--region-sidebar-ink-d);
+    --tint-soft-l: var(--region-sidebar-soft-l); --tint-soft-d: var(--region-sidebar-soft-d);
+    --tint-mute-l: var(--region-sidebar-mute-l); --tint-mute-d: var(--region-sidebar-mute-d);
+    --tint-asoft-l: var(--region-sidebar-asoft-l); --tint-asoft-d: var(--region-sidebar-asoft-d);
+    --tint-pl-l: var(--region-sidebar-pl-l); --tint-pd-l: var(--region-sidebar-pd-l);
+    --tint-pl-d: var(--region-sidebar-pl-d); --tint-pd-d: var(--region-sidebar-pd-d);
+  }
+  [data-region-tints~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]),
+  [data-region-tints~="titleBar"][data-tint-region="titleBar"]:not([data-tint]) {
+    --tint-filter: var(--region-titleBar-filter); --tint-opacity: var(--region-titleBar-opacity);
+    --tint-texture: var(--region-titleBar-texture); --tint-rim: var(--region-titleBar-rim);
+    --tint-edge-pct: var(--region-titleBar-edge-pct); --tint-read-pct: var(--region-titleBar-read-pct);
+    --tint-paper-l: var(--region-titleBar-paper-l); --tint-paper-d: var(--region-titleBar-paper-d);
+    --tint-ink-l: var(--region-titleBar-ink-l); --tint-ink-d: var(--region-titleBar-ink-d);
+    --tint-soft-l: var(--region-titleBar-soft-l); --tint-soft-d: var(--region-titleBar-soft-d);
+    --tint-mute-l: var(--region-titleBar-mute-l); --tint-mute-d: var(--region-titleBar-mute-d);
+    --tint-asoft-l: var(--region-titleBar-asoft-l); --tint-asoft-d: var(--region-titleBar-asoft-d);
+    --tint-pl-l: var(--region-titleBar-pl-l); --tint-pd-l: var(--region-titleBar-pd-l);
+    --tint-pl-d: var(--region-titleBar-pl-d); --tint-pd-d: var(--region-titleBar-pd-d);
+  }
+  [data-region-tints~="menu"] [data-tint-region="menu"]:not([data-tint]),
+  [data-region-tints~="menu"][data-tint-region="menu"]:not([data-tint]) {
+    --tint-filter: var(--region-menu-filter); --tint-opacity: var(--region-menu-opacity);
+    --tint-texture: var(--region-menu-texture); --tint-rim: var(--region-menu-rim);
+    --tint-edge-pct: var(--region-menu-edge-pct); --tint-read-pct: var(--region-menu-read-pct);
+    --tint-paper-l: var(--region-menu-paper-l); --tint-paper-d: var(--region-menu-paper-d);
+    --tint-ink-l: var(--region-menu-ink-l); --tint-ink-d: var(--region-menu-ink-d);
+    --tint-soft-l: var(--region-menu-soft-l); --tint-soft-d: var(--region-menu-soft-d);
+    --tint-mute-l: var(--region-menu-mute-l); --tint-mute-d: var(--region-menu-mute-d);
+    --tint-asoft-l: var(--region-menu-asoft-l); --tint-asoft-d: var(--region-menu-asoft-d);
+    --tint-pl-l: var(--region-menu-pl-l); --tint-pd-l: var(--region-menu-pd-l);
+    --tint-pl-d: var(--region-menu-pl-d); --tint-pd-d: var(--region-menu-pd-d);
+  }
+  [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
+  [data-region-tints~="toolbar"][data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]) {
+    --tint-filter: var(--region-toolbar-filter); --tint-opacity: var(--region-toolbar-opacity);
+    --tint-texture: var(--region-toolbar-texture); --tint-rim: var(--region-toolbar-rim);
+    --tint-edge-pct: var(--region-toolbar-edge-pct); --tint-read-pct: var(--region-toolbar-read-pct);
+    --tint-paper-l: var(--region-toolbar-paper-l); --tint-paper-d: var(--region-toolbar-paper-d);
+    --tint-ink-l: var(--region-toolbar-ink-l); --tint-ink-d: var(--region-toolbar-ink-d);
+    --tint-soft-l: var(--region-toolbar-soft-l); --tint-soft-d: var(--region-toolbar-soft-d);
+    --tint-mute-l: var(--region-toolbar-mute-l); --tint-mute-d: var(--region-toolbar-mute-d);
+    --tint-asoft-l: var(--region-toolbar-asoft-l); --tint-asoft-d: var(--region-toolbar-asoft-d);
+    --tint-pl-l: var(--region-toolbar-pl-l); --tint-pd-l: var(--region-toolbar-pd-l);
+    --tint-pl-d: var(--region-toolbar-pl-d); --tint-pd-d: var(--region-toolbar-pd-d);
+  }
+  [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]),
+  [data-region-tints~="statusBar"][data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]) {
+    --tint-filter: var(--region-statusBar-filter); --tint-opacity: var(--region-statusBar-opacity);
+    --tint-texture: var(--region-statusBar-texture); --tint-rim: var(--region-statusBar-rim);
+    --tint-edge-pct: var(--region-statusBar-edge-pct); --tint-read-pct: var(--region-statusBar-read-pct);
+    --tint-paper-l: var(--region-statusBar-paper-l); --tint-paper-d: var(--region-statusBar-paper-d);
+    --tint-ink-l: var(--region-statusBar-ink-l); --tint-ink-d: var(--region-statusBar-ink-d);
+    --tint-soft-l: var(--region-statusBar-soft-l); --tint-soft-d: var(--region-statusBar-soft-d);
+    --tint-mute-l: var(--region-statusBar-mute-l); --tint-mute-d: var(--region-statusBar-mute-d);
+    --tint-asoft-l: var(--region-statusBar-asoft-l); --tint-asoft-d: var(--region-statusBar-asoft-d);
+    --tint-pl-l: var(--region-statusBar-pl-l); --tint-pd-l: var(--region-statusBar-pd-l);
+    --tint-pl-d: var(--region-statusBar-pl-d); --tint-pd-d: var(--region-statusBar-pd-d);
+  }
+  [data-region-tints~="card"] [data-tint-region="card"]:not([data-tint]),
+  [data-region-tints~="card"][data-tint-region="card"]:not([data-tint]) {
+    --tint-filter: var(--region-card-filter); --tint-opacity: var(--region-card-opacity);
+    --tint-texture: var(--region-card-texture); --tint-rim: var(--region-card-rim);
+    --tint-edge-pct: var(--region-card-edge-pct); --tint-read-pct: var(--region-card-read-pct);
+    --tint-paper-l: var(--region-card-paper-l); --tint-paper-d: var(--region-card-paper-d);
+    --tint-ink-l: var(--region-card-ink-l); --tint-ink-d: var(--region-card-ink-d);
+    --tint-soft-l: var(--region-card-soft-l); --tint-soft-d: var(--region-card-soft-d);
+    --tint-mute-l: var(--region-card-mute-l); --tint-mute-d: var(--region-card-mute-d);
+    --tint-asoft-l: var(--region-card-asoft-l); --tint-asoft-d: var(--region-card-asoft-d);
+    --tint-pl-l: var(--region-card-pl-l); --tint-pd-l: var(--region-card-pd-l);
+    --tint-pl-d: var(--region-card-pl-d); --tint-pd-d: var(--region-card-pd-d);
+  }
+  :is(
+    [data-tint="toned"],
+    [data-region-tints~="sidebar"] [data-tint-region="sidebar"]:not([data-tint]),
+    [data-region-tints~="sidebar"][data-tint-region="sidebar"]:not([data-tint]),
+    [data-region-tints~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]),
+    [data-region-tints~="titleBar"][data-tint-region="titleBar"]:not([data-tint]),
+    [data-region-tints~="menu"] [data-tint-region="menu"]:not([data-tint]),
+    [data-region-tints~="menu"][data-tint-region="menu"]:not([data-tint]),
+    [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
+    [data-region-tints~="toolbar"][data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
+    [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]),
+    [data-region-tints~="statusBar"][data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]),
+    [data-region-tints~="card"] [data-tint-region="card"]:not([data-tint]),
+    [data-region-tints~="card"][data-tint-region="card"]:not([data-tint])
+  ) {
+    /* Active surface polarity switches: `--_tl` is guaranteed-invalid on light polarity, `--_td` on dark polarity. */
+    --_tl: var(--own-light, var(--tint-pl-l)) var(--own-dark, var(--tint-pl-d));
+    --_td: var(--own-light, var(--tint-pd-l)) var(--own-dark, var(--tint-pd-d));
+    --_t-ink-anchor: var(--_tl, #101010) var(--_td, #f3f3f3);
+    --_t-on-accent: var(--_tl, #ffffff) var(--_td, #0f0f0f);
+    --_t-accent-raw: var(--_tl, var(--color-tint-accent-on-light)) var(--_td, var(--color-tint-accent-on-dark));
+    --color-paper: var(--own-light, var(--tint-paper-l)) var(--own-dark, var(--tint-paper-d));
+    --color-background: var(--color-paper);
+    --color-sidebar-paper: var(--color-paper);
+    --color-paper-2: var(--_tl, color-mix(in oklab, var(--color-paper), #101010 3.5%)) var(--_td, color-mix(in oklab, var(--color-paper), #040404 22%));
+    --color-raised: var(--_tl, color-mix(in oklab, var(--color-paper), #ffffff 46%)) var(--_td, color-mix(in oklab, var(--color-paper), #f3f3f3 4.5%));
+    --color-overlay: var(--color-paper);
+    --color-popover: var(--color-paper);
+    --color-ink: var(--own-light, var(--tint-ink-l)) var(--own-dark, var(--tint-ink-d));
+    --color-foreground: var(--color-ink);
+    --color-popover-foreground: var(--color-ink);
+    --color-ink-soft: var(--own-light, var(--tint-soft-l)) var(--own-dark, var(--tint-soft-d));
+    --color-ink-mute: var(--own-light, var(--tint-mute-l)) var(--own-dark, var(--tint-mute-d));
+    --color-muted-foreground: var(--color-ink-mute);
+    --color-sidebar-ink: var(--color-ink-soft);
+    --color-sidebar-mute: var(--color-ink-mute);
+    --color-selected: var(--_tl, color-mix(in oklab, var(--color-paper), #101010 6.2%)) var(--_td, color-mix(in oklab, var(--color-paper), #f3f3f3 8.5%));
+    --color-selected-ink: var(--color-ink);
+    --color-sidebar-selected: var(--color-selected);
+    --color-sidebar-selected-ink: var(--color-ink);
+    --color-line: var(--_tl, color-mix(in oklab, var(--color-paper), #101010 11%)) var(--_td, color-mix(in oklab, var(--color-paper), #f3f3f3 12%));
+    --color-border: var(--color-line);
+    --_t-input: var(--_tl, color-mix(in oklab, var(--color-paper), #101010 22%)) var(--_td, color-mix(in oklab, var(--color-paper), #f3f3f3 24%));
+    --color-control-edge: color-mix(in oklab, var(--color-paper), var(--_t-ink-anchor) var(--tint-edge-pct, 50%));
+    --color-input: var(--controls-strong, var(--color-control-edge)) var(--controls-normal, var(--_t-input));
+    --color-accent: color-mix(in oklab, var(--_t-accent-raw), var(--_t-ink-anchor) var(--tint-read-pct, 0%));
+    --color-accent-soft: var(--own-light, var(--tint-asoft-l)) var(--own-dark, var(--tint-asoft-d));
+    --color-ring: var(--color-accent);
+    --color-accent-mark: var(--_tl, var(--color-tint-mark-on-light)) var(--_td, var(--color-tint-mark-on-dark));
+    --color-accent-mark-foreground: var(--_tl, var(--color-tint-mark-on-light-fg)) var(--_td, var(--color-tint-mark-on-dark-fg));
+    --color-sidebar-accent: var(--color-accent);
+    --color-sidebar-accent-ink: var(--_t-on-accent);
+    --color-sidebar-selected-accent: var(--color-accent);
+    --color-sidebar-selected-accent-ink: var(--_t-on-accent);
+    /* On a tinted region the place mark is the harmony's spot solved for the tint; the count keeps the region's accent. */
+    --color-place-mark: var(--_tl, var(--color-tint-place-on-light)) var(--_td, var(--color-tint-place-on-dark));
+    --color-sidebar-place-mark: var(--color-place-mark);
+    --color-sidebar-place-count: var(--color-accent);
+    --color-sidebar-place-count-ink: var(--_t-on-accent);
+    --color-destructive: color-mix(in oklab, var(--_tl, #ad2a1e) var(--_td, #ff8a7b), var(--_t-ink-anchor) var(--tint-read-pct, 0%));
+    --color-destructive-soft: var(--_tl, #fef1ef) var(--_td, #3d2420);
+    --color-success: color-mix(in oklab, var(--_tl, #1c6b3f) var(--_td, #8de0ae), var(--_t-ink-anchor) var(--tint-read-pct, 0%));
+    --color-success-foreground: var(--own-light, #ffffff) var(--own-dark, #101010);
+    --color-success-soft: var(--_tl, #eef8f1) var(--_td, #1c3326);
+    --color-warning: color-mix(in oklab, var(--_tl, #855000) var(--_td, #f0b85a), var(--_t-ink-anchor) var(--tint-read-pct, 0%));
+    --color-warning-soft: var(--_tl, #fdf4e3) var(--_td, #3a2c12);
+    --color-info: color-mix(in oklab, var(--_tl, #2b4a80) var(--_td, #9db8ea), var(--_t-ink-anchor) var(--tint-read-pct, 0%));
+    --color-info-soft: var(--_tl, #e1e6ed) var(--_td, #2c3547);
+    --line-subtle: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    --glass-overlay-background: initial;
+  }
+}
+
+/* Glass (`ThemeDef.material: 'glass'`, which `applyTheme` writes as `data-material="glass"` on the document's root): the
+   window's own material shows through the ground of the page. The toolkit draws no blur: the host gives a window that
+   is transparent, with the system's acrylic behind it; in a browser tab what shows is the browser's own canvas.
+   - the page (`html`) paints nothing and `body` is the ground: `--glass-ground`, one of the theme's backgrounds made as
+     thin as what is drawn on it allows (`glassGround` in src/theme-engine.ts: text 4.5:1, the control border and the
+     user's colours 3:1, over a white and a black desktop behind an acrylic that keeps half of it);
+   - the frame paints no ground of its own, so the title bar, the bars and a sidebar in the content's colours sit on
+     that one ground; a sidebar with colours of its own keeps its column (its inks are held on its colour only);
+   - the work area is the paper, opaque, unless the palette states its glass (`Surfaces.glass.sheet`, `--glass-sheet`):
+     parts inside it paint the paper to cover what scrolls under them, and a frame, a bar or a sidebar inside it is a
+     sample, drawn as without glass;
+   - what opens over the page is opaque, unless the palette states its glass (`Surfaces.glass.float`, `--glass-float`,
+     with `data-float="glass"` on the root): then menus, lists, popovers and dialogs take it. Sheets, the sidebar as a
+     drawer, notices and hints are never named here: opaque.
+   A palette that states the ground (`Surfaces.glass.ground`) gives `--glass-ground` its own colour; the engine raises
+   the opacity of a stated level where its text would fall short (`glassLevels`).
+   Opaque again with forced colours and where the person asked for less transparency; an engine that cannot tell
+   (it has no `prefers-reduced-transparency`) draws opaque too. Outside the layers, to win over the utilities
+   (test/glass.test.ts). */
+@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+  :root[data-material="glass"] {
+    background-color: transparent;
+  }
+  :root[data-material="glass"] body {
+    background-color: var(--glass-ground, var(--color-paper));
+  }
+  :root[data-material="glass"] [data-slot="app-shell"]:not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
+  :root[data-material="glass"]:not([data-region-tints~="titleBar"]) [data-slot="title-bar"]:not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
+  :root[data-material="glass"][data-region-tints~="titleBar"] [data-slot="title-bar"][data-tint="classic"]:not([data-slot="app-shell-work"] *),
+  :root[data-material="glass"]:not([data-sidebar="own"]):not([data-region-tints~="sidebar"]) :is([data-slot="sidebar"], [data-slot="rail"]):not([data-slot="app-shell-work"] *):not([data-tint="toned"]),
+  :root[data-material="glass"]:not([data-sidebar="own"])[data-region-tints~="sidebar"] :is([data-slot="sidebar"], [data-slot="rail"])[data-tint="classic"]:not([data-slot="app-shell-work"] *) {
+    background-color: transparent;
+  }
+  :root[data-material="glass"] [data-slot="app-shell-work"] {
+    background-color: var(--glass-sheet, var(--color-paper));
+  }
+  /* Portals mirror the trigger's scope. An explicitly opaque nested theme clears the inherited material. */
+  :where([data-theme], [data-sigrid-portal][data-scheme]) {
+    --glass-overlay-background: initial;
+  }
+  :where([data-material="glass"][data-float="glass"]) {
+    --glass-overlay-background: var(--glass-float, var(--color-raised));
+  }
+  :is([data-picker-surface], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="dialog-content"]) {
+    background-color: var(--glass-overlay-background, revert-layer);
+  }
+}
+
+/* Clear (`ThemeDef.material: 'clear'`, `data-material="clear"` on the root): the page paints no ground, so a window of its own that is
+   transparent shows the desktop around the one part it holds (a notice card with its own surface). Not under glass, whose ground is
+   the window's material. Outside the layers, to win over `body`'s ground. */
+:root[data-material="clear"],
+:root[data-material="clear"] body {
+  background-color: transparent;
+}
+
+/* Explicitly or regionally toned surfaces paint their solved `--color-paper` background and `--color-ink` foreground
+   outside `@layer`, winning over utility defaults (`bg-raised` on `Card`, `bg-transparent` on `BottomTabs` inside
+   `app-shell-bottom`, and `background-color: transparent` on `frame="sheet"` `TitleBar` / `app-shell-top-start`). */
+:is(
+  [data-tint="toned"][data-slot="sidebar-group"],
+  [data-tint="toned"]:is([data-slot="status-bar"], [data-slot="app-shell-footer"], [data-slot="toolbar"], [data-slot="menubar"], [data-slot="panel"], [data-slot="bottom-tabs"], [data-slot="title-bar"], [data-slot="app-shell-top-start"]),
+  [data-tint="toned"][data-slot="card"][data-variant="raised"],
+  [data-region-tints~="sidebar"] [data-tint-region="sidebar"][data-slot="app-shell-top-start"]:not([data-tint]),
+  [data-region-tints~="titleBar"] [data-tint-region="titleBar"][data-slot="title-bar"]:not([data-tint]),
+  [data-region-tints~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
+  [data-region-tints~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]),
+  [data-region-tints~="card"] [data-tint-region="card"][data-slot="card"][data-variant="raised"]:not([data-tint])
+) {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+[data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"][data-tint="toned"]),
+[data-region-tints~="toolbar"] [data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"]:not([data-tint])) {
+  padding-inline: 0;
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-slot="app-shell-bottom"] > [data-slot="bottom-tabs"][data-tint="toned"],
+[data-region-tints~="toolbar"] [data-slot="app-shell-bottom"] > [data-slot="bottom-tabs"]:not([data-tint]) {
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+/* Component finishes are independent of native window acrylic. The grain is one small, static,
+   monochrome tile. Browsers that disallow data images still render the diffuse glass and rim. */
+:root {
+  --surface-glass-filter: blur(1.5px) saturate(1.15);
+  --surface-glass-opacity: 72%;
+  --surface-glass-rim: rgb(255 255 255 / 46%);
+  --surface-glass-texture: none;
+  --surface-glass-edge-pct: 75%;
+  --surface-glass-read-pct: 64%;
+  --surface-blur-filter: blur(18px) saturate(1.4);
+  --surface-blur-opacity: 72%;
+  --surface-blur-rim: transparent;
+  --surface-blur-texture: none;
+  --surface-blur-edge-pct: 75%;
+  --surface-blur-read-pct: 64%;
+  --surface-frosted-filter: blur(28px) saturate(1.25);
+  --surface-frosted-opacity: 78%;
+  --surface-frosted-rim: rgb(255 255 255 / 32%);
+  --surface-frosted-edge-pct: 75%;
+  --surface-frosted-read-pct: 50%;
+  /* Pre-baked 32x32 2-bit monochrome alpha grain tile (396 B): decodes once to GPU texture instead of live feTurbulence. */
+  --surface-frosted-texture: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAgMAAAAOFJJnAAAADFBMVEX////////////////1pQ5zAAAABHRSTlMACBAaCiDcCQAAAStJREFUeNoBIAHf/gDj1i0Afp3aRQAEr7qmK6b71wAsHQAvuIe2gAAENd6FwFCu2gC6dhzNu2wVvgCqsuAp9Pwk9ABSDx0f2Z1Q1QBQreVIByABKwCMouH5Zk1J5ABfDYhbZ8TDjgBItf5DmLrNjACeU3UwEItwrABTQ9aZreLABQB1FR9v25P1xwCtDHS3VM3FkgBOVFE2n/GhGQC4f5wkwzPkAQBJN9WIP4ADLwAVkwf6HEUMUwBS+57yMiGm9wDAci9tgPMbTQAhSbwDm2SukQDap3ciIziTiAA7RZ/KHtchgwDwwN9/j1Nv4QCN2RfYYJE5NQBMJvXGUIcpqgBPvC3h9AbGqQAuGZV3hdb0EgCTDREtmBt02ABpWYwoa6uHxQBEQT0ucpcEzshXevnV8XiBAAAAAElFTkSuQmCC");
+}
+[data-slot="button"][data-glass="clear"] {
+  --tint-filter: var(--surface-glass-filter);
+  --tint-opacity: var(--surface-glass-opacity);
+  --tint-texture: var(--surface-glass-texture);
+  --tint-rim: var(--surface-glass-rim);
+}
+[data-slot="button"][data-glass="blur"] {
+  --tint-filter: var(--surface-blur-filter);
+  --tint-opacity: var(--surface-blur-opacity);
+  --tint-texture: var(--surface-blur-texture);
+  --tint-rim: var(--surface-blur-rim);
+}
+[data-slot="button"][data-glass="frosted"] {
+  --tint-filter: var(--surface-frosted-filter);
+  --tint-opacity: var(--surface-frosted-opacity);
+  --tint-texture: var(--surface-frosted-texture);
+  --tint-rim: var(--surface-frosted-rim);
+}
+
+/* Match only the surface that owns the material. A local tint (including classic) wins over
+   a region, and a toolbar or status bar painted by its parent must not blur a second time.
+   Keep the same specificity as the opaque rules above, including the raised card variant. */
+:is(
+  [data-tint-material],
+  [data-region-materials~="sidebar"] [data-tint-region="sidebar"]:not([data-tint]),
+  [data-region-materials~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]),
+  [data-region-materials~="menu"] [data-tint-region="menu"]:not([data-tint]),
+  [data-region-materials~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]),
+  [data-region-materials~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]),
+  [data-region-materials~="card"] [data-tint-region="card"][data-slot="card"][data-variant="raised"]:not([data-tint]),
+  [data-slot="button"]:is([data-glass="clear"], [data-glass="blur"], [data-glass="frosted"])
+) {
+  --surface-base: var(--color-paper);
+  background-color: var(--surface-base);
+  color: var(--color-ink);
+  &[data-slot="button"] {
+    --surface-base: var(--color-raised);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+      background-color: color-mix(in srgb, var(--surface-base) var(--tint-opacity, 100%), transparent);
+      background-image: var(--tint-texture, none);
+      -webkit-backdrop-filter: var(--tint-filter, none);
+      backdrop-filter: var(--tint-filter, none);
+      &:not(:focus-visible) {
+        outline: 1px solid var(--tint-rim, transparent);
+        outline-offset: -1px;
+      }
+      &[data-slot="button"]:hover:not(:disabled, [data-disabled]) {
+        background-color: color-mix(in srgb, var(--surface-base) 90%, transparent);
+      }
+      &[data-slot="button"]:active:not(:disabled, [data-disabled]) {
+        background-color: var(--surface-base);
+      }
+    }
+  }
+}
+
+/* The chosen tab of a strip joined to the sheet (`DocumentTabs` attached, src/layout/document-tabs.tsx) is cut from the
+   work area's own surface: where the palette states the work area's glass (`--glass-sheet`, which the engine writes for
+   a glass theme only) the tab paints that glass too, as the work area does (above); elsewhere it is the paper its class
+   already paints. Under the same gate as glass, and outside the layers, to win over that class as the work area's rule
+   does. Its corners into the sheet are not drawn under glass (the tab's own classes): two thin layers would show a seam.
+   A tab cut from a panel that floats (`surface="raised"`) keeps that panel's surface, which is no part of the work area. */
+@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+  [data-slot="document-tabs"][data-appearance="attached"]:not([data-surface="raised"]) [data-slot="document-tab"][data-selected] {
+    background-color: var(--glass-sheet, var(--color-paper));
+  }
+}
+

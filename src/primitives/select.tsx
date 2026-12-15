@@ -91,7 +91,7 @@ export type SelectProps<O extends SelectOption = SelectOption> = {
 /** The row of every list (`LIST_ROW`), with room at its end for the check of the chosen one. */
 const ITEM_CLASS = cn(LIST_ROW, "pe-8 max-md:pointer-coarse:text-base data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ring")
 const CARD_ITEM_CLASS =
-  "group relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-md border border-line bg-popover text-start text-sm text-ink select-none outline-hidden motion-safe:transition-[border-color] motion-safe:duration-(--motion-t-hover) motion-safe:ease-(--motion-ease-hover) data-highlighted:border-ring data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ring data-[state=checked]:border-accent-mark data-[disabled]:pointer-events-none data-[disabled]:opacity-50 pointer-coarse:min-h-11"
+  "group relative flex min-w-0 cursor-default flex-col overflow-hidden rounded-md border border-line bg-popover text-start text-sm text-ink select-none outline-hidden [[data-motion]_&]:motion-safe:transition-[border-color] [[data-motion]_&]:motion-safe:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:ease-(--motion-ease-move) data-highlighted:border-ring data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ring data-[state=checked]:border-accent-mark data-[disabled]:pointer-events-none data-[disabled]:opacity-50 pointer-coarse:min-h-11"
 const CARD_GRID_ONE = "grid grid-cols-1 gap-2"
 const CARD_GRID_TWO = "grid grid-cols-1 @xs:grid-cols-2 gap-2"
 
@@ -157,7 +157,7 @@ function OptionItem<O extends SelectOption>({
         >
           {renderPreview(o)}
         </div>
-        <div className="flex min-w-0 flex-1 items-start gap-2 px-3 py-2 motion-safe:transition-colors motion-safe:duration-(--motion-t-hover) motion-safe:ease-(--motion-ease-hover) group-data-highlighted:bg-selected/60 group-data-highlighted:text-ink group-active:bg-selected group-active:text-selected-ink group-data-[state=checked]:bg-selected! group-data-[state=checked]:text-selected-ink!">
+        <div className="flex min-w-0 flex-1 items-start gap-2 px-3 py-2 [[data-motion]_&]:motion-safe:transition-colors [[data-motion]_&]:motion-safe:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:ease-(--motion-ease-move) group-data-highlighted:bg-selected/60 group-data-highlighted:text-ink group-active:bg-selected group-active:text-selected-ink group-data-[state=checked]:bg-selected! group-data-[state=checked]:text-selected-ink!">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <SelectPrimitive.ItemText style={o.style} title={o.label} className="truncate text-xs leading-4 font-medium">
               {o.label}

@@ -1,0 +1,265 @@
+@layer base {
+  /* Native scrollbars, boxes and menus follow the theme. */
+  :root {
+    color-scheme: light dark;
+  }
+  :root,
+  :host,
+  [data-scheme] {
+    --line-subtle: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    --image-outline: var(--own-light, oklch(0 0 0 / 0.1)) var(--own-dark, oklch(1 0 0 / 0.1));
+  }
+  [data-scheme="light"] {
+    color-scheme: light;
+  }
+  [data-scheme="dark"] {
+    color-scheme: dark;
+  }
+  /* Interactive touch targets: suppress tap flash & double-tap zoom; suppress iOS callout on non-field chrome. */
+  button,
+  a,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="switch"],
+  [role="treeitem"],
+  label:is([data-scope="checkbox"], [data-scope="switch"], [data-scope="radio-group"][data-part="item"]),
+  :is([data-slot="checkbox-control"], [data-slot="switch-control"], [data-slot="radio-group-item"]) {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+  }
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  [data-slot="widget-tile"] {
+    -webkit-touch-callout: none;
+  }
+  :is([data-slot="prose"], [data-slot="markdown"], [data-slot="message-body"]) a {
+    -webkit-touch-callout: default;
+  }
+  /* A `border` without a color (sheets, windows, menus and shadcn popovers) takes the divider, not `currentColor` as
+     Tailwind 4 wants: that would be the ink, a dark line on the paper and almost white in dark. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border, currentColor);
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    letter-spacing: var(--text-sm--letter-spacing);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "calt" 1;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    /* The same grayscale smoothing in Firefox on macOS, which does not read the WebKit property. */
+    -moz-osx-font-smoothing: grayscale;
+    /* Native feel: the interface is not a document. Its text is not selected by dragging and the pointer stays an arrow;
+       what the user writes or reads as content stays selectable (below). */
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  h1, h2, h3, h4, [data-slot="heading"] {
+    text-rendering: optimizeLegibility;
+  }
+  :where([data-font]) {
+    font-family: var(--font-sans);
+  }
+  /* A bare `<b>` or `<strong>` is semibold, the heaviest of the three weights (R7), not the browser's `bolder`, which
+     asks 700: the bundled fonts stop at 600 and draw that anyway, but the system's font would draw a fourth weight. */
+  b,
+  strong {
+    font-weight: var(--font-weight-semibold);
+  }
+  /* Selection & cursor:
+     - Chrome is not selectable and keeps the arrow cursor on `body` and every `AppShell` (including nested frames).
+     - On the web (not `AppShell desktop` and not `html[data-native-host]`), the work area (`app-shell-content`) and
+       `inspector-body` stay selectable like a web app.
+     - In a native desktop or mobile host (`AppShell desktop` or `html[data-native-host]`), the shell stays native-like
+       (`user-select: none`), keeping selection only on text-bearing components (fields, editors, prose, markdown,
+       messages, transcripts, dictation, reasoning) and explicit opt-ins (`data-selectable`, e.g. `Text selectable`,
+       `Text mono`, `Column selectable`, `DescriptionList` with `code`/`selectable`). `data-selectable="false"` opts
+       out explicitly even on the web or inside a selectable container.
+     - Kept inside `@layer base` so Tailwind utilities (`select-none`, `select-text`, `cursor-*`) still override cleanly. */
+  [data-slot="app-shell"] {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  [data-slot="app-shell-content"],
+  [data-slot="inspector-body"] {
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: auto;
+  }
+  :root[data-native-host] :is([data-slot="app-shell-content"], [data-slot="inspector-body"]),
+  [data-slot="app-shell"][data-desktop] :is([data-slot="app-shell-content"], [data-slot="inspector-body"]) {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  [data-slot="prose"],
+  [data-slot="markdown"],
+  [data-slot="message-body"],
+  [data-slot="transcript-text"],
+  [data-slot="dictation-text"],
+  [data-slot="voice-recorder-transcript"],
+  [data-slot="reasoning-text"],
+  [data-slot="response-stream-body"],
+  [data-slot="rich-text-content"],
+  [data-slot="rich-text-editor-content"],
+  [data-slot="code-box-code"],
+  [data-slot="code-view"] .cm-content,
+  [data-selectable]:not([data-selectable="false"]) {
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: auto;
+  }
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]) {
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: text;
+  }
+  :is(input:is([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="range"], [type="color"])) {
+    cursor: default;
+  }
+  :is(
+    button,
+    [role="button"],
+    [role="option"],
+    [role="menuitem"],
+    [role="tab"],
+    [role="treeitem"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="switch"],
+    label:is([data-scope="checkbox"], [data-scope="switch"], [data-scope="radio-group"][data-part="item"]),
+    select
+  ):not([data-selectable]:not([data-selectable="false"])) {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  [data-selectable="false"] {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  /* In a desktop window, links, labels and disclosures keep the arrow cursor while inheriting selection from their region. */
+  [data-slot="app-shell"][data-desktop] :is(a, label, summary) {
+    cursor: default;
+  }
+
+  /* Scrollbars: a light ink pill on a transparent track (it sits on the paper and on the sidebar),
+     without arrows. The color comes only from `--color-ink`, so it follows every theme and every accent without an extra
+     token (test/scrollbars.test.ts). It gets darker when passing over the scrolling area, then over the pill, then
+     when dragging it. Only with a precise pointer: with a finger the system's overlay bars stay (in Chrome for
+     Android a `::-webkit-scrollbar` style would turn them into bars that take up space). With Windows forced colors
+     the system's bars stay. */
+  @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background-color: transparent;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    ::-webkit-scrollbar-thumb {
+      min-width: 32px;
+      min-height: 32px;
+      border: 3px solid transparent;
+      border-radius: 9999px;
+      background-clip: padding-box;
+      background-color: color-mix(in oklab, var(--color-ink) 18%, transparent);
+    }
+    :hover::-webkit-scrollbar-thumb {
+      background-color: color-mix(in oklab, var(--color-ink) 30%, transparent);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      border-width: 2px;
+      background-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+    }
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 2px;
+      background-color: color-mix(in oklab, var(--color-ink) 58%, transparent);
+    }
+    @media (prefers-contrast: more) {
+      ::-webkit-scrollbar-thumb,
+      :hover::-webkit-scrollbar-thumb {
+        background-color: color-mix(in oklab, var(--color-ink) 55%, transparent);
+      }
+      ::-webkit-scrollbar-thumb:hover,
+      ::-webkit-scrollbar-thumb:active {
+        background-color: color-mix(in oklab, var(--color-ink) 72%, transparent);
+      }
+    }
+  }
+  /* Firefox has no `::-webkit-scrollbar`. In Chromium `scrollbar-color` would turn off the rules above: that is why it sits
+     only where that selector does not exist. */
+  @media (forced-colors: none) {
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in oklab, var(--color-ink) 30%, transparent) transparent;
+      }
+    }
+  }
+
+  @media (pointer: coarse) {
+    .touch-area,
+    :is(a, button)[data-slot="badge"] {
+      position: relative;
+    }
+    .touch-area::after,
+    :is(a, button)[data-slot="badge"]::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - var(--touch-target)) / 2));
+      inset-inline: min(0px, calc((100% - var(--touch-target)) / 2));
+    }
+  }
+
+  html[data-overscroll-lock="y"] {
+    overscroll-behavior-y: none;
+  }
+
+  html[data-overscroll-lock="both"],
+  html[data-native-host] {
+    overscroll-behavior: none;
+  }
+}
+
+/* A box that scrolls keeps the wheel when it reaches its end, but only while it has more than it shows: Chromium
+   stops the wheel at a box with `overscroll-behavior: contain` even when it has nothing to scroll, and a
+   short list, tree, table or pane in a page that scrolls froze the page under the pointer. The hold follows the box's
+   own scroll timeline, which a box with nothing to scroll does not have: there the wheel goes on to the page. Overlays
+   (a dialog, a popover, a sheet) keep `overscroll-contain`, as the page behind them must not move. A box that also fades
+   (`data-scroll-shade`) runs both animations below. */
+@keyframes overscroll-hold {
+  from, to { overscroll-behavior-y: contain; }
+}
+@utility overscroll-held {
+  animation: overscroll-hold linear both;
+  animation-timeline: scroll(self);
+}

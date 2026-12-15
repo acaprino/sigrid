@@ -53,6 +53,12 @@ export type ChipsInputProps = {
   suggestions?: readonly string[] | undefined
   /** The text being typed: with it the caller filters (and may fetch) and passes the new `suggestions`. */
   onQuery?: ((text: string) => void) | undefined
+  /**
+   * A click on the text box (or on the field's name) opens the list of suggestions before anything is typed, as a
+   * select's does: for a short list people pick from (the labels of a workspace). Off by default: a long list (an
+   * address book) waits for the first letters. Only with `suggestions`.
+   */
+  openOnClick?: boolean | undefined
   /** The name of the list of suggestions for screen readers. Absent: the toolkit's words («Suggestions»). */
   suggestionsLabel?: string | undefined
   /**
@@ -276,7 +282,7 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
  * `FieldRow` the chips and the input sit at the row's end, as a picker's value does; in a `stack` or `fill` row they
  * are read from the start.
  */
-export function ChipsInput({ id: givenId, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, separators, dot, animated, variant, ...given }: ChipsInputProps) {
+export function ChipsInput({ id: givenId, value, onChange, placeholder, suggestions, onQuery, openOnClick, suggestionsLabel, display, invalid, separators, dot, animated, variant, ...given }: ChipsInputProps) {
   const generatedId = useId()
   const id = givenId ?? generatedId
   const ids = useMemo(() => ({ input: id }), [id])
@@ -304,7 +310,7 @@ export function ChipsInput({ id: givenId, value, onChange, placeholder, suggesti
       {ownNote}
     </p>
   ) : null
-  if (suggestions !== undefined) return <SuggestingChips id={id} value={value} onChange={onChange} placeholder={placeholder} suggestions={suggestions} onQuery={onQuery} suggestionsLabel={suggestionsLabel} display={display} invalid={invalid} field={field} fieldInvalid={fieldInvalid} dot={dot} animated={animated} variant={variant} split={split} note={noteLine} />
+  if (suggestions !== undefined) return <SuggestingChips id={id} value={value} onChange={onChange} placeholder={placeholder} suggestions={suggestions} onQuery={onQuery} openOnClick={openOnClick} suggestionsLabel={suggestionsLabel} display={display} invalid={invalid} field={field} fieldInvalid={fieldInvalid} dot={dot} animated={animated} variant={variant} split={split} note={noteLine} />
   return (
     <TagsInput.Root
       ids={ids}
@@ -330,7 +336,7 @@ export function ChipsInput({ id: givenId, value, onChange, placeholder, suggesti
 const POSITIONING = { placement: 'bottom-start', sameWidth: true, gutter: 4, overflowPadding: 8, strategy: 'fixed' } as const
 
 /** The labels field with a list of suggestions under it: the two Ark machines share the text box and what is typed. */
-function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuery, suggestionsLabel, display, invalid, field, fieldInvalid, dot, split, animated, variant, note }: Omit<ChipsInputProps, keyof FieldState | 'id' | 'placeholder' | 'suggestions' | 'separators'> & { id: string; placeholder: string | undefined; suggestions: readonly string[]; field: FieldState; fieldInvalid: boolean; split: RegExp; note: ReactNode }) {
+function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuery, openOnClick = false, suggestionsLabel, display, invalid, field, fieldInvalid, dot, split, animated, variant, note }: Omit<ChipsInputProps, keyof FieldState | 'id' | 'placeholder' | 'suggestions' | 'separators'> & { id: string; placeholder: string | undefined; suggestions: readonly string[]; field: FieldState; fieldInvalid: boolean; split: RegExp; note: ReactNode }) {
   // The list comes from the side of the field it is under, as a select's and a menu's do.
   const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, el.ownerDocument.getElementById(id)))
   const ids = useMemo(() => ({ input: id }), [id])
@@ -380,7 +386,7 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
       allowCustomValue
       invalid={fieldInvalid}
       selectionBehavior="clear"
-      openOnClick={false}
+      openOnClick={openOnClick}
       positioning={POSITIONING}
       lazyMount
       unmountOnExit

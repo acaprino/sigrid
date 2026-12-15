@@ -1,0 +1,1117 @@
+/* A button on the line of what is around it (`Button edge`, src/primitives/button.tsx). A quiet button has room around
+   what it holds, so at the edge of a page its icon stands that much inside the margin and reads as out of line with
+   the title over it and the rows under it. With `edge` the button moves out by that room: its padding on that side
+   (3px less where an icon comes first or last, 2px at the smallest size: the optical padding of button.tsx), or, for
+   a button of an icon alone, half of what its box has more than the glyph. Outside the layers, as the theme's shape. */
+[data-slot="button"][data-edge] { --edge-room: var(--pad-md); --edge-icon: 0.1875rem; }
+[data-slot="button"][data-edge][data-size="sm"] { --edge-room: var(--pad-sm); }
+[data-slot="button"][data-edge][data-size="xs"] { --edge-room: var(--pad-xs); --edge-icon: 0.125rem; }
+[data-slot="button"][data-edge][data-size="lg"] { --edge-room: 1rem; --edge-icon: 0.25rem; }
+[data-slot="button"][data-edge][data-size="inline"] { --edge-room: 0px; --edge-icon: 0px; }
+[data-slot="button"][data-edge]:is([data-size="icon"], [data-size="icon-lg"]) { --edge-room: calc((var(--control-md) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
+[data-slot="button"][data-edge][data-size="icon-sm"] { --edge-room: calc((var(--control-sm) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
+[data-slot="button"][data-edge][data-size="icon-xs"] { --edge-room: calc((var(--control-xs) - var(--glyph-size, 1rem)) / 2); --edge-icon: 0px; }
+[data-slot="button"][data-edge~="start"] { margin-inline-start: calc(var(--edge-room) * -1); }
+[data-slot="button"][data-edge~="end"] { margin-inline-end: calc(var(--edge-room) * -1); }
+[data-slot="button"][data-edge~="start"]:is([data-icon-side="start"], [data-icon-side="both"]) { margin-inline-start: calc((var(--edge-room) - var(--edge-icon)) * -1); }
+[data-slot="button"][data-edge~="end"]:is([data-icon-side="end"], [data-icon-side="both"]) { margin-inline-end: calc((var(--edge-room) - var(--edge-icon)) * -1); }
+
+
+[data-slot="title-bar"] {
+  min-height: var(--titlebar-height);
+  padding-inline: calc(var(--titlebar-start) + 0.5rem) calc(var(--titlebar-end) + 0.5rem);
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+[data-slot="title-bar"][data-size="compact"] {
+  min-height: calc(var(--control-xs) + 0.25rem);
+}
+[data-slot="title-bar"][data-size="tall"] {
+  min-height: calc(var(--titlebar-height) + 0.5rem);
+}
+/* The corners of the window a theme's frame asks for (`FrameDef.window`, set by `ThemeShell`): the frame is
+   clipped to them, so a host with a transparent window shows a square, a soft or a round one. They are the theme's
+   corners too: a soft window is 8px at most its largest radius, a round one 14px at most that radius with what a padded
+   surface adds around it (the concentric cap), so under a square theme the window is square as well. */
+[data-slot="app-shell"].window-square {
+  border-radius: 0;
+}
+[data-slot="app-shell"].window-soft {
+  overflow: clip;
+  border-radius: min(0.5rem, var(--radius-lg, 10px));
+}
+[data-slot="app-shell"].window-round {
+  overflow: clip;
+  border-radius: min(0.875rem, calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
+}
+/* The head of a screen on a phone (src/layout/page-head.tsx) stands where the bar does and is the frame's bar for the
+   keyboard, with the page's own margin at its sides: its title starts where the content under it does. */
+[data-slot="title-bar"][data-head="page"] {
+  padding-inline: 1rem;
+}
+/* Under a theme with bold tabs (`data-tabs="bold"`) the bar is 2px taller (46px at compact density): the line of the
+   chosen view stops 3px short of the bar's edge (toolbar.tsx), and the views keep their room above it. A compact bar
+   holds no views of that kind and keeps its height, and so does the one top row of the sheet frame (`data-unified`),
+   whose document tabs have no such line. What is in the bar stays in its middle: the bar centres it. */
+[data-tabs="bold"] [data-slot="title-bar"]:not([data-size="compact"]):not([data-unified]) {
+  min-height: calc(var(--titlebar-height) + 0.125rem);
+}
+[data-slot="title-bar"][data-window-controls] {
+  padding-inline-end: var(--titlebar-end);
+}
+[data-slot="title-bar"] :is(button, a, input, textarea, select, [tabindex], [data-no-drag]) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+/* In the sheet frame (`AppShell frame="sheet"`) the bar sits on the window's ground: no fill and no line of its own,
+   the top edge of the sheet under it is the line. Only the frame's own bar: a frame drawn inside it keeps its line. */
+[data-slot="app-shell"][data-frame="sheet"] > [data-slot="title-bar"] {
+  border-bottom-width: 0;
+  background-color: transparent;
+}
+/* The one top row of the sheet frame (`AppShell frame="sheet" top="unified"`, src/layout/app-shell.tsx) is that bar:
+   as tall, on the ground, moving the window from its empty parts and keeping `--titlebar-end` (with the window's
+   buttons, flush with the corner) as the bar does. Its start is the frame's own, so the cell over the sidebar lines up
+   with the sidebar under it: that cell, or the work area's part where there is none, keeps clear of the system's
+   buttons itself (`--titlebar-start`), and the sidebar's button in it never moves. A tab does not move the window,
+   up to its edges: a press on it is the tab's. */
+[data-slot="title-bar"][data-unified] {
+  padding-inline-start: 0;
+}
+[data-slot="title-bar"][data-unified] [data-slot="document-tab"] {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+/* What the app puts at the end of the row (`topActions`, a `Toolbar`) takes the room it needs, before the window's
+   buttons. A toolbar measures its own width for its steps (`@container/toolbar`), and such a box counts as empty
+   wherever its room is its content's: in this cell, which is as wide as what it holds and never shrinks, it would be
+   nothing wide and its buttons would spill over the window's. Here it is not measured (its words stay), and short of
+   room the row's tabs give way to it instead: they scroll. */
+[data-slot="title-bar"][data-unified] [data-slot="app-shell-top-actions"] > [data-slot="toolbar"] {
+  container-type: normal;
+}
+
+
+[data-slot="app-shell-overlays"] {
+  z-index: var(--sigrid-z-frame-overlay);
+  transform: translateZ(0);
+}
+[data-slot="app-shell"][data-desktop] > [data-slot="app-shell-below"] > [data-slot="app-shell-body"] {
+  isolation: isolate;
+}
+[data-slot="app-shell-overlays"] > [data-sigrid-portal] {
+  pointer-events: auto;
+}
+
+/* Preserve the theme on the portal boundary without creating another containing block. Each
+   dismissable layer gets a backdrop, a panel and room for that panel's tooltip. */
+[data-sigrid-portal] {
+  display: contents;
+  font-family: var(--font-sans);
+  --sigrid-layer-base: calc(var(--sigrid-z-overlay) + 3 * var(--sigrid-layer-index, 0));
+}
+[data-sigrid-portal] > [data-part="backdrop"] {
+  z-index: var(--sigrid-layer-base);
+}
+[data-sigrid-portal] > [data-part="positioner"] {
+  z-index: calc(var(--sigrid-layer-base) + 1);
+}
+[data-sigrid-portal="hint"] > [data-part="positioner"] {
+  z-index: calc(var(--sigrid-layer-base) + 2);
+}
+
+
+/* Physical left/right safe-area insets on screen-filling AppShell so RTL never swaps notch margins. */
+[data-slot="app-shell"][data-screen] {
+  padding-left: var(--safe-area-inset-left, 0px);
+  padding-right: var(--safe-area-inset-right, 0px);
+}
+
+/* The theme's shape: the same for every theme (the sketch design/bozzetti/lista-attivita.html), except the sidebar
+   (light or solid) and the sheets' shadow, deeper in dark. Outside the layers on purpose: these rules must win
+   over the components' utilities without rewriting them one by one. Each variable has as its fallback the value that `applyTheme`
+   writes, so before the script sets the choice (and in tests) nothing changes; `test/themes.test.ts` checks that
+   each one is used here or in @theme. */
+
+/* The interface outline pairs with the shared text roles. Standard glyphs keep the same stroke across icon sizes. */
+svg[data-glyph=""] {
+  stroke-width: var(--font-icon-stroke, var(--icon-stroke, 1.5));
+  stroke-linecap: var(--icon-cap, round);
+  stroke-linejoin: var(--icon-join, round);
+}
+svg[data-glyph=""][data-glyph-sharp=""] {
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+svg[data-glyph=""][data-glyph-cap="butt"] {
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  vector-effect: non-scaling-stroke;
+}
+/* An icon on a solid fill (the mark of an app, a solid button, a badge, the mark of today) is drawn in that fill's
+   own foreground, whatever colour the icon was given: a tone written on the icon (`text-accent`, a tone of the data)
+   is for the page and its surfaces, and on a fill of the same family it would vanish. The fill rules from its own
+   element down to the first surface laid inside it (a card, a popover), where the page's colours rule again. */
+.bg-primary, .bg-accent { --on-solid: var(--color-primary-foreground); }
+.bg-accent-mark { --on-solid: var(--color-accent-mark-foreground); }
+.bg-destructive { --on-solid: var(--color-destructive-foreground); }
+.bg-spot { --on-solid: var(--color-spot-foreground); }
+.bg-spot-mark { --on-solid: var(--color-spot-mark-foreground); }
+.bg-harmony-1 { --on-solid: var(--color-harmony-1-foreground); }
+.bg-harmony-1-mark { --on-solid: var(--color-harmony-1-mark-foreground); }
+.bg-harmony-2 { --on-solid: var(--color-harmony-2-foreground); }
+.bg-harmony-2-mark { --on-solid: var(--color-harmony-2-mark-foreground); }
+.bg-harmony-3 { --on-solid: var(--color-harmony-3-foreground); }
+.bg-harmony-3-mark { --on-solid: var(--color-harmony-3-mark-foreground); }
+.bg-harmony-4 { --on-solid: var(--color-harmony-4-foreground); }
+.bg-harmony-4-mark { --on-solid: var(--color-harmony-4-mark-foreground); }
+.bg-ink { --on-solid: var(--color-paper); }
+@scope (
+  .bg-primary, .bg-accent, .bg-accent-mark, .bg-destructive, .bg-spot, .bg-spot-mark,
+  .bg-harmony-1, .bg-harmony-1-mark, .bg-harmony-2, .bg-harmony-2-mark,
+  .bg-harmony-3, .bg-harmony-3-mark, .bg-harmony-4, .bg-harmony-4-mark, .bg-ink
+) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) { color: var(--on-solid); }
+}
+/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). */
+[data-icon]:dir(rtl):is(
+  [data-icon="back"],
+  [data-icon="forward"],
+  [data-icon="reply"],
+  [data-icon="replyAll"],
+  [data-icon="undo"],
+  [data-icon="redo"],
+  [data-icon="send"],
+  [data-icon="external"],
+  [data-icon="signOut"],
+  [data-icon="moveLeft"],
+  [data-icon="moveRight"],
+  [data-icon="sidebarClose"],
+  [data-icon="sidebarOpen"]
+) {
+  scale: -1 1;
+}
+[data-slot="tabs-overflow"] [data-icon]:dir(rtl) {
+  scale: revert-layer;
+}
+
+/* Solid and bordered buttons: the theme's radius (Park's l2); icon buttons read --radius-icon-button (9999px under kinetic). */
+[data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"]) {
+  border-radius: var(--radius-button, 6px);
+}
+[data-slot="button"]:is([data-size="icon"], [data-size="icon-sm"], [data-size="icon-xs"], [data-size="icon-lg"]) {
+  border-radius: var(--radius-icon-button, var(--radius-button, 6px));
+}
+[data-slot="button"][data-shape="pill"] {
+  border-radius: 9999px;
+}
+[data-chrome="tactile"] {
+  & [data-slot="button"][data-variant="outline"] {
+    border-color: var(--color-input);
+    background-color: var(--color-raised);
+    box-shadow: none;
+  }
+  & [data-slot="button"][data-variant="default"]:active:not(:disabled, [data-disabled]) {
+    scale: 0.97;
+  }
+/* Center protruding action in BottomTabs stays circular regardless of --radius-button. */
+}
+[data-slot="bottom-tabs-action"] > [data-slot="button"] {
+  border-radius: 9999px;
+}
+/* Keep the scrolling list clear of the raised centre button. In short windows it sits inside the bar. */
+@media (height >= 500px) {
+  [data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"][data-has-action]) {
+    margin-block-start: 0.5rem;
+  }
+  [data-chrome="tactile"] [data-slot="app-shell-bottom"]:has(> [data-slot="bottom-tabs"][data-has-action]) {
+    margin-block-start: 1.5rem;
+  }
+}
+
+/* Tactile mobile bottom bar (`data-chrome="tactile"`): 52px translucent blur bar, 52x30 neutral pill behind 22px
+   active glyph, 11px/600 label, and protruding 54px round primary FAB ringed in the page colour. */
+[data-chrome="tactile"] {
+  & [data-slot="app-shell-bottom"] {
+    overflow: visible;
+    background-color: var(--color-raised);
+    border-top-color: var(--color-line);
+  }
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+    [data-chrome="tactile"] :is(
+      [data-slot="app-shell-bottom"]:not(:has(> [data-slot="bottom-tabs"][data-tint])),
+      [data-slot="bottom-tabs"]:not([data-slot="app-shell-bottom"] *):not([data-tint]),
+      [data-head="page"][data-collapsed]:not([data-tint])
+    ) {
+      background-color: color-mix(in srgb, var(--color-raised) 82%, transparent);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      backdrop-filter: blur(20px) saturate(1.4);
+    }
+  }
+}
+[data-chrome="tactile"] {
+  & [data-slot="bottom-tabs"] {
+    min-height: 3.25rem;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  & [data-slot="bottom-tabs-action"] > [data-slot="button"] {
+    box-sizing: content-box;
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    margin-top: -36px;
+    border: 3px solid var(--color-paper);
+    border-radius: 9999px;
+    background-color: var(--color-primary);
+    background-image: radial-gradient(120% 120% at 30% 20%, rgb(255 255 255 / 0.22), transparent 60%);
+    color: var(--color-primary-foreground);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      inset 0 -2px 3px rgb(0 0 0 / 0.14),
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 6px 14px -6px rgb(0 0 0 / 0.22);
+  }
+  & [data-slot="bottom-tabs-action"] > [data-slot="button"] svg {
+    width: 22px;
+    height: 22px;
+  }
+  & [data-slot="bottom-tabs-action"] > [data-slot="button"][aria-expanded="true"] svg {
+    rotate: 45deg;
+  }
+}
+@media (height < 500px) {
+  [data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"] {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    margin-top: 0;
+  }
+}
+
+/* BottomTabs pill indicator (`data-tabs-mark="pill"`, default under `data-chrome="tactile"`): a pill behind the active
+   icon, stronger icon weight/fill, and clearer active label in place of the top hairline bar. Base (`line`) is untouched. */
+/* Active tab filled glyph variant: hidden by default (line mark keeps regular); shown under pill / tactile chrome. */
+[data-tab-glyph="filled"] {
+  display: none;
+}
+:is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) {
+  & [data-slot="toolbar-tab"] {
+    color: var(--color-ink-mute);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+    padding-block: 0.25rem;
+    &::after { display: none; }
+    &:not([aria-current="page"]):hover {
+      background-color: transparent;
+      color: var(--color-ink);
+    }
+    &[aria-current="page"] {
+      color: var(--color-ink);
+      font-weight: 600;
+      & [data-slot="toolbar-tab-icon"] {
+        background-color: var(--surface-muted, var(--color-selected));
+        color: var(--color-ink);
+        & [data-tab-glyph="filled"] svg[data-glyph=""],
+        &:not(:has([data-tab-glyph="filled"])) svg[data-glyph=""] {
+          stroke-width: calc(var(--font-icon-stroke, 1.5) * 1.3);
+          fill: color-mix(in srgb, currentColor 20%, transparent);
+        }
+        &:not(:has([data-tab-glyph="filled"])) svg[data-glyph="fill"][viewBox="0 0 256 256" i] {
+          stroke: currentColor;
+          stroke-width: 10;
+          stroke-linejoin: round;
+          paint-order: stroke fill;
+        }
+        &:not(:has([data-tab-glyph="filled"])) svg[data-glyph="fill"]:not([viewBox="0 0 256 256" i]) {
+          stroke: currentColor;
+          stroke-width: 0.45;
+          stroke-linejoin: round;
+          paint-order: stroke fill;
+        }
+      }
+      & [data-tab-glyph="regular"] { display: none; }
+      & [data-tab-glyph="filled"] { display: inline-flex; }
+    }
+  }
+  & [data-slot="toolbar-tab-icon"] {
+    width: 52px;
+    height: 30px;
+    border-radius: 9999px;
+    & svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  @media (height < 500px) {
+    & [data-slot="toolbar-tab"] { padding-block: 0; }
+    & [data-slot="toolbar-tab-icon"] {
+      width: 2rem;
+      height: 1.5rem;
+    }
+  }
+}
+
+/* ProgressRing tip dot & thin square-capped ring (`data-chrome="tactile"`). Base keeps round thick arc and no tip. */
+[data-slot="progress-ring-tip"] {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: rotate(calc(var(--ring-frac, 0) * 360deg));
+}
+[data-slot="progress-ring-tip"]::after {
+  content: "";
+  position: absolute;
+  top: var(--ring-inset, 4.6875%);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--ring-tip-size, 11px);
+  height: var(--ring-tip-size, 11px);
+  border-radius: 9999px;
+  border: var(--ring-tip-border, 3px) solid var(--color-accent-mark);
+  background-color: var(--ring-tip-bg, var(--color-paper));
+}
+[data-slot="card"]:not([data-variant="section"]) [data-slot="progress-ring"] {
+  --ring-tip-bg: var(--color-raised);
+}
+[data-slot="progress-ring"][data-size="sm"] {
+  --ring-tip-size: 6px;
+  --ring-tip-border: 1.5px;
+}
+[data-slot="progress-ring"][data-size="md"] {
+  --ring-tip-size: 9px;
+  --ring-tip-border: 2.5px;
+}
+[data-slot="progress-ring"][data-size="lg"] {
+  --ring-tip-size: 11px;
+  --ring-tip-border: 3px;
+}
+[data-slot="progress-ring"][data-state="error"] [data-slot="progress-ring-tip"]::after {
+  border-color: var(--color-destructive);
+}
+:is([data-slot="progress-ring"][data-ring-tip="dot"], [data-chrome="tactile"] [data-slot="progress-ring"]:not([data-ring-tip="none"])) [data-slot="progress-ring-tip"] {
+  display: block;
+}
+[data-chrome="tactile"] {
+  & [data-slot="progress-ring"][data-size="sm"] {
+    --ring-stroke: var(--ring-stroke-sm, 3px);
+  }
+  & [data-slot="progress-ring"][data-size="md"] {
+    --ring-stroke: var(--ring-stroke-md, 3.6px);
+  }
+  & [data-slot="progress-ring"][data-size="md"] > [role="progressbar"] {
+    width: 6.125rem;
+    height: 6.125rem;
+  }
+}
+[data-type-scale="expressive"] [data-slot="progress-ring"][data-size="md"] [data-slot="progress-ring-value"] {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-ink);
+}
+[data-type-scale="expressive"] [data-slot="progress-ring"][data-size="md"] [data-slot="progress-ring-caption"] {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--color-ink-mute);
+}
+[data-chrome="tactile"] {
+  & [data-slot="progress-ring"][data-size="lg"] {
+    --ring-stroke: var(--ring-stroke-lg, 6.5px);
+  }
+  & [data-slot="progress-ring"] [data-slot="progress-ring-track"] {
+    stroke-width: var(--ring-stroke);
+    stroke: var(--ring-track);
+  }
+  & [data-slot="progress-ring"] [data-slot="progress-ring-range"] {
+    stroke-width: var(--ring-stroke);
+    stroke-linecap: butt;
+    stroke-dasharray: calc(var(--ring-frac, 0) * var(--ring-circ, 0)) var(--ring-circ, 0);
+    stroke-dashoffset: 0;
+  }
+  & [data-slot="progress-ring"][data-state="active"]:not([data-own-color]) [data-slot="progress-ring-range"] {
+    stroke: var(--color-accent-mark);
+  }
+}
+[data-type-scale="expressive"] [data-slot="progress-ring"][data-size="lg"] [data-slot="progress-ring-value"] {
+  font-size: calc(12 * var(--spacing));
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+}
+[data-type-scale="expressive"] [data-slot="progress-ring"][data-size="lg"] [data-slot="progress-ring-caption"] {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--color-ink-mute);
+}
+
+/* Progress bar under `data-chrome="tactile"`: 3px square ends on flat sections/page, 4px rounded pill inside raised cards. */
+[data-chrome="tactile"] {
+  & [data-slot="card"]:not([data-variant="section"]) [data-slot="progress"] {
+    --progress-height-sm: 4px;
+    --progress-height-md: 4px;
+    --progress-radius: 9999px;
+  }
+  & [data-slot="progress-track"] {
+    background-color: var(--surface-muted);
+  }
+  & [data-slot="progress"][data-state="active"]:not([data-own-color]) [data-slot="progress-range"] {
+    background: var(--data-gradient, var(--color-accent-mark));
+  }
+  & [data-slot="progress-range"]::after {
+    display: none;
+  }
+
+/* DayStrip disc mode (`data-days="disc"`, default under `data-chrome="tactile"`): small weekday, 32px graphite chosen disc, 5px status dot below. */
+}
+[data-slot="day-strip-dot"] {
+  display: none;
+}
+:is([data-slot="day-strip"][data-days="disc"], [data-chrome="tactile"] [data-slot="day-strip"]:not([data-days="pill"])) {
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding-inline: 2px;
+
+  & [data-slot="day-strip-item"] {
+    background: transparent;
+    color: var(--color-ink-mute);
+    gap: 0.25rem;
+    padding: 0;
+    border-radius: 0.625rem;
+    &:hover { background: transparent; }
+    &[data-has-day] [data-slot="day-strip-note"] { display: none; }
+    &[data-future] :is([data-slot="day-strip-num"], :not([data-has-day]) [data-slot="day-strip-note"]) {
+      color: var(--color-ink-mute);
+    }
+    &[data-today][aria-checked="false"] :is([data-slot="day-strip-num"], [data-slot="day-strip-note"]) {
+      color: var(--color-ink);
+      font-weight: 700;
+    }
+    &[aria-checked="true"] :is([data-slot="day-strip-num"], :not([data-has-day]) [data-slot="day-strip-note"]) {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+      font-weight: 700;
+    }
+    &[aria-checked="true"]:not([data-has-day]):not([data-has-note]) [data-slot="day-strip-label"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      height: 2rem;
+      padding-inline: 0.375rem;
+      border-radius: 9999px;
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+      font-weight: 700;
+    }
+    &[data-dot="accent"] [data-slot="day-strip-dot"] { background-color: var(--color-accent-mark); }
+    &[data-dot="success"] [data-slot="day-strip-dot"] { background-color: var(--color-success); }
+    &[data-dot="warning"] [data-slot="day-strip-dot"] { background-color: var(--color-warning); }
+  }
+  & [data-slot="day-strip-today"] { display: none; }
+  & [data-slot="day-strip-label"] {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-ink-mute);
+  }
+  & :is([data-slot="day-strip-num"], [data-slot="day-strip-item"]:not([data-has-day]) [data-slot="day-strip-note"]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-ink-soft);
+  }
+  & [data-slot="day-strip-dot"] {
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background-color: var(--surface-muted, var(--color-line));
+  }
+}
+
+/* Expressive mobile type scale (`data-type-scale="expressive"`) and frosted collapsed page head (`data-chrome="tactile"`). */
+[data-type-scale="expressive"] [data-head="page"][data-collapsed] [data-slot="page-head-title"] {
+  font-size: 1.0625rem;
+  line-height: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+[data-type-scale="expressive"] [data-slot="page-head-description"] {
+  font-size: 0.84375rem;
+  line-height: 1.4;
+}
+[data-chrome="tactile"] {
+  & [data-slot="section-icon"]:empty {
+    display: none;
+  }
+}
+[data-type-scale="expressive"] [data-slot="card"][data-variant="section"] [data-slot="card-title"] {
+  font-weight: 700;
+}
+
+/* ItemRow current-mark (`ink` under `data-chrome="tactile"`: accent title, no gray fill or left bar) and expressive figure meta. */
+:is([data-slot="item-list"][data-current-mark="ink"], [data-chrome="tactile"] [data-slot="item-list"]:not([data-current-mark="fill"])) [data-slot="item-row"]:is([aria-current="true"], [data-current]) {
+  background-color: transparent;
+  color: var(--color-ink);
+}
+:is([data-slot="item-list"][data-current-mark="ink"], [data-chrome="tactile"] [data-slot="item-list"]:not([data-current-mark="fill"])) [data-slot="item-row"]:is([aria-current="true"], [data-current])::before {
+  display: none;
+}
+:is([data-slot="item-list"][data-current-mark="ink"], [data-chrome="tactile"] [data-slot="item-list"]:not([data-current-mark="fill"])) [data-slot="item-row"]:is([aria-current="true"], [data-current]) [data-slot="item-row-title"] {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+[data-type-scale="expressive"] [data-slot="item-row-figure-value"] {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+[data-type-scale="expressive"] [data-slot="item-row-figure-total"] {
+  font-size: 0.78125rem;
+}
+/* Airy figure rows inside flat hairline sections under tactile chrome / expressive type. */
+[data-chrome="tactile"] {
+  & [data-slot="card"][data-variant="section"] [data-slot="item-row"] {
+    padding-block: 0.625rem;
+  }
+}
+[data-type-scale="expressive"] [data-slot="card"][data-variant="section"] [data-slot="item-row"]:has([data-slot="item-row-figure"]) [data-slot="item-row-title"] {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* Plush tactile switch (`data-chrome="tactile"`): 46x28px track, 22px shadow knob stretching to 27px on press, accent checked track. */
+[data-chrome="tactile"] {
+  & [data-slot="switch-control"] {
+    width: var(--switch-width, 46px);
+    height: var(--switch-height, 28px);
+    border: 3px solid transparent;
+    background-image: linear-gradient(180deg, rgb(0 0 0 / 0.16), transparent 50%);
+  }
+  & [data-slot="switch-control"][data-state="unchecked"] {
+    background-color: var(--surface-muted);
+    outline: 1.5px solid var(--color-ink-mute);
+    outline-offset: -1.5px;
+  }
+  & [data-slot="switch-control"][data-state="checked"] {
+    background-color: var(--color-primary);
+    outline: none;
+  }
+  & [data-slot="switch-thumb"] {
+    width: var(--switch-thumb, 22px);
+    height: var(--switch-thumb, 22px);
+    background-color: #ffffff;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(0 0 0 / 0.07));
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.25), 0 3px 7px rgb(0 0 0 / 0.3);
+    translate: 0 0;
+  }
+  & [data-slot="switch-thumb"][data-state="checked"] {
+    translate: 18px 0;
+    background-color: var(--color-primary-foreground);
+  }
+}
+[data-chrome="tactile"][dir="rtl"] [data-slot="switch-thumb"][data-state="checked"],
+[data-chrome="tactile"] [dir="rtl"] [data-slot="switch-thumb"][data-state="checked"] {
+  translate: -18px 0;
+}
+[data-chrome="tactile"] {
+  & [data-slot="switch-control"]:active:not([data-disabled]) [data-slot="switch-thumb"] {
+    transform-origin: left center;
+    scale: 1.22 0.96;
+  }
+  & [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"],
+  & [data-slot="switch-control"]:not([data-state="checked"]):active:not([data-disabled]):dir(rtl) [data-slot="switch-thumb"] {
+    transform-origin: right center;
+  }
+  & [data-slot="switch-control"][data-state="checked"]:active:not([data-disabled]):dir(rtl) [data-slot="switch-thumb"] {
+    transform-origin: left center;
+  }
+
+/* Tactile choice chips, pill-segmented ToggleGroup, Badges, round Checkboxes & muted-pill Sidebar (`data-chrome="tactile"`). */
+  & [data-slot="chip-strip-item"] {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+    font-size: 0.84375rem;
+    font-weight: 600;
+  }
+  & [data-slot="chip-strip-item"][aria-pressed="false"] {
+    border: 1px solid var(--color-input);
+    background-color: var(--color-raised);
+    color: var(--color-ink);
+  }
+/* Graphite selection holds even when a nested [data-scheme="dark"] container sits inside a tactile-chrome document. */
+  & [data-slot="chip-strip-item"][aria-pressed="true"],
+  & [data-scheme="dark"] [data-slot="chip-strip-item"][aria-pressed="true"] {
+    border: 1px solid var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    box-shadow: none;
+  }
+  & [data-slot="toggle-group"] {
+    border-radius: 9999px;
+    padding: 3px;
+    border: 1px solid var(--color-input);
+    background-color: var(--color-raised);
+    box-shadow: none;
+  }
+  & [data-slot="toggle-group-item"] {
+    border-radius: 9999px;
+    min-height: 1.75rem;
+    height: auto;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-ink-mute);
+  }
+  & [data-slot="toggle-group-item"][data-state="on"] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    box-shadow: none;
+  }
+  & [data-slot="toggle-group-item"] [data-slot="highlight"] {
+    border-radius: 9999px;
+    background-color: var(--color-ink);
+    box-shadow: none;
+  }
+  & [data-slot="toggle-group-item"][data-state="on"]:has([data-slot="highlight"]) {
+    background-color: transparent;
+    color: var(--color-paper);
+  }
+  & [data-slot="badge"] {
+    font-weight: 600;
+  }
+  & [data-slot="checkbox-control"] {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-checkbox, 9999px);
+    border-width: 1.5px;
+    border-color: var(--color-ink-mute);
+    background-color: transparent;
+  }
+  & [data-slot="checkbox-control"]:is([data-state="checked"], [data-state="indeterminate"]) {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  & button[data-slot="setting-row"] {
+    border-radius: 0;
+  }
+  & [data-slot="sidebar"] {
+    background-color: var(--color-paper);
+  }
+  & :is([data-slot="nav-item"], [data-slot="nav-item"] [data-slot="highlight"])::before {
+    display: none;
+  }
+  & [data-slot="nav-item"] {
+    border-radius: 12px;
+  }
+  & [data-slot="nav-item"][aria-current="page"] {
+    background-color: var(--surface-muted);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  & [data-slot="nav-item"][aria-current="page"]:has([data-slot="highlight"]) {
+    background-color: transparent;
+  }
+  & [data-slot="nav-item"] [data-slot="highlight"] {
+    border-radius: 12px;
+    background-color: var(--surface-muted);
+  }
+
+/* Editorial typography (`data-type-scale="editorial"`), airy panel room (`data-room="airy"`) and quiet workspace
+   chrome (`data-chrome="quiet"`): borderless soft-filled panel inputs, soft neutral selection pills with no side bar,
+   crisp tight headings, quiet sidebar counts, rounded-square checkboxes and whisper table headers. */
+}
+[data-room="airy"] [data-slot="panel-header"] {
+  padding: 1rem 1.5rem 0.5rem;
+}
+[data-type-scale="editorial"] [data-slot="panel-title"] {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+[data-room="airy"] [data-slot="panel-tools"] {
+  padding-inline: 1.5rem;
+  padding-bottom: 0.75rem;
+}
+[data-chrome="quiet"] {
+  & [data-slot="panel-tools"] [data-slot="input"] {
+    background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
+    border-color: transparent;
+    box-shadow: none;
+    border-radius: var(--radius-md);
+    &:focus {
+      background-color: var(--color-raised);
+      border-color: var(--color-accent-mark);
+    }
+  }
+  & :is([data-slot="nav-item"], [data-slot="item-row"], [data-slot="nav-item"] [data-slot="highlight"])::before {
+    display: none;
+  }
+  & [data-slot="nav-item"] {
+    border-radius: var(--radius-md);
+    /* NavItem picks its ink for the page or the sidebar, which can be dark even on a light page. */
+    &:not([aria-current="page"]):hover {
+      background-color: color-mix(in srgb, currentColor 4%, transparent);
+    }
+    &[aria-current="page"] {
+      background-color: color-mix(in srgb, currentColor 6.5%, transparent);
+      font-weight: 500;
+      box-shadow: none;
+      &:has([data-slot="highlight"]) {
+        background-color: transparent;
+        box-shadow: none;
+      }
+    }
+    & [data-slot="highlight"] {
+      border-radius: var(--radius-md);
+      background-color: color-mix(in srgb, currentColor 6.5%, transparent);
+      box-shadow: none;
+    }
+  }
+  & [data-slot="item-row"] {
+    border-radius: var(--radius-md);
+    &:not([aria-current="true"], [data-current]):hover {
+      background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
+    }
+    &:is([aria-current="true"], [data-current]) {
+      background-color: color-mix(in srgb, var(--color-ink) 5.5%, transparent);
+      color: var(--color-ink);
+    }
+  }
+  & [data-slot="sidebar"] [data-slot="count"] {
+    background-color: transparent;
+    color: var(--color-ink-mute);
+    font-weight: 400;
+  }
+  & [data-slot="button"][data-variant="outline"] {
+    background-color: var(--color-raised);
+    border-color: var(--color-line);
+  }
+  & [data-slot="badge"][data-variant="secondary"] {
+    background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
+    border: 0;
+    color: var(--color-ink-soft);
+    font-weight: 500;
+  }
+  & [data-slot="toggle-group"] {
+    background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
+    border-radius: var(--radius-md);
+    padding: 2px;
+    box-shadow: none;
+  }
+  & [data-slot="toggle-group-item"] {
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    &[data-state="on"] {
+      background-color: var(--color-raised);
+      color: var(--color-ink);
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
+      &:has([data-slot="highlight"]) {
+        background-color: transparent;
+        box-shadow: none;
+      }
+    }
+    & [data-slot="highlight"] {
+      border-radius: var(--radius-sm);
+      background-color: var(--color-raised);
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--color-drop) 8%, transparent);
+    }
+  }
+  & [data-slot="table-header"] {
+    /* Whisper table header sits on content `paper-2` (guaranteed >= 4.5:1 with `ink-mute`), never `sidebar-paper` which is dark in `sidebar: 'piena'` themes like Brera. */
+    background-color: var(--color-paper-2);
+  }
+}
+[data-type-scale="editorial"] [data-slot="table-head"] {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-ink-mute);
+}
+
+/* Telemetry type scale (`data-type-scale="telemetry"`), anodized machined surfaces (`data-elevation="anodized"`),
+   and instrument HUD chrome (`data-chrome="instrument"`): tracked geometric uppercase headings and controls, 45-degree
+   chamfered panel corners matching sharp mitered icons, dark obsidian/titanium outer frame chrome, and disciplined
+   phosphor luminance strictly on active navigation, primary controls, progress indicators, and focus states. */
+[data-type-scale="telemetry"] :is([data-slot="heading"], [data-slot="card-title"], [data-slot="page-head-title"]) {
+  font-family: var(--font-heading, var(--font-sans));
+}
+[data-type-scale="telemetry"] :is([data-slot="panel-title"], [data-slot="agent-steering-title"]) {
+  font-family: var(--font-heading, var(--font-sans));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-type-scale="telemetry"] :is([data-slot="button"]:not([data-variant="link"], [data-size="inline"], [data-size^="icon"]), [data-slot="agent-steering-pause"], [data-slot="decision-inbox-primary"], [data-slot="decision-inbox-secondary"]) {
+  font-family: var(--font-heading, var(--font-sans));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-type-scale="telemetry"] [data-slot="table-head"] {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Anodized 45-degree chamfered top-end corner on raised instrument cards, metrics, and permission cards.
+   Disabled under forced-colors so the system outline renders completely intact. */
+@media not (forced-colors: active) {
+  [data-elevation="anodized"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"]) {
+    position: relative;
+    border-start-end-radius: 0px;
+    clip-path: polygon(0 0, calc(100% - var(--anodized-chamfer, 10px)) 0, 100% var(--anodized-chamfer, 10px), 100% 100%, 0 100%);
+  }
+  [data-elevation="anodized"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"])::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    width: var(--anodized-chamfer, 10px);
+    height: var(--anodized-chamfer, 10px);
+    pointer-events: none;
+    background: linear-gradient(to bottom left, transparent calc(50% - 0.75px), var(--color-line) calc(50% - 0.75px), var(--color-line) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+  }
+  [data-elevation="anodized"][dir="rtl"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"]),
+  [data-elevation="anodized"] [dir="rtl"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"]) {
+    clip-path: polygon(var(--anodized-chamfer, 10px) 0, 100% 0, 100% 100%, 0 100%, 0 var(--anodized-chamfer, 10px));
+  }
+  [data-elevation="anodized"][dir="rtl"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"])::after,
+  [data-elevation="anodized"] [dir="rtl"] :is([data-slot="card"][data-variant="raised"], [data-slot="metric"], [data-slot="permission-request"][data-state="asking"])::after {
+    background: linear-gradient(to bottom right, transparent calc(50% - 0.75px), var(--color-line) calc(50% - 0.75px), var(--color-line) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+  }
+}
+
+/* Instrument chrome (`data-chrome="instrument"`): unified chassis ground on frame bars, crisp etched badges and
+   outline buttons, luminous accent bar on active rail destinations, and restrained phosphor bloom in dark mode. */
+[data-chrome="instrument"] {
+  & :is([data-slot="title-bar"], [data-slot="app-shell-status"], [data-slot="app-shell-footer"], [data-slot="app-shell-bottom"]) {
+    background-color: var(--color-sidebar-paper);
+  }
+  & [data-slot="badge"] {
+    border: 1px solid color-mix(in srgb, currentColor 32%, var(--color-line));
+  }
+  & [data-slot="button"][data-variant="outline"] {
+    background-color: transparent;
+    border-color: var(--color-input);
+  }
+  @media (hover: hover) {
+    & [data-slot="button"][data-variant="outline"]:hover:not(:disabled, [data-disabled]) {
+      border-color: var(--color-accent-mark);
+      color: var(--color-accent);
+      background-color: color-mix(in srgb, var(--color-accent-mark) 10%, transparent);
+    }
+    & [data-slot="button"][data-variant="default"]:hover:not(:disabled, [data-disabled]) {
+      box-shadow: var(--primary-edge, 0 0 0 0 transparent), var(--own-light, var(--surface-button-solid)) var(--own-dark, 0 0 18px color-mix(in srgb, var(--color-accent-mark) 48%, transparent));
+    }
+  }
+  & [data-slot="nav-item"][aria-current="page"] {
+    box-shadow: var(--own-light, inset 0 0 0 1px color-mix(in srgb, var(--color-accent-mark) 42%, transparent)) var(--own-dark, inset 0 0 0 1px color-mix(in srgb, var(--color-accent-mark) 48%, transparent), 0 0 12px color-mix(in srgb, var(--color-accent-mark) 24%, transparent));
+    &::before {
+      box-shadow: var(--own-light, none) var(--own-dark, 0 0 8px color-mix(in srgb, var(--color-accent-mark) 65%, transparent));
+    }
+  }
+  & [data-slot="progress-range"] {
+    box-shadow: var(--own-light, none) var(--own-dark, 0 0 8px color-mix(in srgb, var(--color-accent-mark) 55%, transparent));
+  }
+  & [data-slot="prompt-input"]:focus-within,
+  & [data-slot="input"]:focus {
+    border-color: var(--color-accent-mark);
+    box-shadow: var(--own-light, none) var(--own-dark, 0 0 12px color-mix(in srgb, var(--color-accent-mark) 26%, transparent));
+  }
+  & [data-slot="bottom-tabs"] [data-slot="toolbar-tab"] {
+    font-family: var(--font-heading, var(--font-sans));
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    &[aria-current="page"]::after {
+      box-shadow: var(--own-light, none) var(--own-dark, 0 0 8px color-mix(in srgb, var(--color-accent-mark) 65%, transparent));
+    }
+  }
+}
+/* Luminous solid buttons and other `bg-primary` surfaces with text carry a quiet inset hairline when the fill sits under 3:1 on its surface. */
+[data-slot="badge"][data-own-color],
+[data-slot="pill-bar-item"][aria-current="page"]:not(:has([data-slot="highlight"])),
+[data-slot="pill-bar-item"][aria-current="page"] [data-slot="highlight"],
+[data-slot="chip-strip-item"][aria-pressed="true"],
+[data-slot="sheet-pile-count"],
+[data-slot="step-dot"][data-state="current"],
+[data-slot="calendar"] [data-selected] {
+  box-shadow: var(--primary-edge, 0 0 0 0 transparent);
+}
+/* Machined tactile buttons: specular top rim and tight contact depth on solid and outline variants, recessing cleanly on press. */
+[data-slot="button"][data-variant="default"] {
+  box-shadow: var(--primary-edge, 0 0 0 0 transparent), var(--surface-button-solid);
+}
+[data-slot="button"][data-variant="destructive"] {
+  box-shadow: var(--surface-button-solid);
+}
+[data-slot="button"][data-variant="default"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+  box-shadow: var(--primary-edge, 0 0 0 0 transparent), var(--surface-button-pressed);
+}
+[data-slot="button"][data-variant="destructive"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+  box-shadow: var(--surface-button-pressed);
+}
+[data-slot="button"][data-variant="outline"] {
+  box-shadow: var(--surface-button-outline);
+}
+[data-slot="button"][data-variant="outline"]:is(:active, [data-force~="active"]):not(:disabled, [data-disabled]) {
+  box-shadow: none;
+}
+[data-slot="checkbox-control"] {
+  border-radius: var(--radius-checkbox, var(--radius-sm));
+}
+/* Machined contact depth on resting outline fields, clickable card hover lift, and physical thumb shadows. */
+:where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):not([data-variant="quiet"], [data-variant="soft"], :focus, :focus-visible, [data-state="open"]),
+[data-slot="checkbox-control"][data-state="unchecked"],
+[data-slot="radio-group-item"][data-variant="radio"][data-state="unchecked"] {
+  box-shadow: var(--surface-field);
+}
+[data-slot="input-group"] > [data-slot="input"] {
+  box-shadow: none;
+}
+[data-slot="prompt-input"]:not(:has(textarea:focus-visible)) {
+  box-shadow: var(--elevation-xs);
+}
+@media (hover: hover) {
+  [data-slot="card"][data-pressed]:hover {
+    box-shadow: var(--elevation-sm);
+  }
+}
+[data-slot="switch-thumb"],
+[data-slot="slider-thumb"] {
+  box-shadow: var(--surface-thumb-shadow);
+}
+/* Slider thumb and unchecked switch thumb stay crisp light knobs in dark mode instead of sinking into dark surfaces. */
+:is([data-slot="slider-thumb"], [data-slot="switch-thumb"]:not([data-state="checked"])) {
+  background-color: var(--own-light, var(--color-raised)) var(--own-dark, var(--color-ink));
+}
+[data-slot="badge"] {
+  border-radius: var(--radius-chip, 6px);
+}
+
+/* Nested concentric border radius (R_outer = R_inner + padding, DESIGN.md R7 / Shapes):
+   Every padded surface computes its outer corner from `--radius-md` (or `--radius-sm`) plus its padding so arcs share
+   one centre of curvature across all ThemeShape presets (`sharp`, `soft`, `round`) and custom radii.
+   Capped at `l3 + 6px` (12px `sharp`, 16px `soft`, 20px `round`; `l3` alone, so no corner, under `square`) so large padded containers stay cohesive with the
+   controls inside them. */
+:where(
+  [data-slot="preview-card"],
+  [data-slot="field-group"][data-variant="raised"],
+  [data-slot="item-group-rows"][data-variant="raised"],
+  [data-slot="graph-view-bar"],
+  [data-picker-surface],
+  [data-slot="color-picker-inline"],
+  [data-slot="command-palette"],
+  [data-slot="rich-text"],
+  [data-slot="rich-text-editor"],
+  [data-slot="file-drop"],
+  [data-scope="toast"][data-part="root"],
+  [data-slot="choice-card"],
+  [data-slot="message"][data-from="user"] [data-slot="message-body"],
+  [data-slot="chart-tooltip"],
+  [data-slot="heatmap-tooltip"],
+  [data-slot="graph-words"],
+  [data-slot="attachment-item"],
+  [data-slot="color-match-sample"],
+  [data-slot="prompt-input"],
+  [data-slot="popover-content"],
+  [data-slot="note"],
+  [data-slot="swipe-deck-card"],
+  [data-slot="swipe-deck-next"],
+  [data-slot="swipe-deck-back"],
+  [data-slot="card-carousel-card"],
+  [data-slot="date-field-content"],
+  [data-slot="dialog-content"]
+) {
+  --surface-inner-radius: var(--radius-md, 6px);
+  --surface-pad: 1rem;
+  border-radius: min(calc(var(--surface-inner-radius) + var(--surface-pad)), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
+}
+[data-slot="preview-card"] { --surface-pad: 0.5rem; }
+[data-slot="field-group"][data-variant="raised"],
+[data-slot="item-group-rows"][data-variant="raised"] { --surface-pad: 0.25rem; }
+[data-slot="graph-view-bar"] { --surface-pad: 2px; }
+:is([data-picker-surface], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"]) { --surface-pad: 0.25rem; }
+[data-slot="select-content"][data-layout="cards"] { --surface-pad: 0.5rem; }
+:is([data-slot="color-picker-content"], [data-slot="color-picker-inline"]) { --surface-pad: 0.75rem; }
+:is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
+  --surface-pad: 0.5rem;
+}
+:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"]) {
+  --surface-inner-radius: var(--radius-sm, 4px);
+  --surface-pad: 0.5rem;
+}
+[data-slot="attachment-item"] { --surface-pad: 0.625rem; }
+[data-slot="color-match-sample"] { --surface-pad: 0.75rem; }
+[data-slot="prompt-input"] { --surface-pad: var(--pad-xs, 10px); }
+/* A card and a metric keep the theme's large corner (l3) whatever their padding. Their padding is 16px, so the
+   concentric corner would be the cap (16px `soft`, 20px `round`): right around a dialog, too round for a tile a
+   hundred pixels wide that holds a number and a word. */
+:where([data-slot="card"]:not([data-variant="section"]), [data-slot="metric"]) {
+  border-radius: var(--radius-lg, 10px);
+}
+@media (width >= 860px) {
+  [data-slot="dialog-content"] { --surface-pad: 1.5rem; }
+}
+@media (width < 860px) and (pointer: coarse) {
+  :is([data-slot="date-field-content"], [data-slot="color-picker-content"], [data-slot="select-content"], [data-slot="searchable-select-content"]) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  :is([data-slot="select-content"], [data-slot="searchable-select-content"]) {
+    padding-bottom: calc(var(--safe-area-max-inset-bottom) + 0.5rem);
+  }
+}
+/* Inside an overlay surface (`Dialog` or non-cover `Sheet`), raised `FieldGroup` steps up monotonically to `popover`
+   so dark modals stay elevated instead of dropping to `raised`. Narrow `cover` sheets stay on `paper`, keeping `raised`. */
+:is([data-slot="dialog-content"], [data-slot="sheet-content"]:not([data-cover])) :is([data-slot="field-group"], [data-slot="item-group-rows"])[data-variant="raised"] {
+  background-color: var(--color-popover);
+}
+@media (width >= 40rem) {
+  [data-slot="sheet-content"][data-cover] :is([data-slot="field-group"], [data-slot="item-group-rows"])[data-variant="raised"] {
+    background-color: var(--color-popover);
+  }
+}
+/* A card nested inside another card, dialog or popover inherits l2 so `(l2 + pad) - pad = l2` stays concentric. */
+:is([data-slot="card"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="card"] {
+  border-radius: var(--radius-md, 6px);
+}
+/* A segment track holds its items half a spacing step inside its edge, so the chosen item lies in the track and never
+   reaches over its hairline (owner, 2026-12-06). The track stays as tall as a control: the items give up the inset.
+   The inner curve is inset from the track's outer curve (concentric corners). Its outline is an inset ring, so it
+   takes up no layout space. The track's own corners stay its class (`rounded-lg`), which a caller may round off. */
+[data-slot="toggle-group"] {
+  --segment-inset: calc(var(--spacing, 0.25rem) / 2);
+  --segment-size: calc(var(--control-md) - 2 * var(--segment-inset));
+  --segment-track-radius: var(--radius-lg, 10px);
+  --segment-item-radius: max(0px, calc(var(--segment-track-radius) - var(--segment-inset)));
+}
+[data-tabs="bold"] [data-slot="toggle-group"] {
+  --segment-track-radius: min(var(--radius-md, 6px), calc(var(--radius-lg, 10px) + var(--radius-nest, 6px)));
+  border-radius: var(--segment-track-radius);
+}

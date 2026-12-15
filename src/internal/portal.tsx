@@ -13,7 +13,8 @@ type OverlayPortalProps = {
 }
 
 const INHERITED_ATTRIBUTES = new Set(['data-font', 'data-font-heading', 'data-font-numeric', 'data-density'])
-const WATCHED_ATTRIBUTES = ['style', 'class', 'dir', ...THEME_ATTRIBUTES]
+const WATCHED_ATTRIBUTES = ['style', 'dir', ...THEME_ATTRIBUTES]
+const THEME_VAR_PREFIXES = ['--color-', '--font-', '--density-', '--elevation-', '--radius-', '--glass-', '--region-', '--poster-', '--shadow-']
 const LAYER_INDEX = '--sigrid-layer-index'
 /** Where an overlay's portal host stands in Zag's stack of layers (NaN before Zag registers it): higher is above. */
 export const layerOrder = (host: HTMLElement): number => Number(host.style.getPropertyValue(LAYER_INDEX) || Number.NaN)
@@ -32,6 +33,23 @@ function ancestors(element: Element): Element[] {
 function inlineStyle(element: Element): CSSStyleDeclaration | null {
   const style = (element as Partial<ElementCSSInlineStyle>).style
   return style && style.length > 0 ? style : null
+}
+
+function hasInlineThemeVar(element: Element): boolean {
+  const style = inlineStyle(element)
+  if (!style) return false
+  for (let i = 0; i < style.length; i += 1) {
+    const prop = style[i]
+    if (prop && prop.startsWith('--') && THEME_VAR_PREFIXES.some((prefix) => prop.startsWith(prefix))) return true
+  }
+  return false
+}
+
+function hasAnyThemeAttribute(element: Element): boolean {
+  for (const attr of THEME_ATTRIBUTES) {
+    if (element.hasAttribute(attr)) return true
+  }
+  return false
 }
 
 function inlineProperty(styles: readonly CSSStyleDeclaration[], name: string): string {
@@ -79,11 +97,44 @@ function themeSourceOf(source: Element, scope: readonly Element[], themeBoundary
   return clean
 }
 
-function syncTheme(source: Element, host: HTMLElement, scope: Element[]) {
+function syncTheme(source: Element, host: HTMLElement, scope: Element[], syncedVars: Set<string>) {
   const target = parentScope(host) ?? host.ownerDocument.documentElement
   const theme = scope.findIndex((element) => element.hasAttribute('data-theme'))
   const themeSource = themeSourceOf(source, scope, theme)
   const themeScope = themeSource === source ? scope : ancestors(themeSource)
+
+  const modifiers = theme === -1 ? scope : scope.slice(0, theme + 1)
+  for (const name of THEME_ATTRIBUTES) {
+    const chain = INHERITED_ATTRIBUTES.has(name) ? scope : modifiers
+    const value = chain.find((element) => element.hasAttribute(name))?.getAttribute(name) ?? null
+    if (value === host.getAttribute(name)) continue
+    if (value === null) host.removeAttribute(name)
+    else host.setAttribute(name, value)
+  }
+
+  // Fast path: when `target` already sits on the ancestor chain of `themeSource` in the same document root with no
+  // intervening theme attribute or inline theme custom property, `host` inherits identical theme variables directly
+  // from `target` without walking ~488 custom properties via `getComputedStyle`.
+  const targetIndex = themeScope.indexOf(target)
+  const sameRoot = themeSource.getRootNode() === target.getRootNode()
+  const between = targetIndex >= 0 ? themeScope.slice(0, targetIndex) : null
+  const sharesTheme =
+    sameRoot &&
+    between !== null &&
+    between.every((element) => !hasAnyThemeAttribute(element) && !hasInlineThemeVar(element))
+
+  if (sharesTheme) {
+    if (syncedVars.size > 0) {
+      for (const name of syncedVars) host.style.removeProperty(name)
+      syncedVars.clear()
+    }
+    const direction = hasStyleSheets(source, target, scope)
+      ? (source.ownerDocument.defaultView?.getComputedStyle(source).direction ?? inlineDirection(scope))
+      : inlineDirection(scope)
+    if (host.dir !== direction) host.dir = direction
+    return
+  }
+
   let direction: string
   let variables: readonly (readonly [string, string])[]
   if (hasStyleSheets(themeSource, target, themeScope)) {
@@ -107,16 +158,13 @@ function syncTheme(source: Element, host: HTMLElement, scope: Element[]) {
       return [name, value === inlineProperty(targetStyles, name) ? '' : value] as const
     })
   }
-  const modifiers = theme === -1 ? scope : scope.slice(0, theme + 1)
-  for (const name of THEME_ATTRIBUTES) {
-    const chain = INHERITED_ATTRIBUTES.has(name) ? scope : modifiers
-    const value = chain.find((element) => element.hasAttribute(name))?.getAttribute(name) ?? null
-    if (value === host.getAttribute(name)) continue
-    if (value === null) host.removeAttribute(name)
-    else host.setAttribute(name, value)
-  }
   for (const [name, value] of variables) {
-    if (value !== host.style.getPropertyValue(name)) host.style.setProperty(name, value)
+    if (value) {
+      if (value !== host.style.getPropertyValue(name)) host.style.setProperty(name, value)
+      syncedVars.add(name)
+    } else if (syncedVars.delete(name) || host.style.getPropertyValue(name)) {
+      host.style.removeProperty(name)
+    }
   }
   if (host.dir !== direction) host.dir = direction
 }
@@ -125,7 +173,32 @@ function connectPortal(source: Element, host: HTMLElement, kind: PortalKind): ()
   const scope = ancestors(source)
   const anchorLayer = scope.find((element): element is HTMLElement => element.matches('[data-sigrid-portal="overlay"]'))
   const content = host.querySelector<HTMLElement>('[data-part="content"]')
-  const updateTheme = () => syncTheme(source, host, scope)
+  const syncedVars = new Set<string>()
+  const view = source.ownerDocument.defaultView
+  let themeFrame = 0
+  const updateTheme = () => syncTheme(source, host, scope, syncedVars)
+  const scheduleTheme = (mutations?: MutationRecord[]) => {
+    // Ignore high-frequency non-theme inline style writes (spotlight, magnetic translate, scroll transforms) on non-theme ancestors.
+    if (
+      mutations &&
+      mutations.every((m) => {
+        if (m.attributeName !== 'style') return false
+        const targetEl = m.target as Element
+        return targetEl !== source.ownerDocument.documentElement && !hasAnyThemeAttribute(targetEl) && !hasInlineThemeVar(targetEl)
+      })
+    ) {
+      return
+    }
+    if (!view?.requestAnimationFrame) {
+      updateTheme()
+      return
+    }
+    if (themeFrame) return
+    themeFrame = view.requestAnimationFrame(() => {
+      themeFrame = 0
+      updateTheme()
+    })
+  }
   const updateOrder = () => {
     // Zag assigns --layer-index to the dismissable content. Read it at the portal boundary so the
     // positioner and the backdrop track the same layer even when a primitive does not mirror it.
@@ -138,17 +211,20 @@ function connectPortal(source: Element, host: HTMLElement, kind: PortalKind): ()
   }
   updateTheme()
   updateOrder()
-  const themeObserver = new MutationObserver(updateTheme)
+  const themeObserver = new MutationObserver((mutations) => scheduleTheme(mutations))
   const orderObserver = new MutationObserver(updateOrder)
   for (const element of scope) themeObserver.observe(element, { attributeFilter: WATCHED_ATTRIBUTES })
   if (content) orderObserver.observe(content, { attributeFilter: ['style'] })
   if (anchorLayer) orderObserver.observe(anchorLayer, { attributeFilter: ['style'] })
-  const media = source.ownerDocument.defaultView?.matchMedia?.('(prefers-color-scheme: dark)')
-  media?.addEventListener('change', updateTheme)
+  const media = view?.matchMedia?.('(prefers-color-scheme: dark)')
+  const onMediaChange = () => scheduleTheme()
+  media?.addEventListener('change', onMediaChange)
   return () => {
+    if (themeFrame && view?.cancelAnimationFrame) view.cancelAnimationFrame(themeFrame)
+    themeFrame = 0
     themeObserver.disconnect()
     orderObserver.disconnect()
-    media?.removeEventListener('change', updateTheme)
+    media?.removeEventListener('change', onMediaChange)
   }
 }
 

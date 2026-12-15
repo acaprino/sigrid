@@ -1,0 +1,115 @@
+/* The typographic roles (`data-type-scale`, in the theme layer above): one utility a role, each reading its own
+   variables and falling back to the Sigrid scale, so a theme retunes every title, label, button and figure of the
+   toolkit by writing variables. Titles take the titles' font (`applyHeadingFont`); the overline and the button keep
+   the interface font; a figure keeps the figures' font from its own slot (`Count figure`). */
+@utility type-display {
+  font-size: var(--type-display-size, var(--text-4xl));
+  line-height: var(--type-display-leading, var(--text-4xl--line-height));
+  letter-spacing: var(--type-display-tracking, -0.025em);
+  font-weight: var(--type-display-weight, 600);
+  text-transform: var(--type-display-case, none);
+}
+[data-slot="heading"][data-size="display"] {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--poster-size, var(--type-display-size, var(--text-4xl)));
+  font-weight: var(--poster-weight, var(--type-display-weight, var(--font-heading-weight, 600)));
+  letter-spacing: var(--poster-tracking, var(--type-display-tracking, -0.025em));
+}
+@utility type-title {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-title-size, var(--text-2xl));
+  line-height: var(--type-title-leading, var(--text-2xl--line-height));
+  letter-spacing: var(--type-title-tracking, var(--type-heading-default-tracking, var(--text-2xl--letter-spacing)));
+  font-weight: var(--type-title-weight, var(--type-heading-default-weight, var(--font-heading-weight, 600)));
+  text-transform: var(--type-title-case, var(--type-heading-default-case, none));
+}
+@utility type-heading {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-heading-size, var(--text-xl));
+  line-height: var(--type-heading-leading, var(--text-xl--line-height));
+  letter-spacing: var(--type-heading-tracking, var(--type-heading-default-tracking, var(--text-xl--letter-spacing)));
+  font-weight: var(--type-heading-weight, var(--type-heading-default-weight, var(--font-heading-weight, 600)));
+  text-transform: var(--type-heading-case, var(--type-heading-default-case, none));
+}
+@utility type-subheading {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-subheading-size, var(--text-lg));
+  line-height: var(--type-subheading-leading, var(--text-lg--line-height));
+  letter-spacing: var(--type-subheading-tracking, var(--type-heading-default-tracking, var(--text-lg--letter-spacing)));
+  font-weight: var(--type-subheading-weight, var(--type-heading-default-weight, var(--font-heading-weight, 600)));
+  text-transform: var(--type-subheading-case, var(--type-heading-default-case, none));
+}
+@utility type-headline {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-headline-size, var(--text-base));
+  line-height: var(--type-headline-leading, 1.25rem);
+  letter-spacing: var(--type-headline-tracking, var(--type-heading-default-tracking, var(--text-base--letter-spacing)));
+  font-weight: var(--type-headline-weight, var(--type-heading-default-weight, var(--font-heading-weight, 600)));
+  text-transform: var(--type-headline-case, var(--type-heading-default-case, none));
+}
+@utility type-card {
+  font-family: var(--font-heading, var(--font-sans));
+  font-stretch: var(--font-heading-stretch, normal);
+  font-size: var(--type-card-size, 1rem);
+  line-height: var(--type-card-leading, 1.25rem);
+  letter-spacing: var(--type-card-tracking, var(--type-heading-default-tracking, var(--text-base--letter-spacing)));
+  font-weight: var(--type-card-weight, var(--type-heading-default-weight, max(var(--font-heading-weight, 500), 600)));
+  text-transform: var(--type-card-case, var(--type-heading-default-case, none));
+}
+@utility type-figure {
+  font-size: var(--type-figure-size, var(--text-2xl));
+  line-height: var(--type-figure-leading, var(--text-2xl--line-height));
+  letter-spacing: var(--type-figure-tracking, -0.025em);
+  font-weight: var(--type-figure-weight, 600);
+  text-transform: var(--type-figure-case, none);
+}
+@utility type-label {
+  font-size: var(--type-label-size, var(--text-2xs));
+  line-height: var(--type-label-leading, var(--text-2xs--line-height));
+  letter-spacing: var(--type-label-tracking, var(--tracking-overline));
+  font-weight: var(--type-label-weight, 600);
+  text-transform: var(--type-label-case, uppercase);
+}
+@utility type-button {
+  font-size: var(--type-button-size, var(--text-sm));
+  line-height: var(--type-button-leading, var(--text-sm--line-height));
+  letter-spacing: var(--type-button-tracking, var(--text-sm--letter-spacing));
+  font-weight: var(--type-button-weight, 500);
+  text-transform: var(--type-button-case, none);
+}
+
+/* Read overrides at each title so applyHeadingFont can set the role for a whole region. */
+@utility font-heading {
+  font-family: var(--font-heading, var(--font-sans));
+  font-weight: var(--font-heading-weight, 600);
+  font-stretch: var(--font-heading-stretch, normal);
+}
+
+[data-slot="count"][data-figure], [data-slot="progress-ring-value"] {
+  font-family: var(--font-figure, var(--font-numeric, var(--font-sans)));
+  font-stretch: var(--font-numeric-stretch, normal);
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="count"][data-figure] {
+  display: inline-flex;
+  vertical-align: baseline;
+}
+
+/* Read overrides at each numeric figure so applyNumericFont can separate figures from prose without touching code (`--font-mono`). */
+@utility font-numeric {
+  font-family: var(--font-numeric, var(--font-sans));
+  font-stretch: var(--font-numeric-stretch, normal);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The system's font as the interface font (`SYSTEM_FONT`, written by `applyFont` as `data-font`): the monospace of
+   keys and code is the system's own too, Cascadia where it is. Nothing is shipped or fetched. Outside the layers, so
+   it wins over the `@theme` value on the same element. */
+[data-font="system"] {
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+}

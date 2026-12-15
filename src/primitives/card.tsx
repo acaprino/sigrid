@@ -120,19 +120,23 @@ function Card({
   const ref = React.useRef<HTMLElement>(null)
   const raised = variant !== "section"
   const frameTints = React.useContext(FrameTintsContext)
-  const motionAllowed = useMotionAllowed(animated)
-  const motionSettings = useMotionSettings()
   const hasExpandable = expandable !== undefined
+  const needsMotion = hasExpandable || spotlight
+  const motionAllowed = useMotionAllowed(needsMotion ? animated : false)
+  const motionSettings = useMotionSettings(needsMotion)
   const [ownExpanded, setOwnExpanded] = React.useState(defaultExpanded)
   const isExpanded = hasExpandable ? (expandedProp ?? ownExpanded) : false
   const [expandTouched, setExpandTouched] = React.useState(false)
-  const prevExpanded = React.useRef(isExpanded)
-  if (prevExpanded.current !== isExpanded) {
-    prevExpanded.current = isExpanded
+  const [prevExpanded, setPrevExpanded] = React.useState(isExpanded)
+  if (prevExpanded !== isExpanded) {
+    setPrevExpanded(isExpanded)
     if (!expandTouched) setExpandTouched(true)
   }
   const expandMotion = hasExpandable && motionAllowed && expandTouched && movementPlays("card-expand", motionSettings)
   const spotlightOn = spotlight && motionAllowed && movementPlays("spotlight", motionSettings)
+  const spotlightRect = React.useRef<DOMRect | null>(null)
+  const spotlightFrame = React.useRef<number | null>(null)
+  const spotlightPending = React.useRef<{ el: HTMLElement; x: number; y: number } | null>(null)
   const uid = React.useId()
   const titleId = hasExpandable ? `${uid}-title` : undefined
   const panelId = hasExpandable ? `${uid}-panel` : undefined
@@ -146,33 +150,77 @@ function Card({
   React.useEffect(() => {
     const el = ref.current
     if (!el || spotlightOn) return
+    if (spotlightFrame.current !== null) {
+      cancelAnimationFrame(spotlightFrame.current)
+      spotlightFrame.current = null
+    }
+    spotlightPending.current = null
+    spotlightRect.current = null
     el.removeAttribute("data-spotlight-active")
     el.style.removeProperty("--spotlight-x")
     el.style.removeProperty("--spotlight-y")
   }, [spotlightOn])
 
+  React.useEffect(
+    () => () => {
+      if (spotlightFrame.current !== null) cancelAnimationFrame(spotlightFrame.current)
+    },
+    [],
+  )
+
   const {
     className: _class,
     style: _style,
+    onPointerEnter: userPointerEnter,
     onPointerMove: userPointerMove,
     onPointerLeave: userPointerLeave,
     onPointerCancel: userPointerCancel,
     ...rest
   } = props as LayoutAttributes & { className?: unknown; style?: unknown }
 
+  const applySpotlight = (el: HTMLElement, x: number, y: number) => {
+    el.style.setProperty("--spotlight-x", `${x}px`)
+    el.style.setProperty("--spotlight-y", `${y}px`)
+    el.setAttribute("data-spotlight-active", "")
+  }
+  const handlePointerEnter: React.PointerEventHandler<HTMLElement> | undefined =
+    spotlightOn || userPointerEnter
+      ? (event) => {
+          userPointerEnter?.(event)
+          if (spotlightOn && event.pointerType !== "touch") {
+            spotlightRect.current = event.currentTarget.getBoundingClientRect()
+          }
+        }
+      : undefined
   const handlePointerMove: React.PointerEventHandler<HTMLElement> | undefined =
     spotlightOn || userPointerMove
       ? (event) => {
           userPointerMove?.(event)
           if (!spotlightOn || event.pointerType === "touch") return
           const el = event.currentTarget
-          const rect = el.getBoundingClientRect()
-          el.style.setProperty("--spotlight-x", `${Math.round(event.clientX - rect.left)}px`)
-          el.style.setProperty("--spotlight-y", `${Math.round(event.clientY - rect.top)}px`)
-          el.setAttribute("data-spotlight-active", "")
+          const rect = spotlightRect.current ?? (spotlightRect.current = el.getBoundingClientRect())
+          const x = Math.round(event.clientX - rect.left)
+          const y = Math.round(event.clientY - rect.top)
+          if (spotlightFrame.current === null) {
+            applySpotlight(el, x, y)
+            spotlightFrame.current = requestAnimationFrame(() => {
+              spotlightFrame.current = null
+              const next = spotlightPending.current
+              spotlightPending.current = null
+              if (next) applySpotlight(next.el, next.x, next.y)
+            })
+          } else {
+            spotlightPending.current = { el, x, y }
+          }
         }
       : undefined
   const clearSpotlight = (el: HTMLElement) => {
+    if (spotlightFrame.current !== null) {
+      cancelAnimationFrame(spotlightFrame.current)
+      spotlightFrame.current = null
+    }
+    spotlightPending.current = null
+    spotlightRect.current = null
     el.removeAttribute("data-spotlight-active")
   }
   const handlePointerLeave: React.PointerEventHandler<HTMLElement> | undefined =
@@ -271,6 +319,7 @@ function Card({
   const sharedAttrs = {
     ...rest,
     ...tintProps,
+    onPointerEnter: handlePointerEnter,
     onPointerMove: handlePointerMove,
     onPointerLeave: handlePointerLeave,
     onPointerCancel: handlePointerCancel,

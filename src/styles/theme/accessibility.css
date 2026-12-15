@@ -1,0 +1,127 @@
+/* Windows forced colors (high-contrast themes): consolidated single media block outside `@layer` so system borders,
+   fills and focus rings always win over Tailwind utilities and custom surface shadows. */
+@media (forced-colors: active) {
+  /* Divided list hairline: box-shadow vanishes under forced colors, so fall back to a 1px CanvasText border. */
+  [data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
+    border-top: 1px solid CanvasText;
+  }
+  [data-slot="code-box"],
+  [data-slot="md-code"] {
+    border: 1px solid CanvasText;
+  }
+  [data-slot="card"][data-spotlight]::after,
+  [data-slot="attention-light"] {
+    display: none;
+  }
+  [data-toasts][data-toast-layers]::before,
+  [data-toasts][data-toast-layers="2"]::after {
+    border: 1px solid CanvasText;
+  }
+  /* The OS replaces CSS fills with Canvas. Keep custom control shapes visible in its own palette. */
+  :is([data-slot="switch-control"], [data-slot="slider-track"]) {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+  [data-slot="switch-control"][data-state="checked"],
+  [data-slot="slider-range"] {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  [data-slot="switch-thumb"],
+  [data-slot="radio-group-indicator"] > span {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  [data-slot="switch-thumb"][data-state="checked"] {
+    background: HighlightText;
+  }
+  [data-slot="switch-control"][data-focus-visible] {
+    outline-color: Highlight;
+  }
+  [data-slot="switch-control"][data-disabled] {
+    border-color: GrayText;
+    background: Canvas;
+  }
+  [data-slot="button"][data-morph] > [data-slot="button-morph-surface"],
+  [data-slot="button"][data-glass],
+  [data-slot="slide-confirm"],
+  [data-slot="speed-dial-item"] {
+    border: 1px solid ButtonText;
+  }
+  [data-slot="switch-control"][data-disabled] [data-slot="switch-thumb"],
+  [data-slot="radio-group-item"][data-disabled] [data-slot="radio-group-indicator"] > span,
+  [data-slot="slider"][data-disabled] [data-slot="slider-range"] {
+    background: GrayText;
+  }
+  [data-slot="tabs-trigger"][aria-selected="true"],
+  [data-slot="toggle-group-item"][aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  :is([data-slot="progress-track"], [data-slot="progress-segment"], [data-slot="turntable-player-rail"]) {
+    forced-color-adjust: none;
+    background: Canvas;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled], [data-slot="turntable-player-fill"], [data-slot="turntable-player-bar"], [data-slot="voice-recorder-played-bar"], [data-slot="voice-recorder-stop-mark"], [data-slot="voice-recorder-rec-dot"], [data-slot="voice-recorder"][data-mode="recording"] [data-slot="voice-recorder-bar"], [data-slot="response-stream-caret"], [data-slot="response-stream-mark"] > i[data-on], [data-slot="trace-waterfall-bar"], [data-slot="trace-waterfall-now"]) {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  [data-slot="voice-recorder"]:not([data-mode="recording"]) [data-slot="voice-recorder-bar"] {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  [data-slot="progress-ring-track"] {
+    stroke: GrayText;
+  }
+  [data-slot="progress-ring-range"] {
+    stroke: Highlight;
+  }
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: var(--sigrid-focus-offset, 2px);
+  }
+  /* Elevated surfaces rely on box-shadow rings that forced-colors strips: draw a 1px system border instead. */
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="popover-content"],
+    [data-picker-surface],
+    [data-slot="color-picker-inline"],
+    [data-slot="date-field-content"],
+    [data-slot="tooltip-content"],
+    [data-scope="toast"][data-part="root"],
+    [data-slot="card"][data-variant="raised"],
+    [data-slot="preview-card"],
+    [data-slot="field-group"][data-variant="raised"],
+    [data-slot="item-group-rows"][data-variant="raised"],
+    [data-slot="metric"][data-variant="raised"],
+    [data-slot="permission-request"][data-state="asking"],
+    [data-slot="board-card"],
+    [data-slot="audio-player"][data-surface="raised"],
+    [data-slot="turntable-player"][data-surface="raised"],
+    [data-slot="dictation"],
+    [data-slot="voice-recorder"][data-surface="raised"],
+    [data-slot="swipe-deck-card"],
+    [data-slot="card-carousel-card"],
+    [data-slot="chart-tooltip"],
+    [data-slot="heatmap-tooltip"],
+    [data-slot="app-shell-skip"],
+    [data-slot="focus-card"][data-tone="soft"],
+    [data-slot="pill-bar-track"],
+    [data-slot="command-palette"],
+    [data-slot="widget-surface"],
+    [data-slot="response-stream-chip"],
+    [data-slot="change-summary"],
+    [data-slot="decision-inbox"],
+    [data-slot="tool-call-card"],
+    [data-slot="agent-trail"][data-variant="raised"],
+    [data-slot="agent-handoff-agent"],
+    [data-slot="agent-handoff-card"],
+    [data-slot="trace-waterfall"]
+  ) {
+    border: 1px solid CanvasText;
+  }
+}

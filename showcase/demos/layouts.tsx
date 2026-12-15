@@ -59,11 +59,12 @@ const AMBIENT_SAMPLE_PROJECTS = [
 ] as const
 
 /** Miniature anticipatory frame schematic rendered inside every option of the FrameShell picker. */
-function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<string, string> }) {
+function FrameMiniPreview({ frameId, scheme, vars }: { frameId: FrameId; scheme: ThemeScheme; vars: Record<string, string> }) {
   const frame = frameById(frameId)
   const isSheet = frame.shell === 'sheet'
   return (
     <div
+      data-scheme={scheme}
       style={vars as React.CSSProperties}
       className={cn(
         'flex h-16 w-full flex-col overflow-hidden rounded-md text-ink outline-1 -outline-offset-1 outline-(--image-outline)',
@@ -324,7 +325,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
             value: preset.id,
             label: FRAME_META[preset.id].label,
             description: FRAME_META[preset.id].description,
-            preview: <FrameMiniPreview frameId={preset.id} vars={activeVars} />,
+            preview: <FrameMiniPreview frameId={preset.id} scheme={scheme} vars={activeVars} />,
           }))}
         />
       </Step>

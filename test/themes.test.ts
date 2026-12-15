@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import { styles } from '../showcase/style-index'
 import { mapDesign } from '../showcase/stringers'
@@ -62,7 +62,15 @@ import {
 import { root, walk } from './helpers'
 import { benchSearch, readStagePick } from '../showcase/theme-address'
 
-const css = readFileSync(`${root}src/styles/theme.css`, 'utf8')
+function readCssTree(file: string): string {
+  const dir = dirname(file)
+  return readFileSync(file, 'utf8').replace(
+    /^\s*@import\s+['"](\.[^'"]+)['"]\s*;\s*$/gm,
+    (_, rel: string) => readCssTree(resolve(dir, rel)),
+  )
+}
+
+const css = readCssTree(`${root}src/styles/theme.css`)
 
 test('every theme preset is pure declarative data over the base engine with zero theme-specific CSS or component branches', () => {
   // WritingDirectionProvider replaces DirectionProvider while keeping the alias for one version.

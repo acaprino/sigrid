@@ -32,11 +32,11 @@
 // («First load (<bdi>2 s</bdi>)») are one label (`oneLabel`), never pieces with a gap between them.
 import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"
-import { cva, type VariantProps } from "class-variance-authority"
+import { clsx, type ClassValue } from "clsx"
 import { ark } from "@ark-ui/react/factory"
 import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
-import { moves, useMotion, useMotionAllowed, useMotionSettings } from "../internal/motion"
+import { moves, useMotionSettings, useMotionState } from "../internal/motion"
 import { MOTION_TIMING, movementPlays } from "../internal/motion-registry"
 import { useInteractionBridge, type InteractionTone, type InteractionUndo, type SigridCommandId, type SigridCueId } from "../internal/interaction"
 import { useMergedRef } from "../lib/refs"
@@ -104,54 +104,62 @@ function resolveMagneticPx(magnetic: boolean | number | undefined): number {
   return 0
 }
 
-const buttonVariants = cva(
-  cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
-    FOCUS_RING
-  ),
-  {
-    variants: {
-      variant: {
-        // Park solid, with contrast-verified opaque hover and touchdown tokens from the theme engine.
-        default: "bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active",
-        // Park solid, in red: a destructive action is a filled red button with opaque hover and touchdown tokens.
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active",
-        // Machined tactile outline keycap on a raised surface; sharpens edge on hover.
-        outline: "border border-line bg-raised text-ink hover:bg-ink/4 hover:border-ink/20 active:bg-ink/8 [:where([data-controls=strong])_&]:border-input",
-        // Subtle matte fill with faint etched inset hairline for crisp edge definition.
-        secondary: "bg-ink/6 text-ink inset-ring inset-ring-ink/6 hover:bg-ink/10 hover:inset-ring-ink/10 active:bg-ink/14",
-        // Park plain: text only; a quiet fill under the pointer and deeper wash on touchdown.
-        ghost: "text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink",
-        // A link is underlined at rest, as a link in a text is (`md-link`): without the line it reads as plain text
-        // until the pointer finds it. The line is muted, and takes the text colour under the pointer.
-        link: "text-ink underline decoration-ink-mute underline-offset-2 hover:decoration-current active:text-ink-soft active:decoration-current",
-      },
-      size: {
-        // A control is 36px tall, with a finger too: what is pressed is 44px around it (`touch-area`, from the base classes). The heights and the side padding are the
-        // density tokens (`src/density.ts`): 36/32/28px and 12/10/8px at `normal`.
-        default: "h-(--control-md) min-w-(--control-md) px-(--pad-md)",
-        // Park xs and sm: only inside a dense row.
-        xs: "h-(--control-xs) min-w-(--control-xs) px-(--pad-xs)",
-        sm: "h-(--control-sm) min-w-(--control-sm) px-(--pad-sm)",
-        // R7 caps a control at the default height: `lg` keeps its name for compatibility and differs from `default` only by its 16px label.
-        lg: "h-(--control-md) min-w-(--control-md) px-4 [--type-button-size:var(--text-base)] [--type-button-leading:var(--text-base--line-height)]",
-        icon: "size-(--control-md) [&_svg]:opacity-100",
-        "icon-xs": "size-(--control-xs) [&_svg]:opacity-100",
-        "icon-sm": "size-(--control-sm) [&_svg]:opacity-100",
-        // As `icon` (R7): kept for compatibility.
-        "icon-lg": "size-(--control-md) [&_svg]:opacity-100",
-        // In a line of text or a cell of a table (a `link`): no side padding and no height of a control, so the line
-        // is as tall as its words (24px at least, the least target; 44px with a finger, from the base classes); its
-        // words start where the line does, and it gives way, so a `Text truncate` in it is cut.
-        inline: "h-auto min-h-6 max-w-full min-w-0 shrink justify-start px-0",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
+const BUTTON_BASE = clsx(
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md type-button whitespace-nowrap touch-area disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 data-disabled:cursor-not-allowed aria-invalid:border-destructive aria-pressed:bg-selected aria-pressed:text-selected-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:opacity-80 hover:[&_svg]:opacity-100 focus-visible:[&_svg]:opacity-100 aria-pressed:[&_svg]:opacity-100 [&_svg:not([class*='size-'])]:size-4",
+  FOCUS_RING,
 )
+
+const BUTTON_VARIANT = {
+  // Park solid, with contrast-verified opaque hover and touchdown tokens from the theme engine.
+  default: "bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active",
+  // Park solid, in red: a destructive action is a filled red button with opaque hover and touchdown tokens.
+  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active",
+  // Machined tactile outline keycap on a raised surface; sharpens edge on hover.
+  outline: "border border-line bg-raised text-ink hover:bg-ink/4 hover:border-ink/20 active:bg-ink/8 [:where([data-controls=strong])_&]:border-input",
+  // Subtle matte fill with faint etched inset hairline for crisp edge definition.
+  secondary: "bg-ink/6 text-ink inset-ring inset-ring-ink/6 hover:bg-ink/10 hover:inset-ring-ink/10 active:bg-ink/14",
+  // Park plain: text only; a quiet fill under the pointer and deeper wash on touchdown.
+  ghost: "text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink",
+  // A link is underlined at rest, as a link in a text is (`md-link`): without the line it reads as plain text
+  // until the pointer finds it. The line is muted, and takes the text colour under the pointer.
+  link: "text-ink underline decoration-ink-mute underline-offset-2 hover:decoration-current active:text-ink-soft active:decoration-current",
+} as const
+
+const BUTTON_SIZE = {
+  // A control is 36px tall, with a finger too: what is pressed is 44px around it (`touch-area`, from the base classes). The heights and the side padding are the
+  // density tokens (`src/density.ts`): 36/32/28px and 12/10/8px at `normal`.
+  default: "h-(--control-md) min-w-(--control-md) px-(--pad-md)",
+  // Park xs and sm: only inside a dense row.
+  xs: "h-(--control-xs) min-w-(--control-xs) px-(--pad-xs)",
+  sm: "h-(--control-sm) min-w-(--control-sm) px-(--pad-sm)",
+  // R7 caps a control at the default height: `lg` keeps its name for compatibility and differs from `default` only by its 16px label.
+  lg: "h-(--control-md) min-w-(--control-md) px-4 [--type-button-size:var(--text-base)] [--type-button-leading:var(--text-base--line-height)]",
+  icon: "size-(--control-md) [&_svg]:opacity-100",
+  "icon-xs": "size-(--control-xs) [&_svg]:opacity-100",
+  "icon-sm": "size-(--control-sm) [&_svg]:opacity-100",
+  // As `icon` (R7): kept for compatibility.
+  "icon-lg": "size-(--control-md) [&_svg]:opacity-100",
+  // In a line of text or a cell of a table (a `link`): no side padding and no height of a control, so the line
+  // is as tall as its words (24px at least, the least target; 44px with a finger, from the base classes); its
+  // words start where the line does, and it gives way, so a `Text truncate` in it is cut.
+  inline: "h-auto min-h-6 max-w-full min-w-0 shrink justify-start px-0",
+} as const
+
+type ButtonVariant = keyof typeof BUTTON_VARIANT
+type ButtonSize = keyof typeof BUTTON_SIZE
+
+type ButtonVariantOptions = {
+  variant?: ButtonVariant | null | undefined
+  size?: ButtonSize | null | undefined
+  class?: ClassValue
+  className?: ClassValue
+}
+
+function buttonVariants(options?: ButtonVariantOptions): string {
+  const variant = options?.variant === null ? null : (options?.variant ?? "default")
+  const size = options?.size === null ? null : (options?.size ?? "default")
+  return clsx(BUTTON_BASE, variant !== null && BUTTON_VARIANT[variant], size !== null && BUTTON_SIZE[size], options?.class, options?.className)
+}
 
 /**
  * The padding on the side of an icon that sits before the words, by size: 4px under the size's own (2px for the
@@ -196,6 +204,9 @@ const isPhrasing = (node: React.ReactNode) => React.isValidElement(node) && type
  * mixes words and such elements is wrapped: words alone, or an icon, a `Kbd`, a `Count` beside them, are as they were.
  */
 function oneLabel(content: React.ReactNode): React.ReactNode {
+  if (content == null || typeof content === "string" || typeof content === "number" || typeof content === "boolean") {
+    return content
+  }
   const parts = React.Children.toArray(content)
   if (parts.length < 2) return content
   const out: React.ReactNode[] = []
@@ -219,15 +230,21 @@ function oneLabel(content: React.ReactNode): React.ReactNode {
   return wrapped ? out : content
 }
 
+const NO_EDGES = { lead: false, trail: false } as const
+
 /** Whether what a button holds starts or ends with an icon and has something else beside it (words, a key hint). */
 function iconEdges(content: React.ReactNode): { lead: boolean; trail: boolean } {
+  if (content == null || typeof content === "string" || typeof content === "number" || typeof content === "boolean") {
+    return NO_EDGES
+  }
   const parts = React.Children.toArray(content)
-  if (parts.length < 2 || parts.every(isIcon)) return { lead: false, trail: false }
+  if (parts.length < 2 || parts.every(isIcon)) return NO_EDGES
   return { lead: isIcon(parts[0]), trail: isIcon(parts[parts.length - 1]) }
 }
 
-export type ButtonProps = React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
+export type ButtonProps = React.ComponentProps<"button"> & {
+    variant?: ButtonVariant | null | undefined
+    size?: ButtonSize | null | undefined
     /** Renders the child in place of the `<button>` (for a link that looks like a button). */
     asChild?: boolean
     /** Corner form: `default` (the active theme's button radius) or `pill` (full capsule for secondary chip-like actions). */
@@ -358,6 +375,7 @@ function Button({
   ref: outer,
   children,
   onClick,
+  onPointerEnter,
   onPointerMove,
   onPointerDown,
   onPointerUp,
@@ -369,13 +387,20 @@ function Button({
   onBlur,
   ...props
 }: ButtonProps) {
-  const motion = useMotion(animated)
-  const motionAllowed = useMotionAllowed(animated)
-  const motionSettings = useMotionSettings()
-  const bridge = useInteractionBridge()
+  const { allowed: motionAllowed, motion } = useMotionState(animated)
   const holdMs = resolveHoldMs(hold)
   const magneticPx = resolveMagneticPx(magnetic)
-  const magneticOffset = React.useRef({ x: 0, y: 0 })
+  const hasExpandLabel = expandLabel !== undefined && !asChild
+  const needsMotionSettings = morph || pop || magneticPx > 0 || hasExpandLabel
+  const motionSettings = useMotionSettings(needsMotionSettings)
+  const bridge = useInteractionBridge()
+  const magneticState = React.useRef<{
+    x: number
+    y: number
+    rect: { left: number; top: number; width: number; height: number } | null
+    frame: number | null
+    pending: { target: HTMLElement; dx: number; dy: number } | null
+  }>({ x: 0, y: 0, rect: null, frame: null, pending: null })
   const [el, setEl] = React.useState<HTMLElement | null>(null)
   const [actionBusy, setActionBusy] = React.useState(false)
   const [holding, setHolding] = React.useState(false)
@@ -385,22 +410,25 @@ function Button({
   const [reasonShown, setReasonShown] = React.useState(false)
   const inFlightRef = React.useRef(false)
   const mountedRef = React.useRef(true)
-  const feedbackTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const confirmTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const holdTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const popTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const reasonTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const timers = React.useRef<{
+    feedback: ReturnType<typeof setTimeout> | null
+    confirm: ReturnType<typeof setTimeout> | null
+    hold: ReturnType<typeof setTimeout> | null
+    pop: ReturnType<typeof setTimeout> | null
+    reason: ReturnType<typeof setTimeout> | null
+  }>({ feedback: null, confirm: null, hold: null, pop: null, reason: null })
   const holdingInput = React.useRef<{ pointerId: number; captured: boolean } | { key: string } | null>(null)
   const completedHold = React.useRef<{ event: MouseEvent; source: "pointer" | "keyboard" } | null>(null)
-  const hasConfirmRef = React.useRef(confirmText !== undefined || morph)
-  React.useLayoutEffect(() => { hasConfirmRef.current = confirmText !== undefined || morph }, [confirmText, morph])
-  const morphRef = React.useRef(morph)
-  React.useLayoutEffect(() => { morphRef.current = morph }, [morph])
+  const confirmConfig = React.useRef({ hasConfirm: confirmText !== undefined || morph, morph })
+  React.useLayoutEffect(() => {
+    confirmConfig.current.hasConfirm = confirmText !== undefined || morph
+    confirmConfig.current.morph = morph
+  }, [confirmText, morph])
 
   const cancelHold = React.useCallback(() => {
-    if (holdTimer.current !== null) {
-      clearTimeout(holdTimer.current)
-      holdTimer.current = null
+    if (timers.current.hold !== null) {
+      clearTimeout(timers.current.hold)
+      timers.current.hold = null
     }
     const active = holdingInput.current
     if (active && "pointerId" in active && active.captured) {
@@ -416,76 +444,80 @@ function Button({
 
   React.useEffect(() => {
     mountedRef.current = true
+    const t = timers.current
+    const mag = magneticState.current
     return () => {
       mountedRef.current = false
-      if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current)
-      if (confirmTimer.current !== null) clearTimeout(confirmTimer.current)
-      if (holdTimer.current !== null) clearTimeout(holdTimer.current)
-      if (popTimer.current !== null) clearTimeout(popTimer.current)
-      if (reasonTimer.current !== null) clearTimeout(reasonTimer.current)
+      if (t.feedback !== null) clearTimeout(t.feedback)
+      if (t.confirm !== null) clearTimeout(t.confirm)
+      if (t.hold !== null) clearTimeout(t.hold)
+      if (t.pop !== null) clearTimeout(t.pop)
+      if (t.reason !== null) clearTimeout(t.reason)
+      if (mag.frame !== null) cancelAnimationFrame(mag.frame)
     }
   }, [])
 
   const triggerFeedback = React.useCallback((kind: "pulse" | "commit" | "reject", durationMs: number) => {
-    if (feedbackTimer.current !== null) clearTimeout(feedbackTimer.current)
+    if (timers.current.feedback !== null) clearTimeout(timers.current.feedback)
     setFeedback(kind)
-    feedbackTimer.current = setTimeout(() => {
-      feedbackTimer.current = null
+    timers.current.feedback = setTimeout(() => {
+      timers.current.feedback = null
       setFeedback(null)
     }, durationMs)
   }, [])
 
   const triggerConfirm = React.useCallback(() => {
-    if (confirmTimer.current !== null) clearTimeout(confirmTimer.current)
+    if (timers.current.confirm !== null) clearTimeout(timers.current.confirm)
     setConfirmed(true)
-    confirmTimer.current = setTimeout(() => {
-      confirmTimer.current = null
+    timers.current.confirm = setTimeout(() => {
+      timers.current.confirm = null
       setConfirmed(false)
-    }, morphRef.current ? MORPH_CONFIRM_MS : CONFIRM_MS)
+    }, confirmConfig.current.morph ? MORPH_CONFIRM_MS : CONFIRM_MS)
   }, [])
 
   const triggerPop = React.useCallback(() => {
-    if (popTimer.current !== null) clearTimeout(popTimer.current)
+    if (timers.current.pop !== null) clearTimeout(timers.current.pop)
     setPopping(false)
     // Restart cleanly if tapped rapidly in succession.
     queueMicrotask(() => {
       if (!mountedRef.current) return
       setPopping(true)
-      popTimer.current = setTimeout(() => {
-        popTimer.current = null
+      timers.current.pop = setTimeout(() => {
+        timers.current.pop = null
         if (mountedRef.current) setPopping(false)
       }, POP_BURST_MS)
     })
   }, [])
 
+  const ariaLabel = props["aria-label"]
   const showDisabledReason = React.useCallback((source: "pointer" | "keyboard") => {
-    if (reasonTimer.current !== null) clearTimeout(reasonTimer.current)
+    if (timers.current.reason !== null) clearTimeout(timers.current.reason)
     setReasonShown(true)
     triggerFeedback("reject", REJECT_MS)
     bridge?.emit({
       kind: "reject",
       source,
       tone: "reject",
-      ...(typeof props["aria-label"] === "string" ? { label: props["aria-label"] } : typeof children === "string" ? { label: children } : {}),
+      ...(typeof ariaLabel === "string" ? { label: ariaLabel } : typeof children === "string" ? { label: children } : {}),
     })
-    reasonTimer.current = setTimeout(() => {
-      reasonTimer.current = null
+    timers.current.reason = setTimeout(() => {
+      timers.current.reason = null
       if (mountedRef.current) setReasonShown(false)
     }, DISABLED_REASON_MS)
-  }, [bridge, children, props, triggerFeedback])
+  }, [ariaLabel, bridge, children, triggerFeedback])
 
   const hideDisabledReason = React.useCallback(() => {
-    if (reasonTimer.current !== null) {
-      clearTimeout(reasonTimer.current)
-      reasonTimer.current = null
+    if (timers.current.reason !== null) {
+      clearTimeout(timers.current.reason)
+      timers.current.reason = null
     }
     setReasonShown(false)
   }, [])
 
   const clearConfirmation = React.useCallback(() => {
-    if (confirmTimer.current === null) return
-    clearTimeout(confirmTimer.current)
-    confirmTimer.current = null
+    if (timers.current.confirm === null) return
+    clearTimeout(timers.current.confirm)
+    timers.current.confirm = null
     setConfirmed(false)
   }, [])
 
@@ -519,7 +551,7 @@ function Button({
       } else if (event.kind === "commit") {
         // Keep the synthetic keyboard/palette press pulse visible instead of overwriting it on synchronous commits.
         if (event.source !== "keyboard" && event.source !== "palette") triggerFeedback("commit", PULSE_MS)
-        if (hasConfirmRef.current) triggerConfirm()
+        if (confirmConfig.current.hasConfirm) triggerConfirm()
       } else if (event.kind === "reject") {
         triggerFeedback("reject", REJECT_MS)
       }
@@ -543,6 +575,8 @@ function Button({
       if (node.ownerDocument.activeElement === node) focusLeft.current = true
     }
   }, [])
+  const isDisabled = props.disabled ?? (command && snapshot ? !snapshot.when : undefined)
+  const explained = isDisabled === true && typeof disabledReason === "string" && disabledReason.trim() !== ""
   const ref = useMergedRef(keepFocus, gestures, element, outer)
   React.useLayoutEffect(() => {
     if (!focusLeft.current) return
@@ -550,7 +584,7 @@ function Button({
     const node = element.current
     const active = node?.ownerDocument.activeElement
     if (node?.isConnected && (!active || active === node.ownerDocument.body)) node.focus({ preventScroll: true })
-  })
+  }, [explained])
   React.useEffect(() => {
     if (!motion || !el) return
     return motion.pressable(el, { ...(hoverScale === undefined ? {} : { hoverScale }), ...(tapScale === undefined ? {} : { tapScale }) })
@@ -558,7 +592,6 @@ function Button({
 
   const isBusy = loading || actionBusy || (snapshot?.busy ?? false)
   const busyWord = useBusyWord(isBusy, motionAllowed && moves("busy"))
-  const isDisabled = props.disabled ?? (command && snapshot ? !snapshot.when : undefined)
   const pressed = props["aria-pressed"] ?? (snapshot?.checked !== undefined ? snapshot.checked : undefined)
   const pressedOn = pressed === true || pressed === "true"
   const prevPressed = React.useRef(pressedOn)
@@ -570,7 +603,6 @@ function Button({
     }
   }, [pop, pressedOn, triggerPop])
 
-  const explained = isDisabled === true && typeof disabledReason === "string" && disabledReason.trim() !== ""
   React.useEffect(() => {
     if (!explained) hideDisabledReason()
   }, [explained, hideDisabledReason])
@@ -582,7 +614,6 @@ function Button({
   }, [variant, explained])
 
   const content = children === undefined && snapshot ? snapshot.label : children
-  const hasExpandLabel = expandLabel !== undefined && !asChild
   const morphActive = morph && !asChild && !hasExpandLabel
   const morphState: "idle" | "busy" | "done" = isBusy ? "busy" : confirmed ? "done" : "idle"
   const morphMotion = morphActive && motionAllowed && movementPlays("button-morph", motionSettings)
@@ -604,7 +635,15 @@ function Button({
   React.useEffect(() => {
     const node = element.current
     if (!node || magneticOn) return
-    magneticOffset.current = { x: 0, y: 0 }
+    const mag = magneticState.current
+    if (mag.frame !== null) {
+      cancelAnimationFrame(mag.frame)
+      mag.frame = null
+    }
+    mag.pending = null
+    mag.rect = null
+    mag.x = 0
+    mag.y = 0
     node.removeAttribute("data-magnetic-active")
     node.style.translate = ""
   }, [magneticOn])
@@ -681,7 +720,7 @@ function Button({
       bridge?.emit({ ...base, kind: "commit", ...(undo ? { undo } : {}) })
       if (mountedRef.current) {
         triggerFeedback("commit", PULSE_MS)
-        if (hasConfirmRef.current) triggerConfirm()
+        if (confirmConfig.current.hasConfirm) triggerConfirm()
       }
     }
     bridge?.emit({ ...base, kind: "start" })
@@ -717,7 +756,7 @@ function Button({
   }
 
   const startHold = (target: HTMLButtonElement, input: { pointerId: number; captured: boolean } | { key: string }) => {
-    if (holdMs === 0 || isBusy || isDisabled || holdTimer.current !== null) return
+    if (holdMs === 0 || isBusy || isDisabled || timers.current.hold !== null) return
     if ("pointerId" in input) {
       try {
         target.setPointerCapture?.(input.pointerId)
@@ -729,8 +768,8 @@ function Button({
     holdingInput.current = input
     const source = "pointerId" in input ? "pointer" : "keyboard"
     setHolding(true)
-    holdTimer.current = setTimeout(() => {
-      holdTimer.current = null
+    timers.current.hold = setTimeout(() => {
+      timers.current.hold = null
       const doneInput = holdingInput.current
       if (doneInput && "pointerId" in doneInput && doneInput.captured) {
         try {
@@ -793,14 +832,41 @@ function Button({
     runAction(event, source)
   }
 
+  const applyMagnetic = (target: HTMLElement, dx: number, dy: number) => {
+    magneticState.current.x = dx
+    magneticState.current.y = dy
+    target.setAttribute("data-magnetic-active", "")
+    target.style.translate = `${dx}px ${dy}px`
+  }
+
   const resetMagnetic = (target: HTMLElement) => {
-    if (magneticOffset.current.x === 0 && magneticOffset.current.y === 0 && !target.hasAttribute("data-magnetic-active")) return
-    magneticOffset.current = { x: 0, y: 0 }
+    const mag = magneticState.current
+    if (mag.frame !== null) {
+      cancelAnimationFrame(mag.frame)
+      mag.frame = null
+    }
+    mag.pending = null
+    mag.rect = null
+    if (mag.x === 0 && mag.y === 0 && !target.hasAttribute("data-magnetic-active")) return
+    mag.x = 0
+    mag.y = 0
     target.removeAttribute("data-magnetic-active")
     target.style.translate = ""
   }
 
   const pointerHandlers = {
+    ...(magneticOn || onPointerEnter
+      ? {
+          onPointerEnter: (event: React.PointerEvent<HTMLButtonElement>) => {
+            onPointerEnter?.(event)
+            if (magneticOn && event.pointerType !== "touch") {
+              const mag = magneticState.current
+              const rect = event.currentTarget.getBoundingClientRect()
+              mag.rect = { left: rect.left - mag.x, top: rect.top - mag.y, width: rect.width, height: rect.height }
+            }
+          },
+        }
+      : {}),
     ...(magneticOn || holdMs > 0 || onPointerMove
       ? {
           onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -823,18 +889,32 @@ function Button({
             }
             if (!magneticOn || event.pointerType === "touch") return
             const target = event.currentTarget
-            const rect = target.getBoundingClientRect()
-            const baseCx = rect.left + rect.width / 2 - magneticOffset.current.x
-            const baseCy = rect.top + rect.height / 2 - magneticOffset.current.y
-            const rawX = ((event.clientX - baseCx) / Math.max(rect.width / 2, 1)) * magneticPx
-            const rawY = ((event.clientY - baseCy) / Math.max(rect.height / 2, 1)) * magneticPx
+            const mag = magneticState.current
+            let base = mag.rect
+            if (!base) {
+              const rect = target.getBoundingClientRect()
+              base = { left: rect.left - mag.x, top: rect.top - mag.y, width: rect.width, height: rect.height }
+              mag.rect = base
+            }
+            const baseCx = base.left + base.width / 2
+            const baseCy = base.top + base.height / 2
+            const rawX = ((event.clientX - baseCx) / Math.max(base.width / 2, 1)) * magneticPx
+            const rawY = ((event.clientY - baseCy) / Math.max(base.height / 2, 1)) * magneticPx
             const dist = Math.hypot(rawX, rawY)
             const ratio = dist > magneticPx ? magneticPx / dist : 1
             const dx = Math.round(rawX * ratio * 10) / 10
             const dy = Math.round(rawY * ratio * 10) / 10
-            magneticOffset.current = { x: dx, y: dy }
-            target.setAttribute("data-magnetic-active", "")
-            target.style.translate = `${dx}px ${dy}px`
+            if (mag.frame === null) {
+              applyMagnetic(target, dx, dy)
+              mag.frame = requestAnimationFrame(() => {
+                mag.frame = null
+                const next = mag.pending
+                mag.pending = null
+                if (next) applyMagnetic(next.target, next.dx, next.dy)
+              })
+            } else {
+              mag.pending = { target, dx, dy }
+            }
           },
         }
       : {}),

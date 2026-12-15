@@ -1232,7 +1232,7 @@ function SensoryProfileMockup({
   )
 
   return (
-    <div style={scopedVars as React.CSSProperties} data-adhd-sensory="">
+    <div data-scheme={scheme} style={scopedVars as React.CSSProperties} data-adhd-sensory="">
       <MotionProvider animated={cfg.motionEnabled} settings={scopedMotion}>
         <InteractionProvider bridge={bridge}>
           <CommandsProvider palette={false} keysIn="[data-adhd-sensory]">

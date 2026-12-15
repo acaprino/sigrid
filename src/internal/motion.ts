@@ -168,9 +168,11 @@ export function onMotionChange(listener: () => void): () => void {
   }
 }
 
-/** The settings in use, for a part that draws them (the settings page, the gallery): it draws again when they change. */
-export function useMotionSettings(): MotionSettings {
-  return useSyncExternalStore(onMotionChange, motionSettings, motionSettings)
+const STATIC_SETTINGS = () => DEFAULT_MOTION_SETTINGS
+
+/** The settings in use, for a part that draws them (the settings page, the gallery): it draws again when they change. Pass `false` to skip subscribing when motion features are inactive. */
+export function useMotionSettings(enabled = true): MotionSettings {
+  return useSyncExternalStore(enabled ? onMotionChange : never, enabled ? motionSettings : STATIC_SETTINGS, motionSettings)
 }
 
 /**
@@ -295,17 +297,17 @@ const never = () => () => {}
 const reduced = () => true
 
 /**
- * The chunk with Motion when the local or inherited preference is enabled and reduced motion is off,
- * otherwise `null`: with `null` the component renders exactly the usual DOM.
+ * Both whether the part may move (`allowed`, immediate) and the loaded Motion chunk (`motion`, once loaded) in a single
+ * context + `matchMedia` subscription. Use instead of calling `useMotion` and `useMotionAllowed` side by side.
  */
-export function useMotion(animated?: boolean): Impl | null {
+export function useMotionState(animated?: boolean): { allowed: boolean; motion: Impl | null } {
   const preference = useContext(MotionPreference)
   const on = animated ?? preference
   const noMotion = useSyncExternalStore(on ? subscribe : never, on ? prefersReduced : reduced, reduced)
-  const want = on && !noMotion
+  const allowed = on && !noMotion
   const [, setReady] = useState(impl !== null)
   useEffect(() => {
-    if (!want || impl !== null) return
+    if (!allowed || impl !== null) return
     let live = true
     void loadMotion().then((m) => {
       if (live && m) setReady(true)
@@ -313,8 +315,16 @@ export function useMotion(animated?: boolean): Impl | null {
     return () => {
       live = false
     }
-  }, [want])
-  return want ? impl : null
+  }, [allowed])
+  return { allowed, motion: allowed ? impl : null }
+}
+
+/**
+ * The chunk with Motion when the local or inherited preference is enabled and reduced motion is off,
+ * otherwise `null`: with `null` the component renders exactly the usual DOM.
+ */
+export function useMotion(animated?: boolean): Impl | null {
+  return useMotionState(animated).motion
 }
 
 /**

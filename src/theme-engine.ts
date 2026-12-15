@@ -896,6 +896,8 @@ export function themeTokens(theme: ThemeDef, scheme: ThemeScheme, own?: OwnTheme
   return tokensFor(mine ? withOwn(theme, mine) : theme, scheme, tone, mine !== null)
 }
 
+const TOKENS_CACHE = new WeakMap<ThemeDef, Map<string, ThemeTokens>>()
+
 /**
  * The computation behind `themeTokens`, for any theme definition as it is, without the user's own colors merged in:
  * any of the three sidebars, the light one (`tenue`), the dark column (`scura`) or the solid one (`piena`).
@@ -903,6 +905,20 @@ export function themeTokens(theme: ThemeDef, scheme: ThemeScheme, own?: OwnTheme
  * theme definitions itself (a palette from one colour does, in `applyTheme`).
  */
 export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone | null, custom = false): ThemeTokens {
+  let byVariant = TOKENS_CACHE.get(theme)
+  const key = `${scheme}|${tone?.intensity ?? ''}|${tone?.light ?? ''}|${custom ? 1 : 0}`
+  const cached = byVariant?.get(key)
+  if (cached) return cached
+  const result = computeTokensFor(theme, scheme, tone, custom)
+  if (!byVariant) {
+    byVariant = new Map()
+    TOKENS_CACHE.set(theme, byVariant)
+  }
+  byVariant.set(key, result)
+  return result
+}
+
+function computeTokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone | null, custom = false): ThemeTokens {
   const light = scheme === 'light'
   const dir: -1 | 1 = light ? -1 : 1
   const column = theme.sidebar === 'scura'

@@ -66,14 +66,17 @@ function check() {
   }
 }
 
+const NOOP = () => {}
+
 /** Counts a solid button from now on; what it returns stops counting it (when it goes, or is no longer solid). */
 export function trackPrimary(el: HTMLElement): () => void {
+  if (production()) return NOOP
   solid.add(el)
   if (typeof window !== 'undefined') {
     const host = window as unknown as { __sigridPrimaryActions?: PrimaryActionsHandle }
     host.__sigridPrimaryActions ??= { conflicts: primaryConflicts }
   }
-  if (!queued && !production()) {
+  if (!queued) {
     queued = true
     // After the screen has settled: the buttons of one render are counted together.
     setTimeout(check, 0)

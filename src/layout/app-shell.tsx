@@ -76,8 +76,9 @@
 import * as React from "react"
 import { useRevealAfterMount } from "../internal/reveal"
 import { motionMs } from "../internal/motion"
-import { AppShellContext, FrameTintsContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, ShellTabsContext, UnifiedShellContext, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
+import { AppShellContext, FrameTintsContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, ShellTabsContext, UnifiedShellContext, useShellEffectiveMax, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
+import { lockDocumentOverscroll } from "../internal/overscroll"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { Icon } from "../icons"
@@ -305,6 +306,12 @@ const TOP_START_OWN = cn(
 /** Outside the one top row: the sidebar keeps its own button and head, and a strip of tabs its own look. */
 const NOT_UNIFIED: UnifiedShellState = { unifiedTop: false, collapsed: false, attachedTabs: false }
 
+/** Re-applies inert coverage to newly added siblings only while at least one full-screen inspector cover is active. */
+function CoverWatcher({ apply }: { apply: () => void }) {
+  React.useLayoutEffect(apply)
+  return null
+}
+
 function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "end", actions, footer, bottomBar, desktop = false, frame = "line", top = "bar", sidebarHead, sidebarCollapsed, onSidebarCollapsedChange, onSidebarOpen, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, dragProps, windowControls, topActions, steps, ground = "paper", contentLabel, className, children }: AppShellProps) {
   const words = useWords()
   const root = React.useRef<HTMLDivElement>(null)
@@ -312,7 +319,15 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   // An embedded shell keeps its own scroll and skip target inside the document's single main landmark.
   const Content = React.useContext(ContentContext) ? "section" : "main"
   const [layout, setLayout] = React.useState<AppShellLayout>(WIDE)
-  const [shellWidth, setShellWidth] = React.useState(0)
+  const shellWidthRef = React.useRef(0)
+  const widthListeners = React.useRef(new Set<() => void>())
+  const getShellWidth = React.useCallback(() => shellWidthRef.current, [])
+  const subscribeShellWidth = React.useCallback((listener: () => void) => {
+    widthListeners.current.add(listener)
+    return () => {
+      widthListeners.current.delete(listener)
+    }
+  }, [])
   const inspectorStep = steps?.inspector ?? APP_SHELL_STEPS.inspector
   const sidebarStep = steps?.sidebar ?? APP_SHELL_STEPS.sidebar
   const railStep = steps?.rail ?? APP_SHELL_STEPS.rail
@@ -322,7 +337,10 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     const read = (width: number) => {
       // A frame not laid out yet measures nothing: the wide layout stays.
       if (width <= 0) return
-      setShellWidth((now) => (now === width ? now : width))
+      if (shellWidthRef.current !== width) {
+        shellWidthRef.current = width
+        widthListeners.current.forEach((listener) => listener())
+      }
       const next = appShellLayout(width, { inspector: inspectorStep, sidebar: sidebarStep, rail: railStep })
       setLayout((now) => (now.sidebar === next.sidebar && now.inspector === next.inspector ? now : next))
     }
@@ -334,6 +352,10 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     return () => observer.disconnect()
   }, [inspectorStep, sidebarStep, railStep])
   useAppHeight()
+  React.useLayoutEffect(() => {
+    if (!desktop || !root.current) return
+    return lockDocumentOverscroll(root.current.ownerDocument, "both")
+  }, [desktop])
   // What the frame keeps at its foot, under the content: the actions, the footer, the bottom bar.
   const actionsBox = React.useRef<HTMLDivElement>(null)
   const footerBox = React.useRef<HTMLElement>(null)
@@ -352,6 +374,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     const html = doc.documentElement
     const foot = [actionsBox.current, footerBox.current, bar.current]
     let wroteOn: HTMLElement | null = null
+    let releaseOverscroll: (() => void) | null = null
     const clear = () => {
       if (!wroteOn) return
       wroteOn.style.removeProperty(BOTTOM_BAR_ROOM_VAR)
@@ -363,6 +386,12 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       const whole = Math.abs(rect.height - winHeight) <= 1
       el.toggleAttribute("data-screen", whole)
       bar.current?.toggleAttribute("data-screen", whole)
+      if (whole && !releaseOverscroll) {
+        releaseOverscroll = lockDocumentOverscroll(doc, "both")
+      } else if (!whole && releaseOverscroll) {
+        releaseOverscroll()
+        releaseOverscroll = null
+      }
       const hosted = noticeContainer !== undefined && noticeContainer.isConnected && Math.abs(rect.height - noticeContainer.getBoundingClientRect().height) <= 1
       const target = hosted ? noticeContainer : whole ? html : null
       const room = target ? foot.reduce((sum, part) => sum + (part?.offsetHeight ?? 0), 0) : 0
@@ -381,6 +410,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
     for (const part of foot) if (part) observer.observe(part)
     return () => {
       observer.disconnect()
+      releaseOverscroll?.()
       clear()
     }
   }, [hasBar, hasActions, hasFooter, noticeContainer])
@@ -424,6 +454,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   // anew while it covers are made inert after each render.
   const covers = React.useRef(0)
   const covered = React.useRef(new Set<Element>())
+  const [covering, setCovering] = React.useState(false)
   const applyCover = React.useCallback(() => {
     const el = root.current
     if (!el || covers.current === 0) return
@@ -436,6 +467,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   }, [])
   const cover = React.useCallback(() => {
     covers.current += 1
+    if (covers.current === 1) setCovering(true)
     applyCover()
     let released = false
     return () => {
@@ -443,11 +475,11 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       released = true
       covers.current -= 1
       if (covers.current > 0) return
+      setCovering(false)
       for (const part of covered.current) part.removeAttribute("inert")
       covered.current.clear()
     }
   }, [applyCover])
-  React.useLayoutEffect(applyCover)
   const [overlays, setOverlays] = React.useState<HTMLDivElement | null>(null)
   const sheet = frame === "sheet"
   // The sheet has its corner and its start edge only where a sidebar lies beside it.
@@ -623,7 +655,8 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   }, [])
   const resizeState = React.useMemo<ShellResizeState>(
     () => ({
-      shellWidth,
+      getShellWidth,
+      subscribeShellWidth,
       sidebar: {
         resizable: sidebarResizable,
         width: sidebarWidth,
@@ -635,7 +668,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       },
       syncSidebarWidth,
     }),
-    [shellWidth, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, syncSidebarWidth],
+    [getShellWidth, subscribeShellWidth, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, syncSidebarWidth],
   )
   const scrollMotion = useMotionAllowed()
   const scrollContentToTop = React.useCallback(() => {
@@ -702,6 +735,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         </a>
         {/* The provider is there from the first render, with or without its layer: the frame is never mounted twice. */}
         {desktop ? <FramePortalContainerProvider container={overlays}>{regions}</FramePortalContainerProvider> : regions}
+        {covering ? <CoverWatcher apply={applyCover} /> : null}
       </div>
       </UnifiedShellContext.Provider>
       </CoverContext.Provider>
@@ -782,7 +816,7 @@ function Inspector({ open, onOpenChange, resizable = true, width, defaultWidth =
   const shellResize = React.useContext(ShellResizeContext)
   const panelId = React.useId()
   const root = React.useRef<HTMLElement | null>(null)
-  const effectiveMax = shellResize && shellResize.shellWidth > 0 ? Math.max(minWidth, Math.min(maxWidth, shellResize.shellWidth - SHELL_MIN_CONTENT)) : maxWidth
+  const effectiveMax = useShellEffectiveMax(shellResize, minWidth, maxWidth, SHELL_MIN_CONTENT)
   const sizing = useResizableWidth({
     width,
     defaultWidth,

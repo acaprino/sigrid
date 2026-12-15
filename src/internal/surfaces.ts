@@ -83,14 +83,17 @@ function check() {
   }
 }
 
+const NOOP = () => {}
+
 /** Registers a mounted raised card for surface-hierarchy checks; returns its cleanup. */
 export function trackSurface(el: HTMLElement): () => void {
+  if (production()) return NOOP
   cards.add(el)
   if (typeof window !== 'undefined') {
     const host = window as unknown as { __sigridSurfaces?: SurfacesHandle }
     host.__sigridSurfaces ??= { conflicts: surfaceConflicts }
   }
-  if (!queued && !production()) {
+  if (!queued) {
     queued = true
     setTimeout(check, 0)
   }

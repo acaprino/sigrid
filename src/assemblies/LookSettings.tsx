@@ -86,7 +86,7 @@ function samePick(a: ThemePick, b: ThemePick): boolean {
 export const PaletteStrip = memo(
   function PaletteStrip({ pick }: { pick: ThemePick }) {
     return (
-      <span aria-hidden="true" data-slot="palette-strip" style={themeVariables(pick) as CSSProperties} className="flex h-full">
+      <span aria-hidden="true" data-slot="palette-strip" data-scheme={pick.scheme} style={themeVariables(pick) as CSSProperties} className="flex h-full">
         <span className="flex-1 bg-paper" />
         <span className="flex-1 bg-sidebar-paper" />
         <span className="flex-1 bg-selected" />
@@ -102,7 +102,7 @@ export const PaletteStrip = memo(
 export const TonePreview = memo(
   function TonePreview({ pick }: { pick: ThemePick }) {
     return (
-      <span aria-hidden="true" data-slot="tone-preview" style={themeVariables(pick) as CSSProperties} className="flex h-full">
+      <span aria-hidden="true" data-slot="tone-preview" data-scheme={pick.scheme} style={themeVariables(pick) as CSSProperties} className="flex h-full">
         <span className="flex w-2/5 flex-col justify-center gap-2 bg-sidebar-paper px-2">
           <span className="h-2.5 rounded-sm bg-sidebar-selected" />
           <span className="h-1 w-3/4 rounded-full bg-sidebar-mute" />

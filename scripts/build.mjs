@@ -54,14 +54,14 @@ await build({
 })
 
 // The stylesheet of the graph canvas, with React Flow's own layout rules inside it: one file for an app to import.
-await build({ entryPoints: [`${root}src/styles/graph.css`], outfile: `${root}dist/graph.css`, bundle: true, logLevel: 'warning' })
+await build({ entryPoints: [`${root}src/styles/graph.css`], outfile: `${root}dist/graph.css`, bundle: true, minify: true, logLevel: 'warning' })
 
 run('typescript/bin/tsc', ['-p', 'tsconfig.json'])
 // The Tauri entry's declarations go to `dist/tauri/` (its own root, so they do not land on the toolkit's), and
 // `dist/tauri.d.ts` is the door to them, beside `dist/tauri.js`.
 run('typescript/bin/tsc', ['-p', 'tsconfig.tauri.json'])
 writeFileSync(`${root}dist/tauri.d.ts`, "export * from './tauri/index'\n")
-run('@tailwindcss/cli/dist/index.mjs', ['-i', 'src/styles/entry.css', '-o', 'dist/styles.css'])
+run('@tailwindcss/cli/dist/index.mjs', ['-i', 'src/styles/entry.css', '-o', 'dist/styles.css', '--minify'])
 
 for (const f of readdirSync(`${root}src/styles/fonts`)) cpSync(`${root}src/styles/fonts/${f}`, `${root}dist/fonts/${f}`)
 console.log('@acaprino/sigrid: dist/index.js and its entries (primitives, components, layout, assemblies, table, virtual, reorder, widget-grid, avatar-picker, rich-text, graph, terminal, dock, code, markdown, mermaid, chart, icons-*, icon-variants/*, tauri), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')

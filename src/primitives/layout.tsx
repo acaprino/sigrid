@@ -22,6 +22,7 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { AppShellContext } from "../internal/frame"
+import { lockDocumentOverscroll } from "../internal/overscroll"
 import { useInteraction } from "../internal/interaction"
 import { moves, useMotionAllowed } from "../internal/motion"
 import { MOTION_RESIST, rubberBand } from "../internal/motion-registry"
@@ -516,6 +517,11 @@ const PAGE = "mx-auto flex w-full min-w-0 flex-col p-(--page-pad)"
  */
 function Page({ fit = false, wide = false, header, footer, children, ...props }: PageProps) {
   const framed = React.useContext(AppShellContext) !== undefined
+  const ref = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    if (!fit || !ref.current) return
+    return lockDocumentOverscroll(ref.current.ownerDocument, "y")
+  }, [fit])
   const base = cn(PAGE, wide ? "@container/content" : "max-w-(--content-max)")
   if (!fit) {
     return (
@@ -527,7 +533,7 @@ function Page({ fit = false, wide = false, header, footer, children, ...props }:
     )
   }
   return (
-    <div {...own(props)} data-slot="page" data-fit="" data-wide={wide ? "" : undefined} className={cn(base, "gap-4", framed ? "h-full" : "h-(--fit-height)")}>
+    <div ref={ref} {...own(props)} data-slot="page" data-fit="" data-wide={wide ? "" : undefined} className={cn(base, "gap-4", framed ? "h-full" : "h-(--fit-height)")}>
       {header ? (
         <div data-slot="page-header" className="flex shrink-0 flex-col gap-3">
           {header}

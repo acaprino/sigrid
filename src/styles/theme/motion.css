@@ -1,0 +1,1290 @@
+/* A list that scrolls fades out on the edge where it goes on, never where it ends (`data-scroll-shade`, or
+   `data-scroll-shade="x"` for a row that scrolls sideways): a row cut by the edge reads as "there is more", not as a
+   mistake. The fade follows the list's own scroll (`scroll(self)`); a list that does not scroll has no timeline, so no
+   fade. Where scroll timelines are missing, or with reduced motion, the list is simply cut. */
+@property --shade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --shade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-shade {
+  from { --shade-top: 0px; --shade-bottom: 28px; }
+  10% { --shade-top: 28px; }
+  90% { --shade-bottom: 28px; }
+  to { --shade-top: 28px; --shade-bottom: 0px; }
+}
+@property --shade-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --shade-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-shade-x {
+  from { --shade-left: 0px; --shade-right: 28px; }
+  10% { --shade-left: 28px; }
+  90% { --shade-right: 28px; }
+  to { --shade-left: 28px; --shade-right: 0px; }
+}
+
+@keyframes surface-leave {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes popup-leave {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: var(--motion-scale-popup-leave); }
+}
+/* Ark observes CSS animations to keep a closed surface mounted through its exit. The transition owns what is drawn. */
+@keyframes overlay-exit {
+  from, to { --overlay-retained: 1; }
+}
+:is([data-slot="dialog-overlay"], [data-slot="sheet-overlay"])[data-state="closed"] {
+  pointer-events: none;
+}
+[data-slot="sheet-overlay"][data-state="open"][data-swiping] {
+  transition: none;
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+}
+:where([data-slot="popover-content"], [data-slot="dialog-content"], [data-slot="command-palette"], [data-slot="sheet-content"], [data-slot="dialog-overlay"], [data-slot="sheet-overlay"])[data-state="closed"]:not([data-surface-motion]) {
+  visibility: hidden;
+}
+/* An `Attention` around a tool the bar folded into its menu takes no room in the row, as the tool. */
+[data-slot="attention"]:has(> [data-folded]) {
+  display: none;
+}
+/* The pass of light of `Attention`: from beyond one edge of the part to beyond the other, once. */
+@keyframes attention-pass {
+  to { translate: calc(-1 * var(--attention-travel) * var(--attention-way)) 0; }
+}
+@keyframes button-pulse {
+  0% { scale: 1; }
+  40% { scale: var(--motion-scale-press); }
+  100% { scale: 1; }
+}
+/* A refusal swings and settles: four swings, each smaller than the last. `--motion-swing` is how far
+   the first one goes: a few pixels in the calm preset, more in the premium one. */
+@keyframes button-recoil {
+  0%, 100% { translate: 0 0; }
+  15% { translate: calc(var(--motion-swing) * -1) 0; }
+  35% { translate: var(--motion-swing) 0; }
+  55% { translate: calc(var(--motion-swing) * -0.6) 0; }
+  75% { translate: calc(var(--motion-swing) * 0.3) 0; }
+}
+@keyframes count-cue {
+  0% { scale: 1; }
+  40% { scale: var(--motion-scale-cue); color: var(--color-accent); }
+  100% { scale: 1; }
+}
+@keyframes item-row-leave {
+  from { opacity: 1; translate: var(--item-exit-from, 0px) 0; }
+  to { opacity: 0; translate: var(--item-exit-to, -12px) 0; }
+}
+@keyframes swipe-detent-pop {
+  0% { scale: 1; }
+  45% { scale: var(--motion-scale-detent); }
+  100% { scale: 1; }
+}
+@keyframes icon-stamp {
+  from { opacity: 0; scale: var(--motion-scale-stamp-from); }
+  to { opacity: 1; scale: 1; }
+}
+/* The rare moment: a thing that was done, once. It grows a little past its size and settles;
+   `--motion-scale-pop` is 1 in a preset without a bounce, so it only grows into place. */
+@keyframes pop-on {
+  0% { opacity: 0; scale: var(--motion-scale-stamp-from); }
+  60% { opacity: 1; scale: var(--motion-scale-pop); }
+  100% { opacity: 1; scale: 1; }
+}
+@keyframes button-morph-spin {
+  to { rotate: 360deg; }
+}
+@keyframes button-morph-check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes button-pop-icon {
+  0% { scale: 0.78; }
+  45% { scale: 1.24; }
+  78% { scale: 0.94; }
+  100% { scale: 1; }
+}
+@keyframes button-burst-ring {
+  0% { opacity: 0.85; scale: 0.35; }
+  70% { opacity: 0.35; scale: 1.15; }
+  100% { opacity: 0; scale: 1.35; }
+}
+@keyframes button-burst-dots {
+  0% { opacity: 0; scale: 0.45; }
+  25% { opacity: 1; scale: 0.95; }
+  100% { opacity: 0; scale: 1.32; }
+}
+@keyframes toast-countdown {
+  from { scale: 1 1; }
+  to { scale: 0 1; }
+}
+@keyframes turntable-roll-in-up {
+  from { transform: translateY(90%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes turntable-roll-out-up {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(-90%); opacity: 0; }
+}
+@keyframes turntable-roll-in-down {
+  from { transform: translateY(-90%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes turntable-roll-out-down {
+  from { transform: none; opacity: 1; }
+  to { transform: translateY(90%); opacity: 0; }
+}
+@keyframes response-stream-word {
+  from { opacity: 0; }
+}
+@keyframes response-stream-rise {
+  from { opacity: 0; translate: 0 var(--motion-travel-hint); }
+}
+
+@keyframes sheet-pile-in {
+  from { opacity: 0; }
+}
+@keyframes sheet-pile-head {
+  from { translate: 0 100%; }
+}
+
+/* Everything below moves only where the app turned motion on (`MotionProvider` marks the root with `data-motion`) and
+   the system allows motion. Zero specificity on the gate (`:where`), so a part's own rule still wins. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root[data-motion]) {
+    & [data-chrome="tactile"] [data-slot="bottom-tabs-action"] > [data-slot="button"] svg {
+      transition: rotate var(--motion-t-icon-morph) var(--motion-ease-move);
+    }
+    & :is([data-slot="bottom-tabs"][data-tabs-mark="pill"], [data-chrome="tactile"] [data-slot="bottom-tabs"]:not([data-tabs-mark="line"])) [data-slot="toolbar-tab-icon"] {
+      transition: background-color var(--motion-t-colour) var(--motion-ease-move), color var(--motion-t-colour) var(--motion-ease-move);
+    }
+  }
+  [data-chrome="tactile"] [data-slot="switch-thumb"][data-moving] {
+    transition:
+      translate var(--motion-t-press) var(--motion-ease-move),
+      scale var(--motion-t-press) var(--motion-ease-move),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+  }
+
+  /* Visceral one-shot feedback on buttons (`command` / `onAction`), field validation (`FormField`), and distant cued
+     counts (`Count cue`): never loops, always under 250 ms, gated on motion allowed. */
+  [data-slot="button"][data-interaction="pulse"][data-interaction-motion] {
+    animation: button-pulse var(--motion-t-pulse) var(--motion-ease-move);
+  }
+  [data-slot="button"][data-interaction="reject"][data-interaction-motion],
+  [data-slot="field"][data-error-recoil][data-error-motion],
+  [data-slot="field-row"][data-error-recoil][data-error-motion],
+  [data-slot="pin-input"][data-error-recoil][data-error-motion] [data-slot="pin-input-control"],
+  [data-slot="slide-confirm"][data-reject][data-motion],
+  :where(:root[data-motion]) [data-reject] {
+    animation: button-recoil var(--motion-t-reject) var(--motion-ease-move);
+  }
+  /* Opt-in Button morph transitions (`button-morph` movement): capsule spring, arc spin, and checkmark draw. */
+  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-surface"] {
+    transition:
+      inset-inline var(--motion-t-button-morph) var(--motion-spring),
+      border-radius var(--motion-t-button-morph) var(--motion-spring),
+      background-color var(--motion-fast) var(--motion-ease-move),
+      border-color var(--motion-fast) var(--motion-ease-move);
+  }
+  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-idle"],
+  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-spinner"],
+  [data-slot="button"][data-morph][data-morph-motion] > [data-slot="button-morph-done"] {
+    transition:
+      opacity var(--motion-fast) var(--motion-ease-move),
+      scale var(--motion-fast) var(--motion-ease-enter);
+  }
+  [data-slot="button"][data-morph][data-morph-motion][data-morph-state="busy"] > [data-slot="button-morph-spinner"] svg {
+    animation: button-morph-spin 720ms linear infinite;
+  }
+  [data-slot="button"][data-morph][data-morph-motion][data-morph-state="done"] [data-slot="button-morph-check"] path {
+    stroke-dasharray: 24;
+    animation: button-morph-check-draw var(--motion-normal) var(--motion-ease-enter) both;
+  }
+  /* Opt-in Button pop reaction burst (`pop-burst` movement). */
+  [data-slot="button"][data-pop][data-pop-burst][data-pop-motion] [data-icon] {
+    animation: button-pop-icon var(--motion-t-pop-burst) var(--motion-spring-lively);
+  }
+  [data-slot="button"][data-pop][data-pop-burst][data-pop-motion] > [data-slot="button-pop-burst"] {
+    opacity: 1;
+  }
+  [data-slot="button"][data-pop][data-pop-burst][data-pop-motion] [data-burst-ring] {
+    transform-origin: center;
+    animation: button-burst-ring var(--motion-t-pop-burst) var(--motion-ease-enter) forwards;
+  }
+  [data-slot="button"][data-pop][data-pop-burst][data-pop-motion] [data-burst-dot] {
+    transform-origin: center;
+    animation: button-burst-dots var(--motion-t-pop-burst) var(--motion-ease-enter) forwards;
+  }
+  /* SlideToConfirm calm spring snap-back on cancel & confirmed check stamp. */
+  [data-slot="slide-confirm"][data-motion]:not([data-dragging]) [data-slot="slide-confirm-thumb"] {
+    transition:
+      translate var(--motion-t-rubber) var(--motion-spring),
+      scale var(--motion-t-detent) var(--motion-ease-enter);
+  }
+  [data-slot="slide-confirm"][data-motion]:not([data-dragging]) [data-slot="slide-confirm-fill"] {
+    transition:
+      translate var(--motion-t-rubber) var(--motion-spring),
+      opacity var(--motion-fast) var(--motion-ease-move);
+  }
+  [data-slot="slide-confirm"][data-motion][data-state="confirmed"] [data-slot="slide-confirm-check"] {
+    animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
+  }
+  /* SpeedDial staggered spring fan-out (`speed-dial` movement). */
+  [data-slot="speed-dial"][data-motion] [data-slot="speed-dial-item"] {
+    transition:
+      opacity var(--motion-t-speed-dial) var(--motion-ease-enter),
+      translate var(--motion-t-speed-dial) var(--motion-spring),
+      scale var(--motion-t-speed-dial) var(--motion-spring),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+    transition-delay: calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), 0ms;
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.75rem;
+      scale: 0.9;
+    }
+  }
+  [data-slot="speed-dial"][data-motion][data-direction="down"] [data-slot="speed-dial-item"] {
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.75rem;
+      scale: 0.9;
+    }
+  }
+  [data-slot="speed-dial-backdrop"][data-motion] {
+    transition: opacity var(--motion-fast) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  [data-slot="count"][data-cued][data-cue-motion] {
+    display: inline-flex;
+    animation: count-cue var(--motion-t-cue) var(--motion-ease-enter);
+  }
+  /* What moves with its data rather than after a gesture (DESIGN.md, «Motion»). These parts mark themselves only where
+     the app turned motion on, for them or for the page, so the gate is their own mark, not the root's. */
+  /* A rolling count (`Count rolling`): the new value enters from the side implied by the change. */
+  [data-slot="count"][data-rolling] {
+    display: inline-flex;
+    overflow: clip;
+  }
+  /* The outgoing figure travels on the same strip as the new value. Only the new number participates
+     in layout, selection and the accessible name. A ring has room for a wider previous value on each side. */
+  [data-slot="progress-ring-value"] [data-slot="count"][data-rolling] {
+    overflow: visible clip;
+  }
+  [data-slot="count-previous"] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+  }
+  [data-slot="progress-ring-value"] [data-slot="count-previous"] {
+    display: flex;
+    justify-content: center;
+  }
+  [data-rolling="down"] [data-slot="count-previous"] {
+    inset-block: 100% auto;
+  }
+  [data-slot="count-previous"]::before {
+    content: attr(data-value);
+  }
+  [data-slot="count"][data-rolling] > [data-slot="count-value"] {
+    position: relative;
+    transition: translate var(--count-duration, var(--motion-t-live)) var(--motion-ease-enter);
+    @starting-style {
+      translate: 0 var(--count-roll-from, 100%);
+    }
+  }
+  [data-slot="count"][data-rolling="down"] > [data-slot="count-value"] {
+    --count-roll-from: -100%;
+  }
+  /* A live level (`LevelMeter`): each bar eases to its new height in the time of a press, following the data. */
+  [data-slot="level-meter"][data-live] > [data-slot="level-bar"] {
+    transition: scale var(--motion-t-live) var(--motion-ease-move);
+  }
+  /* The halo behind the microphone of a `Dictation`: it eases to the size of the newest level, following the voice. */
+  [data-slot="dictation-halo"][data-live] {
+    transition: scale var(--motion-t-live) var(--motion-ease-move);
+  }
+  /* TurntablePlayer: tonearm glide, scrubber rubber-band return and odometer digits, gated on motion allowed. */
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-tonearm"] {
+    transition: transform var(--motion-t-peak) var(--motion-ease-move);
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-rail"]:not([data-dragging]) {
+    transition: transform var(--motion-t-rubber) var(--motion-spring);
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-prev"] {
+    display: block;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-prev"][data-dir="up"] {
+    animation: turntable-roll-out-up var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-prev"][data-dir="down"] {
+    animation: turntable-roll-out-down var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-curr"][data-dir="up"] {
+    animation: turntable-roll-in-up var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  [data-slot="turntable-player"][data-animated] [data-slot="turntable-player-roll-curr"][data-dir="down"] {
+    animation: turntable-roll-in-down var(--motion-t-progress) var(--motion-ease-enter) both;
+  }
+  /* VoiceRecorder: morphing control faces, review/idle bar settle and playhead overlay fade, gated on motion allowed. */
+  [data-slot="voice-recorder"][data-animated] [data-slot="voice-recorder-face"] {
+    transition: opacity var(--motion-t-press) var(--motion-ease-move), scale var(--motion-t-press) var(--motion-ease-move);
+  }
+  [data-slot="voice-recorder"][data-animated]:is([data-mode="idle"], [data-mode="review"]) [data-slot="voice-recorder-bar"] {
+    transition: transform var(--motion-t-progress) var(--motion-ease-move);
+  }
+  [data-slot="voice-recorder"][data-animated] :is([data-slot="voice-recorder-played"], [data-slot="voice-recorder-rec-dot"]) {
+    transition: opacity var(--motion-t-press) var(--motion-ease-move);
+  }
+  /* ResponseStream: bounded word fade-in, live-data pixel mark transitions, chip entrance and dismiss exit, gated on motion allowed. */
+  [data-slot="response-stream"][data-animated] {
+    transition: opacity var(--motion-t-row-exit) var(--motion-ease-leave), translate var(--motion-t-row-exit) var(--motion-ease-leave);
+  }
+  [data-slot="response-stream"][data-animated][data-leaving] {
+    opacity: 0;
+    translate: 0 calc(var(--motion-travel-hint) * -1);
+  }
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-mark"] > i {
+    transition: opacity var(--motion-t-live) var(--motion-ease-move);
+  }
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-word"] {
+    animation: response-stream-word var(--motion-t-note) var(--motion-ease-enter) both;
+  }
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-code"][data-new],
+  [data-slot="response-stream"][data-animated] [data-slot="response-stream-cut"] {
+    animation: response-stream-rise var(--motion-t-note) var(--motion-ease-enter) both;
+  }
+  [data-slot="response-stream"][data-animated][data-entering] [data-slot="response-stream-chip"] {
+    transition: opacity var(--motion-t-chip) var(--motion-ease-enter), translate var(--motion-t-chip) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--motion-travel-hint);
+    }
+  }
+  /* DecisionInbox, ToolCallCard, AgentTrail, TraceWaterfall: calm non-looping transitions gated on motion allowed. */
+  [data-slot="decision-inbox"][data-animated] [data-slot="decision-inbox-row"] {
+    transition: grid-template-rows var(--motion-t-row-close) var(--motion-ease-move), opacity var(--motion-t-row-exit) var(--motion-ease-leave);
+  }
+  [data-slot="tool-call-card"][data-animated] [data-slot="tool-call-card-chevron"] svg,
+  [data-slot="tool-call-group"][data-animated] [data-slot="tool-call-group-chevron"] svg,
+  [data-slot="agent-trail"][data-animated] [data-slot="agent-trail-toggle"] svg,
+  [data-slot="agent-handoff"][data-animated] [data-slot="agent-handoff-lost-trigger"] svg {
+    transition: rotate var(--motion-t-reveal) var(--motion-ease-move), transform var(--motion-t-reveal) var(--motion-ease-move);
+  }
+  [data-slot="trace-waterfall"][data-animated] [data-slot="trace-waterfall-bar"] {
+    transition: inset-inline-start var(--motion-t-progress) var(--motion-ease-move), inline-size var(--motion-t-progress) var(--motion-ease-move);
+  }
+  [data-slot="change-summary"][data-animated] [data-slot="change-summary-row"] {
+    transition: opacity var(--motion-t-row-enter) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  /* A row added to a moving list (`ItemList animated`) once it is shown comes in: it fades and comes down 4px. The
+     hover background the list draws is not a row. */
+  [data-slot="item-list"][data-entering] > :is(li[data-slot="item-row"], li:has(> [data-slot="item-row"])):where(:not([data-restoring])) {
+    transition:
+      opacity var(--motion-t-row-enter) var(--motion-ease-enter),
+      translate var(--motion-t-row-enter) var(--motion-ease-enter);
+    /* Rows added together come one after the other: the list numbers them from 0 (`--i`, at most the
+       first six) and the delay is zero in a preset without a stagger. */
+    transition-delay: calc(var(--i, 0) * var(--motion-stagger));
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--motion-travel-hint) * -1);
+    }
+  }
+  /* Three-stage staged exit (`ItemList animated`, `AttachmentsSection`, `FilterPopover`): fade/slide -> hold -> collapse. */
+  :is([data-slot="item-exit"], [data-slot="staged-exit"]) {
+    overflow: clip;
+    pointer-events: none;
+    transition:
+      height var(--motion-t-row-close) var(--motion-ease-move),
+      margin-block-end var(--motion-t-row-close) var(--motion-ease-move);
+    &[data-phase="leave"] > :is([data-slot="item-exit-inner"], [data-slot="staged-exit-inner"]) {
+      animation: item-row-leave var(--motion-t-row-exit) var(--motion-ease-leave) forwards;
+    }
+    &:is([data-phase="hold"], [data-phase="collapse"]) > :is([data-slot="item-exit-inner"], [data-slot="staged-exit-inner"]) {
+      opacity: 0;
+      visibility: hidden;
+    }
+    &[data-phase="collapse"] {
+      height: 0;
+    }
+  }
+  [data-slot="item-exit"][data-direction="left"] {
+    --item-exit-to: calc(var(--item-exit-from, 0px) - var(--motion-travel-exit));
+  }
+  [data-slot="item-exit"][data-direction="right"] {
+    --item-exit-to: calc(var(--item-exit-from, 0px) + var(--motion-travel-exit));
+  }
+  [data-slot="item-exit"][data-phase="collapse"] {
+    margin-block-end: -0.125rem;
+  }
+  [data-slot="item-list"] > [data-restoring] {
+    overflow: clip;
+  }
+  /* Swipeable row (`ItemRow swipe`): spring-back on cancel and crisp detent icon pop when crossing the threshold. */
+  :where(:root[data-motion]) {
+    & [data-slot="item-row-swipe-fg"]:not([data-dragging]) {
+      transition: translate var(--motion-t-rubber) var(--motion-spring);
+    }
+    & [data-slot="item-row-swipe-rail"] {
+      transition:
+        background-color var(--motion-t-colour) var(--motion-ease-move),
+        color var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="item-row-swipe-rail"][data-armed="true"] [data-slot="item-row-swipe-icon"] {
+      animation: swipe-detent-pop var(--motion-t-detent) var(--motion-ease-enter);
+    }
+  /* New chip added to `ChipsInput`: subtle tactile pop after first paint. */
+  }
+  [data-slot="chips-control"][data-entering] [data-slot="chip"] {
+    transition:
+      opacity var(--motion-t-chip) var(--motion-ease-enter),
+      scale var(--motion-t-chip) var(--motion-ease-enter),
+      translate var(--motion-t-chip) var(--motion-ease-enter),
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      border-color var(--motion-t-colour) var(--motion-ease-move),
+      color var(--motion-t-colour) var(--motion-ease-move);
+    /* Chips added together (pasted, or picked in one go) come one after the other, as rows do. */
+    transition-delay: calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), 0s, 0s, 0s;
+    @starting-style {
+      opacity: 0;
+      scale: var(--motion-scale-chip-from);
+      translate: calc(var(--motion-travel-hint) * -1) 0;
+    }
+  }
+  /* DocumentTabs hover-hold close spacer: glides width to 0 when the pointer leaves the tab strip. */
+  [data-slot="document-tab-spacer"][data-moving] {
+    transition: width var(--motion-t-tab-pill) var(--motion-ease-move);
+  }
+  /* ChipStrip tactile press and post-mount entry. */
+  :where(:root[data-motion]) {
+    & [data-slot="chip-strip-item"] {
+      transition:
+        background-color var(--motion-t-colour) var(--motion-ease-move),
+        color var(--motion-t-colour) var(--motion-ease-move),
+        scale var(--motion-t-press) var(--motion-ease-move);
+    }
+    & [data-slot="chip-strip-item"]:active {
+      scale: var(--motion-scale-press);
+    }
+  }
+  [data-slot="chip-strip"][data-entering] > [data-slot="chip-strip-item"] {
+    transition:
+      opacity var(--motion-t-chip) var(--motion-ease-enter),
+      scale var(--motion-t-chip) var(--motion-ease-enter),
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      color var(--motion-t-colour) var(--motion-ease-move);
+    transition-delay: calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), 0s, 0s;
+    @starting-style {
+      opacity: 0;
+      scale: var(--motion-scale-chip-from);
+    }
+  }
+  /* CopyButton check micro-stamp & Note smooth entrance. */
+  :where(:root[data-motion]) {
+    & [data-slot="copy-button-icon"][data-copied] {
+      animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
+    }
+    & [data-slot="note"] {
+      transition:
+        opacity var(--motion-t-note) var(--motion-ease-enter),
+        translate var(--motion-t-note) var(--motion-ease-enter);
+      @starting-style {
+        opacity: 0;
+        translate: 0 calc(var(--motion-travel-hint) * -1);
+      }
+    }
+  /* What a step gains while it runs or after it failed (its bar, what the app says of it, «Retry from here»), a request
+     for a right (`PermissionRequest`) and the line of its answer arrive as a note does; the mark of the answer is stamped. */
+    & :is([data-slot="step-content"], [data-slot="step-retry"], [data-slot="step-progress"], [data-slot="permission-request"][data-state="asking"], [data-slot="permission-request-decided"]) {
+      transition:
+        opacity var(--motion-t-note) var(--motion-ease-enter),
+        translate var(--motion-t-note) var(--motion-ease-enter);
+      @starting-style {
+        opacity: 0;
+        translate: 0 calc(var(--motion-travel-hint) * -1);
+      }
+    }
+    & :is([data-slot="permission-request-mark"], [data-slot="agent-steering-pause-icon"][data-changed]) {
+      animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
+    }
+  /* An agent steered while it runs (`AgentSteering`): a note that joins the queue, and one a step takes, rises into its
+     place as a row added to a list, those that arrive together one after the other; never at the first paint. */
+  }
+  [data-slot="agent-steering"][data-entering] :is([data-slot="agent-steering-queue"], [data-slot="agent-steering-notes"]) > li {
+    transition:
+      opacity var(--motion-t-row-enter) var(--motion-ease-enter),
+      translate var(--motion-t-row-enter) var(--motion-ease-enter),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+    transition-delay: calc(var(--i, 0) * var(--motion-stagger)), calc(var(--i, 0) * var(--motion-stagger)), 0s;
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--motion-travel-row);
+    }
+  }
+  /* A map of tiles (`Treemap`, `FileMap`): the colour of a tile eases under the pointer; when the parts change the
+     tiles and the frames go to their new places and sizes, following the data (never when the box changes width). */
+  :where(:root[data-motion]) {
+    & [data-slot="treemap-tile"] > :is(button, div) {
+      transition:
+        background-color var(--motion-t-colour) var(--motion-ease-move),
+        box-shadow var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="treemap-map"][data-moving] > li {
+      transition:
+        inset-inline-start var(--motion-t-progress) var(--motion-ease-move),
+        top var(--motion-t-progress) var(--motion-ease-move),
+        width var(--motion-t-progress) var(--motion-ease-move),
+        height var(--motion-t-progress) var(--motion-ease-move);
+    }
+  /* Calendar heatmap (`Heatmap`): cell fills ease when the range or year changes; tooltip glides in cleanly. */
+    & [data-slot="heatmap-cell"] {
+      transition:
+        background-color var(--motion-t-colour) var(--motion-ease-move),
+        box-shadow var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="heatmap-tooltip"] {
+      transition:
+        opacity var(--motion-t-tooltip) var(--motion-ease-enter),
+        translate var(--motion-t-tooltip) var(--motion-ease-enter);
+      @starting-style {
+        opacity: 0;
+        translate: 0 var(--motion-travel-hint);
+      }
+    }
+  /* Stacked card decks (`SwipeDeck` stack & `CardCarousel`): background and neighbour cards glide on Sigrid's calm
+     spring when released or switched, never lagging behind an active finger drag (`:not([data-dragging])`). */
+  }
+  [data-slot="swipe-deck"][data-layout="stack"][data-motion-mode="on"]:not([data-dragging]) :is([data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"]) {
+    transition:
+      translate var(--motion-t-rubber) var(--motion-spring),
+      scale var(--motion-t-rubber) var(--motion-spring),
+      opacity var(--motion-t-colour) var(--motion-ease-move);
+  }
+  [data-slot="card-carousel"][data-motion-mode="on"]:not([data-dragging]) [data-slot="card-carousel-card"] {
+    transition:
+      translate var(--motion-t-rubber) var(--motion-spring),
+      rotate var(--motion-t-rubber) var(--motion-spring),
+      scale var(--motion-t-rubber) var(--motion-spring),
+      opacity var(--motion-t-colour) var(--motion-ease-move),
+      box-shadow var(--motion-t-colour) var(--motion-ease-move);
+  }
+  /* Steps connector glide & done stamp; Progress discrete value glide. */
+  :where(:root[data-motion]) {
+    & [data-slot="step-line"] {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--color-line);
+    }
+    & [data-slot="step-line"]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: var(--color-accent-mark);
+      transition: scale var(--motion-t-progress) var(--motion-ease-move);
+    }
+    & [data-slot="steps"][data-orientation="horizontal"] [data-slot="step-line"]::after {
+      transform-origin: left center;
+      scale: 0 1;
+    }
+  }
+  :where(:root[data-motion]):dir(rtl) [data-slot="steps"][data-orientation="horizontal"] [data-slot="step-line"]::after {
+    transform-origin: right center;
+  }
+  :where(:root[data-motion]) {
+    & [data-slot="steps"][data-orientation="vertical"] [data-slot="step-line"]::after {
+      transform-origin: center top;
+      scale: 1 0;
+    }
+    & [data-slot="step-line"][data-lit]::after {
+      scale: 1 1;
+    }
+    & [data-slot="step-dot"] {
+      transition:
+        background-color min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move),
+        color min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move);
+    }
+    & [data-slot="step-dot-mark"][data-done] {
+      animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
+    }
+  /* The end of a path (the last step done, or any part an app marks `data-peak` the moment it is shown): the one moment
+     that takes the longest time and, in the premium preset, grows a little past its size. Once, never repeated. */
+    & :is([data-peak], [data-slot="step-dot-mark"][data-peak]) {
+      animation: pop-on var(--motion-t-peak) var(--motion-ease-enter);
+    }
+  /* A thing turned on or done (`data-pop`, marked by the app when the state changes): the same, a little quicker. */
+    & [data-pop] {
+      animation: pop-on var(--motion-t-pop) var(--motion-ease-enter);
+    }
+    & [data-slot="progress-range"] {
+      transition:
+        translate var(--motion-t-progress) var(--motion-ease-move),
+        background-color min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move);
+    }
+    & [data-slot="progress-ring-range"] {
+      transition:
+        stroke-dasharray var(--motion-t-progress) var(--motion-ease-move),
+        stroke min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move);
+    }
+    & [data-slot="progress-segment"] {
+      transition: background-color min(var(--motion-fast), var(--motion-t-progress)) var(--motion-ease-move);
+    }
+  /* Three-stage exit on TableBody rows: fade cells -> brief empty row hold -> smooth collapse. */
+  }
+  [data-slot="table-row-exit"] {
+    pointer-events: none;
+    transition: border-color var(--motion-t-row-close) var(--motion-ease-move);
+  }
+  [data-slot="table-row-exit"] > td {
+    transition:
+      padding-block var(--motion-t-row-close) var(--motion-ease-move),
+      line-height var(--motion-t-row-close) var(--motion-ease-move),
+      font-size var(--motion-t-row-close) var(--motion-ease-move),
+      height var(--motion-t-row-close) var(--motion-ease-move),
+      border-width var(--motion-t-row-close) var(--motion-ease-move);
+  }
+  [data-slot="table-row-exit"][data-phase="leave"] > td {
+    animation: item-row-leave var(--motion-t-row-exit) var(--motion-ease-leave) forwards;
+  }
+  [data-slot="table-row-exit"][data-phase="hold"],
+  [data-slot="table-row-exit"][data-phase="collapse"] {
+    border-color: transparent;
+  }
+  [data-slot="table-row-exit"][data-phase="hold"] > td,
+  [data-slot="table-row-exit"][data-phase="collapse"] > td {
+    opacity: 0;
+    visibility: hidden;
+  }
+  [data-slot="table-row-exit"][data-phase="collapse"] > td {
+    height: 0;
+    padding-block: 0;
+    line-height: 0;
+    font-size: 0;
+    border-bottom-width: 0;
+  }
+  /* Toast swipe spring-back when released before dismiss threshold. */
+  :where(:root[data-motion]) {
+    & [data-scope="toast"][data-part="root"]:not([data-swiping]) {
+      transition: translate var(--motion-t-rubber) var(--motion-spring);
+    }
+  /* Conversation post-mount message rise & ToolCall completion micro-stamp. */
+  }
+  [data-slot="conversation-content"][data-entering] > :is([data-slot="message"], [data-slot="tool-call"], [data-slot="reasoning"]) {
+    transition:
+      opacity var(--motion-t-row-enter) var(--motion-ease-enter),
+      translate var(--motion-t-row-enter) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--motion-travel-row);
+    }
+  }
+  :where(:root[data-motion]) {
+    & [data-slot="tool-call-state"]:is([data-status="success"], [data-status="error"]) {
+      animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
+    }
+
+  /* State changes ease instead of snapping while motion is enabled (`MotionProvider` sets `data-motion` on the root,
+     bypassed during theme swaps). Covers colour, border, shadow, opacity and switch thumbs without moving when Animations are off. */
+    & :where(button, a, input, textarea, select, [data-slot="switch-control"], [data-slot="checkbox-control"], [data-slot="radio-group-item"], [data-slot="slider-thumb"], [data-slot="chip"], [data-slot="card"][data-pressed], [data-slot="prompt-input"], [data-slot="badge"], [data-part="control"]) {
+      transition-property: background-color, border-color, color, box-shadow, opacity;
+      transition-duration: var(--motion-t-colour);
+      transition-timing-function: var(--motion-ease-move);
+    }
+    & [data-slot="button"]:not([data-variant="link"], [data-size="inline"], :disabled, [data-disabled])[data-force~="active"] {
+      scale: var(--motion-scale-press);
+    }
+    & [data-slot="button"] svg {
+      transition: opacity var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="switch-thumb"] {
+      transition:
+        transform var(--motion-fast) var(--motion-ease-move),
+        translate var(--motion-fast) var(--motion-ease-move),
+        background-color var(--motion-t-colour) var(--motion-ease-move);
+    }
+
+  /* The line under the chosen view of a bar (toolbar.tsx) grows from its middle and shrinks back. */
+    & [data-slot="toolbar-tab"]::after {
+      transition: scale var(--motion-t-tab-pill) var(--motion-ease-enter);
+    }
+
+  /* The sidebar shrinks to its rail and widens again: its width eases, and labels crossfade cleanly on expand. */
+    & :where([data-slot="sidebar"]) {
+      transition: width var(--motion-t-sidebar) var(--motion-ease-move);
+    }
+  /* An expandable inset toolbar search bar widens on click/focus and settles back when cleared. */
+    & [data-slot="toolbar-search"][data-expandable] {
+      transition: width var(--motion-t-reveal) var(--motion-ease-move);
+    }
+    & [data-slot="sidebar"] :is([data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"], [data-slot="sidebar-footer"]) {
+      /* The words come a moment after the sidebar starts to widen (the follow-through), in less time than it takes. */
+      transition:
+        opacity min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) var(--motion-follow),
+        translate min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) var(--motion-follow);
+      @starting-style {
+        opacity: 0;
+        translate: calc(var(--motion-travel-hint) * -1) 0;
+      }
+    }
+
+  /* What opens in place after the reader's press (`data-reveal`: internal/reveal.ts) glides open and shut: its height
+     eases to and from its own, and it fades. Where a height cannot ease to `auto` (`interpolate-size`), it only
+     fades; the element is the same either way. `display` waits for the end, so what closes is seen closing. */
+  /* On the root, and inherited: it has to hold before the element starts to change, not from the change on. */
+    & {
+      interpolate-size: allow-keywords;
+    }
+    & [data-reveal=""] {
+      overflow: clip;
+      /* In a column of a flex box a part is never shorter than what it holds, unless told so. */
+      min-height: 0;
+      transition:
+        height var(--motion-t-reveal) var(--motion-ease-move),
+        padding-block var(--motion-t-reveal) var(--motion-ease-move),
+        opacity var(--motion-t-reveal) var(--motion-ease-move),
+        display var(--motion-t-reveal) allow-discrete;
+      @starting-style {
+        height: 0;
+        padding-block: 0;
+        opacity: 0;
+      }
+    }
+  /* What is inside settles a moment after the container (the follow-through). */
+    & [data-reveal=""] > * {
+      transition: translate var(--motion-t-reveal) var(--motion-ease-move) var(--motion-follow);
+      @starting-style {
+        translate: 0 calc(var(--motion-travel-hint) * -1);
+      }
+    }
+    & [data-reveal=""]:is([hidden], [data-state="closed"]) {
+      height: 0;
+      padding-block: 0;
+      opacity: 0;
+    }
+    & [data-reveal=""]:is([hidden], [data-state="closed"]) > * {
+      translate: 0 calc(var(--motion-travel-hint) * -1);
+    }
+  /* A region beside the page that the app opens and closes (the inspector, docked) slides in from the end and out to
+     it: it keeps its width, so what is in it does not wrap again on the way, and the page takes the room it leaves. */
+    & [data-reveal="side"] {
+      transition:
+        margin-inline-end var(--motion-t-inspector) var(--motion-ease-move),
+        opacity var(--motion-t-inspector) var(--motion-ease-move),
+        display var(--motion-t-inspector) allow-discrete;
+      @starting-style {
+        margin-inline-end: -18.75rem;
+        opacity: 0;
+      }
+    }
+    & [data-reveal="side"][hidden] {
+      margin-inline-end: -18.75rem;
+      opacity: 0;
+    }
+  /* What is inside it settles a moment after it (the follow-through). */
+    & [data-reveal="side"]:not([hidden]) > * {
+      transition: translate var(--motion-t-inspector) var(--motion-ease-move) var(--motion-follow);
+      @starting-style { translate: 0 var(--motion-travel-hint); }
+    }
+  /* Docked beside the sidebar (`inspectorAt="sidebar"`) it slides in from the start instead, and out to it. */
+    & [data-reveal="side"][data-inspector-at="sidebar"] {
+      transition:
+        margin-inline-start var(--motion-t-inspector) var(--motion-ease-move),
+        opacity var(--motion-t-inspector) var(--motion-ease-move),
+        display var(--motion-t-inspector) allow-discrete;
+      @starting-style {
+        margin-inline-start: -18.75rem;
+        margin-inline-end: 0;
+        opacity: 0;
+      }
+    }
+    & [data-reveal="side"][data-inspector-at="sidebar"][hidden] {
+      margin-inline-start: -18.75rem;
+      margin-inline-end: 0;
+    }
+  /* A panel the person changed to (a tab's) fades in, from the side of its tab; the one it takes the place of is gone
+     at once. */
+    & [data-reveal="fade"] {
+      transition:
+        opacity var(--motion-t-tab-panel) var(--motion-ease-enter),
+        translate var(--motion-t-tab-panel) var(--motion-ease-enter);
+      @starting-style {
+        opacity: 0;
+      }
+      /* From the side of the tab pressed, by the short way of a card. */
+      &[data-from="end"] { @starting-style { translate: var(--motion-travel-card) 0; } }
+      &[data-from="start"] { @starting-style { translate: calc(var(--motion-travel-card) * -1) 0; } }
+      &:dir(rtl)[data-from="end"] { @starting-style { translate: calc(var(--motion-travel-card) * -1) 0; } }
+      &:dir(rtl)[data-from="start"] { @starting-style { translate: var(--motion-travel-card) 0; } }
+    }
+  /* The incoming page or pane moves from the end going forward, and from the start going back. */
+  }
+  :is(:where(:root[data-motion]) [data-slot="nav-pages-page"][data-reveal="fade"], [data-reveal="page"]) {
+    transition:
+      opacity var(--motion-t-nav-page) var(--motion-ease-enter),
+      translate var(--motion-t-nav-page) var(--motion-ease-enter);
+    @starting-style {
+      opacity: 0;
+    }
+    &[data-from="end"] { @starting-style { translate: var(--motion-travel-page) 0; } }
+    &[data-from="start"] { @starting-style { translate: calc(var(--motion-travel-page) * -1) 0; } }
+    &:dir(rtl)[data-from="end"] { @starting-style { translate: calc(var(--motion-travel-page) * -1) 0; } }
+    &:dir(rtl)[data-from="start"] { @starting-style { translate: var(--motion-travel-page) 0; } }
+  }
+  /* What is inside the new page settles a moment after it (follow-through). */
+  :where(:root[data-motion]) {
+    & [data-slot="nav-pages-page"][data-reveal="fade"] > * {
+      transition: translate var(--motion-t-nav-page) var(--motion-ease-enter) var(--motion-follow);
+      @starting-style { translate: 0 var(--motion-travel-card); }
+    }
+
+    & [data-slot="nav-pages-surface"][data-swiping="settle"] {
+      transition: transform var(--motion-t-swipe-page) var(--motion-spring);
+    }
+    & [data-slot="sheet-pile-page"][data-swiping="settle"] {
+      transition: transform var(--motion-t-rubber) var(--motion-spring);
+    }
+    & [data-slot="scroll-area-body"][data-settling] {
+      transition: transform var(--motion-t-rubber) var(--motion-spring);
+    }
+    & [data-head="page"] {
+      transition:
+        padding-block var(--motion-fast) var(--motion-ease-move),
+        border-color var(--motion-fast) var(--motion-ease-move),
+        background-color var(--motion-fast) var(--motion-ease-move);
+    }
+    & [data-slot="page-head-sticky"] {
+      transition:
+        opacity var(--motion-fast) var(--motion-ease-enter),
+        translate var(--motion-fast) var(--motion-ease-enter);
+      @starting-style {
+        opacity: 0;
+        translate: 0 calc(var(--motion-travel-hint) * -1);
+      }
+    }
+
+  /* The same transition handles opening and closing, including when either interrupts the other. The panel and
+     backdrop have one clock. The local marker includes the provider and instance preferences. */
+  }
+  :where([data-surface-motion]) {
+    --surface-offset: initial;
+    --surface-scale-from: initial;
+    --surface-scale-to: initial;
+    --surface-ms: var(--surface-time);
+    --surface-ease: var(--motion-ease-enter);
+    transition:
+      opacity var(--surface-ms) var(--surface-ease),
+      translate var(--surface-ms) var(--surface-ease),
+      scale var(--surface-ms) var(--surface-ease);
+    @starting-style {
+      opacity: 0;
+      translate: var(--surface-offset, none);
+      scale: var(--surface-scale-from, none);
+    }
+  }
+  :where([data-surface-motion="popup"]) {
+    --surface-time: var(--motion-t-popup);
+    --surface-exit-time: var(--motion-faster);
+    --surface-scale-from: var(--motion-scale-popup-from);
+    --surface-scale-to: var(--motion-scale-popup-leave);
+    /* Prefer Ark's collision-resolved side (`data-side` or `data-placement`). The requested side covers the first style before placement is known. */
+    &:is([data-side="bottom"], [data-placement^="bottom"], :not([data-side]):not([data-placement])[data-anchor-side="bottom"]) { --surface-offset: 0 calc(-1 * var(--motion-travel-card)); }
+    &:is([data-side="top"], [data-placement^="top"], :not([data-side]):not([data-placement])[data-anchor-side="top"]) { --surface-offset: 0 var(--motion-travel-card); }
+    &:is([data-side="left"], [data-placement^="left"], :not([data-side]):not([data-placement])[data-anchor-side="left"]) { --surface-offset: var(--motion-travel-card) 0; }
+    &:is([data-side="right"], [data-placement^="right"], :not([data-side]):not([data-placement])[data-anchor-side="right"]) { --surface-offset: calc(-1 * var(--motion-travel-card)) 0; }
+    transform-origin: var(--transform-origin, top center);
+  }
+  @media (width < 860px) and (pointer: coarse) {
+    :where([data-slot="select-content"][data-surface-motion="popup"]) {
+      --surface-offset: 0 var(--motion-travel-sheet);
+      --surface-scale-from: none;
+      --surface-scale-to: none;
+    }
+  }
+  :where([data-surface-motion="dialog"]) {
+    --surface-time: var(--motion-t-dialog);
+    --surface-exit-time: var(--motion-faster);
+    &[data-slot="dialog-content"] { --surface-offset: 0 var(--motion-travel-card); }
+  }
+  :where([data-surface-motion])[data-expand-origin][data-state="open"] {
+    --surface-offset: none;
+    --surface-scale-from: none;
+    @starting-style {
+      opacity: 1;
+      translate: none;
+      scale: none;
+    }
+  }
+  :where([data-surface-motion="palette"]) {
+    --surface-time: var(--motion-t-palette);
+    --surface-exit-time: var(--motion-faster);
+    &[data-slot="command-palette"] {
+      --surface-offset: 0 calc(-1 * var(--motion-travel-leave));
+      --surface-scale-from: var(--motion-scale-popup-leave);
+      --surface-scale-to: var(--motion-scale-popup-leave);
+      transform-origin: top center;
+    }
+  }
+  :where([data-surface-motion="drawer"]) {
+    --surface-time: var(--motion-t-drawer);
+    --surface-exit-time: var(--motion-fast);
+    &[data-side="right"] { --surface-offset: var(--motion-travel-sheet) 0; }
+    &[data-side="left"] { --surface-offset: calc(-1 * var(--motion-travel-sheet)) 0; }
+    &:dir(rtl)[data-side="right"] { --surface-offset: calc(-1 * var(--motion-travel-sheet)) 0; }
+    &:dir(rtl)[data-side="left"] { --surface-offset: var(--motion-travel-sheet) 0; }
+    &[data-side="top"] { --surface-offset: 0 calc(-1 * var(--motion-travel-sheet)); }
+    &[data-side="bottom"] { --surface-offset: 0 var(--motion-travel-sheet); }
+  }
+  [data-surface-motion][data-state="closed"] {
+    --surface-ms: min(var(--surface-exit-time), var(--surface-time));
+    --surface-ease: var(--motion-ease-leave);
+    pointer-events: none;
+    opacity: 0;
+    translate: var(--surface-offset, none);
+    scale: var(--surface-scale-to, none);
+    animation: overlay-exit var(--surface-ms) var(--motion-ease-leave);
+  }
+  /* Zag owns the transform while dragging and keeps the drag offset during a swipe dismissal. */
+  [data-slot="sheet-content"][data-surface-motion][data-state="open"]:not([data-swiping]) {
+    transition:
+      transform var(--surface-time) var(--motion-spring),
+      opacity var(--surface-ms) var(--surface-ease),
+      translate var(--surface-ms) var(--surface-ease);
+  }
+  [data-slot="sheet-content"][data-surface-motion][data-state="open"][data-swiping] {
+    @starting-style {
+      opacity: 1;
+      translate: none;
+    }
+  }
+  [data-slot="sheet-content"][data-surface-motion][data-state="closed"][data-dragging] {
+    /* Override Zag's zero inline duration once the finger lets the sheet close. */
+    transition-duration: var(--surface-ms) !important;
+  }
+  [data-slot="sheet-overlay"][data-state="open"][data-swiping] {
+    @starting-style { opacity: calc(1 - var(--drawer-swipe-progress, 0)); }
+  }
+
+  /* The other floating cards use their own entrance and Ark's CSS exit. */
+  :where(:root[data-motion]) {
+    & :where([data-slot="tooltip-content"]) {
+      --surface-ms: var(--motion-t-tooltip);
+      transition:
+        opacity min(var(--motion-faster), var(--surface-ms)) var(--motion-ease-leave),
+        translate min(var(--motion-fast), var(--surface-ms)) var(--motion-ease-leave),
+        scale var(--surface-ms) var(--motion-ease-enter);
+    }
+  /* Anchor-origin micro-scale bloom on comboboxes and date cards. */
+    & :where([data-slot="combobox-content"], [data-slot="searchable-select-content"], [data-slot="date-field-content"]) {
+      transform-origin: var(--transform-origin, top center);
+      @starting-style {
+        scale: var(--motion-scale-popup-from);
+      }
+    }
+    & [data-slot="tooltip-content"][data-state="closed"] {
+      opacity: 0;
+    }
+    & [data-slot="tooltip-content"][data-state="closed"]:not([data-instant]) {
+      transition: none;
+      animation: surface-leave max(1ms, min(var(--motion-faster), var(--motion-t-tooltip))) var(--motion-ease-leave) forwards;
+    }
+  /* Menu check/radio indicator micro-stamp when checked. */
+    & [data-slot="dropdown-menu-indicator"][data-state="checked"] {
+      animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
+    }
+  /* The lists and the card that Ark draws (a combo box's, the suggestions of the labels, the calendar) leave the same
+     way: Ark keeps one in the page while an animation of its closed state runs, so their fade is one, played once. */
+    & :is([data-slot="combobox-content"], [data-slot="searchable-select-content"], [data-slot="chips-suggestions"], [data-slot="date-field-content"])[data-state="closed"] {
+      animation: surface-leave max(1ms, min(var(--motion-faster), var(--motion-t-popup))) var(--motion-ease-leave) forwards;
+    }
+
+  /* SheetPile: a sheet rising (a view transition the part starts only with motion on; it marks the root while it
+     runs, and its sheets with the classes below). One motion: the sheet pressed rises from its head on the toolkit's
+     spring and unveils its page (its box grows, clipped, the page's top travelling on its top edge) over the page
+     left, which fades where it is; a head that arrives at the foot comes up into its place; the frame behind changes
+     at once, so nothing shows through between the two pages. */
+  }
+  :root[data-sheet-pile] [data-slot="count-value"] {
+    transition: none;
+  }
+  :root[data-sheet-pile]::view-transition-old(root) {
+    display: none;
+  }
+  :root[data-sheet-pile]::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(*.sigrid-sheet) {
+    overflow: clip;
+    border-radius: 1.375rem 1.375rem 0 0;
+    animation-duration: var(--motion-t-sheet-pile);
+    animation-timing-function: var(--motion-spring);
+  }
+  /* The rising sheet is opaque while its page fades in on it, in front of the head it covered; one that another head
+     covered rises from behind it, cut where it was covered. */
+  ::view-transition-group(*.sigrid-sheet-rising) {
+    background: var(--color-paper);
+  }
+  /* The argument takes a name and classes, never a `:not()`: the sheet that rises in front has a class of its own. */
+  ::view-transition-group(*.sigrid-sheet-front) {
+    z-index: 1;
+  }
+  ::view-transition-old(*.sigrid-sheet-covered) {
+    clip-path: inset(0 0 14px 0);
+  }
+  ::view-transition-old(*.sigrid-sheet) {
+    animation: surface-leave min(var(--motion-faster), var(--motion-t-sheet-pile)) var(--motion-ease-leave) both;
+  }
+  ::view-transition-new(*.sigrid-sheet-rising) {
+    animation: sheet-pile-in min(var(--motion-fast), var(--motion-t-sheet-pile)) var(--motion-ease-enter) calc(min(var(--motion-faster), var(--motion-t-sheet-pile)) / 2) both;
+  }
+  ::view-transition-new(*.sigrid-sheet):only-child {
+    animation: sheet-pile-head var(--motion-t-sheet-pile) var(--motion-spring) both;
+  }
+  ::view-transition-old(*.sigrid-sheet-left) {
+    animation: surface-leave min(var(--motion-faster), var(--motion-t-sheet-pile)) var(--motion-ease-leave) both;
+  }
+
+  /* Tactile press feedback on stacked sheet heads and floating pill bar items. */
+  :where(:root[data-motion]) {
+    & :where([data-slot="sheet-pile-head"], [data-slot="pill-bar-item"], [data-slot="pill-bar-action"]) {
+      transition-property: background-color, border-color, color, scale;
+      transition-duration: var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-press);
+      transition-timing-function: var(--motion-ease-move);
+    }
+    & [data-slot="sheet-pile-head"]:active {
+      scale: var(--motion-scale-press-wide);
+    }
+    & :is([data-slot="pill-bar-item"], [data-slot="pill-bar-action"]):active {
+      scale: var(--motion-scale-press);
+    }
+
+  /* Every control that is pressed answers the press, as a button does by script: the item of a group, a tab, a card
+     that is a choice go down a little; the small ones (a check box, a radio button, a switch) a little more, since a
+     hair of 16px cannot be seen. A row answers with its colour, which is already there. */
+    & :where([data-slot="toggle-group-item"], [data-slot="tabs-trigger"], [data-slot="toolbar-tab"], [data-slot="document-tab"], [data-slot="hub-grid-item"], [data-slot="choice-card"], [data-slot="checkbox-control"], [data-slot="radio-group-item"], [data-slot="switch-control"]) {
+      transition-property: background-color, border-color, color, scale;
+      transition-duration: var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-colour), var(--motion-t-press);
+      transition-timing-function: var(--motion-ease-move);
+    }
+    & :is([data-slot="toggle-group-item"], [data-slot="tabs-trigger"], [data-slot="toolbar-tab"], [data-slot="document-tab"], [data-slot="hub-grid-item"]):active:not(:disabled, [data-disabled]) {
+      scale: var(--motion-scale-press);
+    }
+    & [data-slot="choice-card"]:active {
+      scale: var(--motion-scale-press-wide);
+    }
+    & :is([data-slot="checkbox-control"], [data-slot="radio-group-item"], [data-slot="switch-control"]):is(:active, [data-active]):not([data-disabled]) {
+      scale: var(--motion-scale-press-small);
+    }
+  /* A radio button chosen by the person (the group marks itself at the first choice): its dot grows into place. */
+    & [data-slot="radio-group"][data-touched] [data-slot="radio-group-indicator"] > span {
+      animation: pop-on var(--motion-t-pop) var(--motion-ease-enter);
+    }
+  }
+  [data-slot="card"][data-expandable-motion] {
+    transition: box-shadow var(--motion-t-card-expand) var(--motion-ease-move);
+  }
+  [data-slot="card"][data-expandable-motion] [data-slot="card-chevron"] {
+    transition: rotate var(--motion-t-card-expand) var(--motion-ease-move);
+  }
+  [data-slot="card-expandable"][data-expandable-motion] {
+    transition:
+      grid-template-rows var(--motion-t-card-expand) var(--motion-spring),
+      opacity var(--motion-t-card-expand) var(--motion-ease-move),
+      visibility var(--motion-t-card-expand) allow-discrete;
+  }
+  [data-slot="card-expandable"][data-expandable-motion] [data-slot="card-expandable-content"] {
+    transition: translate var(--motion-t-card-expand) var(--motion-ease-enter) var(--motion-follow);
+  }
+  [data-slot="card-expandable"][data-expandable-motion][data-state="closed"] [data-slot="card-expandable-content"] {
+    translate: 0 calc(var(--motion-travel-hint) * -1);
+    transition-delay: 0ms;
+  }
+  /* Neutral pointer spotlight on interactive cards (`Card spotlight`, Rich preset only). */
+  [data-slot="card"][data-spotlight]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      15rem circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+      color-mix(in srgb, var(--color-ink) var(--own-light, 7%) var(--own-dark, 11%), transparent),
+      transparent 70%
+    );
+    transition: opacity var(--motion-t-spotlight) var(--motion-ease-move);
+  }
+  [data-slot="card"][data-spotlight][data-spotlight-active]::after {
+    opacity: 1;
+  }
+  /* One pass of light over a part (`Attention`): played once per change of its `trigger`, never a loop. The light is a
+     band that crosses the part obliquely, from the end to the start (the other way with `toward="end"`, and mirrored
+     where one reads from right to left). Its form is the theme's (`ThemeDef.attention`): the soft sheen below, or the
+     laser line under `data-attention="laser"`. What is behind the line is the glow and, in the sheen, nothing: a light
+     has no tail before it. */
+  [data-slot="attention-light"] {
+    --attention-way: 1;
+    --attention-travel: 110%;
+  }
+  :where([data-attention="laser"]) [data-slot="attention-light"] {
+    container-type: size;
+  }
+  [data-slot="attention-light"][data-toward="end"],
+  [data-slot="attention-light"]:dir(rtl):not([data-toward="end"]) {
+    --attention-way: -1;
+  }
+  [data-slot="attention-light"]:dir(rtl)[data-toward="end"] {
+    --attention-way: 1;
+  }
+  [data-slot="attention-light"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* Mirrored with the way it goes, so what trails the line stays behind it. */
+    scale: var(--attention-way) 1;
+    translate: calc(var(--attention-travel) * var(--attention-way)) 0;
+    background: linear-gradient(
+      115deg,
+      transparent 32%,
+      color-mix(in srgb, var(--color-accent) var(--own-light, 16%) var(--own-dark, 14%), transparent) 44%,
+      color-mix(in srgb, white var(--own-light, 38%) var(--own-dark, 16%), transparent) 50%,
+      color-mix(in srgb, var(--color-accent) var(--own-light, 16%) var(--own-dark, 14%), transparent) 56%,
+      transparent 68%
+    );
+    animation: attention-pass var(--motion-attention-sheen) cubic-bezier(0.4, 0, 0.2, 1) 1 both;
+  }
+  /* The laser: one line 2px wide, incandescent in the dark (the accent on a light page, where white would not show),
+     a tight glow that is wider behind it than before it, and no tail. In the dark its light adds to what is under it. */
+  :where([data-attention="laser"]) [data-slot="attention-light"]::before {
+    /* Clear the edge with room for the line’s 20° tilt and its glow. */
+    --attention-travel: calc(50% + 18.2cqh + 14px);
+    --_laser-core: var(--own-light, var(--color-accent)) var(--own-dark, color-mix(in oklab, var(--color-accent) 25%, white));
+    background:
+      linear-gradient(110deg, transparent calc(50% - 2px), var(--_laser-core) calc(50% - 0.7px), var(--_laser-core) calc(50% + 0.7px), transparent calc(50% + 2px)),
+      linear-gradient(
+        110deg,
+        transparent calc(50% - 6px),
+        color-mix(in srgb, var(--color-accent) 30%, transparent) calc(50% - 3px),
+        color-mix(in srgb, var(--color-accent) var(--own-light, 70%) var(--own-dark, 90%), transparent) 50%,
+        color-mix(in srgb, var(--color-accent) 30%, transparent) calc(50% + 6px),
+        transparent calc(50% + 12px)
+      );
+    mix-blend-mode: var(--own-light, normal) var(--own-dark, plus-lighter);
+    animation-duration: var(--motion-attention-laser);
+    animation-timing-function: linear;
+  }
+  /* Magnetic desktop button pull (`Button magnetic`, Rich preset only). */
+  [data-slot="button"][data-magnetic] {
+    --magnetic-t: var(--motion-t-magnetic) var(--motion-spring);
+    transition:
+      background-color var(--motion-t-colour) var(--motion-ease-move),
+      border-color var(--motion-t-colour) var(--motion-ease-move),
+      color var(--motion-t-colour) var(--motion-ease-move),
+      box-shadow var(--motion-t-colour) var(--motion-ease-move),
+      opacity var(--motion-t-colour) var(--motion-ease-move),
+      translate var(--magnetic-t);
+    &[data-magnetic-active] {
+      --magnetic-t: var(--motion-faster) var(--motion-ease-enter);
+    }
+  }
+  /* Expanding icon button (`Button expandLabel`). */
+  [data-slot="button"][data-expandable-motion] > [data-slot="button-expand-track"] {
+    transition:
+      grid-template-columns var(--motion-t-button-expand) var(--motion-spring),
+      opacity var(--motion-fast) var(--motion-ease-move);
+  }
+  /* Geometric toggle icon morph (`MorphIcon`). */
+  [data-slot="morph-icon"][data-morph-motion] [data-line] {
+    transition:
+      transform var(--motion-t-icon-morph) var(--motion-ease-move),
+      opacity var(--motion-t-icon-morph) var(--motion-ease-move);
+  }
+
+  /* A switch turned on: its thumb crosses on the lively spring, so it lands a hair past its place and settles; turned
+     off it only goes back, in the time of a press. The switch marks its thumb only where it may move (`data-moving`). */
+  [data-slot="switch-thumb"][data-moving] {
+    transition:
+      translate var(--motion-t-press) var(--motion-ease-move),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+  }
+  [data-slot="switch-thumb"][data-moving][data-state="checked"] {
+    transition:
+      transform max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
+      translate max(var(--motion-t-press), var(--motion-t-pop)) var(--motion-spring-lively),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+  }
+  /* Opt-in bouncy Switch (`Switch bouncy`): elastic spring settle in both directions + GPU-composited press stretch. */
+  [data-slot="switch-thumb"][data-bouncy],
+  [data-chrome="tactile"] [data-slot="switch-thumb"][data-bouncy] {
+    transition:
+      transform var(--motion-t-switch-bounce) var(--motion-spring-bouncy),
+      translate var(--motion-t-switch-bounce) var(--motion-spring-bouncy),
+      scale var(--motion-fast) var(--motion-ease-move),
+      background-color var(--motion-t-colour) var(--motion-ease-move);
+  }
+
+  [data-scroll-shade] {
+    mask-image: linear-gradient(to bottom, transparent, black var(--shade-top), black calc(100% - var(--shade-bottom)), transparent);
+    animation: scroll-shade linear both;
+    animation-timeline: scroll(self);
+  }
+  [data-scroll-shade="x"] {
+    mask-image: linear-gradient(to right, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
+    animation: scroll-shade-x linear both;
+    animation-timeline: scroll(self inline);
+  }
+  [data-scroll-shade="x"]:dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
+  }
+  [data-scroll-shade=""].overscroll-held {
+    animation: scroll-shade linear both, overscroll-hold linear both;
+    animation-timeline: scroll(self), scroll(self);
+  }
+  /* A box that fades and has the keyboard keeps its focus ring whole: the ring is drawn 2px inside its edge
+     (`FOCUS_RING_INSET`), and that band is left out of the fade (the other layers add it back, opaque). */
+  [data-scroll-shade]:focus-visible {
+    mask-image: linear-gradient(to bottom, transparent, black var(--shade-top), black calc(100% - var(--shade-bottom)), transparent), var(--focus-ring-mask-sm);
+  }
+  [data-scroll-shade="x"]:focus-visible {
+    mask-image: linear-gradient(to right, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent), var(--focus-ring-mask-sm);
+  }
+  [data-scroll-shade="x"]:focus-visible:dir(rtl) {
+    mask-image: linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent), var(--focus-ring-mask-sm);
+  }
+  /* Functional Undo countdown indicator on timed toasts: animates only when motion is on, pauses while hovered/focused. */
+  :where(:root[data-motion]) {
+    & [data-slot="toast-progress"] {
+      transform-origin: left center;
+      animation: toast-countdown var(--toast-duration, 6000ms) linear forwards;
+    }
+  }
+  :where(:root[data-motion]):dir(rtl) [data-slot="toast-progress"] {
+    transform-origin: right center;
+  }
+  :where(:root[data-motion]) {
+    & [data-slot="toast-progress"][data-paused],
+    & [data-paused] [data-slot="toast-progress"] {
+      animation-play-state: paused;
+    }
+  }
+}

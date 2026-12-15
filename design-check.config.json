@@ -5,7 +5,10 @@
     "theme-engine.ts",
     "theme-catalog.ts",
     "colors.ts",
-    "styles/theme.css"
+    "styles/theme.css",
+    "styles/theme/**",
+    "assemblies/rich-text.css",
+    "assemblies/markdown-source.css"
   ],
   "extensions": [
     ".ts",

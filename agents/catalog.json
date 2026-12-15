@@ -2760,8 +2760,8 @@
       },
       {
        "name": "useMotionSettings",
-       "call": "() => MotionSettings",
-       "doc": "The settings in use, for a part that draws them (the settings page, the gallery): it draws again when they change."
+       "call": "(enabled?: boolean) => MotionSettings",
+       "doc": "The settings in use, for a part that draws them (the settings page, the gallery): it draws again when they change. Pass `false` to skip subscribing when motion features are inactive."
       }
      ],
      "types": [
@@ -6085,7 +6085,7 @@
      "functions": [
       {
        "name": "badgeVariants",
-       "call": "(props?: (ConfigVariants<{ variant: { default: string; secondary: string; destructive: string; outline: string; ghost: string; link: string; }; }> & ClassProp) | undefined) => string"
+       "call": "(options?: BadgeVariantOptions) => string"
       }
      ],
      "also": [
@@ -6224,7 +6224,7 @@
      "functions": [
       {
        "name": "buttonVariants",
-       "call": "(props?: (ConfigVariants<{ variant: { default: string; destructive: string; outline: string; secondary: string; ghost: string; link: string; }; size: { default: string; xs: string; sm: string; lg: string; icon: string; \"icon-xs\": string; \"icon-sm\": string; \"icon-lg\": string; inline: string; }; }> & ClassProp) | undefi…"
+       "call": "(options?: ButtonVariantOptions) => string"
       }
      ],
      "also": [

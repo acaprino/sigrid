@@ -224,7 +224,7 @@ export function ColorMatch({
           </div>
         </div>
       ) : null}
-      <div aria-hidden="true" data-slot="color-match-sample" data-harmony={harmony} data-sidebar="shared" style={sample} className="flex overflow-hidden rounded-lg border border-line bg-paper text-ink">
+      <div aria-hidden="true" data-slot="color-match-sample" data-scheme={scheme} data-harmony={harmony} data-sidebar="shared" style={sample} className="flex overflow-hidden rounded-lg border border-line bg-paper text-ink">
         <div className="flex w-1/3 flex-col gap-1 bg-sidebar-paper p-3 text-sm">
           <span className="flex items-center justify-between rounded-md bg-sidebar-selected px-2 py-1 font-medium text-sidebar-selected-ink">
             {text.sample.chosen}

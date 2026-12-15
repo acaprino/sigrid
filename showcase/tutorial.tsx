@@ -209,7 +209,7 @@ function SeedStep({
 
         <Separator decorative />
 
-        <div style={vars as React.CSSProperties} className="text-ink">
+        <div data-scheme={initialScheme} style={vars as React.CSSProperties} className="text-ink">
           <Column gap="md">
             <Split>
               <Cluster gap="sm" align="center">
@@ -353,7 +353,7 @@ function HarmonyStep({
           </ToggleGroup>
         </Cluster>
 
-        <div style={vars as React.CSSProperties} className="overflow-hidden rounded-lg border border-line bg-paper text-ink">
+        <div data-scheme={scheme} style={vars as React.CSSProperties} className="overflow-hidden rounded-lg border border-line bg-paper text-ink">
           <div className="grid sm:grid-cols-[11rem_minmax(0,1fr)]">
             <div className="bg-sidebar-paper p-3">
               <NavList aria-label="Sample navigation" tone="sidebar" animated={false}>

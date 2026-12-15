@@ -110,10 +110,27 @@ export function fontById(id: FontId): FontDef {
   return (FONTS as readonly FontDef[]).find((f) => f.id === id) ?? FONTS[0]
 }
 
+const THEME_VARS_CACHE_LIMIT = 64
+const THEME_VARS_CACHE = new Map<string, Record<string, string>>()
+
 /** The CSS variables of a theme in a scheme, as an inline style (the picker's thumbnails, or the root). */
 export function themeVariables(pick: ThemePick): Record<string, string> {
+  const cacheKey = JSON.stringify(pick)
+  const cached = THEME_VARS_CACHE.get(cacheKey)
+  if (cached) {
+    THEME_VARS_CACHE.delete(cacheKey)
+    THEME_VARS_CACHE.set(cacheKey, cached)
+    return cached
+  }
   const t = tokensOf(pick)
-  return { ...Object.fromEntries(Object.entries(t.colors).map(([k, v]) => [`--color-${k}`, v])), ...t.shape }
+  const vars: Record<string, string> = { ...t.shape }
+  for (const [k, v] of Object.entries(t.colors)) vars[`--color-${k}`] = v
+  if (THEME_VARS_CACHE.size >= THEME_VARS_CACHE_LIMIT) {
+    const oldest = THEME_VARS_CACHE.keys().next().value
+    if (oldest !== undefined) THEME_VARS_CACHE.delete(oldest)
+  }
+  THEME_VARS_CACHE.set(cacheKey, vars)
+  return vars
 }
 
 /** The least difference, in one channel of 255, that reads as another colour beside the first. */

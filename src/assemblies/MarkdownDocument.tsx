@@ -29,6 +29,7 @@ import { EditorSelection, Prec, StateEffect, StateField, type ChangeSpec, type E
 import { Decoration, EditorView, keymap, type DecorationSet } from '@codemirror/view'
 import { Icon } from '../icons'
 import { ChevronDown, ChevronUp } from '../internal/chrome-glyphs'
+import { ensureStyle } from '../internal/look'
 import { markdownHeadings, type MarkdownPlugin } from '../internal/markdown'
 import { findInText, findTextRanges, paintFound } from '../internal/text-find'
 import { FOCUS_RING_INSET } from '../lib/focus'
@@ -41,6 +42,9 @@ import { OnThisPage, type OnThisPageItem } from '../components/on-this-page'
 import { ReadingLayout } from '../layout/reading-layout'
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer } from '../layout/toolbar'
 import { CodeView, type CodeViewHandle } from './CodeView'
+import markdownSourceCss from './markdown-source.css?inline'
+
+const MARKDOWN_SOURCE_STYLE_ID = 'sigrid-markdown-source-look'
 
 /** How the document is shown: the drawn text, the source, or both side by side. */
 export type MarkdownDocumentMode = 'read' | 'edit' | 'split'
@@ -281,6 +285,10 @@ function outlineOf(text: string): OnThisPageItem[] {
 function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 'read', onModeChange, 'aria-label': ariaLabel, docId, outline = true, size = 'md', font, sourceFont, onLink, plugins, resolveImage, onUploadImage, tools, fill = false, className }: MarkdownDocumentProps) {
   const words = useWords().markdownDocument
   const root = React.useRef<HTMLElement>(null)
+  React.useLayoutEffect(() => {
+    const doc = root.current?.ownerDocument ?? (typeof document !== 'undefined' ? document : null)
+    if (doc) ensureStyle(doc, MARKDOWN_SOURCE_STYLE_ID, markdownSourceCss)
+  }, [])
   const text = React.useRef<HTMLDivElement>(null)
   const editor = React.useRef<CodeViewHandle>(null)
   const canEdit = onChange !== undefined
