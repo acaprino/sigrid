@@ -746,6 +746,7 @@
   --motion-t-chip: 140ms;
   --motion-t-popup: 140ms;
   --motion-t-speed-dial: 265ms;
+  --motion-t-color-fan: 265ms;
   --motion-t-tooltip: 90ms;
   --motion-t-dialog: 140ms;
   --motion-t-drawer: 280ms;

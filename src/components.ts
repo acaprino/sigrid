@@ -57,6 +57,7 @@ export { MediaCard, type MediaCardProps, MediaGrid, type MediaGridProps, MediaSh
 export { ImageCompare, type ImageCompareProps } from './components/image-compare'
 export { FlipCard, type FlipCardProps } from './components/flip-card'
 export { AvatarGroup, type AvatarGroupItem, type AvatarGroupProps } from './components/avatar-group'
+export { ColorFan, type ColorFanCard, type ColorFanProps } from './components/color-fan'
 export { ColorPicker, type ColorPickerProps } from './components/color-picker'
 export {
   EMOJI_PICKER_CATEGORIES,

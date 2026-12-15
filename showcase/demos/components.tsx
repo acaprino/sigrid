@@ -12,7 +12,7 @@ import {
   ToggleGroup, ToggleGroupItem, Tooltip, type DialogWidth,
 } from '../../src/primitives'
 import {
-  AttachmentMarks, AvatarGroup, Calendar, calendarWords, CardCarousel, ChipsInput, ColorPicker, ConfirmDialog,
+  AttachmentMarks, AvatarGroup, Calendar, calendarWords, CardCarousel, ChipsInput, ColorFan, ColorPicker, ConfirmDialog,
   Conversation, CopyButton, DateField, DateRangeField, DateTimeField, dayPicks, DescriptionList, Dialog, Disclosure,
   DurationField, EmojiPicker, EmojiPickerCategories, EmojiPickerColor, EmojiPickerContent, EmojiPickerFooter,
   EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSets, EmojiPickerSkinTone,
@@ -26,6 +26,7 @@ import {
 } from '../../src/components'
 import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
+import { PAINT_CARDS } from './color-fan-data'
 import { ARTICLE, Forced, MARKDOWN, PICTURES, SwipeRowsDemo, TOASTS, useSampleTaskRows } from './shared'
 import { GeneratedAvatar } from '../../src/avatar-picker'
 import { BarChart, ComboChart, FileMap, Heatmap, LineChart, PieChart, RadialGauge, Treemap, type HeatmapDay } from '../../src/chart'
@@ -1363,6 +1364,23 @@ export function AvatarGroups() {
   )
 }
 
+export function ColorFans({ animated }: { animated: boolean }) {
+  const [color, setColor] = React.useState<string>(PAINT_CARDS[0].shades[2])
+  return (
+    <Section
+      id="color-fan"
+      title="ColorFan"
+      note="Drag across the cards to preview a shade. Release to choose it, or press Escape to cancel. Tap the pin to fold the fan."
+      example={
+        <>
+          <ColorFan aria-label="Paint samples" cards={PAINT_CARDS} value={color} onValueChange={setColor} animated={animated} />
+          <CopyButton label="Copy hex" value={color} showLabel size="sm" />
+        </>
+      }
+    />
+  )
+}
+
 export function ColorPickers({ animated }: { animated: boolean }) {
   const [color, setColor] = React.useState<string>(COLORS[9])
   const [harmony, setHarmony] = React.useState<ColorHarmony>('complementary')
@@ -1413,6 +1431,7 @@ export function ColorPickers({ animated }: { animated: boolean }) {
           </div>
         </div>
       </Row>
+      <See view="components" id="color-fan">Browse shade cards with ColorFan</See>
     </Section>
   )
 }

@@ -1,6 +1,13 @@
 /* Windows forced colors (high-contrast themes): consolidated single media block outside `@layer` so system borders,
    fills and focus rings always win over Tailwind utilities and custom surface shadows. */
 @media (forced-colors: active) {
+  /* The samples themselves are colour data. Keep selection distinct from the system focus ring. */
+  [data-fan-shade],
+  [data-slot="color-fan"] [data-slot="radio-group-item"] {
+    forced-color-adjust: none;
+  }
+  [data-slot="color-fan-card"] { border-color: CanvasText; }
+  [data-slot="color-fan"] [data-slot="radio-group-item"][data-focus-visible] { outline-color: Highlight; }
   /* Divided list hairline: box-shadow vanishes under forced colors, so fall back to a 1px CanvasText border. */
   [data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
     border-top: 1px solid CanvasText;

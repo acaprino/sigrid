@@ -159,6 +159,7 @@ import {
   AttachmentIndicators,
   AvatarGroups,
   CardCarousels,
+  ColorFans,
   ColorPickers,
   Confirms,
   Content,
@@ -222,7 +223,7 @@ const SOUND_DEMOS = new Set<DemoId>([
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
   'form-field', 'pickers', 'emoji-picker', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
-  'nav-pages', 'sheet-pile', 'swipe-deck', 'card-carousel', 'command-palette',
+  'nav-pages', 'sheet-pile', 'swipe-deck', 'card-carousel', 'color-fan', 'command-palette',
 ])
 
 function readCompletedLessons(): TutorialLessonId[] {
@@ -506,6 +507,7 @@ export function ShowcaseShell({
       case 'checkbox': return <Checkboxes animated={animated} />
       case 'radio': return <Radios />
       case 'color-picker': return <ColorPickers animated={animated} />
+      case 'color-fan': return <ColorFans animated={animated} />
       case 'emoji-picker': return <EmojiPickers animated={animated} />
       case 'swatches': return <SwatchPickers />
       case 'avatar-picker': return <AvatarExample />

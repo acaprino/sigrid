@@ -305,6 +305,12 @@ export const CATALOG = {
   RulerSlider: instrument('RulerSlider', 'Graduated slider'),
   ImageCompare: instrument('ImageCompare', 'Image comparison'),
   Rating: instrument('Rating', 'Rating'),
+  ColorFan: {
+    label: 'Colour fan', group: 'Fields', into: ['content'], icon: 'colors', about: 'Pick a shade from a hinged deck of colour cards.',
+    fields: { label: labelField, open: { kind: 'toggle', label: 'Start open' } },
+    fresh: { label: 'Paint samples', open: true },
+    build: p => h('ColorFan', { 'aria-label': text(p.label) || 'Colour', defaultOpen: flag(p.open) }),
+  },
   WheelPicker: {
     label: 'Wheel picker', group: 'Fields', into: ['content'], icon: 'listOrdered', about: 'Centre one value from a short list.',
     fields: { label: labelField, values: { kind: 'area', label: 'One choice per line' } }, fresh: { label: 'Lens', values: '18 mm\n35 mm\n50 mm' },

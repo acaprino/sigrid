@@ -84,7 +84,7 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/avatar-picker': ['AvatarPicker', 'GeneratedAvatar', 'avatarSeed'],
   '@acaprino/sigrid/components': [
-    'AttachmentMarks', 'AudioPlayer', 'AvatarGroup', 'CONVERSATION_NEAR_PX', 'CardCarousel', 'ColorPicker',
+    'AttachmentMarks', 'AudioPlayer', 'AvatarGroup', 'CONVERSATION_NEAR_PX', 'CardCarousel', 'ColorFan', 'ColorPicker',
     'EMOJI_PICKER_CATEGORIES', 'EmojiPicker', 'EmojiPickerCategories', 'EmojiPickerColor', 'EmojiPickerContent',
     'EmojiPickerFooter', 'EmojiPickerHeader', 'EmojiPickerList', 'EmojiPickerPanel', 'EmojiPickerPreview',
     'EmojiPickerSearch', 'EmojiPickerSets', 'EmojiPickerSkinTone', 'EmojiPickerTrigger', 'EmojiPickerValue',
@@ -171,6 +171,8 @@ const TYPE_WITH: Readonly<Record<string, string>> = {
   PalettePresetId: 'PALETTE_PRESET_IDS',
   PinInputProps: 'PinInput',
   SlideToConfirmProps: 'SlideToConfirm',
+  ColorFanCard: 'ColorFan',
+  ColorFanProps: 'ColorFan',
   SpeedDialItem: 'SpeedDial',
   SpeedDialProps: 'SpeedDial',
   MultiPaneColumn: 'MultiPane',

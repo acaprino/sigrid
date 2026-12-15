@@ -39,7 +39,7 @@ import { FLUENT_BY_KIND, MOTION_SPRING, motionCurve, motionMs, motionSettings, m
 import { MOTION_SCALE, MOTION_SPRINGS, MOTION_TIMES, MOTION_TRAVEL, effectPlays, springEasing, type MovementName } from './motion-registry'
 
 export { m }
-export { SlidingDigits, TextEffectView, TextMorphView, attachMagnetic, attachSpotlight, type TextMotionEffect, type TextMotionUnit } from './motion-primitives'
+export { SlidingDigits, TextEffectView, TextMorphView, attachMagnetic, attachSpotlight, settleColorFan, type TextMotionEffect, type TextMotionUnit } from './motion-primitives'
 
 /**
  * Short duration tokens in milliseconds from `MOTION_TIMES` (`90 / 140 / 190`), keeping the legacy export name

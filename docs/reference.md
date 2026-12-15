@@ -759,6 +759,30 @@ given to the palette): the one in use has a check in the ink at the end of its r
 option, and the others keep its room. For a screen reader it is `aria-checked` on the option, because `aria-selected`
 marks the highlighted row.
 
+## Choosing a shade from a colour fan
+
+Use `ColorFan` from `@acaprino/sigrid/components` when colours come in families. Omit `cards` for the
+eighteen Sigrid colours, each with five shades. For a paint chart, pass a label and an ordered array of
+distinct `#rrggbb` samples per card, from the tip to the pin. The first occurrence of a colour wins.
+Invalid samples and cards left empty are skipped. The colour values stay the same in dark mode.
+
+```tsx
+<ColorFan
+  aria-label="Wall paint"
+  cards={[
+    { label: 'Clay', shades: ['#ffdcbb', '#ff925c', '#df7169'] },
+    { label: 'Water', shades: ['#a4e7dc', '#00b2d3', '#117fa7'] },
+  ]}
+  defaultValue="#ff925c"
+  onValueChange={setPaint}
+/>
+```
+
+Use `value` for controlled selection. A drag previews samples and calls `onValueChange` once on release
+over a different shade. Press Escape to cancel. The pin folds the deck, and `defaultOpen={false}` starts
+it folded. The previous and next buttons and the arrow keys on the swatches reach every colour without
+dragging. See [motion settings](motion.md#transitions-by-component).
+
 ## A tree of rows
 
 `Tree` is a list of nested rows on Ark UI's TreeView, for files and folders or any hierarchy: each node has an `id`, a
@@ -1338,10 +1362,10 @@ list below goes by what a part is for, and names parts of every level):
   Markdown as data, drop payloads, media queries and overlay layers.
 - `/primitives`: `Button`, `Input`, `Textarea`, `Checkbox`, `Select`, `Switch`, `Slider`, `RadioGroup*`,
   `ToggleGroup*`, `Tabs*`, `Sheet*`, `DialogRoot`/`Dialog*` parts, `DropdownMenu*`, `Popover*`, `Tooltip`, `Kbd`,
-  `Badge`, `Count`, `LevelMeter`, `Waveform`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Picture`, `Heading`, `Dot`, `Separator`, `Thumbnail`, `Icon`, and
+  `Badge`, `Count`, `LevelMeter`, `Waveform`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Picture`, `Heading`, `Dot`, `Swatches`, `Separator`, `Thumbnail`, `Icon`, and
   the layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text`).
 - `/components`: `FormField`, `InputGroup*`, `SearchField`, `Combobox`, `Calendar`, `DateField` and its kin,
-  `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
+  `DurationField`, `ChipsInput`, `ColorFan`, `ColorPicker`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
   `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
   AI and document tools include `ModelSelector`, `ContextMeter`, `ContextPicker`, `PromptTemplate`,
@@ -1361,7 +1385,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   `Checkbox`, `Select`, `Sheet*`, `DialogRoot`/`Dialog*`, `DropdownMenu*`, `Popover*`, `RadioGroup*`, `ToggleGroup*`,
   `Tooltip`, `Kbd`, `Empty`, `Badge`, `Logo` (below), `Calendar`, `DateRangeField`, `Switch`, `Tabs*`, `FormField`, `Count`, `Steps`, `Progress`/`ProgressRing`/`ProgressSegments`, `NavList`/`NavItem`, the layout parts (`Column` (with `fill`: as tall as its region, so a part of it that fills takes what the others leave), `Cluster`, `Split`, `Grid`, `Spacer`, `Section`, `ScrollArea`, `Page` (with `fit`: one screen exactly), `Text`: every space a step of the scale, no class or style taken, so an app writes none), the parts a screen is composed of beside them (`Card`, a group on a surface of its own, raised or on the quiet fill; `Heading`, the title of a page, a section, a card or a group; `Dot`, a colour or a state as an 8px dot; `Separator`, a hairline between groups; `DescriptionList`, the facts of one thing as names and values; `SettingRow`, a choice of a settings page; `SidebarRow`, a row of the sidebar's head or foot; `SidebarAccount`, the account there, one button across the row that opens its menu; `DrawerButton`, the button that opens the sidebar where it is a drawer), `Sidebar`/`SidebarGroup`, `Toolbar*`, `TitleBar`, `WindowControls`, `AppShell`, `Inspector`, `CommandPalette` with its registry (`CommandsProvider`, `useCommand`, `useCommands`), `ItemList`/`ItemRow` (with `control`, one control beside the row's button: a task one ticks and opens; and `facts`, the short facts under its title), `ContentSplit` (two panes in the content: a column with the list, the thing chosen beside it, one at a time where the two do not fit), `SplitPane` (the same two panes with a divider the person moves: pointer, arrows, Home and End, a double press to put it back; the size is kept by the app or under a `storageKey`), `MultiPane` (`1..N` vertical columns with hairline splitters, priority-ordered responsive collapse to rails/drawers, and `F6` region cycling), `Tree` (nested rows, below), `Note` (a message that stays in the page, in four tones, below), `OverflowList` (one line of details: what does not fit is cut from the end and counted, «+2»), `Table`/`TableRow`/`TableCell` and the other parts of a table, `Slider`, `SearchField`, `Disclosure` (one row that opens in place what few people need), `CopyButton` (it copies a text and says so in place: a check and «Copied» for two seconds), `InputGroup` with `InputGroupText` and `InputGroupButton` (a field with words, an icon or a small button inside its border), `Combobox`, `Avatar`, `FrameSurface` (a box that shows the pictures an app pushes to it, JPEG bytes or bitmaps, whole or letterboxed, and tells the app its size once it holds still and the pointer, wheel, keys and paste on it, with the point in the picture)), the surfaces (`Dialog`, with `width` `md`, `lg` or `xl` for a centred window that needs more room than a name or a confirmation, `Toasts`), `PortalContainerProvider`
   (where overlays mount for part of an app drawn in another document), `DirectionProvider` (the direction of writing
-  of the Ark-based parts outside an `AppShell`, which follows the page's `<html dir>` by itself), the generic fields and helpers (`DateField`, `DurationField`, `ChipsInput`, `Swatches`, `AttachmentsSection`,
+  of the Ark-based parts outside an `AppShell`, which follows the page's `<html dir>` by itself), the generic fields and helpers (`DateField`, `DurationField`, `ChipsInput`, `Swatches`, `ColorFan`, `ColorPicker`, `AttachmentsSection`,
   `AttachmentViewer`, `Thumbnail`, Markdown, drop payloads, media queries, overlay layers), the parts of a conversation
   (`Conversation`, `Message`, `ResponseStream`, `PromptInput`, `Suggestions`, `Reasoning`, `ToolCall`), `SwipeDeck`, and the Motion loader.
   Where a piece needs an app's word or default, it takes a parameter (`Select`'s `renderMark`, the date fields'

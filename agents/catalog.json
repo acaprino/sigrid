@@ -3047,6 +3047,11 @@
          "required": true
         },
         {
+         "name": "settleColorFan",
+         "type": "(from: number, to: number, onUpdate: (spread: number) => void) => () => void",
+         "required": true
+        },
+        {
          "name": "FLUENT_DURATIONS",
          "type": "{ readonly faster: 90; readonly fast: 140; readonly normal: 190; }",
          "required": true,
@@ -6249,7 +6254,7 @@
        "props": [
         {
          "name": "variant",
-         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
         },
         {
          "name": "asChild",
@@ -6283,7 +6288,7 @@
        "props": [
         {
          "name": "variant",
-         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
         },
         {
          "name": "size",
@@ -8402,7 +8407,7 @@
         },
         {
          "name": "fit",
-         "type": "\"cover\" | \"contain\""
+         "type": "\"contain\" | \"cover\""
         },
         {
          "name": "focus",
@@ -11370,6 +11375,81 @@
      ]
     },
     {
+     "file": "src/components/color-fan.tsx",
+     "about": "A hinged deck of colour families. The exposed edges and the full-size radios below pick the same shades.",
+     "components": [
+      {
+       "name": "ColorFan",
+       "doc": "Pick a shade from a fan of colour cards by tap, drag or the equivalent full-size controls.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible name of the picker."
+        },
+        {
+         "name": "cards",
+         "type": "readonly ColorFanCard[]",
+         "doc": "Defaults to Sigrid's eighteen named colours with five shades each. Invalid and repeated colours are skipped."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "Selected #rrggbb, controlled by the app."
+        },
+        {
+         "name": "defaultValue",
+         "type": "string",
+         "doc": "Initial selection when uncontrolled. Defaults to the middle shade of the first card."
+        },
+        {
+         "name": "onValueChange",
+         "type": "((hex: string) => void)",
+         "doc": "Receives one lowercase #rrggbb on selection, never an intermediate drag preview."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Start spread out (default) or folded."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ColorFanCard",
+       "doc": "One named card, ordered from the tip towards the pin. Use distinct #rrggbb values across the deck.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "shades",
+         "type": "readonly string[]",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ColorFanProps"
+     ]
+    },
+    {
      "file": "src/components/color-picker.tsx",
      "about": "Park UI / Ark UI ColorPicker component for @acaprino/sigrid: 2D saturation-brightness area, full-spectrum hue\nslider, unified hex field with live swatch and copy action, native EyeDropper trigger (where supported), quiet wheel\nharmony preview and circular preset swatches. Works as a field-styled popover trigger or inline inside panels.",
      "components": [
@@ -11540,7 +11620,7 @@
         },
         {
          "name": "variant",
-         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
         },
         {
          "name": "size",
@@ -11962,7 +12042,7 @@
         },
         {
          "name": "variant",
-         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
         },
         {
          "name": "size",
@@ -15943,7 +16023,7 @@
         },
         {
          "name": "fit",
-         "type": "\"cover\" | \"contain\""
+         "type": "\"contain\" | \"cover\""
         },
         {
          "name": "title",
@@ -16038,7 +16118,7 @@
         },
         {
          "name": "fit",
-         "type": "\"cover\" | \"contain\""
+         "type": "\"contain\" | \"cover\""
         },
         {
          "name": "media",
@@ -18395,6 +18475,7 @@
     "ChipStripProps",
     "CitationProps",
     "CitedAnswerProps",
+    "ColorFanProps",
     "ColorPickerProps",
     "ConfirmButtonProps",
     "ConfirmDialogProps",

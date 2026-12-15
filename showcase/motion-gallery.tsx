@@ -49,6 +49,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'speed-dial': ['speed-dial', 'icon-morph', 'press'],
   pickers: ['popup', 'reveal', 'pulse'],
   swatches: ['colour', 'press'],
+  'color-fan': ['color-fan', 'press'],
   date: ['popup', 'press'],
   fields: ['chip', 'popup'],
   steps: ['progress', 'stamp', 'peak'],

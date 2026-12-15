@@ -223,6 +223,17 @@ parts. The [provenance register](component-provenance.md#code-and-assets-adapted
 - **Findings**: F01 (focus colour), F11 (open).
 - **Do**: name each colour. **Don't**: show the hex.
 
+### ColorFan
+
+The [colour fan](../src/components/color-fan.tsx) combines a hinged deck, previous and next buttons and a
+horizontal `RadioGroup` of swatches. Each card is one colour family. The standard deck offers five shades
+for each of the eighteen `COLORS`. The middle shade is the original colour in both schemes.
+
+Tap the pin to fold or spread the cards. Drag a folded card sideways to open it. On an open deck, tap any
+exposed shade or drag across samples to preview the name and hex value. Release on a shade to select it once.
+Escape, pointer cancellation and release outside the samples leave the selection alone. The buttons move
+between cards and keep the shade position when available. Tab to the swatches and use the arrows, Home or End.
+
 ### ToggleGroup
 
 - **Purpose**: a single choice shown as a segmented control (view, scheme).

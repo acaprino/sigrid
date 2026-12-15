@@ -24,7 +24,7 @@ When the task also includes the conversation and the reply cycle, use `Chat`.
 | Need | Primitive | Component | Assembly |
 |---|---|---|---|
 | Identity | `Avatar` | `AvatarGroup` | `AvatarPicker` |
-| Colour | `Swatches` | `ColorPicker` | `ColorMatch` |
+| Colour | `Swatches` | `ColorFan` for shade cards, `ColorPicker` for a continuous spectrum | `ColorMatch` |
 | Audio | `Waveform` | `AudioPlayer` | `VoiceRecorder` |
 | Messages | `Textarea` | `PromptInput` | `Chat` |
 | Verification | `Input` | `ExtractionField` | `ExtractionReview` |
