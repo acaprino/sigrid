@@ -1481,6 +1481,7 @@ export function SwatchPickers() {
         <Swatches value={color} onChange={setColor} />
       </Row>
       <See view="components" id="color-picker">See ColorPicker for full spectrum and hex picking</See>
+      <See view="components" id="color-fan">See ColorFan for a deck of shades</See>
     </Section>
   )
 }

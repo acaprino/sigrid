@@ -586,9 +586,9 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     // Keyboard scope switch to `Always`, then click `Deny`.
     const sessionAgain = scopeGroup.getByRole('button', { name: 'Session', exact: true })
     await sessionAgain.focus()
-    await page.keyboard.press('ArrowRight')
     const alwaysScope = scopeGroup.getByRole('button', { name: 'Always', exact: true })
-    // The arrow moves the focus a frame later: Space before that presses the scope it came from.
+    await page.keyboard.press('ArrowRight')
+    // Space presses the button the arrow moved the focus to, once it is there.
     await expect(alwaysScope).toBeFocused()
     await page.keyboard.press('Space')
     await expect(alwaysScope).toHaveAttribute('aria-pressed', 'true')

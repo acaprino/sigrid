@@ -1,7 +1,7 @@
 // Lightweight Motion Primitives engine inside Sigrid's configurability shell.
 // Adapted from Motion Primitives (MIT, Copyright (c) 2024 ibelick,
 // https://github.com/ibelick/motion-primitives/tree/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core):
-// `sliding-number.tsx`, `text-effect.tsx`, `text-morph.tsx`, `magnetic.tsx`, `spotlight.tsx`.
+// `sliding-number.tsx`, `text-effect.tsx`, `text-morph.tsx`, `magnetic.tsx`, `spotlight.tsx`, `carousel.tsx`.
 // Loaded exclusively through the lazy `motion-impl` chunk (zero cost when motion is off or reduced).
 // Every transition reads Sigrid's registry (`motionSpring`, `motionBlur`, `effectPlays`, `motionFeel`).
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -10,6 +10,12 @@ import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useMotionValue, u
 
 import { motionBlur, motionSpring, moves, useMotionFeel, useMotionSettings } from './motion'
 import { effectPlays, type MovementName } from './motion-registry'
+
+/** Motion Primitives Carousel's drag and spring settle, projected onto one shared hinge instead of a track. */
+export function settleColorFan(from: number, to: number, onUpdate: (spread: number) => void) {
+  const playback = animate(from, to, { ...motionSpring('color-fan', 'surface'), onUpdate })
+  return () => playback.stop()
+}
 
 const STRIP_SLOTS = Array.from({ length: 20 }, (_, i) => i)
 

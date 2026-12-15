@@ -101,6 +101,9 @@ SOFTWARE.
 
 ## Motion Primitives design reference
 
+`ColorFan` in `src/components/color-fan.tsx` uses the same MIT-licensed Carousel pattern for the angular
+drag and spring release in `src/internal/motion-primitives.tsx` (`settleColorFan`).
+
 Sigrid's tree-shakeable `@acaprino/sigrid/motion` subpath (`src/motion.ts` and `src/components/motion/*.tsx`) and lazy-loaded motion core (`src/internal/motion-primitives.tsx`, wired through `src/internal/motion-impl.tsx` and `src/internal/motion-registry.ts`) adapt all 33 core components from [Motion Primitives](https://github.com/ibelick/motion-primitives/tree/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core) at commit `120f64f6ca60348e251f929e9c81f11ccbe45eda`. Sigrid wraps every component inside its own `MotionProvider` / `MotionChoice` configurability shell, keeps core entries at zero added cost with zero new npm dependencies (replacing `react-use-measure` with native `ResizeObserver` and `lucide-react` with Sigrid `<Icon>`), eliminates global document pointer leaks, and enforces `prefers-reduced-motion`, touch gating, forced-colors, RTL direction and Sigrid theme tokens. See the [component provenance register](docs/component-provenance.md#code-and-assets-adapted-into-sigrid).
 
 ```text

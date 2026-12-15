@@ -166,6 +166,7 @@ test('GraphCanvas nodes, edges, selection, drag move & reset, zoom/fit, GraphLeg
     await expect.poll(async () => (await requireBox(storeNode)).x).toBeGreaterThan(beforeStore.x + 10)
     await resetBtn.click()
     await expect(resetBtn).toHaveCount(0)
+    // The button goes one frame before the node is drawn back in its place.
     await expect.poll(async () => Math.abs((await requireBox(storeNode)).x - beforeStore.x)).toBeLessThanOrEqual(2)
   })
 

@@ -159,6 +159,8 @@ export function auditPage(options) {
     'conversation-content': { styles: true },
     'color-picker-area': { styles: true },
     'color-picker-hue': { styles: true },
+    // The paint on each rotated card is the colour being sampled, sized by the deck.
+    'color-fan-shade': { styles: true },
     // A cell of a heatmap is as small as its datum, but one a person presses (a button, when the heatmap chooses a
     // day) is a control like any other, and is measured: so the cell is not one of these.
     'schedule-span-bar': { small: true },

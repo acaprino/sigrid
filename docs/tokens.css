@@ -681,6 +681,7 @@
   --motion-t-chip: 140ms;
   --motion-t-popup: 140ms;
   --motion-t-speed-dial: 265ms;
+  --motion-t-color-fan: 265ms;
   --motion-t-tooltip: 90ms;
   --motion-t-dialog: 140ms;
   --motion-t-drawer: 280ms;
@@ -1597,6 +1598,16 @@
 :is( [data-tint-material], [data-region-materials~="sidebar"] [data-tint-region="sidebar"]:not([data-tint]), [data-region-materials~="titleBar"] [data-tint-region="titleBar"]:not([data-tint]), [data-region-materials~="menu"] [data-tint-region="menu"]:not([data-tint]), [data-region-materials~="toolbar"] [data-tint-region="toolbar"]:not([data-slot="title-bar"] *):not([data-tint]), [data-region-materials~="statusBar"] [data-tint-region="statusBar"]:not([data-slot="app-shell-footer"] *):not([data-tint]), [data-region-materials~="card"] [data-tint-region="card"][data-slot="card"][data-variant="raised"]:not([data-tint]), [data-slot="button"]:is([data-glass="clear"], [data-glass="blur"], [data-glass="frosted"]) ) {
   --surface-base: var(--color-paper);
 }
+[data-slot="color-fan-stage"] {
+  --fan-spread: 0;
+  --fan-direction: 1;
+}
+[data-slot="color-fan-stage"][data-open="true"] {
+  --fan-spread: 1;
+}
+[data-slot="color-fan-stage"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) {
+  --fan-direction: -1;
+}
 [data-slot="glow-effect"][data-glow-blur="none"] {
   --glow-blur: 0px;
 }
@@ -1789,12 +1800,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-slot="attention-light"][data-toward="end"], [data-slot="attention-light"]:dir(rtl):not([data-toward="end"]) {
+  [data-slot="attention-light"][data-toward="end"], [data-slot="attention-light"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):not([data-toward="end"]) {
     --attention-way: -1;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-slot="attention-light"]:dir(rtl)[data-toward="end"] {
+  [data-slot="attention-light"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-toward="end"] {
     --attention-way: 1;
   }
 }
@@ -1832,6 +1843,7 @@
    chip           140ms  often
    popup          140ms  often
    speed-dial     265ms  rare
+   color-fan      265ms  rare
    tooltip         90ms  often
    dialog         140ms  rare
    drawer         280ms  rare

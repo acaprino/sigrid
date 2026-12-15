@@ -3,7 +3,7 @@
 import { expect, test } from 'playwright/test'
 import { NUMERIC_STRETCH_VARIABLE } from '../../../src/themes'
 import {
-  escapeFrom,
+  escapeLayer,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -57,7 +57,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     await trigger.click()
     await expect(popover).toBeVisible()
     await expect(queryInput).toBeFocused()
-    await escapeFrom(page, popover)
+    await escapeLayer(page, popover)
     await expect(popover).toBeHidden()
     await expect(trigger).toBeFocused()
 
@@ -73,7 +73,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     await infoBtn.click()
     const infoPopover = page.getByRole('dialog', { name: 'Quick info' })
     await expect(infoPopover).toBeVisible()
-    await escapeFrom(page, infoPopover)
+    await escapeLayer(page, infoPopover)
     await expect(infoPopover).toBeHidden()
     await expect(infoBtn).toBeFocused()
   })
@@ -94,7 +94,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
       await sizedTrigger.click()
       await expect(sizedPopover).toBeVisible()
       measured[key] = (await sizedPopover.boundingBox())!.width
-      await escapeFrom(page, sizedPopover)
+      await escapeLayer(page, sizedPopover)
       await expect(sizedPopover).toBeHidden()
     }
 
@@ -119,7 +119,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     expect(rightEdgeBox.x).toBeGreaterThanOrEqual(0)
     expect(rightEdgeBox.x + rightEdgeBox.width).toBeLessThanOrEqual(1440 + 1)
     await expect(edgePopover).toBeInViewport({ ratio: 1 })
-    await escapeFrom(page, edgePopover)
+    await escapeLayer(page, edgePopover)
     await expect(edgePopover).toBeHidden()
 
     const edgeTriggerBox = (await edgeTrigger.boundingBox())!
@@ -136,7 +136,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     expect(flippedBox.y).toBeGreaterThanOrEqual(0)
     expect(flippedBox.y + flippedBox.height).toBeLessThanOrEqual(lowTriggerBox.y + 2)
     await expect(edgePopover).toBeInViewport({ ratio: 1 })
-    await escapeFrom(page, edgePopover)
+    await escapeLayer(page, edgePopover)
     await expect(edgePopover).toBeHidden()
 
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -227,7 +227,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
       numericStretch: '108%',
     })
 
-    await escapeFrom(page, deepDialog)
+    await escapeLayer(page, deepDialog)
     await expect(deepDialog).toBeHidden()
 
     // Verify 22-level deep Popover portal sync matches identically.
@@ -259,7 +259,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
       numericStretch: '108%',
     })
 
-    await escapeFrom(page, deepPopover)
+    await escapeLayer(page, deepPopover)
     await expect(deepPopover).toBeHidden()
 
     // Unmount probe before audit checks.
@@ -299,7 +299,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     expect(lightModeSync!.inlinePaper).not.toBe('#14191f')
     expect(lightModeSync!.inlineOverlay).not.toBe('#14191f')
 
-    await escapeFrom(page, settingsDialog)
+    await escapeLayer(page, settingsDialog)
     await expect(settingsDialog).toBeHidden()
 
     // Under dark root, `syncTheme` explicitly writes lightScope's `--color-paper` onto `portal.style` and still skips `#14191f`.
@@ -326,7 +326,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
     expect(darkRootSync!.computedPaper).toBe(lightPaper)
     expect(darkRootSync!.computedOverlay).not.toBe('#14191f')
 
-    await escapeFrom(page, settingsDialog)
+    await escapeLayer(page, settingsDialog)
     await expect(settingsDialog).toBeHidden()
     await setBenchState(page, { scheme: 'light' })
 
@@ -345,7 +345,7 @@ test('Popover, Tooltip and scoped portal theme sync behavior, collision, resizin
       await sizedTrigger.click()
       await expect(sizedPopover).toBeVisible()
       await expect(sizedPopover).toBeInViewport()
-      await escapeFrom(page, sizedPopover)
+      await escapeLayer(page, sizedPopover)
       await expect(sizedPopover).toBeHidden()
     }
     await setStageWidth(page, null)
@@ -386,14 +386,14 @@ test.describe('Popover and Tooltip on touch mobile', () => {
     await stage.getByRole('button', { name: 'Open sized popover', exact: true }).tap()
     const sizedPopover = page.getByRole('dialog', { name: 'Sized popover' })
     await expect(sizedPopover).toBeVisible()
-    // The popover is placed a frame after it shows: measure it once it is whole inside the viewport.
-    await expect(sizedPopover).toBeInViewport({ ratio: 1 })
-    const xlBox = (await sizedPopover.boundingBox())!
-    expect(xlBox.x).toBeGreaterThanOrEqual(0)
-    expect(xlBox.x + xlBox.width).toBeLessThanOrEqual(391)
+    // The popover is visible one step before its position gives it the width that is free.
+    await expect.poll(async () => {
+      const box = (await sizedPopover.boundingBox())!
+      return box.x >= 0 && box.x + box.width <= 391
+    }).toBe(true)
     await expectNoHorizontalOverflow(stage)
     await expectNoHorizontalOverflow(sizedPopover)
-    await escapeFrom(page, sizedPopover)
+    await escapeLayer(page, sizedPopover)
     await expect(sizedPopover).toBeHidden()
 
     await expectNoHorizontalOverflow(stage)

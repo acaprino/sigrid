@@ -14,6 +14,7 @@ export const BENCH_PARTS = {
   lightbox: () => import('./lightbox'),
   switch: () => import('./switch'),
   swatches: () => import('./swatches'),
+  'color-fan': () => import('./color-fan'),
   progress: () => import('./progress'),
   checkbox: () => import('./checkbox'),
   'radio-group': () => import('./radio-group'),

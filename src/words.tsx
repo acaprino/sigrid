@@ -78,6 +78,13 @@ export interface Words {
     readonly copiedHex?: string | undefined
     /** Accessible label for the native EyeDropper trigger inside `ColorPicker`. */
     readonly pickFromScreen?: string | undefined
+    /** Colour fan actions and the position of a shade on its card. */
+    readonly openFan: string
+    readonly closeFan: string
+    readonly previousCard: string
+    readonly nextCard: string
+    readonly shade: (name: string, position: number, total: number) => string
+    readonly emptyFan: string
   }
   readonly date: {
     readonly noDate: string
@@ -1570,6 +1577,12 @@ export const DEFAULT_WORDS: Words = {
     copyHex: 'Copy hex colour',
     copiedHex: 'Copied hex colour',
     pickFromScreen: 'Pick colour from screen',
+    openFan: 'Open colour fan',
+    closeFan: 'Close colour fan',
+    previousCard: 'Previous colour',
+    nextCard: 'Next colour',
+    shade: (name, position, total) => `${name}, shade ${position} of ${total}`,
+    emptyFan: 'No colours available',
   },
   date: {
     noDate: 'No date',

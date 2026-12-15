@@ -186,12 +186,12 @@ export async function openBench(page: Page, part: string, options: OpenBenchOpti
 }
 
 /**
- * Presses Escape once the open dialog or popover listens for it. Ark shows an overlay and gives it the focus, and only
- * a frame later starts to listen for Escape, when it also writes `--layer-index` on it: Escape pressed before that
- * closes nothing. A person cannot press a key inside that frame; a test does.
+ * Escape on an open layer (a popover, a dialog), pressed once the layer listens for it. Ark gives the layer the focus,
+ * and a frame later starts its own Escape handling, when it writes `--layer-index` on it: a key pressed while the layer
+ * is only visible, or only focused, can be lost (4 of 60 presses on a focused popover, none once the mark is there).
  */
-export async function escapeFrom(page: Page, overlay: Locator): Promise<void> {
-  await expect.poll(() => overlay.evaluate((node: HTMLElement) => node.style.getPropertyValue('--layer-index'))).not.toBe('')
+export async function escapeLayer(page: Page, layer: Locator): Promise<void> {
+  await expect.poll(() => layer.evaluate((el: HTMLElement) => el.style.getPropertyValue('--layer-index'))).not.toBe('')
   await page.keyboard.press('Escape')
 }
 

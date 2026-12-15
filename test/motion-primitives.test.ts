@@ -15,6 +15,16 @@ import {
 const dampingRatio = (k: number, c: number, m: number) => c / (2 * Math.sqrt(k * m))
 
 describe('resolveMotionSpring bridges Motion Primitives physics to Sigrid settings', () => {
+  test('the colour fan respects the surface spring, pace, speed, Minimal and its own switch', () => {
+    const fan = (options: Partial<MotionSettings>, pace = 1) =>
+      resolveMotionSpring('color-fan', 'surface', { ...DEFAULT_MOTION_SETTINGS, ...options }, pace)
+    expect(fan({})).toEqual({ type: 'spring', ...MOTION_PHYSICS.surface })
+    expect(fan({ preset: 'calm' }, 2)).toEqual({ type: 'spring', bounce: 0, duration: 0.38 })
+    expect(fan({ speed: { 'color-fan': 0.5 } }, 2)).toEqual(fan({}))
+    expect(fan({ preset: 'quiet' })).toEqual({ duration: 0 })
+    expect(fan({ off: ['color-fan'] })).toEqual({ duration: 0 })
+  })
+
   test('Rich preset resolves real physical springs from MOTION_PHYSICS and permits subtle blur', () => {
     const spring = resolveMotionSpring('live', 'digit', DEFAULT_MOTION_SETTINGS, 1)
     expect(spring).toEqual({ type: 'spring', ...MOTION_PHYSICS.digit })

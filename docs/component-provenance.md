@@ -83,6 +83,14 @@ when the live sample is unavailable or motion is off.
 
 ## Colour references
 
+The [Magnific paint swatch fan deck](https://img.magnific.com/premium-psd/professional-color-swatch-fan-deck-paint-design-selection_1126714-40758.jpg?semt=ais_hybrid&w=740&q=80)
+supplied by the owner (item `1126714-40758`, seen 2026-12-15) inspired the hinged paper layout of
+[`ColorFan`](../src/components/color-fan.tsx) and the [showcase paint cards](../showcase/demos/color-fan-data.ts).
+Sigrid draws the cards from colour data. The image is not bundled. The shared hinge adapts the drag and
+spring settle of [Motion Primitives Carousel](https://github.com/ibelick/motion-primitives/blob/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core/carousel.tsx)
+at `120f64f` in [`settleColorFan`](../src/internal/motion-primitives.tsx) with Sigrid's own pointer capture,
+shade hit testing and [motion registry](../src/internal/motion-registry.ts). [MIT notice](../THIRD_PARTY.md#motion-primitives-design-reference).
+
 [Cosmic Latte](../src/color-palette.ts) uses the sRGB value `#fff8e7` listed by
 [wikipedia-color-names 1.14.0](https://cdn.jsdelivr.net/npm/wikipedia-color-names@1.14.0/colors.csv)
 and [color-names 2.0.0](https://cdn.jsdelivr.net/npm/color-names@2.0.0/color-names.json).

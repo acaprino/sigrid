@@ -1,11 +1,12 @@
 // Small, static examples of the Components chapter for its catalogue grid.
 import { MediaSample } from '../demos/media'
+import { PAINT_CARDS } from '../demos/color-fan-data'
 import { answer, drafts, fields, models, passages, personal, wording } from '../demos/document-data'
 import { OverviewStrip } from '../../src/terminal'
 import { ToolbarPager } from '../../src/layout'
 import { Heatmap, LineChart, Treemap } from '../../src/chart'
 import {
-  ArticleHeader, AttachmentMarks, AvatarGroup, CardCarousel, ChangeSummary, ChipsInput, CitedAnswer, ColorPicker,
+  ArticleHeader, AttachmentMarks, AvatarGroup, CardCarousel, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
   DateField, DateRangeField, DescriptionList, DocumentSearch, DurationField, EmojiPicker, Empty, ExtractionField, FileDrop,
   FilterBar, FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
   OverflowList, PermissionRequest, RedactionPreview, ResponseBranches, SaveStatus, SearchField, SettingRow,
@@ -79,6 +80,11 @@ export const componentPreviews = {
     </Cluster>
   ),
   'overview-strip': <OverviewStrip count={60} extent={i => [0, 20 + i * 19 % 57]} viewport={{ start: 17, size: 12 }} onSeek={noop} className="h-28" />,
+  'color-fan': (
+    <div className="aspect-[7/6] w-40 overflow-hidden">
+      <ColorFan aria-label="Paint samples" cards={PAINT_CARDS} animated={false} />
+    </div>
+  ),
   'color-picker': (
     <Column gap="sm">
       <Text variant="note">Brand colour</Text>

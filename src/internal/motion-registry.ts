@@ -180,6 +180,7 @@ export const MOVEMENTS = {
   chip: { label: 'Chips', group: 'press', time: 'fast', frequency: 'often', tells: 'a chip was added or pressed' },
   popup: { label: 'Menus and popovers', group: 'surfaces', time: 'fast', frequency: 'often', tells: 'where it came from' },
   'speed-dial': { label: 'Quick-action fan', group: 'surfaces', time: 'normal', spring: 'calm', frequency: 'rare', tells: 'quick actions fan out from the plus button' },
+  'color-fan': { label: 'Colour fan', group: 'surfaces', time: 'large', spring: 'calm', frequency: 'rare', tells: 'the shade cards spread around their shared pin' },
   tooltip: { label: 'Hints', group: 'surfaces', time: 'faster', frequency: 'often', tells: 'the name of the control' },
   dialog: { label: 'Windows', group: 'surfaces', time: 'fast', frequency: 'rare', tells: 'answer this now' },
   drawer: { label: 'Drawers and sheets', group: 'surfaces', time: 'large', frequency: 'rare', tells: 'a layer that came from its edge' },
