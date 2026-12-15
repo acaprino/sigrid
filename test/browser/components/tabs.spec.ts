@@ -212,7 +212,8 @@ test('Tabs behavior, keyboard activation modes, sliding highlight, overflow scro
     await expect(homeTab).toHaveAttribute('aria-selected', 'true')
     await page.keyboard.press('Enter')
     await expect(prefsTab).toHaveAttribute('aria-selected', 'true')
-    await expect(manualSection.getByRole('tabpanel')).toContainText('Notification and display preferences.')
+    // By its name: for a frame after Enter the panel left is still in the page, and a locator that finds two fails at once.
+    await expect(manualSection.getByRole('tabpanel', { name: 'Prefs', exact: true })).toContainText('Notification and display preferences.')
     await expect(telemetry).toContainText('manual:prefs manualChanges:1')
 
     await page.keyboard.press('Home')
