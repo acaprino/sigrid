@@ -48,6 +48,10 @@ await build({
   platform: 'browser',
   target: 'es2020',
   jsx: 'automatic',
+  // esbuild writes "development" in place of `process.env.NODE_ENV` when it does not minify, and every app would then
+  // run the checks made for the time an app is being written (one solid action, nested surfaces, the warnings). It
+  // stays as it is written, so the app's bundler puts its own mode there.
+  define: { 'process.env.NODE_ENV': 'process.env.NODE_ENV' },
   // Tauri's API is the app's (an optional peer): the Tauri entry imports it with `import()`, which stays as it is.
   external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client', '@tauri-apps/api', '@tauri-apps/api/*', 'mermaid', ...ownDependencies],
   logLevel: 'warning',
