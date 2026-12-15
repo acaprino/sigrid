@@ -7026,7 +7026,7 @@
       },
       {
        "name": "DropdownMenuHeader",
-       "doc": "The head of a menu that belongs to someone or something (the account's menu): at the top of `DropdownMenuContent`, a leading slot, the title and its lines, in normal case, at the items' 8px from the sides with 8px above and below; follow it with a `DropdownMenuSeparator`. It is not an item: the arrows, Tab and type-ahead pass it by, and a press on it does nothing. The menu is named by its title and described by its lines (`aria-labelledby`, `aria-describedby` on the card), unless the app gave the content an `aria-label` of its own. Unlike `DropdownMenuLabel`, the small capitals over a group of items, it is the menu's heading. The words stop at 256px and are cut there, so a long address does not widen the menu.",
+       "doc": "The head of a menu that belongs to someone or something (the account's menu): at the top of `DropdownMenuContent`, a leading slot, the title and its lines, in normal case, at the items' side padding (`--row-pad`) with 8px above and below; follow it with a `DropdownMenuSeparator`. It is not an item: the arrows, Tab and type-ahead pass it by, and a press on it does nothing. The menu is named by its title and described by its lines (`aria-labelledby`, `aria-describedby` on the card), unless the app gave the content an `aria-label` of its own. Unlike `DropdownMenuLabel`, the small capitals over a group of items, it is the menu's heading. The words stop at 256px and are cut there, so a long address does not widen the menu.",
        "props": [
         {
          "name": "leading",
@@ -7972,7 +7972,7 @@
         {
          "name": "icon",
          "type": "React.ReactNode",
-         "doc": "The icon before the heading (an `Icon`), R6: without one the slot stays, empty, so the headings line up."
+         "doc": "Optional icon before the heading (an `Icon`). Omit so the heading aligns flush at 0px with the content below it."
         },
         {
          "name": "end",
@@ -15359,7 +15359,7 @@
         {
          "name": "icon",
          "type": "React.ReactNode",
-         "doc": "Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up."
+         "doc": "Optional leading mark (a `Dot` or `Icon`) before the group title. Omit so the title starts directly on the row content's edge (0px)."
         },
         {
          "name": "count",
@@ -23761,6 +23761,11 @@
          "name": "color",
          "type": "string",
          "doc": "The colour the person gave to it: an 8px dot before the name (R10)."
+        },
+        {
+         "name": "tone",
+         "type": "\"spot\" | \"accent\" | \"neutral\" | \"success\" | \"warning\" | \"danger\"",
+         "doc": "A semantic status dot before the name when `color` is absent (stays vivid in neutral themes)."
         },
         {
          "name": "count",
@@ -34618,8 +34623,8 @@
       },
       {
        "name": "useElementSize",
-       "call": "<T extends HTMLElement = HTMLDivElement>() => [RefObject<T | null>, { width: number; height: number; }]",
-       "doc": "Native `ResizeObserver` size hook replacing `react-use-measure` with zero external dependencies."
+       "call": "<T extends HTMLElement = HTMLDivElement>() => [RefCallback<T>, { width: number; height: number; }]",
+       "doc": "Native `ResizeObserver` size hook replacing `react-use-measure` with zero external dependencies. Tracks conditional mounts cleanly."
       },
       {
        "name": "useMotionBridge",

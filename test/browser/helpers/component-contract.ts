@@ -248,6 +248,8 @@ export async function expectNoHorizontalOverflow(container: Locator): Promise<vo
       if (style.display === 'none' || style.visibility === 'hidden') continue
       const rect = el.getBoundingClientRect()
       if (rect.width === 0 || rect.height === 0) continue
+      // Skip visually hidden `.sr-only` inputs (e.g. `<input type="file" class="sr-only">` or Ark hidden checkbox/radio inputs).
+      if (rect.width <= 1 && rect.height <= 1 && (style.clip === 'rect(0px, 0px, 0px, 0px)' || style.clipPath === 'inset(50%)' || (style.overflow === 'hidden' && style.position === 'absolute'))) continue
       if (docOverflow > 1 && (rect.left < -1.5 || rect.right > docW + 1.5)) {
         overflowing.push(`${el.tagName.toLowerCase()}[data-slot="${el.getAttribute('data-slot') ?? ''}"] (${Math.round(rect.left)}..${Math.round(rect.right)} vs 0..${docW})`)
       }
@@ -279,6 +281,8 @@ export async function expectTouchTargets(container: Locator, minPx = 44): Promis
       if (style.display === 'none' || style.visibility === 'hidden' || style.pointerEvents === 'none') continue
       const rect = el.getBoundingClientRect()
       if (rect.width === 0 || rect.height === 0) continue
+      // Skip visually hidden `.sr-only` inputs (e.g. `<input type="file" class="sr-only">` or Ark hidden checkbox/radio inputs).
+      if (rect.width <= 1 && rect.height <= 1 && (style.clip === 'rect(0px, 0px, 0px, 0px)' || style.clipPath === 'inset(50%)' || (style.overflow === 'hidden' && style.position === 'absolute'))) continue
       const after = getComputedStyle(el, '::after')
       const afterW = after.content !== 'none' ? parseFloat(after.width) || 0 : 0
       const afterH = after.content !== 'none' ? parseFloat(after.height) || 0 : 0

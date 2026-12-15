@@ -20,6 +20,8 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   Add no custom classes, inline styling, replacement controls or other UI library.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.
   Keep three levels on a screen (inside a group, between siblings, between sections) and more room above a large title.
+- Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
+  labels), never with the outer edge of a hover or selection highlight box.
 - Keep shared controls in place. Follow one item across a view change and preserve the name,
   amount, date or other reference that lets a person recognize it.
 

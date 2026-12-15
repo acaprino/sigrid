@@ -292,8 +292,8 @@ test('DataTable, DataTableColumnsMenu and Table behavior, resizing, RTL and adap
     await page.keyboard.press('ArrowRight')
     const kindAfterRight = Number(await kindHandle.getAttribute('aria-valuenow'))
     const sizeAfterRight = Number(await sizeHandle.getAttribute('aria-valuenow'))
-    expect(Math.abs(kindAfterRight - (drawnKind + 16))).toBeLessThanOrEqual(1)
-    expect(Math.abs(sizeAfterRight - drawnSize)).toBeLessThanOrEqual(1)
+    expect(Math.abs(kindAfterRight - Math.max(64, drawnKind + 16))).toBeLessThanOrEqual(1)
+    expect(Math.abs(sizeAfterRight - Math.max(64, drawnSize))).toBeLessThanOrEqual(1)
     expect(
       await resizableTable.locator('col[data-column="name"]').evaluate((col) => (col as HTMLElement).style.width),
     ).toBe('')
@@ -511,8 +511,8 @@ test('DataTable, DataTableColumnsMenu and Table behavior, resizing, RTL and adap
 
     const monthlyHead = primitiveTable.getByRole('columnheader', { name: 'Monthly', exact: true })
     const monthlyCell = teamRow.getByRole('cell', { name: '€ 96', exact: true })
-    await expect(monthlyHead).toHaveCSS('text-align', 'right')
-    await expect(monthlyCell).toHaveCSS('text-align', 'right')
+    await expect(monthlyHead).toHaveCSS('text-align', 'end')
+    await expect(monthlyCell).toHaveCSS('text-align', 'end')
     await expect(monthlyCell).toHaveCSS('font-variant-numeric', /tabular-nums/)
 
     for (const width of [720, 360, 240]) {
@@ -553,9 +553,17 @@ test('DataTable, DataTableColumnsMenu and Table behavior, resizing, RTL and adap
     const rtlSizeHead = await requireBox(defaultTable.getByRole('columnheader', { name: 'Size', exact: true }))
     expect(rtlNameHead.x).toBeGreaterThan(rtlSizeHead.x)
 
-    // Numeric `align="end"` computes physical left alignment in RTL.
+    // Numeric `align="end"` keeps logical `text-align: end` and physically aligns text toward the left edge in RTL.
     const rtlMonthlyCell = primitiveTable.getByRole('cell', { name: '€ 96', exact: true })
-    await expect(rtlMonthlyCell).toHaveCSS('text-align', 'left')
+    await expect(rtlMonthlyCell).toHaveCSS('text-align', 'end')
+    const rtlAlignCheck = await rtlMonthlyCell.evaluate((cell) => {
+      const range = document.createRange()
+      range.selectNodeContents(cell)
+      const textRect = range.getBoundingClientRect()
+      const cellRect = cell.getBoundingClientRect()
+      return { leftGap: textRect.left - cellRect.left, rightGap: cellRect.right - textRect.right }
+    })
+    expect(rtlAlignCheck.leftGap).toBeLessThan(rtlAlignCheck.rightGap)
 
     // `pinFirst` pins checkbox and Name cells on the physical right during RTL horizontal scroll.
     await setStageWidth(page, 480)

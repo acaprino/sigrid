@@ -26,6 +26,7 @@ import {
   type Variants,
 } from 'motion/react'
 import { Icon } from '../../icons'
+import { useWritingDirection } from '../../internal/direction'
 import { FOCUS_RING } from '../../lib/focus'
 import { cn } from '../../lib/utils'
 import { MotionEngineRoot, useClickOutside, useElementSize, useMotionBridge } from './shell'
@@ -386,7 +387,7 @@ export function MotionDockItem({
         onFocus={() => isHovered.set(1)}
         onBlur={() => isHovered.set(0)}
         onClick={onClick}
-        className={cn('relative inline-flex aspect-square items-center justify-center rounded-full bg-paper-2 text-ink', FOCUS_RING, className)}
+        className={cn('relative inline-flex aspect-square items-center justify-center rounded-full bg-paper-2 text-ink touch-area', FOCUS_RING, className)}
       >
         {children}
       </m.button>
@@ -505,6 +506,7 @@ export function MotionCarouselContent({
   transition?: Transition | undefined
 }) {
   const { index, setIndex, setItemsCount, disableDrag, transition: ctxTransition, plays } = useCarouselCtx()
+  const rtl = useWritingDirection() === 'rtl'
   const dragX = useMotionValue(0)
   const count = Children.count(children)
 
@@ -519,14 +521,14 @@ export function MotionCarouselContent({
       dragConstraints={disableDrag ? undefined : { left: 0, right: 0 }}
       dragMomentum={false}
       style={{ x: disableDrag ? undefined : dragX }}
-      animate={{ translateX: `-${index * 100}%` }}
+      animate={{ translateX: `${rtl ? index * 100 : -index * 100}%` }}
       onDragEnd={
         disableDrag
           ? undefined
           : () => {
-              const x = dragX.get()
-              if (x <= -18 && index < count - 1) setIndex(index + 1)
-              else if (x >= 18 && index > 0) setIndex(index - 1)
+              const delta = rtl ? -dragX.get() : dragX.get()
+              if (delta <= -18 && index < count - 1) setIndex(index + 1)
+              else if (delta >= 18 && index > 0) setIndex(index - 1)
             }
       }
       transition={plays ? (transition ?? ctxTransition) : { duration: 0 }}
@@ -556,7 +558,7 @@ export function MotionCarouselNavigation({
 }) {
   const { index, setIndex, itemsCount } = useCarouselCtx()
   const btnCls = cn(
-    'pointer-events-auto inline-flex size-8 items-center justify-center rounded-full border border-line bg-raised text-ink shadow-xs transition-opacity disabled:opacity-40',
+    'pointer-events-auto relative inline-flex size-8 items-center justify-center rounded-full border border-line bg-raised text-ink shadow-xs transition-opacity touch-area disabled:opacity-40',
     !alwaysShow && 'opacity-0 group-hover:opacity-100',
     FOCUS_RING,
     classNameButton,
@@ -576,7 +578,7 @@ export function MotionCarouselNavigation({
 export function MotionCarouselIndicator({ className, classNameButton }: { className?: string | undefined; classNameButton?: string | undefined }) {
   const { index, setIndex, itemsCount } = useCarouselCtx()
   return (
-    <div data-slot="motion-carousel-indicator" className={cn('flex w-full items-center justify-center gap-2 pt-3', className)}>
+    <div data-slot="motion-carousel-indicator" className={cn('flex w-full items-center justify-center gap-3 pointer-coarse:gap-10 pt-3', className)}>
       {Array.from({ length: itemsCount }, (_, i) => (
         <button
           key={i}
@@ -584,7 +586,7 @@ export function MotionCarouselIndicator({ className, classNameButton }: { classN
           aria-label={`Go to slide ${i + 1}`}
           aria-current={index === i ? 'true' : undefined}
           onClick={() => setIndex(i)}
-          className={cn('size-2 rounded-full transition-colors', index === i ? 'bg-accent' : 'bg-line', FOCUS_RING, classNameButton)}
+          className={cn('relative size-2 rounded-full transition-colors touch-area', index === i ? 'bg-accent' : 'bg-line', FOCUS_RING, classNameButton)}
         />
       ))}
     </div>
@@ -701,7 +703,7 @@ export function ImageComparisonSlider({
         else if (e.key === 'Home') { e.preventDefault(); ctx.setSliderPosition(0) }
         else if (e.key === 'End') { e.preventDefault(); ctx.setSliderPosition(100) }
       }}
-      className={cn('absolute inset-y-0 w-0.5 cursor-ew-resize bg-raised', FOCUS_RING, className)}
+      className={cn('absolute inset-y-0 w-0.5 cursor-ew-resize touch-none bg-raised touch-area', FOCUS_RING, className)}
       style={{ left }}
     >
       {children}
@@ -754,7 +756,7 @@ export function ToolbarDynamic({
           animate={{ width: isOpen ? expandedWidth : collapsedWidth }}
           initial={false}
           transition={bridge.spring()}
-          className="overflow-hidden p-1.5"
+          className="overflow-hidden p-2"
         >
           {isOpen ? expanded : collapsed}
         </m.div>
@@ -825,7 +827,7 @@ export function ToolbarExpandable({
             ) : null}
           </AnimatePresence>
         </div>
-        <div ref={menuRef} role="toolbar" className="flex items-center gap-1 p-1.5">
+        <div ref={menuRef} role="toolbar" className="flex items-center gap-1 p-2">
           {items.map((item) => {
             const selected = item.id === activeId
             return (
@@ -836,7 +838,7 @@ export function ToolbarExpandable({
                 aria-pressed={selected}
                 onClick={() => setActive(selected ? null : item.id)}
                 className={cn(
-                  'inline-flex size-9 shrink-0 items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-ink/6 hover:text-ink',
+                  'relative inline-flex size-9 shrink-0 items-center justify-center rounded-md text-ink-soft transition-colors touch-area hover:bg-ink/6 hover:text-ink',
                   selected && 'bg-selected text-selected-ink',
                   FOCUS_RING,
                 )}

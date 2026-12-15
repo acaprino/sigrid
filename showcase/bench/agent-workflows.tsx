@@ -463,13 +463,15 @@ export default function AgentWorkflowsBench() {
               Inspect slowest
             </Button>
           </Cluster>
-          <TraceWaterfall
-            root={TRACE_ROOT_EN}
-            collapsed={traceCollapsed}
-            onCollapsedChange={setTraceCollapsed}
-            openId={traceOpenId}
-            onOpenChange={(id) => setTraceOpenId(id)}
-          />
+          <WordsProvider locale="en-US">
+            <TraceWaterfall
+              root={TRACE_ROOT_EN}
+              collapsed={traceCollapsed}
+              onCollapsedChange={setTraceCollapsed}
+              openId={traceOpenId}
+              onOpenChange={(id) => setTraceOpenId(id)}
+            />
+          </WordsProvider>
         </Column>
 
         <Column gap="sm" data-testid="trace-waterfall-it">

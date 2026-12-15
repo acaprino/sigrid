@@ -181,6 +181,9 @@ test('RichTextEditor protects Cut when clipboard rejects and surfaces autoSave s
     expect(box.textContent).toBe('Keep me safe')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
+    // Trigger a document edit so autoSave attempts localStorage.setItem and surfaces the quota failure.
+    selectAll(box)
+    fireEvent.click(screen.getByRole('button', { name: 'Bold' }))
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBeTruthy())
     expect(screen.queryByText('Draft saved')).toBeNull()
   } finally {

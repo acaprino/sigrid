@@ -82,7 +82,7 @@ function FieldGroup({ label, icon, end, variant = "raised", fieldVariant = "quie
   return (
     <div data-slot="field-group-section" className="flex min-w-0 flex-col gap-2">
       {hasLabel || hasEnd ? (
-        <div data-slot="field-group-header" className={cn("flex min-w-0 items-center justify-between gap-2 text-ink-mute", quiet ? "px-0" : "px-1")}>
+        <div data-slot="field-group-header" className={cn("flex min-w-0 items-center justify-between gap-2 text-ink-mute", quiet ? "px-0" : "px-(--pad-sm)")}>
           {hasLabel ? (
             <span id={labelId} className={cn("flex min-w-0 items-center gap-2", GROUP_LABEL)}>
               {hasIcon ? <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">{icon}</span> : null}

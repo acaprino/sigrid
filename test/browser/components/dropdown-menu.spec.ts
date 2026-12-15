@@ -107,6 +107,8 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await expect(menu.getByRole('separator')).toHaveCount(5)
     await expect(menu.locator('[data-slot="dropdown-menu-shortcut"]')).toHaveText(['F2', 'Ctrl D'])
     await expect(menu.getByRole('menuitem', { name: 'Delete' })).toHaveAttribute('data-variant', 'destructive')
+    // Open menu passes auditPage (including `group-align` and `spacing` across header, labels, items, checkboxes and radios).
+    await expectCleanAudit(page)
 
     await archiveItem.click({ force: true })
     await expect(menu).toBeVisible()
@@ -348,6 +350,7 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await expect(menu).toHaveAttribute('dir', 'rtl')
     await expect(menu).toBeInViewport()
     await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page)
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
     await setBenchState(page, { dir: 'ltr' })

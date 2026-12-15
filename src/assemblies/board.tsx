@@ -19,7 +19,7 @@ import { showBoardDragPreview } from "../internal/board-drag-preview"
 import { useEdgeAutoScroll } from "../internal/edge-scroll"
 import { useWords } from "../words"
 import { Count } from "../primitives/count"
-import { Dot } from "../primitives/dot"
+import { Dot, type DotProps } from "../primitives/dot"
 import { Button } from "../primitives/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../primitives/dropdown-menu"
 import { Icon } from "../icons"
@@ -38,6 +38,8 @@ export type BoardColumn<T> = {
   icon?: React.ReactNode
   /** The colour the person gave to it: an 8px dot before the name (R10). */
   color?: string | undefined
+  /** A semantic status dot before the name when `color` is absent (stays vivid in neutral themes). */
+  tone?: DotProps["tone"] | undefined
   /** How many cards it holds, beside the name; the app's number (a column may show fewer than it holds). */
   count?: number | string | undefined
   /** Its cards, in their order. */
@@ -577,7 +579,7 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         // Stretches to match sibling lanes while `board-items` stays `flex-initial`, keeping the foot right under the last card.
         "flex max-h-full min-h-48 max-w-full shrink-0 snap-start flex-col rounded-lg border border-line/70 bg-paper-2/65 p-2",
         FOCUS_TARGET,
-        narrow ? "w-11/12 max-w-96" : "min-w-68 flex-1 basis-72 max-w-88",
+        narrow ? "w-11/12 max-w-96" : "min-w-64 flex-1 basis-68 max-w-88",
         "data-item-target:border-accent-mark/50 data-item-target:bg-selected/60",
         // Where a column dragged by its heading would land: an accent line on that side of this lane.
         "data-[drop=before]:border-s-2 data-[drop=before]:border-s-accent-mark data-[drop=after]:border-e-2 data-[drop=after]:border-e-accent-mark",
@@ -588,12 +590,12 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
         draggable={headingDrag ? true : undefined}
         onDragStart={headingDrag}
         className={cn(
-          "flex min-h-(--control-sm) shrink-0 items-center gap-2 px-2 py-1 text-ink pointer-coarse:min-h-11",
+          "flex min-h-(--control-sm) shrink-0 items-center gap-2 px-1 py-1 text-ink pointer-coarse:min-h-11",
           headingDrag && "cursor-grab active:cursor-grabbing",
         )}
       >
         {col.icon ? <span data-slot="board-column-icon" className="flex size-4 shrink-0 items-center justify-center text-ink-soft [&_svg:not([class*='size-'])]:size-4">{col.icon}</span> : null}
-        {col.color ? <Dot color={col.color} /> : null}
+        {col.color || col.tone ? <Dot color={col.color} tone={col.tone} /> : null}
         <Name id={id} className="min-w-0 truncate text-sm font-semibold leading-5 text-ink">
           {col.title}
         </Name>

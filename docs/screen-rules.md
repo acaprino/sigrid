@@ -198,6 +198,15 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   that is already there; one line always names the part in sight; and every change the person caused is seen where
   they caused it, after the gesture and never on a timer. Check it by changing the content five ways and watching
   what is not content: anything that moved is the defect.
+- Align every group title and section heading at **0px** with the inline-start edge of the row content below it
+  (the column of leading icons or check/radio marks when rows carry them, or the labels' start when iconless) — never
+  with the outer edge of a hover or selection highlight pill (`docs/design-laws.md`, «What the eye corrects»). This
+  holds across sidebars (`SidebarGroup`), menus (`DropdownMenuLabel`, `DropdownMenuHeader`), pickers (`Select`,
+  `EmojiPicker`), `CommandPalette`, `ItemGroup`, and `FieldGroup`. When a heading has no icon of its own, omit the icon
+  slot so the title starts directly on the row content's edge; in open page columns, bleed interactive hover fills
+  outward (`ItemList flush`, `Button edge="start"`, `Select edge="start"`, `Disclosure`, clickable `SettingRow`) to keep
+  one vertical axis. Over visible bordered card grids (`Section` over `Card`s, `Select` with `renderPreview`), align
+  the heading to the card edge. Checked automatically by `auditPage` (`group-align`).
 - A list scanned many times a day is ordered by taking away and lining up, never by styling: every row the same
   height (a title of one line, one line under it), that line in fixed columns (`ItemRow ledger`: when, where with
   its dot, one mark), two answers and one optional mark with the rest in the row's page, titles at one quiet weight
@@ -291,8 +300,9 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
 
 ### Icons, focus, touch and locale
 
-- Every navigation row, section heading and menu entry has an icon from `Icon`, by one of Sigrid's names, and an
-  empty slot where there is none (R6). Check the icon and label together at their rendered size. Use the component's
+- Every navigation row and menu entry has an icon from `Icon`, by one of Sigrid's names, and an
+  empty slot where there is none so row labels stay in one column (R6); iconless group and section headings omit the
+  empty slot so their title starts directly on the row icons' vertical edge (0px). Check the icon and label together at their rendered size. Use the component's
   text role and the shared stroke. Correct optical weight in Sigrid's set so the same icon works across apps.
   The logo of a service, a framework or a library is content, not an icon: it is
   a `Logo` (or the `image` of a `TreeNode` or a `GraphNode`), with one of Sigrid's icons as its fallback, and never

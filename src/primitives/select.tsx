@@ -347,7 +347,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
                 {groups?.map((g) =>
                   g.options.length ? (
                     <SelectPrimitive.ItemGroup key={g.label} data-slot="select-group" className={renderPreview ? "mt-2 first:mt-0" : "mt-1 first:mt-0"}>
-                      <SelectPrimitive.ItemGroupLabel data-slot="select-group-label" className={cn("flex h-(--row-height) items-center px-2 text-ink-mute", GROUP_LABEL)}>
+                      <SelectPrimitive.ItemGroupLabel data-slot="select-group-label" className={cn("flex h-(--row-height) items-center text-ink-mute", renderPreview ? "px-0" : "px-2", GROUP_LABEL)}>
                         {g.label}
                       </SelectPrimitive.ItemGroupLabel>
                       {renderPreview ? (

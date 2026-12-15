@@ -28,6 +28,7 @@ type MotionDialogCtx = {
   isOpen: boolean
   setIsOpen: (open: boolean) => void
   dialogRef: RefObject<HTMLDialogElement | null>
+  triggerRef: RefObject<HTMLButtonElement | null>
   variants: Variants
   transition: Transition
   plays: boolean
@@ -66,6 +67,8 @@ export function MotionDialog({
   const bridge = useMotionBridge(animated, 'dialog', 'surface')
   const [internal, setInternal] = useState(defaultOpen)
   const dialogRef = useRef<HTMLDialogElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const wasOpenRef = useRef(false)
   const isOpen = controlled ?? internal
   const baseId = useId()
 
@@ -79,12 +82,21 @@ export function MotionDialog({
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-    if (isOpen && !dialog.open && typeof dialog.showModal === 'function') {
-      dialog.showModal()
-    } else if (!isOpen && dialog.open && !bridge.plays && typeof dialog.close === 'function') {
-      dialog.close()
+    if (isOpen) {
+      wasOpenRef.current = true
+      if (dialog && !dialog.open && typeof dialog.showModal === 'function') {
+        dialog.showModal()
+      }
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false
+      if (dialog?.open && !bridge.plays && typeof dialog.close === 'function') {
+        dialog.close()
+      }
+      if (!bridge.plays) {
+        triggerRef.current?.focus()
+      }
     }
+    if (!dialog) return
     const controller = new AbortController()
     dialog.addEventListener(
       'cancel',
@@ -127,7 +139,7 @@ export function MotionDialog({
   return (
     <MotionEngineRoot transition={resolvedTransition}>
       <MotionDialogContext.Provider
-        value={{ isOpen, setIsOpen, dialogRef, variants: resolvedVariants, transition: resolvedTransition, plays: bridge.plays, ids, onAnimationComplete }}
+        value={{ isOpen, setIsOpen, dialogRef, triggerRef, variants: resolvedVariants, transition: resolvedTransition, plays: bridge.plays, ids, onAnimationComplete }}
       >
         {children}
       </MotionDialogContext.Provider>
@@ -136,13 +148,14 @@ export function MotionDialog({
 }
 
 export function MotionDialogTrigger({ children, className }: { children: ReactNode; className?: string | undefined }) {
-  const { setIsOpen } = useMotionDialogCtx()
+  const { setIsOpen, triggerRef } = useMotionDialogCtx()
   return (
     <button
+      ref={triggerRef}
       type="button"
       data-slot="motion-dialog-trigger"
       onClick={() => setIsOpen(true)}
-      className={cn('inline-flex items-center justify-center rounded-md text-sm font-medium', FOCUS_RING, className)}
+      className={cn('relative inline-flex items-center justify-center rounded-md text-sm font-medium touch-area', FOCUS_RING, className)}
     >
       {children}
     </button>
@@ -158,7 +171,7 @@ export function MotionDialogContent({
   className?: string | undefined
   container?: HTMLElement | null | undefined
 }) {
-  const { isOpen, dialogRef, variants, transition, plays, ids, onAnimationComplete } = useMotionDialogCtx()
+  const { isOpen, dialogRef, triggerRef, variants, transition, plays, ids, onAnimationComplete } = useMotionDialogCtx()
   const target = container ?? (typeof document !== 'undefined' ? document.body : null)
   if (!target) return null
 
@@ -185,7 +198,15 @@ export function MotionDialogContent({
   }
 
   return createPortal(
-    <AnimatePresence mode="wait">
+    <AnimatePresence
+      mode="wait"
+      onExitComplete={() => {
+        if (dialogRef.current?.open && typeof dialogRef.current.close === 'function') {
+          dialogRef.current.close()
+        }
+        triggerRef.current?.focus()
+      }}
+    >
       {isOpen ? (
         <m.dialog
           key={ids.dialog}
@@ -215,7 +236,7 @@ export function MotionDialogContent({
 }
 
 export function MotionDialogHeader({ children, className }: { children: ReactNode; className?: string | undefined }) {
-  return <div className={cn('flex flex-col gap-1.5', className)}>{children}</div>
+  return <div className={cn('flex flex-col gap-2', className)}>{children}</div>
 }
 
 export function MotionDialogTitle({ children, className }: { children: ReactNode; className?: string | undefined }) {
@@ -244,7 +265,7 @@ export function MotionDialogClose({ children, className, disabled }: { children?
       aria-label="Close dialog"
       disabled={disabled}
       onClick={() => setIsOpen(false)}
-      className={cn('absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md text-ink-mute hover:bg-ink/6 hover:text-ink', FOCUS_RING, className)}
+      className={cn('absolute top-4 end-4 inline-flex size-8 items-center justify-center rounded-md text-ink-mute touch-area hover:bg-ink/6 hover:text-ink', FOCUS_RING, className)}
     >
       {children ?? <Icon name="close" className="size-4" />}
     </button>
@@ -368,6 +389,8 @@ export function MorphingDialogContainer({ children }: { children: ReactNode }) {
   )
 }
 
+const MorphingDialogContentContext = createContext(false)
+
 export function MorphingDialogContent({
   children,
   className,
@@ -397,27 +420,30 @@ export function MorphingDialogContent({
   }, [isOpen, setIsOpen, triggerRef])
 
   return (
-    <m.div
-      ref={ref}
-      id={`morph-dialog-content-${uniqueId}`}
-      data-slot="morphing-dialog-content"
-      layoutId={plays ? `morph-dialog-${uniqueId}` : undefined}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={`morph-dialog-title-${uniqueId}`}
-      aria-describedby={`morph-dialog-desc-${uniqueId}`}
-      className={cn('relative overflow-hidden rounded-lg border border-line bg-raised text-ink shadow-lg', className)}
-      style={style}
-    >
-      {children}
-    </m.div>
+    <MorphingDialogContentContext.Provider value={true}>
+      <m.div
+        ref={ref}
+        id={`morph-dialog-content-${uniqueId}`}
+        data-slot="morphing-dialog-content"
+        layoutId={plays ? `morph-dialog-${uniqueId}` : undefined}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`morph-dialog-title-${uniqueId}`}
+        aria-describedby={`morph-dialog-desc-${uniqueId}`}
+        className={cn('relative overflow-hidden rounded-lg border border-line bg-raised text-ink shadow-lg', className)}
+        style={style}
+      >
+        {children}
+      </m.div>
+    </MorphingDialogContentContext.Provider>
   )
 }
 
 export function MorphingDialogTitle({ children, className, style }: { children: ReactNode; className?: string | undefined; style?: CSSProperties | undefined }) {
   const { uniqueId, plays } = useMorphingDialogCtx()
+  const inContent = useContext(MorphingDialogContentContext)
   return (
-    <m.div id={`morph-dialog-title-${uniqueId}`} layoutId={plays ? `morph-title-${uniqueId}` : undefined} className={className} style={style} layout>
+    <m.div id={inContent ? `morph-dialog-title-${uniqueId}` : undefined} layoutId={plays ? `morph-title-${uniqueId}` : undefined} className={className} style={style} layout>
       {children}
     </m.div>
   )
@@ -471,7 +497,7 @@ export function MorphingDialogClose({ children, className }: { children?: ReactN
       type="button"
       aria-label="Close dialog"
       onClick={() => setIsOpen(false)}
-      className={cn('absolute top-3 right-3 inline-flex size-8 items-center justify-center rounded-md text-ink-mute hover:bg-ink/6 hover:text-ink', FOCUS_RING, className)}
+      className={cn('absolute top-3 end-3 inline-flex size-8 items-center justify-center rounded-md text-ink-mute touch-area hover:bg-ink/6 hover:text-ink', FOCUS_RING, className)}
     >
       {children ?? <Icon name="close" className="size-4" />}
     </button>
@@ -485,6 +511,7 @@ type MorphingPopoverCtx = {
   open: () => void
   close: () => void
   uniqueId: string
+  triggerRef: RefObject<HTMLElement | null>
   variants?: Variants | undefined
   plays: boolean
 }
@@ -523,6 +550,8 @@ export function MorphingPopover({
   const [internal, setInternal] = useState(defaultOpen)
   const isOpen = controlled ?? internal
   const uniqueId = useId()
+  const triggerRef = useRef<HTMLElement | null>(null)
+  const wasOpenRef = useRef(false)
 
   const open = useCallback(() => {
     if (controlled === undefined) setInternal(true)
@@ -533,9 +562,18 @@ export function MorphingPopover({
     onOpenChange?.(false)
   }, [controlled, onOpenChange])
 
+  useEffect(() => {
+    if (isOpen) {
+      wasOpenRef.current = true
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false
+      triggerRef.current?.focus()
+    }
+  }, [isOpen])
+
   return (
     <MotionEngineRoot transition={bridge.transition(transition)}>
-      <MorphingPopoverContext.Provider value={{ isOpen, open, close, uniqueId, variants, plays: bridge.plays }}>
+      <MorphingPopoverContext.Provider value={{ isOpen, open, close, uniqueId, triggerRef, variants, plays: bridge.plays }}>
         <div data-slot="morphing-popover" className={cn('relative inline-flex items-center justify-center', className)}>
           {children}
         </div>
@@ -560,6 +598,9 @@ export function MorphingPopoverTrigger({
     return (
       <m.div layoutId={ctx.plays ? `morph-pop-${ctx.uniqueId}` : undefined} className="inline-flex">
         {React.cloneElement(child, {
+          ref: (node: HTMLElement | null) => {
+            ctx.triggerRef.current = node
+          },
           onClick: (event: React.MouseEvent) => {
             prevClick?.(event)
             ctx.open()
@@ -572,13 +613,16 @@ export function MorphingPopoverTrigger({
   }
   return (
     <m.button
+      ref={(node) => {
+        ctx.triggerRef.current = node
+      }}
       type="button"
       data-slot="morphing-popover-trigger"
       layoutId={ctx.plays ? `morph-pop-${ctx.uniqueId}` : undefined}
       onClick={ctx.open}
       aria-expanded={ctx.isOpen}
       aria-controls={`morph-pop-content-${ctx.uniqueId}`}
-      className={cn('inline-flex items-center justify-center rounded-md border border-line bg-raised px-3 py-1.5 text-sm font-medium text-ink', FOCUS_RING, className)}
+      className={cn('relative inline-flex h-(--control-md) items-center justify-center rounded-md border border-line bg-raised px-(--pad-md) text-sm font-medium text-ink touch-area', FOCUS_RING, className)}
     >
       {children}
     </m.button>

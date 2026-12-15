@@ -1,6 +1,6 @@
 // Shared Sigrid configurability bridge and zero-dependency hooks for `@acaprino/sigrid/motion`.
 // Every Motion Primitive reads `MotionProvider`, `MotionChoice` presets/pace/effects and OS reduced-motion from here.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefCallback, type RefObject } from 'react'
 import { LazyMotion, MotionConfig, domMax, type SpringOptions, type Transition } from 'motion/react'
 import {
   useMotionAllowed,
@@ -114,13 +114,15 @@ export function useMotionBridge(
   }
 }
 
-/** Native `ResizeObserver` size hook replacing `react-use-measure` with zero external dependencies. */
-export function useElementSize<T extends HTMLElement = HTMLDivElement>(): [RefObject<T | null>, { width: number; height: number }] {
-  const ref = useRef<T | null>(null)
+/** Native `ResizeObserver` size hook replacing `react-use-measure` with zero external dependencies. Tracks conditional mounts cleanly. */
+export function useElementSize<T extends HTMLElement = HTMLDivElement>(): [RefCallback<T>, { width: number; height: number }] {
+  const [node, setNode] = useState<T | null>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
+  const ref = useCallback((el: T | null) => {
+    setNode(el)
+  }, [])
 
   useLayoutEffect(() => {
-    const node = ref.current
     if (!node) return
     const measure = () => {
       const rect = node.getBoundingClientRect()
@@ -133,7 +135,7 @@ export function useElementSize<T extends HTMLElement = HTMLDivElement>(): [RefOb
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [node])
 
   return [ref, size]
 }

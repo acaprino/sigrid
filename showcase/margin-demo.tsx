@@ -766,7 +766,7 @@ function PhoneBoard() {
         <PieChart aria-label="Exposure by asset class" data={EXPOSURE} donut centerValue="1.8×" centerLabel="Leverage" height={200} formatValue={(v) => `${v}%`} />
       </ItemGroup>
       <ItemGroup title="Risk limits" variant="raised">
-        <ItemList aria-label="Risk limits" divided flush>
+        <ItemList aria-label="Risk limits" divided>
           <ItemRow title="Daily loss" meta={{ value: '0.6%', total: '2.0%' }} />
           <ItemRow title="Margin used" meta={{ value: '38%' }} />
           <ItemRow title="Open risk" meta={{ value: '1.42%' }} />
@@ -915,12 +915,12 @@ function Phone({
           </ToggleGroup>
           <LineChart aria-label={`${quote.symbol} price`} data={PRICE} xKey="t" height={240} area yDomain={[1.079, 1.085]} xTickCount={4} series={[{ key: 'price', label: 'Price' }]} formatAxis={(v) => v.toFixed(3)} formatValue={(v) => v.toFixed(4)} referenceLines={[{ value: 1.0811, label: 'Entry' }]} showLegend={false} />
           <ItemGroup title="Your position" variant="raised">
-            <ItemList aria-label="Your position" divided flush>
+            <ItemList aria-label="Your position" divided>
               <ItemRow title="Long 2.00" description="Entry 1.0811 · stop 1.0790" meta={{ value: <Text numeric tone="success">+620.00</Text> }} />
             </ItemList>
           </ItemGroup>
           <ItemGroup title="Signals" variant="raised">
-            <ItemList aria-label="Signals on this symbol" divided flush>
+            <ItemList aria-label="Signals on this symbol" divided>
               <ItemRow title="Breakout above 1.0840" description="Momentum 15m · confidence 0.81" leading={<Icon name="trendUp" />} meta="14:31" />
             </ItemList>
           </ItemGroup>
@@ -929,14 +929,14 @@ function Phone({
         <Column gap="md" pad="md">
           <Metric variant="plain" size="lg" label="Today" value={money(dayPnl)} delta={{ value: 'Equity 254,118.40 · margin 38%', direction: dayPnl < 0 ? 'down' : 'up' }} />
           <ItemGroup title="Positions" count={POSITIONS.length} variant="raised">
-            <ItemList aria-label="Positions" divided flush>
+            <ItemList aria-label="Positions" divided>
               {POSITIONS.map((p) => (
                 <ItemRow key={p.id} title={<Text mono>{p.symbol}</Text>} description={`${p.side} ${p.size} · entry ${px(p.entry)}`} meta={{ value: <Text numeric tone={tone(p.pnl)}>{money(p.pnl)}</Text> }} onClick={() => { setSymbol(p.symbol); setPlace('symbol') }} />
               ))}
             </ItemList>
           </ItemGroup>
           <ItemGroup title="Working orders" count={ORDERS.filter((o) => o.state === 'Working').length} variant="raised">
-            <ItemList aria-label="Working orders" divided flush>
+            <ItemList aria-label="Working orders" divided>
               {ORDERS.filter((o) => o.state === 'Working').map((o) => (
                 <ItemRow key={o.id} title={<Text mono>{o.symbol}</Text>} description={`${o.side} ${o.type.toLowerCase()} ${o.size}`} meta={{ value: o.price }} />
               ))}

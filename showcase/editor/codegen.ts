@@ -535,6 +535,8 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   \`node-pulse\` draws a fixed network. Use \`GraphCanvas\` for real nodes and edges. Keep motion opt-in.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the \`gap\` of \`Column\`, \`Cluster\` and \`Grid\`.
   Keep three levels on a screen: inside a group, between siblings, between sections.
+- Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
+  labels), never with the outer edge of a hover or selection highlight box.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
 - Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
   Follow “Choose a part by its job” in the installed \`AGENTS.md\` and \`docs/screen-rules.md\`. Use a primitive

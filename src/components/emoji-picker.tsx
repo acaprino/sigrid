@@ -2291,7 +2291,7 @@ function EmojiPickerList({ className, onKeyDown, ...props }: React.ComponentProp
               <div
                 id={headerId}
                 data-slot="emoji-picker-section-header"
-                className="sticky top-0 z-1 flex items-center px-2 text-2xs font-medium text-ink-mute"
+                className="sticky top-0 z-1 flex items-center text-2xs font-medium text-ink-mute"
               >
                 <span className="truncate">{section.label}</span>
               </div>
