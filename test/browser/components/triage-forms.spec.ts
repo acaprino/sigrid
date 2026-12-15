@@ -862,6 +862,17 @@ test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactF
     const rtlMeridian = await requireBox(rtlGallery.getByRole('radio', { name: 'Meridian', exact: true }))
     expect(rtlAshfall.x).toBeGreaterThan(rtlMeridian.x)
 
+    // Right-to-left the horizontal arrows follow the page: ArrowLeft reaches the next theme, ArrowRight comes back.
+    const rtlBrera = rtlGallery.getByRole('radio', { name: 'Brera', exact: true })
+    const rtlAndante = rtlGallery.getByRole('radio', { name: 'Andante', exact: true })
+    await rtlBrera.click()
+    await page.keyboard.press('ArrowLeft')
+    await expect(rtlAndante).toBeFocused()
+    await expect(rtlAndante).toHaveAttribute('aria-checked', 'true')
+    await page.keyboard.press('ArrowRight')
+    await expect(rtlBrera).toBeFocused()
+    await rtlGallery.getByRole('radio', { name: 'Meridian', exact: true }).click()
+
     const rtlDeckSkip = await requireBox(deckSection.getByRole('button', { name: 'Skip', exact: true }))
     const rtlDeckKeep = await requireBox(deckSection.getByRole('button', { name: 'Keep', exact: true }))
     expect(rtlDeckSkip.x).toBeLessThan(rtlDeckKeep.x)

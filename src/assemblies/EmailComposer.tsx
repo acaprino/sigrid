@@ -72,7 +72,9 @@ export type EmailComposerProps = {
 }
 
 const SEPARATORS = [',', ';', ' '] as const
-const ROW = 'flex min-w-0 items-start gap-2'
+// A field keeps 128px: under that it goes below its name, and what ends the row (Cc, Bcc) below the field.
+const ROW = 'flex min-w-0 flex-wrap items-start gap-2'
+const FIELD = 'min-w-32 flex-1'
 const NAME = 'flex min-h-(--control-md) w-16 shrink-0 items-center text-sm text-ink-mute'
 
 /** A message of mail being written: to whom, the subject, a text with a little form, and the button that sends it. */
@@ -120,7 +122,7 @@ function EmailComposer({ value, onChange, onSend, onDiscard, sending = false, la
       <label htmlFor={`${id}-${field}`} data-slot="email-composer-name" className={NAME}>
         {name}
       </label>
-      <div className="min-w-0 flex-1">
+      <div className={FIELD}>
         <ChipsInput
           id={`${id}-${field}`}
           value={value[field]}
@@ -162,13 +164,13 @@ function EmailComposer({ value, onChange, onSend, onDiscard, sending = false, la
           <span id={`${id}-from`} data-slot="email-composer-name" className={NAME}>
             {words.from}
           </span>
-          <div className="min-w-0 flex-1">{from}</div>
+          <div className={FIELD}>{from}</div>
         </div>
       )}
       {addresses(
         'to',
         words.to,
-        <Button type="button" variant="ghost" aria-expanded={copies} disabled={held} onClick={() => { reveal.pressed(); setAsked((now) => !now) }}>
+        <Button type="button" variant="ghost" className="ms-auto" aria-expanded={copies} disabled={held} onClick={() => { reveal.pressed(); setAsked((now) => !now) }}>
           {words.copies}
         </Button>,
       )}
@@ -183,7 +185,7 @@ function EmailComposer({ value, onChange, onSend, onDiscard, sending = false, la
         <label htmlFor={`${id}-subject`} data-slot="email-composer-name" className={NAME}>
           {words.subject}
         </label>
-        <Input id={`${id}-subject`} className="min-w-0 flex-1" value={value.subject} onChange={(event) => set({ subject: event.target.value })} />
+        <Input id={`${id}-subject`} className={FIELD} value={value.subject} onChange={(event) => set({ subject: event.target.value })} />
       </div>
       <RichTextField aria-label={words.body} value={value.html} onChange={(html) => set({ html })} className="min-h-0 flex-1" />
       {isEmptyNode(attachments) ? null : <div data-slot="email-composer-attachments">{attachments}</div>}
@@ -193,8 +195,8 @@ function EmailComposer({ value, onChange, onSend, onDiscard, sending = false, la
           {words[problem.why]}
         </p>
       ) : null}
-      <div data-slot="email-composer-actions" className="flex items-center gap-2">
-        <div data-slot="email-composer-tools" className="flex min-w-0 flex-1 items-center gap-1">
+      <div data-slot="email-composer-actions" className="flex flex-wrap items-center justify-end gap-2">
+        <div data-slot="email-composer-tools" className="flex min-w-0 flex-auto flex-wrap items-center gap-1">
           {tools}
         </div>
         {onDiscard ? (

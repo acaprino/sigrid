@@ -672,6 +672,14 @@ test('AttachmentsSection, AttachmentMarks, AttachmentViewer, FileDrop, Transcrip
       expect(narrow.controlsRightAligned).toBe(true)
     }
 
+    // Under 256px of its own the three keys no longer fit beside the platter: they go under the scrubber.
+    await page.setViewportSize({ width: 240, height: 844 })
+    await waitFrames(page, 2)
+    const tiny = await measureTurntable(player)
+    expect(tiny.overflow).toBe(0)
+    expect(tiny.fitsViewport).toBe(true)
+    expect(tiny.controlsBelowScrubber).toBe(true)
+
     await page.setViewportSize({ width: 1440, height: 900 })
     await waitFrames(page, 2)
   })

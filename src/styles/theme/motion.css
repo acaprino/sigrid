@@ -1253,10 +1253,10 @@
     container-type: size;
   }
   [data-slot="attention-light"][data-toward="end"],
-  [data-slot="attention-light"]:dir(rtl):not([data-toward="end"]) {
+  [data-slot="attention-light"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):not([data-toward="end"]) {
     --attention-way: -1;
   }
-  [data-slot="attention-light"]:dir(rtl)[data-toward="end"] {
+  [data-slot="attention-light"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-toward="end"] {
     --attention-way: 1;
   }
   [data-slot="attention-light"]::before {
@@ -1351,7 +1351,7 @@
     animation: scroll-shade-x linear both;
     animation-timeline: scroll(self inline);
   }
-  [data-scroll-shade="x"]:dir(rtl) {
+  [data-scroll-shade="x"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) {
     mask-image: linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent);
   }
   [data-scroll-shade=""].overscroll-held {
@@ -1366,7 +1366,7 @@
   [data-scroll-shade="x"]:focus-visible {
     mask-image: linear-gradient(to right, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent), var(--focus-ring-mask-sm);
   }
-  [data-scroll-shade="x"]:focus-visible:dir(rtl) {
+  [data-scroll-shade="x"]:focus-visible:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) {
     mask-image: linear-gradient(to left, transparent, black var(--shade-left), black calc(100% - var(--shade-right)), transparent), var(--focus-ring-mask-sm);
   }
   /* Functional Undo countdown indicator on timed toasts: animates only when motion is on, pauses while hovered/focused. */

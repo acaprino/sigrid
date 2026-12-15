@@ -30,8 +30,9 @@ export function ExtractionField({ field, value, onValueChange }: ExtractionField
       <FormField label={field.label}>
         <Input value={value.value} onChange={event => onValueChange({ value: event.target.value, verified: false })} />
       </FormField>
-      <div className="flex items-center gap-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+      {/* The check goes below only when the widest of the citation and the confidence no longer fits beside it. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-min flex-1 flex-wrap items-center gap-2">
           {source && <Citation source={source} />}
           {confidence !== undefined && confidence >= 0 && confidence <= 1 && (
             <span className="text-2xs text-ink-soft">

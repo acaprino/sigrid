@@ -367,7 +367,7 @@ function ResponseStreamFooter({
   if (!showFooter) return null
 
   return (
-    <footer ref={footerRef} data-slot="response-stream-foot" className="mt-3 flex min-h-(--control-sm) min-w-0 items-center gap-2 ps-6">
+    <footer ref={footerRef} data-slot="response-stream-foot" className="mt-3 flex min-h-(--control-sm) min-w-0 flex-wrap items-center gap-2 ps-6">
       {status === 'streaming' && onStop ? (
         <Button variant="outline" size="xs" animated={animated} onClick={onStop}>
           <Icon name="stop" />
