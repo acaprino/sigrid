@@ -119,6 +119,31 @@ export async function resetAudioSpy(page: Page): Promise<void> {
   })
 }
 
+const PACED = new WeakSet<Page>()
+
+/**
+ * Gives the page two frames before a key or a mouse button goes down. Playwright sends a key in the frame the last
+ * click returned, and a part is not ready in that frame: Ark starts to listen for Escape and for a press outside one
+ * or two frames after an overlay shows, and a roving group knows where the focus is a render after it moved. No
+ * person is that fast, so a spec that loses a key there fails for nothing an app could meet. Every bench is paced.
+ */
+function paceInput(page: Page): void {
+  if (PACED.has(page)) return
+  PACED.add(page)
+  const settle = () => waitFrames(page, 2)
+  const { keyboard, mouse } = page
+  const press = keyboard.press.bind(keyboard)
+  const keyDown = keyboard.down.bind(keyboard)
+  const type = keyboard.type.bind(keyboard)
+  const mouseDown = mouse.down.bind(mouse)
+  const click = mouse.click.bind(mouse)
+  keyboard.press = async (...args) => { await settle(); return press(...args) }
+  keyboard.down = async (...args) => { await settle(); return keyDown(...args) }
+  keyboard.type = async (...args) => { await settle(); return type(...args) }
+  mouse.down = async (...args) => { await settle(); return mouseDown(...args) }
+  mouse.click = async (...args) => { await settle(); return click(...args) }
+}
+
 /**
  * Navigates to `/test-bench.html?part=<part>`, attaches listeners for uncaught page/console errors and
  * unexpected `.wav` audio network fetches, and waits for the lazy bench module to mount cleanly.
@@ -148,6 +173,7 @@ export async function openBench(page: Page, part: string, options: OpenBenchOpti
   const stage = page.locator('[data-bench-stage]')
   await expect(page.locator(`[data-bench-ready="${part}"]`)).toBeVisible()
   await waitFrames(page, 2)
+  paceInput(page)
 
   return {
     stage,
