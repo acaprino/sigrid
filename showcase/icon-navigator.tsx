@@ -1,37 +1,17 @@
-// Browse all 9 official Sigrid icon packs on a single continuous page with instant bilingual search, area filter chips,
+// Browse all official Sigrid icon packs on a single continuous page with instant bilingual search, area filter chips,
 // progressive scroll loading, 1-click tile copy, and a compact selection tray for JSX / name snippets.
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createIconIndex, searchIcons, type IconSearchEntry } from '../bin/icon-search.mjs'
-import { DREAMDIVER_ICONS, IconProvider, cn, type IconPack } from '../src/index'
-import { HUGEICONS } from '../src/icons-hugeicons'
-import { LUCIDE_ICONS } from '../src/icons-lucide'
-import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
-import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
-import { REMIX_ICONS } from '../src/icons-remix'
-import { CARBON_ICONS } from '../src/icons-carbon'
-import { TABLER_ICONS } from '../src/icons-tabler'
-import { XIOX_ICONS } from '../src/icons-xiox'
+import { cn, type IconPackId } from '../src/index'
 import { ChipStrip, CopyButton, Empty, SearchField, type ChipStripItem } from '../src/components'
 import {
   Button, Count, Icon, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES,
   Progress, Select, type IconCategory, type IconName, type SelectOption,
 } from '../src/primitives'
 
-type PackItem = { pack: IconPack; entry: string; symbol: string; family: 'sigrid' | 'shadcn' }
+import { ICON_OPTIONS, iconImport, isIconPackId } from './icon-pack-imports'
+import { IconStyleFields, PreviewIcons } from './preview-icons'
 
-const PACKS: Readonly<Record<string, PackItem>> = {
-  dreamdiver: { pack: DREAMDIVER_ICONS, entry: '@acaprino/sigrid', symbol: 'DREAMDIVER_ICONS', family: 'sigrid' },
-  neotokyo: { pack: NEOTOKYO_ICONS, entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS', family: 'sigrid' },
-  xiox: { pack: XIOX_ICONS, entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS', family: 'sigrid' },
-  lucide: { pack: LUCIDE_ICONS, entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS', family: 'shadcn' },
-  tabler: { pack: TABLER_ICONS, entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS', family: 'shadcn' },
-  phosphor: { pack: PHOSPHOR_ICONS, entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS', family: 'shadcn' },
-  hugeicons: { pack: HUGEICONS, entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS', family: 'shadcn' },
-  remix: { pack: REMIX_ICONS, entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS', family: 'shadcn' },
-  carbon: { pack: CARBON_ICONS, entry: '@acaprino/sigrid/icons-carbon', symbol: 'CARBON_ICONS', family: 'shadcn' },
-}
-
-const PACK_LIST = Object.entries(PACKS)
 const index = createIconIndex(ICON_NAMES, [], ICON_CATEGORY_OF, ICON_CATEGORY_META)
 
 const INITIAL_BATCH = 96
@@ -136,14 +116,14 @@ const IconTile = memo(function IconTile({
 type IconSection = { id: string; title: string; listLabel: string; total: number; entries: IconSearchEntry[] }
 
 export default function IconNavigator() {
-  const [packId, setPackId] = useState<string>('dreamdiver')
+  const [packId, setPackId] = useState<IconPackId>('dreamdiver')
+  const [variant, setVariant] = useState('')
   const [category, setCategory] = useState<string>('all')
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH)
   const [picked, setPicked] = useState<IconSearchEntry | null>(null)
   const [feedback, setFeedback] = useState<{ key: string; state: 'copied' | 'failed' } | null>(null)
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const sentinelRef = useRef<HTMLDivElement>(null)
   const toolbarRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => () => clearTimeout(feedbackTimer.current), [])
@@ -165,7 +145,7 @@ export default function IconNavigator() {
     }
   }, [packId])
 
-  const selectedPack = PACKS[packId] ?? PACKS.dreamdiver!
+  const selectedPack = iconImport(packId, variant)
   const trimmedQuery = query.trim()
 
   const areaCounts = useMemo(() => {
@@ -218,18 +198,7 @@ export default function IconNavigator() {
 
   const packChips = useMemo<ChipStripItem[]>(
     () =>
-      PACK_LIST.map(([value, item]) => ({
-        value,
-        pressed: value === packId,
-        label: (
-          <span className="inline-flex items-center gap-2">
-            <IconProvider pack={item.pack}>
-              <Icon name="settings" className="size-4" />
-            </IconProvider>
-            <span>{item.pack.label}</span>
-          </span>
-        ),
-      })),
+      ICON_OPTIONS.map(({ value, label }) => ({ value, label, pressed: value === packId })),
     [packId],
   )
 
@@ -266,21 +235,20 @@ export default function IconNavigator() {
 
   const hasMore = visibleCount < ordered.length
 
-  useEffect(() => {
-    if (!hasMore) return
-    const node = sentinelRef.current
-    if (!node || typeof IntersectionObserver !== 'function') return
+  // Suspense can detach the sentinel while loading a different family.
+  const sentinelRef = useCallback((node: HTMLDivElement | null) => {
+    if (!node || !hasMore || typeof IntersectionObserver !== 'function') return
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((item) => item.isIntersecting)) {
-          setVisibleCount((current) => Math.min(ordered.length, current + LOAD_STEP))
+          setVisibleCount(Math.min(ordered.length, visibleCount + LOAD_STEP))
         }
       },
       { root: findScrollParent(node), rootMargin: '480px 0px' },
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [hasMore, ordered.length, visibleCount, packId, category, query])
+  }, [hasMore, ordered.length, visibleCount])
 
   useEffect(() => {
     if (!picked) return
@@ -328,6 +296,13 @@ export default function IconNavigator() {
     setCategory('all')
   }
 
+  function changePack(id: string) {
+    if (isIconPackId(id) && id !== packId) {
+      setPackId(id)
+      setVariant('')
+    }
+  }
+
   const pickedArea = picked?.category && picked.category in ICON_CATEGORY_META
     ? ICON_CATEGORY_META[picked.category as IconCategory].label
     : null
@@ -341,7 +316,7 @@ export default function IconNavigator() {
         className="sticky top-0 z-10 flex flex-col gap-3 border-b border-(--line-subtle) bg-paper pt-1 pb-3"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <div className="min-w-0 flex-1 basis-56">
+          <div className="min-w-0 flex-1 basis-40">
             <SearchField
               aria-label="Search icons"
               placeholder={`Search ${index.length.toLocaleString('en-US')} icons`}
@@ -356,29 +331,32 @@ export default function IconNavigator() {
             value={category}
             onValueChange={setCategory}
             renderMark={(o) => (
-              <IconProvider pack={selectedPack.pack}>
+              <PreviewIcons decorative id={packId} variant={variant}>
                 <Icon name={o.samples[0] ?? 'layout'} className="size-4 shrink-0" />
-              </IconProvider>
+              </PreviewIcons>
             )}
             renderPreview={(o) => (
-              <IconProvider pack={selectedPack.pack}>
+              <PreviewIcons decorative id={packId} variant={variant}>
                 <span className="flex items-center justify-center gap-3 text-ink">
                   {o.samples.map((name) => (
                     <Icon key={name} name={name} className="size-4" />
                   ))}
                 </span>
-              </IconProvider>
+              </PreviewIcons>
             )}
           />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <div className="min-w-0 @md/showcase:hidden">
+            <Select aria-label="Icon pack" options={ICON_OPTIONS} value={packId} onValueChange={changePack} />
+          </div>
           <ChipStrip
             aria-label="Icon pack"
             surface="sheet"
             items={packChips}
-            onToggle={setPackId}
-            className="min-w-0 w-full flex-1 -ms-1 @md/showcase:flex-wrap @md/showcase:overflow-visible"
+            onToggle={changePack}
+            className="hidden min-w-0 w-full flex-1 -ms-1 @md/showcase:flex @md/showcase:flex-wrap @md/showcase:overflow-visible"
           />
 
           <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
@@ -398,11 +376,14 @@ export default function IconNavigator() {
         </div>
 
         {packId !== 'dreamdiver' ? (
-          <div className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-(--line-subtle) bg-raised px-3 py-2">
-            <code className="min-w-0 truncate font-mono text-2xs text-ink-soft">
-              {`import { ${selectedPack.symbol} } from '${selectedPack.entry}'`}
-            </code>
-            <CopyButton value={packSnippet} label="Copy pack setup" size="xs" showLabel />
+          <div className="flex min-w-0 flex-wrap items-end gap-3">
+            <IconStyleFields id={packId} variant={variant} onChange={setVariant} />
+            <div className="ms-auto flex min-w-0 items-center gap-2 @md/showcase:flex-1 @md/showcase:basis-64 @md/showcase:justify-between @md/showcase:rounded-md @md/showcase:border @md/showcase:border-(--line-subtle) @md/showcase:bg-raised @md/showcase:px-3 @md/showcase:py-2">
+              <code className="hidden min-w-0 truncate font-mono text-2xs text-ink-soft @md/showcase:block">
+                {`import { ${selectedPack.symbol} } from '${selectedPack.entry}'`}
+              </code>
+              <CopyButton value={packSnippet} label="Copy pack setup" size="sm" />
+            </div>
           </div>
         ) : null}
       </div>
@@ -411,7 +392,7 @@ export default function IconNavigator() {
         {feedback?.state === 'copied' ? 'Copied to clipboard' : feedback?.state === 'failed' ? 'Could not copy' : ''}
       </span>
 
-      <IconProvider pack={selectedPack.pack}>
+      <PreviewIcons id={packId} variant={variant}>
         {ordered.length > 0 ? (
           <section aria-label="Icon results" data-icon-results="" className="flex min-w-0 flex-col gap-6">
             {sections.map((section) => (
@@ -522,7 +503,7 @@ export default function IconNavigator() {
             </div>
           </div>
         ) : null}
-      </IconProvider>
+      </PreviewIcons>
     </div>
   )
 }

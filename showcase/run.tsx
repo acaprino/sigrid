@@ -6,14 +6,14 @@
 import './run.css'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
-import { IconProvider, MotionProvider, applyDensity } from '../src/index'
+import { MotionProvider, applyDensity } from '../src/index'
 import { Button } from '../src/primitives'
 import { Empty } from '../src/components'
-import { applyLook } from './editor/look'
+import { applyLook, editorIcons } from './editor/look'
 import { STORE_KEY, loadApp } from './editor/model'
 import { RunApp } from './editor/render'
 import { touchDensity } from './phone'
-import { iconsForTheme } from './hosts'
+import { PreviewIcons } from './preview-icons'
 
 const params = new URLSearchParams(location.search)
 const host = params.get('host') === 'native' ? 'native' : 'web'
@@ -51,10 +51,10 @@ function Run() {
   }
   return (
     <MotionProvider animated={app.look.animated}>
-      <IconProvider pack={iconsForTheme(app.look.themePreset)}>
+      <PreviewIcons id={editorIcons(app.look)} variant={app.look.iconVariant}>
         {/* Keep the editor on the same screen when the running app navigates. */}
         <RunApp app={app} host={host} screen={params.get('screen') ?? undefined} onScreen={(id) => window.parent !== window && window.parent.postMessage({ type: 'sigrid-run-screen', id }, location.origin)} />
-      </IconProvider>
+      </PreviewIcons>
     </MotionProvider>
   )
 }

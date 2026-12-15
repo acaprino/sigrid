@@ -99,6 +99,37 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Motion Primitives design reference
+
+`ColorFan` in `src/components/color-fan.tsx` uses the same MIT-licensed Carousel pattern for the angular
+drag and spring release in `src/internal/motion-primitives.tsx` (`settleColorFan`).
+
+Sigrid's tree-shakeable `@acaprino/sigrid/motion` subpath (`src/motion.ts` and `src/components/motion/*.tsx`) and lazy-loaded motion core (`src/internal/motion-primitives.tsx`, wired through `src/internal/motion-impl.tsx` and `src/internal/motion-registry.ts`) adapt all 33 core components from [Motion Primitives](https://github.com/ibelick/motion-primitives/tree/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core) at commit `120f64f6ca60348e251f929e9c81f11ccbe45eda`. Sigrid wraps every component inside its own `MotionProvider` / `MotionChoice` configurability shell, keeps core entries at zero added cost with zero new npm dependencies (replacing `react-use-measure` with native `ResizeObserver` and `lucide-react` with Sigrid `<Icon>`), eliminates global document pointer leaks, and enforces `prefers-reduced-motion`, touch gating, forced-colors, RTL direction and Sigrid theme tokens. See the [component provenance register](docs/component-provenance.md#code-and-assets-adapted-into-sigrid).
+
+```text
+MIT License
+
+Copyright (c) 2024 ibelick
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Apache ECharts design reference
 
 Sigrid's statistical charts draw on [Apache ECharts](https://echarts.apache.org/en/index.html) for the
@@ -337,9 +368,66 @@ NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to t
 
 ## Icons
 
-Sigrid's three original icon packs (`DREAMDIVER_ICONS` built-in default, `NEOTOKYO_ICONS`, `XIOX_ICONS`)
-are original Sigrid artwork with no third-party assets or licences. The five optional shadcn-aligned packs extract
-selected geometries from their pinned upstream packages with zero runtime dependency:
+Dreamdiver is original Sigrid artwork. The 13 optional families use upstream drawings without a runtime dependency
+on their source packages. Sigrid converts SVGs to React glyph nodes, adjusts stroke and colour handling, and
+maps the names to its public icons and control glyphs.
+
+### Iconify snapshots
+
+These build-time sources supply seven complete families and extra styles for four existing ones.
+The SHA-512 pins live in `scripts/icon-sources.json` in the toolkit checkout. Redistribution of each
+drawing follows its upstream licence.
+
+| Project | Pinned snapshot | Licence |
+|---|---|---|
+| [coolicons](https://github.com/krystonschwarze/coolicons) | [`@iconify-json/coolicons` 1.2.6](https://www.npmjs.com/package/@iconify-json/coolicons/v/1.2.6) | MIT |
+| [Keyline](https://github.com/keyline-icons/keyline-icons) | [`@iconify-json/keyline-icons` 1.2.29](https://www.npmjs.com/package/@iconify-json/keyline-icons/v/1.2.29) | MIT |
+| [TDesign](https://github.com/Tencent/tdesign-icons) | [`@iconify-json/tdesign` 1.2.20](https://www.npmjs.com/package/@iconify-json/tdesign/v/1.2.20) | MIT |
+| [Siemens iX](https://github.com/siemens/ix-icons) | [`@iconify-json/ix` 1.2.14](https://www.npmjs.com/package/@iconify-json/ix/v/1.2.14) | MIT |
+| [Iconaut](https://github.com/iconaut-design/icons) | [`@iconify-json/iconaut` 1.2.5](https://www.npmjs.com/package/@iconify-json/iconaut/v/1.2.5) | MIT |
+| [Fluent UI](https://github.com/microsoft/fluentui-system-icons) | [`@iconify-json/fluent` 1.2.63](https://www.npmjs.com/package/@iconify-json/fluent/v/1.2.63) | MIT |
+| [MingCute](https://github.com/mingcute-design/mingcute-icons) | [`@iconify-json/mingcute` 1.2.10](https://www.npmjs.com/package/@iconify-json/mingcute/v/1.2.10) | Apache 2.0 |
+| [Phosphor](https://github.com/phosphor-icons/core) | [`@iconify-json/ph` 1.2.2](https://www.npmjs.com/package/@iconify-json/ph/v/1.2.2) | MIT |
+| [Tabler](https://github.com/tabler/tabler-icons) | [`@iconify-json/tabler` 1.2.51](https://www.npmjs.com/package/@iconify-json/tabler/v/1.2.51) | MIT |
+| [Remix Icon](https://github.com/Remix-Design/RemixIcon) | [`@iconify-json/ri` 1.2.10](https://www.npmjs.com/package/@iconify-json/ri/v/1.2.10) | Remix Icon License v1.0 |
+| [Carbon](https://github.com/carbon-design-system/carbon/tree/main/packages/icons) | [`@iconify-json/carbon` 1.2.30](https://www.npmjs.com/package/@iconify-json/carbon/v/1.2.30) | Apache 2.0 |
+
+The following MIT notice covers coolicons, Keyline, TDesign, Siemens iX, Iconaut and Fluent UI.
+
+```text
+MIT License
+
+Copyright (c) 2026 Keyline Icons
+Copyright (c) 2020 Microsoft Corporation
+Copyright (c) 2022 Siemens AG
+Copyright (c) 2026 Kryston Schwarze
+Copyright (c) 2026 Iconaut
+Copyright (c) 2021-present TDesign
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+[MingCute](https://github.com/mingcute-design/mingcute-icons/blob/main/LICENSE) by MingCute Design is
+distributed under the [Apache License 2.0](src/internal/CarbonIcons/LICENSE). The conversion and mapping
+above apply to both the line and fill drawings. Notices for the other four projects follow with their base packs.
+
+### Direct sources
 
 The optional Lucide icon pack (`@acaprino/sigrid/icons-lucide`, [`src/internal/LucideIcons/index.tsx`](src/internal/LucideIcons/index.tsx))
 extracts 259 24px outline SVG geometries verbatim from **Lucide Icons**
@@ -652,7 +740,7 @@ SOFTWARE.
 
 ## Motion and class helpers
 
-Four more npm dependencies, pinned to the exact version, installed and unmodified, never copied into `src/`. Each
+Three more npm dependencies, pinned to the exact version, installed and unmodified, never copied into `src/`. Each
 licence is the one in the package's own folder in `node_modules`.
 
 - **Motion**: `motion` 14.6.0 (**MIT**, Copyright (c) 2024 Motion B.V., https://github.com/motiondivision/motion),
@@ -660,8 +748,6 @@ licence is the one in the package's own folder in `node_modules`.
   depends on. The core levels load it only through `src/internal/motion-impl.tsx` in a separate chunk when an app turns
   motion on (`animated` or `MotionProvider`); optional subpath entries `./avatar-picker` and `./widget-grid`
   import `motion/react` on demand when used.
-- **class-variance-authority**: `class-variance-authority` 0.7.1 (**Apache-2.0**, Joe Bell,
-  https://github.com/joe-bell/cva). The variants and sizes of `primitives/button.tsx` and `primitives/badge.tsx`.
 - **clsx**: `clsx` 2.1.1 (**MIT**, Copyright (c) Luke Edwards, https://github.com/lukeed/clsx), and **tailwind-merge**:
   `tailwind-merge` 3.7.0 (**MIT**, Copyright (c) 2021 Dany Castillo, https://github.com/dcastil/tailwind-merge). Joined
   in `cn` (`src/lib/utils.ts`), which every part uses to put its classes together.
@@ -799,3 +885,22 @@ one line under each list of places for the small pictures before their names. Th
 | `faroe.jpg` | [View from Eggjarnar towards Westcoast of Suduroy and Beinisvord.JPG](https://commons.wikimedia.org/wiki/File:View_from_Eggjarnar_towards_Westcoast_of_Suduroy_and_Beinisvord.JPG) | Eileen Sandá | Public domain |
 | `azores.jpg` | [Azoren Flores Poco da Alagoinha.jpg](https://commons.wikimedia.org/wiki/File:Azoren_Flores_Poco_da_Alagoinha.jpg) | Dreizung | Public domain |
 | `hebrides.jpg` | [Luskentyre Beach (49236625661).jpg](https://commons.wikimedia.org/wiki/File:Luskentyre_Beach_(49236625661).jpg) | A_Peach | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+
+## Offline emoji artwork packs
+
+Sigrid ships six optional, tree-shaken offline emoji packs (`@acaprino/sigrid/emojis-*`) consumed via `<EmojiProvider>` or `EmojiPicker emojiPack`. Apps that use native system emojis load zero bytes from these entries.
+
+| Pack entry | Upstream repository & pinned commit | Assets included | Licence |
+|---|---|---|---|
+| `@acaprino/sigrid/emojis-fluent-flat` | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc) (`1ffb34c`) | 546 Flat 2D SVGs (base + skin tones) | [MIT](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE) |
+| `@acaprino/sigrid/emojis-fluent-color` | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc) (`1ffb34c`) | 546 Color 2D shaded SVGs (base + skin tones) | [MIT](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE) |
+| `@acaprino/sigrid/emojis-fluent-hc` | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc) (`1ffb34c`) | 356 High Contrast monochrome tintable SVGs | [MIT](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE) |
+| `@acaprino/sigrid/emojis-fluent-3d` | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc) (`1ffb34c`) | 546 3D PNGs converted to 64px WebP (base + skin tones) | [MIT](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE) |
+| `@acaprino/sigrid/emojis-noto` | [googlefonts/noto-emoji](https://github.com/googlefonts/noto-emoji/tree/3f09871afd5de7289104b2feb6192f5c196af32a) (`3f09871`) | 567 source SVGs (`2D/svg/` & `third_party/region-flags/waved-svg/`; excludes OFL font binaries) | [Apache 2.0](https://github.com/googlefonts/noto-emoji/blob/3f09871afd5de7289104b2feb6192f5c196af32a/LICENSE) |
+| `@acaprino/sigrid/emojis-blobmoji` | [C1710/blobmoji](https://github.com/C1710/blobmoji/tree/7dd14d2b0141693485fd26bc35817bd290352a79) (`7dd14d2`) | 478 source SVGs (`svg/` & `svg15/`) | [Apache 2.0](https://github.com/C1710/blobmoji/blob/7dd14d2b0141693485fd26bc35817bd290352a79/LICENSE) |
+
+```text
+Microsoft Fluent Emoji — Copyright (c) Microsoft Corporation. Licensed under the MIT License.
+Google Noto Emoji SVG source — Copyright 2013–2026 Google LLC. Licensed under the Apache License, Version 2.0.
+Blobmoji SVG source — Copyright C1710 & Google LLC contributors. Licensed under the Apache License, Version 2.0.
+```

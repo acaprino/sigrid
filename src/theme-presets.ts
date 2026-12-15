@@ -207,7 +207,7 @@ export const NEOTOKYO_THEME: ThemePreset = {
   heading: { font: 'chakra', weight: 600 },
   numeric: { font: 'mono' },
   monoFont: 'mono',
-  iconPack: 'neotokyo',
+  iconPack: 'coolicons',
   soundPack: 'telemetry',
   motion: { ease: 'ease-out', pace: 0.75, figures: 'fast' },
   tints: {
@@ -356,6 +356,7 @@ export const ASHFALL_THEME: ThemePreset = {
     room: 'airy',
     typeScale: 'editorial',
     chrome: 'quiet',
+    navCounts: 'plain',
     surfaces: {
       // design-check-ignore-next-line color-value: pure white light surface ladder for Ashfall
       light: { paper: '#ffffff', sidebar: '#f7f8fa', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#e4e6ea', ink: '#18191c', mute: '#636873' },
@@ -411,6 +412,8 @@ export const MERIDIAN_THEME: ThemePreset = {
     room: 'compact',
     typeScale: 'swiss',
     charts: 'minimal',
+    navMark: 'edge',
+    navCounts: 'plain',
     surfaces: {
       // design-check-ignore-next-line color-value: Meridian's cool porcelain panels and white work surfaces
       light: { paper: '#fafbfd', sidebar: '#eff2f6', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#dfe4eb', ink: '#141c2b', mute: '#5d687a' },
@@ -571,6 +574,7 @@ export const VELINA_THEME: ThemePreset = {
     typeScale: 'swiss',
     chrome: 'quiet',
     charts: 'minimal',
+    navCounts: 'plain',
     surfaces: {
       // design-check-ignore-next-line color-value: warm paper separates the white working surfaces
       light: { paper: '#f6f5f0', sidebar: '#efeee7', raised: '#ffffff', overlay: '#ffffff', popover: '#ffffff', line: '#deddd5', ink: '#1c201c', mute: '#60635c' },
@@ -885,7 +889,7 @@ export interface ApplyThemePresetOptions extends Omit<ThemeSpecPick, 'theme'> {
   readonly tints?: Partial<ThemeRegionTints> | undefined
 }
 
-const LOOK_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts'] as const
+const LOOK_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-nav-mark', 'data-nav-counts'] as const
 
 function syncLookDialAttributes(el: HTMLElement, look: ThemeLook | null): void {
   const pairs: readonly (readonly [typeof LOOK_DIAL_ATTRIBUTES[number], string | undefined, string])[] = [
@@ -894,6 +898,8 @@ function syncLookDialAttributes(el: HTMLElement, look: ThemeLook | null): void {
     ['data-type-scale', look?.typeScale, 'default'],
     ['data-chrome', look?.chrome, 'standard'],
     ['data-charts', look?.charts, 'grid'],
+    ['data-nav-mark', look?.navMark, 'bar'],
+    ['data-nav-counts', look?.navCounts, 'pill'],
   ]
   for (const [attr, value, fallback] of pairs) {
     if (value && value !== fallback) el.setAttribute(attr, value)

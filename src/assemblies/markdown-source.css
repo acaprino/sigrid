@@ -1,0 +1,29 @@
+/* MarkdownDocument (`@acaprino/sigrid/markdown`): injected once on mount by `MarkdownDocument` so apps that only
+   render read-only Markdown ship zero CodeMirror source styles in core CSS. */
+[data-slot="markdown-document-source"] {
+  & .cm-editor {
+    font-size: var(--text-base);
+  }
+  &[data-size="lg"] .cm-editor {
+    font-size: var(--text-lg);
+  }
+  & .cm-selectionBackground {
+    box-shadow: inset 0 -2px var(--color-accent);
+  }
+  /* Keep the search ink legible even when syntax tokens split a match. */
+  & .cm-editor .cm-searchMatch {
+    padding-block: 0.1em;
+    outline: none;
+    color: var(--color-ink);
+    background-color: var(--color-highlight);
+  }
+  & .cm-editor .cm-searchMatch * {
+    color: inherit;
+    background-color: transparent;
+  }
+  & .cm-editor .cm-searchMatch.cm-searchMatch-selected {
+    color: var(--color-accent-mark-foreground);
+    background-color: var(--color-accent-mark);
+    text-decoration: underline 2px;
+  }
+}

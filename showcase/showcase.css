@@ -6,6 +6,10 @@
 @source "../src";
 @source "./";
 @source not "../src/internal/motion-impl.tsx";
+@source not "../src/internal/*Icons";
+@source not "../src/icons-*.ts";
+@source not "../src/icon-variants";
+@source not "../src/words*.ts*";
 
 [data-icon-grid] {
   display: grid;
@@ -17,6 +21,11 @@
   [data-icon-grid] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+/* Component E2E bench container width controlled via CSS custom property so `auditPage` never flags inline styles. */
+[data-bench-stage][data-sized] {
+  inline-size: min(100%, var(--bench-stage-w));
 }
 
 /* Keep React icon previews at their fixed 24px specimen size on coarse pointers, matching standalone SVG tiles. */

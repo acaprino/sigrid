@@ -11,7 +11,7 @@
  * light or the dark one, whichever reads better on it, and the accent as text stays a separate, readable tone.
  */
 import { COLORS } from './colors'
-import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeCharts, isThemeChrome, isThemeElevation, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef, SYNTAX_ROLES } from './theme-catalog'
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, DEFAULT_DARK_DEPTH, DEFAULT_DARK_TINT, DEFAULT_SHAPE, SHAPE_RADII, isColorHarmony, isThemeCharts, isThemeChrome, isThemeElevation, isThemeNavCounts, isThemeNavMark, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, themeDark, type ColorHarmony, type DarkDepth, type GlassLevels, type SidebarKind, type Surfaces, type ThemeDef, SYNTAX_ROLES } from './theme-catalog'
 
 export interface Oklch {
   readonly L: number
@@ -896,6 +896,8 @@ export function themeTokens(theme: ThemeDef, scheme: ThemeScheme, own?: OwnTheme
   return tokensFor(mine ? withOwn(theme, mine) : theme, scheme, tone, mine !== null)
 }
 
+const TOKENS_CACHE = new WeakMap<ThemeDef, Map<string, ThemeTokens>>()
+
 /**
  * The computation behind `themeTokens`, for any theme definition as it is, without the user's own colors merged in:
  * any of the three sidebars, the light one (`tenue`), the dark column (`scura`) or the solid one (`piena`).
@@ -903,6 +905,20 @@ export function themeTokens(theme: ThemeDef, scheme: ThemeScheme, own?: OwnTheme
  * theme definitions itself (a palette from one colour does, in `applyTheme`).
  */
 export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone | null, custom = false): ThemeTokens {
+  let byVariant = TOKENS_CACHE.get(theme)
+  const key = `${scheme}|${tone?.intensity ?? ''}|${tone?.light ?? ''}|${custom ? 1 : 0}`
+  const cached = byVariant?.get(key)
+  if (cached) return cached
+  const result = computeTokensFor(theme, scheme, tone, custom)
+  if (!byVariant) {
+    byVariant = new Map()
+    TOKENS_CACHE.set(theme, byVariant)
+  }
+  byVariant.set(key, result)
+  return result
+}
+
+function computeTokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone | null, custom = false): ThemeTokens {
   const light = scheme === 'light'
   const dir: -1 | 1 = light ? -1 : 1
   const column = theme.sidebar === 'scura'
@@ -1325,6 +1341,8 @@ export function tokensFor(theme: ThemeDef, scheme: ThemeScheme, tone?: ThemeTone
   if (isThemeTypeScale(theme.typeScale) && theme.typeScale !== 'default') attributes['data-type-scale'] = theme.typeScale
   if (isThemeChrome(theme.chrome) && theme.chrome !== 'standard') attributes['data-chrome'] = theme.chrome
   if (isThemeCharts(theme.charts) && theme.charts !== 'grid') attributes['data-charts'] = theme.charts
+  if (isThemeNavMark(theme.navMark) && theme.navMark !== 'bar') attributes['data-nav-mark'] = theme.navMark
+  if (isThemeNavCounts(theme.navCounts) && theme.navCounts !== 'pill') attributes['data-nav-counts'] = theme.navCounts
   const shape = shapeOf(theme, scheme)
   // Subtle inset edge whenever a filled button sits under 3:1 against its surfaces (luminous fills on light paper, or
   // rare saturated red/magenta on lighter-charcoal dark cards like Nord/Everforest) so the button stays crisply framed

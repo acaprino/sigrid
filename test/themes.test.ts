@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import { styles } from '../showcase/style-index'
 import { mapDesign } from '../showcase/stringers'
@@ -7,16 +7,21 @@ import {
   ASHFALL_THEME,
   ANDANTE_THEME,
   CORALLO_THEME,
+  DEFAULT_NAV_COUNTS,
+  DEFAULT_NAV_MARK,
   DirectionProvider,
   FRAME_IDS,
   FRAME_PRESETS,
   LABEL_LC,
   LABEL_WCAG,
+  MERIDIAN_THEME,
   MONO_FONT_VARIABLE,
   PALETTE_PRESETS,
   PALETTE_PRESET_IDS,
   PROFILES,
   THEME_ATTRIBUTES,
+  THEME_NAV_COUNTS,
+  THEME_NAV_MARKS,
   THEME_PRESETS,
   THEME_PRESET_IDS,
   TONE_GRADE_RANGE,
@@ -43,6 +48,8 @@ import {
   frameById,
   fromHex,
   isPalettePresetId,
+  isThemeNavCounts,
+  isThemeNavMark,
   isThemePreset,
   paletteDef,
   palettePresetById,
@@ -62,7 +69,15 @@ import {
 import { root, walk } from './helpers'
 import { benchSearch, readStagePick } from '../showcase/theme-address'
 
-const css = readFileSync(`${root}src/styles/theme.css`, 'utf8')
+function readCssTree(file: string): string {
+  const dir = dirname(file)
+  return readFileSync(file, 'utf8').replace(
+    /^\s*@import\s+['"](\.[^'"]+)['"]\s*;\s*$/gm,
+    (_, rel: string) => readCssTree(resolve(dir, rel)),
+  )
+}
+
+const css = readCssTree(`${root}src/styles/theme.css`)
 
 test('every theme preset is pure declarative data over the base engine with zero theme-specific CSS or component branches', () => {
   // WritingDirectionProvider replaces DirectionProvider while keeping the alias for one version.
@@ -345,7 +360,7 @@ test('extendTheme drops stale ownAccent on color change and fixed surfaces on gr
 
 test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose orthogonally with ThemePresets', () => {
   const overrides = {
-    palette: 'cosmic-latte', harmony: 'tetradic', tone: null, iconPack: 'xiox',
+    palette: 'cosmic-latte', harmony: 'tetradic', tone: null, iconPack: 'coolicons', iconVariant: 'round-filled',
     tints: { card: { role: 'primary', grade: -20, saturation: 75, material: 'frosted' } },
   } as const
   const params = new URLSearchParams(benchSearch({ theme: 'kinetic', app: 'brera' }, false, overrides))
@@ -450,7 +465,7 @@ test('global PALETTE_PRESETS satisfy light/dark contrast invariants and compose 
   expect(latteNeo.look.sidebar).toBe(themePresetById('neotokyo').look.sidebar)
   expect(extendTheme('ashfall', { palette: 'redline' }).look.sidebar).toBe(themePresetById('ashfall').look.sidebar)
   expect(latteNeo.font).toBe('plex')
-  expect(latteNeo.iconPack).toBe('neotokyo')
+  expect(latteNeo.iconPack).toBe('coolicons')
   expect(latteNeo.soundPack).toBe('telemetry')
   expect(latteNeo.look.elevation).toBe('anodized')
   expect(latteNeo.look.chrome).toBe('instrument')
@@ -564,6 +579,60 @@ test('FRAME_PRESETS, frameById, and extendFrame cover all structural layout topo
   expect(customWorkspace).toMatchObject({ id: 'workspace', nav: 'sidebar', statusBar: true, measure: 'prose' })
   expect(baseWorkspace.statusBar).toBe(false)
   expect(baseWorkspace.measure).toBe('full')
+
+  expect(frameById('spaces')).toMatchObject({ id: 'spaces', shell: 'line', top: 'none', nav: 'rail-sidebar', statusBar: false, ground: 'paper', measure: 'full' })
+})
+
+test('generic navMark and navCounts dials emit, copy, and clear theme attributes across presets and custom palettes', () => {
+  expect(THEME_NAV_MARKS).toEqual(['bar', 'edge', 'none'])
+  expect(THEME_NAV_COUNTS).toEqual(['pill', 'plain'])
+  expect(DEFAULT_NAV_MARK).toBe('bar')
+  expect(DEFAULT_NAV_COUNTS).toBe('pill')
+  expect(isThemeNavMark('edge')).toBe(true)
+  expect(isThemeNavMark('unknown')).toBe(false)
+  expect(isThemeNavCounts('plain')).toBe(true)
+  expect(isThemeNavCounts('unknown')).toBe(false)
+
+  expect(THEME_ATTRIBUTES).toContain('data-nav-mark')
+  expect(THEME_ATTRIBUTES).toContain('data-nav-counts')
+
+  const defaultPal = colorPalette({ id: 'def', label: 'Default', color: '#006398' })
+  expect(tokensFor(defaultPal, 'light').attributes['data-nav-mark']).toBeUndefined()
+  expect(tokensFor(defaultPal, 'light').attributes['data-nav-counts']).toBeUndefined()
+
+  const edgePlainPal = colorPalette({ id: 'edge-plain', label: 'Edge Plain', color: '#086bff', navMark: 'edge', navCounts: 'plain' })
+  expect(tokensFor(edgePlainPal, 'light').attributes['data-nav-mark']).toBe('edge')
+  expect(tokensFor(edgePlainPal, 'light').attributes['data-nav-counts']).toBe('plain')
+
+  const noneMarkPal = colorPalette({ id: 'none-mark', label: 'No Mark', color: '#3b6ef5', navMark: 'none' })
+  expect(tokensFor(noneMarkPal, 'dark').attributes['data-nav-mark']).toBe('none')
+
+  const host = document.createElement('div')
+  const portal = document.createElement('div')
+  applyThemePreset(host, MERIDIAN_THEME, { scheme: 'light' })
+  expect(host.getAttribute('data-nav-mark')).toBe('edge')
+  expect(host.getAttribute('data-nav-counts')).toBe('plain')
+
+  copyTheme(host, portal)
+  expect(portal.getAttribute('data-nav-mark')).toBe('edge')
+  expect(portal.getAttribute('data-nav-counts')).toBe('plain')
+
+  const ashEdge = extendTheme(ASHFALL_THEME, { look: { navMark: 'edge' } })
+  applyThemePreset(host, ashEdge, { scheme: 'dark' })
+  expect(host.getAttribute('data-nav-mark')).toBe('edge')
+  expect(host.getAttribute('data-nav-counts')).toBe('plain')
+
+  applyThemePreset(host, VELINA_THEME, { scheme: 'light' })
+  expect(host.getAttribute('data-nav-mark')).toBeNull()
+  expect(host.getAttribute('data-nav-counts')).toBe('plain')
+
+  applyThemePreset(host, MERIDIAN_THEME)
+  expect(host.getAttribute('data-nav-mark')).toBe('edge')
+  expect(host.getAttribute('data-nav-counts')).toBe('plain')
+
+  applyThemePreset(host, null)
+  expect(host.getAttribute('data-nav-mark')).toBeNull()
+  expect(host.getAttribute('data-nav-counts')).toBeNull()
 })
 
 test('every theme preset declares predefined regional tints and supports extendTheme + applyThemePreset + copyTheme overrides', () => {

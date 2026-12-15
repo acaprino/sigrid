@@ -11,6 +11,7 @@ import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/r
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import StarterKit from '@tiptap/starter-kit'
 import { Icon } from '../icons'
+import { ensureStyle } from '../internal/look'
 import { FIELD_HOVER_DATA, FIELD_SURFACE } from '../lib/field'
 import { FOCUS_WITHIN_FIELD } from '../lib/focus'
 import { cn } from '../lib/utils'
@@ -80,6 +81,9 @@ import {
   type EditorToolbarActions,
 } from './rich-text-toolbars'
 import { SelectionReview } from './selection-review'
+import richTextCss from './rich-text.css?inline'
+
+const RICH_TEXT_STYLE_ID = 'sigrid-rich-text-look'
 
 export type RichTextEditorHandle = {
   focus: () => void
@@ -279,6 +283,10 @@ function RichTextEditor({
 }: RichTextEditorProps) {
   const edWords = useWords().richTextEditor
   const editable = !disabled && !readOnly
+
+  React.useLayoutEffect(() => {
+    if (typeof document !== 'undefined') ensureStyle(document, RICH_TEXT_STYLE_ID, richTextCss)
+  }, [])
 
   const initialExternal = React.useMemo(() => {
     if (value !== undefined) return value

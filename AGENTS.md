@@ -58,10 +58,9 @@ theme. Inside a theme, what differs from one app to the next is the
 layout, which follows what the app does, its brand colour (palette) and its app mark. An app's icon is its
 own mark (the picture of the app, its window and its brand); the icons of its interface are drawn through `Icon`
 from Sigrid's default original set (`DREAMDIVER_ICONS`, Dreamdiver) or another official pack chosen once at the app root
-with `IconProvider`: two other Sigrid originals (`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo`, `XIOX_ICONS` from
-`/icons-xiox`) and six upstream sets (`LUCIDE_ICONS` from
-`/icons-lucide`, `TABLER_ICONS` from `/icons-tabler`, `PHOSPHOR_ICONS` from `/icons-phosphor`, `HUGEICONS` from
-`/icons-hugeicons`, `REMIX_ICONS` from `/icons-remix`, `CARBON_ICONS` from `/icons-carbon`). The user does not choose a pack.
+with `IconProvider`. The 13 upstream sets are Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, and MingCute.
+Use `sigrid-catalog --packs` for their entries and [the icon guide](docs/icons/README.md) for native variants.
+The app chooses one pack for its interface.
 
 - An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
   no primitive, no copy or restyling of a part of Sigrid. Its own code composes Sigrid's components into its screens
@@ -73,7 +72,7 @@ with `IconProvider`: two other Sigrid originals (`NEOTOKYO_ICONS` from `@acaprin
   before asking for a new icon. **No cross-pack fallback (axiom, owner's rule of 2026-12-08):** when an app chooses
   icon pack X at its root, every icon in `ICON_NAMES` and every chrome glyph MUST come from pack X itself — never
   falling back to `DREAMDIVER_ICONS` or any other pack. When a function needs a meaning outside `ICON_NAMES`, draw it
-  in the three original Sigrid packs **and** map it in all six upstream packs using that pack's exact icon or, if no
+  in Dreamdiver **and** map it in all 13 upstream packs using that pack's exact icon or, if no
   literal match exists upstream, the semantically or graphically closest icon from **that same pack**. See
   [docs/icons/README.md](docs/icons/README.md).
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
@@ -173,7 +172,7 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
-   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
+   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
@@ -199,6 +198,11 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
   reject, throw or return `false` on failure so feedback reflects the result.
 - Perform reversible actions immediately. Supply `undo` and connect `useInteractionUndo` to `Toasts` once,
   including retry on failure. Use `ConfirmDialog` before an irreversible action.
+- **Motion Primitives + Sigrid shell protocol (owner's rule of 2026-12-15):** every animated component or new
+  animation starts from **Motion Primitives** (`ibelick/motion-primitives`, MIT) inside Sigrid's configurability shell
+  (`MotionProvider`, `MotionChoice` presets `Rich`/`Calm`/`Minimal`, `pace`, `effects`, `prefers-reduced-motion`, theme
+  tokens and icon packs). In an app, use Sigrid's built-in animated parts or the tree-shakeable `@acaprino/sigrid/motion`
+  subpath; never hand-roll custom CSS keyframes, rAF loops or bare `motion` wrappers outside Sigrid's shell.
 - Keep micro-interactions opt-in. Use `Button morph` for async feedback, `hold` or `SlideToConfirm`
   for deliberate gestures and `Button glass` only over media. Respect reduced motion and transparency.
 - Point at something new with `Attention trigger={…}`: one pass of light when the trigger changes, around a
@@ -224,6 +228,10 @@ Consult [the detailed screen rules](docs/screen-rules.md#the-rules-that-are-brok
 you use. In particular, keep one clear visual priority and at most one solid action per region. Never nest
 raised cards. Keep navigation, shared tools and filters in place while content changes. Use `Count` on
 navigation only for actionable queues. Keep list rows aligned and group them with `ItemGroup`.
+Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons,
+indicators or labels, ignoring hover/selection highlight padding; outer card edge only over visible bordered card
+grids) across sidebars, menus, selects, command palettes, lists, field groups and pickers (owner's rule of 2026-12-15,
+checked by `auditPage` `group-align`).
 Take every space from the scale (4, 8, 12, 16, 24, 32px through `Column`, `Cluster` and `Grid` `gap`), keep three
 levels on a screen (inside a group, between siblings, between sections) and more room above a large title than under it.
 Maintain one page heading and use the component's heading level when nesting sections.
@@ -287,6 +295,25 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
   Import only from the same or earlier levels (see `test/layers.test.ts`). Export the part from its level
   or dedicated entry. Keep compatibility exports in `src/compat` and use the canonical path in
   `showcase/editor/entries.ts`, the catalogue and examples.
+- **Every new component or animation in Sigrid MUST follow the Motion Primitives + Sigrid shell protocol
+  (owner's rule of 2026-12-15):**
+  1. Start from the matching **Motion Primitives** (`ibelick/motion-primitives`) pattern instead of hand-rolling CSS
+     keyframes, raw rAF loops, ad-hoc WAAPI transitions or bare `motion` calls. Expose standalone motion primitives
+     tree-shakeably under `src/components/motion/*` → `@acaprino/sigrid/motion`, or wire core interactive animations
+     inside the lazy `motion-impl` chunk (`src/internal/motion-primitives.tsx` / `src/internal/motion-impl.tsx`).
+  2. Wrap every animation inside Sigrid's configurability shell (`useMotionBridge` + `MotionEngineRoot` in
+     `src/components/motion/shell.tsx`, or `resolveMotionSpring` / `allowsMotionBlur` / `MOTION_PHYSICS` in
+     `src/internal/motion-registry.ts` + `useMotion` in `src/internal/motion.ts`) so `MotionProvider`, `MotionChoice`
+     presets (`Rich` / `Calm` / `Minimal`), `pace`, per-movement toggles and speeds, `effects` (`bounce`, `stagger`),
+     and OS `prefers-reduced-motion` always govern it.
+  3. Keep Sigrid light and clean: **zero static `motion` imports** in `index`, `primitives`, `components`, `layout`
+     or `assemblies` (enforced by `test/layers.test.ts`); zero new npm dependencies (use native `ResizeObserver` /
+     `useElementSize` and Sigrid `<Icon>`); scoped `AbortController` listeners with fine-pointer touch gating and zero
+     global document pointer leaks; theme tokens + `src/styles/theme/motion.css` / `accessibility.css` (`forced-colors`)
+     for visual effects; unbroken `textContent` and immediate static fallbacks when motion is off or reduced.
+  4. Register every new movement in `MOTION_REGISTRY` / `MOTION_PHYSICS`, keep `showcase/editor/entries.ts`,
+     `docs/component-provenance.md`, `THIRD_PARTY.md` and `npm run agents` (`agents/catalog.json`) in sync, and cover
+     off/Calm/Rich + reduced-motion behaviour in tests.
 - Start a new source file with a comment describing it. The catalogue reads that comment. Regenerate
   after changes to props, arguments, comments, public entries or example sources. Keep `agents/starter`
   hand-written. Its tests check the types, app rules and shared files of the editor export.
@@ -307,12 +334,15 @@ npm run build
 npm test
 ```
 
-Count Vitest and Playwright cases together, including parameterized cases and browser projects.
-The inherited suite exceeds the 100-case target. While above it, keep the total at or below the target
-branch's count for the same projects. Extend related scenarios or consolidate overlapping cases while
-preserving regression coverage. Once the suite reaches 100 cases, keep that ceiling.
-Cover interactions in the showcase and use focused Vitest cases for rare regressions and package contracts.
-Check keys, focus, values, states and announcements. Review the appearance in the browser, including at 390px.
+Give each component its own Playwright E2E spec in `test/browser/components/<part>.spec.ts` (and each core engine or
+shell system its own spec in `test/browser/systems/<system>.spec.ts`), mounted in the isolated
+bench (`showcase/test-bench.html` via `showcase/bench/<part>.tsx`) and validated with the shared contract helper
+(`test/browser/helpers/component-contract.ts`) for behavior, keyboard/pointer/touch interaction, Web Audio cues, live
+viewport and container resizing, adaptivity (390px and 1440px, light/dark, `dir="rtl"`), and `auditPage`. Follow the
+full specification, authoring rules, templates and retirement checklist in
+[the Sigrid testing framework guide](maintainers/testing.md). Retire legacy
+jsdom UI tests and bundled browser cases progressively only after the Playwright spec covers every assertion; keep
+Vitest for pure non-UI contracts (layers, tokens, contrast, i18n words, CLI tools, release files and export checks).
 If local compilation is unavailable, the `agents` artifact from a failed CI run contains the regenerated
 `agents/` directory.
 
@@ -350,7 +380,10 @@ leaving composers, galleries, the builder or docs showing an older subset.
     `showcase/look-panel.tsx`, `AGENTS.md`, `docs/reference.md`.
   - *Components, primitives, assemblies and icon packs:*
     `showcase/catalog.ts`, `showcase/shell.tsx`, `showcase/demos/`, `showcase/previews/`, `showcase/editor/entries.ts`,
-    `showcase/editor/catalog.ts`, `showcase/icon-navigator.tsx`, and `npm run agents` (`agents/catalog.json`).
+    `showcase/editor/catalog.ts`, `showcase/icon-navigator.tsx`, `npm run agents` (`agents/catalog.json`), and the
+    matching isolated bench (`showcase/bench/<part>.tsx`, `showcase/bench/registry.ts`) + Playwright E2E spec
+    (`test/browser/components/<part>.spec.ts` or `test/browser/systems/<system>.spec.ts`) per
+    [maintainers/testing.md](maintainers/testing.md).
 - **Keep `src/` decoupled from `showcase/`:** do not enforce showcase parity through compile-time type coupling that
   breaks `src/` when exploring or adding toolkit options, and do not add automated checks on Markdown documentation.
   Enforce parity by auditing sibling references before finishing. When a composer or builder intentionally omits a

@@ -433,8 +433,8 @@ const NOT_UNDER_GLASS = "[@media(forced-colors:none)_and_(prefers-reduced-transp
 /**
  * A bottom corner of the chosen tab, curving out from its side into the sheet's top line: a square `--radius-lg` wide
  * against the tab's inner edge, whose 1px line is the tab's side at its top and the sheet's line at its foot, the paper
- * between the curve and the tab. Drawn mirrored where the row of tabs is written from the right (its own direction,
- * `:dir()`, which may not be the page's).
+ * between the curve and the tab. Drawn mirrored where the row of tabs is written from the right (read from the `dir`
+ * attributes around it, as the icons are: an app's build may lower `:dir()` to `:lang()`).
  */
 function Fillet({ side, flush, edge, surface }: { side: "start" | "end"; flush: boolean; edge: Edge; surface: Surface }) {
   const start = side === "start"
@@ -449,7 +449,7 @@ function Fillet({ side, flush, edge, surface }: { side: "start" | "end"; flush: 
       className={cn("pointer-events-none absolute size-(--radius-lg)", top ? "top-0" : "bottom-0", start ? "end-full" : "start-full", start && flush && "group-first/document-tab:hidden", surface !== "raised" && NOT_UNDER_GLASS)}
     >
       {/* Under its sheet the same corner is drawn upside down: it curves out into the sheet's bottom line. */}
-      <svg viewBox="0 0 16 16" preserveAspectRatio="none" className={cn("block size-full [&:dir(rtl)]:-scale-x-100", top && "-scale-y-100")}>
+      <svg viewBox="0 0 16 16" preserveAspectRatio="none" className={cn("block size-full [&:is([dir=rtl]_*):not([dir=ltr]_*)]:-scale-x-100", top && "-scale-y-100")}>
         {/* The line is 2px on the curve: the paper drawn after it covers its inner half. */}
         <path d={start ? "M16 0A16 16 0 0 1 0 16" : "M0 0A16 16 0 0 0 16 16"} fill="none" strokeWidth={2} vectorEffect="non-scaling-stroke" className="stroke-line" />
         <path d={start ? "M16 0A16 16 0 0 1 0 16H16Z" : "M0 0A16 16 0 0 0 16 16H0Z"} className={surface === "raised" ? "fill-raised" : "fill-paper"} />
@@ -564,7 +564,7 @@ function DocumentTab({ value, icon, color, closable, onClose, closeLabel, closeD
           tabIndex={-1}
           aria-label={closeLabel ?? words.close(textOf(children))}
           disabled={disabled || closeDisabled}
-          className={cn("absolute end-1 top-1/2 -translate-y-1/2", attached && FOCUS_RING_INSET)}
+          className={cn("absolute end-1 top-1/2 z-20 -translate-y-1/2", attached && FOCUS_RING_INSET)}
           onClick={() => close(true)}
         >
           <Icon name="close" className="size-3.5" />

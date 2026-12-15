@@ -320,8 +320,12 @@ function AgentHandoff({
                 >
                   <div data-slot="agent-handoff-connector" aria-hidden="true" className="flex items-center justify-center gap-2 py-1 text-ink-mute">
                     <span className="h-px flex-1 bg-line" />
-                    <Icon name="moveRight" className="size-3.5 shrink-0 rtl:-scale-x-100" data-slot="agent-handoff-arrow-wide" />
-                    <Icon name="moveDown" className="hidden size-3.5 shrink-0" data-slot="agent-handoff-arrow-narrow" />
+                    <span data-slot="agent-handoff-arrow-wide" className="inline-flex shrink-0">
+                      <Icon name="moveRight" className="size-3.5 shrink-0 rtl:-scale-x-100" />
+                    </span>
+                    <span data-slot="agent-handoff-arrow-narrow" className="hidden shrink-0">
+                      <Icon name="moveDown" className="size-3.5 shrink-0" />
+                    </span>
                     <span className="h-px flex-1 bg-line" />
                   </div>
 

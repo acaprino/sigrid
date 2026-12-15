@@ -206,8 +206,8 @@ export const assemblyPreviews = {
     <Board
       aria-label="Workshop launch board"
       columns={[
-        { id: 'todo', title: 'To do', count: 2, items: ['Send invitations', 'Print workbooks'] },
-        { id: 'working', title: 'In progress', count: 1, items: ['Draft the agenda'] },
+        { id: 'todo', title: 'To do', color: 'slate', count: 2, items: ['Send invitations', 'Print workbooks'] },
+        { id: 'working', title: 'In progress', color: 'blue', count: 1, items: ['Draft the agenda'] },
       ]}
       getKey={(title) => title}
       renderItem={(title) => <BoardCard title={title} />}

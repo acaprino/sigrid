@@ -3,8 +3,8 @@ import * as React from 'react'
 import { DatePicker } from '@ark-ui/react/date-picker'
 import { parseDate } from '@internationalized/date'
 import {
-  applyTheme, BACKDROP, BASE_THEME, cn, COLOR_HARMONIES, COLORS, harmonyColors, isColorHarmony, TAG_COLOR, TAG_HUES,
-  TAG_PILL, type ColorHarmony, useLocale, useWords,
+  applyTheme, BACKDROP, BASE_THEME, cn, COLOR_HARMONIES, COLORS, EmojiProvider, harmonyColors, isColorHarmony, TAG_COLOR, TAG_HUES,
+  TAG_PILL, type ColorHarmony, type EmojiPack, type EmojiPackId, useLocale, useWords,
 } from '../../src/index'
 import {
   Badge, Button, Card as SampleCard, Cluster, Column, DialogClose, DialogContent, DialogRoot, DialogTitle,
@@ -12,17 +12,21 @@ import {
   ToggleGroup, ToggleGroupItem, Tooltip, type DialogWidth,
 } from '../../src/primitives'
 import {
-  AttachmentMarks, AvatarGroup, Calendar, calendarWords, CardCarousel, ChipsInput, ColorPicker, ConfirmDialog,
+  AttachmentMarks, AvatarGroup, Calendar, calendarWords, CardCarousel, ChipsInput, ColorFan, ColorPicker, ConfirmDialog,
   Conversation, CopyButton, DateField, DateRangeField, DateTimeField, dayPicks, DescriptionList, Dialog, Disclosure,
-  DurationField, Empty, FieldDefaults, FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, FormField,
+  DurationField, EmojiPicker, EmojiPickerCategories, EmojiPickerColor, EmojiPickerContent, EmojiPickerFooter,
+  EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSets, EmojiPickerSkinTone,
+  EmojiPickerTrigger, EmojiPickerValue, Empty, FieldDefaults, FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, FormField,
   InlineMarkdown, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, Lightbox,
   MarkdownBlocks, Message, Note, OverflowList, PermissionRequest, PromptInput, rangePicks, Reasoning,
   SearchableSelect, SearchField, SettingRow, SpeedDial, Steps, Suggestions, SwipeRow, Toasts, ToolCall, Tree,
-  type DateRange, type FileDropRefusal, type FilterField, type FilterRule, type PromptInputMark, type StepItem,
+  applySkinTone, createEmojiSet, createIconSet, searchPickerItems, useEmojiPicker,
+  type DateRange, type EmojiPickerItem, type FileDropRefusal, type FilterField, type FilterRule, type PromptInputMark, type StepItem,
   type ToastItem, type TreeNode,
 } from '../../src/components'
 import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
+import { PAINT_CARDS } from './color-fan-data'
 import { ARTICLE, Forced, MARKDOWN, PICTURES, SwipeRowsDemo, TOASTS, useSampleTaskRows } from './shared'
 import { GeneratedAvatar } from '../../src/avatar-picker'
 import { BarChart, ComboChart, FileMap, Heatmap, LineChart, PieChart, RadialGauge, Treemap, type HeatmapDay } from '../../src/chart'
@@ -1360,6 +1364,23 @@ export function AvatarGroups() {
   )
 }
 
+export function ColorFans({ animated }: { animated: boolean }) {
+  const [color, setColor] = React.useState<string>(PAINT_CARDS[0].shades[2])
+  return (
+    <Section
+      id="color-fan"
+      title="ColorFan"
+      note="Drag across the cards to preview a shade. Release to choose it, or press Escape to cancel. Tap the pin to fold the fan."
+      example={
+        <>
+          <ColorFan aria-label="Paint samples" cards={PAINT_CARDS} value={color} onValueChange={setColor} animated={animated} />
+          <CopyButton label="Copy hex" value={color} showLabel size="sm" />
+        </>
+      }
+    />
+  )
+}
+
 export function ColorPickers({ animated }: { animated: boolean }) {
   const [color, setColor] = React.useState<string>(COLORS[9])
   const [harmony, setHarmony] = React.useState<ColorHarmony>('complementary')
@@ -1410,11 +1431,444 @@ export function ColorPickers({ animated }: { animated: boolean }) {
           </div>
         </div>
       </Row>
+      <See view="components" id="color-fan">Browse shade cards with ColorFan</See>
     </Section>
   )
 }
 
 const HARMONY_WORDS: Record<ColorHarmony, string> = { monochromatic: 'Monochromatic', complementary: 'Complementary', analogous: 'Analogous', tetradic: 'Tetradic' }
+
+const QUICK_REACTION_ITEMS: readonly EmojiPickerItem[] = [
+  { id: '1F44D', kind: 'emoji', value: '\u{1F44D}', label: 'Thumbs up', category: 'people', shortcode: 'thumbs_up', skins: true },
+  { id: '2764-FE0F', kind: 'emoji', value: '\u{2764}\u{FE0F}', label: 'Red heart', category: 'smileys', shortcode: 'heart' },
+  { id: '1F602', kind: 'emoji', value: '\u{1F602}', label: 'Face with tears of joy', category: 'smileys', shortcode: 'joy' },
+  { id: '1F389', kind: 'emoji', value: '\u{1F389}', label: 'Party popper', category: 'activities', shortcode: 'tada' },
+  { id: '1F64F', kind: 'emoji', value: '\u{1F64F}', label: 'Folded hands', category: 'people', shortcode: 'pray', skins: true },
+  { id: '1F440', kind: 'emoji', value: '\u{1F440}', label: 'Eyes', category: 'people', shortcode: 'eyes' },
+]
+
+const TEAM_CUSTOM_ITEMS: readonly EmojiPickerItem[] = [
+  {
+    id: 'team:shipit',
+    kind: 'custom',
+    value: ':shipit:',
+    label: 'Ship it',
+    category: 'team',
+    shortcode: 'shipit',
+    keywords: ['release', 'deploy', 'lgtm'],
+    render: () => <Badge variant="secondary">SHIP</Badge>,
+  },
+  {
+    id: 'team:lgtm',
+    kind: 'custom',
+    value: ':lgtm:',
+    label: 'Looks good to me',
+    category: 'team',
+    shortcode: 'lgtm',
+    keywords: ['approve', 'review', 'ok'],
+    render: () => <Badge variant="secondary">LGTM</Badge>,
+  },
+  {
+    id: 'team:wip',
+    kind: 'custom',
+    value: ':wip:',
+    label: 'Work in progress',
+    category: 'team',
+    shortcode: 'wip',
+    keywords: ['draft', 'progress'],
+    render: () => <Badge variant="outline">WIP</Badge>,
+  },
+  {
+    id: 'team:hotfix',
+    kind: 'custom',
+    value: ':hotfix:',
+    label: 'Hotfix',
+    category: 'team',
+    shortcode: 'hotfix',
+    keywords: ['urgent', 'patch', 'bug'],
+    render: () => <Badge variant="destructive">FIX</Badge>,
+  },
+]
+
+function QuickReactionsRow() {
+  const { skinTone, select } = useEmojiPicker()
+  return (
+    <div className="grid grid-cols-6 gap-1 border-b border-(--line-subtle) px-2 py-1">
+      {QUICK_REACTION_ITEMS.map((item) => {
+        const glyph = item.skins ? applySkinTone(item.value, skinTone) : item.value
+        return (
+          <Button
+            key={item.id}
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={item.label}
+            title={item.label}
+            onClick={() => select(item)}
+          >
+            <span data-slot="emoji-picker-value-emoji" className="text-base">{glyph}</span>
+          </Button>
+        )
+      })}
+    </div>
+  )
+}
+
+function PageMarkActions() {
+  const { pickRandom, clear, setOpen, value } = useEmojiPicker()
+  return (
+    <div className="flex items-center justify-between gap-2 border-b border-(--line-subtle) px-2 py-1">
+      <Text variant="caption">Page mark</Text>
+      <Cluster gap="xs">
+        <Button type="button" variant="ghost" size="sm" onClick={() => pickRandom()}>
+          Random
+        </Button>
+        {value ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              clear()
+              setOpen(false)
+            }}
+          >
+            Remove
+          </Button>
+        ) : null}
+      </Cluster>
+    </div>
+  )
+}
+
+const EMOJI_PACK_OPTIONS: readonly { readonly id: EmojiPackId; readonly label: string }[] = [
+  { id: 'fluent-flat', label: 'Fluent Flat (MIT)' },
+  { id: 'fluent-color', label: 'Fluent Color (MIT)' },
+  { id: 'fluent-hc', label: 'Fluent High Contrast (MIT)' },
+  { id: 'fluent-3d', label: 'Fluent 3D WebP (MIT)' },
+  { id: 'noto', label: 'Noto Emoji (Apache 2.0)' },
+  { id: 'blobmoji', label: 'Blobmoji (Apache 2.0)' },
+  { id: 'native', label: 'System native' },
+]
+
+async function loadDemoEmojiPack(id: EmojiPackId): Promise<EmojiPack | undefined> {
+  switch (id) {
+    case 'fluent-flat': return (await import('../../src/emojis-fluent-flat')).FLUENT_FLAT_EMOJIS
+    case 'fluent-color': return (await import('../../src/emojis-fluent-color')).FLUENT_COLOR_EMOJIS
+    case 'fluent-hc': return (await import('../../src/emojis-fluent-hc')).FLUENT_HC_EMOJIS
+    case 'fluent-3d': return (await import('../../src/emojis-fluent-3d')).FLUENT_3D_EMOJIS
+    case 'noto': return (await import('../../src/emojis-noto')).NOTO_EMOJIS
+    case 'blobmoji': return (await import('../../src/emojis-blobmoji')).BLOBMOJI_EMOJIS
+    case 'native': return undefined
+  }
+}
+
+export function EmojiPickers({ animated }: { animated: boolean }) {
+  const [packId, setPackId] = React.useState<EmojiPackId>('fluent-flat')
+  const [loadedPack, setLoadedPack] = React.useState<EmojiPack | undefined>(undefined)
+  const [inlineEmoji, setInlineEmoji] = React.useState<string | null>('\u{1F680}')
+  const [emojiTint, setEmojiTint] = React.useState<string | null>(COLORS[10])
+  const [pageMark, setPageMark] = React.useState<string | null>('\u{1F3AF}')
+  const [pageIconColor, setPageIconColor] = React.useState<string | null>(COLORS[10])
+  const [iconChoice, setIconChoice] = React.useState<string | null>('rocket')
+  const [iconTint, setIconTint] = React.useState<string | null>(COLORS[8])
+
+  React.useEffect(() => {
+    let active = true
+    void loadDemoEmojiPack(packId).then((pack) => {
+      if (active) setLoadedPack(pack)
+    })
+    return () => {
+      active = false
+    }
+  }, [packId])
+  const [reactions, setReactions] = React.useState<readonly { value: string; label: string; count: number; mine: boolean }[]>([
+    { value: '\u{1F389}', label: 'Party popper', count: 3, mine: true },
+    { value: '\u{1F680}', label: 'Rocket', count: 2, mine: false },
+    { value: '\u{1F440}', label: 'Eyes', count: 1, mine: false },
+  ])
+  const [composerText, setComposerText] = React.useState('Shipping Q4 release :fire')
+  const composerRef = React.useRef<HTMLInputElement | null>(null)
+  const [teamPick, setTeamPick] = React.useState<string | null>(':shipit:')
+
+  const allShortcodeItems = React.useMemo(() => [...createEmojiSet().items, ...createIconSet().items], [])
+  const colonMatch = composerText.match(/:([a-z0-9_]{2,})$/i)
+  const shortcodeSuggestions = React.useMemo(
+    () => (colonMatch ? searchPickerItems(allShortcodeItems, colonMatch[1]!, { limit: 5 }) : []),
+    [allShortcodeItems, colonMatch],
+  )
+
+  const toggleReaction = (val: string, label: string) => {
+    setReactions((prev) => {
+      const found = prev.find((r) => r.value === val)
+      if (!found) return [...prev, { value: val, label, count: 1, mine: true }]
+      if (found.mine) {
+        return found.count <= 1
+          ? prev.filter((r) => r.value !== val)
+          : prev.map((r) => (r.value === val ? { ...r, count: r.count - 1, mine: false } : r))
+      }
+      return prev.map((r) => (r.value === val ? { ...r, count: r.count + 1, mine: true } : r))
+    })
+  }
+
+  const insertAtCaret = (text: string) => {
+    const input = composerRef.current
+    if (!input) {
+      setComposerText((prev) => `${prev}${text}`)
+      return
+    }
+    const start = input.selectionStart ?? composerText.length
+    const end = input.selectionEnd ?? composerText.length
+    setComposerText(`${composerText.slice(0, start)}${text}${composerText.slice(end)}`)
+  }
+
+  const customSets = React.useMemo(
+    () => [
+      createEmojiSet({
+        id: 'team-emoji',
+        label: 'Team & Emojis',
+        customCategories: [{ id: 'team', label: 'Workspace', icon: 'favorite' }],
+        customItems: TEAM_CUSTOM_ITEMS,
+        emojiVersion: 14,
+      }),
+      createIconSet({
+        id: 'project-icons',
+        label: 'Project icons',
+        names: ['rocket', 'folder', 'code', 'bug', 'tasks', 'calendarDays', 'flag', 'lightbulb', 'stats', 'wallet', 'lock', 'globe'],
+      }),
+    ],
+    [],
+  )
+
+  return (
+    <EmojiProvider pack={loadedPack}>
+    <Section
+      id="emoji-picker"
+      title="EmojiPicker"
+      note="Flexible emoji, Sigrid icon-set, and custom symbol picker inspired by ReUI's emoji-picker. Supports six optional offline emoji artwork packs (Fluent Flat, Color, High Contrast, 3D WebP, Noto SVG, Blobmoji) via EmojiProvider plus native system emojis, Sigrid's active IconProvider semantic set, multi-set switching, custom workspace sets, Fitzpatrick skin tones, tintable High Contrast / icon colour swatches, recents persistence, keyboard grid navigation, and inline or popover composition."
+    >
+      <Row label="offline emoji pack (EmojiProvider)">
+        <Cluster gap="xs" wrap>
+          {EMOJI_PACK_OPTIONS.map((opt) => (
+            <Button
+              key={opt.id}
+              type="button"
+              size="sm"
+              variant={packId === opt.id ? 'default' : 'outline'}
+              onClick={() => setPackId(opt.id)}
+            >
+              {opt.label}
+            </Button>
+          ))}
+        </Cluster>
+      </Row>
+      <Row label="inline picker & icon-set picker">
+        <Cell label="inline emoji picker (active EmojiProvider pack)">
+          <Column gap="sm">
+            <EmojiPicker
+              inline
+              value={inlineEmoji}
+              onValueChange={(next) => setInlineEmoji(next)}
+              iconColors={COLORS.slice(0, 12)}
+              iconColor={emojiTint}
+              onIconColorChange={setEmojiTint}
+              aria-label="Inline emoji picker"
+            />
+            <Cluster gap="xs" align="center">
+              <Text variant="note">Selected:</Text>
+              <EmojiPickerValue value={inlineEmoji} color={emojiTint} />
+              <Text variant="caption" mono>{inlineEmoji ?? 'none'}</Text>
+            </Cluster>
+          </Column>
+        </Cell>
+        <Cell label="Sigrid icon set with colour swatches">
+          <Column gap="sm">
+            <EmojiPicker
+              inline
+              mode="icon"
+              value={iconChoice}
+              onValueChange={(next) => setIconChoice(next)}
+              iconColors={COLORS.slice(0, 12)}
+              iconColor={iconTint}
+              onIconColorChange={setIconTint}
+              aria-label="Sigrid icon set picker"
+            />
+            <Cluster gap="xs" align="center">
+              <Text variant="note">Selected icon:</Text>
+              <EmojiPickerValue value={iconChoice} color={iconTint} />
+              <Text variant="caption" mono>{iconChoice ?? 'none'}</Text>
+            </Cluster>
+          </Column>
+        </Cell>
+      </Row>
+
+      <Row label="Notion-style flexible mark (Emoji + Icons, Random & Remove)">
+        <div className="w-full max-w-md">
+          <SampleCard>
+            <Column gap="sm">
+              <Cluster gap="sm" align="center">
+                <EmojiPicker
+                  mode="both"
+                  searchAllSets
+                  value={pageMark}
+                  onValueChange={(next) => setPageMark(next)}
+                  iconColors={COLORS.slice(0, 10)}
+                  iconColor={pageIconColor}
+                  onIconColorChange={setPageIconColor}
+                  animated={animated}
+                >
+                  <EmojiPickerTrigger asChild>
+                    <Button
+                      type="button"
+                      variant={pageMark ? 'outline' : 'ghost'}
+                      size={pageMark ? 'icon' : 'sm'}
+                      aria-label="Change page mark"
+                    >
+                      {pageMark ? (
+                        <EmojiPickerValue value={pageMark} color={pageIconColor} className="text-xl" />
+                      ) : (
+                        <>
+                          <Icon name="smile" />
+                          <span>Add icon</span>
+                        </>
+                      )}
+                    </Button>
+                  </EmojiPickerTrigger>
+                  <EmojiPickerContent animated={animated} aria-label="Choose page mark">
+                    <PageMarkActions />
+                    <EmojiPickerHeader>
+                      <EmojiPickerSets />
+                      <EmojiPickerSearch />
+                    </EmojiPickerHeader>
+                    <EmojiPickerCategories />
+                    <EmojiPickerList />
+                    <EmojiPickerFooter>
+                      <EmojiPickerPreview />
+                      <EmojiPickerSkinTone />
+                      <EmojiPickerColor />
+                    </EmojiPickerFooter>
+                  </EmojiPickerContent>
+                </EmojiPicker>
+                <Column gap="xs">
+                  <Heading size="small">Q4 Roadmap</Heading>
+                  <Text variant="note">Switch freely between Unicode emojis and your active Sigrid icon pack.</Text>
+                </Column>
+              </Cluster>
+            </Column>
+          </SampleCard>
+        </div>
+      </Row>
+
+      <Row label="message reactions with quick-reactions strip">
+        <div className="w-full max-w-md">
+          <SampleCard>
+            <Column gap="sm">
+              <Text>Release 0.0.42 is live across desktop and mobile shells.</Text>
+              <Cluster gap="xs" wrap>
+                {reactions.map((reaction) => (
+                  <Button
+                    key={reaction.value}
+                    type="button"
+                    size="sm"
+                    variant={reaction.mine ? 'default' : 'secondary'}
+                    onClick={() => toggleReaction(reaction.value, reaction.label)}
+                  >
+                    <EmojiPickerValue value={reaction.value} />
+                    <span>{reaction.count}</span>
+                  </Button>
+                ))}
+                <EmojiPicker
+                  value={null}
+                  onItemSelect={(item) => toggleReaction(item.value, item.label)}
+                  animated={animated}
+                >
+                  <EmojiPickerTrigger asChild>
+                    <Button type="button" variant="outline" size="icon-sm" aria-label="Add reaction">
+                      <Icon name="smile" />
+                    </Button>
+                  </EmojiPickerTrigger>
+                  <EmojiPickerContent animated={animated} aria-label="Add reaction">
+                    <QuickReactionsRow />
+                    <EmojiPickerHeader>
+                      <EmojiPickerSearch />
+                    </EmojiPickerHeader>
+                    <EmojiPickerCategories />
+                    <EmojiPickerList />
+                    <EmojiPickerFooter>
+                      <EmojiPickerPreview />
+                      <EmojiPickerSkinTone />
+                    </EmojiPickerFooter>
+                  </EmojiPickerContent>
+                </EmojiPicker>
+              </Cluster>
+            </Column>
+          </SampleCard>
+        </div>
+      </Row>
+
+      <Row label="chat composer with :shortcode autocomplete & custom team set">
+        <Cell label="caret insert + :shortcode suggestions">
+          <div className="w-full max-w-md">
+            <Column gap="xs">
+              <Cluster gap="xs" wrap={false}>
+                <Input
+                  ref={composerRef}
+                  aria-label="Message composer"
+                  value={composerText}
+                  onChange={(e) => setComposerText(e.target.value)}
+                />
+                <EmojiPicker
+                  value={null}
+                  onItemSelect={(item) => insertAtCaret(item.value)}
+                  animated={animated}
+                >
+                  <EmojiPickerTrigger asChild>
+                    <Button type="button" variant="outline" size="icon" aria-label="Insert emoji">
+                      <Icon name="smile" />
+                    </Button>
+                  </EmojiPickerTrigger>
+                  <EmojiPickerContent side="top" align="end" returnFocus={composerRef} animated={animated} aria-label="Insert emoji" />
+                </EmojiPicker>
+              </Cluster>
+              {shortcodeSuggestions.length > 0 ? (
+                <Cluster gap="xs" wrap>
+                  {shortcodeSuggestions.map((item) => (
+                    <Button
+                      key={item.id}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        if (!colonMatch) return
+                        setComposerText((prev) => `${prev.slice(0, prev.length - colonMatch[0].length)}${item.value} `)
+                        composerRef.current?.focus()
+                      }}
+                    >
+                      <EmojiPickerValue item={item} />
+                      <span>:{item.shortcode}:</span>
+                    </Button>
+                  ))}
+                </Cluster>
+              ) : null}
+            </Column>
+          </div>
+        </Cell>
+        <Cell label="custom workspace set + curated project icons">
+          <div className="w-60">
+            <EmojiPicker
+              aria-label="Workspace symbol"
+              sets={customSets}
+              value={teamPick}
+              onValueChange={(next) => setTeamPick(next)}
+              animated={animated}
+            />
+          </div>
+        </Cell>
+      </Row>
+    </Section>
+    </EmojiProvider>
+  )
+}
 
 /** A project's files: two folders given whole, one whose rows load when it opens (and fail the first time). */
 const TREE_FILES: readonly TreeNode[] = [

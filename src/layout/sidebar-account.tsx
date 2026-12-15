@@ -60,9 +60,9 @@ function SidebarAccount({ name, src, color, description, end, animated, classNam
       aria-describedby={twoLines ? descriptionId : undefined}
       {...props}
       ref={ref}
-      className={cn(NAV_ROW_ON_SIDEBAR, FOCUS_RING_INSET, OPEN, "min-w-0 flex-1 disabled:pointer-events-none disabled:opacity-50", twoLines && "py-1", rail && "min-w-(--row-height) justify-center px-0", className)}
+      className={cn(NAV_ROW_ON_SIDEBAR, FOCUS_RING_INSET, OPEN, "min-w-0 flex-1 disabled:pointer-events-none disabled:opacity-50", twoLines && "gap-2.5 py-1.5", rail && "min-w-(--row-height) justify-center px-0", className)}
     >
-      <Avatar name={name} src={src} color={color} size="xs" decorative className="bg-sidebar-ink/12 text-sidebar-ink" />
+      <Avatar name={name} src={src} color={color} size={twoLines ? "sm" : "xs"} decorative className="bg-sidebar-ink/12 text-sidebar-ink" />
       {twoLines ? (
         <span className="flex min-w-0 flex-1 flex-col">
           <span data-slot="sidebar-account-name" className="truncate">

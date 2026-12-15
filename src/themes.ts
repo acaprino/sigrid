@@ -70,10 +70,10 @@ function tokensOf(pick: ThemePick): ThemeTokens {
 export const BASE_THEME: ThemeDef = { id: 'base', label: 'Base', hue: 0, chroma: 0, accent: [0, 0], sidebar: 'tenue', palette: 'mono', light: 'bright' }
 
 /** The root attributes that carry the theme, look dials, font and density: another document that shows part of the app copies them (`copyTheme`). */
-export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-attention', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density', THEME_REGION_TINT_ATTR, THEME_REGION_MATERIAL_ATTR] as const
+export const THEME_ATTRIBUTES = ['data-theme', 'data-scheme', 'data-sidebar', 'data-harmony', 'data-tone', 'data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-attention', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-nav-mark', 'data-nav-counts', 'data-material', 'data-float', 'data-font', 'data-font-heading', 'data-font-numeric', 'data-density', THEME_REGION_TINT_ATTR, THEME_REGION_MATERIAL_ATTR] as const
 
 /** The optional look/material attributes written by a theme: cleared whenever the next theme omits or turns them off. */
-const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-attention', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-material', 'data-float'] as const
+const ASKED_ATTRIBUTES = ['data-keys', 'data-controls', 'data-selection', 'data-tabs', 'data-status-strip', 'data-attention', 'data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-nav-mark', 'data-nav-counts', 'data-material', 'data-float'] as const
 
 /** The font variable, written by `applyFont`. */
 export const FONT_VARIABLE = '--font-sans'
@@ -110,10 +110,27 @@ export function fontById(id: FontId): FontDef {
   return (FONTS as readonly FontDef[]).find((f) => f.id === id) ?? FONTS[0]
 }
 
+const THEME_VARS_CACHE_LIMIT = 64
+const THEME_VARS_CACHE = new Map<string, Record<string, string>>()
+
 /** The CSS variables of a theme in a scheme, as an inline style (the picker's thumbnails, or the root). */
 export function themeVariables(pick: ThemePick): Record<string, string> {
+  const cacheKey = JSON.stringify(pick)
+  const cached = THEME_VARS_CACHE.get(cacheKey)
+  if (cached) {
+    THEME_VARS_CACHE.delete(cacheKey)
+    THEME_VARS_CACHE.set(cacheKey, cached)
+    return cached
+  }
   const t = tokensOf(pick)
-  return { ...Object.fromEntries(Object.entries(t.colors).map(([k, v]) => [`--color-${k}`, v])), ...t.shape }
+  const vars: Record<string, string> = { ...t.shape }
+  for (const [k, v] of Object.entries(t.colors)) vars[`--color-${k}`] = v
+  if (THEME_VARS_CACHE.size >= THEME_VARS_CACHE_LIMIT) {
+    const oldest = THEME_VARS_CACHE.keys().next().value
+    if (oldest !== undefined) THEME_VARS_CACHE.delete(oldest)
+  }
+  THEME_VARS_CACHE.set(cacheKey, vars)
+  return vars
 }
 
 /** The least difference, in one channel of 255, that reads as another colour beside the first. */

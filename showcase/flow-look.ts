@@ -15,7 +15,7 @@ import {
   themeSpec,
   themeTokens,
   type ColorHarmony,
-  type IconPack,
+  type IconPackId,
   type InteractionSoundPackId,
   type MotionPresetName,
   type PalettePresetId,
@@ -24,7 +24,6 @@ import {
   type TonePreset,
 } from '../src/index'
 import type { IconName } from '../src/primitives'
-import { THEME_ICON_PACKS } from './hosts'
 import { touchDensity } from './phone'
 
 export type FlowPlatform = 'mobile' | 'desktop'
@@ -218,7 +217,7 @@ export const DEFAULT_IMPORTED_LOOK: FlowLook = {
 type PreviewThemeOutput = {
   readonly style: React.CSSProperties
   readonly attrs: Record<string, string | undefined>
-  readonly iconPack: IconPack
+  readonly iconPack: IconPackId
 }
 
 const MAX_PREVIEW_CACHE = 200
@@ -267,7 +266,7 @@ export function previewThemeProps(look: FlowLook): PreviewThemeOutput {
   const output: PreviewThemeOutput = {
     style: vars as React.CSSProperties,
     attrs,
-    iconPack: THEME_ICON_PACKS[preset.iconPack],
+    iconPack: preset.iconPack,
   }
   if (previewCache.size >= MAX_PREVIEW_CACHE) {
     const oldest = previewCache.keys().next().value

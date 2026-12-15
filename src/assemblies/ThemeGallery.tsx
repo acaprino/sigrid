@@ -77,7 +77,7 @@ export function ThemeGallery<T extends ThemeDef>({ themes, scheme, tone, harmony
         return <button type="button" role="radio" key={theme.id} aria-checked={checked}
           tabIndex={checked || (!selectedPreset && !customSelected && index === 0) ? 0 : -1}
           onClick={() => onTheme(theme)} className={cn(TILE, FOCUS_RING, 'flex flex-col')}>
-          <span style={style} className="flex flex-1 flex-col">
+          <span data-scheme={scheme} style={style} className="flex flex-1 flex-col">
             <span className={cn('flex flex-1 items-center justify-between gap-2 px-3 py-2 text-sm font-semibold', samples ? 'bg-paper text-ink' : 'bg-primary text-primary-foreground')}>
               <span className="min-w-0 wrap-break-word">{theme.label}</span>
               <span aria-hidden="true" className="inline-flex shrink-0 items-center -space-x-0.5 rounded-full bg-paper/90 p-0.5">

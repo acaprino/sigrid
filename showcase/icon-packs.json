@@ -1,0 +1,16 @@
+{
+  "dreamdiver": {"label":"Dreamdiver","symbol":"DREAMDIVER_ICONS","style":"stroke","description":"Editorial lines and solid accents","variants":[],"corners":[]},
+  "lucide": {"label":"Lucide","symbol":"LUCIDE_ICONS","style":"stroke","description":"Rounded outlines","variants":[],"corners":[]},
+  "tabler": {"label":"Tabler","symbol":"TABLER_ICONS","style":"stroke","description":"Geometric outlines","variants":["regular","filled"],"corners":[]},
+  "phosphor": {"label":"Phosphor","symbol":"PHOSPHOR_ICONS","style":"fill","description":"Six weights and styles","variants":["regular","filled","thin","light","bold","duotone"],"corners":[]},
+  "hugeicons": {"label":"Hugeicons","symbol":"HUGEICONS","style":"stroke","description":"Rounded strokes","variants":[],"corners":[]},
+  "remix": {"label":"Remix Icon","symbol":"REMIX_ICONS","style":"fill","description":"Line and fill","variants":["line","filled"],"corners":[]},
+  "carbon": {"label":"Carbon","symbol":"CARBON_ICONS","style":"fill","description":"Technical diagrams and charts","variants":["regular","filled"],"corners":[]},
+  "coolicons": {"label":"coolicons","symbol":"COOLICONS","style":"stroke-sharp","description":"Three corner treatments and five styles","variants":["line","filled","duotone","duocolor","bulk"],"corners":["sharp","regular","round"]},
+  "keyline": {"label":"Keyline","symbol":"KEYLINE_ICONS","style":"stroke-sharp","description":"Sharp or rounded corners","variants":["stroke","filled","two-tone","duotone"],"corners":["sharp","round"]},
+  "tdesign": {"label":"TDesign","symbol":"TDESIGN_ICONS","style":"stroke-sharp","description":"Square geometry","variants":["regular","filled"],"corners":[]},
+  "siemens-ix": {"label":"Siemens iX","symbol":"SIEMENS_IX_ICONS","style":"fill","description":"Industrial controls","variants":["regular","filled"],"corners":[]},
+  "iconaut": {"label":"Iconaut","symbol":"ICONAUT_ICONS","style":"stroke","description":"Line, fill and two tones","variants":["line","filled","two-tone","duotone"],"corners":[]},
+  "fluent": {"label":"Fluent UI","symbol":"FLUENT_ICONS","style":"fill","description":"Microsoft system icons","variants":["regular","filled"],"corners":[]},
+  "mingcute": {"label":"MingCute","symbol":"MINGCUTE_ICONS","style":"fill","description":"Regular and filled contours","variants":["regular","filled"],"corners":[]}
+}

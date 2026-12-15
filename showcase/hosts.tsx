@@ -17,18 +17,11 @@
 // also names the app it holds (`data-app`), so the keys of one example run only while the focus is in it
 // (`CommandsProvider keysIn`): the example's shortcuts stay inside its preview.
 import * as React from 'react'
-import { DREAMDIVER_ICONS, IconProvider, InteractionProvider, InteractionSound, PortalContainerProvider, applyTheme, applyThemePreset, cn, createInteractionBridge, densityOf, densityVariables, themePresetById, type ColorHarmony, type DensityDef, type DensityId, type IconPack, type IconPackId, type SidebarKind, type ThemeDef, type ThemePresetId, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
+import { InteractionProvider, InteractionSound, PortalContainerProvider, applyTheme, applyThemePreset, cn, createInteractionBridge, densityOf, densityVariables, themePresetById, type ColorHarmony, type DensityDef, type DensityId, type SidebarKind, type ThemeDef, type ThemePresetId, type ThemeRadii, type ThemeScheme, type ThemeShape, type ThemeTone } from '../src/index'
 import type { KeptSound } from '../src/assemblies'
-import { HUGEICONS } from '../src/icons-hugeicons'
-import { LUCIDE_ICONS } from '../src/icons-lucide'
-import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
-import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
-import { REMIX_ICONS } from '../src/icons-remix'
-import { CARBON_ICONS } from '../src/icons-carbon'
-import { TABLER_ICONS } from '../src/icons-tabler'
-import { XIOX_ICONS } from '../src/icons-xiox'
 import { Toasts, type ToastItem } from '../src/components'
 import { TitleBar, Toolbar, WindowControls } from '../src/layout'
+import { PreviewIcons } from './preview-icons'
 import { touchDensity } from './phone'
 import { MotionScope, motionVariables, useMotionSettings, type MotionFeel } from '../src/internal/motion'
 
@@ -36,22 +29,6 @@ import { MotionScope, motionVariables, useMotionSettings, type MotionFeel } from
 export function usePreviewMotion(feel: MotionFeel | undefined) {
   const settings = useMotionSettings()
   return React.useMemo(() => feel ? motionVariables(feel, settings) : undefined, [feel, settings])
-}
-
-export const THEME_ICON_PACKS: Readonly<Record<IconPackId, IconPack>> = {
-  neotokyo: NEOTOKYO_ICONS,
-  tabler: TABLER_ICONS,
-  lucide: LUCIDE_ICONS,
-  phosphor: PHOSPHOR_ICONS,
-  dreamdiver: DREAMDIVER_ICONS,
-  xiox: XIOX_ICONS,
-  remix: REMIX_ICONS,
-  carbon: CARBON_ICONS,
-  hugeicons: HUGEICONS,
-}
-
-export function iconsForTheme(theme: ThemePresetId | null | undefined) {
-  return theme ? THEME_ICON_PACKS[themePresetById(theme).iconPack] : DREAMDIVER_ICONS
 }
 
 /** What the page chose in Look, which an example app's preview follows: scheme, shape, custom radii, harmony, tone, sidebar, ground, sound and optional complete theme preset. */
@@ -231,7 +208,7 @@ export function Host({ app, device, host, animated, theme, look, address, densit
         pack={preset.soundPack ?? undefined}
       />
       <MotionScope.Provider value={preset.motion}>
-        <IconProvider pack={THEME_ICON_PACKS[preset.iconPack]}>{children}</IconProvider>
+        <PreviewIcons id={preset.iconPack}>{children}</PreviewIcons>
       </MotionScope.Provider>
     </InteractionProvider>
   ) : children

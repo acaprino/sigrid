@@ -66,6 +66,7 @@ describe('ThemeShell', () => {
           sidebarExtraLabel="Workspace projects"
           onDrawerOpenChange={onDrawerChange}
           status={<span>Synced · 2 due</span>}
+          sidebarCollapseOnBlur
         >
           <Card>Main content</Card>
           <Card tint="classic">Opaque</Card>
@@ -87,7 +88,7 @@ describe('ThemeShell', () => {
       expect(container.querySelector('[data-slot="app-shell-footer"]'), `${label} footer`).toBeNull()
 
       // Default ground and measure from FrameDef.
-      const main = container.querySelector('[data-slot="app-shell-content"]')!
+      const main = container.querySelector<HTMLElement>('[data-slot="app-shell-content"]')!
       expect(main.getAttribute('data-ground'), `${label} ground`).toBe(def.ground === 'quiet' ? 'quiet' : null)
       const measure = container.querySelector('[data-slot="theme-shell-measure"]')
       expect(measure?.getAttribute('data-measure') ?? 'full', `${label} measure`).toBe(def.measure)
@@ -105,6 +106,18 @@ describe('ThemeShell', () => {
         expect(onExtraPick).toHaveBeenCalledWith('project:kitchen')
         fireEvent.click(within(sidebar).getByRole('button', { name: /Inbox/ }))
         expect(onPlaceChange).toHaveBeenCalledWith('inbox')
+        // `sidebarCollapseOnBlur`: a press inside keeps it wide, focus or a press outside shrinks it to its rail.
+        fireEvent.pointerDown(within(sidebar).getByRole('button', { name: /Inbox/ }))
+        expect(sidebar.hasAttribute('data-collapsed'), `${label} press inside`).toBe(false)
+        within(sidebar).getByRole('button', { name: /Inbox/ }).focus()
+        main.focus()
+        await waitFor(() => expect(sidebar.hasAttribute('data-collapsed'), `${label} focus outside`).toBe(true))
+        const widen = container.querySelector<HTMLElement>('[data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]')!
+        fireEvent.pointerDown(widen)
+        fireEvent.click(widen)
+        expect(sidebar.hasAttribute('data-collapsed'), `${label} widened`).toBe(false)
+        fireEvent.pointerDown(main)
+        expect(sidebar.hasAttribute('data-collapsed'), `${label} press outside`).toBe(true)
       } else if (def.nav === 'rail') {
         const rail = container.querySelector<HTMLElement>('[data-slot="rail"]')!
         expect(rail, label).not.toBeNull()
@@ -456,5 +469,135 @@ describe('ThemeShell', () => {
     fireEvent.click(within(quietSuite.container).getByRole('button', { name: 'Account menu' }))
     expect(await within(document.body).findByRole('button', { name: 'Account settings' })).toBeTruthy()
     quietSuite.unmount()
+  })
+
+  test('spaces (rail-sidebar) docks Rail + Sidebar at wide, folds Sidebar into Drawer at medium (720px), and exposes railPlaces on mobile (390px)', async () => {
+    const spaces: readonly ThemePlace[] = [
+      { id: 'design', label: 'Design', icon: 'layers' },
+      { id: 'engineering', label: 'Engineering', icon: 'code' },
+    ]
+    const onRailChange = vi.fn()
+    const onPlaceChange = vi.fn()
+
+    // 1. Wide (default full width): Rail holds `railPlaces`, Sidebar holds `places` + `sidebarExtra` + inset search.
+    const wide = render(
+      <FrameShell
+        frame="spaces"
+        brand={{ name: 'Acme', mark: <Icon name="layers" /> }}
+        railLabel="Spaces"
+        railPlaces={spaces}
+        railPlace="design"
+        onRailPlaceChange={onRailChange}
+        navLabel="Workspace views"
+        places={FOUR_PLACES}
+        place="today"
+        onPlaceChange={onPlaceChange}
+        sidebarSearch
+        sidebarExtra={
+          <SidebarGroup label="Projects">
+            <NavItem icon={<Icon name="folder" />}>Kitchen renovation</NavItem>
+          </SidebarGroup>
+        }
+      >
+        <h1>Spaces board</h1>
+      </FrameShell>,
+    )
+
+    const railNav = within(wide.container).getByRole('navigation', { name: 'Spaces' })
+    const sidebarNav = within(wide.container).getByRole('navigation', { name: 'Workspace views' })
+    expect(within(railNav).getByRole('button', { name: 'Design' }).getAttribute('aria-current')).toBe('page')
+    fireEvent.click(within(railNav).getByRole('button', { name: 'Engineering' }))
+    expect(onRailChange).toHaveBeenCalledWith('engineering')
+
+    fireEvent.click(within(sidebarNav).getByRole('button', { name: /Inbox/ }))
+    expect(onPlaceChange).toHaveBeenCalledWith('inbox')
+    expect(within(wide.container).getAllByRole('button', { name: /Inbox/ })).toHaveLength(1)
+
+    const search = within(wide.container).getByRole('searchbox')
+    fireEvent.change(search, { target: { value: 'Kitchen' } })
+    expect(within(sidebarNav).getByRole('button', { name: 'Kitchen renovation' })).toBeTruthy()
+    expect(within(sidebarNav).queryByRole('button', { name: /Inbox/ })).toBeNull()
+    wide.unmount()
+
+    // 2. Classic 1-level places + sidebarExtra (no railPlaces): places in Rail, sidebarExtra in Sidebar.
+    const onExtraPlace = vi.fn()
+    const split = render(
+      <FrameShell
+        frame="spaces"
+        brand="Acme"
+        navLabel="Primary"
+        places={FOUR_PLACES}
+        place="today"
+        onPlaceChange={onExtraPlace}
+        sidebarExtraLabel="Folders"
+        sidebarExtra={
+          <SidebarGroup label="Folders">
+            <NavItem icon={<Icon name="folder" />}>Quarterly report</NavItem>
+          </SidebarGroup>
+        }
+      >
+        <h1>Split body</h1>
+      </FrameShell>,
+    )
+    const primaryRail = within(split.container).getByRole('navigation', { name: 'Primary' })
+    const extraSidebar = within(split.container).getByRole('navigation', { name: 'Folders' })
+    expect(within(primaryRail).getByRole('button', { name: /Today/ }).getAttribute('aria-current')).toBe('page')
+    expect(within(extraSidebar).getByRole('button', { name: 'Quarterly report' })).toBeTruthy()
+    fireEvent.click(within(primaryRail).getByRole('button', { name: /Projects/ }))
+    expect(onExtraPlace).toHaveBeenCalledWith('projects')
+    split.unmount()
+
+    // 3. Medium width (720px -> sidebarMode === 'rail'): Rail stays docked, secondary Sidebar moves to Drawer (never two rails).
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 0, top: 0, left: 0, right: 720, bottom: 900, width: 720, height: 900, toJSON: () => ({}),
+    })
+    const medium = render(
+      <FrameShell
+        frame="spaces"
+        brand="Acme"
+        railLabel="Spaces"
+        railPlaces={spaces}
+        railPlace="design"
+        onRailPlaceChange={onRailChange}
+        navLabel="Workspace views"
+        places={FOUR_PLACES}
+        place="today"
+        onPlaceChange={onPlaceChange}
+      >
+        <h1>Medium body</h1>
+      </FrameShell>,
+    )
+    expect(within(medium.container).getByRole('navigation', { name: 'Spaces' })).toBeTruthy()
+    expect(within(medium.container).queryByRole('navigation', { name: 'Workspace views' })).toBeNull()
+    fireEvent.click(within(medium.container).getByRole('button', { name: 'Open the menu' }))
+    const mediumDrawer = await waitFor(() => within(document.body).getByRole('dialog'))
+    expect(within(mediumDrawer).getByRole('button', { name: /Inbox/ })).toBeTruthy()
+    medium.unmount()
+
+    // 4. Narrow phone (390px): converges to PageHead + BottomTabs with railPlaces accessible inside Drawer.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 0, top: 0, left: 0, right: 390, bottom: 844, width: 390, height: 844, toJSON: () => ({}),
+    })
+    const onMobileSpace = vi.fn()
+    const mobile = render(
+      <FrameShell
+        frame="spaces"
+        brand="Acme"
+        railLabel="Spaces"
+        railPlaces={spaces}
+        railPlace="design"
+        onRailPlaceChange={onMobileSpace}
+        places={FOUR_PLACES}
+        place="today"
+        onPlaceChange={onPlaceChange}
+      >
+        <div>Phone body</div>
+      </FrameShell>,
+    )
+    fireEvent.click(within(mobile.container).getByRole('button', { name: 'Open the menu' }))
+    const mobileDrawer = await waitFor(() => within(document.body).getByRole('dialog'))
+    fireEvent.click(within(mobileDrawer).getByRole('button', { name: 'Engineering' }))
+    expect(onMobileSpace).toHaveBeenCalledWith('engineering')
+    mobile.unmount()
   })
 })

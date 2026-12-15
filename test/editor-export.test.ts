@@ -90,14 +90,9 @@ function check(files: Record<string, string>): string[] {
       '@acaprino/sigrid/assemblies': ['src/assemblies.ts'],
       '@acaprino/sigrid/reorder': ['src/reorder.ts'],
       '@acaprino/sigrid/widget-grid': ['src/widget-grid.ts'],
-      '@acaprino/sigrid/icons-lucide': ['src/icons-lucide.ts'],
-      '@acaprino/sigrid/icons-neotokyo': ['src/icons-neotokyo.ts'],
-      '@acaprino/sigrid/icons-xiox': ['src/icons-xiox.ts'],
-      '@acaprino/sigrid/icons-tabler': ['src/icons-tabler.ts'],
-      '@acaprino/sigrid/icons-phosphor': ['src/icons-phosphor.ts'],
-      '@acaprino/sigrid/icons-hugeicons': ['src/icons-hugeicons.ts'],
-      '@acaprino/sigrid/icons-remix': ['src/icons-remix.ts'],
-      '@acaprino/sigrid/icons-carbon': ['src/icons-carbon.ts'],
+      '@acaprino/sigrid/icons-*': ['src/icons-*.ts'],
+      '@acaprino/sigrid/emojis-*': ['src/emojis-*.ts'],
+      '@acaprino/sigrid/icon-variants/*': ['src/icon-variants/*.ts'],
       '@acaprino/sigrid/tauri': ['tauri/index.ts'],
     },
   }
@@ -150,7 +145,9 @@ test('the source of every app the editor starts from, and of every component, ty
     },
   }
   const manual: AppModel = { ...themedBase, look: { ...themedBase.look, themePreset: null, dials: { ...themedApp.look.dials, look: { elevation: 'flat', typeScale: 'expressive' } } } }
-  const apps: Record<string, AppModel> = { manual, everything: everything(), 'everything-unified': everythingUnified(), bare: bare(), 'ashfall-themed': themedApp, ...Object.fromEntries(STARTERS.map((starter) => [starter.id, starter.make()])) }
+  const custom = readApp({ ...manual, look: { ...manual.look, iconPack: 'coolicons', iconVariant: 'round-filled' } })!
+  expect(readApp({ ...manual, look: { ...manual.look, iconPack: 'lucide', iconVariant: 'round-filled' } })!.look.iconVariant).toBe('')
+  const apps: Record<string, AppModel> = { custom, manual, everything: everything(), 'everything-unified': everythingUnified(), bare: bare(), 'ashfall-themed': themedApp, ...Object.fromEntries(STARTERS.map((starter) => [starter.id, starter.make()])) }
   const files: Record<string, string> = {}
   for (const [id, app] of Object.entries(apps)) {
     const made = exportFiles(app, { version: '0.0.0' })
@@ -159,6 +156,8 @@ test('the source of every app the editor starts from, and of every component, ty
   expect(files['everything/src/App.tsx']).toContain("tags: ['Dense', 'Square']")
   expect(files['manual/src/main.tsx']).toContain("applyDisplayType(root, { size: 'poster', weight: 800, tracking: 'tight' })")
   expect(files['manual/src/main.tsx']).toContain("applyThemeRegionTints(root, { card: 'frosted', titleBar: 'primary' })")
+  expect(files['custom/src/main.tsx']).toContain("import { COOLICONS } from '@acaprino/sigrid/icon-variants/coolicons-round-filled'")
+  expect(files['custom/src/main.tsx']).toContain('<IconProvider pack={COOLICONS}>')
   const themedMain = files['ashfall-themed/src/main.tsx']!
   expect(themedMain).toContain("extendTheme('ashfall'")
   expect(themedMain).toContain("font: 'plex'")
@@ -211,7 +210,7 @@ test('a name with a line break stays inside its comment, and what is not a yes i
   const main = exportFiles(hostile, { version: '0.0.0' }).find((file) => file.path === 'src/main.tsx')!.text
   expect(main).toContain('<MotionProvider animated={false}>')
   expect(main).not.toContain('<script')
-  // The icons are not chosen: Sigrid has one set, so the entry file names no pack.
+  // With the built-in default, the entry file needs no separate pack.
   expect(main).not.toMatch(/IconPack|pack=/)
 })
 

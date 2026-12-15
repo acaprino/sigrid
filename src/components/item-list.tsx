@@ -20,6 +20,7 @@
 // A row only to read (`plain`: what a dictation has caught so far, as it arrives) is the same row without the button:
 // no press, no hover, no focus, not chosen; its words and facts are drawn the same.
 import * as React from "react"
+import { clsx } from "clsx"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
@@ -863,8 +864,18 @@ function carry(event: React.DragEvent<HTMLElement>, drag: ItemRowDrag): void {
 function ItemRow({ title, wrapTitle = false, wrapDescription = false, description, ledger, facts, leading, meta, end, control, controlSide = "start", actions, below, current: chosen = false, done = false, unread, unreadLabel, plain = false, swipe, drag, href, onClick, disabled, className, ...rest }: ItemRowProps) {
   const data = dataOf(rest)
   // The facts that are controls leave the row's button: a button holds no button.
-  const read = plain ? facts : facts?.filter((fact) => !fact.onClick)
-  const pressed = plain ? [] : (facts?.filter((fact) => fact.onClick) ?? [])
+  let read: readonly ItemFact[] | undefined
+  let pressed: ItemFact[] = []
+  if (plain) {
+    read = facts
+  } else if (facts && facts.length > 0) {
+    const readList: ItemFact[] = []
+    for (const fact of facts) {
+      if (fact.onClick) pressed.push(fact)
+      else readList.push(fact)
+    }
+    read = readList
+  }
   const words = useWords()
   const followed = React.useContext(FollowedContext)
   const exiting = React.useContext(ExitingRowContext)
@@ -886,16 +897,16 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       {leading ? <span data-slot="item-row-leading" className="flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
       <span className="flex min-w-0 flex-1 flex-col">
         {/* A title or a line of words that is cut where the row ends shows the whole of it under the pointer. */}
-        <span data-slot="item-row-title" data-done={done ? "" : undefined} title={typeof title === "string" ? title : undefined} className={cn(wrapTitle ? "line-clamp-2" : "truncate", (unread || current) && "font-semibold", unread && !current && "text-ink", done && cn("line-through", quiet))}>
+        <span data-slot="item-row-title" data-done={done ? "" : undefined} title={typeof title === "string" ? title : undefined} className={clsx(wrapTitle ? "line-clamp-2" : "truncate", (unread || current) && "font-semibold", unread && !current && !done && "text-ink", done && "line-through", done && quiet)}>
           {title}
         </span>
         {description ? (
-          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={cn(wrapDescription ? "line-clamp-2" : "truncate", "text-xs", quiet)}>
+          <span data-slot="item-row-description" title={typeof description === "string" ? description : undefined} className={clsx(wrapDescription ? "line-clamp-2" : "truncate", "text-xs", quiet)}>
             {description}
           </span>
         ) : null}
         {ledger ? (
-          <span data-slot="item-row-ledger" className={cn("flex min-w-0 items-center text-xs", quiet)}>
+          <span data-slot="item-row-ledger" className={clsx("flex min-w-0 items-center text-xs", quiet)}>
             <span data-slot="item-row-ledger-start" className="w-18 shrink-0 truncate pe-2 tabular-nums">
               {ledger.start ?? <span aria-hidden="true">—</span>}
             </span>
@@ -911,13 +922,13 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
           </span>
         ) : null}
         {read && read.length > 0 ? (
-          <span data-slot="item-row-facts" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 text-xs", quiet)}>
+          <span data-slot="item-row-facts" className={clsx("flex min-w-0 flex-wrap items-center gap-x-2 text-xs", quiet)}>
             {read.map((fact, at) => (
               <span
                 // The facts are a row's own, in their order: their place is what tells them apart.
                 key={at}
                 data-slot="item-row-fact"
-                className={cn(
+                className={clsx(
                   "inline-flex min-w-0 items-center gap-1",
                   fact.numeric && "font-numeric",
                   fact.tone === "strong" && "font-medium",
@@ -934,17 +945,17 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       {meta != null && meta !== false ? (
         isItemFigure(meta) ? (
           <span data-slot="item-row-figure" className="shrink-0 whitespace-nowrap font-numeric">
-            <span data-slot="item-row-figure-value" data-empty={meta.empty ? "" : undefined} className={cn("text-sm font-semibold", meta.empty ? "text-ink-mute" : "text-ink")}>
+            <span data-slot="item-row-figure-value" data-empty={meta.empty ? "" : undefined} className={clsx("text-sm font-semibold", meta.empty ? "text-ink-mute" : "text-ink")}>
               {meta.value}
             </span>
             {meta.total != null ? (
-              <span data-slot="item-row-figure-total" className={cn("ms-1 text-2xs", quiet)}>
+              <span data-slot="item-row-figure-total" className={clsx("ms-1 text-2xs", quiet)}>
                 {meta.total}
               </span>
             ) : null}
           </span>
         ) : (
-          <span data-slot="item-row-meta" className={cn("shrink-0 text-2xs font-numeric", quiet)}>
+          <span data-slot="item-row-meta" className={clsx("shrink-0 text-2xs font-numeric", quiet)}>
             {meta}
           </span>
         )
@@ -965,7 +976,7 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
   // The actions close the row, after a control at its end: each keeps its own size, a step in from the row's edge (a row
   // that is a button has its own 12px before them; a `plain` one has the list item's).
   const acts = hasActions ? (
-    <span data-slot="item-row-actions" className={cn("flex shrink-0 items-center gap-1", !plain && "pe-2")}>
+    <span data-slot="item-row-actions" className={clsx("flex shrink-0 items-center gap-1", !plain && "pe-2")}>
       {actions}
     </span>
   ) : null
@@ -1129,7 +1140,7 @@ export type ItemGroupProps = Omit<React.HTMLAttributes<HTMLElement>, "className"
    * steers by while the rows scroll. Without an icon it keeps no slot for one, so the title starts where the rows do.
    */
   prominent?: boolean | undefined
-  /** Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up. */
+  /** Optional leading mark (a `Dot` or `Icon`) before the group title. Omit so the title starts directly on the row content's edge (0px). */
   icon?: React.ReactNode
   /** How many things it holds, beside the name (a `Count`); nothing is drawn without it. */
   count?: number | string | undefined
@@ -1190,13 +1201,14 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
     onOpenChange?.(!shown)
   }
   const arrow = <Icon name="chevron" className="size-3.5" />
+  const hasIcon = icon !== undefined && icon !== null && icon !== false
   const name = (
     <>
-      {prominent && (icon === undefined || icon === null || icon === false) ? null : (
+      {hasIcon ? (
         <span aria-hidden="true" data-slot="item-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
           {icon}
         </span>
-      )}
+      ) : null}
       <span className="min-w-0 truncate">{title}</span>
       {count === undefined ? null : prominent ? <span data-slot="item-group-count" className="ms-auto ps-2 text-xs font-normal text-ink-mute"><Count value={count} animated={animated} showZero className="text-xs" /></span> : <Count value={count} animated={animated} />}
     </>
@@ -1206,7 +1218,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
       <div data-slot="item-group-heading" data-sticky={sticky || undefined} data-prominent={prominent || undefined} className={cn("flex min-h-(--control-xs) items-center gap-1 text-ink-mute pointer-coarse:min-h-11", sticky && "sticky top-0 z-10 bg-paper")}>
         <Heading id={headingId} className={cn("flex min-w-0 flex-1", prominent ? "type-subheading text-ink" : GROUP_LABEL)}>
           {collapsible ? (
-            <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md px-3 text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush && "-mx-3", FOCUS_RING_INSET)}>
+            <button type="button" aria-expanded={shown} aria-controls={bodyId} onClick={toggle} className={cn("flex min-h-(--control-xs) min-w-0 flex-1 cursor-default items-center gap-2 rounded-md text-start hover:text-ink active:bg-ink/6 active:text-ink pointer-coarse:min-h-11", flush ? "-mx-3 px-3" : raised ? "px-4" : "px-3", FOCUS_RING_INSET)}>
               {name}
               {motion ? (
                 <motion.Turn key={reveal.changes} open={shown}>
@@ -1219,11 +1231,11 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
               )}
             </button>
           ) : (
-            <span className={cn("flex min-w-0 flex-1 items-center gap-2", !flush && "px-3")}>{name}</span>
+            <span className={cn("flex min-w-0 flex-1 items-center gap-2", !flush && (raised ? "px-4" : "px-3"))}>{name}</span>
           )}
         </Heading>
         {actions === undefined || actions === null || actions === false ? null : (
-          <span data-slot="item-group-actions" className="flex shrink-0 items-center gap-1 pe-2">
+          <span data-slot="item-group-actions" className={cn("flex shrink-0 items-center gap-1", !flush && raised ? "pe-3" : "pe-2")}>
             {actions}
           </span>
         )}

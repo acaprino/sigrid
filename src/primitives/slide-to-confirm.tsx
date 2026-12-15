@@ -297,7 +297,7 @@ function SlideToConfirm({
           disabled={disabled || busy}
           data-slot="slide-confirm-thumb"
           className={cn(
-            "relative z-2 inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-full shadow-sm active:cursor-grabbing touch-none",
+            "relative z-2 inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-full shadow-sm active:cursor-grabbing touch-none pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']",
             variant === "destructive"
               ? "bg-destructive text-destructive-foreground"
               : "bg-primary text-primary-foreground",

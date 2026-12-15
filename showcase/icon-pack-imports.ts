@@ -1,18 +1,44 @@
-// Package entries used by the theme preview and the editor export without loading the icon drawings.
+// Shared by preview controls, saved looks, and code export. Importing the list loads no drawings.
 import type { IconPackId } from '../src/index'
+import packs from './icon-packs.json'
 
-export const ICON_PACK_IMPORTS: Readonly<Record<IconPackId, { readonly entry: string; readonly symbol: string }>> = {
-  dreamdiver: { entry: '@acaprino/sigrid', symbol: 'DREAMDIVER_ICONS' },
-  neotokyo: { entry: '@acaprino/sigrid/icons-neotokyo', symbol: 'NEOTOKYO_ICONS' },
-  xiox: { entry: '@acaprino/sigrid/icons-xiox', symbol: 'XIOX_ICONS' },
-  lucide: { entry: '@acaprino/sigrid/icons-lucide', symbol: 'LUCIDE_ICONS' },
-  tabler: { entry: '@acaprino/sigrid/icons-tabler', symbol: 'TABLER_ICONS' },
-  phosphor: { entry: '@acaprino/sigrid/icons-phosphor', symbol: 'PHOSPHOR_ICONS' },
-  hugeicons: { entry: '@acaprino/sigrid/icons-hugeicons', symbol: 'HUGEICONS' },
-  remix: { entry: '@acaprino/sigrid/icons-remix', symbol: 'REMIX_ICONS' },
-  carbon: { entry: '@acaprino/sigrid/icons-carbon', symbol: 'CARBON_ICONS' },
+type PackInfo = {
+  label: string
+  symbol: string
+  description: string
+  variants: readonly string[]
+  corners: readonly string[]
 }
 
-export function isIconPackId(value: string | null): value is IconPackId {
-  return value !== null && Object.prototype.hasOwnProperty.call(ICON_PACK_IMPORTS, value)
+export const ICON_PACK_IMPORTS: Readonly<Record<IconPackId, PackInfo>> = packs
+
+export function isIconPackId(value: unknown): value is IconPackId {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(packs, value)
+}
+
+export const ICON_OPTIONS = Object.keys(packs).filter(isIconPackId).map(value => ({
+  value, label: packs[value].label, description: packs[value].description,
+}))
+
+// The first style and corner use the standard pack entry.
+export function iconVariant(id: IconPackId, style: string, corner?: string): string {
+  const { variants, corners } = ICON_PACK_IMPORTS[id]
+  if (!variants.includes(style)) return ''
+  if (corner && corner !== corners[0] && corners.includes(corner)) return `${corner}-${style}`
+  return style === variants[0] ? '' : style
+}
+
+export function readIconVariant(id: IconPackId, value: unknown): string {
+  const { variants, corners } = ICON_PACK_IMPORTS[id]
+  if (typeof value !== 'string' || !value) return ''
+  const valid = variants.some(style => iconVariant(id, style) === value ||
+    corners.some(corner => iconVariant(id, style, corner) === value))
+  return valid ? value : ''
+}
+
+export function iconImport(id: IconPackId, value?: string) {
+  const variant = readIconVariant(id, value)
+  const entry = variant ? `@acaprino/sigrid/icon-variants/${id}-${variant}`
+    : id === 'dreamdiver' ? '@acaprino/sigrid' : `@acaprino/sigrid/icons-${id}`
+  return { ...ICON_PACK_IMPORTS[id], id, entry, variant }
 }

@@ -10,7 +10,12 @@ test('the published agent catalogue matches the source and finds icons by meanin
   execFileSync(process.execPath, [`${root}scripts/agents.mjs`, '--check'], { stdio: 'pipe' })
   const pkg = JSON.parse(readFileSync(`${root}package.json`, 'utf8'))
   const catalog = JSON.parse(readFileSync(`${root}agents/catalog.json`, 'utf8'))
-  const typed = Object.keys(pkg.exports).filter((key) => pkg.exports[key].types)
+  const typed = Object.keys(pkg.exports).filter((key) => pkg.exports[key].types).flatMap(key => {
+    if (key !== './icon-variants/*') return [key]
+    return catalog.iconPacks.flatMap(({ id, variants, corners }: { id: string; variants: string[]; corners: string[] }) =>
+      (corners.length ? corners : ['']).flatMap((corner, i) =>
+        variants.slice(i === 0 ? 1 : 0).map(style => key.replace('*', [id, i ? corner : '', style].filter(Boolean).join('-')))))
+  })
   expect(catalog.entries.map((entry: { import: string }) => entry.import).sort())
     .toEqual(typed.map((key) => pkg.name + key.slice(1)).sort())
   const lookup = execFileSync(process.execPath, [

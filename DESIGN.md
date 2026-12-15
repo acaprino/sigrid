@@ -47,7 +47,7 @@ x-zsd:
       - "R3: one primary action per region (solid button or BottomTabs action), none in menus. Name destructive actions and use the destructive variant."
       - "R4: monotonic elevation, no nested cards (shadows, hairline, or top-hairline+drop by direction)."
       - "R5: counts on actionable nav rows only; 12px key hints (caps if boxed), hidden on phones."
-      - "R6: nav rows, headings, menus, settings carry a Sigrid icon or empty slot, weight-matched."
+      - "R6: nav rows and menus carry a Sigrid icon or empty slot, weight-matched; iconless group headings omit the slot so titles align at 0px on the row content's edge."
       - "R7: fixed sizes, weights, theme corners on 4px grid (Base 12-24px/400-600/4-6-10px); space from one scale (4-8-12-16-24-32px), three levels a screen."
       - "R8: 2px accent focus ring, 2px offset, >=3:1 on every control."
       - "R9: accent text >=4.5:1 on page surfaces (step 12 if step 11 falls short)."
@@ -98,8 +98,14 @@ x-zsd:
     image-assets: []
     icon-assets:
       - src/internal/DreamdiverIcons/index.tsx
-      - src/internal/NeoTokyoIcons/index.tsx
-      - src/internal/XioxIcons/index.tsx
+      - src/internal/CarbonIcons/index.tsx
+      - src/internal/CooliconsIcons/index.tsx
+      - src/internal/KeylineIcons/index.tsx
+      - src/internal/TDesignIcons/index.tsx
+      - src/internal/SiemensIxIcons/index.tsx
+      - src/internal/IconautIcons/index.tsx
+      - src/internal/FluentIcons/index.tsx
+      - src/internal/MingCuteIcons/index.tsx
       - src/internal/LucideIcons/index.tsx
       - src/internal/TablerIcons/index.tsx
       - src/internal/PhosphorIcons/index.tsx
@@ -547,11 +553,13 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 
 17 OFL families (`applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`). Weights 400–600 (700 bold tabs/`kinetic`); tabular counts.
 
-Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, interlinea, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Line height and letter spacing tighten as titles grow.
+Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, interlinea, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Line height and letter spacing tighten as titles grow. The title of a `Panel` (`type-panel`) and the heading of a column (`type-table-head`) are roles too.
 
 ## Layout
 
-Space is one scale: `xs`–`2xl` (4, 8, 12, 16, 24, 32px), `3xl`/`4xl` (48, 64px) for a page read once, `hairline` (2px) only between the rows of one group. A screen keeps three levels: inside a group (4 or 8px), between siblings (12 or 16px), between sections (24 or 32px); the levels between groups are multiples of 8 and the room between two groups is at least twice the room inside one. Controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row-height`, `row-pad`: measures of a control, set by the density (`x-zsd.density` defines compact/large), not spaces between elements.
+Space is one scale: `xs`–`2xl` (4, 8, 12, 16, 24, 32px), `3xl`/`4xl` (48, 64px) for a page read once, `hairline` (2px) only between the rows of one group. A screen keeps three levels: inside a group (4 or 8px), between siblings (12 or 16px), between sections (24 or 32px); the levels between groups are multiples of 8 and the room between two groups is at least twice the room inside one. Group titles and section headings align at 0px with the inline-start edge of the row content below them (icons, indicators or labels), never with a hover or selection highlight box; over visible bordered card grids they align with the card edge. Controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row-height`, `row-pad`: measures of a control, set by the density (`x-zsd.density` defines compact/large), not spaces between elements.
+
+Room inside a surface is the theme's `room`, which writes variables only (`--card-pad`, `--card-gap`, `--page-pad`, `--page-gap`, `--sidebar-pad`, `--sidebar-gap`, `--nav-icon-gap`, `--panel-pad`), each a step of the scale. The base values and what each dial may set are in [the technical reference](docs/reference.md#what-the-base-sets-and-what-a-theme-may-set).
 
 ### Responsive behavior
 
@@ -645,6 +653,7 @@ Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-
 - Do add nav icons (R6) and keep shared controls still (R14).
 - Do write plain key hints (R5).
 - Do take every space between elements from the scale (`Column`, `Cluster`, `Grid` `gap`), and give larger titles more room above than below (R7).
+- Do align group titles and section headings at 0px with the row content's inline-start edge (icons or labels), ignoring hover or selection highlight boxes.
 - Do not add manual colours or decorative gradients.
 
 ## Motion

@@ -2,12 +2,14 @@
 // and where the sidebar and the inspector are shown) and the person's own choice of motion (`MotionChoice`), live. How
 // each part moves is seen on the part's own page: the movements are the toolkit's, not a gallery of their own.
 import * as React from 'react'
-import { Button, Card, Cluster, Column, Count, Heading, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { Button, Card, Cluster, Column, Count, Heading, MotionText, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { MotionChoice, type KeptMotion, type MotionChoiceText } from '../src/assemblies'
 import { useWords, type MovementName } from '../src/index'
 import { NavPages, type NavPage } from '../src/layout'
 import type { DemoId } from './catalog'
 import { DemoSettingsSection, Row, Section, See } from './parts'
+
+const MotionKitDemo = React.lazy(() => import('./motion-kit-demo'))
 
 export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = {
   button: ['press', 'colour', 'magnetic', 'button-expand', 'button-morph', 'pop-burst', 'icon-morph', 'pulse', 'reject', 'busy', 'hold'],
@@ -47,6 +49,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'speed-dial': ['speed-dial', 'icon-morph', 'press'],
   pickers: ['popup', 'reveal', 'pulse'],
   swatches: ['colour', 'press'],
+  'color-fan': ['color-fan', 'press'],
   date: ['popup', 'press'],
   fields: ['chip', 'popup'],
   steps: ['progress', 'stamp', 'peak'],
@@ -233,9 +236,10 @@ export function MotionNavigation({ animated }: { animated: boolean }) {
 
 /** What a person can change, as `MotionChoice` draws it for an app: a switch, three presets, the curve, the pace and each movement. */
 export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; onChange: (next: Partial<KeptMotion>) => void }) {
-  const [count, setCount] = React.useState(8)
+  const [count, setCount] = React.useState(128)
   const [view, setView] = React.useState('list')
   const [flag, setFlag] = React.useState(true)
+  const [phase, setPhase] = React.useState<'Continue' | 'Confirm'>('Continue')
   return (
     <Section
       id="motion-settings"
@@ -247,25 +251,34 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
         <Card pad="lg" gap="md">
           <MotionChoice value={kept} onChange={onChange} />
         </Card>
-        <Card pad="lg" gap="lg">
+        <Card pad="lg" gap="lg" spotlight animated={kept.enabled}>
           <Column gap="xs">
             <Heading level={2} size="card">Test your settings live</Heading>
-            <Text variant="muted">Change the preset or a movement in the motion settings, then interact below to feel the difference.</Text>
+            <Text variant="muted">Change the preset, bounce or pace in the motion settings, then interact below to feel the difference.</Text>
           </Column>
-          <Row label="Try a count change">
+          <Row label="Sliding digits & text morph">
             <Cluster gap="sm" wrap>
-              <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 1))}>Remove one</Button>
-              <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />
-              <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 1)}>Add one</Button>
+              <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 9))}>−9</Button>
+              <Heading level={3} size="section"><Count figure rolling value={count} showZero label={(n) => (n === 1 ? 'item' : 'items')} reserve animated={kept.enabled} /></Heading>
+              <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 13)}>+13</Button>
+              <Button variant="outline" size="sm" magnetic animated={kept.enabled} onClick={() => setPhase((p) => (p === 'Continue' ? 'Confirm' : 'Continue'))}>
+                <MotionText by="morph" animated={kept.enabled}>{phase}</MotionText>
+              </Button>
             </Cluster>
           </Row>
-          <Row label="Sliding pill & switch">
+          <Row label="Spring pill & switch">
             <ToggleGroup aria-label="Sample view" value={view} onValueChange={(v) => v && setView(v)} animated={kept.enabled}>
               <ToggleGroupItem value="list">List</ToggleGroupItem>
               <ToggleGroupItem value="board">Board</ToggleGroupItem>
               <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
             </ToggleGroup>
             <Switch checked={flag} onCheckedChange={setFlag} animated={kept.enabled}>Calm feedback</Switch>
+          </Row>
+          <Separator decorative />
+          <Row label="@acaprino/sigrid/motion kit">
+            <React.Suspense fallback={<Text variant="note">Loading motion primitives…</Text>}>
+              <MotionKitDemo enabled={kept.enabled} count={count} />
+            </React.Suspense>
           </Row>
           <Separator decorative />
           <Row label="Try the components">

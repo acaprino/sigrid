@@ -50,7 +50,8 @@ export function MediaSample({ id, animated = false, preview = false }: SamplePro
   const [wheel, setWheel] = React.useState('35 mm')
   const [count, setCount] = React.useState(0)
   const [texture, setTexture] = React.useState<'silk' | 'paper' | 'mesh' | 'ember-glow' | 'fibra' | 'node-pulse'>('silk')
-  const [unit, setUnit] = React.useState<'character' | 'word' | 'flap'>('word')
+  const [unit, setUnit] = React.useState<'morph' | 'word' | 'character' | 'flap'>('morph')
+  const [effect, setEffect] = React.useState<'fade-in-blur' | 'blur' | 'slide' | 'scale' | 'fade'>('fade-in-blur')
   const change = <Button variant="outline" onAction={() => setCount(c => c + 1)}>Next reading</Button>
   const dial = { value, onValueChange: setValue, min: 0, max: 100, formatValue: (n: number) => n + ' mm', 'aria-label': 'Focal length' }
   const matrix = Array.from({ length: 7 }, (_, y) => Array.from({ length: 17 }, (_, x) => y >= 4 - 2 * Math.cos((x + count) / 2) ? 1 : 0))
@@ -64,8 +65,12 @@ export function MediaSample({ id, animated = false, preview = false }: SamplePro
       <Button variant="outline" onAction={() => setCount(c => c + 1)}>Save for review · {count}</Button></Column>}
       back={<Column><Heading size="card">Norway</Heading><Button variant="outline" onAction={() => setCount(0)}>Clear review count</Button></Column>} />
     case 'motion-text': return <Column>
-      <Heading size="display" level={3}><MotionText by={unit} animated={animated}>{unit === 'flap' ? String(1240 + count) : count % 2 ? 'Midnight sun' : 'Northern lights'}</MotionText></Heading>
-      {!preview && <><Select aria-label="Transition" options={['word', 'character', 'flap'].map(value => ({ value, label: value }))} value={unit} onValueChange={v => setUnit(v as typeof unit)} />{change}</>}
+      <Heading size="display" level={3}><MotionText by={unit} effect={effect} animated={animated}>{unit === 'flap' ? String(1240 + count) : unit === 'morph' ? (count % 2 ? 'Continue' : 'Confirm') : count % 2 ? 'Midnight sun' : 'Northern lights'}</MotionText></Heading>
+      {!preview && <Cluster wrap>
+        <Select aria-label="Transition" options={['morph', 'word', 'character', 'flap'].map(value => ({ value, label: value }))} value={unit} onValueChange={v => setUnit(v as typeof unit)} />
+        {(unit === 'word' || unit === 'character') && <Select aria-label="Effect" options={['fade-in-blur', 'blur', 'slide', 'scale', 'fade'].map(value => ({ value, label: value }))} value={effect} onValueChange={v => setEffect(v as typeof effect)} />}
+        {change}
+      </Cluster>}
     </Column>
     case 'dot-matrix': return <Column><DotMatrix animated={animated} rows={matrix} aria-label={`Wave sample ${count + 1}`} />{!preview && change}</Column>
     case 'milestone': return <Column><Milestone animated={animated} trigger={count}><Heading size="card">{count} walks completed</Heading></Milestone>

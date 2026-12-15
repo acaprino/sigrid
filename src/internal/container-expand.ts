@@ -2,10 +2,10 @@
 // directly out of the tapped card or button's visible geometry and settles on Sigrid's calm spring. Leaves semantic
 // state, focus and ARIA untouched; returns immediately when motion is off, reduced, or the origin is out of sight.
 import * as React from 'react'
-import { moveMs, moves, springEasing, useMotionAllowed, useMotionSettings } from './motion'
+import { motionBlur, moveMs, moves, springEasing, useMotionAllowed, useMotionSettings } from './motion'
 import { visibleBox } from './visible-box'
 
-/** Play a one-shot FLIP expansion from `origin` into `surface`. Returns a cleanup cancelling the in-flight animation. */
+/** Play a one-shot aspect-preserving FLIP expansion from `origin` into `surface`. Returns a cleanup cancelling the in-flight animation. */
 export function expandFromOrigin(surface: HTMLElement, origin: HTMLElement): () => void {
   const doc = surface.ownerDocument
   const view = doc.defaultView
@@ -15,16 +15,17 @@ export function expandFromOrigin(surface: HTMLElement, origin: HTMLElement): () 
   const duration = moveMs('screen-expand')
   if (!from || to.width <= 0 || to.height <= 0 || duration <= 0) return () => {}
 
-  const dx = from.left - to.left
-  const dy = from.top - to.top
-  const sx = Math.max(0.08, from.width / to.width)
-  const sy = Math.max(0.08, from.height / to.height)
+  // Uniform scale keeps surface copy crisp instead of squashing text proportions.
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2)
+  const dy = from.top + from.height / 2 - (to.top + to.height / 2)
+  const uniform = Math.min(0.96, Math.max(0.76, Math.min(from.width / to.width, from.height / to.height)))
+  const blur = motionBlur()
   const fromRadius = view.getComputedStyle(origin).borderRadius || '0px'
   const toRadius = view.getComputedStyle(surface).borderRadius || '0px'
   const prevOrigin = surface.style.transformOrigin
   const prevWillChange = surface.style.willChange
-  surface.style.transformOrigin = 'top left'
-  surface.style.willChange = 'transform, opacity'
+  surface.style.transformOrigin = 'center center'
+  surface.style.willChange = blur ? 'transform, opacity, filter' : 'transform, opacity'
 
   let anim: Animation | null = null
   const restore = () => {
@@ -34,8 +35,18 @@ export function expandFromOrigin(surface: HTMLElement, origin: HTMLElement): () 
   try {
     anim = surface.animate(
       [
-        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: fromRadius, opacity: 0.72 },
-        { transform: 'none', borderRadius: toRadius, opacity: 1 },
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(${uniform})`,
+          borderRadius: fromRadius,
+          opacity: 0.4,
+          ...(blur ? { filter: 'blur(4px)' } : {}),
+        },
+        {
+          transform: 'none',
+          borderRadius: toRadius,
+          opacity: 1,
+          ...(blur ? { filter: 'blur(0px)' } : {}),
+        },
       ],
       { duration, easing: springEasing().linear, fill: 'none' },
     )

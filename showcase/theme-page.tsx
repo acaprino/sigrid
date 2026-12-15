@@ -7,7 +7,6 @@ import {
   FRAME_PRESETS,
   INTERACTION_SOUND_CUES,
   INTERACTION_SOUND_PACK_IDS,
-  IconProvider,
   PALETTE_PRESETS,
   PortalContainerProvider,
   THEME_PRESET_IDS,
@@ -68,6 +67,8 @@ import { CopyButton, DescriptionList, Metric } from '../src/components'
 import {
   APP_SHELL_STEPS,
   FrameShell,
+  NavItem,
+  SidebarGroup,
   StatusBar,
   StatusCell,
   WindowControls,
@@ -78,7 +79,8 @@ import { AshfallDemo, type AshfallPlaceId } from './ashfall-demo'
 import { MeridianDemo, MERIDIAN_PLACES, type MeridianPlaceId } from './meridian-demo'
 import { MarginDemo, type MarginPlaceId } from './margin-demo'
 import { DreamdiverDemo, type DreamdiverPlaceId } from './dreamdiver-demo'
-import { THEME_ICON_PACKS, usePreviewMotion } from './hosts'
+import { PreviewIcons } from './preview-icons'
+import { usePreviewMotion } from './hosts'
 import { MotionScope } from '../src/internal/motion'
 import { KineticDemo, type KineticPlaceId } from './kinetic-demo'
 import { ANDANTE_PLACES, AndanteDemo } from './andante-demo'
@@ -124,6 +126,7 @@ const FRAME_META: Readonly<Record<FrameId, { readonly label: string; readonly de
   workstation: { label: 'Workstation', description: 'Menu bar + tabs' },
   hud: { label: 'HUD', description: 'Icon rail + status' },
   feed: { label: 'Feed', description: 'Frameless sidebar' },
+  spaces: { label: 'Spaces', description: 'Icon rail + sidebar' },
   focus: { label: 'Focus', description: 'Centered page' },
   reading: { label: 'Reading', description: 'Prose measure' },
   canvas: { label: 'Canvas', description: 'App menu and dock' },
@@ -458,7 +461,7 @@ export function IsolatedThemeStage({
   }, [choice, scheme, pick, phone])
 
   const preset = choice === 'base' ? null : themePresetById(choice)
-  const iconPack = THEME_ICON_PACKS[pick.iconPack ?? preset?.iconPack ?? 'dreamdiver']
+  const iconPack = pick.iconPack ?? preset?.iconPack ?? 'dreamdiver'
   const motionStyle = usePreviewMotion(preset?.motion)
 
   return (
@@ -486,7 +489,7 @@ export function IsolatedThemeStage({
           }}
           className={`relative overflow-hidden border border-line bg-paper text-ink ${desktop ? 'rounded-lg' : 'mx-auto rounded-lg'}`}
         >
-          <IconProvider pack={iconPack}>
+          <PreviewIcons id={iconPack} variant={pick.iconVariant}>
             <MotionScope.Provider value={preset?.motion ?? null}>
               <PortalContainerProvider container={layer}>{children}</PortalContainerProvider>
             </MotionScope.Provider>
@@ -495,7 +498,7 @@ export function IsolatedThemeStage({
               data-host-layer=""
               className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto"
             />
-          </IconProvider>
+          </PreviewIcons>
         </div>
       </div>
     </div>
@@ -574,6 +577,19 @@ function FrameAnatomyShell({
       places={places}
       place={current.id}
       onPlaceChange={onPlaceChange}
+      sidebarSearch={frame.nav === 'rail-sidebar'}
+      sidebarExtra={
+        frame.nav === 'rail-sidebar' ? (
+          <SidebarGroup label="Workspace">
+            <NavItem current icon={<Icon name="folder" />} onClick={() => onPlaceChange(places[0]!.id)}>
+              Overview
+            </NavItem>
+            <NavItem icon={<Icon name="activity" />} onClick={() => onPlaceChange(places[1]?.id ?? places[0]!.id)}>
+              Updates
+            </NavItem>
+          </SidebarGroup>
+        ) : undefined
+      }
       windowControls={
         desktop && frame.top !== 'none' ? (
           <div inert aria-hidden="true" className="flex self-stretch">
@@ -805,6 +821,7 @@ export default function ThemePage({
   const [harmonyOverride, setHarmonyOverride] = React.useState<ColorHarmony | null>(() => stagedLook?.harmony ?? null)
   const [toneOverride, setToneOverride] = React.useState<ThemeTone | null | undefined>(() => stagedLook?.tone)
   const [iconOverride, setIconOverride] = React.useState<IconPackId>()
+  const [iconVariant, setIconVariant] = React.useState('')
   const [soundOverride, setSoundOverride] = React.useState<InteractionSoundPackId | null>(null)
   const [tintOverrides, setTintOverrides] = React.useState<Partial<ThemeRegionTints>>(stagedLook?.tints ?? {})
   const [selectedRegion, setSelectedRegion] = React.useState<StageTintRegion>('sidebar')
@@ -873,7 +890,7 @@ export default function ThemePage({
 
   const stagePick = React.useMemo<StagePick>(
     () => ({
-      iconPack: iconOverride,
+      iconPack: iconOverride ?? (iconVariant ? def.iconPack : undefined), iconVariant,
       palette: activePalette,
       color: activePalette ? undefined : brandOverride,
       harmony: harmonyOverride ?? undefined,
@@ -881,7 +898,7 @@ export default function ThemePage({
       tone: isToneCustomized ? effectiveTone : undefined,
       tints: customizedRegionCount > 0 ? tintOverrides : undefined,
     }),
-    [iconOverride, activePalette, brandOverride, spotOverride, harmonyOverride, isToneCustomized, effectiveTone, customizedRegionCount, tintOverrides],
+    [iconOverride, iconVariant, def.iconPack, activePalette, brandOverride, spotOverride, harmonyOverride, isToneCustomized, effectiveTone, customizedRegionCount, tintOverrides],
   )
 
   const harmonySwatches = React.useMemo(() => {
@@ -907,7 +924,7 @@ export default function ThemePage({
   }, [def, stagePick.palette, stagePick.color, stagePick.spot, scheme, effectiveTone])
 
   const isStageCustomized =
-    iconOverride !== undefined ||
+    iconOverride !== undefined || iconVariant !== '' ||
     activePalette !== undefined ||
     brandOverride !== undefined ||
     spotOverride !== undefined ||
@@ -918,6 +935,7 @@ export default function ThemePage({
 
   const resetStageLook = () => {
     setIconOverride(undefined)
+    setIconVariant('')
     setActivePalette(undefined)
     setBrandOverride(undefined)
     setSpotOverride(undefined)
@@ -938,7 +956,8 @@ export default function ThemePage({
     () =>
       lookConfigSnippet({
         themePreset: themeId,
-        iconPack: iconOverride,
+        iconPack: iconOverride ?? (def.iconPack === 'dreamdiver' ? undefined : def.iconPack),
+        iconVariant,
         paletteOverride: activePalette ?? null,
         color: effectiveSeed,
         defaultThemeColor: def.color,
@@ -952,7 +971,7 @@ export default function ThemePage({
         tints: effectiveTints,
         defaultTints,
       }),
-    [themeId, iconOverride, activePalette, spotOverride, effectiveSeed, def, effectiveHarmony, defaultHarmony, effectiveTone, defaultThemeTone, effectiveSoundPack, effectiveTints, defaultTints],
+    [themeId, iconOverride, iconVariant, activePalette, spotOverride, effectiveSeed, def, effectiveHarmony, defaultHarmony, effectiveTone, defaultThemeTone, effectiveSoundPack, effectiveTints, defaultTints],
   )
 
   const paletteGroups = React.useMemo(() => {
@@ -997,10 +1016,10 @@ export default function ThemePage({
   const headingFont = def.heading?.font ?? def.font
   const numericFont = def.numeric?.font ?? def.font
   const activeIconSet = iconOverride ?? def.iconPack
-  const icons = THEME_ICON_PACKS[activeIconSet]
+  const icons = ICON_PACK_IMPORTS[activeIconSet]
   const iconOptions = React.useMemo(() => ICON_SETS.map((value) => ({
     value,
-    label: THEME_ICON_PACKS[value].label,
+    label: ICON_PACK_IMPORTS[value].label,
     tags: value === def.iconPack ? ['Default'] : undefined,
   })), [def.iconPack])
   const phone = appDevice === 'phone'
@@ -1036,12 +1055,12 @@ export default function ThemePage({
     </Cluster>
   )
   const iconSample = (
-    <IconProvider pack={icons}>
+    <PreviewIcons id={activeIconSet} variant={iconVariant}>
       <Cluster gap="md" align="center" wrap>
         <Icon name="home" /><Icon name="search" /><Icon name="stats" /><Icon name="settings" />
         <Text variant="note">{icons.label}</Text>
       </Cluster>
-    </IconProvider>
+    </PreviewIcons>
   )
 
   function preview(secondary: boolean) {
@@ -1115,7 +1134,12 @@ export default function ThemePage({
       onResetSelectedRegion={() => updateSelectedRegionTint(defaultTints[selectedRegion])}
       iconOptions={iconOptions}
       activeIconSet={activeIconSet}
-      onIconChange={setIconOverride}
+      onIconChange={next => { setIconOverride(next); setIconVariant('') }}
+      iconVariant={iconVariant}
+      onIconVariantChange={variant => {
+        setIconOverride(variant || activeIconSet !== def.iconPack ? activeIconSet : undefined)
+        setIconVariant(variant)
+      }}
       soundOptions={soundOptions}
       effectiveSoundPack={effectiveSoundPack}
       onSoundChange={setSoundOverride}

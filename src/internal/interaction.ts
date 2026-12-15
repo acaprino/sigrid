@@ -435,9 +435,10 @@ export function useInteractionEvents(listener: InteractionListener): void {
 export function useInteractionCue(cue: SigridCueId | undefined, onCue: InteractionListener): void {
   const bridge = useInteractionBridge()
   const latest = useRef(onCue)
+  const activeOnCue = bridge && cue ? onCue : null
   useEffect(() => {
-    latest.current = onCue
-  })
+    if (activeOnCue) latest.current = activeOnCue
+  }, [activeOnCue])
   useEffect(() => {
     if (!bridge || !cue) return
     return bridge.subscribeCue(cue, (event) => latest.current(event))

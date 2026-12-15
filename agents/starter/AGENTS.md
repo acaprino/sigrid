@@ -11,12 +11,17 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 - Follow “Choose a part by its job” in the installed `AGENTS.md` and `docs/screen-rules.md`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
   Use the catalogue's import for each name, including dedicated entries such as `/chart`.
+- For any new animation or animated component, start from Sigrid's **Motion Primitives + Sigrid shell** protocol:
+  use Sigrid's built-in animated controls or the tree-shakeable `@acaprino/sigrid/motion` subpath under `MotionProvider`
+  (never hand-roll custom CSS keyframes, rAF loops or external motion kits).
 - For decorative backgrounds, check the installed `MaterialSurface` textures in `docs/motion.md`.
   `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges. Keep motion opt-in.
 - Compose Sigrid parts and wire them to app data. Keep `src/app.css` limited to the starter setup.
   Add no custom classes, inline styling, replacement controls or other UI library.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.
   Keep three levels on a screen (inside a group, between siblings, between sections) and more room above a large title.
+- Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
+  labels), never with the outer edge of a hover or selection highlight box.
 - Keep shared controls in place. Follow one item across a view change and preserve the name,
   amount, date or other reference that lets a person recognize it.
 

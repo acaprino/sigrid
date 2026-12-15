@@ -1,7 +1,7 @@
 // The frame around, for the parts that change with it: `AppShell` (src/layout/app-shell.tsx) gives it, and what is
 // below the frame reads it without importing the frame (a `Page`, a primitive, keeps the frame's margins only inside
 // one). The frame hands both out again under the same names.
-import { createContext, type RefObject } from 'react'
+import { createContext, useSyncExternalStore, type RefObject } from 'react'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import type { ThemeRegionTints } from './tint'
@@ -56,17 +56,35 @@ export type ShellSidebarSizing = {
 }
 
 /**
- * Shared resize bridge between `AppShell`, `Sidebar` and `Inspector`: carries the frame's measured width (so neither
- * panel can crush the content), optional sidebar sizing props from `AppShell`, and a live `--sidebar-width` writer so
- * the unified top-start cell tracks the sidebar while dragging.
+ * Shared resize bridge between `AppShell`, `Sidebar` and `Inspector`: carries a ref-backed frame width reader and
+ * subscription (so `AppShell` never re-renders per pixel while docked panels still clamp cleanly), optional sidebar
+ * sizing props from `AppShell`, and a live `--sidebar-width` writer so the unified top-start cell tracks drags.
  */
 export type ShellResizeState = {
-  readonly shellWidth: number
+  readonly getShellWidth: () => number
+  readonly subscribeShellWidth: (listener: () => void) => () => void
   readonly sidebar: ShellSidebarSizing
   readonly syncSidebarWidth: (width: number | null) => void
 }
 
 export const ShellResizeContext = createContext<ShellResizeState | undefined>(undefined)
+
+const NOOP_SUBSCRIBE = () => () => {}
+
+/** Subscribes a docked panel only to its clamped `maxWidth`, avoiding re-renders while the shell stays wider than `maxWidth + minContent`. */
+export function useShellEffectiveMax(
+  shellResize: ShellResizeState | undefined,
+  minWidth: number,
+  maxWidth: number,
+  minContent: number,
+): number {
+  const subscribe = shellResize ? shellResize.subscribeShellWidth : NOOP_SUBSCRIBE
+  const snapshot = () => {
+    const width = shellResize ? shellResize.getShellWidth() : 0
+    return width > 0 ? Math.max(minWidth, Math.min(maxWidth, width - minContent)) : maxWidth
+  }
+  return useSyncExternalStore(subscribe, snapshot, () => maxWidth)
+}
 
 /** The strip beneath the title already provides a navigation landmark for its children. */
 export const ShellTabsContext = createContext(false)

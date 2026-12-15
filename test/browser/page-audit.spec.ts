@@ -24,7 +24,8 @@ test('the example apps pass on a computer', async ({ page }) => {
     const stage = app.locator('[data-sample="theme-stage"]')
     await expect(stage).toBeVisible()
     expect(await found(page, false), 'Themes').toEqual([])
-    const width = async () => (await stage.boundingBox())!.width
+    // While the page docks or undocks its settings panel the stage is laid out again and has no box for a moment.
+    const width = async () => (await stage.boundingBox())?.width ?? 0
     const initial = await width()
     expect(initial).toBeGreaterThan(1000)
     await page.setViewportSize({ width: 1920, height: 1080 })
@@ -120,6 +121,7 @@ test.describe('on a phone', () => {
         '.off-pair button + button { margin-inline-start: -32px }',
         '.off-cut { height: 20px; overflow: hidden }',
         '.off-cut button { width: 64px; height: 40px; font-size: 14px }',
+        '.off-group-row { padding-inline: 12px }',
       ].join('\n')
       document.head.append(sheet)
       const host = document.createElement('div')
@@ -135,6 +137,7 @@ test.describe('on a phone', () => {
         '<button type="button" class="off-label">A label that wraps</button>',
         '<div class="off-pair"><button type="button">Under</button><button type="button">Over</button></div>',
         '<div class="off-cut"><button type="button">Cut</button></div>',
+        '<div role="group" aria-labelledby="off-grp-h"><div id="off-grp-h">OffGroup</div><div role="option" class="off-group-row">Row</div></div>',
       ].join('')
       node.prepend(host)
       // What the toolkit counts while an app is made is not in a production build: its handles are stood in for.
@@ -143,9 +146,10 @@ test.describe('on a phone', () => {
       handles['__sigridSurfaces'] = { conflicts: () => [{ kind: 'nested-card', card: node, offender: host }] }
     })
     const after = await found(page, true)
-    expect([...new Set(after.map((finding) => finding.rule))].sort()).toEqual(['clipped-content', 'clipped-text', 'contrast', 'inline-style', 'one-primary', 'overflow', 'overlap', 'radius', 'spacing', 'surface-order', 'target-size', 'type-size', 'type-weight'])
+    expect([...new Set(after.map((finding) => finding.rule))].sort()).toEqual(['clipped-content', 'clipped-text', 'contrast', 'group-align', 'inline-style', 'one-primary', 'overflow', 'overlap', 'radius', 'spacing', 'surface-order', 'target-size', 'type-size', 'type-weight'])
     expect(after.find((finding) => finding.rule === 'type-size')).toMatchObject({ text: '15px', where: expect.stringContaining('«Fifteen»') })
     expect(after.find((finding) => finding.rule === 'spacing' && finding.where.includes('«Six»'))).toMatchObject({ text: 'padding-top: 6px' })
+    expect(after.find((finding) => finding.rule === 'group-align')).toMatchObject({ text: '12px before row content', where: expect.stringContaining('«OffGroup»') })
     // The one under is named, with the one on top; the cut is said in the box that makes it.
     expect(after.find((finding) => finding.rule === 'overlap')).toMatchObject({ where: expect.stringContaining('«Under»'), text: expect.stringContaining('«Over»') })
     expect(after.find((finding) => finding.rule === 'clipped-content')).toMatchObject({ where: expect.stringContaining('«Cut»'), text: expect.stringMatching(/^20px past/) })

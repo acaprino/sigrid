@@ -78,6 +78,13 @@ export interface Words {
     readonly copiedHex?: string | undefined
     /** Accessible label for the native EyeDropper trigger inside `ColorPicker`. */
     readonly pickFromScreen?: string | undefined
+    /** Colour fan actions and the position of a shade on its card. */
+    readonly openFan: string
+    readonly closeFan: string
+    readonly previousCard: string
+    readonly nextCard: string
+    readonly shade: (name: string, position: number, total: number) => string
+    readonly emptyFan: string
   }
   readonly date: {
     readonly noDate: string
@@ -1501,6 +1508,48 @@ export interface Words {
       readonly duration?: ((milliseconds: number) => string) | undefined
     }
   }
+  /** What `EmojiPicker` says by itself for emojis, Sigrid icons, and custom symbol sets. */
+  readonly emojiPicker: {
+    readonly choose: string
+    readonly chooseIcon: string
+    readonly chooseAny: string
+    readonly searchEmoji: string
+    readonly searchIcon: string
+    readonly searchAny: string
+    readonly clearSearch: string
+    readonly categoriesLabel: string
+    readonly setsLabel: string
+    readonly emojiSet: string
+    readonly iconSet: string
+    readonly recent: string
+    readonly results: string
+    readonly emptyTitle: string
+    readonly emptyDescription: string
+    readonly loading: string
+    readonly errorTitle: string
+    readonly retry: string
+    readonly pickPromptEmoji: string
+    readonly pickPromptIcon: string
+    readonly pickPromptAny: string
+    readonly resultsCount: (count: number) => string
+    readonly selectedAnnouncement: (label: string) => string
+    readonly skinTone: string
+    readonly skinToneLabel: (tone: string) => string
+    readonly skinTones: readonly [string, string, string, string, string, string]
+    readonly iconColor: string
+    readonly iconColorDefault: string
+    readonly categories: {
+      readonly smileys: string
+      readonly people: string
+      readonly nature: string
+      readonly food: string
+      readonly travel: string
+      readonly activities: string
+      readonly objects: string
+      readonly symbols: string
+      readonly flags: string
+    }
+  }
 }
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? `1 ${one}` : `${count} ${many}`)
@@ -1528,6 +1577,12 @@ export const DEFAULT_WORDS: Words = {
     copyHex: 'Copy hex colour',
     copiedHex: 'Copied hex colour',
     pickFromScreen: 'Pick colour from screen',
+    openFan: 'Open colour fan',
+    closeFan: 'Close colour fan',
+    previousCard: 'Previous colour',
+    nextCard: 'Next colour',
+    shade: (name, position, total) => `${name}, shade ${position} of ${total}`,
+    emptyFan: 'No colours available',
   },
   date: {
     noDate: 'No date',
@@ -2656,6 +2711,47 @@ export const DEFAULT_WORDS: Words = {
       // The English names are the registry's labels, written once there (`MOVEMENTS`); a language pack names them all.
       movements: Object.fromEntries(MOVEMENT_NAMES.map((name) => [name, MOVEMENTS[name].label])) as Record<MovementName, string>,
       duration: (ms) => (ms ? `${ms} ms` : 'Still'),
+    },
+  },
+  emojiPicker: {
+    choose: 'Choose an emoji',
+    chooseIcon: 'Choose an icon',
+    chooseAny: 'Choose an emoji or icon',
+    searchEmoji: 'Search emoji',
+    searchIcon: 'Search icons',
+    searchAny: 'Search emoji or icons',
+    clearSearch: 'Clear search',
+    categoriesLabel: 'Categories',
+    setsLabel: 'Symbol sets',
+    emojiSet: 'Emojis',
+    iconSet: 'Icons',
+    recent: 'Frequently used',
+    results: 'Search results',
+    emptyTitle: 'Nothing found',
+    emptyDescription: 'Try another word or shortcode.',
+    loading: 'Loading symbols…',
+    errorTitle: 'Could not load symbols',
+    retry: 'Retry',
+    pickPromptEmoji: 'Pick an emoji',
+    pickPromptIcon: 'Pick an icon',
+    pickPromptAny: 'Pick a symbol',
+    resultsCount: (count) => plural(count, 'result', 'results'),
+    selectedAnnouncement: (label) => `${label} selected`,
+    skinTone: 'Skin tone',
+    skinToneLabel: (tone) => `Skin tone: ${tone}`,
+    skinTones: ['Default', 'Light', 'Medium-light', 'Medium', 'Medium-dark', 'Dark'],
+    iconColor: 'Icon colour',
+    iconColorDefault: 'Default colour',
+    categories: {
+      smileys: 'Smileys & emotion',
+      people: 'People & body',
+      nature: 'Animals & nature',
+      food: 'Food & drink',
+      travel: 'Travel & places',
+      activities: 'Activities',
+      objects: 'Objects',
+      symbols: 'Symbols',
+      flags: 'Flags',
     },
   },
 }

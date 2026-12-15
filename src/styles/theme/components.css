@@ -1,0 +1,1481 @@
+/* MaterialSurface stills. Ember glow and Node pulse keep the artwork's colours when WebGL is unavailable. */
+[data-slot="material-surface"][data-texture="paper"] {
+  background-image: radial-gradient(var(--color-line) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+[data-slot="material-surface"]:is([data-texture="mesh"], [data-texture="silk"]) {
+  background-image:
+    radial-gradient(ellipse at 18% 20%, var(--color-accent-mark), transparent 65%),
+    radial-gradient(ellipse at 90% 85%, var(--color-ink-soft), transparent 62%);
+}
+[data-slot="material-surface"][data-texture="ember-glow"] {
+  background-image: radial-gradient(ellipse 120% 86% at 50% 108%, #ffcf5c, #e0421b 30%, #5a0d0d 65%, #0d0303);
+}
+[data-slot="material-surface"][data-texture="node-pulse"] {
+  --pulse-link: #71a6c8;
+  --pulse-link-lit: #ffc574;
+  --pulse-node: #86afc9;
+  --pulse-node-lit: #ffdc96;
+  background-image: radial-gradient(circle at 54% 48%, #ffdd8a 1px, #764417 5px, #091320 28px, #05080d);
+}
+[data-slot="fibra-still"] {
+  background: radial-gradient(circle, currentColor 1.6px, transparent 2px) center / 8px 8px;
+  mask:
+    radial-gradient(circle closest-side, transparent 96%, currentColor 112%) intersect,
+    linear-gradient(170deg, transparent 20%, currentColor 50%, transparent 80%);
+}
+[data-slot="voice-orb-level"] {
+  background-image: radial-gradient(circle at 34% 24%, var(--color-paper), var(--color-accent-mark) 44%, var(--color-ink) 98%);
+}
+
+/* Calendar heatmap (`Heatmap`): five intensity steps following the active theme's accent over any surface, overridden
+   on the figure when a named Sigrid hue (`hueScale`) is chosen. */
+[data-slot="heatmap"] {
+  --heat-0: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --heat-1: color-mix(in srgb, var(--color-accent-mark) 22%, transparent);
+  --heat-2: color-mix(in srgb, var(--color-accent-mark) 46%, transparent);
+  --heat-3: color-mix(in srgb, var(--color-accent-mark) 72%, transparent);
+  --heat-4: var(--color-accent-mark);
+}
+:is([data-slot="heatmap-cell"], [data-slot="heatmap-swatch"])[data-level="0"] { background-color: var(--heat-0); }
+:is([data-slot="heatmap-cell"], [data-slot="heatmap-swatch"])[data-level="1"] { background-color: var(--heat-1); }
+:is([data-slot="heatmap-cell"], [data-slot="heatmap-swatch"])[data-level="2"] { background-color: var(--heat-2); }
+:is([data-slot="heatmap-cell"], [data-slot="heatmap-swatch"])[data-level="3"] { background-color: var(--heat-3); }
+:is([data-slot="heatmap-cell"], [data-slot="heatmap-swatch"])[data-level="4"] { background-color: var(--heat-4); }
+[data-slot="heatmap-tooltip"][data-side="top"][data-align="center"] { transform: translate(-50%, -100%); }
+:is([dir="rtl"] [data-slot="heatmap-tooltip"], [data-slot="heatmap-tooltip"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-side="top"][data-align="center"] { transform: translate(50%, -100%); }
+[data-slot="heatmap-tooltip"][data-side="top"][data-align="start"] { transform: translate(0, -100%); }
+[data-slot="heatmap-tooltip"][data-side="top"][data-align="end"] { transform: translate(-100%, -100%); }
+:is([dir="rtl"] [data-slot="heatmap-tooltip"], [data-slot="heatmap-tooltip"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-side="top"][data-align="end"] { transform: translate(100%, -100%); }
+[data-slot="heatmap-tooltip"][data-side="bottom"][data-align="center"] { transform: translate(-50%, 0); }
+:is([dir="rtl"] [data-slot="heatmap-tooltip"], [data-slot="heatmap-tooltip"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-side="bottom"][data-align="center"] { transform: translate(50%, 0); }
+[data-slot="heatmap-tooltip"][data-side="bottom"][data-align="start"] { transform: translate(0, 0); }
+[data-slot="heatmap-tooltip"][data-side="bottom"][data-align="end"] { transform: translate(-100%, 0); }
+:is([dir="rtl"] [data-slot="heatmap-tooltip"], [data-slot="heatmap-tooltip"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-side="bottom"][data-align="end"] { transform: translate(100%, 0); }
+[data-slot="card-carousel"] {
+  --carousel-dir: 1;
+}
+:is([dir="rtl"] [data-slot="card-carousel"], [data-slot="card-carousel"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) {
+  --carousel-dir: -1;
+}
+
+/* Dashboard type and spacing follow the available column, including inside a split pane or theme preview.
+   Keep the reading and form scales untouched. */
+@container content (width >= 104rem) {
+  [data-slot="page"][data-wide] > * {
+    --text-2xs: 0.875rem;
+    --text-xs: 0.9375rem;
+    --text-sm: 1rem;
+    --text-base: 1.125rem;
+    --text-lg: 1.375rem;
+    --text-xl: 1.5rem;
+    --text-2xl: 1.875rem;
+    --text-4xl: 3.125rem;
+    --spacing: 0.3125rem;
+    --control-md: max(var(--density-control-md, 36px), calc(9 * var(--spacing)));
+    --control-sm: max(var(--density-control-sm, 32px), calc(8 * var(--spacing)));
+    --control-xs: max(var(--density-control-xs, 28px), calc(7 * var(--spacing)));
+    --card-pad: calc(4 * var(--spacing));
+    --card-gap: calc(3 * var(--spacing));
+    --type-card-size: var(--text-base);
+    --type-card-leading: 1.35;
+    --card-description-size: var(--text-xs);
+    --card-description-leading: 1.4;
+  }
+  [data-slot="page"][data-wide] [data-slot="card"] {
+    --row-height: max(var(--density-row-height, 40px), min(3.2cqi, 6vh));
+  }
+  /* A large ring and its figure scale together. The height bound protects short, wide windows. */
+  [data-slot="page"][data-wide] [data-slot="progress-ring"][data-size="lg"] {
+    --spacing: clamp(0.3125rem, min(0.4cqi, 0.65vh), 0.8125rem);
+    --text-xs: calc(3 * var(--spacing));
+  }
+}
+@container content (width >= 144rem) {
+  [data-slot="page"][data-wide] > * {
+    --text-2xs: 1rem;
+    --text-xs: 1.125rem;
+    --text-sm: 1.25rem;
+    --text-base: 1.375rem;
+    --text-lg: 1.625rem;
+    --text-xl: 1.875rem;
+    --text-2xl: 2.25rem;
+    --text-4xl: 3.75rem;
+    --spacing: 0.375rem;
+  }
+  [data-slot="page"][data-wide] [data-slot="chart"] .recharts-text { font-size: 0.9375rem; }
+}
+@container content (width >= 192rem) {
+  [data-slot="page"][data-wide] > * {
+    --text-2xs: 1.25rem;
+    --text-xs: 1.375rem;
+    --text-sm: 1.625rem;
+    --text-base: 1.875rem;
+    --text-lg: 2.25rem;
+    --text-xl: 2.5rem;
+    --text-2xl: 3rem;
+    --text-4xl: 5rem;
+    --spacing: 0.5rem;
+  }
+  [data-slot="page"][data-wide] [data-slot="chart"] .recharts-text { font-size: 1.125rem; }
+}
+
+/* A divided list (`ItemList divided`): a hairline between one row and the next, on every list item after the first:
+   a row, a row with a control or a swipe (the list item holds the row), a row that is leaving while it holds its
+   place. Not the background that follows the pointer in a list with motion: it is a list item too, the last one, and
+   a line on it would be drawn across the row under the pointer. */
+[data-slot="item-list"][data-divided] > li:not(:first-child):not([data-slot="hover-highlight"]) {
+  /* A shadow follows the corner radius. The separator must run straight from edge to edge. */
+  border-radius: 0;
+  /* Drawn over the pixel above the row, not added to it: a border would make every row after the first 1px taller,
+     and a list read down its columns has rows of one height. */
+  box-shadow: 0 -1px 0 var(--color-line);
+}
+/* While a theme or a scheme is being put on (`applyTheme` marks the root for two frames), nothing eases: every colour
+   changes on the same frame, instead of the controls fading after the page has already changed. */
+:root[data-theme-swap],
+:root[data-theme-swap] *,
+:root[data-theme-swap] *::before,
+:root[data-theme-swap] *::after {
+  transition: none !important;
+}
+
+/* ResponseStream: 3x3 pixel agent mark, inline streaming caret, hairline dividers and narrow container collapse. */
+[data-slot="response-stream"] {
+  container-type: inline-size;
+}
+[data-slot="response-stream-mark"] {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, 3px);
+  grid-auto-rows: 3px;
+  gap: 2px;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+}
+[data-slot="response-stream-mark"] > i {
+  border-radius: 1px;
+  background-color: var(--color-accent-mark);
+  opacity: 0;
+}
+[data-slot="response-stream-mark"] > i[data-on] {
+  opacity: 1;
+}
+[data-slot="response-stream-mark"][data-busy] > i:not([data-on]) {
+  opacity: 0.16;
+}
+[data-slot="response-stream-mark"][data-busy] > i[data-on][data-dim] {
+  opacity: 0.34;
+}
+[data-slot="response-stream-caret"] {
+  display: inline-block;
+  width: 2px;
+  height: 0.9375rem;
+  margin-inline-start: 2px;
+  border-radius: 1px;
+  vertical-align: -0.1875rem;
+  background-color: var(--color-accent-mark);
+}
+[data-slot="response-stream-cut"]::after {
+  content: "";
+  flex: 1 1 0%;
+  height: 0;
+  border-top: 1px solid var(--color-line);
+}
+[data-slot="response-stream-bend"]::after {
+  content: "";
+  flex: 1 0 1.5rem;
+  height: 0;
+  border-top: 1px dashed var(--color-input);
+}
+@container (width <= 360px) {
+  [data-slot="response-stream-body"],
+  [data-slot="response-stream-foot"] {
+    padding-inline-start: 0;
+  }
+  [data-slot="response-stream-foot"] {
+    flex-wrap: wrap;
+  }
+}
+/* ChangeSummary: container-responsive two-column metric rows stacking cleanly below 400px. */
+[data-slot="change-summary"] {
+  container-type: inline-size;
+}
+[data-slot="change-summary-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 1rem;
+}
+@container (width <= 400px) {
+  [data-slot="change-summary-row"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  [data-slot="change-summary-label"] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* DecisionInbox: foldable triage rows with hairline dividers and smooth grid-row collapse when animated. */
+[data-slot="decision-inbox"] {
+  container-type: inline-size;
+}
+[data-slot="decision-inbox-row"] {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+[data-slot="decision-inbox-row"][data-gone] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+[data-slot="decision-inbox-row"] + [data-slot="decision-inbox-row"] [data-slot="decision-inbox-item"] {
+  border-top: 1px solid var(--color-line);
+}
+[data-slot="decision-inbox-row"][data-gone] + [data-slot="decision-inbox-row"] [data-slot="decision-inbox-item"] {
+  border-top-color: transparent;
+}
+
+/* ToolCallCard & CodeBox: height-capped code previews driven by `--tc-code-max` / `--code-box-max` custom properties. */
+[data-slot="tool-call-card-code"][data-capped],
+[data-slot="tool-call-card-code"][data-scroll] {
+  max-height: var(--tc-code-max);
+}
+[data-slot="tool-call-card-code"][data-scroll] {
+  overflow-y: auto;
+  overscroll-behavior-x: contain;
+  animation: overscroll-hold linear both;
+  animation-timeline: scroll(self);
+}
+[data-slot="code-box-body"][data-capped] {
+  max-height: var(--code-box-max);
+  overflow-y: hidden;
+}
+
+/* AgentHandoff: use wider tracks for a longer relay and stack where names and states would otherwise be cramped. */
+[data-slot="agent-handoff"] {
+  container-type: inline-size;
+}
+[data-slot="agent-handoff-relay"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+@container (width <= 860px) {
+  [data-slot="agent-handoff-relay"]:has(> :nth-child(5)) {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-slot="agent-handoff-relay"]:has(> :nth-child(5)) [data-slot="agent-handoff-arrow-wide"] {
+    display: none;
+  }
+  [data-slot="agent-handoff-relay"]:has(> :nth-child(5)) [data-slot="agent-handoff-arrow-narrow"] {
+    display: block;
+  }
+}
+@container (width <= 620px) {
+  [data-slot="agent-handoff-relay"] {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  [data-slot="agent-handoff-arrow-wide"] {
+    display: none;
+  }
+  [data-slot="agent-handoff-arrow-narrow"] {
+    display: block;
+  }
+}
+
+/* TraceWaterfall: container-responsive tree + timeline bars, depth indentation and harmony/status bar fills. */
+[data-slot="trace-waterfall"] {
+  container-type: inline-size;
+}
+[data-slot="trace-waterfall-axis"],
+[data-slot="trace-waterfall-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.45fr) 7rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+[data-slot="trace-waterfall-label"] {
+  padding-inline-start: min(25%, calc(var(--wf-depth, 0) * 1rem));
+}
+[data-slot="trace-waterfall-bar"] {
+  position: absolute;
+  inset-inline-start: var(--wf-start, 0%);
+  inline-size: var(--wf-width, 2%);
+  block-size: 0.625rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ink-mute);
+}
+[data-slot="trace-waterfall-bar"][data-kind="subagent"] {
+  background-color: var(--color-spot-mark);
+}
+[data-slot="trace-waterfall-bar"][data-kind="llm"] {
+  background-color: var(--color-accent-mark);
+}
+[data-slot="trace-waterfall-bar"][data-kind="tool"] {
+  background-color: var(--color-info);
+}
+[data-slot="trace-waterfall-bar"][data-status="failed"] {
+  background-color: var(--color-destructive);
+}
+[data-slot="trace-waterfall-child-mark"] {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: var(--wf-start, 0%);
+  inline-size: var(--wf-width, 4%);
+  border-radius: 1px;
+  background-color: color-mix(in srgb, var(--color-raised) 72%, transparent);
+}
+[data-slot="trace-waterfall-child-mark"][data-status="failed"] {
+  background-color: var(--color-destructive);
+}
+[data-slot="trace-waterfall-now"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--wf-start, 0%);
+  inline-size: 1px;
+  background-color: var(--color-spot-mark);
+}
+@container (width <= 560px) {
+  [data-slot="trace-waterfall-axis"] {
+    display: none;
+  }
+  [data-slot="trace-waterfall-row"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.5rem;
+    padding-block: 0.5rem;
+  }
+  [data-slot="trace-waterfall-track"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@container (width <= 360px) {
+  [data-slot="trace-waterfall-detail"] {
+    display: none;
+  }
+}
+
+/* TurntablePlayer: vinyl platter, grooves, centre label, pivoting tonearm, rolling odometer digits and responsive deck layout. */
+[data-slot="turntable-player-grid"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+}
+[data-slot="turntable-player"][data-surface="raised"] > [data-slot="turntable-player-grid"] {
+  padding: 0.75rem;
+}
+[data-slot="turntable-player-header"] {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  align-self: center;
+  margin-bottom: 0.5rem;
+}
+[data-slot="turntable-player-rpm"] {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  justify-self: end;
+  margin-bottom: 0.5rem;
+  padding-inline-start: 0.5rem;
+}
+[data-slot="turntable-player-platter"] {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  align-self: center;
+  margin-inline-end: 1rem;
+}
+[data-slot="turntable-player-arm-wrap"] {
+  top: -0.125rem;
+  inset-inline-end: -0.5rem;
+  height: 75%;
+}
+[data-slot="turntable-player-info"] {
+  grid-column: 2 / 4;
+  grid-row: 2;
+}
+[data-slot="turntable-player-controls"] {
+  grid-column: 2 / 4;
+  grid-row: 3;
+  align-self: end;
+  justify-self: end;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+[data-slot="turntable-player-previous"],
+[data-slot="turntable-player-next"] {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+[data-slot="turntable-player-play"] {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+[data-slot="turntable-player-scrubber"] {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  margin-top: 0.75rem;
+}
+/* Under 256px the three keys no longer fit beside the platter: they take a row of their own under the scrubber. */
+@container turntable-player (inline-size < 16rem) {
+  [data-slot="turntable-player-controls"] {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    justify-self: center;
+    margin-top: 0.75rem;
+  }
+}
+@media (width >= 860px) {
+  @container turntable-player (inline-size >= 368px) {
+    [data-slot="turntable-player-grid"] {
+      grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
+    }
+    [data-slot="turntable-player"][data-surface="raised"] > [data-slot="turntable-player-grid"] {
+      padding: 1rem;
+    }
+    [data-slot="turntable-player-platter"] {
+      grid-column: 1;
+      grid-row: 1 / 4;
+      width: 8rem;
+      height: 8rem;
+      margin-inline-end: 1.5rem;
+    }
+    [data-slot="turntable-player-arm-wrap"] {
+      top: -0.25rem;
+      inset-inline-end: -1rem;
+      height: 80%;
+    }
+    [data-slot="turntable-player-header"] {
+      grid-column: 2 / 4;
+      grid-row: 1;
+      align-self: end;
+      margin-bottom: 0.5rem;
+    }
+    [data-slot="turntable-player-info"] {
+      grid-column: 2 / 4;
+      grid-row: 2;
+      align-self: center;
+    }
+    [data-slot="turntable-player-rpm"] {
+      grid-column: 2 / 4;
+      grid-row: 3;
+      align-self: start;
+      justify-self: start;
+      margin-top: 0.5rem;
+      margin-bottom: 0;
+      padding-inline-start: 0;
+    }
+    [data-slot="turntable-player-scrubber"] {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      margin-top: 1rem;
+    }
+    [data-slot="turntable-player-controls"] {
+      grid-column: 1 / -1;
+      grid-row: 5;
+      align-self: center;
+      justify-self: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    [data-slot="turntable-player-previous"],
+    [data-slot="turntable-player-next"] {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    [data-slot="turntable-player-play"] {
+      width: 3rem;
+      height: 3rem;
+    }
+  }
+}
+[data-slot="turntable-player-disc"] {
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-drop) 45%, transparent);
+}
+[data-slot="turntable-player-vinyl"] {
+  fill: var(--own-light, var(--color-picture-ink-dark)) var(--own-dark, var(--color-paper-2));
+}
+[data-slot="turntable-player-groove"] {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-picture-ink-light) 8%, transparent);
+}
+[data-slot="turntable-player-rim"] {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-picture-ink-light) 16%, transparent);
+}
+[data-slot="turntable-player-label"] {
+  fill: var(--own-light, var(--color-paper-2)) var(--own-dark, var(--color-ink));
+}
+[data-slot="turntable-player-label-ink"] {
+  fill: var(--color-picture-ink-dark);
+}
+[data-slot="turntable-player-spindle"] {
+  fill: var(--color-raised);
+}
+[data-slot="turntable-player-tonearm"] {
+  height: 100%;
+  width: auto;
+  transform-origin: 77.5% 10%;
+  transform: rotate(-8deg);
+}
+[data-slot="turntable-player"][data-playing] [data-slot="turntable-player-tonearm"] {
+  transform: rotate(11deg);
+}
+[data-slot="turntable-player-tonearm-pivot"] {
+  fill: var(--color-paper-2);
+  stroke: var(--color-line);
+}
+[data-slot="turntable-player-tonearm-pin"] {
+  fill: var(--color-ink-mute);
+}
+[data-slot="turntable-player-tonearm-arm"] {
+  fill: none;
+  stroke: var(--color-ink-mute);
+}
+[data-slot="turntable-player-tonearm-head"] {
+  fill: var(--own-light, var(--color-ink-mute)) var(--own-dark, var(--color-ink-soft));
+  stroke: color-mix(in srgb, var(--color-picture-ink-light) 22%, transparent);
+  stroke-width: 0.6;
+}
+[data-slot="turntable-player-digit"] {
+  height: 1lh;
+}
+[data-slot="turntable-player-roll-prev"] {
+  display: none;
+}
+[data-slot="button"][data-interaction="reject"] {
+  border-color: var(--color-destructive);
+}
+/* Hold-to-confirm progress fill inside `Button hold`: crisp progressive sweep from inline start while pressed, with
+   a bright leading edge so the person sees how long remains without a modal dialog (works with reduced motion too). */
+[data-slot="button"][data-hold] {
+  overflow: hidden;
+}
+[data-slot="button"][data-hold]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.24;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--motion-t-hold) var(--motion-ease-leave);
+}
+[data-slot="button"][data-hold]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])::before {
+  transform-origin: right center;
+}
+[data-slot="button"][data-holding]::before {
+  transform: scaleX(1);
+  border-inline-end: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+  transition: transform var(--hold-ms, 900ms) linear;
+}
+[data-slot="button"][data-hold][data-confirmed] {
+  background-color: var(--color-success);
+  color: var(--color-success-foreground);
+  border-color: transparent;
+}
+
+/* Opt-in async morphing button (`Button morph`): outer button keeps exact layout dimensions (0px R14 shift) while the
+   inner visual capsule smoothly compresses to a centered spinner disc and morphs to a semantic success confirmation. */
+[data-slot="button"][data-morph] {
+  --morph-size: var(--control-md);
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  &[data-size="sm"] { --morph-size: var(--control-sm); }
+  &[data-size="xs"] { --morph-size: var(--control-xs); }
+  &:hover,
+  &:active {
+    background-color: transparent;
+    border-color: transparent;
+  }
+  & > [data-slot="button-morph-surface"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: var(--color-primary);
+  }
+  &[data-variant="default"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+    background-color: var(--color-accent-hover);
+  }
+  &[data-variant="default"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+    background-color: var(--color-accent-active);
+  }
+  &[data-variant="destructive"] > [data-slot="button-morph-surface"] {
+    background-color: var(--color-destructive);
+  }
+  &[data-variant="destructive"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+    background-color: var(--color-destructive-hover);
+  }
+  &[data-variant="outline"] > [data-slot="button-morph-surface"] {
+    background-color: var(--color-raised);
+    border: 1px solid var(--color-line);
+  }
+  &[data-variant="outline"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+    background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-raised));
+  }
+  &[data-variant="secondary"] > [data-slot="button-morph-surface"] {
+    background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+  &[data-variant="ghost"] > [data-slot="button-morph-surface"] {
+    background-color: transparent;
+  }
+  &[data-variant="ghost"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) > [data-slot="button-morph-surface"] {
+    background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+  &[data-morph-state="busy"] > [data-slot="button-morph-surface"],
+  &[data-morph-state="done"]:not([data-morph-has-text]) > [data-slot="button-morph-surface"] {
+    inset-inline: max(0px, calc((100% - var(--morph-size)) / 2));
+    border-radius: 9999px;
+  }
+  &[data-morph-state="done"] {
+    color: var(--color-success-foreground);
+    & > [data-slot="button-morph-surface"] {
+      background-color: var(--color-success);
+      border-color: transparent;
+      box-shadow: none;
+    }
+  }
+  & > [data-slot="button-morph-idle"] {
+    opacity: 1;
+  }
+  &:not([data-morph-state="idle"]) > [data-slot="button-morph-idle"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  & > [data-slot="button-morph-spinner"],
+  & > [data-slot="button-morph-done"] {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.75;
+  }
+  &[data-morph-state="busy"] > [data-slot="button-morph-spinner"],
+  &[data-morph-state="done"] > [data-slot="button-morph-done"] {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Opt-in reaction burst (`Button pop`): radial ring & micro-dots centered on the button icon (hidden at rest). */
+[data-slot="button"][data-pop] > [data-slot="button-pop-burst"] {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--color-accent-mark);
+}
+[data-slot="button"][data-pop][data-icon-side="start"] > [data-slot="button-pop-burst"] {
+  inset-inline-start: calc(var(--pad-md) - 0.1875rem + 0.5rem);
+}
+[data-slot="button"][data-pop]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) > [data-slot="button-pop-burst"] {
+  translate: 50% -50%;
+}
+[data-slot="button"][data-pop][data-own][aria-pressed="true"]:not([data-variant="default"]) {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+[data-slot="button"][data-pop][data-own][aria-pressed="true"]:not([data-variant="default"]) [data-icon] {
+  color: var(--color-accent-mark);
+}
+[data-slot="button"][data-pop][aria-pressed="true"] [data-icon][data-filled] svg {
+  fill: currentColor;
+}
+
+/* Opt-in Liquid Glass button surface (`Button glass`): translucent frosted blur + multi-layered specular rim over
+   media or clean canvases, with an opaque contrast-safe fallback under reduced transparency and forced-colors. */
+[data-slot="button"][data-glass] {
+  background-color: color-mix(in oklab, var(--color-raised) 88%, var(--color-paper));
+  color: var(--color-ink);
+  border: 0;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 75%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent),
+    0 2px 8px -2px color-mix(in srgb, var(--color-drop) 24%, transparent);
+}
+[data-slot="button"][data-glass="dark"] {
+  background-color: var(--color-picture-ink-dark);
+  color: var(--color-picture-ink-light);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 34%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, black 36%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, white 22%, transparent),
+    0 6px 20px -4px color-mix(in srgb, black 42%, transparent);
+}
+[data-slot="button"][data-glass="light"] {
+  background-color: var(--color-picture-ink-light);
+  color: var(--color-picture-ink-dark);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 88%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, black 10%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, black 12%, transparent),
+    0 6px 20px -4px color-mix(in srgb, black 22%, transparent);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+    [data-slot="button"][data-glass] {
+      background-color: color-mix(in srgb, var(--color-raised) 56%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(1.8) brightness(1.06);
+      backdrop-filter: blur(18px) saturate(1.8) brightness(1.06);
+      box-shadow:
+        inset 0 1px 0.5px color-mix(in srgb, white 72%, transparent),
+        inset 0 -1px 0.5px color-mix(in srgb, var(--color-ink) 10%, transparent),
+        inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent),
+        0 4px 16px -4px color-mix(in srgb, var(--color-drop) 28%, transparent);
+    }
+    [data-slot="button"][data-glass=""] {
+      background-color: var(--own-light, color-mix(in srgb, var(--color-raised) 56%, transparent)) var(--own-dark, color-mix(in srgb, var(--color-raised) 44%, transparent));
+      box-shadow:
+        var(
+          --own-light,
+          inset 0 1px 0.5px color-mix(in srgb, white 72%, transparent),
+          inset 0 -1px 0.5px color-mix(in srgb, var(--color-ink) 10%, transparent),
+          inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent),
+          0 4px 16px -4px color-mix(in srgb, var(--color-drop) 28%, transparent)
+        )
+        var(
+          --own-dark,
+          inset 0 1px 0.5px color-mix(in srgb, white 26%, transparent),
+          inset 0 -1px 0.5px color-mix(in srgb, black 35%, transparent),
+          inset 0 0 0 1px color-mix(in srgb, white 18%, transparent),
+          0 6px 20px -4px color-mix(in srgb, black 48%, transparent)
+        );
+    }
+    [data-slot="button"][data-glass]:hover:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in srgb, var(--color-raised) 68%, transparent);
+      box-shadow:
+        inset 0 1px 1px color-mix(in srgb, white 84%, transparent),
+        inset 0 -1px 0.5px color-mix(in srgb, var(--color-ink) 12%, transparent),
+        inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 18%, transparent),
+        0 6px 20px -4px color-mix(in srgb, var(--color-drop) 34%, transparent);
+    }
+    [data-slot="button"][data-glass]:active:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in srgb, var(--color-raised) 74%, transparent);
+    }
+    /* Keep white text above 4.5:1 even over a white patch of the picture. */
+    [data-slot="button"][data-glass="dark"] {
+      background-color: color-mix(in srgb, var(--color-picture-ink-dark) 64%, transparent);
+      color: var(--color-picture-ink-light);
+      -webkit-backdrop-filter: blur(20px) saturate(1.85) brightness(1.04);
+      backdrop-filter: blur(20px) saturate(1.85) brightness(1.04);
+    }
+    [data-slot="button"][data-glass="dark"]:hover:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in srgb, var(--color-picture-ink-dark) 70%, transparent);
+    }
+    [data-slot="button"][data-glass="dark"]:active:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in srgb, var(--color-picture-ink-dark) 76%, transparent);
+    }
+    [data-slot="button"][data-glass="light"] {
+      background-color: color-mix(in srgb, var(--color-picture-ink-light) 56%, transparent);
+      color: var(--color-picture-ink-dark);
+      -webkit-backdrop-filter: blur(20px) saturate(1.85) brightness(1.06);
+      backdrop-filter: blur(20px) saturate(1.85) brightness(1.06);
+    }
+    [data-slot="button"][data-glass="light"]:hover:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in srgb, var(--color-picture-ink-light) 68%, transparent);
+    }
+    [data-slot="button"][data-glass="light"]:active:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in srgb, var(--color-picture-ink-light) 76%, transparent);
+    }
+  }
+}
+
+/* CopyButton opt-in success fill (`CopyButton confirmFill`). */
+[data-slot="copy-button"][data-confirm-fill][data-state="copied"] {
+  background-color: var(--color-success);
+  color: var(--color-success-foreground);
+  border-color: transparent;
+}
+[data-slot="copy-button"][data-confirm-fill][data-state="copied"]:hover {
+  background-color: var(--color-success);
+  color: var(--color-success-foreground);
+}
+
+/* SlideToConfirm geometry driven purely by container width and `--slide-ratio` (0..1). */
+[data-slot="slide-confirm"] {
+  container-type: inline-size;
+}
+[data-slot="slide-confirm-thumb"] {
+  position: absolute;
+  inset-block: 0.25rem;
+  inset-inline-start: 0.25rem;
+  translate: calc(var(--slide-ratio, 0) * (100cqi - 3rem)) 0;
+}
+:is([dir="rtl"] [data-slot="slide-confirm"], [data-slot="slide-confirm"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="slide-confirm-thumb"] {
+  translate: calc(var(--slide-ratio, 0) * (100cqi - 3rem) * -1) 0;
+}
+[data-slot="progress-range"] {
+  translate: calc((1 - var(--progress-fraction, 0)) * -100%) 0;
+}
+:is([dir="rtl"] [data-slot="progress-range"], [data-slot="progress-range"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) {
+  translate: calc((1 - var(--progress-fraction, 0)) * 100%) 0;
+}
+[data-slot="slide-confirm-fill"] {
+  width: 100%;
+  translate: calc((var(--slide-ratio, 0) - 1) * (100cqi - 3rem) - 0.25rem) 0;
+  opacity: min(1, calc(var(--slide-ratio, 0) * 8));
+}
+:is([dir="rtl"] [data-slot="slide-confirm"], [data-slot="slide-confirm"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="slide-confirm-fill"] {
+  translate: calc(((var(--slide-ratio, 0) - 1) * (100cqi - 3rem) - 0.25rem) * -1) 0;
+}
+[data-slot="slide-confirm"][data-state="dragging"] [data-slot="slide-confirm-label"] {
+  opacity: max(0.15, calc(1 - var(--slide-ratio, 0) * 1.15));
+}
+[data-slot="slide-confirm"][data-armed] [data-slot="slide-confirm-thumb"] {
+  scale: 1.04;
+}
+
+/* Bouncy Switch (`Switch bouncy`): GPU-composited tactile press squash-and-stretch thumb (LTR & RTL, default & lg). */
+[data-slot="switch-control"][data-bouncy]:active:not([data-disabled]) [data-slot="switch-thumb"] {
+  transform-origin: left center;
+  scale: 1.25 0.96;
+}
+[data-slot="switch-control"][data-bouncy][data-state="checked"]:active:not([data-disabled]) [data-slot="switch-thumb"],
+[data-slot="switch-control"][data-bouncy]:not([data-state="checked"]):active:not([data-disabled]):is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="switch-thumb"] {
+  transform-origin: right center;
+}
+[data-slot="switch-control"][data-bouncy][data-state="checked"]:active:not([data-disabled]):is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) [data-slot="switch-thumb"] {
+  transform-origin: left center;
+}
+
+/* Structural states that hold with or without motion (`Card expandable`, `MorphIcon`, `Button expandLabel`). */
+[data-slot="card-chevron"][data-expanded] {
+  rotate: 90deg;
+}
+[data-slot="card-expandable"] {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+[data-slot="card-expandable"][data-state="closed"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+[data-slot="card-expandable-inner"] {
+  min-height: 0;
+  overflow: hidden;
+}
+[data-slot="morph-icon"] [data-line] {
+  transform-box: view-box;
+}
+[data-slot="morph-icon"] [data-line="top"] {
+  transform-origin: 12px 6px;
+}
+[data-slot="morph-icon"] [data-line="mid"] {
+  transform-origin: 12px 12px;
+}
+[data-slot="morph-icon"] [data-line="bot"] {
+  transform-origin: 12px 18px;
+}
+[data-slot="morph-icon"] [data-line="cross"] {
+  transform-origin: 12px 12px;
+}
+[data-slot="morph-icon"][data-name="menu"][data-active] [data-line="top"] {
+  transform: translateY(6px) rotate(45deg);
+}
+[data-slot="morph-icon"][data-name="menu"][data-active] [data-line="mid"] {
+  opacity: 0;
+  transform: scaleX(0);
+}
+[data-slot="morph-icon"][data-name="menu"][data-active] [data-line="bot"] {
+  transform: translateY(-6px) rotate(-45deg);
+}
+[data-slot="morph-icon"][data-name="plus"][data-active] [data-line="cross"] {
+  transform: rotate(45deg);
+}
+[data-glyph-cap="butt"] [data-slot="morph-icon"] {
+  stroke-linecap: butt;
+}
+[data-glyph-sharp] [data-slot="morph-icon"] {
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+[data-slot="button-expand-track"] {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+[data-slot="button-expand-inner"] {
+  min-width: 0;
+  overflow: hidden;
+}
+[data-slot="button-expand-label"] {
+  display: inline-block;
+  padding-inline-start: 0.5rem;
+  padding-inline-end: 0.25rem;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  [data-slot="button"][data-expandable]:hover:not(:disabled, [aria-disabled="true"]) > [data-slot="button-expand-track"] {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+}
+[data-slot="button"][data-expandable]:is(:focus-visible, [data-expanded]) > [data-slot="button-expand-track"] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  [data-slot="button"][data-expandable] > [data-slot="button-expand-track"] {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+}
+
+/* SheetPile heads: stacked overlapping sheets at the foot, with large top corners, an upward shadow and distinct
+   tones derived from the active theme so each step reads apart at a glance. */
+[data-slot="sheet-pile-head"] {
+  min-height: 4.375rem;
+  padding-block: 0.75rem 1.5rem;
+  padding-left: max(1.125rem, var(--safe-area-inset-left, 0px));
+  padding-right: max(1.125rem, var(--safe-area-inset-right, 0px));
+  margin-bottom: -0.875rem;
+  border-radius: 1.375rem 1.375rem 0 0;
+  box-shadow:
+    var(--own-light, 0 -4px 16px color-mix(in srgb, var(--color-drop) 16%, transparent), 0 -1px 3px color-mix(in srgb, var(--color-drop) 10%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-line) 75%, transparent))
+    var(--own-dark, 0 -4px 18px color-mix(in srgb, var(--color-drop) 42%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-ink) 7%, transparent));
+}
+[data-slot="sheet-pile-head"] > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+[data-slot="sheet-pile-title"] {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+[data-slot="sheet-pile-head"][data-tone="paper"] {
+  background-color: var(--color-raised);
+}
+[data-slot="sheet-pile-head"][data-tone="soft"] {
+  background-color: color-mix(in oklab, var(--color-accent-soft) 65%, var(--color-paper));
+}
+[data-slot="sheet-pile-head"][data-tone="accent"] {
+  background-color: var(--color-selected);
+}
+[data-slot="sheet-pile-head"][data-last] {
+  margin-bottom: 0;
+  min-height: 3.75rem;
+  padding-bottom: calc(0.875rem + var(--safe-area-max-inset-bottom, 0px));
+}
+[data-slot="sheet-pile-count"] {
+  background-color: var(--own-light, var(--color-selected-ink)) var(--own-dark, var(--color-primary));
+  color: var(--own-light, var(--color-raised)) var(--own-dark, var(--color-primary-foreground));
+}
+[data-slot="sheet-pile-count"] [data-slot="count"] {
+  color: inherit;
+  font-size: 0.8125rem;
+}
+
+/* AppShell hosting a floating PillBar drops the top hairline and duplicate side padding. */
+[data-slot="app-shell-bottom"]:has(> [data-slot="pill-bar"]) {
+  border-top-width: 0;
+  padding-inline: 0;
+}
+
+/* PillBar: floating pill navigator with overflow-driven icon-over-label stacking and physical safe-area insets. */
+[data-slot="pill-bar"] {
+  container-type: inline-size;
+  padding-left: max(0.75rem, var(--safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, var(--safe-area-inset-right, 0px));
+  padding-bottom: calc(0.75rem + var(--safe-area-max-inset-bottom, 0px));
+}
+[data-slot="pill-bar"][data-in-shell] {
+  padding-top: 0.5rem;
+  padding-bottom: 0.75rem;
+}
+[data-slot="pill-bar-item"] {
+  font-size: 0.8125rem;
+}
+[data-slot="pill-bar-item"] svg,
+[data-slot="pill-bar-action"] svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+[data-slot="pill-bar"][data-stacked] [data-slot="pill-bar-item"] {
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+[data-slot="pill-bar"][data-stacked] [data-slot="pill-bar-item"] svg {
+  width: 1rem;
+  height: 1rem;
+}
+[data-slot="pill-bar"][data-stacked] [data-slot="pill-bar-item"] [data-slot="count"] {
+  font-size: 0.75rem;
+}
+[data-slot="pill-bar-item"][aria-current="page"]:not(:active) {
+  color: var(--own-light, var(--color-raised)) var(--own-dark, var(--color-primary-foreground));
+}
+[data-slot="pill-bar-item"][aria-current="page"]:not(:active, :has([data-slot="highlight"])),
+[data-slot="pill-bar-item"][aria-current="page"]:not(:active) [data-slot="highlight"] {
+  background-color: var(--own-light, var(--color-selected-ink)) var(--own-dark, var(--color-primary));
+  color: var(--own-light, var(--color-raised)) var(--own-dark, var(--color-primary-foreground));
+}
+[data-slot="pill-bar-item"][aria-current="page"]:not(:active) [data-slot="count"] {
+  color: var(--own-light, var(--color-selected)) var(--own-dark, var(--color-primary-foreground));
+}
+[data-slot="pill-bar-item"][aria-current="page"]:active:not(:has([data-slot="highlight"])),
+[data-slot="pill-bar-item"][aria-current="page"]:active [data-slot="highlight"] {
+  background-color: var(--color-accent-active);
+}
+[data-slot="pill-bar-item"][aria-current="page"]:active,
+[data-slot="pill-bar-item"][aria-current="page"]:active [data-slot="count"] {
+  color: var(--color-primary-foreground);
+}
+@container (width < 280px) {
+  [data-slot="pill-bar-item"] :is([data-icon], svg) {
+    display: none;
+  }
+}
+
+/* FocusCard: single-focus surface on the toolkit's type scale and spacing grid. */
+[data-slot="focus-card-title"] {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+[data-slot="focus-card"] textarea {
+  border-radius: var(--radius-md, 6px);
+  font-size: var(--text-lg, 1.125rem);
+  line-height: 1.35;
+}
+[data-slot="focus-card-art"] {
+  margin-top: 0.75rem;
+  color: var(--color-accent);
+}
+[data-slot="focus-card-art"] svg {
+  display: block;
+  width: 100%;
+  height: 5.375rem;
+}
+
+/* Optical centre: what stands alone in the middle of a region (a window over the page, the empty state that is a whole
+   view) sits a little above the middle, about 45% from the top. Set at exactly half it reads as sagging: the eye takes
+   the upper half of a field for the larger one. Only where there is height to spare: a phone, or a window under 500px
+   tall, keeps every pixel for the window itself. The height is the host's (`--app-height`), never the viewport's. */
+@media (width >= 860px) and (height >= 500px) {
+  [data-slot="dialog-positioner"] {
+    padding-bottom: calc(1rem + var(--app-height) * 0.09);
+  }
+}
+[data-slot="empty"][data-fill] {
+  justify-content: flex-start;
+}
+[data-slot="empty"][data-fill]::before {
+  content: "";
+  flex: 45 1 0;
+  margin-bottom: -0.5rem;
+}
+[data-slot="empty"][data-fill]::after {
+  content: "";
+  flex: 55 1 0;
+  margin-top: -0.5rem;
+}
+
+/* Optical margin alignment: a line that opens with a quotation mark hangs the mark into the margin by about half its
+   width (`data-hang`, which `Heading`, `Prose` and `MarkdownBlocks` put on such a line: internal/hang.ts). A quotation
+   mark has almost no ink at its edge, so set flush the line reads as indented beside the straight lines under it.
+   Half, not all of it: a mark wholly outside reads as detached. The indent is the block's own and not its children's. */
+[data-hang="double"] {
+  text-indent: -0.22em;
+}
+[data-hang="single"] {
+  text-indent: -0.11em;
+}
+[data-hang] > * {
+  text-indent: 0;
+}
+
+/* HubGrid: as many tiles in a row as the width holds, each at least 4.5rem wide. */
+[data-slot="hub-grid-list"] {
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+}
+/* SwipePager: the pages scroll with no bar of their own; where they are is said by the two buttons. */
+[data-slot="swipe-pager-pages"]::-webkit-scrollbar {
+  display: none;
+}
+
+/* Empty: optional editorial illustration above the title. */
+[data-slot="empty-art"] svg {
+  display: block;
+  width: 13.75rem;
+  height: 7.5rem;
+}
+
+/* Bottom Sheet: rounded top corners, host-measured viewport cap (`--app-height`) and safe-area floor for mobile sheets. */
+[data-slot="sheet-content"][data-side="bottom"] {
+  border-radius: 1.375rem 1.375rem 0 0;
+  max-height: calc(var(--app-height) * 0.85);
+  padding-bottom: var(--safe-area-max-inset-bottom, 0px);
+}
+
+/* CoverLayout: the panel at the foot has the corners of a sheet that rises from the foot of a phone. Over the picture
+   a ghost button takes the colour of the words, and under the pointer a veil of that colour. */
+[data-slot="cover-layout-panel"] {
+  border-radius: 1.375rem 1.375rem 0 0;
+}
+@container cover (width >= 36rem) {
+  [data-slot="cover-layout-panel"] {
+    border-radius: 1.375rem;
+  }
+}
+[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"] {
+  color: inherit;
+}
+@media (hover: hover) {
+  [data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:hover {
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+  }
+}
+[data-slot="cover-layout-head"] [data-slot="button"][data-variant="ghost"]:active {
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+/* ChipStrip: single-line horizontally scrolling picker strip; bleeds to FocusCard edges. */
+[data-slot="chip-strip"]::-webkit-scrollbar {
+  display: none;
+}
+[data-slot="chip-strip-item"] {
+  font-size: 0.8125rem;
+}
+[data-slot="chip-strip-item"][aria-pressed="true"] {
+  background-color: var(--own-light, var(--color-selected-ink)) var(--own-dark, var(--color-primary));
+  color: var(--own-light, var(--color-raised)) var(--own-dark, var(--color-primary-foreground));
+}
+[data-chrome="tactile"] [data-slot="chip-strip-item"][aria-pressed="true"] {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+[data-slot="focus-card"] [data-slot="chip-strip"] {
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
+}
+
+
+
+/* A table that scrolls sideways fades out on each edge where it goes on (`data-shade-start`, `data-shade-end`, set by
+   `Table` as it scrolls). Not a movement: the fade is where the scroll is, with motion on or off, in every browser.
+   With the keyboard's focus on the box, a strip as wide as the inset focus ring stays whole along every edge, so the
+   ring is never faded with the columns. */
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]) {
+  --table-shade-start: 0px;
+  --table-shade-end: 0px;
+  --table-shade: linear-gradient(to right, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
+  mask-image: var(--table-shade);
+}
+[data-slot="table-container"][data-shade-start] {
+  --table-shade-start: 28px;
+}
+[data-slot="table-container"][data-shade-end] {
+  --table-shade-end: 28px;
+}
+:is([dir="rtl"] [data-slot="table-container"], [data-slot="table-container"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):is([data-shade-start], [data-shade-end]) {
+  --table-shade: linear-gradient(to left, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
+}
+:root {
+  --focus-ring-mask-sm:
+    linear-gradient(to right, black 2px, transparent 2px),
+    linear-gradient(to left, black 2px, transparent 2px),
+    linear-gradient(to bottom, black 2px, transparent 2px),
+    linear-gradient(to top, black 2px, transparent 2px);
+  --focus-ring-mask-md:
+    linear-gradient(to right, black 4px, transparent 4px),
+    linear-gradient(to left, black 4px, transparent 4px),
+    linear-gradient(to bottom, black 4px, transparent 4px),
+    linear-gradient(to top, black 4px, transparent 4px);
+}
+[data-slot="table-container"]:is([data-shade-start], [data-shade-end]):focus-visible {
+  mask-image: var(--table-shade), var(--focus-ring-mask-md);
+}
+/* In a collapsed notice stack, the exposed edges follow the front card's height. */
+[data-toasts][data-toast-layers]::before,
+[data-toasts][data-toast-layers="2"]::after {
+  --toast-layer-offset: var(--toast-stack-step);
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: calc(var(--toast-stack-peek) - var(--toast-layer-offset)) var(--toast-layer-offset);
+  inset-inline: var(--toast-layer-offset);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--color-ink) 88%, var(--color-paper));
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+[data-toasts][data-toast-layers="2"]::after {
+  --toast-layer-offset: var(--toast-stack-peek);
+  z-index: 0;
+  background: color-mix(in oklab, var(--color-ink) 76%, var(--color-paper));
+}
+[data-toast-stack="stack-down"][data-toast-layers]::before,
+[data-toast-stack="stack-down"][data-toast-layers="2"]::after {
+  inset-block: var(--toast-layer-offset) calc(var(--toast-stack-peek) - var(--toast-layer-offset));
+}
+[data-toast-stack="stack-flat"][data-toast-layers]::before,
+[data-toast-stack="stack-flat"][data-toast-layers="2"]::after {
+  inset-inline: 0;
+}
+/* Keep scrolling rows clear behind the floating PillBar without gradients (DESIGN.md must-avoid). */
+[data-slot="pill-bar"]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 100%;
+  z-index: -1;
+  background-color: var(--color-paper);
+  pointer-events: none;
+}
+
+::highlight(sigrid-find) {
+  background-color: var(--color-highlight);
+  color: var(--color-ink);
+}
+::highlight(sigrid-find-current) {
+  background-color: var(--color-accent-mark);
+  color: var(--color-accent-mark-foreground);
+  text-decoration: underline 2px;
+}
+
+/* Flexible emoji, Sigrid icon, and custom-set picker (`EmojiPicker`, `src/components/emoji-picker.tsx`). */
+[data-slot="emoji-picker-panel"] {
+  --emoji-picker-surface: var(--color-raised);
+  --emoji-picker-target-columns: 8;
+  --emoji-picker-columns: 8;
+  --emoji-picker-cell: 32px;
+  --emoji-picker-glyph: 20px;
+  --emoji-picker-header: 28px;
+  --emoji-picker-gutter: 4px;
+  --emoji-picker-padding: 8px;
+  --emoji-picker-list-height: 252px;
+  --emoji-picker-fade-size: 20px;
+  --emoji-picker-font: "Apple Color Emoji", "Twemoji Mozilla", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  width: calc(var(--emoji-picker-target-columns) * var(--emoji-picker-cell) + var(--emoji-picker-gutter) * 2 + 2px);
+  max-width: 100%;
+  background-color: var(--emoji-picker-surface);
+  container-type: inline-size;
+  container-name: emoji-picker;
+}
+[data-slot="emoji-picker-panel"][data-flush] {
+  width: calc(var(--emoji-picker-target-columns) * var(--emoji-picker-cell) + var(--emoji-picker-gutter) * 2);
+}
+[data-slot="emoji-picker-content"] [data-slot="emoji-picker-panel"] {
+  --emoji-picker-surface: var(--color-popover);
+}
+[data-slot="emoji-picker-panel"][data-size="sm"] {
+  --emoji-picker-cell: 28px;
+  --emoji-picker-glyph: 16px;
+  --emoji-picker-list-height: 224px;
+}
+[data-slot="emoji-picker-panel"][data-size="lg"] {
+  --emoji-picker-cell: 40px;
+  --emoji-picker-glyph: 24px;
+  --emoji-picker-list-height: 308px;
+}
+[data-slot="emoji-picker-panel"][data-auto-columns] {
+  width: 100%;
+}
+@media (pointer: coarse) {
+  [data-slot="emoji-picker-panel"],
+  [data-slot="emoji-picker-panel"][data-size="sm"],
+  [data-slot="emoji-picker-panel"][data-size="lg"] {
+    --emoji-picker-cell: 40px;
+    --emoji-picker-glyph: 24px;
+    --emoji-picker-list-height: 280px;
+  }
+  [data-slot="emoji-picker-content"] [data-slot="emoji-picker-panel"] {
+    width: 100%;
+  }
+}
+[data-slot="emoji-picker-list"] {
+  height: var(--emoji-picker-list-height);
+  min-height: calc(var(--emoji-picker-header) + var(--emoji-picker-cell) * 2);
+  scroll-padding-block-start: var(--emoji-picker-header);
+  scrollbar-width: none;
+  --emoji-picker-fade-top: 0px;
+  --emoji-picker-fade-bottom: 0px;
+}
+[data-slot="emoji-picker-list"]::-webkit-scrollbar {
+  display: none;
+}
+[data-slot="emoji-picker-list"][data-overflow-start="true"] {
+  --emoji-picker-fade-top: var(--emoji-picker-fade-size);
+}
+[data-slot="emoji-picker-list"][data-overflow-end="true"] {
+  --emoji-picker-fade-bottom: var(--emoji-picker-fade-size);
+}
+[data-slot="emoji-picker-list"][data-keyboard="true"] {
+  --emoji-picker-fade-size: 0px;
+}
+[data-slot="emoji-picker-list"]:is([data-overflow-start="true"], [data-overflow-end="true"]) {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 var(--emoji-picker-header),
+    transparent var(--emoji-picker-header),
+    #000 calc(var(--emoji-picker-header) + var(--emoji-picker-fade-top)),
+    #000 calc(100% - var(--emoji-picker-fade-bottom)),
+    transparent 100%
+  );
+}
+[data-slot="emoji-picker-list"][data-overflow-start="false"][data-overflow-end="true"] {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(100% - var(--emoji-picker-fade-bottom)),
+    transparent 100%
+  );
+}
+[data-slot="emoji-picker-section-header"] {
+  height: var(--emoji-picker-header);
+  /* Align section labels at 0px with column 1's visible glyph, ignoring the cell's hover box. */
+  padding-inline: calc(
+    var(--emoji-picker-gutter) +
+      max(0px, ((100% - var(--emoji-picker-gutter) * 2) / var(--emoji-picker-columns) - var(--emoji-picker-glyph)) / 2)
+  );
+  background-color: var(--emoji-picker-surface);
+}
+[data-slot="emoji-picker-row"] {
+  display: grid;
+  grid-template-columns: repeat(var(--emoji-picker-columns), minmax(0, 1fr));
+  inset-inline: var(--emoji-picker-gutter);
+}
+[data-slot="emoji-picker-emoji"] {
+  height: var(--emoji-picker-cell);
+}
+@media (hover: hover) {
+  [data-slot="emoji-picker-emoji"]:not([aria-disabled="true"]):hover {
+    background-color: color-mix(in srgb, var(--color-selected) 60%, transparent);
+    color: var(--color-ink);
+  }
+}
+[data-slot="emoji-picker-emoji"][data-active="true"]:not([aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--color-selected) 60%, transparent);
+  color: var(--color-ink);
+}
+[data-slot="emoji-picker-emoji"][data-selected="true"] {
+  background-color: var(--color-selected);
+  color: var(--color-selected-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-mark) 35%, transparent);
+}
+[data-slot="emoji-picker-emoji"][data-keyboard="true"] {
+  z-index: 2;
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+[data-slot="emoji-picker-glyph"],
+[data-slot="emoji-picker-value-emoji"] {
+  font-family: var(--emoji-picker-font);
+  line-height: 1;
+}
+[data-slot="emoji-picker-glyph"] {
+  font-size: var(--emoji-picker-glyph);
+}
+[data-slot="emoji-picker-asset"],
+[data-slot="emoji-picker-mask"] {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--emoji-picker-glyph, 1.15em);
+  height: var(--emoji-picker-glyph, 1.15em);
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+[data-slot="emoji-picker-value"] [data-slot="emoji-picker-asset"],
+[data-slot="emoji-picker-value"] [data-slot="emoji-picker-mask"],
+[data-slot="emoji-picker-skin-tone"] [data-slot="emoji-picker-asset"],
+[data-slot="emoji-picker-skin-tone"] [data-slot="emoji-picker-mask"],
+[data-slot="emoji-picker-tone-item"] [data-slot="emoji-picker-asset"],
+[data-slot="emoji-picker-tone-item"] [data-slot="emoji-picker-mask"] {
+  width: 1.15em;
+  height: 1.15em;
+}
+[data-slot="emoji-picker-mask"] {
+  background-color: var(--emoji-picker-tint, currentColor);
+  -webkit-mask-image: var(--sigrid-emoji-mask);
+  mask-image: var(--sigrid-emoji-mask);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+[data-emoji-tinted] {
+  color: var(--emoji-picker-tint);
+}
+[data-slot="emoji-picker-list"] ~ [data-slot="emoji-picker-categories"] {
+  border-top: 1px solid var(--line-subtle);
+  border-bottom: 0;
+}
+@container emoji-picker (max-width: 240px) {
+  [data-slot="emoji-picker-preview-code"] {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="emoji-picker-emoji"][data-selected="true"],
+  [data-slot="emoji-picker-emoji"][data-active="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  [data-slot="emoji-picker-emoji"][data-keyboard="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* Kanban Board (`Board`, `BoardCard`): keep resting card chrome quiet on hover-capable fine pointers, gate card lift
+   to hover devices so touch never sticks, and show a dashed empty-lane target only while a card is dragged. */
+@media (hover: hover) {
+  [data-slot="board-item"][draggable="true"]:not([data-held]):hover {
+    box-shadow: var(--elevation-sm);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="board-item"]:not(:hover, :focus-within, :has([aria-expanded="true"])) [data-slot="board-card-actions"] {
+    opacity: 0;
+  }
+  [data-slot="board-column"]:not(:hover, :focus-within) [data-slot="board-column-grip"] {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="board-card-actions"],
+  [data-slot="board-column-grip"] {
+    transition: opacity var(--motion-t-colour) var(--motion-ease-enter);
+  }
+}
+[data-slot="board"][data-dragging] [data-slot="board-empty"] {
+  border-style: dashed;
+  border-color: var(--color-line);
+}
+[data-slot="board-column"][data-item-target] [data-slot="board-empty"] {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--color-accent-mark) 50%, transparent);
+  color: var(--color-ink-soft);
+}

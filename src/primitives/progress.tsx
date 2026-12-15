@@ -126,12 +126,12 @@ function Progress({ size = "md", showValue, inline = false, color, className, ..
         <div
           data-slot="progress-range"
           className={cn(
-            "h-full rounded-(--progress-radius,var(--radius-lg))",
+            "h-full w-full rounded-(--progress-radius,var(--radius-lg))",
             c.own ? OWN_FILL : FILL[p.mood],
             p.mood === "active" && p.fraction > 0 && p.fraction < 1 &&
               "relative overflow-hidden after:absolute after:inset-y-0 after:end-0 after:w-0.5 after:bg-accent-mark-foreground/35",
           )}
-          style={{ width: `${p.fraction * 100}%` }}
+          style={{ "--progress-fraction": String(p.fraction) } as React.CSSProperties}
         />
       </div>
       {showValue || p.mood !== "active" ? (

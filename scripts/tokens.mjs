@@ -5,6 +5,7 @@
 // stylesheet the package loads. Run `node scripts/tokens.mjs` after a change to a token.
 import { build } from 'esbuild'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\\/g, '/')
@@ -73,28 +74,74 @@ const COLOR_NOTES = {
   'spot-mark': 'the spot colour as a borderless graphic (dots, today dash, now-line; >= 3:1)',
 }
 
+/** Reads a stylesheet and recursively inlines relative `@import "./...";` partials in cascade order. */
+function readCssTree(file) {
+  const dir = dirname(file)
+  return readFileSync(file, 'utf8').replace(
+    /^\s*@import\s+['"](\.[^'"]+)['"]\s*;\s*$/gm,
+    (_, rel) => readCssTree(resolve(dir, rel)),
+  )
+}
+
 /**
  * The custom properties of a stylesheet, rule by rule, with the at-rules around each rule (except `@layer`, which only
- * orders them). `@keyframes` and `@property` are left out: they are animations, not tokens. A tiny reader, enough for
- * theme.css: comments are dropped, and no brace sits inside a string there.
+ * orders them). `@keyframes` and `@property` are left out: they are animations, not tokens. Supports CSS Nesting by
+ * collecting declarations at each block level separately from child rules.
  */
 function declared(css) {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
   const rules = []
   const stack = []
+  const declsStack = []
   let start = 0
+  let quote = ''
+  const flushDecls = (segment) => {
+    if (declsStack.length === 0) return
+    const top = declsStack[declsStack.length - 1]
+    // Match custom property declarations without splitting on semicolons inside quoted strings (e.g. data:image/png;base64,...).
+    for (const m of segment.matchAll(/(--[\w-]+)\s*:\s*((?:[^;"']|"[^"]*"|'[^']*')+)\s*;/g)) {
+      top.push([m[1], m[2].trim().replace(/\s+/g, ' ')])
+    }
+  }
+  const lastTopSemi = (segment) => {
+    let q = ''
+    let idx = -1
+    for (let i = 0; i < segment.length; i++) {
+      const c = segment[i]
+      if (q) {
+        if (c === '\\') i++
+        else if (c === q) q = ''
+      } else if (c === '"' || c === "'") q = c
+      else if (c === ';') idx = i
+    }
+    return idx
+  }
   for (let at = 0; at < text.length; at++) {
     const ch = text[at]
+    if (quote) {
+      if (ch === '\\') at++
+      else if (ch === quote) quote = ''
+      continue
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch
+      continue
+    }
     if (ch === '{') {
-      stack.push(text.slice(start, at).trim().replace(/\s+/g, ' '))
+      const before = text.slice(start, at)
+      const lastSemi = lastTopSemi(before)
+      if (lastSemi !== -1) flushDecls(before.slice(0, lastSemi + 1))
+      const header = (lastSemi !== -1 ? before.slice(lastSemi + 1) : before).trim().replace(/\s+/g, ' ')
+      stack.push(header)
+      declsStack.push([])
       start = at + 1
     } else if (ch === '}') {
-      const body = text.slice(start, at)
+      flushDecls(text.slice(start, at))
       const path = [...stack]
+      const decls = declsStack.pop()
       stack.pop()
       start = at + 1
       if (path.some((p) => p.startsWith('@keyframes') || p.startsWith('@property'))) continue
-      const decls = [...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim().replace(/\s+/g, ' ')])
       if (decls.length) rules.push({ path: path.filter((p) => !p.startsWith('@layer')), decls })
     } else if (ch === ';' && stack.length === 0) {
       start = at + 1
@@ -124,7 +171,7 @@ async function tokensCss() {
   const densityNote = (name) => others.map((d) => `${d.id} ${src.densityVariables(d.id)[name]}`).join(', ')
   // What the engine writes is above: theme.css's first-paint copies of it are not repeated.
   const engine = new Set([...Object.keys(light.colors).map((k) => `--color-${k}`), ...Object.keys(light.shape)])
-  const rules = declared(readFileSync(`${root}src/styles/theme.css`, 'utf8'))
+  const rules = declared(readCssTree(`${root}src/styles/theme.css`))
     .map((rule) => ({ ...rule, decls: rule.decls.filter(([name]) => !engine.has(name)) }))
     .filter((rule) => rule.decls.length > 0)
   const ms = (o) => Object.entries(o).map(([k, v]) => `${k} ${v}ms`).join(', ')

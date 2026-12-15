@@ -1,6 +1,6 @@
 // Compact Sigrid-native gallery thumbnail renderer (zero raw CSS overrides, zero R3/R4 conflicts).
 import * as React from 'react'
-import { IconProvider } from '../src/index'
+import { PreviewIcons } from './preview-icons'
 import { Badge, Cluster, Column, Dot, Heading, Icon, Picture, Progress, Separator, Split, Text, Sparkline } from '../src/primitives'
 import { DescriptionList, Metric, Steps } from '../src/components'
 import { CATEGORY_ICONS, STUDY_PHOTO_ALT, THEME_LABELS, photoFor, previewThemeProps, studyPhotos } from './flow-look'
@@ -254,7 +254,7 @@ export function FlowPreviewThumbnail({
   const isDesktop = flow.platform === 'desktop'
 
   return (
-    <IconProvider pack={iconPack}>
+    <PreviewIcons id={iconPack}>
       <div
         {...attrs}
         style={style}
@@ -280,6 +280,6 @@ export function FlowPreviewThumbnail({
           {spec ? renderSpecimenVisual(flow, spec) : renderGuidedVisual(screen)}
         </div>
       </div>
-    </IconProvider>
+    </PreviewIcons>
   )
 }

@@ -1,7 +1,8 @@
 // An interrupted or unrelated pointer must not trigger Back in NavPages, and MultiPane solves and drives 1..N vertical columns cleanly.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test, vi } from 'vitest'
-import { AppShell, MultiPane, NavPages, TitleBar, Toolbar, ToolbarBrand, solveMultiPane, type MultiPaneColumn, type NavPage } from '../src/layout'
+import { AppShell, MultiPane, NavItem, NavPages, Sidebar, SidebarAccount, SidebarGroup, TitleBar, Toolbar, ToolbarBrand, solveMultiPane, type MultiPaneColumn, type NavPage } from '../src/layout'
+import { Button, Icon } from '../src/primitives'
 
 const PAGES: readonly NavPage[] = [
   { id: 'settings', title: 'Settings' },
@@ -194,5 +195,97 @@ describe('NavPages and MultiPane', () => {
     fireEvent.keyDown(menu, { key: 'F6', shiftKey: true })
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Section 1' }))
     window.localStorage.removeItem('test.multipane.widths')
+  })
+
+  test('SidebarGroup optional icon, unified NavItem surface with actions/expand, inset Sidebar search, and two-line SidebarAccount', () => {
+    const onSelect = vi.fn()
+    const onExpand = vi.fn()
+    const onAdd = vi.fn()
+    const onAccount = vi.fn()
+    const onNotify = vi.fn()
+
+    render(
+      <Sidebar
+        aria-label="Main navigation"
+        search
+        footer={
+          <SidebarAccount
+            name="Elena Rossi"
+            description="elena@studio.example"
+            onClick={onAccount}
+            end={
+              <Button variant="ghost" size="icon-sm" aria-label="Notifications" onClick={onNotify}>
+                <Icon name="notifications" />
+              </Button>
+            }
+          />
+        }
+      >
+        <SidebarGroup label="Workspace">
+          <NavItem
+            current
+            icon={<Icon name="folder" />}
+            expanded={false}
+            onExpandedChange={onExpand}
+            actions={
+              <Button variant="ghost" size="icon-xs" aria-label="Add to Projects" onClick={onAdd}>
+                <Icon name="plus" />
+              </Button>
+            }
+            onClick={onSelect}
+          >
+            Projects
+          </NavItem>
+          <NavItem icon={<Icon name="inbox" />}>Inbox</NavItem>
+        </SidebarGroup>
+        <SidebarGroup label="Shared" icon={<Icon name="team" />}>
+          <NavItem icon={<Icon name="file" />}>Specs</NavItem>
+        </SidebarGroup>
+      </Sidebar>,
+    )
+
+    // Group without icon omits the empty icon slot; group with icon keeps it.
+    const workspaceList = screen.getByRole('list', { name: 'Workspace' })
+    const sharedList = screen.getByRole('list', { name: 'Shared' })
+    const workspaceGroup = workspaceList.closest('[data-slot="sidebar-group"]')!
+    const sharedGroup = sharedList.closest('[data-slot="sidebar-group"]')!
+    expect(workspaceGroup.querySelector('[data-slot="sidebar-group-icon"]')).toBeNull()
+    expect(sharedGroup.querySelector('[data-slot="sidebar-group-icon"]')).not.toBeNull()
+
+    // NavItem with expand + actions keeps all three buttons distinct (no nested buttons) inside one unified active surface.
+    const projectsBtn = screen.getByRole('button', { name: 'Projects' })
+    const expandBtn = screen.getByRole('button', { name: /Open Projects/i })
+    const addBtn = screen.getByRole('button', { name: 'Add to Projects' })
+    expect(projectsBtn.getAttribute('aria-current')).toBe('page')
+    expect(projectsBtn.contains(expandBtn)).toBe(false)
+    expect(projectsBtn.contains(addBtn)).toBe(false)
+    const surface = projectsBtn.closest('[data-slot="nav-item-surface"]')!
+    expect(surface).not.toBeNull()
+    expect(surface.hasAttribute('data-current')).toBe(true)
+    expect(surface.contains(expandBtn)).toBe(true)
+    expect(surface.contains(addBtn)).toBe(true)
+
+    fireEvent.click(projectsBtn)
+    fireEvent.click(expandBtn)
+    fireEvent.click(addBtn)
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onExpand).toHaveBeenCalledWith(true)
+    expect(onAdd).toHaveBeenCalledTimes(1)
+
+    // Inset Sidebar search filters rows and displays empty status when nothing matches.
+    const search = screen.getByRole('searchbox')
+    fireEvent.change(search, { target: { value: 'Specs' } })
+    expect(within(sharedList).getByRole('button', { name: 'Specs' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Inbox' })).toBeNull()
+    fireEvent.change(search, { target: { value: 'nonexistent-query' } })
+    expect(screen.getByRole('status')).toBeTruthy()
+
+    // Two-line SidebarAccount and trailing notification button fire independently.
+    fireEvent.click(screen.getByRole('button', { name: /Elena Rossi/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Notifications' }))
+    expect(onAccount).toHaveBeenCalledTimes(1)
+    expect(onNotify).toHaveBeenCalledTimes(1)
+
+    cleanup()
   })
 })

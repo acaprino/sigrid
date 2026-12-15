@@ -1,0 +1,798 @@
+/* The first paint of the toolkit: a plain gray baseline (`BASE_THEME`), in light (`@theme`) and for the dark system
+   (the block below). It names every colour token; an app paints its own default theme over it. Imported by an app (with Tailwind compiled by it) and by entry.css (precompiled styles.css). */
+@theme {
+  --color-paper: #fafafa;
+  --color-paper-2: #f2f2f2;
+  --color-sidebar-paper: #f3f3f3;
+  --color-ink: #101010;
+  --color-ink-soft: #3c3c3c;
+  /* Muted text: at least 4.5:1 on paper, paper-2 and raised (test/contrast.test.ts). */
+  --color-ink-mute: #676767;
+  --color-line: #e0e0e0;
+  --color-accent: #1f1f1f;
+  --color-accent-hover: #303030;
+  --color-accent-soft: #efefef;
+  --color-raised: #ffffff;
+  --color-overlay: #ffffff;
+
+  /* Three nested corner levels, defaulting to `soft` (`4/6/10px`; themes may choose `square` 0/0/0, `sharp` 2/4/6 or `round` 6/10/14:
+     `ThemeDef.shape`): `sm` is l1 (what sits inside a control: a checkbox, a menu item, a small box), `md` is l2
+     (controls: buttons, fields, selects, labels), `lg` is l3 (what holds controls: unpadded containers, segment track).
+     There is no fourth level: `xl` is l3 too. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+
+  /* Park UI's elevation (its `shadows` tokens): a soft drop and a 1px ring, in place of a border. The values change
+     with the scheme. Each utility reads the corresponding `--elevation-*` token from the theme scope:
+     Tailwind copies a shadow token into its utility at build time, and a literal value here could never follow the
+     scheme. `xs`: the surface button, the fields with a fill, the chosen item of a segmented control, the cards of a
+     board. `sm`: the tooltip. `md`: the cards of the page, menus and select lists. `lg`: popovers, windows, toasts,
+     the calendar. `float`: what is being dragged. */
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+  --shadow-float: var(--elevation-float);
+
+  /* Park UI's type scale (its text styles): text 14px/20px (`sm`), titles 16px/24px (`base`, Park's `md`), labels and
+     keys 12px/18px (`2xs`, Park's `xs`). `xs` is the 13px step of the approved preview, for dates and counts beside a
+     14px title. With a finger the two sizes that are read step up (the owner, 2026-12-05; «The text of a finger», below):
+     a phone is held further than a mouse is worked, and a row at 14px reads as a desktop page made small. A field at
+     16px also keeps iOS from zooming the page on focus. */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.5;
+  --text-2xs--letter-spacing: 0.005em;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+  --text-xs--letter-spacing: 0em;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-sm--letter-spacing: -0.006em;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-base--letter-spacing: -0.011em;
+  /* Titles of what is larger than a dialog: a card or a panel (`lg`, 18px/24px), a section (`xl`, 20px/24px), a page
+     (`2xl`, 24px/28px). The toolkit's own surfaces stop at 16px; these are for an app's pages, so that every app
+     takes its titles from one scale (the owner's decision of 2026-11-22). A title is set a little tighter the larger
+     it is (the owner, 2026-11-23): at these sizes the system font's own spacing reads loose. Its lines are closer
+     too, the more so the larger it is (1.33, 1.2, 1.17, on the 4px grid): the weight of a title carries it, and a
+     title of two lines set as loose as the body reads as two titles. */
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.5 / 1.125);
+  --text-lg--letter-spacing: -0.015em;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.5 / 1.25);
+  --text-xl--letter-spacing: -0.02em;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(1.75 / 1.5);
+  --text-2xl--letter-spacing: -0.025em;
+  /* The reading scale: the two steps above a page's title, for a page that is read whole (an article, a page of a
+     wiki). The name of an article is `4xl` (40px/44px) where there is room and `3xl` (30px/36px) in a narrow place;
+     `3xl` is also the first heading inside a large `Prose`. Each step is at least a fifth above the one before
+     (24, 30, 40), so two can never be taken for each other; tighter the larger, as the titles above. An interface's
+     titles stop at `2xl`; it uses `4xl` for one thing only, the figure a screen is about (`ProgressRing size="lg"`,
+     `Metric size="lg"`: docs/mobile.md, «One thing is the largest»). */
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-3xl--letter-spacing: -0.028em;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: calc(2.75 / 2.5);
+  --text-4xl--letter-spacing: -0.032em;
+  --tracking-overline: 0.08em;
+
+  /* Shared type for the interface, headings, prose and code. */
+  --font-sans: "Instrument Sans", "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --leading-reading: 1.75;
+
+  /* `md:` is the narrow viewport threshold (`NARROW`, 860px); `AppShell` uses container width steps (620/850/1000px). */
+  --breakpoint-md: 860px;
+
+  /* Semantic names that the toolkit's own primitives (src/primitives) use, mapped onto the paper:
+     they are not part of the vocabulary for whoever builds screens (use paper/ink/accent). */
+  --color-background: #fafafa;
+  --color-foreground: #101010;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #101010;
+  /* The solid button: the accent as a fill with a readable label (APCA >= 65). */
+  --color-primary: #1f1f1f;
+  --color-primary-foreground: #ffffff;
+  /* The accent as a borderless graphic without text (checkbox, switch, progress, slider, active bar, chart): >= 3:1. */
+  --color-accent-mark: #1f1f1f;
+  --color-accent-mark-foreground: #ffffff;
+  --color-accent-mark-hover: #303030;
+  --color-muted-foreground: #676767; /* placeholders and descriptions of the primitives: the same value as ink-mute */
+  --color-destructive: #ad2a1e;
+  --color-destructive-soft: #fef1ef;
+  --color-border: #e0e0e0;
+  /* Precision machined hairline for resting fields; sharpens on hover and locks to ring (>= 3:1) on focus. */
+  --color-input: #c2c2c2;
+  /* The identifying edge of a checkbox, a radio, a switch's track and a slider's track: >= 3:1 on every surface. */
+  --color-control-edge: #848484;
+  /* The focus ring is the accent as text (R8): at least 3:1 on every background and on the selection tint. */
+  --color-ring: #1f1f1f;
+  --color-destructive-foreground: #ffffff;
+  /* Status colours (theme-engine.ts `STATUS`): text colours with a soft background each, and the highlight of a match
+     inside a text, with the ink on it. Meanings, never the only signal. */
+  --color-success: #1c6b3f;
+  --color-success-foreground: #ffffff;
+  --color-success-soft: #eef8f1;
+  --color-warning: #855000;
+  --color-warning-soft: #fdf4e3;
+  --color-info: #2b4a80;
+  --color-info-soft: #e1e6ed;
+  --color-highlight: #ffe38a;
+  --color-selected: #e8e8e8;
+  --color-selected-ink: #161616;
+  --color-sidebar-ink: #3c3c3c;
+  --color-sidebar-mute: #676767;
+  --color-sidebar-selected: #e8e8e8;
+  --color-sidebar-selected-ink: #161616;
+  --color-mark-1: #605553;
+  --color-mark-2: #605553;
+  --color-mark-3: #5f5651;
+  --color-mark-4: #5d5751;
+  --color-mark-5: #5d574f;
+  --color-mark-6: #575950;
+  --color-mark-7: #545a53;
+  --color-mark-8: #515b55;
+  --color-mark-9: #535a5a;
+  --color-mark-10: #4f5b5c;
+  --color-mark-11: #525960;
+  --color-mark-12: #56585b;
+  --color-mark-13: #555861;
+  --color-mark-14: #575760;
+  --color-mark-15: #5b565e;
+  --color-mark-16: #5d555c;
+  --color-mark-17: #5f5558;
+  --color-mark-18: #605556;
+  --color-sidebar-accent: #1f1f1f;
+  --color-sidebar-accent-ink: #fafafa;
+  --color-drop: #101010;
+  --color-spot: #1f1f1f;
+  --color-spot-foreground: #ffffff;
+  --color-spot-hover: #303030;
+  --color-spot-active: #3d3d3d;
+  --color-spot-mark: #1f1f1f;
+  --color-spot-mark-hover: #303030;
+  --color-spot-mark-active: #3d3d3d;
+  --color-spot-mark-foreground: #ffffff;
+  --color-spot-soft: #efefef;
+  --color-spot-ink: #1f1f1f;
+  --color-harmony-1: #1f1f1f;
+  --color-harmony-1-fill: #1f1f1f;
+  --color-harmony-1-foreground: #ffffff;
+  --color-harmony-1-hover: #303030;
+  --color-harmony-1-active: #3d3d3d;
+  --color-harmony-1-mark-hover: #303030;
+  --color-harmony-1-mark-active: #3d3d3d;
+  --color-harmony-1-mark-foreground: #ffffff;
+  --color-harmony-1-soft: #efefef;
+  --color-harmony-1-ink: #1f1f1f;
+  --color-harmony-2: #1f1f1f;
+  --color-harmony-2-fill: #1f1f1f;
+  --color-harmony-2-foreground: #ffffff;
+  --color-harmony-2-hover: #303030;
+  --color-harmony-2-active: #3d3d3d;
+  --color-harmony-2-mark-hover: #303030;
+  --color-harmony-2-mark-active: #3d3d3d;
+  --color-harmony-2-mark-foreground: #ffffff;
+  --color-harmony-2-soft: #efefef;
+  --color-harmony-2-ink: #1f1f1f;
+  --color-harmony-3: #1f1f1f;
+  --color-harmony-3-fill: #1f1f1f;
+  --color-harmony-3-foreground: #ffffff;
+  --color-harmony-3-hover: #303030;
+  --color-harmony-3-active: #3d3d3d;
+  --color-harmony-3-mark-hover: #303030;
+  --color-harmony-3-mark-active: #3d3d3d;
+  --color-harmony-3-mark-foreground: #ffffff;
+  --color-harmony-3-soft: #efefef;
+  --color-harmony-3-ink: #1f1f1f;
+  --color-harmony-4: #1f1f1f;
+  --color-harmony-4-fill: #1f1f1f;
+  --color-harmony-4-foreground: #ffffff;
+  --color-harmony-4-hover: #303030;
+  --color-harmony-4-active: #3d3d3d;
+  --color-harmony-4-mark-hover: #303030;
+  --color-harmony-4-mark-active: #3d3d3d;
+  --color-harmony-4-mark-foreground: #ffffff;
+  --color-harmony-4-soft: #efefef;
+  --color-harmony-4-ink: #1f1f1f;
+  --color-base-paper: #fafafa;
+  --color-base-paper-2: #f2f2f2;
+  --color-base-sidebar: #f3f3f3;
+  --color-base-raised: #ffffff;
+  --color-tint-surface-light: #e2e2e2;
+  --color-tint-surface-dark: #191919;
+  --color-tint-primary-light: #e2e2e2;
+  --color-tint-primary-dark: #191919;
+  --color-tint-spot-light: #e2e2e2;
+  --color-tint-spot-dark: #191919;
+  --color-tint-harmony-1-light: #e2e2e2;
+  --color-tint-harmony-1-dark: #191919;
+  --color-tint-harmony-2-light: #e2e2e2;
+  --color-tint-harmony-2-dark: #191919;
+  --color-tint-harmony-3-light: #e2e2e2;
+  --color-tint-harmony-3-dark: #191919;
+  --color-tint-harmony-4-light: #e2e2e2;
+  --color-tint-harmony-4-dark: #191919;
+  --color-tint-accent-on-dark: #e4e4e4;
+  --color-tint-mark-on-dark: #dadada;
+  --color-tint-place-on-dark: #dadada;
+  --color-tint-accent-on-light: #161616;
+  --color-tint-mark-on-light: #1c1c1c;
+  --color-tint-place-on-light: #1c1c1c;
+  --color-accent-active: #3d3d3d;
+  --color-accent-mark-active: #3d3d3d;
+  --color-destructive-hover: #9d170d;
+  --color-destructive-active: #8f0300;
+  --color-sidebar-selected-accent: #1f1f1f;
+  --color-sidebar-selected-accent-ink: #fafafa;
+  --color-place-mark: #1f1f1f;
+  --color-sidebar-place-mark: #1f1f1f;
+  --color-sidebar-place-count: #1f1f1f;
+  --color-sidebar-place-count-ink: #fafafa;
+
+  /* The words over a picture (`CoverLayout`): one fixed colour each, light over a dark picture and dark over a light
+     one. The picture is the same in light and in dark, so they do not follow the scheme. */
+  --color-picture-ink-light: #ffffff;
+  --color-picture-ink-dark: #161616;
+}
+
+
+/* The gray baseline in dark. It follows the system (`prefers-color-scheme`, which the browser engine takes from the OS setting): no
+   window permission and no JavaScript. It redefines the colors of the light theme with the same names. Intended
+   differences: the accent as text is lightened to read on dark, while the solid button (`primary`) is a deep tone
+   of the accent with light text; the sheets (`raised`) are the lightest level; the sheets' shadow is deeper. */
+@layer theme {
+  @media (prefers-color-scheme: dark) {
+    :root,
+    :host {
+      --color-paper: #101010;
+      --color-paper-2: #0a0a0a;
+      --color-sidebar-paper: #0a0a0a;
+      --color-ink: #eeeeee;
+      --color-ink-soft: #c7c7c7;
+      --color-ink-mute: #9e9e9e;
+      --color-line: #2a2a2a;
+      --color-accent: #dedede;
+      --color-accent-hover: #cfcfcf;
+      --color-accent-soft: #1b1b1b;
+      --color-raised: #171717;
+      --color-overlay: #1c1c1c;
+
+      --color-background: #101010;
+      --color-foreground: #eeeeee;
+      --color-popover: #222222;
+      --color-popover-foreground: #eeeeee;
+      --color-primary: #dedede;
+      --color-primary-foreground: #070707;
+      --color-accent-mark: #dedede;
+      --color-accent-mark-foreground: #070707;
+      --color-accent-mark-hover: #cfcfcf;
+      --color-muted-foreground: #9e9e9e;
+      --color-destructive: #ff8a7b;
+      --color-destructive-soft: #3d2420;
+      --color-border: #2a2a2a;
+      --color-input: #424242;
+      --color-control-edge: #787878;
+      --color-ring: #dedede;
+      --color-destructive-foreground: #101010;
+      --color-success: #8de0ae;
+      --color-success-foreground: #101010;
+      --color-success-soft: #1c3326;
+      --color-warning: #f0b85a;
+      --color-warning-soft: #3a2c12;
+      --color-info: #9db8ea;
+      --color-info-soft: #2c3547;
+      --color-highlight: #4f3f08;
+      --color-selected: #222222;
+      --color-selected-ink: #f2f2f2;
+      --color-sidebar-ink: #c7c7c7;
+      --color-sidebar-mute: #9e9e9e;
+      --color-sidebar-selected: #222222;
+      --color-sidebar-selected-ink: #f2f2f2;
+      --color-mark-1: #a19593;
+      --color-mark-2: #a19592;
+      --color-mark-3: #a09690;
+      --color-mark-4: #9e9791;
+      --color-mark-5: #9e978e;
+      --color-mark-6: #979a90;
+      --color-mark-7: #949a93;
+      --color-mark-8: #919b95;
+      --color-mark-9: #939a9a;
+      --color-mark-10: #8e9b9d;
+      --color-mark-11: #9199a1;
+      --color-mark-12: #96989c;
+      --color-mark-13: #9598a2;
+      --color-mark-14: #9797a1;
+      --color-mark-15: #9b969f;
+      --color-mark-16: #9e959c;
+      --color-mark-17: #a19598;
+      --color-mark-18: #a19596;
+      --color-sidebar-accent: #dedede;
+      --color-sidebar-accent-ink: #101010;
+      --color-drop: #060606;
+      --color-spot: #dedede;
+      --color-spot-foreground: #070707;
+      --color-spot-hover: #cfcfcf;
+      --color-spot-active: #c2c2c2;
+      --color-spot-mark: #dedede;
+      --color-spot-mark-hover: #cfcfcf;
+      --color-spot-mark-active: #c2c2c2;
+      --color-spot-mark-foreground: #070707;
+      --color-spot-soft: #1b1b1b;
+      --color-spot-ink: #dedede;
+      --color-harmony-1: #dedede;
+      --color-harmony-1-fill: #dedede;
+      --color-harmony-1-foreground: #070707;
+      --color-harmony-1-hover: #cfcfcf;
+      --color-harmony-1-active: #c2c2c2;
+      --color-harmony-1-mark-hover: #cfcfcf;
+      --color-harmony-1-mark-active: #c2c2c2;
+      --color-harmony-1-mark-foreground: #070707;
+      --color-harmony-1-soft: #1b1b1b;
+      --color-harmony-1-ink: #dedede;
+      --color-harmony-2: #dedede;
+      --color-harmony-2-fill: #dedede;
+      --color-harmony-2-foreground: #070707;
+      --color-harmony-2-hover: #cfcfcf;
+      --color-harmony-2-active: #c2c2c2;
+      --color-harmony-2-mark-hover: #cfcfcf;
+      --color-harmony-2-mark-active: #c2c2c2;
+      --color-harmony-2-mark-foreground: #070707;
+      --color-harmony-2-soft: #1b1b1b;
+      --color-harmony-2-ink: #dedede;
+      --color-harmony-3: #dedede;
+      --color-harmony-3-fill: #dedede;
+      --color-harmony-3-foreground: #070707;
+      --color-harmony-3-hover: #cfcfcf;
+      --color-harmony-3-active: #c2c2c2;
+      --color-harmony-3-mark-hover: #cfcfcf;
+      --color-harmony-3-mark-active: #c2c2c2;
+      --color-harmony-3-mark-foreground: #070707;
+      --color-harmony-3-soft: #1b1b1b;
+      --color-harmony-3-ink: #dedede;
+      --color-harmony-4: #dedede;
+      --color-harmony-4-fill: #dedede;
+      --color-harmony-4-foreground: #070707;
+      --color-harmony-4-hover: #cfcfcf;
+      --color-harmony-4-active: #c2c2c2;
+      --color-harmony-4-mark-hover: #cfcfcf;
+      --color-harmony-4-mark-active: #c2c2c2;
+      --color-harmony-4-mark-foreground: #070707;
+      --color-harmony-4-soft: #1b1b1b;
+      --color-harmony-4-ink: #dedede;
+      --color-base-paper: #101010;
+      --color-base-paper-2: #0a0a0a;
+      --color-base-sidebar: #0a0a0a;
+      --color-base-raised: #171717;
+      --color-accent-active: #c2c2c2;
+      --color-accent-mark-active: #c2c2c2;
+      --color-destructive-hover: #ffa395;
+      --color-destructive-active: #ffb9af;
+      --color-sidebar-selected-accent: #dedede;
+      --color-sidebar-selected-accent-ink: #101010;
+      --color-place-mark: #dedede;
+      --color-sidebar-place-mark: #dedede;
+      --color-sidebar-place-count: #dedede;
+      --color-sidebar-place-count-ink: #101010;
+    }
+  }
+}
+
+/* `applyTheme` and `applyFont` (src/themes.ts) put the chosen colour and shape variables and their data attributes on
+   the theme scope. The declarations above provide the gray baseline (`BASE_THEME`) at first paint. */
+
+
+/* Scheme and control-strength inherited switches (CSS space-toggle): one branch is empty, the other guaranteed invalid,
+   so every dual-scheme token and component rule works identically under `[data-scheme="dark"]` and first-paint
+   `@media (prefers-color-scheme: dark)` without duplicating rules. */
+@layer theme {
+  :root,
+  :host,
+  [data-scheme="light"] {
+    --own-light: initial;
+    --own-dark: ;
+  }
+  [data-scheme="dark"] {
+    --own-light: ;
+    --own-dark: initial;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme]),
+    :host:not([data-scheme]) {
+      --own-light: ;
+      --own-dark: initial;
+    }
+  }
+  :root,
+  [data-theme] {
+    --controls-strong: ;
+    --controls-normal: initial;
+  }
+  [data-controls="strong"] {
+    --controls-strong: initial;
+    --controls-normal: ;
+  }
+}
+
+/* Density (src/density.ts): `applyDensity` writes the measures of the chosen density on the root as `--density-*` and
+   its id as `data-density`. Here they become the tokens the components use: the three control heights, the three side
+   paddings of a control, and the least height and the padding of a list or menu row. The value after the comma is
+   `normal`, for the first paint and for a page that never sets a density (test/density.test.ts keeps it equal to the
+   preset). With a coarse pointer a row is never shorter than `--touch-target` and a control never shorter than
+   `--touch-control`, whatever the density asks: the floors are here, above every definition, and a density that asks
+   for more gets more on touch as well. A control is not drawn `--touch-target` tall (the owner, 2026-11-28: it took
+   room for nothing): what a finger presses is that large, around it (`.touch-area`, below).
+   An element with `data-density` (a preview) computes its own tokens from the measures written on it. */
+@layer theme {
+  :root {
+    --touch-target: 44px;
+    --touch-control: 36px;
+  }
+  :where(:root, [data-density]) {
+    --control-md: var(--density-control-md, 36px);
+    --control-sm: var(--density-control-sm, 32px);
+    --control-xs: var(--density-control-xs, 28px);
+    --pad-md: var(--density-pad-md, 16px);
+    --pad-sm: var(--density-pad-sm, 12px);
+    --pad-xs: var(--density-pad-xs, 10px);
+    --row-height: var(--density-row-height, 40px);
+    --row-pad: var(--density-row-pad, 10px);
+  }
+  @media (pointer: coarse) {
+    :where(:root, [data-density]) {
+      --control-md: max(var(--touch-control), var(--density-control-md, 36px));
+      --control-sm: max(var(--touch-control), var(--density-control-sm, 32px));
+      --control-xs: max(var(--touch-control), var(--density-control-xs, 28px));
+      --row-height: max(var(--touch-target), var(--density-row-height, 40px));
+    }
+  }
+}
+
+/* The text of a finger (the owner, 2026-12-05). With a coarse pointer the two sizes a person reads step up, each to the
+   next size of the scale with that size's line: `sm`, the text of a row, a button, a menu and a paragraph, from 14px to
+   16px/24px; `xs`, the line under a title, from 13px to 14px/20px. So a row reads 16 over 14, as a phone's own lists
+   do, and the text of a page is the size of the text of its fields. Labels, counts and the words of the tabs (`2xs`,
+   12px) stay, and so do the titles: what is read grows, what is glanced at does not. It is the tokens that change, so
+   every part follows and none has a class for it; a part that must keep 14px with a finger does not exist yet.
+   An element with `data-touch-text` (a preview drawn as a phone under a mouse) takes the same step. */
+@layer theme {
+  @media (pointer: coarse) {
+    :root {
+      --text-sm: 1rem;
+      --text-sm--line-height: 1.5;
+      --text-xs: 0.875rem;
+      --text-xs--line-height: calc(1.25 / 0.875);
+    }
+  }
+  [data-touch-text] {
+    --text-sm: 1rem;
+    --text-sm--line-height: 1.5;
+    --text-xs: 0.875rem;
+    --text-xs--line-height: calc(1.25 / 0.875);
+  }
+  /* A card with a head (the card of a feed) does not take the step: what is in it is glanced at among other cards,
+     and the page the card opens is where it is read. Its text keeps the sizes of a pointer, whatever is around it.
+     So do a strip of days, a progress ring and a timed schedule block: their fixed geometry holds compact readouts. */
+  [data-slot="card"][data-head],
+  [data-slot="day-strip"],
+  [data-slot="progress-ring"],
+  [data-slot="schedule-time-block"] {
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: calc(1.125 / 0.8125);
+  }
+}
+
+/* The glyph of a finger. The text beside a glyph steps up with a coarse pointer (above), so the glyph steps with
+   it: a quarter larger, 16px to 20px, where its drawing (18 of the grid's 24) is as tall as the capitals of the 16px
+   text beside it. At 16px beside 16px text the drawing is 12px and reads as a speck. The size of a glyph is a
+   utility of the spacing scale (`size-4`, `size-3.5`), so the step is that scale's unit on the glyph itself: every
+   part follows and none has a class for it. A glyph in a mark of a fixed size (the tick of a checkbox, the dot of a
+   step) and a glyph already sized for a finger (the views at the foot) keep theirs: `--glyph-step: 1` on the part.
+   A box that only holds a glyph and has its size (the icon of a heading, of a place, of a group, a chevron) steps
+   with it, so the glyph never leaves its box and the words beside it keep their gap. */
+@layer theme {
+  @media (pointer: coarse) {
+    :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+      --spacing: calc(0.25rem * var(--glyph-step, 1.25));
+    }
+  }
+  [data-touch-text] :is(svg[data-glyph=""], svg[data-glyph="fill"], [data-slot="heading-icon"], [data-slot="nav-item-icon"], [data-slot="item-group-icon"], [data-slot="sidebar-group-icon"], [data-slot="disclosure-chevron"], [data-slot="tree-chevron"]) {
+    --spacing: calc(0.25rem * var(--glyph-step, 1.25));
+  }
+  /* The size of a glyph of 16px here, for what must line up with one (`Button edge`). */
+  :root {
+    --glyph-size: 1rem;
+  }
+  @media (pointer: coarse) {
+    :root {
+      --glyph-size: 1.25rem;
+    }
+  }
+  [data-touch-text] {
+    --glyph-size: 1.25rem;
+  }
+  /* These keep their glyph: the views at the foot are 20px already (toolbar.tsx), the mark of a step sits in a dot
+     of 24px, a progress ring holds its own icon inside fixed circle geometry, and the buttons of a window are the system's size. */
+  [data-slot="toolbar-tab"][data-layout="stacked"],
+  [data-slot="step-dot"],
+  [data-slot="progress-ring"],
+  [data-slot="window-controls"] {
+    --glyph-step: 1;
+  }
+}
+
+/* The title bar (src/layout/title-bar.tsx): its height follows the density (a dense control and 8px above and
+   below it). `--titlebar-start` and `--titlebar-end` are the room the system keeps for its own window buttons over the
+   page: an installed web app with the window-controls overlay reports it through `env(titlebar-area-*)`, in a browser
+   tab it is zero, and an app whose host says nothing sets the two itself. The bar moves the window (`app-region`),
+   and every control inside it does not, so it stays a control. A compact bar is the smallest control and 2px above
+   and below it. */
+@layer theme {
+  :root {
+    --titlebar-start: env(titlebar-area-x, 0px);
+    --titlebar-end: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  }
+  :where(:root, [data-density]) {
+    --titlebar-height: calc(var(--control-sm) + 1rem);
+  }
+}
+
+/* In a desktop frame (`AppShell desktop`, src/layout/app-shell.tsx), overlays mount into a layer that starts under
+   the title bar: the transform makes it the box their `position: fixed` is measured from, so a dialog's backdrop
+   stops at the bar and the window can still be moved and closed. The layer itself takes no pointer; what mounts in
+   it does. */
+@layer theme {
+  :root,
+  :host {
+    --sigrid-z-frame-overlay: 40;
+    --sigrid-z-overlay: 50;
+    --sigrid-z-notice: 1000;
+  }
+}
+
+/* The measures of the layout parts (layout.tsx): the columns of `Grid`, each at least its `min` wide and as many as the
+   width holds (`auto-fit` stretches a sparse row across the width; `-fill` keeps empty tracks so a sparse row matches full rows);
+   the height `ScrollArea bounded` never passes, about half of what the person sees now (`--app-height`, below); the
+   widest the body of a page (`Page`) grows, DESIGN.md's `content-max`. */
+@layer theme {
+  :root {
+    --grid-columns-xs: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    --grid-columns-xs-fill: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
+    --grid-columns-sm: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    --grid-columns-md: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    --grid-columns-lg: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+    --grid-columns-sm-fill: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+    --grid-columns-md-fill: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+    --grid-columns-lg-fill: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
+    --scroll-bounded: calc(var(--app-height) * 0.48);
+    --content-max: 1152px;
+  }
+}
+
+/* The heights a screen is laid out to, and the room the device keeps at its edges (docs/mobile.md, «Heights and
+   orientation»). A height is the host's, never a guess:
+   - `--app-height` is what the person sees: `useAppHeight` (which `AppShell` runs by itself) writes it in px from
+     `visualViewport`, so it follows the browser's bars, the keyboard, a rotation and a window resized; until a script
+     writes it, and where none does, it is `100dvh`. Never `100vh`: with the address bar showing, that is taller than
+     the screen, and a page that fits still scrolls.
+   - `--safe-area-max-inset-bottom` is the most the device keeps at the foot (the gesture bar, the home indicator). From
+     Chrome 135 on Android a page with `viewport-fit=cover` is drawn under that bar, and the bar slides away while the
+     page scrolls: `env(safe-area-inset-bottom)` then changes while the page scrolls, so it must never size anything (a
+     height that changes with the scroll is a page that scrolls by itself, and Chrome then does not slide the bar).
+     Room is kept with the maximum, which does not change; where the browser has no maximum, the live inset, then 0.
+   - the other three sides do not slide: their insets are the device's own (the notch, a phone lying down).
+   - `--fit-height` is a screen that must fit, outside a frame: what the person sees less the room kept at the foot
+     (`--bottom-bar-room`, which an app with a bar of its own sets; `AppShell` writes it for what it keeps there). */
+@layer theme {
+  :root {
+    --app-height: 100dvh;
+    --app-offset-top: 0px;
+    --safe-area-max-inset-bottom: var(--safe-bottom, env(safe-area-max-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    --safe-area-inset-top: var(--safe-top, env(safe-area-inset-top, 0px));
+    --safe-area-inset-left: var(--safe-left, env(safe-area-inset-left, 0px));
+    --safe-area-inset-right: var(--safe-right, env(safe-area-inset-right, 0px));
+    --fit-height: calc(var(--app-height) - var(--bottom-bar-room, 0px));
+  }
+}
+
+/* `short:` is a window under 500px tall: a phone lying down, a window shrunk in height (`SHORT` in media.ts). There the
+   frame keeps its bars thin: the bottom bar is 44px and its views put the word beside the icon. */
+@custom-variant short (@media (height < 500px));
+
+
+/* Label colors (`@pharmacy`): eight background/ink pairs, one per scheme, switched via `--own-light` / `--own-dark`.
+   Each pair passes 4.5:1. Selectors in `:where()`: zero specificity, and nested `[data-scheme]` previews pick their own. */
+@layer theme {
+  :where(:root, :host, [data-scheme]) {
+    --tag-1-bg: var(--own-light, #fde8e4) var(--own-dark, #4a221c);
+    --tag-1-ink: var(--own-light, #a3291b) var(--own-dark, #ffb4a6);
+    --tag-2-bg: var(--own-light, #fdf0d5) var(--own-dark, #43321a);
+    --tag-2-ink: var(--own-light, #7a4a00) var(--own-dark, #f6c977);
+    --tag-3-bg: var(--own-light, #eef3d9) var(--own-dark, #343a1c);
+    --tag-3-ink: var(--own-light, #4d5e12) var(--own-dark, #cfdc8a);
+    --tag-4-bg: var(--own-light, #e1f2e6) var(--own-dark, #1e3a28);
+    --tag-4-ink: var(--own-light, #1f6b3c) var(--own-dark, #98dbac);
+    --tag-5-bg: var(--own-light, #ddf1f1) var(--own-dark, #173a3b);
+    --tag-5-ink: var(--own-light, #155e63) var(--own-dark, #8fd6d8);
+    --tag-6-bg: var(--own-light, #e2ecfa) var(--own-dark, #1c2f4d);
+    --tag-6-ink: var(--own-light, #1d4f91) var(--own-dark, #a9c8f5);
+    --tag-7-bg: var(--own-light, #ece6fb) var(--own-dark, #2f2752);
+    --tag-7-ink: var(--own-light, #5133a6) var(--own-dark, #c8b8fa);
+    --tag-8-bg: var(--own-light, #fbe4f0) var(--own-dark, #48203a);
+    --tag-8-ink: var(--own-light, #9a2464) var(--own-dark, #f5aed2);
+  }
+  /* The color of a pill: `data-tag-hue` is set by `tagColorAttrs`, `TAG_COLOR` reads the two variables. */
+  [data-tag-hue="1"] {
+    --tag-bg: var(--tag-1-bg);
+    --tag-ink: var(--tag-1-ink);
+  }
+  [data-tag-hue="2"] {
+    --tag-bg: var(--tag-2-bg);
+    --tag-ink: var(--tag-2-ink);
+  }
+  [data-tag-hue="3"] {
+    --tag-bg: var(--tag-3-bg);
+    --tag-ink: var(--tag-3-ink);
+  }
+  [data-tag-hue="4"] {
+    --tag-bg: var(--tag-4-bg);
+    --tag-ink: var(--tag-4-ink);
+  }
+  [data-tag-hue="5"] {
+    --tag-bg: var(--tag-5-bg);
+    --tag-ink: var(--tag-5-ink);
+  }
+  [data-tag-hue="6"] {
+    --tag-bg: var(--tag-6-bg);
+    --tag-ink: var(--tag-6-ink);
+  }
+  [data-tag-hue="7"] {
+    --tag-bg: var(--tag-7-bg);
+    --tag-ink: var(--tag-7-ink);
+  }
+  [data-tag-hue="8"] {
+    --tag-bg: var(--tag-8-bg);
+    --tag-ink: var(--tag-8-ink);
+  }
+  /* The eighteen free colors (of a folder, a group, a mark) adapted to the active theme (`markHueAttrs` in `colors.ts`). */
+  [data-mark-hue="1"] { --mark-dot: var(--color-mark-1); }
+  [data-mark-hue="2"] { --mark-dot: var(--color-mark-2); }
+  [data-mark-hue="3"] { --mark-dot: var(--color-mark-3); }
+  [data-mark-hue="4"] { --mark-dot: var(--color-mark-4); }
+  [data-mark-hue="5"] { --mark-dot: var(--color-mark-5); }
+  [data-mark-hue="6"] { --mark-dot: var(--color-mark-6); }
+  [data-mark-hue="7"] { --mark-dot: var(--color-mark-7); }
+  [data-mark-hue="8"] { --mark-dot: var(--color-mark-8); }
+  [data-mark-hue="9"] { --mark-dot: var(--color-mark-9); }
+  [data-mark-hue="10"] { --mark-dot: var(--color-mark-10); }
+  [data-mark-hue="11"] { --mark-dot: var(--color-mark-11); }
+  [data-mark-hue="12"] { --mark-dot: var(--color-mark-12); }
+  [data-mark-hue="13"] { --mark-dot: var(--color-mark-13); }
+  [data-mark-hue="14"] { --mark-dot: var(--color-mark-14); }
+  [data-mark-hue="15"] { --mark-dot: var(--color-mark-15); }
+  [data-mark-hue="16"] { --mark-dot: var(--color-mark-16); }
+  [data-mark-hue="17"] { --mark-dot: var(--color-mark-17); }
+  [data-mark-hue="18"] { --mark-dot: var(--color-mark-18); }
+}
+
+/* How the toolkit moves, for what the stylesheet itself moves. Every value below is the registry's
+   (src/internal/motion-registry.ts) as it is at first, with the premium preset: the first paint, before anything has
+   written the real ones. `applyMotionFeel`, `applyMotionSettings` and `MotionProvider` write all of them on the root
+   (`motionVariables`, motion.ts), for the curve, the pace and the settings an app chose; test/motion-registry.test.ts
+   fails when this block and the registry say different things. Do not change a number here: change the registry. */
+:root {
+  /* Times: tight tactical steps for responsive feedback and calm moments. */
+  --motion-faster: 90ms;
+  --motion-fast: 140ms;
+  --motion-normal: 190ms;
+  --motion-large: 280ms;
+  --motion-peak: 340ms;
+  /* Precision expo-out deceleration for enters and moves; crisp decisive exit. */
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-move: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The delay between rows added together, the delay of what is inside a moving container, how far a refusal swings. */
+  --motion-stagger: 32ms;
+  --motion-follow: 45ms;
+  --motion-swing: 6px;
+  /* The three springs (`MOTION_SPRINGS`) as curves and their times: calm detent, lively snap, and opt-in bouncy settle. */
+  --motion-spring: linear(0, 0.038, 0.126, 0.239, 0.358, 0.472, 0.576, 0.666, 0.743, 0.805, 0.856, 0.895, 0.926, 0.949, 0.966, 0.979, 0.987, 0.993, 0.997, 1, 1);
+  --motion-spring-ms: 265ms;
+  --motion-spring-lively: linear(0, 0.061, 0.202, 0.374, 0.546, 0.698, 0.821, 0.913, 0.978, 1.018, 1.04, 1.048, 1.048, 1.042, 1.034, 1.025, 1.018, 1.011, 1.006, 1.002, 1);
+  --motion-spring-lively-ms: 318ms;
+  --motion-spring-bouncy: linear(0, 0.081, 0.265, 0.482, 0.687, 0.854, 0.974, 1.049, 1.085, 1.094, 1.085, 1.068, 1.047, 1.028, 1.013, 1.002, 0.995, 0.992, 0.991, 0.992, 1);
+  --motion-spring-bouncy-ms: 318ms;
+  /* Scales of what is pressed, stamped or cued, and of a surface that opens. */
+  --motion-scale-press: 0.96;
+  --motion-scale-press-small: 0.93;
+  --motion-scale-press-wide: 0.988;
+  --motion-scale-popup-from: 0.965;
+  --motion-scale-popup-leave: 0.98;
+  --motion-scale-chip-from: 0.94;
+  --motion-scale-stamp-from: 0.72;
+  --motion-scale-cue: 1.08;
+  --motion-scale-detent: 1.12;
+  --motion-scale-pop: 1.05;
+  /* How far a thing travels as it enters or leaves. */
+  --motion-travel-hint: 4px;
+  --motion-travel-card: 8px;
+  --motion-travel-row: 8px;
+  --motion-travel-leave: 8px;
+  --motion-travel-page: 16px;
+  --motion-travel-notice: 24px;
+  --motion-travel-sheet: 32px;
+  --motion-travel-exit: 36px;
+  --motion-travel-swipe: 56px;
+  /* The time of each named movement (`MOVEMENTS`): 0 for one that is still by default (a movement of the keyboard). */
+  --motion-t-press: 90ms;
+  --motion-t-colour: 90ms;
+  --motion-t-hover-follow: 90ms;
+  --motion-t-magnetic: 265ms;
+  --motion-t-spotlight: 90ms;
+  --motion-t-icon-morph: 280ms;
+  --motion-t-button-expand: 265ms;
+  --motion-t-button-morph: 265ms;
+  --motion-t-chip: 140ms;
+  --motion-t-popup: 140ms;
+  --motion-t-speed-dial: 265ms;
+  --motion-t-color-fan: 265ms;
+  --motion-t-tooltip: 90ms;
+  --motion-t-dialog: 140ms;
+  --motion-t-drawer: 280ms;
+  --motion-t-card-expand: 265ms;
+  --motion-t-screen-expand: 265ms;
+  --motion-t-avatar-spin: 265ms;
+  --motion-t-media-expand: 280ms;
+  --motion-t-palette: 0ms;
+  --motion-t-toast: 190ms;
+  --motion-t-tab-pill: 265ms;
+  --motion-t-tab-panel: 0ms;
+  --motion-t-nav-page: 280ms;
+  --motion-t-swipe-page: 265ms;
+  --motion-t-sidebar: 190ms;
+  --motion-t-inspector: 190ms;
+  --motion-t-reveal: 190ms;
+  --motion-t-sheet-pile: 265ms;
+  --motion-t-graph: 190ms;
+  --motion-t-row-enter: 190ms;
+  --motion-t-row-exit: 140ms;
+  --motion-t-row-close: 190ms;
+  --motion-t-row-restore: 190ms;
+  --motion-t-reorder: 265ms;
+  --motion-t-table-sort: 265ms;
+  --motion-t-rubber: 265ms;
+  --motion-t-detent: 140ms;
+  --motion-t-deck: 280ms;
+  --motion-t-card-land: 140ms;
+  --motion-t-pulse: 140ms;
+  --motion-t-reject: 340ms;
+  --motion-t-cue: 190ms;
+  --motion-t-count-up: 280ms;
+  --motion-t-stamp: 140ms;
+  --motion-t-progress: 190ms;
+  --motion-t-live: 90ms;
+  --motion-t-attention: 1360ms;
+  --motion-t-note: 190ms;
+  --motion-t-note-transfer: 190ms;
+  --motion-t-result-arrival: 140ms;
+  --motion-t-busy: 90ms;
+  --motion-t-hold: 90ms;
+  --motion-t-pop: 318ms;
+  --motion-t-pop-burst: 318ms;
+  --motion-t-switch-bounce: 318ms;
+  --motion-t-peak: 318ms;
+  /* The one pass of light of `Attention`, by the form a theme asks for (`MOTION_TIMING.attention`). */
+  --motion-attention-sheen: 1360ms;
+  --motion-attention-laser: 1020ms;
+}

@@ -29,7 +29,7 @@ import {
   type ThemeShape,
   type ThemeTone,
 } from '../src/index'
-import { ICON_PACK_IMPORTS } from './icon-pack-imports'
+import { iconImport } from './icon-pack-imports'
 
 export const initialParams = new URLSearchParams(
   location.search || (window as { SIGRID_SHOWCASE_DEFAULTS?: string }).SIGRID_SHOWCASE_DEFAULTS || '',
@@ -224,6 +224,7 @@ function formatToneLiteral(tone: ThemeTone | null | undefined, defaultTone: Them
 /** Generates copyable `src/look.ts` setup code for an isolated Theme or standalone OKLCH Palette recipe. */
 export function lookConfigSnippet(input: {
   themePreset?: ThemePresetId | null
+  iconVariant?: string | undefined
   iconPack?: IconPackId | undefined
   palette?: PaletteId
   paletteOverride?: PalettePresetId | null
@@ -244,7 +245,7 @@ export function lookConfigSnippet(input: {
 }): string {
   if (input.themePreset) {
     const overrides: string[] = []
-    const icons = input.iconPack && ICON_PACK_IMPORTS[input.iconPack]
+    const icons = input.iconPack && iconImport(input.iconPack, input.iconVariant)
     if (input.iconPack) overrides.push(`  iconPack: '${input.iconPack}',`)
     if (input.paletteOverride) {
       overrides.push(`  palette: '${input.paletteOverride}',`)

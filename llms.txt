@@ -42,8 +42,8 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [Design laws](docs/design-laws.md) for a review in task order
 - [Technical reference](docs/reference.md) for setup, themes, locale, Tauri and public entries, including `/widget-grid` and `/page-audit`
 - [App and website backgrounds](docs/motion.md#media-state-changes-and-feedback) for `MaterialSurface`, including Node pulse. Use `GraphCanvas` for interactive data.
-- [Motion](docs/motion.md) for the registry, sensory presets and opt-in interactions such as `Button morph`, `hold`, `pop`, `glass`, `Switch bouncy`, `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and the one-pass `Attention` light
-- [Icons](docs/icons/README.md) for the eight packs. Search meanings in English or Italian with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`. Choose one pack at the root and keep every glyph in it.
+- [Motion](docs/motion.md) for the **Motion Primitives + Sigrid shell** protocol (mandatory base for every new component or animation), `@acaprino/sigrid/motion`, the registry, sensory presets and opt-in interactions such as `Button morph`, `hold`, `pop`, `glass`, `Switch bouncy`, `SlideToConfirm`, `PinInput`, `SpeedDial`, `origin` and the one-pass `Attention` light
+- [Icons](docs/icons/README.md) for the 14 packs and their native styles and corners. Search meanings in English or Italian with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`. Choose one pack at the root and keep every glyph in it.
 
 ## Optional
 

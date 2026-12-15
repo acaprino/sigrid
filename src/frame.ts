@@ -4,7 +4,7 @@
 import { warnDevOnce } from './internal/dev-warn'
 
 /** Named structural frame patterns for `FrameShell` / `ThemeShell`. */
-export const FRAME_IDS = ['workspace', 'suite', 'workstation', 'hud', 'feed', 'focus', 'reading', 'scoreboard', 'canvas', 'studio', 'sections'] as const
+export const FRAME_IDS = ['workspace', 'suite', 'workstation', 'hud', 'feed', 'spaces', 'focus', 'reading', 'scoreboard', 'canvas', 'studio', 'sections'] as const
 export type FrameId = (typeof FRAME_IDS)[number]
 
 /** True when `value` is one of Sigrid's named frame ids. */
@@ -21,12 +21,13 @@ export type FrameShell = 'line' | 'sheet'
  */
 export type FrameTop = 'bar' | 'unified' | 'none' | 'menu' | 'app-menu'
 /**
- * Where primary destinations sit on wide frames (`sidebar !== 'drawer'`). `'keys'`: a row of labelled keys under the
+ * Where primary destinations sit on wide frames (`sidebar !== 'drawer'`). `'rail-sidebar'` pairs a compact icon rail
+ * for top-level spaces or places with a docked resizable sidebar beside it. `'keys'`: a row of labelled keys under the
  * title bar (an icon over its word), with no sidebar, so the whole width is the work area's.
  * `'dock'` centres up to five places at the foot, `'switcher'` uses a single title-bar menu,
  * and `'strip'` draws a scrollable section index with descriptions below the title bar.
  */
-export type FrameNav = 'sidebar' | 'rail' | 'tabs' | 'drawer' | 'keys' | 'dock' | 'switcher' | 'strip'
+export type FrameNav = 'sidebar' | 'rail' | 'rail-sidebar' | 'tabs' | 'drawer' | 'keys' | 'dock' | 'switcher' | 'strip'
 /** Content surface: base page (`'paper'`) or sunken ground under a card feed (`'quiet'`). */
 export type FrameGround = 'paper' | 'quiet'
 /** Horizontal content measure, matching `Column`'s widths (`'page'`, `'prose'`) or full width (`'full'`). */
@@ -69,7 +70,7 @@ export interface FrameDef {
 }
 
 /** Official Sigrid icon pack id paired with a theme (kept as data so core imports no optional packs). */
-export type IconPackId = 'dreamdiver' | 'neotokyo' | 'xiox' | 'lucide' | 'tabler' | 'phosphor' | 'hugeicons' | 'remix' | 'carbon'
+export type IconPackId = 'dreamdiver' | 'lucide' | 'tabler' | 'phosphor' | 'hugeicons' | 'remix' | 'carbon' | 'coolicons' | 'keyline' | 'tdesign' | 'siemens-ix' | 'iconaut' | 'fluent' | 'mingcute'
 
 /**
  * Built-in structural frame presets (`FRAME_PRESETS`). Layout topology is orthogonal to visual `ThemePreset`: any app
@@ -129,6 +130,15 @@ export const FRAME_PRESETS: readonly FrameDef[] = [
     shell: 'line',
     top: 'none',
     nav: 'sidebar',
+    statusBar: false,
+    ground: 'paper',
+    measure: 'full',
+  },
+  {
+    id: 'spaces',
+    shell: 'line',
+    top: 'none',
+    nav: 'rail-sidebar',
     statusBar: false,
     ground: 'paper',
     measure: 'full',

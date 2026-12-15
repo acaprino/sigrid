@@ -1,5 +1,4 @@
-// Multi-icon pack & theme-area contract: `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default; two other Sigrid
-// originals (Neo-Tokyo, Xiox) and six upstream sets (Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon)
+// Multi-icon pack & theme-area contract: Dreamdiver is the built-in default. Thirteen upstream sets
 // are optional packs selected at the app root via `IconProvider`. Every pack maps all semantic `IconName`s and
 // 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
 // shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
@@ -11,24 +10,36 @@ import { CHROME_GLYPH_NAMES, DREAMDIVER_ICONS, IconProvider, kindIcon, useIconPa
 import { DREAMDIVER_ICONS as DREAMDIVER_SUBPATH } from '../src/icons-dreamdiver'
 import { HUGEICONS } from '../src/icons-hugeicons'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
-import { NEOTOKYO_ICONS } from '../src/icons-neotokyo'
 import { PHOSPHOR_ICONS } from '../src/icons-phosphor'
 import { REMIX_ICONS } from '../src/icons-remix'
 import { CARBON_ICONS } from '../src/icons-carbon'
 import { TABLER_ICONS } from '../src/icons-tabler'
-import { XIOX_ICONS } from '../src/icons-xiox'
+import { COOLICONS } from '../src/icons-coolicons'
+import { KEYLINE_ICONS } from '../src/icons-keyline'
+import { TDESIGN_ICONS } from '../src/icons-tdesign'
+import { SIEMENS_IX_ICONS } from '../src/icons-siemens-ix'
+import { ICONAUT_ICONS } from '../src/icons-iconaut'
+import { FLUENT_ICONS } from '../src/icons-fluent'
+import { MINGCUTE_ICONS } from '../src/icons-mingcute'
 import { isGlyph } from '../src/internal/glyph'
 import {
   Button, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES, Icon, ProgressRing, Select,
   iconsInCategory, isIconCategory,
 } from '../src/primitives'
 import { SearchField } from '../src/components'
+import { ICON_PACK_IMPORTS, iconVariant, isIconPackId } from '../showcase/icon-pack-imports'
+import { loadIcons } from '../showcase/preview-icons'
 import { root, settle } from './helpers'
 
 const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean; capAttr?: string }[] = [
   { pack: DREAMDIVER_ICONS, glyphAttr: 'data-glyph=""', capAttr: 'data-glyph-cap="butt"' },
-  { pack: NEOTOKYO_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
-  { pack: XIOX_ICONS, glyphAttr: 'data-glyph="fill"' },
+  { pack: COOLICONS, glyphAttr: 'data-glyph=""', sharp: true },
+  { pack: KEYLINE_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
+  { pack: TDESIGN_ICONS, glyphAttr: 'data-glyph=""', sharp: true },
+  { pack: SIEMENS_IX_ICONS, glyphAttr: 'data-glyph="fill"' },
+  { pack: ICONAUT_ICONS, glyphAttr: 'data-glyph=""' },
+  { pack: FLUENT_ICONS, glyphAttr: 'data-glyph="fill"' },
+  { pack: MINGCUTE_ICONS, glyphAttr: 'data-glyph="fill"' },
   { pack: LUCIDE_ICONS, glyphAttr: 'data-glyph=""' },
   { pack: TABLER_ICONS, glyphAttr: 'data-glyph=""' },
   { pack: HUGEICONS, glyphAttr: 'data-glyph=""' },
@@ -48,7 +59,8 @@ function FileKindSample() {
 }
 
 describe('icon packs, IconProvider and theme-area semantic search', () => {
-  test('all nine official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', () => {
+  test('all official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', async () => {
+    expect(ALL_PACKS).toHaveLength(14)
     expect(DREAMDIVER_SUBPATH).toBe(DREAMDIVER_ICONS)
     for (const { pack } of ALL_PACKS) {
       expect(Object.keys(pack.icons).sort()).toEqual([...ICON_NAMES].sort())
@@ -56,6 +68,29 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
       for (const name of ICON_NAMES) expect(isGlyph(pack.icons[name]), `${pack.id}.${name}`).toBe(true)
       for (const key of CHROME_GLYPH_NAMES) expect(isGlyph(pack.chrome[key]), `${pack.id}.chrome.${key}`).toBe(true)
     }
+    for (const { pack } of ALL_PACKS) {
+      if (!isIconPackId(pack.id)) throw new Error('Unlisted pack ' + pack.id)
+      const { variants, corners } = ICON_PACK_IMPORTS[pack.id]
+      for (const corner of corners.length ? corners : ['']) {
+        for (const style of variants) {
+          const variant = iconVariant(pack.id, style, corner)
+          const chosen = await loadIcons(pack.id, variant)
+          expect(chosen?.id, pack.id + '-' + variant).toBe(pack.id)
+          expect(Object.keys(chosen!.icons).sort()).toEqual([...ICON_NAMES].sort())
+          expect(Object.keys(chosen!.chrome).sort()).toEqual([...CHROME_GLYPH_NAMES].sort())
+          expect(chosen!.icons.all).not.toBe(chosen!.icons.bulletList)
+          if (style === 'filled') {
+            expect(Object.keys(chosen!.filled!).length).toBeGreaterThan(0)
+            for (const name of ICON_NAMES) {
+              if (chosen!.filled![name]) expect(chosen!.icons[name]).toBe(chosen!.filled![name])
+            }
+          }
+        }
+      }
+    }
+    const carbonFilled = await loadIcons('carbon', 'filled')
+    expect(carbonFilled!.icons.check).toBe(CARBON_ICONS.icons.check)
+    expect(carbonFilled!.icons.checkCircle).not.toBe(carbonFilled!.icons.check)
     // Axiom (no cross-pack fallback): every pack supplies its own native glyphs for all semantic icons and chrome —
     // never sharing or falling back to DREAMDIVER_ICONS or any other pack.
     for (let i = 0; i < ALL_PACKS.length; i++) {
@@ -205,7 +240,8 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     const packsRes = runCatalog(['--packs', '--json'])
     expect(packsRes.status, packsRes.stderr).toBe(0)
     expect(JSON.parse(packsRes.stdout).map((p: { id: string }) => p.id)).toEqual([
-      'dreamdiver', 'neotokyo', 'xiox', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix', 'carbon',
+      'dreamdiver', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix', 'carbon',
+      'coolicons', 'keyline', 'tdesign', 'siemens-ix', 'iconaut', 'fluent', 'mingcute',
     ])
 
     const catsRes = runCatalog(['--categories', '--json'])

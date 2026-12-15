@@ -261,9 +261,11 @@ and tuned by five variables (`--type-<role>-size`, `-leading`, `-tracking`, `-we
 | Subheading | `type-subheading` | `Heading size="card"`, a level-2 `Section`, a prominent `ItemGroup` | 18px, titles' weight |
 | Headline | `type-headline` | `Heading size="small"`, dialog, sheet and popover titles, `Empty`, a collapsed `PageHead` | 16px/20px, titles' weight |
 | Card | `type-card` | `Card` title | 16px, at least 600 |
+| Panel | `type-panel` | `Panel` title | 14px/20px, titles' weight |
 | Figure | `type-figure` | `Metric size="md"` | 24px, 600 |
 | Label | `type-label` | `Heading size="label"`, the overline over a group (menus, sidebar, `FieldGroup`) | 12px, 600, capitals |
 | Button | `type-button` | `Button` and every control drawn with its variants | 14px, 500 |
+| Table head | `type-table-head` | `TableHead`, the heading of a column | 12px, 500 |
 
 Unset, a role falls back to the Sigrid scale (`--text-*`) and the titles' weight (`applyHeadingFont`). A theme
 retunes them all with its `typeScale` dial, which only writes variables: `default`, `dense` (13px card titles),
@@ -272,10 +274,48 @@ for a phone) and `swiss` (one weight, the hierarchy from scale alone: every titl
 and interlinea that tighten as a title grows, 13px buttons, 12px spaced labels, figures at 400). Meridian uses
 `swiss` with Geist at 400. Velina uses the same scale with Instrument Sans at 400 and IBM Plex Mono for amounts.
 
+### What the base sets and what a theme may set
+
+The base is one model, and every part is drawn with it. A theme changes it through variables and dials, never
+through a rule on a part:
+
+| What | The base | How a theme sets its own |
+|---|---|---|
+| Text sizes | `--text-2xs` to `--text-4xl` (12, 13, 14, 16, 18, 20, 24, 30, 40px), each with its line and tracking | not a theme's: the scale is the same in every theme |
+| Typographic roles | the table above, `--type-<role>-size`, `-leading`, `-tracking`, `-weight`, `-case` | `typeScale` |
+| Faces | `--font-sans`, `--font-heading` and its weight, `--font-numeric`, `--font-mono` | `font`, `heading`, `numeric`, `monoFont` of the preset |
+| Space between things | 4, 8, 12, 16, 24, 32px (`gap` of `Column`, `Cluster`, `Grid`) | not a theme's |
+| Room inside surfaces | `--card-pad` 16px, `--card-gap` 12px, `--page-pad` and `--page-gap` 24px, `--sidebar-pad` and `--sidebar-gap` 12px, `--nav-icon-gap` 8px, `--panel-pad` 16px | `room`; every value a step of the space scale |
+| Measures of a control | `--control-md/sm/xs` 36/32/28px, `--pad-md/sm/xs` 16/12/10px, `--row-height` 40px, `--row-pad` 10px | `density` (a preset or `densityWith`) |
+| Corners | `--radius-sm/md/lg` 4/6/10px | `shape` or `radii` |
+| Depth | `--shadow-xs` to `--shadow-float` | `elevation` |
+
+A form a theme needs and the base lacks is a new variable of the role or of the room, with the base's value as its
+fallback. The variable is then set by a dial.
+
+Some text belongs to one part and is none of the roles. A type scale reaches it through variables of that part, and
+unset the part keeps its own text:
+
+| Variables | What they set | Set by |
+|---|---|---|
+| `--type-bar-size`, `-leading`, `-weight`, `-tracking` | the title of a collapsed `PageHead` | `expressive` |
+| `--type-page-description-size`, `-leading` | the line under the title of a `PageHead` | `expressive` |
+| `--type-card-section-weight` | the title of a `Card variant="section"` | `expressive` |
+| `--type-ring-size`, `-weight`, `-tracking`, `-ink` | the figure inside a `ProgressRing size="md"` | `expressive` |
+| `--type-ring-lg-size`, `-leading`, `-tracking` and `--type-ring-caption-size`, `-weight`, `-leading` | the figure and the words inside a `ProgressRing size="lg"` | `expressive` |
+| `--type-row-figure-size`, `-weight`, `-leading`, `-tracking`, `--type-row-figure-total-size` | the figure of an `ItemRow` and its total | `expressive` |
+| `--type-row-figure-title-size`, `-weight`, `-leading`, `-tracking` | the title of a row with a figure, in a section card | `expressive` |
+| `--type-heading-family` | the face of `Heading size="label"` | `telemetry` |
+| `--type-control-family`, `-weight`, `-tracking`, `-case` | the words of a `Button` (not `link` or `inline`) | `telemetry` |
+| `--type-readout-family`, `-tracking`, `-case` | a status bar, a `Badge`, a `Kbd`, the label of a `Metric` | `telemetry` |
+
+No text of the toolkit is under 12px (R7): the words of the tabs at the foot and of a strip of days under `tactile`
+chrome are `--text-2xs`.
+
 ## Themes
 
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
-look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, controls, keys, tabs,
+look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, `navMark`, `navCounts`, corners, surfaces, controls, keys, tabs,
 statusStrip, attention, the colours of code `syntax`), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
 sound pack and motion feel. A theme carries no navigation frame: that is the app's own (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
@@ -285,7 +325,7 @@ override only its brand colour with `extendTheme`, or define a brand-new generic
 | Theme | Character | Surfaces | Edges | Controls and corners | Card | Font, icons, sounds |
 |---|---|---|---|---|---|---|
 | `dreamdiver` (Dreamdiver) | Native desktop suite | Slate-tinted ground under a rounded work sheet (`frame="sheet"`) | Machined bevels, layered shadows, bold top tabs, boxed keys | 32px, 4/6/10px | 16px inside, 16px title | Instrument Sans, `DREAMDIVER_ICONS`, `precision` |
-| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `NEOTOKYO_ICONS`, `telemetry` |
+| `neotokyo` (Neo-Tokyo) | Industrial telemetry HUD | Matte ice-titanium in light; deep obsidian-carbon in dark | Divider controls, 45° card chamfers, anodized top rim, zero card shadows, boxed keys | 32px, 0/2/2px | 12px inside, 14px title | IBM Plex Sans + Chakra Petch + JetBrains Mono, `COOLICONS` (sharp), `telemetry` |
 | `margin` (Margin) | High-density square workstation | Warm paper gutters under white panes in light; true black under near-black panes with warm ink in dark | Strong control borders; flat modular docked panes with 1px hairlines and 4px gutters | 26px, 22px rows, 0px square | 8px inside, 13px title | IBM Plex Sans + IBM Plex Mono figures, `CARBON_ICONS`, `mechanical` |
 | `kinetic` (Kinetic) | Sports nutrition and wellness | Cool near-white under white cards; charcoal under lighter cards | Divider controls, top hairline + soft drop on cards, graphite selection | 44px, 11px buttons, pill chips, 18px cards | 16px inside, 17px title | Nunito text and titles, Figtree figures, `expressive` scale, `PHOSPHOR_ICONS`, `chrono` |
 | `ashfall` (Ashfall) | Quiet editorial workspace | Pure white canvas / whisper gray sidebar; crisp charcoal in dark | Quiet 1px hairlines, zero shadows on cards | 36px (or 32px compact), 6/8/10px | 24px inside, 16px title | Inter, `LUCIDE_ICONS`, `felt` |
@@ -310,7 +350,7 @@ in menus. Previously saved IDs still work, including `royal-blue` for Voltage Bl
 
 In the Themes showcase, open **Customize**. **Colours** groups the theme's colours and global palettes in
 one menu. **Surfaces** adjusts one region at a time. **Icons & sound → Icon set** previews any of the
-nine official packs. A choice applies to
+14 official packs. The selected family determines which **Icon style** and **Icon corners** options appear. A choice applies to
 both sides of a comparison and follows **Open full window**. Choose the set marked **Default** to restore each
 theme's own icons while keeping the palette. **Copy code** includes the selected pack and its import.
 In an app, pass that pack to one `IconProvider` at the root.
@@ -343,7 +383,7 @@ wheel harmony. Pass `spot: null` to use the primary for both roles.
 A theme carries no frame. The window around the app is the app's own `FrameDef` (`src/frame.ts`), given to
 `ThemeShell` and the same under every theme. It chooses:
 `top` (`'bar'`, `'unified'`, `'none'`, `'menu'` or `'app-menu'`),
-`nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, `'keys'`, `'dock'`, `'strip'` or `'switcher'`),
+`nav` (`'sidebar'`, `'rail'`, `'rail-sidebar'`, `'tabs'`, `'drawer'`, `'keys'`, `'dock'`, `'strip'` or `'switcher'`),
 `bar` (`'low'`, `'regular'` or `'tall'`), `searchBar` (`'inset'` or `'icon'`), `window` (`'square'`, `'soft'` 8px or
 `'round'` 14px, never rounder than the theme's corners: square under a square theme) and `foot` (`'none'`,
 `'status'`, `'keys'`, or `'both'`). An app starts from a named frame (`FRAME_PRESETS`) and changes any field with
@@ -718,6 +758,30 @@ so that the window's frame follows. The look is what `applyTheme` takes but the 
 given to the palette): the one in use has a check in the ink at the end of its row, the look of `Combobox`'s chosen
 option, and the others keep its room. For a screen reader it is `aria-checked` on the option, because `aria-selected`
 marks the highlighted row.
+
+## Choosing a shade from a colour fan
+
+Use `ColorFan` from `@acaprino/sigrid/components` when colours come in families. Omit `cards` for the
+eighteen Sigrid colours, each with five shades. For a paint chart, pass a label and an ordered array of
+distinct `#rrggbb` samples per card, from the tip to the pin. The first occurrence of a colour wins.
+Invalid samples and cards left empty are skipped. The colour values stay the same in dark mode.
+
+```tsx
+<ColorFan
+  aria-label="Wall paint"
+  cards={[
+    { label: 'Clay', shades: ['#ffdcbb', '#ff925c', '#df7169'] },
+    { label: 'Water', shades: ['#a4e7dc', '#00b2d3', '#117fa7'] },
+  ]}
+  defaultValue="#ff925c"
+  onValueChange={setPaint}
+/>
+```
+
+Use `value` for controlled selection. A drag previews samples and calls `onValueChange` once on release
+over a different shade. Press Escape to cancel. The pin folds the deck, and `defaultOpen={false}` starts
+it folded. The previous and next buttons and the arrow keys on the swatches reach every colour without
+dragging. See [motion settings](motion.md#transitions-by-component).
 
 ## A tree of rows
 
@@ -1298,10 +1362,10 @@ list below goes by what a part is for, and names parts of every level):
   Markdown as data, drop payloads, media queries and overlay layers.
 - `/primitives`: `Button`, `Input`, `Textarea`, `Checkbox`, `Select`, `Switch`, `Slider`, `RadioGroup*`,
   `ToggleGroup*`, `Tabs*`, `Sheet*`, `DialogRoot`/`Dialog*` parts, `DropdownMenu*`, `Popover*`, `Tooltip`, `Kbd`,
-  `Badge`, `Count`, `LevelMeter`, `Waveform`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Picture`, `Heading`, `Dot`, `Separator`, `Thumbnail`, `Icon`, and
+  `Badge`, `Count`, `LevelMeter`, `Waveform`, `Avatar`, `Logo`, `Progress*`, `Table*`, `Card`, `Picture`, `Heading`, `Dot`, `Swatches`, `Separator`, `Thumbnail`, `Icon`, and
   the layout parts (`Column`, `Cluster`, `Split`, `Grid`, `Cell`, `Spacer`, `Section`, `ScrollArea`, `Page`, `Text`).
 - `/components`: `FormField`, `InputGroup*`, `SearchField`, `Combobox`, `Calendar`, `DateField` and its kin,
-  `DurationField`, `ChipsInput`, `Swatches`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
+  `DurationField`, `ChipsInput`, `ColorFan`, `ColorPicker`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
   `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
   (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
   AI and document tools include `ModelSelector`, `ContextMeter`, `ContextPicker`, `PromptTemplate`,
@@ -1321,7 +1385,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   `Checkbox`, `Select`, `Sheet*`, `DialogRoot`/`Dialog*`, `DropdownMenu*`, `Popover*`, `RadioGroup*`, `ToggleGroup*`,
   `Tooltip`, `Kbd`, `Empty`, `Badge`, `Logo` (below), `Calendar`, `DateRangeField`, `Switch`, `Tabs*`, `FormField`, `Count`, `Steps`, `Progress`/`ProgressRing`/`ProgressSegments`, `NavList`/`NavItem`, the layout parts (`Column` (with `fill`: as tall as its region, so a part of it that fills takes what the others leave), `Cluster`, `Split`, `Grid`, `Spacer`, `Section`, `ScrollArea`, `Page` (with `fit`: one screen exactly), `Text`: every space a step of the scale, no class or style taken, so an app writes none), the parts a screen is composed of beside them (`Card`, a group on a surface of its own, raised or on the quiet fill; `Heading`, the title of a page, a section, a card or a group; `Dot`, a colour or a state as an 8px dot; `Separator`, a hairline between groups; `DescriptionList`, the facts of one thing as names and values; `SettingRow`, a choice of a settings page; `SidebarRow`, a row of the sidebar's head or foot; `SidebarAccount`, the account there, one button across the row that opens its menu; `DrawerButton`, the button that opens the sidebar where it is a drawer), `Sidebar`/`SidebarGroup`, `Toolbar*`, `TitleBar`, `WindowControls`, `AppShell`, `Inspector`, `CommandPalette` with its registry (`CommandsProvider`, `useCommand`, `useCommands`), `ItemList`/`ItemRow` (with `control`, one control beside the row's button: a task one ticks and opens; and `facts`, the short facts under its title), `ContentSplit` (two panes in the content: a column with the list, the thing chosen beside it, one at a time where the two do not fit), `SplitPane` (the same two panes with a divider the person moves: pointer, arrows, Home and End, a double press to put it back; the size is kept by the app or under a `storageKey`), `MultiPane` (`1..N` vertical columns with hairline splitters, priority-ordered responsive collapse to rails/drawers, and `F6` region cycling), `Tree` (nested rows, below), `Note` (a message that stays in the page, in four tones, below), `OverflowList` (one line of details: what does not fit is cut from the end and counted, «+2»), `Table`/`TableRow`/`TableCell` and the other parts of a table, `Slider`, `SearchField`, `Disclosure` (one row that opens in place what few people need), `CopyButton` (it copies a text and says so in place: a check and «Copied» for two seconds), `InputGroup` with `InputGroupText` and `InputGroupButton` (a field with words, an icon or a small button inside its border), `Combobox`, `Avatar`, `FrameSurface` (a box that shows the pictures an app pushes to it, JPEG bytes or bitmaps, whole or letterboxed, and tells the app its size once it holds still and the pointer, wheel, keys and paste on it, with the point in the picture)), the surfaces (`Dialog`, with `width` `md`, `lg` or `xl` for a centred window that needs more room than a name or a confirmation, `Toasts`), `PortalContainerProvider`
   (where overlays mount for part of an app drawn in another document), `DirectionProvider` (the direction of writing
-  of the Ark-based parts outside an `AppShell`, which follows the page's `<html dir>` by itself), the generic fields and helpers (`DateField`, `DurationField`, `ChipsInput`, `Swatches`, `AttachmentsSection`,
+  of the Ark-based parts outside an `AppShell`, which follows the page's `<html dir>` by itself), the generic fields and helpers (`DateField`, `DurationField`, `ChipsInput`, `Swatches`, `ColorFan`, `ColorPicker`, `AttachmentsSection`,
   `AttachmentViewer`, `Thumbnail`, Markdown, drop payloads, media queries, overlay layers), the parts of a conversation
   (`Conversation`, `Message`, `ResponseStream`, `PromptInput`, `Suggestions`, `Reasoning`, `ToolCall`), `SwipeDeck`, and the Motion loader.
   Where a piece needs an app's word or default, it takes a parameter (`Select`'s `renderMark`, the date fields'
@@ -1810,18 +1874,15 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   as their last argument, and `useWords()` gives them to an app's own component.
 - `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default original icon pack for all Sigrid apps. An app may switch its
   whole interface to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`,
-  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`), choosing among eight optional zero-cost entries: two
-  other Sigrid original packs — `NEOTOKYO_ICONS` (`@acaprino/sigrid/icons-neotokyo`) and `XIOX_ICONS`
-  (`@acaprino/sigrid/icons-xiox`) — and six upstream packs — `LUCIDE_ICONS`
-  (`@acaprino/sigrid/icons-lucide`), `TABLER_ICONS` (`@acaprino/sigrid/icons-tabler`), `PHOSPHOR_ICONS`
-  (`@acaprino/sigrid/icons-phosphor`), `HUGEICONS` (`@acaprino/sigrid/icons-hugeicons`), `CARBON_ICONS`
-  (`@acaprino/sigrid/icons-carbon`) and `REMIX_ICONS`
-  (`@acaprino/sigrid/icons-remix`). `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
+  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`). The 13 optional packs are
+  Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, and MingCute.
+  The [icon guide](icons/README.md) lists the available style and corner combinations and shows their imports.
+  When a filled variant is absent, the regular drawing from the selected family stays in place.
+  `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
   Both `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds)
   follow the active pack and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs;
   `Dreamdiver` preserves crisp `butt` terminals with calm `round` joins via `data-glyph-cap="butt"` and renders
-  unbloated solid focal dots without stroke bleed, `Neo-Tokyo` preserves sharp `butt`/`miter` edges via
-  `data-glyph-sharp`, and `Xiox` draws `evenodd` solid silhouettes). **No cross-pack fallback (axiom):** every official
+  unbloated solid focal dots without stroke bleed, sharp outlines in coolicons, Keyline and TDesign use `data-glyph-sharp`). **No cross-pack fallback (axiom):** every official
   pack is self-contained and maps all 261 semantic meanings and 18 chrome glyphs natively from its own set — when an
   upstream set lacks an exact match, it selects the semantically or graphically closest icon from that same set, never
   falling back to `DREAMDIVER_ICONS` or another pack. Packs are chosen once by the app at its root, not by the user.

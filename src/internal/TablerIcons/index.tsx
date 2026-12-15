@@ -4,6 +4,7 @@
 import { svgGlyph, type Glyph, type GlyphNode } from '../glyph'
 import type { ChromeGlyphName, IconPack } from '../icon-pack'
 import type { IconName } from '../../icons'
+import { filled } from './filled'
 
 const AdjustmentsHorizontal = svgGlyph('TablerAdjustmentsHorizontal', [["path","M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 6l8 0"],["path","M16 6l4 0"],["path","M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 12l2 0"],["path","M10 12l10 0"],["path","M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],["path","M4 18l11 0"],["path","M19 18l1 0"]])
 const AlertTriangle = svgGlyph('TablerAlertTriangle', [["path","M12 9v4"],["path","M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"],["path","M12 16h.01"]])
@@ -268,7 +269,7 @@ const Cpu = svgGlyph('TablerCpu', [["path","M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1
 const QueuePopIn = svgGlyph('TablerQueuePopIn', [["path","M8 6h-3a2 2 0 0 0 -2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2 -2v-3.357"],["path","M13 5a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-4"],["path","M13.5 10.5l-5.5 5.5"],["path","M8 11v5h5"]])
 const Blocks = svgGlyph('TablerBlocks', [["path","M14 4a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1l0 -5"],["path","M3 14h12a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h3a2 2 0 0 1 2 2v12"]])
 const ICONS: Readonly<Record<IconName, Glyph>> = {
-  all: List,
+  all: AlignLeft,
   tag: Tag,
   labels: Tags,
   more: Dots,
@@ -559,5 +560,6 @@ export const TABLER_ICONS: IconPack = {
   id: 'tabler',
   label: 'Tabler',
   icons: ICONS,
+  filled,
   chrome: CHROME,
 }

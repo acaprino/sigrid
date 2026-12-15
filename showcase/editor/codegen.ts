@@ -4,7 +4,8 @@
 // holes: the regions are printed from the same elements the run page draws, so the export is what was seen.
 // The frame printed by `frameSource` is the one render.tsx draws (`Frame`, `RunApp`): change the two together.
 import { DEFAULT_SHAPE, DENSITIES, themePresetById } from '../../src/index'
-import { ICON_PACK_IMPORTS } from '../icon-pack-imports'
+import { editorIcons } from './look'
+import { iconImport } from '../icon-pack-imports'
 import { byEntry } from './entries'
 import { TAURI_PERMISSIONS } from '../../tauri/permissions'
 import { openDocs } from './catalog'
@@ -343,6 +344,10 @@ const CSS = `/* design-check-ignore own-class: the one stylesheet of the app, wh
 @import "@acaprino/sigrid/theme.css";
 @source "../node_modules/@acaprino/sigrid/src";
 @source not "../node_modules/@acaprino/sigrid/src/internal/motion-impl.tsx";
+@source not "../node_modules/@acaprino/sigrid/src/internal/*Icons";
+@source not "../node_modules/@acaprino/sigrid/src/icons-*.ts";
+@source not "../node_modules/@acaprino/sigrid/src/icon-variants";
+@source not "../node_modules/@acaprino/sigrid/src/words*.ts*";
 
 /* Nothing more: the frame (AppShell) is as tall as what is seen, in a browser what its bars and the keyboard leave,
    and on a phone it keeps clear of the clock, the notch and the home indicator by itself (viewport-fit=cover in
@@ -365,9 +370,28 @@ function mainSource(app: AppModel): string {
   const density = preset ? lit(preset.id) : literal(look.density)
   const own = look.colors === 'own'
   const { heading, numeric, display, monoFont, tints, harmony, look: surface } = look.dials ?? {}
+  const pack = editorIcons(look)
+  const iconPackImport = pack === 'dreamdiver' ? null : iconImport(pack, look.iconVariant)
+  const iconImportLine = iconPackImport ? `import { ${iconPackImport.symbol} } from '${iconPackImport.entry}'\n` : ''
+  const tree = iconPackImport
+    ? `    <IconProvider pack={${iconPackImport.symbol}}>
+      <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
+        <CommandsProvider>
+          <SchemeCommands />
+          <App />
+          <CommandPalette />
+        </CommandsProvider>
+      </MotionProvider>
+    </IconProvider>`
+    : `    <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
+      <CommandsProvider>
+        <SchemeCommands />
+        <App />
+        <CommandPalette />
+      </CommandsProvider>
+    </MotionProvider>`
   if (look.themePreset) {
     const basePreset = themePresetById(look.themePreset)
-    const iconPackImport = basePreset.iconPack === 'dreamdiver' ? null : ICON_PACK_IMPORTS[basePreset.iconPack]
     const parts = ['MotionProvider', 'extendTheme', 'presetTone', ...(iconPackImport ? ['IconProvider'] : [])].sort((a, b) => a.localeCompare(b))
     const colorLine = own ? `    // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from\n    color: ${lit(look.accent)},\n` : ''
     const groundLine = own && look.page ? `    // design-check-ignore-next-line color-value: optional page surface tint\n    ground: ${lit(look.page)},\n` : ''
@@ -377,24 +401,6 @@ function mainSource(app: AppModel): string {
     const lookLine = roles + (look.shape !== defaultShape
       ? `    look: { ${surface ? `...${literal(surface)} as const, ` : ''}shape: ${lit(look.shape)}, radii: undefined },\n`
       : surface ? `    look: ${literal(surface)},\n` : '')
-    const iconImportLine = iconPackImport ? `import { ${iconPackImport.symbol} } from '${iconPackImport.entry}'\n` : ''
-    const tree = iconPackImport
-      ? `    <IconProvider pack={${iconPackImport.symbol}}>
-      <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
-        <CommandsProvider>
-          <SchemeCommands />
-          <App />
-          <CommandPalette />
-        </CommandsProvider>
-      </MotionProvider>
-    </IconProvider>`
-      : `    <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
-      <CommandsProvider>
-        <SchemeCommands />
-        <App />
-        <CommandPalette />
-      </CommandsProvider>
-    </MotionProvider>`
     return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ${parts.join(', ')} } from '@acaprino/sigrid'
@@ -407,7 +413,7 @@ const LOOK: SchemeCommandsOptions = {
   theme: extendTheme(${lit(look.themePreset)}, {
     id: ${lit(slug(app.name, 'app'))},
     label: ${lit(app.name)},
-${colorLine}${groundLine}${fontLine}${lookLine}    density: ${density},
+${pack !== basePreset.iconPack ? `    iconPack: ${lit(pack)},\n` : ''}${colorLine}${groundLine}${fontLine}${lookLine}    density: ${density},
   }),
   tone: presetTone(${lit(look.tone)}),
   storageKey: ${lit(`${slug(app.name, 'app')}.scheme`)},
@@ -430,14 +436,14 @@ ${tree}
 `
   }
   const surfaceSource = (harmony ? `, harmony: ${lit(harmony)}` : '') + (surface ? `, ...${literal(surface)} as const` : '')
-  const parts = [...(tints ? ['applyThemeRegionTints'] : []), ...(heading ? ['applyHeadingFont'] : []), ...(numeric ? ['applyNumericFont'] : []), ...(display ? ['applyDisplayType'] : []), 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
+  const parts = [...(iconPackImport ? ['IconProvider'] : []), ...(tints ? ['applyThemeRegionTints'] : []), ...(heading ? ['applyHeadingFont'] : []), ...(numeric ? ['applyNumericFont'] : []), ...(display ? ['applyDisplayType'] : []), 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
   const themeExpr = own
     ? `colorPalette({ id: ${lit(slug(app.name, 'app'))}, label: ${lit(app.name)}, color: ${lit(look.accent)}, ground: ${lit(look.page ?? 'neutral')}, shape: ${lit(look.shape)}${surfaceSource} })`
     : `{ ...BASE_THEME, shape: ${lit(look.shape)}${surfaceSource} }`
   return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ${parts.join(', ')} } from '@acaprino/sigrid'
-import { CommandPalette, CommandsProvider, applyKeptScheme, useSchemeCommands, type SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
+${iconImportLine}import { CommandPalette, CommandsProvider, applyKeptScheme, useSchemeCommands, type SchemeCommandsOptions } from '@acaprino/sigrid/assemblies'
 import { App } from './App'
 import './app.css'
 
@@ -463,13 +469,7 @@ function SchemeCommands() {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
-      <CommandsProvider>
-        <SchemeCommands />
-        <App />
-        <CommandPalette />
-      </CommandsProvider>
-    </MotionProvider>
+${tree}
   </StrictMode>,
 )
 `
@@ -528,10 +528,15 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   and preserve the identifying reference when an item moves from a list to its detail view.
 - Set the look and providers in \`src/main.tsx\`. Keep \`src/app.css\` limited to the exported setup.
   Compose Sigrid parts without custom classes, inline styles or other UI libraries.
+- For any new animation or animated component, start from Sigrid's **Motion Primitives + Sigrid shell** protocol:
+  use Sigrid's built-in animated controls or the tree-shakeable \`@acaprino/sigrid/motion\` subpath under \`MotionProvider\`
+  (never hand-roll custom CSS keyframes, rAF loops or external motion kits).
 - For decorative backgrounds, check the installed \`MaterialSurface\` textures in \`docs/motion.md\`.
   \`node-pulse\` draws a fixed network. Use \`GraphCanvas\` for real nodes and edges. Keep motion opt-in.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the \`gap\` of \`Column\`, \`Cluster\` and \`Grid\`.
   Keep three levels on a screen: inside a group, between siblings, between sections.
+- Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
+  labels), never with the outer edge of a hover or selection highlight box.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
 - Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
   Follow “Choose a part by its job” in the installed \`AGENTS.md\` and \`docs/screen-rules.md\`. Use a primitive

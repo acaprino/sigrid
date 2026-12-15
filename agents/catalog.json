@@ -271,63 +271,177 @@
    "import": "@acaprino/sigrid",
    "export": "DREAMDIVER_ICONS",
    "style": "stroke",
+   "variants": [],
+   "corners": [],
    "default": true
-  },
-  {
-   "id": "neotokyo",
-   "label": "Neo-Tokyo",
-   "import": "@acaprino/sigrid/icons-neotokyo",
-   "export": "NEOTOKYO_ICONS",
-   "style": "stroke-sharp"
-  },
-  {
-   "id": "xiox",
-   "label": "Xiox",
-   "import": "@acaprino/sigrid/icons-xiox",
-   "export": "XIOX_ICONS",
-   "style": "fill"
   },
   {
    "id": "lucide",
    "label": "Lucide",
    "import": "@acaprino/sigrid/icons-lucide",
    "export": "LUCIDE_ICONS",
-   "style": "stroke"
+   "style": "stroke",
+   "variants": [],
+   "corners": []
   },
   {
    "id": "tabler",
    "label": "Tabler",
    "import": "@acaprino/sigrid/icons-tabler",
    "export": "TABLER_ICONS",
-   "style": "stroke"
+   "style": "stroke",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
   },
   {
    "id": "phosphor",
    "label": "Phosphor",
    "import": "@acaprino/sigrid/icons-phosphor",
    "export": "PHOSPHOR_ICONS",
-   "style": "fill"
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled",
+    "thin",
+    "light",
+    "bold",
+    "duotone"
+   ],
+   "corners": []
   },
   {
    "id": "hugeicons",
    "label": "Hugeicons",
    "import": "@acaprino/sigrid/icons-hugeicons",
    "export": "HUGEICONS",
-   "style": "stroke"
+   "style": "stroke",
+   "variants": [],
+   "corners": []
   },
   {
    "id": "remix",
    "label": "Remix Icon",
    "import": "@acaprino/sigrid/icons-remix",
    "export": "REMIX_ICONS",
-   "style": "fill"
+   "style": "fill",
+   "variants": [
+    "line",
+    "filled"
+   ],
+   "corners": []
   },
   {
    "id": "carbon",
    "label": "Carbon",
    "import": "@acaprino/sigrid/icons-carbon",
    "export": "CARBON_ICONS",
-   "style": "fill"
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
+  },
+  {
+   "id": "coolicons",
+   "label": "coolicons",
+   "import": "@acaprino/sigrid/icons-coolicons",
+   "export": "COOLICONS",
+   "style": "stroke-sharp",
+   "variants": [
+    "line",
+    "filled",
+    "duotone",
+    "duocolor",
+    "bulk"
+   ],
+   "corners": [
+    "sharp",
+    "regular",
+    "round"
+   ]
+  },
+  {
+   "id": "keyline",
+   "label": "Keyline",
+   "import": "@acaprino/sigrid/icons-keyline",
+   "export": "KEYLINE_ICONS",
+   "style": "stroke-sharp",
+   "variants": [
+    "stroke",
+    "filled",
+    "two-tone",
+    "duotone"
+   ],
+   "corners": [
+    "sharp",
+    "round"
+   ]
+  },
+  {
+   "id": "tdesign",
+   "label": "TDesign",
+   "import": "@acaprino/sigrid/icons-tdesign",
+   "export": "TDESIGN_ICONS",
+   "style": "stroke-sharp",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
+  },
+  {
+   "id": "siemens-ix",
+   "label": "Siemens iX",
+   "import": "@acaprino/sigrid/icons-siemens-ix",
+   "export": "SIEMENS_IX_ICONS",
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
+  },
+  {
+   "id": "iconaut",
+   "label": "Iconaut",
+   "import": "@acaprino/sigrid/icons-iconaut",
+   "export": "ICONAUT_ICONS",
+   "style": "stroke",
+   "variants": [
+    "line",
+    "filled",
+    "two-tone",
+    "duotone"
+   ],
+   "corners": []
+  },
+  {
+   "id": "fluent",
+   "label": "Fluent UI",
+   "import": "@acaprino/sigrid/icons-fluent",
+   "export": "FLUENT_ICONS",
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
+  },
+  {
+   "id": "mingcute",
+   "label": "MingCute",
+   "import": "@acaprino/sigrid/icons-mingcute",
+   "export": "MINGCUTE_ICONS",
+   "style": "fill",
+   "variants": [
+    "regular",
+    "filled"
+   ],
+   "corners": []
   }
  ],
  "iconCategories": {
@@ -953,6 +1067,16 @@
          "doc": "Optional default chart chrome (`grid` or `minimal`)."
         },
         {
+         "name": "navMark",
+         "type": "ThemeNavMark",
+         "doc": "Optional active navigation mark (`bar`, `edge`, or `none`)."
+        },
+        {
+         "name": "navCounts",
+         "type": "ThemeNavCounts",
+         "doc": "Optional navigation count presentation (`pill` or `plain`)."
+        },
+        {
          "name": "surfaces",
          "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
          "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
@@ -1205,7 +1329,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\"",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\"",
          "required": true
         },
         {
@@ -1450,7 +1574,7 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's\nthree original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`COOLICONS` from `@acaprino/sigrid/icons-coolicons` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in\nDreamdiver and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
      "functions": [
       {
        "name": "useIconPack",
@@ -1667,6 +1791,103 @@
      ]
     },
     {
+     "file": "src/internal/emoji-pack.tsx",
+     "about": "Root emoji pack context: an app can choose one offline artwork pack at its root (`EmojiProvider`) — Microsoft Fluent\nEmoji (Flat, Color, High Contrast, 3D), Google Noto Emoji, or Blobmoji — or override per picker. Without an\n`EmojiProvider` (or with `pack={undefined}`), Sigrid renders native system Unicode emoji glyphs with zero extra bytes.",
+     "components": [
+      {
+       "name": "EmojiProvider",
+       "doc": "Sets the emoji artwork pack for an app at its root (`undefined` for native system emojis, or an optional offline pack such as `FLUENT_FLAT_EMOJIS` from `@acaprino/sigrid/emojis-fluent-flat`).",
+       "props": [
+        {
+         "name": "pack",
+         "type": "EmojiPack",
+         "doc": "The emoji artwork pack drawn by `EmojiPicker` and `EmojiPickerValue` in this subtree. Absent: system native emojis."
+        },
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "emojiToHexcode",
+       "call": "(emoji: string, stripFe0f?: boolean) => string",
+       "doc": "Converts a Unicode emoji glyph string into its normalized lowercase hyphenated hexcode (e.g. `'1f44d-1f3fd'`)."
+      },
+      {
+       "name": "isEmojiPackId",
+       "call": "(value: unknown) => value is EmojiPackId",
+       "doc": "True for a known `EmojiPackId`."
+      },
+      {
+       "name": "resolveEmojiAsset",
+       "call": "(pack: EmojiPack | null | undefined, emojiOrHex: string) => string | undefined",
+       "doc": "Resolves the asset URL / data URI for a Unicode emoji (or explicit hexcode) from an `EmojiPack`. Tries exact hexcode, FE0F-stripped hexcode, skin-tone-stripped base hexcode (so monochrome or partial packs such as Fluent High Contrast keep rendering their own style for toned picks), and optional `pack.resolve`. Rejects unsafe URL schemes and returns `undefined` when absent so the caller falls back cleanly to native glyphs."
+      },
+      {
+       "name": "useEmojiPack",
+       "call": "() => EmojiPack | null",
+       "doc": "Returns the active `EmojiPack` from `EmojiProvider`, or `null` when rendering native system emojis."
+      }
+     ],
+     "types": [
+      {
+       "name": "EmojiPack",
+       "doc": "An offline or pluggable emoji artwork pack for `EmojiProvider` and `EmojiPicker`. Maps normalized lowercase hyphenated Unicode hexcodes (e.g. `'1f600'`, `'1f44d-1f3fd'`, `'2764'`) to data URIs or asset URLs. Packs with `format: 'svg-monochrome'` render as alpha masks inheriting `currentColor` so they adapt automatically to light/dark themes and project tint colours.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable identifier of the pack (e.g. `'fluent-flat'`, `'fluent-color'`, `'fluent-hc'`, `'fluent-3d'`, `'noto'`, `'blobmoji'`)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Human-readable name (e.g. `'Fluent Flat'`, `'Fluent High Contrast'`, `'Noto Emoji'`, `'Blobmoji'`)."
+        },
+        {
+         "name": "format",
+         "type": "EmojiPackFormat",
+         "required": true,
+         "doc": "Asset rendering strategy: color SVG, monochrome tintable SVG mask, or 64px WebP raster."
+        },
+        {
+         "name": "tintable",
+         "type": "boolean",
+         "doc": "When `true`, glyphs inherit `currentColor` and accept an explicit colour tint (enabled on Fluent High Contrast)."
+        },
+        {
+         "name": "assets",
+         "type": "Readonly<Record<string, string>>",
+         "required": true,
+         "doc": "Offline map from normalized lowercase hexcode to compact SVG/WebP data URI (or base64 payload expanded via `prefix`)."
+        },
+        {
+         "name": "assetPrefix",
+         "type": "string",
+         "doc": "Optional prefix prepended to raw values in `assets` (e.g. `'data:image/webp;base64,'`)."
+        },
+        {
+         "name": "resolve",
+         "type": "((hexcode: string) => string | undefined)",
+         "doc": "Optional dynamic resolver for hexcodes outside the bundled map (e.g. a self-hosted full Unicode directory)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "EMOJI_PACK_IDS",
+      "EmojiPackFormat",
+      "EmojiPackId",
+      "EmojiProviderProps"
+     ]
+    },
+    {
      "file": "src/internal/focus-current.ts",
      "about": "Where the focus goes back to after a view changes or a dialog closes: the content of the frame, or the row a list,\na tree or a table holds as its own (the one Tab reaches: its roving stop); and where it goes when a form is refused:\nits first field in error. An app never looks for these by their attributes; it calls one of these with the region it\nmeans.",
      "functions": [
@@ -1689,7 +1910,7 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs (Sigrid's three original packs and six upstream packs).\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. `Neo-Tokyo` marks `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `Xiox`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
+     "about": "Shared SVG glyph factory for Sigrid icon packs.\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Sharp styles mark `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `MingCute`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
      "also": [
       "Glyph",
       "GlyphProps"
@@ -2646,8 +2867,8 @@
       },
       {
        "name": "useMotionSettings",
-       "call": "() => MotionSettings",
-       "doc": "The settings in use, for a part that draws them (the settings page, the gallery): it draws again when they change."
+       "call": "(enabled?: boolean) => MotionSettings",
+       "doc": "The settings in use, for a part that draws them (the settings page, the gallery): it draws again when they change. Pass `false` to skip subscribing when motion features are inactive."
       }
      ],
      "types": [
@@ -2798,6 +3019,36 @@
         {
          "name": "m",
          "type": "(<Props, TagName extends keyof DOMMotionComponents | string = \"div\">(Component: TagName | string | ComponentType<Props>, { forwardMotionProps, type }?: MotionComponentOptions, preloadedFeatures?: Fea…",
+         "required": true
+        },
+        {
+         "name": "SlidingDigits",
+         "type": "({ formatted, hasDecimal, movement, }: { formatted: string; hasDecimal?: boolean | undefined; movement?: MovementName | undefined; }) => JSX.Element",
+         "required": true
+        },
+        {
+         "name": "TextEffectView",
+         "type": "({ children, by, effect, }: { children: string; by?: \"word\" | \"character\" | \"flap\" | undefined; effect?: TextMotionEffect | undefined; }) => JSX.Element",
+         "required": true
+        },
+        {
+         "name": "TextMorphView",
+         "type": "({ children }: { children: string; }) => JSX.Element",
+         "required": true
+        },
+        {
+         "name": "attachMagnetic",
+         "type": "(el: HTMLElement, maxPx: number) => () => void",
+         "required": true
+        },
+        {
+         "name": "attachSpotlight",
+         "type": "(el: HTMLElement) => () => void",
+         "required": true
+        },
+        {
+         "name": "settleColorFan",
+         "type": "(from: number, to: number, onUpdate: (spread: number) => void) => () => void",
          "required": true
         },
         {
@@ -3360,6 +3611,14 @@
        "call": "(value: unknown) => value is ThemeElevation"
       },
       {
+       "name": "isThemeNavCounts",
+       "call": "(value: unknown) => value is ThemeNavCounts"
+      },
+      {
+       "name": "isThemeNavMark",
+       "call": "(value: unknown) => value is ThemeNavMark"
+      },
+      {
        "name": "isThemeRadii",
        "call": "(value: unknown) => value is ThemeRadii"
       },
@@ -3619,6 +3878,16 @@
          "doc": "Default chart chrome (`data-charts`). Absent or `'grid'`: axis and grid lines on; `'minimal'`: gridless gradient bars."
         },
         {
+         "name": "navMark",
+         "type": "ThemeNavMark",
+         "doc": "Active navigation mark (`data-nav-mark`). Absent or `'bar'`: inner R1 bar; `'edge'`: outer sidebar edge bar + tinted active icon; `'none'`: pill only."
+        },
+        {
+         "name": "navCounts",
+         "type": "ThemeNavCounts",
+         "doc": "Navigation count style (`data-nav-counts`). Absent or `'pill'`: rounded pill badges; `'plain'`: quiet unboxed tabular numerals."
+        },
+        {
          "name": "material",
          "type": "\"solid\" | \"glass\" | \"clear\"",
          "doc": "What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars, a sidebar in the content's colours); the work area, a sidebar with colours of its own and everything that opens over the page stay opaque unless the palette states its glass (`Surfaces.glass`). The toolkit draws no blur. The engine writes `data-material=\"glass\"` on the root and the ground as `--glass-ground`, as opaque as its text needs (see `glassGround` in theme-engine.ts). It is drawn only when the attribute is on the document's root, and opaque again under forced colours and where the person asked for less transparency. `solid`: every surface is opaque. `clear`: the page paints no ground at all (`html` and `body` are transparent), for a window of its own that is transparent and holds one part that has its own surface, such as a notice card that floats over the desktop. The engine writes `data-material=\"clear\"` and no variable; nothing else changes. A frame (`AppShell`) is not for it."
@@ -3725,6 +3994,8 @@
       "DEFAULT_DARK_TINT",
       "DEFAULT_ELEVATION",
       "DEFAULT_FONT",
+      "DEFAULT_NAV_COUNTS",
+      "DEFAULT_NAV_MARK",
       "DEFAULT_ROOM",
       "DEFAULT_SHAPE",
       "DEFAULT_TYPE_SCALE",
@@ -3742,12 +4013,16 @@
       "THEME_CHARTS",
       "THEME_CHROMES",
       "THEME_ELEVATIONS",
+      "THEME_NAV_COUNTS",
+      "THEME_NAV_MARKS",
       "THEME_ROOMS",
       "THEME_SHAPES",
       "THEME_TYPE_SCALES",
       "ThemeCharts",
       "ThemeChrome",
       "ThemeElevation",
+      "ThemeNavCounts",
+      "ThemeNavMark",
       "ThemeRoom",
       "ThemeShape",
       "ThemeTypeScale"
@@ -4263,6 +4538,16 @@
          "name": "charts",
          "type": "ThemeCharts",
          "doc": "Optional default chart chrome (`grid` or `minimal`)."
+        },
+        {
+         "name": "navMark",
+         "type": "ThemeNavMark",
+         "doc": "Optional active navigation mark (`bar`, `edge`, or `none`)."
+        },
+        {
+         "name": "navCounts",
+         "type": "ThemeNavCounts",
+         "doc": "Optional navigation count presentation (`pill` or `plain`)."
         },
         {
          "name": "surfaces",
@@ -5275,6 +5560,12 @@
          "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Readonly<Reco…",
          "required": true,
          "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
+        },
+        {
+         "name": "emojiPicker",
+         "type": "{ readonly choose: string; readonly chooseIcon: string; readonly chooseAny: string; readonly searchEmoji: string; readonly searchIcon: string; readonly searchAny: string; readonly clearSearch: string…",
+         "required": true,
+         "doc": "What `EmojiPicker` says by itself for emojis, Sigrid icons, and custom symbol sets."
         }
        ]
       },
@@ -5654,6 +5945,11 @@
          "name": "motionChoice",
          "type": "Partial<{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Reado…",
          "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
+        },
+        {
+         "name": "emojiPicker",
+         "type": "Partial<{ readonly choose: string; readonly chooseIcon: string; readonly chooseAny: string; readonly searchEmoji: string; readonly searchIcon: string; readonly searchAny: string; readonly clearSearch…",
+         "doc": "What `EmojiPicker` says by itself for emojis, Sigrid icons, and custom symbol sets."
         }
        ]
       }
@@ -5676,6 +5972,9 @@
     "DarkDepth",
     "DarkTint",
     "DensityId",
+    "EmojiPackFormat",
+    "EmojiPackId",
+    "EmojiProviderProps",
     "FontId",
     "FrameBar",
     "FrameFoot",
@@ -5730,6 +6029,8 @@
     "ThemeCharts",
     "ThemeChrome",
     "ThemeElevation",
+    "ThemeNavCounts",
+    "ThemeNavMark",
     "ThemePresetId",
     "ThemeRegionTints",
     "ThemeRoom",
@@ -5798,7 +6099,7 @@
     },
     {
      "file": "src/icons.tsx",
-     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`NEOTOKYO_ICONS` from `@acaprino/sigrid/icons-neotokyo` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in Sigrid's\nthree original packs and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
+     "about": "Semantic icon layer (R6). A component asks `Icon` for a meaning such as `settings` or `delete`, and `IconProvider`\nchooses which official 24px icon pack draws it (`DREAMDIVER_ICONS` by default, or an optional pack such as\n`COOLICONS` from `@acaprino/sigrid/icons-coolicons` or `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`).\nAxiom (no cross-pack fallback): when an app chooses pack X, every icon MUST come from pack X itself — never\nfalling back to `DREAMDIVER_ICONS` or another pack. A new meaning added to `ICON_NAMES` is drawn in\nDreamdiver and mapped in every upstream pack using its exact match or the semantically/graphically closest\nglyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware\nchrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.",
      "components": [
       {
        "name": "Icon",
@@ -5953,7 +6254,7 @@
        "props": [
         {
          "name": "variant",
-         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
         },
         {
          "name": "asChild",
@@ -5971,7 +6272,7 @@
      "functions": [
       {
        "name": "badgeVariants",
-       "call": "(props?: (ConfigVariants<{ variant: { default: string; secondary: string; destructive: string; outline: string; ghost: string; link: string; }; }> & ClassProp) | undefined) => string"
+       "call": "(options?: BadgeVariantOptions) => string"
       }
      ],
      "also": [
@@ -5987,7 +6288,7 @@
        "props": [
         {
          "name": "variant",
-         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
         },
         {
          "name": "size",
@@ -6110,7 +6411,7 @@
      "functions": [
       {
        "name": "buttonVariants",
-       "call": "(props?: (ConfigVariants<{ variant: { default: string; destructive: string; outline: string; secondary: string; ghost: string; link: string; }; size: { default: string; xs: string; sm: string; lg: string; icon: string; \"icon-xs\": string; \"icon-sm\": string; \"icon-lg\": string; inline: string; }; }> & ClassProp) | undefi…"
+       "call": "(options?: ButtonVariantOptions) => string"
       }
      ],
      "also": [
@@ -6730,7 +7031,7 @@
       },
       {
        "name": "DropdownMenuHeader",
-       "doc": "The head of a menu that belongs to someone or something (the account's menu): at the top of `DropdownMenuContent`, a leading slot, the title and its lines, in normal case, at the items' 8px from the sides with 8px above and below; follow it with a `DropdownMenuSeparator`. It is not an item: the arrows, Tab and type-ahead pass it by, and a press on it does nothing. The menu is named by its title and described by its lines (`aria-labelledby`, `aria-describedby` on the card), unless the app gave the content an `aria-label` of its own. Unlike `DropdownMenuLabel`, the small capitals over a group of items, it is the menu's heading. The words stop at 256px and are cut there, so a long address does not widen the menu.",
+       "doc": "The head of a menu that belongs to someone or something (the account's menu): at the top of `DropdownMenuContent`, a leading slot, the title and its lines, in normal case, at the items' side padding (`--row-pad`) with 8px above and below; follow it with a `DropdownMenuSeparator`. It is not an item: the arrows, Tab and type-ahead pass it by, and a press on it does nothing. The menu is named by its title and described by its lines (`aria-labelledby`, `aria-describedby` on the card), unless the app gave the content an `aria-label` of its own. Unlike `DropdownMenuLabel`, the small capitals over a group of items, it is the menu's heading. The words stop at 256px and are cut there, so a long address does not widen the menu.",
        "props": [
         {
          "name": "leading",
@@ -7676,7 +7977,7 @@
         {
          "name": "icon",
          "type": "React.ReactNode",
-         "doc": "The icon before the heading (an `Icon`), R6: without one the slot stays, empty, so the headings line up."
+         "doc": "Optional icon before the heading (an `Icon`). Omit so the heading aligns flush at 0px with the content below it."
         },
         {
          "name": "end",
@@ -8049,7 +8350,7 @@
       },
       {
        "name": "MotionText",
-       "doc": "Replace a line in place. Assistive technology reads the unbroken phrase.",
+       "doc": "Replace a line in place with spring text effects or character morphing. Assistive technology reads the unbroken phrase.",
        "props": [
         {
          "name": "children",
@@ -8058,7 +8359,13 @@
         },
         {
          "name": "by",
-         "type": "\"word\" | \"character\" | \"flap\""
+         "type": "\"morph\" | \"word\" | \"character\" | \"flap\"",
+         "doc": "Granularity or mode: `word`, `character`, `flap`, or character-level shared-layout `morph`."
+        },
+        {
+         "name": "effect",
+         "type": "\"blur\" | \"scale\" | \"slide\" | \"fade-in-blur\" | \"fade\"",
+         "doc": "Visual transition preset for `word` and `character` updates (`fade-in-blur` by default; blur stays Rich-only)."
         },
         {
          "name": "animated",
@@ -8100,7 +8407,7 @@
         },
         {
          "name": "fit",
-         "type": "\"cover\" | \"contain\""
+         "type": "\"contain\" | \"cover\""
         },
         {
          "name": "focus",
@@ -10874,6 +11181,11 @@
          "doc": "The text being typed: with it the caller filters (and may fetch) and passes the new `suggestions`."
         },
         {
+         "name": "openOnClick",
+         "type": "boolean",
+         "doc": "A click on the text box (or on the field's name) opens the list of suggestions before anything is typed, as a select's does: for a short list people pick from (the labels of a workspace). Off by default: a long list (an address book) waits for the first letters. Only with `suggestions`."
+        },
+        {
          "name": "suggestionsLabel",
          "type": "string",
          "doc": "The name of the list of suggestions for screen readers. Absent: the toolkit's words («Suggestions»)."
@@ -11063,6 +11375,81 @@
      ]
     },
     {
+     "file": "src/components/color-fan.tsx",
+     "about": "A hinged deck of colour families. The exposed edges and the full-size radios below pick the same shades.",
+     "components": [
+      {
+       "name": "ColorFan",
+       "doc": "Pick a shade from a fan of colour cards by tap, drag or the equivalent full-size controls.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible name of the picker."
+        },
+        {
+         "name": "cards",
+         "type": "readonly ColorFanCard[]",
+         "doc": "Defaults to Sigrid's eighteen named colours with five shades each. Invalid and repeated colours are skipped."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "Selected #rrggbb, controlled by the app."
+        },
+        {
+         "name": "defaultValue",
+         "type": "string",
+         "doc": "Initial selection when uncontrolled. Defaults to the middle shade of the first card."
+        },
+        {
+         "name": "onValueChange",
+         "type": "((hex: string) => void)",
+         "doc": "Receives one lowercase #rrggbb on selection, never an intermediate drag preview."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Start spread out (default) or folded."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ColorFanCard",
+       "doc": "One named card, ordered from the tip towards the pin. Use distinct #rrggbb values across the deck.",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "shades",
+         "type": "readonly string[]",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ColorFanProps"
+     ]
+    },
+    {
      "file": "src/components/color-picker.tsx",
      "about": "Park UI / Ark UI ColorPicker component for @acaprino/sigrid: 2D saturation-brightness area, full-spectrum hue\nslider, unified hex field with live swatch and copy action, native EyeDropper trigger (where supported), quiet wheel\nharmony preview and circular preset swatches. Works as a field-styled popover trigger or inline inside panels.",
      "components": [
@@ -11187,6 +11574,11 @@
          "doc": "Glass over media. `true` follows the active scheme, `'dark'` and `'light'` lock its polarity, and `'frosted'` diffuses more of the backdrop. Respects reduced transparency and forced colours."
         },
         {
+         "name": "edge",
+         "type": "\"both\" | \"start\" | \"end\"",
+         "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
+        },
+        {
          "name": "undo",
          "type": "InteractionUndo",
          "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
@@ -11228,7 +11620,7 @@
         },
         {
          "name": "variant",
-         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
         },
         {
          "name": "size",
@@ -11283,11 +11675,6 @@
          "name": "disabledReason",
          "type": "string",
          "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
-        },
-        {
-         "name": "edge",
-         "type": "\"both\" | \"start\" | \"end\"",
-         "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
         },
         {
          "name": "onConfirm",
@@ -11614,6 +12001,11 @@
          "doc": "Glass over media. `true` follows the active scheme, `'dark'` and `'light'` lock its polarity, and `'frosted'` diffuses more of the backdrop. Respects reduced transparency and forced colours."
         },
         {
+         "name": "edge",
+         "type": "\"both\" | \"start\" | \"end\"",
+         "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
+        },
+        {
          "name": "undo",
          "type": "InteractionUndo",
          "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
@@ -11650,7 +12042,7 @@
         },
         {
          "name": "variant",
-         "type": "\"default\" | \"link\" | \"secondary\" | \"destructive\" | \"outline\" | \"ghost\" | null"
+         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
         },
         {
          "name": "size",
@@ -11700,11 +12092,6 @@
          "name": "disabledReason",
          "type": "string",
          "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
-        },
-        {
-         "name": "edge",
-         "type": "\"both\" | \"start\" | \"end\"",
-         "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
         },
         {
          "name": "value",
@@ -12457,6 +12844,1412 @@
      ],
      "also": [
       "DurationFieldProps"
+     ]
+    },
+    {
+     "file": "src/components/emoji-picker-data.ts",
+     "about": "Built-in offline emoji catalog, Sigrid semantic icon-set builder, Fitzpatrick skin-tone helpers, and optional\nemojibase-data normalizer for `EmojiPicker`.",
+     "functions": [
+      {
+       "name": "applySkinTone",
+       "call": "(baseEmoji: string, tone: EmojiSkinTone) => string",
+       "doc": "Applies a Fitzpatrick skin-tone modifier (`0`–`5`) to a base emoji according to Unicode UTS #51."
+      },
+      {
+       "name": "createEmojiSet",
+       "call": "(options?: CreateEmojiSetOptions) => EmojiPickerSet",
+       "doc": "Builds a configurable emoji `EmojiPickerSet` from built-in offline data or a custom/emojibase dataset."
+      },
+      {
+       "name": "createIconSet",
+       "call": "(options?: CreateIconSetOptions) => EmojiPickerSet",
+       "doc": "Builds an `EmojiPickerSet` from Sigrid's semantic icon inventory (`ICON_NAMES` + `ICON_CATEGORIES`), automatically rendering through whichever official icon pack the app selected in `<IconProvider>`."
+      },
+      {
+       "name": "getPickerItemValue",
+       "call": "(item: EmojiPickerItem, skinTone?: EmojiSkinTone) => string",
+       "doc": "Resolves the rendered string value of an item under the active Fitzpatrick skin tone."
+      },
+      {
+       "name": "normalizeEmojibaseData",
+       "call": "(raw: readonly EmojibaseRawEntry[]) => EmojiPickerItem[]",
+       "doc": "Converts standard `emojibase-data` compact JSON records into normalized `EmojiPickerItem[]`."
+      },
+      {
+       "name": "stripSkinTone",
+       "call": "(value: string) => string",
+       "doc": "Removes Fitzpatrick skin-tone modifiers so pasted or stored toned emojis match their base entry."
+      }
+     ],
+     "types": [
+      {
+       "name": "CreateEmojiSetOptions",
+       "doc": "Options for `createEmojiSet`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Custom set identifier. Default `'emoji'`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Visible set label in multi-set mode. Default `'Emojis'`."
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
+         "doc": "Semantic icon shown in the set switcher. Default `'smile'`."
+        },
+        {
+         "name": "items",
+         "type": "readonly EmojiPickerItem[]",
+         "doc": "Optional custom or emojibase-normalized emoji list replacing the built-in offline catalog."
+        },
+        {
+         "name": "categories",
+         "type": "readonly EmojiCategoryId[]",
+         "doc": "Restrict category tabs to this ordered subset of category ids."
+        },
+        {
+         "name": "categoryLabels",
+         "type": "Readonly<Partial<Record<EmojiCategoryId, string>>>",
+         "doc": "Localized category labels keyed by `EmojiCategoryId`."
+        },
+        {
+         "name": "emojiVersion",
+         "type": "number",
+         "doc": "Hide emojis introduced after this Unicode version (e.g. `14`)."
+        },
+        {
+         "name": "filter",
+         "type": "((item: EmojiPickerItem) => boolean)",
+         "doc": "Custom item predicate (e.g. hide workplace-restricted items)."
+        },
+        {
+         "name": "customItems",
+         "type": "readonly EmojiPickerItem[]",
+         "doc": "Extra custom items (such as team/workspace emojis) prepended in their categories."
+        },
+        {
+         "name": "customCategories",
+         "type": "readonly EmojiPickerCategory[]",
+         "doc": "Extra custom categories placed ahead of the built-in categories."
+        },
+        {
+         "name": "supportsSkinTone",
+         "type": "boolean",
+         "doc": "Enable the skin-tone selector for this set. Default `true`."
+        },
+        {
+         "name": "searchPlaceholder",
+         "type": "string",
+         "doc": "Override search placeholder while this set is active."
+        },
+        {
+         "name": "emptyPreview",
+         "type": "string",
+         "doc": "Override idle preview prompt while this set is active."
+        }
+       ]
+      },
+      {
+       "name": "CreateIconSetOptions",
+       "doc": "Options for `createIconSet`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Custom set identifier. Default `'icon'`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Visible set label in multi-set mode. Default `'Icons'`."
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
+         "doc": "Semantic icon shown in the set switcher. Default `'changeIcon'`."
+        },
+        {
+         "name": "names",
+         "type": "readonly (\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keybo…",
+         "doc": "Subset of Sigrid `IconName`s to include. Omit to expose all `ICON_NAMES`."
+        },
+        {
+         "name": "categories",
+         "type": "readonly (\"charts\" | \"files\" | \"time\" | \"security\" | \"media\" | \"navigation\" | \"actions\" | \"communication\" | \"finance\" | \"development\" | \"lifestyle\")[]",
+         "doc": "Restrict category tabs to this ordered subset of `IconCategory` ids."
+        },
+        {
+         "name": "locale",
+         "type": "string",
+         "doc": "Language tag (`'it'`, `'it-IT'`, `'en'`, …) for choosing English vs Italian category headings."
+        },
+        {
+         "name": "aliases",
+         "type": "Readonly<Partial<Record<\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"e…",
+         "doc": "Extra search keywords keyed by `IconName`."
+        },
+        {
+         "name": "filter",
+         "type": "((item: EmojiPickerItem) => boolean)",
+         "doc": "Custom item predicate."
+        },
+        {
+         "name": "customItems",
+         "type": "readonly EmojiPickerItem[]",
+         "doc": "Extra custom items appended/prepended into this icon set."
+        },
+        {
+         "name": "customCategories",
+         "type": "readonly EmojiPickerCategory[]",
+         "doc": "Extra custom categories placed ahead of the built-in icon categories."
+        },
+        {
+         "name": "supportsColor",
+         "type": "boolean",
+         "doc": "Enable the footer icon-colour selector when `iconColors` is configured on `EmojiPicker`. Default `true`."
+        },
+        {
+         "name": "searchPlaceholder",
+         "type": "string",
+         "doc": "Override search placeholder while this set is active."
+        },
+        {
+         "name": "emptyPreview",
+         "type": "string",
+         "doc": "Override idle preview prompt while this set is active."
+        }
+       ]
+      },
+      {
+       "name": "EmojibaseRawEntry",
+       "doc": "Subset of standard `emojibase-data` compact JSON fields supported by `normalizeEmojibaseData`.",
+       "fields": [
+        {
+         "name": "hexcode",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "unicode",
+         "type": "string"
+        },
+        {
+         "name": "emoji",
+         "type": "string"
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "group",
+         "type": "number"
+        },
+        {
+         "name": "tags",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "shortcodes",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "version",
+         "type": "number"
+        },
+        {
+         "name": "skins",
+         "type": "readonly { readonly hexcode?: string | undefined; readonly unicode?: string | undefined; readonly emoji?: string | undefined; readonly tone?: number | readonly number[] | undefined; }[]"
+        }
+       ]
+      },
+      {
+       "name": "EmojiPickerCategory",
+       "doc": "Category tab metadata for an emoji, icon, or custom set.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable category identifier referenced by `EmojiPickerItem.category`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible heading and accessible tab label."
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
+         "doc": "Semantic Sigrid `IconName` drawn in the category tab bar."
+        },
+        {
+         "name": "iconNode",
+         "type": "React.ReactNode",
+         "doc": "Optional custom tab node (for example a workspace mark for team symbols)."
+        }
+       ]
+      },
+      {
+       "name": "EmojiPickerItem",
+       "doc": "One selectable symbol in `EmojiPicker`: an emoji, a Sigrid semantic `Icon`, or a custom image/glyph.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Unique stable identifier within its set (hexcode for emoji, `icon:<name>` for icons, or custom id)."
+        },
+        {
+         "name": "kind",
+         "type": "PickerItemKind",
+         "required": true,
+         "doc": "What kind of glyph this item represents."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "required": true,
+         "doc": "Canonical value emitted on selection (emoji string, Sigrid `IconName`, or custom shortcode/value)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Human-readable name displayed in the preview bar and read by screen readers."
+        },
+        {
+         "name": "category",
+         "type": "string",
+         "required": true,
+         "doc": "Category id matching an `EmojiPickerCategory.id`."
+        },
+        {
+         "name": "shortcode",
+         "type": "string",
+         "doc": "Optional primary shortcode without colons (e.g. `'rocket'`, `'thumbs_up'`, `'lgtm'`)."
+        },
+        {
+         "name": "keywords",
+         "type": "readonly string[]",
+         "doc": "Additional search keywords and bilingual aliases."
+        },
+        {
+         "name": "skins",
+         "type": "boolean | Readonly<Partial<Record<EmojiSkinTone, string>>>",
+         "doc": "Whether Fitzpatrick skin tones apply (`true`), or explicit per-tone Unicode overrides."
+        },
+        {
+         "name": "iconName",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
+         "doc": "Semantic Sigrid icon name when `kind === 'icon'`."
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "doc": "Image URL (`https:`, `http:`, `data:image/`, or `/`) when `kind === 'custom'`."
+        },
+        {
+         "name": "render",
+         "type": "(() => React.ReactNode)",
+         "doc": "Optional custom renderer when `kind === 'custom'`."
+        },
+        {
+         "name": "version",
+         "type": "number",
+         "doc": "Unicode emoji version (used by `emojiVersion` filtering)."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disables selection of this item."
+        }
+       ]
+      },
+      {
+       "name": "EmojiPickerSet",
+       "doc": "A switchable collection of categories and items (emojis, Sigrid icons, or any custom symbol set).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Unique set id (e.g. `'emoji'`, `'icon'`, `'team'`)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Label shown in the set switcher when multiple sets are present."
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
+         "doc": "Optional Sigrid `IconName` shown beside the set label."
+        },
+        {
+         "name": "categories",
+         "type": "readonly EmojiPickerCategory[]",
+         "required": true,
+         "doc": "Categories shown in the tab bar and section headers for this set."
+        },
+        {
+         "name": "items",
+         "type": "readonly EmojiPickerItem[]",
+         "required": true,
+         "doc": "Selectable items belonging to this set."
+        },
+        {
+         "name": "supportsSkinTone",
+         "type": "boolean",
+         "doc": "Enables the Fitzpatrick skin-tone menu in the footer while this set is active."
+        },
+        {
+         "name": "supportsColor",
+         "type": "boolean",
+         "doc": "Enables the icon-colour menu in the footer while this set is active (when `iconColors` is configured)."
+        },
+        {
+         "name": "searchPlaceholder",
+         "type": "string",
+         "doc": "Optional custom placeholder for the search box while this set is active."
+        },
+        {
+         "name": "emptyPreview",
+         "type": "string",
+         "doc": "Optional idle prompt in the preview bar while this set is active."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "EMOJI_PICKER_CATEGORIES",
+      "EmojiCategoryId",
+      "EmojiSkinTone",
+      "PickerItemKind"
+     ]
+    },
+    {
+     "file": "src/components/emoji-picker-model.ts",
+     "about": "Pure search, section grouping, windowed virtualization layout, 2D keyboard grid navigation, and SSR-safe\npersistence helpers for `EmojiPicker`.",
+     "functions": [
+      {
+       "name": "findPickerItem",
+       "call": "(items: readonly EmojiPickerItem[], value: string | null | undefined) => EmojiPickerItem | undefined",
+       "doc": "Finds an item in `items` matching a stored value (handles skin-toned emoji values cleanly)."
+      },
+      {
+       "name": "isPickerValue",
+       "call": "(items: readonly EmojiPickerItem[], value: string | null | undefined) => boolean",
+       "doc": "Checks whether a stored value matches any item in `items`."
+      },
+      {
+       "name": "searchPickerItems",
+       "call": "(items: readonly EmojiPickerItem[], query: string, options?: SearchPickerItemsOptions) => EmojiPickerItem[]",
+       "doc": "Offline bilingual (EN+IT) semantic ranker for emoji, Sigrid icon, and custom picker items. Matches exact values, shortcodes, multi-word phrases, stop-word-stripped natural queries, intent synonyms, 1-edit typos (for 4+ char tokens), and partial multi-word fallbacks. Caches normalized indices per array."
+      }
+     ],
+     "types": [
+      {
+       "name": "PickerSection",
+       "doc": "One logical section rendered inside `EmojiPickerList`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "items",
+         "type": "readonly EmojiPickerItem[]",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "SearchPickerItemsOptions",
+       "doc": "Options for `searchPickerItems`.",
+       "fields": [
+        {
+         "name": "limit",
+         "type": "number",
+         "doc": "Maximum number of matches returned (useful for inline `:shortcode` suggestions)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "EmojiRecentMode"
+     ]
+    },
+    {
+     "file": "src/components/emoji-picker.tsx",
+     "about": "Flexible Emoji, Sigrid Icon, and custom symbol picker inspired by ReUI's emoji-picker. Supports emojis, Sigrid's\nactive `IconProvider` icon set, multi-set switching, custom workspace sets, virtualized sticky-header browsing,\nFitzpatrick skin tones, optional icon colour swatches, recents persistence, keyboard navigation, and inline or\npopover composition.",
+     "components": [
+      {
+       "name": "EmojiPicker",
+       "doc": "Root provider coordinating state, sets, recents, skin tones, async data, and optional popover.",
+       "props": [
+        {
+         "name": "mode",
+         "type": "EmojiPickerMode",
+         "doc": "Built-in set configuration when `sets` is omitted: `'emoji'`, `'icon'`, or `'both'`. Default `'emoji'`."
+        },
+        {
+         "name": "sets",
+         "type": "readonly EmojiPickerSet[]",
+         "doc": "Custom collection of sets (emojis, Sigrid icons, or custom symbols). Overrides `mode` when provided."
+        },
+        {
+         "name": "activeSet",
+         "type": "string",
+         "doc": "Controlled active set id when multiple sets exist."
+        },
+        {
+         "name": "defaultActiveSet",
+         "type": "string",
+         "doc": "Initial active set id when uncontrolled."
+        },
+        {
+         "name": "onActiveSetChange",
+         "type": "((setId: string) => void)",
+         "doc": "Called when the active set changes."
+        },
+        {
+         "name": "value",
+         "type": "string | null",
+         "doc": "Controlled selected value (emoji string, Sigrid `IconName`, or custom value). Pass `null` for insert-only pickers."
+        },
+        {
+         "name": "defaultValue",
+         "type": "string | null",
+         "doc": "Initial selected value when uncontrolled."
+        },
+        {
+         "name": "onValueChange",
+         "type": "((value: string | null, item: EmojiPickerItem | null) => void)",
+         "doc": "Called when the single selected value changes or clears."
+        },
+        {
+         "name": "multiple",
+         "type": "boolean",
+         "doc": "Enable multi-selection toggle behaviour."
+        },
+        {
+         "name": "values",
+         "type": "readonly string[]",
+         "doc": "Controlled selected values when `multiple` is `true`."
+        },
+        {
+         "name": "defaultValues",
+         "type": "readonly string[]",
+         "doc": "Initial selected values when `multiple` is `true` and uncontrolled."
+        },
+        {
+         "name": "onValuesChange",
+         "type": "((values: string[], item: EmojiPickerItem | null) => void)",
+         "doc": "Called when multi-selection values change or clear (`item` is `null` on `clear()`)."
+        },
+        {
+         "name": "max",
+         "type": "number",
+         "doc": "Maximum number of selections in `multiple` mode."
+        },
+        {
+         "name": "onItemSelect",
+         "type": "((item: EmojiPickerItem, meta: { shiftKey: boolean; }) => void)",
+         "doc": "Fires on every item pick, even in insert-only mode (`value={null}`)."
+        },
+        {
+         "name": "closeOnSelect",
+         "type": "boolean",
+         "doc": "Close popover automatically on pick (Shift+Click / Shift+Enter still keeps open). Default `!multiple`."
+        },
+        {
+         "name": "inline",
+         "type": "boolean",
+         "doc": "Render the picker panel inline instead of a trigger + popover when no custom children are provided."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Controlled popover open state."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Initial popover open state when uncontrolled."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)",
+         "doc": "Called when popover opens or closes."
+        },
+        {
+         "name": "query",
+         "type": "string",
+         "doc": "Controlled search query."
+        },
+        {
+         "name": "defaultQuery",
+         "type": "string",
+         "doc": "Initial search query when uncontrolled."
+        },
+        {
+         "name": "onQueryChange",
+         "type": "((query: string) => void)",
+         "doc": "Called when search query changes."
+        },
+        {
+         "name": "searchAllSets",
+         "type": "boolean",
+         "doc": "When `true` in multi-set mode, search queries match items across all sets at once. Default `false`."
+        },
+        {
+         "name": "search",
+         "type": "EmojiPickerSearchFn",
+         "doc": "Optional custom search ranker overriding the built-in bilingual semantic search. Supports both synchronous arrays and Promises (auto-aborted on new input; built-in results stay visible immediately while an async ranker resolves or if it rejects)."
+        },
+        {
+         "name": "categories",
+         "type": "readonly EmojiCategoryId[]",
+         "doc": "Restrict built-in emoji categories to this ordered subset."
+        },
+        {
+         "name": "iconCategories",
+         "type": "readonly (\"charts\" | \"files\" | \"time\" | \"security\" | \"media\" | \"navigation\" | \"actions\" | \"communication\" | \"finance\" | \"development\" | \"lifestyle\")[]",
+         "doc": "Restrict built-in Sigrid icon categories to this ordered subset."
+        },
+        {
+         "name": "iconNames",
+         "type": "readonly (\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keybo…",
+         "doc": "Restrict built-in Sigrid icon set to specific `IconName` values."
+        },
+        {
+         "name": "emojiVersion",
+         "type": "number",
+         "doc": "Hide built-in emojis newer than this Unicode version (e.g. `14`)."
+        },
+        {
+         "name": "filter",
+         "type": "((item: EmojiPickerItem) => boolean)",
+         "doc": "Filter predicate applied to built-in and custom items."
+        },
+        {
+         "name": "customItems",
+         "type": "readonly EmojiPickerItem[]",
+         "doc": "Extra custom items (such as workspace emojis or custom symbols) prepended into the first set."
+        },
+        {
+         "name": "customCategories",
+         "type": "readonly EmojiPickerCategory[]",
+         "doc": "Extra custom categories placed ahead of standard categories in the first set."
+        },
+        {
+         "name": "data",
+         "type": "readonly EmojiPickerItem[]",
+         "doc": "Optional custom or emojibase-normalized dataset replacing the built-in emoji list."
+        },
+        {
+         "name": "loadData",
+         "type": "(() => Promise<readonly EmojiPickerItem[] | readonly EmojibaseRawEntry[]>)",
+         "doc": "Optional async loader returning normalized items or emojibase JSON (prefetched on trigger hover/focus)."
+        },
+        {
+         "name": "dataUrl",
+         "type": "string",
+         "doc": "Optional URL to an emojibase-data JSON file (cached per URL; prefetched on trigger hover/focus)."
+        },
+        {
+         "name": "recentMode",
+         "type": "EmojiRecentMode",
+         "doc": "Ranking mode for the recent section: `'frequent'` (default) or `'recent'`."
+        },
+        {
+         "name": "recentLimit",
+         "type": "number",
+         "doc": "Maximum recent items shown (`0` hides recents). Default `16`."
+        },
+        {
+         "name": "recent",
+         "type": "readonly string[]",
+         "doc": "Controlled recent item ids."
+        },
+        {
+         "name": "defaultRecent",
+         "type": "readonly string[]",
+         "doc": "Initial recent item ids when uncontrolled."
+        },
+        {
+         "name": "onRecentChange",
+         "type": "((ids: string[]) => void)",
+         "doc": "Called when recent ids update."
+        },
+        {
+         "name": "recentStorageKey",
+         "type": "string | null",
+         "doc": "`localStorage` key for persisting recents (`null` disables persistence). Default `'sigrid-emoji-picker-recent'`."
+        },
+        {
+         "name": "skinTone",
+         "type": "EmojiSkinTone",
+         "doc": "Controlled Fitzpatrick skin tone (`0`–`5`)."
+        },
+        {
+         "name": "defaultSkinTone",
+         "type": "EmojiSkinTone",
+         "doc": "Initial Fitzpatrick skin tone when uncontrolled."
+        },
+        {
+         "name": "onSkinToneChange",
+         "type": "((tone: EmojiSkinTone) => void)",
+         "doc": "Called when Fitzpatrick skin tone changes."
+        },
+        {
+         "name": "skinToneStorageKey",
+         "type": "string | null",
+         "doc": "`localStorage` key for persisting skin tone (`null` disables persistence). Default `'sigrid-emoji-picker-skin-tone'`."
+        },
+        {
+         "name": "emojiPack",
+         "type": "EmojiPack | null",
+         "doc": "Optional offline `EmojiPack` overriding `EmojiProvider` (`null` forces native system emojis)."
+        },
+        {
+         "name": "iconColors",
+         "type": "readonly string[]",
+         "doc": "Optional swatch palette (`#rrggbb`) enabling an icon/monochrome-emoji colour picker in the footer."
+        },
+        {
+         "name": "iconColor",
+         "type": "string | null",
+         "doc": "Controlled icon tint colour (`#rrggbb` or `null` for default ink)."
+        },
+        {
+         "name": "defaultIconColor",
+         "type": "string | null",
+         "doc": "Initial icon tint colour when uncontrolled."
+        },
+        {
+         "name": "onIconColorChange",
+         "type": "((color: string | null) => void)",
+         "doc": "Called when icon tint colour changes."
+        },
+        {
+         "name": "size",
+         "type": "EmojiPickerSize",
+         "doc": "Grid cell sizing preset (`'sm'`, `'default'`, `'lg'`)."
+        },
+        {
+         "name": "columns",
+         "type": "number | \"auto\"",
+         "doc": "Fixed column count or `'auto'` to fill container width. Default `8`."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "Trigger field weight when using the default trigger (`'outline'`, `'soft'`, `'quiet'`)."
+        },
+        {
+         "name": "triggerSize",
+         "type": "\"default\" | \"sm\"",
+         "doc": "Trigger height when using the default trigger (`'sm'` or `'default'`)."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder text shown on the default trigger before a value is chosen."
+        },
+        {
+         "name": "renderItem",
+         "type": "((item: EmojiPickerItem, ctx: { skinTone: EmojiSkinTone; iconColor: string | null; }) => React.ReactNode)",
+         "doc": "Custom cell glyph renderer overriding default emoji/icon/image rendering."
+        },
+        {
+         "name": "i18n",
+         "type": "Partial<{ readonly choose: string; readonly chooseIcon: string; readonly chooseAny: string; readonly searchEmoji: string; readonly searchIcon: string; readonly searchAny: string; readonly clearSearch…",
+         "doc": "Partial copy overrides merged over `WordsProvider`'s `emojiPicker` words."
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "doc": "Native form input name for submitting the selected value."
+        },
+        {
+         "name": "required",
+         "type": "boolean",
+         "doc": "Mark the hidden form input as required."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "Disable the picker trigger and interactions."
+        },
+        {
+         "name": "invalid",
+         "type": "boolean",
+         "doc": "Mark the picker invalid (`aria-invalid`)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Enable popup entrance animation (inherits `MotionProvider` when omitted)."
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "aria-label",
+         "type": "string"
+        },
+        {
+         "name": "aria-labelledby",
+         "type": "string"
+        },
+        {
+         "name": "aria-describedby",
+         "type": "string"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        }
+       ]
+      },
+      {
+       "name": "EmojiPickerCategories",
+       "doc": "Horizontal category tab bar synchronized with grid scroll position and supporting roving keyboard arrows.",
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerColor",
+       "doc": "Icon tint-colour selector dropdown for Sigrid icon sets when `iconColors` is configured.",
+       "props": [
+        {
+         "name": "colors",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "EmojiPickerContent",
+       "doc": "Floating popover container for `EmojiPicker` (anchored on desktop, bottom sheet on coarse narrow phones).",
+       "props": [
+        {
+         "name": "side",
+         "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+         "doc": "Preferred side relative to the trigger (`'bottom'` by default)."
+        },
+        {
+         "name": "align",
+         "type": "\"center\" | \"start\" | \"end\"",
+         "doc": "Preferred alignment along the trigger (`'start'` by default)."
+        },
+        {
+         "name": "sideOffset",
+         "type": "number",
+         "doc": "Gap in pixels between trigger and popover. Default `6`."
+        },
+        {
+         "name": "returnFocus",
+         "type": "React.RefObject<HTMLElement | null>",
+         "doc": "Custom element ref receiving focus when the popover closes (for example a chat composer input)."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Animate popup entrance (inherits `MotionProvider` when omitted)."
+        },
+        {
+         "name": "tint",
+         "type": "ComponentTint",
+         "doc": "Optional Sigrid surface tint override."
+        }
+       ],
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerFooter",
+       "doc": "Footer bar aligning the hovered/selected item preview with the skin-tone or icon-colour control.",
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerHeader",
+       "doc": "Header region holding the search input and optional set switcher or extra controls.",
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerList",
+       "doc": "Virtualized scrollable grid of emoji, icon, or custom cells with native sticky category headers and scroll fade.",
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerPanel",
+       "doc": "Main picker surface composing header, set switcher, categories, virtualized grid, and preview footer.",
+       "props": [
+        {
+         "name": "flush",
+         "type": "boolean",
+         "doc": "Omit outer shadow/border framing when mounted inside `EmojiPickerContent` or a caller `Card`."
+        }
+       ],
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerPreview",
+       "doc": "Displays the hovered/keyboard-focused item (or stored value / idle prompt) with name and shortcode.",
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerSearch",
+       "doc": "Accessible combobox search input wired to the virtualized grid with keyboard pass-through and clear button.",
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerSets",
+       "doc": "Compact segmented switcher for moving between multiple sets (e.g. Emojis, Sigrid Icons, Team).",
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerSkinTone",
+       "doc": "Fitzpatrick skin-tone dropdown (`0`–`5`) for emoji sets.",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "EmojiPickerTrigger",
+       "doc": "Button that opens `EmojiPickerContent`, prefetches async datasets on hover/focus, and shows the stored value.",
+       "props": [
+        {
+         "name": "asChild",
+         "type": "boolean",
+         "doc": "Render the caller's custom element as the trigger (e.g. a toolbar button or large Notion-style page mark)."
+        },
+        {
+         "name": "size",
+         "type": "\"default\" | \"sm\"",
+         "doc": "Field trigger height (`'sm'` or `'default'`). Ignored when `asChild` is set."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "Field visual weight (`'outline'`, `'soft'`, `'quiet'`). Ignored when `asChild` is set."
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder text shown when no value is currently selected."
+        }
+       ],
+       "passesOn": true
+      },
+      {
+       "name": "EmojiPickerValue",
+       "props": [
+        {
+         "name": "value",
+         "type": "string | null",
+         "doc": "Selected string value (emoji, `IconName`, or custom item value)."
+        },
+        {
+         "name": "item",
+         "type": "EmojiPickerItem | null",
+         "doc": "Optional full `EmojiPickerItem` if already resolved."
+        },
+        {
+         "name": "color",
+         "type": "string | null",
+         "doc": "Optional tint colour (`#rrggbb`) applied when rendering a Sigrid icon or tintable monochrome emoji pack."
+        },
+        {
+         "name": "emojiPack",
+         "type": "EmojiPack | null",
+         "doc": "Optional offline `EmojiPack` overriding `EmojiProvider` (`null` forces native system emojis)."
+        },
+        {
+         "name": "fallback",
+         "type": "React.ReactNode",
+         "doc": "Fallback node rendered when `value` is empty."
+        },
+        {
+         "name": "iconClassName",
+         "type": "string",
+         "doc": "Optional icon pixel class (defaults to `size-[1.15em]`)."
+        }
+       ],
+       "passesOn": true
+      }
+     ],
+     "functions": [
+      {
+       "name": "useEmojiPicker",
+       "call": "() => EmojiPickerContextValue",
+       "doc": "Reads the active `EmojiPicker` state and actions for composing custom headers, quick reactions, or toolbars."
+      }
+     ],
+     "types": [
+      {
+       "name": "EmojiPickerContextValue",
+       "doc": "Value returned by `useEmojiPicker()`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "listId",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "mode",
+         "type": "EmojiPickerMode",
+         "required": true
+        },
+        {
+         "name": "size",
+         "type": "EmojiPickerSize",
+         "required": true
+        },
+        {
+         "name": "columns",
+         "type": "number | \"auto\"",
+         "required": true
+        },
+        {
+         "name": "resolvedColumns",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "sets",
+         "type": "readonly EmojiPickerSet[]",
+         "required": true
+        },
+        {
+         "name": "activeSet",
+         "type": "EmojiPickerSet",
+         "required": true
+        },
+        {
+         "name": "setActiveSet",
+         "type": "(setId: string) => void",
+         "required": true
+        },
+        {
+         "name": "allItems",
+         "type": "readonly EmojiPickerItem[]",
+         "required": true
+        },
+        {
+         "name": "items",
+         "type": "readonly EmojiPickerItem[]",
+         "required": true
+        },
+        {
+         "name": "sections",
+         "type": "readonly PickerSection[]",
+         "required": true
+        },
+        {
+         "name": "layout",
+         "type": "PickerGridLayout",
+         "required": true
+        },
+        {
+         "name": "query",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "setQuery",
+         "type": "(query: string) => void",
+         "required": true
+        },
+        {
+         "name": "skinTone",
+         "type": "EmojiSkinTone",
+         "required": true
+        },
+        {
+         "name": "setSkinTone",
+         "type": "(tone: EmojiSkinTone) => void",
+         "required": true
+        },
+        {
+         "name": "emojiPack",
+         "type": "EmojiPack | null",
+         "required": true
+        },
+        {
+         "name": "iconColor",
+         "type": "string | null",
+         "required": true
+        },
+        {
+         "name": "setIconColor",
+         "type": "(color: string | null) => void",
+         "required": true
+        },
+        {
+         "name": "iconColors",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "activeIndex",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "setActiveIndex",
+         "type": "(index: number) => void",
+         "required": true
+        },
+        {
+         "name": "activeItem",
+         "type": "EmojiPickerItem | null",
+         "required": true
+        },
+        {
+         "name": "keyboardMode",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "setKeyboardMode",
+         "type": "(on: boolean) => void",
+         "required": true
+        },
+        {
+         "name": "activeCategory",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "jumpToCategory",
+         "type": "(categoryId: string) => void",
+         "required": true
+        },
+        {
+         "name": "value",
+         "type": "string | null",
+         "required": true
+        },
+        {
+         "name": "values",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "multiple",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "max",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "recent",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "recentLimit",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "select",
+         "type": "(item: EmojiPickerItem, options?: { shiftKey?: boolean; source?: \"pointer\" | \"keyboard\" | \"program\"; }) => void",
+         "required": true
+        },
+        {
+         "name": "clear",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "pickRandom",
+         "type": "() => EmojiPickerItem | null",
+         "required": true
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "setOpen",
+         "type": "(open: boolean) => void",
+         "required": true
+        },
+        {
+         "name": "inline",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "invalid",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "status",
+         "type": "EmojiPickerStatus",
+         "required": true
+        },
+        {
+         "name": "retry",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "prefetch",
+         "type": "() => void",
+         "required": true
+        },
+        {
+         "name": "i18n",
+         "type": "{ readonly choose: string; readonly chooseIcon: string; readonly chooseAny: string; readonly searchEmoji: string; readonly searchIcon: string; readonly searchAny: string; readonly clearSearch: string…",
+         "required": true
+        },
+        {
+         "name": "renderItem",
+         "type": "((item: EmojiPickerItem, ctx: { skinTone: EmojiSkinTone; iconColor: string | null; }) => React.ReactNode)"
+        },
+        {
+         "name": "searchInputRef",
+         "type": "React.RefObject<HTMLInputElement | null>",
+         "required": true
+        },
+        {
+         "name": "listRef",
+         "type": "React.RefObject<HTMLDivElement | null>",
+         "required": true
+        },
+        {
+         "name": "triggerRef",
+         "type": "React.RefObject<HTMLButtonElement | null>",
+         "required": true
+        },
+        {
+         "name": "setResolvedColumns",
+         "type": "(columns: number) => void",
+         "required": true
+        },
+        {
+         "name": "setActiveCategoryFromScroll",
+         "type": "(categoryId: string | undefined) => void",
+         "required": true
+        },
+        {
+         "name": "setPopoverConfig",
+         "type": "(next: { side: \"top\" | \"right\" | \"bottom\" | \"left\"; align: \"start\" | \"center\" | \"end\"; sideOffset: number; returnFocus?: React.RefObject<HTMLElement | null> | undefined; }) => void",
+         "required": true
+        },
+        {
+         "name": "announcement",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "EmojiPickerI18n",
+       "doc": "Customizable UI copy for `EmojiPicker` (defaults automatically from `WordsProvider`).",
+       "fields": [
+        {
+         "name": "choose",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "chooseIcon",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "chooseAny",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "searchEmoji",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "searchIcon",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "searchAny",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "clearSearch",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "categoriesLabel",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "setsLabel",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "emojiSet",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "iconSet",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "recent",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "results",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "emptyTitle",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "emptyDescription",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "loading",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "errorTitle",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "retry",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "pickPromptEmoji",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "pickPromptIcon",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "pickPromptAny",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "resultsCount",
+         "type": "(count: number) => string",
+         "required": true
+        },
+        {
+         "name": "selectedAnnouncement",
+         "type": "(label: string) => string",
+         "required": true
+        },
+        {
+         "name": "skinTone",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "skinToneLabel",
+         "type": "(tone: string) => string",
+         "required": true
+        },
+        {
+         "name": "skinTones",
+         "type": "readonly [string, string, string, string, string, string]",
+         "required": true
+        },
+        {
+         "name": "iconColor",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "iconColorDefault",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "categories",
+         "type": "{ readonly smileys: string; readonly people: string; readonly nature: string; readonly food: string; readonly travel: string; readonly activities: string; readonly objects: string; readonly symbols: …",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "EmojiPickerContentProps",
+      "EmojiPickerMode",
+      "EmojiPickerPanelProps",
+      "EmojiPickerProps",
+      "EmojiPickerSearchFn",
+      "EmojiPickerSearchProps",
+      "EmojiPickerSize",
+      "EmojiPickerStatus",
+      "EmojiPickerTriggerProps",
+      "EmojiPickerValueProps"
      ]
     },
     {
@@ -13646,7 +15439,7 @@
         {
          "name": "icon",
          "type": "React.ReactNode",
-         "doc": "Before the name: the colour the person gave to it (a `Dot`) or an icon. Without one the slot stays, empty, so the names line up."
+         "doc": "Optional leading mark (a `Dot` or `Icon`) before the group title. Omit so the title starts directly on the row content's edge (0px)."
         },
         {
          "name": "count",
@@ -14230,7 +16023,7 @@
         },
         {
          "name": "fit",
-         "type": "\"cover\" | \"contain\""
+         "type": "\"contain\" | \"cover\""
         },
         {
          "name": "title",
@@ -14325,7 +16118,7 @@
         },
         {
          "name": "fit",
-         "type": "\"cover\" | \"contain\""
+         "type": "\"contain\" | \"cover\""
         },
         {
          "name": "media",
@@ -16682,6 +18475,7 @@
     "ChipStripProps",
     "CitationProps",
     "CitedAnswerProps",
+    "ColorFanProps",
     "ColorPickerProps",
     "ConfirmButtonProps",
     "ConfirmDialogProps",
@@ -16699,6 +18493,19 @@
     "DisclosureProps",
     "DocumentSearchProps",
     "DurationFieldProps",
+    "EmojiCategoryId",
+    "EmojiPickerContentProps",
+    "EmojiPickerMode",
+    "EmojiPickerPanelProps",
+    "EmojiPickerProps",
+    "EmojiPickerSearchFn",
+    "EmojiPickerSearchProps",
+    "EmojiPickerSize",
+    "EmojiPickerStatus",
+    "EmojiPickerTriggerProps",
+    "EmojiPickerValueProps",
+    "EmojiRecentMode",
+    "EmojiSkinTone",
     "EmptyProps",
     "ExtractionFieldProps",
     "FieldDefaultsProps",
@@ -16746,6 +18553,7 @@
     "OverflowListProps",
     "PageTurnProps",
     "PermissionRequestProps",
+    "PickerItemKind",
     "PreviewCardProps",
     "PromptInputProps",
     "ProseProps",
@@ -19121,7 +20929,7 @@
     },
     {
      "file": "src/layout/sidebar.tsx",
-     "about": "The sidebar of an app: its navigation as groups of rows (`NavItem`), on the theme's sidebar surface and inks\n(`sidebar-*`). It puts together pieces the toolkit already has, so an app does not assemble them by hand:\n- shrunk to a rail (`collapsed`) each row shows its icon alone, with its name as a hint beside it and still as its\n  name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), or, with\n  `toggle=\"head\"`, the button at the end of the header's row (the name of the list, its count and the button on one\n  row; on the rail the button alone, at the top), or, with `toggle=\"head-start\"`, the button first, at a start offset\n  that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);\n  inside an `AppShell frame=\"sheet\"` that draws the one top row (`UnifiedShellContext`) the sidebar has no button\n  and no head of its own: the frame's button shrinks it and the sidebar follows the frame's `collapsed`;\n- groups (`SidebarGroup`): a heading with its icon (R6) and, if `collapsible`, an arrow that turns as the group opens;\n  the rows a user reaches most are simply the first group («Favorites»);\n- a search box at the top (`search`) hides, as the user types, the rows whose name does not hold the text, and the\n  groups left with no row; with nothing left it says so;\n- below 860px (the `md` of theme.css, where the sidebar stops being a column) it is a drawer from the left, a `Sheet`\n  the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.\nInside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.\nWhat sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:\n`header` and `footer`. On the rail the header is gone and the foot keeps only what has a form for the rail: a\n`SidebarAccount` is its avatar there, a `SidebarRow` draws nothing (`SidebarEdgeContext`). No rail or bar marks the\ncurrent row: the selection tint does (R1).\nWith `animated` that tint is one mark for the whole sidebar, which slides to the row chosen next, across the groups\n(`NavItem`, nav-list.tsx). It is drawn anew, without a slide, when the sidebar shrinks to its rail or widens, and a\nrow in a closed group or hidden by the search has none.",
+     "about": "The sidebar of an app: its navigation as groups of rows (`NavItem`), on the theme's sidebar surface and inks\n(`sidebar-*`). It puts together pieces the toolkit already has, so an app does not assemble them by hand:\n- shrunk to a rail (`collapsed`) each row shows its icon alone, with its name as a hint beside it and still as its\n  name for screen readers; the button at the foot shrinks and widens it (`onCollapsedChange`), or, with\n  `toggle=\"head\"`, the button at the end of the header's row (the name of the list, its count and the button on one\n  row; on the rail the button alone, at the top), or, with `toggle=\"head-start\"`, the button first, at a start offset\n  that is the same on the rail and in the column, then a hairline and the header (the rail keeps the button alone);\n  inside an `AppShell frame=\"sheet\"` that draws the one top row (`UnifiedShellContext`) the sidebar has no button\n  and no head of its own: the frame's button shrinks it and the sidebar follows the frame's `collapsed`;\n  with `collapseOnBlur` the widened sidebar shrinks back by itself when the focus or a press goes outside it;\n- groups (`SidebarGroup`): a heading with its icon (R6) and, if `collapsible`, an arrow that turns as the group opens;\n  the rows a user reaches most are simply the first group («Favorites»);\n- a search box at the top (`search`) hides, as the user types, the rows whose name does not hold the text, and the\n  groups left with no row; with nothing left it says so;\n- below 860px (the `md` of theme.css, where the sidebar stops being a column) it is a drawer from the left, a `Sheet`\n  the app opens from its own button (`open`, `onOpenChange`); choosing a row closes it.\nInside an `AppShell` the steps are the frame's (`app-shell.tsx`): a rail the width forces has no button to widen it.\nWhat sits above the groups (the app's name, a menu that changes workspace) and below them (the account) is the app's:\n`header` and `footer`. On the rail the header is gone and the foot keeps only what has a form for the rail: a\n`SidebarAccount` is its avatar there, a `SidebarRow` draws nothing (`SidebarEdgeContext`). No rail or bar marks the\ncurrent row: the selection tint does (R1).\nWith `animated` that tint is one mark for the whole sidebar, which slides to the row chosen next, across the groups\n(`NavItem`, nav-list.tsx). It is drawn anew, without a slide, when the sidebar shrinks to its rail or widens, and a\nrow in a closed group or hidden by the search has none.",
      "components": [
       {
        "name": "Sidebar",
@@ -19146,6 +20954,11 @@
          "name": "toggle",
          "type": "\"head\" | \"foot\" | \"head-start\"",
          "doc": "Where that button is. `foot` (the default): alone at the foot, under the groups. `head`: at the end of the header's row, beside `header` (a `SidebarRow` with the name of the list and its `Count`); with no `header` the row holds the button alone; on the rail it is at the top, centred. `head-start`: the button first in that row, at one fixed offset from the start (so it does not move when the sidebar shrinks), then a hairline and `header`; on the rail the button alone, at the same place. Where there is no button (no `onCollapsedChange`, the drawer, a rail the frame's width forces, a frame that draws the top row itself) it changes nothing."
+        },
+        {
+         "name": "collapseOnBlur",
+         "type": "boolean",
+         "doc": "The widened sidebar shrinks back to its rail by itself when it loses focus: the focus moves out of it (into a menu it opened it stays) or the pointer goes down outside it (the frame's own button over it excepted). It asks through `onCollapsedChange`, or the frame's where the frame draws the one top row. Off by default; where the sidebar is a drawer or already a rail it changes nothing."
         },
         {
          "name": "open",
@@ -19238,7 +21051,7 @@
         {
          "name": "icon",
          "type": "React.ReactNode",
-         "doc": "The icon of the heading (an `Icon`), R6: without one the slot stays, empty."
+         "doc": "Optional icon before the group heading. Omit for a clean text heading aligned directly above the row icons."
         },
         {
          "name": "collapsible",
@@ -19445,6 +21258,41 @@
          "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
         },
         {
+         "name": "railPlaces",
+         "type": "readonly ThemePlace[]",
+         "doc": "Optional top-level spaces or modules rendered in the far-start `Rail` when `frame.nav === 'rail-sidebar'` (and grouped in the mobile `Drawer` on narrow frames)."
+        },
+        {
+         "name": "railPlace",
+         "type": "string",
+         "doc": "Active id inside `railPlaces`."
+        },
+        {
+         "name": "onRailPlaceChange",
+         "type": "((id: string) => void)",
+         "doc": "Called when the user selects another destination inside `railPlaces`."
+        },
+        {
+         "name": "railLabel",
+         "type": "string",
+         "doc": "Accessible name of the `Rail` landmark when `railPlaces` is provided. Absent: the brand's name."
+        },
+        {
+         "name": "railHeader",
+         "type": "React.ReactNode",
+         "doc": "Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`."
+        },
+        {
+         "name": "railFooter",
+         "type": "React.ReactNode",
+         "doc": "Optional compact control or avatar at the foot of the `Rail` when `frame.nav === 'rail-sidebar'`."
+        },
+        {
+         "name": "sidebarSearch",
+         "type": "boolean",
+         "doc": "Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer)."
+        },
+        {
          "name": "tools",
          "type": "React.ReactNode",
          "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
@@ -19518,6 +21366,11 @@
          "name": "sidebarExtraLabel",
          "type": "string",
          "doc": "Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`."
+        },
+        {
+         "name": "sidebarCollapseOnBlur",
+         "type": "boolean",
+         "doc": "A widened `Sidebar` shrinks back to its rail when it loses focus (`Sidebar collapseOnBlur`). Off by default."
         },
         {
          "name": "sidebarFooter",
@@ -19600,7 +21453,7 @@
         },
         {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
          "required": true,
          "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }
@@ -19645,6 +21498,41 @@
          "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
         },
         {
+         "name": "railPlaces",
+         "type": "readonly ThemePlace[]",
+         "doc": "Optional top-level spaces or modules rendered in the far-start `Rail` when `frame.nav === 'rail-sidebar'` (and grouped in the mobile `Drawer` on narrow frames)."
+        },
+        {
+         "name": "railPlace",
+         "type": "string",
+         "doc": "Active id inside `railPlaces`."
+        },
+        {
+         "name": "onRailPlaceChange",
+         "type": "((id: string) => void)",
+         "doc": "Called when the user selects another destination inside `railPlaces`."
+        },
+        {
+         "name": "railLabel",
+         "type": "string",
+         "doc": "Accessible name of the `Rail` landmark when `railPlaces` is provided. Absent: the brand's name."
+        },
+        {
+         "name": "railHeader",
+         "type": "React.ReactNode",
+         "doc": "Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`."
+        },
+        {
+         "name": "railFooter",
+         "type": "React.ReactNode",
+         "doc": "Optional compact control or avatar at the foot of the `Rail` when `frame.nav === 'rail-sidebar'`."
+        },
+        {
+         "name": "sidebarSearch",
+         "type": "boolean",
+         "doc": "Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer)."
+        },
+        {
          "name": "tools",
          "type": "React.ReactNode",
          "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
@@ -19718,6 +21606,11 @@
          "name": "sidebarExtraLabel",
          "type": "string",
          "doc": "Accessible label for the `DrawerButton` / `Drawer` when opening `sidebarHeader` or `sidebarExtra` alone. Absent: `words.sidebar.open`."
+        },
+        {
+         "name": "sidebarCollapseOnBlur",
+         "type": "boolean",
+         "doc": "A widened `Sidebar` shrinks back to its rail when it loses focus (`Sidebar collapseOnBlur`). Off by default."
         },
         {
          "name": "sidebarFooter",
@@ -19800,7 +21693,7 @@
         },
         {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
          "required": true,
          "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }
@@ -21859,6 +23752,11 @@
        "doc": "What a card of a `Board` shows: the same parts as a row of a list, laid out on a card.",
        "props": [
         {
+         "name": "eyebrow",
+         "type": "React.ReactNode",
+         "doc": "Compact top metadata above the title: a ticket key, a category `Badge`, or a status mark."
+        },
+        {
          "name": "title",
          "type": "React.ReactNode",
          "required": true,
@@ -21868,6 +23766,11 @@
          "name": "titleLabel",
          "type": "string",
          "doc": "The name of the button that opens the card, when the title is not plain words."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "Quiet secondary line under the title (clamped to two lines)."
         },
         {
          "name": "onClick",
@@ -21897,12 +23800,17 @@
         {
          "name": "actions",
          "type": "React.ReactNode",
-         "doc": "At the end of the title's line: what is done to the thing (a menu)."
+         "doc": "At the end of the top line: what is done to the thing (a menu). Quiet at rest on fine pointers, shown on hover or focus."
         },
         {
          "name": "below",
          "type": "React.ReactNode",
          "doc": "Under the facts: the parts of the thing (its steps), a bar of how far it is, a button that moves it on."
+        },
+        {
+         "name": "footer",
+         "type": "React.ReactNode",
+         "doc": "At the foot of the card: assignee, due date, priority or progress aligned across start and end."
         }
        ]
       }
@@ -21926,9 +23834,19 @@
          "doc": "The name of the column: the heading of its lane, and the name of its chip on a phone."
         },
         {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "A leading mark for the column (an `Icon` of 16px), before the name."
+        },
+        {
          "name": "color",
          "type": "string",
          "doc": "The colour the person gave to it: an 8px dot before the name (R10)."
+        },
+        {
+         "name": "tone",
+         "type": "\"spot\" | \"accent\" | \"neutral\" | \"success\" | \"warning\" | \"danger\"",
+         "doc": "A semantic status dot before the name when `color` is absent (stays vivid in neutral themes)."
         },
         {
          "name": "count",
@@ -31577,6 +33495,1985 @@
    ]
   },
   {
+   "import": "@acaprino/sigrid/motion",
+   "files": [
+    {
+     "file": "src/components/motion/containers.tsx",
+     "about": "Interactive container motion primitives (`MotionAccordion`, `MotionDisclosure`, `MotionDock`, `MotionCarousel`,\n`ImageComparison`, `ToolbarDynamic`, `ToolbarExpandable`) adapted from Motion Primitives (MIT) under Sigrid's shell.",
+     "components": [
+      {
+       "name": "ImageComparison",
+       "doc": "Spring-smoothed before/after image comparison slider with pointer + keyboard support.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "enableHover",
+         "type": "boolean"
+        },
+        {
+         "name": "springOptions",
+         "type": "SpringOptions"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "ImageComparisonImage",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "alt",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "src",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "position",
+         "type": "\"left\" | \"right\"",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "ImageComparisonSlider",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "aria-label",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionAccordion",
+       "doc": "Spring-animated accordion governed by Sigrid's motion settings.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "variants",
+         "type": "{ expanded: Variant; collapsed: Variant; }"
+        },
+        {
+         "name": "expandedValue",
+         "type": "React.Key | null"
+        },
+        {
+         "name": "onValueChange",
+         "type": "((value: React.Key | null) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionAccordionContent",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionAccordionItem",
+       "props": [
+        {
+         "name": "value",
+         "type": "React.Key",
+         "required": true
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionAccordionTrigger",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionCarousel",
+       "doc": "Draggable spring carousel governed by Sigrid's motion settings and theme tokens.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "initialIndex",
+         "type": "number"
+        },
+        {
+         "name": "index",
+         "type": "number"
+        },
+        {
+         "name": "onIndexChange",
+         "type": "((newIndex: number) => void)"
+        },
+        {
+         "name": "disableDrag",
+         "type": "boolean"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionCarouselContent",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        }
+       ]
+      },
+      {
+       "name": "MotionCarouselIndicator",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "classNameButton",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionCarouselItem",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionCarouselNavigation",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "classNameButton",
+         "type": "string"
+        },
+        {
+         "name": "alwaysShow",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionDisclosure",
+       "doc": "Spring-animated single-panel disclosure governed by Sigrid's motion settings.",
+       "props": [
+        {
+         "name": "open",
+         "type": "boolean"
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "variants",
+         "type": "{ expanded: Variant; collapsed: Variant; }"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionDisclosureContent",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDisclosureTrigger",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDock",
+       "doc": "Spring-magnified desktop dock (`Rich` preset; clean static bar on touch, Calm or reduced motion).",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "distance",
+         "type": "number"
+        },
+        {
+         "name": "panelHeight",
+         "type": "number"
+        },
+        {
+         "name": "magnification",
+         "type": "number"
+        },
+        {
+         "name": "spring",
+         "type": "SpringOptions"
+        },
+        {
+         "name": "aria-label",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionDockIcon",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDockItem",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "onClick",
+         "type": "(() => void)"
+        },
+        {
+         "name": "aria-label",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDockLabel",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "ToolbarDynamic",
+       "doc": "Width-morphing inline toolbar switching smoothly between compact and expanded controls.",
+       "props": [
+        {
+         "name": "collapsed",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "expanded",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "open",
+         "type": "boolean"
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "collapsedWidth",
+         "type": "number"
+        },
+        {
+         "name": "expandedWidth",
+         "type": "number"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "ToolbarExpandable",
+       "doc": "Height-morphing contextual toolbar that reveals the active tool's panel smoothly above its button row.",
+       "props": [
+        {
+         "name": "items",
+         "type": "readonly ToolbarExpandableItem[]",
+         "required": true
+        },
+        {
+         "name": "activeId",
+         "type": "string | null"
+        },
+        {
+         "name": "onActiveIdChange",
+         "type": "((id: string | null) => void)"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ToolbarExpandableItem",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "content",
+         "type": "React.ReactNode",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ImageComparisonProps",
+      "MotionAccordionProps",
+      "MotionCarouselProps",
+      "MotionDisclosureProps",
+      "MotionDockProps",
+      "ToolbarDynamicProps",
+      "ToolbarExpandableProps"
+     ]
+    },
+    {
+     "file": "src/components/motion/layout.tsx",
+     "about": "Layout, group and scroll motion primitives (`AnimatedBackground`, `AnimatedGroup`, `InView`, `TransitionPanel`,\n`InfiniteSlider`, `ScrollProgress`) adapted from Motion Primitives (MIT) under Sigrid's configurability shell.",
+     "components": [
+      {
+       "name": "AnimatedBackground",
+       "doc": "Shared-layout sliding highlight for tabs, nav items or card groups on click or hover.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactElement<BackgroundChildProps, string | React.JSXElementConstructor<any>> | React.ReactElement<BackgroundChildProps, string | React.JSXElementConstructor<any>>[]",
+         "required": true
+        },
+        {
+         "name": "defaultValue",
+         "type": "string"
+        },
+        {
+         "name": "onValueChange",
+         "type": "((newActiveId: string | null) => void)"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "enableHover",
+         "type": "boolean"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "AnimatedGroup",
+       "doc": "Staggered child reveal across 10 presets; renders statically when motion is off or reduced.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "variants",
+         "type": "{ container?: Variants; item?: Variants; }"
+        },
+        {
+         "name": "preset",
+         "type": "AnimatedGroupPreset"
+        },
+        {
+         "name": "as",
+         "type": "GroupTag"
+        },
+        {
+         "name": "asChild",
+         "type": "GroupTag"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "InfiniteSlider",
+       "doc": "Smooth continuous marquee with hover speed modulation (`Rich` preset; static row in `Calm` or reduced motion).",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "gap",
+         "type": "number"
+        },
+        {
+         "name": "speed",
+         "type": "number"
+        },
+        {
+         "name": "speedOnHover",
+         "type": "number"
+        },
+        {
+         "name": "direction",
+         "type": "\"horizontal\" | \"vertical\""
+        },
+        {
+         "name": "reverse",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "InView",
+       "doc": "Viewport intersection reveal; stays immediately visible when motion is off or reduced.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "variants",
+         "type": "{ hidden: Variant; visible: Variant; }"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "viewOptions",
+         "type": "UseInViewOptions"
+        },
+        {
+         "name": "as",
+         "type": "GroupTag"
+        },
+        {
+         "name": "once",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "ScrollProgress",
+       "doc": "Spring-smoothed scroll progress indicator attached to the window or a scrollable container.",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "springOptions",
+         "type": "SpringOptions"
+        },
+        {
+         "name": "containerRef",
+         "type": "React.RefObject<HTMLDivElement | null>"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "TransitionPanel",
+       "doc": "Directional `AnimatePresence` content switcher for tabs, steps and multi-panel views.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode[]",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "transition",
+         "type": "(Transition & Transition<any>)",
+         "doc": "Default transition. If no `transition` is defined in `animate`, it will use the transition defined here. ```jsx const spring = { type: \"spring\", damping: 10, stiffness: 100 } <motion.div transition={spring} animate={{ scale: 1.2 }} /> ```"
+        },
+        {
+         "name": "activeIndex",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "variants",
+         "type": "({ enter: Variant; center: Variant; exit: Variant; } & Variants)",
+         "doc": "Variants allow you to define animation states and organise them by name. They allow you to control animations throughout a component tree by switching a single `animate` prop. Using `transition` options like `delayChildren` and `when`, you can orchestrate when children animations play relative to their parent. After passing variants to one or more `motion` component's `variants` prop, these variants can be used in place of values on the `animate`, `initial`, `whileFocus`, `whileTap` and `whileHover` props. ```jsx const variants = { active: { backgroundColor: \"#f00\" }, inactive: { backgroundColor: \"#fff\", transition: { duration: 2 } } } <motion.div variants={variants} animate=\"active\" /> ```"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ],
+       "passesOn": true
+      }
+     ],
+     "also": [
+      "AnimatedBackgroundProps",
+      "AnimatedGroupPreset",
+      "AnimatedGroupProps",
+      "InfiniteSliderProps",
+      "InViewProps",
+      "ScrollProgressProps",
+      "TransitionPanelProps"
+     ]
+    },
+    {
+     "file": "src/components/motion/numbers.tsx",
+     "about": "Number motion primitives (`AnimatedNumber`, `SlidingNumber`) adapted from Motion Primitives (MIT)\nunder Sigrid's configurability shell.",
+     "components": [
+      {
+       "name": "AnimatedNumber",
+       "doc": "Spring-interpolated numeric counter in tabular figures. Resolves immediately when motion is off or reduced.",
+       "props": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "springOptions",
+         "type": "SpringOptions"
+        },
+        {
+         "name": "format",
+         "type": "((value: number) => string)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "SlidingNumber",
+       "doc": "Per-digit spring odometer with 1 shared observer, exact `textContent`, and clean clipboard copy.",
+       "props": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true
+        },
+        {
+         "name": "padStart",
+         "type": "boolean"
+        },
+        {
+         "name": "decimalSeparator",
+         "type": "string"
+        },
+        {
+         "name": "format",
+         "type": "((value: number) => string)"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "AnimatedNumberProps",
+      "SlidingNumberProps"
+     ]
+    },
+    {
+     "file": "src/components/motion/overlays.tsx",
+     "about": "Overlay motion primitives (`MotionDialog`, `MorphingDialog`, `MorphingPopover`) adapted from\nMotion Primitives (MIT) under Sigrid's configurability shell, theme tokens and icon packs.",
+     "components": [
+      {
+       "name": "MorphingDialog",
+       "doc": "Shared-layout `layoutId` card-to-dialog morphing overlay governed by Sigrid's motion settings.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "open",
+         "type": "boolean"
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MorphingDialogClose",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MorphingDialogContainer",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "MorphingDialogContent",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        }
+       ]
+      },
+      {
+       "name": "MorphingDialogDescription",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "disableLayoutAnimation",
+         "type": "boolean"
+        },
+        {
+         "name": "variants",
+         "type": "{ initial: Variant; animate: Variant; exit: Variant; }"
+        }
+       ]
+      },
+      {
+       "name": "MorphingDialogImage",
+       "props": [
+        {
+         "name": "src",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "alt",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        }
+       ]
+      },
+      {
+       "name": "MorphingDialogSubtitle",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        }
+       ]
+      },
+      {
+       "name": "MorphingDialogTitle",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        }
+       ]
+      },
+      {
+       "name": "MorphingDialogTrigger",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        }
+       ]
+      },
+      {
+       "name": "MorphingPopover",
+       "doc": "Shared-layout `layoutId` trigger-to-popover morph governed by Sigrid's motion settings.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        },
+        {
+         "name": "open",
+         "type": "boolean"
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "variants",
+         "type": "Variants"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MorphingPopoverContent",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MorphingPopoverTrigger",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "asChild",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialog",
+       "doc": "Animated modal dialog over native `<dialog>` governed by Sigrid's motion settings and theme tokens.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "variants",
+         "type": "Variants"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean"
+        },
+        {
+         "name": "open",
+         "type": "boolean"
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogClose",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogContent",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "container",
+         "type": "HTMLElement | null"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogDescription",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogHeader",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogTitle",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "MotionDialogTrigger",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "MorphingDialogProps",
+      "MorphingPopoverProps",
+      "MotionDialogProps"
+     ]
+    },
+    {
+     "file": "src/components/motion/shell.tsx",
+     "about": "Shared Sigrid configurability bridge and zero-dependency hooks for `@acaprino/sigrid/motion`.\nEvery Motion Primitive reads `MotionProvider`, `MotionChoice` presets/pace/effects and OS reduced-motion from here.",
+     "components": [
+      {
+       "name": "MotionEngineRoot",
+       "doc": "Shared LazyMotion + reduced-motion boundary for `@acaprino/sigrid/motion`.",
+       "props": [
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "children",
+         "type": "ReactNode",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "useClickOutside",
+       "call": "<T extends HTMLElement>(ref: RefObject<T | null>, handler: () => void, active?: boolean) => void",
+       "doc": "Pointer-outside listener with clean teardown; runs only while `active` is true."
+      },
+      {
+       "name": "useElementSize",
+       "call": "<T extends HTMLElement = HTMLDivElement>() => [RefCallback<T>, { width: number; height: number; }]",
+       "doc": "Native `ResizeObserver` size hook replacing `react-use-measure` with zero external dependencies. Tracks conditional mounts cleanly."
+      },
+      {
+       "name": "useMotionBridge",
+       "call": "(animated?: boolean, movement?: MovementName, profile?: MotionPhysicsName, options?: { richOnly?: boolean; }) => MotionBridge",
+       "doc": "Connects any `@acaprino/sigrid/motion` primitive to Sigrid's `MotionProvider`, `MotionChoice` presets, per-movement toggles, `pace`, `effects` and OS `prefers-reduced-motion`."
+      }
+     ],
+     "types": [
+      {
+       "name": "MotionBridge",
+       "fields": [
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when animations are enabled (`MotionProvider` or local `animated`) and OS reduced-motion is off."
+        },
+        {
+         "name": "rich",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when the active preset is `premium` (`Rich`) and motion is enabled."
+        },
+        {
+         "name": "blur",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when subtle focus blur transitions are active (`Rich` preset only)."
+        },
+        {
+         "name": "stagger",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when staggered child reveals are active under the current settings."
+        },
+        {
+         "name": "bounce",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when spring bounce is active under the current settings."
+        },
+        {
+         "name": "pace",
+         "type": "number",
+         "required": true,
+         "doc": "Global pace multiplier (`0.5`–`2`)."
+        },
+        {
+         "name": "plays",
+         "type": "boolean",
+         "required": true,
+         "doc": "True when a named movement plays under the current settings."
+        },
+        {
+         "name": "spring",
+         "type": "(override?: SpringOptions) => Transition",
+         "required": true,
+         "doc": "Resolve a physical Motion spring scaled by Sigrid's preset, pace and speed."
+        },
+        {
+         "name": "duration",
+         "type": "(seconds: number) => number",
+         "required": true,
+         "doc": "Scale a duration (in seconds) by Sigrid's pace, collapsing to `0` when motion is off."
+        },
+        {
+         "name": "transition",
+         "type": "(override?: Transition) => Transition",
+         "required": true,
+         "doc": "Resolve an explicit caller transition or fall back to Sigrid's spring, returning `{ duration: 0 }` when still."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/components/motion/surfaces.tsx",
+     "about": "Interactive surface and pointer motion primitives (`Magnetic`, `Spotlight`, `Tilt`, `BorderTrail`,\n`GlowEffect`, `Cursor`, `ProgressiveBlur`) adapted from Motion Primitives (MIT) under Sigrid's configurability shell.",
+     "components": [
+      {
+       "name": "BorderTrail",
+       "doc": "Orbiting accent light beam along the parent container's rounded border (`Rich` preset only).",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "size",
+         "type": "number"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "onAnimationComplete",
+         "type": "(() => void)"
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "Cursor",
+       "doc": "Spring custom pointer follower (desktop fine pointers only, AbortController cleanup, restores cursor on exit).",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "springConfig",
+         "type": "SpringOptions"
+        },
+        {
+         "name": "attachToParent",
+         "type": "boolean"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "variants",
+         "type": "{ initial: Variant; animate: Variant; exit: Variant; }"
+        },
+        {
+         "name": "onPositionChange",
+         "type": "((x: number, y: number) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "GlowEffect",
+       "doc": "Ambient token-harmonized glow surface (`Rich` preset; static soft glow when `mode=\"static\"` or calm).",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        },
+        {
+         "name": "colors",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "mode",
+         "type": "GlowEffectMode"
+        },
+        {
+         "name": "blur",
+         "type": "GlowEffectBlur"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "scale",
+         "type": "number"
+        },
+        {
+         "name": "duration",
+         "type": "number"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "Magnetic",
+       "doc": "Spring-driven magnetic pointer attraction (desktop fine pointers only; scoped listeners with zero leaks).",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "intensity",
+         "type": "number"
+        },
+        {
+         "name": "range",
+         "type": "number"
+        },
+        {
+         "name": "actionArea",
+         "type": "\"self\" | \"parent\" | \"global\""
+        },
+        {
+         "name": "springOptions",
+         "type": "SpringOptions"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "ProgressiveBlur",
+       "doc": "Layered directional edge blur mask (visual treatment styled via `motion.css` and suppressed in forced-colors).",
+       "props": [
+        {
+         "name": "direction",
+         "type": "\"left\" | \"right\" | \"top\" | \"bottom\""
+        },
+        {
+         "name": "blurLayers",
+         "type": "number"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "blurIntensity",
+         "type": "number"
+        }
+       ],
+       "passesOn": true
+      },
+      {
+       "name": "Spotlight",
+       "doc": "GPU-composited spring pointer light placed inside any `relative overflow-hidden` container.",
+       "props": [
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "size",
+         "type": "number"
+        },
+        {
+         "name": "springOptions",
+         "type": "SpringOptions"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "Tilt",
+       "doc": "3D spring perspective tilt on desktop fine pointers; flat and static on touch, Calm or reduced motion.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "style",
+         "type": "MotionStyle"
+        },
+        {
+         "name": "rotationFactor",
+         "type": "number"
+        },
+        {
+         "name": "isRevese",
+         "type": "boolean"
+        },
+        {
+         "name": "reverse",
+         "type": "boolean"
+        },
+        {
+         "name": "springOptions",
+         "type": "SpringOptions"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "BorderTrailProps",
+      "CursorProps",
+      "GlowEffectBlur",
+      "GlowEffectMode",
+      "GlowEffectProps",
+      "GRADIENT_ANGLES",
+      "MagneticProps",
+      "ProgressiveBlurProps",
+      "SpotlightProps",
+      "TiltProps"
+     ]
+    },
+    {
+     "file": "src/components/motion/text.tsx",
+     "about": "Text motion primitives (`TextEffect`, `TextMorph`, `TextLoop`, `TextRoll`, `TextScramble`, `TextShimmer`,\n`TextShimmerWave`, `SpinningText`) adapted from Motion Primitives (MIT) under Sigrid's configurability shell.",
+     "components": [
+      {
+       "name": "SpinningText",
+       "doc": "Circular rotating label; stays readable and still when motion is off, calm or reduced.",
+       "props": [
+        {
+         "name": "children",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        },
+        {
+         "name": "duration",
+         "type": "number"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "reverse",
+         "type": "boolean"
+        },
+        {
+         "name": "fontSize",
+         "type": "number"
+        },
+        {
+         "name": "radius",
+         "type": "number"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "variants",
+         "type": "{ container?: Variants; item?: Variants; }"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "TextEffect",
+       "doc": "Staggered line, word or character reveal with optional Rich blur.",
+       "props": [
+        {
+         "name": "children",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "per",
+         "type": "TextEffectPer"
+        },
+        {
+         "name": "as",
+         "type": "TextTag"
+        },
+        {
+         "name": "variants",
+         "type": "{ container?: Variants; item?: Variants; }"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "preset",
+         "type": "TextEffectPreset"
+        },
+        {
+         "name": "delay",
+         "type": "number"
+        },
+        {
+         "name": "speedReveal",
+         "type": "number"
+        },
+        {
+         "name": "speedSegment",
+         "type": "number"
+        },
+        {
+         "name": "trigger",
+         "type": "boolean"
+        },
+        {
+         "name": "onAnimationComplete",
+         "type": "(() => void)"
+        },
+        {
+         "name": "onAnimationStart",
+         "type": "(() => void)"
+        },
+        {
+         "name": "segmentWrapperClassName",
+         "type": "string"
+        },
+        {
+         "name": "containerTransition",
+         "type": "Transition"
+        },
+        {
+         "name": "segmentTransition",
+         "type": "Transition"
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "TextLoop",
+       "doc": "Cycles through a list of short phrases on an interval; rests on the current item when motion is off/reduced.",
+       "props": [
+        {
+         "name": "children",
+         "type": "React.ReactNode[]",
+         "required": true
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "interval",
+         "type": "number"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "variants",
+         "type": "Variants"
+        },
+        {
+         "name": "onIndexChange",
+         "type": "((index: number) => void)"
+        },
+        {
+         "name": "trigger",
+         "type": "boolean"
+        },
+        {
+         "name": "mode",
+         "type": "\"sync\" | \"popLayout\" | \"wait\""
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "TextMorph",
+       "doc": "Shared-layout character morphing between two short strings.",
+       "props": [
+        {
+         "name": "children",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "as",
+         "type": "TextTag"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "style",
+         "type": "React.CSSProperties"
+        },
+        {
+         "name": "variants",
+         "type": "Variants"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "TextRoll",
+       "doc": "Split-flap 3D character roll; keeps an unbroken screen-reader copy.",
+       "props": [
+        {
+         "name": "children",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "duration",
+         "type": "number"
+        },
+        {
+         "name": "getEnterDelay",
+         "type": "((index: number) => number)"
+        },
+        {
+         "name": "getExitDelay",
+         "type": "((index: number) => number)"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "variants",
+         "type": "{ enter: { initial: Target | VariantLabels | boolean; animate: TargetAndTransition | VariantLabels; }; exit: { initial: Target | VariantLabels | boolean; animate: TargetAndTransition | VariantLabels;…"
+        },
+        {
+         "name": "onAnimationComplete",
+         "type": "(() => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "TextScramble",
+       "doc": "Progressive glyph-decode text reveal with clean timer cleanup and reduced-motion stillness.",
+       "props": [
+        {
+         "name": "children",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "duration",
+         "type": "number"
+        },
+        {
+         "name": "speed",
+         "type": "number"
+        },
+        {
+         "name": "characterSet",
+         "type": "string"
+        },
+        {
+         "name": "as",
+         "type": "TextTag"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "trigger",
+         "type": "boolean"
+        },
+        {
+         "name": "onScrambleComplete",
+         "type": "(() => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "TextShimmer",
+       "doc": "Token-driven sweeping light pass across text (`Rich` preset; static text in `Calm`/reduced motion).",
+       "props": [
+        {
+         "name": "children",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "as",
+         "type": "TextTag"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "duration",
+         "type": "number"
+        },
+        {
+         "name": "spread",
+         "type": "number"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "TextShimmerWave",
+       "doc": "Per-character 3D wave shimmer using Sigrid ink/accent tokens (`Rich` preset; static when calm or reduced).",
+       "props": [
+        {
+         "name": "children",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "as",
+         "type": "TextTag"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        },
+        {
+         "name": "duration",
+         "type": "number"
+        },
+        {
+         "name": "zDistance",
+         "type": "number"
+        },
+        {
+         "name": "xDistance",
+         "type": "number"
+        },
+        {
+         "name": "yDistance",
+         "type": "number"
+        },
+        {
+         "name": "spread",
+         "type": "number"
+        },
+        {
+         "name": "scaleDistance",
+         "type": "number"
+        },
+        {
+         "name": "rotateYDistance",
+         "type": "number"
+        },
+        {
+         "name": "transition",
+         "type": "Transition"
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "SpinningTextProps",
+      "TextEffectPer",
+      "TextEffectPreset",
+      "TextEffectProps",
+      "TextLoopProps",
+      "TextMorphProps",
+      "TextRollProps",
+      "TextScrambleProps",
+      "TextShimmerProps",
+      "TextShimmerWaveProps"
+     ]
+    }
+   ],
+   "typeOnly": [
+    "AnimatedBackgroundProps",
+    "AnimatedGroupPreset",
+    "AnimatedGroupProps",
+    "AnimatedNumberProps",
+    "BorderTrailProps",
+    "CursorProps",
+    "GlowEffectBlur",
+    "GlowEffectMode",
+    "GlowEffectProps",
+    "ImageComparisonProps",
+    "InfiniteSliderProps",
+    "InViewProps",
+    "MagneticProps",
+    "MorphingDialogProps",
+    "MorphingPopoverProps",
+    "MotionAccordionProps",
+    "MotionCarouselProps",
+    "MotionDialogProps",
+    "MotionDisclosureProps",
+    "MotionDockProps",
+    "ProgressiveBlurProps",
+    "ScrollProgressProps",
+    "SlidingNumberProps",
+    "SpinningTextProps",
+    "SpotlightProps",
+    "TextEffectPer",
+    "TextEffectPreset",
+    "TextEffectProps",
+    "TextLoopProps",
+    "TextMorphProps",
+    "TextRollProps",
+    "TextScrambleProps",
+    "TextShimmerProps",
+    "TextShimmerWaveProps",
+    "TiltProps",
+    "ToolbarDynamicProps",
+    "ToolbarExpandableProps",
+    "TransitionPanelProps"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-dreamdiver",
+   "files": [
+    {
+     "file": "src/internal/DreamdiverIcons/index.tsx",
+     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-dreamdiver`).",
+     "also": [
+      "DREAMDIVER_ICONS"
+     ]
+    }
+   ]
+  },
+  {
    "import": "@acaprino/sigrid/icons-lucide",
    "files": [
     {
@@ -31649,37 +35546,589 @@
    ]
   },
   {
-   "import": "@acaprino/sigrid/icons-dreamdiver",
+   "import": "@acaprino/sigrid/icons-coolicons",
    "files": [
     {
-     "file": "src/internal/DreamdiverIcons/index.tsx",
-     "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-dreamdiver`).",
+     "file": "src/internal/CooliconsIcons/index.tsx",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
      "also": [
-      "DREAMDIVER_ICONS"
+      "COOLICONS"
      ]
     }
    ]
   },
   {
-   "import": "@acaprino/sigrid/icons-neotokyo",
+   "import": "@acaprino/sigrid/icons-keyline",
    "files": [
     {
-     "file": "src/internal/NeoTokyoIcons/index.tsx",
-     "about": "Sigrid original Ghost in the Shell / industrial HUD icon pack (uniform 1.5px miter strokes, 45-degree chamfers and functional breathing gaps).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-neotokyo` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
+     "file": "src/internal/KeylineIcons/index.tsx",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
      "also": [
-      "NEOTOKYO_ICONS"
+      "KEYLINE_ICONS"
      ]
     }
    ]
   },
   {
-   "import": "@acaprino/sigrid/icons-xiox",
+   "import": "@acaprino/sigrid/icons-tdesign",
    "files": [
     {
-     "file": "src/internal/XioxIcons/index.tsx",
-     "about": "Sigrid original solid carved icon pack (filled silhouettes with crisp evenodd negative-space cutouts for high-contrast ADHD legibility).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nImported only through `@acaprino/sigrid/icons-xiox` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
+     "file": "src/internal/TDesignIcons/index.tsx",
+     "about": "TDesign via @iconify-json/tdesign 1.2.20. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
      "also": [
-      "XIOX_ICONS"
+      "TDESIGN_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-siemens-ix",
+   "files": [
+    {
+     "file": "src/internal/SiemensIxIcons/index.tsx",
+     "about": "Siemens iX via @iconify-json/ix 1.2.14. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "SIEMENS_IX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-iconaut",
+   "files": [
+    {
+     "file": "src/internal/IconautIcons/index.tsx",
+     "about": "Iconaut via @iconify-json/iconaut 1.2.5. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "ICONAUT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-fluent",
+   "files": [
+    {
+     "file": "src/internal/FluentIcons/index.tsx",
+     "about": "Fluent UI via @iconify-json/fluent 1.2.63. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "FLUENT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icons-mingcute",
+   "files": [
+    {
+     "file": "src/internal/MingCuteIcons/index.tsx",
+     "about": "MingCute via @iconify-json/mingcute 1.2.10. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "MINGCUTE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/emojis-blobmoji",
+   "files": [
+    {
+     "file": "src/internal/emoji-packs/blobmoji.ts",
+     "about": "Generated offline emoji pack: Blobmoji (C1710/blobmoji SVG source, Apache 2.0, commit 7dd14d2b0141693485fd26bc35817bd290352a79).\nLoaded only when an app imports its dedicated subpath entry (`@acaprino/sigrid/emojis-*`).",
+     "also": [
+      "BLOBMOJI_EMOJIS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/emojis-fluent-3d",
+   "files": [
+    {
+     "file": "src/internal/emoji-packs/fluent-3d.ts",
+     "about": "Generated offline emoji pack: Fluent 3D (Microsoft Fluent Emoji 3D converted to 64px WebP, MIT, commit 1ffb34c752ecf5d402f04cfb4b392c77f57c54bc).\nLoaded only when an app imports its dedicated subpath entry (`@acaprino/sigrid/emojis-*`).",
+     "also": [
+      "FLUENT_3D_EMOJIS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/emojis-fluent-color",
+   "files": [
+    {
+     "file": "src/internal/emoji-packs/fluent-color.ts",
+     "about": "Generated offline emoji pack: Fluent Color (Microsoft Fluent Emoji Color, MIT, commit 1ffb34c752ecf5d402f04cfb4b392c77f57c54bc).\nLoaded only when an app imports its dedicated subpath entry (`@acaprino/sigrid/emojis-*`).",
+     "also": [
+      "FLUENT_COLOR_EMOJIS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/emojis-fluent-flat",
+   "files": [
+    {
+     "file": "src/internal/emoji-packs/fluent-flat.ts",
+     "about": "Generated offline emoji pack: Fluent Flat (Microsoft Fluent Emoji Flat, MIT, commit 1ffb34c752ecf5d402f04cfb4b392c77f57c54bc).\nLoaded only when an app imports its dedicated subpath entry (`@acaprino/sigrid/emojis-*`).",
+     "also": [
+      "FLUENT_FLAT_EMOJIS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/emojis-fluent-hc",
+   "files": [
+    {
+     "file": "src/internal/emoji-packs/fluent-hc.ts",
+     "about": "Generated offline emoji pack: Fluent High Contrast (Microsoft Fluent Emoji High Contrast, MIT, commit 1ffb34c752ecf5d402f04cfb4b392c77f57c54bc).\nLoaded only when an app imports its dedicated subpath entry (`@acaprino/sigrid/emojis-*`).",
+     "also": [
+      "FLUENT_HC_EMOJIS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/emojis-noto",
+   "files": [
+    {
+     "file": "src/internal/emoji-packs/noto.ts",
+     "about": "Generated offline emoji pack: Noto Emoji (Google Noto Emoji SVG source, Apache 2.0, commit 3f09871afd5de7289104b2feb6192f5c196af32a).\nLoaded only when an app imports its dedicated subpath entry (`@acaprino/sigrid/emojis-*`).",
+     "also": [
+      "NOTO_EMOJIS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/carbon-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/carbon-filled.ts",
+     "about": "Carbon via @iconify-json/carbon 1.2.30. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "CARBON_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-bulk",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-bulk.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-duocolor",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-duocolor.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-duotone.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-filled.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-bulk",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-bulk.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-duocolor",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-duocolor.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-duotone.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-filled.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-regular-line",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-regular-line.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-bulk",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-bulk.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-duocolor",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-duocolor.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-duotone.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-filled.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/coolicons-round-line",
+   "files": [
+    {
+     "file": "src/icon-variants/coolicons-round-line.ts",
+     "about": "coolicons via @iconify-json/coolicons 1.2.6. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "COOLICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/fluent-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/fluent-filled.ts",
+     "about": "Fluent UI via @iconify-json/fluent 1.2.63. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "FLUENT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/iconaut-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/iconaut-duotone.ts",
+     "about": "Iconaut via @iconify-json/iconaut 1.2.5. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "ICONAUT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/iconaut-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/iconaut-filled.ts",
+     "about": "Iconaut via @iconify-json/iconaut 1.2.5. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "ICONAUT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/iconaut-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/iconaut-two-tone.ts",
+     "about": "Iconaut via @iconify-json/iconaut 1.2.5. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "ICONAUT_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-duotone.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-filled.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-round-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-round-duotone.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-round-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-round-filled.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-round-stroke",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-round-stroke.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-round-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-round-two-tone.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/keyline-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/keyline-two-tone.ts",
+     "about": "Keyline via @iconify-json/keyline-icons 1.2.29. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "KEYLINE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/mingcute-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/mingcute-filled.ts",
+     "about": "MingCute via @iconify-json/mingcute 1.2.10. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "MINGCUTE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-bold",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-bold.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-duotone.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-filled.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-light",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-light.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/phosphor-thin",
+   "files": [
+    {
+     "file": "src/icon-variants/phosphor-thin.ts",
+     "about": "Phosphor via @iconify-json/ph 1.2.2. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "PHOSPHOR_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/remix-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/remix-filled.ts",
+     "about": "Remix Icon via @iconify-json/ri 1.2.10. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "REMIX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/siemens-ix-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/siemens-ix-filled.ts",
+     "about": "Siemens iX via @iconify-json/ix 1.2.14. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "SIEMENS_IX_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/tabler-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/tabler-filled.ts",
+     "about": "Tabler via @iconify-json/tabler 1.2.51. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "TABLER_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/tdesign-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/tdesign-filled.ts",
+     "about": "TDesign via @iconify-json/tdesign 1.2.20. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "TDESIGN_ICONS"
      ]
     }
    ]

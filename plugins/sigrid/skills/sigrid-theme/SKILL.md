@@ -39,14 +39,16 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    takes the app's own `frame`, and changing the theme never changes the structure.
 5. Check the provider import when changing presets. `THEME.iconPack` is an ID. Pass the corresponding pack
    **object** to `IconProvider` once. The starter pairs Ashfall with `LUCIDE_ICONS`. Use `Icon` for every
-   semantic name, with no cross-pack fallback or user-facing pack picker.
+   semantic name, with no cross-pack fallback or user-facing pack picker. Use the same export from the
+   variant entry in `docs/icons/README.md` for a native style such as `filled` or `round-filled`.
 6. Coordinate the sensory profile with saved preferences. Keep motion and sound opt-in with
    `useKeptMotion`, `MotionProvider`, `MotionChoice` and `useKeptSound`. Use the same
    `pack={THEME.soundPack ?? undefined}` for `InteractionSound` and `SoundSettings`.
    Use `WordsProvider` with `WORDS_BY_LANGUAGE` and `LOCALE_BY_LANGUAGE`, and keep the document language in sync.
 
-Use `MotionSettings` and the active preset for `Button morph` and `pop`, `Switch bouncy`, `SpeedDial`
-and `origin` expansion. Preserve Calm, Minimal and reduced-motion behaviour. Avoid idle animation.
+Use `MotionSettings` and the active preset for `Button morph` and `pop`, `Switch bouncy`, `SpeedDial`,
+`origin` expansion and any `@acaprino/sigrid/motion` primitive (following Sigrid's **Motion Primitives + Sigrid shell**
+protocol). Preserve Calm, Minimal and reduced-motion behaviour. Avoid idle animation.
 Keep `Button glass` over media and preserve opaque fills under reduced transparency and forced colours.
 For a procedural backdrop, look up `MaterialSurface` in the installed catalogue and follow `docs/motion.md`.
 Choose among supported textures. Use `ember-glow` for a warm lower edge, `fibra` around a central reading

@@ -239,7 +239,7 @@ Un HUD tecnico: programmazione, DevOps, agenti.
 | Misure | `compact`: controlli 32/28/24px, righe 32px |
 | Card | 12px di margine, 8px di passo |
 | Carattere | Exo per l'interfaccia, Chakra a 600 per i titoli, mono per cifre e codice |
-| Icone | `NEOTOKYO_ICONS` |
+| Icone | `COOLICONS` (Sharp) |
 | Suoni | `neotokyo` |
 | Movimento | `ease-out`, passo 0,8 |
 | Telaio | `hud`: fili, barra in alto, binario, riga di stato, fondo pagina, misura piena |

@@ -4,11 +4,32 @@ Sigrid uses motion to show direction, respond to a gesture, or explain a change 
 `MotionProvider` or a component's `animated` prop. Settings are available through `MotionChoice` and can be saved
 with `useKeptMotion`. The operating system's reduced-motion preference takes priority over both.
 
+## Protocol: Motion Primitives + Sigrid shell
+
+Every new animated component or new animation in Sigrid starts from **Motion Primitives** (`ibelick/motion-primitives`,
+MIT) wrapped inside Sigrid's configurability shell:
+
+1. **Engine:** adapt or compose from the Motion Primitives pattern — in `src/components/motion/*` (`@acaprino/sigrid/motion`)
+   for standalone primitives, or inside the lazy `motion-impl` chunk (`src/internal/motion-primitives.tsx`) when wiring
+   motion into core primitives/components. Never hand-roll custom CSS keyframes, raw rAF loops, or bare `motion` calls
+   that bypass Sigrid settings.
+2. **Configurability shell:** route every spring, duration, blur, stagger and effect through `useMotionBridge` /
+   `MotionEngineRoot` (subpath) or `resolveMotionSpring` / `allowsMotionBlur` / `MOTION_PHYSICS` + `useMotion` (core)
+   so `MotionProvider`, `MotionChoice` presets (`Rich` / `Calm` / `Minimal`), `pace`, per-movement toggles/speeds,
+   `effects` and `prefers-reduced-motion` stay authoritative.
+3. **Lightness & craft:** keep zero static `motion` imports in `index`, `primitives`, `components`, `layout` and
+   `assemblies` (`test/layers.test.ts`), add zero new npm dependencies (use native `ResizeObserver` / `useElementSize`
+   and Sigrid `<Icon>`), scope pointer listeners with `AbortController` + touch gating, keep visual effects in theme
+   tokens (`src/styles/theme/motion.css`, `forced-colors` in `accessibility.css`), and preserve clean `textContent` and
+   instant static markup when motion is off or reduced.
+
 ## Media, state changes and feedback
 
 `MediaGrid` moves the same keyed targets when its layout changes. `FlipCard` keeps a separate switch
-and makes the hidden face inert. `MotionText` accepts `word`, `character` or `flap` and keeps the full
-phrase available to assistive technology. `Milestone` emits one burst when its trigger changes.
+and makes the hidden face inert. `MotionText` accepts `word`, `character`, `flap` or shared-layout `morph` (with
+optional `effect` presets such as `fade-in-blur`, `blur`, `slide`, `scale`, `fade`) driven by real Motion springs
+inside the lazy `motion-impl` chunk, keeping the full phrase available to assistive technology and staying still on
+first paint. `Milestone` emits one burst when its trigger changes.
 Keep the completed state in its children. The animation alone cannot convey completion.
 
 `DotMatrix` reads rows of intensities between zero and one. Give it a label that describes the data.
@@ -49,6 +70,23 @@ surface and check controls against the brightest part of the animation.
 For actual relationships, import `GraphCanvas` from `@acaprino/sigrid/graph` and include
 `@acaprino/sigrid/graph.css`. Pass `model="graph"`, an `aria-label`, `nodes` and `edges`.
 
+## Full Motion Primitives kit (`@acaprino/sigrid/motion`)
+
+Apps that want any of the 33 Motion Primitives (`ibelick/motion-primitives`, MIT) inside Sigrid's configurability
+shell (`MotionProvider`, `MotionChoice` presets, `pace`, `effects`, `prefers-reduced-motion`, theme tokens and
+icon packs) can import them tree-shakeably from `@acaprino/sigrid/motion` with zero bundle cost on core entries:
+
+- **Text (8):** `TextEffect`, `TextMorph`, `TextLoop`, `TextRoll`, `TextScramble`, `TextShimmer`, `TextShimmerWave`, `SpinningText`
+- **Numbers (2):** `AnimatedNumber`, `SlidingNumber`
+- **Surfaces & pointer (7):** `Magnetic`, `Spotlight`, `Tilt`, `BorderTrail`, `GlowEffect`, `Cursor`, `ProgressiveBlur`
+- **Layout & scroll (6):** `AnimatedBackground`, `AnimatedGroup`, `InView`, `TransitionPanel`, `InfiniteSlider`, `ScrollProgress`
+- **Containers & widgets (7):** `MotionAccordion`, `MotionDisclosure`, `MotionDock`, `MotionCarousel`, `ImageComparison`, `ToolbarDynamic`, `ToolbarExpandable`
+- **Overlays (3):** `MotionDialog`, `MorphingDialog`, `MorphingPopover`
+
+Every component accepts an optional `animated` prop, inherits `MotionProvider`, scales its springs and durations
+with `pace`, calms down automatically under `Calm` / `Minimal`, and collapses to accessible static markup when
+motion is disabled or `prefers-reduced-motion: reduce` is active.
+
 ## Numeric updates by theme
 
 Apply the preset once with `applyThemePreset(document.documentElement, preset)` and enable movement with
@@ -84,6 +122,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `SlideToConfirm` | Pointer drag follows 1:1 with progressive fill and a detent at completion; releasing early snaps back with spring physics; refused async commits trigger horizontal recoil. Keyboard `End`/`Enter` commits directly. | `press`, `detent`, `rubber`, `reject`, `stamp` |
 | `PinInput`, `FormField` | Segmented OTP/PIN code entry and labelled fields trigger horizontal recoil on every failed attempt (`errorKey` re-triggers even identical messages). | `reject`, `colour`, `stamp` |
 | `SpeedDial` | Round plus button morphs 45° into a close icon and fans 2–5 labelled action pills out with staggered spring motion. | `speed-dial`, `icon-morph`, `press` |
+| `ColorFan` | The pin folds or spreads the cards together. Dragging the folded deck controls the spread directly. The spring settles from the current angle on release. With motion off or reduced, the cards take their final positions immediately. | `color-fan`, `press` |
 | `CopyButton` | Optional `confirmFill` smoothly shifts the button fill to success green with a stamped checkmark and self-resetting confirmation label. | `colour`, `stamp` |
 | `MorphIcon`, `DrawerButton` | Three horizontal menu lines morph into an X (outer lines rotate ±45°) or a plus turns 45° into an X when toggled. | `icon-morph` |
 | `Card` | Optional `expandable` opens its detail region in place from the card's position with follow-through; optional `spotlight` moves a subtle neutral `ink`-token light under a desktop pointer in `Rich`. | `card-expand`, `spotlight` |

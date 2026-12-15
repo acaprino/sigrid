@@ -1,7 +1,8 @@
-// Scrollable previews leave room for the focus indicators on their controls.
+// Scrollable previews leave room for the focus indicators on their controls, and legacy showcase bookmarks redirect.
+// Swatches keyboard/outline/adaptive coverage migrated to `test/browser/components/swatches.spec.ts`.
 import { expect, test } from 'playwright/test'
 
-test('scrollable previews keep the swatches and chat composer focus indicators visible', async ({ page }) => {
+test('scrollable previews keep the chat composer focus indicator visible and legacy #swatches bookmark redirects', async ({ page }) => {
   const preview = page.getByRole('region', { name: 'Live preview' })
   await test.step('the composer keeps its full focus halo', async () => {
     await page.goto('/?theme=blue-clean&view=assemblies#chat')
@@ -22,27 +23,4 @@ test('scrollable previews keep the swatches and chat composer focus indicators v
   await page.goto('/?theme=blue-clean&scheme=light&view=components#swatches')
   await expect(page.getByRole('navigation', { name: 'Showcase navigation' })
     .getByRole('link', { name: 'Primitives', exact: true })).toHaveAttribute('aria-current', 'page')
-  const group = preview.getByRole('radiogroup', { name: 'Color' })
-
-  await group.getByRole('radio', { checked: true }).press('End')
-  await expect(group.getByRole('radio', { checked: true })).toHaveAccessibleName('Burgundy')
-
-  const outlineFits = () => preview.evaluate((viewport) => {
-    const swatch = viewport.querySelector('[data-slot="radio-group-item"][data-state="checked"]')
-    if (!swatch) return false
-    const style = getComputedStyle(swatch)
-    if (style.outlineStyle === 'none') return false
-    const extent = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth)
-    const item = swatch.getBoundingClientRect()
-    const bounds = viewport.getBoundingClientRect()
-    return item.left - extent >= bounds.left - 0.5
-      && item.right + extent <= bounds.right + 0.5
-      && item.top - extent >= bounds.top - 0.5
-      && item.bottom + extent <= bounds.bottom + 0.5
-  })
-
-  await expect.poll(outlineFits).toBe(true)
-  await group.getByRole('radio', { checked: true }).press('Home')
-  await expect(group.getByRole('radio', { checked: true })).toHaveAccessibleName('Red')
-  await expect.poll(outlineFits).toBe(true)
 })

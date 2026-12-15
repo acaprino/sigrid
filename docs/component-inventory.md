@@ -223,6 +223,17 @@ parts. The [provenance register](component-provenance.md#code-and-assets-adapted
 - **Findings**: F01 (focus colour), F11 (open).
 - **Do**: name each colour. **Don't**: show the hex.
 
+### ColorFan
+
+The [colour fan](../src/components/color-fan.tsx) combines a hinged deck, previous and next buttons and a
+horizontal `RadioGroup` of swatches. Each card is one colour family. The standard deck offers five shades
+for each of the eighteen `COLORS`. The middle shade is the original colour in both schemes.
+
+Tap the pin to fold or spread the cards. Drag a folded card sideways to open it. On an open deck, tap any
+exposed shade or drag across samples to preview the name and hex value. Release on a shade to select it once.
+Escape, pointer cancellation and release outside the samples leave the selection alone. The buttons move
+between cards and keep the shade position when available. Tab to the swatches and use the arrows, Home or End.
+
 ### ToggleGroup
 
 - **Purpose**: a single choice shown as a segmented control (view, scheme).
@@ -456,7 +467,8 @@ references: Ark UI for behaviour, Park UI's recipes for form, the owner's rules.
 | `CardCarousel`, `CardCarouselLayout`, `carouselVisibleCards`, `resolveCarouselIndex` | No library part: horizontal browseable card deck without removing cards. Four inputs do the same navigation: horizontal pointer drag/flick (rubber-banding at non-looping edges), clicking a peeking neighbour card, keyboard (`ArrowLeft`/`ArrowRight` RTL-aware, `Home`/`End`, transferring focus to the active card), and fixed `Prev`/`Next` icon buttons (`Tooltip` + `outline`, R14). Controlled (`index` + `onIndexChange`) or uncontrolled (`defaultIndex`), `loop` on by default, polite live region after navigation | Raised cards (`bg-raised`, `shadow-sm` active → `shadow-float` dragging, `shadow-xs` neighbours, no border: R4). `layout="fan"` (default) shows previous and next cards peeking tilted at either side; `layout="stack"` layers up to two upcoming cards behind the active card. Tabular count (`2 of 5`, R5) sits between the fixed buttons | Cards follow the finger 1:1 during drag and glide into place on `--motion-spring` only when motion is on and reduced motion is off. No autoplay loop, no blur, no gradients (2026-12-03) |
 | `EmailComposer`, `EmailDraft` (`./rich-text`) | A `<form>` of the toolkit's own fields: `ChipsInput` for the addresses (comma, semicolon, blank or Enter close one; one that is not an address is marked, not refused), `Input` for the subject, `RichTextField` for the text. Controlled: the app holds the draft and sends it. Ctrl+Enter sends. A draft that cannot go is not sent: an alert says why and the focus goes to «To» | Rows with their name at the start (64px, muted), 8px apart; «Cc, Bcc» a ghost button at the end of the «To» row; the buttons at the foot: the app's tools at the start, «Discard» ghost and «Send» solid at the end | One solid button (R3). No close button, no window of its own: the app puts it in a `Dialog`, a `Sheet` or a region. While sending the button waits in its place, with no spinner |
 
-Extended: `ChipsInput` takes `suggestions` (and `onQuery`): a list under the box, on Ark's Combobox sharing the text
+Extended: `ChipsInput` takes `suggestions` (and `onQuery`, and `openOnClick` to open them on a click before anything is
+typed): a list under the box, on Ark's Combobox sharing the text
 box with the TagsInput. `Sheet` takes `modal={false}`: a panel beside the page, with no backdrop. `Tooltip` takes
 `shortcut`, plain text after the name (R5). `DateField` and `DateTimeField` take `min`, `max`, `disabled`, `locale`
 and `words`.
@@ -474,12 +486,12 @@ Also added: the status colours `success`, `warning` and `highlight` (`theme-engi
 left on 2026-11-23 with the packs (below).
 
 [`Icon`](../src/icons.tsx) draws the meanings registered for app interfaces (`ICON_NAMES`), defaulting to Sigrid's
-original `DREAMDIVER_ICONS` (Dreamdiver) set or another official pack chosen once at the app root via `IconProvider` (three
-Sigrid originals and five shadcn-aligned sets; see [docs/icons/README.md](icons/README.md)). An app's own icon is its
+original `DREAMDIVER_ICONS` (Dreamdiver) set or another official pack chosen once at the app root via `IconProvider` (Dreamdiver
+and 13 upstream sets; see [docs/icons/README.md](icons/README.md)). An app's own icon is its
 mark, never an icon of its interface. The earlier MynaUI-derived `SigridIcons` set and standalone SVG dump were removed
-in favour of Sigrid's original packs; the user's choice of a pack (`IconPackChoice`, `ICON_PACKS`, `DEFAULT_ICON_PACK`,
+in favour of the official packs; the user's choice of a pack (`IconPackChoice`, `ICON_PACKS`, `DEFAULT_ICON_PACK`,
 `isIconPack`) and `IconPackProvider` with an app's own icons are gone, with `@fluentui/react-icons`. An icon a function
-needs that is not among the names is added to Sigrid's names across the original packs, never by an app.
+needs that is not among the names is added to Sigrid's names across all 14 packs, never by an app.
 
 ## Added on 2026-11-23: parts that rest on a library of their own
 
@@ -596,7 +608,7 @@ app's, and is in the gallery (Components, «Card, Heading, Dot, …»).
 | `Dock` (`./dock`: `components`, `tabComponents`, `defaultTabComponent`, `label`, `layout`, `defaultLayout`, `onLayoutChange`, `layoutDelay`, `groupActions`, `popout`, `empty`, `gap`, `animated`, `onReady`, every other prop of Dockview) with `DockTab`, `DockGroupActions`, `dockTabMenu`, `isDockLayout`, `restoreDockLayout`, `useDockPanelVisible`, `useDockTitle` | A dock of panels, Dockview whole: groups of tabs split, moved, floated, filled, opened in a window of their own and closed, by pointer and by the tab's menu; a panel's content is drawn once and keeps its state whatever is moved. The layout is the app's to keep: checked and put back when the dock is made, told once it settles. Dragging by pointer events, which a desktop webview does not intercept | A Dockview theme (`sigrid-dock`, `dock.css`) whose variables are the tokens: `paper`, `paper-2` for the strips, `line` hairlines, the accent mark on the shown tab of the group the keys go to, `selected` for hover, `popover` and `elevation-float` for the menus and the floating groups, corners from the shape, the strip as tall as `--control-md`; `Count`, `Dot`, `Icon`, `Button` and `Tooltip` in the tab and the bar | R4: a floating group and a menu have a shadow, no border; tokens only; words from `useWords().dock`, announcements in them too | Jupiter (a trading desk), Shinatama (terminals, panels) |
 | `ContextMenu` (`items`, `label`, `disabled`, `onOpenChange`, `animated`) | A menu on any element, opened with the right button, the Menu key or Shift+F10, at the point pressed or under the thing with the focus; entries as data (action, submenu, heading, separator), read when it opens, with the element pressed; a text field keeps the system's menu | `DropdownMenu`'s card and rows with a virtual anchor; every entry has an icon or its slot (R6) | R4: a raised surface has a shadow, no border | Shinatama (rows, tabs) |
 | `MarkdownBlocks` fenced code | «```lang» to «```» (or «~~~», unclosed to the end) as a quiet box in the mono face, the language and a `CopyButton`, no syntax colours, a line too long scrolls (a Tab stop) | `bg-paper-2`, `rounded-md`, `font-mono text-xs` | No border and no shadow on a code box; R1: no colours of syntax | Shinatama (answers with commands) |
-| Icons `terminal`, `split`, `sliders` | Sigrid's names for a shell, a pane divided in two (and the action that divides one) and the settings of one thing (`settings` is the app's) | `Terminal`, `Split`, `Sliders` across all 8 official icon packs | R6: an icon a function needs is added to Sigrid's names | Shinatama |
+| Icons `terminal`, `split`, `sliders` | Sigrid's names for a shell, a pane divided in two (and the action that divides one) and the settings of one thing (`settings` is the app's) | `Terminal`, `Split`, `Sliders` across all 14 official icon packs | R6: an icon a function needs is added to Sigrid's names | Shinatama |
 | `VirtualList fill`, `pad` | A long list as tall as the region that holds it (as `Empty fill`, `Page fit`), or in a `Column fill` as what its other parts leave; `pad` the room around the rows | `h-full` and `flex-1`, the box scrolls; `pad` a step of the scale | Tokens only | Qamille (a folder of the Archive, 2 classes) |
 | `GraphCanvas fill` | A canvas as tall as the region that holds it (the content, a pane), or in a `Page fit` body or a `Column fill` as what the other parts leave; it gives way with it and the view is fitted again. In a plain `Column` (or a `Page` that does not fit), which has no height to give, it is its floor and no more: `Column fill` or a `Page fit` body is what gives it the rest. Without it the box is 384px | `h-full`, `w-full` and `flex-1`; never under a control and 188px (224px, 232px with a finger, with the density): the field (15px from the head) and 8px under it the small map (150px, 15px from the foot) whole; in less the region scrolls | Tokens only | An app that maps code: the canvas under its filters, over its key (2026-11-24) |
 | `Column fill` | A pile as tall as the region that holds it, so that a part that fills (`GraphCanvas`, `VirtualList`, `Empty`, a `Column`) takes the height its other parts leave. With a `GraphCanvas` that fills in it, it is never shorter than what its parts need: the region scrolls, the canvas covers nothing that follows the pile and the padding at its foot stays (not beside a part that scrolls by itself, a list, a tree, a split, a panel, a scroll area: that one gives way as ever). Without it a pile is as tall as its parts and has no height to give | `h-full`, `min-h-0`, `flex-1`; with a canvas `min-h-min`; a field that is a part of it keeps its height | Tokens only | The same app; before it only the body of a `Page fit` gave what was left, with a page's margins and width (2026-11-24) |
@@ -805,3 +817,9 @@ there — a gap recorded, not invented).
 | `Infobox` (`title`, `items`) | The facts of the thing a page is about: a `Card` named by its title, holding a `DescriptionList`, with room over it for a picture | The card's raised surface; the title a 12px muted label | R4: never inside another card | The side of a page of a wiki |
 | `PageTurn` (`previous`, `next`) | The page before and the page after: links with `href`, buttons without; the next page keeps its side when there is no page before | A `nav` named `words.article.turn` over a hairline; a 12px muted word over the 14px medium name, a chevron outside; 44px with a finger | R8; words through `WordsProvider` | The foot of a page of a wiki or a handbook |
 | `ReadingLayout` (`header`, `index`, `aside`, `footer`, `onBesideChange`; `./layout`) | The frame of a page of reading. From 840px of its own width the index and the side stand beside the text and stay in sight; under it one column: the index in a closed `Disclosure` above the text, the side after it. Each part is drawn once | Text on `max-w-prose`; the side 224px, 48px away; margins 24/48px beside, 16/32px in one column | Sets no height and holds no scroll | The content of a wiki, a handbook, a blog |
+
+## Added on 2026-12-14: the sidebar that shrinks back when it loses focus
+
+| Part | What an app writes | What changes, and only then |
+|---|---|---|
+| `Sidebar collapseOnBlur` | `collapseOnBlur` with `onCollapsedChange` (or inside `AppShell top="unified"` with `onSidebarCollapsedChange`); `ThemeShell sidebarCollapseOnBlur` | The widened sidebar asks to shrink to its rail when the focus moves out of it or a pointer goes down outside it. A menu or dialog it opened (a portal) and the frame's button over it count as inside; switching window does not shrink it. Off by default; the drawer and a rail change nothing |

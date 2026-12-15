@@ -19,7 +19,7 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { ChevronRight } from "../internal/chrome-glyphs"
-import { useMotionAllowed, useMotionSettings } from "../internal/motion"
+import { useMotionAllowed, useMotionSettings, useMotionState } from "../internal/motion"
 import { movementPlays } from "../internal/motion-registry"
 import { trackSurface } from "../internal/surfaces"
 import { FrameTintsContext } from "../internal/frame"
@@ -120,15 +120,18 @@ function Card({
   const ref = React.useRef<HTMLElement>(null)
   const raised = variant !== "section"
   const frameTints = React.useContext(FrameTintsContext)
-  const motionAllowed = useMotionAllowed(animated)
-  const motionSettings = useMotionSettings()
   const hasExpandable = expandable !== undefined
+  const needsMotion = hasExpandable || spotlight
+  const { allowed: spotlightAllowed, motion } = useMotionState(spotlight ? animated : false)
+  const expandAllowed = useMotionAllowed(hasExpandable && !spotlight ? animated : false)
+  const motionAllowed = spotlight ? spotlightAllowed : expandAllowed
+  const motionSettings = useMotionSettings(needsMotion)
   const [ownExpanded, setOwnExpanded] = React.useState(defaultExpanded)
   const isExpanded = hasExpandable ? (expandedProp ?? ownExpanded) : false
   const [expandTouched, setExpandTouched] = React.useState(false)
-  const prevExpanded = React.useRef(isExpanded)
-  if (prevExpanded.current !== isExpanded) {
-    prevExpanded.current = isExpanded
+  const [prevExpanded, setPrevExpanded] = React.useState(isExpanded)
+  if (prevExpanded !== isExpanded) {
+    setPrevExpanded(isExpanded)
     if (!expandTouched) setExpandTouched(true)
   }
   const expandMotion = hasExpandable && motionAllowed && expandTouched && movementPlays("card-expand", motionSettings)
@@ -145,50 +148,15 @@ function Card({
 
   React.useEffect(() => {
     const el = ref.current
-    if (!el || spotlightOn) return
-    el.removeAttribute("data-spotlight-active")
-    el.style.removeProperty("--spotlight-x")
-    el.style.removeProperty("--spotlight-y")
-  }, [spotlightOn])
+    if (!spotlightOn || !motion || !el) return
+    return motion.attachSpotlight(el)
+  }, [spotlightOn, motion])
 
   const {
     className: _class,
     style: _style,
-    onPointerMove: userPointerMove,
-    onPointerLeave: userPointerLeave,
-    onPointerCancel: userPointerCancel,
     ...rest
   } = props as LayoutAttributes & { className?: unknown; style?: unknown }
-
-  const handlePointerMove: React.PointerEventHandler<HTMLElement> | undefined =
-    spotlightOn || userPointerMove
-      ? (event) => {
-          userPointerMove?.(event)
-          if (!spotlightOn || event.pointerType === "touch") return
-          const el = event.currentTarget
-          const rect = el.getBoundingClientRect()
-          el.style.setProperty("--spotlight-x", `${Math.round(event.clientX - rect.left)}px`)
-          el.style.setProperty("--spotlight-y", `${Math.round(event.clientY - rect.top)}px`)
-          el.setAttribute("data-spotlight-active", "")
-        }
-      : undefined
-  const clearSpotlight = (el: HTMLElement) => {
-    el.removeAttribute("data-spotlight-active")
-  }
-  const handlePointerLeave: React.PointerEventHandler<HTMLElement> | undefined =
-    spotlightOn || userPointerLeave
-      ? (event) => {
-          userPointerLeave?.(event)
-          if (spotlightOn) clearSpotlight(event.currentTarget)
-        }
-      : undefined
-  const handlePointerCancel: React.PointerEventHandler<HTMLElement> | undefined =
-    spotlightOn || userPointerCancel
-      ? (event) => {
-          userPointerCancel?.(event)
-          if (spotlightOn) clearSpotlight(event.currentTarget)
-        }
-      : undefined
 
   const Title = `h${level}` as "h2" | "h3" | "h4"
   const pressed = !hasExpandable && title != null && (href !== undefined || onClick !== undefined)
@@ -271,9 +239,6 @@ function Card({
   const sharedAttrs = {
     ...rest,
     ...tintProps,
-    onPointerMove: handlePointerMove,
-    onPointerLeave: handlePointerLeave,
-    onPointerCancel: handlePointerCancel,
     "data-slot": "card" as const,
     "data-variant": variant,
     "data-pad": pad ?? "auto",

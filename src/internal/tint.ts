@@ -6,7 +6,7 @@
 // `grade` (-100..+100) and `saturation` (0..200) dials while preserving WCAG >= 4.5:1 text contrast in both schemes.
 import type * as React from 'react'
 import { warnDevOnce } from './dev-warn'
-import { FIXED, STATUS, toHex } from '../theme-engine'
+import { toHex } from '../theme-engine'
 
 /** Palette and harmony roles available to component `tint` variants. */
 export const PALETTE_ROLES = ['surface', 'primary', 'spot', 'harmony-1', 'harmony-2', 'harmony-3', 'harmony-4'] as const
@@ -102,33 +102,16 @@ const REGION_BASE_SURFACE: Readonly<Record<ThemeTintRegion, BaseSurfaceSlot>> = 
 }
 
 // The same material tokens apply to inline tints, themed regions and their portals.
-const FINISH_KEYS = ['filter', 'opacity', 'texture', 'rim'] as const
+const FINISH_KEYS = ['filter', 'opacity', 'texture', 'rim', 'edge-pct', 'read-pct'] as const
 const TINT_VAR_KEYS = [
   ...FINISH_KEYS,
   'paper-l', 'paper-d',
-  'paper2-l', 'paper2-d',
-  'raised-l', 'raised-d',
-  'sel-l', 'sel-d',
   'ink-l', 'ink-d',
   'soft-l', 'soft-d',
   'mute-l', 'mute-d',
-  'line-l', 'line-d',
-  'input-l', 'input-d',
-  'edge-l', 'edge-d',
-  'accent-l', 'accent-d',
   'asoft-l', 'asoft-d',
-  'mark-l', 'mark-d',
-  'place-l', 'place-d',
-  'mark-fg-l', 'mark-fg-d',
-  'on-accent-l', 'on-accent-d',
-  'dest-l', 'dest-d',
-  'dest-soft-l', 'dest-soft-d',
-  'ok-l', 'ok-d',
-  'ok-soft-l', 'ok-soft-d',
-  'warn-l', 'warn-d',
-  'warn-soft-l', 'warn-soft-d',
-  'info-l', 'info-d',
-  'info-soft-l', 'info-soft-d',
+  'pl-l', 'pd-l',
+  'pl-d', 'pd-d',
 ] as const
 
 /** Root attribute listing space-separated `ThemeTintRegion`s that have an active non-classic theme-level tint. */
@@ -156,7 +139,6 @@ const WHITE_LABEL = toHex({ L: 1, C: 0, h: 0 })
 const INK_ON_DARK = toHex({ L: 0.965, C: 0, h: 0 })
 const SOFT_ON_DARK = toHex({ L: 0.885, C: 0, h: 0 })
 const MUTE_ON_DARK = toHex({ L: 0.79, C: 0, h: 0 })
-const DARK_LABEL = toHex({ L: 0.17, C: 0, h: 0 })
 
 /** True when `value` is a valid `PaletteRole`. */
 export function isPaletteRole(value: unknown): value is PaletteRole {
@@ -353,78 +335,40 @@ function buildSchemeVars(
   }
 
   // Keep the hierarchy legible when the backdrop moves in the opposite direction to the ink.
+  // Surface gradations (`paper-2`, `raised`, `selected`, `line`, `input`, `control-edge`) and polarity-only
+  // status/mark tokens are derived once in CSS (`surfaces.css`) from `paper`, `--_tl`/`--_td` polarity switches,
+  // and material percentages — avoiding 32 redundant vars per region and triple-nested `color-mix()` chains.
   const inkTint = Math.min(resolved.material ? 5 : 14, Math.round(7 * (saturation / 100)))
   const soft = lightPolarity ? SOFT_ON_LIGHT : SOFT_ON_DARK
   const muted = resolved.material ? soft : lightPolarity ? MUTE_ON_LIGHT : MUTE_ON_DARK
   const ink = lightPolarity ? INK_ON_LIGHT : INK_ON_DARK
-  const accent = lightPolarity ? 'var(--color-tint-accent-on-light)' : 'var(--color-tint-accent-on-dark)'
   const tintInk = (value: string) =>
     inkTint > 0 ? `color-mix(in oklab, ${value}, ${lightPolarity ? tintDarkVar : tintLightVar} ${inkTint}%)` : value
-  // The text colours also label solid controls. Move each towards the local ink so both
-  // foreground and fill gain contrast, even on a surface with inverted polarity.
-  const readable = (value: string) => resolved.material
-    ? `color-mix(in oklab, ${value}, ${ink} ${resolved.material === 'frosted' ? 50 : 64}%)`
-    : value
-  const foreground = {
+  const softRole = role === 'surface' ? 'primary' : role
+  return {
+    [`paper-${end}`]: paper,
     [`ink-${end}`]: tintInk(ink),
     [`soft-${end}`]: tintInk(resolved.material ? `color-mix(in oklab, ${soft}, ${ink} 50%)` : soft),
     [`mute-${end}`]: tintInk(muted),
-    [`accent-${end}`]: readable(accent),
-  }
-  const softRole = role === 'surface' ? 'primary' : role
-  if (lightPolarity) {
-    return {
-      [`paper-${end}`]: paper,
-      [`paper2-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 3.5%)`,
-      [`raised-${end}`]: `color-mix(in oklab, ${paper}, ${WHITE_LABEL} 46%)`,
-      [`sel-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 6.2%)`,
-      ...foreground,
-      [`line-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 11%)`,
-      // The resting field border; under `controls: 'strong'` theme.css takes the edge below in its place (3:1).
-      [`input-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_LIGHT} 22%)`,
-      // `control-edge` on a toned surface: halfway to the ink holds 3:1 on its paper, raised and selected row (WCAG 1.4.11).
-      [`edge-${end}`]: `color-mix(in oklab, ${paper}, ${ink} ${resolved.material ? 75 : 50}%)`,
-      [`asoft-${end}`]: `color-mix(in oklab, ${WHITE_LABEL}, var(--color-tint-${softRole}-light) 42%)`,
-      [`mark-${end}`]: 'var(--color-tint-mark-on-light)',
-      [`place-${end}`]: 'var(--color-tint-place-on-light)',
-      [`mark-fg-${end}`]: 'var(--color-tint-mark-on-light-fg)',
-      [`on-accent-${end}`]: WHITE_LABEL,
-      [`dest-${end}`]: readable(FIXED.light.destructive),
-      [`dest-soft-${end}`]: FIXED.light['destructive-soft'],
-      [`ok-${end}`]: readable(STATUS.light.success),
-      [`ok-soft-${end}`]: STATUS.light['success-soft'],
-      [`warn-${end}`]: readable(STATUS.light.warning),
-      [`warn-soft-${end}`]: STATUS.light['warning-soft'],
-      [`info-${end}`]: readable(STATUS.light.info),
-      [`info-soft-${end}`]: STATUS.light['info-soft'],
-    }
-  }
-  return {
-    [`paper-${end}`]: paper,
-    [`paper2-${end}`]: `color-mix(in oklab, ${paper}, ${DARK_FLOOR_ANCHOR} 22%)`,
-    [`raised-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 4.5%)`,
-    [`sel-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 8.5%)`,
-    ...foreground,
-    [`line-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 12%)`,
-    [`input-${end}`]: `color-mix(in oklab, ${paper}, ${INK_ON_DARK} 24%)`,
-    [`edge-${end}`]: `color-mix(in oklab, ${paper}, ${ink} ${resolved.material ? 75 : 50}%)`,
-    [`asoft-${end}`]: `color-mix(in oklab, ${DARK_NEUTRAL_MID}, var(--color-tint-${softRole}-dark) 58%)`,
-    [`mark-${end}`]: 'var(--color-tint-mark-on-dark)',
-    [`place-${end}`]: 'var(--color-tint-place-on-dark)',
-    [`mark-fg-${end}`]: 'var(--color-tint-mark-on-dark-fg)',
-    [`on-accent-${end}`]: DARK_LABEL,
-    [`dest-${end}`]: readable(FIXED.dark.destructive),
-    [`dest-soft-${end}`]: FIXED.dark['destructive-soft'],
-    [`ok-${end}`]: readable(STATUS.dark.success),
-    [`ok-soft-${end}`]: STATUS.dark['success-soft'],
-    [`warn-${end}`]: readable(STATUS.dark.warning),
-    [`warn-soft-${end}`]: STATUS.dark['warning-soft'],
-    [`info-${end}`]: readable(STATUS.dark.info),
-    [`info-soft-${end}`]: STATUS.dark['info-soft'],
+    [`asoft-${end}`]: lightPolarity
+      ? `color-mix(in oklab, ${WHITE_LABEL}, var(--color-tint-${softRole}-light) 42%)`
+      : `color-mix(in oklab, ${DARK_NEUTRAL_MID}, var(--color-tint-${softRole}-dark) 58%)`,
+    [`pl-${end}`]: lightPolarity ? 'initial' : ' ',
+    [`pd-${end}`]: lightPolarity ? ' ' : 'initial',
   }
 }
 
+const TINT_VARS_CACHE_LIMIT = 64
+const TINT_VARS_CACHE = new Map<string, Record<string, string>>()
+
 function buildPrefixedTintVariables(resolved: NormalizedTint, prefix: string, surface: BaseSurfaceSlot): Record<string, string> {
+  const cacheKey = `${prefix}|${surface}|${resolved.role}|${resolved.shade}|${resolved.grade}|${resolved.saturation}|${resolved.material ?? ''}`
+  const cached = TINT_VARS_CACHE.get(cacheKey)
+  if (cached) {
+    TINT_VARS_CACHE.delete(cacheKey)
+    TINT_VARS_CACHE.set(cacheKey, cached)
+    return cached
+  }
   const lightVars = buildSchemeVars(resolved, 'light', surface)
   const darkVars = buildSchemeVars(resolved, 'dark', surface)
   const out: Record<string, string> = {}
@@ -433,6 +377,11 @@ function buildPrefixedTintVariables(resolved: NormalizedTint, prefix: string, su
   for (const key of FINISH_KEYS) {
     out[`--${prefix}${key}`] = resolved.material ? `var(--surface-${resolved.material}-${key})` : 'initial'
   }
+  if (TINT_VARS_CACHE.size >= TINT_VARS_CACHE_LIMIT) {
+    const oldest = TINT_VARS_CACHE.keys().next().value
+    if (oldest !== undefined) TINT_VARS_CACHE.delete(oldest)
+  }
+  TINT_VARS_CACHE.set(cacheKey, out)
   return out
 }
 

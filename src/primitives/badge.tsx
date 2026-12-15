@@ -8,39 +8,44 @@
 // word. It is a meaning, not a colour the user gave (R10's 8px dots), and not the accent (R2); the word is always there.
 import * as React from "react"
 import { hasOwnColor, ownColorAttrs } from "../internal/own-color"
-import { cva, type VariantProps } from "class-variance-authority"
+import { clsx, type ClassValue } from "clsx"
 import { ark } from "@ark-ui/react/factory"
 import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
 
-const badgeVariants = cva(
-  cn(
-    "inline-flex h-5.5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border border-transparent px-2.5 text-2xs leading-normal font-medium whitespace-nowrap tabular-nums aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3.5",
-    FOCUS_RING,
-    // A badge that is pressed (a link, a button) has the 44px area of a control with a finger (theme.css), which its
-    // box must not cut.
-    "pointer-coarse:[a&]:overflow-visible pointer-coarse:[button&]:overflow-visible"
-  ),
-  {
-    variants: {
-      variant: {
-        // Park's solid, in the neutral gray: the ink as a fill (R2: a label is never in the accent).
-        default: "bg-ink text-paper [a&]:hover:bg-ink-soft [a&]:active:bg-ink-mute",
-        secondary:
-          "bg-ink/6 text-ink inset-ring inset-ring-ink/8 [a&]:hover:bg-ink/10 [a&]:active:bg-ink/14",
-        destructive:
-          "bg-destructive text-destructive-foreground [a&]:hover:bg-destructive-hover [a&]:active:bg-destructive-active",
-        outline:
-          "border-line bg-raised text-foreground [a&]:hover:bg-ink/4 [a&]:hover:text-ink [a&]:active:bg-ink/9 [a&]:active:text-ink",
-        ghost: "[a&]:hover:bg-ink/6 [a&]:hover:text-ink [a&]:active:bg-ink/10 [a&]:active:text-ink",
-        link: "text-ink underline decoration-ink-mute underline-offset-2 [a&]:hover:decoration-current [a&]:active:text-ink-soft",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
+const BADGE_BASE = clsx(
+  "inline-flex h-5.5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border border-transparent px-2.5 text-2xs leading-normal font-medium whitespace-nowrap tabular-nums aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3.5",
+  FOCUS_RING,
+  // A badge that is pressed (a link, a button) has the 44px area of a control with a finger (theme.css), which its
+  // box must not cut.
+  "pointer-coarse:[a&]:overflow-visible pointer-coarse:[button&]:overflow-visible",
 )
+
+const BADGE_VARIANT = {
+  // Park's solid, in the neutral gray: the ink as a fill (R2: a label is never in the accent).
+  default: "bg-ink text-paper [a&]:hover:bg-ink-soft [a&]:active:bg-ink-mute",
+  secondary:
+    "bg-ink/6 text-ink inset-ring inset-ring-ink/8 [a&]:hover:bg-ink/10 [a&]:active:bg-ink/14",
+  destructive:
+    "bg-destructive text-destructive-foreground [a&]:hover:bg-destructive-hover [a&]:active:bg-destructive-active",
+  outline:
+    "border-line bg-raised text-foreground [a&]:hover:bg-ink/4 [a&]:hover:text-ink [a&]:active:bg-ink/9 [a&]:active:text-ink",
+  ghost: "[a&]:hover:bg-ink/6 [a&]:hover:text-ink [a&]:active:bg-ink/10 [a&]:active:text-ink",
+  link: "text-ink underline decoration-ink-mute underline-offset-2 [a&]:hover:decoration-current [a&]:active:text-ink-soft",
+} as const
+
+type BadgeVariant = keyof typeof BADGE_VARIANT
+
+type BadgeVariantOptions = {
+  variant?: BadgeVariant | null | undefined
+  class?: ClassValue
+  className?: ClassValue
+}
+
+function badgeVariants(options?: BadgeVariantOptions): string {
+  const variant = options?.variant === null ? null : (options?.variant ?? "default")
+  return clsx(BADGE_BASE, variant !== null && BADGE_VARIANT[variant], options?.class, options?.className)
+}
 
 /** The status a badge can say: each is the status text colour on its soft ground. `danger` is the destructive red. */
 export type BadgeTone = "success" | "warning" | "danger" | "info" | "spot"
@@ -69,8 +74,8 @@ function Badge({
   children,
   style,
   ...props
-}: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & {
+}: React.ComponentProps<"span"> & {
+    variant?: BadgeVariant | null | undefined
     asChild?: boolean
     /**
      * A status as a label: its colour on its soft ground, and a 6px dot before the word. It takes the place of the

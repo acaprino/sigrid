@@ -1,0 +1,730 @@
+// Per-component Playwright E2E suite for lists & hierarchical navigation:
+// `ItemGroup`, `ItemList`, `ItemRow` (selection, ledger, facts, figures, control, actions, keyboard nav),
+// `SwipeRow` (real horizontal swipe past `SWIPE_ROW_THRESHOLD_PX`, bounce-back & keyboard fallback),
+// `OverflowList` (inline wide -> dynamic `+N` Popover folding at 360px/240px), `HubGrid`, `OnThisPage`,
+// `SwipePager` (buttons, dots, keyboard & scroll-swipe), `Tree` (nested branches, click/keyboard nav & 240px indent),
+// `VirtualList` (500-item DOM windowing & deep scroll click), `ReorderList` (keyboard Space/Arrows/Escape & pointer drag),
+// plus live responsive sweep, RTL mirroring, and 390px touch mobile adaptivity.
+import { expect, test, type Locator } from 'playwright/test'
+import {
+  escapeLayer,
+  expectCleanAudit,
+  expectNoHorizontalOverflow,
+  expectResponsiveSweep,
+  expectTouchTargets,
+  openBench,
+  setBenchState,
+  setStageWidth,
+  waitFrames,
+} from '../helpers/component-contract'
+
+/** Mirrors `SWIPE_ROW_THRESHOLD_PX` exported by `src/components/item-list.tsx`. */
+const SWIPE_ROW_THRESHOLD_PX = 80
+
+async function requireBox(locator: Locator) {
+  const box = await locator.boundingBox()
+  expect(box).not.toBeNull()
+  return box!
+}
+
+/** Counts distinct visual column tracks in the first row of a CSS Grid container. */
+async function countGridColumns(items: Locator): Promise<number> {
+  return items.evaluateAll((els) => {
+    const rects = els.map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
+    if (rects.length === 0) return 0
+    const firstTop = Math.min(...rects.map((r) => r.top))
+    return rects.filter((r) => Math.abs(r.top - firstTop) <= 4).length
+  })
+}
+
+/** Verifies 44px touch height on non-button list/index targets (`treeitem`, `OnThisPage` anchors) on coarse pointers. */
+async function expectListLinkTouchHeights(container: Locator, minPx = 44): Promise<void> {
+  const report = await container.evaluate((node, min) => {
+    const issues: string[] = []
+    let checked = 0
+    const targets = node.querySelectorAll<HTMLElement>(
+      '[role="treeitem"]:not([aria-disabled="true"]), [data-slot="on-this-page"] a[href]',
+    )
+    for (const el of targets) {
+      const style = getComputedStyle(el)
+      if (style.display === 'none' || style.visibility === 'hidden') continue
+      const rect = el.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) continue
+      checked += 1
+      if (rect.height < min - 0.5) {
+        issues.push(`${el.textContent?.trim() ?? el.tagName} (${Math.round(rect.width)}x${Math.round(rect.height)})`)
+      }
+    }
+    return { checked, issues }
+  }, minPx)
+  expect(report.checked).toBeGreaterThan(0)
+  expect(report.issues, `Tree/OnThisPage touch targets shorter than ${minPx}px`).toEqual([])
+}
+
+test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, VirtualList and ReorderList behavior, resizing and RTL', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree')
+  const telemetry = stage.getByTestId('lists-tree-telemetry')
+
+  // dnd-kit attaches keyboard drag listeners via a zero-delay timer after Space activates a lift.
+  const dragKeysReady = () => page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve)))
+
+  const itemSection = stage.getByTestId('item-list-section')
+  const itemGroup = itemSection.locator('[data-slot="item-group"]')
+  const groupToggle = itemGroup.getByRole('button', { name: /Active queue/ })
+  const queueList = itemGroup.getByRole('list', { name: 'Active queue', exact: true })
+  const invoiceRow = queueList.getByRole('button', { name: /Review Q4 invoice/ })
+  const briefRow = queueList.getByRole('button', { name: /Prepare design brief/ })
+  const briefAction = queueList.getByRole('button', { name: 'Inspect design brief', exact: true })
+  const releaseRow = queueList.getByRole('button', { name: /Publish release notes/ })
+  const releaseToggle = queueList.getByRole('button', { name: 'Mark release notes done', exact: true })
+  const swipeRow = itemSection.locator('[data-slot="item-row-swipe"]')
+  const swipeTitle = swipeRow.getByText('Send signed NDA to partner', { exact: true })
+
+  const overflowSection = stage.getByTestId('overflow-list-section')
+  const overflowItemsBox = overflowSection.locator('[data-slot="overflow-list-items"]')
+  const overflowCue = overflowSection.locator('[data-slot="overflow-list-cue"]')
+
+  const hubOtpSection = stage.getByTestId('hub-otp-section')
+  const hubNav = hubOtpSection.getByRole('navigation', { name: 'Workspace services', exact: true })
+  const hubTiles = hubNav.locator('[data-slot="hub-grid-item"]')
+  const otpNav = hubOtpSection.getByRole('navigation', { name: 'On this page', exact: true })
+
+  const pagerSection = stage.getByTestId('swipe-pager-section')
+  const pagerRoot = pagerSection.locator('[data-slot="swipe-pager"]')
+  const pagerScroll = pagerRoot.locator('[data-slot="swipe-pager-pages"]')
+  const pagerPrev = pagerRoot.getByRole('button', { name: 'Previous page', exact: true })
+  const pagerNext = pagerRoot.getByRole('button', { name: 'Next page', exact: true })
+  const pagerDots = pagerSection.getByTestId('swipe-pager-dots')
+
+  const treeSection = stage.getByTestId('tree-section')
+  const tree = treeSection.getByRole('tree', { name: 'Project files', exact: true })
+  const treeItem = (name: string) => tree.getByRole('treeitem', { name, exact: true })
+
+  const virtualSection = stage.getByTestId('virtual-list-section')
+  const virtualScroll = virtualSection.locator('[data-slot="virtual-list"]')
+  const virtualList = virtualSection.getByRole('list', { name: 'Virtualized archive', exact: true })
+
+  const reorderSection = stage.getByTestId('reorder-list-section')
+  const reorderList = reorderSection.getByRole('list', { name: 'Priority order', exact: true })
+
+  await test.step('ItemGroup, ItemList, ItemRow and SwipeRow handle selection, ledger/facts/figures, actions, keyboard nav and horizontal swipe', async () => {
+    // Initial group state, ledger, ItemFigure, unread dot, and facts render cleanly.
+    await expect(groupToggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(itemGroup.locator('[data-slot="item-group-heading"] [data-slot="count"]')).toContainText('3')
+    await expect(invoiceRow).toHaveAttribute('aria-current', 'true')
+    await expect(invoiceRow.locator('[data-slot="item-row-ledger-start"]')).toHaveText('09:30')
+    await expect(invoiceRow.locator('[data-slot="item-row-ledger-text"]')).toContainText('Finance')
+    await expect(invoiceRow.locator('[data-slot="item-row-figure-value"]')).toHaveText('480')
+    await expect(invoiceRow.locator('[data-slot="item-row-figure-total"]')).toHaveText('EUR')
+    await expect(briefRow.locator('[data-slot="item-row-unread"]')).toBeVisible()
+    await expect(briefRow.locator('[data-slot="item-row-fact"]')).toHaveCount(3)
+
+    // Clicking a row selects it; row action & separate control toggle without hijacking selection.
+    await briefRow.click()
+    await expect(briefRow).toHaveAttribute('aria-current', 'true')
+    await expect(invoiceRow).not.toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('row:brief')
+
+    await briefAction.click()
+    await expect(briefRow).toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('row:brief rowAct:1')
+
+    await expect(releaseToggle).toHaveAttribute('aria-pressed', 'false')
+    await releaseToggle.click()
+    await expect(releaseToggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(releaseRow.locator('[data-slot="item-row-title"]')).toHaveAttribute('data-done', '')
+    await expect(briefRow).toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('row:brief rowAct:1 done:true')
+
+    // Keyboard navigation moves across rows and trailing actions cleanly.
+    await invoiceRow.focus()
+    await expect(invoiceRow).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(invoiceRow).toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('row:invoice')
+
+    await page.keyboard.press('Tab')
+    await expect(briefRow).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(briefRow).toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('row:brief')
+
+    await page.keyboard.press('Tab')
+    await expect(briefAction).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(telemetry).toContainText('rowAct:2')
+
+    // Collapsible ItemGroup hides and restores its rows cleanly.
+    await groupToggle.click()
+    await expect(groupToggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(itemGroup.locator('[data-slot="item-group-rows"]')).toBeHidden()
+    await expect(telemetry).toContainText('groupOpen:false')
+
+    await groupToggle.click()
+    await expect(groupToggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(queueList).toBeVisible()
+    await expect(telemetry).toContainText('groupOpen:true')
+
+    // SwipeRow: sub-threshold drag previews the rail without arming and bounces back without firing onAction.
+    await swipeRow.scrollIntoViewIfNeeded()
+    const titleBox = await requireBox(swipeTitle)
+    const startLeftX = titleBox.x + 12
+    const midY = titleBox.y + titleBox.height / 2
+
+    await page.mouse.move(startLeftX, midY)
+    await page.mouse.down()
+    await page.mouse.move(startLeftX + (SWIPE_ROW_THRESHOLD_PX - 30), midY, { steps: 6 })
+    const rail = swipeRow.locator('[data-slot="item-row-swipe-rail"]')
+    await expect(rail).toHaveAttribute('data-side', 'start')
+    await expect(rail).not.toHaveAttribute('data-armed', 'true')
+    await page.mouse.up()
+    await expect(rail).toHaveCount(0)
+    await expect(telemetry).toContainText('swipe:none:0')
+
+    // SwipeRow: dragging right past SWIPE_ROW_THRESHOLD_PX arms start rail and commits Complete on release.
+    await page.mouse.move(startLeftX, midY)
+    await page.mouse.down()
+    await page.mouse.move(startLeftX + (SWIPE_ROW_THRESHOLD_PX + 40), midY, { steps: 10 })
+    await expect(rail).toHaveAttribute('data-side', 'start')
+    await expect(rail).toHaveAttribute('data-armed', 'true')
+    await expect(rail).toContainText('Complete')
+    await page.mouse.up()
+    await expect(rail).toHaveCount(0)
+    await expect(telemetry).toContainText('swipe:complete:1')
+
+    // SwipeRow: dragging left past SWIPE_ROW_THRESHOLD_PX arms end rail and commits Archive on release.
+    const startRightX = titleBox.x + Math.max(titleBox.width - 8, 150)
+    await page.mouse.move(startRightX, midY)
+    await page.mouse.down()
+    await page.mouse.move(startRightX - (SWIPE_ROW_THRESHOLD_PX + 40), midY, { steps: 10 })
+    await expect(rail).toHaveAttribute('data-side', 'end')
+    await expect(rail).toHaveAttribute('data-armed', 'true')
+    await expect(rail).toContainText('Archive')
+    await page.mouse.up()
+    await expect(rail).toHaveCount(0)
+    await expect(telemetry).toContainText('swipe:archive:2')
+
+    // SwipeRow: keyboard-accessible fallback button works without pointer gestures.
+    const completeFallback = swipeRow.getByRole('button', { name: 'Complete', exact: true })
+    await completeFallback.focus()
+    await expect(completeFallback).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(telemetry).toContainText('swipe:complete-key:3')
+  })
+
+  await test.step('OverflowList renders inline at 720px, dynamically folds into +N Popover at 360px and 240px, and reveals folded items', async () => {
+    await setStageWidth(page, 720)
+    await expectNoHorizontalOverflow(stage)
+    await expect(overflowItemsBox.locator('> [data-cut]')).toHaveCount(0)
+    await expect(overflowCue).toHaveCount(0)
+
+    // Narrow to 360px: excess badges become `data-cut` + `inert` and the `+N` Popover trigger appears.
+    await setStageWidth(page, 360)
+    await expectNoHorizontalOverflow(stage)
+    const cutAt360 = await overflowItemsBox.locator('> [data-cut]').count()
+    expect(cutAt360).toBeGreaterThan(0)
+    const cueButton360 = overflowCue.getByRole('button', { name: `${cutAt360} more tags`, exact: true })
+    await expect(cueButton360).toHaveText(`+${cutAt360}`)
+
+    // Opening the overflow popover reveals the folded items, and Escape closes it restoring focus.
+    await cueButton360.click()
+    const popover360 = page.getByRole('dialog', { name: 'Folded tags', exact: true })
+    await expect(popover360).toBeVisible()
+    await expect(popover360.getByTestId('overflow-popover-items').locator('[data-slot="badge"]')).toHaveCount(cutAt360)
+    await expect(popover360.getByText('Testing', { exact: true })).toBeVisible()
+    await escapeLayer(page, popover360)
+    await expect(popover360).toBeHidden()
+    await expect(cueButton360).toBeFocused()
+
+    // Narrow further to 240px: strictly more items fold into the overflow trigger, with zero overflow.
+    await setStageWidth(page, 240)
+    await expectNoHorizontalOverflow(stage)
+    const cutAt240 = await overflowItemsBox.locator('> [data-cut]').count()
+    expect(cutAt240).toBeGreaterThan(cutAt360)
+    const cueButton240 = overflowCue.getByRole('button', { name: `${cutAt240} more tags`, exact: true })
+    await expect(cueButton240).toHaveText(`+${cutAt240}`)
+
+    await cueButton240.click()
+    const popover240 = page.getByRole('dialog', { name: 'Folded tags', exact: true })
+    await expect(popover240).toBeVisible()
+    await expect(popover240.getByTestId('overflow-popover-items').locator('[data-slot="badge"]')).toHaveCount(cutAt240)
+    await escapeLayer(page, popover240)
+    await expect(popover240).toBeHidden()
+
+    // Restoring full width unfolds all items inline again.
+    await setStageWidth(page, null)
+    await expect(overflowItemsBox.locator('> [data-cut]')).toHaveCount(0)
+    await expect(overflowCue).toHaveCount(0)
+  })
+
+  await test.step('HubGrid adapts grid columns down to 240px and OnThisPage tracks aria-current and clicks', async () => {
+    await expect(hubTiles).toHaveCount(7)
+
+    // Clicking an enabled tile updates telemetry; disabled tile ignores forced clicks.
+    await hubNav.getByRole('button', { name: 'Stats', exact: true }).click()
+    await expect(telemetry).toContainText('hub:stats')
+    const disabledTile = hubNav.getByRole('button', { name: 'Archive', exact: true })
+    await expect(disabledTile).toBeDisabled()
+    await disabledTile.click({ force: true })
+    await expect(telemetry).toContainText('hub:stats')
+
+    // Responsive column count shrinks progressively across 720 -> 360 -> 240 with zero overflow.
+    await setStageWidth(page, 720)
+    const colsAt720 = await countGridColumns(hubTiles)
+    await expectNoHorizontalOverflow(stage)
+
+    await setStageWidth(page, 360)
+    const colsAt360 = await countGridColumns(hubTiles)
+    await expectNoHorizontalOverflow(stage)
+
+    await setStageWidth(page, 240)
+    const colsAt240 = await countGridColumns(hubTiles)
+    await expectNoHorizontalOverflow(stage)
+    await setStageWidth(page, null)
+
+    expect(colsAt720).toBeGreaterThan(colsAt360)
+    expect(colsAt360).toBeGreaterThan(colsAt240)
+    expect(colsAt240).toBeGreaterThanOrEqual(2)
+
+    // OnThisPage: initial active link, level-3 indentation, click & keyboard callback + aria-current updates.
+    const otpOverview = otpNav.getByRole('link', { name: 'Overview', exact: true })
+    const otpHierarchy = otpNav.getByRole('link', { name: 'Hierarchy', exact: true })
+    const otpShortcuts = otpNav.getByRole('link', { name: 'Keyboard shortcuts', exact: true })
+
+    await expect(otpOverview).toHaveAttribute('aria-current', 'true')
+    await expect(otpHierarchy).not.toHaveAttribute('aria-current', 'true')
+    const [lvl2Pad, lvl3Pad] = await Promise.all([
+      otpOverview.evaluate((el) => parseFloat(getComputedStyle(el).paddingInlineStart)),
+      otpHierarchy.evaluate((el) => parseFloat(getComputedStyle(el).paddingInlineStart)),
+    ])
+    expect(lvl3Pad).toBeGreaterThan(lvl2Pad)
+
+    await otpHierarchy.click()
+    await expect(otpHierarchy).toHaveAttribute('aria-current', 'true')
+    await expect(otpOverview).not.toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('otp:otp-hierarchy:1')
+    await expect(hubOtpSection.getByTestId('on-this-page-active-note')).toHaveText('Current section: Hierarchy')
+
+    await otpShortcuts.focus()
+    await expect(otpShortcuts).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(otpShortcuts).toHaveAttribute('aria-current', 'true')
+    await expect(otpHierarchy).not.toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('otp:otp-shortcuts:2')
+  })
+
+  await test.step('SwipePager navigates via prev/next buttons, direct page buttons, keyboard and scroll-swipe while syncing telemetry', async () => {
+    const pages = pagerRoot.locator('[data-slot="swipe-pager-page"]')
+    await expect(pages).toHaveCount(4)
+    await expect(pages.nth(0)).toHaveAttribute('data-current', '')
+    await expect(pagerPrev).toBeDisabled()
+    await expect(pagerNext).toBeEnabled()
+    await expect(telemetry).toContainText('pager:0')
+
+    // Previous / Next buttons step through slides.
+    await pagerNext.click()
+    await expect(pages.nth(1)).toHaveAttribute('data-current', '')
+    await expect(pagerPrev).toBeEnabled()
+    await expect(telemetry).toContainText('pager:1')
+
+    await pagerPrev.click()
+    await expect(pages.nth(0)).toHaveAttribute('data-current', '')
+    await expect(pagerPrev).toBeDisabled()
+    await expect(telemetry).toContainText('pager:0')
+
+    // Direct page-dot button jumps to page 3 and syncs scroll position.
+    const dot3 = pagerDots.getByRole('button', { name: 'Go to page 3', exact: true })
+    await dot3.click()
+    await expect(dot3).toHaveAttribute('aria-pressed', 'true')
+    await expect(pages.nth(2)).toHaveAttribute('data-current', '')
+    await expect(telemetry).toContainText('pager:2')
+    await expect.poll(() => pagerScroll.evaluate((el) => Math.round(el.scrollTop / el.clientHeight))).toBe(2)
+
+    // Keyboard navigation on the scroll container: ArrowDown, Home, End, PageUp, ArrowUp.
+    await pagerScroll.focus()
+    await expect(pagerScroll).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(pages.nth(3)).toHaveAttribute('data-current', '')
+    await expect(pagerNext).toBeDisabled()
+    await expect(telemetry).toContainText('pager:3')
+
+    await page.keyboard.press('Home')
+    await expect(pages.nth(0)).toHaveAttribute('data-current', '')
+    await expect(pagerPrev).toBeDisabled()
+    await expect(telemetry).toContainText('pager:0')
+
+    await page.keyboard.press('End')
+    await expect(pages.nth(3)).toHaveAttribute('data-current', '')
+    await expect(telemetry).toContainText('pager:3')
+
+    await page.keyboard.press('PageUp')
+    await expect(pages.nth(2)).toHaveAttribute('data-current', '')
+    await expect(telemetry).toContainText('pager:2')
+
+    await page.keyboard.press('ArrowUp')
+    await expect(pages.nth(1)).toHaveAttribute('data-current', '')
+    await expect(telemetry).toContainText('pager:1')
+    await expect.poll(() => pagerScroll.evaluate((el) => Math.round(el.scrollTop / el.clientHeight))).toBe(1)
+    await waitFrames(page, 2)
+
+    // Scroll-swipe to slide 3 updates controlled index, data-current and telemetry.
+    await pagerScroll.evaluate((el) => {
+      el.scrollTop = 2 * el.clientHeight
+    })
+    await expect(pages.nth(2)).toHaveAttribute('data-current', '')
+    await expect(dot3).toHaveAttribute('aria-pressed', 'true')
+    await expect(telemetry).toContainText('pager:2')
+  })
+
+  await test.step('Tree handles nested click/keyboard expand & collapse, selection, disabled guard and narrow 240px indentation', async () => {
+    await expect(tree).toBeVisible()
+    await expect(treeItem('Workspace')).toHaveAttribute('aria-expanded', 'true')
+    await expect(treeItem('Components')).toHaveAttribute('aria-expanded', 'false')
+    await expect(treeItem('tokens.css')).toHaveAttribute('aria-selected', 'true')
+    await expect(treeItem('tree.tsx')).toHaveCount(0)
+
+    // Clicking a closed branch expands it and selects it.
+    await treeItem('Components').click()
+    await expect(treeItem('Components')).toHaveAttribute('aria-expanded', 'true')
+    await expect(treeItem('tree.tsx')).toBeVisible()
+    await expect(treeItem('item-list.tsx')).toBeVisible()
+    await expect(telemetry).toContainText('tree:workspace/components')
+
+    // Clicking a nested leaf updates selection and telemetry.
+    await treeItem('tree.tsx').click()
+    await expect(treeItem('tree.tsx')).toHaveAttribute('aria-selected', 'true')
+    await expect(telemetry).toContainText('tree:workspace/components/tree.tsx')
+
+    // Disabled treeitem cannot be selected even with forced click.
+    const disabledNode = treeItem('Archived specs')
+    await expect(disabledNode).toHaveAttribute('aria-disabled', 'true')
+    await disabledNode.click({ force: true })
+    await expect(treeItem('tree.tsx')).toHaveAttribute('aria-selected', 'true')
+    await expect(telemetry).toContainText('tree:workspace/components/tree.tsx')
+
+    // Keyboard navigation: ArrowDown, Space, ArrowUp, ArrowLeft (to parent & collapse), ArrowRight (expand & enter), Home, End, Enter.
+    await treeItem('tree.tsx').focus()
+    await expect(treeItem('tree.tsx')).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(treeItem('item-list.tsx')).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(treeItem('item-list.tsx')).toHaveAttribute('aria-selected', 'true')
+    await expect(telemetry).toContainText('tree:workspace/components/item-list.tsx')
+
+    await page.keyboard.press('ArrowUp')
+    await expect(treeItem('tree.tsx')).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await expect(treeItem('Components')).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await expect(treeItem('Components')).toHaveAttribute('aria-expanded', 'false')
+    await expect(treeItem('tree.tsx')).toHaveCount(0)
+
+    await page.keyboard.press('ArrowRight')
+    await expect(treeItem('Components')).toHaveAttribute('aria-expanded', 'true')
+    await expect(treeItem('tree.tsx')).toBeVisible()
+    await page.keyboard.press('ArrowRight')
+    await expect(treeItem('tree.tsx')).toBeFocused()
+
+    await page.keyboard.press('Home')
+    await expect(treeItem('Workspace')).toBeFocused()
+    await page.keyboard.press('End')
+    await expect(treeItem('README.md')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(treeItem('README.md')).toHaveAttribute('aria-selected', 'true')
+    await expect(telemetry).toContainText('tree:readme.md treeOpen:readme.md')
+
+    // Narrow 240px width preserves 3-level indentation cleanly without overflowing stage bounds.
+    await setStageWidth(page, 240)
+    await expectNoHorizontalOverflow(stage)
+    const [pad1, pad2, pad3] = await Promise.all([
+      treeItem('Workspace').evaluate((el) => parseFloat(getComputedStyle(el).paddingInlineStart)),
+      treeItem('Components').evaluate((el) => parseFloat(getComputedStyle(el).paddingInlineStart)),
+      treeItem('tree.tsx').evaluate((el) => parseFloat(getComputedStyle(el).paddingInlineStart)),
+    ])
+    expect(pad2).toBeGreaterThan(pad1)
+    expect(pad3).toBeGreaterThan(pad2)
+    const stageBox240 = await requireBox(stage)
+    const deepRowBox = await requireBox(treeItem('tree.tsx'))
+    expect(deepRowBox.x + deepRowBox.width).toBeLessThanOrEqual(stageBox240.x + stageBox240.width + 1.5)
+    await setStageWidth(page, null)
+  })
+
+  await test.step('VirtualList mounts only a small windowed subset of 500 items and renders & selects scrolled rows', async () => {
+    const rows = virtualList.getByRole('listitem')
+    const initialMounted = await rows.count()
+    expect(initialMounted).toBeGreaterThan(0)
+    expect(initialMounted).toBeLessThan(40)
+    await expect(rows.first()).toHaveAttribute('aria-setsize', '500')
+    await expect(rows.first()).toHaveAttribute('aria-posinset', '1')
+    await expect(virtualList.getByRole('button', { name: /Item 1\b/ })).toBeVisible()
+    await expect(virtualList.getByRole('button', { name: /Item 250\b/ })).toHaveCount(0)
+    await expect(virtualList.getByRole('button', { name: /Item 499\b/ })).toHaveCount(0)
+
+    // Scroll roughly halfway to Item 250: early items unmount, Item 250 mounts and handles click cleanly.
+    await virtualScroll.evaluate((el) => {
+      el.scrollTop = Math.round((248 / 500) * el.scrollHeight)
+    })
+    await waitFrames(page, 3)
+    const item250 = virtualList.getByRole('button', { name: /Item 250\b/ })
+    await expect(item250).toBeVisible()
+    await expect(virtualList.getByRole('button', { name: /Item 1\b/ })).toHaveCount(0)
+    expect(await rows.count()).toBeLessThan(40)
+    await expect(item250.locator('..')).toHaveAttribute('aria-posinset', '250')
+    await expect(item250.locator('..')).toHaveAttribute('aria-setsize', '500')
+
+    await item250.click()
+    await expect(item250).toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('vRow:250')
+
+    // Scroll to the bottom for Item 499 and click it.
+    await virtualScroll.evaluate((el) => {
+      el.scrollTop = el.scrollHeight
+    })
+    await waitFrames(page, 3)
+    const item499 = virtualList.getByRole('button', { name: /Item 499\b/ })
+    await expect(item499).toBeVisible()
+    expect(await rows.count()).toBeLessThan(40)
+    await item499.click()
+    await expect(item499).toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('vRow:499')
+  })
+
+  await test.step('ReorderList supports keyboard Space/Arrows/Escape cancel, Space drop and real pointer drag reorder', async () => {
+    const handles = reorderList.locator('[data-slot="reorder-handle"]')
+    const alphaHandle = reorderList.getByRole('button', { name: 'Move Alpha', exact: true })
+    const gammaHandle = reorderList.getByRole('button', { name: 'Move Gamma', exact: true })
+
+    await expect(handles).toHaveCount(4)
+    await expect(handles.first()).toHaveAccessibleName('Move Alpha')
+    await expect(telemetry).toContainText('order:alpha,beta,gamma,delta')
+
+    // Keyboard grab -> ArrowDown -> Escape cancels and preserves order & handle focus.
+    await alphaHandle.focus()
+    await alphaHandle.press('Space')
+    await expect(alphaHandle).toHaveAttribute('aria-pressed', 'true')
+    await expect(reorderList.locator('[data-slot="reorder-row"][data-dragging]')).toHaveCount(1)
+    await dragKeysReady()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByText('Alpha at 2 of 4', { exact: true })).toBeAttached()
+    await page.keyboard.press('Escape')
+    await expect(alphaHandle).not.toHaveAttribute('aria-pressed', 'true')
+    await expect(handles.first()).toHaveAccessibleName('Move Alpha')
+    await expect(alphaHandle).toBeFocused()
+    await expect(telemetry).toContainText('order:alpha,beta,gamma,delta')
+
+    // Keyboard grab -> ArrowDown -> Space commits Alpha to index 1 (`beta,alpha,gamma,delta`).
+    await alphaHandle.press('Space')
+    await expect(alphaHandle).toHaveAttribute('aria-pressed', 'true')
+    await dragKeysReady()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByText('Alpha at 2 of 4', { exact: true })).toBeAttached()
+    await page.keyboard.press('Space')
+    await expect(alphaHandle).not.toHaveAttribute('aria-pressed', 'true')
+    await expect(handles.first()).toHaveAccessibleName('Move Beta')
+    await expect(alphaHandle).toBeFocused()
+    await expect(telemetry).toContainText('order:beta,alpha,gamma,delta move:0->1')
+
+    // Keyboard upward move: grab Gamma (index 2) -> ArrowUp -> Space commits (`beta,gamma,alpha,delta`).
+    await gammaHandle.focus()
+    await gammaHandle.press('Space')
+    await expect(gammaHandle).toHaveAttribute('aria-pressed', 'true')
+    await dragKeysReady()
+    await page.keyboard.press('ArrowUp')
+    await expect(page.getByText('Gamma at 2 of 4', { exact: true })).toBeAttached()
+    await page.keyboard.press('Space')
+    await expect(gammaHandle).not.toHaveAttribute('aria-pressed', 'true')
+    await expect(telemetry).toContainText('order:beta,gamma,alpha,delta move:2->1')
+
+    // Real pointer drag: drag Beta (index 0) down onto row 2 (Alpha center) -> `gamma,alpha,beta,delta`.
+    const betaHandle = reorderList.getByRole('button', { name: 'Move Beta', exact: true })
+    const row2 = reorderList.locator('[data-slot="reorder-row"]').nth(2)
+    await betaHandle.scrollIntoViewIfNeeded()
+    const betaBox = await requireBox(betaHandle)
+    const row2Box = await requireBox(row2)
+    const dragX = betaBox.x + betaBox.width / 2
+    const startY = betaBox.y + betaBox.height / 2
+    const targetY = row2Box.y + row2Box.height / 2
+
+    await page.mouse.move(dragX, startY)
+    await page.mouse.down()
+    // Cross dnd-kit's 4px PointerSensor activationConstraint before sweeping to the target center.
+    await page.mouse.move(dragX, startY + 8, { steps: 3 })
+    await expect(reorderList.locator('[data-slot="reorder-row"][data-dragging]')).toHaveCount(1)
+    await page.mouse.move(dragX, targetY, { steps: 12 })
+    await waitFrames(page, 2)
+    await page.mouse.up()
+
+    await expect(reorderList.locator('[data-slot="reorder-row"][data-dragging]')).toHaveCount(0)
+    await expect(handles.first()).toHaveAccessibleName('Move Gamma')
+    await expect(telemetry).toContainText('order:gamma,alpha,beta,delta move:0->2')
+  })
+
+  await test.step('RTL mirrors SwipeRow, Tree arrows & indentation, and expectResponsiveSweep preserves state across [720, 360, 240]', async () => {
+    await setBenchState(page, { dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+
+    // In RTL, swiping left (negative X) activates the `start` action (Complete).
+    await swipeRow.scrollIntoViewIfNeeded()
+    const rtlTitleBox = await requireBox(swipeTitle)
+    const rtlStartX = rtlTitleBox.x + rtlTitleBox.width - 12
+    const rtlMidY = rtlTitleBox.y + rtlTitleBox.height / 2
+    await page.mouse.move(rtlStartX, rtlMidY)
+    await page.mouse.down()
+    await page.mouse.move(rtlStartX - (SWIPE_ROW_THRESHOLD_PX + 40), rtlMidY, { steps: 10 })
+    const rtlRail = swipeRow.locator('[data-slot="item-row-swipe-rail"]')
+    await expect(rtlRail).toHaveAttribute('data-side', 'start')
+    await expect(rtlRail).toHaveAttribute('data-armed', 'true')
+    await page.mouse.up()
+    await expect(telemetry).toContainText('swipe:complete:4')
+
+    // In RTL, Tree uses ArrowRight to collapse and ArrowLeft to expand, with padding on the physical right.
+    const componentsNode = treeItem('Components')
+    await componentsNode.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(componentsNode).toHaveAttribute('aria-expanded', 'false')
+    await page.keyboard.press('ArrowLeft')
+    await expect(componentsNode).toHaveAttribute('aria-expanded', 'true')
+    const rtlDeepPads = await treeItem('tree.tsx').evaluate((el) => {
+      const style = getComputedStyle(el)
+      return { left: parseFloat(style.paddingLeft), right: parseFloat(style.paddingRight) }
+    })
+    expect(rtlDeepPads.right).toBeGreaterThan(rtlDeepPads.left)
+
+    // In RTL, OnThisPage level-3 link indents on the physical right.
+    const rtlOtpPads = await otpNav.getByRole('link', { name: 'Hierarchy', exact: true }).evaluate((el) => {
+      const style = getComputedStyle(el)
+      return { left: parseFloat(style.paddingLeft), right: parseFloat(style.paddingRight) }
+    })
+    expect(rtlOtpPads.right).toBeGreaterThan(rtlOtpPads.left)
+
+    await setBenchState(page, { dir: 'ltr' })
+    await waitFrames(page, 2)
+
+    await expectResponsiveSweep(page, stage, {
+      containerWidths: [720, 360, 240],
+      preserveState: async () => {
+        await expect(briefRow).toHaveAttribute('aria-current', 'true')
+        await expect(releaseToggle).toHaveAttribute('aria-pressed', 'true')
+        await expect(otpNav.getByRole('link', { name: 'Keyboard shortcuts', exact: true })).toHaveAttribute('aria-current', 'true')
+        await expect(pagerRoot.locator('[data-slot="swipe-pager-page"]').nth(2)).toHaveAttribute('data-current', '')
+        await expect(treeItem('README.md')).toHaveAttribute('aria-selected', 'true')
+        await expect(reorderList.locator('[data-slot="reorder-handle"]').first()).toHaveAccessibleName('Move Gamma')
+        await expect(telemetry).toContainText('hub:stats')
+        await expect(telemetry).toContainText('vRow:499')
+        await expect(telemetry).toContainText('order:gamma,alpha,beta,delta')
+      },
+    })
+  })
+
+  assertNoErrors()
+})
+
+test.describe('Lists and tree on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('touch taps on ItemRow, Tree, SwipePager, HubGrid, OverflowList, OnThisPage and VirtualList pass 44px touch targets and mobile audit in light, dark and RTL', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'lists-tree')
+    const telemetry = stage.getByTestId('lists-tree-telemetry')
+
+    const itemSection = stage.getByTestId('item-list-section')
+    const queueList = itemSection.getByRole('list', { name: 'Active queue', exact: true })
+    const overflowSection = stage.getByTestId('overflow-list-section')
+    const hubNav = stage.getByTestId('hub-otp-section').getByRole('navigation', { name: 'Workspace services', exact: true })
+    const otpNav = stage.getByTestId('hub-otp-section').getByRole('navigation', { name: 'On this page', exact: true })
+    const pagerSection = stage.getByTestId('swipe-pager-section')
+    const pagerRoot = pagerSection.locator('[data-slot="swipe-pager"]')
+    const pagerScroll = pagerRoot.locator('[data-slot="swipe-pager-pages"]')
+    const tree = stage.getByTestId('tree-section').getByRole('tree', { name: 'Project files', exact: true })
+    const virtualSection = stage.getByTestId('virtual-list-section')
+    const virtualScroll = virtualSection.locator('[data-slot="virtual-list"]')
+    const virtualList = virtualSection.getByRole('list', { name: 'Virtualized archive', exact: true })
+
+    // Tap ItemRow and SwipeRow fallback button.
+    const briefRow = queueList.getByRole('button', { name: /Prepare design brief/ })
+    await briefRow.tap()
+    await expect(briefRow).toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('row:brief')
+
+    await itemSection.locator('[data-slot="item-row-swipe"]').getByRole('button', { name: 'Complete', exact: true }).tap()
+    await expect(telemetry).toContainText('swipe:complete-key:1')
+
+    // Tap OverflowList `+N` trigger at 390px to reveal folded tags, then close cleanly.
+    const cutCount = await overflowSection.locator('[data-slot="overflow-list-items"] > [data-cut]').count()
+    expect(cutCount).toBeGreaterThan(0)
+    const overflowTrigger = overflowSection.locator('[data-slot="overflow-list-cue"]').getByRole('button')
+    await overflowTrigger.tap()
+    const overflowPopover = page.getByRole('dialog', { name: 'Folded tags', exact: true })
+    await expect(overflowPopover).toBeVisible()
+    await escapeLayer(page, overflowPopover)
+    await expect(overflowPopover).toBeHidden()
+
+    // Tap HubGrid tile and OnThisPage section link.
+    await hubNav.getByRole('button', { name: 'Files', exact: true }).tap()
+    await expect(telemetry).toContainText('hub:files')
+
+    const otpHierarchy = otpNav.getByRole('link', { name: 'Hierarchy', exact: true })
+    await otpHierarchy.tap()
+    await expect(otpHierarchy).toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('otp:otp-hierarchy:1')
+
+    // Tap SwipePager Next button and direct page button, then scroll-swipe back to slide 2.
+    await pagerRoot.getByRole('button', { name: 'Next page', exact: true }).tap()
+    await expect(telemetry).toContainText('pager:1')
+    await pagerSection.getByTestId('swipe-pager-dots').getByRole('button', { name: 'Go to page 3', exact: true }).tap()
+    await expect(telemetry).toContainText('pager:2')
+    await expect.poll(() => pagerScroll.evaluate((el) => Math.round(el.scrollTop / el.clientHeight))).toBe(2)
+    await waitFrames(page, 2)
+    await pagerScroll.evaluate((el) => {
+      el.scrollTop = el.clientHeight
+    })
+    await expect(telemetry).toContainText('pager:1')
+
+    // Tap Tree branch to expand and tap nested leaf to select.
+    const componentsBranch = tree.getByRole('treeitem', { name: 'Components', exact: true })
+    await componentsBranch.tap()
+    await expect(componentsBranch).toHaveAttribute('aria-expanded', 'true')
+    const treeLeaf = tree.getByRole('treeitem', { name: 'tree.tsx', exact: true })
+    await expect(treeLeaf).toBeVisible()
+    await treeLeaf.tap()
+    await expect(treeLeaf).toHaveAttribute('aria-selected', 'true')
+    await expect(telemetry).toContainText('tree:workspace/components/tree.tsx')
+
+    // Scroll VirtualList on mobile and tap a scrolled row while keeping mounted DOM windowed.
+    await virtualScroll.evaluate((el) => {
+      el.scrollTop = Math.round((248 / 500) * el.scrollHeight)
+    })
+    await waitFrames(page, 3)
+    expect(await virtualList.getByRole('listitem').count()).toBeLessThan(40)
+    const mobileItem250 = virtualList.getByRole('button', { name: /Item 250\b/ })
+    await expect(mobileItem250).toBeVisible()
+    await mobileItem250.tap()
+    await expect(mobileItem250).toHaveAttribute('aria-current', 'true')
+    await expect(telemetry).toContainText('vRow:250')
+
+    // Verify 44px touch targets, zero overflow and clean mobile audit in light, dark and RTL.
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    await expectListLinkTouchHeights(stage, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'ltr' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    await expectListLinkTouchHeights(stage, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'light', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    assertNoErrors()
+  })
+})

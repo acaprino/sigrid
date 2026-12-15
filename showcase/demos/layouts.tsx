@@ -1,7 +1,7 @@
 // Live demos for @acaprino/sigrid/layout (AppShell patterns, sidebars, toolbars, document tabs, panes).
 import * as React from 'react'
 import {
-  BASE_THEME, COLORS, DREAMDIVER_ICONS, FRAME_PRESETS, IconProvider, PortalContainerProvider, THEME_PRESETS,
+  BASE_THEME, COLORS, FRAME_PRESETS, PortalContainerProvider, THEME_PRESETS,
   applyDensity, applyTheme, applyThemePreset, cn, densityVariables, frameById, isFrameId, isThemePresetId, themePresetById, themePresetTone, themeSpec, themeVariables, useMedia, useWords,
   type FrameId, type ThemePresetId, type ThemeScheme,
 } from '../../src/index'
@@ -22,7 +22,7 @@ import {
 } from '../../src/layout'
 import { CommandPalette, useCommandKey, type SchemeChoice } from '../../src/assemblies'
 import { VirtualList } from '../../src/virtual'
-import { THEME_ICON_PACKS } from '../hosts'
+import { PreviewIcons } from '../preview-icons'
 import { AccountMenu } from '../nav-components'
 import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
 import { APP_PATTERNS, AppPatternFrame, AppPatternMiniPreview, type AppPatternId } from '../app-patterns'
@@ -36,6 +36,7 @@ const FRAME_META: Readonly<Record<FrameId, { label: string; description: string 
   workstation: { label: 'Workstation', description: 'Sheet · low menu + tabs + status' },
   hud: { label: 'HUD', description: 'Line · icon rail + telemetry status' },
   feed: { label: 'Feed', description: 'Line · frameless sidebar' },
+  spaces: { label: 'Spaces', description: 'Line · icon rail + docked sidebar' },
   focus: { label: 'Focus', description: 'Line · drawer + centered page' },
   reading: { label: 'Reading', description: 'Line · sidebar + prose measure' },
   canvas: { label: 'Canvas', description: 'Application menu and bottom dock' },
@@ -59,11 +60,12 @@ const AMBIENT_SAMPLE_PROJECTS = [
 ] as const
 
 /** Miniature anticipatory frame schematic rendered inside every option of the FrameShell picker. */
-function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<string, string> }) {
+function FrameMiniPreview({ frameId, scheme, vars }: { frameId: FrameId; scheme: ThemeScheme; vars: Record<string, string> }) {
   const frame = frameById(frameId)
   const isSheet = frame.shell === 'sheet'
   return (
     <div
+      data-scheme={scheme}
       style={vars as React.CSSProperties}
       className={cn(
         'flex h-16 w-full flex-col overflow-hidden rounded-md text-ink outline-1 -outline-offset-1 outline-(--image-outline)',
@@ -71,22 +73,24 @@ function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<st
       )}
     >
       {/* Top bar / unified row */}
-      <div className={cn('flex h-3.5 shrink-0 items-center gap-1 px-2', !isSheet && 'border-b border-line')}>
-        {frame.nav === 'drawer' || frame.top === 'app-menu' ? <span className="size-1.5 rounded-sm bg-ink/35" /> : null}
-        <span className="size-2 rounded-sm bg-primary" />
-        {frame.nav === 'switcher' ? (
-          <span className="flex items-center gap-1 rounded-sm bg-selected px-1 py-0.5"><span className="h-1 w-3 bg-selected-ink" /><Icon name="chevronDown" className="size-1.5" /></span>
-        ) : frame.nav === 'tabs' ? (
-          <div className="flex items-center gap-1 ps-1">
-            <span className="h-1 w-4 rounded-sm bg-accent-mark" />
-            <span className="h-1 w-3 rounded-sm bg-ink/25" />
-            <span className="h-1 w-3 rounded-sm bg-ink/20" />
-          </div>
-        ) : frame.top === 'unified' ? (
-          <span className="ms-4 h-2.5 w-8 self-end rounded-t-sm border-x border-t border-line bg-paper" />
-        ) : null}
-        <span className="ms-auto h-1.5 w-3 rounded-sm bg-ink/20" />
-      </div>
+      {frame.top !== 'none' ? (
+        <div className={cn('flex h-3.5 shrink-0 items-center gap-1 px-2', !isSheet && 'border-b border-line')}>
+          {frame.nav === 'drawer' || frame.top === 'app-menu' ? <span className="size-1.5 rounded-sm bg-ink/35" /> : null}
+          <span className="size-2 rounded-sm bg-primary" />
+          {frame.nav === 'switcher' ? (
+            <span className="flex items-center gap-1 rounded-sm bg-selected px-1 py-0.5"><span className="h-1 w-3 bg-selected-ink" /><Icon name="chevronDown" className="size-1.5" /></span>
+          ) : frame.nav === 'tabs' ? (
+            <div className="flex items-center gap-1 ps-1">
+              <span className="h-1 w-4 rounded-sm bg-accent-mark" />
+              <span className="h-1 w-3 rounded-sm bg-ink/25" />
+              <span className="h-1 w-3 rounded-sm bg-ink/20" />
+            </div>
+          ) : frame.top === 'unified' ? (
+            <span className="ms-4 h-2.5 w-8 self-end rounded-t-sm border-x border-t border-line bg-paper" />
+          ) : null}
+          <span className="ms-auto h-1.5 w-3 rounded-sm bg-ink/20" />
+        </div>
+      ) : null}
       {frame.nav === 'strip' && <div className="flex shrink-0 gap-1 border-b border-line px-1 py-0.5"><span className="h-2 flex-1 rounded-sm bg-selected" /><span className="flex-1 rounded-sm bg-paper-2" /><span className="flex-1 rounded-sm bg-paper-2" /></div>}
       {/* Body */}
       <div className="flex min-h-0 flex-1">
@@ -95,6 +99,19 @@ function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<st
             <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
             <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/30" />
             <span className="h-1 w-2/3 rounded-sm bg-sidebar-ink/20" />
+          </div>
+        ) : frame.nav === 'rail-sidebar' ? (
+          <div className={cn('flex shrink-0 bg-sidebar-paper', !isSheet && 'border-e border-line')}>
+            <div className="flex w-3 shrink-0 flex-col items-center gap-1 border-e border-sidebar-ink/12 py-1">
+              <span className="size-1.5 rounded-sm bg-primary" />
+              <span className="size-1.5 rounded-sm bg-sidebar-selected-accent" />
+              <span className="size-1.5 rounded-sm bg-sidebar-ink/25" />
+            </div>
+            <div className="flex w-6 shrink-0 flex-col gap-1 p-1">
+              <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
+              <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/30" />
+              <span className="h-1 w-2/3 rounded-sm bg-sidebar-ink/20" />
+            </div>
           </div>
         ) : frame.nav === 'rail' ? (
           <div className="flex w-3.5 shrink-0 flex-col items-center gap-1 border-e border-line bg-sidebar-paper py-1">
@@ -107,7 +124,7 @@ function FrameMiniPreview({ frameId, vars }: { frameId: FrameId; vars: Record<st
           className={cn(
             'flex min-w-0 flex-1 flex-col',
             isSheet && 'border-t border-line bg-paper',
-            isSheet && frame.nav === 'sidebar' && 'border-s rounded-ss-sm',
+            isSheet && (frame.nav === 'sidebar' || frame.nav === 'rail-sidebar') && 'border-s rounded-ss-sm',
             frame.ground === 'quiet' && 'bg-paper-2',
           )}
         >
@@ -324,7 +341,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
             value: preset.id,
             label: FRAME_META[preset.id].label,
             description: FRAME_META[preset.id].description,
-            preview: <FrameMiniPreview frameId={preset.id} vars={activeVars} />,
+            preview: <FrameMiniPreview frameId={preset.id} scheme={scheme} vars={activeVars} />,
           }))}
         />
       </Step>
@@ -372,11 +389,12 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
           )}
         >
           <PortalContainerProvider container={layer}>
-            <IconProvider pack={themeChoice === 'base' ? DREAMDIVER_ICONS : THEME_ICON_PACKS[themePresetById(themeChoice).iconPack]}>
+            <PreviewIcons id={themeChoice === 'base' ? 'dreamdiver' : themePresetById(themeChoice).iconPack}>
               <FrameShell
                 frame={frameId}
-                brand="Workspace"
+                brand={frame.nav === 'rail-sidebar' ? { name: 'Workspace', mark: <Icon name="layers" /> } : 'Workspace'}
                 search={frame.searchBar === 'inset' ? { label: 'Search tasks', value: query, onValueChange: setQuery } : undefined}
+                sidebarSearch={frame.nav === 'rail-sidebar'}
                 menusLabel="Workspace menu"
                 menus={[
                   { id: 'go', label: 'Go to', icon: 'folder', items: places.map((item) => <DropdownMenuItem key={item.id} onSelect={() => setPlace(item.id)}>{item.label}</DropdownMenuItem>) },
@@ -436,7 +454,7 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
               >
                 {body}
               </FrameShell>
-            </IconProvider>
+            </PreviewIcons>
           </PortalContainerProvider>
           <div ref={setLayer} data-host-layer="" className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto" />
         </div>
@@ -460,7 +478,7 @@ export function SidebarSample({ animated }: { animated: boolean }) {
     </NavItem>
   )
   return (
-    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. The account at the foot (SidebarAccount) is one row as wide as the foot up to the bell, and opens its menu, headed by who is signed in (DropdownMenuHeader); on the rail it is the avatar alone. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
+    <Section id="sidebar" title="Sidebar" note="The navigation as groups of rows on the sidebar surface. The button at the foot (or, with toggle head, at the end of the header's row: the second sample, which with collapseOnBlur also shrinks back by itself once the focus or a press goes outside it) shrinks it to a rail of icons, each with its name as a hint; a group with an arrow opens and closes; the search box hides the rows that do not hold the text. The account at the foot (SidebarAccount) is one row as wide as the foot up to the bell, and opens its menu, headed by who is signed in (DropdownMenuHeader); on the rail it is the avatar alone. Below 860px it is a drawer: «Menu» opens it and choosing a row closes it.">
       <Row label="in an app">
         <div data-sample="sidebar" className="flex h-112 w-full max-w-3xl overflow-hidden rounded-lg border border-line bg-paper">
           <Sidebar
@@ -504,6 +522,7 @@ export function SidebarSample({ animated }: { animated: boolean }) {
             toggle="head"
             collapsed={headCollapsed}
             onCollapsedChange={setHeadCollapsed}
+            collapseOnBlur
             open={headOpen}
             onOpenChange={setHeadOpen}
             animated={animated}

@@ -1,99 +1,14 @@
+// Pure bundled-font asset and theme-preset/copyTheme engine contract.
+// Scoped portaled overlay theme-sync and tinted TitleBar UI tests migrated to `test/browser/components/popover-tooltip.spec.ts`.
+// Numeric `<Text numeric>` migrated to `test/browser/systems/typography-system.spec.ts`.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import * as React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { THEME_PRESETS, THEME_PRESET_IDS, applyThemePreset, isThemePresetId, themePresetById, themePresetTone, themeSpec } from '../src/theme-presets'
-import { BUNDLED_FONT_IDS, DEFAULT_FONT, FONTS } from '../src/theme-catalog'
+import { BUNDLED_FONT_IDS, FONTS } from '../src/theme-catalog'
 import { tokensFor } from '../src/theme-engine'
-import { BASE_THEME, FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_STRETCH_VARIABLE, MONO_FONT_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, applyFont, applyHeadingFont, applyNumericFont, applyTheme, copyTheme, fontById, isFontId } from '../src/themes'
-import { DialogContent, DialogRoot, DialogTitle, DialogTrigger, Text } from '../src/primitives'
-import { TitleBar } from '../src/layout'
+import { FONT_VARIABLE, HEADING_FONT_VARIABLE, HEADING_STRETCH_VARIABLE, MONO_FONT_VARIABLE, NUMERIC_FONT_VARIABLE, NUMERIC_STRETCH_VARIABLE, applyHeadingFont, applyNumericFont, copyTheme, fontById, isFontId } from '../src/themes'
 import { root } from './helpers'
-
-function DeepNest({ depth, children }: { depth: number; children: React.ReactNode }): React.ReactElement {
-  return depth <= 0 ? <>{children}</> : <div><DeepNest depth={depth - 1}>{children}</DeepNest></div>
-}
-
-function ScopedDeepDialog() {
-  const outer = React.useRef<HTMLDivElement>(null)
-  const scope = React.useRef<HTMLElement>(null)
-  React.useLayoutEffect(() => {
-    if (outer.current) applyNumericFont(outer.current, 'archivo', { stretch: '108%' })
-    if (!scope.current) return
-    applyFont(scope.current, DEFAULT_FONT, { iconStroke: 1.75 })
-    applyTheme(scope.current, { theme: BASE_THEME, scheme: 'dark' })
-  }, [])
-  return (
-    <div ref={outer}>
-      <section ref={scope} aria-label="Scoped theme" dir="rtl">
-        <DeepNest depth={22}>
-          <DialogRoot>
-            <DialogTrigger>Open</DialogTrigger>
-            <DialogContent>
-              <DialogTitle>Deep</DialogTitle>
-            </DialogContent>
-          </DialogRoot>
-        </DeepNest>
-      </section>
-    </div>
-  )
-}
-
-test('deeply nested portaled overlays sync scoped inline theme and direction without stylesheet cascade', async () => {
-  render(<ScopedDeepDialog />)
-  const scoped = screen.getByRole('region', { name: 'Scoped theme' })
-  const paper = scoped.style.getPropertyValue('--color-paper')
-  expect(paper).not.toBe('')
-
-  fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-  const dialog = await screen.findByRole('dialog', { name: 'Deep' })
-  const portal = dialog.closest<HTMLElement>('[data-sigrid-portal="overlay"]')
-  expect(portal).not.toBeNull()
-  expect(portal!.getAttribute('data-theme')).toBe('base')
-  expect(portal!.getAttribute('data-scheme')).toBe('dark')
-  expect(portal!.getAttribute('data-font-numeric')).toBe('archivo')
-  expect(portal!.dir).toBe('rtl')
-  expect(portal!.style.getPropertyValue('--color-paper')).toBe(paper)
-  expect(portal!.style.getPropertyValue('--font-icon-stroke')).toBe('1.75')
-  expect(portal!.style.getPropertyValue(NUMERIC_STRETCH_VARIABLE)).toBe('108%')
-})
-
-test('portaled Dialog opened from inside a tinted TitleBar inherits the enclosing theme scope rather than local bar overrides', async () => {
-  function TintedTriggerDialog() {
-    const scope = React.useRef<HTMLDivElement>(null)
-    React.useLayoutEffect(() => {
-      if (scope.current) applyTheme(scope.current, { theme: BASE_THEME, scheme: 'light' })
-    }, [])
-    return (
-      <div ref={scope} aria-label="Light theme scope">
-        <TitleBar
-          tint="darker"
-          style={{ ['--color-paper' as string]: '#14191f', ['--color-overlay' as string]: '#14191f' }}
-        >
-          <DialogRoot>
-            <DialogTrigger>Settings</DialogTrigger>
-            <DialogContent>
-              <DialogTitle>App Settings</DialogTitle>
-            </DialogContent>
-          </DialogRoot>
-        </TitleBar>
-      </div>
-    )
-  }
-
-  render(<TintedTriggerDialog />)
-  const lightScope = screen.getByLabelText('Light theme scope')
-  const lightPaper = lightScope.style.getPropertyValue('--color-paper')
-  expect(lightPaper).not.toBe('#14191f')
-
-  fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
-  const dialog = await screen.findByRole('dialog', { name: 'App Settings' })
-  const portal = dialog.closest<HTMLElement>('[data-sigrid-portal="overlay"]')
-  expect(portal).not.toBeNull()
-  expect(portal!.style.getPropertyValue('--color-paper')).toBe(lightPaper)
-  expect(portal!.style.getPropertyValue('--color-overlay')).not.toBe('#14191f')
-})
 
 test('bundled fonts exist on disk and applyThemePreset coordinates fonts, density, theme tokens and copyTheme', () => {
   const fontsCss = readFileSync(join(root, 'src', 'styles', 'fonts.css'), 'utf8')
@@ -212,7 +127,4 @@ test('bundled fonts exist on disk and applyThemePreset coordinates fonts, densit
   expect(source.getAttribute('data-font-numeric')).toBeNull()
   expect(source.style.getPropertyValue(NUMERIC_FONT_VARIABLE)).toBe('')
   expect(source.style.getPropertyValue(MONO_FONT_VARIABLE)).toBe('')
-
-  const { container } = render(<Text numeric>1,701 kcal</Text>)
-  expect(container.querySelector('[data-slot="text"]')?.className).toContain('font-numeric')
 })

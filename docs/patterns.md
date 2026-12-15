@@ -177,6 +177,10 @@ view Components, section «DocumentTabs». The app editor starts it as the `Note
   `onSidebarCollapsedChange`) and passes the `Sidebar` as it is: inside this row the sidebar draws no button or head of
   its own and follows the frame. The button is always in the same place, in the column and on the rail (R14); where
   the width forces the rail (620px to 850px) it stays there, disabled, and on the rail the app's name is not drawn.
+- A sidebar the user widens only for a moment (`Sidebar collapseOnBlur`, `ThemeShell sidebarCollapseOnBlur`) shrinks
+  back to its rail by itself when the focus or a press goes outside it; a menu it opened, and the frame's button over
+  it, count as inside. It asks through the same `onCollapsedChange` (or `onSidebarCollapsedChange` in this row). Off by
+  default: a sidebar the user widened stays wide.
 - `top="unified"` takes effect only with `frame="sheet"`. With `frame="line"` the frame draws the ordinary bar and
   ignores `windowControls`, `dragProps`, `topActions` and `sidebarHead`: do not pair them. The row is for an app with
   a sidebar, which it shares the row with (the app editor offers it only then); an app without one keeps the ordinary
@@ -299,7 +303,8 @@ chapter: Explorer (Atlante's four columns on `AppShell`), Workstation, Report co
 - **Per-place `measure` and `ground`.** `FrameDef.measure` (`'full'`, `'page'`, `'prose'`, matching `Column`) and `FrameDef.ground` (`'paper'`, `'quiet'`) are defaults; each `ThemePlace` may override them so a Kanban board or split pane stays `full` width on `paper` and `quiet` applies only to card feeds (R4).
 - **Short navigation rows.** When `nav` is `'tabs'` or `'dock'` and there are more than five places, wide frames automatically fall back to `'sidebar'`.
 - **Account only.** A tabbed frame with just a `sidebarFooter` keeps the work area full width. Open the drawer to reach the account. Supplying a header or secondary group enables the configured secondary sidebar.
-- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (a `sidebar` frame, or a tabbed one with `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
+- **Dual-pane spaces (`nav: 'rail-sidebar'`, `spaces` frame).** Pairs a persistent icon `Rail` with a docked resizable `Sidebar` beside it (`railPlaces` in the rail and `places` + `sidebarExtra` in the sidebar, or primary `places` in the rail and `sidebarExtra` groups in the sidebar; `sidebarSearch` turns on the sidebar's inset filter). At medium width (620px–850px) the secondary column folds into `Drawer` so two icon rails never stack; on narrow frames all spaces remain reachable in `Drawer`.
+- **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (a `sidebar` frame, a `rail-sidebar` frame at full width, or a tabbed one with `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
 - **Narrow frames (`useAppShell().sidebar === 'drawer'`).** Every frame converges to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
 
 ## The title bar and its toolbar

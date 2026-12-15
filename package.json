@@ -82,6 +82,10 @@
       "types": "./dist/chart.d.ts",
       "import": "./dist/chart.js"
     },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "import": "./dist/motion.js"
+    },
     "./icons-lucide": {
       "types": "./dist/icons-lucide.d.ts",
       "import": "./dist/icons-lucide.js"
@@ -110,13 +114,61 @@
       "types": "./dist/icons-dreamdiver.d.ts",
       "import": "./dist/icons-dreamdiver.js"
     },
-    "./icons-neotokyo": {
-      "types": "./dist/icons-neotokyo.d.ts",
-      "import": "./dist/icons-neotokyo.js"
+    "./icons-coolicons": {
+      "types": "./dist/icons-coolicons.d.ts",
+      "import": "./dist/icons-coolicons.js"
     },
-    "./icons-xiox": {
-      "types": "./dist/icons-xiox.d.ts",
-      "import": "./dist/icons-xiox.js"
+    "./icons-keyline": {
+      "types": "./dist/icons-keyline.d.ts",
+      "import": "./dist/icons-keyline.js"
+    },
+    "./icons-tdesign": {
+      "types": "./dist/icons-tdesign.d.ts",
+      "import": "./dist/icons-tdesign.js"
+    },
+    "./icons-siemens-ix": {
+      "types": "./dist/icons-siemens-ix.d.ts",
+      "import": "./dist/icons-siemens-ix.js"
+    },
+    "./icons-iconaut": {
+      "types": "./dist/icons-iconaut.d.ts",
+      "import": "./dist/icons-iconaut.js"
+    },
+    "./icons-fluent": {
+      "types": "./dist/icons-fluent.d.ts",
+      "import": "./dist/icons-fluent.js"
+    },
+    "./icons-mingcute": {
+      "types": "./dist/icons-mingcute.d.ts",
+      "import": "./dist/icons-mingcute.js"
+    },
+    "./icon-variants/*": {
+      "types": "./dist/icon-variants/*.d.ts",
+      "import": "./dist/icon-variants/*.js"
+    },
+    "./emojis-fluent-flat": {
+      "types": "./dist/emojis-fluent-flat.d.ts",
+      "import": "./dist/emojis-fluent-flat.js"
+    },
+    "./emojis-fluent-color": {
+      "types": "./dist/emojis-fluent-color.d.ts",
+      "import": "./dist/emojis-fluent-color.js"
+    },
+    "./emojis-fluent-hc": {
+      "types": "./dist/emojis-fluent-hc.d.ts",
+      "import": "./dist/emojis-fluent-hc.js"
+    },
+    "./emojis-fluent-3d": {
+      "types": "./dist/emojis-fluent-3d.d.ts",
+      "import": "./dist/emojis-fluent-3d.js"
+    },
+    "./emojis-noto": {
+      "types": "./dist/emojis-noto.d.ts",
+      "import": "./dist/emojis-noto.js"
+    },
+    "./emojis-blobmoji": {
+      "types": "./dist/emojis-blobmoji.d.ts",
+      "import": "./dist/emojis-blobmoji.js"
     },
     "./tauri": {
       "types": "./dist/tauri.d.ts",
@@ -247,7 +299,6 @@
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "@xyflow/react": "13.0.2",
-    "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "dockview-react": "8.11.1",
     "motion": "14.6.0",

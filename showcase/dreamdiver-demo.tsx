@@ -117,6 +117,7 @@ const INITIAL_LANES: readonly BoardColumn<BoardTask>[] = [
   {
     id: 'queued',
     title: 'Queued',
+    color: 'slate',
     items: [
       { id: 'b-1', title: 'Bundle offline font subset', suite: 'Daodan', owner: 'Maya' },
       { id: 'b-2', title: 'Calibrate tactile detent cues', suite: 'Shinatama', owner: 'Leo' },
@@ -125,6 +126,7 @@ const INITIAL_LANES: readonly BoardColumn<BoardTask>[] = [
   {
     id: 'active',
     title: 'In progress',
+    color: 'blue',
     items: [
       { id: 'b-3', title: 'Unify sheet status footer', suite: 'Xiox', owner: 'Ada' },
       { id: 'b-4', title: 'Audit contrast across 5 seeds', suite: 'Muro', owner: 'Noor' },
@@ -133,6 +135,7 @@ const INITIAL_LANES: readonly BoardColumn<BoardTask>[] = [
   {
     id: 'shipped',
     title: 'Shipped',
+    color: 'green',
     items: [{ id: 'b-5', title: 'Atomic undo stack (10 entries)', suite: 'Daodan', owner: 'Maya' }],
   },
 ]
@@ -481,10 +484,10 @@ function DreamdiverDemoInner({
                       ) : (
                         <div className="@container/tasks">
                           {/* The first track reserves the checkbox column of each task row. */}
-                          <div aria-hidden="true" className="hidden grid-cols-[calc(4.5*var(--spacing))_minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))] gap-3 border-b border-line px-3 py-2 text-xs text-ink-mute @lg/tasks:grid">
+                          <div aria-hidden="true" className="hidden grid-cols-[calc(4.5*var(--spacing))_minmax(0,1fr)_calc(24*var(--spacing))_calc(22*var(--spacing))] gap-3 border-b border-line py-2 text-xs text-ink-mute @lg/tasks:grid">
                             <span className="col-start-2">Task</span><span>Project</span><span className="text-end">Due</span>
                           </div>
-                          <ItemList aria-label="Other due tasks" divided animated={animated}>
+                          <ItemList aria-label="Other due tasks" flush divided animated={animated}>
                             {tasks.map((task) => (
                               <ItemRow
                                 key={task.id}

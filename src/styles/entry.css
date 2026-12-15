@@ -7,8 +7,12 @@
 @import "./fonts.css";
 @import "./theme.css";
 @source "../";
-/* The Motion piece has no classes, but words like Motion's properties would make motion utilities appear. */
+/* The Motion piece, icon SVG sets and i18n copy tables hold no Tailwind classes; excluding them skips 3.7 MB of scanner noise. */
 @source not "../internal/motion-impl.tsx";
+@source not "../internal/*Icons";
+@source not "../icons-*.ts";
+@source not "../icon-variants";
+@source not "../words*.ts*";
 /* The comments of the parts say "transition" and "h-dvh" to forbid them, and each word would become a utility (motion,
    a height that is not the host's) in the distributed CSS. */
 @source not inline("{transition,h-dvh}");

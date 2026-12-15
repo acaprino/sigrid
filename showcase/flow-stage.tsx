@@ -1,7 +1,6 @@
 // 100% Sigrid-native interactive Mobile (390px) & Desktop AppShell stage for UX flow studies.
 import * as React from 'react'
 import {
-  IconProvider,
   InteractionProvider,
   InteractionSound,
   MotionProvider,
@@ -26,7 +25,8 @@ import {
   ToolbarSpacer,
 } from '../src/layout'
 import { CommandsProvider, useInteractionUndo } from '../src/assemblies'
-import { Clock, HomeIndicator, THEME_ICON_PACKS } from './hosts'
+import { PreviewIcons } from './preview-icons'
+import { Clock, HomeIndicator } from './hosts'
 import { CATEGORY_ICONS, THEME_LABELS, applyFlowLook, navPlacesFor, type FlowLook } from './flow-look'
 import { decisionTrail, type Specimen, type StudyInput } from './flow-responses'
 import { InteractiveScreenBody, stepLawFor } from './flow-screen-body'
@@ -390,7 +390,7 @@ export function FlowStage(props: StageProps) {
   }, [look, isPhone])
 
   const preset = themePresetById(look.theme)
-  const iconPack = THEME_ICON_PACKS[preset.iconPack]
+  const iconPack = preset.iconPack
 
   return (
     <div
@@ -408,7 +408,7 @@ export function FlowStage(props: StageProps) {
       <InteractionProvider bridge={bridge}>
         <MotionProvider animated={animated} ease={presetEase(look.motion)} settings={{ preset: look.motion }}>
           <CommandsProvider palette={false} keysIn="[data-flow-stage]">
-            <IconProvider pack={iconPack}>
+            <PreviewIcons id={iconPack}>
               <PortalContainerProvider container={layer}>
                 <StageInner {...props} />
               </PortalContainerProvider>
@@ -417,7 +417,7 @@ export function FlowStage(props: StageProps) {
                 data-host-layer=""
                 className="pointer-events-none absolute inset-0 z-40 transform-gpu *:pointer-events-auto"
               />
-            </IconProvider>
+            </PreviewIcons>
           </CommandsProvider>
         </MotionProvider>
       </InteractionProvider>

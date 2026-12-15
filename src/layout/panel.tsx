@@ -45,8 +45,8 @@ function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, le
       className={cn("flex h-full min-h-0 flex-col", className)}
     >
       {!hideHeader ? (
-        <div data-slot="panel-header" className="flex min-h-(--row-height) shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-2">
-          <Heading id={id} data-slot="panel-title" className="min-w-0 shrink wrap-anywhere text-sm font-heading text-ink">
+        <div data-slot="panel-header" className="flex min-h-(--row-height) shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-(--panel-pad) py-(--panel-head-pad)">
+          <Heading id={id} data-slot="panel-title" className="min-w-0 shrink wrap-anywhere type-panel text-ink">
             {title}
           </Heading>
           {subtitle ? (
@@ -66,7 +66,7 @@ function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, le
       {tools ? (
         // Under the tools of the header, 8px as between two controls of a row: a control as tall as the header's row
         // (every one at compact density, where the row is a control tall) would touch the tools under it.
-        <div data-slot="panel-tools" className={cn("flex shrink-0 flex-wrap items-center gap-2 px-4 pb-2 [&>[data-slot=search-field]]:w-auto [&>[data-slot=search-field]]:min-w-44 [&>[data-slot=search-field]]:flex-1", actions || hideHeader ? "pt-2" : null)}>
+        <div data-slot="panel-tools" className={cn("flex shrink-0 flex-wrap items-center gap-2 px-(--panel-pad) pb-(--panel-tools-pad) [&>[data-slot=search-field]]:w-auto [&>[data-slot=search-field]]:min-w-44 [&>[data-slot=search-field]]:flex-1", actions || hideHeader ? "pt-2" : null)}>
           {tools}
         </div>
       ) : null}

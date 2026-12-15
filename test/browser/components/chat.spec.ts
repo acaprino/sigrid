@@ -1,0 +1,732 @@
+// Per-component Playwright E2E suite for `Chat`, `Conversation`, `VirtualConversation` (`../../src/virtual`),
+// `Message`, `ResponseFeedback`, `PromptInput`, `PromptTemplate`, `ResponseStream`, `ModelSelector`,
+// `ContextMeter`, `ResponseBranches`, `TokenAlternatives`, and `Suggestions` — supersedes `PromptInput`
+// coverage in `test/prompt-input.test.tsx`, `ResponseStream` UI coverage in `test/response-stream.test.tsx`,
+// chat composer focus halo coverage in `test/browser/swatches.spec.ts`, and `ResponseBranches` /
+// `ModelSelector` / `ContextMeter` keyboard focus coverage in `test/browser/narrow-previews.spec.ts`.
+import { expect, test, type Locator, type Page } from 'playwright/test'
+import {
+  expectCleanAudit,
+  expectNoHorizontalOverflow,
+  expectResponsiveSweep,
+  expectTouchTargets,
+  openBench,
+  setBenchState,
+  setStageWidth,
+  waitFrames,
+} from '../helpers/component-contract'
+
+const STREAM_TEXT_DONE = 'Ready to ship.\n```ts\nexport const flag = true\n```\n```\nplain snippet\n```'
+
+type ClipboardSpyState = {
+  writes: string[]
+}
+
+/** Stubs `navigator.clipboard.writeText` before page load so headless Chromium never blocks on clipboard prompts. */
+async function installClipboardSpy(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const spy: ClipboardSpyState = { writes: [] }
+    ;(window as unknown as { __sigridClipboardSpy?: ClipboardSpyState }).__sigridClipboardSpy = spy
+    const mockClipboard = {
+      writeText: async (text: string) => {
+        spy.writes.push(text)
+      },
+      readText: async () => spy.writes[spy.writes.length - 1] ?? '',
+    }
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      get: () => mockClipboard,
+    })
+  })
+}
+
+async function getClipboardWrites(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const spy = (window as unknown as { __sigridClipboardSpy?: ClipboardSpyState }).__sigridClipboardSpy
+    if (!spy) throw new Error('Call installClipboardSpy(page) before openBench(page, ...)')
+    return [...spy.writes]
+  })
+}
+
+async function clearClipboardWrites(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const spy = (window as unknown as { __sigridClipboardSpy?: ClipboardSpyState }).__sigridClipboardSpy
+    if (spy) spy.writes = []
+  })
+}
+
+/**
+ * Verifies 44px coarse-pointer touch targets in `ModelSelector` + `ContextMeter` where Ark UI `<RadioGroup>`
+ * uses visually-hidden 1x1 `<input type="radio">` elements backed by 44px `[data-slot="radio-group-item"]` rows.
+ */
+async function expectModelSectionTouchTargets(container: Locator, minPx = 44): Promise<void> {
+  const report = await container.evaluate((node, min) => {
+    const issues: string[] = []
+    let checked = 0
+    const targets = node.querySelectorAll<HTMLElement>(
+      '[data-slot="radio-group-item"]:not([data-disabled]), button:not(:disabled), [role="combobox"]:not([aria-disabled="true"])',
+    )
+    for (const el of targets) {
+      const style = getComputedStyle(el)
+      if (style.display === 'none' || style.visibility === 'hidden' || style.pointerEvents === 'none') continue
+      const rect = el.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) continue
+      checked += 1
+      const after = getComputedStyle(el, '::after')
+      const afterW = after.content !== 'none' ? parseFloat(after.width) || 0 : 0
+      const afterH = after.content !== 'none' ? parseFloat(after.height) || 0 : 0
+      const hitW = Math.max(rect.width, afterW)
+      const hitH = Math.max(rect.height, afterH)
+      const labelEl = el.closest<HTMLElement>('label[data-part="item"]')
+      const labelRect = labelEl ? labelEl.getBoundingClientRect() : null
+      const rowTooSmall = labelRect !== null && (labelRect.width < min - 0.5 || labelRect.height < min - 0.5)
+      if (hitW < min - 0.5 || hitH < min - 0.5 || rowTooSmall) {
+        issues.push(`${labelEl?.textContent?.trim() ?? el.getAttribute('aria-label') ?? el.textContent?.trim() ?? el.tagName} (${Math.round(hitW)}x${Math.round(hitH)})`)
+      }
+    }
+    return { checked, issues }
+  }, minPx)
+  expect(report.checked).toBeGreaterThan(0)
+  expect(report.issues, `Controls smaller than ${minPx}px touch target`).toEqual([])
+}
+
+test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, ResponseStream, ModelSelector, ContextMeter, ResponseBranches, TokenAlternatives and Suggestions', async ({ page }) => {
+  await installClipboardSpy(page)
+  const { stage, assertNoErrors } = await openBench(page, 'chat')
+  const telemetry = stage.getByTestId('chat-telemetry')
+
+  const chatSection = stage.getByTestId('chat-section')
+  const convSection = stage.getByTestId('conversation-section')
+  const virtualSection = stage.getByTestId('virtual-conversation-section')
+  const promptSection = stage.getByTestId('prompt-input-section')
+  const marksRegion = promptSection.getByTestId('prompt-marks-region')
+  const linesRegion = promptSection.getByTestId('prompt-lines-region')
+  const templateSection = stage.getByTestId('prompt-template-section')
+  const streamSection = stage.getByTestId('response-stream-section')
+  const modelSection = stage.getByTestId('model-context-section')
+  const branchSection = stage.getByTestId('response-branches-section')
+  const tokenSection = stage.getByTestId('token-alternatives-section')
+
+  // Strictly one h1 per view.
+  await expect(stage.locator('h1')).toHaveCount(1)
+
+  await test.step('Chat keeps full unclipped composer focus halo, fills via Suggestions, morphs Send/Stop in place (R14), votes, copies and retries', async () => {
+    const messageBox = chatSection.getByRole('textbox', { name: 'Message', exact: true })
+    const log = chatSection.getByRole('log', { name: 'Invoice assistant', exact: true })
+
+    // Supersedes `test/browser/swatches.spec.ts`: chat composer keeps a crisp solid outline with >= 4px clearance inside its scrollable preview.
+    await messageBox.click()
+    await expect(messageBox).toBeFocused()
+    await expect
+      .poll(() =>
+        messageBox.evaluate((textarea) => {
+          const composer = textarea.closest('form')!
+          const viewport = composer.closest('[aria-label="Chat preview"]')!
+          const field = composer.getBoundingClientRect()
+          const clip = viewport.getBoundingClientRect()
+          const clearance = Math.min(
+            field.left - clip.left,
+            clip.right - field.right,
+            field.top - clip.top,
+            clip.bottom - field.bottom,
+          )
+          return getComputedStyle(composer).outlineStyle === 'solid' && clearance >= 4
+        }),
+      )
+      .toBe(true)
+
+    // Clicking a suggestion fills the composer and focuses it without sending yet.
+    await chatSection.getByRole('button', { name: 'What is due this week?', exact: true }).click()
+    await expect(messageBox).toHaveValue('What is due this week?')
+    await expect(messageBox).toBeFocused()
+    await expect(chatSection.locator('[data-slot="prompt-input-count"]')).toHaveText('22/240')
+    await expect(telemetry).toContainText('chatMsgs:4')
+
+    // Send via Enter: Send button morphs to Stop in the exact same geometry (R14) and log marks `aria-busy="true"`.
+    const actionBtn = chatSection.locator('[data-slot="prompt-input-button"]')
+    const sendBox = (await actionBtn.boundingBox())!
+    await page.keyboard.press('Enter')
+    await expect(telemetry).toContainText('chatMsgs:6')
+    await expect(telemetry).toContainText('chatBusy:true')
+    await expect(log).toHaveAttribute('aria-busy', 'true')
+    await expect(actionBtn).toHaveAttribute('data-state', 'stop')
+    await expect(actionBtn).toHaveAttribute('aria-label', 'Stop')
+    const stopBox = (await actionBtn.boundingBox())!
+    expect(Math.abs(stopBox.x - sendBox.x)).toBeLessThanOrEqual(2)
+    expect(Math.abs(stopBox.y - sendBox.y)).toBeLessThanOrEqual(2)
+    expect(Math.abs(stopBox.width - sendBox.width)).toBeLessThanOrEqual(1)
+    expect(Math.abs(stopBox.height - sendBox.height)).toBeLessThanOrEqual(1)
+
+    // Completing the reply clears busy and renders markdown response.
+    await chatSection.getByRole('button', { name: 'Finish chat reply', exact: true }).click()
+    await expect(telemetry).toContainText('chatBusy:false')
+    await expect(log).not.toHaveAttribute('aria-busy', 'true')
+    await expect(actionBtn).toHaveAttribute('data-state', 'send')
+    await expect(log).toContainText('Invoice 104 is due Friday')
+
+    // Sending and clicking Stop immediately halts the busy state.
+    await messageBox.fill('Check overdue reminders')
+    await page.keyboard.press('Enter')
+    await expect(telemetry).toContainText('chatBusy:true')
+    await actionBtn.click()
+    await expect(telemetry).toContainText('chatBusy:false')
+    await expect(telemetry).toContainText('chatStops:1')
+
+    // Retrying the failed turn invokes `onRetry` and replaces the error Note.
+    await expect(log).toContainText('The reminder was not sent')
+    await log.locator('[data-slot="note"]').getByRole('button', { name: 'Try again', exact: true }).click()
+    await expect(telemetry).toContainText('chatRetries:1')
+    await expect(log).toContainText('Reminder queued for invoice 104.')
+
+    // Retractable voting & Copy on completed assistant message.
+    const firstAssistant = log.locator('article[data-from="assistant"]').first()
+    const goodBtn = firstAssistant.getByRole('button', { name: 'Good answer', exact: true })
+    await expect(goodBtn).toHaveAttribute('aria-pressed', 'false')
+    await goodBtn.click()
+    await expect(goodBtn).toHaveAttribute('aria-pressed', 'true')
+    await goodBtn.click()
+    await expect(goodBtn).toHaveAttribute('aria-pressed', 'false')
+
+    await clearClipboardWrites(page)
+    await firstAssistant.getByRole('button', { name: 'Copy', exact: true }).click()
+    await expect.poll(() => getClipboardWrites(page)).toHaveLength(1)
+    expect((await getClipboardWrites(page))[0]).toContain('Two invoices are open:')
+  })
+
+  await test.step('Standalone Conversation stick-to-end, Message avatar/actions, ResponseFeedback and Suggestions work', async () => {
+    const thread = convSection.getByRole('log', { name: 'Standalone thread', exact: true })
+    const latestBtn = convSection.getByRole('button', { name: 'Go to the latest message', exact: true })
+
+    // Starts at bottom: latest button hidden; scrolling to top reveals it and clicking returns to end + focuses log.
+    await expect(latestBtn).toHaveCount(0)
+    await thread.evaluate((el) => {
+      el.scrollTop = 0
+      el.dispatchEvent(new Event('scroll'))
+    })
+    await expect(latestBtn).toBeVisible()
+    await latestBtn.click()
+    await expect(latestBtn).toHaveCount(0)
+    await expect(thread).toBeFocused()
+
+    // Message avatar, retry action, standalone ResponseFeedback, and standalone Suggestions.
+    await expect(convSection.locator('[data-slot="message-avatar"]').first()).toBeVisible()
+    await convSection.getByRole('button', { name: 'Try again', exact: true }).click()
+    await expect(telemetry).toContainText('standaloneRetry:1')
+
+    const feedbackRow = convSection.getByTestId('standalone-feedback-row')
+    const upBtn = feedbackRow.getByRole('button', { name: 'Good answer', exact: true })
+    const downBtn = feedbackRow.getByRole('button', { name: 'Bad answer', exact: true })
+    await upBtn.click()
+    await expect(upBtn).toHaveAttribute('aria-pressed', 'true')
+    await expect(telemetry).toContainText('standaloneVote:up')
+    await downBtn.click()
+    await expect(downBtn).toHaveAttribute('aria-pressed', 'true')
+    await expect(upBtn).toHaveAttribute('aria-pressed', 'false')
+    await expect(telemetry).toContainText('standaloneVote:down')
+    await downBtn.click()
+    await expect(downBtn).toHaveAttribute('aria-pressed', 'false')
+    await expect(telemetry).toContainText('standaloneVote:none')
+
+    await convSection.getByRole('button', { name: 'Summarize blockers', exact: true }).click()
+    await expect(telemetry).toContainText('suggestion:f1')
+  })
+
+  await test.step('VirtualConversation windows 120 turns, opens at end, supports imperative jump/start/end and sticks to new turns', async () => {
+    const vlog = virtualSection.getByRole('log', { name: 'Archived conversation', exact: true })
+    const latestBtn = virtualSection.getByRole('button', { name: 'Go to the latest message', exact: true })
+
+    // Opens at the latest turn while mounting only a small window of DOM nodes.
+    await expect(vlog).toContainText('Virtual turn #120')
+    const mountedCount = await vlog.locator('article[data-slot="message"]').count()
+    expect(mountedCount).toBeGreaterThan(0)
+    expect(mountedCount).toBeLessThan(40)
+
+    // Scroll to start pauses live announcements (`aria-live="off"`) and reveals the latest button.
+    await virtualSection.getByRole('button', { name: 'Scroll to start', exact: true }).click()
+    await expect(vlog).toContainText('Virtual turn #1')
+    await expect(vlog).toHaveAttribute('aria-live', 'off')
+    await expect(latestBtn).toBeVisible()
+
+    // Jump to index 39 (#40) renders turn #40.
+    await virtualSection.getByRole('button', { name: 'Jump to #40', exact: true }).click()
+    await expect(vlog).toContainText('Virtual turn #40')
+
+    // Go to latest message returns to #120, clears `aria-live="off"`, focuses log, and follows appended turns.
+    await latestBtn.click()
+    await expect(vlog).toContainText('Virtual turn #120')
+    await expect(vlog).not.toHaveAttribute('aria-live', 'off')
+    await expect(vlog).toBeFocused()
+
+    await virtualSection.getByRole('button', { name: 'Append virtual turn', exact: true }).click()
+    await expect(telemetry).toContainText('vCount:121')
+    await expect(vlog).toContainText('Virtual turn #121')
+  })
+
+  await test.step('PromptInput covers marks/mirror overlay, enter="newline", Ctrl+Enter, Ctrl+Shift+Enter, IME/repeat guards, empty guard and readOnly', async () => {
+    const marksBox = marksRegion.getByRole('textbox', { name: 'Marked message', exact: true })
+    const mirror = marksRegion.locator('[data-slot="prompt-input-mirror"]')
+
+    // Starts with empty marks array: mirror is mounted with `aria-hidden="true"`.
+    await expect(mirror).toHaveAttribute('aria-hidden', 'true')
+    await expect(mirror.locator('[data-slot="prompt-input-mark"]')).toHaveCount(0)
+
+    // Record exact DOM textarea node identity before switching to populated marks.
+    await marksBox.evaluate((el) => {
+      ;(window as unknown as { __marksTextareaRef?: Element }).__marksTextareaRef = el
+    })
+    await marksRegion.getByRole('button', { name: 'Marks: mixed', exact: true }).click()
+
+    const sameElement = await marksBox.evaluate(
+      (el) => el === (window as unknown as { __marksTextareaRef?: Element }).__marksTextareaRef,
+    )
+    expect(sameElement).toBe(true)
+
+    const markAttrs = await mirror.locator('[data-slot="prompt-input-mark"]').evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        text: node.textContent,
+        ownColor: node.getAttribute('data-own-color'),
+        hue: node.getAttribute('data-hue'),
+        markDot: (node as HTMLElement).style.getPropertyValue('--mark-dot'),
+      })),
+    )
+    expect(markAttrs).toEqual([
+      { text: 'Call', ownColor: 'given', hue: null, markDot: '#00857a' },
+      { text: 'Ada', ownColor: 'hue', hue: 'blue', markDot: '' },
+      { text: 'tomorrow', ownColor: null, hue: null, markDot: '' },
+    ])
+    expect(await mirror.evaluate((el) => el.textContent)).toBe('Call Ada tomorrow\n\u200b')
+
+    // Clipped marks drop out-of-range pieces and omit trailing zero-width space when text does not end with newline.
+    await marksRegion.getByRole('button', { name: 'Marks: clipped', exact: true }).click()
+    await expect(mirror.locator('[data-slot="prompt-input-mark"]')).toHaveText(['Call'])
+    expect(await mirror.evaluate((el) => el.textContent)).toBe('Call')
+
+    // Removing marks (`undefined`) unmounts the mirror cleanly.
+    await marksRegion.getByRole('button', { name: 'Marks: none', exact: true }).click()
+    await expect(mirror).toHaveCount(0)
+
+    // `enter="newline"` field: `aria-describedby`, Enter/Shift+Enter make newlines, IME/repeat ignored, Ctrl+Enter sends, Ctrl+Shift+Enter sends immediately.
+    const linesBox = linesRegion.getByRole('textbox', { name: 'Line message', exact: true })
+    const linesSend = linesRegion.getByRole('button', { name: 'Send', exact: true })
+    await expect(linesBox).toHaveAttribute('aria-describedby', 'capture-keys')
+    await expect(linesBox).toHaveValue('Buy milk')
+
+    // Enter and Shift+Enter insert newlines without submitting; IME keyCode 229 and key repeat do not submit.
+    const guardResults = await linesBox.evaluate((el) => {
+      const dispatch = (init: KeyboardEventInit & { keyCode?: number }) => {
+        const ev = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
+        if (init.keyCode !== undefined) {
+          Object.defineProperty(ev, 'keyCode', { value: init.keyCode })
+        }
+        return el.dispatchEvent(ev)
+      }
+      return {
+        enterAllowed: dispatch({ key: 'Enter' }),
+        shiftEnterAllowed: dispatch({ key: 'Enter', shiftKey: true }),
+        imeAllowed: dispatch({ key: 'Enter', ctrlKey: true, keyCode: 229 }),
+        repeatAllowed: dispatch({ key: 'Enter', ctrlKey: true, repeat: true }),
+      }
+    })
+    expect(guardResults).toEqual({
+      enterAllowed: true,
+      shiftEnterAllowed: true,
+      imeAllowed: true,
+      repeatAllowed: false,
+    })
+    await expect(telemetry).toContainText('linesSub:none')
+
+    // Real Enter adds a newline without submitting.
+    await linesBox.click()
+    await page.keyboard.press('End')
+    await page.keyboard.press('Enter')
+    await expect(linesBox).toHaveValue('Buy milk\n')
+    await expect(telemetry).toContainText('linesSub:none')
+
+    // Ctrl+Enter submits trimmed text and clears the field.
+    await page.keyboard.press('Control+Enter')
+    await expect(telemetry).toContainText('linesSub:Buy milk')
+    await expect(linesBox).toHaveValue('')
+
+    // Empty / whitespace submit guard keeps Send disabled and ignores Ctrl+Enter.
+    await expect(linesSend).toBeDisabled()
+    await linesBox.fill('   ')
+    await expect(linesSend).toBeDisabled()
+    await page.keyboard.press('Control+Enter')
+    await expect(telemetry).toContainText('linesSub:Buy milk')
+
+    // Ctrl+Shift+Enter (or Meta+Shift+Enter) triggers `onSubmitNow` with trimmed multiline text without calling `onSubmit`.
+    await linesBox.fill('Call Ada\nPay rent\n')
+    await page.keyboard.press('Control+Shift+Enter')
+    await expect(telemetry).toContainText('linesNow:Call Ada\\nPay rent')
+    await expect(telemetry).toContainText('linesSub:Buy milk ')
+    await expect(linesBox).toHaveValue('')
+
+    // `readOnly`: text remains visible, Send button disables, and Ctrl+Enter does not submit.
+    await linesBox.fill('Pay rent')
+    await linesRegion.getByRole('button', { name: 'Toggle read-only', exact: true }).click()
+    await expect(linesBox).toHaveAttribute('readonly', '')
+    await expect(linesSend).toBeDisabled()
+    await linesBox.focus()
+    await page.keyboard.press('Control+Enter')
+    await expect(telemetry).toContainText('linesSub:Buy milk ')
+    await expect(telemetry).toContainText('linesNow:Call Ada\\nPay rent')
+    await linesRegion.getByRole('button', { name: 'Toggle read-only', exact: true }).click()
+  })
+
+  await test.step('PromptTemplate updates repeated variables literally, disables actions when empty, uses and copies prompt', async () => {
+    const docInput = templateSection.getByRole('textbox', { name: /Document/ })
+    const audienceInput = templateSection.getByRole('textbox', { name: /Audience/ })
+    const useBtn = templateSection.getByRole('button', { name: 'Use prompt', exact: true })
+    const copyBtn = templateSection.getByRole('button', { name: 'Copy', exact: true })
+
+    await expect(templateSection).toContainText('Summarize Print estimate for the publisher. Quote Print estimate when giving figures.')
+
+    // Values containing `$` and `{{...}}` stay literal and update every repeated placeholder.
+    await docInput.fill('Budget $100 {{raw}}')
+    await expect(templateSection).toContainText(
+      'Summarize Budget $100 {{raw}} for the publisher. Quote Budget $100 {{raw}} when giving figures.',
+    )
+
+    // Clearing a required variable disables Use prompt and Copy.
+    await audienceInput.fill('')
+    await expect(useBtn).toBeDisabled()
+    await expect(copyBtn).toBeDisabled()
+
+    await audienceInput.fill('finance team')
+    await expect(useBtn).toBeEnabled()
+    await useBtn.click()
+    const expectedPrompt = 'Summarize Budget $100 {{raw}} for finance team. Quote Budget $100 {{raw}} when giving figures.'
+    await expect(templateSection.getByTestId('prompt-template-output')).toHaveText(`Used: ${expectedPrompt}`)
+
+    await clearClipboardWrites(page)
+    await copyBtn.click()
+    await expect.poll(() => getClipboardWrites(page)).toEqual([expectedPrompt])
+  })
+
+  await test.step('ResponseStream drives all 4 states, steer chips overflow/remove, Esc guards, bend divider, Dismiss, late error, Copy/Regenerate and Italian words', async () => {
+    const enHost = streamSection.getByTestId('response-stream-en')
+    const article = enHost.getByRole('article', { name: 'Atlas answer', exact: true })
+
+    // Streaming state: aria-busy, Writing label, caret, hue-colored agent mark, half-word buffering.
+    await expect(article).toHaveAttribute('data-status', 'streaming')
+    await expect(article).toHaveAttribute('aria-busy', 'true')
+    await expect(article.getByText('Writing', { exact: true })).toBeVisible()
+    await expect(article.locator('[data-slot="response-stream-caret"]')).toBeVisible()
+    await expect(article.locator('[data-slot="response-stream-mark"]')).toHaveAttribute('data-own-color', 'hue')
+
+    await streamSection.getByRole('button', { name: 'Append partial word', exact: true }).click()
+    await expect(article.locator('[data-slot="response-stream-p"]')).not.toContainText('slo')
+
+    // Steer / queued chips: 3 visible (Steer, Next, Queued), 4th folded behind `+ 1 more`, expand & remove work.
+    const chipList = article.getByRole('list', { name: 'Sent while it writes', exact: true })
+    await expect(chipList.getByRole('listitem')).toHaveCount(3)
+    await expect(chipList.getByText('Steer', { exact: true })).toBeVisible()
+    await expect(chipList.getByText('Next', { exact: true })).toBeVisible()
+    await expect(chipList.getByText('Queued', { exact: true })).toBeVisible()
+
+    const moreChipsBtn = article.getByRole('button', { name: '+ 1 more', exact: true })
+    await moreChipsBtn.click()
+    await expect(chipList.getByRole('listitem')).toHaveCount(4)
+    await expect(article.getByRole('button', { name: 'Show fewer', exact: true })).toHaveAttribute('aria-expanded', 'true')
+
+    await chipList.getByRole('button', { name: 'Remove “Keep it shorter”', exact: true }).click()
+    await expect(telemetry).toContainText('sRemoved:s1')
+    await expect(chipList.getByRole('listitem')).toHaveCount(3)
+
+    // Esc does NOT stop while an open modal dialog exists in the document.
+    await streamSection.getByRole('button', { name: 'Open guard modal', exact: true }).click()
+    const modal = page.getByRole('dialog', { name: 'Settings modal' })
+    await expect(modal).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(modal).toBeHidden()
+    await expect(telemetry).toContainText('sStops:0')
+    await expect(article).toHaveAttribute('data-status', 'streaming')
+
+    // Esc inside a focused text input does NOT stop the stream.
+    const draftBox = streamSection.getByRole('textbox', { name: 'Draft box', exact: true })
+    await draftBox.focus()
+    await page.keyboard.press('Escape')
+    await expect(telemetry).toContainText('sStops:0')
+    await expect(article).toHaveAttribute('data-status', 'streaming')
+
+    // Esc from focused Stop button DOES stop, renders bend & Stopped divider, announces status, and hands focus to Continue.
+    const stopBtn = article.getByRole('button', { name: /Stop/ })
+    await stopBtn.focus()
+    await page.keyboard.press('Escape')
+    await expect(telemetry).toContainText('sStops:1')
+    await expect(article).toHaveAttribute('data-status', 'stopped')
+    await expect(article).not.toHaveAttribute('aria-busy', 'true')
+    await expect(article.locator('[data-slot="response-stream-caret"]')).toHaveCount(0)
+    await expect(article.getByRole('separator', { name: 'Changed course: Keep it shorter', exact: true })).toBeVisible()
+    await expect(article.getByText('Stopped', { exact: true })).toBeVisible()
+    await expect(article.locator('[data-slot="response-stream-sr-status"]')).toHaveText('Answer stopped')
+
+    const continueBtn = article.getByRole('button', { name: 'Continue', exact: true })
+    await expect(continueBtn).toBeFocused()
+    await continueBtn.click()
+    await expect(telemetry).toContainText('sCont:1')
+    await article.getByRole('button', { name: 'Dismiss', exact: true }).click()
+    await expect(telemetry).toContainText('sDismiss:1')
+
+    // Failed state: entering failed without error announces generic failure; late-arriving error re-announces the reason.
+    await streamSection.getByRole('button', { name: 'Stream: failed', exact: true }).click()
+    await expect(article).toHaveAttribute('data-status', 'failed')
+    await expect(article.locator('[data-slot="response-stream-sr-status"]')).toHaveText('Answer failed')
+
+    await streamSection.getByRole('button', { name: 'Stream: late error', exact: true }).click()
+    await expect(article.getByText('Failed', { exact: true })).toBeVisible()
+    await expect(article.getByText('Rate limit – the model is busy.', { exact: true })).toBeVisible()
+    await expect(article.locator('[data-slot="response-stream-sr-status"]')).toHaveText(
+      'Answer failed – Rate limit – the model is busy.',
+    )
+    await article.getByRole('button', { name: 'Retry', exact: true }).click()
+    await expect(telemetry).toContainText('sRetry:1')
+
+    // Done state: fenced code blocks get language/fallback aria-labels, meta renders, Copy & Regenerate work.
+    await streamSection.getByRole('button', { name: 'Stream: done', exact: true }).click()
+    await expect(article).toHaveAttribute('data-status', 'done')
+    const codePres = article.locator('[data-slot="response-stream-code"] pre')
+    await expect(codePres).toHaveCount(2)
+    await expect(codePres.nth(0)).toHaveAttribute('aria-label', 'ts')
+    await expect(codePres.nth(1)).toHaveAttribute('aria-label', 'Code')
+    await expect(article.locator('[data-slot="response-stream-meta"]')).toContainText('6.4s · 182 tokens')
+    await expect(article.locator('[data-slot="response-stream-sr-status"]')).toHaveText('Answer finished')
+
+    await clearClipboardWrites(page)
+    await article.getByRole('button', { name: 'Copy answer', exact: true }).click()
+    await expect.poll(() => getClipboardWrites(page)).toEqual([STREAM_TEXT_DONE])
+    await expect(telemetry).toContainText(`sCopiedLen:${STREAM_TEXT_DONE.length}`)
+
+    await article.getByRole('button', { name: 'Regenerate answer', exact: true }).click()
+    await expect(telemetry).toContainText('sRegen:1')
+
+    // Italian localization via `WordsProvider` + `ITALIAN_WORDS`.
+    const itArticle = streamSection.getByTestId('response-stream-it').getByRole('article', { name: 'Risposta di Atlas', exact: true })
+    await expect(itArticle.getByText('Scrive', { exact: true })).toBeVisible()
+    const itStopBtn = itArticle.getByRole('button', { name: /Interrompi/ })
+    await expect(itStopBtn).toBeVisible()
+    await itStopBtn.click()
+    await expect(telemetry).toContainText('itStops:1')
+
+    // Return to streaming before ultra-narrow 240px sweep (see ResponseStreamFooter flex-wrap quirk in done state).
+    await streamSection.getByRole('button', { name: 'Stream: streaming', exact: true }).click()
+  })
+
+  await test.step('ModelSelector maps reasoning effort via ArrowDown and ContextMeter returns focus to meter on Compact', async () => {
+    // Supersedes `test/browser/narrow-previews.spec.ts` ModelSelector + ContextMeter assertions.
+    const readerRadio = modelSection.getByRole('radio', { name: /Reader/ })
+    await expect(readerRadio).toBeChecked()
+    await expect(modelSection.getByRole('button', { name: 'Thorough', exact: true })).toHaveAttribute('aria-pressed', 'true')
+
+    await readerRadio.focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(modelSection.getByRole('radio', { name: /Editor/ })).toBeChecked()
+    await expect(modelSection.getByRole('button', { name: 'Deep', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(telemetry).toContainText('model:editor:deep')
+
+    // Model without configurable efforts hides the effort control cleanly.
+    await page.keyboard.press('ArrowDown')
+    await expect(modelSection.getByRole('radio', { name: /Local/ })).toBeChecked()
+    await expect(modelSection.getByRole('group', { name: 'Reasoning effort' })).toHaveCount(0)
+    await expect(telemetry).toContainText('model:local:none')
+
+    // Return to Editor and press Enter on Compact context: focus returns to the meter role.
+    await page.keyboard.press('ArrowUp')
+    await expect(modelSection.getByRole('radio', { name: /Editor/ })).toBeChecked()
+    const compactBtn = modelSection.getByRole('button', { name: 'Compact context', exact: true })
+    await compactBtn.focus()
+    await page.keyboard.press('Enter')
+    await expect(compactBtn).toHaveCount(0)
+    await expect(modelSection.getByRole('meter', { name: 'Tokens', exact: true })).toBeFocused()
+    await expect(telemetry).toContainText('compact:true')
+
+    // Over-limit state displays destructive Over limit status, then resets cleanly.
+    await modelSection.getByRole('button', { name: 'Toggle over-limit', exact: true }).click()
+    await expect(modelSection.getByRole('status')).toContainText('Over limit')
+    await modelSection.getByRole('button', { name: 'Reset context', exact: true }).click()
+    await expect(modelSection.getByRole('status')).toContainText('Available')
+  })
+
+  await test.step('ResponseBranches returns focus at branch boundaries, persists per-branch feedback and copies active draft', async () => {
+    // Supersedes `test/browser/narrow-previews.spec.ts` ResponseBranches assertion.
+    const prevBtn = branchSection.getByRole('button', { name: 'Previous version', exact: true })
+    const nextBtn = branchSection.getByRole('button', { name: 'Next version', exact: true })
+    const versionStatus = branchSection.getByRole('status').filter({ hasText: 'Version' })
+    await expect(versionStatus).toContainText('2 / 3')
+
+    // Advancing to the last branch disables Next and returns focus to Previous.
+    await nextBtn.focus()
+    await page.keyboard.press('Enter')
+    await expect(versionStatus).toContainText('3 / 3')
+    await expect(nextBtn).toBeDisabled()
+    await expect(prevBtn).toBeFocused()
+
+    // Stepping back to the first branch disables Previous and returns focus to Next.
+    await page.keyboard.press('Enter')
+    await expect(versionStatus).toContainText('2 / 3')
+    await page.keyboard.press('Enter')
+    await expect(versionStatus).toContainText('1 / 3')
+    await expect(prevBtn).toBeDisabled()
+    await expect(nextBtn).toBeFocused()
+
+    // Per-branch feedback persists independently and Copy copies the active branch text.
+    const goodBtn = branchSection.getByRole('button', { name: 'Good answer', exact: true })
+    await goodBtn.click()
+    await expect(goodBtn).toHaveAttribute('aria-pressed', 'true')
+    await nextBtn.click()
+    await expect(goodBtn).toHaveAttribute('aria-pressed', 'false')
+    await prevBtn.click()
+    await expect(goodBtn).toHaveAttribute('aria-pressed', 'true')
+
+    await clearClipboardWrites(page)
+    await branchSection.getByRole('button', { name: 'Copy', exact: true }).click()
+    await expect.poll(() => getClipboardWrites(page)).toEqual([
+      'Night Atlas launches on 16 May at 18:30. Seats are limited to 70.',
+    ])
+  })
+
+  await test.step('TokenAlternatives swaps inline alternatives, copies resolved sentence and focuses Copy on Reset', async () => {
+    const toneTrigger = tokenSection.getByRole('combobox', { name: 'Tone', exact: true })
+    const copyBtn = tokenSection.getByRole('button', { name: 'Copy', exact: true })
+    const resetBtn = tokenSection.getByRole('button', { name: 'Reset', exact: true })
+    const output = tokenSection.getByTestId('token-alternatives-output')
+
+    await expect(resetBtn).toBeDisabled()
+    await expect(output).toHaveText('Our first edition includes 800 copies of Night Atlas.')
+
+    await toneTrigger.click()
+    const inauguralOption = page.getByRole('option', { name: /inaugural/ })
+    await expect(inauguralOption).toContainText('31%')
+    await inauguralOption.click()
+
+    const updatedSentence = 'Our inaugural edition includes 800 copies of Night Atlas.'
+    await expect(output).toHaveText(updatedSentence)
+    await expect(resetBtn).toBeEnabled()
+
+    await clearClipboardWrites(page)
+    await copyBtn.click()
+    await expect.poll(() => getClipboardWrites(page)).toEqual([updatedSentence])
+
+    await resetBtn.click()
+    await expect(output).toHaveText('Our first edition includes 800 copies of Night Atlas.')
+    await expect(resetBtn).toBeDisabled()
+    await expect(copyBtn).toBeFocused()
+  })
+
+  await test.step('resizing across [720, 360, 240], light/dark, RTL and auditPage pass cleanly', async () => {
+    for (const width of [720, 360, 240]) {
+      await setStageWidth(page, width)
+      await expectNoHorizontalOverflow(stage)
+    }
+    await setStageWidth(page, null)
+
+    await expectResponsiveSweep(page, stage, {
+      containerWidths: [720, 360, 240],
+      preserveState: async () => {
+        await expect(telemetry).toContainText('chatRetries:1')
+        await expect(telemetry).toContainText('suggestion:f1')
+        await expect(telemetry).toContainText('branch:first')
+      },
+    })
+  })
+
+  assertNoErrors()
+})
+
+test.describe('Chat and AI conversation components on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('tap interactions, 44px touch targets, zero overflow and mobile audit pass in light, dark and RTL', async ({ page }) => {
+    await installClipboardSpy(page)
+    const { stage, assertNoErrors } = await openBench(page, 'chat')
+    const telemetry = stage.getByTestId('chat-telemetry')
+
+    const chatSection = stage.getByTestId('chat-section')
+    const convSection = stage.getByTestId('conversation-section')
+    const virtualSection = stage.getByTestId('virtual-conversation-section')
+    const promptSection = stage.getByTestId('prompt-input-section')
+    const templateSection = stage.getByTestId('prompt-template-section')
+    const streamSection = stage.getByTestId('response-stream-section')
+    const modelSection = stage.getByTestId('model-context-section')
+    const branchSection = stage.getByTestId('response-branches-section')
+    const tokenSection = stage.getByTestId('token-alternatives-section')
+
+    // Tap suggestion chip in Chat, tap Send, then tap Stop.
+    await chatSection.getByRole('button', { name: 'Draft a reminder', exact: true }).tap()
+    await expect(chatSection.getByRole('textbox', { name: 'Message', exact: true })).toHaveValue('Draft a reminder')
+    const chatAction = chatSection.locator('[data-slot="prompt-input-button"]')
+    await chatAction.tap()
+    await expect(telemetry).toContainText('chatBusy:true')
+    await chatAction.tap()
+    await expect(telemetry).toContainText('chatBusy:false')
+    await expect(telemetry).toContainText('chatStops:1')
+
+    // Tap `+ 1 more` on ResponseStream chips and Italian `Interrompi`.
+    const enArticle = streamSection.getByTestId('response-stream-en').getByRole('article', { name: 'Atlas answer', exact: true })
+    await enArticle.getByRole('button', { name: '+ 1 more', exact: true }).tap()
+    await expect(enArticle.getByRole('list', { name: 'Sent while it writes', exact: true }).getByRole('listitem')).toHaveCount(4)
+
+    const itArticle = streamSection.getByTestId('response-stream-it').getByRole('article', { name: 'Risposta di Atlas', exact: true })
+    await itArticle.getByRole('button', { name: /Interrompi/ }).tap()
+    await expect(telemetry).toContainText('itStops:1')
+
+    // Tap Compact context in ContextMeter and verify focus returns to meter.
+    await modelSection.getByRole('button', { name: 'Compact context', exact: true }).tap()
+    await expect(modelSection.getByRole('meter', { name: 'Tokens', exact: true })).toBeFocused()
+    await expect(telemetry).toContainText('compact:true')
+
+    // Tap Next version in ResponseBranches.
+    await branchSection.getByRole('button', { name: 'Next version', exact: true }).tap()
+    await expect(branchSection.getByRole('status').filter({ hasText: 'Version' })).toContainText('3 / 3')
+
+    // Tap Tone select in TokenAlternatives, pick inaugural, then Reset.
+    await tokenSection.getByRole('combobox', { name: 'Tone', exact: true }).tap()
+    await page.getByRole('option', { name: /inaugural/ }).tap()
+    await expect(tokenSection.getByTestId('token-alternatives-output')).toContainText('inaugural')
+    await tokenSection.getByRole('button', { name: 'Reset', exact: true }).tap()
+    await expect(tokenSection.getByTestId('token-alternatives-output')).toContainText('first')
+
+    // Tap Use prompt in PromptTemplate.
+    await templateSection.getByRole('button', { name: 'Use prompt', exact: true }).tap()
+    await expect(templateSection.getByTestId('prompt-template-output')).toContainText('Print estimate')
+
+    // Move focus off controls before auditing touch targets and contrast.
+    await stage.getByRole('heading', { level: 1 }).tap()
+    await waitFrames(page, 2)
+
+    const verifyAllTouchTargets = async () => {
+      await expectTouchTargets(chatSection, 44)
+      await expectTouchTargets(convSection, 44)
+      await expectTouchTargets(virtualSection, 44)
+      await expectTouchTargets(promptSection, 44)
+      await expectTouchTargets(templateSection, 44)
+      await expectTouchTargets(streamSection, 44)
+      await expectModelSectionTouchTargets(modelSection, 44)
+      await expectTouchTargets(branchSection, 44)
+      await expectTouchTargets(tokenSection, 44)
+    }
+
+    await expectNoHorizontalOverflow(stage)
+    await verifyAllTouchTargets()
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'ltr' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'light', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await verifyAllTouchTargets()
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await verifyAllTouchTargets()
+    await expectCleanAudit(page, { touch: true })
+
+    assertNoErrors()
+  })
+})

@@ -1,16 +1,16 @@
 // Validated per-role type and surface choices shared by the canvas and the generated app.
 import { useState } from 'react'
 import { CANONICAL_TINT_SHADES, COLOR_HARMONIES, PALETTE_ROLES, THEME_TINT_REGIONS, TINT_MATERIALS,
-  type FontId, type ThemeTintRegion, FONTS, SYSTEM_FONT, THEME_TYPE_SCALES, THEME_ELEVATIONS, THEME_CHROMES, THEME_ROOMS, THEME_CHARTS,
+  type FontId, type ThemeTintRegion, FONTS, SYSTEM_FONT, THEME_TYPE_SCALES, THEME_ELEVATIONS, THEME_CHROMES, THEME_ROOMS, THEME_CHARTS, THEME_NAV_MARKS, THEME_NAV_COUNTS,
   isFontId, type DisplayType, type HeadingWeight, type ThemeLook, type ThemePreset } from '../../src/index'
 import { Column, Select, Switch, Text } from '../../src/primitives'
 
 const choices = {
   material: ['solid', 'glass', 'clear'], typeScale: THEME_TYPE_SCALES, elevation: THEME_ELEVATIONS,
-  chrome: THEME_CHROMES, room: THEME_ROOMS, charts: THEME_CHARTS, attention: ['sheen', 'laser'],
+  chrome: THEME_CHROMES, room: THEME_ROOMS, charts: THEME_CHARTS, navMark: THEME_NAV_MARKS, navCounts: THEME_NAV_COUNTS, attention: ['sheen', 'laser'],
 } as const
 const tints = [...CANONICAL_TINT_SHADES, ...PALETTE_ROLES, ...TINT_MATERIALS]
-const labels = { material: 'Surface', typeScale: 'Type scale', elevation: 'Elevation', chrome: 'Controls', room: 'Room', charts: 'Charts', attention: 'Attention' }
+const labels = { material: 'Surface', typeScale: 'Type scale', elevation: 'Elevation', chrome: 'Controls', room: 'Room', charts: 'Charts', navMark: 'Nav mark', navCounts: 'Nav counts', attention: 'Attention' }
 const keys = Object.keys(choices) as (keyof typeof choices)[]
 type Surface = Pick<ThemeLook, keyof typeof choices>
 export type Dials = {

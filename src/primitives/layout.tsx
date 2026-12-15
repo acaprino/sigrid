@@ -22,6 +22,7 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { AppShellContext } from "../internal/frame"
+import { lockDocumentOverscroll } from "../internal/overscroll"
 import { useInteraction } from "../internal/interaction"
 import { moves, useMotionAllowed } from "../internal/motion"
 import { MOTION_RESIST, rubberBand } from "../internal/motion-registry"
@@ -279,7 +280,7 @@ export type SectionProps = Omit<LayoutAttributes, "title"> & {
   title: React.ReactNode
   /** The level of the heading: 2 (the default) for a part of a page, 3 or 4 for a part inside one. */
   level?: 2 | 3 | 4 | undefined
-  /** The icon before the heading (an `Icon`), R6: without one the slot stays, empty, so the headings line up. */
+  /** Optional icon before the heading (an `Icon`). Omit so the heading aligns flush at 0px with the content below it. */
   icon?: React.ReactNode
   /** At the end of the heading's row: an action on the whole section, a count. */
   end?: React.ReactNode
@@ -294,12 +295,15 @@ export type SectionProps = Omit<LayoutAttributes, "title"> & {
 function Section({ title, level = 2, icon, end, hairline = false, gap = "sm", children, ...props }: SectionProps) {
   const id = React.useId()
   const Heading = `h${level}` as "h2" | "h3" | "h4"
+  const hasIcon = icon !== undefined && icon !== null && icon !== false
   return (
     <section aria-labelledby={id} {...own(props)} data-slot="section" data-hairline={hairline ? "" : undefined} className={cn("flex min-w-0 flex-col", hairline && "border-t border-line pt-4", GAP[gap])}>
       <div data-slot="section-heading" className="flex min-w-0 items-center gap-2">
-        <span aria-hidden="true" data-slot="section-icon" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4">
-          {icon}
-        </span>
+        {hasIcon ? (
+          <span aria-hidden="true" data-slot="section-icon" className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute [&_svg]:size-4">
+            {icon}
+          </span>
+        ) : null}
         <Heading id={id} className={cn("min-w-0 flex-1 truncate text-ink", level === 2 ? "type-subheading" : "type-headline")}>
           {title}
         </Heading>
@@ -516,6 +520,11 @@ const PAGE = "mx-auto flex w-full min-w-0 flex-col p-(--page-pad)"
  */
 function Page({ fit = false, wide = false, header, footer, children, ...props }: PageProps) {
   const framed = React.useContext(AppShellContext) !== undefined
+  const ref = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    if (!fit || !ref.current) return
+    return lockDocumentOverscroll(ref.current.ownerDocument, "y")
+  }, [fit])
   const base = cn(PAGE, wide ? "@container/content" : "max-w-(--content-max)")
   if (!fit) {
     return (
@@ -527,7 +536,7 @@ function Page({ fit = false, wide = false, header, footer, children, ...props }:
     )
   }
   return (
-    <div {...own(props)} data-slot="page" data-fit="" data-wide={wide ? "" : undefined} className={cn(base, "gap-4", framed ? "h-full" : "h-(--fit-height)")}>
+    <div ref={ref} {...own(props)} data-slot="page" data-fit="" data-wide={wide ? "" : undefined} className={cn(base, "gap-4", framed ? "h-full" : "h-(--fit-height)")}>
       {header ? (
         <div data-slot="page-header" className="flex shrink-0 flex-col gap-3">
           {header}

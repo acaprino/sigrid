@@ -24,7 +24,7 @@ When the task also includes the conversation and the reply cycle, use `Chat`.
 | Need | Primitive | Component | Assembly |
 |---|---|---|---|
 | Identity | `Avatar` | `AvatarGroup` | `AvatarPicker` |
-| Colour | `Swatches` | `ColorPicker` | `ColorMatch` |
+| Colour | `Swatches` | `ColorFan` for shade cards, `ColorPicker` for a continuous spectrum | `ColorMatch` |
 | Audio | `Waveform` | `AudioPlayer` | `VoiceRecorder` |
 | Messages | `Textarea` | `PromptInput` | `Chat` |
 | Verification | `Input` | `ExtractionField` | `ExtractionReview` |
@@ -49,7 +49,7 @@ Use the functions exported by Sigrid. Keep app-specific CSS, classes and inline 
 | Density | `applyDensity(root, 'compact' \| 'normal' \| 'large')` (or `density` on `extendTheme` / `applyThemePreset`) | The heights of controls and rows, and their padding; with a finger a row and a text field are at least 44px tall, and every other control is drawn at least 36px with a 44px area to press around it |
 | Profiles | `PROFILES`, `profileById(id)`, `profileTone(id)`, `profileMotion(id)` and `themeProfile(theme)` from `@acaprino/sigrid`; `profile` on `extendTheme` / `applyThemePreset` | A named position of the sensory dials a theme leaves open: `calm`, `balanced` or `vivid`, each a colour tone, a motion preset and a first sound volume. «Calm» is a setting, not a look: it goes with any theme. A theme starts from the profile whose tone is its own; an app names another only for a reason of its use (long quiet work, short lively sessions). See [Profiles](reference.md#profiles) |
 | Type | `applyFont(root, id, { iconStroke })` for the interface, `applyHeadingFont(root, id, weight, stretch)` for titles, `applyNumericFont(root, id, { stretch })` for numeric figures | The optional icon stroke defaults to 1.5px and can be set with the face to match its weight. `applyNumericFont` separates tabular figures (`Metric`, `Count`, `ProgressRing`, numeric `TableCell`, `Text numeric`, `Chart`, `ItemRow` numeric facts/meta, `DayStrip` notes) from prose (`--font-sans`) and code (`--font-mono`). Pass `displayOnly: true` to reserve a face for `Metric`, `Count figure` and `ProgressRing`. The base sizes are 12, 13, 14, 16, 18, 20 and 24px (plus 30/40px for `ArticleHeader`, large `Prose` and hero figures) and the weights 400, 500 and 600, through `Text` and `Heading`: no size or weight is written. Seventeen OFL families (`BUNDLED_FONT_IDS`) ship in `fonts.css`: `instrument` (default), `plex`, `inter`, `lexend`, `atkinson`, `nunito`, `figtree`, `archivo`, `source`, `serif`, `exo`, `chakra`, `mono`, `jakarta`, `geist`, `geist-mono` and `plex-mono`; any other id of `FONTS` is drawn where the app brings its files, or falls back along its stack |
-| Icons | `IconProvider pack={…}` from `@acaprino/sigrid` around the app root (optional: defaults to `DREAMDIVER_ICONS`) | Apps ask `<Icon name="…" />` for a semantic meaning, never importing raw SVGs. Eight optional zero-cost entries ship alongside the built-in `DREAMDIVER_ICONS` default (`@acaprino/sigrid` / `/icons-dreamdiver`): two other Sigrid originals (`NEOTOKYO_ICONS` `/icons-neotokyo`, `XIOX_ICONS` `/icons-xiox`) and six upstream packs (`LUCIDE_ICONS` `/icons-lucide`, `TABLER_ICONS` `/icons-tabler`, `PHOSPHOR_ICONS` `/icons-phosphor`, `HUGEICONS` `/icons-hugeicons`, `REMIX_ICONS` `/icons-remix`, `CARBON_ICONS` `/icons-carbon`). Both `<Icon>` and every built-in control's chrome switch together; apps staying on `DREAMDIVER_ICONS` pay zero bytes. **No cross-pack fallback:** every official pack maps every `ICON_NAMES` and `CHROME_GLYPH_NAMES` entry natively from its own set (exact match or closest semantic/graphic glyph from that same pack) so choosing pack X always renders X. App-root choice only; never draw a user picker for icon packs |
+| Icons | `IconProvider pack={…}` from `@acaprino/sigrid` around the app root (optional: defaults to `DREAMDIVER_ICONS`) | Apps ask `<Icon name="…" />` for a semantic meaning, never importing raw SVGs. The [14 icon packs](icons/README.md) include Dreamdiver and 13 upstream families with separate imports for supported variants. Both `<Icon>` and every built-in control's chrome switch together; apps staying on `DREAMDIVER_ICONS` pay zero bytes. **No cross-pack fallback:** every official pack maps every `ICON_NAMES` and `CHROME_GLYPH_NAMES` entry natively from its own set (exact match or closest semantic/graphic glyph from that same pack) so choosing pack X always renders X. App-root choice only; never draw a user picker for icon packs |
 | Motion | `applyKeptMotion(KEPT)` in the entry file, `useKeptMotion(KEPT)` into `MotionProvider`, `MotionChoice` in the settings, `useMotionCommands(KEPT)` for the palette | Off until the app or the person turns it on; the person's choice, kept between visits. `MotionChoice` takes its words from `WordsProvider` (or `text`) |
 | Sound | `useKeptSound(key)` into `<InteractionSound {...sound} pack={THEME.soundPack ?? undefined} />`, mounted once inside `CommandsProvider`, and `SoundSettings` in the settings | Off until the person turns it on. The sounds answer what a command or a control does (`commit`, `toggle`, `delete`, `reject`, `undo`, `detent`, `cue`): an app plays none by hand. Seven procedural Web Audio packs (`pack` on `InteractionSound`/`SoundSettings`, `themeSounds(theme)`) ship in core with zero audio bytes — all interaction sounds are synthesized by Sigrid's own Web Audio engine |
 | Words and locale | `WordsProvider words={WORDS_BY_LANGUAGE[language]} locale={LOCALE_BY_LANGUAGE[language]}` around the app, and `document.documentElement.lang = language` | The toolkit speaks English (`DEFAULT_WORDS`) and Italian (`ITALIAN_WORDS`) by itself: an app chooses the language and translates nothing of the toolkit. Date fields, `Schedule`, `Heatmap` and default statistical chart numbers inherit the provider's locale, and its week start. `MotionChoice` and `SoundSettings` take their words from the provider too; the other choices of the look take `text`, ready by language in `LOOK_TEXT_BY_LANGUAGE` (`/assemblies`). Pass the component's `locale` or formatter for an override. |
@@ -198,6 +198,15 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   that is already there; one line always names the part in sight; and every change the person caused is seen where
   they caused it, after the gesture and never on a timer. Check it by changing the content five ways and watching
   what is not content: anything that moved is the defect.
+- Align every group title and section heading at **0px** with the inline-start edge of the row content below it
+  (the column of leading icons or check/radio marks when rows carry them, or the labels' start when iconless) — never
+  with the outer edge of a hover or selection highlight pill (`docs/design-laws.md`, «What the eye corrects»). This
+  holds across sidebars (`SidebarGroup`), menus (`DropdownMenuLabel`, `DropdownMenuHeader`), pickers (`Select`,
+  `EmojiPicker`), `CommandPalette`, `ItemGroup`, and `FieldGroup`. When a heading has no icon of its own, omit the icon
+  slot so the title starts directly on the row content's edge; in open page columns, bleed interactive hover fills
+  outward (`ItemList flush`, `Button edge="start"`, `Select edge="start"`, `Disclosure`, clickable `SettingRow`) to keep
+  one vertical axis. Over visible bordered card grids (`Section` over `Card`s, `Select` with `renderPreview`), align
+  the heading to the card edge. Checked automatically by `auditPage` (`group-align`).
 - A list scanned many times a day is ordered by taking away and lining up, never by styling: every row the same
   height (a title of one line, one line under it), that line in fixed columns (`ItemRow ledger`: when, where with
   its dot, one mark), two answers and one optional mark with the rest in the row's page, titles at one quiet weight
@@ -291,8 +300,9 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
 
 ### Icons, focus, touch and locale
 
-- Every navigation row, section heading and menu entry has an icon from `Icon`, by one of Sigrid's names, and an
-  empty slot where there is none (R6). Check the icon and label together at their rendered size. Use the component's
+- Every navigation row and menu entry has an icon from `Icon`, by one of Sigrid's names, and an
+  empty slot where there is none so row labels stay in one column (R6); iconless group and section headings omit the
+  empty slot so their title starts directly on the row icons' vertical edge (0px). Check the icon and label together at their rendered size. Use the component's
   text role and the shared stroke. Correct optical weight in Sigrid's set so the same icon works across apps.
   The logo of a service, a framework or a library is content, not an icon: it is
   a `Logo` (or the `image` of a `TreeNode` or a `GraphNode`), with one of Sigrid's icons as its fallback, and never
