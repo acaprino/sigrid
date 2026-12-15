@@ -146,9 +146,13 @@ test('Lightbox keyboard, pointer navigation, resizing and adaptivity', async ({ 
 
   await test.step('open Lightbox adapts across live viewport resizes preserving slide index, passes light/dark/RTL audit, and closed stage sweeps cleanly', async () => {
     await thumb1.click()
-    await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('ArrowRight')
     const count = lightbox.locator('[data-slot="lightbox-count"]')
+    // Each arrow waits for the slide the one before it showed: a key pressed while the lightbox opens can be lost.
+    await expect(lightbox.getByRole('heading', { name: 'Photos of the site' })).toBeFocused()
+    await expect(count).toHaveText('1 of 3')
+    await page.keyboard.press('ArrowRight')
+    await expect(count).toHaveText('2 of 3')
+    await page.keyboard.press('ArrowRight')
     await expect(count).toHaveText('3 of 3')
 
     const activeImg = lightbox.locator('[data-slot="lightbox-figure"] img')
