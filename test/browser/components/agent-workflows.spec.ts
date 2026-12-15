@@ -406,7 +406,6 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     await expect(enWaterfall.locator('[data-slot="trace-waterfall-child-mark"]')).toHaveCount(2)
 
     await traceEnSection.getByRole('button', { name: 'Inspect slowest', exact: true }).click()
-    await expect(enRows).toHaveCount(5)
     const slowestDialog = page.getByRole('dialog', { name: 'run_tests', exact: true })
     await expect(slowestDialog).toBeVisible()
     await expect(slowestDialog.getByText('Slowest', { exact: true })).toBeVisible()
@@ -414,6 +413,8 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     await expect(slowestDialog.getByText('12 passed', { exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(slowestDialog).toBeHidden()
+    // After modal dialog closes and restores background ARIA tree, Verifier stays auto-expanded with all 5 spans visible.
+    await expect(enRows).toHaveCount(5)
 
     // Italian WordsProvider localization (`Traccia`, `Completata`, `Più lenta`, comma decimal `3,5s`, Italian dialog).
     const itRegion = traceItSection.getByRole('region', { name: 'Traccia', exact: true })
@@ -428,7 +429,7 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     await itRows.nth(1).click()
     const itDialog = page.getByRole('dialog', { name: 'Plan', exact: true })
     await expect(itDialog).toBeVisible()
-    await expect(itDialog.getByText('Modello', { exact: true })).toBeVisible()
+    await expect(itDialog.getByRole('term').filter({ hasText: 'Modello' })).toBeVisible()
     await expect(itDialog.getByText('Durata', { exact: true })).toBeVisible()
     await expect(itDialog.getByText('Ingresso', { exact: true })).toBeVisible()
     await expect(itDialog.getByText('Uscita', { exact: true })).toBeVisible()

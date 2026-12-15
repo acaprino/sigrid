@@ -286,8 +286,8 @@ $env:SIGRID_TEST_BROWSER='chrome'; npx playwright test test/browser/components/<
 # All component and system E2E suites
 $env:SIGRID_TEST_BROWSER='chrome'; npx playwright test test/browser/systems/ test/browser/components/
 
-# Isolate trace/output directory when running alongside another browser task
-$env:SIGRID_TEST_BROWSER='chrome'; npx playwright test --output=test-results-local test/browser/components/<part>.spec.ts
+# Isolate port and trace/output directory when running alongside another browser task
+$env:SIGRID_TEST_BROWSER='chrome'; $env:SIGRID_TEST_PORT='5183'; npx playwright test --output=test-results-local test/browser/components/<part>.spec.ts
 
 # Unit tests, typechecks, and static checks
 npm run test:unit

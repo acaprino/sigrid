@@ -684,6 +684,9 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
     }, { timeout: 2500 }).toBe(true)
 
     await setBenchState(page, { scheme: 'light', dir: 'ltr' })
+    // Return to resting static mode so auditPage evaluates settled contrast and layout (no mid-crossfade TextLoop / marquee clip frames).
+    await enableMotion.root.click()
+    await expect(enableMotion.input).not.toBeChecked()
     await waitFrames(page, 2)
 
     await expectResponsiveSweep(page, stage, {
