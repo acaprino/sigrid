@@ -28,7 +28,6 @@ import { COLORS, COLOR_NAMES } from "../colors"
 import type { HueName } from "../hues"
 import { Icon } from "../icons"
 import { UnifiedShellContext } from "../internal/frame"
-import { motionMs, useMotionAllowed } from "../internal/motion"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { cn } from "../lib/utils"
 import { Button } from "../primitives/button"
@@ -111,39 +110,6 @@ export type DocumentTabsProps = {
   children?: React.ReactNode
 }
 
-const TAB_KEY_HOLD_MS = 280
-const TAB_COLLAPSE_MS = 200
-
-type TabEntry =
-  | { key: string; status: "present"; element: React.ReactElement }
-  | { key: string; status: "hold" | "collapse"; width: number }
-
-function collectTabChildren(children: React.ReactNode): { key: string; element: React.ReactElement }[] | null {
-  const out: { key: string; element: React.ReactElement }[] = []
-  let invalid = false
-  const walk = (node: React.ReactNode) => {
-    React.Children.forEach(node, (child) => {
-      if (child === null || child === undefined || typeof child === "boolean") return
-      if (React.isValidElement<{ value?: string; children?: React.ReactNode }>(child)) {
-        if (child.type === React.Fragment) {
-          walk(child.props.children)
-          return
-        }
-        const id = child.props.value ?? (child.key !== null ? String(child.key) : null)
-        if (!id) {
-          invalid = true
-          return
-        }
-        out.push({ key: id, element: child })
-      } else {
-        invalid = true
-      }
-    })
-  }
-  walk(children)
-  return invalid ? null : out
-}
-
 /** A strip of open documents: the tabs, the arrow forward when they overflow, a divider and the `+`. */
 function DocumentTabs({
   "aria-label": label,
@@ -168,65 +134,12 @@ function DocumentTabs({
   const look: Look = appearance === "auto" ? (unified?.attachedTabs ? "attached" : "pill") : appearance
   const flush: Flush = flushGiven ?? (unified?.flushStart !== false ? "first" : "none")
   const top = edge === "top"
-  const motionAllowed = useMotionAllowed(animated)
   const root = React.useRef<HTMLDivElement>(null)
   const add = React.useRef<HTMLButtonElement>(null)
   const pending = React.useRef<{ readonly closed: string; readonly next: string | null } | null>(null)
-  const pointerInside = React.useRef(false)
-  const closingWidths = React.useRef(new Map<string, number>())
-  const entriesRef = React.useRef<TabEntry[]>([])
-  const timersRef = React.useRef(new Set<ReturnType<typeof setTimeout>>())
-  const [, forceTick] = React.useReducer((n: number) => n + 1, 0)
   const chosen = value ?? null
 
-  React.useEffect(() => {
-    const timers = timersRef.current
-    return () => {
-      timers.forEach(clearTimeout)
-      timers.clear()
-    }
-  }, [])
-
-  const schedule = React.useCallback((fn: () => void, ms: number) => {
-    const id = setTimeout(() => {
-      timersRef.current.delete(id)
-      fn()
-    }, ms)
-    timersRef.current.add(id)
-  }, [])
-
-  const collapseSpacers = React.useCallback(
-    (keys?: Set<string>) => {
-      let changed = false
-      const collapsing: string[] = []
-      entriesRef.current = entriesRef.current.map((entry) => {
-        if (entry.status === "hold" && (!keys || keys.has(entry.key))) {
-          changed = true
-          collapsing.push(entry.key)
-          return { ...entry, status: "collapse" as const }
-        }
-        return entry
-      })
-      if (!changed) return
-      forceTick()
-      const removeSet = new Set(collapsing)
-      schedule(() => {
-        const before = entriesRef.current
-        const after = before.filter((e) => !(e.status === "collapse" && removeSet.has(e.key)))
-        if (after.length !== before.length) {
-          entriesRef.current = after
-          forceTick()
-        }
-      }, motionMs(TAB_COLLAPSE_MS))
-    },
-    [schedule],
-  )
-
   const closing = React.useCallback((closed: string, item: HTMLElement) => {
-    if (motionAllowed) {
-      const w = Math.round(item.getBoundingClientRect().width)
-      closingWidths.current.set(closed, w > 0 ? w : 120)
-    }
     const items = tabsOf(root.current)
     const at = items.indexOf(item)
     const next = items.slice(at + 1).find(enabled) ?? items.slice(0, Math.max(at, 0)).reverse().find(enabled)
@@ -236,80 +149,7 @@ function DocumentTabs({
     setTimeout(() => {
       if (pending.current === want) pending.current = null
     }, 0)
-  }, [motionAllowed])
-
-  // Track closed tabs with width-holding spacers while the pointer stays on the strip (ADHD rapid-close stability).
-  const keyed = motionAllowed ? collectTabChildren(children) : null
-  const newlyHeld: string[] = []
-  let renderedTabs: React.ReactNode = children
-  if (!motionAllowed || keyed === null) {
-    entriesRef.current = []
-  } else {
-    const prev = entriesRef.current
-    const nextMap = new Map(keyed.map((k) => [k.key, k.element]))
-    const nextEntries: TabEntry[] = []
-    const placed = new Set<string>()
-    let nextIdx = 0
-    for (const entry of prev) {
-      const live = nextMap.get(entry.key)
-      if (live !== undefined) {
-        while (nextIdx < keyed.length && keyed[nextIdx]!.key !== entry.key) {
-          const incoming = keyed[nextIdx]!
-          if (!placed.has(incoming.key)) {
-            placed.add(incoming.key)
-            nextEntries.push({ key: incoming.key, status: "present", element: incoming.element })
-          }
-          nextIdx += 1
-        }
-        if (nextIdx < keyed.length && keyed[nextIdx]!.key === entry.key) nextIdx += 1
-        if (!placed.has(entry.key)) {
-          placed.add(entry.key)
-          nextEntries.push({ key: entry.key, status: "present", element: live })
-        }
-      } else if (entry.status === "present") {
-        const w = closingWidths.current.get(entry.key)
-        closingWidths.current.delete(entry.key)
-        if (w !== undefined && w > 0) {
-          nextEntries.push({ key: entry.key, status: "hold", width: w })
-          newlyHeld.push(entry.key)
-        }
-      } else {
-        nextEntries.push(entry)
-      }
-    }
-    while (nextIdx < keyed.length) {
-      const incoming = keyed[nextIdx]!
-      if (!placed.has(incoming.key)) {
-        placed.add(incoming.key)
-        nextEntries.push({ key: incoming.key, status: "present", element: incoming.element })
-      }
-      nextIdx += 1
-    }
-    entriesRef.current = nextEntries
-    renderedTabs = nextEntries.map((entry) =>
-      entry.status === "present" ? (
-        entry.element
-      ) : (
-        <span
-          key={`__tab_exit__${entry.key}`}
-          data-slot="document-tab-spacer"
-          data-phase={entry.status}
-          data-moving={motionAllowed || undefined}
-          aria-hidden="true"
-          inert
-          style={{ width: entry.status === "collapse" ? 0 : entry.width }}
-          className="pointer-events-none inline-block shrink-0 overflow-hidden"
-        />
-      ),
-    )
-  }
-
-  // If closed without the pointer hovering (keyboard Delete), release the spacer automatically after a brief hold.
-  React.useEffect(() => {
-    if (newlyHeld.length === 0 || pointerInside.current) return
-    const batch = new Set(newlyHeld)
-    schedule(() => collapseSpacers(batch), motionMs(TAB_KEY_HOLD_MS))
-  })
+  }, [])
 
   // Once the tab has gone: the focus to the tab beside it, else the chosen one, else the first, else the `+`.
   React.useLayoutEffect(() => {
@@ -341,13 +181,6 @@ function DocumentTabs({
       data-slot="document-tabs"
       data-appearance={look}
       {...(look === "attached" ? { "data-edge": edge, "data-surface": surface } : {})}
-      onPointerEnter={() => {
-        pointerInside.current = true
-      }}
-      onPointerLeave={() => {
-        pointerInside.current = false
-        collapseSpacers()
-      }}
       // Attached, the strip lies over the sheet's line by 1px, above it: the chosen tab covers that line.
       className={cn("flex min-w-0", look === "attached" && "relative z-10", look === "attached" && (top ? "-mt-px" : "-mb-px"), className)}
     >
@@ -375,7 +208,7 @@ function DocumentTabs({
             // cross of the tab beside it.
             className={look === "attached" ? cn("gap-(--radius-lg)", top ? "mt-0 pt-px" : "mb-0 pb-px", "pe-(--radius-lg)", flush !== "first" && "ps-(--radius-lg)") : undefined}
           >
-            {renderedTabs}
+            {children}
           </TabsList>
         </StripContext.Provider>
         {onAdd ? (
