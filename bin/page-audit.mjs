@@ -148,6 +148,7 @@ export function auditPage(options) {
     'density-preview': { spaces: true },
     'treemap-tile': { styles: true, small: true },
     'virtual-list': { styles: true },
+    'emoji-picker-list': { styles: true },
     'tree-window': { styles: true },
     'conversation-content': { styles: true },
     'color-picker-area': { styles: true },

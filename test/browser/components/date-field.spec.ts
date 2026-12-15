@@ -1,0 +1,348 @@
+// Per-component Playwright E2E suite for `DateField`, `DateTimeField`, `DateRangeField` and `Calendar`
+// (behavior, interaction, Italian localization, short-window scrolling, mobile focus reveal, Sheet Escape layering, resizing & adaptivity).
+import { expect, test } from 'playwright/test'
+import {
+  expectCleanAudit,
+  expectNoHorizontalOverflow,
+  expectResponsiveSweep,
+  openBench,
+  setBenchState,
+  waitFrames,
+} from '../helpers/component-contract'
+
+test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian words, short window, resizing and adaptivity', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'date-field')
+  const telemetry = stage.getByTestId('date-field-telemetry')
+  const dueTrigger = stage.getByRole('button', { name: 'Due date', exact: true })
+  const reminderTrigger = stage.getByRole('button', { name: 'Reminder', exact: true })
+  const rangeTrigger = stage.getByRole('button', { name: 'Stay dates', exact: true })
+
+  await test.step('controlled DateField supports quick picks, keyboard selection, Escape dismissal and clearing', async () => {
+    await expect(dueTrigger).toContainText('November 20, 2026')
+    await expect(dueTrigger).toHaveAttribute('data-slot', 'date-field')
+
+    // Escape closes without mutating value and returns focus to trigger.
+    await dueTrigger.click()
+    const calendar = page.getByRole('application', { name: 'Calendar' })
+    await expect(calendar).toBeVisible()
+    await expect(calendar.getByRole('button', { name: 'Friday, November 20, 2026' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(calendar).toBeHidden()
+    await expect(dueTrigger).toBeFocused()
+    await expect(telemetry).toContainText('due:2026-11-20')
+
+    // Quick choice selects date, closes calendar and returns focus.
+    await dueTrigger.click()
+    const pickNov18 = calendar.getByRole('button', { name: 'Nov 18', exact: true })
+    await expect(calendar.getByRole('button', { name: 'Nov 20', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await pickNov18.click()
+    await expect(calendar).toBeHidden()
+    await expect(dueTrigger).toBeFocused()
+    await expect(dueTrigger).toContainText('November 18, 2026')
+    await expect(telemetry).toContainText('due:2026-11-18')
+
+    // Keyboard arrow + Enter selects next day.
+    await dueTrigger.click()
+    await expect(calendar.getByRole('button', { name: 'Wednesday, November 18, 2026' })).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(calendar.getByRole('button', { name: 'Thursday, November 19, 2026' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(calendar).toBeHidden()
+    await expect(dueTrigger).toBeFocused()
+    await expect(dueTrigger).toContainText('November 19, 2026')
+    await expect(telemetry).toContainText('due:2026-11-19')
+
+    // Clearing sets empty placeholder, then re-selecting commits a controlled date.
+    await stage.getByRole('button', { name: 'Clear due', exact: true }).click()
+    await expect(dueTrigger).toContainText('No date')
+    await expect(telemetry).toContainText('due:null')
+    await dueTrigger.click()
+    await calendar.getByRole('button', { name: 'Nov 20', exact: true }).click()
+    await expect(telemetry).toContainText('due:2026-11-20')
+  })
+
+  await test.step('compact sm quiet DateField inside a Card keeps transparent border and portals popup outside the card', async () => {
+    const quietCard = stage.getByTestId('quiet-date-card')
+    const quietTrigger = quietCard.getByRole('button', { name: 'Due', exact: true })
+
+    await expect(quietTrigger).toHaveAttribute('data-slot', 'date-field')
+    await expect(quietTrigger).toHaveAttribute('data-variant', 'quiet')
+    await expect(quietTrigger).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
+
+    const quietClass = await quietTrigger.evaluate((el) => el.className)
+    expect(quietClass).toContain('h-(--control-sm)')
+    expect(quietClass).toContain('border-transparent')
+    expect(quietClass).not.toContain('[:where([data-controls=strong])_&]:border-input')
+
+    const defaultBox = (await dueTrigger.boundingBox())!
+    const quietBox = (await quietTrigger.boundingBox())!
+    expect(quietBox.height).toBeLessThan(defaultBox.height)
+
+    await quietTrigger.click()
+    const positioner = page.locator('[data-slot="date-field-positioner"]')
+    await expect(positioner.getByRole('grid')).toBeVisible()
+    await expect(positioner).toBeInViewport({ ratio: 1 })
+
+    const insideCard = await quietCard.evaluate(
+      (card, popup) => (popup ? card.contains(popup) : true),
+      await positioner.elementHandle(),
+    )
+    expect(insideCard).toBe(false)
+
+    await positioner.getByRole('button', { name: 'Friday, December 4, 2026' }).click()
+    await expect(positioner).toBeHidden()
+    await expect(quietTrigger).toContainText('December 4, 2026')
+    await expect(telemetry).toContainText('quiet:2026-12-04')
+  })
+
+  await test.step('DateTimeField updates time checkbox, custom time, day selection, clear-on-reselect and Done return focus', async () => {
+    await expect(reminderTrigger).toContainText('November 21, 2026, 09:30')
+    await reminderTrigger.click()
+
+    const calendar = page.getByRole('application', { name: 'Calendar' })
+    const timeCheckbox = calendar.getByRole('checkbox', { name: 'Time' })
+    const timeLabel = calendar.getByText('Time', { exact: true })
+    const timeInput = calendar.getByLabel('Time of day')
+
+    await expect(timeCheckbox).toBeChecked()
+    await expect(timeInput).toHaveValue('09:30')
+    await expect(timeInput).toBeEnabled()
+
+    // Turning Time off falls back to 09:00 and disables time input.
+    await timeLabel.click()
+    await expect(timeCheckbox).not.toBeChecked()
+    await expect(timeInput).toBeDisabled()
+    await expect(telemetry).toContainText('reminder:2026-11-21T09:00')
+
+    // Turning Time back on and editing time updates controlled value without closing.
+    await timeLabel.click()
+    await expect(timeCheckbox).toBeChecked()
+    await expect(timeInput).toBeEnabled()
+    await timeInput.fill('14:45')
+    await expect(telemetry).toContainText('reminder:2026-11-21T14:45')
+
+    // Selecting another day preserves time and keeps calendar open until Done.
+    await calendar.getByRole('button', { name: 'Tuesday, November 24, 2026' }).click()
+    await expect(calendar).toBeVisible()
+    await expect(telemetry).toContainText('reminder:2026-11-24T14:45')
+
+    // Pressing the already selected day clears the reminder.
+    await calendar.getByRole('button', { name: 'Tuesday, November 24, 2026' }).click()
+    await expect(calendar).toBeVisible()
+    await expect(telemetry).toContainText('reminder:null')
+
+    // Re-selecting a day and clicking Done commits and returns focus to trigger.
+    await calendar.getByRole('button', { name: 'Saturday, November 21, 2026' }).click()
+    await expect(telemetry).toContainText('reminder:2026-11-21T14:45')
+    await calendar.getByRole('button', { name: 'Done', exact: true }).click()
+    await expect(calendar).toBeHidden()
+    await expect(reminderTrigger).toBeFocused()
+    await expect(reminderTrigger).toContainText('November 21, 2026, 14:45')
+  })
+
+  await test.step('DateRangeField shows two months on desktop, marks in-range days and normalizes reverse-order range picks', async () => {
+    await expect(rangeTrigger).toContainText(/November 20.*24, 2026/)
+    await rangeTrigger.click()
+
+    const calendar = page.getByRole('application', { name: 'Calendar' })
+    await expect(calendar.locator('[data-slot="calendar"]')).toHaveAttribute('data-months', '2')
+    await expect(calendar.getByRole('grid')).toHaveCount(2)
+    await expect(calendar.getByRole('button', { name: 'Friday, November 20, 2026' })).toHaveAttribute('data-selected', '')
+    await expect(calendar.getByRole('button', { name: 'Sunday, November 22, 2026' })).toHaveAttribute('data-in-range', '')
+
+    // First click keeps calendar open without committing yet.
+    await calendar.getByRole('button', { name: 'Friday, November 13, 2026' }).click()
+    await expect(calendar).toBeVisible()
+    await expect(telemetry).toContainText('range:2026-11-20..2026-11-24')
+
+    // Second click earlier than first normalizes start <= end and closes.
+    await calendar.getByRole('button', { name: 'Tuesday, November 10, 2026' }).click()
+    await expect(calendar).toBeHidden()
+    await expect(rangeTrigger).toContainText(/November 10.*13, 2026/)
+    await expect(telemetry).toContainText('range:2026-11-10..2026-11-13')
+  })
+
+  await test.step('inline Calendar inside a padded Card updates controlled selection', async () => {
+    const inlineCard = stage.getByTestId('inline-calendar-card')
+    const inlineCal = inlineCard.locator('[data-slot="calendar"]')
+    await expect(inlineCal).toBeVisible()
+    await expect(inlineCal.getByRole('button', { name: 'Tuesday, November 24, 2026' })).toHaveAttribute('data-selected', '')
+
+    await inlineCal.getByRole('button', { name: 'Thursday, November 19, 2026' }).click()
+    await expect(inlineCal.getByRole('button', { name: 'Thursday, November 19, 2026' })).toHaveAttribute('data-selected', '')
+    await expect(telemetry).toContainText('inline:2026-11-19')
+  })
+
+  await test.step('WordsProvider Italian section renders localized placeholder and calendar controls', async () => {
+    const itSection = stage.getByTestId('italian-date-section')
+    const itTrigger = itSection.getByRole('button', { name: /Nessuna data/ })
+    await expect(itTrigger).toBeVisible()
+    await itTrigger.click()
+
+    const itCalendar = page.getByRole('application', { name: 'Calendario' })
+    await expect(itCalendar.getByRole('grid')).toBeVisible()
+    await expect(itCalendar.getByRole('button', { name: 'Mese precedente' })).toBeVisible()
+    await expect(itCalendar.getByRole('button', { name: 'Mese successivo' })).toBeVisible()
+    await expect(itCalendar.getByRole('button', { name: /, scegli il mese$/ })).toBeVisible()
+
+    await page.keyboard.press('Escape')
+    await expect(itCalendar).toBeHidden()
+    await expect(itTrigger).toBeFocused()
+  })
+
+  await test.step('short desktop window (1000x330) keeps DateTimeField calendar inside viewport, scrolls internally with wheel and reaches Done', async () => {
+    await page.setViewportSize({ width: 1000, height: 330 })
+    await waitFrames(page, 2)
+    await reminderTrigger.scrollIntoViewIfNeeded()
+    await reminderTrigger.click()
+
+    const calendar = page.getByRole('application', { name: 'Calendar' })
+    const main = page.getByRole('main')
+    await expect(calendar).toBeInViewport({ ratio: 0.99 })
+
+    const mainTop = await main.evaluate((element) => element.scrollTop)
+    const winTop = await page.evaluate(() => window.scrollY)
+    const calendarTop = await calendar.evaluate((element) => element.scrollTop)
+
+    await calendar.hover()
+    await page.mouse.wheel(0, 1000)
+    await expect.poll(() => calendar.evaluate((element) => element.scrollTop)).toBeGreaterThan(calendarTop)
+    await page.mouse.wheel(0, 1000)
+
+    const done = calendar.getByRole('button', { name: 'Done', exact: true })
+    await expect(done).toBeInViewport()
+    expect(await main.evaluate((element) => element.scrollTop)).toBe(mainTop)
+    expect(await page.evaluate(() => window.scrollY)).toBe(winTop)
+
+    await done.click()
+    await expect(calendar).toBeHidden()
+    await expect(reminderTrigger).toBeFocused()
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await waitFrames(page, 2)
+  })
+
+  await test.step('resizing viewport and container preserves state and passes light, dark and RTL audit', async () => {
+    await expectResponsiveSweep(page, stage, {
+      containerWidths: [720, 360, 260],
+      preserveState: async () => {
+        await expect(dueTrigger).toContainText('November 20, 2026')
+        await expect(reminderTrigger).toContainText('November 21, 2026, 14:45')
+        await expect(rangeTrigger).toContainText(/November 10.*13, 2026/)
+      },
+    })
+  })
+
+  assertNoErrors()
+})
+
+test.describe('DateField, DateTimeField, DateRangeField and Calendar on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('inline calendar fits 390px, short phone focus stays inside card, bottom Sheet layers Escape and mobile audit passes', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'date-field')
+    const telemetry = stage.getByTestId('date-field-telemetry')
+
+    await test.step('inline Calendar inside padded Card stays inside 390px touch screen', async () => {
+      const calendar = stage.locator('[data-testid="inline-calendar-card"] [data-slot="calendar"]')
+      await expect(calendar).toBeVisible()
+      const box = (await calendar.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(390)
+      const next = calendar.getByRole('button', { name: /Next month/i })
+      const nextBox = (await next.boundingBox())!
+      expect(nextBox.x + nextBox.width).toBeLessThanOrEqual(390)
+
+      await calendar.getByRole('button', { name: 'Wednesday, November 18, 2026' }).tap()
+      await expect(telemetry).toContainText('inline:2026-11-18')
+    })
+
+    await test.step('DateRangeField with months={2} collapses to 1 month on 390px touch screen', async () => {
+      const rangeTrigger = stage.getByRole('button', { name: 'Stay dates', exact: true })
+      await rangeTrigger.tap()
+      const calendar = page.getByRole('application', { name: 'Calendar' })
+      await expect(calendar).toBeInViewport({ ratio: 0.99 })
+      await expect(calendar.locator('[data-slot="calendar"]')).toHaveAttribute('data-months', '1')
+      await page.keyboard.press('Escape')
+      await expect(calendar).toBeHidden()
+      await expect(rangeTrigger).toBeFocused()
+    })
+
+    await test.step('short phone window (390x400) keyboard ArrowDown keeps full focus outline inside date-field-content', async () => {
+      await page.setViewportSize({ width: 390, height: 400 })
+      await waitFrames(page, 2)
+
+      const reminderTrigger = stage.getByRole('button', { name: 'Reminder', exact: true })
+      await reminderTrigger.tap()
+
+      const calendar = page.getByRole('application', { name: 'Calendar' })
+      const initialDay = calendar.getByRole('button', { name: 'Saturday, November 21, 2026' })
+      const nextWeekDay = calendar.getByRole('button', { name: 'Saturday, November 28, 2026' })
+      await expect(initialDay).toBeFocused()
+
+      await page.keyboard.press('ArrowDown')
+      await expect(nextWeekDay).toBeFocused()
+      const fits = await nextWeekDay.evaluate((node) => {
+        const card = node.closest('[data-slot="date-field-content"]')!
+        const cardTop = card.getBoundingClientRect().top + card.clientTop
+        const bounds = node.getBoundingClientRect()
+        const style = getComputedStyle(node)
+        const outset = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+        return style.outlineStyle === 'solid' && outset > 0
+          && bounds.top - outset >= cardTop - 0.5
+          && bounds.bottom + outset <= cardTop + card.clientHeight + 0.5
+      })
+      expect(fits).toBe(true)
+
+      await page.keyboard.press('Escape')
+      await expect(calendar).toBeHidden()
+    })
+
+    await test.step('DateField inside bottom Sheet receives taps and each Escape closes one layer', async () => {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await waitFrames(page, 2)
+
+      const sheetTrigger = stage.getByRole('button', { name: 'Open bottom sheet', exact: true })
+      await sheetTrigger.tap()
+
+      const sheet = page.getByRole('dialog', { name: 'Schedule sheet' })
+      await expect(sheet).toBeVisible()
+      const dateTrigger = sheet.getByRole('button', { name: 'Sheet due date', exact: true })
+      await dateTrigger.tap()
+
+      const calendar = page.getByRole('application', { name: 'Calendar' })
+      await expect(calendar).toBeInViewport({ ratio: 0.99 })
+
+      // First Escape closes calendar and returns focus to trigger while keeping sheet open.
+      await page.keyboard.press('Escape')
+      await expect(calendar).toBeHidden()
+      await expect(sheet).toBeVisible()
+      await expect(dateTrigger).toBeFocused()
+
+      // Reopening and tapping a day commits date and closes calendar.
+      await dateTrigger.tap()
+      await expect(calendar).toBeInViewport({ ratio: 0.99 })
+      await calendar.locator('button[data-part="table-cell-trigger"][data-view="day"][data-focus]').tap()
+      await expect(calendar).toBeHidden()
+      await expect(dateTrigger).not.toContainText('No date')
+      await expect(telemetry).not.toContainText('sheet:null')
+
+      // Second Escape closes sheet and returns focus to sheet trigger.
+      await page.keyboard.press('Escape')
+      await expect(sheet).toBeHidden()
+      await expect(sheetTrigger).toBeFocused()
+    })
+
+    await test.step('mobile overflow and touch audit pass in light LTR and dark RTL', async () => {
+      await expectNoHorizontalOverflow(stage)
+      await expectCleanAudit(page, { touch: true })
+
+      await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+      await waitFrames(page, 2)
+      await expectNoHorizontalOverflow(stage)
+      await expectCleanAudit(page, { touch: true })
+    })
+
+    assertNoErrors()
+  })
+})

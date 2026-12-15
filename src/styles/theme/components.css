@@ -1251,3 +1251,153 @@
   color: var(--color-accent-mark-foreground);
   text-decoration: underline 2px;
 }
+
+/* Flexible emoji, Sigrid icon, and custom-set picker (`EmojiPicker`, `src/components/emoji-picker.tsx`). */
+[data-slot="emoji-picker-panel"] {
+  --emoji-picker-surface: var(--color-raised);
+  --emoji-picker-columns: 8;
+  --emoji-picker-cell: 32px;
+  --emoji-picker-glyph: 20px;
+  --emoji-picker-header: 28px;
+  --emoji-picker-gutter: 4px;
+  --emoji-picker-padding: 8px;
+  --emoji-picker-list-height: 252px;
+  --emoji-picker-fade-size: 20px;
+  --emoji-picker-font: "Apple Color Emoji", "Twemoji Mozilla", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  width: calc(var(--emoji-picker-columns) * var(--emoji-picker-cell) + var(--emoji-picker-gutter) * 2);
+  max-width: 100%;
+  background-color: var(--emoji-picker-surface);
+  container-type: inline-size;
+  container-name: emoji-picker;
+}
+[data-slot="emoji-picker-content"] [data-slot="emoji-picker-panel"] {
+  --emoji-picker-surface: var(--color-popover);
+}
+[data-slot="emoji-picker-panel"][data-size="sm"] {
+  --emoji-picker-cell: 28px;
+  --emoji-picker-glyph: 16px;
+  --emoji-picker-list-height: 224px;
+}
+[data-slot="emoji-picker-panel"][data-size="lg"] {
+  --emoji-picker-cell: 40px;
+  --emoji-picker-glyph: 24px;
+  --emoji-picker-list-height: 308px;
+}
+[data-slot="emoji-picker-panel"][data-auto-columns] {
+  width: 100%;
+}
+@media (pointer: coarse) {
+  [data-slot="emoji-picker-panel"],
+  [data-slot="emoji-picker-panel"][data-size="sm"],
+  [data-slot="emoji-picker-panel"][data-size="lg"] {
+    --emoji-picker-cell: 40px;
+    --emoji-picker-glyph: 24px;
+    --emoji-picker-list-height: 280px;
+  }
+  [data-slot="emoji-picker-content"] [data-slot="emoji-picker-panel"] {
+    width: 100%;
+  }
+}
+[data-slot="emoji-picker-list"] {
+  height: var(--emoji-picker-list-height);
+  min-height: calc(var(--emoji-picker-header) + var(--emoji-picker-cell) * 2);
+  scroll-padding-block-start: var(--emoji-picker-header);
+  scrollbar-width: none;
+  --emoji-picker-fade-top: 0px;
+  --emoji-picker-fade-bottom: 0px;
+}
+[data-slot="emoji-picker-list"]::-webkit-scrollbar,
+[data-slot="emoji-picker-categories-track"]::-webkit-scrollbar {
+  display: none;
+}
+[data-slot="emoji-picker-categories-track"] {
+  scrollbar-width: none;
+}
+[data-slot="emoji-picker-list"][data-overflow-start="true"] {
+  --emoji-picker-fade-top: var(--emoji-picker-fade-size);
+}
+[data-slot="emoji-picker-list"][data-overflow-end="true"] {
+  --emoji-picker-fade-bottom: var(--emoji-picker-fade-size);
+}
+[data-slot="emoji-picker-list"][data-keyboard="true"] {
+  --emoji-picker-fade-size: 0px;
+}
+[data-slot="emoji-picker-list"]:is([data-overflow-start="true"], [data-overflow-end="true"]) {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 var(--emoji-picker-header),
+    transparent var(--emoji-picker-header),
+    #000 calc(var(--emoji-picker-header) + var(--emoji-picker-fade-top)),
+    #000 calc(100% - var(--emoji-picker-fade-bottom)),
+    transparent 100%
+  );
+}
+[data-slot="emoji-picker-list"][data-overflow-start="false"][data-overflow-end="true"] {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(100% - var(--emoji-picker-fade-bottom)),
+    transparent 100%
+  );
+}
+[data-slot="emoji-picker-section-header"] {
+  height: var(--emoji-picker-header);
+  background-color: var(--emoji-picker-surface);
+}
+[data-slot="emoji-picker-row"] {
+  display: grid;
+  grid-template-columns: repeat(var(--emoji-picker-columns), minmax(0, 1fr));
+  inset-inline: var(--emoji-picker-gutter);
+}
+[data-slot="emoji-picker-emoji"] {
+  height: var(--emoji-picker-cell);
+}
+@media (hover: hover) {
+  [data-slot="emoji-picker-emoji"]:not([aria-disabled="true"]):hover {
+    background-color: color-mix(in srgb, var(--color-selected) 60%, transparent);
+    color: var(--color-ink);
+  }
+}
+[data-slot="emoji-picker-emoji"][data-active="true"]:not([aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--color-selected) 60%, transparent);
+  color: var(--color-ink);
+}
+[data-slot="emoji-picker-emoji"][data-selected="true"] {
+  background-color: var(--color-selected);
+  color: var(--color-selected-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-mark) 35%, transparent);
+}
+[data-slot="emoji-picker-emoji"][data-keyboard="true"] {
+  z-index: 2;
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+[data-slot="emoji-picker-glyph"],
+[data-slot="emoji-picker-value-emoji"] {
+  font-family: var(--emoji-picker-font);
+  line-height: 1;
+}
+[data-slot="emoji-picker-glyph"] {
+  font-size: var(--emoji-picker-glyph);
+}
+[data-slot="emoji-picker-list"] ~ [data-slot="emoji-picker-categories"] {
+  border-top: 1px solid var(--line-subtle);
+  border-bottom: 0;
+}
+@container emoji-picker (max-width: 240px) {
+  [data-slot="emoji-picker-preview-code"] {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-slot="emoji-picker-emoji"][data-selected="true"],
+  [data-slot="emoji-picker-emoji"][data-active="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  [data-slot="emoji-picker-emoji"][data-keyboard="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

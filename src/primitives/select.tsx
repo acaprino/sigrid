@@ -190,7 +190,7 @@ function OptionItem<O extends SelectOption>({
           <span title={o.description} className="truncate text-2xs leading-4 text-ink-mute">{o.description}</span>
         </span>
       ) : (
-        <SelectPrimitive.ItemText style={o.style}>{o.label}</SelectPrimitive.ItemText>
+        <SelectPrimitive.ItemText style={o.style} title={o.label} className="min-w-0 truncate">{o.label}</SelectPrimitive.ItemText>
       )}
       {tags}
       <SelectPrimitive.ItemIndicator className="absolute end-2 flex size-4 items-center justify-center">
