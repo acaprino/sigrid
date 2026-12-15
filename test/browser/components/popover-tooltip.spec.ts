@@ -386,9 +386,11 @@ test.describe('Popover and Tooltip on touch mobile', () => {
     await stage.getByRole('button', { name: 'Open sized popover', exact: true }).tap()
     const sizedPopover = page.getByRole('dialog', { name: 'Sized popover' })
     await expect(sizedPopover).toBeVisible()
-    const xlBox = (await sizedPopover.boundingBox())!
-    expect(xlBox.x).toBeGreaterThanOrEqual(0)
-    expect(xlBox.x + xlBox.width).toBeLessThanOrEqual(391)
+    // The popover is visible one step before its position gives it the width that is free.
+    await expect.poll(async () => {
+      const box = (await sizedPopover.boundingBox())!
+      return box.x >= 0 && box.x + box.width <= 391
+    }).toBe(true)
     await expectNoHorizontalOverflow(stage)
     await expectNoHorizontalOverflow(sizedPopover)
     await escapeLayer(page, sizedPopover)
