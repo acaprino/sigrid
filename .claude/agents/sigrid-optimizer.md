@@ -74,12 +74,17 @@ smaller than it is not a gain.
 3. **Bytes an app cannot drop.** In `weight`, look for what the starter does not use and still carries: a default
    that the app replaced (an icon pack, a sound bank, the words of a language), a heavy part imported by `index`,
    `primitives`, `components`, `layout` or `assemblies`, a dependency that does not tree-shake.
+   A default that an app replaces goes behind one module and a build-time name the plugin defines
+   (`src/internal/default-icons.ts` is the model), so that the app's bundler drops it and nothing changes for an app
+   built without the plugin.
 4. **Selectors tried on every element.** In `recalc`, a selector tried on nine elements in ten and matching few is
    one Chromium cannot file. Give its last compound a class, an attribute or a tag, or say a repeated list once.
    Remember that Chromium files an attribute by its name alone: every `[data-slot="…"]` rule is tried on every
    element that has `data-slot`, so the gain is in rules that are tried on elements with no such attribute at all.
-5. **The compiled stylesheet.** Rule count, selector text repeated, `@supports` fragments, utilities no part can
-   reach. `bin/css-optimize.mjs` is where a rewrite of compiled CSS belongs.
+5. **The compiled stylesheet.** Rule count, selector text repeated, `@supports` fragments, rules of classes and parts
+   the app does not have. `bin/css-optimize.mjs` (the plugin `sigrid()`) is where a rewrite of compiled CSS belongs:
+   it can take away any rule whose name is not in the app's bundle, as long as that name is always written whole in
+   the source. Measure the starter with the plugin on, as an app is built.
 6. **Renders during an interaction.** Open the command palette, switch the scheme, type in a field, open a menu:
    a context value rebuilt at each render or a provider that re-renders its whole subtree shows in React's profiler.
 
@@ -100,7 +105,7 @@ person sees changes. Write the smaller ones in the report and leave them.
 | The change touches | Proof |
 |---|---|
 | Colour arithmetic, tokens, themes | `tokens` gives the reference's hash; `npm run tokens:check` |
-| A stylesheet, a selector, the CSS optimiser | `same <reference url> <new url>` reports no property, in Chromium and with `--browser firefox`, on the starter and on showcase pages with many parts (`#overview`, `#primitives`, `#components`, `#assemblies`, `#layouts` and three theme pages) |
+| A stylesheet, a selector, the CSS optimiser | `same <reference url> <new url>` reports no property, in Chromium and with `--browser firefox`, on the starter and on showcase pages with many parts (`#button`, `#table`, `#menu` and three theme pages, against a showcase built from the reference on another port); then `npm run test:browser`, which runs on the showcase built with the plugin |
 | Startup, a provider, a hook | `same` on the starter, plus the Playwright spec of the system touched (`test/browser/systems/`) |
 | A part | its spec in `test/browser/components/` |
 
