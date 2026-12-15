@@ -101,6 +101,7 @@ test('ColorFan previews under the pointer, commits once, cancels and preserves t
   })
   await setBenchState(page, { dir: 'rtl' })
   expect((await pin.boundingBox())!.x).toBeGreaterThan(origin!.x)
+  expect((await deck.locator('[data-fan-shade]').last().boundingBox())!.x).toBeLessThan((await pin.boundingBox())!.x)
   await chosen.press('ArrowRight')
   await expect(fan.getByRole('radio').first()).toBeChecked()
   await setBenchState(page, { dir: 'ltr' })

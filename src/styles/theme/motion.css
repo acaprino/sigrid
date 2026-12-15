@@ -1,7 +1,7 @@
 /* The pin is fixed at 24% × 86.8% of the stage in both poses. The lazy spring only changes the spread. */
 [data-slot="color-fan-stage"] { --fan-spread: 0; --fan-direction: 1; }
 [data-slot="color-fan-stage"][data-open="true"] { --fan-spread: 1; }
-[data-slot="color-fan-stage"]:dir(rtl) { --fan-direction: -1; }
+[data-slot="color-fan-stage"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) { --fan-direction: -1; }
 [data-slot="color-fan-card"] {
   inset-inline-start: 16%;
   top: 4%;
