@@ -1263,6 +1263,14 @@
   --type-table-head-weight: 600;
   --type-table-head-tracking: 0.08em;
   --type-table-head-case: uppercase;
+  --type-heading-family: var(--font-heading, var(--font-sans));
+  --type-control-family: var(--font-heading, var(--font-sans));
+  --type-control-weight: 600;
+  --type-control-tracking: 0.06em;
+  --type-control-case: uppercase;
+  --type-readout-family: var(--font-mono);
+  --type-readout-tracking: 0.04em;
+  --type-readout-case: uppercase;
 }
 [data-type-scale="expressive"] {
   --type-title-size: 1.375rem;
@@ -1285,6 +1293,32 @@
   --card-description-leading: 1.125rem;
   --type-label-size: 0.8125rem;
   --type-label-leading: 1.125rem;
+  --type-card-section-weight: 700;
+  --type-bar-size: 1.0625rem;
+  --type-bar-leading: 1.375rem;
+  --type-bar-weight: 700;
+  --type-bar-tracking: -0.015em;
+  --type-page-description-size: 0.84375rem;
+  --type-page-description-leading: 1.4;
+  --type-ring-size: 1.625rem;
+  --type-ring-weight: 700;
+  --type-ring-tracking: -0.04em;
+  --type-ring-ink: var(--color-ink);
+  --type-ring-lg-size: 3rem;
+  --type-ring-lg-leading: 1.12;
+  --type-ring-lg-tracking: -0.022em;
+  --type-ring-caption-size: 0.8125rem;
+  --type-ring-caption-weight: 400;
+  --type-ring-caption-leading: 1.3;
+  --type-row-figure-size: 1.1875rem;
+  --type-row-figure-weight: 700;
+  --type-row-figure-leading: 1.2;
+  --type-row-figure-tracking: -0.03em;
+  --type-row-figure-total-size: 0.78125rem;
+  --type-row-figure-title-size: 1.0625rem;
+  --type-row-figure-title-weight: 700;
+  --type-row-figure-title-leading: 1.25;
+  --type-row-figure-title-tracking: -0.01em;
 }
 [data-type-scale="swiss"] {
   --type-display-size: 2.5rem;

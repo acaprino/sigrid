@@ -293,6 +293,25 @@ through a rule on a part:
 A form a theme needs and the base lacks is a new variable of the role or of the room, with the base's value as its
 fallback. The variable is then set by a dial.
 
+Some text belongs to one part and is none of the roles. A type scale reaches it through variables of that part, and
+unset the part keeps its own text:
+
+| Variables | What they set | Set by |
+|---|---|---|
+| `--type-bar-size`, `-leading`, `-weight`, `-tracking` | the title of a collapsed `PageHead` | `expressive` |
+| `--type-page-description-size`, `-leading` | the line under the title of a `PageHead` | `expressive` |
+| `--type-card-section-weight` | the title of a `Card variant="section"` | `expressive` |
+| `--type-ring-size`, `-weight`, `-tracking`, `-ink` | the figure inside a `ProgressRing size="md"` | `expressive` |
+| `--type-ring-lg-size`, `-leading`, `-tracking` and `--type-ring-caption-size`, `-weight`, `-leading` | the figure and the words inside a `ProgressRing size="lg"` | `expressive` |
+| `--type-row-figure-size`, `-weight`, `-leading`, `-tracking`, `--type-row-figure-total-size` | the figure of an `ItemRow` and its total | `expressive` |
+| `--type-row-figure-title-size`, `-weight`, `-leading`, `-tracking` | the title of a row with a figure, in a section card | `expressive` |
+| `--type-heading-family` | the face of `Heading size="label"` | `telemetry` |
+| `--type-control-family`, `-weight`, `-tracking`, `-case` | the words of a `Button` (not `link` or `inline`) | `telemetry` |
+| `--type-readout-family`, `-tracking`, `-case` | a status bar, a `Badge`, a `Kbd`, the label of a `Metric` | `telemetry` |
+
+No text of the toolkit is under 12px (R7): the words of the tabs at the foot and of a strip of days under `tactile`
+chrome are `--text-2xs`.
+
 ## Themes
 
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
