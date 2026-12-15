@@ -1,6 +1,6 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 
-import { DEFAULT_MOTION_SETTINGS, MOTION_SPRINGS, movementMs, movementPlays, registryVariables, type MotionPresetName, type MotionSettings, type MovementName } from './motion-registry'
+import { DEFAULT_MOTION_SETTINGS, MOTION_SPRINGS, allowsMotionBlur, movementMs, movementPlays, registryVariables, resolveMotionSpring, type MotionPhysicsName, type MotionPresetName, type MotionSettings, type MotionSpringTransition, type MovementName } from './motion-registry'
 
 export { springEasing } from './motion-registry'
 
@@ -186,6 +186,16 @@ export function moveMs(name: MovementName): number {
 /** True if the settings let a named movement play. */
 export function moves(name: MovementName): boolean {
   return movementPlays(name, settings)
+}
+
+/** Real Motion spring transition for a named movement under the active `MotionSettings` and `pace`. */
+export function motionSpring(name: MovementName, profile: MotionPhysicsName = 'layout'): MotionSpringTransition {
+  return resolveMotionSpring(name, profile, settings, feel.pace)
+}
+
+/** True when subtle focus blur transitions are active (`Rich` preset only). */
+export function motionBlur(): boolean {
+  return allowsMotionBlur(settings)
 }
 
 /**

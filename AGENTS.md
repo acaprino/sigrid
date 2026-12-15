@@ -172,7 +172,7 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
-   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
+   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
@@ -198,6 +198,11 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
   reject, throw or return `false` on failure so feedback reflects the result.
 - Perform reversible actions immediately. Supply `undo` and connect `useInteractionUndo` to `Toasts` once,
   including retry on failure. Use `ConfirmDialog` before an irreversible action.
+- **Motion Primitives + Sigrid shell protocol (owner's rule of 2026-12-15):** every animated component or new
+  animation starts from **Motion Primitives** (`ibelick/motion-primitives`, MIT) inside Sigrid's configurability shell
+  (`MotionProvider`, `MotionChoice` presets `Rich`/`Calm`/`Minimal`, `pace`, `effects`, `prefers-reduced-motion`, theme
+  tokens and icon packs). In an app, use Sigrid's built-in animated parts or the tree-shakeable `@acaprino/sigrid/motion`
+  subpath; never hand-roll custom CSS keyframes, rAF loops or bare `motion` wrappers outside Sigrid's shell.
 - Keep micro-interactions opt-in. Use `Button morph` for async feedback, `hold` or `SlideToConfirm`
   for deliberate gestures and `Button glass` only over media. Respect reduced motion and transparency.
 - Point at something new with `Attention trigger={…}`: one pass of light when the trigger changes, around a
@@ -286,6 +291,25 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
   Import only from the same or earlier levels (see `test/layers.test.ts`). Export the part from its level
   or dedicated entry. Keep compatibility exports in `src/compat` and use the canonical path in
   `showcase/editor/entries.ts`, the catalogue and examples.
+- **Every new component or animation in Sigrid MUST follow the Motion Primitives + Sigrid shell protocol
+  (owner's rule of 2026-12-15):**
+  1. Start from the matching **Motion Primitives** (`ibelick/motion-primitives`) pattern instead of hand-rolling CSS
+     keyframes, raw rAF loops, ad-hoc WAAPI transitions or bare `motion` calls. Expose standalone motion primitives
+     tree-shakeably under `src/components/motion/*` → `@acaprino/sigrid/motion`, or wire core interactive animations
+     inside the lazy `motion-impl` chunk (`src/internal/motion-primitives.tsx` / `src/internal/motion-impl.tsx`).
+  2. Wrap every animation inside Sigrid's configurability shell (`useMotionBridge` + `MotionEngineRoot` in
+     `src/components/motion/shell.tsx`, or `resolveMotionSpring` / `allowsMotionBlur` / `MOTION_PHYSICS` in
+     `src/internal/motion-registry.ts` + `useMotion` in `src/internal/motion.ts`) so `MotionProvider`, `MotionChoice`
+     presets (`Rich` / `Calm` / `Minimal`), `pace`, per-movement toggles and speeds, `effects` (`bounce`, `stagger`),
+     and OS `prefers-reduced-motion` always govern it.
+  3. Keep Sigrid light and clean: **zero static `motion` imports** in `index`, `primitives`, `components`, `layout`
+     or `assemblies` (enforced by `test/layers.test.ts`); zero new npm dependencies (use native `ResizeObserver` /
+     `useElementSize` and Sigrid `<Icon>`); scoped `AbortController` listeners with fine-pointer touch gating and zero
+     global document pointer leaks; theme tokens + `src/styles/theme/motion.css` / `accessibility.css` (`forced-colors`)
+     for visual effects; unbroken `textContent` and immediate static fallbacks when motion is off or reduced.
+  4. Register every new movement in `MOTION_REGISTRY` / `MOTION_PHYSICS`, keep `showcase/editor/entries.ts`,
+     `docs/component-provenance.md`, `THIRD_PARTY.md` and `npm run agents` (`agents/catalog.json`) in sync, and cover
+     off/Calm/Rich + reduced-motion behaviour in tests.
 - Start a new source file with a comment describing it. The catalogue reads that comment. Regenerate
   after changes to props, arguments, comments, public entries or example sources. Keep `agents/starter`
   hand-written. Its tests check the types, app rules and shared files of the editor export.

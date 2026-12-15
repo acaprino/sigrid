@@ -66,6 +66,27 @@ export const MOTION_SPRINGS = {
 /** The name of a spring. */
 export type MotionSpringName = keyof typeof MOTION_SPRINGS
 
+/**
+ * Physical spring profiles for Motion-driven primitives (calibrated from Motion Primitives, MIT).
+ * Scaled cleanly by pace and per-movement speed in `resolveMotionSpring` while preserving damping ratio.
+ */
+export const MOTION_PHYSICS = {
+  digit: { stiffness: 280, damping: 18, mass: 0.3 },
+  magnetic: { stiffness: 180, damping: 16, mass: 0.35 },
+  spotlight: { stiffness: 1400, damping: 34, mass: 0.2 },
+  layout: { stiffness: 360, damping: 28, mass: 0.65 },
+  surface: { stiffness: 300, damping: 26, mass: 0.7 },
+} as const
+
+/** The name of a physical spring profile for Motion Primitives. */
+export type MotionPhysicsName = keyof typeof MOTION_PHYSICS
+
+/** A Motion-compatible transition resolved from Sigrid's registry without statically importing `motion`. */
+export type MotionSpringTransition =
+  | { readonly duration: 0 }
+  | { readonly type: 'spring'; readonly stiffness: number; readonly damping: number; readonly mass: number }
+  | { readonly type: 'spring'; readonly bounce: 0; readonly duration: number }
+
 /** How many points the spring's curve has in CSS, after its start. */
 const SPRING_STEPS = 20
 
@@ -325,6 +346,42 @@ export function movementMs(name: MovementName, settings: MotionSettings = DEFAUL
 /** The CSS custom property that holds the time of a movement: `--motion-t-press`. */
 export function movementVariable(name: MovementName): string {
   return `--motion-t-${name}`
+}
+
+/** Whether subtle focus blur transitions (`blur(4px) → 0`) are permitted under the active settings (Rich preset only). */
+export function allowsMotionBlur(settings: MotionSettings = DEFAULT_MOTION_SETTINGS): boolean {
+  return settings.preset === 'premium'
+}
+
+/**
+ * Resolves a named movement and physical spring profile into a real Motion spring transition under the active
+ * `MotionSettings` and `pace`.
+ * - Disabled / off / non-essential under Minimal → `{ duration: 0 }`.
+ * - Bounce enabled (Rich preset or explicit override) → physical spring (`stiffness`, `damping`, `mass`) with
+ *   damping ratio preserved as `pace * speed` scales duration (`k' = k / s^2`, `c' = c / s`).
+ * - Bounce off (Calm preset or explicit override) → critically damped spring (`bounce: 0`) capped to the preset time.
+ */
+export function resolveMotionSpring(
+  name: MovementName,
+  profile: MotionPhysicsName = 'layout',
+  settings: MotionSettings = DEFAULT_MOTION_SETTINGS,
+  pace = 1,
+): MotionSpringTransition {
+  if (!movementPlays(name, settings)) return { duration: 0 }
+  const speed = settings.speed[name] ?? 1
+  const scale = Math.max(0.25, pace * speed)
+  if (effectPlays('bounce', settings)) {
+    const base = MOTION_PHYSICS[profile]
+    return {
+      type: 'spring',
+      stiffness: base.stiffness / (scale * scale),
+      damping: base.damping / scale,
+      mass: base.mass,
+    }
+  }
+  const ms = Math.round(movementMs(name, settings) * pace)
+  if (ms <= 0) return { duration: 0 }
+  return { type: 'spring', bounce: 0, duration: Math.max(0.05, ms / 1000) }
 }
 
 /**

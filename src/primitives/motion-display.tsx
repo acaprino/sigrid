@@ -1,45 +1,25 @@
 // Text, dot displays and one-shot completion feedback that respect reduced motion.
 import * as React from "react"
-import { moveMs, useMotionAllowed } from "../internal/motion"
-import { cn } from "../lib/utils"
+import { moveMs, useMotion, useMotionAllowed } from "../internal/motion"
 
 export type MotionTextProps = {
   children: string
-  by?: "word" | "character" | "flap"
+  /** Granularity or mode: `word`, `character`, `flap`, or character-level shared-layout `morph`. */
+  by?: "word" | "character" | "flap" | "morph"
+  /** Visual transition preset for `word` and `character` updates (`fade-in-blur` by default; blur stays Rich-only). */
+  effect?: "fade-in-blur" | "blur" | "slide" | "scale" | "fade"
   animated?: boolean
 }
 
-function pieces(text: string, by: MotionTextProps["by"]) {
-  if (by === "word") return text.split(/(\s+)/)
-  // Older engines without grapheme segmentation keep joined emoji and combining marks intact.
-  const Segmenter = (Intl as typeof Intl & { Segmenter?: new () => { segment(text: string): Iterable<{ segment: string }> } }).Segmenter
-  return Segmenter ? Array.from(new Segmenter().segment(text), part => part.segment) : [text]
-}
-
-/** Replace a line in place. Assistive technology reads the unbroken phrase. */
-function MotionText({ children, by = "word", animated }: MotionTextProps) {
-  const allowed = useMotionAllowed(animated)
-  const ref = React.useRef<HTMLSpanElement>(null)
-  const previous = React.useRef(children)
-  React.useLayoutEffect(() => {
-    const changed = previous.current !== children
-    previous.current = children
-    const duration = allowed ? moveMs("count-up") : 0
-    if (!changed || !duration || !ref.current?.animate) return
-    const nodes = Array.from(ref.current.children)
-    const animations = nodes.map((node, i) => node.animate([
-      { transform: by === "flap" ? "perspective(10em) rotateX(-90deg)" : "translateY(.25em)" },
-      { transform: "none" },
-    ], { duration, delay: Math.min(24, 160 / nodes.length) * i, easing: "ease-out", fill: "backwards" }))
-    return () => animations.forEach(a => a.cancel())
-  }, [children, allowed, by])
-  if (!allowed || children.length > 240) return <span data-slot="motion-text">{children}</span>
+/** Replace a line in place with spring text effects or character morphing. Assistive technology reads the unbroken phrase. */
+function MotionText({ children, by = "word", effect = "fade-in-blur", animated }: MotionTextProps) {
+  const motion = useMotion(animated)
+  if (!motion || children.length > 240) return <span data-slot="motion-text">{children}</span>
+  if (by === "morph") return <motion.TextMorphView>{children}</motion.TextMorphView>
   return (
-    <span data-slot="motion-text">
-      <span className="sr-only">{children}</span>
-      <span ref={ref} aria-hidden="true">{pieces(children, by).map((part, i) => part.trim() ?
-        <span key={i} className="inline-block max-w-full wrap-anywhere">{part}</span> : part)}</span>
-    </span>
+    <motion.TextEffectView by={by} effect={effect}>
+      {children}
+    </motion.TextEffectView>
   )
 }
 

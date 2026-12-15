@@ -35,10 +35,11 @@ import { animate, hover, press } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
 import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useIsPresent, type HTMLMotionProps } from 'motion/react'
 
-import { FLUENT_BY_KIND, MOTION_SPRING, motionCurve, motionMs, motionSettings, moveMs, moves, type MotionKind } from './motion'
+import { FLUENT_BY_KIND, MOTION_SPRING, motionCurve, motionMs, motionSettings, motionSpring, moveMs, moves, type MotionKind } from './motion'
 import { MOTION_SCALE, MOTION_SPRINGS, MOTION_TIMES, MOTION_TRAVEL, effectPlays, springEasing, type MovementName } from './motion-registry'
 
 export { m }
+export { SlidingDigits, TextEffectView, TextMorphView, attachMagnetic, attachSpotlight, type TextMotionEffect, type TextMotionUnit } from './motion-primitives'
 
 /**
  * Short duration tokens in milliseconds from `MOTION_TIMES` (`90 / 140 / 190`), keeping the legacy export name
@@ -132,7 +133,6 @@ export function spring(): { type: 'spring'; stiffness: number; damping: number; 
 }
 
 const calmEase = springEasing(MOTION_SPRING).ease
-const livelySpring = springEasing(MOTION_SPRINGS.lively)
 
 /**
  * How far a thing travels as it enters, in pixels on the 4px grid: the larger the surface, the longer the way, and
@@ -424,15 +424,15 @@ export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tap
   const idle = (target: Element) => target.matches(':disabled, [aria-disabled="true"]')
   let running: { stop: () => void } | null = null
   let previousStyle: { scale: string; transform: string } | undefined
-  const to = (scale: number, transition: Movement | { duration: number; ease: (progress: number) => number }) => {
+  const to = (scale: number, transition: Movement | { type: 'spring'; stiffness: number; damping: number; mass: number } | { duration: number; ease: (progress: number) => number }) => {
     previousStyle ??= { scale: el.style.scale, transform: el.style.transform }
     running = animate(el, { scale }, transition)
   }
-  const releaseTransition = (): Movement | { duration: number; ease: (progress: number) => number } => {
+  const releaseTransition = (): Movement | { type: 'spring'; stiffness: number; damping: number; mass: number } => {
     if (!moves('press')) return { duration: 0, ease: [...motionCurve('enter')] }
-    // In Rich preset (or whenever bounce is enabled), release returns with a brief lively spring for tactile focus.
+    // In Rich preset (or whenever bounce is enabled), release returns on a real physical spring.
     if (effectPlays('bounce', motionSettings())) {
-      return { duration: s(motionMs(Math.min(livelySpring.ms, MOTION_TIMES.peak))), ease: livelySpring.ease }
+      return { type: 'spring', ...MOTION_SPRINGS.lively }
     }
     return tr('release')
   }
@@ -506,7 +506,7 @@ export function Highlight({ id, className }: { id: string; className?: string })
   const own = useId()
   return (
     <Motion>
-      <m.span aria-hidden="true" data-slot="highlight" layoutId={id} layoutDependency={own} transition={{ duration: s(moveMs('tab-pill')), ease: calmEase }} className={className} />
+      <m.span aria-hidden="true" data-slot="highlight" layoutId={id} layoutDependency={own} transition={motionSpring('tab-pill', 'layout')} className={className} />
     </Motion>
   )
 }
@@ -515,7 +515,7 @@ export function Highlight({ id, className }: { id: string; className?: string })
 export function Turn({ open, children }: { open: boolean; children: ReactNode }) {
   return (
     <Motion>
-      <m.span aria-hidden="true" initial={false} animate={{ rotate: open ? 90 : 0 }} transition={tr('turn')} className="inline-flex">
+      <m.span aria-hidden="true" initial={false} animate={{ rotate: open ? 90 : 0 }} transition={motionSpring('reveal', 'layout')} className="inline-flex">
         {children}
       </m.span>
     </Motion>
@@ -610,7 +610,7 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
             initial={false}
             animate={{ x: box.left, y: box.top, scaleX: box.fromX === 1 ? 1 : [box.fromX, 1], scaleY: box.fromY === 1 ? 1 : [box.fromY, 1], opacity: 1 }}
             exit={{ opacity: 0, transition: tr('leave') }}
-            transition={tr('follow')}
+            transition={motionSpring('hover-follow', 'layout')}
             style={{ top: 0, left: 0, width: box.width, height: box.height, originX: 0, originY: 0, pointerEvents: 'none', ...(box.radius ? { '--row-radius': box.radius, borderRadius: 'var(--row-radius)' } : {}) }}
             className={className}
           />

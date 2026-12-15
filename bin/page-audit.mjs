@@ -132,6 +132,7 @@ export function auditPage(options) {
     // chosen view of a bar and the chosen item of a segment are marked by weight 700, an exception to R7 the theme
     // asks for. The parts take 700 only under that attribute.
     'toolbar-tab': { weights: [700] },
+    'toolbar-tab-word': { sizes: [11] },
     'toggle-group-item': { weights: [700] },
     // The one figure a screen is about, at the display size (`ProgressRing size="lg"`, `Metric size="lg"`).
     'progress-ring': { sizes: [40] },

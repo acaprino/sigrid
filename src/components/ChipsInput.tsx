@@ -405,6 +405,10 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
         addOnPaste
         invalid={fieldInvalid}
         delimiter={split}
+        onInteractOutside={(event) => {
+          // Clicking a portaled suggestion keeps focus in the input; do not let TagsInput drop to idle and ignore subsequent Enter keys.
+          if ((event.detail.target as Element | null)?.closest?.('[data-slot="chips-suggestions"]')) event.preventDefault()
+        }}
         translations={translations}
         {...(placeholder === undefined ? {} : { placeholder })}
         className="min-w-0"

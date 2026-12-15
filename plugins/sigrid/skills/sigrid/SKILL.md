@@ -85,7 +85,9 @@ For data people read or explore, use `GraphCanvas` with labelled nodes, edges an
 
 ## Choose feedback only when it helps
 
-Consult `docs/motion.md` and the installed catalogue. For buttons use `morph` for async progress without
+Start every new animation or animated component from Sigrid's **Motion Primitives + Sigrid shell** protocol:
+use Sigrid's built-in animated controls or import from `@acaprino/sigrid/motion` inside `MotionProvider`
+(never hand-roll custom keyframes, rAF loops or unmanaged motion wrappers). Consult `docs/motion.md` and the installed catalogue. For buttons use `morph` for async progress without
 layout shift, `hold` with `holdText` for deliberate confirmation, `pop` for a pressed toggle,
 `disabledReason` to explain a disabled action and `glass` over media. Use `SlideToConfirm` for a drag,
 `PinInput` with `FormField errorKey` for code entry and `SpeedDial` for two to five quick actions.

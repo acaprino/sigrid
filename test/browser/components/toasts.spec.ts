@@ -1,0 +1,384 @@
+// Per-component Playwright E2E suite for `Toasts` and `PortalContainerProvider` (inline preview, AppShell + outer
+// modal Dialog portal isolation, scoped PortalContainerProvider `--toasts-room` lifecycle, error priority & eviction,
+// undo + key hint, quick-choice actions, timer/progress pause on hover & focus, stacking variants, swipe, RTL & touch).
+import { expect, test } from 'playwright/test'
+import {
+  expectCleanAudit,
+  expectNoHorizontalOverflow,
+  expectResponsiveSweep,
+  expectTouchTargets,
+  openBench,
+  setBenchState,
+  setStageWidth,
+  waitFrames,
+} from '../helpers/component-contract'
+
+test('Toasts portals, modal isolation, live region, timers, stacking, swipe, RTL and adaptivity', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'toasts')
+  const telemetry = stage.getByTestId('toasts-telemetry')
+  const inlineSection = stage.getByTestId('inline-section')
+  const scopedHost = stage.getByTestId('scoped-portal-host')
+  const bodyNoticePortal = page.locator('body > [data-sigrid-portal="notice"] [data-toasts]')
+
+  await test.step('covers overlay-portals parity: inline preview, AppShell portal outside shell, outer modal Dialog coexistence, and scoped PortalContainerProvider --toasts-room', async () => {
+    // Inline `<Toasts inline>` renders in flow inside the bench, not in a body notice portal.
+    const inlineRegion = inlineSection.locator('[data-toasts]')
+    await expect(inlineRegion).toBeVisible()
+    await expect(inlineRegion).toHaveAttribute('role', 'status')
+    await expect(inlineRegion).toHaveAttribute('aria-label', 'Notices')
+    await expect(inlineRegion).toHaveAttribute('aria-relevant', 'additions text')
+    await expect(inlineRegion.getByText('Inline preview notice')).toBeVisible()
+    await expect(bodyNoticePortal).toHaveCount(0)
+
+    await inlineRegion.getByRole('button', { name: 'Undo inline' }).click()
+    await expect(telemetry).toContainText('inlineUndo:1')
+
+    // Portaled `<Toasts>` inside `<AppShell desktop>` mounts at `body > [data-sigrid-portal="notice"] [data-toasts]` outside `app-shell`.
+    await stage.getByRole('button', { name: 'Mount AppShell' }).click()
+    await expect(stage.locator('[data-slot="app-shell"]')).toBeVisible()
+    await expect(bodyNoticePortal).toHaveCount(1)
+    await expect(bodyNoticePortal.getByText('Task archived')).toBeVisible()
+    const insideShell = await bodyNoticePortal.evaluate((el) => el.closest('[data-slot="app-shell"]') !== null)
+    expect(insideShell).toBe(false)
+
+    // Opening an outer modal Dialog does not wrap the notice portal in `aria-hidden="true"` or block clicks on Undo.
+    await stage.getByRole('button', { name: 'Open dialog' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Project' })
+    await expect(dialog).toBeVisible()
+    await waitFrames(page, 3)
+
+    const hiddenByModal = await bodyNoticePortal.evaluate((el) => el.closest('[aria-hidden="true"]') !== null)
+    expect(hiddenByModal).toBe(false)
+
+    await bodyNoticePortal.getByRole('button', { name: 'Undo archive' }).click()
+    await expect(telemetry).toContainText('shellUndo:1')
+    await expect(dialog).toBeVisible()
+
+    // Close modal dialog and unmount AppShell cleanly.
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await stage.getByRole('button', { name: 'Unmount AppShell' }).click()
+    await expect(stage.locator('[data-slot="app-shell"]')).toHaveCount(0)
+    await expect(bodyNoticePortal).toHaveCount(0)
+
+    // `<PortalContainerProvider container={host}>` mounts scoped Toasts inside host, sets `--toasts-room`, and clears it on unmount.
+    await stage.getByRole('button', { name: 'Mount scoped' }).click()
+    const scopedToasts = scopedHost.locator('[data-sigrid-portal="notice"] [data-toasts]')
+    await expect(scopedToasts).toBeVisible()
+    await expect(scopedHost.getByText('Scoped preview notice')).toBeVisible()
+    await expect
+      .poll(() => scopedHost.evaluate((el) => el.style.getPropertyValue('--toasts-room').trim()))
+      .toMatch(/^[1-9]\d*px$/)
+
+    await stage.getByRole('button', { name: 'Unmount scoped' }).click()
+    await expect(scopedHost.getByText('Scoped preview notice')).toHaveCount(0)
+    await expect
+      .poll(() => scopedHost.evaluate((el) => el.style.getPropertyValue('--toasts-room').trim()))
+      .toBe('')
+  })
+
+  await test.step('portaled Toasts handle plain, undo + hint, error, quick actions, dismiss button, swipe-to-dismiss, Escape guard and error-preserving max eviction', async () => {
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+    await stage.getByRole('button', { name: 'Add undo' }).click()
+    await stage.getByRole('button', { name: 'Add error' }).click()
+    await stage.getByRole('button', { name: 'Add actions' }).click()
+
+    await expect(bodyNoticePortal).toBeVisible()
+    await expect(bodyNoticePortal).toHaveAttribute('role', 'status')
+    await expect(bodyNoticePortal).toHaveAttribute('aria-label', 'Notices')
+    await expect(bodyNoticePortal).toHaveAttribute('aria-relevant', 'additions text')
+
+    // Plain, undo, error and quick-choice notices all render simultaneously in column mode.
+    await expect(bodyNoticePortal.getByText('Draft saved 1')).toBeVisible()
+    await expect(bodyNoticePortal.getByText('Folder moved 2')).toBeVisible()
+    await expect(bodyNoticePortal.getByText('Sync failed 3')).toBeVisible()
+    await expect(bodyNoticePortal.getByText('Note filed 4')).toBeVisible()
+
+    // Undo button exposes `aria-keyshortcuts="Z"`, shows fine-pointer key hint, and triggers callback.
+    const undoBtn = bodyNoticePortal.getByRole('button', { name: 'Undo move' })
+    await expect(undoBtn).toHaveAttribute('aria-keyshortcuts', 'Z')
+    const hint = bodyNoticePortal.locator('[data-slot="toast-hint"]')
+    await expect(hint).toBeVisible()
+    await expect(hint).toHaveText('Z')
+    await undoBtn.click()
+    await expect(telemetry).toContainText('undo:1')
+
+    // Error notice renders the semantic error icon and screen-reader "Error:" prefix.
+    const errorNotice = bodyNoticePortal.locator('[data-toast-id="error-3"]')
+    await expect(errorNotice.locator('[data-slot="toast-error"]')).toBeVisible()
+    await expect(errorNotice).toContainText('Error:')
+
+    // Quick-choice actions group exposes `role="group"` and toggles `aria-pressed`.
+    const priorityGroup = bodyNoticePortal.getByRole('group', { name: 'Priority' })
+    const urgentBtn = priorityGroup.getByRole('button', { name: 'Urgent' })
+    const laterBtn = priorityGroup.getByRole('button', { name: 'Later' })
+    await expect(urgentBtn).toHaveAttribute('aria-pressed', 'false')
+    await urgentBtn.click()
+    await expect(urgentBtn).toHaveAttribute('aria-pressed', 'true')
+    await expect(telemetry).toContainText('tag:urgent')
+    await laterBtn.click()
+    await expect(laterBtn).toHaveAttribute('aria-pressed', 'true')
+    await expect(urgentBtn).toHaveAttribute('aria-pressed', 'false')
+    await expect(telemetry).toContainText('tag:later')
+
+    // Escape does not dismiss notices in column mode.
+    await page.keyboard.press('Escape')
+    await waitFrames(page, 2)
+    await expect(bodyNoticePortal.getByText('Draft saved 1')).toBeVisible()
+
+    // Close button dismisses its notice immediately.
+    await bodyNoticePortal.getByRole('button', { name: 'Close the notice: Draft saved 1' }).click()
+    await expect(bodyNoticePortal.getByText('Draft saved 1')).toBeHidden()
+    await expect(telemetry).toContainText('dismissed:plain-1')
+
+    // Horizontal swipe past 72px threshold dismisses a notice.
+    await waitFrames(page, 2)
+    const swipeTitle = bodyNoticePortal.locator('[data-toast-id="undo-2"]').getByText('Folder moved 2')
+    const box = (await swipeTitle.boundingBox())!
+    await page.mouse.move(box.x + 10, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 120, box.y + box.height / 2, { steps: 6 })
+    await page.mouse.up()
+    await expect(bodyNoticePortal.getByText('Folder moved 2')).toBeHidden()
+    await expect(telemetry).toContainText('undo-2')
+
+    // Exceeding `max={3}` evicts the oldest plain notice first while keeping an error notice intact.
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+    await expect(bodyNoticePortal).toHaveCount(0)
+    await stage.getByRole('button', { name: 'Cap max 3' }).click()
+    await stage.getByRole('button', { name: 'Add error' }).click()
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+
+    await expect(bodyNoticePortal.getByText('Sync failed 5')).toBeVisible()
+    await expect(bodyNoticePortal.getByText('Draft saved 6')).toBeHidden()
+    await expect(bodyNoticePortal.getByText('Draft saved 7')).toBeVisible()
+    await expect(bodyNoticePortal.getByText('Draft saved 8')).toBeVisible()
+    await expect(telemetry).toContainText('plain-6')
+
+    await stage.getByRole('button', { name: 'Cap max 3' }).click()
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+    await expect(bodyNoticePortal).toHaveCount(0)
+  })
+
+  await test.step('timed countdown animates under motion, pauses on hover and focus, never times out errors, and auto-dismisses', async () => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'premium' })
+    await stage.getByRole('button', { name: 'Animated' }).click()
+    await stage.getByRole('button', { name: 'Timer: 6s' }).click()
+
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+    await stage.getByRole('button', { name: 'Add error' }).click()
+    await page.mouse.move(5, 5)
+    await waitFrames(page, 2)
+
+    const timedNotice = bodyNoticePortal.locator('[data-toast-id="plain-9"]')
+    const errorNotice = bodyNoticePortal.locator('[data-toast-id="error-10"]')
+    const progressBar = timedNotice.locator('[data-slot="toast-progress"]')
+
+    // Plain timed notice renders whole-second countdown and running CSS progress animation; error notice has neither.
+    await expect(timedNotice.locator('[data-slot="toast-timer"]')).toBeVisible()
+    await expect(progressBar).toBeVisible()
+    await expect(progressBar).toHaveCSS('animation-name', 'toast-countdown')
+    await expect(progressBar).toHaveCSS('animation-play-state', 'running')
+    await expect(errorNotice.locator('[data-slot="toast-timer"]')).toHaveCount(0)
+    await expect(errorNotice.locator('[data-slot="toast-progress"]')).toHaveCount(0)
+
+    // Pointer hover pauses both the column timer and the CSS progress bar; leaving resumes.
+    await timedNotice.hover()
+    await expect(bodyNoticePortal).toHaveAttribute('data-paused', 'true')
+    await expect(progressBar).toHaveAttribute('data-paused', 'true')
+    await expect(progressBar).toHaveCSS('animation-play-state', 'paused')
+
+    await page.mouse.move(5, 5)
+    await expect(bodyNoticePortal).not.toHaveAttribute('data-paused', /.+/)
+    await expect(progressBar).toHaveCSS('animation-play-state', 'running')
+
+    // Keyboard focus on a control inside the notice pauses countdown; blurring outside resumes.
+    const closeTimed = timedNotice.getByRole('button', { name: 'Close the notice: Draft saved 9' })
+    await closeTimed.focus()
+    await expect(bodyNoticePortal).toHaveAttribute('data-paused', 'true')
+    await expect(progressBar).toHaveCSS('animation-play-state', 'paused')
+
+    await stage.getByRole('button', { name: 'Clear all' }).focus()
+    await expect(bodyNoticePortal).not.toHaveAttribute('data-paused', /.+/)
+    await expect(progressBar).toHaveCSS('animation-play-state', 'running')
+
+    // Auto-dismiss fires cleanly once a short `durationMs` elapses.
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+    await stage.getByRole('button', { name: 'Timer: 700ms' }).click()
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+    await expect(bodyNoticePortal.getByText('Draft saved 11')).toBeVisible()
+    await page.mouse.move(5, 5)
+    await expect(bodyNoticePortal.getByText('Draft saved 11')).toBeHidden({ timeout: 3000 })
+    await expect(telemetry).toContainText('plain-11')
+
+    await stage.getByRole('button', { name: 'Timer: off' }).click()
+    await stage.getByRole('button', { name: 'Animated' }).click()
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+    await setBenchState(page, { motion: 'off' })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+  })
+
+  await test.step('stack variants collapse older cards with disclosure button, expand on click, and collapse on Escape', async () => {
+    await stage.getByRole('button', { name: 'Mode: stack-up' }).click()
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+    await stage.getByRole('button', { name: 'Add plain' }).click()
+    await page.mouse.move(5, 5)
+    await waitFrames(page, 2)
+
+    await expect(bodyNoticePortal).toHaveAttribute('data-toast-stack', 'stack-up')
+    await expect(bodyNoticePortal).toHaveAttribute('data-toast-layers', '2')
+
+    const disclosure = bodyNoticePortal.locator('[data-toast-stack-toggle]')
+    const olderNotice = bodyNoticePortal.locator('[data-toast-id="plain-12"]')
+    await expect(disclosure).toBeVisible()
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
+    await expect(disclosure).toContainText('+2')
+    await expect(olderNotice).toHaveCSS('pointer-events', 'none')
+    await expect(olderNotice).toHaveCSS('opacity', '0')
+    await expect(olderNotice.locator('[aria-hidden="true"][inert]')).toHaveCount(1)
+
+    // Activating disclosure via keyboard expands the stack without mouse hover, revealing older notices interactively.
+    await disclosure.focus()
+    await page.keyboard.press('Enter')
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'true')
+    await expect(bodyNoticePortal).not.toHaveAttribute('data-toast-layers', /.+/)
+    await expect(olderNotice).toHaveCSS('pointer-events', 'auto')
+    await expect(olderNotice).toHaveCSS('opacity', '1')
+    await expect(olderNotice.locator('[inert]')).toHaveCount(0)
+    await expect(bodyNoticePortal.getByText('Draft saved 12')).toBeVisible()
+
+    // Pressing Escape collapses the expanded stack without dismissing notices.
+    await page.keyboard.press('Escape')
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
+    await expect(bodyNoticePortal).toHaveAttribute('data-toast-layers', '2')
+
+    // Hovering the region also expands the stack, and clicking disclosure while hovered explicitly collapses it.
+    await bodyNoticePortal.hover()
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'true')
+    await disclosure.click()
+    await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
+    await page.mouse.move(5, 5)
+
+    // `stack-down` and `stack-flat` render cleanly without overflow.
+    for (const variant of ['stack-down', 'stack-flat'] as const) {
+      await stage.getByRole('button', { name: `Mode: ${variant}` }).click()
+      await waitFrames(page, 2)
+      await expect(bodyNoticePortal).toHaveAttribute('data-toast-stack', variant)
+      await expectNoHorizontalOverflow(stage)
+    }
+
+    await stage.getByRole('button', { name: 'Mode: column' }).click()
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+    await expect(bodyNoticePortal).toHaveCount(0)
+  })
+
+  await test.step('narrow widths [720, 360, 240], RTL direction and full responsive audit stay clean without overflow', async () => {
+    await stage.getByRole('button', { name: 'Add long inline' }).click()
+    const longInline = inlineSection.locator('[data-toast-id="inline-long"]')
+    await expect(longInline).toBeVisible()
+
+    for (const width of [720, 360, 240]) {
+      await setStageWidth(page, width)
+      await expectNoHorizontalOverflow(stage)
+      if (width === 240) {
+        const stageBox = (await stage.boundingBox())!
+        const noticeBox = (await longInline.boundingBox())!
+        expect(noticeBox.height).toBeGreaterThan(60)
+        expect(noticeBox.x + noticeBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width + 1.5)
+      }
+    }
+    await setStageWidth(page, null)
+
+    // RTL flips inline and portaled notice internal alignment (`ps-4`/`pe-2`, `ms-auto`) without overflow.
+    // Note: `src/styles/theme/motion.css:1281` uses `:dir(rtl)` which LightningCSS lowers to `:lang(...)`,
+    // so `toast-progress` `transform-origin` under `<html dir="rtl" lang="en">` is tracked separately.
+    await stage.getByRole('button', { name: 'Add undo' }).click()
+    await setBenchState(page, { dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+
+    const inlineSample = inlineSection.locator('[data-toast-id="sample"]')
+    await expect(inlineSample).toHaveCSS('direction', 'rtl')
+    const sampleTextBox = (await inlineSample.getByText('Inline preview notice').boundingBox())!
+    const sampleUndoBox = (await inlineSample.getByRole('button', { name: 'Undo inline' }).boundingBox())!
+    expect(sampleTextBox.x).toBeGreaterThan(sampleUndoBox.x)
+    await expect(bodyNoticePortal).toHaveCSS('direction', 'rtl')
+
+    await setBenchState(page, { dir: 'ltr' })
+    await stage.getByRole('button', { name: 'Clear all' }).click()
+
+    await expectResponsiveSweep(page, stage, {
+      containerWidths: [720, 360, 240],
+      preserveState: async () => {
+        await expect(inlineSection.getByText('Inline preview notice')).toBeVisible()
+      },
+    })
+  })
+
+  assertNoErrors()
+})
+
+test.describe('Toasts on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('tap actions, hidden fine-pointer key hint, 44px touch targets and mobile audit pass in light, dark and RTL', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'toasts')
+    const telemetry = stage.getByTestId('toasts-telemetry')
+    const inlineSection = stage.getByTestId('inline-section')
+    const scopedHost = stage.getByTestId('scoped-portal-host')
+    const bodyNoticePortal = page.locator('body > [data-sigrid-portal="notice"] [data-toasts]')
+
+    // Inline notice tap works and respects 44px touch targets.
+    await inlineSection.getByRole('button', { name: 'Undo inline' }).tap()
+    await expect(telemetry).toContainText('inlineUndo:1')
+
+    // Portaled undo & error notices adapt to 390px, hide keyboard key hint on coarse pointer, and respond to taps.
+    await stage.getByRole('button', { name: 'Add undo' }).tap()
+    await stage.getByRole('button', { name: 'Add error' }).tap()
+    await expect(bodyNoticePortal.getByText('Folder moved 1')).toBeVisible()
+    await expect(bodyNoticePortal.getByText('Sync failed 2')).toBeVisible()
+    await expect(bodyNoticePortal.locator('[data-slot="toast-hint"]')).toBeHidden()
+
+    await bodyNoticePortal.getByRole('button', { name: 'Undo move' }).tap()
+    await expect(telemetry).toContainText('undo:1')
+
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    await expectTouchTargets(bodyNoticePortal, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    // Dismissing the undo notice via close button tap leaves the error notice cleanly visible.
+    await bodyNoticePortal.getByRole('button', { name: 'Close the notice: Folder moved 1' }).tap()
+    await expect(bodyNoticePortal.getByText('Folder moved 1')).toBeHidden()
+
+    await setBenchState(page, { scheme: 'dark', dir: 'ltr' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    await expectTouchTargets(bodyNoticePortal, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    // Scoped PortalContainerProvider sets and cleans up `--toasts-room` on touch mobile too.
+    await stage.getByRole('button', { name: 'Clear all' }).tap()
+    await stage.getByRole('button', { name: 'Mount scoped' }).tap()
+    await expect(scopedHost.getByText('Scoped preview notice')).toBeVisible()
+    await expect
+      .poll(() => scopedHost.evaluate((el) => el.style.getPropertyValue('--toasts-room').trim()))
+      .toMatch(/^[1-9]\d*px$/)
+    await stage.getByRole('button', { name: 'Unmount scoped' }).tap()
+    await expect
+      .poll(() => scopedHost.evaluate((el) => el.style.getPropertyValue('--toasts-room').trim()))
+      .toBe('')
+
+    assertNoErrors()
+  })
+})

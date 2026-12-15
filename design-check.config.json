@@ -7,6 +7,7 @@
     "colors.ts",
     "styles/theme.css",
     "styles/theme/**",
+    "internal/emoji-packs/**",
     "assemblies/rich-text.css",
     "assemblies/markdown-source.css"
   ],

@@ -166,6 +166,7 @@ import {
   Dates,
   DescriptionRows,
   Dialogs,
+  EmojiPickers,
   Empties,
   FileDrops,
   FilterBars,
@@ -219,7 +220,7 @@ const RECENT_STORAGE_KEY = 'sigrid.showcase.recent.v1'
 
 const SOUND_DEMOS = new Set<DemoId>([
   'button', 'checkbox', 'switch', 'slider', 'progress', 'sheet',
-  'form-field', 'pickers', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
+  'form-field', 'pickers', 'emoji-picker', 'pin-input', 'slide-to-confirm', 'speed-dial', 'auth-form', 'contact-form', 'rich-text', 'rich-text-editor', 'item-rows', 'description-rows',
   'composition', 'sidebar-controls', 'data-table', 'reorder', 'graph',
   'nav-pages', 'sheet-pile', 'swipe-deck', 'card-carousel', 'command-palette',
 ])
@@ -505,6 +506,7 @@ export function ShowcaseShell({
       case 'checkbox': return <Checkboxes animated={animated} />
       case 'radio': return <Radios />
       case 'color-picker': return <ColorPickers animated={animated} />
+      case 'emoji-picker': return <EmojiPickers animated={animated} />
       case 'swatches': return <SwatchPickers />
       case 'avatar-picker': return <AvatarExample />
       case 'save-status': return <SaveExample />

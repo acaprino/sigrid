@@ -46,8 +46,9 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    `pack={THEME.soundPack ?? undefined}` for `InteractionSound` and `SoundSettings`.
    Use `WordsProvider` with `WORDS_BY_LANGUAGE` and `LOCALE_BY_LANGUAGE`, and keep the document language in sync.
 
-Use `MotionSettings` and the active preset for `Button morph` and `pop`, `Switch bouncy`, `SpeedDial`
-and `origin` expansion. Preserve Calm, Minimal and reduced-motion behaviour. Avoid idle animation.
+Use `MotionSettings` and the active preset for `Button morph` and `pop`, `Switch bouncy`, `SpeedDial`,
+`origin` expansion and any `@acaprino/sigrid/motion` primitive (following Sigrid's **Motion Primitives + Sigrid shell**
+protocol). Preserve Calm, Minimal and reduced-motion behaviour. Avoid idle animation.
 Keep `Button glass` over media and preserve opaque fills under reduced transparency and forced colours.
 For a procedural backdrop, look up `MaterialSurface` in the installed catalogue and follow `docs/motion.md`.
 Choose among supported textures. Use `ember-glow` for a warm lower edge, `fibra` around a central reading

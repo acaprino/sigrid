@@ -161,6 +161,108 @@
   from { translate: 0 100%; }
 }
 
+/* Per-digit spring roller (`SlidingDigits`): CSS-drawn glyphs keep `textContent` and clipboard copy exact. */
+[data-slot="sliding-digit-roller"] > [data-digit]::before,
+[data-slot="sliding-digit-probe"]::before {
+  content: attr(data-digit);
+}
+[data-slot="count"][data-sliding] [data-slot="count-previous"] {
+  display: none;
+}
+
+/* Optional `@acaprino/sigrid/motion` visual primitives (token-driven; gradients, masks and blurs live here, never in TSX). */
+[data-slot="text-roll-cell"] {
+  perspective: 10000px;
+  transform-style: preserve-3d;
+}
+[data-slot="text-roll-enter"] {
+  backface-visibility: hidden;
+  transform-origin: 50% 25%;
+}
+[data-slot="text-roll-exit"] {
+  backface-visibility: hidden;
+  transform-origin: 50% 100%;
+}
+[data-slot="text-shimmer"][data-shimmer-active] {
+  color: transparent;
+  background-clip: text;
+  background-size: 250% 100%, auto;
+  background-repeat: no-repeat, padding-box;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - var(--shimmer-spread, 24px)),
+      var(--color-ink),
+      transparent calc(50% + var(--shimmer-spread, 24px))
+    ),
+    linear-gradient(var(--color-ink-mute), var(--color-ink-mute));
+}
+[data-slot="text-shimmer-wave"] {
+  perspective: 500px;
+}
+[data-slot="text-shimmer-wave-char"] {
+  transform-style: preserve-3d;
+}
+[data-slot="border-trail"] {
+  border: 1px solid transparent;
+  mask-clip: padding-box, border-box;
+  mask-composite: intersect;
+  mask-image: linear-gradient(transparent, transparent), linear-gradient(black, black);
+}
+[data-slot="motion-spotlight"] {
+  opacity: 0;
+  background: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--color-accent) var(--own-light, 18%) var(--own-dark, 24%), transparent),
+    color-mix(in srgb, var(--color-ink) var(--own-light, 6%) var(--own-dark, 10%), transparent) 45%,
+    transparent 76%
+  );
+  filter: blur(20px);
+  transition: opacity var(--motion-fast) var(--motion-ease-move);
+}
+[data-slot="motion-spotlight"][data-active] {
+  opacity: 1;
+}
+[data-slot="glow-effect"] {
+  transform: scale(var(--glow-scale, 1));
+  filter: blur(var(--glow-blur, 16px));
+}
+[data-slot="glow-effect"][data-glow-blur="none"] { --glow-blur: 0px; }
+[data-slot="glow-effect"][data-glow-blur="softest"] { --glow-blur: 4px; }
+[data-slot="glow-effect"][data-glow-blur="soft"] { --glow-blur: 8px; }
+[data-slot="glow-effect"][data-glow-blur="medium"] { --glow-blur: 16px; }
+[data-slot="glow-effect"][data-glow-blur="strong"] { --glow-blur: 24px; }
+[data-slot="glow-effect"][data-glow-blur="stronger"] { --glow-blur: 36px; }
+[data-slot="glow-effect"][data-glow-blur="strongest"] { --glow-blur: 48px; }
+[data-slot="glow-effect"][data-glow-mode="rotate"],
+[data-slot="glow-effect"][data-glow-mode="colorShift"] {
+  background-image: conic-gradient(from 0deg at 50% 50%, var(--glow-1), var(--glow-2), var(--glow-3), var(--glow-4), var(--glow-1));
+}
+[data-slot="glow-effect"][data-glow-mode="pulse"],
+[data-slot="glow-effect"][data-glow-mode="breathe"] {
+  background-image: radial-gradient(circle at 50% 50%, var(--glow-1), var(--glow-2) 55%, transparent 100%);
+}
+[data-slot="glow-effect"][data-glow-mode="flowHorizontal"],
+[data-slot="glow-effect"][data-glow-mode="static"] {
+  background-size: 200% 200%;
+  background-image: linear-gradient(to right, var(--glow-1), var(--glow-2), var(--glow-3), var(--glow-4));
+}
+[data-slot="progressive-blur-layer"] {
+  mask-image: linear-gradient(
+    var(--pb-angle, 180deg),
+    transparent var(--pb-s0, 0%),
+    black var(--pb-s1, 25%),
+    black var(--pb-s2, 50%),
+    transparent var(--pb-s3, 75%)
+  );
+  backdrop-filter: blur(var(--pb-blur, 0px));
+}
+[data-slot="morphing-dialog-backdrop"],
+[data-slot="motion-dialog-content"]::backdrop {
+  background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  backdrop-filter: blur(4px);
+}
+
 /* Everything below moves only where the app turned motion on (`MotionProvider` marks the root with `data-motion`) and
    the system allows motion. Zero specificity on the gate (`:where`), so a part's own rule still wins. */
 @media (prefers-reduced-motion: no-preference) {
@@ -276,14 +378,14 @@
   }
   /* What moves with its data rather than after a gesture (DESIGN.md, «Motion»). These parts mark themselves only where
      the app turned motion on, for them or for the page, so the gate is their own mark, not the root's. */
-  /* A rolling count (`Count rolling`): the new value enters from the side implied by the change. */
-  [data-slot="count"][data-rolling] {
+  /* A rolling count (`Count rolling`): the CSS fallback moves non-sliding counts; numeric counts use `SlidingDigits`. */
+  [data-slot="count"][data-rolling]:not([data-sliding]) {
     display: inline-flex;
     overflow: clip;
   }
   /* The outgoing figure travels on the same strip as the new value. Only the new number participates
      in layout, selection and the accessible name. A ring has room for a wider previous value on each side. */
-  [data-slot="progress-ring-value"] [data-slot="count"][data-rolling] {
+  [data-slot="progress-ring-value"] [data-slot="count"][data-rolling]:not([data-sliding]) {
     overflow: visible clip;
   }
   [data-slot="count-previous"] {
@@ -304,14 +406,14 @@
   [data-slot="count-previous"]::before {
     content: attr(data-value);
   }
-  [data-slot="count"][data-rolling] > [data-slot="count-value"] {
+  [data-slot="count"][data-rolling]:not([data-sliding]) > [data-slot="count-value"] {
     position: relative;
     transition: translate var(--count-duration, var(--motion-t-live)) var(--motion-ease-enter);
     @starting-style {
       translate: 0 var(--count-roll-from, 100%);
     }
   }
-  [data-slot="count"][data-rolling="down"] > [data-slot="count-value"] {
+  [data-slot="count"][data-rolling="down"]:not([data-sliding]) > [data-slot="count-value"] {
     --count-roll-from: -100%;
   }
   /* A live level (`LevelMeter`): each bar eases to its new height in the time of a press, following the data. */
@@ -609,7 +711,7 @@
       scale: 0 1;
     }
   }
-  :where(:root[data-motion]):dir(rtl) [data-slot="steps"][data-orientation="horizontal"] [data-slot="step-line"]::after {
+  :where(:root[data-motion]) :is([dir="rtl"] [data-slot="steps"], [data-slot="steps"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"])[data-orientation="horizontal"] [data-slot="step-line"]::after {
     transform-origin: right center;
   }
   :where(:root[data-motion]) {
@@ -834,8 +936,8 @@
       /* From the side of the tab pressed, by the short way of a card. */
       &[data-from="end"] { @starting-style { translate: var(--motion-travel-card) 0; } }
       &[data-from="start"] { @starting-style { translate: calc(var(--motion-travel-card) * -1) 0; } }
-      &:dir(rtl)[data-from="end"] { @starting-style { translate: calc(var(--motion-travel-card) * -1) 0; } }
-      &:dir(rtl)[data-from="start"] { @starting-style { translate: var(--motion-travel-card) 0; } }
+      &[data-from="end"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) { @starting-style { translate: calc(var(--motion-travel-card) * -1) 0; } }
+      &[data-from="start"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) { @starting-style { translate: var(--motion-travel-card) 0; } }
     }
   /* The incoming page or pane moves from the end going forward, and from the start going back. */
   }
@@ -848,8 +950,8 @@
     }
     &[data-from="end"] { @starting-style { translate: var(--motion-travel-page) 0; } }
     &[data-from="start"] { @starting-style { translate: calc(var(--motion-travel-page) * -1) 0; } }
-    &:dir(rtl)[data-from="end"] { @starting-style { translate: calc(var(--motion-travel-page) * -1) 0; } }
-    &:dir(rtl)[data-from="start"] { @starting-style { translate: var(--motion-travel-page) 0; } }
+    &[data-from="end"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) { @starting-style { translate: calc(var(--motion-travel-page) * -1) 0; } }
+    &[data-from="start"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) { @starting-style { translate: var(--motion-travel-page) 0; } }
   }
   /* What is inside the new page settles a moment after it (follow-through). */
   :where(:root[data-motion]) {
@@ -950,8 +1052,8 @@
     --surface-exit-time: var(--motion-fast);
     &[data-side="right"] { --surface-offset: var(--motion-travel-sheet) 0; }
     &[data-side="left"] { --surface-offset: calc(-1 * var(--motion-travel-sheet)) 0; }
-    &:dir(rtl)[data-side="right"] { --surface-offset: calc(-1 * var(--motion-travel-sheet)) 0; }
-    &:dir(rtl)[data-side="left"] { --surface-offset: var(--motion-travel-sheet) 0; }
+    &[data-side="right"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) { --surface-offset: calc(-1 * var(--motion-travel-sheet)) 0; }
+    &[data-side="left"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) { --surface-offset: var(--motion-travel-sheet) 0; }
     &[data-side="top"] { --surface-offset: 0 calc(-1 * var(--motion-travel-sheet)); }
     &[data-side="bottom"] { --surface-offset: 0 var(--motion-travel-sheet); }
   }
@@ -1119,7 +1221,7 @@
     translate: 0 calc(var(--motion-travel-hint) * -1);
     transition-delay: 0ms;
   }
-  /* Neutral pointer spotlight on interactive cards (`Card spotlight`, Rich preset only). */
+  /* Spring-tracked pointer spotlight on interactive cards (`Card spotlight`, Rich preset only). */
   [data-slot="card"][data-spotlight]::after {
     content: "";
     position: absolute;
@@ -1128,11 +1230,12 @@
     pointer-events: none;
     opacity: 0;
     background: radial-gradient(
-      15rem circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
-      color-mix(in srgb, var(--color-ink) var(--own-light, 7%) var(--own-dark, 11%), transparent),
-      transparent 70%
+      14rem circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+      color-mix(in srgb, var(--color-accent) var(--own-light, 12%) var(--own-dark, 18%), transparent),
+      color-mix(in srgb, var(--color-ink) var(--own-light, 5%) var(--own-dark, 8%), transparent) 42%,
+      transparent 72%
     );
-    transition: opacity var(--motion-t-spotlight) var(--motion-ease-move);
+    transition: opacity var(--motion-fast) var(--motion-ease-move);
   }
   [data-slot="card"][data-spotlight][data-spotlight-active]::after {
     opacity: 1;
@@ -1193,19 +1296,14 @@
     animation-duration: var(--motion-attention-laser);
     animation-timing-function: linear;
   }
-  /* Magnetic desktop button pull (`Button magnetic`, Rich preset only). */
+  /* Spring-driven magnetic desktop button pull (`Button magnetic`, Rich preset only; `translate` owned by Motion). */
   [data-slot="button"][data-magnetic] {
-    --magnetic-t: var(--motion-t-magnetic) var(--motion-spring);
     transition:
       background-color var(--motion-t-colour) var(--motion-ease-move),
       border-color var(--motion-t-colour) var(--motion-ease-move),
       color var(--motion-t-colour) var(--motion-ease-move),
       box-shadow var(--motion-t-colour) var(--motion-ease-move),
-      opacity var(--motion-t-colour) var(--motion-ease-move),
-      translate var(--magnetic-t);
-    &[data-magnetic-active] {
-      --magnetic-t: var(--motion-faster) var(--motion-ease-enter);
-    }
+      opacity var(--motion-t-colour) var(--motion-ease-move);
   }
   /* Expanding icon button (`Button expandLabel`). */
   [data-slot="button"][data-expandable-motion] > [data-slot="button-expand-track"] {
@@ -1278,7 +1376,7 @@
       animation: toast-countdown var(--toast-duration, 6000ms) linear forwards;
     }
   }
-  :where(:root[data-motion]):dir(rtl) [data-slot="toast-progress"] {
+  :where(:root[data-motion]) :is([dir="rtl"] [data-slot="toast-progress"], [data-slot="toast-progress"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) {
     transform-origin: right center;
   }
   :where(:root[data-motion]) {

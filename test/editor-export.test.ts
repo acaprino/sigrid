@@ -91,6 +91,7 @@ function check(files: Record<string, string>): string[] {
       '@acaprino/sigrid/reorder': ['src/reorder.ts'],
       '@acaprino/sigrid/widget-grid': ['src/widget-grid.ts'],
       '@acaprino/sigrid/icons-*': ['src/icons-*.ts'],
+      '@acaprino/sigrid/emojis-*': ['src/emojis-*.ts'],
       '@acaprino/sigrid/icon-variants/*': ['src/icon-variants/*.ts'],
       '@acaprino/sigrid/tauri': ['tauri/index.ts'],
     },

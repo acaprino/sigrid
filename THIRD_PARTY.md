@@ -99,6 +99,34 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Motion Primitives design reference
+
+Sigrid's tree-shakeable `@acaprino/sigrid/motion` subpath (`src/motion.ts` and `src/components/motion/*.tsx`) and lazy-loaded motion core (`src/internal/motion-primitives.tsx`, wired through `src/internal/motion-impl.tsx` and `src/internal/motion-registry.ts`) adapt all 33 core components from [Motion Primitives](https://github.com/ibelick/motion-primitives/tree/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core) at commit `120f64f6ca60348e251f929e9c81f11ccbe45eda`. Sigrid wraps every component inside its own `MotionProvider` / `MotionChoice` configurability shell, keeps core entries at zero added cost with zero new npm dependencies (replacing `react-use-measure` with native `ResizeObserver` and `lucide-react` with Sigrid `<Icon>`), eliminates global document pointer leaks, and enforces `prefers-reduced-motion`, touch gating, forced-colors, RTL direction and Sigrid theme tokens. See the [component provenance register](docs/component-provenance.md#code-and-assets-adapted-into-sigrid).
+
+```text
+MIT License
+
+Copyright (c) 2024 ibelick
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Apache ECharts design reference
 
 Sigrid's statistical charts draw on [Apache ECharts](https://echarts.apache.org/en/index.html) for the
@@ -854,3 +882,22 @@ one line under each list of places for the small pictures before their names. Th
 | `faroe.jpg` | [View from Eggjarnar towards Westcoast of Suduroy and Beinisvord.JPG](https://commons.wikimedia.org/wiki/File:View_from_Eggjarnar_towards_Westcoast_of_Suduroy_and_Beinisvord.JPG) | Eileen Sandá | Public domain |
 | `azores.jpg` | [Azoren Flores Poco da Alagoinha.jpg](https://commons.wikimedia.org/wiki/File:Azoren_Flores_Poco_da_Alagoinha.jpg) | Dreizung | Public domain |
 | `hebrides.jpg` | [Luskentyre Beach (49236625661).jpg](https://commons.wikimedia.org/wiki/File:Luskentyre_Beach_(49236625661).jpg) | A_Peach | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+
+## Offline emoji artwork packs
+
+Sigrid ships six optional, tree-shaken offline emoji packs (`@acaprino/sigrid/emojis-*`) consumed via `<EmojiProvider>` or `EmojiPicker emojiPack`. Apps that use native system emojis load zero bytes from these entries.
+
+| Pack entry | Upstream repository & pinned commit | Assets included | Licence |
+|---|---|---|---|
+| `@acaprino/sigrid/emojis-fluent-flat` | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc) (`1ffb34c`) | 546 Flat 2D SVGs (base + skin tones) | [MIT](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE) |
+| `@acaprino/sigrid/emojis-fluent-color` | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc) (`1ffb34c`) | 546 Color 2D shaded SVGs (base + skin tones) | [MIT](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE) |
+| `@acaprino/sigrid/emojis-fluent-hc` | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc) (`1ffb34c`) | 356 High Contrast monochrome tintable SVGs | [MIT](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE) |
+| `@acaprino/sigrid/emojis-fluent-3d` | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc) (`1ffb34c`) | 546 3D PNGs converted to 64px WebP (base + skin tones) | [MIT](https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE) |
+| `@acaprino/sigrid/emojis-noto` | [googlefonts/noto-emoji](https://github.com/googlefonts/noto-emoji/tree/3f09871afd5de7289104b2feb6192f5c196af32a) (`3f09871`) | 567 source SVGs (`2D/svg/` & `third_party/region-flags/waved-svg/`; excludes OFL font binaries) | [Apache 2.0](https://github.com/googlefonts/noto-emoji/blob/3f09871afd5de7289104b2feb6192f5c196af32a/LICENSE) |
+| `@acaprino/sigrid/emojis-blobmoji` | [C1710/blobmoji](https://github.com/C1710/blobmoji/tree/7dd14d2b0141693485fd26bc35817bd290352a79) (`7dd14d2`) | 478 source SVGs (`svg/` & `svg15/`) | [Apache 2.0](https://github.com/C1710/blobmoji/blob/7dd14d2b0141693485fd26bc35817bd290352a79/LICENSE) |
+
+```text
+Microsoft Fluent Emoji — Copyright (c) Microsoft Corporation. Licensed under the MIT License.
+Google Noto Emoji SVG source — Copyright 2013–2026 Google LLC. Licensed under the Apache License, Version 2.0.
+Blobmoji SVG source — Copyright C1710 & Google LLC contributors. Licensed under the Apache License, Version 2.0.
+```

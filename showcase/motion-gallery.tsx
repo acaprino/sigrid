@@ -2,7 +2,25 @@
 // and where the sidebar and the inspector are shown) and the person's own choice of motion (`MotionChoice`), live. How
 // each part moves is seen on the part's own page: the movements are the toolkit's, not a gallery of their own.
 import * as React from 'react'
-import { Button, Card, Cluster, Column, Count, Heading, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { Button, Card, Cluster, Column, Count, Heading, Icon, MotionText, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import {
+  BorderTrail,
+  GlowEffect,
+  MorphingPopover,
+  MorphingPopoverContent,
+  MorphingPopoverTrigger,
+  MotionDock,
+  MotionDockIcon,
+  MotionDockItem,
+  MotionDockLabel,
+  SlidingNumber,
+  Spotlight,
+  TextLoop,
+  TextScramble,
+  TextShimmer,
+  Tilt,
+  ToolbarDynamic,
+} from '../src/motion'
 import { MotionChoice, type KeptMotion, type MotionChoiceText } from '../src/assemblies'
 import { useWords, type MovementName } from '../src/index'
 import { NavPages, type NavPage } from '../src/layout'
@@ -233,9 +251,12 @@ export function MotionNavigation({ animated }: { animated: boolean }) {
 
 /** What a person can change, as `MotionChoice` draws it for an app: a switch, three presets, the curve, the pace and each movement. */
 export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; onChange: (next: Partial<KeptMotion>) => void }) {
-  const [count, setCount] = React.useState(8)
+  const [count, setCount] = React.useState(128)
   const [view, setView] = React.useState('list')
   const [flag, setFlag] = React.useState(true)
+  const [phase, setPhase] = React.useState<'Continue' | 'Confirm'>('Continue')
+  const [scrambleTick, setScrambleTick] = React.useState(0)
+  const [toolbarOpen, setToolbarOpen] = React.useState(false)
   return (
     <Section
       id="motion-settings"
@@ -247,25 +268,96 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
         <Card pad="lg" gap="md">
           <MotionChoice value={kept} onChange={onChange} />
         </Card>
-        <Card pad="lg" gap="lg">
+        <Card pad="lg" gap="lg" spotlight animated={kept.enabled}>
           <Column gap="xs">
             <Heading level={2} size="card">Test your settings live</Heading>
-            <Text variant="muted">Change the preset or a movement in the motion settings, then interact below to feel the difference.</Text>
+            <Text variant="muted">Change the preset, bounce or pace in the motion settings, then interact below to feel the difference.</Text>
           </Column>
-          <Row label="Try a count change">
+          <Row label="Sliding digits & text morph">
             <Cluster gap="sm" wrap>
-              <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 1))}>Remove one</Button>
-              <Count value={count} label={(n) => (n === 1 ? 'item' : 'items')} reserve />
-              <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 1)}>Add one</Button>
+              <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 9))}>−9</Button>
+              <Heading level={3} size="section"><Count figure rolling value={count} showZero label={(n) => (n === 1 ? 'item' : 'items')} reserve animated={kept.enabled} /></Heading>
+              <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 13)}>+13</Button>
+              <Button variant="outline" size="sm" magnetic animated={kept.enabled} onClick={() => setPhase((p) => (p === 'Continue' ? 'Confirm' : 'Continue'))}>
+                <MotionText by="morph" animated={kept.enabled}>{phase}</MotionText>
+              </Button>
             </Cluster>
           </Row>
-          <Row label="Sliding pill & switch">
+          <Row label="Spring pill & switch">
             <ToggleGroup aria-label="Sample view" value={view} onValueChange={(v) => v && setView(v)} animated={kept.enabled}>
               <ToggleGroupItem value="list">List</ToggleGroupItem>
               <ToggleGroupItem value="board">Board</ToggleGroupItem>
               <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
             </ToggleGroup>
             <Switch checked={flag} onCheckedChange={setFlag} animated={kept.enabled}>Calm feedback</Switch>
+          </Row>
+          <Separator decorative />
+          <Row label="@acaprino/sigrid/motion kit">
+            <Column gap="md">
+              <Cluster gap="md" wrap align="center">
+                <TextShimmer animated={kept.enabled} className="text-sm font-medium">Generating summary…</TextShimmer>
+                <TextLoop animated={kept.enabled} className="text-sm font-medium text-ink">
+                  <span>All 33 primitives</span>
+                  <span>Zero extra deps</span>
+                  <span>Sigrid tokens</span>
+                </TextLoop>
+                <Button size="sm" variant="outline" onClick={() => setScrambleTick((n) => n + 1)}>
+                  <TextScramble key={scrambleTick} as="span" animated={kept.enabled}>Decode label</TextScramble>
+                </Button>
+              </Cluster>
+              <Cluster gap="md" wrap align="center">
+                <Tilt animated={kept.enabled}>
+                  <div className="relative overflow-hidden rounded-lg border border-line bg-paper p-3">
+                    <Spotlight animated={kept.enabled} size={140} />
+                    <BorderTrail animated={kept.enabled} size={44} />
+                    <Column gap="xs">
+                      <Text variant="strong">Tilt + Spotlight + BorderTrail</Text>
+                      <Text variant="note">
+                        <SlidingNumber value={count} animated={kept.enabled} /> live units
+                      </Text>
+                    </Column>
+                  </div>
+                </Tilt>
+                <div className="relative rounded-lg p-px">
+                  <GlowEffect animated={kept.enabled} mode="breathe" blur="soft" />
+                  <div className="relative rounded-lg bg-paper px-3 py-2 text-xs font-medium text-ink">Token GlowEffect</div>
+                </div>
+                <MorphingPopover animated={kept.enabled}>
+                  <MorphingPopoverTrigger>MorphingPopover</MorphingPopoverTrigger>
+                  <MorphingPopoverContent className="w-48">
+                    <Text variant="note">Shared-layout morph governed by Sigrid settings.</Text>
+                  </MorphingPopoverContent>
+                </MorphingPopover>
+                <ToolbarDynamic
+                  animated={kept.enabled}
+                  open={toolbarOpen}
+                  onOpenChange={setToolbarOpen}
+                  collapsed={
+                    <Cluster gap="xs">
+                      <Button size="icon-sm" variant="ghost" aria-label="Open search" onClick={() => setToolbarOpen(true)}>
+                        <Icon name="search" className="size-4" />
+                      </Button>
+                    </Cluster>
+                  }
+                  expanded={
+                    <Cluster gap="xs">
+                      <Button size="icon-sm" variant="ghost" aria-label="Close search" onClick={() => setToolbarOpen(false)}>
+                        <Icon name="back" className="size-4" />
+                      </Button>
+                      <Text variant="note">Dynamic width toolbar</Text>
+                    </Cluster>
+                  }
+                />
+              </Cluster>
+              <MotionDock animated={kept.enabled} aria-label="Sample dock" panelHeight={52} magnification={60}>
+                {([['home', 'Home'], ['search', 'Search'], ['folder', 'Files'], ['settings', 'Settings']] as const).map(([icon, label]) => (
+                  <MotionDockItem key={icon} aria-label={label}>
+                    <MotionDockLabel>{label}</MotionDockLabel>
+                    <MotionDockIcon><Icon name={icon} className="size-4" /></MotionDockIcon>
+                  </MotionDockItem>
+                ))}
+              </MotionDock>
+            </Column>
           </Row>
           <Separator decorative />
           <Row label="Try the components">

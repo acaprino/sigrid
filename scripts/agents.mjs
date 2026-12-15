@@ -37,7 +37,11 @@ const ENTRIES = [
   ['@acaprino/sigrid/markdown', 'src/markdown.ts'],
   ['@acaprino/sigrid/mermaid', 'src/mermaid.ts'],
   ['@acaprino/sigrid/chart', 'src/chart.ts'],
+  ['@acaprino/sigrid/motion', 'src/motion.ts'],
   ...Object.keys(iconPacks).map(id => [`@acaprino/sigrid/icons-${id}`, `src/icons-${id}.ts`]),
+  ...readdirSync(`${root}src`).filter(name => /^emojis-.*\.ts$/.test(name)).sort().map(file => [
+    `@acaprino/sigrid/${file.slice(0, -3)}`, `src/${file}`,
+  ]),
   ...readdirSync(`${root}src/icon-variants`).filter(name => name.endsWith('.ts')).sort().map(file => [
     `@acaprino/sigrid/icon-variants/${file.slice(0, -3)}`, `src/icon-variants/${file}`,
   ]),

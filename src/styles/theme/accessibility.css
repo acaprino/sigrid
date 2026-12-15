@@ -10,7 +10,11 @@
     border: 1px solid CanvasText;
   }
   [data-slot="card"][data-spotlight]::after,
-  [data-slot="attention-light"] {
+  [data-slot="attention-light"],
+  [data-slot="motion-spotlight"],
+  [data-slot="border-trail"],
+  [data-slot="glow-effect"],
+  [data-slot="progressive-blur"] {
     display: none;
   }
   [data-toasts][data-toast-layers]::before,

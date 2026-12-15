@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react"
 import { cn } from "../lib/utils"
 import { useInteractionCue, type SigridCueId } from "../internal/interaction"
-import { moveMs, useMotionAllowed, useMotionFeel, useMotionSettings } from "../internal/motion"
+import { moveMs, useMotion, useMotionAllowed, useMotionFeel, useMotionSettings } from "../internal/motion"
 import { MOTION_PRESETS, MOTION_TIMES, movementPlays, movementMs } from "../internal/motion-registry"
 
 type Roll = { direction: 'up' | 'down'; key: number; previous: number | null }
@@ -74,6 +74,7 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
   const timing = figure ? feel.figures : undefined
   const rollByDefault = !figure || (isNumeric && timing !== undefined && timing !== 'still')
   const canRoll = !canInterpolate && (rolling ?? rollByDefault) && allowed && movementPlays('live', settings)
+  const motion = useMotion(canRoll && isNumeric ? true : false)
   const rollMs = Math.round(feel.pace * (timing && timing !== 'still'
     ? MOTION_PRESETS[settings.preset].times[timing] * (settings.speed.live ?? 1)
     : movementMs('live', settings)))
@@ -167,11 +168,13 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
       ? (canInterpolate && interpolated !== null ? formatNumeric(interpolated, value, format) : format ? format(value) : value)
       : value
   const spoken = empty ? undefined : typeof label === "function" ? label(value) : label
+  const useSliding = Boolean(motion && canRoll && isNumeric && !empty)
   return (
     <span
       data-slot="count"
       data-figure={figure ? "" : undefined}
       data-rolling={roll?.direction}
+      data-sliding={useSliding ? "" : undefined}
       style={roll ? { "--count-duration": `${rollMs}ms` } as React.CSSProperties : undefined}
       data-interpolating={canInterpolate && interpolated !== null && !Object.is(interpolated, value) ? "" : undefined}
       data-cue={cue}
@@ -180,7 +183,14 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
       aria-hidden={empty || undefined}
       className={cn("font-numeric", !figure && "text-2xs text-ink-mute", empty && "invisible", className)}
     >
-      {roll ? (
+      {useSliding && motion ? (
+        <span data-slot="count-value">
+          {roll && figure && roll.previous !== null ? (
+            <span aria-hidden="true" data-slot="count-previous" data-value={format ? format(roll.previous) : roll.previous} />
+          ) : null}
+          <motion.SlidingDigits formatted={String(renderedValue)} hasDecimal={!Number.isInteger(value)} movement="live" />
+        </span>
+      ) : roll ? (
         <span key={roll.key} data-slot="count-value">
           {figure && isNumeric && roll.previous !== null ? (
             <span aria-hidden="true" data-slot="count-previous" data-value={format ? format(roll.previous) : roll.previous} />

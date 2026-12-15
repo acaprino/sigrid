@@ -1,0 +1,546 @@
+// Per-component Playwright E2E suite for `DrawerButton`, `MorphIcon`, `Drawer`, `Sidebar`, `SidebarGroup`,
+// `SidebarRow`, `SidebarAccount`, `Rail`, `Panel`, `StatusBar`, and `StatusCell` (supersedes the
+// `DrawerButton` + `MorphIcon` toggle test in `test/interaction.test.tsx`, plus modal focus trap & restoration,
+// sidebar search/collapse/resize/account menu, icon rail tooltips & keyboard nav, panel filtering, status bar
+// overflow/live updates, resizing [720, 360, 240], RTL, and mobile touch adaptivity).
+import { expect, test, type Locator } from 'playwright/test'
+import {
+  expectCleanAudit,
+  expectNoHorizontalOverflow,
+  expectResponsiveSweep,
+  expectTouchTargets,
+  openBench,
+  setBenchState,
+  setStageWidth,
+  waitFrames,
+} from '../helpers/component-contract'
+
+async function requireBox(locator: Locator) {
+  const box = await locator.boundingBox()
+  expect(box).not.toBeNull()
+  return box!
+}
+
+test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavior, resizing, RTL and adaptivity', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer')
+  const telemetry = stage.getByTestId('nav-bench-telemetry')
+
+  const drawerSection = stage.getByTestId('drawer-section')
+  const sidebarSection = stage.getByTestId('sidebar-section')
+  const railSection = stage.getByTestId('rail-section')
+  const panelStatusSection = stage.getByTestId('panel-status-section')
+
+  await test.step('DrawerButton and MorphIcon toggle aria-expanded and data-active, follow motion gating, and Drawer traps focus & restores it on Escape', async () => {
+    // Use CSS selector for the toolbar container so the locator remains resolvable while the modal Drawer marks the page `aria-hidden="true"`.
+    const drawerToolbar = drawerSection.locator('[data-slot="toolbar"]').first()
+    const drawerBtn = drawerToolbar.locator('[data-slot="button"]').first()
+    const drawerMorph = drawerBtn.locator('[data-slot="morph-icon"]')
+    const standaloneMorph = drawerSection.getByTestId('morph-standalone-wrap').locator('[data-slot="morph-icon"][data-name="plus"]')
+
+    // Initial resting state: accessible name "Open the menu", aria-expanded="false", both MorphIcons inactive & still.
+    await expect(drawerToolbar.getByRole('button', { name: 'Open the menu', exact: true })).toHaveCount(1)
+    await expect(drawerBtn).toHaveAttribute('aria-expanded', 'false')
+    await expect(drawerMorph).toHaveAttribute('data-name', 'menu')
+    await expect(drawerMorph).not.toHaveAttribute('data-active', '')
+    await expect(drawerMorph).not.toHaveAttribute('data-morph-motion', '')
+    await expect(standaloneMorph).not.toHaveAttribute('data-active', '')
+    await expect(standaloneMorph).not.toHaveAttribute('data-morph-motion', '')
+
+    // Enable motion (`premium` + `no-preference`) to verify `icon-morph` registry gating alongside active toggle.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'premium' })
+    try {
+      // First paint keeps `data-morph-motion` off until the first state transition.
+      await expect(drawerMorph).not.toHaveAttribute('data-morph-motion', '')
+      await expect(standaloneMorph).not.toHaveAttribute('data-morph-motion', '')
+
+      await drawerBtn.click()
+
+      // Active state flips `aria-expanded="true"`, `data-active=""` and `data-morph-motion=""` on both MorphIcons.
+      await expect(drawerBtn).toHaveAttribute('aria-expanded', 'true')
+      await expect(drawerBtn).toHaveAttribute('aria-label', 'Close')
+      await expect(drawerMorph).toHaveAttribute('data-active', '')
+      await expect(drawerMorph).toHaveAttribute('data-morph-motion', '')
+      await expect(standaloneMorph).toHaveAttribute('data-active', '')
+      await expect(standaloneMorph).toHaveAttribute('data-morph-motion', '')
+      await expect(telemetry).toContainText('drawer:true')
+
+      // Modal Drawer opens with sidebar navigation, search, header SidebarRow and footer SidebarAccount.
+      const drawerDialog = page.getByRole('dialog', { name: 'Workspace drawer' })
+      await expect(drawerDialog).toBeVisible()
+      await expect(drawerDialog.locator('[data-slot="drawer"]')).toBeVisible()
+      await expect(drawerDialog.locator('[data-slot="sidebar-row"]')).toContainText('Workspace menu')
+      await expect(drawerDialog.locator('[data-slot="sidebar-account-name"]')).toHaveText('Elena Rossi')
+      await expect(drawerDialog.getByRole('button', { name: /Inbox/ })).toHaveAttribute('aria-current', 'page')
+
+      // Reduced motion turns `data-morph-motion` off while keeping `data-active` intact.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await expect(drawerMorph).toHaveAttribute('data-active', '')
+      await expect(drawerMorph).not.toHaveAttribute('data-morph-motion', '')
+      await expect(standaloneMorph).toHaveAttribute('data-active', '')
+      await expect(standaloneMorph).not.toHaveAttribute('data-morph-motion', '')
+
+      // Modal focus trap: repeated Tab presses stay strictly inside the open Drawer dialog.
+      const drawerSearch = drawerDialog.getByRole('searchbox', { name: 'Search the menu' })
+      await drawerSearch.focus()
+      for (let i = 0; i < 8; i += 1) {
+        await page.keyboard.press('Tab')
+        const inside = await drawerDialog.evaluate((node) => node.contains(document.activeElement))
+        expect(inside, `Tab step ${i + 1} escaped modal Drawer`).toBe(true)
+      }
+
+      // Drawer search filters rows and displays empty status when nothing matches.
+      await drawerSearch.fill('Projects')
+      await expect(drawerDialog.getByRole('button', { name: 'Projects', exact: true })).toBeVisible()
+      await expect(drawerDialog.getByRole('button', { name: /Inbox/ })).toBeHidden()
+      await drawerSearch.fill('no-such-destination')
+      await expect(drawerDialog.locator('[data-slot="drawer-empty"]')).toHaveAttribute('role', 'status')
+      await expect(drawerDialog.locator('[data-slot="drawer-empty"]')).toContainText('No results')
+
+      // Move focus off the search input so Escape tests Drawer's own close & search-reset behavior (not native input clear).
+      await drawerDialog.getByRole('button', { name: 'Elena Rossi', exact: true }).focus()
+      await page.keyboard.press('Escape')
+      await expect(drawerDialog).toBeHidden()
+      await expect(drawerBtn).toHaveAttribute('aria-expanded', 'false')
+      await expect(drawerBtn).toHaveAttribute('aria-label', 'Open the menu')
+      await expect(drawerMorph).not.toHaveAttribute('data-active', '')
+      await expect(standaloneMorph).not.toHaveAttribute('data-active', '')
+      await expect(drawerBtn).toBeFocused()
+      await expect(telemetry).toContainText('drawer:false')
+
+      // Re-opening Drawer resets previous search query; choosing a NavItem updates place and closes Drawer cleanly.
+      await page.keyboard.press('Enter')
+      await expect(drawerDialog).toBeVisible()
+      await expect(drawerDialog.getByRole('searchbox', { name: 'Search the menu' })).toHaveValue('')
+      await expectCleanAudit(page)
+
+      await drawerDialog.getByRole('button', { name: 'Projects', exact: true }).click()
+      await expect(drawerDialog).toBeHidden()
+      await expect(telemetry).toContainText('drawer:false drawerPlace:projects')
+      await expect(drawerBtn).toHaveAttribute('aria-expanded', 'false')
+      await expect(drawerBtn).toBeFocused()
+    } finally {
+      await setBenchState(page, { motion: 'off' })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+    }
+  })
+
+  await test.step('Sidebar, SidebarGroup, SidebarRow, NavItem with Count/expand, search, SidebarAccount menu, collapse and resize work', async () => {
+    const sidebar = sidebarSection.locator('[data-slot="sidebar"]')
+    await expect(sidebar).toBeVisible()
+    await expect(sidebar).not.toHaveAttribute('data-collapsed', 'true')
+
+    // Header SidebarRow renders label and independent trailing action button.
+    const headerRow = sidebar.locator('[data-slot="sidebar-header"] [data-slot="sidebar-row"]')
+    await expect(headerRow).toContainText('Studio Venti')
+    await headerRow.getByRole('button', { name: 'New workspace item', exact: true }).click()
+    await expect(telemetry).toContainText('rowActions:1')
+
+    // Actionable Count badge on Inbox updates dynamically when decremented.
+    const inboxItem = sidebar.getByRole('button', { name: /^Inbox\b/ })
+    const tasksItem = sidebar.getByRole('button', { name: /^Tasks\b/ })
+    const projectsItem = sidebar.getByRole('button', { name: 'Projects', exact: true })
+
+    await expect(inboxItem).toHaveAttribute('aria-current', 'page')
+    await expect(inboxItem.locator('[data-slot="count"]')).toContainText('5')
+    await sidebarSection.getByRole('button', { name: 'Clear one unread', exact: true }).click()
+    await expect(inboxItem.locator('[data-slot="count"]')).toContainText('4')
+    await expect(telemetry).toContainText('inboxCount:4')
+
+    // Selecting rows updates `aria-current="page"` and `data-current` on unified action/expand rows.
+    await tasksItem.click()
+    await expect(tasksItem).toHaveAttribute('aria-current', 'page')
+    await expect(inboxItem).not.toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('sidebarPlace:tasks')
+
+    await projectsItem.click()
+    await expect(projectsItem).toHaveAttribute('aria-current', 'page')
+    await expect(tasksItem).not.toHaveAttribute('aria-current', 'page')
+    const projectsSurface = projectsItem.locator('..')
+    await expect(projectsSurface).toHaveAttribute('data-slot', 'nav-item-surface')
+    await expect(projectsSurface).toHaveAttribute('data-current', '')
+
+    // Expanding nested NavItem reveals level-1 child without switching active place.
+    const expandProjects = sidebar.getByRole('button', { name: 'Open Projects', exact: true })
+    await expect(expandProjects).toHaveAttribute('aria-expanded', 'false')
+    await expandProjects.click()
+    const collapseProjects = sidebar.getByRole('button', { name: 'Close Projects', exact: true })
+    await expect(collapseProjects).toHaveAttribute('aria-expanded', 'true')
+    const roadmapItem = sidebar.getByRole('button', { name: 'Roadmap', exact: true })
+    await expect(roadmapItem).toBeVisible()
+    await roadmapItem.click()
+    await expect(roadmapItem).toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('sidebarPlace:roadmap')
+
+    // Collapsible SidebarGroup toggles `aria-expanded` & list visibility, while group action fires independently.
+    const libraryHeading = sidebar.getByRole('button', { name: 'Library', exact: true })
+    const libraryControls = await libraryHeading.getAttribute('aria-controls')
+    expect(libraryControls).toBeTruthy()
+    await expect(libraryHeading).toHaveAttribute('aria-expanded', 'true')
+    await expect(sidebar.getByRole('button', { name: 'Specs', exact: true })).toBeVisible()
+
+    await sidebar.getByRole('button', { name: 'Add to library', exact: true }).click()
+    await expect(telemetry).toContainText('rowActions:2')
+    await expect(libraryHeading).toHaveAttribute('aria-expanded', 'true')
+
+    await libraryHeading.click()
+    await expect(libraryHeading).toHaveAttribute('aria-expanded', 'false')
+    await expect(sidebar.getByRole('button', { name: 'Specs', exact: true })).toBeHidden()
+
+    await libraryHeading.focus()
+    await page.keyboard.press('Space')
+    await expect(libraryHeading).toHaveAttribute('aria-expanded', 'true')
+    await expect(sidebar.getByRole('button', { name: 'Specs', exact: true })).toBeVisible()
+
+    // Keyboard navigation: Tab through sidebar rows and activate via Enter and Space.
+    await inboxItem.focus()
+    await expect(inboxItem).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(tasksItem).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(tasksItem).toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('sidebarPlace:tasks')
+
+    await page.keyboard.press('Tab')
+    await expect(projectsItem).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(projectsItem).toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('sidebarPlace:projects')
+
+    await sidebar.getByRole('button', { name: 'Specs', exact: true }).focus()
+    await page.keyboard.press('Space')
+    await expect(sidebar.getByRole('button', { name: 'Specs', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('sidebarPlace:specs')
+
+    // Inset Sidebar search filters rows, hides empty groups, shows empty status, and clears cleanly.
+    const sidebarSearch = sidebar.getByRole('searchbox', { name: 'Search the menu' })
+    await sidebarSearch.fill('Archive')
+    await expect(sidebar.getByRole('button', { name: 'Archive', exact: true })).toBeVisible()
+    await expect(tasksItem).toBeHidden()
+    await sidebarSearch.fill('unmatched-filter')
+    await expect(sidebar.locator('[data-slot="sidebar-empty"]')).toHaveAttribute('role', 'status')
+    await expect(sidebar.locator('[data-slot="sidebar-empty"]')).toContainText('No results')
+    await sidebar.getByRole('button', { name: 'Clear the search', exact: true }).click()
+    await expect(sidebarSearch).toHaveValue('')
+    await expect(tasksItem).toBeVisible()
+
+    // SidebarAccount displays two lines, independent trailing alerts button, and opens DropdownMenu on click.
+    const accountBtn = sidebar.getByRole('button', { name: 'Elena Rossi', exact: true })
+    await expect(sidebar.locator('[data-slot="sidebar-account-name"]')).toHaveText('Elena Rossi')
+    await expect(sidebar.locator('[data-slot="sidebar-account-description"]')).toHaveText('elena@studio.example')
+    expect(await accountBtn.getAttribute('aria-describedby')).toBeTruthy()
+
+    await sidebar.getByRole('button', { name: 'Account alerts', exact: true }).click()
+    await expect(telemetry).toContainText('accountAlerts:1')
+    await expect(page.getByRole('menu')).toHaveCount(0)
+
+    await accountBtn.click()
+    const accountMenu = page.getByRole('menu', { name: 'Elena Rossi' })
+    await expect(accountMenu).toBeVisible()
+    await expect(accountBtn).toHaveAttribute('data-state', 'open')
+    await accountMenu.getByRole('menuitem', { name: 'Preferences' }).click()
+    await expect(accountMenu).toBeHidden()
+    await expect(telemetry).toContainText('accountAction:preferences')
+
+    // Collapse button shrinks Sidebar to rail (hiding SidebarRow and collapsing SidebarAccount to avatar-only), then expands back.
+    const expandedWidth = (await requireBox(sidebar)).width
+    const collapseBtn = sidebar.getByRole('button', { name: 'Collapse the sidebar', exact: true })
+    await expect(collapseBtn).toHaveAttribute('aria-expanded', 'true')
+    await collapseBtn.click()
+
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+    await expect(telemetry).toContainText('sidebarCollapsed:true')
+    const railWidth = (await requireBox(sidebar)).width
+    expect(railWidth).toBeLessThan(expandedWidth / 2)
+    await expect(sidebar.locator('[data-slot="sidebar-row"]')).toHaveCount(0)
+    await expect(sidebar.locator('[data-slot="sidebar-account-description"]')).toHaveCount(0)
+    await expect(sidebar.getByRole('button', { name: 'Elena Rossi', exact: true })).toBeVisible()
+
+    const expandBtn = sidebar.getByRole('button', { name: 'Expand the sidebar', exact: true })
+    await expect(expandBtn).toHaveAttribute('aria-expanded', 'false')
+    await expandBtn.click()
+    await expect(sidebar).not.toHaveAttribute('data-collapsed', 'true')
+    await expect(telemetry).toContainText('sidebarCollapsed:false')
+    await expect(sidebar.locator('[data-slot="sidebar-row"]')).toHaveCount(1)
+    await expect(sidebar.locator('[data-slot="sidebar-account-description"]')).toHaveText('elena@studio.example')
+
+    // Keyboard resize handle widens the docked sidebar and double-click resets it to defaultWidth (196px).
+    const resizeHandle = sidebarSection.getByRole('separator', { name: 'Resize the sidebar' })
+    const initialVal = Number(await resizeHandle.getAttribute('aria-valuenow'))
+    await resizeHandle.focus()
+    await page.keyboard.press('ArrowRight')
+    const widenedVal = Number(await resizeHandle.getAttribute('aria-valuenow'))
+    expect(widenedVal).toBeGreaterThan(initialVal)
+    await resizeHandle.dblclick()
+    await expect(resizeHandle).toHaveAttribute('aria-valuenow', String(initialVal))
+    expect(Math.abs((await requireBox(sidebar)).width - initialVal)).toBeLessThanOrEqual(2)
+  })
+
+  await test.step('Rail switches active place, exposes accessible names & tooltips, supports Tab/Enter/Space and footer avatar', async () => {
+    const rail = railSection.locator('[data-slot="rail"]')
+    await expect(rail).toBeVisible()
+    const railBox = await requireBox(rail)
+    expect(railBox.width).toBeLessThanOrEqual(64)
+
+    const homeBtn = rail.getByRole('button', { name: 'Home', exact: true })
+    const activityBtn = rail.getByRole('button', { name: 'Activity', exact: true })
+    const threadsBtn = rail.getByRole('button', { name: 'Threads', exact: true })
+    const settingsBtn = rail.getByRole('button', { name: 'Settings', exact: true })
+
+    // Labels are visually sr-only while keeping full accessible names and active marker on current item.
+    await expect(homeBtn).toHaveAttribute('aria-current', 'page')
+    await expect(homeBtn.locator('[data-slot="nav-item-label"]')).toHaveClass(/\bsr-only\b/)
+    const activeBg = await homeBtn.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const inactiveBg = await activityBtn.evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(activeBg).not.toBe(inactiveBg)
+
+    // Pointer click switches active place (and closes any hover tooltip via `closeOnClick`).
+    await activityBtn.click()
+    await expect(activityBtn).toHaveAttribute('aria-current', 'page')
+    await expect(homeBtn).not.toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('railPlace:activity')
+    await expect(railSection.getByTestId('rail-summary')).toContainText('Active space: Activity')
+
+    // Park pointer away, then Tab across rail items: focus opens tooltip immediately, Enter/Space activate items.
+    await page.mouse.move(0, 0)
+    await page.keyboard.press('Tab')
+    await expect(threadsBtn).toBeFocused()
+    const threadsTooltip = page.locator('[data-slot="tooltip-content"]', { hasText: 'Threads' })
+    await expect(threadsTooltip).toBeVisible()
+
+    await page.keyboard.press('Enter')
+    await expect(threadsBtn).toHaveAttribute('aria-current', 'page')
+    await expect(activityBtn).not.toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('railPlace:threads')
+
+    await page.keyboard.press('Tab')
+    await expect(settingsBtn).toBeFocused()
+    const settingsTooltip = page.locator('[data-slot="tooltip-content"]', { hasText: 'Settings' })
+    await expect(settingsTooltip).toBeVisible()
+    await page.keyboard.press('Space')
+    await expect(settingsBtn).toHaveAttribute('aria-current', 'page')
+    await expect(threadsBtn).not.toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('railPlace:settings')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-slot="tooltip-content"]')).toHaveCount(0)
+
+    // Rail footer SidebarAccount stays avatar-only with accessible name and fires onClick.
+    const railAccount = rail.getByRole('button', { name: 'Marco Bianchi', exact: true })
+    await expect(railAccount).toBeVisible()
+    await railAccount.click()
+    await expect(telemetry).toContainText('accountAction:rail-account')
+    await page.mouse.move(0, 0)
+  })
+
+  await test.step('Panel structured regions, StatusBar interactive/live/progress cells and narrow-width wrapping work', async () => {
+    const panel = panelStatusSection.getByRole('region', { name: 'Release queue' })
+    await expect(panel).toHaveAttribute('data-slot', 'panel')
+    await expect(panel.locator('[data-slot="panel-header"]')).toBeVisible()
+    await expect(panel.locator('[data-slot="panel-tools"]')).toBeVisible()
+    await expect(panel.locator('[data-slot="panel-body"]')).toBeVisible()
+    await expect(panel.locator('[data-slot="panel-footer"]')).toBeVisible()
+    await expect(panel.locator('[data-slot="panel-subtitle"]')).toHaveText('3 items · all')
+
+    // Header action button filters queue items and updates subtitle.
+    const failingToggle = panel.getByRole('button', { name: 'Failing only', exact: true })
+    await expect(failingToggle).toHaveAttribute('aria-pressed', 'false')
+    await failingToggle.click()
+    await expect(failingToggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(panel.locator('[data-slot="panel-subtitle"]')).toHaveText('1 item · failing')
+    await expect(panel.getByRole('button', { name: /Verify contrast/ })).toBeVisible()
+    await expect(panel.getByRole('button', { name: /Build assets/ })).toHaveCount(0)
+
+    // Tools Reset restores full queue, SearchField filters live, and primary footer button fires.
+    await panel.getByRole('button', { name: 'Reset', exact: true }).click()
+    await expect(panel.locator('[data-slot="panel-subtitle"]')).toHaveText('3 items · all')
+    await panel.getByRole('searchbox', { name: 'Filter queue' }).fill('Sign')
+    await expect(panel.locator('[data-slot="panel-subtitle"]')).toHaveText('1 item · all')
+    await panel.getByRole('button', { name: 'Clear', exact: true }).click()
+    await expect(panel.locator('[data-slot="panel-subtitle"]')).toHaveText('3 items · all')
+
+    const applyBtn = panel.getByRole('button', { name: 'Apply queue', exact: true })
+    await expect(applyBtn).toHaveAttribute('data-variant', 'default')
+    await applyBtn.click()
+    await expect(telemetry).toContainText('panelApplies:1')
+
+    // StatusBar renders interactive button cell, live status text, inline Progress, warning tone and end mono cell.
+    const statusBar = panelStatusSection.locator('[data-slot="status-bar"]')
+    const cells = statusBar.locator('[data-slot="status-cell"]')
+    await expect(cells).toHaveCount(5)
+
+    const liveStatus = statusBar.getByRole('status')
+    const syncProgressBar = statusBar.getByRole('progressbar', { name: 'Sync progress' })
+    await expect(liveStatus).toHaveText('Connected')
+    await expect(syncProgressBar).toHaveAttribute('aria-valuenow', '40')
+    await expect(syncProgressBar).toHaveAttribute('aria-valuetext', '40%')
+
+    const syncBtn = statusBar.getByRole('button', { name: 'Sync', exact: true })
+    await syncBtn.click()
+    await expect(liveStatus).toHaveText('Syncing')
+    await expect(syncProgressBar).toHaveAttribute('aria-valuenow', '70')
+    await expect(telemetry).toContainText('statusSyncs:1 syncProgress:70')
+
+    await syncBtn.click()
+    await expect(liveStatus).toHaveText('Synced')
+    await expect(syncProgressBar).toHaveAttribute('aria-valuenow', '100')
+    await expect(syncProgressBar).toHaveAttribute('aria-valuetext', 'Complete')
+    await expect(telemetry).toContainText('statusSyncs:2 syncProgress:100')
+
+    await expect(cells.nth(3)).toHaveAttribute('data-tone', 'warning')
+    await expect(cells.nth(4)).toHaveText('v0.0.41')
+    await expect(cells.nth(4)).toHaveClass(/\bfont-mono\b/)
+
+    // Narrow container widths [720, 360, 240]: zero overflow, Panel wraps cleanly, StatusBar stays contained.
+    for (const width of [720, 360, 240]) {
+      await setStageWidth(page, width)
+      await expectNoHorizontalOverflow(stage)
+      const stageBox = await requireBox(stage)
+      const statusBox = await requireBox(statusBar)
+      expect(statusBox.x).toBeGreaterThanOrEqual(stageBox.x - 1.5)
+      expect(statusBox.x + statusBox.width).toBeLessThanOrEqual(stageBox.x + stageBox.width + 1.5)
+      if (width === 240) {
+        const scrollsInternally = await statusBar.evaluate((el) => el.scrollWidth > el.clientWidth)
+        expect(scrollsInternally).toBe(true)
+      }
+    }
+    await setStageWidth(page, null)
+  })
+
+  await test.step('RTL mirrors Drawer placement and responsive sweep [720, 360, 240] preserves state across light, dark and RTL', async () => {
+    await setBenchState(page, { scheme: 'light', dir: 'rtl' })
+
+    const drawerBtn = drawerSection.getByRole('toolbar', { name: 'Drawer controls' }).locator('[data-slot="button"]').first()
+    await drawerBtn.click()
+    const rtlDrawer = page.getByRole('dialog', { name: 'Workspace drawer' })
+    await expect(rtlDrawer).toBeVisible()
+    const rtlBox = await requireBox(rtlDrawer)
+    expect(Math.abs(rtlBox.x + rtlBox.width - 1440)).toBeLessThanOrEqual(1.5)
+    await expectNoHorizontalOverflow(rtlDrawer)
+    await expectCleanAudit(page)
+
+    await page.keyboard.press('Escape')
+    await expect(rtlDrawer).toBeHidden()
+    await expect(drawerBtn).toBeFocused()
+
+    await setBenchState(page, { scheme: 'light', dir: 'ltr' })
+
+    await expectResponsiveSweep(page, stage, {
+      containerWidths: [720, 360, 240],
+      preserveState: async () => {
+        await expect(telemetry).toContainText('drawerPlace:projects')
+        await expect(telemetry).toContainText('sidebarPlace:specs')
+        await expect(telemetry).toContainText('railPlace:settings')
+        await expect(telemetry).toContainText('statusSyncs:2')
+      },
+    })
+  })
+
+  assertNoErrors()
+})
+
+test.describe('Sidebar, Rail, Drawer, Panel and StatusBar on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('tapping DrawerButton, Drawer nav, SidebarRow, Sidebar, Rail and StatusBar passes 44px touch targets and mobile audit in light, dark and RTL', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer')
+    const telemetry = stage.getByTestId('nav-bench-telemetry')
+
+    const drawerSection = stage.getByTestId('drawer-section')
+    const sidebarSection = stage.getByTestId('sidebar-section')
+    const railSection = stage.getByTestId('rail-section')
+    const panelStatusSection = stage.getByTestId('panel-status-section')
+
+    // Tap DrawerButton -> open modal Drawer -> audit touch targets -> select item -> auto-close.
+    const drawerBtn = drawerSection.locator('[data-slot="toolbar"] [data-slot="button"]').first()
+    const drawerMorph = drawerBtn.locator('[data-slot="morph-icon"]')
+    await expect(drawerBtn).toHaveAttribute('aria-expanded', 'false')
+
+    await drawerBtn.tap()
+    await expect(drawerBtn).toHaveAttribute('aria-expanded', 'true')
+    await expect(drawerMorph).toHaveAttribute('data-active', '')
+
+    const drawerDialog = page.getByRole('dialog', { name: 'Workspace drawer' })
+    await expect(drawerDialog).toBeVisible()
+    await expect(drawerDialog).toBeInViewport({ ratio: 0.99 })
+    await expectNoHorizontalOverflow(drawerDialog)
+    await expectTouchTargets(drawerDialog, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    await drawerDialog.getByRole('button', { name: /^Today\b/ }).tap()
+    await expect(drawerDialog).toBeHidden()
+    await expect(drawerBtn).toHaveAttribute('aria-expanded', 'false')
+    await expect(telemetry).toContainText('drawer:false drawerPlace:today')
+
+    // Tap SidebarRow action, Sidebar NavItem, collapsible SidebarGroup and SidebarAccount menu.
+    const sidebar = sidebarSection.locator('[data-slot="sidebar"]')
+    await sidebar.locator('[data-slot="sidebar-header"] [data-slot="sidebar-row"]').getByRole('button', { name: 'New workspace item', exact: true }).tap()
+    await expect(telemetry).toContainText('rowActions:1')
+
+    const tasksItem = sidebar.getByRole('button', { name: /^Tasks\b/ })
+    await tasksItem.tap()
+    await expect(tasksItem).toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('sidebarPlace:tasks')
+
+    const libraryHeading = sidebar.getByRole('button', { name: 'Library', exact: true })
+    await libraryHeading.tap()
+    await expect(libraryHeading).toHaveAttribute('aria-expanded', 'false')
+    await libraryHeading.tap()
+    await expect(libraryHeading).toHaveAttribute('aria-expanded', 'true')
+
+    await sidebar.getByRole('button', { name: 'Elena Rossi', exact: true }).tap()
+    const accountMenu = page.getByRole('menu', { name: 'Elena Rossi' })
+    await expect(accountMenu).toBeVisible()
+    await accountMenu.getByRole('menuitem', { name: 'Profile' }).tap()
+    await expect(accountMenu).toBeHidden()
+    await expect(telemetry).toContainText('accountAction:profile')
+
+    // Tap Rail items and verify active state switches cleanly on touch.
+    const rail = railSection.locator('[data-slot="rail"]')
+    const activityRailItem = rail.getByRole('button', { name: 'Activity', exact: true })
+    await activityRailItem.tap()
+    await expect(activityRailItem).toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('railPlace:activity')
+
+    // Tap StatusBar interactive Sync cell on touch.
+    const statusBar = panelStatusSection.locator('[data-slot="status-bar"]')
+    await statusBar.getByRole('button', { name: 'Sync', exact: true }).tap()
+    await expect(telemetry).toContainText('statusSyncs:1 syncProgress:70')
+
+    // Light LTR audit & 44px touch targets.
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    // Dark LTR audit.
+    await setBenchState(page, { scheme: 'dark', dir: 'ltr' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    // Dark RTL audit (including open Drawer docking cleanly at visual right edge).
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    await drawerBtn.tap()
+    await expect(drawerDialog).toBeVisible()
+    const rtlDrawerBox = await requireBox(drawerDialog)
+    expect(Math.abs(rtlDrawerBox.x + rtlDrawerBox.width - 390)).toBeLessThanOrEqual(1.5)
+    await expectNoHorizontalOverflow(drawerDialog)
+    await expectTouchTargets(drawerDialog, 44)
+    await expectCleanAudit(page, { touch: true })
+    await drawerDialog.getByRole('button', { name: 'Projects', exact: true }).tap()
+    await expect(drawerDialog).toBeHidden()
+
+    // Light RTL audit.
+    await setBenchState(page, { scheme: 'light', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    assertNoErrors()
+  })
+})

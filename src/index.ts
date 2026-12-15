@@ -24,6 +24,7 @@ export { INTERACTION_SOUNDS, INTERACTION_SOUND_PACKS, INTERACTION_SOUND_PACK_IDS
 export { kindIcon, kindLabel, type AttachmentKind, type ItemKind } from './internal/kinds'
 export { DREAMDIVER_ICONS, useIconPack } from './icons'
 export { CHROME_GLYPH_NAMES, IconProvider, type ChromeGlyphName, type IconPack, type IconProviderProps } from './internal/icon-pack'
+export { EMOJI_PACK_IDS, EmojiProvider, emojiToHexcode, isEmojiPackId, resolveEmojiAsset, useEmojiPack, type EmojiPack, type EmojiPackFormat, type EmojiPackId, type EmojiProviderProps } from './internal/emoji-pack'
 export type { Glyph, GlyphProps } from './internal/glyph'
 export { splitLines } from './internal/lines'
 export { hasMarkdown, markdownHeadings, parseBlocks, parseInline, plainText } from './internal/markdown'

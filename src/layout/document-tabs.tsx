@@ -564,7 +564,7 @@ function DocumentTab({ value, icon, color, closable, onClose, closeLabel, closeD
           tabIndex={-1}
           aria-label={closeLabel ?? words.close(textOf(children))}
           disabled={disabled || closeDisabled}
-          className={cn("absolute end-1 top-1/2 -translate-y-1/2", attached && FOCUS_RING_INSET)}
+          className={cn("absolute end-1 top-1/2 z-20 -translate-y-1/2", attached && FOCUS_RING_INSET)}
           onClick={() => close(true)}
         >
           <Icon name="close" className="size-3.5" />

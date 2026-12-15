@@ -394,13 +394,6 @@ function Button({
   const needsMotionSettings = morph || pop || magneticPx > 0 || hasExpandLabel
   const motionSettings = useMotionSettings(needsMotionSettings)
   const bridge = useInteractionBridge()
-  const magneticState = React.useRef<{
-    x: number
-    y: number
-    rect: { left: number; top: number; width: number; height: number } | null
-    frame: number | null
-    pending: { target: HTMLElement; dx: number; dy: number } | null
-  }>({ x: 0, y: 0, rect: null, frame: null, pending: null })
   const [el, setEl] = React.useState<HTMLElement | null>(null)
   const [actionBusy, setActionBusy] = React.useState(false)
   const [holding, setHolding] = React.useState(false)
@@ -445,7 +438,6 @@ function Button({
   React.useEffect(() => {
     mountedRef.current = true
     const t = timers.current
-    const mag = magneticState.current
     return () => {
       mountedRef.current = false
       if (t.feedback !== null) clearTimeout(t.feedback)
@@ -453,7 +445,6 @@ function Button({
       if (t.hold !== null) clearTimeout(t.hold)
       if (t.pop !== null) clearTimeout(t.pop)
       if (t.reason !== null) clearTimeout(t.reason)
-      if (mag.frame !== null) cancelAnimationFrame(mag.frame)
     }
   }, [])
 
@@ -633,20 +624,10 @@ function Button({
   }, [isBusy, isDisabled, holdMs, cancelHold])
 
   React.useEffect(() => {
-    const node = element.current
-    if (!node || magneticOn) return
-    const mag = magneticState.current
-    if (mag.frame !== null) {
-      cancelAnimationFrame(mag.frame)
-      mag.frame = null
-    }
-    mag.pending = null
-    mag.rect = null
-    mag.x = 0
-    mag.y = 0
-    node.removeAttribute("data-magnetic-active")
-    node.style.translate = ""
-  }, [magneticOn])
+    const node = el ?? element.current
+    if (!magneticOn || !motion || !node) return
+    return motion.attachMagnetic(node, magneticPx)
+  }, [magneticOn, motion, el, magneticPx])
 
   const { style: colorStyle, ...colorData } = ownColorAttrs(color)
   const own = {
@@ -832,94 +813,27 @@ function Button({
     runAction(event, source)
   }
 
-  const applyMagnetic = (target: HTMLElement, dx: number, dy: number) => {
-    magneticState.current.x = dx
-    magneticState.current.y = dy
-    target.setAttribute("data-magnetic-active", "")
-    target.style.translate = `${dx}px ${dy}px`
-  }
-
-  const resetMagnetic = (target: HTMLElement) => {
-    const mag = magneticState.current
-    if (mag.frame !== null) {
-      cancelAnimationFrame(mag.frame)
-      mag.frame = null
-    }
-    mag.pending = null
-    mag.rect = null
-    if (mag.x === 0 && mag.y === 0 && !target.hasAttribute("data-magnetic-active")) return
-    mag.x = 0
-    mag.y = 0
-    target.removeAttribute("data-magnetic-active")
-    target.style.translate = ""
-  }
-
   const pointerHandlers = {
-    ...(magneticOn || onPointerEnter
-      ? {
-          onPointerEnter: (event: React.PointerEvent<HTMLButtonElement>) => {
-            onPointerEnter?.(event)
-            if (magneticOn && event.pointerType !== "touch") {
-              const mag = magneticState.current
-              const rect = event.currentTarget.getBoundingClientRect()
-              mag.rect = { left: rect.left - mag.x, top: rect.top - mag.y, width: rect.width, height: rect.height }
-            }
-          },
-        }
-      : {}),
-    ...(magneticOn || holdMs > 0 || onPointerMove
+    ...(onPointerEnter ? { onPointerEnter } : {}),
+    ...(holdMs > 0
       ? {
           onPointerMove: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerMove?.(event)
-            if (holdMs > 0) {
-              const active = holdingInput.current
-              if (active && "pointerId" in active && active.pointerId === event.pointerId) {
-                const rect = event.currentTarget.getBoundingClientRect()
-                if (
-                  rect.width > 0 &&
-                  rect.height > 0 &&
-                  (event.clientX < rect.left - HOLD_SLOP_PX ||
-                    event.clientX > rect.right + HOLD_SLOP_PX ||
-                    event.clientY < rect.top - HOLD_SLOP_PX ||
-                    event.clientY > rect.bottom + HOLD_SLOP_PX)
-                ) {
-                  cancelPointerHold(event.pointerId)
-                }
+            const active = holdingInput.current
+            if (active && "pointerId" in active && active.pointerId === event.pointerId) {
+              const rect = event.currentTarget.getBoundingClientRect()
+              if (
+                rect.width > 0 &&
+                rect.height > 0 &&
+                (event.clientX < rect.left - HOLD_SLOP_PX ||
+                  event.clientX > rect.right + HOLD_SLOP_PX ||
+                  event.clientY < rect.top - HOLD_SLOP_PX ||
+                  event.clientY > rect.bottom + HOLD_SLOP_PX)
+              ) {
+                cancelPointerHold(event.pointerId)
               }
             }
-            if (!magneticOn || event.pointerType === "touch") return
-            const target = event.currentTarget
-            const mag = magneticState.current
-            let base = mag.rect
-            if (!base) {
-              const rect = target.getBoundingClientRect()
-              base = { left: rect.left - mag.x, top: rect.top - mag.y, width: rect.width, height: rect.height }
-              mag.rect = base
-            }
-            const baseCx = base.left + base.width / 2
-            const baseCy = base.top + base.height / 2
-            const rawX = ((event.clientX - baseCx) / Math.max(base.width / 2, 1)) * magneticPx
-            const rawY = ((event.clientY - baseCy) / Math.max(base.height / 2, 1)) * magneticPx
-            const dist = Math.hypot(rawX, rawY)
-            const ratio = dist > magneticPx ? magneticPx / dist : 1
-            const dx = Math.round(rawX * ratio * 10) / 10
-            const dy = Math.round(rawY * ratio * 10) / 10
-            if (mag.frame === null) {
-              applyMagnetic(target, dx, dy)
-              mag.frame = requestAnimationFrame(() => {
-                mag.frame = null
-                const next = mag.pending
-                mag.pending = null
-                if (next) applyMagnetic(next.target, next.dx, next.dy)
-              })
-            } else {
-              mag.pending = { target, dx, dy }
-            }
           },
-        }
-      : {}),
-    ...(holdMs > 0
-      ? {
           onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
             onPointerDown?.(event)
             if (event.defaultPrevented || event.button !== 0) return
@@ -946,39 +860,31 @@ function Button({
             const input = holdingInput.current
             if (input && "key" in input && input.key === event.key) cancelHold()
           },
+          onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
+            onPointerLeave?.(event)
+            const active = holdingInput.current
+            if (active && "pointerId" in active && !active.captured) cancelPointerHold(event.pointerId)
+          },
+          onPointerCancel: (event: React.PointerEvent<HTMLButtonElement>) => {
+            onPointerCancel?.(event)
+            cancelPointerHold(event.pointerId)
+          },
         }
       : {
+          ...(onPointerMove ? { onPointerMove } : {}),
           ...(onPointerDown ? { onPointerDown } : {}),
           ...(onPointerUp ? { onPointerUp } : {}),
           ...(onLostPointerCapture ? { onLostPointerCapture } : {}),
           ...(onKeyDown ? { onKeyDown } : {}),
           ...(onKeyUp ? { onKeyUp } : {}),
+          ...(onPointerLeave ? { onPointerLeave } : {}),
+          ...(onPointerCancel ? { onPointerCancel } : {}),
         }),
-    ...(holdMs > 0 || magneticOn || onPointerLeave
-      ? {
-          onPointerLeave: (event: React.PointerEvent<HTMLButtonElement>) => {
-            onPointerLeave?.(event)
-            const active = holdingInput.current
-            if (holdMs > 0 && active && "pointerId" in active && !active.captured) cancelPointerHold(event.pointerId)
-            if (magneticOn) resetMagnetic(event.currentTarget)
-          },
-        }
-      : {}),
-    ...(holdMs > 0 || magneticOn || onPointerCancel
-      ? {
-          onPointerCancel: (event: React.PointerEvent<HTMLButtonElement>) => {
-            onPointerCancel?.(event)
-            if (holdMs > 0) cancelPointerHold(event.pointerId)
-            if (magneticOn) resetMagnetic(event.currentTarget)
-          },
-        }
-      : {}),
-    ...(holdMs > 0 || magneticOn || explained || onBlur
+    ...(holdMs > 0 || explained || onBlur
       ? {
           onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
             onBlur?.(event)
             if (holdMs > 0) cancelHold()
-            if (magneticOn) resetMagnetic(event.currentTarget)
             if (explained) hideDisabledReason()
           },
         }
