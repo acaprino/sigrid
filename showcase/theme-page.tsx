@@ -67,6 +67,8 @@ import { CopyButton, DescriptionList, Metric } from '../src/components'
 import {
   APP_SHELL_STEPS,
   FrameShell,
+  NavItem,
+  SidebarGroup,
   StatusBar,
   StatusCell,
   WindowControls,
@@ -124,6 +126,7 @@ const FRAME_META: Readonly<Record<FrameId, { readonly label: string; readonly de
   workstation: { label: 'Workstation', description: 'Menu bar + tabs' },
   hud: { label: 'HUD', description: 'Icon rail + status' },
   feed: { label: 'Feed', description: 'Frameless sidebar' },
+  spaces: { label: 'Spaces', description: 'Icon rail + sidebar' },
   focus: { label: 'Focus', description: 'Centered page' },
   reading: { label: 'Reading', description: 'Prose measure' },
   canvas: { label: 'Canvas', description: 'App menu and dock' },
@@ -574,6 +577,19 @@ function FrameAnatomyShell({
       places={places}
       place={current.id}
       onPlaceChange={onPlaceChange}
+      sidebarSearch={frame.nav === 'rail-sidebar'}
+      sidebarExtra={
+        frame.nav === 'rail-sidebar' ? (
+          <SidebarGroup label="Workspace">
+            <NavItem current icon={<Icon name="folder" />} onClick={() => onPlaceChange(places[0]!.id)}>
+              Overview
+            </NavItem>
+            <NavItem icon={<Icon name="activity" />} onClick={() => onPlaceChange(places[1]?.id ?? places[0]!.id)}>
+              Updates
+            </NavItem>
+          </SidebarGroup>
+        ) : undefined
+      }
       windowControls={
         desktop && frame.top !== 'none' ? (
           <div inert aria-hidden="true" className="flex self-stretch">

@@ -175,8 +175,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 ) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
   :is(svg[data-glyph], [data-icon-empty]) { color: var(--on-solid); }
 }
-/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). */
-[data-icon]:dir(rtl):is(
+/* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). Written with `[dir="rtl"]` rather than `:dir(rtl)` so LightningCSS never lowers it to `:lang(...)` and drops `<html dir="rtl" lang="en">`. */
+:is([dir="rtl"] [data-icon], [data-icon][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):is(
   [data-icon="back"],
   [data-icon="forward"],
   [data-icon="reply"],
@@ -193,7 +193,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 ) {
   scale: -1 1;
 }
-[data-slot="tabs-overflow"] [data-icon]:dir(rtl) {
+:is([dir="rtl"] [data-slot="tabs-overflow"] [data-icon], [data-slot="tabs-overflow"][dir="rtl"] [data-icon]) {
   scale: revert-layer;
 }
 
@@ -720,21 +720,24 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   & [data-slot="sidebar"] {
     background-color: var(--color-paper);
   }
-  & :is([data-slot="nav-item"], [data-slot="nav-item"] [data-slot="highlight"])::before {
+  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"], [data-slot="nav-item"] [data-slot="highlight"], [data-slot="nav-item-surface"] [data-slot="highlight"])::before {
     display: none;
   }
-  & [data-slot="nav-item"] {
+  & :is([data-slot="nav-item"]:not([data-in-surface]), [data-slot="nav-item-surface"]) {
     border-radius: 12px;
   }
-  & [data-slot="nav-item"][aria-current="page"] {
+  & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]) {
     background-color: var(--surface-muted);
     color: var(--color-ink);
     font-weight: 600;
   }
-  & [data-slot="nav-item"][aria-current="page"]:has([data-slot="highlight"]) {
+  & [data-slot="nav-item"][aria-current="page"] {
+    font-weight: 600;
+  }
+  & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]):has([data-slot="highlight"]) {
     background-color: transparent;
   }
-  & [data-slot="nav-item"] [data-slot="highlight"] {
+  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"]) [data-slot="highlight"] {
     border-radius: 12px;
     background-color: var(--surface-muted);
   }
@@ -767,16 +770,20 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
       border-color: var(--color-accent-mark);
     }
   }
-  & :is([data-slot="nav-item"], [data-slot="item-row"], [data-slot="nav-item"] [data-slot="highlight"])::before {
+  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"], [data-slot="item-row"], [data-slot="nav-item"] [data-slot="highlight"], [data-slot="nav-item-surface"] [data-slot="highlight"])::before {
     display: none;
   }
-  & [data-slot="nav-item"] {
+  & [data-slot="sidebar-group-heading"] {
+    --type-label-weight: 500;
+    --type-label-tracking: 0.06em;
+  }
+  & :is([data-slot="nav-item"]:not([data-in-surface]), [data-slot="nav-item-surface"]) {
     border-radius: var(--radius-md);
     /* NavItem picks its ink for the page or the sidebar, which can be dark even on a light page. */
-    &:not([aria-current="page"]):hover {
+    &:not([aria-current="page"], [data-current]):hover {
       background-color: color-mix(in srgb, currentColor 4%, transparent);
     }
-    &[aria-current="page"] {
+    &:is([aria-current="page"], [data-current]) {
       background-color: color-mix(in srgb, currentColor 6.5%, transparent);
       font-weight: 500;
       box-shadow: none;
@@ -791,6 +798,9 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
       box-shadow: none;
     }
   }
+  & [data-slot="nav-item"][aria-current="page"] {
+    font-weight: 500;
+  }
   & [data-slot="item-row"] {
     border-radius: var(--radius-md);
     &:not([aria-current="true"], [data-current]):hover {
@@ -801,10 +811,14 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
       color: var(--color-ink);
     }
   }
-  & [data-slot="sidebar"] [data-slot="count"] {
+  & :is([data-slot="sidebar"], [data-slot="drawer"]) [data-slot="count"] {
     background-color: transparent;
-    color: var(--color-ink-mute);
+    color: var(--color-sidebar-mute);
     font-weight: 400;
+  }
+  & :is([data-slot="sidebar"], [data-slot="drawer"]) [data-slot="nav-item"][aria-current="page"] [data-slot="count"] {
+    color: var(--color-sidebar-selected-ink);
+    font-weight: 500;
   }
   & [data-slot="button"][data-variant="outline"] {
     background-color: var(--color-raised);
@@ -930,7 +944,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
       box-shadow: var(--primary-edge, 0 0 0 0 transparent), var(--own-light, var(--surface-button-solid)) var(--own-dark, 0 0 18px color-mix(in srgb, var(--color-accent-mark) 48%, transparent));
     }
   }
-  & [data-slot="nav-item"][aria-current="page"] {
+  & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]) {
     box-shadow: var(--own-light, inset 0 0 0 1px color-mix(in srgb, var(--color-accent-mark) 42%, transparent)) var(--own-dark, inset 0 0 0 1px color-mix(in srgb, var(--color-accent-mark) 48%, transparent), 0 0 12px color-mix(in srgb, var(--color-accent-mark) 24%, transparent));
     &::before {
       box-shadow: var(--own-light, none) var(--own-dark, 0 0 8px color-mix(in srgb, var(--color-accent-mark) 65%, transparent));
@@ -951,6 +965,57 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     &[aria-current="page"]::after {
       box-shadow: var(--own-light, none) var(--own-dark, 0 0 8px color-mix(in srgb, var(--color-accent-mark) 65%, transparent));
     }
+  }
+}
+
+/* Generic navigation indicator dials (`data-nav-mark` and `data-nav-counts`): orthogonal to chrome so any theme can
+   choose an inner row bar (default `bar`), a flush outer-edge bar (`edge`), or no bar (`none`), and pill vs plain counts. */
+[data-nav-mark="none"] :is([data-slot="nav-item"], [data-slot="nav-item-surface"], [data-slot="nav-item"] [data-slot="highlight"], [data-slot="nav-item-surface"] [data-slot="highlight"])::before {
+  display: none;
+}
+[data-nav-mark="edge"] {
+  & :is([data-slot="sidebar"]:not([data-collapsed]), [data-slot="drawer"]) {
+    --nav-edge-offset: var(--sidebar-pad, 0.75rem);
+  }
+  & :is([data-slot="sidebar"][data-collapsed], [data-slot="rail"]) {
+    --nav-edge-offset: 0.5rem;
+  }
+  & :is([data-slot="nav-item"]:not([data-in-surface])[aria-current="page"], [data-slot="nav-item-surface"][data-current]):not(:has([data-slot="highlight"]))::before,
+  & :is([data-slot="nav-item"], [data-slot="nav-item-surface"]) [data-slot="highlight"]::before {
+    display: block;
+    inset-inline-start: calc(var(--nav-edge-offset, 0px) * -1);
+    width: 3px;
+    height: 1.25rem;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 9999px;
+    border-end-end-radius: 9999px;
+  }
+  & :is([data-slot="sidebar"], [data-slot="drawer"], [data-slot="rail"], [data-slot="nav-list"][data-tone="sidebar"]) [data-slot="nav-item"][aria-current="page"] [data-slot="nav-item-icon"] {
+    color: var(--color-sidebar-place-mark);
+  }
+  & [data-slot="nav-list"]:not([data-tone="sidebar"]) [data-slot="nav-item"][aria-current="page"] [data-slot="nav-item-icon"] {
+    color: var(--color-place-mark);
+  }
+}
+[data-nav-counts="plain"] {
+  & :is([data-slot="sidebar"], [data-slot="drawer"], [data-slot="nav-list"]) [data-slot="count"] {
+    background-color: transparent;
+    padding-inline: 0;
+    min-width: auto;
+    font-weight: 400;
+    color: var(--color-ink-mute);
+  }
+  & :is([data-slot="sidebar"], [data-slot="drawer"], [data-slot="nav-list"][data-tone="sidebar"]) [data-slot="count"] {
+    color: var(--color-sidebar-mute);
+  }
+  & [data-slot="nav-list"]:not([data-tone="sidebar"]) [data-slot="nav-item"][aria-current="page"] [data-slot="count"] {
+    color: var(--color-selected-ink);
+    font-weight: 500;
+  }
+  & :is([data-slot="sidebar"], [data-slot="drawer"], [data-slot="nav-list"][data-tone="sidebar"]) [data-slot="nav-item"][aria-current="page"] [data-slot="count"] {
+    color: var(--color-sidebar-selected-ink);
+    font-weight: 500;
   }
 }
 /* Luminous solid buttons and other `bg-primary` surfaces with text carry a quiet inset hairline when the fill sits under 3:1 on its surface. */

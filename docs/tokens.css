@@ -846,6 +846,22 @@
     --progress-radius: 9999px;
   }
 }
+[data-chrome="quiet"] {
+  & [data-slot="sidebar-group-heading"] {
+    --type-label-weight: 500;
+    --type-label-tracking: 0.06em;
+  }
+}
+[data-nav-mark="edge"] {
+  & :is([data-slot="sidebar"]:not([data-collapsed]), [data-slot="drawer"]) {
+    --nav-edge-offset: var(--sidebar-pad, 0.75rem);
+  }
+}
+[data-nav-mark="edge"] {
+  & :is([data-slot="sidebar"][data-collapsed], [data-slot="rail"]) {
+    --nav-edge-offset: 0.5rem;
+  }
+}
 :where( [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
   --surface-inner-radius: var(--radius-md, 6px);
   --surface-pad: 1rem;
@@ -1013,6 +1029,51 @@
 [data-toasts][data-toast-layers="2"]::after {
   --toast-layer-offset: var(--toast-stack-peek);
 }
+[data-slot="emoji-picker-panel"] {
+  --emoji-picker-surface: var(--color-raised);
+  --emoji-picker-columns: 8;
+  --emoji-picker-cell: 32px;
+  --emoji-picker-glyph: 20px;
+  --emoji-picker-header: 28px;
+  --emoji-picker-gutter: 4px;
+  --emoji-picker-padding: 8px;
+  --emoji-picker-list-height: 252px;
+  --emoji-picker-fade-size: 20px;
+  --emoji-picker-font: "Apple Color Emoji", "Twemoji Mozilla", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+}
+[data-slot="emoji-picker-content"] [data-slot="emoji-picker-panel"] {
+  --emoji-picker-surface: var(--color-popover);
+}
+[data-slot="emoji-picker-panel"][data-size="sm"] {
+  --emoji-picker-cell: 28px;
+  --emoji-picker-glyph: 16px;
+  --emoji-picker-list-height: 224px;
+}
+[data-slot="emoji-picker-panel"][data-size="lg"] {
+  --emoji-picker-cell: 40px;
+  --emoji-picker-glyph: 24px;
+  --emoji-picker-list-height: 308px;
+}
+@media (pointer: coarse) {
+  [data-slot="emoji-picker-panel"], [data-slot="emoji-picker-panel"][data-size="sm"], [data-slot="emoji-picker-panel"][data-size="lg"] {
+    --emoji-picker-cell: 40px;
+    --emoji-picker-glyph: 24px;
+    --emoji-picker-list-height: 280px;
+  }
+}
+[data-slot="emoji-picker-list"] {
+  --emoji-picker-fade-top: 0px;
+  --emoji-picker-fade-bottom: 0px;
+}
+[data-slot="emoji-picker-list"][data-overflow-start="true"] {
+  --emoji-picker-fade-top: var(--emoji-picker-fade-size);
+}
+[data-slot="emoji-picker-list"][data-overflow-end="true"] {
+  --emoji-picker-fade-bottom: var(--emoji-picker-fade-size);
+}
+[data-slot="emoji-picker-list"][data-keyboard="true"] {
+  --emoji-picker-fade-size: 0px;
+}
 :where(:root, :host, [data-scheme]) {
   --elevation-light-xs: 0 1px 2px -1px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 1px 1px 0 color-mix(in srgb, var(--color-drop) 5%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 9%, transparent);
   --elevation-light-sm: 0 1px 2px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 3px 6px -2px color-mix(in srgb, var(--color-drop) 8%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-drop) 8%, transparent);
@@ -1047,6 +1108,9 @@
   --card-description-leading: 1rem;
   --page-pad: 1.5rem;
   --page-gap: 1.5rem;
+  --sidebar-pad: 0.75rem;
+  --sidebar-gap: 0.75rem;
+  --nav-icon-gap: 0.625rem;
 }
 [data-elevation="hairline"], [data-elevation="hairline"] :where([data-scheme]) {
   --flat: 0 0 0 0 transparent;
@@ -1142,23 +1206,35 @@
   --card-gap: 0.5rem;
   --page-pad: 0.5rem;
   --page-gap: 0.5rem;
+  --sidebar-pad: 0.5rem;
+  --sidebar-gap: 0.5rem;
+  --nav-icon-gap: 0.5rem;
 }
 [data-room="snug"] {
   --card-pad: 0.75rem;
   --card-gap: 0.5rem;
   --page-pad: 1rem;
   --page-gap: 1rem;
+  --sidebar-pad: 0.5rem;
+  --sidebar-gap: 0.5rem;
+  --nav-icon-gap: 0.5rem;
 }
 [data-room="compact"], [data-room="compact"] :where([data-scheme]) {
   --card-pad: 1rem;
   --card-gap: 0.75rem;
   --page-pad: 1rem;
   --page-gap: 1rem;
+  --sidebar-pad: 0.625rem;
+  --sidebar-gap: 0.625rem;
+  --nav-icon-gap: 0.5rem;
 }
 [data-room="airy"] {
   --card-pad: 1.5rem;
   --card-gap: 1rem;
   --page-gap: 2rem;
+  --sidebar-pad: 0.875rem;
+  --sidebar-gap: 0.75rem;
+  --nav-icon-gap: 0.625rem;
 }
 @media (width >= 860px) {
   [data-room="airy"] {

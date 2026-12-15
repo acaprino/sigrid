@@ -48,13 +48,22 @@ function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side={side} showCloseButton={false} animated={animated} {...tintAttrs(tint, { region: "sidebar" })} className="gap-0 bg-sidebar-paper">
         <SheetTitle className="sr-only">{label}</SheetTitle>
-        <div data-slot="drawer" className={cn("flex h-full w-full shrink-0 flex-col gap-2 p-2 text-sm text-sidebar-ink", className)}>
+        <div data-slot="drawer" className={cn("flex h-full w-full shrink-0 flex-col gap-(--sidebar-gap) p-(--sidebar-pad) text-sm text-sidebar-ink", className)}>
           {header ? (
             <div data-slot="drawer-header" className="shrink-0">
               {header}
             </div>
           ) : null}
-          {search ? <SearchField value={typed} onValueChange={setTyped} aria-label={words.sidebar.search} placeholder={words.sidebar.search} className="shrink-0" /> : null}
+          {search ? (
+            <SearchField
+              variant="inset"
+              value={typed}
+              onValueChange={setTyped}
+              aria-label={words.sidebar.search}
+              placeholder={words.sidebar.search}
+              className="shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:focus:bg-raised [&_input]:focus:text-ink [&_input]:focus:placeholder:text-muted-foreground [&_svg]:text-sidebar-mute focus-within:[&_svg]:text-ink-mute"
+            />
+          ) : null}
           <SidebarNav aria-label={label} rail={false} query={query} animated={animated} navSlot="drawer-nav" emptySlot="drawer-empty" onItemSelect={() => onOpenChange(false)}>
             {children}
           </SidebarNav>

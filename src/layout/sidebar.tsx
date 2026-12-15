@@ -157,14 +157,17 @@ export function SidebarNav({ "aria-label": label, rail, query, animated, navSlot
       // not a row drawn in half. That fade already says the list goes on, so the list draws no scrollbar of its own (a
       // bar beside the rows is noise in the app's chrome): the wheel, a finger, the keys and focus still scroll it.
       data-scroll-shade=""
-      className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]"
+      className={cn(
+        "relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-held [scrollbar-width:none]",
+        rail ? "-mx-2 px-2" : "-mx-(--sidebar-pad) px-(--sidebar-pad)",
+      )}
     >
       <SidebarContext.Provider value={context}>
         <NavContext.Provider value={rows}>
           <ToneContext.Provider value="sidebar">{children}</ToneContext.Provider>
         </NavContext.Provider>
       </SidebarContext.Provider>
-      {followed ? <HoverFollow container={navEl} rows='[data-slot="nav-item"]' animated={animated} className="bg-sidebar-selected/70" /> : null}
+      {followed ? <HoverFollow container={navEl} rows='[data-slot="nav-item-surface"], [data-slot="nav-item"]:not([data-in-surface])' animated={animated} className="bg-sidebar-selected/70" /> : null}
       {none ? (
         <p data-slot={emptySlot} role="status" className="px-(--row-pad) py-2 text-sidebar-mute">
           {words.sidebar.empty}
@@ -321,7 +324,8 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       {...(narrow ? {} : tintAttrs(tint, { region: "sidebar", style: widthStyle }))}
       // design-check-ignore-next-line dimension-value: the rail is one row wide (or wide enough to align with the macOS titlebar start cell when unified) and the sidebar's own 8px of padding on each side
       className={cn(
-        "flex h-full shrink-0 flex-col gap-2 p-2 text-sm text-sidebar-ink",
+        "flex h-full shrink-0 flex-col text-sm text-sidebar-ink",
+        rail ? "gap-2 p-2" : "gap-(--sidebar-gap) p-(--sidebar-pad)",
         !narrow && "bg-sidebar-paper",
         rail ? (owned ? "w-[max(calc(var(--row-height)_+_1rem),calc(var(--titlebar-start,0px)_+_var(--control-xs)_+_1rem))]" : "w-[calc(var(--row-height)_+_1rem)]") : autoWidth ? "w-fit min-w-(--sidebar-min) max-w-(--sidebar-max)" : customWidth ? "w-(--sidebar-width)" : "w-64",
         narrow && "w-full",
@@ -352,7 +356,16 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       ) : header && !rail && (!owned || narrow) ? (
         <div data-slot="sidebar-header" className="shrink-0">{header}</div>
       ) : null}
-      {search && !rail ? <SearchField value={typed} onValueChange={setTyped} aria-label={words.sidebar.search} placeholder={words.sidebar.search} className="shrink-0" /> : null}
+      {search && !rail ? (
+        <SearchField
+          variant="inset"
+          value={typed}
+          onValueChange={setTyped}
+          aria-label={words.sidebar.search}
+          placeholder={words.sidebar.search}
+          className="shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:focus:bg-raised [&_input]:focus:text-ink [&_input]:focus:placeholder:text-muted-foreground [&_svg]:text-sidebar-mute focus-within:[&_svg]:text-ink-mute"
+        />
+      ) : null}
       <SidebarNav
         aria-label={props["aria-label"]}
         rail={rail}
@@ -416,7 +429,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
 export type SidebarGroupProps = {
   /** The heading of the group («Favorites», «Projects»). Without it the rows stand alone, as the first group often does. */
   label?: string | undefined
-  /** The icon of the heading (an `Icon`), R6: without one the slot stays, empty. */
+  /** Optional icon before the group heading. Omit for a clean text heading aligned directly above the row icons. */
   icon?: React.ReactNode
   /** The heading opens and closes the group. */
   collapsible?: boolean | undefined
@@ -454,11 +467,14 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ac
     setNone(query !== "" && list.current !== null && list.current.querySelector('[data-slot="nav-item-row"]:not([hidden])') === null)
   }, [query, children])
   const arrow = <Icon name="chevron" className="size-3.5" />
+  const hasIcon = icon !== undefined && icon !== null && icon !== false
   const heading = (
     <>
-      <span aria-hidden="true" data-slot="sidebar-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
-        {icon}
-      </span>
+      {hasIcon ? (
+        <span aria-hidden="true" data-slot="sidebar-group-icon" className="inline-flex size-4 shrink-0 items-center justify-center">
+          {icon}
+        </span>
+      ) : null}
       <span className="min-w-0 flex-1 truncate">{label}</span>
     </>
   )
@@ -472,7 +488,7 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ac
               {motion ? <motion.Turn key={reveal.changes} open={shown}>{arrow}</motion.Turn> : <span aria-hidden="true" className={cn("inline-flex", shown && "rotate-90")}>{arrow}</span>}
             </button>
           ) : (
-            <div data-slot="sidebar-group-heading" className={cn("flex min-h-(--control-xs) min-w-0 flex-1 items-center gap-2 px-(--row-pad) text-sidebar-mute", GROUP_LABEL)}>
+            <div data-slot="sidebar-group-heading" className={cn("flex min-h-6 min-w-0 flex-1 items-center gap-2 px-(--row-pad) pt-1 pb-0.5 text-sidebar-mute", GROUP_LABEL)}>
               {heading}
             </div>
           )}

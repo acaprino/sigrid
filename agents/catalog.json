@@ -1067,6 +1067,16 @@
          "doc": "Optional default chart chrome (`grid` or `minimal`)."
         },
         {
+         "name": "navMark",
+         "type": "ThemeNavMark",
+         "doc": "Optional active navigation mark (`bar`, `edge`, or `none`)."
+        },
+        {
+         "name": "navCounts",
+         "type": "ThemeNavCounts",
+         "doc": "Optional navigation count presentation (`pill` or `plain`)."
+        },
+        {
          "name": "surfaces",
          "type": "{ readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined; }",
          "doc": "Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast."
@@ -1319,7 +1329,7 @@
        "fields": [
         {
          "name": "id",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\"",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\"",
          "required": true
         },
         {
@@ -3474,6 +3484,14 @@
        "call": "(value: unknown) => value is ThemeElevation"
       },
       {
+       "name": "isThemeNavCounts",
+       "call": "(value: unknown) => value is ThemeNavCounts"
+      },
+      {
+       "name": "isThemeNavMark",
+       "call": "(value: unknown) => value is ThemeNavMark"
+      },
+      {
        "name": "isThemeRadii",
        "call": "(value: unknown) => value is ThemeRadii"
       },
@@ -3733,6 +3751,16 @@
          "doc": "Default chart chrome (`data-charts`). Absent or `'grid'`: axis and grid lines on; `'minimal'`: gridless gradient bars."
         },
         {
+         "name": "navMark",
+         "type": "ThemeNavMark",
+         "doc": "Active navigation mark (`data-nav-mark`). Absent or `'bar'`: inner R1 bar; `'edge'`: outer sidebar edge bar + tinted active icon; `'none'`: pill only."
+        },
+        {
+         "name": "navCounts",
+         "type": "ThemeNavCounts",
+         "doc": "Navigation count style (`data-nav-counts`). Absent or `'pill'`: rounded pill badges; `'plain'`: quiet unboxed tabular numerals."
+        },
+        {
          "name": "material",
          "type": "\"solid\" | \"glass\" | \"clear\"",
          "doc": "What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars, a sidebar in the content's colours); the work area, a sidebar with colours of its own and everything that opens over the page stay opaque unless the palette states its glass (`Surfaces.glass`). The toolkit draws no blur. The engine writes `data-material=\"glass\"` on the root and the ground as `--glass-ground`, as opaque as its text needs (see `glassGround` in theme-engine.ts). It is drawn only when the attribute is on the document's root, and opaque again under forced colours and where the person asked for less transparency. `solid`: every surface is opaque. `clear`: the page paints no ground at all (`html` and `body` are transparent), for a window of its own that is transparent and holds one part that has its own surface, such as a notice card that floats over the desktop. The engine writes `data-material=\"clear\"` and no variable; nothing else changes. A frame (`AppShell`) is not for it."
@@ -3839,6 +3867,8 @@
       "DEFAULT_DARK_TINT",
       "DEFAULT_ELEVATION",
       "DEFAULT_FONT",
+      "DEFAULT_NAV_COUNTS",
+      "DEFAULT_NAV_MARK",
       "DEFAULT_ROOM",
       "DEFAULT_SHAPE",
       "DEFAULT_TYPE_SCALE",
@@ -3856,12 +3886,16 @@
       "THEME_CHARTS",
       "THEME_CHROMES",
       "THEME_ELEVATIONS",
+      "THEME_NAV_COUNTS",
+      "THEME_NAV_MARKS",
       "THEME_ROOMS",
       "THEME_SHAPES",
       "THEME_TYPE_SCALES",
       "ThemeCharts",
       "ThemeChrome",
       "ThemeElevation",
+      "ThemeNavCounts",
+      "ThemeNavMark",
       "ThemeRoom",
       "ThemeShape",
       "ThemeTypeScale"
@@ -4377,6 +4411,16 @@
          "name": "charts",
          "type": "ThemeCharts",
          "doc": "Optional default chart chrome (`grid` or `minimal`)."
+        },
+        {
+         "name": "navMark",
+         "type": "ThemeNavMark",
+         "doc": "Optional active navigation mark (`bar`, `edge`, or `none`)."
+        },
+        {
+         "name": "navCounts",
+         "type": "ThemeNavCounts",
+         "doc": "Optional navigation count presentation (`pill` or `plain`)."
         },
         {
          "name": "surfaces",
@@ -5389,6 +5433,12 @@
          "type": "{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Readonly<Reco…",
          "required": true,
          "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
+        },
+        {
+         "name": "emojiPicker",
+         "type": "{ readonly choose: string; readonly chooseIcon: string; readonly chooseAny: string; readonly searchEmoji: string; readonly searchIcon: string; readonly searchAny: string; readonly clearSearch: string…",
+         "required": true,
+         "doc": "What `EmojiPicker` says by itself for emojis, Sigrid icons, and custom symbol sets."
         }
        ]
       },
@@ -5768,6 +5818,11 @@
          "name": "motionChoice",
          "type": "Partial<{ readonly label: string; readonly hint: string; readonly sharedLabel?: string | undefined; readonly enabled: ChoiceWords; readonly reducedMotion?: string | undefined; readonly presets: Reado…",
          "doc": "What `MotionChoice` says: how the interface moves, the presets, the behaviours and each movement. Its `text` prop, where given, wins."
+        },
+        {
+         "name": "emojiPicker",
+         "type": "Partial<{ readonly choose: string; readonly chooseIcon: string; readonly chooseAny: string; readonly searchEmoji: string; readonly searchIcon: string; readonly searchAny: string; readonly clearSearch…",
+         "doc": "What `EmojiPicker` says by itself for emojis, Sigrid icons, and custom symbol sets."
         }
        ]
       }
@@ -5844,6 +5899,8 @@
     "ThemeCharts",
     "ThemeChrome",
     "ThemeElevation",
+    "ThemeNavCounts",
+    "ThemeNavMark",
     "ThemePresetId",
     "ThemeRegionTints",
     "ThemeRoom",
@@ -11306,6 +11363,11 @@
          "doc": "Glass over media. `true` follows the active scheme, `'dark'` and `'light'` lock its polarity, and `'frosted'` diffuses more of the backdrop. Respects reduced transparency and forced colours."
         },
         {
+         "name": "edge",
+         "type": "\"both\" | \"start\" | \"end\"",
+         "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
+        },
+        {
          "name": "undo",
          "type": "InteractionUndo",
          "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
@@ -11402,11 +11464,6 @@
          "name": "disabledReason",
          "type": "string",
          "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
-        },
-        {
-         "name": "edge",
-         "type": "\"both\" | \"start\" | \"end\"",
-         "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
         },
         {
          "name": "onConfirm",
@@ -11733,6 +11790,11 @@
          "doc": "Glass over media. `true` follows the active scheme, `'dark'` and `'light'` lock its polarity, and `'frosted'` diffuses more of the backdrop. Respects reduced transparency and forced colours."
         },
         {
+         "name": "edge",
+         "type": "\"both\" | \"start\" | \"end\"",
+         "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
+        },
+        {
          "name": "undo",
          "type": "InteractionUndo",
          "doc": "Reversible undo handler emitted when `onAction` commits so a shell can offer Undo and bind Z (R12)."
@@ -11819,11 +11881,6 @@
          "name": "disabledReason",
          "type": "string",
          "doc": "Why the button cannot be pressed now («Save the project first»). With `disabled` and a reason, the button stays in the Tab order and under the pointer (`aria-disabled`, not `disabled`); pressing, focusing or hovering reveals an anchored explanation pill above the button and announces it without firing the action. Without `disabled` it is ignored. A reason that starts or stops applying (a timer that stops, a task done elsewhere) keeps the focus on the button."
-        },
-        {
-         "name": "edge",
-         "type": "\"both\" | \"start\" | \"end\"",
-         "doc": "The side on which what the button holds (its icon, its words) stands on the line of what is around it: the button moves out by its own padding there, so a quiet button at the edge of a page or of a card starts where the title and the text do, and its fill under the pointer reaches past that line. For a `ghost` or `link` button with nothing drawn at rest; a button with a fill or a border keeps its box on the line, so leave it off there."
         },
         {
          "name": "value",
@@ -19362,7 +19419,7 @@
         {
          "name": "icon",
          "type": "React.ReactNode",
-         "doc": "The icon of the heading (an `Icon`), R6: without one the slot stays, empty."
+         "doc": "Optional icon before the group heading. Omit for a clean text heading aligned directly above the row icons."
         },
         {
          "name": "collapsible",
@@ -19569,6 +19626,41 @@
          "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
         },
         {
+         "name": "railPlaces",
+         "type": "readonly ThemePlace[]",
+         "doc": "Optional top-level spaces or modules rendered in the far-start `Rail` when `frame.nav === 'rail-sidebar'` (and grouped in the mobile `Drawer` on narrow frames)."
+        },
+        {
+         "name": "railPlace",
+         "type": "string",
+         "doc": "Active id inside `railPlaces`."
+        },
+        {
+         "name": "onRailPlaceChange",
+         "type": "((id: string) => void)",
+         "doc": "Called when the user selects another destination inside `railPlaces`."
+        },
+        {
+         "name": "railLabel",
+         "type": "string",
+         "doc": "Accessible name of the `Rail` landmark when `railPlaces` is provided. Absent: the brand's name."
+        },
+        {
+         "name": "railHeader",
+         "type": "React.ReactNode",
+         "doc": "Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`."
+        },
+        {
+         "name": "railFooter",
+         "type": "React.ReactNode",
+         "doc": "Optional compact control or avatar at the foot of the `Rail` when `frame.nav === 'rail-sidebar'`."
+        },
+        {
+         "name": "sidebarSearch",
+         "type": "boolean",
+         "doc": "Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer)."
+        },
+        {
          "name": "tools",
          "type": "React.ReactNode",
          "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
@@ -19729,7 +19821,7 @@
         },
         {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
          "required": true,
          "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }
@@ -19774,6 +19866,41 @@
          "doc": "Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`."
         },
         {
+         "name": "railPlaces",
+         "type": "readonly ThemePlace[]",
+         "doc": "Optional top-level spaces or modules rendered in the far-start `Rail` when `frame.nav === 'rail-sidebar'` (and grouped in the mobile `Drawer` on narrow frames)."
+        },
+        {
+         "name": "railPlace",
+         "type": "string",
+         "doc": "Active id inside `railPlaces`."
+        },
+        {
+         "name": "onRailPlaceChange",
+         "type": "((id: string) => void)",
+         "doc": "Called when the user selects another destination inside `railPlaces`."
+        },
+        {
+         "name": "railLabel",
+         "type": "string",
+         "doc": "Accessible name of the `Rail` landmark when `railPlaces` is provided. Absent: the brand's name."
+        },
+        {
+         "name": "railHeader",
+         "type": "React.ReactNode",
+         "doc": "Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`."
+        },
+        {
+         "name": "railFooter",
+         "type": "React.ReactNode",
+         "doc": "Optional compact control or avatar at the foot of the `Rail` when `frame.nav === 'rail-sidebar'`."
+        },
+        {
+         "name": "sidebarSearch",
+         "type": "boolean",
+         "doc": "Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer)."
+        },
+        {
          "name": "tools",
          "type": "React.ReactNode",
          "doc": "Toolbar actions placed at the end of the title bar (or `topActions` in `top=\"unified\"`) on wide frames."
@@ -19934,7 +20061,7 @@
         },
         {
          "name": "frame",
-         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
+         "type": "\"workspace\" | \"suite\" | \"workstation\" | \"hud\" | \"feed\" | \"spaces\" | \"focus\" | \"reading\" | \"scoreboard\" | \"canvas\" | \"studio\" | \"sections\" | FrameDef",
          "required": true,
          "doc": "The app's frame: a named `FrameId` preset (`FRAME_IDS`) or a `FrameDef` (`extendFrame`). Required: no hidden default, and no theme supplies one."
         }

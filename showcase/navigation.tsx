@@ -260,21 +260,21 @@ export function ShowcaseIndex({
         </Button>
       }
     >
-      <SidebarGroup label="Base · Rules" icon={<Icon name="tasks" />}>
+      <SidebarGroup label="Base · Rules">
         {BASE_RULES_CHAPTERS.map((entry) =>
           entry.id === TUTORIAL.id ? nav(entry, tutorialProgress) : nav(entry),
         )}
       </SidebarGroup>
 
-      <SidebarGroup label="Base · Parts" icon={<Icon name="layers" />}>
+      <SidebarGroup label="Base · Parts">
         {BASE_PARTS_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
-      <SidebarGroup label="Base · Engines" icon={<Icon name="sliders" />}>
+      <SidebarGroup label="Base · Engines">
         {BASE_ENGINES_CHAPTERS.map((entry) => nav(entry))}
       </SidebarGroup>
 
-      <SidebarGroup label="Themes & artwork" icon={<Icon name="colors" />}>
+      <SidebarGroup label="Themes & artwork">
         {/* One place for every theme: the page holds the theme, the example app and the colours. */}
         <NavItem {...link(themeHome)} current={themeOpen} icon={<Icon name="layers" />}>
           Themes &amp; apps
@@ -282,7 +282,7 @@ export function ShowcaseIndex({
         {nav(SHADERS)}
       </SidebarGroup>
 
-      <SidebarGroup label="Agents" icon={<Icon name="ai" />}>
+      <SidebarGroup label="Agents">
         {nav(AGENTS_GUIDE)}
       </SidebarGroup>
     </Sidebar>

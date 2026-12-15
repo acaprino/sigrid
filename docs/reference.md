@@ -275,7 +275,7 @@ and interlinea that tighten as a title grows, 13px buttons, 12px spaced labels, 
 ## Themes
 
 A Sigrid **Theme** (`ThemePreset` in `src/theme-presets.ts`) is a pure declarative bundle over Sigrid's base engine:
-look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, corners, surfaces, controls, keys, tabs,
+look-and-feel dials (`elevation`, `room`, `typeScale`, `chrome`, `charts`, `navMark`, `navCounts`, corners, surfaces, controls, keys, tabs,
 statusStrip, attention, the colours of code `syntax`), default OKLCH palette seed and curated palette presets (`palettes`), typography, density, icon pack,
 sound pack and motion feel. A theme carries no navigation frame: that is the app's own (`FrameDef`). Zero CSS rules or core components
 branch on a theme's name — every theme is natively reproducible with `colorPalette`, `applyTheme`, `applyDensity`,
@@ -343,7 +343,7 @@ wheel harmony. Pass `spot: null` to use the primary for both roles.
 A theme carries no frame. The window around the app is the app's own `FrameDef` (`src/frame.ts`), given to
 `ThemeShell` and the same under every theme. It chooses:
 `top` (`'bar'`, `'unified'`, `'none'`, `'menu'` or `'app-menu'`),
-`nav` (`'sidebar'`, `'rail'`, `'tabs'`, `'drawer'`, `'keys'`, `'dock'`, `'strip'` or `'switcher'`),
+`nav` (`'sidebar'`, `'rail'`, `'rail-sidebar'`, `'tabs'`, `'drawer'`, `'keys'`, `'dock'`, `'strip'` or `'switcher'`),
 `bar` (`'low'`, `'regular'` or `'tall'`), `searchBar` (`'inset'` or `'icon'`), `window` (`'square'`, `'soft'` 8px or
 `'round'` 14px, never rounder than the theme's corners: square under a square theme) and `foot` (`'none'`,
 `'status'`, `'keys'`, or `'both'`). An app starts from a named frame (`FRAME_PRESETS`) and changes any field with

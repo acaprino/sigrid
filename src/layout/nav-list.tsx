@@ -62,7 +62,7 @@ function NavList({ tone = "page", animated, className, children, ...props }: Nav
         <NavContext.Provider value={rows}>
           <ToneContext.Provider value={tone}>{children}</ToneContext.Provider>
         </NavContext.Provider>
-        {followed ? <HoverFollow container={list} rows='[data-slot="nav-item"]' as="li" animated={animated} className={tone === "sidebar" ? "bg-sidebar-selected/70" : "bg-selected/60"} /> : null}
+        {followed ? <HoverFollow container={list} rows='[data-slot="nav-item-surface"], [data-slot="nav-item"]:not([data-in-surface])' as="li" animated={animated} className={tone === "sidebar" ? "bg-sidebar-selected/70" : "bg-selected/60"} /> : null}
       </ul>
     </nav>
   )
@@ -82,10 +82,25 @@ export const COUNT_PILL =
 export const COUNT_PILL_ON_SIDEBAR = "[&_[data-slot=count]]:bg-sidebar-ink/12 [&_[data-slot=count]]:text-sidebar-ink"
 
 const ROW = cn(
-  "relative flex min-h-(--control-md) w-full items-center gap-2 rounded-md px-(--row-pad) text-start text-sm pointer-coarse:min-h-11",
+  "relative flex min-h-(--control-md) w-full items-center gap-(--nav-icon-gap,0.5rem) rounded-md px-(--row-pad) text-start text-sm pointer-coarse:min-h-11",
   "aria-[current=page]:before:absolute aria-[current=page]:before:top-1/2 aria-[current=page]:before:start-0 aria-[current=page]:before:h-3.5 aria-[current=page]:before:w-0.5 aria-[current=page]:before:-translate-y-1/2 aria-[current=page]:before:rounded-full aria-[current=page]:before:content-['']",
   COUNT_PILL,
 )
+/** Unified pill wrapper when a row also carries trailing expand/action controls, so hover and selection span the full row. */
+const SURFACE = cn(
+  "relative flex min-h-(--control-md) w-full items-center rounded-md pointer-coarse:min-h-11",
+  "data-[current]:before:absolute data-[current]:before:top-1/2 data-[current]:before:start-0 data-[current]:before:h-3.5 data-[current]:before:w-0.5 data-[current]:before:-translate-y-1/2 data-[current]:before:rounded-full data-[current]:before:content-['']",
+)
+const SURFACE_TONES: Record<Tone, string> = {
+  page: "text-ink-soft hover:bg-selected/60 hover:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
+  sidebar: "text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
+}
+const SURFACE_TONES_FOLLOWED: Record<Tone, string> = {
+  page: "text-ink-soft hover:text-ink data-[current]:bg-selected data-[current]:text-selected-ink data-[current]:before:bg-place-mark",
+  sidebar: "text-sidebar-ink hover:text-sidebar-selected-ink data-[current]:bg-sidebar-selected data-[current]:text-sidebar-selected-ink data-[current]:before:bg-sidebar-place-mark",
+}
+const SURFACE_MARKED = "isolate data-[current]:bg-transparent data-[current]:before:content-none"
+const IN_SURFACE = "bg-transparent! hover:bg-transparent! active:bg-transparent! aria-[current=page]:bg-transparent! aria-[current=page]:before:content-none!"
 const TONES: Record<Tone, string> = {
   page: "text-ink-soft hover:bg-selected/60 hover:text-ink active:bg-selected active:text-selected-ink aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-ink aria-[current=page]:before:bg-place-mark [&_[data-slot=count]]:bg-ink/9 [&_[data-slot=count]]:text-ink-soft aria-[current=page]:[&_[data-slot=count]]:bg-spot aria-[current=page]:[&_[data-slot=count]]:text-spot-foreground",
   sidebar: `text-sidebar-ink hover:bg-sidebar-selected/70 hover:text-sidebar-selected-ink active:bg-sidebar-selected active:text-sidebar-selected-ink aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-sidebar-selected-ink aria-[current=page]:before:bg-sidebar-place-mark ${COUNT_PILL_ON_SIDEBAR} aria-[current=page]:[&_[data-slot=count]]:bg-sidebar-place-count aria-[current=page]:[&_[data-slot=count]]:text-sidebar-place-count-ink`,
@@ -179,12 +194,13 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
   const marked = current && !hidden ? (mark ?? null) : null
   const shared = {
     "data-slot": "nav-item",
+    "data-in-surface": withActions ? "" : undefined,
     "aria-current": current ? ("page" as const) : undefined,
-    className: cn(ROW, (followed ? TONES_FOLLOWED : TONES)[tone], FOCUS_RING_INSET, "disabled:pointer-events-none disabled:opacity-50", rail && "justify-center px-0", !rail && LEVEL[level], twoLines && "py-1", withActions && "min-w-0 flex-1", marked && MARKED, className),
+    className: cn(ROW, (followed ? TONES_FOLLOWED : TONES)[tone], FOCUS_RING_INSET, "disabled:pointer-events-none disabled:opacity-50", rail && "justify-center px-0", !rail && LEVEL[level], twoLines && "py-1", withActions && cn("min-w-0 flex-1 pe-1", IN_SURFACE), !withActions && marked && MARKED, className),
   }
   const content = (
     <>
-      {marked ? <marked.Highlight key={marked.id} id={marked.id} className={MARKS[tone]} /> : null}
+      {!withActions && marked ? <marked.Highlight key={marked.id} id={marked.id} className={MARKS[tone]} /> : null}
       <span data-slot="nav-item-icon" aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
         {icon}
       </span>
@@ -225,10 +241,15 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
   return (
     <li data-slot="nav-item-row" data-drop={drop} hidden={hidden} className={DROP}>
       {withActions ? (
-        // The controls are beside the row, not in it: a button cannot hold a button.
-        <div className="flex items-center gap-1">
+        // Controls sit beside the row button (never nested inside it), inside one unified surface pill so hover and selection never split.
+        <div
+          data-slot="nav-item-surface"
+          data-current={current ? "" : undefined}
+          className={cn(SURFACE, (followed ? SURFACE_TONES_FOLLOWED : SURFACE_TONES)[tone], marked && SURFACE_MARKED)}
+        >
+          {marked ? <marked.Highlight key={marked.id} id={marked.id} className={MARKS[tone]} /> : null}
           {row}
-          <div data-slot="nav-item-actions" className="flex shrink-0 items-center gap-0.5">
+          <div data-slot="nav-item-actions" className="flex shrink-0 items-center gap-0.5 pe-1">
             {holds ? (
               <button
                 type="button"
@@ -236,7 +257,7 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
                 aria-expanded={expanded}
                 aria-label={expandLabel ?? (expanded ? words.nav.close(name ?? "") : words.nav.open(name ?? ""))}
                 onClick={() => onExpandedChange?.(!expanded)}
-                className={cn("grid size-6 shrink-0 cursor-default place-items-center rounded-md pointer-coarse:size-11", tone === "sidebar" ? "text-sidebar-mute hover:bg-sidebar-selected/70 hover:text-sidebar-ink active:bg-sidebar-selected" : "text-ink-mute hover:bg-ink/6 hover:text-ink active:bg-ink/10", FOCUS_RING_INSET)}
+                className={cn("grid size-6 shrink-0 cursor-default place-items-center rounded-md pointer-coarse:size-11", tone === "sidebar" ? "text-sidebar-mute hover:bg-sidebar-ink/10 hover:text-sidebar-ink active:bg-sidebar-ink/15" : "text-ink-mute hover:bg-ink/8 hover:text-ink active:bg-ink/12", FOCUS_RING_INSET)}
               >
                 <Icon name="chevron" className={cn("size-3.5", expanded && "rotate-90")} />
               </button>

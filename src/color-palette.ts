@@ -4,7 +4,7 @@
 // and all chromatic roles — including the spot — scale together across the three vividness presets (`calm`, `balanced`,
 // `vivid`) while holding WCAG/APCA contrast.
 import { warnDevOnce } from './internal/dev-warn'
-import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, isSidebarKind, isThemeCharts, isThemeChrome, isThemeElevation, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, type ColorHarmony, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
+import { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, isColorHarmony, isSidebarKind, isThemeCharts, isThemeChrome, isThemeElevation, isThemeNavCounts, isThemeNavMark, isThemeRadii, isThemeRoom, isThemeShape, isThemeTypeScale, type ColorHarmony, type SidebarKind, type Surfaces, type ThemeDef } from './theme-catalog'
 import { fit, fromHex, harmonyColors, isAccentColor, spotFor, toHex } from './theme-engine'
 
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, harmonyColors, isColorHarmony, spotFor, type ColorHarmony }
@@ -83,6 +83,10 @@ export interface ColorPalettePick {
   readonly chrome?: ThemeDef['chrome'] | undefined
   /** Optional default chart chrome (`grid` or `minimal`). */
   readonly charts?: ThemeDef['charts'] | undefined
+  /** Optional active navigation mark (`bar`, `edge`, or `none`). */
+  readonly navMark?: ThemeDef['navMark'] | undefined
+  /** Optional navigation count presentation (`pill` or `plain`). */
+  readonly navCounts?: ThemeDef['navCounts'] | undefined
   /** Optional per-scheme surface ladder overrides merged over the computed grounds; the engine still enforces contrast. */
   readonly surfaces?: { readonly light?: Partial<Surfaces> | undefined; readonly dark?: Partial<Surfaces> | undefined } | undefined
 }
@@ -227,6 +231,8 @@ export function colorPalette(pick: ColorPalettePick): ThemeDef {
     ...(isThemeTypeScale(pick.typeScale) ? { typeScale: pick.typeScale } : {}),
     ...(isThemeChrome(pick.chrome) ? { chrome: pick.chrome } : {}),
     ...(isThemeCharts(pick.charts) ? { charts: pick.charts } : {}),
+    ...(isThemeNavMark(pick.navMark) ? { navMark: pick.navMark } : {}),
+    ...(isThemeNavCounts(pick.navCounts) ? { navCounts: pick.navCounts } : {}),
     // Keep auto spot unset on ThemeDef so switching `harmony` at runtime updates the derived spot dynamically.
     ...(customSpot ? { spot: customSpot } : pick.spot === null ? { spot: 'none' } : {}),
     surfaces,

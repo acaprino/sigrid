@@ -36,6 +36,7 @@ const FRAME_META: Readonly<Record<FrameId, { label: string; description: string 
   workstation: { label: 'Workstation', description: 'Sheet · low menu + tabs + status' },
   hud: { label: 'HUD', description: 'Line · icon rail + telemetry status' },
   feed: { label: 'Feed', description: 'Line · frameless sidebar' },
+  spaces: { label: 'Spaces', description: 'Line · icon rail + docked sidebar' },
   focus: { label: 'Focus', description: 'Line · drawer + centered page' },
   reading: { label: 'Reading', description: 'Line · sidebar + prose measure' },
   canvas: { label: 'Canvas', description: 'Application menu and bottom dock' },
@@ -72,22 +73,24 @@ function FrameMiniPreview({ frameId, scheme, vars }: { frameId: FrameId; scheme:
       )}
     >
       {/* Top bar / unified row */}
-      <div className={cn('flex h-3.5 shrink-0 items-center gap-1 px-2', !isSheet && 'border-b border-line')}>
-        {frame.nav === 'drawer' || frame.top === 'app-menu' ? <span className="size-1.5 rounded-sm bg-ink/35" /> : null}
-        <span className="size-2 rounded-sm bg-primary" />
-        {frame.nav === 'switcher' ? (
-          <span className="flex items-center gap-1 rounded-sm bg-selected px-1 py-0.5"><span className="h-1 w-3 bg-selected-ink" /><Icon name="chevronDown" className="size-1.5" /></span>
-        ) : frame.nav === 'tabs' ? (
-          <div className="flex items-center gap-1 ps-1">
-            <span className="h-1 w-4 rounded-sm bg-accent-mark" />
-            <span className="h-1 w-3 rounded-sm bg-ink/25" />
-            <span className="h-1 w-3 rounded-sm bg-ink/20" />
-          </div>
-        ) : frame.top === 'unified' ? (
-          <span className="ms-4 h-2.5 w-8 self-end rounded-t-sm border-x border-t border-line bg-paper" />
-        ) : null}
-        <span className="ms-auto h-1.5 w-3 rounded-sm bg-ink/20" />
-      </div>
+      {frame.top !== 'none' ? (
+        <div className={cn('flex h-3.5 shrink-0 items-center gap-1 px-2', !isSheet && 'border-b border-line')}>
+          {frame.nav === 'drawer' || frame.top === 'app-menu' ? <span className="size-1.5 rounded-sm bg-ink/35" /> : null}
+          <span className="size-2 rounded-sm bg-primary" />
+          {frame.nav === 'switcher' ? (
+            <span className="flex items-center gap-1 rounded-sm bg-selected px-1 py-0.5"><span className="h-1 w-3 bg-selected-ink" /><Icon name="chevronDown" className="size-1.5" /></span>
+          ) : frame.nav === 'tabs' ? (
+            <div className="flex items-center gap-1 ps-1">
+              <span className="h-1 w-4 rounded-sm bg-accent-mark" />
+              <span className="h-1 w-3 rounded-sm bg-ink/25" />
+              <span className="h-1 w-3 rounded-sm bg-ink/20" />
+            </div>
+          ) : frame.top === 'unified' ? (
+            <span className="ms-4 h-2.5 w-8 self-end rounded-t-sm border-x border-t border-line bg-paper" />
+          ) : null}
+          <span className="ms-auto h-1.5 w-3 rounded-sm bg-ink/20" />
+        </div>
+      ) : null}
       {frame.nav === 'strip' && <div className="flex shrink-0 gap-1 border-b border-line px-1 py-0.5"><span className="h-2 flex-1 rounded-sm bg-selected" /><span className="flex-1 rounded-sm bg-paper-2" /><span className="flex-1 rounded-sm bg-paper-2" /></div>}
       {/* Body */}
       <div className="flex min-h-0 flex-1">
@@ -96,6 +99,19 @@ function FrameMiniPreview({ frameId, scheme, vars }: { frameId: FrameId; scheme:
             <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
             <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/30" />
             <span className="h-1 w-2/3 rounded-sm bg-sidebar-ink/20" />
+          </div>
+        ) : frame.nav === 'rail-sidebar' ? (
+          <div className={cn('flex shrink-0 bg-sidebar-paper', !isSheet && 'border-e border-line')}>
+            <div className="flex w-3 shrink-0 flex-col items-center gap-1 border-e border-sidebar-ink/12 py-1">
+              <span className="size-1.5 rounded-sm bg-primary" />
+              <span className="size-1.5 rounded-sm bg-sidebar-selected-accent" />
+              <span className="size-1.5 rounded-sm bg-sidebar-ink/25" />
+            </div>
+            <div className="flex w-6 shrink-0 flex-col gap-1 p-1">
+              <span className="h-1.5 w-full rounded-sm bg-sidebar-selected" />
+              <span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/30" />
+              <span className="h-1 w-2/3 rounded-sm bg-sidebar-ink/20" />
+            </div>
           </div>
         ) : frame.nav === 'rail' ? (
           <div className="flex w-3.5 shrink-0 flex-col items-center gap-1 border-e border-line bg-sidebar-paper py-1">
@@ -108,7 +124,7 @@ function FrameMiniPreview({ frameId, scheme, vars }: { frameId: FrameId; scheme:
           className={cn(
             'flex min-w-0 flex-1 flex-col',
             isSheet && 'border-t border-line bg-paper',
-            isSheet && frame.nav === 'sidebar' && 'border-s rounded-ss-sm',
+            isSheet && (frame.nav === 'sidebar' || frame.nav === 'rail-sidebar') && 'border-s rounded-ss-sm',
             frame.ground === 'quiet' && 'bg-paper-2',
           )}
         >
@@ -376,8 +392,9 @@ export function ThemeShellSample({ animated, scheme }: { animated: boolean; sche
             <PreviewIcons id={themeChoice === 'base' ? 'dreamdiver' : themePresetById(themeChoice).iconPack}>
               <FrameShell
                 frame={frameId}
-                brand="Workspace"
+                brand={frame.nav === 'rail-sidebar' ? { name: 'Workspace', mark: <Icon name="layers" /> } : 'Workspace'}
                 search={frame.searchBar === 'inset' ? { label: 'Search tasks', value: query, onValueChange: setQuery } : undefined}
+                sidebarSearch={frame.nav === 'rail-sidebar'}
                 menusLabel="Workspace menu"
                 menus={[
                   { id: 'go', label: 'Go to', icon: 'folder', items: places.map((item) => <DropdownMenuItem key={item.id} onSelect={() => setPlace(item.id)}>{item.label}</DropdownMenuItem>) },

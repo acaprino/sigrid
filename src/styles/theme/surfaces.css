@@ -70,6 +70,9 @@
     --card-description-leading: 1rem;
     --page-pad: 1.5rem;
     --page-gap: 1.5rem;
+    --sidebar-pad: 0.75rem;
+    --sidebar-gap: 0.75rem;
+    --nav-icon-gap: 0.625rem;
   }
 
   /* Elevation: `hairline` — crisp 1px edges with soft diffused light elevation and subtle top solid-button highlight. */
@@ -181,12 +184,18 @@
     --card-gap: 0.5rem;
     --page-pad: 0.5rem;
     --page-gap: 0.5rem;
+    --sidebar-pad: 0.5rem;
+    --sidebar-gap: 0.5rem;
+    --nav-icon-gap: 0.5rem;
   }
   [data-room="snug"] {
     --card-pad: 0.75rem;
     --card-gap: 0.5rem;
     --page-pad: 1rem;
     --page-gap: 1rem;
+    --sidebar-pad: 0.5rem;
+    --sidebar-gap: 0.5rem;
+    --nav-icon-gap: 0.5rem;
   }
   [data-room="compact"],
   [data-room="compact"] :where([data-scheme]) {
@@ -194,11 +203,17 @@
     --card-gap: 0.75rem;
     --page-pad: 1rem;
     --page-gap: 1rem;
+    --sidebar-pad: 0.625rem;
+    --sidebar-gap: 0.625rem;
+    --nav-icon-gap: 0.5rem;
   }
   [data-room="airy"] {
     --card-pad: 1.5rem;
     --card-gap: 1rem;
     --page-gap: 2rem;
+    --sidebar-pad: 0.875rem;
+    --sidebar-gap: 0.75rem;
+    --nav-icon-gap: 0.625rem;
   }
   @media (width >= 860px) {
     [data-room="airy"] { --page-pad: 2rem; }

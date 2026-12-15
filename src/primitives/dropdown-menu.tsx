@@ -222,7 +222,7 @@ function DropdownMenuTrigger({ asChild, children, hint, hintShortcut, animated, 
  * The card of a menu and of a submenu: the list's card (`LIST_CARD`) with l3 corners (Park's menu). It is at least
  * 160px wide when there is room, and a menu taller than the space on its side scrolls.
  */
-const CARD = cn(LIST_CARD, "max-h-(--available-height) min-w-[min(--spacing(40),var(--available-width,100%))] origin-(--transform-origin) overflow-x-hidden rounded-lg outline-hidden")
+const CARD = cn(LIST_CARD, "max-h-(--available-height) min-w-[min(--spacing(40),var(--available-width,100%))] origin-(--transform-origin) overflow-x-hidden rounded-lg p-1.5 outline-hidden")
 
 type DropdownMenuContentProps = React.ComponentProps<"div"> & {
   align?: Align | undefined
@@ -341,7 +341,7 @@ function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof Menu.ItemGr
 /** A row of the menu: the row of every list (`LIST_ROW`) with l2 corners, Park's menu item. */
 const ITEM = cn(
   LIST_ROW,
-  "rounded-md outline-hidden focus-visible:bg-selected/60 focus-visible:text-ink data-[inset]:ps-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "gap-2.5 rounded-md px-2.5 outline-hidden focus-visible:bg-selected/60 focus-visible:text-ink data-[inset]:ps-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 )
 
 type DropdownMenuItemProps = Omit<React.ComponentProps<"div">, "onSelect"> & {
@@ -468,7 +468,7 @@ function DropdownMenuLabel({ className, inset, ...props }: React.ComponentProps<
     <div
       data-slot="dropdown-menu-label"
       data-inset={inset}
-      className={cn("flex h-(--row-height) items-center px-2 text-ink-mute data-[inset]:ps-8", GROUP_LABEL, className)}
+      className={cn("flex min-h-6 items-center px-2.5 pt-1.5 pb-0.5 text-ink-mute data-[inset]:ps-8", GROUP_LABEL, className)}
       {...props}
     />
   )
@@ -523,7 +523,7 @@ function DropdownMenuHeader({ leading, title, lines, className, ...props }: Drop
 }
 
 function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typeof Menu.Separator>) {
-  return <Menu.Separator data-slot="dropdown-menu-separator" className={cn("-mx-1 my-0.5 h-px bg-border", className)} {...props} />
+  return <Menu.Separator data-slot="dropdown-menu-separator" className={cn("mx-1 my-1.5 h-px bg-line/75", className)} {...props} />
 }
 
 function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {

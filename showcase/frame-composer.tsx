@@ -7,7 +7,7 @@ import { PortalContainerProvider, densityVariables, usePhone, type DensityId } f
 import { Badge, Button, Card, Cluster, Column, DropdownMenuItem, Grid, Heading, Icon, ProgressRing, Switch, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { ArticleHeader, CopyButton, Disclosure, ItemList, ItemRow, Metric, OnThisPage, Prose, SettingRow } from '../src/components'
 import {
-  AppMenu, AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, DrawerButton, Inspector, NavDock, NavItem, NavStrip, PageHead, Panel, PillBar, PlaceSwitcher, ReadingLayout, Sidebar, SidebarGroup,
+  AppMenu, AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, DrawerButton, Inspector, NavDock, NavItem, NavStrip, PageHead, Panel, PillBar, PlaceSwitcher, Rail, ReadingLayout, Sidebar, SidebarGroup,
   SplitPane, StatusBar, StatusCell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, ToolbarTab, ToolbarTabs,
 } from '../src/layout'
 import { cn } from '../src/lib/utils'
@@ -17,7 +17,7 @@ import { touchDensity } from './phone'
 
 type Device = 'computer' | 'phone'
 type Form = 'line' | 'sheet' | 'unified'
-type Nav = 'sidebar' | 'rail' | 'tabs-bar' | 'tabs-under' | 'switcher' | 'strip' | 'dock' | 'none'
+type Nav = 'sidebar' | 'rail' | 'rail-sidebar' | 'tabs-bar' | 'tabs-under' | 'switcher' | 'strip' | 'dock' | 'none'
 type PhoneNav = 'dock' | 'strip' | 'switcher' | 'bottom' | 'pill' | 'drawer'
 type Content = 'list' | 'details' | 'board' | 'page' | 'focus' | 'feed' | 'figure' | 'reading' | 'panels' | 'columns'
 type Extras = { status: boolean; actions: boolean; footer: boolean }
@@ -31,6 +31,7 @@ const FORMS: Record<Form, { name: string; use: string }> = {
 const NAVS: Record<Nav, { name: string; use: string }> = {
   sidebar: { name: 'Sidebar', use: 'Many places, or places with counts' },
   rail: { name: 'Icon rail', use: 'A few places, all the room to the work' },
+  'rail-sidebar': { name: 'Rail + sidebar', use: 'Spaces in a rail beside the active sidebar' },
   'tabs-bar': { name: 'Tabs in the bar', use: 'Two to five views of one thing' },
   'tabs-under': { name: 'Tabs under the bar', use: 'Views, with the bar left to the tools' },
   switcher: { name: 'Place switcher', use: 'The current place opens the full list' },
@@ -155,6 +156,15 @@ function FrameMini({ spec }: { spec: Spec }) {
         {spec.nav === 'sidebar' ? (
           <div className={cn('flex w-7 shrink-0 flex-col gap-1 p-1', sheet ? '' : 'border-e border-line bg-sidebar-paper')}>
             <span className="h-1.5 rounded-sm bg-sidebar-selected" /><span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/25" /><span className="h-1 w-2/3 rounded-sm bg-sidebar-ink/20" />
+          </div>
+        ) : spec.nav === 'rail-sidebar' ? (
+          <div className={cn('flex shrink-0', sheet ? '' : 'border-e border-line bg-sidebar-paper')}>
+            <div className="flex w-3 shrink-0 flex-col items-center gap-1 border-e border-sidebar-ink/12 py-1">
+              <span className="size-1.5 rounded-sm bg-accent-mark" /><span className="size-1.5 rounded-sm bg-sidebar-ink/25" /><span className="size-1.5 rounded-sm bg-sidebar-ink/25" />
+            </div>
+            <div className="flex w-6 shrink-0 flex-col gap-1 p-1">
+              <span className="h-1.5 rounded-sm bg-sidebar-selected" /><span className="h-1 w-3/4 rounded-sm bg-sidebar-ink/25" />
+            </div>
           </div>
         ) : spec.nav === 'rail' ? (
           <div className={cn('flex w-3 shrink-0 flex-col items-center gap-1 py-1', sheet ? '' : 'border-e border-line bg-sidebar-paper')}>
@@ -337,9 +347,22 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
       </AppShell>
     )
   }
-  const sidebar = spec.nav === 'sidebar' || spec.nav === 'rail'
-    ? <Sidebar aria-label="Places" collapsed={spec.nav === 'rail'} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}><SidebarGroup>{rows}</SidebarGroup></Sidebar>
-    : undefined
+  const sidebar =
+    spec.nav === 'rail-sidebar'
+      ? (
+        <div className="flex h-full shrink-0">
+          <Rail aria-label="Spaces" animated={animated} className="border-e border-sidebar-ink/12">{rows}</Rail>
+          <Sidebar aria-label="Projects" search resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}>
+            <SidebarGroup label="Projects">
+              <NavItem current icon={<Icon name="folder" />} onClick={noop}>Electricity contract</NavItem>
+              <NavItem icon={<Icon name="folder" />} onClick={noop}>Kitchen renovation</NavItem>
+            </SidebarGroup>
+          </Sidebar>
+        </div>
+      )
+      : spec.nav === 'sidebar' || spec.nav === 'rail'
+        ? <Sidebar aria-label="Places" collapsed={spec.nav === 'rail'} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}><SidebarGroup>{rows}</SidebarGroup></Sidebar>
+        : undefined
   if (spec.form === 'unified') {
     return (
       <AppShell
@@ -421,6 +444,7 @@ function codeOf(spec: Spec): string {
     if (spec.nav === 'strip') props.push(`tabs={<NavStrip ${nav} />}`)
     if (spec.nav === 'tabs-under') props.push('tabs={<Toolbar aria-label="Views">{tabs}</Toolbar>}')
     if (spec.nav === 'sidebar') props.push('sidebar={<Sidebar aria-label="Places">{places}</Sidebar>}')
+    if (spec.nav === 'rail-sidebar') props.push('sidebar={<div className="flex h-full shrink-0"><Rail aria-label="Spaces">{spaces}</Rail><Sidebar aria-label="Projects" search>{projects}</Sidebar></div>}')
     if (spec.nav === 'rail') props.push(spec.form === 'unified' ? 'sidebarCollapsed' : '', `sidebar={<Sidebar aria-label="Places" collapsed>{places}</Sidebar>}`)
   }
   if (spec.status) props.push('status={<Text variant="note">{summary}</Text>}')

@@ -105,6 +105,20 @@ type ThemeShellBaseProps = {
   onPlaceReselect?: ((id: string) => void) | undefined
   /** Accessible name of the primary navigation landmark. Absent: toolkit's `words.shell.views`. */
   navLabel?: string | undefined
+  /** Optional top-level spaces or modules rendered in the far-start `Rail` when `frame.nav === 'rail-sidebar'` (and grouped in the mobile `Drawer` on narrow frames). */
+  railPlaces?: readonly ThemePlace[] | undefined
+  /** Active id inside `railPlaces`. */
+  railPlace?: string | undefined
+  /** Called when the user selects another destination inside `railPlaces`. */
+  onRailPlaceChange?: ((id: string) => void) | undefined
+  /** Accessible name of the `Rail` landmark when `railPlaces` is provided. Absent: the brand's name. */
+  railLabel?: string | undefined
+  /** Optional compact control or mark at the top of the `Rail` when `frame.nav === 'rail-sidebar'`. */
+  railHeader?: React.ReactNode | undefined
+  /** Optional compact control or avatar at the foot of the `Rail` when `frame.nav === 'rail-sidebar'`. */
+  railFooter?: React.ReactNode | undefined
+  /** Enables `Sidebar`'s built-in inset search filter (and `Drawer`'s search filter when the sidebar collapses to a drawer). */
+  sidebarSearch?: boolean | undefined
   /** Toolbar actions placed at the end of the title bar (or `topActions` in `top="unified"`) on wide frames. */
   tools?: React.ReactNode | undefined
   /** Optional workspace search placed in wide title bars (centered inset well when `frame.searchBar === 'inset'`, or compact icon button otherwise). */
@@ -221,6 +235,13 @@ function ThemeShell({
   onPlaceChange,
   onPlaceReselect,
   navLabel,
+  railPlaces,
+  railPlace,
+  onRailPlaceChange,
+  railLabel,
+  railHeader,
+  railFooter,
+  sidebarSearch,
   tools,
   search,
   menus,
@@ -260,7 +281,8 @@ function ThemeShell({
   const [internalDrawerOpen, setInternalDrawerOpen] = React.useState(false)
 
   const narrow = sidebarMode === "drawer"
-  const sidebarIsRail = collapsed || sidebarMode === "rail"
+  const medium = sidebarMode === "rail"
+  const sidebarIsRail = collapsed || medium
   const isDrawerOpen = drawerOpenProp ?? internalDrawerOpen
   const setDrawerOpen = React.useCallback(
     (next: boolean) => {
@@ -287,16 +309,21 @@ function ThemeShell({
   const effectiveMeasure: FrameMeasure = activePlace?.measure ?? resolved.measure
 
   const navAriaLabel = navLabel ?? words.shell.views
+  const railAriaLabel = railLabel ?? brandName
   const navigation = { "aria-label": navAriaLabel, places, value: place, onValueChange: onPlaceChange, onReselect: onPlaceReselect }
   const extraAriaLabel = sidebarExtraLabel ?? words.sidebar.open
   const hasHeader = sidebarHeader !== undefined && sidebarHeader !== null && sidebarHeader !== false
   const hasExtra = sidebarExtra !== undefined && sidebarExtra !== null && sidebarExtra !== false
   const hasFooter = sidebarFooter !== undefined && sidebarFooter !== null && sidebarFooter !== false
+  const hasRailPlaces = railPlaces !== undefined && railPlaces.length > 0
+  const isRailSidebar = effectiveNav === "rail-sidebar"
+  const railSidebarDual = isRailSidebar && (hasRailPlaces || hasExtra)
+  const railSidebarSplit = !narrow && !medium && railSidebarDual
   const hasSecondary = hasHeader || hasExtra || (hasFooter && (narrow || effectiveNav !== "rail"))
   const resolvedContentLabel = contentLabel ?? activePlace?.label ?? brandName
 
   const useUnifiedTop = !narrow && resolved.shell === "sheet" && resolved.top === "unified" && effectiveNav === "sidebar"
-  const useFramelessTop = !narrow && resolved.top === "none" && effectiveNav === "sidebar"
+  const useFramelessTop = !narrow && resolved.top === "none" && (effectiveNav === "sidebar" || isRailSidebar)
   const narrowUsesBottomTabs = narrow && places.length <= MAX_BAR_PLACES
   const narrowUsesPlacesDrawer = narrow && places.length > MAX_BAR_PLACES
   const enabledPlaceIds = React.useMemo(() => places.filter((item) => !item.disabled).map((item) => item.id), [places])
@@ -313,10 +340,17 @@ function ThemeShell({
   // `Rail`, `ToolbarTabs`, or narrow `BottomTabs`, the same drawer gesture exposes `sidebarHeader`/`sidebarExtra` without duplicating them.
   // When `frame.secondaryDock === 'sidebar'` on a wide `sheet` + `tabs` frame, secondary navigation docks as a
   // collapsible left `Sidebar` on the window ground beside the rounded work sheet.
+  // In `nav: 'rail-sidebar'`, both panes dock at full width (`sidebarMode === 'full'`) and the secondary column moves
+  // into `Drawer` at medium width (`sidebarMode === 'rail'`) so two icon rails never stack side by side.
   const sheetTabsDockSidebar = !narrow && resolved.secondaryDock === "sidebar" && resolved.shell === "sheet" && effectiveNav === "tabs" && (hasHeader || hasExtra)
-  const wideNeedsExtraDrawer = !narrow && hasSecondary && effectiveNav !== "sidebar" && effectiveNav !== "drawer" && !sheetTabsDockSidebar
-  const narrowNeedsExtraDrawer = narrowUsesBottomTabs && hasSecondary
-  const drawerIncludesPlaces = (!narrow && effectiveNav === "drawer") || narrowUsesPlacesDrawer
+  const wideNeedsExtraDrawer =
+    !narrow &&
+    effectiveNav !== "sidebar" &&
+    effectiveNav !== "drawer" &&
+    !sheetTabsDockSidebar &&
+    (isRailSidebar ? medium && railSidebarDual : hasSecondary)
+  const narrowNeedsExtraDrawer = narrowUsesBottomTabs && (hasSecondary || hasRailPlaces)
+  const drawerIncludesPlaces = (!narrow && effectiveNav === "drawer") || narrowUsesPlacesDrawer || (medium && isRailSidebar && hasRailPlaces)
   const hasDrawer = drawerIncludesPlaces || wideNeedsExtraDrawer || narrowNeedsExtraDrawer
 
   React.useEffect(() => {
@@ -333,6 +367,22 @@ function ThemeShell({
       onClick={() => {
         if (isDrawerOpen) setDrawerOpen(false)
         onPlaceChange(item.id)
+      }}
+    >
+      {item.label}
+    </NavItem>
+  ))
+
+  const railPlaceNavItems = railPlaces?.map((item) => (
+    <NavItem
+      key={item.id}
+      current={railPlace === item.id}
+      icon={renderPlaceIcon(item.icon)}
+      disabled={item.disabled}
+      end={item.count !== undefined ? <Count value={item.count} label={item.countLabel} reserve /> : undefined}
+      onClick={() => {
+        if (isDrawerOpen) setDrawerOpen(false)
+        onRailPlaceChange?.(item.id)
       }}
     >
       {item.label}
@@ -516,9 +566,19 @@ function ThemeShell({
   )
 
   const lineBorder = resolved.shell === "line" ? "border-e border-line" : undefined
+  const railOwnsMark = railSidebarDual && useFramelessTop && railHeader === undefined && brandMark !== undefined && brandMark !== false
+  const effectiveRailHeader =
+    medium && useFramelessTop && railSidebarDual
+      ? (
+        <>
+          {railHeader ?? (railOwnsMark ? <span data-slot="rail-brand" aria-hidden="true" className="grid size-8 place-items-center text-sidebar-ink">{brandMark}</span> : null)}
+          {wideDrawerTrigger}
+        </>
+      )
+      : (railHeader ?? (railOwnsMark ? <span data-slot="rail-brand" aria-hidden="true" className="grid size-8 place-items-center text-sidebar-ink">{brandMark}</span> : undefined))
   const framelessHeader = useFramelessTop ? (
     <div data-slot="theme-shell-frameless-head" className="flex min-w-0 items-center justify-between gap-1 px-1 py-1">
-      <ToolbarBrand name={brandName} mark={brandMark} className="shrink" />
+      <ToolbarBrand name={brandName} mark={railOwnsMark ? false : brandMark} className="shrink" />
       {tools ? <Toolbar aria-label={brandName} className="min-w-(--control-sm) justify-end">{tools}</Toolbar> : null}
     </div>
   ) : undefined
@@ -526,13 +586,14 @@ function ThemeShell({
   const wideSidebar =
     narrow
       ? undefined
-      : effectiveNav === "sidebar"
+      : effectiveNav === "sidebar" || (isRailSidebar && !railSidebarDual)
         ? (
           <Sidebar
             aria-label={navAriaLabel}
             collapsed={useUnifiedTop ? undefined : collapsed}
             onCollapsedChange={useUnifiedTop ? undefined : setCollapsed}
             collapseOnBlur={sidebarCollapseOnBlur}
+            search={sidebarSearch}
             animated={animated}
             tint={tints?.sidebar}
             header={useUnifiedTop ? undefined : (sidebarHeader ?? framelessHeader)}
@@ -548,6 +609,46 @@ function ThemeShell({
             {sidebarExtra}
           </Sidebar>
         )
+        : railSidebarSplit
+          ? (
+            <div data-slot="rail-sidebar" className="flex h-full shrink-0">
+              <Rail
+                aria-label={hasRailPlaces ? railAriaLabel : navAriaLabel}
+                header={effectiveRailHeader}
+                footer={railFooter}
+                animated={animated}
+                tint={tints?.sidebar}
+                className="border-e border-sidebar-ink/12"
+              >
+                {hasRailPlaces ? railPlaceNavItems : placeNavItems}
+              </Rail>
+              <Sidebar
+                aria-label={hasRailPlaces ? navAriaLabel : extraAriaLabel}
+                search={sidebarSearch}
+                animated={animated}
+                tint={tints?.sidebar}
+                header={sidebarHeader ?? framelessHeader}
+                footer={sidebarFooter}
+                className={lineBorder}
+              >
+                {hasRailPlaces ? <SidebarGroup>{placeNavItems}</SidebarGroup> : null}
+                {sidebarExtra}
+              </Sidebar>
+            </div>
+          )
+        : isRailSidebar && medium && railSidebarDual
+          ? (
+            <Rail
+              aria-label={hasRailPlaces ? railAriaLabel : navAriaLabel}
+              header={effectiveRailHeader}
+              footer={railFooter ?? sidebarFooter}
+              animated={animated}
+              tint={tints?.sidebar}
+              className={lineBorder}
+            >
+              {hasRailPlaces ? railPlaceNavItems : placeNavItems}
+            </Rail>
+          )
         : sheetTabsDockSidebar
           ? (
             <Sidebar
@@ -556,6 +657,7 @@ function ThemeShell({
               collapsed={collapsed}
               onCollapsedChange={setCollapsed}
               collapseOnBlur={sidebarCollapseOnBlur}
+              search={sidebarSearch}
               animated={animated}
               tint={tints?.sidebar}
               header={sidebarHeader}
@@ -593,11 +695,13 @@ function ThemeShell({
       aria-label={drawerIncludesPlaces ? navAriaLabel : extraAriaLabel}
       open={isDrawerOpen}
       onOpenChange={setDrawerOpen}
+      search={sidebarSearch}
       animated={animated}
       tint={tints?.sidebar}
       header={sidebarHeader ?? <SidebarRow>{drawerIncludesPlaces ? brandName : (sidebarExtraLabel ?? brandName)}</SidebarRow>}
       footer={narrow || effectiveNav !== "rail" ? sidebarFooter : undefined}
     >
+      {narrow && hasRailPlaces ? <SidebarGroup label={railAriaLabel}>{railPlaceNavItems}</SidebarGroup> : null}
       {drawerIncludesPlaces ? <SidebarGroup>{placeNavItems}</SidebarGroup> : null}
       {sidebarExtra}
     </Drawer>

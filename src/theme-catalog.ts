@@ -117,6 +117,31 @@ export function isThemeCharts(value: unknown): value is ThemeCharts {
 }
 
 /**
+ * Active navigation row indicator (`ThemeDef.navMark`):
+ * - `bar` (default): slim inner accent bar at the start of the active row (R1 classic).
+ * - `edge`: accent bar docked flush against the sidebar's outer start edge with an accent-tinted active icon.
+ * - `none`: clean selection pill with no side bar.
+ */
+export type ThemeNavMark = 'bar' | 'edge' | 'none'
+export const THEME_NAV_MARKS = ['bar', 'edge', 'none'] as const satisfies readonly ThemeNavMark[]
+export const DEFAULT_NAV_MARK: ThemeNavMark = 'bar'
+export function isThemeNavMark(value: unknown): value is ThemeNavMark {
+  return (THEME_NAV_MARKS as readonly unknown[]).includes(value)
+}
+
+/**
+ * Navigation queue count presentation (`ThemeDef.navCounts`):
+ * - `pill` (default): rounded badge pill (accent-filled on the current row).
+ * - `plain`: unboxed tabular numerals in muted ink (strengthening to row ink on the current row).
+ */
+export type ThemeNavCounts = 'pill' | 'plain'
+export const THEME_NAV_COUNTS = ['pill', 'plain'] as const satisfies readonly ThemeNavCounts[]
+export const DEFAULT_NAV_COUNTS: ThemeNavCounts = 'pill'
+export function isThemeNavCounts(value: unknown): value is ThemeNavCounts {
+  return (THEME_NAV_COUNTS as readonly unknown[]).includes(value)
+}
+
+/**
  * The four classical colour-wheel harmonies supported by the theme engine.
  * Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`)
  * always keep the brand hue `H` so one view never splits selection and accent onto clashing hues:
@@ -251,6 +276,10 @@ export interface ThemeDef {
   readonly chrome?: ThemeChrome | undefined
   /** Default chart chrome (`data-charts`). Absent or `'grid'`: axis and grid lines on; `'minimal'`: gridless gradient bars. */
   readonly charts?: ThemeCharts | undefined
+  /** Active navigation mark (`data-nav-mark`). Absent or `'bar'`: inner R1 bar; `'edge'`: outer sidebar edge bar + tinted active icon; `'none'`: pill only. */
+  readonly navMark?: ThemeNavMark | undefined
+  /** Navigation count style (`data-nav-counts`). Absent or `'pill'`: rounded pill badges; `'plain'`: quiet unboxed tabular numerals. */
+  readonly navCounts?: ThemeNavCounts | undefined
   /**
    * What the page's ground is made of. Absent or `glass` (default): the window's own material (Windows' acrylic, which
    * the host gives a transparent window) shows through the ground of the page and of the frame (the title bar, the bars,
