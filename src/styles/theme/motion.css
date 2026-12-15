@@ -601,10 +601,6 @@
       translate: calc(var(--motion-travel-hint) * -1) 0;
     }
   }
-  /* DocumentTabs hover-hold close spacer: glides width to 0 when the pointer leaves the tab strip. */
-  [data-slot="document-tab-spacer"][data-moving] {
-    transition: width var(--motion-t-tab-pill) var(--motion-ease-move);
-  }
   /* ChipStrip tactile press and post-mount entry. */
   :where(:root[data-motion]) {
     & [data-slot="chip-strip-item"] {
