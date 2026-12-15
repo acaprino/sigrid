@@ -746,19 +746,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
    chrome (`data-chrome="quiet"`): borderless soft-filled panel inputs, soft neutral selection pills with no side bar,
    crisp tight headings, quiet sidebar counts, rounded-square checkboxes and whisper table headers. */
 }
-[data-room="airy"] [data-slot="panel-header"] {
-  padding: 1rem 1.5rem 0.5rem;
-}
-[data-type-scale="editorial"] [data-slot="panel-title"] {
-  font-size: 1.125rem;
-  line-height: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-[data-room="airy"] [data-slot="panel-tools"] {
-  padding-inline: 1.5rem;
-  padding-bottom: 0.75rem;
-}
 [data-chrome="quiet"] {
   & [data-slot="panel-tools"] [data-slot="input"] {
     background-color: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
@@ -860,11 +847,6 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
     background-color: var(--color-paper-2);
   }
 }
-[data-type-scale="editorial"] [data-slot="table-head"] {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-ink-mute);
-}
 
 /* Telemetry type scale (`data-type-scale="telemetry"`), anodized machined surfaces (`data-elevation="anodized"`),
    and instrument HUD chrome (`data-chrome="instrument"`): tracked geometric uppercase headings and controls, 45-degree
@@ -873,23 +855,10 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 [data-type-scale="telemetry"] :is([data-slot="heading"], [data-slot="card-title"], [data-slot="page-head-title"]) {
   font-family: var(--font-heading, var(--font-sans));
 }
-[data-type-scale="telemetry"] :is([data-slot="panel-title"], [data-slot="agent-steering-title"]) {
-  font-family: var(--font-heading, var(--font-sans));
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 [data-type-scale="telemetry"] :is([data-slot="button"]:not([data-variant="link"], [data-size="inline"], [data-size^="icon"]), [data-slot="agent-steering-pause"], [data-slot="decision-inbox-primary"], [data-slot="decision-inbox-secondary"]) {
   font-family: var(--font-heading, var(--font-sans));
   font-weight: 600;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-[data-type-scale="telemetry"] [data-slot="table-head"] {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 

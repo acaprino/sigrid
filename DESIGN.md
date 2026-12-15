@@ -553,11 +553,13 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 
 17 OFL families (`applyFont`, `applyHeadingFont`, `applyNumericFont`, `applyThemePreset`). Weights 400–600 (700 bold tabs/`kinetic`); tabular counts.
 
-Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, interlinea, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Line height and letter spacing tighten as titles grow.
+Each title, overline, button and figure is a typographic role (`type-display`, `type-title`, `type-heading`, `type-subheading`, `type-headline`, `type-card`, `type-figure`, `type-label`, `type-button`) whose size, interlinea, tracking, weight and case the theme's `typeScale` writes as variables. `swiss` (Meridian and Velina) sets titles at 400 from 18px up and smaller titles at 500. Line height and letter spacing tighten as titles grow. The title of a `Panel` (`type-panel`) and the heading of a column (`type-table-head`) are roles too.
 
 ## Layout
 
 Space is one scale: `xs`–`2xl` (4, 8, 12, 16, 24, 32px), `3xl`/`4xl` (48, 64px) for a page read once, `hairline` (2px) only between the rows of one group. A screen keeps three levels: inside a group (4 or 8px), between siblings (12 or 16px), between sections (24 or 32px); the levels between groups are multiples of 8 and the room between two groups is at least twice the room inside one. Controls `control-md/sm/xs`, `pad-md/sm/xs`; rows `row-height`, `row-pad`: measures of a control, set by the density (`x-zsd.density` defines compact/large), not spaces between elements.
+
+Room inside a surface is the theme's `room`, which writes variables only (`--card-pad`, `--card-gap`, `--page-pad`, `--page-gap`, `--sidebar-pad`, `--sidebar-gap`, `--nav-icon-gap`, `--panel-pad`), each a step of the scale. The base values and what each dial may set are in [the technical reference](docs/reference.md#what-the-base-sets-and-what-a-theme-may-set).
 
 ### Responsive behavior
 
