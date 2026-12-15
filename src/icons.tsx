@@ -7,6 +7,7 @@
 // glyph from that same pack. The toolkit's own controls read `Icon` wherever a name fits, and otherwise use pack-aware
 // chrome glyphs (`src/internal/chrome-glyphs.tsx`) so internal chevrons, checks, grips and sort arrows switch together.
 import { DREAMDIVER_ICONS } from './internal/DreamdiverIcons'
+import { packOr } from './internal/default-icons'
 import { useActiveIconPack, type IconPack } from './internal/icon-pack'
 import { cn } from './lib/utils'
 
@@ -334,7 +335,7 @@ export { DREAMDIVER_ICONS }
 
 /** The active icon pack (`DREAMDIVER_ICONS` by default, or the pack given to the enclosing `IconProvider`). */
 export function useIconPack(): IconPack {
-  return useActiveIconPack() ?? DREAMDIVER_ICONS
+  return packOr(useActiveIconPack())
 }
 
 /**
