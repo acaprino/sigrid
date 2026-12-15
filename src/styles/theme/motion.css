@@ -244,10 +244,15 @@
     transparent 76%
   );
   filter: blur(20px);
-  transition: opacity var(--motion-fast) var(--motion-ease-move);
 }
 [data-slot="motion-spotlight"][data-active] {
   opacity: 1;
+}
+/* The fade is a movement: with reduced motion the spotlight appears at once. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="motion-spotlight"] {
+    transition: opacity var(--motion-fast) var(--motion-ease-move);
+  }
 }
 [data-slot="glow-effect"] {
   transform: scale(var(--glow-scale, 1));
