@@ -1,0 +1,203 @@
+// Per-component Playwright E2E suite for `Button` (behavior, interaction, resizing & adaptivity).
+import { expect, test } from 'playwright/test'
+import {
+  expectCleanAudit,
+  expectNoHorizontalOverflow,
+  expectResponsiveSweep,
+  expectTouchTargets,
+  openBench,
+  setBenchState,
+  setStageWidth,
+  waitFrames,
+} from '../helpers/component-contract'
+
+test('Button behavior, interaction, resizing and adaptivity', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'button', { motion: 'premium' })
+  const telemetry = stage.getByTestId('button-telemetry')
+
+  await test.step('sizes render distinct real heights and inline button truncates on narrow containers', async () => {
+    const xs = (await stage.getByTestId('size-xs').boundingBox())!
+    const sm = (await stage.getByTestId('size-sm').boundingBox())!
+    const md = (await stage.getByTestId('size-md').boundingBox())!
+    const lg = (await stage.getByTestId('size-lg').boundingBox())!
+    const icon = (await stage.getByTestId('size-icon').boundingBox())!
+    expect(xs.height).toBeLessThan(sm.height)
+    expect(sm.height).toBeLessThan(md.height)
+    expect(lg.height).toBe(md.height)
+    expect(Math.round(icon.width)).toBe(Math.round(icon.height))
+
+    await setStageWidth(page, 220)
+    const inlineText = stage.getByTestId('size-inline').locator('[data-slot="text"]')
+    const inlineOverflow = await inlineText.evaluate((el) => el.scrollWidth > el.clientWidth)
+    expect(inlineOverflow).toBe(true)
+    await expectNoHorizontalOverflow(stage)
+    await setStageWidth(page, null)
+  })
+
+  await test.step('async morph locks duplicate clicks, keeps stable geometry, handles success, refusal and rejection', async () => {
+    const save = stage.getByTestId('primary-async')
+    const resolveBtn = stage.getByRole('button', { name: 'Resolve async' })
+    const refuseBtn = stage.getByRole('button', { name: 'Refuse async' })
+    const rejectBtn = stage.getByRole('button', { name: 'Reject async' })
+
+    expect(await save.getAttribute('data-morph')).toBe('')
+    const idleBox = (await save.boundingBox())!
+
+    await save.click()
+    await expect(save).toHaveAttribute('aria-busy', 'true')
+    await expect(save).toHaveAttribute('aria-disabled', 'true')
+    await expect(save).toHaveAttribute('data-morph-state', 'busy')
+    const busyBox = (await save.boundingBox())!
+    expect(Math.abs(busyBox.width - idleBox.width)).toBeLessThanOrEqual(2)
+    expect(Math.abs(busyBox.height - idleBox.height)).toBeLessThanOrEqual(1)
+
+    // Duplicate click while busy must be ignored.
+    await save.click({ force: true })
+    await expect(telemetry).toContainText('async:1')
+
+    await resolveBtn.click()
+    await expect(save).toHaveAttribute('data-morph-state', 'done')
+    await expect(save).toContainText('Saved')
+    await expect(save).not.toHaveAttribute('aria-busy', 'true')
+
+    // Refusal (`false`) clears busy without entering done state.
+    await save.click()
+    await expect(save).toHaveAttribute('aria-busy', 'true')
+    await refuseBtn.click()
+    await expect(save).not.toHaveAttribute('aria-busy', 'true')
+    await expect(save).not.toHaveAttribute('data-morph-state', 'done')
+    await expect(telemetry).toContainText('async:2')
+
+    // Rejection clears busy without unhandled error or false success.
+    await save.click()
+    await expect(save).toHaveAttribute('aria-busy', 'true')
+    await rejectBtn.click()
+    await expect(save).not.toHaveAttribute('aria-busy', 'true')
+    await expect(save).not.toHaveAttribute('data-morph-state', 'done')
+    await expect(telemetry).toContainText('async:3')
+  })
+
+  await test.step('hold ignores quick clicks, cancels on early release, commits on full hold and asChild keyboard hold survives pointer leave', async () => {
+    const holdBtn = stage.getByTestId('hold-btn')
+    await holdBtn.click()
+    await expect(telemetry).toContainText('hold:0')
+
+    const box = (await holdBtn.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await expect(holdBtn).toHaveAttribute('data-holding', '')
+    await expect(holdBtn).toContainText('Keep holding…')
+    await page.waitForTimeout(80)
+    await page.mouse.up()
+    await expect(holdBtn).not.toHaveAttribute('data-holding', '')
+    await expect(telemetry).toContainText('hold:0')
+
+    await page.mouse.down()
+    await expect(telemetry).toContainText('hold:1', { timeout: 2000 })
+    await page.mouse.up()
+    await expect(holdBtn).toContainText('Sent')
+
+    // `asChild` keyboard Space hold survives pointer leaving the button and dispatches a live click.
+    const asChildBtn = stage.getByRole('button', { name: 'Apply via keyboard' })
+    await asChildBtn.click()
+    await expect(telemetry).toContainText('asChild:none')
+    await asChildBtn.focus()
+    await page.keyboard.down(' ')
+    const asChildBox = (await asChildBtn.boundingBox())!
+    await page.mouse.move(asChildBox.x + asChildBox.width + 40, asChildBox.y + asChildBox.height + 40)
+    await expect(telemetry).toContainText('asChild:click:0', { timeout: 1500 })
+    await page.keyboard.up(' ')
+  })
+
+  await test.step('keyboard activation, pop toggle, disabledReason focus retention, magnetic pull, expandLabel and glass opt-in', async () => {
+    const outline = stage.getByRole('button', { name: 'Outline' })
+    await outline.focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Space')
+    await expect(telemetry).toContainText('clicks:2')
+
+    const like = stage.getByRole('button', { name: 'Like' })
+    await like.click()
+    await expect(like).toHaveAttribute('aria-pressed', 'true')
+
+    const blocked = stage.getByRole('button', { name: 'Book class' })
+    await blocked.click({ force: true })
+    await expect(telemetry).toContainText('blocked:0')
+    await expect(page.getByText('Pick a time first').first()).toBeVisible()
+
+    // Toggling `disabled` + `disabledReason` keeps keyboard focus on the same button.
+    const stop = stage.getByRole('button', { name: 'Stop' })
+    await stop.focus()
+    await page.keyboard.press('Enter')
+    await expect(stop).toHaveAttribute('aria-disabled', 'true')
+    await expect(stop).toBeFocused()
+    await stage.getByRole('button', { name: 'Restart' }).evaluate((el: HTMLButtonElement) => el.click())
+    await expect(stop).not.toHaveAttribute('aria-disabled', 'true')
+    await expect(stop).toBeFocused()
+
+    // Magnetic button tracks pointer under premium motion (when prefers-reduced-motion is off) and disables under calm.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const magnetic = stage.getByRole('button', { name: 'Upgrade plan' })
+    await expect(magnetic).toHaveAttribute('data-magnetic', '')
+    const magBox = (await magnetic.boundingBox())!
+    await page.mouse.move(magBox.x + magBox.width - 2, magBox.y + magBox.height / 2)
+    await expect(magnetic).toHaveAttribute('data-magnetic-active', '')
+    await page.mouse.move(0, 0)
+    await expect(magnetic).not.toHaveAttribute('data-magnetic-active', '')
+    await setBenchState(page, { motion: 'calm' })
+    await expect(magnetic).not.toHaveAttribute('data-magnetic', '')
+    await setBenchState(page, { motion: 'off' })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    // Expandable and glass opt-in attributes.
+    const expand = stage.getByRole('button', { name: 'New project' })
+    await expect(expand).toHaveAttribute('data-expandable', '')
+    await expect(stage.getByRole('button', { name: 'Play media' })).toHaveAttribute('data-glass', 'dark')
+    await expect(stage.getByRole('button', { name: 'Pause media' })).toHaveAttribute('data-glass', 'frosted')
+    await expect(stage.getByRole('button', { name: 'Plain control' })).not.toHaveAttribute('data-glass', /.+/)
+  })
+
+  await test.step('resizing viewport and container preserves toggle state, focus and audit cleanliness in light, dark and RTL', async () => {
+    const like = stage.getByRole('button', { name: 'Like' })
+    await like.focus()
+    await expectResponsiveSweep(page, stage, {
+      containerWidths: [720, 360, 240],
+      audit: {
+        // Glass buttons are designed for dark/photo media surfaces, not flat neutral paper.
+        ignore: [{ selector: '[data-glass]', rule: 'contrast', reason: 'Glass button intended for media overlays' }],
+      },
+      preserveState: async () => {
+        await expect(like).toHaveAttribute('aria-pressed', 'true')
+        await expect(like).toBeFocused()
+      },
+    })
+  })
+
+  assertNoErrors()
+})
+
+test.describe('Button on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('tap interactions, 44px touch targets and mobile audit pass in light, dark and RTL', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'button')
+    const outline = stage.getByRole('button', { name: 'Outline' })
+    await outline.tap()
+    await expect(stage.getByTestId('button-telemetry')).toContainText('clicks:1')
+
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    const auditOpts = {
+      touch: true,
+      ignore: [{ selector: '[data-glass]', rule: 'contrast' as const, reason: 'Glass button intended for media overlays' }],
+    }
+    await expectCleanAudit(page, auditOpts)
+
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, auditOpts)
+
+    assertNoErrors()
+  })
+})

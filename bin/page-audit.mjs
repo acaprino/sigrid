@@ -138,8 +138,9 @@ export function auditPage(options) {
     metric: { sizes: [40] },
     button: { spaces: true },
     'agent-steering-now': { spaces: true },
-    // A count is a mark as wide as its digits: its 6px sides keep one digit round.
+    // A count is a mark as wide as its digits: its 6px sides keep one digit round; a badge keeps 10px sides (`px-2.5`) across densities.
     count: { spaces: true },
+    badge: { spaces: true },
     // A row of a tree starts at the density's row padding and one indent (20px) per level, the width of a chevron and
     // its gap, so a child's chevron stands under its parent's name.
     'tree-row': { spaces: true },

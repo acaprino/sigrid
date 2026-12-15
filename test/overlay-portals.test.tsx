@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { Dialog, ItemList, ItemRow, Toasts } from '../src/components'
+import { ItemList, ItemRow, Toasts } from '../src/components'
 import { PortalContainerProvider, focusContent, focusCurrent, usePortalContainer } from '../src/index'
 import { AppShell } from '../src/layout'
-import { Button, DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
+import { DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
 import { settle } from './helpers'
 
 let portalReads = 0
@@ -64,38 +64,7 @@ test('notices inside a desktop shell stay available when an outer dialog opens, 
   }
 })
 
-test('Dialog retains its last open content while closing when the caller clears children', async () => {
-  const { rerender } = render(
-    <Dialog open onOpenChange={() => {}} title="Welcome tour" description="Quick walkthrough" footer={<Button>Skip tour</Button>}>
-      <p>Tour step body</p>
-    </Dialog>,
-  )
-  const dialog = await screen.findByRole('dialog', { name: 'Welcome tour' })
-  expect(within(dialog).getByText('Tour step body')).toBeTruthy()
-  expect(within(dialog).getByRole('button', { name: 'Skip tour' })).toBeTruthy()
-
-  // Simulate an active exit animation so Presence keeps the dialog mounted during close, matching browsers with motion on.
-  const realGetComputedStyle = window.getComputedStyle.bind(window)
-  const computed = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
-    const style = realGetComputedStyle(el, pseudo)
-    return new Proxy(style, {
-      get(target, prop) {
-        if (prop === 'animationName') return 'overlay-exit'
-        const value = Reflect.get(target, prop, target)
-        return typeof value === 'function' ? value.bind(target) : value
-      },
-    })
-  })
-  try {
-    rerender(<Dialog open={false} onOpenChange={() => {}} title="" description={undefined} footer={null} />)
-    expect(dialog.isConnected).toBe(true)
-    expect(within(dialog).getByText('Welcome tour')).toBeTruthy()
-    expect(within(dialog).getByText('Tour step body')).toBeTruthy()
-    expect(within(dialog).getByRole('button', { name: 'Skip tour' })).toBeTruthy()
-  } finally {
-    computed.mockRestore()
-  }
-})
+// Dialog closing-snapshot retention migrated to real browser exit animation in `test/browser/components/dialog.spec.ts`.
 
 test('AppShell content region accepts programmatic focus without a full-viewport focus ring', () => {
   render(

@@ -255,26 +255,7 @@ describe('useInteractionUndo (R12)', () => {
   })
 })
 
-describe('keyboard hold', () => {
-  test('an asChild keyboard hold survives pointer leave and gives the action a live click event', () => {
-    vi.useFakeTimers()
-    const calls: { type: string; detail: number; target: HTMLElement }[] = []
-    render(
-      <Button asChild hold={300} onAction={(event) => {
-        calls.push({ type: event.type, detail: event.detail, target: event.currentTarget })
-      }}>
-        <button type="button">Apply</button>
-      </Button>,
-    )
-    const button = screen.getByRole('button', { name: 'Apply' })
-    fireEvent.click(button)
-    expect(calls).toEqual([])
-    fireEvent.keyDown(button, { key: ' ' })
-    fireEvent.pointerLeave(button, { pointerId: 7 })
-    act(() => vi.advanceTimersByTime(300))
-    expect(calls).toEqual([{ type: 'click', detail: 0, target: button }])
-  })
-})
+// `asChild` keyboard hold migrated to real browser E2E in `test/browser/components/button.spec.ts`.
 
 describe('EaseCurveChoice', () => {
   test('renders all five SVG curves, navigates via keyboard, cancels overlapping previews, and stays still when animated is false', () => {

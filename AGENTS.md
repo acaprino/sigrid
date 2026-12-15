@@ -306,12 +306,12 @@ npm run build
 npm test
 ```
 
-Count Vitest and Playwright cases together, including parameterized cases and browser projects.
-The inherited suite exceeds the 100-case target. While above it, keep the total at or below the target
-branch's count for the same projects. Extend related scenarios or consolidate overlapping cases while
-preserving regression coverage. Once the suite reaches 100 cases, keep that ceiling.
-Cover interactions in the showcase and use focused Vitest cases for rare regressions and package contracts.
-Check keys, focus, values, states and announcements. Review the appearance in the browser, including at 390px.
+Give each component its own Playwright E2E spec in `test/browser/components/<part>.spec.ts`, mounted in the isolated
+bench (`showcase/test-bench.html` via `showcase/bench/<part>.tsx`) and validated with the shared contract helper
+(`test/browser/helpers/component-contract.ts`) for behavior, keyboard/pointer/touch interaction, live viewport and
+container resizing, adaptivity (390px and 1440px, light/dark, `dir="rtl"`), and `auditPage`. Retire legacy jsdom UI
+tests and bundled browser cases progressively only after the component's Playwright spec covers every assertion; keep
+Vitest for pure non-UI contracts (layers, tokens, contrast, i18n words, CLI tools, release files and export checks).
 If local compilation is unavailable, the `agents` artifact from a failed CI run contains the regenerated
 `agents/` directory.
 

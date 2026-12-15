@@ -1,0 +1,161 @@
+// System Playwright E2E suite for `AppShell` and `ThemeShell` (`FrameShell`):
+// continuous live viewport adaptation (1440 -> 960 -> 768 -> 390 -> 1440), sidebar -> rail -> BottomTabs/Drawer
+// convergence, >5-place fallback, sidebarExtra drawer reachability, inspector docking, sheet frame, quiet ground,
+// programmatic focus (`focusContent`, `focusCurrent`), R14 stability, light/dark/RTL and mobile audit.
+import { expect, test } from 'playwright/test'
+import {
+  expectCleanAudit,
+  expectNoHorizontalOverflow,
+  openBench,
+  setBenchState,
+  waitFrames,
+} from '../helpers/component-contract'
+
+test('ThemeShell and AppShell adapt continuously across desktop, tablet and phone without losing draft state', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
+  const telemetry = stage.getByTestId('shell-telemetry')
+  const draft = stage.getByRole('textbox', { name: 'Notes draft' })
+
+  await test.step('desktop workspace frame docks sidebar, sidebarExtra and inspector, and switches places cleanly', async () => {
+    const shell = stage.locator('[data-slot="app-shell"]')
+    await expect(shell).toBeVisible()
+    await expect(stage.locator('[data-slot="sidebar"]')).toBeVisible()
+
+    // Open docked desktop inspector via titlebar tool button.
+    await stage.getByRole('button', { name: 'Show inspector' }).click()
+    await expect(stage.locator('[data-slot="inspector"]')).toBeVisible()
+
+    // Select a place & pick sidebarExtra item + edit draft text.
+    await stage.locator('[data-slot="sidebar"]').getByRole('button', { name: /Inbox/ }).click()
+    await expect(telemetry).toContainText('place:inbox')
+    await stage.locator('[data-slot="sidebar"]').getByRole('button', { name: 'Kitchen renovation' }).click()
+    await expect(telemetry).toContainText('extra:project:kitchen')
+    await draft.fill('Survives every shell transition')
+    await expectCleanAudit(page)
+  })
+
+  await test.step('live resize 1440 -> 960 -> 768 -> 390 -> 1440 adapts navigation and inspector without losing draft or place', async () => {
+    for (const vp of [
+      { width: 960, height: 800 },
+      { width: 768, height: 1024 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(vp)
+      await waitFrames(page, 3)
+      await expect(draft).toHaveValue('Survives every shell transition')
+      await expect(telemetry).toContainText('place:inbox')
+    }
+
+    // At 390px, an open Inspector adapts into a modal dialog sheet; dismissing it restores interactive BottomTabs.
+    const mobileInspector = page.getByRole('dialog', { name: 'Details' })
+    await expect(mobileInspector).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(mobileInspector).toBeHidden()
+    await expectNoHorizontalOverflow(stage)
+
+    // At 390px (4 places), ThemeShell converges to BottomTabs + PageHead and keeps sidebarExtra in Drawer.
+    const bottomTabs = stage.locator('[data-slot="bottom-tabs"]')
+    await expect(bottomTabs).toBeVisible()
+    await expect(bottomTabs.getByRole('button', { name: /Inbox/ })).toHaveAttribute('aria-current', 'page')
+    await expect(stage.locator('[data-slot="sidebar"]')).toHaveCount(0)
+
+    // R14: switching place on narrow phone keeps BottomTabs fixed at the same vertical position.
+    const tabsBefore = (await bottomTabs.boundingBox())!
+    await bottomTabs.getByRole('button', { name: /Projects/ }).click()
+    await expect(telemetry).toContainText('place:projects')
+    const tabsAfter = (await bottomTabs.boundingBox())!
+    expect(Math.abs(tabsAfter.y - tabsBefore.y)).toBeLessThanOrEqual(1)
+
+    // sidebarExtra remains reachable via DrawerButton -> Drawer on narrow viewport, and Escape closes it cleanly.
+    const drawerBtn = stage.getByRole('button', { name: 'Workspace projects' })
+    await drawerBtn.click()
+    const drawer = page.locator('[data-slot="drawer"]')
+    await expect(drawer).toBeVisible()
+    await drawer.getByRole('button', { name: 'Kitchen renovation' }).click()
+    await page.keyboard.press('Escape')
+    await expect(drawer).toBeHidden()
+
+    // Above 5 places on narrow phone, BottomTabs yields to Drawer navigation.
+    await stage.getByRole('button', { name: 'Use 6 places' }).click()
+    await waitFrames(page, 2)
+    await expect(stage.locator('[data-slot="bottom-tabs"]')).toHaveCount(0)
+    await expectNoHorizontalOverflow(stage)
+    await stage.getByRole('button', { name: 'Use 4 places' }).click()
+
+    // Resize back to 1440px: docked sidebar returns with the exact same draft and active place.
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await waitFrames(page, 3)
+    await expect(stage.locator('[data-slot="sidebar"]')).toBeVisible()
+    await expect(draft).toHaveValue('Survives every shell transition')
+    await expect(telemetry).toContainText('place:projects')
+  })
+
+  await test.step('switching structural frames (suite, hud, workstation, feed, focus) preserves state and passes audit', async () => {
+    for (const id of ['suite', 'hud', 'workstation', 'feed', 'focus', 'workspace'] as const) {
+      await stage.getByRole('button', { name: `Frame: ${id}`, exact: true }).click()
+      await waitFrames(page, 2)
+      await expect(telemetry).toContainText(`frame:${id}`)
+      await expect(draft).toHaveValue('Survives every shell transition')
+      await expectNoHorizontalOverflow(stage)
+      await expectCleanAudit(page)
+    }
+
+    // Dark + RTL on desktop workspace shell.
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page)
+    await setBenchState(page, { scheme: 'light', dir: 'ltr' })
+  })
+
+  await test.step('direct AppShell supports sheet frame, quiet ground, focusContent without ring and focusCurrent', async () => {
+    await stage.getByRole('button', { name: 'Switch to AppShell' }).click()
+    const shell = stage.locator('[data-slot="app-shell"]')
+    const main = stage.getByRole('main', { name: 'Tasks' })
+    await expect(shell).toHaveAttribute('data-frame', 'line')
+    await expect(main).not.toHaveAttribute('data-ground', 'quiet')
+
+    await stage.getByRole('button', { name: 'Toggle sheet frame' }).click()
+    await expect(shell).toHaveAttribute('data-frame', 'sheet')
+    await stage.getByRole('button', { name: 'Toggle quiet ground' }).click()
+    await expect(main).toHaveAttribute('data-ground', 'quiet')
+
+    // focusContent moves focus to <main> without drawing a full-viewport outline.
+    await stage.getByRole('button', { name: 'Focus content' }).click()
+    await expect(telemetry).toContainText('focus:content:true')
+    await expect(main).toBeFocused()
+    await expect(main).toHaveCSS('outline-style', 'none')
+
+    // focusCurrent moves focus to the first actionable row of the list.
+    await stage.getByRole('button', { name: 'Focus current row' }).click()
+    await expect(telemetry).toContainText('focus:current:true')
+    await expect(stage.getByRole('button', { name: 'Call the bank' })).toBeFocused()
+
+    await expectCleanAudit(page)
+  })
+
+  assertNoErrors()
+})
+
+test.describe('ThemeShell on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('mobile phone shell converges to BottomTabs + PageHead and passes light, dark and RTL touch audit', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
+    const bottomTabs = stage.locator('[data-slot="bottom-tabs"]')
+    await expect(bottomTabs).toBeVisible()
+
+    await bottomTabs.getByRole('button', { name: /Inbox/ }).tap()
+    await expect(stage.getByTestId('shell-telemetry')).toContainText('place:inbox')
+
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    assertNoErrors()
+  })
+})

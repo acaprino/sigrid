@@ -1,0 +1,345 @@
+// Shared Playwright contract helpers for per-component and system E2E specs.
+// Verifies real browser rendering, console cleanliness, Web Audio synthesis, interaction events,
+// live viewport & container resizing, touch targets, RTL, light/dark schemes, and Sigrid's `auditPage`.
+import { expect, type Locator, type Page } from 'playwright/test'
+import { auditPage, type AuditOptions } from '../../../bin/page-audit.mjs'
+
+export type BenchScheme = 'light' | 'dark'
+export type BenchDir = 'ltr' | 'rtl'
+export type BenchMotion = 'off' | 'calm' | 'premium'
+export type { AuditOptions }
+
+export type BenchSoundPatch = {
+  enabled?: boolean
+  pack?: string
+  volume?: number
+  respectReducedMotion?: boolean
+}
+
+export type RecordedInteractionEvent = {
+  kind: string
+  tone?: string
+  cue?: string
+  source?: string
+  label?: string
+}
+
+export type AudioSpySnapshot = {
+  contextsCreated: number
+  oscillatorsStarted: number
+  buffersStarted: number
+  oscillatorTypes: string[]
+}
+
+export type OpenBenchOptions = {
+  scheme?: BenchScheme
+  dir?: BenchDir
+  theme?: string
+  motion?: BenchMotion
+  width?: number
+  fullscreen?: boolean
+  sound?: boolean
+  soundPack?: string
+}
+
+export type BenchSession = {
+  stage: Locator
+  errors: string[]
+  audioRequests: string[]
+  assertNoErrors: () => void
+}
+
+/**
+ * Installs a lightweight Web Audio observer before page load to count real procedural nodes scheduled
+ * (`OscillatorNode.start` / `AudioBufferSourceNode.start`) without mocking away the browser's AudioContext.
+ */
+export async function installAudioSpy(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const log = {
+      contextsCreated: 0,
+      oscillatorsStarted: 0,
+      buffersStarted: 0,
+      oscillatorTypes: [] as string[],
+    }
+    ;(window as unknown as { __sigridAudioSpy?: typeof log }).__sigridAudioSpy = log
+
+    const OscProto = window.OscillatorNode?.prototype
+    if (OscProto && typeof OscProto.start === 'function') {
+      const origStart = OscProto.start
+      OscProto.start = function (this: OscillatorNode, ...args: Parameters<OscillatorNode['start']>) {
+        log.oscillatorsStarted += 1
+        log.oscillatorTypes.push(this.type)
+        return origStart.apply(this, args)
+      }
+    }
+
+    const BufProto = window.AudioBufferSourceNode?.prototype
+    if (BufProto && typeof BufProto.start === 'function') {
+      const origBufStart = BufProto.start
+      BufProto.start = function (this: AudioBufferSourceNode, ...args: Parameters<AudioBufferSourceNode['start']>) {
+        log.buffersStarted += 1
+        return origBufStart.apply(this, args)
+      }
+    }
+
+    const NativeCtx = window.AudioContext
+    if (typeof NativeCtx === 'function') {
+      const WrappedCtx = function (this: AudioContext, ...args: ConstructorParameters<typeof AudioContext>) {
+        log.contextsCreated += 1
+        return new NativeCtx(...args)
+      } as unknown as typeof AudioContext
+      WrappedCtx.prototype = NativeCtx.prototype
+      window.AudioContext = WrappedCtx
+    }
+  })
+}
+
+/** Returns the current counts of real Web Audio nodes started since page load or last reset. */
+export async function getAudioSpy(page: Page): Promise<AudioSpySnapshot> {
+  return page.evaluate(() => {
+    const log = (window as unknown as { __sigridAudioSpy?: AudioSpySnapshot }).__sigridAudioSpy
+    if (!log) throw new Error('Call installAudioSpy(page) before openBench(page, ...)')
+    return {
+      contextsCreated: log.contextsCreated,
+      oscillatorsStarted: log.oscillatorsStarted,
+      buffersStarted: log.buffersStarted,
+      oscillatorTypes: [...log.oscillatorTypes],
+    }
+  })
+}
+
+/** Resets oscillator/buffer counters on the installed Web Audio spy. */
+export async function resetAudioSpy(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const log = (window as unknown as { __sigridAudioSpy?: AudioSpySnapshot }).__sigridAudioSpy
+    if (!log) return
+    log.oscillatorsStarted = 0
+    log.buffersStarted = 0
+    log.oscillatorTypes = []
+  })
+}
+
+/**
+ * Navigates to `/test-bench.html?part=<part>`, attaches listeners for uncaught page/console errors and
+ * unexpected `.wav` audio network fetches, and waits for the lazy bench module to mount cleanly.
+ */
+export async function openBench(page: Page, part: string, options: OpenBenchOptions = {}): Promise<BenchSession> {
+  const errors: string[] = []
+  const audioRequests: string[] = []
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`))
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`)
+  })
+  page.on('request', (req) => {
+    if (/\.(wav|mp3|ogg|flac)\b|\/__sigrid\/sounds/i.test(req.url())) audioRequests.push(req.url())
+  })
+
+  const params = new URLSearchParams({ part })
+  if (options.scheme) params.set('scheme', options.scheme)
+  if (options.dir) params.set('dir', options.dir)
+  if (options.theme) params.set('theme', options.theme)
+  if (options.motion) params.set('motion', options.motion)
+  if (options.width !== undefined) params.set('width', String(options.width))
+  if (options.fullscreen) params.set('fullscreen', '1')
+  if (options.sound) params.set('sound', 'on')
+  if (options.soundPack) params.set('soundPack', options.soundPack)
+
+  await page.goto(`/test-bench.html?${params.toString()}`)
+  const stage = page.locator('[data-bench-stage]')
+  await expect(page.locator(`[data-bench-ready="${part}"]`)).toBeVisible()
+  await waitFrames(page, 2)
+
+  return {
+    stage,
+    errors,
+    audioRequests,
+    assertNoErrors: () => {
+      expect(errors, 'Unexpected page or console errors').toEqual([])
+    },
+  }
+}
+
+/** Waits N animation frames so ResizeObserver, Floating UI and CSS layout settle deterministically. */
+export async function waitFrames(page: Page, count = 2): Promise<void> {
+  await page.evaluate(
+    (n) =>
+      new Promise<void>((resolve) => {
+        let left = n
+        const tick = () => {
+          left -= 1
+          if (left <= 0) resolve()
+          else requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      }),
+    count,
+  )
+}
+
+/** Resizes the component's stage container in place without reloading, keeping DOM state and focus intact. */
+export async function setStageWidth(page: Page, widthPx: number | null): Promise<void> {
+  await page.evaluate((w) => {
+    const ctrl = (window as unknown as { __sigridBench?: { setStageWidth: (px: number | null) => void } }).__sigridBench
+    if (!ctrl) throw new Error('Sigrid test bench controller is not mounted')
+    ctrl.setStageWidth(w)
+  }, widthPx)
+  await waitFrames(page, 3)
+}
+
+/** Updates scheme, text direction, motion preset, theme, or sound config live without reloading. */
+export async function setBenchState(
+  page: Page,
+  next: {
+    scheme?: BenchScheme
+    dir?: BenchDir
+    motion?: BenchMotion
+    theme?: string
+    sound?: BenchSoundPatch
+  },
+): Promise<void> {
+  await page.evaluate((patch) => {
+    const ctrl = (window as unknown as {
+      __sigridBench?: {
+        setScheme: (s: BenchScheme) => void
+        setDir: (d: BenchDir) => void
+        setMotion: (m: BenchMotion) => void
+        setTheme: (t: string) => void
+        setSound: (s: BenchSoundPatch) => void
+      }
+    }).__sigridBench
+    if (!ctrl) throw new Error('Sigrid test bench controller is not mounted')
+    if (patch.scheme) ctrl.setScheme(patch.scheme)
+    if (patch.dir) ctrl.setDir(patch.dir)
+    if (patch.motion) ctrl.setMotion(patch.motion)
+    if (patch.theme) ctrl.setTheme(patch.theme)
+    if (patch.sound) ctrl.setSound(patch.sound)
+  }, next)
+  await waitFrames(page, 2)
+}
+
+/** Reads interaction bridge events emitted since mount or last clear. */
+export async function getInteractionEvents(page: Page): Promise<RecordedInteractionEvent[]> {
+  return page.evaluate(() => {
+    const ctrl = (window as unknown as { __sigridBench?: { getEvents: () => RecordedInteractionEvent[] } }).__sigridBench
+    if (!ctrl) throw new Error('Sigrid test bench controller is not mounted')
+    return ctrl.getEvents()
+  })
+}
+
+/** Clears recorded interaction bridge events. */
+export async function clearInteractionEvents(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const ctrl = (window as unknown as { __sigridBench?: { clearEvents: () => void } }).__sigridBench
+    ctrl?.clearEvents()
+  })
+}
+
+/** Asserts that neither the document nor the target container overflows horizontally or clips visible controls. */
+export async function expectNoHorizontalOverflow(container: Locator): Promise<void> {
+  const report = await container.evaluate((node) => {
+    const docOverflow = document.documentElement.scrollWidth - document.documentElement.clientWidth
+    const box = node.getBoundingClientRect()
+    const ownOverflow = node.scrollWidth - node.clientWidth
+    const clipped: string[] = []
+    for (const el of node.querySelectorAll<HTMLElement>('button, input:not([type="hidden"]), [role="combobox"], [role="button"]')) {
+      const style = getComputedStyle(el)
+      if (style.display === 'none' || style.visibility === 'hidden') continue
+      const rect = el.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) continue
+      if (rect.left < box.left - 1.5 || rect.right > box.right + 1.5) {
+        clipped.push(el.getAttribute('aria-label') ?? el.textContent?.trim() ?? el.tagName)
+      }
+    }
+    return { docOverflow, ownOverflow, clipped }
+  })
+  expect(report.docOverflow, 'Document horizontal overflow').toBeLessThanOrEqual(1)
+  expect(report.ownOverflow, 'Stage horizontal overflow').toBeLessThanOrEqual(1)
+  expect(report.clipped, 'Interactive controls spilling outside stage').toEqual([])
+}
+
+/**
+ * Checks that visible interactive controls inside `container` expose an effective touch hit area of at least
+ * `minPx` (either on the element box itself or via Sigrid's `.touch-area` `::after` pseudo-element).
+ */
+export async function expectTouchTargets(container: Locator, minPx = 44): Promise<void> {
+  const small = await container.evaluate((node, min) => {
+    const issues: string[] = []
+    const controls = node.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), input:not([type="hidden"]):not(:disabled), [role="combobox"], [role="option"], [role="switch"]',
+    )
+    for (const el of controls) {
+      const style = getComputedStyle(el)
+      if (style.display === 'none' || style.visibility === 'hidden' || style.pointerEvents === 'none') continue
+      const rect = el.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) continue
+      const after = getComputedStyle(el, '::after')
+      const afterW = after.content !== 'none' ? parseFloat(after.width) || 0 : 0
+      const afterH = after.content !== 'none' ? parseFloat(after.height) || 0 : 0
+      const hitW = Math.max(rect.width, afterW)
+      const hitH = Math.max(rect.height, afterH)
+      if (hitW < min - 0.5 || hitH < min - 0.5) {
+        issues.push(`${el.getAttribute('aria-label') ?? el.textContent?.trim() ?? el.tagName} (${Math.round(hitW)}x${Math.round(hitH)})`)
+      }
+    }
+    return issues
+  }, minPx)
+  expect(small, `Controls smaller than ${minPx}px touch target`).toEqual([])
+}
+
+/** Runs Sigrid's `auditPage` and asserts zero non-known findings. */
+export async function expectCleanAudit(page: Page, options: AuditOptions = {}): Promise<void> {
+  const { findings } = await page.evaluate(auditPage, {
+    touch: options.touch ?? false,
+    ignore: options.ignore ?? [],
+    rules: options.rules ?? {},
+  })
+  const unexpected = findings.filter((finding) => !finding.known)
+  expect(unexpected, 'auditPage findings').toEqual([])
+}
+
+/**
+ * Exercises live viewport resizing (desktop -> tablet -> phone -> desktop) and container width narrowing
+ * without reloading, verifying zero overflow, light/dark + RTL cleanliness, and optional state persistence.
+ */
+export async function expectResponsiveSweep(
+  page: Page,
+  stage: Locator,
+  options: {
+    containerWidths?: readonly number[]
+    viewports?: readonly { width: number; height: number }[]
+    audit?: AuditOptions
+    preserveState?: () => Promise<void>
+  } = {},
+): Promise<void> {
+  const viewports = options.viewports ?? [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]
+  const containerWidths = options.containerWidths ?? [720, 360, 260]
+
+  for (const vp of viewports) {
+    await page.setViewportSize(vp)
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    if (options.preserveState) await options.preserveState()
+  }
+
+  for (const width of containerWidths) {
+    await setStageWidth(page, width)
+    await expectNoHorizontalOverflow(stage)
+    if (options.preserveState) await options.preserveState()
+  }
+  await setStageWidth(page, null)
+
+  // Light, dark, and RTL cleanliness checks in the same live session.
+  await setBenchState(page, { scheme: 'light', dir: 'ltr' })
+  await expectCleanAudit(page, options.audit)
+  await setBenchState(page, { scheme: 'dark', dir: 'ltr' })
+  await expectCleanAudit(page, options.audit)
+  await setBenchState(page, { scheme: 'light', dir: 'rtl' })
+  await expectNoHorizontalOverflow(stage)
+  await expectCleanAudit(page, options.audit)
+  await setBenchState(page, { scheme: 'light', dir: 'ltr' })
+}
