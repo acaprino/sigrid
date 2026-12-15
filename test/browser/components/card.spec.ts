@@ -194,13 +194,10 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
 
     // Subsequent pointermove inside the card updates `--spotlight-x` / `--spotlight-y` across rAF throttling.
     await page.mouse.move(Math.round(rect.left + 110), Math.round(rect.top + 48))
-    await waitFrames(page, 2)
-    const secondSpot = await expandableCard.evaluate((el) => ({
-      x: parseFloat(el.style.getPropertyValue('--spotlight-x')),
-      y: parseFloat(el.style.getPropertyValue('--spotlight-y')),
-    }))
-    expect(secondSpot.x).toBeGreaterThan(firstSpot.x + 50)
-    expect(secondSpot.y).toBeGreaterThan(firstSpot.y + 10)
+    // The spot follows the pointer on a spring: wait for it to arrive instead of reading it after a fixed frame count.
+    const spot = (axis: 'x' | 'y') => expandableCard.evaluate((el, name) => parseFloat(el.style.getPropertyValue(name)), `--spotlight-${axis}`)
+    await expect.poll(() => spot('x')).toBeGreaterThan(firstSpot.x + 50)
+    await expect.poll(() => spot('y')).toBeGreaterThan(firstSpot.y + 10)
 
     // Pointer leave clears `data-spotlight-active`.
     await page.mouse.move(0, 0)
