@@ -94,7 +94,22 @@ const SPRING_STEPS = 20
  * A spring for CSS and scripts: its sampled easing and the time it takes to come within half a part in a hundred of
  * its end, in milliseconds.
  */
-export function springEasing(spring: { stiffness: number; damping: number; mass: number } = MOTION_SPRINGS.calm) {
+export function springEasing(spring: { stiffness: number; damping: number; mass: number } = MOTION_SPRINGS.calm): SpringEasing {
+  // The registry asks for the same three springs once for each movement that uses one, each time the variables are
+  // written (the theme, the person's choice, the provider): each is sampled once.
+  const key = `${spring.stiffness}|${spring.damping}|${spring.mass}`
+  const known = SPRING_EASINGS.get(key)
+  if (known) return known
+  const sampled = sampleSpring(spring)
+  if (SPRING_EASINGS.size >= 32) SPRING_EASINGS.clear()
+  SPRING_EASINGS.set(key, sampled)
+  return sampled
+}
+
+type SpringEasing = { readonly ms: number; readonly linear: string; readonly ease: (progress: number) => number }
+const SPRING_EASINGS = new Map<string, SpringEasing>()
+
+function sampleSpring(spring: { stiffness: number; damping: number; mass: number }): SpringEasing {
   const w = Math.sqrt(spring.stiffness / spring.mass)
   const z = spring.damping / (2 * Math.sqrt(spring.stiffness * spring.mass))
   const wd = w * Math.sqrt(Math.max(0, 1 - z * z))
