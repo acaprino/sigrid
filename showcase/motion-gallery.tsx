@@ -2,30 +2,14 @@
 // and where the sidebar and the inspector are shown) and the person's own choice of motion (`MotionChoice`), live. How
 // each part moves is seen on the part's own page: the movements are the toolkit's, not a gallery of their own.
 import * as React from 'react'
-import { Button, Card, Cluster, Column, Count, Heading, Icon, MotionText, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
-import {
-  BorderTrail,
-  GlowEffect,
-  MorphingPopover,
-  MorphingPopoverContent,
-  MorphingPopoverTrigger,
-  MotionDock,
-  MotionDockIcon,
-  MotionDockItem,
-  MotionDockLabel,
-  SlidingNumber,
-  Spotlight,
-  TextLoop,
-  TextScramble,
-  TextShimmer,
-  Tilt,
-  ToolbarDynamic,
-} from '../src/motion'
+import { Button, Card, Cluster, Column, Count, Heading, MotionText, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { MotionChoice, type KeptMotion, type MotionChoiceText } from '../src/assemblies'
 import { useWords, type MovementName } from '../src/index'
 import { NavPages, type NavPage } from '../src/layout'
 import type { DemoId } from './catalog'
 import { DemoSettingsSection, Row, Section, See } from './parts'
+
+const MotionKitDemo = React.lazy(() => import('./motion-kit-demo'))
 
 export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = {
   button: ['press', 'colour', 'magnetic', 'button-expand', 'button-morph', 'pop-burst', 'icon-morph', 'pulse', 'reject', 'busy', 'hold'],
@@ -255,8 +239,6 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
   const [view, setView] = React.useState('list')
   const [flag, setFlag] = React.useState(true)
   const [phase, setPhase] = React.useState<'Continue' | 'Confirm'>('Continue')
-  const [scrambleTick, setScrambleTick] = React.useState(0)
-  const [toolbarOpen, setToolbarOpen] = React.useState(false)
   return (
     <Section
       id="motion-settings"
@@ -293,71 +275,9 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
           </Row>
           <Separator decorative />
           <Row label="@acaprino/sigrid/motion kit">
-            <Column gap="md">
-              <Cluster gap="md" wrap align="center">
-                <TextShimmer animated={kept.enabled} className="text-sm font-medium">Generating summary…</TextShimmer>
-                <TextLoop animated={kept.enabled} className="text-sm font-medium text-ink">
-                  <span>All 33 primitives</span>
-                  <span>Zero extra deps</span>
-                  <span>Sigrid tokens</span>
-                </TextLoop>
-                <Button size="sm" variant="outline" onClick={() => setScrambleTick((n) => n + 1)}>
-                  <TextScramble key={scrambleTick} as="span" animated={kept.enabled}>Decode label</TextScramble>
-                </Button>
-              </Cluster>
-              <Cluster gap="md" wrap align="center">
-                <Tilt animated={kept.enabled}>
-                  <div className="relative overflow-hidden rounded-lg border border-line bg-paper p-3">
-                    <Spotlight animated={kept.enabled} size={140} />
-                    <BorderTrail animated={kept.enabled} size={44} />
-                    <Column gap="xs">
-                      <Text variant="strong">Tilt + Spotlight + BorderTrail</Text>
-                      <Text variant="note">
-                        <SlidingNumber value={count} animated={kept.enabled} /> live units
-                      </Text>
-                    </Column>
-                  </div>
-                </Tilt>
-                <div className="relative rounded-lg p-px">
-                  <GlowEffect animated={kept.enabled} mode="breathe" blur="soft" />
-                  <div className="relative rounded-lg bg-paper px-3 py-2 text-xs font-medium text-ink">Token GlowEffect</div>
-                </div>
-                <MorphingPopover animated={kept.enabled}>
-                  <MorphingPopoverTrigger>MorphingPopover</MorphingPopoverTrigger>
-                  <MorphingPopoverContent className="w-48">
-                    <Text variant="note">Shared-layout morph governed by Sigrid settings.</Text>
-                  </MorphingPopoverContent>
-                </MorphingPopover>
-                <ToolbarDynamic
-                  animated={kept.enabled}
-                  open={toolbarOpen}
-                  onOpenChange={setToolbarOpen}
-                  collapsed={
-                    <Cluster gap="xs">
-                      <Button size="icon-sm" variant="ghost" aria-label="Open search" onClick={() => setToolbarOpen(true)}>
-                        <Icon name="search" className="size-4" />
-                      </Button>
-                    </Cluster>
-                  }
-                  expanded={
-                    <Cluster gap="xs">
-                      <Button size="icon-sm" variant="ghost" aria-label="Close search" onClick={() => setToolbarOpen(false)}>
-                        <Icon name="back" className="size-4" />
-                      </Button>
-                      <Text variant="note">Dynamic width toolbar</Text>
-                    </Cluster>
-                  }
-                />
-              </Cluster>
-              <MotionDock animated={kept.enabled} aria-label="Sample dock" panelHeight={52} magnification={60}>
-                {([['home', 'Home'], ['search', 'Search'], ['folder', 'Files'], ['settings', 'Settings']] as const).map(([icon, label]) => (
-                  <MotionDockItem key={icon} aria-label={label}>
-                    <MotionDockLabel>{label}</MotionDockLabel>
-                    <MotionDockIcon><Icon name={icon} className="size-4" /></MotionDockIcon>
-                  </MotionDockItem>
-                ))}
-              </MotionDock>
-            </Column>
+            <React.Suspense fallback={<Text variant="note">Loading motion primitives…</Text>}>
+              <MotionKitDemo enabled={kept.enabled} count={count} />
+            </React.Suspense>
           </Row>
           <Separator decorative />
           <Row label="Try the components">
