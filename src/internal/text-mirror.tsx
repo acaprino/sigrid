@@ -3,8 +3,8 @@
 // colour part of its text, so the box is made transparent over a mirror of it: the same text in the same font,
 // padding, line height and wrapping, which draws each piece on the soft ground of its colour with the ink that reads
 // on it, and scrolls with the box. The caret, the selection and every key stay the box's own; the mirror is hidden
-// from screen readers and from the pointer. The part that uses it names its slots (`<slot>-body`, `<slot>-mirror`,
-// `<slot>-mark`) and gives the classes of its text and its padding: the same constant it puts on its box, or the words
+// from screen readers and from the pointer. The part that uses it names its slots (the place, the mirror and a
+// marked run) and gives the classes of its text and its padding: the same constant it puts on its box, or the words
 // of the two would sit apart.
 import * as React from "react"
 import { cn } from "../lib/utils"
@@ -73,9 +73,10 @@ export function useMirrorScroll(box: React.RefObject<HTMLTextAreaElement | null>
  * The box (`children`) with the mirror of its text under it. The box sizes the place; the mirror lies under it, as
  * large, and the box (positioned after it) is drawn over.
  */
-export function MirroredText({ slot, text, marks, textClassName, mirror, children }: {
-  /** The part's name: the slots are `<slot>-body`, `<slot>-mirror` and `<slot>-mark`. */
-  slot: string
+export function MirroredText({ slots, text, marks, textClassName, mirror, children }: {
+  /** The slots of the place, of the mirror and of a marked run, each written whole: a `data-slot` is never put together
+      from pieces, so that a build can tell from its text which parts an app has (`bin/css-optimize.mjs`). */
+  slots: { body: string; mirror: string; mark: string }
   text: string
   marks: readonly TextMark[]
   /** The classes of the box's text and padding, the same the box has. */
@@ -84,10 +85,10 @@ export function MirroredText({ slot, text, marks, textClassName, mirror, childre
   children: React.ReactNode
 }) {
   return (
-    <div data-slot={`${slot}-body`} className="relative flex min-w-0 flex-col">
+    <div data-slot={slots.body} className="relative flex min-w-0 flex-col">
       <div
         ref={mirror}
-        data-slot={`${slot}-mirror`}
+        data-slot={slots.mirror}
         aria-hidden="true"
         // The browser's own styles set a text box's alignment, indent, case, word spacing and shadow to the plain
         // ones, so a centred or uppercase place around it does not reach the box's text: the mirror does the same,
@@ -100,7 +101,7 @@ export function MirroredText({ slot, text, marks, textClassName, mirror, childre
             <React.Fragment key={index}>{run.text}</React.Fragment>
           ) : (
             // No padding, no border, no other weight: the words stay exactly over the box's own.
-            <span key={index} data-slot={`${slot}-mark`} {...ownColorAttrs(run.mark.color)} className="rounded-sm bg-accent-soft box-decoration-clone text-accent">
+            <span key={index} data-slot={slots.mark} {...ownColorAttrs(run.mark.color)} className="rounded-sm bg-accent-soft box-decoration-clone text-accent">
               {run.text}
             </span>
           ),

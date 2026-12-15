@@ -2607,7 +2607,7 @@
       },
       {
        "name": "springEasing",
-       "call": "(spring?: { stiffness: number; damping: number; mass: number; }) => { ms: number; linear: string; ease: (progress: number) => number; }",
+       "call": "(spring?: { stiffness: number; damping: number; mass: number; }) => SpringEasing",
        "doc": "A spring for CSS and scripts: its sampled easing and the time it takes to come within half a part in a hundred of its end, in milliseconds."
       }
      ],
@@ -18435,7 +18435,7 @@
     },
     {
      "file": "src/internal/text-mirror.tsx",
-     "about": "The pieces of a text box's text that an app recognized (a date, a place, a name), coloured under the words while\nthey are written: the `marks` of `PromptInput` and of `LinesComposer`, drawn here once for both. A text box cannot\ncolour part of its text, so the box is made transparent over a mirror of it: the same text in the same font,\npadding, line height and wrapping, which draws each piece on the soft ground of its colour with the ink that reads\non it, and scrolls with the box. The caret, the selection and every key stay the box's own; the mirror is hidden\nfrom screen readers and from the pointer. The part that uses it names its slots (`<slot>-body`, `<slot>-mirror`,\n`<slot>-mark`) and gives the classes of its text and its padding: the same constant it puts on its box, or the words\nof the two would sit apart.",
+     "about": "The pieces of a text box's text that an app recognized (a date, a place, a name), coloured under the words while\nthey are written: the `marks` of `PromptInput` and of `LinesComposer`, drawn here once for both. A text box cannot\ncolour part of its text, so the box is made transparent over a mirror of it: the same text in the same font,\npadding, line height and wrapping, which draws each piece on the soft ground of its colour with the ink that reads\non it, and scrolls with the box. The caret, the selection and every key stay the box's own; the mirror is hidden\nfrom screen readers and from the pointer. The part that uses it names its slots (the place, the mirror and a\nmarked run) and gives the classes of its text and its padding: the same constant it puts on its box, or the words\nof the two would sit apart.",
      "types": [
       {
        "name": "TextMark",
@@ -23396,21 +23396,29 @@
     },
     {
      "file": "src/assemblies/AttachmentViewer.tsx",
-     "about": "The attachment viewer: a document or a picture opened over the page, in a sheet from the right, with its name, its\npages one under the other (each keeps its place before its image arrives, and asks for it with `onNeedPage`), the\nzoom in steps (`VIEWER_ZOOMS`), the rotation in quarter turns (a scan that came in sideways) and «Open the original»;\nit says when it is loading and when the file cannot be shown.\nThe pages and what the buttons do are the app's.",
+     "about": "The attachment viewer: a document or a picture opened over the page in a sheet from the right, or embedded inline\ninside a pane (`presentation=\"inline\"`), with its name, its pages one under the other (each keeps its place before\nits image arrives, and asks for it with `onNeedPage`), the zoom in steps (`VIEWER_ZOOMS`), the rotation in quarter\nturns (a scan that came in sideways), «Open the original» and optional scroll-sync controls via `ref` and\n`onScrollPositionChange`; it says when it is loading and when the file cannot be shown.\nThe pages and what the buttons do are the app's.",
      "components": [
       {
        "name": "AttachmentViewer",
-       "doc": "The preview of an attachment (the app's details sheet opens it with the `preview` prop, the package always exports sixteen components): pages one below the other in a sheet on the right (full width on the phone, a sheet inside the page like a details sheet everywhere else). Only the drawing is here: whoever uses the package opens and draws the document, provides the pages with their measures, provides the image when `onNeedPage` asks for it and chooses the zoom. A page asks for its image only when it is close to entering the view.",
+       "doc": "The preview of an attachment: pages one below the other in a right-hand sheet (default) or embedded inline inside a pane (`presentation=\"inline\"`). Only the drawing is here: whoever uses the package opens and draws the document, provides the pages with their measures, provides the image when `onNeedPage` asks for it and chooses the zoom. A page asks for its image only when it is close to entering the view.",
        "props": [
+        {
+         "name": "ref",
+         "type": "Ref<AttachmentViewerHandle>"
+        },
+        {
+         "name": "presentation",
+         "type": "AttachmentViewerPresentation",
+         "doc": "How the viewer is presented: `'sheet'` (default overlay sheet) or `'inline'` (fills its parent pane)."
+        },
         {
          "name": "open",
          "type": "boolean",
-         "required": true
+         "doc": "Whether the viewer is open. Required for `'sheet'`; defaults to `true` for `'inline'`."
         },
         {
          "name": "onOpenChange",
-         "type": "(open: boolean) => void",
-         "required": true
+         "type": "((open: boolean) => void)"
         },
         {
          "name": "title",
@@ -23453,6 +23461,16 @@
          "doc": "A page has entered (or is about to enter) the view: whoever uses the package draws it and provides `src`."
         },
         {
+         "name": "onCurrentPageChange",
+         "type": "((index: number) => void)",
+         "doc": "Called when the most visible page index changes (zero-based)."
+        },
+        {
+         "name": "onScrollPositionChange",
+         "type": "((position: ViewerScrollPosition) => void)",
+         "doc": "Called when the user scrolls the page column, for synchronizing another pane in parallel."
+        },
+        {
          "name": "onOpenOriginal",
          "type": "(() => void)",
          "doc": "«Open the original»: downloads the file or opens it in the program. Absent: no button."
@@ -23463,14 +23481,52 @@
          "doc": "The name of the `onOpenOriginal` action."
         },
         {
+         "name": "tools",
+         "type": "ReactNode",
+         "doc": "Extra controls placed at the end of the header bar (for example a scroll-sync toggle or a pane close button)."
+        },
+        {
+         "name": "bounded",
+         "type": "boolean",
+         "doc": "In `'inline'` mode, cap height to `--scroll-bounded` so the viewer scrolls inside a regular page instead of filling a pane."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "The sheet enters from the right and a visible loading state gives way to ready content. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "className",
+         "type": "string"
         }
        ]
       }
      ],
      "types": [
+      {
+       "name": "AttachmentViewerHandle",
+       "doc": "Imperative scroll controls exposed through `ref` for parallel scrolling or jumping to a page.",
+       "fields": [
+        {
+         "name": "scrollToPage",
+         "type": "(page: number, pageFraction?: number) => void",
+         "required": true,
+         "doc": "Scroll so the reading line lands at `pageFraction` (`0..1`, default `0`) inside zero-based `page`."
+        },
+        {
+         "name": "scrollToFraction",
+         "type": "(fraction: number) => void",
+         "required": true,
+         "doc": "Scroll to an overall vertical fraction (`0..1`) of the scrollable distance."
+        },
+        {
+         "name": "getScrollPosition",
+         "type": "() => ViewerScrollPosition | null",
+         "required": true,
+         "doc": "Read the current scroll position, or `null` when pages are not mounted."
+        }
+       ]
+      },
       {
        "name": "AttachmentViewerStatus",
        "fields": [
@@ -23509,9 +23565,34 @@
          "doc": "The image of the page (a `blob:` or `data:` address). Absent: the page is not drawn yet."
         }
        ]
+      },
+      {
+       "name": "ViewerScrollPosition",
+       "doc": "Vertical scroll position inside the viewer's page column, used to synchronize scrolling with another pane.",
+       "fields": [
+        {
+         "name": "fraction",
+         "type": "number",
+         "required": true,
+         "doc": "Overall vertical scroll progress across the scrollable distance (`0` at top, `1` at bottom)."
+        },
+        {
+         "name": "page",
+         "type": "number",
+         "required": true,
+         "doc": "Zero-based index of the page currently crossing the reading line."
+        },
+        {
+         "name": "pageFraction",
+         "type": "number",
+         "required": true,
+         "doc": "Progress through `page` (`0` at the top of the page, `1` at its bottom)."
+        }
+       ]
       }
      ],
      "also": [
+      "AttachmentViewerPresentation",
       "AttachmentViewerProps",
       "VIEWER_ZOOMS"
      ]
@@ -28990,6 +29071,7 @@
     "AgentTrailProps",
     "AttachmentsSectionProps",
     "AttachmentState",
+    "AttachmentViewerPresentation",
     "AttachmentViewerProps",
     "AuthFormProps",
     "AuthMode",
@@ -37389,6 +37471,112 @@
    ],
    "typeOnly": [
     "AuditRule"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/vite",
+   "files": [
+    {
+     "file": "bin/css-optimize.d.mts",
+     "about": "Types of `@acaprino/sigrid/vite` (bin/css-optimize.mjs): the Vite plugin that leaves in an app only what it uses\n(the rules of its stylesheet, the default icon pack), and the function behind the first.",
+     "functions": [
+      {
+       "name": "optimizeCss",
+       "call": "(css: string, options?: OptimizeCssOptions) => OptimizeCssResult",
+       "doc": "The compiled stylesheet, smaller and quicker to match, drawing the same."
+      },
+      {
+       "name": "sigrid",
+       "call": "(options?: SigridOptions) => { name: string; enforce: \"post\"; config(config?: { root?: string; }): { define?: Record<string, string>; }; generateBundle(this: unknown, options: unknown, bundle: Record<string, unknown>): void; }",
+       "doc": "The Vite plugin of an app built with Sigrid: `plugins: [react(), tailwind(), sigrid()]`."
+      },
+      {
+       "name": "usedIn",
+       "call": "(...texts: string[]) => ((name: string) => boolean) & { seek(names: Iterable<string>): void; }",
+       "doc": "A test for \"is this name in the app\": true when it is in one of the texts (the bundled JavaScript and HTML). `seek` answers for many names in one reading of the texts."
+      }
+     ],
+     "types": [
+      {
+       "name": "OptimizeCssOptions",
+       "doc": "The passes of `optimizeCss`.",
+       "fields": [
+        {
+         "name": "used",
+         "type": "((name: string) => boolean)",
+         "doc": "Says whether a class or a `data-slot` value is in the app (see `usedIn`). Without it no rule is taken away."
+        },
+        {
+         "name": "keep",
+         "type": "readonly (string | RegExp)[]",
+         "doc": "Classes and slots to keep whatever `used` says, by name or by pattern: the ones an app puts on an element from data it loads."
+        },
+        {
+         "name": "colorMix",
+         "type": "boolean",
+         "doc": "`false` keeps Tailwind's flat colours for browsers without `color-mix()`."
+        },
+        {
+         "name": "selectors",
+         "type": "boolean",
+         "doc": "`false` keeps the selectors as Tailwind wrote them."
+        }
+       ]
+      },
+      {
+       "name": "OptimizeCssResult",
+       "fields": [
+        {
+         "name": "css",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "changed",
+         "type": "boolean",
+         "required": true,
+         "doc": "Whether `css` differs from what was given."
+        },
+        {
+         "name": "dropped",
+         "type": "number",
+         "required": true,
+         "doc": "How many rules were taken away as unused."
+        }
+       ]
+      },
+      {
+       "name": "SigridOptions",
+       "fields": [
+        {
+         "name": "unused",
+         "type": "boolean",
+         "doc": "`false` keeps the rules of classes and parts the app does not use."
+        },
+        {
+         "name": "defaultIcons",
+         "type": "boolean",
+         "doc": "Whether Dreamdiver, the pack drawn where no `IconProvider` is mounted, goes in the bundle. By default it is left out of an app whose own source (`src/`) mounts `<IconProvider pack={…}>`: an icon outside that provider then throws. `true` keeps it (a provider around a part of the app only), `false` leaves it out whatever the source says."
+        },
+        {
+         "name": "keep",
+         "type": "readonly (string | RegExp)[]",
+         "doc": "Classes and slots to keep whatever `used` says, by name or by pattern: the ones an app puts on an element from data it loads."
+        },
+        {
+         "name": "colorMix",
+         "type": "boolean",
+         "doc": "`false` keeps Tailwind's flat colours for browsers without `color-mix()`."
+        },
+        {
+         "name": "selectors",
+         "type": "boolean",
+         "doc": "`false` keeps the selectors as Tailwind wrote them."
+        }
+       ]
+      }
+     ]
+    }
    ]
   }
  ]

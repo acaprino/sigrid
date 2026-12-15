@@ -214,7 +214,9 @@ export function motionVariables(of: MotionFeel, chosen: MotionSettings = setting
 
 /** Writes the variables on the root and tells whoever listens. */
 function publish(root: HTMLElement | null): void {
-  if (root) for (const [name, value] of Object.entries(motionVariables(feel))) root.style.setProperty(name, value)
+  // Only what changed: a property written on the root, even with the value it had, has the browser work out the style
+  // of every element again, and the same choice is put more than once (the entry file, then the provider).
+  if (root) for (const [name, value] of Object.entries(motionVariables(feel))) if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value)
   changes.forEach((listener) => listener())
 }
 

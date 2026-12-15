@@ -29,9 +29,11 @@ import {
   TurntablePlayer,
   VoiceRecorder,
   type AttachmentView,
+  type AttachmentViewerHandle,
   type AttachmentViewerStatus,
   type TurntableTrack,
   type ViewerPage,
+  type ViewerScrollPosition,
   type VoiceTake,
 } from '../../src/assemblies'
 
@@ -163,6 +165,12 @@ export default function AttachmentsVoiceBench() {
   const [viewerRotation, setViewerRotation] = React.useState(0)
   const [loadedPages, setLoadedPages] = React.useState<number[]>([])
   const [originalOpens, setOriginalOpens] = React.useState(0)
+  const inlineViewerRef = React.useRef<AttachmentViewerHandle>(null)
+  const [inlineViewerZoom, setInlineViewerZoom] = React.useState(1)
+  const [inlineViewerRotation, setInlineViewerRotation] = React.useState(0)
+  const [inlineLoadedPages, setInlineLoadedPages] = React.useState<number[]>([])
+  const [inlineScrollPos, setInlineScrollPos] = React.useState<ViewerScrollPosition | null>(null)
+  const [inlineSyncOn, setInlineSyncOn] = React.useState(true)
 
   // 4. FileDrop
   const [droppedFiles, setDroppedFiles] = React.useState<string[]>([])
@@ -308,6 +316,20 @@ export default function AttachmentsVoiceBench() {
     setLoadedPages((prev) => (prev.includes(index) ? prev : [...prev, index]))
   }, [])
 
+  const inlineViewerPages: ViewerPage[] = React.useMemo(
+    () =>
+      VIEWER_PAGE_SVGS.map((src, index) => ({
+        width: 800,
+        height: 500,
+        src: inlineLoadedPages.includes(index) ? src : undefined,
+      })),
+    [inlineLoadedPages],
+  )
+
+  const handleInlineNeedPage = React.useCallback((index: number) => {
+    setInlineLoadedPages((prev) => (prev.includes(index) ? prev : [...prev, index]))
+  }, [])
+
   const handleFileDropRefuse = React.useCallback((refused: FileDropRefusal[]) => {
     const first = refused[0]
     if (!first) return
@@ -339,7 +361,7 @@ export default function AttachmentsVoiceBench() {
       <Column gap="xs">
         <Heading level={1}>Attachments &amp; voice bench</Heading>
         <Text variant="muted" data-testid="av-telemetry">
-          attCount:{attachments.length} attAction:{lastAttAction} attAttached:{lastAttachSummary} thumbNeed:{neededThumbs.length} viewer:{viewerMode ?? 'closed'} vZoom:{viewerZoom} vRot:{viewerRotation} vOrig:{originalOpens} vPages:{loadedPages.length} dropCount:{droppedFiles.length} dropLast:{droppedFiles[droppedFiles.length - 1] ?? 'none'} dropRefuse:{lastDropRefusal} txSeek:{lastTxSeek} dictStart:{dictStarts} dictStop:{dictStops} ttTrack:{ttTrack} ttTime:{ttTime} ttPlay:{String(ttPlaying)} vrStart:{vrStarts} vrStop:{vrStops} vrDiscard:{vrDiscards} vrSend:{vrSends} vrDur:{vrSentDuration} vrCtrlPlay:{String(vrCtrlPlaying)}
+          attCount:{attachments.length} attAction:{lastAttAction} attAttached:{lastAttachSummary} thumbNeed:{neededThumbs.length} viewer:{viewerMode ?? 'closed'} vZoom:{viewerZoom} vRot:{viewerRotation} vOrig:{originalOpens} vPages:{loadedPages.length} vInlinePage:{inlineScrollPos ? `${inlineScrollPos.page}:${inlineScrollPos.fraction.toFixed(2)}` : 'none'} vInlineSync:{String(inlineSyncOn)} dropCount:{droppedFiles.length} dropLast:{droppedFiles[droppedFiles.length - 1] ?? 'none'} dropRefuse:{lastDropRefusal} txSeek:{lastTxSeek} dictStart:{dictStarts} dictStop:{dictStops} ttTrack:{ttTrack} ttTime:{ttTime} ttPlay:{String(ttPlaying)} vrStart:{vrStarts} vrStop:{vrStops} vrDiscard:{vrDiscards} vrSend:{vrSends} vrDur:{vrSentDuration} vrCtrlPlay:{String(vrCtrlPlaying)}
         </Text>
       </Column>
 
@@ -449,6 +471,41 @@ export default function AttachmentsVoiceBench() {
           onNeedPage={handleNeedPage}
           onOpenOriginal={() => setOriginalOpens((n) => n + 1)}
         />
+        <Column gap="sm" data-testid="inline-viewer-host">
+          <Cluster gap="sm" align="center" wrap>
+            <Button variant="outline" size="sm" onAction={() => inlineViewerRef.current?.scrollToPage(2, 0.5)}>
+              Jump inline viewer to page 3
+            </Button>
+            <Button variant="outline" size="sm" onAction={() => inlineViewerRef.current?.scrollToFraction(0)}>
+              Jump inline viewer to top
+            </Button>
+          </Cluster>
+          <AttachmentViewer
+            ref={inlineViewerRef}
+            presentation="inline"
+            bounded
+            title="Inline report.pdf"
+            status={{ kind: 'ready' }}
+            pages={inlineViewerPages}
+            zoom={inlineViewerZoom}
+            onZoomChange={setInlineViewerZoom}
+            rotation={inlineViewerRotation}
+            onRotationChange={setInlineViewerRotation}
+            onNeedPage={handleInlineNeedPage}
+            onScrollPositionChange={setInlineScrollPos}
+            onOpenOriginal={() => setOriginalOpens((n) => n + 1)}
+            tools={
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={inlineSyncOn}
+                onAction={() => setInlineSyncOn((prev) => !prev)}
+              >
+                Sync
+              </Button>
+            }
+          />
+        </Column>
       </Column>
 
       <Separator decorative />

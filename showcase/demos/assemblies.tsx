@@ -413,24 +413,44 @@ export function ViewerDemo({ animated }: { animated: boolean }) {
   const [viewerKind, setViewerKind] = React.useState<'ready' | 'loading' | 'waiting' | 'error' | null>(() => isOpenDemo('viewer') ? 'ready' : isOpenDemo('viewer-loading') ? 'loading' : isOpenDemo('viewer-error') ? 'error' : null)
   const [zoom, setZoom] = React.useState(1)
   const [rotation, setRotation] = React.useState(0)
+  const [inlineZoom, setInlineZoom] = React.useState(1)
+  const [inlineRotation, setInlineRotation] = React.useState(0)
   React.useEffect(() => {
     if (viewerKind !== 'waiting') return
     const timer = window.setTimeout(() => setViewerKind('ready'), 800)
     return () => window.clearTimeout(timer)
   }, [viewerKind])
+  const pages = PICTURES.slice(0, 2).map((picture) => ({ width: 800, height: 500, src: picture.src }))
   return (
-    <Section id="attachment-viewer" title="AttachmentViewer" note="Preview an attachment with page navigation, zoom, rotation, and loading and error states.">
-      <Row label="open">
+    <Section id="attachment-viewer" title="AttachmentViewer" note="Preview an attachment in a sheet or inline inside a pane, with page navigation, zoom, rotation, scroll sync and loading/error states.">
+      <Row label="sheet">
         <Button variant="outline" onClick={() => setViewerKind('ready')}>Preview</Button>
         <Button variant="outline" onClick={() => setViewerKind('waiting')}>Load preview</Button>
         <Button variant="outline" onClick={() => setViewerKind('error')}>Error state</Button>
+      </Row>
+      <Row label="inline">
+        <div className="w-full max-w-xl">
+          <AttachmentViewer
+            presentation="inline"
+            bounded
+            title="Quarterly report (inline).pdf"
+            status={{ kind: 'ready' }}
+            pages={pages}
+            zoom={inlineZoom}
+            onZoomChange={setInlineZoom}
+            rotation={inlineRotation}
+            onRotationChange={setInlineRotation}
+            onOpenOriginal={() => {}}
+            animated={animated}
+          />
+        </div>
       </Row>
       <AttachmentViewer
         open={viewerKind !== null}
         onOpenChange={(open) => { if (!open) setViewerKind(null) }}
         title="Quarterly report.pdf"
         status={viewerKind === 'loading' || viewerKind === 'waiting' ? { kind: 'loading', label: 'Opening the document…' } : viewerKind === 'error' ? { kind: 'error', message: 'This file could not be opened here.' } : { kind: 'ready' }}
-        pages={PICTURES.slice(0, 2).map((picture) => ({ width: 800, height: 500, src: picture.src }))}
+        pages={pages}
         zoom={zoom}
         onZoomChange={setZoom}
         rotation={rotation}

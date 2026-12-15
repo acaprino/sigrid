@@ -8,7 +8,7 @@
 // none does), and again when the visible area changes (the bars sliding, the keyboard, a rotation, a window resized):
 // many events in one frame are one write. `AppShell` runs it by itself. Any number of parts may run it: they share one
 // listener, and the property goes when the last of them stops. On a server it does nothing.
-import { useEffect } from 'react'
+import { useInsertionEffect } from 'react'
 
 /** The custom property, on the root, that holds the height of what the person sees, in px. */
 export const APP_HEIGHT_VAR = '--app-height'
@@ -37,22 +37,25 @@ function listen(): () => void {
   const view = window.visualViewport
   let frame = 0
   let lastPx = -1
-  let lastOffset = -1
-  let lastKeyboard: boolean | null = null
+  // What the stylesheet and the page say until a script writes: no offset, no keyboard. Nothing is written for them.
+  let lastOffset = 0
+  let lastKeyboard = false
   const write = () => {
     frame = 0
+    // Every reading first, then the writes: `visualViewport` and `innerHeight` make the browser lay the page out again
+    // when something was written since, and a property written on the root is a change to every element under it.
     const raw = visibleHeight()
     const px = raw > 0 ? Math.round(raw) : 0
+    const offsetTop = view && Number.isFinite(view.offsetTop) ? Math.max(0, Math.round(view.offsetTop)) : 0
+    const keyboard = view !== null && view !== undefined && px > 0 && window.innerHeight - px >= KEYBOARD_MIN_SHRINK
     if (px > 0 && px !== lastPx) {
       lastPx = px
       root.style.setProperty(APP_HEIGHT_VAR, `${px}px`)
     }
-    const offsetTop = view && Number.isFinite(view.offsetTop) ? Math.max(0, Math.round(view.offsetTop)) : 0
     if (offsetTop !== lastOffset) {
       lastOffset = offsetTop
       root.style.setProperty(APP_OFFSET_TOP_VAR, `${offsetTop}px`)
     }
-    const keyboard = view !== null && view !== undefined && px > 0 && window.innerHeight - px >= KEYBOARD_MIN_SHRINK
     if (keyboard !== lastKeyboard) {
       lastKeyboard = keyboard
       root.toggleAttribute('data-keyboard-open', keyboard)
@@ -81,7 +84,9 @@ function listen(): () => void {
 
 /** Keeps `--app-height` on the root as the height of what the person sees, while `on` (the default) holds. */
 export function useAppHeight(on = true): void {
-  useEffect(() => {
+  // Before the layout effects of the parts (a toolbar measuring its tools, the frame its foot): the height is on the
+  // root when they read the page, so the page is laid out once with it and not again after the first paint.
+  useInsertionEffect(() => {
     if (!on || typeof window === 'undefined') return
     users += 1
     if (users === 1) stop = listen()

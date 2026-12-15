@@ -97,6 +97,38 @@ Resolve both `@source` paths relative to the stylesheet, adjusting for hoisted d
 after an upgrade so Tailwind scans the new classes. Import the app stylesheet in [the entry file](../agents/starter/src/main.tsx)
 and apply the saved [theme](#themes) before the first render. Use the same options for the command palette.
 
+### Build only what the app uses
+
+Add `sigrid()` to the app's Vite plugins, after Tailwind's, as the starter does:
+
+```ts
+import { sigrid } from '@acaprino/sigrid/vite'
+
+export default defineConfig({ plugins: [react(), tailwind(), sigrid()] })
+```
+
+It changes production builds only, and nothing a person sees.
+
+- **The stylesheet.** Tailwind compiles a utility for every class in Sigrid's source and the theme styles every part,
+  whether the app has it or not. After the build, the plugin keeps the rules of the classes and parts whose names are
+  in the app's bundled JavaScript and HTML. It also drops the flat colours Tailwind repeats for browsers without
+  `color-mix()` (older than Chrome 111, Firefox 113 and Safari 16.2) and writes selectors in the form Chromium files
+  quickest. The starter's stylesheet goes from 70 KB to 46 KB compressed.
+- **The default icons.** An app whose source mounts `<IconProvider pack={…}>` draws nothing with Dreamdiver, so
+  Dreamdiver stays out of its bundle (16 KB compressed). Mount the provider at the root, around every part: an icon
+  outside it then throws, in development too.
+
+| Option | Use it when |
+|---|---|
+| `keep: ['card', /^tone-/]` | The app puts a class or a `data-slot` on an element from data it loads, so the name is not in its code. |
+| `unused: false` | Every rule must stay, for a page that receives markup the build cannot read. |
+| `defaultIcons: true` | The app mounts `IconProvider` around a part of itself only and draws the rest with Dreamdiver. |
+| `colorMix: false` | The app must keep Tailwind's flat colours for a browser without `color-mix()`. |
+| `selectors: false` | A tool that reads the built CSS needs Tailwind's own selectors. |
+
+`optimizeCss` and `usedIn`, from the same entry, do the stylesheet's part for another bundler. `dist/styles.css`, for
+a page that compiles no Tailwind, already has the colours and the selectors done, with every part's rules.
+
 On a phone, give the page `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`
 and put `AppShell` in it as it is: the frame is as tall as what is seen and keeps clear of the notch and the gesture
 bar by itself, so no `h-dvh`, `h-screen` or `100vh` goes around it (`docs/mobile.md`, «Heights and orientation»).
@@ -1376,7 +1408,7 @@ list below goes by what a part is for, and names parts of every level):
   `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`, `MultiPane` (`solveMultiPane`).
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
   `Lightbox`, `Chat`, `Conversation`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
-  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer`, the look settings, `ThemeGallery`,
+  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer` (`sheet` overlay or `inline` pane with `ref` scroll-sync handle and header `tools`), the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 - `/page-audit` supplies `auditPage`, `RULES` and the report types for [rendered-state tests](checks.md#the-page-as-drawn).

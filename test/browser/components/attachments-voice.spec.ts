@@ -5,6 +5,7 @@
 // with zero external network fetches, container resizing `[720, 360, 240]`, light/dark, `dir="rtl"`, touch mobile, and `auditPage`.
 import { expect, test, type Locator, type Page } from 'playwright/test'
 import {
+  escapeLayer,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -347,8 +348,35 @@ test('AttachmentsSection, AttachmentMarks, AttachmentViewer, FileDrop, Transcrip
     await expect(telemetry).toContainText('vOrig:2')
 
     await expectCleanAudit(page)
-    await page.keyboard.press('Escape')
+    await escapeLayer(page, dialog)
     await expect(dialog).toBeHidden()
+
+    // Inline presentation embeds directly in a pane (no dialog role), renders extra `tools`, supports programmatic
+    // `scrollToPage` without echoing back to `onScrollPositionChange`, and reports manual scroll position.
+    const inlineHost = page.getByTestId('inline-viewer-host')
+    const inlineRegion = inlineHost.getByRole('region', { name: 'Inline report.pdf' })
+    await inlineHost.scrollIntoViewIfNeeded()
+    await expect(inlineRegion).toBeVisible()
+    await expect(inlineRegion).toHaveAttribute('data-presentation', 'inline')
+    await expect(inlineRegion).toContainText('Page 1 of 3')
+    const syncBtn = inlineRegion.getByRole('button', { name: 'Sync', exact: true })
+    await expect(syncBtn).toHaveAttribute('aria-pressed', 'true')
+    await syncBtn.click()
+    await expect(telemetry).toContainText('vInlineSync:false')
+
+    await inlineHost.getByRole('button', { name: 'Jump inline viewer to page 3', exact: true }).click()
+    await expect(inlineRegion).toContainText('Page 3 of 3')
+    await expect(telemetry).toContainText('vInlinePage:none')
+
+    const inlinePages = inlineRegion.getByLabel('Pages of the document', { exact: true })
+    await inlinePages.evaluate((el) => {
+      el.scrollTop = Math.round((el.scrollHeight - el.clientHeight) * 0.5)
+      el.dispatchEvent(new Event('scroll'))
+    })
+    await expect(telemetry).not.toContainText('vInlinePage:none')
+    await inlineHost.getByRole('button', { name: 'Jump inline viewer to top', exact: true }).click()
+    await expect(inlineRegion).toContainText('Page 1 of 3')
+    await expectCleanAudit(page)
   })
 
   await test.step('FileDrop validates accepted files, type/size/count refusals, dragover/drop states, and busy locking', async () => {

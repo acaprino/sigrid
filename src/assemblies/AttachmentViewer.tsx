@@ -1,9 +1,10 @@
-// The attachment viewer: a document or a picture opened over the page, in a sheet from the right, with its name, its
-// pages one under the other (each keeps its place before its image arrives, and asks for it with `onNeedPage`), the
-// zoom in steps (`VIEWER_ZOOMS`), the rotation in quarter turns (a scan that came in sideways) and «Open the original»;
-// it says when it is loading and when the file cannot be shown.
+// The attachment viewer: a document or a picture opened over the page in a sheet from the right, or embedded inline
+// inside a pane (`presentation="inline"`), with its name, its pages one under the other (each keeps its place before
+// its image arrives, and asks for it with `onNeedPage`), the zoom in steps (`VIEWER_ZOOMS`), the rotation in quarter
+// turns (a scan that came in sideways), «Open the original» and optional scroll-sync controls via `ref` and
+// `onScrollPositionChange`; it says when it is loading and when the file cannot be shown.
 // The pages and what the buttons do are the app's.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Button } from '../primitives/button'
 import { Note } from '../components/note'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '../primitives/sheet'
@@ -12,6 +13,9 @@ import { Icon } from '../icons'
 import { useWords } from '../words'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { motionCurve, moveMs, moves, useMotionAllowed, useMotionSettings } from '../internal/motion'
+
+/** How the viewer appears: over the page as a right-hand sheet (default), or embedded inside a pane. */
+export type AttachmentViewerPresentation = 'sheet' | 'inline'
 
 /** A page of the document: the measures reserve its place before the image arrives. */
 export type ViewerPage = {
@@ -22,14 +26,38 @@ export type ViewerPage = {
   src?: string | null | undefined
 }
 
+/** Vertical scroll position inside the viewer's page column, used to synchronize scrolling with another pane. */
+export type ViewerScrollPosition = {
+  /** Overall vertical scroll progress across the scrollable distance (`0` at top, `1` at bottom). */
+  readonly fraction: number
+  /** Zero-based index of the page currently crossing the reading line. */
+  readonly page: number
+  /** Progress through `page` (`0` at the top of the page, `1` at its bottom). */
+  readonly pageFraction: number
+}
+
+/** Imperative scroll controls exposed through `ref` for parallel scrolling or jumping to a page. */
+export type AttachmentViewerHandle = {
+  /** Scroll so the reading line lands at `pageFraction` (`0..1`, default `0`) inside zero-based `page`. */
+  scrollToPage(page: number, pageFraction?: number): void
+  /** Scroll to an overall vertical fraction (`0..1`) of the scrollable distance. */
+  scrollToFraction(fraction: number): void
+  /** Read the current scroll position, or `null` when pages are not mounted. */
+  getScrollPosition(): ViewerScrollPosition | null
+}
+
 export type AttachmentViewerStatus =
   | { kind: 'loading'; label: string }
   | { kind: 'error'; message: string }
   | { kind: 'ready' }
 
 export type AttachmentViewerProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  ref?: Ref<AttachmentViewerHandle> | undefined
+  /** How the viewer is presented: `'sheet'` (default overlay sheet) or `'inline'` (fills its parent pane). */
+  presentation?: AttachmentViewerPresentation | undefined
+  /** Whether the viewer is open. Required for `'sheet'`; defaults to `true` for `'inline'`. */
+  open?: boolean | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** The name of the file. */
   title: string
   status: AttachmentViewerStatus
@@ -44,12 +72,21 @@ export type AttachmentViewerProps = {
   onRotationChange?: ((rotation: number) => void) | undefined
   /** A page has entered (or is about to enter) the view: whoever uses the package draws it and provides `src`. */
   onNeedPage?: ((index: number) => void) | undefined
+  /** Called when the most visible page index changes (zero-based). */
+  onCurrentPageChange?: ((index: number) => void) | undefined
+  /** Called when the user scrolls the page column, for synchronizing another pane in parallel. */
+  onScrollPositionChange?: ((position: ViewerScrollPosition) => void) | undefined
   /** «Open the original»: downloads the file or opens it in the program. Absent: no button. */
   onOpenOriginal?: (() => void) | undefined
   /** The name of the `onOpenOriginal` action. */
   originalLabel?: string | undefined
+  /** Extra controls placed at the end of the header bar (for example a scroll-sync toggle or a pane close button). */
+  tools?: ReactNode | undefined
+  /** In `'inline'` mode, cap height to `--scroll-bounded` so the viewer scrolls inside a regular page instead of filling a pane. */
+  bounded?: boolean | undefined
   /** The sheet enters from the right and a visible loading state gives way to ready content. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
+  className?: string | undefined
 }
 
 /** The zoom steps: the width of the column is 1. */
@@ -65,33 +102,128 @@ function nearestStep(zoom: number): number {
 /** Any count of quarter turns as one of 0, 1, 2, 3; what is not a number is upright. */
 const quarterTurns = (rotation: number) => (Number.isFinite(rotation) ? ((Math.round(rotation) % 4) + 4) % 4 : 0)
 
+function measurePages(stage: HTMLElement): { start: number; span: number; boxes: Array<{ top: number; height: number }> } {
+  const items = Array.from(stage.querySelectorAll<HTMLElement>('[data-page]'))
+  if (items.length === 0) return { start: 0, span: 1, boxes: [] }
+  const stageRect = stage.getBoundingClientRect()
+  const boxes = items.map((item) => {
+    const rect = item.getBoundingClientRect()
+    return { top: rect.top - stageRect.top + stage.scrollTop, height: Math.max(1, rect.height) }
+  })
+  const first = boxes[0]!
+  const last = boxes[boxes.length - 1]!
+  return { start: first.top, span: Math.max(1, last.top + last.height - first.top), boxes }
+}
+
+function readScrollPosition(stage: HTMLElement): ViewerScrollPosition | null {
+  const { start, span, boxes } = measurePages(stage)
+  if (boxes.length === 0) return null
+  const maxScroll = Math.max(0, stage.scrollHeight - stage.clientHeight)
+  const fraction = maxScroll > 0 ? Math.min(1, Math.max(0, stage.scrollTop / maxScroll)) : 0
+  const y = start + fraction * span
+  for (let index = 0; index < boxes.length; index += 1) {
+    const box = boxes[index]!
+    const next = boxes[index + 1]
+    if (y <= box.top + box.height || !next) {
+      return { fraction, page: index, pageFraction: Math.min(1, Math.max(0, (y - box.top) / box.height)) }
+    }
+    if (y < next.top) {
+      return { fraction, page: index, pageFraction: 1 }
+    }
+  }
+  return { fraction, page: boxes.length - 1, pageFraction: 1 }
+}
+
 /**
- * The preview of an attachment (the app's details sheet opens it with the `preview` prop, the package always exports
- * sixteen components): pages one below the other in a sheet on the right (full width on the phone, a sheet inside the
- * page like a details sheet everywhere else). Only the drawing is here: whoever uses the
- * package opens and draws the document, provides the pages with their measures, provides the image when `onNeedPage`
- * asks for it and chooses the zoom. A page asks for its image only when it is close to entering the view.
+ * The preview of an attachment: pages one below the other in a right-hand sheet (default) or embedded inline inside a
+ * pane (`presentation="inline"`). Only the drawing is here: whoever uses the package opens and draws the document,
+ * provides the pages with their measures, provides the image when `onNeedPage` asks for it and chooses the zoom. A
+ * page asks for its image only when it is close to entering the view.
  */
-export function AttachmentViewer({ open, onOpenChange, title, status, pages = [], zoom = 1, onZoomChange, rotation = 0, onRotationChange, onNeedPage, onOpenOriginal, originalLabel: ownOriginalLabel, animated }: AttachmentViewerProps) {
+export function AttachmentViewer({
+  ref,
+  presentation = 'sheet',
+  open,
+  onOpenChange,
+  title,
+  status,
+  pages = [],
+  zoom = 1,
+  onZoomChange,
+  rotation = 0,
+  onRotationChange,
+  onNeedPage,
+  onCurrentPageChange,
+  onScrollPositionChange,
+  onOpenOriginal,
+  originalLabel: ownOriginalLabel,
+  tools,
+  bounded = false,
+  animated,
+  className,
+}: AttachmentViewerProps) {
   const words = useWords().viewer
+  const inline = presentation === 'inline'
+  const isOpen = inline ? (open ?? true) : Boolean(open)
   const originalLabel = ownOriginalLabel ?? words.openOriginal
   const [current, setCurrent] = useState(0)
+  const lastCurrent = useRef(0)
+  const columnRef = useRef<AttachmentViewerHandle>(null)
   const step = nearestStep(zoom)
   const at = VIEWER_ZOOMS.indexOf(step as (typeof VIEWER_ZOOMS)[number])
   const turns = quarterTurns(rotation)
   const ready = status.kind === 'ready'
   const total = ready ? pages.length : 0
-  const position = ready && total > 0 ? words.page(Math.min(current + 1, total), total) : ' '
+  const position = ready && total > 0 ? words.page(Math.min(current + 1, total), total) : '\u00A0'
 
-  // On a narrow sheet (a phone) the name has a row of its own and the controls go under it, so the name is not cut
+  useEffect(() => {
+    setCurrent(0)
+    lastCurrent.current = 0
+  }, [title, ready, isOpen])
+
+  const handleCurrent = useCallback(
+    (index: number) => {
+      setCurrent(index)
+      if (lastCurrent.current !== index) {
+        lastCurrent.current = index
+        onCurrentPageChange?.(index)
+      }
+    },
+    [onCurrentPageChange],
+  )
+
+  useImperativeHandle(
+    ref,
+    (): AttachmentViewerHandle => ({
+      scrollToPage: (page, pageFraction) => columnRef.current?.scrollToPage(page, pageFraction),
+      scrollToFraction: (fraction) => columnRef.current?.scrollToFraction(fraction),
+      getScrollPosition: () => columnRef.current?.getScrollPosition() ?? null,
+    }),
+    [],
+  )
+
+  // On a narrow sheet or pane the name has a row of its own and the controls go under it, so the name is not cut
   // to a word beside six buttons.
   const header = (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-2 border-b border-line px-4 py-3 pe-14 pointer-coarse:py-2">
-      <div className="min-w-0 flex-1 @max-[30rem]/sheet:basis-full">
-        <SheetTitle className="truncate text-sm text-ink" title={title}>
-          {title}
-        </SheetTitle>
-        <SheetDescription className="text-xs text-ink-mute">{position}</SheetDescription>
+    <div className={cn('flex shrink-0 flex-wrap items-center gap-x-1 gap-y-2 border-b border-line px-4 py-3 pointer-coarse:py-2', !inline && 'pe-14')}>
+      <div className="min-w-0 flex-1 @max-[30rem]/viewer:basis-full">
+        {inline ? (
+          <>
+            <div className="truncate text-sm font-medium text-ink" title={title}>
+              {title}
+            </div>
+            <div className="text-xs text-ink-mute tabular-nums">
+              {position}
+            </div>
+          </>
+        ) : (
+          <>
+            <SheetTitle className="truncate text-sm text-ink" title={title}>
+              {title}
+            </SheetTitle>
+            <SheetDescription className="text-xs text-ink-mute">{position}</SheetDescription>
+          </>
+        )}
       </div>
       {ready && onZoomChange ? (
         <div className="flex shrink-0 items-center" role="group" aria-label={words.zoom}>
@@ -122,6 +254,7 @@ export function AttachmentViewer({ open, onOpenChange, title, status, pages = []
           <Icon name="download" />
         </Button>
       ) : null}
+      {tools ? <div className="flex shrink-0 items-center gap-1">{tools}</div> : null}
     </div>
   )
 
@@ -154,20 +287,51 @@ export function AttachmentViewer({ open, onOpenChange, title, status, pages = []
       </div>
     )
   } else {
-    body = <PageColumn pages={pages} zoom={step} turns={turns} onNeedPage={onNeedPage} onCurrent={setCurrent} />
+    body = (
+      <PageColumn
+        ref={columnRef}
+        pages={pages}
+        zoom={step}
+        turns={turns}
+        onNeedPage={onNeedPage}
+        onCurrent={handleCurrent}
+        onScrollPositionChange={onScrollPositionChange}
+      />
+    )
+  }
+
+  if (inline) {
+    if (!isOpen) return null
+    return (
+      <section
+        aria-label={title}
+        data-slot="attachment-viewer"
+        data-presentation="inline"
+        className={cn(
+          '@container/viewer flex min-h-0 flex-col bg-paper text-ink',
+          bounded ? 'max-h-(--scroll-bounded) overflow-hidden rounded-md border border-line' : 'h-full',
+          className,
+        )}
+      >
+        {header}
+        <ViewerBody open={isOpen} title={title} kind={status.kind} animated={animated}>
+          {body}
+        </ViewerBody>
+      </section>
+    )
   }
 
   const content = (
-    <div className="flex h-full min-h-0 flex-col" data-slot="attachment-viewer">
+    <div className={cn('@container/viewer flex h-full min-h-0 flex-col', className)} data-slot="attachment-viewer" data-presentation="sheet">
       {header}
-      <ViewerBody open={open} title={title} kind={status.kind} animated={animated}>
+      <ViewerBody open={isOpen} title={title} kind={status.kind} animated={animated}>
         {body}
       </ViewerBody>
     </div>
   )
 
   return (
-    <Sheet open={open} onOpenChange={(next) => onOpenChange(next)}>
+    <Sheet open={isOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       <SheetContent side="right" cover showCloseButton animated={animated} className="gap-0 overflow-hidden p-0 @[40rem]/sheet:max-w-3xl @[64rem]/sheet:max-w-4xl">
         {content}
       </SheetContent>
@@ -175,7 +339,7 @@ export function AttachmentViewer({ open, onOpenChange, title, status, pages = []
   )
 }
 
-/** Fade in ready content only if the loading state had time to paint in the same open sheet. */
+/** Fade in ready content only if the loading state had time to paint in the same open viewer. */
 function ViewerBody({ open, title, kind, animated, children }: {
   open: boolean
   title: string
@@ -214,28 +378,96 @@ function ViewerBody({ open, title, kind, animated, children }: {
 }
 
 type PageColumnProps = {
+  ref?: Ref<AttachmentViewerHandle> | undefined
   pages: ViewerPage[]
   zoom: number
   /** Quarter turns clockwise, 0 to 3. */
   turns: number
   onNeedPage: ((index: number) => void) | undefined
   onCurrent: (index: number) => void
+  onScrollPositionChange: ((position: ViewerScrollPosition) => void) | undefined
 }
 
 /** The pages one below the other. With zoom above 1 the column widens and also scrolls sideways. */
-function PageColumn({ pages, zoom, turns, onNeedPage, onCurrent }: PageColumnProps) {
+function PageColumn({ ref, pages, zoom, turns, onNeedPage, onCurrent, onScrollPositionChange }: PageColumnProps) {
   const words = useWords().viewer
   const root = useRef<HTMLDivElement>(null)
-  const latest = useRef({ onNeedPage, onCurrent })
-  latest.current = { onNeedPage, onCurrent }
+  const latest = useRef({ onNeedPage, onCurrent, onScrollPositionChange })
+  latest.current = { onNeedPage, onCurrent, onScrollPositionChange }
   const ratios = useRef(new Map<number, number>())
   // Where we were in the document (0..1): when the zoom changes, the page being looked at stays more or less the same.
   const place = useRef(0)
+  // Remember the target of a programmatic scroll so its resulting scroll event does not loop back to a synced pane.
+  const programmatic = useRef<{ target: number; frame: number } | null>(null)
+
+  const clearProgrammatic = useCallback(() => {
+    const active = programmatic.current
+    if (!active) return
+    if (active.frame) cancelAnimationFrame(active.frame)
+    programmatic.current = null
+  }, [])
+
+  const applyProgrammaticScroll = useCallback(
+    (stage: HTMLElement, rawTarget: number) => {
+      const maxScroll = Math.max(0, stage.scrollHeight - stage.clientHeight)
+      const target = Math.min(maxScroll, Math.max(0, rawTarget))
+      if (Math.abs(stage.scrollTop - target) < 0.5) {
+        if (stage.scrollHeight > 0) place.current = stage.scrollTop / stage.scrollHeight
+        return
+      }
+      clearProgrammatic()
+      programmatic.current = { target, frame: 0 }
+      stage.scrollTop = target
+      const applied = stage.scrollTop
+      if (stage.scrollHeight > 0) place.current = applied / stage.scrollHeight
+      const view = stage.ownerDocument.defaultView
+      let frame = 0
+      if (view) {
+        frame = view.requestAnimationFrame(() => {
+          frame = view.requestAnimationFrame(() => {
+            if (programmatic.current?.target === applied) programmatic.current = null
+          })
+          if (programmatic.current) programmatic.current.frame = frame
+        })
+      }
+      programmatic.current = { target: applied, frame }
+    },
+    [clearProgrammatic],
+  )
+
+  useEffect(() => clearProgrammatic, [clearProgrammatic])
+
+  useImperativeHandle(
+    ref,
+    (): AttachmentViewerHandle => ({
+      scrollToPage: (page, pageFraction = 0) => {
+        const stage = root.current
+        if (!stage) return
+        const { start, span, boxes } = measurePages(stage)
+        if (boxes.length === 0) return
+        const clampedPage = Math.min(Math.max(0, Math.floor(page)), boxes.length - 1)
+        const clampedFraction = Number.isFinite(pageFraction) ? Math.min(1, Math.max(0, pageFraction)) : 0
+        const box = boxes[clampedPage]!
+        const overall = Math.min(1, Math.max(0, (box.top + clampedFraction * box.height - start) / span))
+        const maxScroll = Math.max(0, stage.scrollHeight - stage.clientHeight)
+        applyProgrammaticScroll(stage, overall * maxScroll)
+      },
+      scrollToFraction: (fraction) => {
+        const stage = root.current
+        if (!stage) return
+        const clamped = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0
+        const maxScroll = Math.max(0, stage.scrollHeight - stage.clientHeight)
+        applyProgrammaticScroll(stage, clamped * maxScroll)
+      },
+      getScrollPosition: () => (root.current ? readScrollPosition(root.current) : null),
+    }),
+    [applyProgrammaticScroll],
+  )
 
   useLayoutEffect(() => {
     const stage = root.current
-    if (stage) stage.scrollTop = place.current * stage.scrollHeight
-  }, [zoom, turns])
+    if (stage) applyProgrammaticScroll(stage, place.current * stage.scrollHeight)
+  }, [zoom, turns, applyProgrammaticScroll])
 
   useEffect(() => {
     const stage = root.current
@@ -277,12 +509,24 @@ function PageColumn({ pages, zoom, turns, onNeedPage, onCurrent }: PageColumnPro
   return (
     <div
       ref={root}
-      className={cn('relative flex-1 overflow-auto overscroll-contain bg-paper-2 p-3 sm:p-4', FOCUS_RING_INSET)}
+      className={cn('relative min-h-0 flex-1 overflow-auto overscroll-contain bg-paper-2 p-3 sm:p-4', FOCUS_RING_INSET)}
       tabIndex={0}
       aria-label={words.pages}
       onScroll={(event) => {
         const stage = event.currentTarget
         if (stage.scrollHeight > 0) place.current = stage.scrollTop / stage.scrollHeight
+        const active = programmatic.current
+        if (active) {
+          if (Math.abs(stage.scrollTop - active.target) < 2) {
+            clearProgrammatic()
+            return
+          }
+          clearProgrammatic()
+        }
+        if (latest.current.onScrollPositionChange) {
+          const position = readScrollPosition(stage)
+          if (position) latest.current.onScrollPositionChange(position)
+        }
       }}
     >
       <div className={cn('flex flex-col gap-3', zoom < 1 && 'mx-auto')} style={{ width: `${zoom * 100}%` }}>

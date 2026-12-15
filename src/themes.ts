@@ -177,8 +177,10 @@ function holdTransitions(el: HTMLElement): void {
  */
 export function applyTheme(el: HTMLElement, pick: ThemePick): void {
   const t = tokensOf(pick)
-  holdTransitions(el)
-  for (const [k, v] of Object.entries(t.colors)) el.style.setProperty(`--color-${k}`, v)
+  // The same theme put again changes no colour: nothing to hold, and the mark would restyle everything under it twice.
+  const colors = Object.entries(t.colors)
+  if (el.getAttribute('data-scheme') !== t.scheme || el.getAttribute('data-theme') !== t.theme || colors.some(([k, v]) => el.style.getPropertyValue(`--color-${k}`) !== v)) holdTransitions(el)
+  for (const [k, v] of colors) el.style.setProperty(`--color-${k}`, v)
   // A theme without its own colours of code leaves the toolkit's: those of a theme put here before are taken away.
   for (const role of SYNTAX_ROLES) if (!(`syntax-${role}` in t.colors)) el.style.removeProperty(`--color-syntax-${role}`)
   for (const [k, v] of Object.entries(t.shape)) el.style.setProperty(k, v)
