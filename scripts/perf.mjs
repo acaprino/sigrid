@@ -101,7 +101,8 @@ const commands = {
     // Only a folder this command made is written over, and in place: a preview server running in it goes on serving.
     const made = existsSync(`${dir}/.sigrid-perf`) && readFileSync(`${dir}/.sigrid-perf`, 'utf8').trim()
     if (existsSync(dir) && readdirSync(dir).length > 0 && made !== sigrid) throw new Error(`app: ${dir} is not empty and was not made by this command for ${sigrid}`)
-    cpSync(`${root}agents/starter`, dir, { recursive: true })
+    // The checkout's own starter: the one before a change has no part of the change in its build.
+    cpSync(`${sigrid}/agents/starter`, dir, { recursive: true })
     // As `sigrid-new` writes it: without it Tailwind reads the last build in `dist` for class names, and the stylesheet grows.
     cpSync(`${dir}/gitignore`, `${dir}/.gitignore`)
     if (!made) {
