@@ -326,8 +326,9 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
      and keep `color-mix()` declarations together.
   5. Keep a default that weighs (an icon pack, a sound bank, words) out of the code every app loads, give heavy parts
      their own entry and leave nothing with an effect at the top level of a module.
-  6. Measure the built starter against `develop` at the same moment, in Chromium and Firefox, and write the numbers in
-     the pull request. A faster form that would change the look or a default is the owner's decision.
+  6. Measure the built starter against `develop` at the same moment, in Chromium and Firefox, with
+     `scripts/perf.mjs`, and write the numbers in the pull request. A faster form that would change the look or a
+     default is the owner's decision. A whole pass is the agent `.claude/agents/sigrid-optimizer.md`, step by step.
 - Start a new source file with a comment describing it. The catalogue reads that comment. Regenerate
   after changes to props, arguments, comments, public entries or example sources. Keep `agents/starter`
   hand-written. Its tests check the types, app rules and shared files of the editor export.

@@ -52,6 +52,8 @@ await build({
   // run the checks made for the time an app is being written (one solid action, nested surfaces, the warnings). It
   // stays as it is written, so the app's bundler puts its own mode there.
   define: { 'process.env.NODE_ENV': 'process.env.NODE_ENV' },
+  // `--maps`: sourcemaps beside the files, for `scripts/perf.mjs` to name the source of a byte. A release has none.
+  sourcemap: process.argv.includes('--maps'),
   // Tauri's API is the app's (an optional peer): the Tauri entry imports it with `import()`, which stays as it is.
   external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client', '@tauri-apps/api', '@tauri-apps/api/*', 'mermaid', ...ownDependencies],
   logLevel: 'warning',

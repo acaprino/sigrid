@@ -98,6 +98,11 @@ import; it cannot drop what Sigrid imports for it.
 
 ## Measure before and after
 
+`scripts/perf.mjs` holds the measurements (`app`, `weight`, `load`, `recalc`, `same`, `tokens`; its header says what
+each prints). The agent `.claude/agents/sigrid-optimizer.md` is the whole pass written step by step: the bench, the
+starting numbers, where to look, how to prove that nothing visible changed, and what to report. Run it, or follow it
+by hand, whenever Sigrid's speed or weight is the subject.
+
 - Measure the built starter (`agents/starter`, `vite build`, `vite preview`), not the development server, and the
   showcase for a page with many parts.
 - Compare with a second checkout of `develop` built and served at the same moment: a timing taken ten minutes later on
