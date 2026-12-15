@@ -152,6 +152,11 @@ test('the document desk keeps work and focus through touch and keyboard navigati
     await expect(rating).toHaveAttribute('aria-valuenow', '5')
     await page.goto('/?view=primitives#wheel-picker')
     const wheel = page.getByRole('listbox', { name: 'Lens' })
+    // The wheel centres its choice as it mounts and reads the choice back from that scroll: an arrow pressed before the
+    // page has drawn the wheel and given it the focus can be lost.
+    await expect(wheel.getByRole('option', { selected: true })).toHaveText('35 mm')
+    await wheel.focus()
+    await expect(wheel).toBeFocused()
     await wheel.press('ArrowDown')
     await expect(wheel.getByRole('option', { selected: true })).toHaveText('50 mm')
     await wheel.getByRole('option', { name: '35 mm' }).tap()
