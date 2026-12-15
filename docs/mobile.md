@@ -55,14 +55,9 @@ change that. It makes it stricter, because there is room for one thing.
    beside it; everything else stays at the sizes of a row. Parts that are each correct and all the same size leave the
    eye nowhere to stop, and a phone shows so few of them at once that this is felt at the first glance. The solid
    button says what to *do* (R3); the protagonist says what to *look at*. One of each.
-9. **Direct, physical, native (the five tests).** A Tauri mobile or desktop app must pass five everyday tests by
-   default: (1) **Swipe back**: dragging from the leading edge in `NavPages` (or sideways in `SheetPile`) follows the
-   thumb 1:1 and settles on a calm spring if you change your mind. (2) **Active tab**: tapping the already-active tab
-   scrolls the current view smoothly back to the top. (3) **Sheet**: pulling a sheet down halfway and letting go settles
-   on a spring without jumping, with a real grabber handle and progressive backdrop fade. (4) **Text box**: tapping any
-   field never triggers involuntary iOS viewport zoom. (5) **Press**: every button, row, tab, chip, menu item and toggle
-   reacts the instant the finger lands with opaque pressed colour tokens, a >= 44px hit target, no 300ms tap delay and
-   no accidental iOS long-press callout.
+9. **Direct, physical, native (the five tests).** A Tauri mobile or desktop app must pass the swipe, active tab,
+   sheet, field and press checks below. Direct feedback begins on touch. Optional motion helps the eye follow
+   what happens on release. The interaction must also work with instant transitions.
 
 ## Guidelines
 
@@ -88,8 +83,8 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | Icons | With a coarse pointer a glyph steps up with the text beside it, a quarter larger: 16px to 20px, 14px to 17.5px. The box that only holds it (the icon of a heading, of a place, of a group, a chevron) steps too. The views at the foot (20px already), the mark of a step and the buttons of a window keep theirs (`--glyph-step: 1`) | `theme.css` («The glyph of a finger») |
 | Fields | 44px tall and 16px text with a coarse pointer (`FIELD_HEIGHT`, `pointer-coarse:text-base`), so heights stay uniform and iOS WKWebView/Safari never zooms on focus while desktop windows keep 14px | `FIELD_HEIGHT`, `FIELD_TEXT`, `Input`, `Textarea`, `Select`, `SearchableSelect`, `Combobox`, `ChipsInput`, `CommandPalette`, `RichTextField`, date fields |
 | Press | Instant touchdown response on every control and row using opaque pressed tokens (`accent-active`, `accent-mark-active`, `destructive-active`), `touch-action: manipulation` and `-webkit-touch-callout: none` | `theme.css`, `theme-engine.ts`, all primitives/components/layout/assemblies |
-| Edge swipe | `NavPages` leading-edge swipe and `SheetPile` swipe track the finger 1:1, fire a `detent` at threshold, and settle smoothly on the calm spring if cancelled | `NavPages`, `SheetPile`, `useSwipePages`, `ItemRow swipe` |
-| Active tab | Tapping the already-active tab calls `onReselect` and scrolls the active content view back to the top, smoothly when motion is on | `AppShell`, `BottomTabs`, `ToolbarTabs`, `PillBar` |
+| Edge swipe | `NavPages` leading-edge swipe and `SheetPile` swipe track the finger 1:1, fire a `detent` at threshold and return to the start on cancellation. Motion adds a spring on release. | `NavPages`, `SheetPile`, `useSwipePages`, `ItemRow swipe` |
+| Active tab | Tapping the active tab calls `onReselect` if supplied. By default the shell scrolls the view to the top, smoothly when motion is on. | `AppShell`, `BottomTabs`, `ToolbarTabs`, `PillBar` |
 | Key hints | Hidden: `Kbd`, the shortcuts of a menu, and both the shortcuts and the keyboard hints footer of `CommandPalette` (R5); palette rows and breadcrumb chips keep 44px touch targets; the key beside a toast's «Undo» hides too, on a phone that also has a pen | `max-md:pointer-coarse:hidden` (`ON_PHONE_HIDDEN`); the toast's `pointer-fine:inline md:any-pointer-fine:inline` |
 | Sidebar | A drawer when the frame is under 620px (outside a frame, when the screen is under 860px). A swipe towards its edge closes it | `Sidebar`, `APP_SHELL_STEPS.rail` |
 | Inspector | Under 620px, where the sidebar is a drawer, a page: it covers the frame, with the way back at the start of its head and its `footer` buttons sharing the width. From 620px to 1000px a panel over the end of the content, three quarters of the frame wide, not modal: a press outside it does not close it (the list beside it is still chosen from), a swipe towards its edge and its button do, and Esc with the focus in it (not on a field that holds text; with the focus elsewhere Esc is the field's or the app's command, and the panel stays). It opens without taking the focus, and closed with the focus in it gives it back to where it was | `Inspector`, `APP_SHELL_STEPS.inspector` |
@@ -100,7 +95,7 @@ height is what the person sees (`--app-height`), measured by the frame itself: s
 | The head of a screen | Where the frame is narrow the screen begins with its own name: an `h1` of 24px, semibold at least, a quiet line under it, one or two actions at the end of the title's line, and under them what belongs to the whole screen. No mark of the app, no breadcrumb and no hairline; it is the frame's title bar for F6 | `PageHead` |
 | The days of a week | Seven pills share the width in equal parts (45px each at 390px, 36px at 320px) and are 44px tall at least: the short name of the day (13px semibold) and a figure of that day under it (12px, five characters at most). The chosen day is filled in the primary colour, today carries a dot. Its text keeps these sizes with a finger | `DayStrip` |
 | Views at the foot | The icon of a tab is 20px over its 12px word (16px beside it on a short window) | `BottomTabs`, `ToolbarTab` |
-| Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, calm spring settle on release without jumping, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
+| Sheets | Real grabber handle (`touch-action: none`), 1:1 drag follow, spring on release when motion is on, live backdrop progress fade, optional `snapPoints`, and `calc(var(--app-height) * 0.85)` cap | `Sheet`, `theme.css` |
 | Pickers | A full-width sheet at the foot of the screen, 85% of `--app-height` at most, with backdrop dismissal and room for the home indicator | `Select`, `SearchableSelect`, `DateField`, `DateRangeField`, `DateTimeField` |
 | Dialog | As wide as the screen less 16px at each side | `Dialog` |
 | Notices | In the middle of the foot below 860px, above what the frame keeps there (its actions, its footer and its bottom bar: the frame writes that room to `--bottom-bar-room`; an app with a bar of its own sets it) | `Toasts`, `--bottom-bar-room` |
@@ -359,8 +354,9 @@ What opens over the page:
   next presses act at once.
 - A hint (`Tooltip`) never opens under a finger: it holds no information that is nowhere else (it never did).
 
-Motion: as everywhere. Short, only on a gesture, a sheet enters from its own edge, nothing loops; all works with
-motion off or reduced.
+Let a drag follow the finger. A sheet enters from its own edge. A new selection, a saved change or a progress
+update can give brief feedback in place. Keep the next tap target steady and leave the result visible. Use the
+same [motion settings](motion.md) as on desktop. Touch users need a visible way to act without hovering or swiping.
 
 Places:
 
@@ -644,12 +640,14 @@ return <TaskRow task={task} swipe={phone ? { end: archive } : undefined} />
 - Under 620px each screen begins with its name (`PageHead`), not with the app's mark and a breadcrumb, and the name
   is the largest text in the head.
 - Every action has a way that needs no hover, no key and no swipe.
-- Pass the five native tests on device: (1) drag halfway back from the leading edge and release — follows the thumb 1:1
+- Pass the five native tests on device with motion enabled. (1) Drag halfway back from the leading edge and release — follows the thumb 1:1
   and settles smoothly; (2) scroll a list and tap the active tab — scrolls back to the top; (3) pull a bottom sheet
   halfway down and release — settles on a spring without jumping; (4) tap every text box — the screen never zooms; (5)
   press and hold a button or row — reacts the instant the finger lands with no callout or delay.
 - Do something and undo it from the notice.
-- Switch motion off, and the scheme to dark.
+- Repeat the swipe and sheet checks with motion off and with the system's reduced-motion preference on.
+  The gesture still tracks the finger. Check that release, cancellation and Back reach the right state without
+  an animated settle. Repeat in the dark scheme.
 
 ## Not there yet
 

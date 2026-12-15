@@ -4,7 +4,7 @@
 // column of counts to stay aligned passes `reserve`. With `rolling` a number set by events (things caught, unread)
 // rolls its new value in the direction of the change, where the app turned motion on and the system allows it
 // (the stylesheet moves it, at the app's pace: `theme.css`); it never rolls when it first appears.
-import { useEffect, useRef, useState } from "react"
+import { memo, useEffect, useRef, useState } from "react"
 import { cn } from "../lib/utils"
 import { useInteractionCue, type SigridCueId } from "../internal/interaction"
 import { moveMs, useMotion, useMotionAllowed, useMotionFeel, useMotionSettings } from "../internal/motion"
@@ -12,6 +12,27 @@ import { MOTION_PRESETS, MOTION_TIMES, movementPlays, movementMs } from "../inte
 
 type Roll = { direction: 'up' | 'down'; key: number; previous: number | null }
 type CountState = { value: CountProps['value']; roll: Roll | null }
+
+// Keep localized words, spaces and units in the original text flow. Sub-percent updates can reuse the same label.
+export const RollingValue = /* @__PURE__ */ memo(function RollingValue({ text, movement, animated }: {
+  text: string
+  movement: 'live' | 'progress'
+  animated?: boolean | undefined
+}) {
+  const settings = useMotionSettings(animated !== false)
+  const motion = useMotion(movementPlays(movement, settings) ? animated : false)
+  if (!motion) return text
+  // An adjacent percent sign belongs to the numeric run in bidi text, even inside an RTL paragraph.
+  const number = /\d+(?:([.,])\d+)?[%‰]?/.exec(text)
+  if (!number) return text
+  return (
+    <>
+      {text.slice(0, number.index)}
+      <motion.SlidingDigits formatted={number[0]} hasDecimal={Boolean(number[1])} movement={movement} />
+      {text.slice(number.index + number[0].length)}
+    </>
+  )
+})
 
 function decimalsOf(n: number): number {
   if (!Number.isFinite(n) || Number.isInteger(n)) return 0

@@ -4,6 +4,7 @@ import * as React from 'react'
 import {
   DEFAULT_MOTION_SETTINGS,
   MotionProvider,
+  movementMs,
   movementPlays,
   type MotionEase,
 } from '../../src/index'
@@ -25,10 +26,10 @@ import {
 import { EaseCurveChoice, MotionChoice, type KeptMotion } from '../../src/assemblies'
 
 const HOVER_ITEMS = [
-  { id: 'press', label: 'Press feedback', timing: '90 ms' },
-  { id: 'popup', label: 'Menu entrance', timing: '140 ms' },
-  { id: 'list', label: 'List reorder', timing: '190 ms' },
-  { id: 'drawer', label: 'Drawer slide', timing: '280 ms' },
+  { id: 'press', label: 'Press feedback' },
+  { id: 'popup', label: 'Menu entrance' },
+  { id: 'list', label: 'List reorder' },
+  { id: 'drawer', label: 'Drawer slide' },
 ] as const
 
 export default function MotionSystemBench() {
@@ -174,7 +175,7 @@ export default function MotionSystemBench() {
                     className="w-full justify-between"
                   >
                     <span>{item.label}</span>
-                    <span className="font-mono text-xs tabular-nums">{item.timing}</span>
+                    <span className="font-mono text-xs tabular-nums">{Math.round(movementMs(item.id === 'list' ? 'row-close' : item.id, motion.settings) * motion.pace)} ms</span>
                   </Button>
                 </li>
               )

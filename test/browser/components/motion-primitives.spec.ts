@@ -282,9 +282,26 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
     // AnimatedNumber & SlidingNumber increments.
     await numbersTextSection.getByRole('button', { name: 'Add 13 to animated', exact: true }).click()
     await expect(animatedNumber).toHaveText('55', { timeout: 3000 })
-    await numbersTextSection.getByRole('button', { name: 'Add 13 to sliding', exact: true }).click()
+    const addToSliding = numbersTextSection.getByRole('button', { name: 'Add 13 to sliding', exact: true })
+    await addToSliding.click()
     await expect(slidingNumber).toHaveText('141')
     await expect(slidingNumber.locator('[data-slot="sliding-digit-roller"]')).toHaveCount(3)
+
+    // Interrupt the first roll before it settles. A matching textContent alone can hide a wrong painted digit.
+    await addToSliding.evaluate(async (button: HTMLButtonElement) => {
+      button.click()
+      await new Promise(requestAnimationFrame)
+      button.click()
+    })
+    await expect(slidingNumber).toHaveText('167')
+    await expect.poll(() => slidingNumber.locator('[data-slot="sliding-digit-roller"]').evaluateAll((rollers) =>
+      rollers.map((roller) => {
+        const clip = roller.parentElement?.getBoundingClientRect()
+        const rect = roller.getBoundingClientRect()
+        return clip && rect.height > 0 && Math.abs(clip.top - rect.top) < 0.5 ? roller.textContent : ''
+      }).join(''),
+    )).toBe('167')
+    await expect(slidingNumber.locator('[data-digit]')).toHaveCount(2)
 
     // TextMorph, TextScramble, TextEffect, TextRoll, TextLoop.
     await numbersTextSection.getByRole('button', { name: 'Toggle text morph', exact: true }).click()
@@ -693,7 +710,7 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
       containerWidths: [720, 360, 240],
       preserveState: async () => {
         await expect(telemetry).toContainText('num:55')
-        await expect(telemetry).toContainText('slide:141')
+        await expect(telemetry).toContainText('slide:167')
         await expect(telemetry).toContainText('bg:two')
         await expect(telemetry).toContainText('panel:1')
         await expect(telemetry).toContainText('dock:inbox')
@@ -702,6 +719,41 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
   })
 
   expect(externalRequests, 'Unexpected external network fetches').toEqual([])
+  assertNoErrors()
+})
+
+test('local and inherited animation obey the same movement, speed and reduced-motion choices', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'motion-primitives')
+  const controls = stage.getByTestId('shell-controls-section')
+  const telemetry = controls.getByTestId('motion-bridge-telemetry')
+  const local = stage.locator('[data-slot="text-shimmer"][data-shimmer-active]')
+  const inherited = stage.locator('[data-slot="border-trail"]')
+  const expectAttention = async (active: boolean) => {
+    await expect(local).toHaveCount(active ? 1 : 0)
+    await expect(inherited).toHaveCount(active ? 1 : 0)
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await switchControl(controls, 'Enable motion').root.click()
+  await expectAttention(true)
+  await switchControl(controls, 'Slow attention').root.click()
+  await expect(telemetry).toContainText('attention:2 tween:0.5 stiffness:100 damping:10')
+  await controls.getByRole('button', { name: '0.5x', exact: true }).click()
+  await expect(telemetry).toContainText('attention:1 tween:0.25 stiffness:400 damping:20')
+  await switchControl(controls, 'Attention').root.click()
+  await expectAttention(false)
+  await controls.getByRole('button', { name: 'Calm', exact: true }).click()
+  await expectAttention(false)
+  await switchControl(controls, 'Attention').root.click()
+  await expectAttention(true)
+  await expect(stage.locator('[data-slot="motion-spotlight"]')).toHaveCount(0)
+  await controls.getByRole('button', { name: 'Minimal', exact: true }).click()
+  await expectAttention(false)
+  await controls.getByRole('button', { name: 'Rich', exact: true }).click()
+  await expectAttention(true)
+  for (const reducedMotion of ['reduce', 'no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion })
+    await expectAttention(reducedMotion === 'no-preference')
+  }
   assertNoErrors()
 })
 

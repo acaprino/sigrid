@@ -4,6 +4,24 @@ Sigrid uses motion to show direction, respond to a gesture, or explain a change 
 `MotionProvider` or a component's `animated` prop. Settings are available through `MotionChoice` and can be saved
 with `useKeptMotion`. The operating system's reduced-motion preference takes priority over both.
 
+## Choosing motion
+
+1. Keep the first view steady. Use movement to follow a gesture, retain the identity of a selected item or show what changed in a visible value. Keep the target, focus, accessible name and new value available throughout.
+2. Prefer the component's built-in response. A drag tracks the pointer, a release settles from the current position and Escape cancels a preview. Repeated input takes effect immediately.
+3. Use a single motion setting for the app. A theme chooses the default pace, easing and figure treatment. The app enables motion, and the person's settings refine it. An explicit `animated={false}` disables the part's optional animation where that prop is offered.
+4. Keep a static cue. With system reduced motion or motion switched off, show the result immediately. Use repeating effects only for an explicitly chosen preview, a decorative surface or an active process. Keep skeletons and idle task controls still.
+
+| Choice | Stored preset | Default behaviour at pace 1 |
+|---|---|---|
+| Rich | `premium` | Menus open in 190 ms, dialogs in 280 ms and drawers and pages in 340 ms. Springs, stagger and follow-through are enabled. |
+| Calm | `calm` | Menus and dialogs open in 140 ms, larger surfaces in 190 ms. Bounce, stagger and follow-through start off. |
+| Minimal | `quiet` | Keeps essential feedback such as a press. Skips the fan spring, panel travel and rolling figures. |
+| Off or system reduction | No preset change | A direct drag still works. Changes settle immediately and the saved preference is preserved. |
+
+These times describe surface transitions. A movement can have its own timing, spring or speed. The app's pace
+multiplies the movement speed. Keyboard-intensive changes such as a tab panel switch start without travel.
+See the [technical reference](reference.md#motion) for persistence and the [screen rules](screen-rules.md) for interaction defaults.
+
 ## Protocol: Motion Primitives + Sigrid shell
 
 Every new animated component or new animation in Sigrid starts from **Motion Primitives** (`ibelick/motion-primitives`,
@@ -22,6 +40,10 @@ MIT) wrapped inside Sigrid's configurability shell:
    and Sigrid `<Icon>`), scope pointer listeners with `AbortController` + touch gating, keep visual effects in theme
    tokens (`src/styles/theme/motion.css`, `forced-colors` in `accessibility.css`), and preserve clean `textContent` and
    instant static markup when motion is off or reduced.
+
+Reuse a surface, disclosure, press or value pattern before adding a renderer. For example, anchored pickers use
+`useMotionAllowed` and the existing `data-surface-motion` rules. They need no second entrance callback. When a
+renderer also needs the loaded engine, `useMotionState` provides both checks through one subscription.
 
 ## Media, state changes and feedback
 
@@ -59,7 +81,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
 }
 ```
 
-Ember glow, Fibra and Node pulse hold a single frame unless motion is enabled and the system allows it.
+Ember glow, Fibra and Node pulse hold a single frame unless motion and the `live` movement are enabled and the system allows them.
 Their animation pauses offscreen and in hidden tabs. In the showcase, use **Primitives → MaterialSurface**
 for the toolkit versions and **Shaders** for editable WebGPU studies with photo controls.
 
@@ -74,7 +96,7 @@ For actual relationships, import `GraphCanvas` from `@acaprino/sigrid/graph` and
 
 Apps that want any of the 33 Motion Primitives (`ibelick/motion-primitives`, MIT) inside Sigrid's configurability
 shell (`MotionProvider`, `MotionChoice` presets, `pace`, `effects`, `prefers-reduced-motion`, theme tokens and
-icon packs) can import them tree-shakeably from `@acaprino/sigrid/motion` with zero bundle cost on core entries:
+icon packs) can import them from the tree-shakeable `@acaprino/sigrid/motion` entry. Core entries keep the Motion engine in a lazy chunk.
 
 - **Text (8):** `TextEffect`, `TextMorph`, `TextLoop`, `TextRoll`, `TextScramble`, `TextShimmer`, `TextShimmerWave`, `SpinningText`
 - **Numbers (2):** `AnimatedNumber`, `SlidingNumber`
@@ -83,9 +105,16 @@ icon packs) can import them tree-shakeably from `@acaprino/sigrid/motion` with z
 - **Containers & widgets (7):** `MotionAccordion`, `MotionDisclosure`, `MotionDock`, `MotionCarousel`, `ImageComparison`, `ToolbarDynamic`, `ToolbarExpandable`
 - **Overlays (3):** `MotionDialog`, `MorphingDialog`, `MorphingPopover`
 
-Every component accepts an optional `animated` prop, inherits `MotionProvider`, scales its springs and durations
-with `pace`, calms down automatically under `Calm` / `Minimal`, and collapses to accessible static markup when
-motion is disabled or `prefers-reduced-motion: reduce` is active.
+Each primitive inherits `MotionProvider`. A local `animated` enables the component only when its named movement
+is allowed. The preset, individual switches and system reduced motion still apply. The global `pace` and the
+movement's speed multiply together, including for a button's press and release.
+
+In the showcase, open **Motion settings** and switch from **List** to **Board**. Follow the same three files,
+save the view and compare the change under Rich, Calm and Minimal. Change **Review score** with the pointer or arrow
+keys to see a rating and percentage update together. Follow **Colour fan** to try a direct drag. **Loop effects**
+starts the continuous examples.
+Press **+13** twice quickly to try an interrupted count. Both `Count` and `SlidingNumber` keep the latest value
+as real text throughout the change. Only the outgoing digit is drawn separately.
 
 ## Numeric updates by theme
 
@@ -109,7 +138,7 @@ Apply the preset once with `applyThemePreset(document.documentElement, preset)` 
 Use `<Metric label="Revenue" value={revenue} format={money.format} />` or
 `<Count figure value={remaining} showZero format={integer.format} />`. Pass numbers so Sigrid knows the direction.
 The value rolls up on an increase and down on a decrease. Units can stay outside the moving span.
-The first paint and preformatted strings stay steady. Small queue counts use the shorter `live` timing.
+The first paint and a preformatted main value stay steady. A numeric change in a metric’s separate delta can roll with the figure. Small queue counts use the shorter `live` timing.
 Use `rolling={false}` to keep a particular value steady, `rolling` to request a roll explicitly, or `interpolate`
 to count through intermediate values. The user’s motion settings and reduced motion take priority.
 
@@ -118,16 +147,24 @@ to count through intermediate values. The user’s motion settings and reduced m
 | Component | Trigger and behavior | Registry movement |
 |---|---|---|
 | `Button` | Press compresses to 96% (max 2 px per edge) and returns on the lively spring in `Rich` (flat in `Calm`). Optional `magnetic` gently pulls toward a desktop pointer (up to 10 px); optional `expandLabel` reveals the label on hover or keyboard focus (always shown on touch); optional `morph` collapses the inner capsule into a busy ring and confirms in success green with a drawn checkmark (0 px outer shift, R14); optional `hold` + `holdText` sweeps a progress fill across the button; optional `pop` fires a radial burst and icon bounce when pressed flips on; optional `disabledReason` pops an anchored info pill on press; optional `glass` adds a frosted translucent surface over media with opaque fallbacks. | `press`, `magnetic`, `button-expand`, `button-morph`, `hold`, `pop-burst`, `reject` |
-| `Switch` | Thumb settles smoothly across the track. Optional `bouncy` uses the elastic `bouncy` spring with press squash-and-stretch (falls back cleanly when `effects.bounce` is off or in `Calm`). | `colour`, `pop`, `switch-bounce` |
+| `Switch` | Thumb settles smoothly across the track. Optional `bouncy` uses the elastic `bouncy` spring with press squash-and-stretch when both `switch-bounce` and `effects.bounce` are enabled. Calm starts with both off. | `colour`, `pop`, `switch-bounce` |
 | `SlideToConfirm` | Pointer drag follows 1:1 with progressive fill and a detent at completion; releasing early snaps back with spring physics; refused async commits trigger horizontal recoil. Keyboard `End`/`Enter` commits directly. | `press`, `detent`, `rubber`, `reject`, `stamp` |
 | `PinInput`, `FormField` | Segmented OTP/PIN code entry and labelled fields trigger horizontal recoil on every failed attempt (`errorKey` re-triggers even identical messages). | `reject`, `colour`, `stamp` |
 | `SpeedDial` | Round plus button morphs 45° into a close icon and fans 2–5 labelled action pills out with staggered spring motion. | `speed-dial`, `icon-morph`, `press` |
-| `ColorFan` | The pin folds or spreads the cards together. Dragging the folded deck controls the spread directly. The spring settles from the current angle on release. With motion off or reduced, the cards take their final positions immediately. | `color-fan`, `press` |
+| `ColorFan` | Drag the folded deck or tap the pin. With stagger enabled, the outer cards lead through the middle of the arc. Selection raises the chosen family with bounce enabled and marks the exact shade. Cancelling restores the previous choice. | `color-fan`, `press`, `detent` |
 | `CopyButton` | Optional `confirmFill` smoothly shifts the button fill to success green with a stamped checkmark and self-resetting confirmation label. | `colour`, `stamp` |
 | `MorphIcon`, `DrawerButton` | Three horizontal menu lines morph into an X (outer lines rotate ±45°) or a plus turns 45° into an X when toggled. | `icon-morph` |
 | `Card` | Optional `expandable` opens its detail region in place from the card's position with follow-through; optional `spotlight` moves a subtle neutral `ink`-token light under a desktop pointer in `Rich`. | `card-expand`, `spotlight` |
-| `Attention` | One pass of light crosses a part when its `trigger` changes to a new value: an update is ready behind a toolbar button, a row was added, a figure changed. It plays once and never loops, toward the `start` edge by default (`toward="end"` reverses it; it mirrors in RTL). Wrap one control, or draw it with no children inside a `Toolbar`, row or `Card` to light that part edge to edge. The form is the theme's (`ThemeDef.attention`): a soft `sheen` (1360 ms), or a thin `laser` line with a tight glow and no tail (1020 ms, Neo-Tokyo). Rich preset only; keep a still `Dot`, `Count` or `Badge` beside it, which is the only sign without motion. | `attention` |
+| `Attention` | One pass of light crosses a part when its `trigger` changes to a new value: an update is ready behind a toolbar button, a row was added, a figure changed. It plays once and never loops, toward the `start` edge by default (`toward="end"` reverses it; it mirrors in RTL). Wrap one control, or draw it with no children inside a `Toolbar`, row or `Card` to light that part edge to edge. The form is the theme's (`ThemeDef.attention`): a soft `sheen` (1360 ms), or a thin `laser` line with a tight glow and no tail (1020 ms, Neo-Tokyo). Enabled by default in Rich, available by explicit override in Calm. Keep a still `Dot`, `Count` or `Badge` beside it, which is the only sign without motion. | `attention` |
 | `Popover`, `DropdownMenu`, `Select`, `Dialog`, `Sheet`, `NavPages` | A surface reverses cleanly from its current mid-flight position when reopened or closed mid-transition. Pass optional `origin` to `Dialog`, `DialogContent`, `SheetContent` or `NavPages` to expand via FLIP geometry from the tapped control or card. | `popup`, `dialog`, `drawer`, `screen-expand` |
+| `Combobox`, `ChipsInput`, `SearchableSelect`, `EmojiPicker`, `ColorPicker`, date fields | The popup follows the resolved anchor. A phone picker that becomes a sheet enters from the bottom without scaling. | `popup` |
+| `Calendar`, `SaveStatus` | The date range or status label changes inside its existing control or live region. | `note` |
+| `Slider`, `RulerSlider`, `Rating`, `ImageCompare`, `ColorPicker` | The grip or preview mark grows while the pointer is active. The value follows the pointer directly. | `detent` |
+| `RotaryDial`, `WheelPicker`, `DayStrip`, `Swatches` | A press compresses the readout or choice. The selected day or colour settles into place. | `press`, `colour`, `pop`, `detent` |
+| `NavDock`, `NavStrip`, `NavList`, `ToolbarButton` | Each navigation has its own moving selection mark. A folder arrow follows expansion. Toolbar commands respond to the press. | `tab-pill`, `reveal`, `press` |
+| `Disclosure`, `Tree`, `ItemGroup`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall` | Opening a group can reveal its contents in place. Only the activated tree or trace branch turns its arrow. | `reveal` |
+| `CodeBox`, `ToolCallCard`, `ToolCallGroup` | A pointer press reveals details or changes the height limit. Keyboard toggles are immediate. A height limit changes immediately when intrinsic size interpolation is unavailable. | `reveal` |
+| `Progress`, `ProgressRing`, `ProgressSegments`, compact `Steps` | Built-in numeric labels roll as the value changes. Custom text, countdowns and status words remain literal. Screen readers receive the new value immediately. | `progress` |
 | `ContentSplit` | A change from list to detail moves toward the start in one-pane mode. Returning reverses the direction and keeps the list's scroll position. Direction follows the writing mode. | `nav-page` |
 | `Wizard` | An explicit step change brings in the new step and adapts the height of its body. The new title takes focus. | `nav-page`, `reveal` |
 | `ItemList` | Undo can restore the same keyed row while it is still leaving. The restored row starts from its current visible geometry. | `row-exit`, `row-close`, `row-restore` |
@@ -163,6 +200,6 @@ to count through intermediate values. The user’s motion settings and reduced m
 The showcase provides a Motion settings panel on every component page. Shared choices take effect on the demo as you
 change them and stay available on other component pages.
 
-A preset provides the starting times and behaviors. Global pace and
-individual speed can adjust those times. The Calm preset keeps its base durations at or below 200 ms, including its
-settling springs.
+For a toolkit change, update the movement mapping in `showcase/motion-gallery.tsx` and the
+[provenance register](component-provenance.md). Check the [preset matrix](#choosing-motion) in a real browser.
+A static audit under reduced motion verifies only the fallback. See the [browser checks](checks.md).

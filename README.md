@@ -144,7 +144,7 @@ The editor includes its own toolkit build in the project ZIP, so components are 
 | Look up a component, prop, or import | [Component catalogue](agents/catalog.json) · [Examples](agents/examples) |
 | Compose desktop and mobile layouts | [Layout patterns](docs/patterns.md) · [Mobile layouts](docs/mobile.md) |
 | Build AI tools and review documents | [Prompts, citations and document review](docs/ai-documents.md) · [Document desk example](agents/examples/document-desk.tsx) |
-| Configure the theme, motion, sound, or icons | [Technical reference](docs/reference.md) · [Icon packs](docs/icons/README.md) |
+| Configure the theme, motion, sound, or icons | [Technical reference](docs/reference.md) · [Motion presets](docs/motion.md#choosing-motion) · [Icon packs](docs/icons/README.md) |
 | Implement actions, Undo and accessible interactions | [Screen rules](docs/screen-rules.md) · [Motion](docs/motion.md) |
 | Review interface decisions | [Design specification](DESIGN.md) · [Design laws](docs/design-laws.md) |
 

@@ -280,6 +280,7 @@ export function MotionDisclosureContent({ children, className }: { children: Rea
 type DockCtx = {
   mouseX: MotionValue<number>
   spring: SpringOptions
+  labelDuration: number
   magnification: number
   distance: number
   plays: boolean
@@ -343,7 +344,7 @@ export function MotionDock({
           role="toolbar"
           aria-label={ariaLabel}
         >
-          <DockContext.Provider value={{ mouseX, spring: springOpts, magnification, distance, plays: bridge.plays }}>
+          <DockContext.Provider value={{ mouseX, spring: springOpts, labelDuration: bridge.duration(0.16), magnification, distance, plays: bridge.plays }}>
             {children}
           </DockContext.Provider>
         </div>
@@ -397,6 +398,7 @@ export function MotionDockItem({
 
 export function MotionDockLabel({ children, className }: { children: ReactNode; className?: string | undefined }) {
   const item = useContext(DockItemContext)
+  const dock = useContext(DockContext)
   const [visible, setVisible] = useState(false)
   useEffect(() => {
     if (!item) return
@@ -408,10 +410,10 @@ export function MotionDockLabel({ children, className }: { children: ReactNode; 
       {visible ? (
         <m.span
           data-slot="motion-dock-label"
-          initial={{ opacity: 0, y: 0 }}
+          initial={dock?.plays ? { opacity: 0, y: 0 } : false}
           animate={{ opacity: 1, y: -10 }}
           exit={{ opacity: 0, y: 0 }}
-          transition={{ duration: 0.16 }}
+          transition={{ duration: dock?.labelDuration ?? 0 }}
           className={cn('pointer-events-none absolute -top-6 left-1/2 w-fit whitespace-pre rounded-md border border-line bg-raised px-2 py-0.5 text-xs text-ink shadow-xs', className)}
           role="tooltip"
           style={{ x: '-50%' }}
@@ -442,8 +444,7 @@ type CarouselCtx = {
   itemsCount: number
   setItemsCount: (count: number) => void
   disableDrag: boolean
-  transition: Transition
-  plays: boolean
+  transition: (override?: Transition) => Transition
 }
 
 const CarouselContext = createContext<CarouselCtx | null>(null)
@@ -487,7 +488,7 @@ export function MotionCarousel({
 
   return (
     <MotionEngineRoot>
-      <CarouselContext.Provider value={{ index, setIndex, itemsCount, setItemsCount, disableDrag, transition: bridge.spring(), plays: bridge.plays }}>
+      <CarouselContext.Provider value={{ index, setIndex, itemsCount, setItemsCount, disableDrag, transition: bridge.transition }}>
         <div data-slot="motion-carousel" className={cn('group relative', className)}>
           <div className="overflow-hidden">{children}</div>
         </div>
@@ -505,7 +506,7 @@ export function MotionCarouselContent({
   className?: string | undefined
   transition?: Transition | undefined
 }) {
-  const { index, setIndex, setItemsCount, disableDrag, transition: ctxTransition, plays } = useCarouselCtx()
+  const { index, setIndex, setItemsCount, disableDrag, transition: resolveTransition } = useCarouselCtx()
   const rtl = useWritingDirection() === 'rtl'
   const dragX = useMotionValue(0)
   const count = Children.count(children)
@@ -531,7 +532,7 @@ export function MotionCarouselContent({
               else if (delta >= 18 && index > 0) setIndex(index - 1)
             }
       }
-      transition={plays ? (transition ?? ctxTransition) : { duration: 0 }}
+      transition={resolveTransition(transition)}
       className={cn('flex items-center', !disableDrag && 'cursor-grab active:cursor-grabbing', className)}
     >
       {children}

@@ -37,8 +37,18 @@ of the suite look like the suite is somewhere else, and no law may be used to ta
   key is a 20px cap with a hairline, still beside its action and still read by its letter. No app draws one by hand.
 - **A fact by its form.** A level, a state or a kind is told by the form of its mark and by a word, never by a colour
   alone. A colour the person gave to a thing is an 8px dot (R10).
-- **Still, with tactile materiality when opted in.** Interface surfaces stay clear, with the window's own glass available through a theme's `material`. `Thumbnail` can blur a small image preview inside its frame, and opt-in `Button glass` adds translucent contrast over photos or media (falling back to opaque fills under `prefers-reduced-transparency` and `forced-colors`). Avoid decorative coloured gradients, neon glows and idle loops (an opt-in `Button morph` spinner runs only while its async action is busy and stays static under reduced motion). Motion answers a gesture or visible data change, is short, and can be off: opt-in controls (`Button morph`/`pop`, `CopyButton confirmFill`, `PinInput` / `FormField errorKey` recoil, `SpeedDial` fan-out, `origin` container-expand, `Switch bouncy`) and `Rich` materiality (`magnetic`, `spotlight`, elastic bounce) settle calmly or turn off automatically in `Calm`, `Minimal` and `prefers-reduced-motion`.
-- **Direct and physical.** In a native desktop or mobile window, gestures follow the finger 1:1 (`NavPages` edge swipe, `Sheet`, `SheetPile`, `ItemRow swipe`, `SlideToConfirm`) and settle on a calm spring when released, controls answer on touchdown with opaque pressed colour tokens and zero tap delay, active-tab re-taps scroll to top, and touch fields stay at 16px so iOS never zooms.
+- **Keep the surface clear.** Window glass comes from the theme's `material`. `Thumbnail` can blur a preview inside
+  its frame. `Button glass` adds contrast over media and falls back to opaque fills under
+  `prefers-reduced-transparency` and `forced-colors`. Avoid decorative gradients and neon glows on controls.
+- **Show what changed.** Follow the same item from list to detail, the selection to its new place or the digits
+  that changed in a figure. Keep the rest of the task still. A brief cue can draw attention to a new result.
+  Leave the result visible after the cue ends. Check the same interaction with motion off and with the system's
+  reduced-motion preference on. The action, focus and final state must all work in both cases.
+  See [Motion patterns](motion.md).
+- **Direct and physical.** Gestures follow the finger (`NavPages` edge swipe, `Sheet`, `SheetPile`, `ItemRow swipe`,
+  `SlideToConfirm`). On release, the control settles when motion is enabled or goes straight to its destination.
+  Controls answer on touchdown with opaque pressed colour tokens and zero tap delay. Active-tab re-taps scroll to
+  the top. Touch fields stay at 16px so iOS never zooms.
 
 A change that makes a screen clearer and keeps these is right. A change that makes it look like another product's
 toolkit (a pill-shaped button, a coloured shadow, a second accent, a badge above every title) is wrong even when a law
@@ -84,7 +94,7 @@ people use. A later step never rescues an earlier one: a polished screen nobody 
 | 6 | Goal gradient | `Steps`, `Progress`, `ProgressSegments`, `ProgressRing` | Shows how far along and what is left on every step; counts work already done |
 | 6 | Zeigarnik: the unfinished stays in mind | `Steps` keeps done, current and to come apart; `OverflowList` says «+2» | Saves as people go; opens where they stopped; takes a finished list away |
 | 6 | Peak-end | `Empty` as the end of a task: what happened, what is next, one action. `Toasts` with Undo for one action that can be taken back | Ends a task of several steps on its result, never on a notice alone. Fixes the worst moment first |
-| 7 | Aesthetic-usability | Every control has hover, focus, opaque instant touchdown pressed and disabled states, and a button its busy one (`loading`); gestures follow 1:1 and settle on a spring; no browser default, tap delay or iOS callout reaches the screen | Judges steps 2 to 6 before the looks |
+| 7 | Aesthetic-usability | Every control has hover, focus, immediate opaque pressed and disabled states. Buttons have a busy state (`loading`). Drags follow the finger 1:1 and can settle on a spring. The toolkit prevents tap delay and accidental iOS callouts. | Judges steps 2 to 6 before the looks |
 
 ## Where the toolkit chooses otherwise
 

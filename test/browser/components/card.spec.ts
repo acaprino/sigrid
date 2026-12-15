@@ -192,12 +192,12 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     expect(firstSpot.y).toBeGreaterThanOrEqual(27)
     expect(firstSpot.y).toBeLessThanOrEqual(33)
 
-    // Subsequent pointermove inside the card updates `--spotlight-x` / `--spotlight-y` across rAF throttling.
+    // The spring follows elapsed time. Two frames cover different distances on different displays.
     await page.mouse.move(Math.round(rect.left + 110), Math.round(rect.top + 48))
-    // The spot follows the pointer on a spring: wait for it to arrive instead of reading it after a fixed frame count.
-    const spot = (axis: 'x' | 'y') => expandableCard.evaluate((el, name) => parseFloat(el.style.getPropertyValue(name)), `--spotlight-${axis}`)
-    await expect.poll(() => spot('x')).toBeGreaterThan(firstSpot.x + 50)
-    await expect.poll(() => spot('y')).toBeGreaterThan(firstSpot.y + 10)
+    await expect.poll(() => expandableCard.evaluate((el) => Math.hypot(
+      parseFloat(el.style.getPropertyValue('--spotlight-x')) - 110,
+      parseFloat(el.style.getPropertyValue('--spotlight-y')) - 48,
+    ))).toBeLessThan(2)
 
     // Pointer leave clears `data-spotlight-active`.
     await page.mouse.move(0, 0)
@@ -439,22 +439,29 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     const metricGroup = displaysSection.getByTestId('metric-group')
     const metricSection = metricGroup.locator('[data-slot="metric"]')
     const metricCount = metricSection.locator('[data-slot="count"]')
+    const delta = metricSection.locator('[data-slot="metric-delta"]')
     await expect(metricCount).toHaveText('€1000')
     await expect(metricCount).toHaveCSS('font-variant-numeric', 'tabular-nums')
     expect(await metricSection.evaluate((el) => el.closest('[data-slot="card"]') === null)).toBe(true)
 
     await metricGroup.getByRole('button', { name: 'Bump revenue', exact: true }).click()
     await expect(metricCount).toHaveText('€2500')
+    await expect(delta).toContainText('+25%')
+    await expect(delta.locator('[data-slot="sliding-digits"]')).toHaveCount(0)
     await expect(telemetry).toContainText('revenue:2500')
 
     // Exercise live `interpolate` under Rich motion and confirm exact target settlement, then restore motion off.
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await setBenchState(page, { motion: 'premium' })
+    await expect(delta.locator('[data-slot="sliding-digits"]')).toHaveText('25%')
     await metricGroup.getByRole('button', { name: 'Reset revenue', exact: true }).click()
+    await expect(delta).toContainText('+12%')
+    await expect(delta.locator('[data-digit]')).toHaveCount(2)
     await expect(metricCount).toHaveText('€1000', { timeout: 2000 })
     await metricGroup.getByRole('button', { name: 'Bump revenue', exact: true }).click()
     await expect(metricCount).toHaveText('€2500', { timeout: 2000 })
     await setBenchState(page, { motion: 'off' })
+    await expect(delta.locator('[data-slot="sliding-digits"]')).toHaveCount(0)
     await page.emulateMedia({ reducedMotion: 'reduce' })
 
     // FocusCard: outside any outer `Card` (R4), interactive primary + outline actions update live.

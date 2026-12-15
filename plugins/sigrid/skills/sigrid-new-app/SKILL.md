@@ -43,9 +43,11 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   for a whole task. Keep the starter layout unless the task needs a different frame. For example, run
   `npm exec --no -- sigrid-catalog Textarea PromptInput Chat` and use the installed import for each
   part you need. Mockups can use local sample data.
+- Keep motion off by default. Share `MOTION` from `src/look.ts` between `applyKeptMotion` before paint,
+  `useKeptMotion` in the app and the settings screen. Let controls inherit `MotionProvider` and check
+  their built-in cues in the installed `docs/motion.md` before adding any effect.
 - For a requested app or website background, check `sigrid-catalog MaterialSurface` and `docs/motion.md`
   in the installed toolkit. A supported `node-pulse` texture can illustrate a network on a welcome screen.
-  Keep the starter’s saved motion preference and check the first action with motion off.
 - Give new destinations addresses and update `sigrid-look.config.json`. Keep one recognizable reference
   when moving between views, as in `agents/examples/wallet.tsx`.
 
@@ -55,5 +57,6 @@ Use its own instructions and exercise the state-driven screens separately.
 ## Check the result
 
 Follow the generated instructions. Use the installed `docs/checks.md` when available to read the report.
-Verify the first task, navigation and Undo on a phone-sized and wide screen. Report the project path,
+Verify the first task, navigation and Undo on a phone-sized and wide screen. Try the first action with
+motion off, after enabling it in Settings and with system reduced motion. Report the project path,
 how to run it and what you could and could not verify.

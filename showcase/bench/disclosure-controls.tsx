@@ -212,7 +212,7 @@ export default function DisclosureControlsBench() {
           </Column>
         </Disclosure>
 
-        <Disclosure label="Initial overview" summary="Open by default" defaultOpen>
+        <Disclosure animated label="Initial overview" summary="Open by default" defaultOpen>
           <Text variant="note">Visible immediately on first render without pressing the trigger.</Text>
         </Disclosure>
 

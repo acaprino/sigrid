@@ -2,6 +2,7 @@
 // `Milestone`, `MaterialSurface`, `VoiceOrb`, and `FrameSurface` (@acaprino/sigrid/primitives).
 // Zero inline styles, zero custom CSS classes, single solid primary button on the page (R3), zero nested raised cards (R4).
 import * as React from 'react'
+import { applyMotionSettings, useMotionSettings } from '../../src/index'
 import {
   Badge,
   Button,
@@ -208,6 +209,8 @@ export default function TerminalBench() {
   const [surfaceIdx, setSurfaceIdx] = React.useState(0)
   const [silkIdx, setSilkIdx] = React.useState(0)
   const [voiceIdx, setVoiceIdx] = React.useState(0)
+  const { off } = useMotionSettings()
+  const live = !off.includes('live')
 
   // 4. FrameSurface state
   const frameRef = React.useRef<FrameSurfaceHandle>(null)
@@ -575,6 +578,13 @@ export default function TerminalBench() {
               onClick={() => setSilkIdx((i) => (i + 1) % SILK_LEVELS.length)}
             >
               Step silk
+            </Button>
+            <Button
+              variant="outline"
+              aria-pressed={live}
+              onClick={() => applyMotionSettings({ off: live ? [...off, 'live'] : off.filter((name) => name !== 'live') })}
+            >
+              Live values
             </Button>
           </Cluster>
         </Column>

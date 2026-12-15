@@ -135,7 +135,7 @@ function Card({
     if (!expandTouched) setExpandTouched(true)
   }
   const expandMotion = hasExpandable && motionAllowed && expandTouched && movementPlays("card-expand", motionSettings)
-  const spotlightOn = spotlight && motionAllowed && movementPlays("spotlight", motionSettings)
+  const spotlightOn = spotlight && !!motion && movementPlays("spotlight", motionSettings)
   const uid = React.useId()
   const titleId = hasExpandable ? `${uid}-title` : undefined
   const panelId = hasExpandable ? `${uid}-panel` : undefined
@@ -146,7 +146,7 @@ function Card({
     return trackSurface(el)
   }, [raised])
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const el = ref.current
     if (!spotlightOn || !motion || !el) return
     return motion.attachSpotlight(el)

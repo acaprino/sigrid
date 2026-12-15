@@ -1,7 +1,7 @@
 // A place kept for content that is on its way: `Skeleton` is one still shape of the size of what it stands for (a line
 // of text, a picture, a badge, a button), and `Loading` holds the shapes of one area (a list, a card, a panel) and says
 // once to screen readers what is loading. The page keeps its shape, so nothing jumps when the content lands.
-// - Nothing moves: no sheen and no pulse (a sheen is a gradient, and nothing in the toolkit loops). The shapes are a
+// - Skeletons stay still while loading, without a sheen or pulse. The shapes are a
 //   quiet share of the ink on the ground they lie on, in both schemes.
 // - Never for a moment: `Loading` shows its shapes only after the toolkit's wait (`MOTION_TIMING.busy.showAfter`, the
 //   one a waiting `Button` says so after), so content that comes at once never flashes a skeleton. It keeps the room of

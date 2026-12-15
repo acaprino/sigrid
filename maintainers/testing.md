@@ -76,7 +76,9 @@ Always import from `../helpers/component-contract`:
 
 ## 3. Mandatory Verification Matrix
 
-Every per-component spec MUST contain **two test blocks** — a desktop test (`1440×900`) and a touch mobile `test.describe` (`viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true`) — covering every dimension that applies to the part:
+Every per-component spec must include a desktop test (`1440×900`) and a touch mobile `test.describe`
+(`viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true`). Cover every applicable dimension.
+Additional tests can isolate behavior that needs a different browser setting.
 
 | Dimension | Required checks |
 |---|---|
@@ -86,9 +88,29 @@ Every per-component spec MUST contain **two test blocks** — a desktop test (`1
 | **Touch mobile (`390×844`)** | Real `.tap()` (and touch drag/swipe where supported), `>= 44px` hit areas via `expectTouchTargets` (or slot-scoped equivalent for Ark visually hidden checkbox inputs), zero horizontal overflow, and `expectCleanAudit(page, { touch: true })` in **light**, **dark**, and **RTL**. |
 | **Live resizing** | `expectResponsiveSweep` across `[1440, 768, 390, 1440]` viewports AND `[720, 360, 240]` container widths without reloading, asserting state persists (`preserveState`) and container-query / compact fallbacks activate cleanly (e.g. narrow dock collapse, compact schedule dot grid, stacked scope toggles). |
 | **RTL & schemes** | Live toggle to `dir="rtl"` verifying **physical layout mirroring** via `getBoundingClientRect()` or `Range` geometry (column order, slider fill direction, arrow key inversion, logical `text-align: end`, sticky pin side), plus live `light` ↔ `dark` scheme checks. |
-| **Motion & reduced motion** | For any animated part (core or `@acaprino/sigrid/motion`): verify `animated={false}` and `page.emulateMedia({ reducedMotion: 'reduce' })` keep intact `textContent` with zero rich-only overlays / zero motion jumps, and verify `Calm` vs `Rich` (`premium`) + `pace` under `reducedMotion: 'no-preference'`. |
+| **Motion & reduced motion** | For core parts and `@acaprino/sigrid/motion`, [test the named movement](#testing-motion) with the same interaction across presets, overrides and reduced motion. |
 | **Audio & interaction bridge** | For sound-emitting parts or `sound-system`: verify real procedural Web Audio nodes start via `installAudioSpy`, `audioRequests` stays empty (zero `.wav` fetches), reduced-motion mute rule holds, and `getInteractionEvents` records expected cues. |
 | **Design rules (R1–R14)** | `expectCleanAudit` enforces contrast, typography scale, spacing scale, radii, inline styles, clipping, overlap, R3 (`one-primary`), R4 (`surface-order`), and `group-align`. For guided multi-step flows (`Wizard`, `Steps`, stateful headers), also assert **R14** by comparing shared control `boundingBox()` coordinates before and after transitions. |
+
+### Testing motion
+
+Start with the component's trigger and named movement in the [motion guide](../docs/motion.md).
+[Sigrid's Playwright configuration](../playwright.config.ts) requests reduced motion by default. To see movement,
+set `await page.emulateMedia({ reducedMotion: 'no-preference' })`. For parts that inherit the bench provider,
+pass `{ motion: 'premium' }` to `openBench`.
+
+1. Compare Rich (`premium`) and Calm (`calm`) with `setBenchState`. The general bench's `off` disables the provider.
+   To test Minimal (`quiet`) with motion enabled, use the controls in the [motion system](../showcase/bench/motion-system.tsx)
+   or [motion primitives](../showcase/bench/motion-primitives.tsx) bench. Essential feedback still plays in Minimal.
+2. Observe the target during the change. The [agent workflow tests](../test/browser/components/agent-workflows.spec.ts)
+   register a `transitionrun` listener before the gesture and check the affected property. For springs, inspect geometry or
+   an intermediate value. Cover a disabled movement, a non-default pace and the relevant speed or effect overrides.
+3. Interrupt the action. Verify the latest state, text, focus and final geometry. For example, the
+   [gallery test](../test/browser/motion-gallery.spec.ts) changes a count twice and keeps the selected view
+   when reduced motion takes effect. Keep component tests on their isolated benches.
+4. Test local `animated={false}` and system `reducedMotion: 'reduce'` separately with the provider enabled.
+   Check for immediate state changes, intact `textContent` and no lingering effects. Verify keyboard navigation
+   and that closing content leaves the tab order immediately.
 
 ---
 
@@ -304,7 +326,7 @@ On macOS / Linux / CI with Playwright's bundled Chromium installed, `SIGRID_TEST
 - **A key pressed in the frame after an overlay or a move shows is lost**: Playwright presses a key in the same frame a click returns, which no person does. `openBench` therefore paces the page: `page.keyboard.press`, `down` and `type` and `page.mouse.down` and `click` each wait two frames first. A spec that opens its page another way, or sends a key through a locator (`locator.press`), is not paced. Where two frames are not what the key needs, wait for the thing itself. Escape on a dialog or popover: `escapeLayer(page, overlay)` (visible and focused is not enough, the dismiss listener comes a frame later). Arrows on a dialog that handles them (`Lightbox`): `await expect(heading).toBeFocused()`. Space or Enter after an arrow in a roving group: `await expect(nextItem).toBeFocused()`. A drop after an arrow in a `ReorderList`: wait for the announced place (`'Gamma at 2 of 4'`).
 - **Measure a box with `expect.poll` after a state change**: a button that appears or goes (`toHaveCount(0)`) says the state changed, not that the canvas or the popover has been placed. Poll the box (`await expect.poll(async () => (await requireBox(node)).x)…`) or wait for `toBeInViewport({ ratio: 1 })` before a one-shot `boundingBox()`.
 - **Pictures under a pointer drag**: Chromium starts a native drag of an `<img>` a few pixels into a mouse drag and cancels the pointer. A part that is dragged across a picture sets `draggable={false}` on it (`ImageComparisonImage`, `Lightbox`).
-- **Wait for WAAPI animations before measuring a second FLIP transition**: call `await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))` before triggering the next sort/reorder so stationary rows report `deltaY === 0`.
+- **Measuring a second sort or reorder.** For a settled baseline, poll the affected rows until their transforms return to rest. For an interruption, trigger the next action while they move. Finishing every animation in the document hides interruption bugs and can throw on infinite animations.
 - **Logical CSS values in Chrome**: Chrome returns `text-align: "end"` (not `"right"` / `"left"`) for Tailwind `text-end`. Assert `toHaveCSS('text-align', 'end')` plus physical text geometry via `document.createRange().selectNodeContents(cell)` when verifying RTL alignment.
 - **LightningCSS `:dir(rtl)` lowering**: LightningCSS lowers `:dir(rtl)` into `:lang(ar), :lang(he), …`, which breaks `<html dir="rtl" lang="en">`. In Sigrid stylesheets (`src/styles/theme/*.css`), write RTL rules with `[dir="rtl"]` (and `:not([dir="ltr"] *, [dir="ltr"])` where nested LTR overrides exist).
 - **ProseMirror textblock selection vs `Ctrl+A`**: `Ctrl+A` in TipTap/ProseMirror produces an `AllSelection` whose parent is `doc`, not the paragraph textblock. To select within a paragraph (e.g. for `SelectionReview`), use `Home` + `Shift+End`.

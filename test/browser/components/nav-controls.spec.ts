@@ -45,6 +45,83 @@ async function expectZeroNavStripOverflow(stage: Locator): Promise<void> {
   expect(report.stripSpills, 'NavStrip container spilling outside stage').toBe(false)
 }
 
+test('Dock and strip keep independent selection marks and the folder arrow follows expansion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'nav-controls', { motion: 'premium' })
+  const places = stage.getByTestId('place-navigation-section')
+  await places.getByRole('button', { name: 'Show strip' }).click()
+  const dock = places.getByRole('navigation', { name: 'Workspace dock' })
+  const strip = places.getByRole('navigation', { name: 'Section strip' })
+  const marks = places.locator('[data-slot="highlight"]')
+  await expect(marks).toHaveCount(2)
+  const drafts = dock.getByRole('button', { name: 'Drafts' })
+  await drafts.scrollIntoViewIfNeeded()
+  const before = await requireBox(drafts)
+  await drafts.press('Space')
+  await expect(drafts).toBeFocused()
+  for (const row of [dock, strip]) {
+    const active = row.getByRole('button', { name: /^Drafts/ })
+    await expect(active).toHaveAttribute('aria-current', 'page')
+    const mark = active.locator('[data-slot="highlight"]')
+    await expect(mark).toHaveCount(1)
+    await expect.poll(() => mark.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      const target = node.parentElement!.getBoundingClientRect()
+      return Math.max(Math.abs(box.left - target.left), Math.abs(box.right - target.right))
+    })).toBeLessThan(1.5)
+  }
+  expect(await requireBox(drafts)).toEqual(before)
+
+  await setBenchState(page, { motion: 'calm' })
+  const expand = stage.locator('[data-slot="nav-item-expand"]')
+  const arrow = expand.locator(':scope > span:not([data-icon])')
+  await expect(arrow).toHaveCount(1)
+  await expand.click()
+  await expect(expand).toHaveAttribute('aria-expanded', 'true')
+  await expect.poll(() => arrow.evaluate(node => {
+    const transform = getComputedStyle(node).transform
+    return transform === 'none' ? 0 : new DOMMatrix(transform).b
+  })).toBeCloseTo(1, 2)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(marks).toHaveCount(0)
+  await expect(arrow).toHaveCount(0)
+  await expect(expand).toHaveAttribute('aria-expanded', 'true')
+  await expect(expand.locator('[data-icon="chevron"] svg')).toHaveCSS('rotate', '90deg')
+  await setBenchState(page, { motion: 'off' })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await dock.getByRole('button', { name: 'Library' }).click()
+  await expect(strip.getByRole('button', { name: /^Library/ })).toHaveAttribute('aria-current', 'page')
+  await expect(marks).toHaveCount(0)
+  assertNoErrors()
+})
+
+test('NavPages settles a cancelled edge swipe and clears it immediately with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'nav-controls', { motion: 'premium' })
+  const pages = stage.locator('[data-slot="nav-pages"]')
+  await pages.getByRole('button', { name: 'Open Detail', exact: true }).click()
+  const surface = pages.locator('[data-slot="nav-pages-surface"]')
+  const cancel = () => pages.evaluate(node => {
+    const panel = node.querySelector<HTMLElement>('[data-slot="nav-pages-surface"]')!
+    const left = node.getBoundingClientRect().left
+    const send = (type: string, x: number) => node.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: left + x,
+    }))
+    send('pointerdown', 2)
+    send('pointermove', 26)
+    const shift = panel.getBoundingClientRect().left - left
+    send('pointercancel', 26)
+    return { shift, state: panel.getAttribute('data-swiping'), transition: getComputedStyle(panel).transitionProperty }
+  })
+  expect(await cancel()).toMatchObject({ shift: 24, state: 'settle', transition: 'transform' })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(surface).not.toHaveAttribute('data-swiping')
+  expect(await cancel()).toMatchObject({ shift: 24, state: null })
+  await expect(pages.locator('[data-slot="nav-pages-title"]')).toHaveText('Detail')
+  assertNoErrors()
+})
+
 test('Navigation controls behavior, keyboard nav, NavPages origin FLIP, resizing, RTL and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'nav-controls')
   const telemetry = stage.getByTestId('nav-controls-telemetry')

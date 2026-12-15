@@ -3,7 +3,8 @@
 // (`Count`, R5), and a change indicator that always pairs a direction icon, screen-reader direction word and text
 // (never colour alone).
 import * as React from "react"
-import { Count } from "../primitives/count"
+import { Count, RollingValue } from "../primitives/count"
+import { useMotionFeel } from "../internal/motion"
 import { Separator } from "../primitives/separator"
 import { Icon, type IconName } from "../icons"
 import { trackSurface } from "../internal/surfaces"
@@ -109,6 +110,8 @@ export function Metric({
   className,
 }: MetricProps) {
   const words = useWords()
+  const { figures } = useMotionFeel()
+  const rollDelta = rolling ?? (figures !== undefined && figures !== "still")
   const ref = React.useRef<HTMLElement>(null)
   React.useEffect(() => {
     if (variant !== "raised" || !ref.current) return
@@ -142,7 +145,7 @@ export function Metric({
                 <span data-slot="metric-delta" className={cn("inline-flex items-center gap-0.5 rounded-sm px-2 py-0.5 text-2xs font-medium font-numeric", DELTA_TONE_COLOR[deltaTone])}>
                   <Icon name={DELTA_ICON[delta.direction]} className="size-3 shrink-0" />
                   <span className="sr-only">{words.metric[delta.direction]} </span>
-                  <span>{delta.value}</span>
+                  <span>{rollDelta ? <RollingValue text={delta.value} movement="live" animated={animated} /> : delta.value}</span>
                 </span>
               ) : null}
               {caption ? <span className="text-ink-mute">{caption}</span> : null}

@@ -17,7 +17,7 @@ import {
   type Variants,
 } from 'motion/react'
 import { cn } from '../../lib/utils'
-import { MotionEngineRoot, useElementSize, useMotionBridge } from './shell'
+import { MotionEngineRoot, useElementSize, useMotionBridge, type MotionBridge } from './shell'
 
 type GroupTag = 'div' | 'ul' | 'ol' | 'section' | 'span'
 
@@ -136,8 +136,7 @@ export type AnimatedGroupProps = {
   animated?: boolean | undefined
 }
 
-function groupItemVariant(preset: AnimatedGroupPreset, blur: boolean, bounce: boolean): Variants {
-  const spring: Transition = bounce ? { type: 'spring', stiffness: 300, damping: 20 } : { type: 'spring', bounce: 0, duration: 0.18 }
+function groupItemVariant(preset: AnimatedGroupPreset, { blur, spring }: MotionBridge): Variants {
   switch (preset) {
     case 'slide':
       return { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } }
@@ -151,20 +150,20 @@ function groupItemVariant(preset: AnimatedGroupPreset, blur: boolean, bounce: bo
         visible: { opacity: 1, y: 0, ...(blur ? { filter: 'blur(0px)' } : {}) },
       }
     case 'zoom':
-      return { hidden: { opacity: 0, scale: 0.6 }, visible: { opacity: 1, scale: 1, transition: spring } }
+      return { hidden: { opacity: 0, scale: 0.6 }, visible: { opacity: 1, scale: 1 } }
     case 'flip':
-      return { hidden: { opacity: 0, rotateX: -75 }, visible: { opacity: 1, rotateX: 0, transition: spring } }
+      return { hidden: { opacity: 0, rotateX: -75 }, visible: { opacity: 1, rotateX: 0 } }
     case 'bounce':
       return {
         hidden: { opacity: 0, y: -28 },
-        visible: { opacity: 1, y: 0, transition: bounce ? { type: 'spring', stiffness: 380, damping: 14 } : spring },
+        visible: { opacity: 1, y: 0, transition: spring({ stiffness: 380, damping: 14 }) },
       }
     case 'rotate':
-      return { hidden: { opacity: 0, rotate: -90 }, visible: { opacity: 1, rotate: 0, transition: spring } }
+      return { hidden: { opacity: 0, rotate: -90 }, visible: { opacity: 1, rotate: 0 } }
     case 'swing':
       return {
         hidden: { opacity: 0, rotate: -10 },
-        visible: { opacity: 1, rotate: 0, transition: bounce ? { type: 'spring', stiffness: 300, damping: 12 } : spring },
+        visible: { opacity: 1, rotate: 0, transition: spring({ stiffness: 300, damping: 12 }) },
       }
     default:
       return { hidden: { opacity: 0 }, visible: { opacity: 1 } }
@@ -199,15 +198,16 @@ export function AnimatedGroup({
   const MotionChild = m[asChild]
   const containerVariants: Variants = variants?.container ?? {
     hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: bridge.stagger ? 0.06 * bridge.pace : 0 } },
+    visible: { opacity: 1, transition: bridge.transition({ staggerChildren: 0.06 }) },
   }
-  const itemVariants: Variants = variants?.item ?? groupItemVariant(preset, bridge.blur, bridge.bounce)
+  const itemVariants: Variants = variants?.item ?? groupItemVariant(preset, bridge)
+  const itemTransition = bridge.spring()
 
   return (
     <MotionEngineRoot>
       <MotionContainer data-slot="animated-group" initial="hidden" animate="visible" variants={containerVariants} className={className}>
         {Children.map(children, (child, index) => (
-          <MotionChild key={React.isValidElement(child) && child.key != null ? child.key : index} variants={itemVariants}>
+          <MotionChild key={React.isValidElement(child) && child.key != null ? child.key : index} variants={itemVariants} transition={itemTransition}>
             {child}
           </MotionChild>
         ))}
@@ -367,7 +367,7 @@ export function InfiniteSlider({
   const [hovering, setHovering] = useState(false)
   const [measureRef, { width, height }] = useElementSize<HTMLDivElement>()
   const translation = useMotionValue(0)
-  const currentSpeed = Math.max(1, (hovering && speedOnHover ? speedOnHover : speed) / bridge.pace)
+  const currentSpeed = bridge.plays ? Math.max(1, (hovering && speedOnHover ? speedOnHover : speed) / bridge.duration(1)) : 0
 
   useEffect(() => {
     if (!bridge.plays) {
@@ -464,7 +464,7 @@ const SCROLL_SPRING: SpringOptions = { stiffness: 200, damping: 50, restDelta: 0
 export function ScrollProgress({ className, springOptions, containerRef, animated }: ScrollProgressProps) {
   const bridge = useMotionBridge(animated, 'progress', 'layout')
   const { scrollYProgress } = useScroll(containerRef ? { container: containerRef } : {})
-  const scaleX = useSpring(scrollYProgress, bridge.plays ? { ...SCROLL_SPRING, ...springOptions } : { duration: 0 })
+  const scaleX = useSpring(scrollYProgress, bridge.spring({ ...SCROLL_SPRING, ...springOptions }))
 
   return (
     <MotionEngineRoot>
@@ -472,7 +472,7 @@ export function ScrollProgress({ className, springOptions, containerRef, animate
         aria-hidden="true"
         data-slot="scroll-progress"
         className={cn('inset-x-0 top-0 h-1 origin-left rtl:origin-right bg-accent', className)}
-        style={{ scaleX }}
+        style={{ scaleX: bridge.plays ? scaleX : scrollYProgress }}
       />
     </MotionEngineRoot>
   )

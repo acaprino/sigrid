@@ -279,11 +279,7 @@ export function BorderTrail({ className, size = 60, transition, onAnimationCompl
   const bridge = useMotionBridge(animated, 'attention', 'layout', { richOnly: true })
   if (!bridge.plays) return null
 
-  const baseDuration =
-    typeof (transition as { duration?: unknown } | undefined)?.duration === 'number'
-      ? (transition as { duration: number }).duration
-      : 5
-  const resolved: Transition = { repeat: Infinity, ease: 'linear', ...transition, duration: bridge.duration(baseDuration) }
+  const resolved = bridge.transition({ repeat: Infinity, ease: 'linear', duration: 5, ...transition })
   return (
     <MotionEngineRoot>
       <div aria-hidden="true" data-slot="border-trail" className="pointer-events-none absolute inset-0 rounded-[inherit]">
@@ -347,7 +343,6 @@ export function GlowEffect({
   } as CSSProperties
 
   const activeMode = bridge.plays ? mode : 'static'
-  const dur = bridge.duration(duration)
   const animateProps =
     activeMode === 'rotate'
       ? { rotate: [0, 360] }
@@ -359,13 +354,12 @@ export function GlowEffect({
             ? { backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }
             : {}
 
-  const resolvedTransition: Transition =
-    transition ?? {
-      repeat: Infinity,
-      duration: dur,
-      ease: activeMode === 'rotate' ? 'linear' : 'easeInOut',
-      ...(activeMode !== 'rotate' ? { repeatType: 'mirror' as const } : {}),
-    }
+  const resolvedTransition = bridge.transition(transition ?? {
+    repeat: Infinity,
+    duration,
+    ease: activeMode === 'rotate' ? 'linear' : 'easeInOut',
+    ...(activeMode !== 'rotate' ? { repeatType: 'mirror' as const } : {}),
+  })
 
   if (activeMode === 'static') {
     return (
@@ -425,9 +419,9 @@ export function Cursor({
   const [visible, setVisible] = useState(!attachToParent)
   const cursorX = useMotionValue(0)
   const cursorY = useMotionValue(0)
-  const springOpts = springConfig ?? { stiffness: 600, damping: 35, mass: 0.2 }
-  const xSpring = useSpring(cursorX, bridge.plays ? springOpts : { duration: 0 })
-  const ySpring = useSpring(cursorY, bridge.plays ? springOpts : { duration: 0 })
+  const springOpts = bridge.spring(springConfig ?? { stiffness: 600, damping: 35, mass: 0.2 })
+  const xSpring = useSpring(cursorX, springOpts)
+  const ySpring = useSpring(cursorY, springOpts)
   const onChangeRef = useRef(onPositionChange)
   onChangeRef.current = onPositionChange
 

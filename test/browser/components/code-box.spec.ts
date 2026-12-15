@@ -53,6 +53,34 @@ async function clearClipboardWrites(page: Page): Promise<void> {
   })
 }
 
+test('CodeBox eases the height cap only for pointer toggles with motion enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'code-box', { motion: 'calm' })
+  const box = stage.getByTestId('codebox-capped-section')
+  const body = box.getByLabel('long.ts', { exact: true })
+  const toggle = box.locator('[data-slot="code-box-toggle"]')
+  const runs = await body.evaluateHandle((pre) => {
+    const changes: string[] = []
+    pre.addEventListener('transitionrun', (event) => {
+      if (event instanceof TransitionEvent && event.target === pre) changes.push(event.propertyName)
+    })
+    return changes
+  })
+  await toggle.click()
+  await expect.poll(() => runs.evaluate((changes) => changes.includes('max-height'))).toBe(true)
+  await expect.poll(() => body.evaluate((pre) => pre.clientHeight === pre.scrollHeight)).toBe(true)
+  await toggle.press('Enter')
+  await expect(toggle).toBeFocused()
+  await expect(body).not.toHaveAttribute('data-reveal')
+  await expect(body).toHaveCSS('max-height', '160px')
+
+  await setBenchState(page, { motion: 'off' })
+  await toggle.click()
+  await expect(body).not.toHaveAttribute('data-reveal')
+  await expect(body).not.toHaveAttribute('data-capped')
+  assertNoErrors()
+})
+
 test('CodeBox, CodeView and MarkdownDocument behavior, resizing, RTL and adaptivity', async ({ page }) => {
   await installClipboardSpy(page)
   const { stage, assertNoErrors } = await openBench(page, 'code-box')

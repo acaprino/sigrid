@@ -4,12 +4,11 @@ import * as React from 'react'
 import { ComboboxOptionRow, ComboboxPrimitive, createListCollection, type ComboboxOption } from '../primitives/combobox'
 import { Icon } from '../icons'
 import { Input } from '../primitives/input'
-import { useEntrance } from '../internal/motion'
+import { useMotionAllowed } from '../internal/motion'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { FOCUS_FIELD } from '../lib/focus'
-import { useMergedRef } from '../lib/refs'
 import { LIST_CARD, PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from '../lib/rows'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
@@ -83,8 +82,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   const search = searchLabel ?? words.searchableSelect.search
   const describedBy = [description, required ? requiredId : undefined, label || externalLabel ? valueId : undefined].filter(Boolean).join(' ')
   const expanded = open && !disabled
-  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, trigger.current), expanded)
-  const mergedContentRef = useMergedRef(content, enter)
+  const motion = useMotionAllowed(animated)
 
   React.useLayoutEffect(() => {
     // Buttons are labelable. Reuse the label for the dialog and listbox as well as the button.
@@ -203,8 +201,10 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
       <PresentOverlayPortal>
         <ComboboxPrimitive.Positioner data-slot="searchable-select-positioner" className={PHONE_SHEET_POSITIONER}>
           <ComboboxPrimitive.Content
-            ref={mergedContentRef}
+            ref={content}
             data-slot="searchable-select-content"
+            data-anchor-side="bottom"
+            data-surface-motion={motion ? 'popup' : undefined}
             data-picker-surface=""
             className={cn(
               LIST_CARD,

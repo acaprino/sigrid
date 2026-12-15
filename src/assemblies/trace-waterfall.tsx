@@ -10,7 +10,7 @@ import { CopyButton } from '../components/copy-button'
 import { DescriptionList, type DescriptionItem } from '../components/description-list'
 import { Dialog } from '../components/Dialog'
 import { Icon, type IconName } from '../icons'
-import { useMotionAllowed } from '../internal/motion'
+import { moves, useMotionState } from '../internal/motion'
 import {
   collectDescendants,
   computeAxisScale,
@@ -126,7 +126,9 @@ function TraceWaterfall({
   const locale = useLocale()
   const formatCost = formatCostProp ?? ((amount: number) => formatTraceCost(amount, locale))
   const durationLabel = (ms: number) => formatTraceDuration(ms, locale)
-  const motionAllowed = useMotionAllowed(animated)
+  const { motion, allowed: motionAllowed } = useMotionState(animated)
+  // Only the pressed branch needs a spring. Arrow-key navigation changes direction immediately.
+  const [turning, setTurning] = React.useState<string | null>(null)
 
   const [collapsedState, setCollapsedState] = React.useState<readonly string[]>(defaultCollapsed)
   const collapsedList = collapsedProp ?? collapsedState
@@ -204,6 +206,7 @@ function TraceWaterfall({
     const row = rows[index]
     if (!row) return
     const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+    if (turning !== null) setTurning(null)
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       const next = rows[index + 1]
@@ -407,13 +410,22 @@ function TraceWaterfall({
                     type="button"
                     tabIndex={-1}
                     aria-label={row.collapsed ? words.expand(span.name) : words.collapse(span.name)}
+                    onPointerDown={motion ? (event) => {
+                      if (event.button === 0) setTurning(moves('reveal') ? span.id : null)
+                    } : undefined}
                     onClick={(event) => {
                       event.stopPropagation()
                       toggleCollapse(span.id)
                     }}
                     className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-ink-mute hover:bg-ink/6 hover:text-ink pointer-coarse:size-11"
                   >
-                    <Icon name="chevron" className={cn('size-3', row.collapsed ? 'rtl:-scale-x-100' : 'rotate-90')} />
+                    <span aria-hidden="true" className="pointer-events-none inline-flex rtl:-scale-x-100">
+                      {motion && turning === span.id ? (
+                        <motion.Turn open={!row.collapsed}><Icon name="chevron" className="size-3" /></motion.Turn>
+                      ) : (
+                        <Icon name="chevron" className={cn('size-3', !row.collapsed && 'rotate-90')} />
+                      )}
+                    </span>
                   </button>
                 ) : (
                   <span aria-hidden="true" className="inline-flex size-5 shrink-0 pointer-coarse:size-11" />

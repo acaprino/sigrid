@@ -124,6 +124,7 @@ function AgentHandoff({
 
   const [expandedCards, setExpandedCards] = React.useState<Record<string, boolean>>({})
   const [expandedLost, setExpandedLost] = React.useState<Record<string, boolean>>({})
+  const [pressedLost, setPressedLost] = React.useState<string | null>(null)
   const [picked, setPicked] = React.useState<PickedTask | null>(null)
   const [dragOverAgentId, setDragOverAgentId] = React.useState<string | null>(null)
   const [announcement, setAnnouncement] = React.useState('')
@@ -425,6 +426,7 @@ function AgentHandoff({
                                     const kind = item.kind ?? 'note'
                                     const lostKey = `${handoff.id}:${item.id}`
                                     const lostOpen = expandedLost[lostKey] === true
+                                    const revealLost = motionAllowed && pressedLost === lostKey
 
                                     if (item.lost && !item.why && !onRestore) {
                                       return (
@@ -443,9 +445,10 @@ function AgentHandoff({
                                             data-slot="agent-handoff-lost-trigger"
                                             aria-expanded={lostOpen}
                                             title={item.why ?? words.whyLost(item.label)}
-                                            onClick={() =>
+                                            onClick={(event) => {
+                                              setPressedLost(motionAllowed && event.detail > 0 ? lostKey : null)
                                               setExpandedLost((prev) => ({ ...prev, [lostKey]: !prev[lostKey] }))
-                                            }
+                                            }}
                                             className={cn(
                                               'flex min-h-7 w-full items-center gap-2 rounded-sm px-1 text-start text-xs text-ink-mute transition-colors hover:bg-ink/4 hover:text-ink pointer-coarse:min-h-11',
                                               FOCUS_RING,
@@ -462,8 +465,14 @@ function AgentHandoff({
                                               className={cn('size-3 shrink-0', lostOpen && 'rotate-180')}
                                             />
                                           </button>
-                                          {lostOpen ? (
-                                            <div data-slot="agent-handoff-lost-detail" className="flex flex-col gap-2 border-s-2 border-warning ps-3 py-1 ms-2">
+                                          {lostOpen || revealLost ? (
+                                            <div
+                                              data-slot="agent-handoff-lost-detail"
+                                              data-reveal={revealLost ? '' : undefined}
+                                              hidden={!lostOpen}
+                                              inert={!lostOpen}
+                                              className="flex flex-col gap-2 border-s-2 border-warning ps-3 py-1 ms-2"
+                                            >
                                               {item.why ? (
                                                 <p dir="auto" className="m-0 text-2xs text-ink-soft wrap-anywhere">
                                                   {item.why}

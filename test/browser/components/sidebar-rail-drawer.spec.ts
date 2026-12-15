@@ -21,6 +21,30 @@ async function requireBox(locator: Locator) {
   return box!
 }
 
+test('Sidebar follows the resize handle directly and restores the rail transition after release', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer', { motion: 'premium' })
+  const host = stage.getByTestId('sidebar-host')
+  const sidebar = host.locator('[data-slot="sidebar"]')
+  const handle = host.getByRole('separator', { name: 'Resize the sidebar' })
+  await expect(sidebar).toHaveCSS('transition-property', 'width')
+  await handle.scrollIntoViewIfNeeded()
+  const box = await requireBox(handle)
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 32, y)
+  await expect(handle).toHaveAttribute('data-dragging', '')
+  await expect(sidebar).toHaveCSS('transition-duration', '0s')
+  expect((await requireBox(sidebar)).width).toBe(Number(await handle.getAttribute('aria-valuenow')))
+  await page.mouse.up()
+  await expect(sidebar).toHaveCSS('transition-property', 'width')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(sidebar).toHaveCSS('transition-duration', '0s')
+  assertNoErrors()
+})
+
 test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavior, resizing, RTL and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'sidebar-rail-drawer')
   const telemetry = stage.getByTestId('nav-bench-telemetry')

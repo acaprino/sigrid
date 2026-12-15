@@ -22,7 +22,7 @@ async function source() {
         "export { BASE_THEME } from './src/themes'",
         "export { DENSITIES, TOUCH_TARGET, densityVariables } from './src/density'",
         "export { DURATION_MS, FLUENT_CURVES, GESTURE_MS, PRESS_SCALE, TRAVEL_PX } from './src/internal/motion-impl'",
-        "export { MOTION_PRESETS, MOTION_RESIST, MOTION_SCALE, MOTION_SPRINGS, MOTION_TIMES, MOTION_TIMING, MOVEMENTS, springEasing } from './src/internal/motion-registry'",
+        "export { DEFAULT_MOTION_SETTINGS, MOTION_PRESETS, MOTION_RESIST, MOTION_SCALE, MOTION_SPRINGS, MOTION_TIMES, MOTION_TIMING, MOVEMENTS, movementMs, springEasing } from './src/internal/motion-registry'",
       ].join('\n'),
       resolveDir: root,
       loader: 'ts',
@@ -183,7 +183,7 @@ async function tokensCss() {
   const timing = `stagger ${t.stagger.gap}ms for the first ${t.stagger.max}, follow ${t.follow}ms, words of a waiting button after ${t.busy.showAfter}ms and held ${t.busy.holdFor}ms, hold ${t.hold}ms, hint opens ${t.tooltip.open}ms and stays warm ${t.tooltip.close}ms, pass of light ${t.attention.sheen}ms as a sheen and ${t.attention.laser}ms as a laser`
   const movements = Object.entries(src.MOVEMENTS)
     .map(([name, m]) => {
-      const duration = name === 'attention' ? t.attention.sheen : m.spring ? Math.min(src.springEasing(src.MOTION_SPRINGS[m.spring]).ms, src.MOTION_TIMES.peak) : src.MOTION_TIMES[m.time]
+      const duration = src.movementMs(name, { ...src.DEFAULT_MOTION_SETTINGS, on: [name] })
       return `   ${name.padEnd(14)} ${String(duration).padStart(3)}ms  ${m.frequency}`
     })
     .join('\n')

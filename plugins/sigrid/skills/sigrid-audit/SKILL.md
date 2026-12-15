@@ -37,6 +37,11 @@ gaps and known issues. Include measured ratios for each seed. Dynamic values nee
 Report R14 as unverified unless you compared shared controls before and after the interaction at
 the same viewport. Follow “Measure a state after an interaction” in `docs/checks.md`.
 
+For motion changes, find the named movement in the installed `docs/motion.md`. Report the modes
+actually observed. Verify the individual switch, off, Rich, Calm, Minimal and system reduced motion
+with the same action. Check the final text, focus and hit targets after repeated input. A static scan
+cannot establish this behaviour.
+
 Flag hand-written blurs and spinners in app code. Allow toolkit-managed `Thumbnail` previews,
 `ThemeDef.material` and opt-in `Button glass` over media. Only `Button morph` may show a busy
 spinner while a promise runs. Verify it stays static under reduced motion.

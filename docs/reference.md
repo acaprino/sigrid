@@ -152,9 +152,8 @@ TypeScript and stylesheet imports and Tailwind source paths together.
 3. **Motion on the registry tokens**: short tactile tweens (`90`, `140`, `190`, `280`, `340` ms with custom role-based
    cubic-beziers — entering decelerates, leaving accelerates, moving eases — plus `calm`, `lively` and opt-in `bouncy` springs), every movement named in one
    registry (`src/internal/motion-registry.ts`), enabled app-wide with `<MotionProvider animated={true}>` or per control with the `animated` prop, never
-   with `prefers-reduced-motion`, only in answer to a gesture. `motion` (14.6.0) is imported by
-   `src/internal/motion-impl.tsx` alone, a chunk loaded lazily (`useMotion`, `preloadMotion`): with animations off it
-   never reaches the browser.
+   with system reduced motion. A gesture or visible state change can trigger feedback. Core entries load the
+   `motion` engine lazily. The separate `@acaprino/sigrid/motion` entry exposes the [33 optional primitives](motion.md#full-motion-primitives-kit-acaprinosigridmotion).
 4. **Colours: the theme engine** (`src/theme-engine.ts`, `src/theme-catalog.ts`, `src/themes.ts`, `src/colors.ts`):
    every colour is computed from the chosen theme and scheme and written as tokens on the root (`applyTheme`); the
    first paint's palettes are in `src/styles/theme.css`. No hard-coded colours anywhere else. In dark the backgrounds
@@ -500,12 +499,17 @@ default, a 4px step under Park UI's md form (Park's md is `large` here).
 
 Animated transitions run when the app turns motion on (`<MotionProvider animated>`, or a part's own `animated`) and the
 system allows them. A movement responds to an action or to a visible change in data. It shows where a thing came from,
-where it went, or that a press was felt. What moves:
+where it went, or that a press was felt. See [choosing motion](motion.md#choosing-motion) for the preset matrix and
+[transitions by component](motion.md#transitions-by-component) to find the registry name for a control.
 
 - a surface that opens comes from the side of what opened it, and one that closes fades out (a sheet goes back
   towards its edge), with the veil behind it: windows, sheets, menus, popovers, selects, hints, the list of a
   combo box and of the labels, the calendar;
-- the sidebar's width eases between its column and its rail;
+- the sidebar's width eases between its column and its rail. `NavDock` and `NavStrip` keep separate selection marks.
+- `Progress`, `ProgressRing`, `ProgressSegments` and compact `Steps` roll the changing number under `progress`.
+  `Metric` uses `live` for a rolling delta. In every case the accessible value changes immediately.
+- `ToolCallCard`, `ToolCallGroup`, `AgentTrail`, `AgentHandoff` and `CodeBox` share `reveal` for pointer toggles.
+  The calendar heading and `SaveStatus` label share `note`.
 - what opens in place (a `Disclosure`, and so a `Reasoning` and a `ToolCall`; a group of the sidebar; a branch of
   a `Tree`; the rows of the copies of an `EmailComposer`) glides open and shut, and its arrow turns, after the
   reader's press; opened or closed by the app, it changes at once;
@@ -533,9 +537,9 @@ applyMotionFeel({ ease: 'ease-out', pace: 1.5 })
 ```
 
 `ease` is the curve of every movement: `fluent` (the default), or `ease-in-out`, `ease`, `ease-out`, `ease-in` (the four of CSS;
-`MOTION_EASE_NAMES` lists them for a settings page). Under `fluent` each kind of movement has its own curve of Fluent
-2's (what enters decelerates, what leaves accelerates, what moves in place eases). No movement is linear. `pace`
-multiplies the toolkit's times (100, 150, 200, 320 and 400ms): 1 at first, from 0.5 to 2. What moves by script reads the
+`MOTION_EASE_NAMES` lists them for a settings page). Under `fluent`, Sigrid uses separate curves for entering, leaving and moving in place. In Rich, the position and scale of floating menus and dialogs use a spring when bounce is on. The fade keeps the
+entrance curve. `pace` ranges from 0.5 to 2 and defaults to 1. It multiplies the preset's base times
+(90, 140, 190, 280 and 340 ms for Rich) together with each movement's speed. What moves by script reads the
 choice at each movement; what the stylesheet moves reads it from variables on the root (`--motion-fast`,
 `--motion-ease-move`…: `motionVariables`). A part added to the toolkit takes its time and its curve from there and
 writes none of its own. Where a browser cannot ease a height to and from `auto`, what opens in place only fades.
@@ -543,7 +547,7 @@ writes none of its own. Where a browser cannot ease a height to and from `auto`,
 Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `drawer`, `nav-page`, `screen-expand`, `button-morph`, `pop-burst`, `switch-bounce`, `speed-dial`, `row-enter`, `reject`…)
 and its own variable (`--motion-t-drawer`), 0 when it does not play. A movement swept from the keyboard many times a
 day (the command palette, the panel of a tab) is still until it is turned on. What a person may choose is
-`MotionSettings`: a preset (`premium` at first, `calm`, `quiet`), each movement on or off and at its own speed, and
+`MotionSettings`: a preset (Rich `premium` by default, Calm `calm`, Minimal `quiet`), each movement on or off and at its own speed, and
 each behaviour over what the preset says (`bounce`, `stagger`, `follow`, `swing`):
 
 ```tsx
@@ -813,7 +817,9 @@ Invalid samples and cards left empty are skipped. The colour values stay the sam
 Use `value` for controlled selection. A drag previews samples and calls `onValueChange` once on release
 over a different shade. Press Escape to cancel. The pin folds the deck, and `defaultOpen={false}` starts
 it folded. The previous and next buttons and the arrow keys on the swatches reach every colour without
-dragging. See [motion settings](motion.md#transitions-by-component).
+dragging. The `color-fan` movement settles from the current angle. Stagger lets the outer cards lead.
+Bounce lifts the chosen card around the fixed pin. A press on a moving shade pauses the hinge until release
+or cancellation. See [motion settings](motion.md#transitions-by-component).
 
 ## A tree of rows
 
@@ -1605,7 +1611,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       canvas fall between things: the view moves a little, or is a little smaller or larger (up to 1.5), until they do,
       wherever the layout leaves such a gap (a dense graph in a small box may still have one thing cut). The canvas is not shown until its first view is fitted. A `ref` gives the app `focus(ids, { padding })`
       (onto some things, opening what hides them), `fit()` and `zoomTo(scale)`; the view jumps, or with `animated` goes
-      there in 200 ms. A map that is read whole first passes `minFitZoom={0}`: the first view and every fit show the
+      there over the configured `graph` duration. A map that is read whole first passes `minFitZoom={0}`: the first view and every fit show the
       whole graph, down to 0.2, and the person zooms in.
     - The keyboard and what is not drawn. Only the things in the view are drawn, so an arrow towards a thing out of it
       moves the view to that thing, which takes the focus as it is drawn. The Tab stop follows the focus, then the
@@ -1619,7 +1625,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       `layoutKey` and a thing chosen, a change of the box's size no longer fits the view again; a thing that is the
       same from one draw to the next is handed to React Flow as the object it has, with what it measured, so it is
       not measured or drawn again. And under a `MotionProvider animated` a canvas now moves as the other parts do (the
-      view goes where a button, a key, `fit`, `focus` or `zoomTo` sends it in 200 ms, the things glide when a branch
+      view goes where a button, a key, `fit`, `focus` or `zoomTo` sends it over the `graph` duration, the things glide when a branch
       opens or closes); `animated={false}` on the canvas keeps it still. Nothing else.
     - Groups opened in place (the graph mode). `onOpen` goes into a thing: the app shows something else. `onToggle`
       opens a group where it is, with the rest of the graph still in sight. A node with `open: false` is a group not
@@ -1653,7 +1659,7 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
       A thing moved with the keys past the edge of the view takes the view with it. Going to another layout forgets
       the moves for good. When the reset button goes away under the focus, the focus goes to the next button of the row.
     - Motion. With `animated` (or a `MotionProvider animated` around it), and never with reduced motion: after a
-      gesture that changes the places the things glide to them in 200 ms on the toolkit's easy-ease curve, the lines
+      gesture that changes the places the things glide to them over the `graph` duration on the selected movement curve, the lines
       are hidden meanwhile and drawn again at the end, together with what is new (a group just opened and what it
       holds), and the view goes where a gesture sends it (the buttons, the keys, `fit`, `focus`, `zoomTo`) in the same
       time. What counts as a gesture: the canvas's own (a group opened or closed with its button, the reset) that new

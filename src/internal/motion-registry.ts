@@ -1,6 +1,6 @@
 // The registry of the toolkit's movements: the one place that says how long, how far, how big and how often. The times
 // (`MOTION_TIMES`), the travel (`MOTION_TRAVEL`), the scales (`MOTION_SCALE`), the resistances, the stagger, the
-// follow-through, the busy times, the two springs and every named movement (`MOVEMENTS`) are written here and nowhere
+// follow-through, the busy times, the springs and every named movement (`MOVEMENTS`) are written here and nowhere
 // else; the stylesheet's `:root` repeats only the first paint, `motionVariables` (motion.ts) writes the rest on the
 // root, and what moves by script reads them from here. The person's choices (`MotionSettings`: a preset, a movement
 // turned off, a keyboard movement turned on, a speed for one movement, a behaviour switched) are resolved here too, so
@@ -24,7 +24,7 @@ export const MOTION_TRAVEL = { hint: 4, card: 8, row: 8, leave: 8, page: 16, not
 export const NOTE_TRANSFER_MAX_PX = 128
 
 /** The scales of what is itself pressed, stamped or cued. A surface that opens starts at `popupFrom` and leaves to `popupLeave`. */
-export const MOTION_SCALE = { press: 0.96, pressSmall: 0.93, pressWide: 0.988, popupFrom: 0.965, popupLeave: 0.98, chipFrom: 0.94, stampFrom: 0.72, markFrom: 0.55, cue: 1.08, detent: 1.12, pop: 1.05 } as const
+export const MOTION_SCALE = { press: 0.96, pressSmall: 0.93, pressWide: 0.988, popupFrom: 0.965, richPopupFrom: 0.94, popupLeave: 0.98, chipFrom: 0.94, stampFrom: 0.72, markFrom: 0.55, cue: 1.08, detent: 1.12, pop: 1.05 } as const
 
 /** How much of a drag past its end shows: past a threshold a row or a notice follows by this fraction (`rubberBand`); a page at the end of a path by `edge`. */
 export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
@@ -71,11 +71,12 @@ export type MotionSpringName = keyof typeof MOTION_SPRINGS
  * Scaled cleanly by pace and per-movement speed in `resolveMotionSpring` while preserving damping ratio.
  */
 export const MOTION_PHYSICS = {
+  press: MOTION_SPRINGS.lively,
   digit: { stiffness: 280, damping: 18, mass: 0.3 },
   magnetic: { stiffness: 180, damping: 16, mass: 0.35 },
   spotlight: { stiffness: 1400, damping: 34, mass: 0.2 },
-  layout: { stiffness: 360, damping: 28, mass: 0.65 },
-  surface: { stiffness: 300, damping: 26, mass: 0.7 },
+  layout: { stiffness: 390, damping: 22, mass: 0.65 },
+  surface: { stiffness: 320, damping: 22, mass: 0.7 },
 } as const
 
 /** The name of a physical spring profile for Motion Primitives. */
@@ -231,6 +232,11 @@ export const MOVEMENTS = {
 /** The name of a movement. */
 export type MovementName = keyof typeof MOVEMENTS
 
+// Rich gives larger surfaces more time without slowing frequent presses or keyboard navigation.
+const RICH_TIMES: Partial<Record<MovementName, MotionTime>> = {
+  popup: 'normal', dialog: 'large', drawer: 'peak', 'nav-page': 'peak', toast: 'large',
+}
+
 /** Every movement's name, in the order of the settings. */
 export const MOVEMENT_NAMES = Object.keys(MOVEMENTS) as MovementName[]
 
@@ -353,8 +359,9 @@ export function movementMs(name: MovementName, settings: MotionSettings = DEFAUL
   const spec: MovementSpec = MOVEMENTS[name]
   const preset = MOTION_PRESETS[settings.preset]
   const spring = (spec.spring === 'lively' || spec.spring === 'bouncy') && !effectPlays('bounce', settings) ? 'calm' : spec.spring
+  const time = settings.preset === 'premium' ? RICH_TIMES[name] ?? spec.time : spec.time
   const base = spring === undefined
-    ? preset.times[spec.time]
+    ? preset.times[time]
     : Math.min(springEasing(MOTION_SPRINGS[spring]).ms, preset.times.peak)
   return Math.round(base * (settings.speed[name] ?? 1))
 }
@@ -412,6 +419,8 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
   const px = (value: number) => `${value}px`
   const calm = springEasing(MOTION_SPRINGS.calm)
   const bounce = effectPlays('bounce', settings)
+  const press = movementPlays('press', settings)
+  const rich = settings.preset === 'premium'
   const lively = bounce ? springEasing(MOTION_SPRINGS.lively) : calm
   const bouncy = bounce ? springEasing(MOTION_SPRINGS.bouncy) : calm
   const vars: Record<string, string> = {
@@ -430,15 +439,17 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
     '--motion-spring-lively-ms': ms(Math.min(lively.ms, preset.times.peak)),
     '--motion-spring-bouncy': bouncy.linear,
     '--motion-spring-bouncy-ms': ms(Math.min(bouncy.ms, preset.times.peak)),
-    '--motion-scale-press': String(MOTION_SCALE.press),
-    '--motion-scale-press-small': String(MOTION_SCALE.pressSmall),
-    '--motion-scale-press-wide': String(MOTION_SCALE.pressWide),
-    '--motion-scale-popup-from': String(MOTION_SCALE.popupFrom),
+    '--motion-scale-press': String(press ? MOTION_SCALE.press : 1),
+    '--motion-scale-press-small': String(press ? MOTION_SCALE.pressSmall : 1),
+    '--motion-scale-press-wide': String(press ? MOTION_SCALE.pressWide : 1),
+    '--motion-scale-popup-from': String(rich ? MOTION_SCALE.richPopupFrom : MOTION_SCALE.popupFrom),
+    '--motion-scale-dialog-from': rich ? String(MOTION_SCALE.popupFrom) : 'none',
+    '--motion-travel-dialog': px(rich ? MOTION_TRAVEL.page : MOTION_TRAVEL.card),
     '--motion-scale-popup-leave': String(MOTION_SCALE.popupLeave),
     '--motion-scale-chip-from': String(MOTION_SCALE.chipFrom),
     '--motion-scale-stamp-from': String(MOTION_SCALE.stampFrom),
     '--motion-scale-cue': String(MOTION_SCALE.cue),
-    '--motion-scale-detent': String(MOTION_SCALE.detent),
+    '--motion-scale-detent': String(movementPlays('detent', settings) ? MOTION_SCALE.detent : 1),
     // How far a thing done grows past its size before it settles: nothing in a preset without a bounce.
     '--motion-scale-pop': String(bounce ? MOTION_SCALE.pop : 1),
   }

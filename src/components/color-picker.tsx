@@ -7,11 +7,10 @@ import { COLORS, COLOR_NAMES } from "../colors"
 import { Icon } from "../icons"
 import { ChevronDown } from "../internal/chrome-glyphs"
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
-import { useEntrance } from "../internal/motion"
+import { useMotionAllowed } from "../internal/motion"
 import { PresentOverlayPortal } from "../internal/portal"
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
 import { FOCUS_FIELD, FOCUS_RING, FOCUS_RING_SWATCH, FOCUS_WITHIN_FIELD } from "../lib/focus"
-import { useMergedRef } from "../lib/refs"
 import { PHONE_SHEET_POSITIONER, PHONE_SHEET_SURFACE } from "../lib/rows"
 import { cn } from "../lib/utils"
 import type { ColorHarmony } from "../theme-catalog"
@@ -167,6 +166,7 @@ function PickerPanel({
       >
         <ColorPickerPrimitive.ChannelSliderTrack className="h-3 w-full rounded-full outline-1 -outline-offset-1 outline-(--image-outline)" />
         <ColorPickerPrimitive.ChannelSliderThumb
+          data-slot="color-picker-hue-thumb"
           className={cn(
             "top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-picture-ink-light shadow-sm ring-1 ring-drop/30 touch-area active:cursor-grabbing",
             FOCUS_RING,
@@ -323,11 +323,7 @@ function ColorPicker({
   const surface = resolvedVariant === "quiet" ? PICKER_QUIET : resolvedVariant === "soft" ? FIELD_SOFT : FIELD_SURFACE
   const invalid = invalidProp || aria["aria-invalid"] === true || aria["aria-invalid"] === "true"
 
-  const triggerRef = React.useRef<HTMLButtonElement>(null)
-  const contentRef = React.useRef<HTMLDivElement>(null)
-  const [open, setOpen] = React.useState(false)
-  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, triggerRef.current), open)
-  const mergedContentRef = useMergedRef(contentRef, enter)
+  const motion = useMotionAllowed(animated)
   const label = aria["aria-label"] ?? words.colors.choose ?? "Choose colour"
 
   const handleChange = (details: { value: Color }) => {
@@ -340,6 +336,7 @@ function ColorPicker({
   return (
     <ColorPickerPrimitive.Root
       data-slot="color-picker"
+      data-grip-motion={motion ? "" : undefined}
       value={resolvedColor}
       format="hsba"
       inline={inline}
@@ -351,7 +348,6 @@ function ColorPicker({
       positioning={POSITIONING}
       lazyMount={!inline}
       unmountOnExit={!inline}
-      onOpenChange={(details) => setOpen(details.open)}
       onValueChange={handleChange}
       className={cn("min-w-0", inline ? "w-full" : size === "sm" ? "inline-flex" : "w-full", className)}
     >
@@ -372,7 +368,6 @@ function ColorPicker({
         <>
           <ColorPickerPrimitive.Control className="flex w-full min-w-0">
             <ColorPickerPrimitive.Trigger
-              ref={triggerRef}
               aria-label={aria["aria-label"]}
               aria-labelledby={aria["aria-labelledby"]}
               aria-describedby={aria["aria-describedby"]}
@@ -410,8 +405,9 @@ function ColorPicker({
           <PresentOverlayPortal>
             <ColorPickerPrimitive.Positioner data-slot="color-picker-positioner" className={cn("outline-none", PHONE_SHEET_POSITIONER)}>
               <ColorPickerPrimitive.Content
-                ref={mergedContentRef}
                 data-slot="color-picker-content"
+                data-anchor-side="bottom"
+                data-surface-motion={motion ? "popup" : undefined}
                 data-picker-surface=""
                 aria-label={label}
                 onKeyDown={(e) => {

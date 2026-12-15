@@ -50,6 +50,9 @@ measurements after an interaction.
   title has more room above than under it.
 - Check keyboard order, focus after dismissal or validation, labels, heading levels, pressed and disabled
   states, touch targets, text selection and reduced motion.
+- Use the installed `docs/motion.md` to identify the named movement. Compare the same action in Rich,
+  Calm, Minimal, off and system reduced motion. Repeat or reverse it before it settles. Flag delayed
+  keyboard actions, stale values, duplicate feedback or focus that waits for the animation.
 - Check one primary action per region and the order of surfaces. Keep Home free of duplicate navigation,
   counts limited to actionable queues, and extra controls folded away. Keep underlined links in prose.
 - Check that surfaces follow the chosen theme or palette. Use toolkit controls for opt-in interactions

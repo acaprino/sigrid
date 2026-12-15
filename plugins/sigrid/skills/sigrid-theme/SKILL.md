@@ -46,9 +46,14 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    `pack={THEME.soundPack ?? undefined}` for `InteractionSound` and `SoundSettings`.
    Use `WordsProvider` with `WORDS_BY_LANGUAGE` and `LOCALE_BY_LANGUAGE`, and keep the document language in sync.
 
-Use `MotionSettings` and the active preset for `Button morph` and `pop`, `Switch bouncy`, `SpeedDial`,
-`origin` expansion and any `@acaprino/sigrid/motion` primitive (following Sigrid's **Motion Primitives + Sigrid shell**
-protocol). Preserve Calm, Minimal and reduced-motion behaviour. Avoid idle animation.
+Follow the **Motion Primitives + Sigrid shell** protocol in the installed `docs/motion.md`. A theme
+supplies motion defaults. The user's opt-in is separate. Apply `applyKeptMotion` before paint with the
+same options as `useKeptMotion`. Pass `enabled` as `animated`, plus `ease`, `pace` and `settings`, to
+`MotionProvider`. Let built-in controls and `@acaprino/sigrid/motion` inherit the choice.
+
+Rich (`premium`) defaults to bounce and stagger. Calm (`calm`) shortens transitions and disables both
+by default. Minimal (`quiet`) keeps only essential feedback. Preserve per-movement switches, speed and
+effects when changing themes. System reduced motion takes priority. Avoid idle animation.
 Keep `Button glass` over media and preserve opaque fills under reduced transparency and forced colours.
 For a procedural backdrop, look up `MaterialSurface` in the installed catalogue and follow `docs/motion.md`.
 Choose among supported textures. Use `ember-glow` for a warm lower edge, `fibra` around a central reading

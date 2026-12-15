@@ -36,6 +36,46 @@ async function expectMenuItemTouchHeight(menu: Locator, minPx = 44): Promise<voi
   expect(report.issues, `Menu items smaller than ${minPx}px touch height`).toEqual([])
 }
 
+test('Toolbar buttons answer a press in place and respect disabled, local and system preferences', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'toolbar-menubar', { motion: 'premium' })
+  const actions = stage.getByRole('toolbar', { name: 'Message actions' })
+  const bold = actions.getByRole('button', { name: 'Bold' })
+  const pin = actions.getByRole('button', { name: 'Pin', exact: true })
+  const disabled = actions.getByRole('button', { name: 'Delete message' })
+  const width = (button: Locator) => button.evaluate(node => node.getBoundingClientRect().width)
+  await bold.hover()
+  const resting = await width(bold)
+  const neighbor = await pin.boundingBox()
+  await page.mouse.down()
+  await expect.poll(() => width(bold)).toBeLessThan(resting - 0.5)
+  expect(await pin.boundingBox()).toEqual(neighbor)
+  await page.mouse.up()
+  await expect(bold).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => width(bold)).toBeCloseTo(resting, 2)
+
+  await setBenchState(page, { motion: 'calm' })
+  await bold.focus()
+  await page.keyboard.down('Space')
+  await expect.poll(() => width(bold)).toBeLessThan(resting - 0.5)
+  await page.keyboard.up('Space')
+  await expect(bold).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(() => width(bold)).toBeCloseTo(resting, 2)
+
+  for (const button of [pin, disabled, bold]) {
+    if (button === bold) await page.emulateMedia({ reducedMotion: 'reduce' })
+    await button.focus()
+    const before = await width(button)
+    await page.keyboard.down('Space')
+    await waitFrames(page, 4)
+    expect(await width(button)).toBe(before)
+    await page.keyboard.up('Space')
+  }
+  await expect(pin).toHaveAttribute('aria-pressed', 'true')
+  await expect(bold).toHaveAttribute('aria-pressed', 'true')
+  assertNoErrors()
+})
+
 test('TitleBar, Toolbar family, Menubar, ToolbarMenu, ToolbarSplitButton and SelectionToolbar behavior, resizing and RTL', async ({
   page,
 }) => {

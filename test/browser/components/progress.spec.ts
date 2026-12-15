@@ -87,7 +87,14 @@ test('ProgressRing, Progress, ProgressSegments, Skeleton and Loading behavior, r
     await expect(uploadBar).toHaveAttribute('aria-valuetext', '0%')
 
     // Tiny positive fraction (0.5 / 100) switches to round cap and clamps to a 0.01 bead.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'calm' })
+    await expect(ringRoot.locator('[data-slot="sliding-digits"]')).toHaveText('0%')
     await ringSection.getByRole('button', { name: 'Tiny 0.5%', exact: true }).click()
+    await expect(ringRoot.locator('[data-slot="progress-ring-value"]')).toHaveText('1%')
+    await expect(ringRoot.locator('[data-digit]')).toHaveAttribute('data-digit', '0')
+    await setBenchState(page, { motion: 'off' })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(range).toHaveAttribute('stroke-linecap', 'round')
     const [tinyDash] = await readDashArray(range)
     expect(tinyDash).toBeCloseTo(0.01, 4)
@@ -199,10 +206,28 @@ test('ProgressRing, Progress, ProgressSegments, Skeleton and Loading behavior, r
     await expect(syncRoot).toHaveAttribute('data-state', 'active')
     await expect(syncText).toHaveText('0%')
 
+    const digits = syncText.locator('[data-slot="sliding-digit"]')
+    await setBenchState(page, { motion: 'premium', dir: 'rtl' })
+    await expect(digits).toHaveCount(0)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await expect(digits).toHaveText(['0'])
+    // Keep custom words and the ring's custom figure intact even with motion enabled.
+    await expect(segmentsSection.locator('[data-slot="sliding-digits"]')).toHaveCount(0)
+    await expect(ringSection.locator('[data-slot="sliding-digits"]')).toHaveCount(0)
     await advanceBtn.click()
+    await expect(syncBar).toHaveAttribute('aria-valuetext', '25%')
+    await expect(syncText.locator('[data-digit]')).toHaveAttribute('data-digit', '0')
     await advanceBtn.click()
     await expect(syncBar).toHaveAttribute('aria-valuenow', '50')
+    await expect(syncBar).toHaveAttribute('aria-valuetext', '50%')
     await expect(syncText).toHaveText('50%')
+    await expect(digits).toHaveText(['5', '0'])
+    const unitsX = (await requireBox(digits.last())).x
+    expect((await requireBox(digits.first())).x).toBeLessThan(unitsX)
+    expect((await requireBox(syncText.getByText('%', { exact: true }))).x).toBeGreaterThan(unitsX)
+    await setBenchState(page, { motion: 'off', dir: 'ltr' })
+    await expect(digits).toHaveCount(0)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
 
     // Indeterminate sm bar has no aria-valuenow, reads "In progress", is shorter than md and has no looping animation.
     const indetBar = linearSection.getByRole('progressbar', { name: 'Background indexing' })

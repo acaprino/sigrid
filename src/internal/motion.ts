@@ -1,10 +1,10 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 
-import { DEFAULT_MOTION_SETTINGS, MOTION_SPRINGS, allowsMotionBlur, movementMs, movementPlays, registryVariables, resolveMotionSpring, type MotionPhysicsName, type MotionPresetName, type MotionSettings, type MotionSpringTransition, type MovementName } from './motion-registry'
+import { DEFAULT_MOTION_SETTINGS, MOTION_PHYSICS, MOTION_SPRINGS, allowsMotionBlur, effectPlays, movementMs, movementPlays, registryVariables, resolveMotionSpring, springEasing, type MotionPhysicsName, type MotionPresetName, type MotionSettings, type MotionSpringTransition, type MovementName } from './motion-registry'
 
 export { springEasing } from './motion-registry'
 
-// Optional animations: only in response to a gesture, off by default, with the times, the travel and the springs of
+// Optional feedback for gestures and visible state changes, off by default, with timing, travel and springs from
 // the registry (`motion-registry.ts`). A component animates when MotionProvider or the control enables it and the
 // system allows motion. Motion lives in a separate chunk (`motion-impl`), loaded the first time it is needed: with
 // animations off it never even reaches the browser.
@@ -204,9 +204,12 @@ export function motionBlur(): boolean {
  */
 export function motionVariables(of: MotionFeel, chosen: MotionSettings = settings): Record<string, string> {
   const curve = (kind: MotionKind) => `cubic-bezier(${(of.ease === 'fluent' ? FLUENT_BY_KIND[kind] : MOTION_EASES[of.ease]).join(', ')})`
+  const enter = curve('enter')
   return {
     ...registryVariables(chosen, of.pace),
-    '--motion-ease-enter': curve('enter'),
+    '--motion-ease-enter': enter,
+    '--motion-surface-ease': of.ease === 'fluent' && chosen.preset === 'premium' && effectPlays('bounce', chosen)
+      ? springEasing(MOTION_PHYSICS.surface).linear : enter,
     '--motion-ease-leave': curve('leave'),
     '--motion-ease-move': curve('move'),
   }
@@ -281,7 +284,12 @@ const REDUCE = '(prefers-reduced-motion: reduce)'
 // lives only while someone is listening.
 let shared: { query: MediaQueryList; from: typeof matchMedia } | null = null
 const listeners = new Set<() => void>()
-const notify = () => listeners.forEach((l) => l())
+// Share one snapshot per change. Reading live matches during an unrelated render can consume a pending change.
+let reducedSnapshot: boolean | undefined
+function notify(event: MediaQueryListEvent) {
+  reducedSnapshot = event.matches
+  listeners.forEach((listener) => listener())
+}
 
 function reduceQuery(): MediaQueryList | null {
   if (typeof matchMedia !== 'function') return null
@@ -290,18 +298,24 @@ function reduceQuery(): MediaQueryList | null {
 }
 
 function subscribe(onChange: () => void): () => void {
-  if (listeners.size === 0) reduceQuery()?.addEventListener?.('change', notify)
+  if (listeners.size === 0) {
+    const query = reduceQuery()
+    query?.addEventListener?.('change', notify)
+    reducedSnapshot = query?.matches
+  }
   listeners.add(onChange)
   return () => {
     listeners.delete(onChange)
-    if (listeners.size === 0) shared?.query.removeEventListener?.('change', notify)
+    if (listeners.size === 0) {
+      shared?.query.removeEventListener?.('change', notify)
+      reducedSnapshot = undefined
+    }
   }
 }
 
 /** True if the system asks for less motion, or if it cannot be known: when in doubt, still. */
 function prefersReduced(): boolean {
-  const query = reduceQuery()
-  return query === null || query.matches === true
+  return reducedSnapshot ?? reduceQuery()?.matches ?? true
 }
 
 // Without `animated` nothing is read or listened to: off = zero cost, even with a Checkbox on every row.

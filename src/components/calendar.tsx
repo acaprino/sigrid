@@ -17,6 +17,8 @@ import * as React from 'react'
 import { DatePicker, useDatePickerContext, type DatePickerRootProps } from '@ark-ui/react/date-picker'
 import { Icon } from "../icons"
 import { cn } from '../lib/utils'
+import { useChangedSinceMount } from '../internal/reveal'
+import { useMotionAllowed } from '../internal/motion'
 import { DEFAULT_WORDS, useWords, type Words as ToolkitWords } from '../words'
 import { FOCUS_RING } from '../lib/focus'
 
@@ -64,6 +66,7 @@ const CELL_CLASS = cn(
 function Header({ view }: { view: View }) {
   const picker = useDatePickerContext()
   const range = picker.visibleRangeText.formatted
+  const changed = useChangedSinceMount(range)
   const words = useWords().date
   // Its name says what it shows and what pressing it does (the visible text is part of the name).
   const next = view === 'year' ? range : words.chooseView(range, view === 'day' ? 'month' : 'year')
@@ -76,7 +79,7 @@ function Header({ view }: { view: View }) {
         aria-label={next}
         className={cn('h-(--cell-size) min-w-0 flex-1 select-none rounded-md px-2 font-semibold text-sm hover:bg-ink/6 active:bg-ink/10 disabled:hover:bg-transparent', FOCUS_RING)}
       >
-        <DatePicker.RangeText />
+        <DatePicker.RangeText key={range} data-reveal={changed ? 'label' : undefined} />
       </DatePicker.ViewTrigger>
       <DatePicker.NextTrigger className={NAV_CLASS}>
         <Icon name="chevron" className="size-4 rtl:-scale-x-100" />
@@ -114,6 +117,8 @@ function Choices({ view }: { view: 'month' | 'year' }) {
 }
 
 export type CalendarProps = {
+  /** Ease a changed month or year label in place. Inherits MotionProvider. */
+  animated?: boolean | undefined
   /**
    * A click, Enter or Space on the day that is already chosen calls this instead of choosing it again (the reminder
    * uses it to remove the day).
@@ -122,7 +127,8 @@ export type CalendarProps = {
   className?: string | undefined
 }
 
-function Calendar({ onPressSelected, className }: CalendarProps) {
+function Calendar({ onPressSelected, animated, className }: CalendarProps) {
+  const motion = useMotionAllowed(animated)
   const picker = useDatePickerContext()
   const grid = React.useRef<HTMLTableElement>(null)
   const root = React.useRef<HTMLDivElement>(null)
@@ -250,6 +256,7 @@ function Calendar({ onPressSelected, className }: CalendarProps) {
     <div
       ref={root}
       data-slot="calendar"
+      data-label-motion={motion ? '' : undefined}
       data-months={picker.numOfMonths}
       className={cn(
         // The calendar is as wide as its days at their size (`--cell-base`), and never wider than its place: it is the

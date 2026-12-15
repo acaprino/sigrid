@@ -11,11 +11,13 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 - Follow “Choose a part by its job” in the installed `AGENTS.md` and `docs/screen-rules.md`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
   Use the catalogue's import for each name, including dedicated entries such as `/chart`.
-- For any new animation or animated component, start from Sigrid's **Motion Primitives + Sigrid shell** protocol:
-  use Sigrid's built-in animated controls or the tree-shakeable `@acaprino/sigrid/motion` subpath under `MotionProvider`
-  (never hand-roll custom CSS keyframes, rAF loops or external motion kits).
+- Follow the installed **Motion Primitives + Sigrid shell** guide in `docs/motion.md`. Use the control's
+  built-in feedback first. For a separate effect use `@acaprino/sigrid/motion`. Never add custom keyframes,
+  animation loops or external motion kits.
+- Inherit `MotionProvider` to respect the app's opt-in. A local `animated` overrides that switch where supported.
+  The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
 - For decorative backgrounds, check the installed `MaterialSurface` textures in `docs/motion.md`.
-  `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges. Keep motion opt-in.
+  `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges.
 - Compose Sigrid parts and wire them to app data. Keep `src/app.css` limited to the starter setup.
   Add no custom classes, inline styling, replacement controls or other UI library.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.
@@ -30,7 +32,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 | Task | File |
 |---|---|
 | Choose the theme, brand seed and storage keys | `src/look.ts`. Preview a seed with `npm exec --no -- sigrid-colors '#00857a'`. |
-| Apply the saved scheme and motion before paint | `src/main.tsx` |
+| Apply the saved scheme and motion before paint | `src/main.tsx` calls `applyKeptMotion(MOTION)` with the same options as `useKeptMotion(MOTION)` in `src/App.tsx`. |
 | Replace the sample steps and add a destination | `src/App.tsx`. Keep the routes, commands, palette, Undo and providers. Add the new URL to `sigrid-look.config.json`. |
 | Change the base theme | Check the explicit `AppShell` layout and `IconProvider` import in `src/App.tsx` too. The starter uses Ashfall with Lucide. |
 | Edit motion, sound and language preferences | `src/Settings.tsx`. Keep the same keys as the root. |
@@ -45,4 +47,6 @@ npm run build && npm run audit && npm run look
 The initial browser targets are `/` and `/#settings` on port 5173. Confirm that the server belongs
 to this project. Follow `docs/checks.md` in the installed package for coverage and exit codes.
 For a review, keep files and real data unchanged. Test writes and Undo only with isolated test data.
+For a motion change, try the same action with motion off, in Rich, Calm and Minimal, and with system
+reduced motion. Check the final state after repeated input.
 Report findings, fixes and any pages or states you could not verify.

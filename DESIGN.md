@@ -17,6 +17,7 @@ x-zsd:
       - src/frame.ts
       - src/styles/fonts.css
       - src/internal/motion-registry.ts
+      - src/styles/theme/motion.css
       - src/internal/media.ts
       - src/layout/app-shell.tsx
       - src/primitives
@@ -26,6 +27,7 @@ x-zsd:
       - src/internal
       - docs/tokens.css
       - docs/reference.md
+      - docs/motion.md
       - agents/catalog.json
       - showcase
   review:
@@ -33,13 +35,14 @@ x-zsd:
   intent:
     audience: People who use the owner's apps (to-do, mail and more), many with ADHD.
     primary-task: Find, read and act on items with one clear action at a time.
-    character: ADHD first. Neutral surfaces, one accent, Park UI controls, calm gesture-only motion.
+    character: ADHD first. Neutral surfaces, one accent, Park UI controls, optional motion that explains a change.
     density: "compact, normal (default), large"
     theme: light and dark over BASE_THEME; apps derive palettes from one colour
     references:
       - "Ark UI 5.39.3: behaviour, anatomy, keyboard."
       - "Park UI 102769c: sizes, variants, states, radius, shadows."
       - "Owner rules R1-R14 through 2026-12-07 (BASE_THEME, 600 headings, glass default, hairline borders, 90-340ms motion)."
+      - "Motion Primitives inside Sigrid's motion settings (owner's rule of 2026-12-15)."
   preferences:
     must-use:
       - "R1: chosen row uses calm selection tint, medium text, slim accent-mark bar; one tint per view."
@@ -66,14 +69,14 @@ x-zsd:
       - Decorative gradients (only `--data-gradient`, Rich neutral `Card spotlight` and the one pass of light of `Attention`).
       - Blur on UI surfaces outside toolkit component finishes (`tint.material`), window material or media `Button glass`.
       - Emoji in the interface (R6).
-      - Looping animation except skeletons and busy `Button morph`.
+      - Idle loops on task controls and animated skeletons. Busy indicators may run only while work is pending.
       - Colour values outside the theme engine.
       - Data colours as filled blocks.
       - Page duplicating sidebar; underlined `link` buttons outside prose.
     preserve:
       - "Controls: 36px normal (32 compact, 40 large), 14px text; light sidebar, glass default."
       - "Fields/selects use control-border (1.65:1 hairline; 3:1 strong); checks, radios, switches, sliders use control-edge (3:1)."
-      - "Motion: registry (90-340ms), springs, gesture/live-data; Rich materiality off in Calm/Minimal."
+      - "Motion follows the registry, preset, pace and individual settings. Reduced motion takes priority."
       - "Colours: engine only (colorPalette neutral), opaque pressed tokens."
       - "Coarse pointer: >=44px rows/targets, >=36px controls, body-lg text/fields, phone sheets."
       - "R10 exception: colour picker uses 24px swatches; part `color` overrides accent."
@@ -521,7 +524,8 @@ Generic themes (`applyThemePreset`, `src/theme-presets.ts`) keep every principle
 | R3 | 1 solid button | Base | Base | Base | `BottomTabs` action / solid | Base | Base | Base | Base | Base |
 | R4 | Shadows | Slate sheet | 1px + 45° chamfer | Flat panes, 4px gutter | Top hairline + drop | 1px hairline | Soft elevation | Flat ruled cards | Flat with fine dividers | White panels on warm paper, hairlines |
 | R7 | 12–24, 36px, 4/6/10 | 32px, `Instrument` | 32px, 0/2/2, Plex Sans + Chakra Petch + JetBrains Mono | 26px, 0px, Plex Sans + Plex Mono | 44px, 8/11/18, Nunito + Figtree figures, Expressive | 36px, 6/8/10, Inter | 36px, 5/8/12, Geist + Geist Mono | 36px, 2/3/4, Source Sans 3 + Source Serif 4 titles and display figures | 36px, 4/6/10, system font and round checkboxes | 36px, 4/8/12, Instrument Sans + IBM Plex Mono |
-| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 | `ease-out` 0.9 | `ease-out` 1, still figures |
+| Motion | `fluent` 1 | `fluent` 0.9 | `ease-out` 0.75 | `ease-out` 0.7 | `ease-out` 1 | `ease-out` 1.05 | `fluent` 0.85 | `ease-in-out` 0.95 | `ease-out` 0.9 | `ease-out` 1 |
+| Display figures | still | fast | fast | still | normal | faster | faster | normal | fast | still |
 
 ## Colors
 
@@ -602,7 +606,7 @@ Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric c
 `checkbox-checked` (`accent-mark`, `-hover`, `-active`) for checks, radios, switches.
 
 ### Segment
-`segment-thumb` inset by `hairline`; slides with `animated`; bold `tabs` use 700.
+`segment-thumb` has a `hairline` inset and slides when selection motion is enabled. Bold `tabs` use 700.
 
 ### Label
 `label-pill` with an `x-zsd.icons.dot` dot.
@@ -658,7 +662,13 @@ Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-
 
 ## Motion
 
-`MotionProvider` + `MotionChoice` (`premium`/`calm`/`quiet`); calm/lively/bouncy springs; instant if reduced ([motion.md](docs/motion.md)).
+Use motion to connect an action to its result, show where a view came from or make a data change easy to follow.
+Keep shared controls in place (R14). The selected item, current value and outcome must remain clear with motion off.
+
+Motion is opt-in through `MotionProvider` or a supported `animated` prop. `MotionChoice` offers Rich (`premium`),
+Calm (`calm`) and Minimal (`quiet`). The 90–340 ms tokens above are base timings. Springs, theme pace and individual
+settings shape playback. The system's reduced-motion preference takes priority.
+Use [Motion Primitives through Sigrid](docs/motion.md) for new effects.
 
 ## Iconography
 

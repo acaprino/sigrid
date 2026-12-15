@@ -4,7 +4,7 @@
 // Behaviour: Ark UI's Tooltip (`@ark-ui/react/tooltip`: Root, Trigger with `asChild`, Positioner, Content). Adapted to
 // icon-only buttons: the text is the button's accessible name (`label`, the same as its `aria-label`), not free
 // content; initial hover waits 500 ms (`TOOLTIP_DELAY_MS`) with a 300 ms close/warm-handoff grace window (`closeDelay`). With `animated` true (off by default, never with
-// prefers-reduced-motion) the card fades in a few pixels from its button in 100 ms (`enterTooltip` in `motion-impl`).
+// prefers-reduced-motion) the card fades in a few pixels from its button using the tooltip timing.
 // The pointer can cross from the trigger onto the hint during the close delay. Esc closes the hint before its
 // containing overlay, and the card is `aria-hidden` so a screen reader hears the trigger's name once.
 import * as React from "react"

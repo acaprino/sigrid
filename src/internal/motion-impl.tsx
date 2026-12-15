@@ -1,9 +1,8 @@
 // The chunk with Motion, loaded only with animations on (see `motion.ts`). What moves by script is played from here;
 // every number it needs (times, travel, scales, springs) is the registry's (`motion-registry.ts`).
 //
-// What motion is for. It answers a gesture: it shows where a thing came from, where it went, or that a press was
-// felt. It never asks for attention by itself, so nothing starts on load and nothing repeats. Only the rare moments
-// (a thing turned on, a completion, the end of a path) take the lively spring, which swings a little past its end.
+// A gesture or change in visible data explains what moved and why. Keep the initial state still.
+// The current preset, per-movement overrides and reduced motion govern the response.
 //
 // The motion steps and curves live in `motion-registry.ts` and `motion.ts` (originally inspired by Fluent 2's role
 // split, tuned to tighter tactile steps):
@@ -13,17 +12,12 @@
 // The app may choose another feel (`applyMotionFeel`, motion.ts): one of the four curves of CSS for every movement
 // or the default role-based curves (`fluent`), and a pace that multiplies the times below:
 //   90   `faster`  small and near: a press, a hint, the hover background, whatever leaves
-//   140  `fast`    a button coming back, an arrow turning, a menu or popover card, a card landing, the check mark
-//   190  `normal`  several things moving together (a list, the column of notices), a row closing up, a side sheet;
-//                  and how long a leaving notice stays in the DOM, after its exit has ended
-//   280  `large`   a drawer, a page, a card of a deck thrown to its side (the way is the decision)
-//   340  `peak`    the end of a path, a refusal that swings: once, never repeated
-//
-// In the plane. Things slide and fade; they do not zoom, which would add a depth the flat page does not have. A
-// surface that opens comes from the side of what opened it, by a distance that grows with its size (`TRAVEL_PX`).
-// That side is read one frame after it mounts, when it has been placed: until then it is held unseen.
+//   140  `fast`    a button coming back, a card landing, a check mark
+//   190  `normal`  a list making room, a menu opening
+//   280  `large`   a dialog or a notice arriving
+//   340  `peak`    a drawer, a page or the end of a path
 // Scale is for what is itself pressed, stamped or cued (`MOTION_SCALE`): the button under the finger, the check mark,
-// a count, and a surface that opens, which starts a hair smaller than it ends (0.97), so it never looks flat.
+// a count, and a surface that opens, which starts slightly smaller than it ends.
 // Only `transform` and `opacity` move; the one exception is the height of a row that closes up (`ROW_EXIT`).
 // Every movement has a name (`MOVEMENTS`) and the person may turn it off, or turn on one of the keyboard: a movement
 // that does not play has a time of 0 (`moveMs`), and every function below that plays one checks it first.
@@ -36,7 +30,7 @@ import { animate as animateStyle } from 'motion/mini'
 import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useIsPresent, type HTMLMotionProps } from 'motion/react'
 
 import { FLUENT_BY_KIND, MOTION_SPRING, motionCurve, motionMs, motionSettings, motionSpring, moveMs, moves, type MotionKind } from './motion'
-import { MOTION_SCALE, MOTION_SPRINGS, MOTION_TIMES, MOTION_TRAVEL, effectPlays, springEasing, type MovementName } from './motion-registry'
+import { MOTION_SCALE, MOTION_TIMES, MOTION_TRAVEL, effectPlays, springEasing, type MotionSpringTransition, type MovementName } from './motion-registry'
 
 export { m }
 export { SlidingDigits, TextEffectView, TextMorphView, attachMagnetic, attachSpotlight, settleColorFan, type TextMotionEffect, type TextMotionUnit } from './motion-primitives'
@@ -61,15 +55,13 @@ export const FLUENT_CURVES = {
 } as const
 
 /**
- * Durations in milliseconds of what enters or leaves once, each one a time of the registry (test/animated.test.tsx).
- * `toast` is how long a notice that leaves the column stays in the DOM (Ark's `removeDelay`): longer than its exit
- * (`GESTURE_MS.leave`). These are the times of the premium preset; what plays is `moveMs(name)`.
+ * Durations in milliseconds at the default Rich pace. At runtime use `moveMs(name)` for the active settings.
  */
-export const DURATION_MS = { toast: MOTION_TIMES.normal, mark: MOTION_TIMES.faster, sheet: MOTION_TIMES.large, row: MOTION_TIMES.normal, popup: MOTION_TIMES.fast, land: MOTION_TIMES.fast, throw: MOTION_TIMES.large, settle: MOTION_TIMES.fast } as const
+export const DURATION_MS = { toast: MOTION_TIMES.large, mark: MOTION_TIMES.faster, sheet: MOTION_TIMES.peak, row: MOTION_TIMES.normal, popup: MOTION_TIMES.normal, land: MOTION_TIMES.fast, throw: MOTION_TIMES.large, settle: MOTION_TIMES.fast } as const
 
 const s = (ms: number) => ms / 1000
 
-/** Durations in milliseconds of the gestures below; with `DURATION_MS`, all under 250 ms (test/animated.test.tsx). */
+/** Durations in milliseconds of the gestures below. */
 export const GESTURE_MS = {
   press: FLUENT_DURATIONS.faster,
   release: FLUENT_DURATIONS.fast,
@@ -109,7 +101,7 @@ export const MOTION = {
 const KIND: Record<keyof typeof MOTION, MotionKind> = { enter: 'enter', list: 'move', leave: 'leave', slide: 'move', follow: 'move', turn: 'move', press: 'enter', release: 'enter' }
 
 /** The named movement each of `MOTION` belongs to: the person turns it off or changes its speed by that name. */
-const NAMED: Record<keyof typeof MOTION, MovementName> = { enter: 'row-enter', list: 'row-exit', leave: 'row-exit', slide: 'tab-pill', follow: 'hover-follow', turn: 'reveal', press: 'press', release: 'press' }
+const NAMED: Record<keyof typeof MOTION, MovementName> = { enter: 'row-enter', list: 'row-close', leave: 'row-exit', slide: 'tab-pill', follow: 'hover-follow', turn: 'reveal', press: 'press', release: 'press' }
 
 /** A movement as Motion takes it. */
 export type Movement = { duration: number; ease: [number, number, number, number] }
@@ -119,9 +111,10 @@ export type Movement = { duration: number; ease: [number, number, number, number
  * when the settings turn its named movement off. With the `fluent` feel at the toolkit's own pace and the preset's
  * times its values are `MOTION`'s own.
  */
-export function tr(name: keyof typeof MOTION): Movement {
+export function tr(name: keyof typeof MOTION, movement: MovementName = NAMED[name]): Movement {
   const [a, b, c, d] = motionCurve(KIND[name])
-  return { duration: moves(NAMED[name]) ? s(motionMs(GESTURE_MS[name])) : 0, ease: [a, b, c, d] }
+  const speed = motionSettings().speed[movement] ?? 1
+  return { duration: moves(movement) ? s(motionMs(GESTURE_MS[name] * speed)) : 0, ease: [a, b, c, d] }
 }
 
 /** A duration of the toolkit, in milliseconds, at the pace in use. */
@@ -180,8 +173,9 @@ export function NoticeCard({ y, stack, covered, enter, still = false, leaving, b
     y: { duration: s(stackMs), ease: calmEase },
     opacity: { duration: s(Math.min(stackMs, motionMs(MOTION_TIMES.faster))), ease: [a, b, c, d] as [number, number, number, number] },
   }
-  const transition = still ? AT_ONCE : leaving ? tr('leave') : !arrived ? tr('enter') : stack ? disclosure : tr('list')
-  return <m.div {...props} initial={enter ? NOTICES.enter : false} animate={to} transition={transition} onAnimationComplete={() => setArrived(true)} />
+  const arrival = { ...tr('enter', 'toast'), y: motionSpring('toast', 'surface') }
+  const transition = still ? AT_ONCE : leaving ? tr('leave', 'toast') : !arrived ? arrival : stack ? disclosure : tr('list', 'toast')
+  return <m.div {...props} initial={enter && moves('toast') ? NOTICES.enter : false} animate={to} transition={transition} onAnimationComplete={() => setArrived(true)} />
 }
 
 /** Motion's features for `NoticeCard`: the column is rendered by Ark's `Toaster`, so the provider goes around it. */
@@ -421,21 +415,14 @@ export const PRESS_SCALE = { hover: 1, tap: MOTION_SCALE.press } as const
  * also stops a movement still running. A disabled button does not move.
  */
 export function pressable(el: HTMLElement, { hoverScale = PRESS_SCALE.hover, tapScale }: { hoverScale?: number; tapScale?: number } = {}): () => void {
-  const idle = (target: Element) => target.matches(':disabled, [aria-disabled="true"]')
+  const idle = (target: Element) => !moves('press') || target.matches(':disabled, [aria-disabled="true"]')
   let running: { stop: () => void } | null = null
   let previousStyle: { scale: string; transform: string } | undefined
-  const to = (scale: number, transition: Movement | { type: 'spring'; stiffness: number; damping: number; mass: number } | { duration: number; ease: (progress: number) => number }) => {
+  const to = (scale: number, transition: Movement | MotionSpringTransition) => {
     previousStyle ??= { scale: el.style.scale, transform: el.style.transform }
     running = animate(el, { scale }, transition)
   }
-  const releaseTransition = (): Movement | { type: 'spring'; stiffness: number; damping: number; mass: number } => {
-    if (!moves('press')) return { duration: 0, ease: [...motionCurve('enter')] }
-    // In Rich preset (or whenever bounce is enabled), release returns on a real physical spring.
-    if (effectPlays('bounce', motionSettings())) {
-      return { type: 'spring', ...MOTION_SPRINGS.lively }
-    }
-    return tr('release')
-  }
+  const releaseTransition = () => effectPlays('bounce', motionSettings()) ? motionSpring('press', 'press') : tr('release')
   let over = false
   const stopHover =
     hoverScale === 1
@@ -609,7 +596,7 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
             data-slot="hover-highlight"
             initial={false}
             animate={{ x: box.left, y: box.top, scaleX: box.fromX === 1 ? 1 : [box.fromX, 1], scaleY: box.fromY === 1 ? 1 : [box.fromY, 1], opacity: 1 }}
-            exit={{ opacity: 0, transition: tr('leave') }}
+            exit={{ opacity: 0, transition: tr('leave', 'hover-follow') }}
             transition={motionSpring('hover-follow', 'layout')}
             style={{ top: 0, left: 0, width: box.width, height: box.height, originX: 0, originY: 0, pointerEvents: 'none', ...(box.radius ? { '--row-radius': box.radius, borderRadius: 'var(--row-radius)' } : {}) }}
             className={className}

@@ -8,6 +8,7 @@
 import * as React from 'react'
 import { Icon, isIconName, type IconName } from '../icons'
 import { useMotionAllowed } from '../internal/motion'
+import { useReveal } from '../internal/reveal'
 import { formatToolDuration, formatToolPayload, tokenizeJson, type JsonTokenKind } from '../internal/tool-call-model'
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { cn, isEmptyNode } from '../lib/utils'
@@ -116,7 +117,8 @@ function useStopwatch(running: boolean, startedAt: number | undefined, accumulat
   return ms
 }
 
-function CodeSection({
+// The live clock updates every 100 ms, while even a large tokenized payload usually stays unchanged.
+const CodeSection = React.memo(function CodeSection({
   label,
   copyLabel,
   value,
@@ -129,7 +131,7 @@ function CodeSection({
   copyLabel: string
   value: unknown
   cap: number
-  animated?: boolean | undefined
+  animated: boolean
   showAllLabel: string
   showLessLabel: string
 }) {
@@ -137,6 +139,7 @@ function CodeSection({
   const tokens = React.useMemo(() => (json ? tokenizeJson(text) : null), [text, json])
   const preRef = React.useRef<HTMLPreElement>(null)
   const [expanded, setExpanded] = React.useState(false)
+  const reveal = useReveal(expanded)
   const [naturalHeight, setNaturalHeight] = React.useState(0)
 
   React.useLayoutEffect(() => {
@@ -167,6 +170,7 @@ function CodeSection({
         tabIndex={0}
         aria-label={label}
         data-slot="tool-call-card-code"
+        data-reveal={capped && animated && reveal.byPress ? 'cap' : undefined}
         data-capped={capped && !expanded ? '' : undefined}
         data-scroll={capped && expanded && naturalHeight > OPEN_CODE_MAX_PX ? '' : undefined}
         style={maxHeightVar ? ({ '--tc-code-max': maxHeightVar } as React.CSSProperties) : undefined}
@@ -193,14 +197,17 @@ function CodeSection({
           animated={animated}
           aria-expanded={expanded}
           className="self-start text-2xs text-ink-mute hover:text-ink"
-          onClick={() => setExpanded((prev) => !prev)}
+          onClick={(event) => {
+            if (event.detail > 0) reveal.pressed()
+            setExpanded((prev) => !prev)
+          }}
         >
           {expanded ? showLessLabel : showAllLabel}
         </Button>
       ) : null}
     </div>
   )
-}
+})
 
 /** Expandable raised card for a single agent tool call: icon, mono name, summary, status/duration, JSON args & result. */
 function ToolCallCard({
@@ -228,6 +235,7 @@ function ToolCallCard({
   const motionAllowed = useMotionAllowed(animated)
   const [openState, setOpenState] = React.useState(() => defaultOpen ?? (openOnError && status === 'error'))
   const open = openProp ?? openState
+  const reveal = useReveal(open)
 
   const setOpen = (next: boolean) => {
     if (openProp === undefined) setOpenState(next)
@@ -279,7 +287,8 @@ function ToolCallCard({
         data-slot="tool-call-card-head"
         aria-expanded={open}
         aria-controls={`${id}-body`}
-        onClick={() => {
+        onClick={(event) => {
+          if (event.detail > 0) reveal.pressed()
           setAutoOpened(false)
           setOpen(!open)
         }}
@@ -328,6 +337,7 @@ function ToolCallCard({
       <div
         id={`${id}-body`}
         data-slot="tool-call-card-body"
+        {...(motionAllowed && reveal.attrs)}
         hidden={!open}
         inert={!open}
         className="border-t border-line px-4 py-3"
@@ -354,7 +364,7 @@ function ToolCallCard({
               copyLabel={words.copyArguments}
               value={args}
               cap={maxCodeHeight}
-              animated={animated}
+              animated={motionAllowed}
               showAllLabel={words.showAll}
               showLessLabel={words.showLess}
             />
@@ -366,7 +376,7 @@ function ToolCallCard({
               copyLabel={words.copyResult}
               value={result}
               cap={maxCodeHeight}
-              animated={animated}
+              animated={motionAllowed}
               showAllLabel={words.showAll}
               showLessLabel={words.showLess}
             />
@@ -419,8 +429,9 @@ function ToolCallGroup({
   const motionAllowed = useMotionAllowed(animated)
   const [openState, setOpenState] = React.useState(defaultOpen)
   const open = openProp ?? openState
+  const reveal = useReveal(open)
 
-  const calls = summarizeCalls(children)
+  const calls = React.useMemo(() => summarizeCalls(children), [children])
 
   const running = calls.some((call) => call.status === 'running')
   const failed = calls.filter((call) => call.status === 'error').length
@@ -438,7 +449,7 @@ function ToolCallGroup({
       : null
   const totalMs = running ? measured : (duration ?? summed ?? measured)
 
-  const formattedCount = new Intl.NumberFormat(locale).format(calls.length)
+  const formattedCount = React.useMemo(() => new Intl.NumberFormat(locale).format(calls.length), [locale, calls.length])
   const countText = words.usedTools(formattedCount, calls.length)
   const title = running ? (runningLabel ?? words.usingTools) : (label ?? countText)
   const iconSlice = calls.slice(-3)
@@ -460,7 +471,8 @@ function ToolCallGroup({
         data-slot="tool-call-group-head"
         aria-expanded={open}
         aria-controls={`${id}-list`}
-        onClick={() => {
+        onClick={(event) => {
+          if (event.detail > 0) reveal.pressed()
           const next = !open
           if (openProp === undefined) setOpenState(next)
           onOpenChange?.(next)
@@ -506,6 +518,7 @@ function ToolCallGroup({
       <div
         id={`${id}-list`}
         data-slot="tool-call-group-list"
+        {...(motionAllowed && reveal.attrs)}
         hidden={!open}
         inert={!open}
         className="flex min-w-0 flex-col gap-2 pt-2"

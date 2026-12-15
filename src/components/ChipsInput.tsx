@@ -14,7 +14,7 @@
 // With `suggestions` the box is also a combobox (Ark UI's Combobox, on the same text box): while the user writes, the
 // labels that match and are not in the field yet are listed under it; the arrows move, Enter or a click adds the one
 // reached, Esc closes the list only. Any other text is still a label of its own (Enter, the comma, leaving the box).
-// No animation.
+// The suggestion list shares the anchored popup transition when enabled.
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { ComboboxPrimitive as Combobox, createListCollection } from '../primitives/combobox'
 import { FieldErrorContext } from './form-field'
@@ -23,7 +23,7 @@ import { Icon } from '../icons'
 import { Badge } from '../primitives/badge'
 import { Tooltip } from '../primitives/tooltip'
 import { cn } from '../lib/utils'
-import { useEntrance, useMotionAllowed } from '../internal/motion'
+import { useMotionAllowed } from '../internal/motion'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
 import { useStagger } from '../internal/stagger'
@@ -338,7 +338,7 @@ const POSITIONING = { placement: 'bottom-start', sameWidth: true, gutter: 4, ove
 /** The labels field with a list of suggestions under it: the two Ark machines share the text box and what is typed. */
 function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuery, openOnClick = false, suggestionsLabel, display, invalid, field, fieldInvalid, dot, split, animated, variant, note }: Omit<ChipsInputProps, keyof FieldState | 'id' | 'placeholder' | 'suggestions' | 'separators'> & { id: string; placeholder: string | undefined; suggestions: readonly string[]; field: FieldState; fieldInvalid: boolean; split: RegExp; note: ReactNode }) {
   // The list comes from the side of the field it is under, as a select's and a menu's do.
-  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, el.ownerDocument.getElementById(id)))
+  const motion = useMotionAllowed(animated)
   const ids = useMemo(() => ({ input: id }), [id])
   const words = useWords()
   const translations = useMemo(() => tagWords(words, display), [words, display])
@@ -425,8 +425,9 @@ function SuggestingChips({ id, value, onChange, placeholder, suggestions, onQuer
       <PresentOverlayPortal>
         <Combobox.Positioner>
           <Combobox.Content
-            ref={enter}
             data-slot="chips-suggestions"
+            data-anchor-side="bottom"
+            data-surface-motion={motion ? 'popup' : undefined}
             data-picker-surface=""
             aria-label={suggestionsLabel ?? words.labels.suggestions}
             hidden={items.length === 0}

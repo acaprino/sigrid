@@ -1,6 +1,6 @@
 // Radio group on Ark UI (`@ark-ui/react/radio-group`): `role="radiogroup"`, single Tab stop, arrows wrapping at the
 // ends, Home and End to jump and select, and two variants: "radio" (18px circle, Park's sm control, accent dot) and
-// "swatch" (24px filled pill, 44px with touch, detached 2px ink ring when chosen and focus outline 6px away). No motion.
+// "swatch" (24px filled pill, 44px with touch, detached 2px ink ring when chosen and focus outline 6px away).
 import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"
 import { RadioGroup as RadioGroupPrimitive } from "@ark-ui/react/radio-group"

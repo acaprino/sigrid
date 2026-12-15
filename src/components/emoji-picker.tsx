@@ -12,7 +12,7 @@ import { warnDevOnce } from '../internal/dev-warn'
 import { resolveEmojiAsset, useEmojiPack, type EmojiPack } from '../internal/emoji-pack'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { useInteraction } from '../internal/interaction'
-import { useEntrance, useMotionAllowed } from '../internal/motion'
+import { useMotionAllowed } from '../internal/motion'
 import { inFloatingOverlay, inToasts } from '../internal/overlay'
 import { PresentOverlayPortal } from '../internal/portal'
 import { FrameTintsContext } from '../internal/frame'
@@ -1496,9 +1496,6 @@ function EmojiPickerContent({
   const ctx = useEmojiPicker()
   const frameTints = React.useContext(FrameTintsContext)
   const motion = useMotionAllowed(animated)
-  const contentRef = React.useRef<HTMLDivElement | null>(null)
-  const enter = useEntrance<HTMLDivElement>(animated, (m, el) => m.enterPopup(el, ctx.triggerRef.current), ctx.open)
-  const mergedRef = useMergedRef(contentRef, enter, ref)
 
   const { setPopoverConfig } = ctx
   React.useLayoutEffect(() => {
@@ -1523,9 +1520,10 @@ function EmojiPickerContent({
     <PresentOverlayPortal>
       <PopoverPrimitive.Positioner data-slot="emoji-picker-positioner" className={cn('outline-none', PHONE_SHEET_POSITIONER)}>
         <PopoverPrimitive.Content
-          ref={mergedRef}
+          ref={ref}
           data-slot="emoji-picker-content"
           data-picker-surface=""
+          data-anchor-side={side}
           data-surface-motion={motion ? 'popup' : undefined}
           onKeyDown={handleKeyDown}
           className={cn(

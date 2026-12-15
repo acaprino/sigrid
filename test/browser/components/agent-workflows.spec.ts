@@ -82,6 +82,63 @@ async function expectTreeItemTouchHeights(container: Locator, minPx = 44): Promi
   expect(report.issues, `Treeitem touch targets shorter than ${minPx}px`).toEqual([])
 }
 
+test('Agent details open in place after a press and remain immediate for keys and reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'agent-workflows', { motion: 'premium' })
+  const transitions = await stage.evaluateHandle((root) => {
+    const seen = new Set<string>()
+    root.addEventListener('transitionrun', (event) => {
+      if (event instanceof TransitionEvent && event.target instanceof HTMLElement && event.target.hasAttribute('data-reveal')) {
+        seen.add(`${event.target.dataset.slot}:${event.propertyName}`)
+      }
+    })
+    return seen
+  })
+  const trail = stage.getByTestId('agent-trail-primary')
+  const toggle = trail.locator('[data-slot="agent-trail-toggle"]')
+  const substeps = trail.locator('[data-slot="agent-trail-substeps"]')
+  await expect(substeps).not.toHaveAttribute('data-reveal')
+  await toggle.click()
+  await expect(substeps).toHaveAttribute('inert', '')
+  await expect(substeps).toBeHidden()
+  await toggle.press('Enter')
+  await expect(substeps).toBeVisible()
+  await expect(substeps).not.toHaveAttribute('data-reveal')
+
+  const lost = stage.locator('[data-slot="agent-handoff-lost-trigger"]')
+  await lost.click()
+  await expect(stage.getByText('Context limit', { exact: true })).toBeVisible()
+  const row = stage.getByTestId('trace-waterfall-en').getByRole('treeitem').first()
+  await row.getByRole('button').click()
+  await expect(row).toHaveAttribute('aria-expanded', 'false')
+  await row.press('ArrowRight')
+  await expect(row).toHaveAttribute('aria-expanded', 'true')
+
+  await setBenchState(page, { motion: 'calm' })
+  const group = stage.getByTestId('tool-call-group-host')
+  await group.locator('[data-slot="tool-call-group-head"]').click()
+  await expect(group.getByText('Exit 1', { exact: true })).toBeVisible()
+  await expect(group.locator('[data-slot="tool-call-card-body"]').last()).not.toHaveAttribute('data-reveal')
+  const card = stage.getByTestId('tool-call-cards-standalone').locator('[data-slot="tool-call-card"]').first()
+  const head = card.locator('[data-slot="tool-call-card-head"]')
+  const body = card.locator('[data-slot="tool-call-card-body"]')
+  await head.click()
+  await card.getByRole('button', { name: 'Show all', exact: true }).click()
+  await expect.poll(() => transitions.evaluate((seen) => [...seen])).toEqual(expect.arrayContaining([
+    'agent-trail-substeps:opacity', 'agent-handoff-lost-detail:opacity', 'tool-call-group-list:opacity',
+    'tool-call-card-body:opacity', 'tool-call-card-code:max-height',
+  ]))
+  await head.press('Space')
+  await expect(head).toBeFocused()
+  await expect(body).toBeHidden()
+  await expect(body).not.toHaveAttribute('data-reveal')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await head.click()
+  await expect(body).toBeVisible()
+  await expect(body).not.toHaveAttribute('data-reveal')
+  assertNoErrors()
+})
+
 test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCall, ToolCallCard, ToolCallGroup and PermissionRequest behavior, resizing and RTL', async ({ page }) => {
   await installClipboardSpy(page)
   const { stage, assertNoErrors } = await openBench(page, 'agent-workflows')

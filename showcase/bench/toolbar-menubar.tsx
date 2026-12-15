@@ -286,6 +286,7 @@ export default function ToolbarMenubarBench() {
             />
             <ToolbarButton
               label="Pin"
+              animated={false}
               icon={<Icon name="pin" />}
               pressed={pinned}
               onClick={() => setPinned((prev) => !prev)}

@@ -37,7 +37,7 @@ export const NavContext = React.createContext<NavRows>({ rail: false, query: "" 
  * navigation share, so it goes from one of them to another. Absent or `null`: the chosen row draws its own tint.
  */
 export type NavMark = { Highlight: MotionImpl["Highlight"]; id: string }
-type NavRows = { onItemSelect?: (() => void) | undefined; rail: boolean; query: string; mark?: NavMark | null | undefined; followed?: boolean | undefined }
+type NavRows = { onItemSelect?: (() => void) | undefined; rail: boolean; query: string; mark?: NavMark | null | undefined; followed?: boolean | undefined; Turn?: MotionImpl["Turn"] | undefined }
 
 export type NavListProps = {
   /** Name of the navigation for screen readers («Mail folders»). */
@@ -55,7 +55,7 @@ function NavList({ tone = "page", animated, className, children, ...props }: Nav
   const [list, setList] = React.useState<HTMLUListElement | null>(null)
   const id = React.useId()
   const around = React.useContext(NavContext)
-  const rows = React.useMemo(() => ({ ...around, mark: motion ? { Highlight: motion.Highlight, id } : null, followed }), [around, motion, id, followed])
+  const rows = React.useMemo(() => ({ ...around, mark: motion ? { Highlight: motion.Highlight, id } : null, followed, Turn: motion?.Turn }), [around, motion, id, followed])
   return (
     <nav data-slot="nav-list" data-tone={tone} {...props}>
       <ul ref={setList} role="list" className={cn("flex flex-col gap-0.5", className)}>
@@ -182,7 +182,7 @@ export type NavItemProps = NavItemOwnProps &
 function NavItem({ current = false, icon, end, description, actions, level = 0, expanded, onExpandedChange, expandLabel, drop, className, children, ...props }: NavItemProps) {
   const words = useWords()
   const tone = React.useContext(ToneContext)
-  const { rail, query, mark, followed, onItemSelect } = React.useContext(NavContext)
+  const { rail, query, mark, followed, onItemSelect, Turn } = React.useContext(NavContext)
   // The name of the row as text, for the search and for the hint of the rail: a row whose name is not plain text is
   // never hidden by a search, and has no hint.
   const name = typeof children === "string" ? children : undefined
@@ -259,7 +259,7 @@ function NavItem({ current = false, icon, end, description, actions, level = 0, 
                 onClick={() => onExpandedChange?.(!expanded)}
                 className={cn("grid size-6 shrink-0 cursor-default place-items-center rounded-md pointer-coarse:size-11", tone === "sidebar" ? "text-sidebar-mute hover:bg-sidebar-ink/10 hover:text-sidebar-ink active:bg-sidebar-ink/15" : "text-ink-mute hover:bg-ink/8 hover:text-ink active:bg-ink/12", FOCUS_RING_INSET)}
               >
-                <Icon name="chevron" className={cn("size-3.5", expanded && "rotate-90")} />
+                {Turn ? <Turn open={expanded}><Icon name="chevron" className="size-3.5" /></Turn> : <Icon name="chevron" className={cn("size-3.5", expanded && "rotate-90")} />}
               </button>
             ) : null}
             {actions}

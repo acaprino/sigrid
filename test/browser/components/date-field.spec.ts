@@ -10,6 +10,30 @@ import {
   waitFrames,
 } from '../helpers/component-contract'
 
+test('DateField follows the popup preset and keeps month changes inside the same control', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'date-field', { motion: 'premium' })
+  const trigger = stage.getByRole('button', { name: 'Due date', exact: true })
+  const popup = page.getByRole('application', { name: 'Calendar' })
+  await trigger.click()
+  await expect(popup).toHaveCSS('transition-property', 'opacity, translate, scale')
+  await expect(popup).toHaveCSS('transition-duration', '0.19s, 0.19s, 0.19s')
+  await expect(popup.locator('[data-reveal="label"]')).toHaveCount(0)
+  await popup.getByRole('button', { name: 'Next month' }).click()
+  const month = popup.locator('[data-reveal="label"]:visible')
+  await expect(month).toHaveText('December 2026')
+  await expect(month).toHaveCSS('transition-property', 'opacity, translate')
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await setBenchState(page, { motion: 'calm' })
+  await trigger.click()
+  await expect(popup).toHaveCSS('transition-duration', '0.14s, 0.14s, 0.14s')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(popup).not.toHaveAttribute('data-surface-motion')
+  await expect(popup).toBeVisible()
+  assertNoErrors()
+})
+
 test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian words, short window, resizing and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'date-field')
   const telemetry = stage.getByTestId('date-field-telemetry')
@@ -238,6 +262,21 @@ test('DateField, DateTimeField, DateRangeField and Calendar behavior, Italian wo
 
 test.describe('DateField, DateTimeField, DateRangeField and Calendar on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('the date sheet enters from the phone edge even if Ark reports an anchor below', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const { stage, assertNoErrors } = await openBench(page, 'date-field', { motion: 'premium' })
+    await stage.getByRole('button', { name: 'Due date', exact: true }).tap()
+    const popup = page.getByRole('application', { name: 'Calendar' })
+    await expect(popup).toBeVisible()
+    const [offset, scale, travel] = await popup.evaluate((node) => {
+      const css = getComputedStyle(node)
+      return ['--surface-offset', '--surface-scale-from', '--motion-travel-sheet'].map((name) => css.getPropertyValue(name).trim())
+    })
+    expect(offset).toBe(`0 ${travel}`)
+    expect(scale).toBe('none')
+    assertNoErrors()
+  })
 
   test('inline calendar fits 390px, short phone focus stays inside card, bottom Sheet layers Escape and mobile audit passes', async ({ page }) => {
     const { stage, assertNoErrors } = await openBench(page, 'date-field')

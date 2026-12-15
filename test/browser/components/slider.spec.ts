@@ -29,6 +29,24 @@ function sliderParts(container: Locator, name: string) {
   return { thumb, root, control, track, range }
 }
 
+test('Slider gives feedback while grabbed and releases immediately with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'slider', { motion: 'premium' })
+  const { thumb } = sliderParts(stage, 'Output volume')
+  await thumb.hover()
+  await page.mouse.down()
+  await expect(thumb).toHaveCSS('scale', '1.12')
+  await page.mouse.up()
+  await expect(thumb).toHaveCSS('scale', 'none')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await thumb.hover()
+  await page.mouse.down()
+  await expect(thumb).toHaveAttribute('data-dragging', '')
+  await expect(thumb).toHaveCSS('scale', 'none')
+  await page.mouse.up()
+  assertNoErrors()
+})
+
 /**
  * Verifies 44px coarse-pointer touch targets across every enabled slider control (`pointer-coarse:min-h-11`),
  * slider thumb (`pointer-coarse:after:-inset-3` around the 20px thumb = 44x44px), and enabled button.
