@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { ItemList, ItemRow, Toasts } from '../src/components'
-import { PortalContainerProvider, focusContent, focusCurrent, usePortalContainer } from '../src/index'
+import { Toasts } from '../src/components'
+import { PortalContainerProvider, usePortalContainer } from '../src/index'
 import { AppShell } from '../src/layout'
 import { DialogContent, DialogRoot, DialogTitle, DialogTrigger } from '../src/primitives'
 import { settle } from './helpers'
@@ -64,24 +64,5 @@ test('notices inside a desktop shell stay available when an outer dialog opens, 
   }
 })
 
-// Dialog closing-snapshot retention migrated to real browser exit animation in `test/browser/components/dialog.spec.ts`.
-
-test('AppShell content region accepts programmatic focus without a full-viewport focus ring', () => {
-  render(
-    <AppShell contentLabel="Tasks">
-      <p>Inbox items</p>
-      <ItemList aria-label="Inbox">
-        <ItemRow title="Call the bank" onClick={() => {}} />
-        <ItemRow title="Pay the rent" onClick={() => {}} control={<input type="checkbox" aria-label="Done" />} />
-      </ItemList>
-    </AppShell>,
-  )
-  const main = screen.getByRole('main', { name: 'Tasks' })
-  expect(main.className).toContain('outline-hidden')
-  expect(main.className).not.toContain('focus-visible:outline-2')
-  expect(focusContent()).toBe(true)
-  expect(document.activeElement).toBe(main)
-  // A list whose rows are all stops of Tab: with none chosen the first row is current.
-  expect(focusCurrent(screen.getByRole('list', { name: 'Inbox' }))).toBe(true)
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Call the bank' }))
-})
+// Dialog closing-snapshot retention migrated to `test/browser/components/dialog.spec.ts`.
+// AppShell programmatic focus (`focusContent`, `focusCurrent`) migrated to `test/browser/systems/app-shell.spec.ts`.

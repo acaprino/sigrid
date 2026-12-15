@@ -39,17 +39,25 @@ test('Sound system synthesis, opt-in silence, reduced motion, all 7 packs, persi
   await test.step('prefers-reduced-motion silences sound when respectReducedMotion is on, and voices when off', async () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const enableSwitch = stage.getByRole('switch', { name: /Interaction sound/i }).locator('..')
+    const playPreview = stage.getByRole('button', { name: 'Listen', exact: true })
     await enableSwitch.click()
     await expect(telemetry).toContainText('enabled:true')
+    await expect(playPreview).toHaveAttribute('aria-disabled', 'true')
 
     await resetAudioSpy(page)
     await stage.getByTestId('audition-pack').click()
     await expect(telemetry).toContainText('audition:precision:0')
     expect((await getAudioSpy(page)).oscillatorsStarted).toBe(0)
 
-    // Disabling respectReducedMotion allows sound even under prefers-reduced-motion: reduce.
+    // Disabling respectReducedMotion enables SoundSettings Listen preview even under prefers-reduced-motion: reduce.
     const reducedSwitch = stage.getByRole('switch', { name: 'Respect reduced motion' }).locator('..')
     await reducedSwitch.click()
+    await expect(playPreview).not.toHaveAttribute('aria-disabled', 'true')
+    await resetAudioSpy(page)
+    await playPreview.click()
+    await expect.poll(async () => (await getAudioSpy(page)).oscillatorsStarted).toBeGreaterThan(0)
+    await expect(stage.getByRole('status').filter({ hasText: /\S/ })).toHaveCount(0)
+
     await resetAudioSpy(page)
     await stage.getByTestId('audition-pack').click()
     await expect(telemetry).toContainText('audition:precision:7')

@@ -306,11 +306,12 @@ npm run build
 npm test
 ```
 
-Give each component its own Playwright E2E spec in `test/browser/components/<part>.spec.ts`, mounted in the isolated
+Give each component its own Playwright E2E spec in `test/browser/components/<part>.spec.ts` (and each core engine or
+shell system its own spec in `test/browser/systems/<system>.spec.ts`), mounted in the isolated
 bench (`showcase/test-bench.html` via `showcase/bench/<part>.tsx`) and validated with the shared contract helper
-(`test/browser/helpers/component-contract.ts`) for behavior, keyboard/pointer/touch interaction, live viewport and
-container resizing, adaptivity (390px and 1440px, light/dark, `dir="rtl"`), and `auditPage`. Retire legacy jsdom UI
-tests and bundled browser cases progressively only after the component's Playwright spec covers every assertion; keep
+(`test/browser/helpers/component-contract.ts`) for behavior, keyboard/pointer/touch interaction, Web Audio cues, live
+viewport and container resizing, adaptivity (390px and 1440px, light/dark, `dir="rtl"`), and `auditPage`. Retire legacy
+jsdom UI tests and bundled browser cases progressively only after the Playwright spec covers every assertion; keep
 Vitest for pure non-UI contracts (layers, tokens, contrast, i18n words, CLI tools, release files and export checks).
 If local compilation is unavailable, the `agents` artifact from a failed CI run contains the regenerated
 `agents/` directory.

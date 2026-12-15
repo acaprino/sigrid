@@ -1,9 +1,9 @@
 // Interaction sound: cue mapping, burst rate-limiting, audio-context ownership and state, procedural synthesis across
 // all 7 packs, the kept preferences and the settings previews.
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { act, render, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { INTERACTION_SOUNDS, INTERACTION_SOUND_CUES, INTERACTION_SOUND_PACKS, INTERACTION_SOUND_PACK_IDS, THEME_PRESET_IDS, createInteractionBridge, eventToSoundCue, InteractionProvider, InteractionSound, playInteractionSound, themePresetById, themeSounds } from '../src'
-import { DEFAULT_SOUND_SETTINGS_TEXT, SoundSettings, useKeptSound } from '../src/assemblies'
+import { DEFAULT_SOUND_SETTINGS_TEXT, useKeptSound } from '../src/assemblies'
 
 function param() {
   return { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }
@@ -289,45 +289,10 @@ describe('useKeptSound', () => {
   })
 })
 
-describe('SoundSettings', () => {
-  function reduceMotion() {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('prefers-reduced-motion'),
-      media: query,
-      addEventListener() {},
-      removeEventListener() {},
-      addListener() {},
-      removeListener() {},
-    }))
+// SoundSettings UI previews, reduced-motion gating and real Web Audio playback migrated to
+// `test/browser/systems/sound-system.spec.ts`. Pure pack label check kept here.
+test('SoundSettings pack labels carry no parenthetical theme names', () => {
+  for (const packId of INTERACTION_SOUND_PACK_IDS) {
+    expect(DEFAULT_SOUND_SETTINGS_TEXT.packs[packId]).not.toMatch(/\(|\)/)
   }
-  const value = { enabled: true, volume: 0.5, sounds: {} }
-  const listen = () => screen.getByRole('button', { name: DEFAULT_SOUND_SETTINGS_TEXT.play })
-
-  test('pauses previews under reduced motion', () => {
-    reduceMotion()
-    render(<SoundSettings value={value} onChange={() => {}} />)
-    expect(listen().getAttribute('aria-disabled')).toBe('true')
-  })
-
-  test('keeps previews when the app plays sound under reduced motion', () => {
-    reduceMotion()
-    const view = render(<SoundSettings value={value} onChange={() => {}} pack="mechanical" respectReducedMotion={false} />)
-    expect(listen().getAttribute('aria-disabled')).toBeNull()
-    expect(screen.getByText(DEFAULT_SOUND_SETTINGS_TEXT.defaultSound(DEFAULT_SOUND_SETTINGS_TEXT.sounds['mechanical-commit']))).toBeTruthy()
-    expect(screen.getByRole('combobox', { name: DEFAULT_SOUND_SETTINGS_TEXT.library }).textContent).toContain(DEFAULT_SOUND_SETTINGS_TEXT.sounds['mechanical-commit'])
-    view.rerender(<SoundSettings value={value} onChange={() => {}} pack="warm" respectReducedMotion={false} />)
-    expect(screen.getByRole('combobox', { name: DEFAULT_SOUND_SETTINGS_TEXT.library }).textContent).toContain(DEFAULT_SOUND_SETTINGS_TEXT.sounds['warm-commit'])
-    for (const packId of INTERACTION_SOUND_PACK_IDS) {
-      expect(DEFAULT_SOUND_SETTINGS_TEXT.packs[packId]).not.toMatch(/\(|\)/)
-    }
-  })
-
-  test('auditions procedural Web Audio directly when clicking Play in SoundSettings', () => {
-    const context = new FakeContext()
-    vi.stubGlobal('AudioContext', function MockAudioContext() { return context })
-    render(<SoundSettings value={value} onChange={() => {}} pack="warm" respectReducedMotion={false} />)
-    fireEvent.click(listen())
-    expect(context.oscillators).toBeGreaterThan(0)
-    expect(screen.queryByRole('status')).toBeNull()
-  })
 })

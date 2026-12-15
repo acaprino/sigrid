@@ -11,6 +11,7 @@ import {
   DEFAULT_SOUND_VOLUME,
   InteractionSound,
   MotionProvider,
+  WritingDirectionProvider,
   applyMotionSettings,
   applyTheme,
   applyThemePreset,
@@ -180,46 +181,48 @@ function BenchRoot() {
   const Part = getLazyPart(initial.part)
 
   return (
-    <MotionProvider animated={motion !== 'off'}>
-      <CommandsProvider palette={false}>
-        <InteractionSound
-          enabled={sound.enabled}
-          pack={sound.pack}
-          volume={sound.volume}
-          respectReducedMotion={sound.respectReducedMotion}
-        />
-        <BridgeRecorder eventsRef={eventsRef} />
-        {initial.fullscreen ? (
-          <div
-            data-bench-stage=""
-            data-bench-part={initial.part}
-            data-sized={stageWidth !== null ? '' : undefined}
-            className="mx-auto h-dvh min-h-0 min-w-0 bg-paper text-ink"
-          >
-            <React.Suspense fallback={<div data-bench-loading="" />}>
-              <div data-bench-ready={initial.part} className="h-full min-h-0">
-                <Part />
-              </div>
-            </React.Suspense>
-          </div>
-        ) : (
-          <div className="min-h-dvh bg-paper text-ink">
-            <main
+    <WritingDirectionProvider dir={dir}>
+      <MotionProvider animated={motion !== 'off'}>
+        <CommandsProvider palette={false}>
+          <InteractionSound
+            enabled={sound.enabled}
+            pack={sound.pack}
+            volume={sound.volume}
+            respectReducedMotion={sound.respectReducedMotion}
+          />
+          <BridgeRecorder eventsRef={eventsRef} />
+          {initial.fullscreen ? (
+            <div
               data-bench-stage=""
               data-bench-part={initial.part}
               data-sized={stageWidth !== null ? '' : undefined}
-              className="mx-auto min-h-dvh min-w-0 p-4"
+              className="mx-auto h-dvh min-h-0 min-w-0 bg-paper text-ink"
             >
               <React.Suspense fallback={<div data-bench-loading="" />}>
-                <div data-bench-ready={initial.part}>
+                <div data-bench-ready={initial.part} className="h-full min-h-0">
                   <Part />
                 </div>
               </React.Suspense>
-            </main>
-          </div>
-        )}
-      </CommandsProvider>
-    </MotionProvider>
+            </div>
+          ) : (
+            <div className="min-h-dvh bg-paper text-ink">
+              <main
+                data-bench-stage=""
+                data-bench-part={initial.part}
+                data-sized={stageWidth !== null ? '' : undefined}
+                className="mx-auto min-h-dvh min-w-0 p-4"
+              >
+                <React.Suspense fallback={<div data-bench-loading="" />}>
+                  <div data-bench-ready={initial.part}>
+                    <Part />
+                  </div>
+                </React.Suspense>
+              </main>
+            </div>
+          )}
+        </CommandsProvider>
+      </MotionProvider>
+    </WritingDirectionProvider>
   )
 }
 

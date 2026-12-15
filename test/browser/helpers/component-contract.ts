@@ -237,22 +237,29 @@ export async function clearInteractionEvents(page: Page): Promise<void> {
 /** Asserts that neither the document nor the target container overflows horizontally or clips visible controls. */
 export async function expectNoHorizontalOverflow(container: Locator): Promise<void> {
   const report = await container.evaluate((node) => {
-    const docOverflow = document.documentElement.scrollWidth - document.documentElement.clientWidth
+    const docW = document.documentElement.clientWidth
+    const docOverflow = document.documentElement.scrollWidth - docW
     const box = node.getBoundingClientRect()
     const ownOverflow = node.scrollWidth - node.clientWidth
     const clipped: string[] = []
-    for (const el of node.querySelectorAll<HTMLElement>('button, input:not([type="hidden"]), [role="combobox"], [role="button"]')) {
+    const overflowing: string[] = []
+    for (const el of node.querySelectorAll<HTMLElement>('*')) {
       const style = getComputedStyle(el)
       if (style.display === 'none' || style.visibility === 'hidden') continue
       const rect = el.getBoundingClientRect()
       if (rect.width === 0 || rect.height === 0) continue
-      if (rect.left < box.left - 1.5 || rect.right > box.right + 1.5) {
-        clipped.push(el.getAttribute('aria-label') ?? el.textContent?.trim() ?? el.tagName)
+      if (docOverflow > 1 && (rect.left < -1.5 || rect.right > docW + 1.5)) {
+        overflowing.push(`${el.tagName.toLowerCase()}[data-slot="${el.getAttribute('data-slot') ?? ''}"] (${Math.round(rect.left)}..${Math.round(rect.right)} vs 0..${docW})`)
+      }
+      if (el.matches('button, input:not([type="hidden"]), [role="combobox"], [role="button"]')) {
+        if (rect.left < box.left - 1.5 || rect.right > box.right + 1.5) {
+          clipped.push(el.getAttribute('aria-label') ?? el.textContent?.trim() ?? el.tagName)
+        }
       }
     }
-    return { docOverflow, ownOverflow, clipped }
+    return { docOverflow, ownOverflow, clipped, overflowing: overflowing.slice(0, 6) }
   })
-  expect(report.docOverflow, 'Document horizontal overflow').toBeLessThanOrEqual(1)
+  expect(report.docOverflow, `Document horizontal overflow: ${report.overflowing.join('; ')}`).toBeLessThanOrEqual(1)
   expect(report.ownOverflow, 'Stage horizontal overflow').toBeLessThanOrEqual(1)
   expect(report.clipped, 'Interactive controls spilling outside stage').toEqual([])
 }
