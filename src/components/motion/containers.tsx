@@ -669,6 +669,8 @@ export function ImageComparisonImage({ className, alt, src, position }: { classN
       data-slot="image-comparison-img"
       src={src}
       alt={alt}
+      // A picture is dragged by the browser as a file: that takes the pointer from the slider it is pressed to move.
+      draggable={false}
       className={cn('absolute inset-0 h-full w-full object-cover', className)}
       style={{ clipPath: position === 'left' ? leftClip : rightClip }}
     />
