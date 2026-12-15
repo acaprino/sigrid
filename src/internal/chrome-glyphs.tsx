@@ -5,13 +5,11 @@
 import { forwardRef } from 'react'
 import { registerGlyph, type Glyph, type GlyphProps } from './glyph'
 import { useActiveIconPack, type ChromeGlyphName } from './icon-pack'
-import { DREAMDIVER_ICONS } from './DreamdiverIcons'
+import { packOr } from './default-icons'
 
 function chromeGlyph(key: ChromeGlyphName, displayName: string): Glyph {
-  const defaultGlyph = DREAMDIVER_ICONS.chrome[key]
   const drawing = forwardRef<SVGSVGElement, GlyphProps>((props, ref) => {
-    const pack = useActiveIconPack()
-    const Component = pack ? pack.chrome[key] : defaultGlyph
+    const Component = packOr(useActiveIconPack()).chrome[key]
     return <Component {...props} ref={ref} />
   })
   drawing.displayName = displayName

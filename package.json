@@ -178,6 +178,10 @@
       "types": "./bin/page-audit.d.mts",
       "import": "./bin/page-audit.mjs"
     },
+    "./vite": {
+      "types": "./bin/css-optimize.d.mts",
+      "import": "./bin/css-optimize.mjs"
+    },
     "./graph.css": "./dist/graph.css",
     "./theme.css": "./src/styles/theme.css",
     "./fonts.css": "./src/styles/fonts.css",

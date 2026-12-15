@@ -34,6 +34,7 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
 | Replace the sample steps and add a destination | `src/App.tsx`. Keep the routes, commands, palette, Undo and providers. Add the new URL to `sigrid-look.config.json`. |
 | Change the base theme | Check the explicit `AppShell` layout and `IconProvider` import in `src/App.tsx` too. The starter uses Ashfall with Lucide. |
 | Edit motion, sound and language preferences | `src/Settings.tsx`. Keep the same keys as the root. |
+| Change the build | `vite.config.ts`. Keep `sigrid()` after Tailwind's plugin: it leaves in the build only the CSS and the icon pack this app uses. |
 
 ## Verify the change
 

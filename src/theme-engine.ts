@@ -21,26 +21,38 @@ export interface Oklch {
 
 /* ———— Color ———— */
 
-function toLinear({ L, C, h }: Oklch): [number, number, number] {
-  const a = C * Math.cos((h * Math.PI) / 180)
-  const b = C * Math.sin((h * Math.PI) / 180)
+// The colour arithmetic below runs some thousands of times for one theme (every contrast a token must hold is searched
+// for), in the app's entry file, before its first paint: it allocates nothing it does not return, and what a `#rrggbb`
+// channel can be (256 values) is worked out once. The numbers are the same as the formulas written out.
+
+/** Linear sRGB of an OKLCH colour whose hue is already split in its cosine and sine. */
+function linear(L: number, C: number, cos: number, sin: number): [number, number, number] {
+  const a = C * cos
+  const b = C * sin
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
   return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]
 }
 
-const inGamut = (c: Oklch) => toLinear(c).every((v) => v >= -1e-4 && v <= 1 + 1e-4)
+function toLinear({ L, C, h }: Oklch): [number, number, number] {
+  return linear(L, C, Math.cos((h * Math.PI) / 180), Math.sin((h * Math.PI) / 180))
+}
+
+const within = (v: number) => v >= -1e-4 && v <= 1 + 1e-4
+const inGamut = ([r, g, b]: [number, number, number]) => within(r) && within(g) && within(b)
 
 /** Reduces chroma until the color exists in sRGB, with the same lightness and the same hue. */
 export function fit(c: Oklch): Oklch {
   const L = Math.min(1, Math.max(0, c.L))
-  if (inGamut({ ...c, L })) return { ...c, L }
+  const cos = Math.cos((c.h * Math.PI) / 180)
+  const sin = Math.sin((c.h * Math.PI) / 180)
+  if (inGamut(linear(L, c.C, cos, sin))) return { ...c, L }
   let lo = 0
   let hi = c.C
   for (let i = 0; i < 24; i++) {
     const mid = (lo + hi) / 2
-    if (inGamut({ ...c, L, C: mid })) lo = mid
+    if (inGamut(linear(L, mid, cos, sin))) lo = mid
     else hi = mid
   }
   return { L, C: lo, h: c.h }
@@ -53,15 +65,34 @@ export function toHex(c: Oklch): string {
 }
 
 const channel = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+/** `channel` for each of the 256 values two hexadecimal digits can say. */
+const CHANNELS = Float64Array.from({ length: 256 }, (_, n) => channel(n / 255))
+/** One channel of a `#rrggbb`, linear: from the table, or by the formula where the two characters are not a byte (NaN, as before). */
+const channelAt = (hex: string, at: number): number => {
+  const n = parseInt(hex.slice(at, at + 2), 16)
+  return CHANNELS[n] ?? channel(n / 255)
+}
 /** WCAG relative luminance of a `#rrggbb`. */
 export function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => channel(parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number]
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return 0.2126 * channelAt(hex, 1) + 0.7152 * channelAt(hex, 3) + 0.0722 * channelAt(hex, 5)
 }
 /** WCAG contrast ratio between two `#rrggbb`. */
 export function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
-  return (hi + 0.05) / (lo + 0.05)
+  const la = luminance(a)
+  const lb = luminance(b)
+  // The brighter over the darker; a colour that is not one (NaN) gives NaN either way.
+  return la >= lb ? (la + 0.05) / (lb + 0.05) : (lb + 0.05) / (la + 0.05)
+}
+/** `(n / 255) ** 2.4` for each of the 256 values of a channel: APCA's own linearisation. */
+const APCA_CHANNELS = Float64Array.from({ length: 256 }, (_, n) => (n / 255) ** 2.4)
+const apcaAt = (hex: string, at: number): number => {
+  const n = parseInt(hex.slice(at, at + 2), 16)
+  return APCA_CHANNELS[n] ?? (n / 255) ** 2.4
+}
+/** APCA's screen luminance of a `#rrggbb`, with its soft clamp near black. */
+function apcaY(hex: string): number {
+  const v = 0.2126729 * apcaAt(hex, 1) + 0.7151522 * apcaAt(hex, 3) + 0.072175 * apcaAt(hex, 5)
+  return v < 0.022 ? v + (0.022 - v) ** 1.414 : v
 }
 /**
  * How well a text reads on a background, as the eye judges it: APCA's lightness contrast (APCA-W3 0.1.9), as |Lc|,
@@ -70,13 +101,8 @@ export function contrast(a: string, b: string): number {
  * says the opposite (|Lc| 40 against 76). The ratio stays the floor the norm asks for; this is the second reading.
  */
 export function apca(text: string, bg: string): number {
-  const y = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]
-    const v = 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4
-    return v < 0.022 ? v + (0.022 - v) ** 1.414 : v
-  }
-  const t = y(text)
-  const g = y(bg)
+  const t = apcaY(text)
+  const g = apcaY(bg)
   if (Math.abs(g - t) < 0.0005) return 0
   if (g > t) {
     const s = (g ** 0.56 - t ** 0.57) * 1.14

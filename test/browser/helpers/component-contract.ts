@@ -119,6 +119,31 @@ export async function resetAudioSpy(page: Page): Promise<void> {
   })
 }
 
+const PACED = new WeakSet<Page>()
+
+/**
+ * Gives the page two frames before a key or a mouse button goes down. Playwright sends a key in the frame the last
+ * click returned, and a part is not ready in that frame: Ark starts to listen for Escape and for a press outside one
+ * or two frames after an overlay shows, and a roving group knows where the focus is a render after it moved. No
+ * person is that fast, so a spec that loses a key there fails for nothing an app could meet. Every bench is paced.
+ */
+function paceInput(page: Page): void {
+  if (PACED.has(page)) return
+  PACED.add(page)
+  const settle = () => waitFrames(page, 2)
+  const { keyboard, mouse } = page
+  const press = keyboard.press.bind(keyboard)
+  const keyDown = keyboard.down.bind(keyboard)
+  const type = keyboard.type.bind(keyboard)
+  const mouseDown = mouse.down.bind(mouse)
+  const click = mouse.click.bind(mouse)
+  keyboard.press = async (...args) => { await settle(); return press(...args) }
+  keyboard.down = async (...args) => { await settle(); return keyDown(...args) }
+  keyboard.type = async (...args) => { await settle(); return type(...args) }
+  mouse.down = async (...args) => { await settle(); return mouseDown(...args) }
+  mouse.click = async (...args) => { await settle(); return click(...args) }
+}
+
 /**
  * Navigates to `/test-bench.html?part=<part>`, attaches listeners for uncaught page/console errors and
  * unexpected `.wav` audio network fetches, and waits for the lazy bench module to mount cleanly.
@@ -148,6 +173,7 @@ export async function openBench(page: Page, part: string, options: OpenBenchOpti
   const stage = page.locator('[data-bench-stage]')
   await expect(page.locator(`[data-bench-ready="${part}"]`)).toBeVisible()
   await waitFrames(page, 2)
+  paceInput(page)
 
   return {
     stage,
@@ -160,11 +186,12 @@ export async function openBench(page: Page, part: string, options: OpenBenchOpti
 }
 
 /**
- * Escape on an open layer (a popover, a dialog), pressed once the layer holds the focus: it takes the focus in the
- * same step that starts its own Escape handling, so a key pressed while it is only visible can be lost.
+ * Escape on an open layer (a popover, a dialog), pressed once the layer listens for it. Ark gives the layer the focus,
+ * and a frame later starts its own Escape handling, when it writes `--layer-index` on it: a key pressed while the layer
+ * is only visible, or only focused, can be lost (4 of 60 presses on a focused popover, none once the mark is there).
  */
 export async function escapeLayer(page: Page, layer: Locator): Promise<void> {
-  await expect.poll(() => layer.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+  await expect.poll(() => layer.evaluate((el: HTMLElement) => el.style.getPropertyValue('--layer-index'))).not.toBe('')
   await page.keyboard.press('Escape')
 }
 

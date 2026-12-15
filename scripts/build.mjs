@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { build } from 'esbuild'
+import { optimizeCss } from '../bin/css-optimize.mjs'
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -48,6 +49,14 @@ await build({
   platform: 'browser',
   target: 'es2020',
   jsx: 'automatic',
+  // esbuild writes "development" in place of `process.env.NODE_ENV` when it does not minify, and every app would then
+  // run the checks made for the time an app is being written (one solid action, nested surfaces, the warnings). It
+  // stays as it is written, so the app's bundler puts its own mode there.
+  define: { 'process.env.NODE_ENV': 'process.env.NODE_ENV' },
+  // `--maps`: sourcemaps beside the files, for `scripts/perf.mjs` to name the source of a byte. A release has none.
+  sourcemap: process.argv.includes('--maps'),
+  // Positions only: the text of the sources is in `src/`, which the package carries.
+  sourcesContent: false,
   // Tauri's API is the app's (an optional peer): the Tauri entry imports it with `import()`, which stays as it is.
   external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client', '@tauri-apps/api', '@tauri-apps/api/*', 'mermaid', ...ownDependencies],
   logLevel: 'warning',
@@ -62,6 +71,9 @@ run('typescript/bin/tsc', ['-p', 'tsconfig.json'])
 run('typescript/bin/tsc', ['-p', 'tsconfig.tauri.json'])
 writeFileSync(`${root}dist/tauri.d.ts`, "export * from './tauri/index'\n")
 run('@tailwindcss/cli/dist/index.mjs', ['-i', 'src/styles/entry.css', '-o', 'dist/styles.css', '--minify'])
+// Quicker for Chromium to match and without the colours Tailwind repeats for browsers it does not run in. Every part's
+// rules stay: this file does not know the page it will style (an app's own build does, with `sigrid()`).
+writeFileSync(`${root}dist/styles.css`, optimizeCss(readFileSync(`${root}dist/styles.css`, 'utf8')).css)
 
 for (const f of readdirSync(`${root}src/styles/fonts`)) cpSync(`${root}src/styles/fonts/${f}`, `${root}dist/fonts/${f}`)
 console.log('@acaprino/sigrid: dist/index.js and its entries (primitives, components, layout, assemblies, table, virtual, reorder, widget-grid, avatar-picker, rich-text, graph, terminal, dock, code, markdown, mermaid, chart, icons-*, emojis-*, icon-variants/*, tauri), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')

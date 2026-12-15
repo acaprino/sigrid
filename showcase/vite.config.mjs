@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import tailwind from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { sigrid } from '../bin/css-optimize.mjs'
 import { exportPackage } from './export-package.mjs'
 
 export default defineConfig({
@@ -17,6 +18,9 @@ export default defineConfig({
     react(),
     tailwind(),
     exportPackage(),
+    // The showcase is built as an app is: its browser tests then run on the stylesheet the plugin leaves. It shows
+    // every icon pack, Dreamdiver among them where no provider is mounted.
+    sigrid({ defaultIcons: true }),
   ],
   // The example apps written by hand (showcase/written) import the package as an app does: here its entries are the source.
   resolve: {

@@ -49,6 +49,8 @@ const ENTRIES = [
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
   // The browser audit ships as JavaScript with a public TypeScript declaration alongside it.
   ['@acaprino/sigrid/page-audit', 'bin/page-audit.d.mts'],
+  // The Vite plugin for an app's stylesheet, JavaScript with its declaration beside it.
+  ['@acaprino/sigrid/vite', 'bin/css-optimize.d.mts'],
 ]
 
 const config = ts.readConfigFile(`${root}tsconfig.json`, ts.sys.readFile)
