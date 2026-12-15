@@ -146,6 +146,8 @@ test('Lightbox keyboard, pointer navigation, resizing and adaptivity', async ({ 
 
   await test.step('open Lightbox adapts across live viewport resizes preserving slide index, passes light/dark/RTL audit, and closed stage sweeps cleanly', async () => {
     await thumb1.click()
+    // The viewer takes its keys on the dialog, which has the focus a frame after it shows.
+    await expect(lightbox.getByRole('heading', { name: 'Photos of the site' })).toBeFocused()
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowRight')
     const count = lightbox.locator('[data-slot="lightbox-count"]')

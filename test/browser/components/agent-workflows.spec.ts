@@ -587,8 +587,10 @@ test('AgentSteering, AgentTrail, AgentHandoff, TraceWaterfall, Reasoning, ToolCa
     const sessionAgain = scopeGroup.getByRole('button', { name: 'Session', exact: true })
     await sessionAgain.focus()
     await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('Space')
     const alwaysScope = scopeGroup.getByRole('button', { name: 'Always', exact: true })
+    // The arrow moves the focus a frame later: Space before that presses the scope it came from.
+    await expect(alwaysScope).toBeFocused()
+    await page.keyboard.press('Space')
     await expect(alwaysScope).toHaveAttribute('aria-pressed', 'true')
     await denyBtn.click()
     await expect(card).toHaveAttribute('data-state', 'denied')

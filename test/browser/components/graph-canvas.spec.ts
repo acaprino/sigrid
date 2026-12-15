@@ -162,12 +162,11 @@ test('GraphCanvas nodes, edges, selection, drag move & reset, zoom/fit, GraphLeg
     await storeNode.focus()
     await page.keyboard.press('Alt+ArrowRight')
     await expect(resetBtn).toBeVisible()
-    const nudgedStore = await requireBox(storeNode)
-    expect(nudgedStore.x).toBeGreaterThan(beforeStore.x + 10)
+    // The canvas draws a node's new place a frame after the state that shows or hides Reset: wait for the place itself.
+    await expect.poll(async () => (await requireBox(storeNode)).x).toBeGreaterThan(beforeStore.x + 10)
     await resetBtn.click()
     await expect(resetBtn).toHaveCount(0)
-    const restoredAfterKey = await requireBox(storeNode)
-    expect(Math.abs(restoredAfterKey.x - beforeStore.x)).toBeLessThanOrEqual(2)
+    await expect.poll(async () => Math.abs((await requireBox(storeNode)).x - beforeStore.x)).toBeLessThanOrEqual(2)
   })
 
   await test.step('Zoom in, Zoom out and Fit the view toolbar controls update scale cleanly', async () => {

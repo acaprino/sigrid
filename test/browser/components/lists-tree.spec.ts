@@ -7,6 +7,7 @@
 // plus live responsive sweep, RTL mirroring, and 390px touch mobile adaptivity.
 import { expect, test, type Locator } from 'playwright/test'
 import {
+  escapeFrom,
   expectCleanAudit,
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
@@ -231,7 +232,7 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(popover360).toBeVisible()
     await expect(popover360.getByTestId('overflow-popover-items').locator('[data-slot="badge"]')).toHaveCount(cutAt360)
     await expect(popover360.getByText('Testing', { exact: true })).toBeVisible()
-    await page.keyboard.press('Escape')
+    await escapeFrom(page, popover360)
     await expect(popover360).toBeHidden()
     await expect(cueButton360).toBeFocused()
 
@@ -247,7 +248,7 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     const popover240 = page.getByRole('dialog', { name: 'Folded tags', exact: true })
     await expect(popover240).toBeVisible()
     await expect(popover240.getByTestId('overflow-popover-items').locator('[data-slot="badge"]')).toHaveCount(cutAt240)
-    await page.keyboard.press('Escape')
+    await escapeFrom(page, popover240)
     await expect(popover240).toBeHidden()
 
     // Restoring full width unfolds all items inline again.
@@ -529,6 +530,8 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(gammaHandle).toHaveAttribute('aria-pressed', 'true')
     await dragKeysReady()
     await page.keyboard.press('ArrowUp')
+    // The row has moved when its new place is announced: a drop before that leaves it where it was.
+    await expect(page.getByText('Gamma at 2 of 4', { exact: true })).toBeAttached()
     await page.keyboard.press('Space')
     await expect(gammaHandle).not.toHaveAttribute('aria-pressed', 'true')
     await expect(telemetry).toContainText('order:beta,gamma,alpha,delta move:2->1')
@@ -654,7 +657,7 @@ test.describe('Lists and tree on touch mobile', () => {
     await overflowTrigger.tap()
     const overflowPopover = page.getByRole('dialog', { name: 'Folded tags', exact: true })
     await expect(overflowPopover).toBeVisible()
-    await page.keyboard.press('Escape')
+    await escapeFrom(page, overflowPopover)
     await expect(overflowPopover).toBeHidden()
 
     // Tap HubGrid tile and OnThisPage section link.

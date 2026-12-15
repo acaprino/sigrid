@@ -159,6 +159,16 @@ export async function openBench(page: Page, part: string, options: OpenBenchOpti
   }
 }
 
+/**
+ * Presses Escape once the open dialog or popover listens for it. Ark shows an overlay and gives it the focus, and only
+ * a frame later starts to listen for Escape, when it also writes `--layer-index` on it: Escape pressed before that
+ * closes nothing. A person cannot press a key inside that frame; a test does.
+ */
+export async function escapeFrom(page: Page, overlay: Locator): Promise<void> {
+  await expect.poll(() => overlay.evaluate((node: HTMLElement) => node.style.getPropertyValue('--layer-index'))).not.toBe('')
+  await page.keyboard.press('Escape')
+}
+
 /** Waits N animation frames so ResizeObserver, Floating UI and CSS layout settle deterministically. */
 export async function waitFrames(page: Page, count = 2): Promise<void> {
   await page.evaluate(

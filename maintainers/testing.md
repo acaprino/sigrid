@@ -64,6 +64,7 @@ Always import from `../helpers/component-contract`:
 - `installAudioSpy(page)` / `getAudioSpy(page)` / `resetAudioSpy(page)` — observes real Web Audio `AudioContext`, `OscillatorNode.start`, and `AudioBufferSourceNode.start` calls without mocking Web Audio away. Call `installAudioSpy(page)` *before* `openBench`.
 - `waitFrames(page, count = 2)` — waits `count` real `requestAnimationFrame` ticks for `ResizeObserver`, Floating UI, and layout to settle.
 - `setStageWidth(page, widthPx)` — resizes `[data-bench-stage]` live and waits 3 frames.
+- `escapeFrom(page, overlay)` — presses Escape once the open dialog or popover listens for it (Ark marks it with `--layer-index` a frame after it shows and takes the focus). Use it instead of `page.keyboard.press('Escape')` to close an overlay.
 - `setBenchState(page, patch)` — switches `scheme`, `dir`, `motion`, `theme`, and/or `sound` live and waits 2 frames.
 - `getInteractionEvents(page)` / `clearInteractionEvents(page)` — asserts interaction-bridge events emitted by commands and controls.
 - `expectNoHorizontalOverflow(container)` — asserts `document.documentElement` and `stage` overflow `<= 1px` and zero interactive controls spill outside `stage`.
@@ -300,6 +301,9 @@ On macOS / Linux / CI with Playwright's bundled Chromium installed, `SIGRID_TEST
 
 ### Known Browser & CSS Pitfalls (Use These Patterns)
 
+- **A key pressed in the frame after an overlay or a move shows is lost**: Playwright presses a key in the same frame a click returns, which no person does. Wait for what the key needs before pressing it, never for a number of frames. Escape on a dialog or popover: `escapeFrom(page, overlay)` (visible and focused is not enough, the dismiss listener comes a frame later). Arrows on a dialog that handles them (`Lightbox`): `await expect(heading).toBeFocused()`. Space or Enter after an arrow in a roving group: `await expect(nextItem).toBeFocused()`. A drop after an arrow in a `ReorderList`: wait for the announced place (`'Gamma at 2 of 4'`).
+- **Measure a box with `expect.poll` after a state change**: a button that appears or goes (`toHaveCount(0)`) says the state changed, not that the canvas or the popover has been placed. Poll the box (`await expect.poll(async () => (await requireBox(node)).x)…`) or wait for `toBeInViewport({ ratio: 1 })` before a one-shot `boundingBox()`.
+- **Pictures under a pointer drag**: Chromium starts a native drag of an `<img>` a few pixels into a mouse drag and cancels the pointer. A part that is dragged across a picture sets `draggable={false}` on it (`ImageComparisonImage`, `Lightbox`).
 - **Wait for WAAPI animations before measuring a second FLIP transition**: call `await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))` before triggering the next sort/reorder so stationary rows report `deltaY === 0`.
 - **Logical CSS values in Chrome**: Chrome returns `text-align: "end"` (not `"right"` / `"left"`) for Tailwind `text-end`. Assert `toHaveCSS('text-align', 'end')` plus physical text geometry via `document.createRange().selectNodeContents(cell)` when verifying RTL alignment.
 - **LightningCSS `:dir(rtl)` lowering**: LightningCSS lowers `:dir(rtl)` into `:lang(ar), :lang(he), …`, which breaks `<html dir="rtl" lang="en">`. In Sigrid stylesheets (`src/styles/theme/*.css`), write RTL rules with `[dir="rtl"]` (and `:not([dir="ltr"] *, [dir="ltr"])` where nested LTR overrides exist).
