@@ -372,7 +372,7 @@ export default function DocumentReviewBench() {
         ? STANDALONE_DUPLICATE_SOURCES
         : STANDALONE_SOURCES
 
-  const lastSearch = log.searchMatches.at(-1)
+  const lastSearch = log.searchMatches[log.searchMatches.length - 1]
   const searchSummary = lastSearch ? `${lastSearch.start}-${lastSearch.end}` : 'none'
 
   return (
