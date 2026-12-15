@@ -24,8 +24,11 @@ export interface OptimizeCssResult {
 /** The compiled stylesheet, smaller and quicker to match, drawing the same. */
 export function optimizeCss(css: string, options?: OptimizeCssOptions): OptimizeCssResult
 
-/** A test for "is this name in the app": true when it is in one of the texts (the bundled JavaScript and HTML). */
-export function usedIn(...texts: string[]): (name: string) => boolean
+/**
+ * A test for "is this name in the app": true when it is in one of the texts (the bundled JavaScript and HTML).
+ * `seek` answers for many names in one reading of the texts.
+ */
+export function usedIn(...texts: string[]): ((name: string) => boolean) & { seek(names: Iterable<string>): void }
 
 export interface SigridOptions extends Omit<OptimizeCssOptions, 'used'> {
   /** `false` keeps the rules of classes and parts the app does not use. */

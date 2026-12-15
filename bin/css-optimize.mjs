@@ -456,22 +456,50 @@ function dropUnused(nodes, isUsed) {
 }
 
 /**
- * A test for "is this class in the app": true when its name is in the text given (the bundled JavaScript and HTML).
- * Both are compared without backslashes, since a bundler writes a quote inside a string either way. A name with a
- * character outside ASCII is always kept (a bundler may write it as an escape).
+ * A test for "is this name in the app": true when a class or a slot is in the text given (the bundled JavaScript and
+ * HTML). Both are compared without backslashes, since a bundler writes a quote inside a string either way. A name
+ * with a character outside ASCII is always kept (a bundler may write it as an escape). `seek(names)` answers for many
+ * names in one reading of the text: a bundle is megabytes long, and a search for each name alone would read it
+ * thousands of times.
  */
 export function usedIn(...texts) {
   const hay = texts.join('\n').replaceAll('\\', '')
   const known = new Map()
-  return (name) => {
-    let used = known.get(name)
-    if (used === undefined) {
+  const run = (text, at) => ((((text.charCodeAt(at) * 31 + text.charCodeAt(at + 1)) * 31 + text.charCodeAt(at + 2)) * 31 + text.charCodeAt(at + 3)) >>> 0) & 0xffffff
+  const seek = (names) => {
+    // The names not answered yet, by their first four characters; `marks` says at once that no name starts with a run.
+    const waiting = new Map()
+    const marks = new Uint8Array(1 << 21)
+    for (const name of names) {
+      if (known.has(name)) continue
+      const plain = name.replaceAll('\\', '')
       // eslint-disable-next-line no-control-regex
-      used = /[^\x00-\x7f]/.test(name) || hay.includes(name.replaceAll('\\', ''))
-      known.set(name, used)
+      if (/[^\x00-\x7f]/.test(name) || plain.length < 4) {
+        // eslint-disable-next-line no-control-regex
+        known.set(name, /[^\x00-\x7f]/.test(name) || hay.includes(plain))
+        continue
+      }
+      known.set(name, false)
+      const key = run(plain, 0)
+      marks[key >> 3] |= 1 << (key & 7)
+      waiting.set(key, [...(waiting.get(key) ?? []), [name, plain]])
     }
-    return used
+    for (let at = 0; at <= hay.length - 4 && waiting.size > 0; at++) {
+      const key = run(hay, at)
+      if (!(marks[key >> 3] & (1 << (key & 7)))) continue
+      const list = waiting.get(key)
+      if (!list) continue
+      const left = list.filter(([name, plain]) => !(hay.startsWith(plain, at) && known.set(name, true)))
+      if (left.length === 0) waiting.delete(key)
+      else if (left.length !== list.length) waiting.set(key, left)
+    }
   }
+  const used = (name) => {
+    if (!known.has(name)) seek([name])
+    return known.get(name)
+  }
+  used.seek = seek
+  return used
 }
 
 /**
@@ -487,6 +515,17 @@ export function optimizeCss(css, options = {}) {
   if (colorMix) nodes = mergeColorMix(nodes)
   if (selectors) fileSelectors(nodes)
   const kept = (name) => keep.some((entry) => (typeof entry === 'string' ? entry === name : entry.test(name)))
+  if (used?.seek) {
+    // Every name the stylesheet asks for, in one reading of the app's text.
+    const names = new Set()
+    walk(nodes, (rule) => {
+      for (const selector of splitTop(rule.selector, ',')) {
+        const needs = required(selector.trim())
+        if (needs) for (const name of [...needs.classes, ...needs.slots]) names.add(name)
+      }
+    })
+    used.seek(names)
+  }
   const dropped = used ? dropUnused(nodes, (name) => kept(name) || used(name)) : 0
   const out = print(nodes)
   // What was written must read back as the same number of rules it was built from: else the original is the answer.
