@@ -10988,6 +10988,11 @@
          "doc": "The text being typed: with it the caller filters (and may fetch) and passes the new `suggestions`."
         },
         {
+         "name": "openOnClick",
+         "type": "boolean",
+         "doc": "A click on the text box (or on the field's name) opens the list of suggestions before anything is typed, as a select's does: for a short list people pick from (the labels of a workspace). Off by default: a long list (an address book) waits for the first letters. Only with `suggestions`."
+        },
+        {
          "name": "suggestionsLabel",
          "type": "string",
          "doc": "The name of the list of suggestions for screen readers. Absent: the toolkit's words («Suggestions»)."
