@@ -26,7 +26,8 @@ export function useKeptLanguage(): [language: SigridLanguage, change: (next: Sig
     }
   })
   useLayoutEffect(() => {
-    document.documentElement.lang = language
+    // Only when it differs: an attribute written again on the root has the browser restyle the whole page.
+    if (document.documentElement.lang !== language) document.documentElement.lang = language
   }, [language])
   const change = (next: SigridLanguage) => {
     setLanguage(next)

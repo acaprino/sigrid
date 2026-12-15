@@ -98,7 +98,21 @@ const notYet = () => false
 
 const drawn = (choice: SchemeChoice, systemDark: boolean): ThemeScheme => (choice === "system" ? (systemDark ? "dark" : "light") : choice)
 
+/** What was last put on an element from here: the look by its objects, the scheme, and the theme the element then said. */
+const put = new WeakMap<HTMLElement, { look: readonly unknown[]; scheme: ThemeScheme; theme: string | null }>()
+
 function applyOption(el: HTMLElement, look: SchemeCommandsOptions, scheme: ThemeScheme): void {
+  // The same look in the same scheme is already there: the entry file put it before the first render, and the hook
+  // asks again as it mounts. Putting it again would write the theme's motion over the person's and back, and every
+  // property written on the root has the browser work out the style of the whole page once more.
+  const asked = [look.theme, look.own, look.tone, look.harmony, look.sidebar, look.ground]
+  const last = put.get(el)
+  if (last && last.scheme === scheme && el.getAttribute("data-scheme") === scheme && el.getAttribute("data-theme") === last.theme && last.look.every((value, at) => value === asked[at])) return
+  applyLook(el, look, scheme)
+  put.set(el, { look: asked, scheme, theme: el.getAttribute("data-theme") })
+}
+
+function applyLook(el: HTMLElement, look: SchemeCommandsOptions, scheme: ThemeScheme): void {
   if (isThemePreset(look.theme) || typeof look.theme === "string") {
     applyThemePreset(el, look.theme, {
       scheme,

@@ -29,31 +29,60 @@ function rtlLocale(lang: string): string {
   }
 }
 
-/** The page's direction now, as the browser computes it for `<html>`. */
-function readPageDir(): 'ltr' | 'rtl' {
-  return getComputedStyle(document.documentElement).direction === 'rtl' ? 'rtl' : 'ltr'
-}
-
-/** The locale that gives Ark the page's direction now. */
-function readPageLocale(): string {
-  return readPageDir() === 'rtl' ? rtlLocale(document.documentElement.lang) : LTR_LOCALE
-}
-
+/** The page's direction and the locale that gives it to Ark, kept from one reading to the next change of `<html>`. */
+let page: { readonly dir: 'ltr' | 'rtl'; readonly locale: string } | null = null
+/** The direction written in `<html style>` when the page was last read: a change of that attribute counts only when this changes. */
+let inlineDir = ''
 const listeners = new Set<() => void>()
 let observer: MutationObserver | null = null
+const notify = () => listeners.forEach((listener) => listener())
 
-/** One observer for every bridge, on all the attributes of `<html>`: its `dir`, its `lang`, a class a stylesheet reads. */
-function subscribe(notify: () => void): () => void {
-  listeners.add(notify)
-  if (!observer && typeof MutationObserver !== 'undefined') {
-    observer = new MutationObserver(() => listeners.forEach((listener) => listener()))
-    observer.observe(document.documentElement, { attributes: true })
+// shortcut: of the attributes of `<html>`, `dir`, `lang`, `class` and a direction written in `style` are followed. The
+// toolkit writes many others there (the theme, the height, the scheme), and reading the computed direction after each
+// had the browser work out the style of the whole page again. Limit: a stylesheet that turns the page on another
+// attribute (`html[data-x] { direction: rtl }`) is read at the next of those changes. Upgrade: add the attribute here.
+const WATCHED = ['dir', 'lang', 'class', 'style']
+const turns = (record: MutationRecord) => record.attributeName !== 'style' || document.documentElement.style.direction !== inlineDir
+
+/** One observer for every bridge, made at the first reading and kept: what it sees empties what was read. */
+function watch(): void {
+  if (observer || typeof MutationObserver === 'undefined') return
+  observer = new MutationObserver((records) => {
+    if (!records.some(turns)) return
+    page = null
+    notify()
+  })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: WATCHED })
+}
+
+/** The page's direction now, as the browser computes it for `<html>`, and the locale that gives it to Ark. */
+function readPage(): { readonly dir: 'ltr' | 'rtl'; readonly locale: string } {
+  const html = document.documentElement
+  // A change made earlier in this task has not reached the observer yet: taken here, and told once this render is over.
+  if (observer?.takeRecords().some(turns)) {
+    page = null
+    queueMicrotask(notify)
   }
+  // `dir="auto"` follows the text of the page, which no attribute tells: read each time (as where nothing can watch).
+  if (page && observer && html.getAttribute('dir') !== 'auto') return page
+  const dir = getComputedStyle(html).direction === 'rtl' ? 'rtl' : 'ltr'
+  const locale = dir === 'rtl' ? rtlLocale(html.lang) : LTR_LOCALE
+  inlineDir = html.style.direction
+  watch()
+  // The same object while nothing changed, as `useSyncExternalStore` asks of what it reads.
+  if (!page || page.dir !== dir || page.locale !== locale) page = { dir, locale }
+  return page
+}
+
+const readPageDir = (): 'ltr' | 'rtl' => readPage().dir
+/** The direction the page is written in, as the browser computes it for `<html>`: read once, then kept until `<html>` changes. */
+export const pageDirection = readPageDir
+const readPageLocale = (): string => readPage().locale
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
   return () => {
-    listeners.delete(notify)
-    if (listeners.size > 0) return
-    observer?.disconnect()
-    observer = null
+    listeners.delete(listener)
   }
 }
 

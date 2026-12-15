@@ -3,6 +3,7 @@ import * as React from 'react'
 import { Portal } from '@ark-ui/react/portal'
 import { usePresenceContext } from '@ark-ui/react/presence'
 import { THEME_ATTRIBUTES, THEME_VARIABLES } from '../themes'
+import { pageDirection } from './direction'
 import { useNoticePortalContainer, usePortalContainer } from './portal-container'
 
 type PortalKind = 'overlay' | 'hint' | 'notice'
@@ -70,6 +71,25 @@ function inlineDirection(scope: readonly Element[]): string {
   return 'ltr'
 }
 
+/**
+ * The direction the anchor is written in, without asking the browser for its computed style where the page already
+ * says it: the nearest `dir` or inline `direction` on the way up, else the page's own (read once and kept). Asking
+ * for the computed style as an overlay mounts has the browser work out the style of what was just put on the page,
+ * in the middle of the commit that is still writing to it. `dir="auto"` follows the text, and another document has
+ * its own page: there the computed style is read.
+ */
+function writtenDirection(source: Element, scope: readonly Element[]): string {
+  const computed = () => source.ownerDocument.defaultView?.getComputedStyle(source).direction ?? inlineDirection(scope)
+  for (const element of scope) {
+    const inline = inlineStyle(element)?.direction
+    if (inline === 'rtl' || inline === 'ltr') return inline
+    const attr = element.getAttribute('dir')?.toLowerCase()
+    if (attr === 'rtl' || attr === 'ltr') return attr
+    if (attr === 'auto') return computed()
+  }
+  return typeof document !== 'undefined' && source.ownerDocument === document ? pageDirection() : computed()
+}
+
 function hasStyleSheets(source: Element, target: Element, scope: readonly Element[]): boolean {
   const doc = source.ownerDocument
   if (doc.styleSheets.length > 0 || (doc.adoptedStyleSheets?.length ?? 0) > 0) return true
@@ -128,9 +148,7 @@ function syncTheme(source: Element, host: HTMLElement, scope: Element[], syncedV
       for (const name of syncedVars) host.style.removeProperty(name)
       syncedVars.clear()
     }
-    const direction = hasStyleSheets(source, target, scope)
-      ? (source.ownerDocument.defaultView?.getComputedStyle(source).direction ?? inlineDirection(scope))
-      : inlineDirection(scope)
+    const direction = hasStyleSheets(source, target, scope) ? writtenDirection(source, scope) : inlineDirection(scope)
     if (host.dir !== direction) host.dir = direction
     return
   }

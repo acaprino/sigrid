@@ -149,7 +149,12 @@ function syncToastRoom(target: HTMLElement, token: symbol, room: number | null) 
   }
   let maxRoom = 0
   for (const value of entries.values()) if (value > maxRoom) maxRoom = value
-  target.style.setProperty(TOASTS_ROOM_VAR, `${maxRoom}px`)
+  // No notice, no property: what reads it falls back to 0px, and a property written on the root is a change to every
+  // element of the page (so an app that shows no notice yet pays nothing for the stack at its start).
+  const next = maxRoom > 0 ? `${maxRoom}px` : ''
+  if (target.style.getPropertyValue(TOASTS_ROOM_VAR) === next) return
+  if (next) target.style.setProperty(TOASTS_ROOM_VAR, next)
+  else target.style.removeProperty(TOASTS_ROOM_VAR)
 }
 
 // What Ark writes on the region to place it (fixed, at the bottom, above everything) and to lay its notices out: here
