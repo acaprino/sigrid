@@ -1,0 +1,110 @@
+# Performance rules for Sigrid's code
+
+Sigrid is tuned for Chromium (Chrome, Edge and the Tauri webview on Windows) and stays correct and fast in Firefox.
+These rules come from measuring the starter and the showcase in December 2026. Follow them in every change to `src/`,
+`bin/` and `scripts/`. Each rule names what it costs to break it, so that a later change can be weighed against it.
+
+A rule here never trades away the look, a gesture or an accessibility behaviour. When a faster form would change what a
+person sees or what an app that uses Sigrid gets by default, the owner decides.
+
+## Style the page once as an app starts
+
+A full style recalculation of a Sigrid page costs 10 to 13 ms in Chromium (about 20 µs for each element), and four times
+that on a slow computer. The starter used to pay for five of them before its first frame. It now pays for two: the
+toolbar measuring itself and the frame.
+
+- **Write on the root only what changed.** A custom property, an attribute or a class set on `<html>` or `<body>`
+  invalidates the style of every element, also when the value is the one already there. Compare before writing
+  (`root.style.getPropertyValue(name) !== value`), and remove a property instead of writing its default when the
+  stylesheet already has a fallback (`var(--toasts-room, 0px)`).
+- **Read first, write after.** In one function, take every measure (`offsetTop`, `innerHeight`,
+  `getBoundingClientRect`, `getComputedStyle`) before the first write. A read after a write makes the browser style and
+  lay out the page at once, and the next write does it again.
+- **Put root values in place before layout effects.** What the first layout depends on (`--app-height`, the scheme, the
+  theme) is written in `useInsertionEffect` or before React renders (`applyKeptScheme`), never in `useEffect`: a write
+  after the first paint styles the whole page a second time.
+- **Do not ask the style engine what the document already says.** `getComputedStyle(el).direction` forces a
+  recalculation to answer what `dir` on an ancestor says. Read the attribute, keep the answer, and watch the element that
+  can change it with one `MutationObserver` and an `attributeFilter` (`src/internal/direction.tsx`,
+  `writtenDirection` in `src/internal/portal.tsx`). Fall back to the computed style only where the attribute cannot
+  answer (`dir="auto"`, another document).
+- **Make a function that applies a look do nothing the second time.** `applyTheme`, `applyOption` and their kin are
+  called again by renders, effects and commands. They compare what they are about to put on the element with what is
+  there, and hold transitions only when a colour, the scheme or the theme really changes.
+- **Do not add a third forced layout.** A part that must measure itself at mount (`Toolbar`) is the exception and says
+  why in a comment. A new part waits for `ResizeObserver` or `useElementSize`, which answer after layout without forcing
+  one.
+
+## Do no work when a module is imported
+
+Evaluating the starter's modules takes about 210 ms at four times CPU slowdown. Whatever a module computes at its top
+level is paid by every app, also by one that never uses the result.
+
+- Compute a table the first time it is asked for, not when the file is imported, unless it is a few typed-array writes.
+- Keep a pure function of a few numbers behind a small `Map` when the same arguments come back (`springEasing` in
+  `src/internal/motion-registry.ts`). Give the map a ceiling.
+- In arithmetic that runs thousands of times (`src/theme-engine.ts` runs for every token of a theme), pass numbers and
+  return numbers. No array or object for each call, no `sort` to order two values, no `Math.pow` on a value that is one
+  of 256 bytes: look it up in a `Float64Array`.
+- A change to the colour arithmetic leaves every token of every theme as it was. Compare all nine themes in both
+  schemes before and after; `npm run tokens:check` and `test/contrast.test.ts` are the least of it.
+
+## Leave the build mode to the app
+
+- A check that helps while developing (`dev-warn`, the primary action registry, the surface checks) stands behind
+  `process.env.NODE_ENV !== 'production'`, read inside `try`/`catch` so that a page with no bundler still runs.
+- `scripts/build.mjs` keeps that expression as it is written (`define`). Never let the build bake a mode into `dist`:
+  the app's bundler puts its own there and removes the checks from a production build.
+- `dist` is not minified. An app's bundler minifies it with the rest of the app, and readable code in `node_modules`
+  is worth more than the bytes of the tarball.
+
+## Write selectors Chromium can file
+
+Chromium files each rule by the last compound of its selector: by id, else by class, else by attribute, else by tag. A
+rule it cannot file is tried against every element at every recalculation. In the showcase, 233 selectors of that kind
+were two thirds of the time spent matching, and taking them out cut a full recalculation from 10.3 ms to 4.9 ms.
+Firefox files these rules well either way, so nothing is lost there.
+
+- The last compound of a selector carries a class, an attribute or a tag **outside** any list. `[data-tint]:is(…)` is
+  filed; `:is([data-tint="toned"], [data-slot="badge"], …)` alone is not.
+- A list with one argument is looked through (`:where(.card)` is filed by `.card`). A list with several is not: write
+  the selector once for each argument (`:where(.a), :where(.b)`) when no common class or attribute exists.
+- `*`, `:root` joined to others in a list (`:where(:root, :host, [data-scheme])`), and a lone pseudo-class
+  (`:focus-visible`, `:not(…)`) are tried everywhere. Give them a subject.
+- Say a long list once. A rule that Tailwind splits (below) repeats its whole selector in each piece: the tint rule
+  was written 25 times, 1 KB each. Name the set with one attribute or class and select that.
+- Keep the declarations that use `color-mix()` together and apart from the others. Tailwind wraps each of them in
+  `@supports (color: color-mix(in lab, red, red))` after a flat fallback, and a rule that mixes them with other
+  declarations comes out in pieces. Every browser Sigrid supports has `color-mix()`, so `bin/css-optimize.mjs` removes
+  the fallback from the compiled stylesheet.
+- A token on `:root` that changes while the app runs (`--bottom-bar-room`, `--app-height`) restyles the page each time.
+  Put a value that only one region reads on that region.
+
+## Keep what an app does not use out of its bundle
+
+The starter's JavaScript is 335 KB compressed and its stylesheet 70 KB. An app's bundler drops the code it does not
+import; it cannot drop what Sigrid imports for it.
+
+- No part imports another level's heavy code for a default that the app may replace. A default that weighs (an icon
+  pack, a sound bank, a language's words) is reached through the provider or loaded when first needed.
+- A heavy optional part has an entry of its own (`/table`, `/chart`, `/motion`, …) and is never imported by `index`,
+  `primitives`, `components`, `layout` or `assemblies`. `motion` stays in its lazy chunk (`test/layers.test.ts`).
+- Nothing at the top level of a module has an effect: no registration, no listener, no write to the DOM. A constant
+  built by a call carries `/* @__PURE__ */`. `"sideEffects"` in `package.json` names the stylesheets and nothing else.
+- Add no dependency for a few lines, and none that is not tree-shakeable. Look at what the starter's bundle gains
+  before and after.
+- Utilities compiled into an app's stylesheet come from every class Sigrid's source names. Do not write a class in a
+  part for a state no prop can reach.
+
+## Measure before and after
+
+- Measure the built starter (`agents/starter`, `vite build`, `vite preview`), not the development server, and the
+  showcase for a page with many parts.
+- Compare with a second checkout of `develop` built and served at the same moment: a timing taken ten minutes later on
+  the same computer differs by more than most changes win.
+- Slow the CPU four times (`Emulation.setCPUThrottlingRate`), run at least nine times and take the median of script,
+  style, layout and task time. Count the full-document recalculations in a trace: the count does not drift.
+- Read a bundle by source file through the sourcemaps, not by chunk. A chunk's size says that something grew, not what.
+- Check Firefox as well as Chromium for every change to a stylesheet or to a selector: the same computed styles on the
+  same page in both.
+- Write the numbers in the pull request, with what was not measured.

@@ -314,6 +314,20 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
   4. Register every new movement in `MOTION_REGISTRY` / `MOTION_PHYSICS`, keep `showcase/editor/entries.ts`,
      `docs/component-provenance.md`, `THIRD_PARTY.md` and `npm run agents` (`agents/catalog.json`) in sync, and cover
      off/Calm/Rich + reduced-motion behaviour in tests.
+- **Every change keeps Sigrid fast and light (owner's rule of 2026-12-15).** Follow
+  [the performance rules](maintainers/performance.md) in all code, always:
+  1. Write on `<html>` or `<body>` (a custom property, an attribute, a class) only a value that changed, read every
+     measure before the first write, and put what the first layout needs in place before layout effects. Never ask
+     `getComputedStyle` what an attribute already says.
+  2. Do no work when a module is imported, keep hot arithmetic free of allocations and memoise a pure function whose
+     arguments come back. A function that applies a look does nothing the second time.
+  3. Keep development checks behind `process.env.NODE_ENV` and never bake a mode into `dist`.
+  4. End every selector with a class, an attribute or a tag outside any `:is()`/`:where()` list, say a long list once,
+     and keep `color-mix()` declarations together.
+  5. Keep a default that weighs (an icon pack, a sound bank, words) out of the code every app loads, give heavy parts
+     their own entry and leave nothing with an effect at the top level of a module.
+  6. Measure the built starter against `develop` at the same moment, in Chromium and Firefox, and write the numbers in
+     the pull request. A faster form that would change the look or a default is the owner's decision.
 - Start a new source file with a comment describing it. The catalogue reads that comment. Regenerate
   after changes to props, arguments, comments, public entries or example sources. Keep `agents/starter`
   hand-written. Its tests check the types, app rules and shared files of the editor export.
