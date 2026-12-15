@@ -110,8 +110,8 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     const lineApp = lineFigure.getByRole('application', { name: 'Monthly revenue trend' })
     await expect(lineApp).toBeVisible()
 
-    // Compact formatAxis ticks and reference markers.
-    await expect(lineFigure.locator('.recharts-yAxis')).toContainText(/€\d+k/)
+    // Compact formatAxis ticks and reference markers (Recharts 3 renders tick text in SVG outside `.recharts-yAxis` line group).
+    await expect.poll(() => lineFigure.locator('svg').first().textContent()).toMatch(/€\d+k/)
     await expect(lineFigure.locator('[data-slot="chart-line-label"]')).toHaveText('Target €16k')
     await expect(lineFigure.locator('[data-slot="chart-band-label"]')).toHaveText('Plan band')
     await expect(lineFigure.locator('.recharts-reference-area')).toHaveCount(1)
@@ -180,7 +180,7 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     const stackBtn = stage.getByRole('button', { name: 'Stacked bars', exact: true })
 
     await expect(barApp).toBeVisible()
-    await expect(barFigure.locator('.recharts-yAxis')).toContainText(/€\d+k/)
+    await expect.poll(() => barFigure.locator('svg').first().textContent()).toMatch(/€\d+k/)
     await expect(barFigure.locator('[data-slot="chart-legend"] li')).toHaveText(['Direct sales', 'Partners'])
     await expect(barLayers).toHaveCount(2)
     await expect(barFigure.locator('.recharts-bar-rectangle')).toHaveCount(8)
@@ -242,10 +242,10 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
 
     // Two distinct Y axes: start axis in euros (left) and end axis in percent (right).
     await expect(yAxes).toHaveCount(2)
-    await expect(yAxes.nth(0)).toContainText(/€\d+k/)
-    await expect(yAxes.nth(1)).toContainText(/\d+%/)
-    const leftAxisBox = await requireBox(yAxes.nth(0))
-    const rightAxisBox = await requireBox(yAxes.nth(1))
+    await expect.poll(() => comboFigure.locator('svg').first().textContent()).toMatch(/€\d+k/)
+    await expect.poll(() => comboFigure.locator('svg').first().textContent()).toMatch(/\d+%/)
+    const leftAxisBox = await requireBox(comboFigure.locator('svg text').filter({ hasText: /^€\d+k$/ }).first())
+    const rightAxisBox = await requireBox(comboFigure.locator('svg text').filter({ hasText: /^100%$/ }).first())
     expect(rightAxisBox.x).toBeGreaterThan(leftAxisBox.x)
     await expect(comboFigure.locator('[data-slot="chart-line-label"]')).toHaveText('Target 65%')
 
@@ -274,12 +274,27 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     ])
 
     await pieFigure.scrollIntoViewIfNeeded()
-    const pieSvgBox = await requireBox(pieFigure.locator('svg.recharts-surface'))
-    const maxR = Math.min(pieSvgBox.width, pieSvgBox.height) / 2 - 5
-    const angleRad = (20 * Math.PI) / 180
-    const hitX = pieSvgBox.x + pieSvgBox.width / 2 + Math.cos(angleRad) * maxR * 0.7
-    const hitY = pieSvgBox.y + pieSvgBox.height / 2 - Math.sin(angleRad) * maxR * 0.7
-    await page.mouse.move(hitX, hitY)
+    const firstSlice = pieFigure.locator('.recharts-pie-sector path').first()
+    const hitPoint = await firstSlice.evaluate((el) => {
+      const path = el as SVGPathElement
+      const svg = path.ownerSVGElement!
+      const ctm = path.getScreenCTM()!
+      const bbox = path.getBBox()
+      const pt = svg.createSVGPoint()
+      for (let fy = 0.15; fy <= 0.85; fy += 0.1) {
+        for (let fx = 0.15; fx <= 0.85; fx += 0.1) {
+          pt.x = bbox.x + bbox.width * fx
+          pt.y = bbox.y + bbox.height * fy
+          if (path.isPointInFill(pt)) {
+            const screen = pt.matrixTransform(ctm)
+            return { x: screen.x, y: screen.y }
+          }
+        }
+      }
+      const rect = path.getBoundingClientRect()
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+    })
+    await page.mouse.move(hitPoint.x, hitPoint.y)
     const pieTooltip = pieFigure.locator('[data-slot="chart-tooltip"]')
     await expect(pieTooltip).toBeVisible()
     await expect(pieTooltip).toContainText('Direct')

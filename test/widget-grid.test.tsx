@@ -1,9 +1,7 @@
-// Unit and regression coverage for WidgetGrid spring physics, pace scaling, span mapping, deduplication,
-// rowHeight bounds, RTL keyboard move/resize, gesture lifecycle teardown, multi-touch isolation, and R4 surface tracking.
-import * as React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, test, vi } from 'vitest'
-import { ITALIAN_WORDS, WordsProvider } from '../src/index'
+// Pure engine & dev-only R4 surface guard tests for WidgetGrid.
+// Interactive keyboard/pointer/RTL/Italian/responsive/mobile coverage lives in `test/browser/components/widget-grid.spec.ts`.
+import { render } from '@testing-library/react'
+import { describe, expect, test } from 'vitest'
 import { surfaceConflicts } from '../src/internal/surfaces'
 import {
   GridEngine,
@@ -28,46 +26,7 @@ const BASE_ITEMS: WidgetGridItem[] = [
   { id: 'notes', title: 'Notes', icon: 'check', size: 'medium' },
 ]
 
-function Harness({
-  initial = BASE_ITEMS,
-  editable = true,
-  rowHeight,
-  headingLevel,
-  dir,
-  nestedCard = false,
-}: {
-  initial?: WidgetGridItem[]
-  editable?: boolean
-  rowHeight?: number
-  headingLevel?: 2 | 3 | 4
-  dir?: 'ltr' | 'rtl'
-  nestedCard?: boolean
-}) {
-  const [items, setItems] = React.useState(initial)
-  React.useEffect(() => {
-    setItems(initial)
-  }, [initial])
-  return (
-    <div dir={dir}>
-      <WidgetGrid
-        aria-label="Dashboard"
-        items={items}
-        rowHeight={rowHeight}
-        headingLevel={headingLevel}
-        onLayoutChange={editable ? setItems : undefined}
-        renderItem={(item, size) => (
-          <div>
-            <span>{`${item.id}:${size}`}</span>
-            {item.id === 'notes' ? <button type="button">Mark task</button> : null}
-            {nestedCard && item.id === 'revenue' ? <Card>Nested</Card> : null}
-          </div>
-        )}
-      />
-    </div>
-  )
-}
-
-describe('WidgetGrid', () => {
+describe('WidgetGrid engine & R4 guard', () => {
   test('spring physics scale with pace, settle smoothly, clamp rowHeight, and deduplicate items', () => {
     expect(clampSpan(0)).toBe(2)
     expect(clampSpan(9)).toBe(6)
@@ -144,145 +103,14 @@ describe('WidgetGrid', () => {
     expect(body.lift).toBe(1)
   })
 
-  test('handles keyboard/RTL move & resize, gesture teardown, pointercancel/multi-touch, R4 surface guard, and localization', () => {
-    const outerEscape = vi.fn()
-    const { rerender } = render(
-      <div onKeyDown={(e) => { if (e.key === 'Escape') outerEscape() }}>
-        <Harness rowHeight={-12} headingLevel={2} />
-      </div>,
+  test('R4 runtime surface guard detects a nested Card placed inside a WidgetGrid tile', () => {
+    render(
+      <WidgetGrid
+        aria-label="Dashboard"
+        items={BASE_ITEMS}
+        renderItem={(item) => (item.id === 'revenue' ? <Card>Nested</Card> : <span>{item.id}</span>)}
+      />,
     )
-
-    // Heading level prop renders h2 without skipping levels, and invalid rowHeight clamps safely.
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Revenue', 'Users', 'Notes'])
-
-    // Keyboard resize across 2..6 columns updates span, detail level and aria-label live.
-    const resize = screen.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' })
-    fireEvent.keyDown(resize, { key: 'ArrowRight' })
-    expect(screen.getByRole('button', { name: 'Resize Revenue, 3 of 6 columns' })).toBeTruthy()
-    expect(screen.getByText('revenue:medium')).toBeTruthy()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Resize Revenue, 3 of 6 columns' }), { key: 'ArrowUp' })
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Resize Revenue, 4 of 6 columns' }), { key: 'ArrowUp' })
-    expect(screen.getByRole('button', { name: 'Resize Revenue, 5 of 6 columns' })).toBeTruthy()
-    expect(screen.getByText('revenue:large')).toBeTruthy()
-
-    // Keyboard lift, move right, then Escape cancels without bubbling to outer Escape handlers.
-    const grip = screen.getByRole('button', { name: 'Move Revenue (large)' })
-    fireEvent.keyDown(grip, { key: ' ' })
-    expect(grip.getAttribute('aria-pressed')).toBe('true')
-    fireEvent.keyDown(grip, { key: 'ArrowRight' })
-    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Users', 'Revenue', 'Notes'])
-    fireEvent.keyDown(grip, { key: 'Escape' })
-    expect(grip.getAttribute('aria-pressed')).toBe('false')
-    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Revenue', 'Users', 'Notes'])
-    expect(outerEscape).not.toHaveBeenCalled()
-
-    // Removing the lifted item externally clears lifted state so remaining tiles are never stuck dimmed.
-    fireEvent.keyDown(grip, { key: ' ' })
-    expect(grip.getAttribute('aria-pressed')).toBe('true')
-    const withoutRevenue = BASE_ITEMS.slice(1)
-    rerender(
-      <div onKeyDown={(e) => { if (e.key === 'Escape') outerEscape() }}>
-        <Harness initial={withoutRevenue} />
-      </div>,
-    )
-    const remainingTiles = screen.getAllByRole('listitem')
-    expect(remainingTiles.every((el) => !el.hasAttribute('data-dimmed'))).toBe(true)
-
-    // Turning editable off mid-drag tears down active drag cleanly.
-    const usersGrip = screen.getByRole('button', { name: 'Move Users (medium)' })
-    fireEvent.keyDown(usersGrip, { key: ' ' })
-    expect(usersGrip.getAttribute('aria-pressed')).toBe('true')
-    rerender(<Harness initial={withoutRevenue} editable={false} />)
-    expect(screen.queryByRole('button', { name: /Move|Resize/ })).toBeNull()
-    expect(screen.getAllByRole('listitem').every((el) => !el.hasAttribute('data-dimmed'))).toBe(true)
-
-    // Pointer resize ignores secondary contacts (different pointerId) and rolls back on pointercancel / Escape.
-    rerender(<Harness initial={BASE_ITEMS} />)
-    const gridList = screen.getByRole('list', { name: 'Dashboard' })
-    Object.defineProperty(gridList, 'clientWidth', { configurable: true, value: 600 })
-    const revResize = screen.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' })
-    fireEvent.pointerDown(revResize, { button: 0, pointerId: 1, isPrimary: true, clientX: 100 })
-    // Mismatched pointerId must be ignored for both move and up.
-    fireEvent.pointerMove(window, { pointerId: 2, clientX: 400 })
-    fireEvent.pointerUp(window, { pointerId: 2, clientX: 400 })
-    expect(screen.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' })).toBeTruthy()
-    // Matching pointerId resizes live, then Escape rolls back to starting span.
-    fireEvent.pointerMove(window, { pointerId: 1, clientX: 310 })
-    expect(screen.getByRole('button', { name: 'Resize Revenue, 4 of 6 columns' })).toBeTruthy()
-    fireEvent.keyDown(window, { key: 'Escape' })
-    expect(screen.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' })).toBeTruthy()
-
-    // Pointer resize pointercancel also rolls back cleanly.
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' }), {
-      button: 0,
-      pointerId: 3,
-      isPrimary: true,
-      clientX: 100,
-    })
-    fireEvent.pointerMove(window, { pointerId: 3, clientX: 310 })
-    expect(screen.getByRole('button', { name: 'Resize Revenue, 4 of 6 columns' })).toBeTruthy()
-    fireEvent.pointerCancel(window, { pointerId: 3 })
-    expect(screen.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' })).toBeTruthy()
-
-    // Interactive descendants do not trigger long-press lift; Safari MouseEvent contextmenu during touch press is suppressed.
-    vi.useFakeTimers()
-    try {
-      const taskBtn = screen.getByRole('button', { name: 'Mark task' })
-      fireEvent.pointerDown(taskBtn, { button: 0, pointerId: 4, isPrimary: true, pointerType: 'touch', clientX: 10, clientY: 10 })
-      vi.advanceTimersByTime(500)
-      expect(screen.getByRole('button', { name: 'Move Notes (medium)' }).getAttribute('aria-pressed')).toBe('false')
-
-      const firstTile = screen.getAllByRole('listitem')[0]!
-      fireEvent.pointerDown(firstTile, { button: 0, pointerId: 5, isPrimary: true, pointerType: 'touch', clientX: 20, clientY: 20 })
-      const ctx = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
-      firstTile.dispatchEvent(ctx)
-      expect(ctx.defaultPrevented).toBe(true)
-      fireEvent.pointerUp(window, { pointerId: 5 })
-    } finally {
-      vi.useRealTimers()
-    }
-
-    // RTL direction mirrors horizontal resize and reorder arrows.
-    rerender(<Harness initial={BASE_ITEMS} dir="rtl" />)
-    const rtlGrid = screen.getByRole('list', { name: 'Dashboard' })
-    const origGetComputedStyle = window.getComputedStyle
-    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
-      const style = origGetComputedStyle(el, pseudo)
-      if (el === rtlGrid) {
-        return new Proxy(style, {
-          get(target, prop) {
-            if (prop === 'direction') return 'rtl'
-            const value = Reflect.get(target, prop, target)
-            return typeof value === 'function' ? value.bind(target) : value
-          },
-        })
-      }
-      return style
-    })
-    try {
-      const rtlResize = screen.getByRole('button', { name: 'Resize Revenue, 2 of 6 columns' })
-      fireEvent.keyDown(rtlResize, { key: 'ArrowLeft' })
-      expect(screen.getByRole('button', { name: 'Resize Revenue, 3 of 6 columns' })).toBeTruthy()
-      const rtlGrip = screen.getByRole('button', { name: 'Move Revenue (medium)' })
-      fireEvent.keyDown(rtlGrip, { key: ' ' })
-      fireEvent.keyDown(rtlGrip, { key: 'ArrowLeft' })
-      expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Users', 'Revenue', 'Notes'])
-      fireEvent.keyDown(rtlGrip, { key: ' ' })
-    } finally {
-      vi.restoreAllMocks()
-    }
-
-    // Italian words localize grip and resize labels cleanly.
-    rerender(
-      <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
-        <Harness initial={BASE_ITEMS} />
-      </WordsProvider>,
-    )
-    expect(screen.getByRole('button', { name: 'Sposta Revenue (piccolo)' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Ridimensiona Revenue, 2 di 6 colonne' })).toBeTruthy()
-
-    // R4 runtime surface guard detects a nested Card placed inside a WidgetGrid tile.
-    rerender(<Harness initial={BASE_ITEMS} nestedCard />)
     expect(surfaceConflicts().some((c) => c.kind === 'nested-card')).toBe(true)
   })
 })

@@ -1,0 +1,266 @@
+// Per-component Playwright E2E suite for `Dock`:
+// default layout (`Build`, `Notes`, `Log`), closable vs non-closable tabs (`aria-description`, `aria-keyshortcuts`,
+// `[data-slot="dock-tab-close"]`, `Delete`/`Backspace` guard + focus handoff), right-click tab context menu
+// (localized actions, `Split right`, `disableFloatingGroups` hiding `Float`), adding panels, saving/restoring
+// `toJSON()` layouts, broken-layout fallback to `defaultLayout`, narrow-container collapse `[720, 360, 240]`,
+// RTL, `expectResponsiveSweep`, and `390x844` touch mobile adaptivity.
+import { expect, test } from 'playwright/test'
+import {
+  expectCleanAudit,
+  expectNoHorizontalOverflow,
+  expectResponsiveSweep,
+  expectTouchTargets,
+  openBench,
+  setBenchState,
+  setStageWidth,
+  waitFrames,
+} from '../helpers/component-contract'
+
+test('Dock tabs, keyboard close guards, context menu, layout persistence, narrow collapse and RTL', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'dock')
+  const telemetry = stage.getByTestId('dock-telemetry')
+  const region = stage.getByRole('region', { name: 'Sessions', exact: true })
+
+  await test.step('default layout renders Sessions region, tab ARIA contracts, tab switching and Delete/Backspace guards', async () => {
+    await expect(region).toBeVisible()
+    await expect(region).toHaveAttribute('data-slot', 'dock')
+    await expect(region.locator('.dv-groupview')).toHaveCount(2)
+    await expect(telemetry).toContainText('panels:build,log,notes')
+    await expect(telemetry).toContainText('groups:2')
+    await expect(telemetry).toContainText('defaults:1')
+
+    // Notes is active in group 1 and Log is active in the right-split group 2.
+    await expect(region.getByText('body of notes', { exact: true })).toHaveCount(1)
+    await expect(region.getByText('body of notes', { exact: true })).toBeVisible()
+    await expect(region.getByText('body of log', { exact: true })).toBeVisible()
+
+    const buildTab = region.getByRole('tab', { name: 'Build', exact: true })
+    const notesTab = region.getByRole('tab', { name: 'Notes', exact: true })
+    const logTab = region.getByRole('tab', { name: 'Log', exact: true })
+    await expect(buildTab).toBeVisible()
+    await expect(notesTab).toBeVisible()
+    await expect(logTab).toBeVisible()
+
+    // Closable Build tab exposes close shortcut metadata and a non-button close slot; Notes (`closable: false`) exposes neither.
+    await expect(buildTab).toHaveAttribute('aria-description', 'Close Build')
+    await expect(buildTab).toHaveAttribute('aria-keyshortcuts', 'Delete Backspace')
+    await expect(buildTab.locator('button')).toHaveCount(0)
+    await expect(buildTab.locator('[data-slot="dock-tab-close"]')).toHaveAttribute('title', 'Close Build')
+    await expect(notesTab.locator('[data-slot="dock-tab-close"]')).toHaveCount(0)
+    await expect(notesTab).not.toHaveAttribute('aria-keyshortcuts', /.+/)
+
+    // Clicking tabs switches the active panel in group 1.
+    await buildTab.click()
+    await expect(buildTab).toHaveAttribute('aria-selected', 'true')
+    await expect(region.getByText('body of build', { exact: true })).toBeVisible()
+
+    await notesTab.click()
+    await expect(notesTab).toHaveAttribute('aria-selected', 'true')
+    await expect(region.getByText('body of notes', { exact: true })).toBeVisible()
+
+    // Non-closable Notes ignores Delete and Backspace while focused.
+    await notesTab.focus()
+    await expect(notesTab).toBeFocused()
+    await page.keyboard.press('Delete')
+    await page.keyboard.press('Backspace')
+    await expect(notesTab).toHaveCount(1)
+    await expect(notesTab).toBeVisible()
+
+    // Closable Build closes on Delete and moves keyboard focus to Notes.
+    await buildTab.focus()
+    await expect(buildTab).toBeFocused()
+    await page.keyboard.press('Delete')
+    await expect(buildTab).toHaveCount(0)
+    await expect(notesTab).toBeFocused()
+    await expect(telemetry).toContainText('panels:log,notes')
+
+    // Restore default 3-panel layout before testing tab context menu actions.
+    await stage.getByRole('button', { name: 'Reset layout', exact: true }).click()
+    await expect(region.getByRole('tab', { name: 'Build', exact: true })).toBeVisible()
+    await expect(region.locator('.dv-groupview')).toHaveCount(2)
+    await expect(telemetry).toContainText('panels:build,log,notes')
+  })
+
+  await test.step('tab context menu shows localized actions, Split right creates a new group, and disableFloatingGroups hides Float', async () => {
+    const buildTab = region.getByRole('tab', { name: 'Build', exact: true })
+    const notesTab = region.getByRole('tab', { name: 'Notes', exact: true })
+    const menu = region.locator('.dv-context-menu[role="menu"]')
+
+    // Group header bar exposes Float while floating groups are enabled.
+    expect(await region.getByRole('button', { name: 'Float', exact: true }).count()).toBeGreaterThan(0)
+
+    // Right-click on Build opens the localized tab context menu.
+    await buildTab.click({ button: 'right' })
+    await expect(menu).toBeVisible()
+    for (const label of [
+      'Close Build',
+      'Close the others',
+      'Close all',
+      'Move to',
+      'Split right',
+      'Split below',
+      'Fill the dock with this group',
+      'Float',
+    ]) {
+      await expect(menu.getByRole('menuitem', { name: label, exact: true })).toBeVisible()
+    }
+    // Notes is non-closable, so Close the others is disabled.
+    await expect(menu.getByRole('menuitem', { name: 'Close the others', exact: true })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+
+    // Triggering Split right puts Build into its own group (2 -> 3 groups).
+    await menu.getByRole('menuitem', { name: 'Split right', exact: true }).click()
+    await expect(menu).toHaveCount(0)
+    await expect(region.locator('.dv-groupview')).toHaveCount(3)
+    await expect(telemetry).toContainText('groups:3')
+
+    // Enabling `disableFloatingGroups` removes Float from both group bars and tab context menus.
+    const floatToggle = stage.getByRole('button', { name: 'Disable floating', exact: true })
+    await floatToggle.click()
+    await expect(floatToggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(telemetry).toContainText('floating:off')
+    await expect(region.getByRole('button', { name: 'Float', exact: true })).toHaveCount(0)
+
+    await notesTab.click({ button: 'right' })
+    await expect(menu).toBeVisible()
+    await expect(menu.getByRole('menuitem', { name: 'Float', exact: true })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
+
+    // Re-enable floating and reset to clean 2-group layout.
+    await floatToggle.click()
+    await expect(floatToggle).toHaveAttribute('aria-pressed', 'false')
+    await expect(telemetry).toContainText('floating:on')
+    await stage.getByRole('button', { name: 'Reset layout', exact: true }).click()
+    await expect(region.locator('.dv-groupview')).toHaveCount(2)
+  })
+
+  await test.step('adding panels, saving toJSON layout, restoring saved layout, resetting and broken-layout fallback work', async () => {
+    const addBtn = stage.getByRole('button', { name: 'Add panel', exact: true })
+    const saveBtn = stage.getByRole('button', { name: 'Save layout', exact: true })
+    const restoreSavedBtn = stage.getByRole('button', { name: 'Restore saved', exact: true })
+    const restoreBrokenBtn = stage.getByRole('button', { name: 'Restore broken', exact: true })
+    const resetBtn = stage.getByRole('button', { name: 'Reset layout', exact: true })
+
+    await expect(restoreSavedBtn).toBeDisabled()
+
+    // Add a panel and snapshot the serialized layout via `toJSON()`.
+    await addBtn.click()
+    const shellTab = region.getByRole('tab', { name: 'Shell 1', exact: true })
+    await expect(shellTab).toBeVisible()
+    await expect(region.getByText('body of shell-1', { exact: true })).toBeVisible()
+    await expect(telemetry).toContainText('panels:build,log,notes,shell-1')
+
+    await saveBtn.click()
+    await expect(telemetry).toContainText('saved:4')
+    await expect(restoreSavedBtn).toBeEnabled()
+
+    // Close the added panel via its pointer close trigger, then restore the saved layout without running defaultLayout.
+    await shellTab.locator('[data-slot="dock-tab-close"]').click()
+    await expect(shellTab).toHaveCount(0)
+    await expect(telemetry).toContainText('panels:build,log,notes')
+
+    const defaultsBeforeRestore = Number(
+      (await telemetry.textContent())?.match(/defaults:(\d+)/)?.[1] ?? '0',
+    )
+    await restoreSavedBtn.click()
+    await expect(region.getByRole('tab', { name: 'Shell 1', exact: true })).toBeVisible()
+    await expect(telemetry).toContainText('panels:build,log,notes,shell-1')
+    await expect(telemetry).toContainText(`defaults:${defaultsBeforeRestore}`)
+
+    // Restoring a broken layout (`contentComponent: 'gone'`) fails `isDockLayout` and falls back to `defaultLayout`.
+    await restoreBrokenBtn.click()
+    await expect(region.getByRole('tab', { name: 'Shell 1', exact: true })).toHaveCount(0)
+    await expect(region.getByText('body of log', { exact: true })).toBeVisible()
+    await expect(telemetry).toContainText('panels:build,log,notes')
+    await expect(telemetry).toContainText(`defaults:${defaultsBeforeRestore + 1}`)
+
+    // Resetting restores the clean initial 3-panel 2-group layout.
+    await resetBtn.click()
+    await expect(region.locator('.dv-groupview')).toHaveCount(2)
+    await expect(telemetry).toContainText('panels:build,log,notes')
+  })
+
+  await test.step('resizing across [720, 360, 240] collapses narrow groups cleanly without overflow and passes RTL & responsive sweep', async () => {
+    // 720px (>= DOCK_TABS_BELOW 480px): keeps 2 split groups side by side.
+    await setStageWidth(page, 720)
+    await expect(region).not.toHaveAttribute('data-narrow', '')
+    await expect(region.locator('.dv-groupview')).toHaveCount(2)
+    await expectNoHorizontalOverflow(stage)
+
+    // 360px (< 480px): collapses all groups into a single tabbed group while keeping every tab reachable.
+    await setStageWidth(page, 360)
+    await expect(region).toHaveAttribute('data-narrow', '')
+    await expect(region.locator('.dv-groupview')).toHaveCount(1)
+    await expect(region.getByRole('tab', { name: 'Build', exact: true })).toHaveCount(1)
+    await expect(region.getByRole('tab', { name: 'Notes', exact: true })).toHaveCount(1)
+    await expect(region.getByRole('tab', { name: 'Log', exact: true })).toHaveCount(1)
+    await expectNoHorizontalOverflow(stage)
+
+    // 240px: remains cleanly collapsed in one group with zero horizontal page or stage overflow.
+    await setStageWidth(page, 240)
+    await expect(region).toHaveAttribute('data-narrow', '')
+    await expect(region.locator('.dv-groupview')).toHaveCount(1)
+    await expectNoHorizontalOverflow(stage)
+
+    // Widening back restores the person's 2-group layout cleanly.
+    await setStageWidth(page, null)
+    await expect(region).not.toHaveAttribute('data-narrow', '')
+    await expect(region.locator('.dv-groupview')).toHaveCount(2)
+
+    await expectResponsiveSweep(page, stage, {
+      containerWidths: [720, 360, 240],
+      preserveState: async () => {
+        await expect(region.getByRole('tab', { name: 'Notes', exact: true })).toHaveCount(1)
+      },
+    })
+  })
+
+  assertNoErrors()
+})
+
+test.describe('Dock on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('narrow single-group collapse, tap switching, touch targets and mobile audit pass in light, dark and RTL', async ({
+    page,
+  }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'dock')
+    const region = stage.getByRole('region', { name: 'Sessions', exact: true })
+    const telemetry = stage.getByTestId('dock-telemetry')
+
+    // At 390px (< 480px), Dock auto-collapses into a single tabbed group.
+    await expect(region).toHaveAttribute('data-narrow', '')
+    await expect(region.locator('.dv-groupview')).toHaveCount(1)
+
+    // Tap tab titles to switch visible panel content (on coarse pointers the close × spans past the center of short 3-letter tabs).
+    await region.getByRole('tab', { name: 'Build', exact: true }).getByText('Build', { exact: true }).tap()
+    await expect(region.getByText('body of build', { exact: true })).toBeVisible()
+
+    await region.getByRole('tab', { name: 'Log', exact: true }).getByText('Log', { exact: true }).tap()
+    await expect(region.getByText('body of log', { exact: true })).toBeVisible()
+
+    await stage.getByRole('button', { name: 'Add panel', exact: true }).tap()
+    await expect(region.getByText('body of shell-1', { exact: true })).toBeVisible()
+    await expect(telemetry).toContainText('panels:build,log,notes,shell-1')
+
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'ltr' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(stage, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    assertNoErrors()
+  })
+})

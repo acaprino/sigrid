@@ -23671,6 +23671,11 @@
        "doc": "What a card of a `Board` shows: the same parts as a row of a list, laid out on a card.",
        "props": [
         {
+         "name": "eyebrow",
+         "type": "React.ReactNode",
+         "doc": "Compact top metadata above the title: a ticket key, a category `Badge`, or a status mark."
+        },
+        {
          "name": "title",
          "type": "React.ReactNode",
          "required": true,
@@ -23680,6 +23685,11 @@
          "name": "titleLabel",
          "type": "string",
          "doc": "The name of the button that opens the card, when the title is not plain words."
+        },
+        {
+         "name": "description",
+         "type": "React.ReactNode",
+         "doc": "Quiet secondary line under the title (clamped to two lines)."
         },
         {
          "name": "onClick",
@@ -23709,12 +23719,17 @@
         {
          "name": "actions",
          "type": "React.ReactNode",
-         "doc": "At the end of the title's line: what is done to the thing (a menu)."
+         "doc": "At the end of the top line: what is done to the thing (a menu). Quiet at rest on fine pointers, shown on hover or focus."
         },
         {
          "name": "below",
          "type": "React.ReactNode",
          "doc": "Under the facts: the parts of the thing (its steps), a bar of how far it is, a button that moves it on."
+        },
+        {
+         "name": "footer",
+         "type": "React.ReactNode",
+         "doc": "At the foot of the card: assignee, due date, priority or progress aligned across start and end."
         }
        ]
       }
@@ -23736,6 +23751,11 @@
          "type": "string",
          "required": true,
          "doc": "The name of the column: the heading of its lane, and the name of its chip on a phone."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "A leading mark for the column (an `Icon` of 16px), before the name."
         },
         {
          "name": "color",

@@ -930,7 +930,7 @@
 [data-slot="card-carousel"] {
   --carousel-dir: 1;
 }
-:dir(rtl) [data-slot="card-carousel"] {
+:is([dir="rtl"] [data-slot="card-carousel"], [data-slot="card-carousel"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) {
   --carousel-dir: -1;
 }
 @container content (width >= 104rem) {
@@ -1016,7 +1016,7 @@
 [data-slot="table-container"][data-shade-end] {
   --table-shade-end: 28px;
 }
-[data-slot="table-container"]:is([data-shade-start], [data-shade-end]):dir(rtl) {
+:is([dir="rtl"] [data-slot="table-container"], [data-slot="table-container"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):is([data-shade-start], [data-shade-end]) {
   --table-shade: linear-gradient(to left, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
 }
 :root {

@@ -1185,7 +1185,7 @@
 [data-slot="table-container"][data-shade-end] {
   --table-shade-end: 28px;
 }
-[data-slot="table-container"]:is([data-shade-start], [data-shade-end]):dir(rtl) {
+:is([dir="rtl"] [data-slot="table-container"], [data-slot="table-container"][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):is([data-shade-start], [data-shade-end]) {
   --table-shade: linear-gradient(to left, transparent, black var(--table-shade-start), black calc(100% - var(--table-shade-end)), transparent);
 }
 :root {
@@ -1433,4 +1433,35 @@
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
+}
+
+/* Kanban Board (`Board`, `BoardCard`): keep resting card chrome quiet on hover-capable fine pointers, gate card lift
+   to hover devices so touch never sticks, and show a dashed empty-lane target only while a card is dragged. */
+@media (hover: hover) {
+  [data-slot="board-item"][draggable="true"]:not([data-held]):hover {
+    box-shadow: var(--elevation-sm);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="board-item"]:not(:hover, :focus-within, :has([aria-expanded="true"])) [data-slot="board-card-actions"] {
+    opacity: 0;
+  }
+  [data-slot="board-column"]:not(:hover, :focus-within) [data-slot="board-column-grip"] {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="board-card-actions"],
+  [data-slot="board-column-grip"] {
+    transition: opacity var(--motion-t-colour) var(--motion-ease-enter);
+  }
+}
+[data-slot="board"][data-dragging] [data-slot="board-empty"] {
+  border-style: dashed;
+  border-color: var(--color-line);
+}
+[data-slot="board-column"][data-item-target] [data-slot="board-empty"] {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--color-accent-mark) 50%, transparent);
+  color: var(--color-ink-soft);
 }

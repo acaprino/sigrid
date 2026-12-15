@@ -280,7 +280,7 @@ test('CodeBox, CodeView and MarkdownDocument behavior, resizing, RTL and adaptiv
     const editable = editableDocSection.getByRole('region', { name: 'Release draft', exact: true })
     await expect(editable).toHaveAttribute('data-mode', 'read')
     await expect(editable.getByRole('button', { name: 'Read', exact: true })).toHaveAttribute('aria-pressed', 'true')
-    await expect(editable.getByRole('button', { name: 'Split', exact: true })).toBeVisible()
+    await expect(editable.getByRole('button', { name: 'Side by side', exact: true })).toBeVisible()
 
     await editable.getByRole('button', { name: 'Edit', exact: true }).click()
     await expect(editable).toHaveAttribute('data-mode', 'edit')
@@ -293,14 +293,14 @@ test('CodeBox, CodeView and MarkdownDocument behavior, resizing, RTL and adaptiv
     await page.keyboard.press('End')
     await page.keyboard.type(' Updated.')
 
-    await editable.getByRole('button', { name: 'Split', exact: true }).click()
+    await editable.getByRole('button', { name: 'Side by side', exact: true }).click()
     await expect(editable).toHaveAttribute('data-mode', 'split')
     await expect(editable.locator('[data-slot="markdown-document-text"]')).toContainText('Updated.')
 
     // Narrow below `SPLIT_FROM` (720px) automatically degrades `split` to `edit`.
     await setStageWidth(page, 360)
     await expect(editable).toHaveAttribute('data-mode', 'edit')
-    await expect(editable.getByRole('button', { name: 'Split', exact: true })).toHaveCount(0)
+    await expect(editable.getByRole('button', { name: 'Side by side', exact: true })).toHaveCount(0)
     await setStageWidth(page, null)
     await expect(editable).toHaveAttribute('data-mode', 'split')
 
@@ -375,7 +375,7 @@ test.describe('CodeBox, CodeView and MarkdownDocument on touch mobile', () => {
     await expect(appunti.locator('[data-slot="reading-index"] a')).toHaveCount(2)
 
     const editable = editableDocSection.getByRole('region', { name: 'Release draft', exact: true })
-    await expect(editable.getByRole('button', { name: 'Split', exact: true })).toHaveCount(0)
+    await expect(editable.getByRole('button', { name: 'Side by side', exact: true })).toHaveCount(0)
     await editable.getByRole('button', { name: 'Edit', exact: true }).tap()
     await expect(editable).toHaveAttribute('data-mode', 'edit')
     await editable.getByRole('button', { name: 'Read', exact: true }).tap()

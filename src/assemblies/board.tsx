@@ -12,7 +12,7 @@ import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING } from "../lib/focus"
-import { GROUP_LABEL } from "../lib/rows"
+import { GripVertical } from "../internal/chrome-glyphs"
 import { COARSE, NARROW, useMedia } from "../internal/media"
 import { useMotion, type MotionImpl } from "../internal/motion"
 import { showBoardDragPreview } from "../internal/board-drag-preview"
@@ -34,6 +34,8 @@ export type BoardColumn<T> = {
   id: string
   /** The name of the column: the heading of its lane, and the name of its chip on a phone. */
   title: string
+  /** A leading mark for the column (an `Icon` of 16px), before the name. */
+  icon?: React.ReactNode
   /** The colour the person gave to it: an 8px dot before the name (R10). */
   color?: string | undefined
   /** How many cards it holds, beside the name; the app's number (a column may show fewer than it holds). */
@@ -391,7 +393,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
                   if (moveButtons.current.get(key) === el) moveButtons.current.delete(key)
                 }
               }}
-              size="icon-sm"
+              size="icon-xs"
               variant="ghost"
               className="pointer-coarse:size-11"
               aria-label={words.board.moveCard(name)}
@@ -443,11 +445,11 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
           onExternalDrop({ column: col.id, item: key }, e.dataTransfer)
         }}
         className={cn(
-          "relative isolate rounded-lg bg-raised shadow-xs data-held:opacity-40 has-[[data-slot=board-card-title]:active]:bg-selected",
-          canDrag && "cursor-grab hover:shadow-sm active:cursor-grabbing active:shadow-xs",
-          "data-insert:before:pointer-events-none data-insert:before:absolute data-insert:before:inset-x-0 data-insert:before:h-0.5 data-insert:before:rounded-sm data-insert:before:bg-ink-soft",
-          "data-[insert=before]:before:top-0 data-[insert=after]:before:bottom-0",
-          motion && "motion-safe:transition-opacity motion-safe:duration-(--motion-t-card-land)",
+          "relative isolate rounded-md bg-raised shadow-xs data-held:opacity-35 data-held:shadow-none data-held:ring-1 data-held:ring-line data-held:ring-inset has-[[data-slot=board-card-title]:active]:bg-selected",
+          canDrag && "cursor-grab active:cursor-grabbing active:shadow-xs",
+          "data-insert:before:pointer-events-none data-insert:before:absolute data-insert:before:inset-x-0 data-insert:before:h-0.5 data-insert:before:rounded-full data-insert:before:bg-accent-mark",
+          "data-[insert=before]:before:-top-1 data-[insert=after]:before:-bottom-1",
+          motion && "motion-safe:transition-[box-shadow,opacity,background-color] motion-safe:duration-(--motion-t-card-land)",
         )}
       >
         {renderItem(item, { column: col.id, held: isHeld, moveAction })}
@@ -474,9 +476,9 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
     )
 
   return (
-    <div data-slot="board" className="flex min-h-0 w-full min-w-0 max-w-full flex-1 flex-col rounded-lg bg-paper pt-3">
+    <div data-slot="board" data-dragging={dragging ? "" : undefined} className="flex min-h-0 w-full min-w-0 max-w-full flex-1 flex-col">
       {narrow && real.length > 1 ? (
-        <div data-slot="board-chips" className="px-3 pb-2">
+        <div data-slot="board-chips" className="pb-3">
           <ChipStrip aria-label={words.board.columns} surface="sheet" animated={false} items={real.map((c) => ({ value: c.id, label: c.title, color: c.color, pressed: c.id === shown }))} onToggle={goTo} />
         </div>
       ) : null}
@@ -491,7 +493,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
         }}
         data-scroll-x=""
         data-scroll-shade="x"
-        className={cn("flex min-h-0 flex-1 items-start gap-4 overflow-x-auto overscroll-x-contain px-3 pb-3 scroll-px-3", !dragging && "pointer-coarse:snap-x pointer-coarse:snap-mandatory")}
+        className={cn("flex min-h-0 flex-1 items-stretch gap-3 overflow-x-auto overscroll-x-contain px-0.5 pt-0.5 pb-2 scroll-px-0.5", !dragging && "pointer-coarse:snap-x pointer-coarse:snap-mandatory")}
       >
         {columns.map((col) =>
           col.dropOnly ? (
@@ -504,9 +506,9 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
               onDragOver={over(col)}
               onDragLeave={leave(col.id)}
               onDrop={drop(col)}
-              className="flex w-10 shrink-0 snap-start items-center justify-center self-stretch rounded-lg border border-dashed border-line data-lit:border-ink data-lit:bg-paper-2 data-item-target:bg-selected"
+              className="flex w-10 shrink-0 snap-start items-center justify-center self-stretch rounded-lg border border-dashed border-line bg-paper-2/40 data-lit:border-accent-mark/50 data-lit:bg-paper-2/80 data-item-target:bg-selected/60"
             >
-              <span className="rotate-180 text-xs font-medium whitespace-nowrap text-ink-soft [writing-mode:vertical-rl]">{col.title}</span>
+              <span className="rotate-180 text-2xs font-medium whitespace-nowrap text-ink-soft [writing-mode:vertical-rl]">{col.title}</span>
             </section>
           ) : (
             <BoardLane
@@ -537,7 +539,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
             </BoardLane>
           ),
         )}
-        {after ? <div data-slot="board-after" className="w-60 shrink-0 snap-start rounded-lg border border-dashed border-line p-2">{after}</div> : null}
+        {after ? <div data-slot="board-after" className="w-64 shrink-0 self-start snap-start rounded-lg border border-dashed border-line/80 p-2">{after}</div> : null}
       </div>
     </div>
   )
@@ -572,44 +574,62 @@ function BoardLane<T>({ col, narrow, mark, itemTarget, laneRef, onDragOver, onDr
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       className={cn(
-        // As tall as its cards, up to the board's height: the foot sits right under the last card.
-        "flex max-h-full min-h-40 max-w-full shrink-0 snap-start flex-col rounded-lg bg-paper-2 p-2",
+        // Stretches to match sibling lanes while `board-items` stays `flex-initial`, keeping the foot right under the last card.
+        "flex max-h-full min-h-48 max-w-full shrink-0 snap-start flex-col rounded-lg border border-line/70 bg-paper-2/65 p-2",
         FOCUS_TARGET,
-        narrow ? "w-11/12 max-w-96" : "w-75",
-        "data-item-target:bg-selected",
-        // Where a column dragged by its heading would land: a line on that side of this one.
-        "data-[drop=before]:border-s-2 data-[drop=before]:border-ink data-[drop=after]:border-e-2 data-[drop=after]:border-ink",
+        narrow ? "w-11/12 max-w-96" : "min-w-68 flex-1 basis-72 max-w-88",
+        "data-item-target:border-accent-mark/50 data-item-target:bg-selected/60",
+        // Where a column dragged by its heading would land: an accent line on that side of this lane.
+        "data-[drop=before]:border-s-2 data-[drop=before]:border-s-accent-mark data-[drop=after]:border-e-2 data-[drop=after]:border-e-accent-mark",
       )}
     >
-      <div data-slot="board-column-heading" draggable={headingDrag ? true : undefined} onDragStart={headingDrag} className="flex min-h-(--control-xs) shrink-0 items-center gap-2 px-2 text-ink-mute pointer-coarse:min-h-11">
+      <div
+        data-slot="board-column-heading"
+        draggable={headingDrag ? true : undefined}
+        onDragStart={headingDrag}
+        className={cn(
+          "flex min-h-(--control-sm) shrink-0 items-center gap-2 px-2 py-1 text-ink pointer-coarse:min-h-11",
+          headingDrag && "cursor-grab active:cursor-grabbing",
+        )}
+      >
+        {col.icon ? <span data-slot="board-column-icon" className="flex size-4 shrink-0 items-center justify-center text-ink-soft [&_svg:not([class*='size-'])]:size-4">{col.icon}</span> : null}
         {col.color ? <Dot color={col.color} /> : null}
-        <Name id={id} className={cn("min-w-0 truncate", GROUP_LABEL)}>
+        <Name id={id} className="min-w-0 truncate text-sm font-semibold leading-5 text-ink">
           {col.title}
         </Name>
-        {col.count === undefined ? null : <Count value={col.count} rolling={false} />}
-        {col.actions ? <span className="ms-auto flex shrink-0 items-center">{col.actions}</span> : null}
+        {col.count === undefined ? null : <Count value={col.count} showZero rolling={false} className="font-medium" />}
+        {col.actions || headingDrag ? (
+          <span className="ms-auto flex shrink-0 items-center gap-1">
+            {col.actions}
+            {headingDrag ? <GripVertical aria-hidden="true" data-slot="board-column-grip" className="size-3.5 shrink-0 text-ink-mute" /> : null}
+          </span>
+        ) : null}
       </div>
-      {/* Leave room for the focus ring and for a card settling above its final position. */}
-      <div data-slot="board-items" data-scroll-shade="" className="min-h-0 flex-1 overflow-y-auto overscroll-held px-0.5 pt-3 pb-0.5">
-        <ul role="list" aria-labelledby={id} aria-hidden={col.items.length === 0 || undefined} className="peer space-y-3 empty:hidden">
+      {/* Leave room for the focus ring, the top insertion bar, and a card settling above its final position. */}
+      <div data-slot="board-items" data-scroll-shade="" className="min-h-0 flex-initial overflow-y-auto overscroll-held px-0.5 pt-2 pb-1">
+        <ul role="list" aria-labelledby={id} aria-hidden={col.items.length === 0 || undefined} className="peer space-y-2 empty:hidden">
           {children}
         </ul>
         {col.items.length === 0 ? (
-          <p data-slot="board-empty" className="rounded-md border border-dashed border-line px-3 py-6 text-center text-xs text-ink-mute peer-has-[li]:hidden">
+          <p data-slot="board-empty" className="flex min-h-24 items-center justify-center rounded-md border border-transparent px-3 py-6 text-center text-2xs text-ink-mute peer-has-[li]:hidden">
             {empty}
           </p>
         ) : null}
       </div>
-      {col.footer ? <div className="shrink-0 pt-2">{col.footer}</div> : null}
+      {col.footer ? <div data-slot="board-column-footer" className="shrink-0 pt-2">{col.footer}</div> : null}
     </section>
   )
 }
 
 export type BoardCardProps = {
+  /** Compact top metadata above the title: a ticket key, a category `Badge`, or a status mark. */
+  eyebrow?: React.ReactNode
   /** What the card is: the whole of it, on as many lines as it needs. */
   title: React.ReactNode
   /** The name of the button that opens the card, when the title is not plain words. */
   titleLabel?: string | undefined
+  /** Quiet secondary line under the title (clamped to two lines). */
+  description?: React.ReactNode
   /** Opens the thing: the whole card is its button, under the controls. */
   onClick?: (() => void) | undefined
   /** The thing is done: the title is struck through and muted. */
@@ -620,60 +640,94 @@ export type BoardCardProps = {
   leading?: React.ReactNode
   /** Short facts under the title, as an `ItemRow`'s: those with `onClick` are controls, after the ones only read. */
   facts?: readonly ItemFact[] | undefined
-  /** At the end of the title's line: what is done to the thing (a menu). */
+  /** At the end of the top line: what is done to the thing (a menu). Quiet at rest on fine pointers, shown on hover or focus. */
   actions?: React.ReactNode
   /** Under the facts: the parts of the thing (its steps), a bar of how far it is, a button that moves it on. */
   below?: React.ReactNode
+  /** At the foot of the card: assignee, due date, priority or progress aligned across start and end. */
+  footer?: React.ReactNode
 }
 
 const ABOVE = "relative z-10"
+const INTERACTIVE_ABOVE = "[&_:is(a,button,[role=button],input,select)]:relative [&_:is(a,button,[role=button],input,select)]:z-10"
 
 /** What a card of a `Board` shows: the same parts as a row of a list, laid out on a card. */
-function BoardCard({ title, titleLabel, onClick, done = false, control, leading, facts, actions, below }: BoardCardProps) {
+function BoardCard({ eyebrow, title, titleLabel, description, onClick, done = false, control, leading, facts, actions, below, footer }: BoardCardProps) {
   const read = facts?.filter((fact) => !fact.onClick) ?? []
   const pressed = facts?.filter((fact) => fact.onClick) ?? []
-  const titleStyle = cn("min-w-0 text-start font-medium wrap-break-word text-ink", done && "text-ink-mute line-through")
+  const titleStyle = cn("min-w-0 flex-1 text-start text-sm font-medium leading-5 wrap-break-word text-ink", done && "text-ink-mute line-through")
+  const actionSlot = actions ? (
+    <span data-slot="board-card-actions" className={cn("-me-1 -my-1 flex shrink-0 items-center gap-1", ABOVE)}>
+      {actions}
+    </span>
+  ) : null
+  const heading = onClick ? (
+    <button
+      type="button"
+      aria-label={titleLabel}
+      onClick={onClick}
+      data-slot="board-card-title"
+      data-done={done ? "" : undefined}
+      // The whole card opens the thing: the button's area covers it, under the controls (`ABOVE`).
+      className={cn(titleStyle, "touch-manipulation cursor-default outline-hidden after:absolute after:inset-0 after:rounded-md after:content-[''] focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring")}
+    >
+      {title}
+    </button>
+  ) : (
+    <div data-slot="board-card-title" data-done={done ? "" : undefined} className={titleStyle}>{title}</div>
+  )
   return (
-    <div data-slot="board-card" className="relative flex items-start gap-2 p-4 text-sm text-ink-soft">
-      {control ? <span className={cn("flex h-lh shrink-0 items-center", ABOVE)}>{control}</span> : null}
-      {leading ? <span className="flex h-lh shrink-0 items-center text-ink-mute [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        {onClick ? (
-          <button
-            type="button"
-            aria-label={titleLabel}
-            onClick={onClick}
-            data-slot="board-card-title"
-            data-done={done ? "" : undefined}
-            // The whole card opens the thing: the button's area covers it, under the controls (`ABOVE`).
-            className={cn(titleStyle, "touch-manipulation cursor-default outline-hidden after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring")}
-          >
-            {title}
-          </button>
-        ) : <div data-slot="board-card-title" data-done={done ? "" : undefined} className={titleStyle}>{title}</div>}
-        {read.length > 0 ? (
-          <span data-slot="board-card-facts" className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-ink-mute">
-            {read.map((fact, at) => (
-              <span key={at} data-slot="board-card-fact" className={cn("inline-flex min-w-0 items-center gap-1", fact.numeric && "tabular-nums", fact.tone === "strong" && "font-medium")}>
-                {fact.color ? <Dot color={fact.color} /> : null}
-                <span className="truncate">{fact.text}</span>
-              </span>
-            ))}
-          </span>
-        ) : null}
-        {pressed.length > 0 ? (
-          <span data-slot="board-card-fact-controls" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 text-xs", ABOVE)}>
-            {pressed.map((fact, at) => (
-              <button key={at} type="button" data-slot="board-card-fact" aria-label={fact.label} onClick={fact.onClick} className={cn("inline-flex min-w-0 touch-manipulation cursor-default items-center gap-1 rounded-sm text-ink-mute hover:text-ink active:bg-selected active:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11", FOCUS_RING)}>
-                {fact.color ? <Dot color={fact.color} /> : null}
-                <span className="truncate">{fact.text}</span>
-              </button>
-            ))}
-          </span>
-        ) : null}
-        {below ? <div className={ABOVE}>{below}</div> : null}
+    <div data-slot="board-card" className="relative flex flex-col gap-2 p-3 text-sm text-ink-soft">
+      {eyebrow ? (
+        <div data-slot="board-card-eyebrow" className="flex min-w-0 items-center justify-between gap-2 text-2xs text-ink-mute tabular-nums">
+          <div className={cn("flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1", INTERACTIVE_ABOVE)}>{eyebrow}</div>
+          {actionSlot}
+        </div>
+      ) : null}
+      <div className="flex min-w-0 items-start gap-2">
+        {control ? <span className={cn("flex h-lh shrink-0 items-center", ABOVE)}>{control}</span> : null}
+        {leading ? <span className="flex h-lh shrink-0 items-center text-ink-mute [&_svg:not([class*='size-'])]:size-4">{leading}</span> : null}
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-1">
+            {heading}
+            {description ? (
+              <p data-slot="board-card-description" className="m-0 line-clamp-2 text-xs leading-(--text-xs--line-height) text-ink-mute">
+                {description}
+              </p>
+            ) : null}
+          </div>
+          {read.length > 0 ? (
+            <span data-slot="board-card-facts" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-ink-mute">
+              {read.map((fact, at) => (
+                <React.Fragment key={at}>
+                  {at > 0 && !fact.color ? <span aria-hidden="true">·</span> : null}
+                  <span data-slot="board-card-fact" className={cn("inline-flex min-w-0 items-center gap-1", fact.numeric && "tabular-nums", fact.tone === "strong" && "font-medium text-ink-soft")}>
+                    {fact.color ? <Dot color={fact.color} /> : null}
+                    <span className="truncate">{fact.text}</span>
+                  </span>
+                </React.Fragment>
+              ))}
+            </span>
+          ) : null}
+          {pressed.length > 0 ? (
+            <span data-slot="board-card-fact-controls" className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-2xs", ABOVE)}>
+              {pressed.map((fact, at) => (
+                <button key={at} type="button" data-slot="board-card-fact" aria-label={fact.label} onClick={fact.onClick} className={cn("inline-flex min-w-0 touch-manipulation cursor-default items-center gap-1 rounded-sm text-ink-mute hover:text-ink active:bg-selected active:text-selected-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11", FOCUS_RING)}>
+                  {fact.color ? <Dot color={fact.color} /> : null}
+                  <span className="truncate">{fact.text}</span>
+                </button>
+              ))}
+            </span>
+          ) : null}
+          {below ? <div className={ABOVE}>{below}</div> : null}
+        </div>
+        {!eyebrow ? actionSlot : null}
       </div>
-      {actions ? <span className={cn("-me-1 -mt-1 flex shrink-0 items-center gap-1", ABOVE)}>{actions}</span> : null}
+      {footer ? (
+        <div data-slot="board-card-footer" className={cn("mt-1 flex min-w-0 flex-wrap items-center justify-between gap-2 text-2xs text-ink-mute", INTERACTIVE_ABOVE)}>
+          {footer}
+        </div>
+      ) : null}
     </div>
   )
 }

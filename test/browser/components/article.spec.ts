@@ -41,7 +41,7 @@ test('Article components, ReadingLayout and MarkdownBlocks behavior, resizing, R
     await expect(quote.locator('blockquote')).toContainText('Good typography stays out of the way')
     await expect(quote.locator('figcaption')).toHaveText('Typography handbook')
 
-    const infobox = readingSection.locator('[data-slot="infobox"]')
+    const infobox = readingSection.getByRole('region', { name: 'Page facts', exact: true })
     await expect(infobox).toContainText('Page facts')
     await expect(infobox).toContainText('65 characters')
 
@@ -185,7 +185,7 @@ test('Article components, ReadingLayout and MarkdownBlocks behavior, resizing, R
 
     // TypeScript block highlights via Lezer and preserves intentional trailing blank line.
     await expect(codeBlocks.nth(0)).toHaveAttribute('data-highlighted', '')
-    await expect(codeBlocks.nth(0).locator('[data-token="keyword"]')).toHaveText('export')
+    await expect(codeBlocks.nth(0).locator('[data-token="keyword"]').first()).toHaveText('export')
     await expect(codeBlocks.nth(0).locator('[data-token="number"]')).toHaveText('42')
     const tsCodeText = await codeBlocks.nth(0).locator('code').evaluate((el) => el.textContent)
     expect(tsCodeText).toBe('export const answer = 42\n')

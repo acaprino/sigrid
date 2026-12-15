@@ -117,6 +117,7 @@ const INITIAL_LANES: readonly BoardColumn<BoardTask>[] = [
   {
     id: 'queued',
     title: 'Queued',
+    color: 'slate',
     items: [
       { id: 'b-1', title: 'Bundle offline font subset', suite: 'Daodan', owner: 'Maya' },
       { id: 'b-2', title: 'Calibrate tactile detent cues', suite: 'Shinatama', owner: 'Leo' },
@@ -125,6 +126,7 @@ const INITIAL_LANES: readonly BoardColumn<BoardTask>[] = [
   {
     id: 'active',
     title: 'In progress',
+    color: 'blue',
     items: [
       { id: 'b-3', title: 'Unify sheet status footer', suite: 'Xiox', owner: 'Ada' },
       { id: 'b-4', title: 'Audit contrast across 5 seeds', suite: 'Muro', owner: 'Noor' },
@@ -133,6 +135,7 @@ const INITIAL_LANES: readonly BoardColumn<BoardTask>[] = [
   {
     id: 'shipped',
     title: 'Shipped',
+    color: 'green',
     items: [{ id: 'b-5', title: 'Atomic undo stack (10 entries)', suite: 'Daodan', owner: 'Maya' }],
   },
 ]

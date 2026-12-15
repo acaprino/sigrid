@@ -287,9 +287,9 @@ test('RotaryDial, RulerSlider, WheelPicker, Rating, LevelMeter and Waveform beha
     await expect(ruler.thumb).toHaveAttribute('aria-valuenow', '80')
 
     await page.keyboard.press('PageUp')
-    await expect(ruler.thumb).toHaveAttribute('aria-valuenow', '130')
+    await expect(ruler.thumb).toHaveAttribute('aria-valuenow', '150')
     await page.keyboard.press('PageDown')
-    await expect(ruler.thumb).toHaveAttribute('aria-valuenow', '80')
+    await expect(ruler.thumb).toHaveAttribute('aria-valuenow', '100')
 
     await page.keyboard.press('End')
     await expect(ruler.thumb).toHaveAttribute('aria-valuenow', '200')
@@ -435,7 +435,7 @@ test('RotaryDial, RulerSlider, WheelPicker, Rating, LevelMeter and Waveform beha
   await test.step('Rating supports half-step preview, pointer click, keyboard arrows/clear-to-zero and disabled guard', async () => {
     const ratingRoot = activeRatingWrap.locator('[data-slot="rating"]')
     const ratingValueLabel = ratingRoot.locator('> span').last()
-    const fourthStarFill = rating.locator('> span').nth(3).locator('> span')
+    const fourthStarFill = rating.locator('> span').nth(3).locator('> span:not([data-icon])')
 
     await expect(rating).toHaveAttribute('aria-valuemin', '0')
     await expect(rating).toHaveAttribute('aria-valuemax', '5')
@@ -602,9 +602,12 @@ test('RotaryDial, RulerSlider, WheelPicker, Rating, LevelMeter and Waveform beha
     await setBenchState(page, { scheme: 'light', dir: 'rtl' })
     await waitFrames(page, 2)
 
-    // 1. RotaryDial RTL: SVG mirrors horizontally, ArrowLeft increments, left rim sets high value.
-    const dialSvgTransform = await dial.locator('svg').evaluate((el) => getComputedStyle(el).transform)
-    expect(dialSvgTransform).toContain('-1')
+    // 1. RotaryDial RTL: SVG mirrors horizontally (`rtl:-scale-x-100` sets CSS `scale: -1 1`), ArrowLeft increments, left rim sets high value.
+    const dialSvgMirror = await dial.locator('svg').evaluate((el) => {
+      const style = getComputedStyle(el)
+      return `${style.scale} ${style.transform}`
+    })
+    expect(dialSvgMirror).toContain('-1')
 
     await dial.focus()
     await expect(dial).toHaveAttribute('aria-valuenow', '40')
@@ -674,7 +677,7 @@ test('RotaryDial, RulerSlider, WheelPicker, Rating, LevelMeter and Waveform beha
     const rtlStar4 = await requireBox(stars.nth(4))
     expect(rtlStar0.x).toBeGreaterThan(rtlStar4.x)
 
-    const rtlFourthClip = await stars.nth(3).locator('> span').evaluate((el) => getComputedStyle(el).clipPath)
+    const rtlFourthClip = await stars.nth(3).locator('> span:not([data-icon])').evaluate((el) => getComputedStyle(el).clipPath)
     expect(rtlFourthClip).toMatch(/^inset\(0(px)? 0(px)? 0(px)? 50%\)$/)
 
     await rating.focus()

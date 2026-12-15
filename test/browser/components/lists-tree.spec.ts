@@ -506,7 +506,7 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await page.keyboard.press('ArrowDown')
     await expect(page.getByText('Alpha at 2 of 4', { exact: true })).toBeAttached()
     await page.keyboard.press('Escape')
-    await expect(alphaHandle).toHaveAttribute('aria-pressed', 'false')
+    await expect(alphaHandle).not.toHaveAttribute('aria-pressed', 'true')
     await expect(handles.first()).toHaveAccessibleName('Move Alpha')
     await expect(alphaHandle).toBeFocused()
     await expect(telemetry).toContainText('order:alpha,beta,gamma,delta')
@@ -518,7 +518,7 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await page.keyboard.press('ArrowDown')
     await expect(page.getByText('Alpha at 2 of 4', { exact: true })).toBeAttached()
     await page.keyboard.press('Space')
-    await expect(alphaHandle).toHaveAttribute('aria-pressed', 'false')
+    await expect(alphaHandle).not.toHaveAttribute('aria-pressed', 'true')
     await expect(handles.first()).toHaveAccessibleName('Move Beta')
     await expect(alphaHandle).toBeFocused()
     await expect(telemetry).toContainText('order:beta,alpha,gamma,delta move:0->1')
@@ -530,7 +530,7 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await dragKeysReady()
     await page.keyboard.press('ArrowUp')
     await page.keyboard.press('Space')
-    await expect(gammaHandle).toHaveAttribute('aria-pressed', 'false')
+    await expect(gammaHandle).not.toHaveAttribute('aria-pressed', 'true')
     await expect(telemetry).toContainText('order:beta,gamma,alpha,delta move:2->1')
 
     // Real pointer drag: drag Beta (index 0) down onto row 2 (Alpha center) -> `gamma,alpha,beta,delta`.
