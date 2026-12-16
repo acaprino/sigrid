@@ -311,6 +311,8 @@ test('Dock tabs, keyboard close guards, context menu, layout persistence, narrow
     for (let turn = 0; turn < 2; turn++) {
       await setStageWidth(page, 360)
       await expect(region).toHaveAttribute('data-narrow', '')
+      // Longer than the bench's `layoutDelay`: a switch told would be told by now.
+      await page.waitForTimeout(300)
       await setStageWidth(page, 760)
       await expect(groups).toHaveCount(2)
       await expect.poll(within(capped, 1)).toBe(true)
@@ -329,19 +331,25 @@ test('Dock tabs, keyboard close guards, context menu, layout persistence, narrow
     await expect(groups).toHaveCount(2)
     await page.waitForTimeout(300)
     const settled = await told()
-    await setStageWidth(page, 360)
-    await setStageWidth(page, null)
-    await expect(groups).toHaveCount(2)
     const spaced = await widths()
     for (let turn = 0; turn < 3; turn++) {
       await setStageWidth(page, 360)
       await expect(region).toHaveAttribute('data-narrow', '')
       await setStageWidth(page, null)
       await expect(groups).toHaveCount(2)
+      await expect.poll(within(spaced, 0)).toBe(true)
     }
-    await expect.poll(within(spaced, 1)).toBe(true)
     await page.waitForTimeout(300)
     expect(await told()).toBe(settled)
+    // A panel opened between the switches changes no proportion either.
+    for (let turn = 0; turn < 3; turn++) {
+      await stage.getByRole('button', { name: 'Add panel', exact: true }).click()
+      await setStageWidth(page, 360)
+      await expect(region).toHaveAttribute('data-narrow', '')
+      await setStageWidth(page, null)
+      await expect(groups).toHaveCount(2)
+      await expect.poll(within(spaced, 0)).toBe(true)
+    }
     await gap.click()
     await expect(gap).toHaveAttribute('aria-pressed', 'false')
   })
@@ -370,6 +378,64 @@ test('Dock tabs, keyboard close guards, context menu, layout persistence, narrow
     await setStageWidth(page, null)
     await expect(groups).toHaveCount(2)
     await expect(groups.nth(1).getByRole('tab', { name: 'Build', exact: true })).toHaveCount(1)
+  })
+
+  await test.step('back from tabs, the grid is as Dockview keeps it, whatever was done while it was pressed', async () => {
+    const reset = stage.getByRole('button', { name: 'Reset layout', exact: true })
+    const groups = region.locator('.dv-groupview')
+    const sizes = () => groups.evaluateAll((els) => els.map((el) => [Math.round(el.getBoundingClientRect().width), Math.round(el.getBoundingClientRect().height)]))
+    const near = (want: number[][]) => async () => {
+      const got = await sizes()
+      return got.length === want.length && got.every((size, i) => size.every((px, axis) => Math.abs(px - want[i]![axis]!) <= 1))
+    }
+    const cycle = async (shorter = false) => {
+      if (shorter) await stage.getByRole('button', { name: 'Short dock', exact: true }).click()
+      await setStageWidth(page, 360)
+      await expect(region).toHaveAttribute('data-narrow', '')
+      if (shorter) await stage.getByRole('button', { name: 'Short dock', exact: true }).click()
+      await setStageWidth(page, null)
+      await expect(region).not.toHaveAttribute('data-narrow', '')
+    }
+    await setStageWidth(page, null)
+    await reset.click()
+    await expect(groups).toHaveCount(2)
+    const before = await sizes()
+
+    // A tab closed while Log is held at its least (520px) saves no new proportions: Dockview alone gives the wide ones.
+    await setStageWidth(page, 520)
+    await region.getByRole('tab', { name: 'Build', exact: true }).locator('[data-slot="dock-tab-close"]').click()
+    await expect(region.getByRole('tab', { name: 'Build', exact: true })).toHaveCount(0)
+    await cycle()
+    await expect.poll(near(before)).toBe(true)
+
+    // A layout put back in place while pressed has the proportions it was saved with.
+    await reset.click()
+    await expect(groups).toHaveCount(2)
+    await stage.getByRole('button', { name: 'Save layout', exact: true }).click()
+    await setStageWidth(page, 520)
+    await stage.getByRole('button', { name: 'Restore in place', exact: true }).click()
+    await cycle()
+    await expect.poll(near(before)).toBe(true)
+
+    // Narrower and shorter at once (a window shrunk from its corner): the heights come back as well as the widths.
+    await reset.click()
+    await stage.getByRole('button', { name: 'Add panel under Log', exact: true }).click()
+    await expect(groups).toHaveCount(3)
+    const stacked = await sizes()
+    await cycle(true)
+    await expect(groups).toHaveCount(3)
+    await expect.poll(near(stacked)).toBe(true)
+
+    // A group that filled the dock fills it again.
+    await reset.click()
+    await expect(groups).toHaveCount(2)
+    const state = () => groups.evaluateAll((els) => els.map((el) => (el.closest('[inert]') ? 'inert' : 'live')))
+    await region.getByRole('button', { name: 'Fill the dock with this group', exact: true }).last().click()
+    await expect.poll(state).toEqual(['inert', 'live'])
+    await cycle()
+    await expect.poll(state).toEqual(['inert', 'live'])
+    await region.getByRole('button', { name: 'Put the groups back', exact: true }).click()
+    await expect.poll(state).toEqual(['live', 'live'])
   })
 
   await test.step('a group filling the dock leaves the others out of the keys and the readers', async () => {

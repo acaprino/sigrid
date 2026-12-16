@@ -350,6 +350,21 @@ export default function ListsTreeBench() {
           </ItemList>
         </ItemGroup>
 
+        {/* A row only read with its action, first under its heading: lined up with the heading as a pressable one is. */}
+        <ItemGroup title="Archive" level={3}>
+          <ItemList aria-label="Archive">
+            <ItemRow title="Old backup" meta="Mon" actions={<Button variant="ghost" size="sm">Restore backup</Button>} />
+          </ItemList>
+        </ItemGroup>
+
+        {/* «u» on a seen alert makes it new again, its press back, the keys still on it. */}
+        <div
+          onKeyDown={(event) => {
+            if (event.key !== 'u') return
+            setAlertSeen(false)
+            setBackupSeen(false)
+          }}
+        >
         <ItemList aria-label="Queue history">
           <ItemRow title="Previous entries" href="#history" end={<Icon name="chevron" />} />
           <ItemRow title="Pending sync" href="#sync" disabled />
@@ -366,6 +381,7 @@ export default function ListsTreeBench() {
             actions={<Button variant="ghost" size="sm">Backup details</Button>}
           />
         </ItemList>
+        </div>
 
         <SwipeRow
           start={{

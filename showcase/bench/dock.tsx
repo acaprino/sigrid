@@ -1,7 +1,8 @@
 // Isolated bench for `Dock`: default layout (`Build`, `Notes`, `Log`), closable vs non-closable tabs,
 // right-click tab context menu (localized actions, Split right, Float toggle via `disableFloatingGroups`),
 // adding panels, saving/restoring `toJSON()` layout, broken-layout fallback to `defaultLayout`,
-// and narrow-width single-group collapse (`tabsBelow`), with a gap between the groups or a panel with a most width.
+// and narrow-width single-group collapse (`tabsBelow`), with a gap between the groups or a panel with a most width, a
+// layout put back in place, a group under Log with a least height, and a shorter dock.
 import * as React from 'react'
 import {
   Dock,
@@ -47,6 +48,7 @@ export default function DockBench() {
   const [disableFloating, setDisableFloating] = React.useState(false)
   const [gap, setGap] = React.useState(false)
   const [capped, setCapped] = React.useState(false)
+  const [short, setShort] = React.useState(false)
   const [panelIds, setPanelIds] = React.useState<string[]>([])
   const [groupCount, setGroupCount] = React.useState(0)
   const [defaultCount, setDefaultCount] = React.useState(0)
@@ -105,6 +107,22 @@ export default function DockBench() {
     setDockKey((k) => k + 1)
   }
 
+  // What an app's own «Load layout» does: put a layout back in the dock as it is, at the size it has now.
+  const handleRestoreInPlace = () => {
+    if (dockApi && savedLayout) dockApi.fromJSON(savedLayout, { reuseExistingPanels: true })
+  }
+
+  const handleAddBelow = () => {
+    dockApi?.addPanel({
+      id: 'below',
+      title: 'Below',
+      component: 'body',
+      position: { referencePanel: 'log', direction: 'below' },
+      initialHeight: 150,
+      minimumHeight: 150,
+    })
+  }
+
   const handleRestoreBroken = () => {
     const base = dockApi?.toJSON() ?? savedLayout
     const broken = base
@@ -152,6 +170,15 @@ export default function DockBench() {
           <Button variant="outline" size="sm" disabled={savedLayout === null} onClick={handleRestoreSaved}>
             Restore saved
           </Button>
+          <Button variant="outline" size="sm" disabled={savedLayout === null} onClick={handleRestoreInPlace}>
+            Restore in place
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleAddBelow}>
+            Add panel under Log
+          </Button>
+          <Button variant="outline" size="sm" aria-pressed={short} onClick={() => setShort((v) => !v)}>
+            Short dock
+          </Button>
           <Button variant="outline" size="sm" onClick={handleRestoreBroken}>
             Restore broken
           </Button>
@@ -182,7 +209,7 @@ export default function DockBench() {
           </Button>
         </Cluster>
 
-        <div data-testid="dock-frame" className="h-96 w-full overflow-hidden rounded-lg border border-line">
+        <div data-testid="dock-frame" className={`${short ? 'h-64' : 'h-96'} w-full overflow-hidden rounded-lg border border-line`}>
           <Dock
             key={dockKey}
             label="Sessions"
