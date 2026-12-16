@@ -18,6 +18,7 @@
 import * as React from 'react'
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import { useRichPaste } from './rich-text-paste'
 import { SelectionReview } from './selection-review'
 import { Icon, type IconName } from '../icons'
 import { FOCUS_WITHIN_FIELD } from '../lib/focus'
@@ -65,7 +66,7 @@ const MARKS: readonly { id: Mark; icon: IconName; word: 'bold' | 'italic' | 'und
  * The row of buttons. It is drawn again only when what it shows changes (a button goes on or off, there is something
  * to take back): not at every key, and not when the app draws the field again with its new value.
  */
-const Bar = React.memo(function Bar({ editor }: { editor: Editor }) {
+const Bar = React.memo(function Bar({ editor, pasteMenu }: { editor: Editor; pasteMenu: React.ReactNode }) {
   const words = useWords().richText
   const state = useEditorState({
     editor,
@@ -90,6 +91,7 @@ const Bar = React.memo(function Bar({ editor }: { editor: Editor }) {
           </React.Fragment>
         ))}
         <ToolbarSeparator />
+        {pasteMenu}
         <ToolbarButton label={words.undo} icon={<Icon name="undo" />} disabled={!state.undo} onClick={() => editor.chain().focus().undo().run()} />
         <ToolbarButton label={words.redo} icon={<Icon name="redo" />} disabled={!state.redo} onClick={() => editor.chain().focus().redo().run()} />
       </Toolbar>
@@ -133,6 +135,7 @@ function RichTextField({ value, onChange, suggestReplacement, id, required = fal
       latest.current(html)
     },
   })
+  const paste = useRichPaste(editor, !disabled)
   const ariaLabel = aria['aria-label']
   // What a label, a helper and an error say about a field goes on the text itself, which is what takes the focus.
   React.useEffect(() => {
@@ -164,8 +167,9 @@ function RichTextField({ value, onChange, suggestReplacement, id, required = fal
   }, [editor, value])
   return (
     <div data-slot="rich-text" data-disabled={disabled ? '' : undefined} data-invalid={aria['aria-invalid'] === true || aria['aria-invalid'] === 'true' ? '' : undefined} className={cn('flex flex-col', FIELD_SURFACE, FIELD_HOVER_DATA, 'data-disabled:opacity-50', FOCUS_WITHIN_FIELD, className)}>
-      {disabled || !editor ? null : <Bar editor={editor} />}
-      <EditorContent editor={editor} data-slot="rich-text-content" className="relative min-h-0 flex-1 overflow-y-auto overscroll-held" />
+      {disabled || !editor ? null : <Bar editor={editor} pasteMenu={paste.menu} />}
+      {paste.banner}
+      <EditorContent editor={editor} onPasteCapture={paste.onPasteCapture} data-slot="rich-text-content" className="relative min-h-0 flex-1 overflow-y-auto overscroll-held" />
       {editor && !disabled && suggestReplacement && <SelectionReview editor={editor} suggest={suggestReplacement} />}
     </div>
   )

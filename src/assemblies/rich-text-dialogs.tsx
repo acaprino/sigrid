@@ -1,4 +1,4 @@
-// Popovers, modal dialogs, search bar, and paste banner for `RichTextEditor`. Composed exclusively from Sigrid's
+// Popovers, modal dialogs and search bar for `RichTextEditor`. Composed exclusively from Sigrid's
 // `Dialog`, `Popover`, `ColorPicker`, `Disclosure`, `FormField`, `Input`, `Select`, `Checkbox`, and `Button` parts so
 // every surface obeys R3 (one primary action), R4 (monotonic elevation), R8 (focus rings), and English/Italian words.
 import * as React from 'react'
@@ -886,40 +886,6 @@ export function SearchReplaceBar({
           </Button>
         </div>
       ) : null}
-    </div>
-  )
-}
-
-export type PasteFormatBannerProps = {
-  onChoose: (choice: 'keepFormat' | 'cleanFormat' | 'plainText') => void
-  onDismiss: () => void
-}
-
-/** Non-modal paste choice strip shown when `pasteFormat="prompt"` intercepts formatted clipboard HTML. */
-export function PasteFormatBanner({ onChoose, onDismiss }: PasteFormatBannerProps) {
-  const ed = useWords().richTextEditor
-  return (
-    <div
-      data-slot="rich-text-editor-paste-banner"
-      role="region"
-      aria-label={ed.pastePrompt}
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper-2 px-3 py-2 text-xs text-ink-soft"
-    >
-      <span>{ed.pastePrompt}</span>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="xs" onClick={() => onChoose('keepFormat')}>
-          {ed.pasteKeep}
-        </Button>
-        <Button variant="outline" size="xs" onClick={() => onChoose('cleanFormat')}>
-          {ed.pasteClean}
-        </Button>
-        <Button variant="outline" size="xs" onClick={() => onChoose('plainText')}>
-          {ed.pastePlain}
-        </Button>
-        <Button variant="ghost" size="icon-xs" aria-label={ed.cancel} onClick={onDismiss}>
-          <Icon name="close" />
-        </Button>
-      </div>
     </div>
   )
 }

@@ -17,6 +17,111 @@ import {
 
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control'
 
+async function paste(box: Locator, text: string, html: string) {
+  await box.evaluate((node, data) => {
+    const clipboardData = new DataTransfer()
+    clipboardData.setData('text/plain', data.text)
+    clipboardData.setData('text/html', data.html)
+    node.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+  }, { text, html })
+}
+
+test('source paste imports sanitized HTML and converts formatted text in Markdown mode', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'rich-text')
+  const section = stage.getByTestId('rich-text-editor-form-section')
+  const visual = section.getByRole('textbox', { name: 'Article body' })
+  await visual.press(`${MOD}+Shift+h`)
+  const source = section.getByRole('textbox', { name: 'HTML source' })
+  await source.fill('AB')
+  await source.press('ArrowLeft')
+  await section.getByRole('button', { name: 'Paste format' }).click()
+  await page.getByRole('menuitemradio', { name: 'Clean format' }).click()
+  await expect(source).toBeFocused()
+  await paste(source, 'test', '<strong style="color: red" onclick="bad()">test</strong>')
+  await expect(source).toHaveValue('A<strong>test</strong>B')
+  await section.getByRole('button', { name: 'Switch edit mode' }).click()
+  const md = section.getByRole('textbox', { name: 'Markdown source' })
+  await md.selectText()
+  await section.getByRole('button', { name: 'Paste format' }).click()
+  await page.getByRole('menuitemradio', { name: 'Convert to Markdown' }).click()
+  await paste(md, 'New', '<p><strong>New</strong></p>')
+  await expect(md).toHaveValue('**New**')
+  await expect(section).toHaveAttribute('data-spec-doc', '**New**')
+  assertNoErrors()
+})
+
+test('paste format keeps plain text literal and lets the user choose at the selection', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'rich-text')
+  const section = stage.getByTestId('rich-text-editor-section')
+  const box = section.getByRole('textbox', { name: 'Document', exact: true })
+  const formats = section.getByRole('button', { name: 'Paste format' })
+  await box.click()
+  await page.keyboard.type('Before')
+  await page.keyboard.press(`${MOD}+a`)
+  await formats.click()
+  await page.getByRole('menuitemradio', { name: 'Plain text' }).click()
+  await expect(box).toBeFocused()
+  await paste(box, '<b>literal</b>\nTwo', '<strong>formatted</strong>')
+  await expect(box).toHaveText('<b>literal</b>Two')
+  await expect(box.locator('strong')).toHaveCount(0)
+  await expect(box.locator('p')).toHaveCount(2)
+  await page.keyboard.press(`${MOD}+z`)
+  await expect(box).toHaveText('Before')
+  await formats.click()
+  await page.getByRole('menuitemradio', { name: 'Ask every time' }).click()
+  await page.keyboard.press(`${MOD}+a`)
+  const html = '<p style="color: red"><strong>After</strong></p>'
+  await paste(box, 'After', html)
+  await expect(section.getByRole('button', { name: 'Keep format' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(box).toBeFocused()
+  await expect(box).toHaveText('Before')
+  await paste(box, 'After', html)
+  await section.getByRole('button', { name: 'Clean format' }).click()
+  await expect(box.locator('strong')).toHaveText('After')
+  await expect(box).toHaveText('After')
+  await expect(box.locator('[style*="color"]')).toHaveCount(0)
+  assertNoErrors()
+})
+
+test('context menu paste honors the format and the mail field has an independent preference', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      read: async () => [{
+        types: ['text/html', 'text/plain'],
+        getType: async (type: string) => new Blob([type === 'text/html' ? '<strong>Mail</strong>' : 'Mail']),
+      }],
+    } })
+  })
+  const { stage, assertNoErrors } = await openBench(page, 'rich-text')
+  const section = stage.getByTestId('rich-text-editor-section')
+  const box = section.getByRole('textbox', { name: 'Document', exact: true })
+  await section.getByRole('button', { name: 'Paste format' }).click()
+  await page.getByRole('menuitemradio', { name: 'Ask every time' }).click()
+  await box.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Paste', exact: true }).click()
+  await section.getByRole('button', { name: 'Keep format' }).click()
+  await expect(box.locator('strong')).toHaveText('Mail')
+  const mail = stage.getByRole('form', { name: 'New message' })
+  const message = mail.getByRole('textbox', { name: 'Message', exact: true })
+  await mail.getByRole('button', { name: 'Paste format' }).click()
+  await expect(page.getByRole('menuitemradio', { name: 'Keep format' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('menuitemradio', { name: 'Plain text' }).click()
+  await expect(message).toBeFocused()
+  await paste(message, 'Hello', '<strong>Hello</strong>')
+  await expect(message).toHaveText('Hello')
+  await expect(message.locator('strong')).toHaveCount(0)
+  await page.keyboard.press(`${MOD}+a`)
+  await paste(message, '', '<p><b>Only HTML</b></p><p>Second line</p>')
+  await expect(message.locator('p')).toHaveText(['Only HTML', 'Second line'])
+  await expect(message.locator('strong')).toHaveCount(0)
+  await page.keyboard.press(`${MOD}+a`)
+  await paste(message, '**literal**', '')
+  await expect(message).toHaveText('**literal**')
+  await expect(message.locator('strong')).toHaveCount(0)
+  assertNoErrors()
+})
+
 /**
  * Verifies every visible enabled `<button>` inside `container` exposes at least `minPx` effective touch hit area
  * (either on its own box or via Sigrid's `.touch-area` / chip-remove `::after` pseudo-element), and checks that
@@ -494,6 +599,17 @@ test.describe('RichTextField, RichTextEditor and EmailComposer on touch mobile',
     const docBox = editorSection.getByRole('textbox', { name: 'Document', exact: true })
     await docBox.tap()
     await page.keyboard.type('Touch draft')
+    await expect(docBox).toHaveText('Touch draft')
+    await mainToolbar.getByRole('button', { name: 'Paste format' }).tap()
+    await page.getByRole('menuitemradio', { name: 'Ask every time' }).tap()
+    await expect(docBox).toBeFocused()
+    await paste(docBox, 'New', '<p>New</p>')
+    const choice = editorSection.getByRole('group', { name: /How do you want to paste/ })
+    await expect(choice).toBeVisible()
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+    await choice.getByRole('button', { name: 'Cancel' }).tap()
+    await expect(docBox).toBeFocused()
     await expect(docBox).toHaveText('Touch draft')
     await expect(editorSection.locator('[data-slot="rich-text-editor-footer"]')).toContainText('2 words')
 
