@@ -114,7 +114,7 @@ function RotaryDial(input: RotaryDialProps) {
         <circle cx="50" cy="50" r="39" className="fill-raised stroke-line" />
         <path transform={`rotate(${range.ratio * 270 - 135} 50 50)`} d="M50 14v9" strokeWidth="3" strokeLinecap="round" className="stroke-accent-mark" />
       </svg>
-      <span className="relative max-w-[60%] text-center text-lg font-semibold wrap-anywhere tabular-nums">{range.props["aria-valuetext"]}</span>
+      <span data-slot="rotary-dial-value" className="relative max-w-[60%] text-center text-lg font-semibold wrap-anywhere tabular-nums">{range.props["aria-valuetext"]}</span>
     </div>
   )
 }
@@ -136,7 +136,7 @@ function Rating({ max = 5, ...input }: RatingProps) {
           setPreview(undefined)
         }}>
         {Array.from({ length: total }, (_, i) =>
-          <span key={i} aria-hidden="true" className="relative grid aspect-square w-9 min-w-0 text-control-edge [&_[data-icon]]:size-full">
+          <span key={i} aria-hidden="true" data-slot="rating-mark" data-preview={preview !== undefined && Math.ceil(preview) === i + 1 ? "" : undefined} className="relative grid aspect-square w-9 min-w-0 text-control-edge [&_[data-icon]]:size-full">
             <Icon name="favorite" className="size-full" />
             <span className="absolute inset-0 grid text-accent-mark [clip-path:inset(0_var(--cut)_0_0)] rtl:[clip-path:inset(0_0_0_var(--cut))] [&_svg]:fill-current" style={{ "--cut": (1 - limit(shown - i, 0, 1)) * 100 + "%" } as React.CSSProperties }>
               <Icon name="favorite" className="size-full" />

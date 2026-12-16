@@ -4,9 +4,10 @@
 // `sliding-number.tsx`, `text-effect.tsx`, `text-morph.tsx`, `magnetic.tsx`, `spotlight.tsx`, `carousel.tsx`.
 // Loaded exclusively through the lazy `motion-impl` chunk (zero cost when motion is off or reduced).
 // Every transition reads Sigrid's registry (`motionSpring`, `motionBlur`, `effectPlays`, `motionFeel`).
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { animate, motionValue, type AnimationPlaybackControls } from 'motion'
-import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useMotionValue, useTransform, type Variants } from 'motion/react'
+import { useId, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { animate, motionValue, spring, type AnimationPlaybackControls } from 'motion'
+import { animate as animateStyle } from 'motion/mini'
+import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, type Variants } from 'motion/react'
 
 import { motionBlur, motionSpring, moves, useMotionFeel, useMotionSettings } from './motion'
 import { effectPlays, type MovementName } from './motion-registry'
@@ -17,8 +18,6 @@ export function settleColorFan(from: number, to: number, onUpdate: (spread: numb
   return () => playback.stop()
 }
 
-const STRIP_SLOTS = Array.from({ length: 20 }, (_, i) => i)
-
 /** Shared LazyMotion + reduced-motion boundary for every Motion Primitives renderer. */
 export function MotionRoot({ children }: { children: ReactNode }) {
   return (
@@ -28,7 +27,7 @@ export function MotionRoot({ children }: { children: ReactNode }) {
   )
 }
 
-// --- SlidingDigits (adapted from `sliding-number.tsx`, 1 ResizeObserver + 1 m.span per digit) ---
+// --- SlidingDigits (adapted from `sliding-number.tsx`) ---
 
 type DigitToken =
   | { kind: 'digit'; key: string; value: number }
@@ -74,10 +73,6 @@ function tokenizeFormattedNumber(formatted: string, hasDecimal: boolean): DigitT
   return tokens
 }
 
-function canonicalIndex(digit: number): number {
-  return digit < 5 ? digit + 10 : digit
-}
-
 function shortestDelta(fromDigit: number, toDigit: number): number {
   let delta = toDigit - fromDigit
   if (delta > 5) delta -= 10
@@ -85,54 +80,36 @@ function shortestDelta(fromDigit: number, toDigit: number): number {
   return delta
 }
 
-function SlidingDigitColumn({ digit, height, movement }: { digit: number; height: number; movement: MovementName }) {
-  const pos = useMotionValue(canonicalIndex(digit))
-  const prevRef = useRef(digit)
-  const animRef = useRef<AnimationPlaybackControls | null>(null)
-  const y = useTransform(pos, (latest) => -(latest * height))
+function SlidingDigitColumn({ digit, movement }: { digit: number; movement: MovementName }) {
+  const outgoing = useRef<HTMLSpanElement>(null)
+  const previous = useRef(digit)
+  const playback = useRef<AnimationPlaybackControls | null>(null)
 
-  useEffect(() => {
-    const fromDigit = prevRef.current
-    prevRef.current = digit
-    if (fromDigit === digit) return
-    const delta = shortestDelta(fromDigit, digit)
-    let current = pos.get()
-    let target = Math.round(current) + delta
-    if (target < 0 || target > 19) {
-      const normalized = canonicalIndex(((Math.round(current) % 10) + 10) % 10)
-      const frac = current - Math.round(current)
-      current = normalized + frac
-      pos.jump(current)
-      target = normalized + delta
-    }
-    animRef.current?.stop()
+  useLayoutEffect(() => {
+    const from = previous.current
+    previous.current = digit
+    const glyph = outgoing.current
+    // A burst replaces the incoming glyph in place. The roller always lands on the actual text.
+    if (from === digit || !glyph?.parentElement || playback.current?.state === 'running') return
     const transition = motionSpring(movement, 'digit')
-    animRef.current = animate(pos, target, transition)
-    return () => {
-      animRef.current?.stop()
-    }
-  }, [digit, movement, pos])
-
-  if (height <= 0) return <span>{digit}</span>
+    if (!('type' in transition)) return
+    const up = shortestDelta(from, digit) > 0
+    glyph.dataset.digit = String(from)
+    glyph.style.top = up ? '-100%' : '100%'
+    playback.current = animateStyle(
+      glyph.parentElement,
+      { transform: [up ? 'translateY(100%)' : 'translateY(-100%)', 'translateY(0%)'] },
+      { ...transition, type: spring },
+    )
+  }, [digit, movement])
+  useLayoutEffect(() => () => playback.current?.cancel(), [])
 
   return (
     <span data-slot="sliding-digit" className="relative inline-block w-[1ch] overflow-x-visible overflow-y-clip leading-none tabular-nums">
-      <span className="invisible">{digit}</span>
-      <m.span
-        aria-hidden="true"
-        data-slot="sliding-digit-roller"
-        style={{ y, height: height * STRIP_SLOTS.length }}
-        className="pointer-events-none absolute inset-x-0 top-0 flex flex-col select-none"
-      >
-        {STRIP_SLOTS.map((slot) => (
-          <span
-            key={slot}
-            data-digit={slot % 10}
-            style={{ height }}
-            className="flex shrink-0 items-center justify-center leading-none"
-          />
-        ))}
-      </m.span>
+      <span data-slot="sliding-digit-roller" className="relative block">
+        {digit}
+        <span ref={outgoing} aria-hidden="true" className="pointer-events-none absolute inset-x-0 select-none" />
+      </span>
     </span>
   )
 }
@@ -147,43 +124,17 @@ export function SlidingDigits({
   hasDecimal?: boolean | undefined
   movement?: MovementName | undefined
 }) {
-  const probeRef = useRef<HTMLSpanElement>(null)
-  const [height, setHeight] = useState(0)
   const tokens = useMemo(() => tokenizeFormattedNumber(formatted, hasDecimal), [formatted, hasDecimal])
-
-  useLayoutEffect(() => {
-    const node = probeRef.current
-    if (!node) return
-    const measure = () => {
-      const next = Math.round(node.getBoundingClientRect().height * 100) / 100
-      setHeight((prev) => (prev === next ? prev : next))
-    }
-    measure()
-    if (typeof ResizeObserver !== 'function') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <MotionRoot>
-      <span data-slot="sliding-digits" className="relative inline-flex items-baseline tabular-nums">
-        <span
-          ref={probeRef}
-          aria-hidden="true"
-          data-slot="sliding-digit-probe"
-          data-digit="0"
-          className="pointer-events-none invisible absolute leading-none select-none"
-        />
-        {tokens.map((token) =>
-          token.kind === 'digit' ? (
-            <SlidingDigitColumn key={token.key} digit={token.value} height={height} movement={movement} />
-          ) : (
-            <span key={token.key}>{token.text}</span>
-          ),
-        )}
-      </span>
-    </MotionRoot>
+    <span data-slot="sliding-digits" dir="ltr" className="relative inline-flex items-baseline tabular-nums">
+      {tokens.map((token) =>
+        token.kind === 'digit' ? (
+          <SlidingDigitColumn key={token.key} digit={token.value} movement={movement} />
+        ) : (
+          <span key={token.key}>{token.text}</span>
+        ),
+      )}
+    </span>
   )
 }
 
@@ -450,27 +401,21 @@ export function attachSpotlight(el: HTMLElement): () => void {
   let animY: AnimationPlaybackControls | null = null
   let seeded = false
 
-  const write = () => {
-    el.style.setProperty('--spotlight-x', `${Math.round(x.get() * 10) / 10}px`)
-    el.style.setProperty('--spotlight-y', `${Math.round(y.get() * 10) / 10}px`)
-  }
-
-  const unsubX = x.on('change', write)
-  const unsubY = y.on('change', write)
+  const unsubX = x.on('change', value => el.style.setProperty('--spotlight-x', `${Math.round(value * 10) / 10}px`))
+  const unsubY = y.on('change', value => el.style.setProperty('--spotlight-y', `${Math.round(value * 10) / 10}px`))
 
   const onMove = (event: PointerEvent) => {
     if (event.pointerType === 'touch' || !moves('spotlight')) return
     const box = el.getBoundingClientRect()
     const tx = event.clientX - box.left
     const ty = event.clientY - box.top
-    el.setAttribute('data-spotlight-active', '')
     if (!seeded) {
       seeded = true
-      animX?.stop()
-      animY?.stop()
+      el.setAttribute('data-spotlight-active', '')
       x.jump(tx)
       y.jump(ty)
-      write()
+      if (tx === 0) el.style.setProperty('--spotlight-x', '0px')
+      if (ty === 0) el.style.setProperty('--spotlight-y', '0px')
       return
     }
     const transition = motionSpring('spotlight', 'spotlight')

@@ -32,7 +32,7 @@ import { isBackEscape, TOASTS_ATTR, TOASTS_LAYER, TOASTS_ROOM_VAR } from '../int
 import { OverlayPortal } from '../internal/portal'
 import { useNoticePortalContainer } from '../internal/portal-container'
 import { usePinchCancel } from '../internal/gesture-target'
-import { useMotion } from '../internal/motion'
+import { moveMs, useMotion, useMotionFeel, useMotionSettings } from '../internal/motion'
 import { rubberBand } from '../internal/motion-registry'
 import { WritingDirectionProvider } from '../internal/direction'
 import { cn } from '../lib/utils'
@@ -671,7 +671,7 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
   const tall = collapsed ? compactHeight : fullHeight
 
   const armed = durationMs !== undefined && durationMs > 0 && onDismiss !== undefined
-  const leaveMs = motion ? motion.paced(motion.DURATION_MS.toast) : 0
+  const leaveMs = motion ? moveMs('toast') : 0
   // What the store holds: the id of each notice given to it and still wanted, with the time it was last given.
   const made = useRef(new Map<string, string>())
   const settled = useRef(false)
@@ -842,6 +842,8 @@ function Column({ items, max, variant, inline, durationMs, onDismiss, motion }: 
  */
 export function Toasts({ items, max = COLUMN_MAX, variant = 'column', inline = false, durationMs, onDismiss, animated }: ToastsProps) {
   const motion = useMotion(animated)
+  useMotionFeel()
+  useMotionSettings(!!motion)
   // Notices can be rendered inside or beside AppShell and use the outer window's layer and direction.
   return (
     <WritingDirectionProvider>

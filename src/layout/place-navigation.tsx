@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { Icon, isIconName } from '../icons'
 import { ShellScrollContext, ShellTabsContext } from '../internal/frame'
+import { useMotion } from '../internal/motion'
 import { tintAttrs, type ComponentTint } from '../internal/tint'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
@@ -70,6 +71,8 @@ function PlaceRow({ dock, ...props }: NavDockProps & { dock: boolean }) {
   const choose = useChoose(props)
   const row = React.useRef<HTMLDivElement>(null)
   const roving = useToolbarRoving(row, { preferPage: true })
+  const motion = useMotion()
+  const markId = React.useId()
   const inTabs = React.useContext(ShellTabsContext)
   const Container = inTabs ? 'div' : 'nav'
   // Follow an external route change without scrolling any of the panes around the row.
@@ -122,9 +125,10 @@ function PlaceRow({ dock, ...props }: NavDockProps & { dock: boolean }) {
               'flex min-h-11 items-center justify-center rounded-md px-2 py-1 font-medium aria-disabled:pointer-events-none aria-disabled:opacity-50 forced-colors:aria-current:underline',
               dock ? 'min-w-11 max-w-28 flex-auto flex-col gap-0.5 text-xs [&_svg]:size-5' : 'min-w-32 max-w-64 flex-1 gap-2 text-sm [&_svg]:size-4',
               !dock && place.description && 'min-w-44',
-              active ? 'bg-selected text-selected-ink' : 'text-ink-soft enabled:hover:bg-ink/5 enabled:hover:text-ink active:bg-ink/10',
+              active ? cn('text-selected-ink', motion ? 'relative isolate' : 'bg-selected') : 'text-ink-soft enabled:hover:bg-ink/5 enabled:hover:text-ink active:bg-ink/10',
             )}
           >
+            {active && motion ? <motion.Highlight id={markId} className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-selected" /> : null}
             {renderPlaceIcon(active ? place.activeIcon ?? place.icon : place.icon)}
             <span className={cn('flex min-w-0 max-w-full flex-col', !dock && 'flex-1 text-start')}>
               <span className="truncate">{place.label}</span>

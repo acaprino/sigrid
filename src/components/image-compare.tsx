@@ -41,7 +41,7 @@ function ImageCompare({ before, after, ratio = "photo", formatValue = n => n + "
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(0_calc(100%_-_var(--split))_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%_-_var(--split)))]"
           style={{ "--split": range.current + "%" } as React.CSSProperties}><Picture {...before} ratio={ratio} /></div>
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 grid w-0.5 place-content-center bg-white outline-1 outline-black/80" style={{ insetInlineStart: `clamp(0px, ${range.current}%, 100% - 2px)` }}>
-          <span className="flex size-9 items-center justify-center rounded-full bg-raised text-ink shadow-md"><Icon name="back" /><Icon name="chevron" className="rtl:-scale-x-100" /></span>
+          <span data-slot="image-compare-handle" className="flex size-9 items-center justify-center rounded-full bg-raised text-ink shadow-md"><Icon name="back" /><Icon name="chevron" className="rtl:-scale-x-100" /></span>
         </span>
       </div>
       <div id={descriptions} className="flex justify-between gap-2 text-xs text-ink-soft"><span>{before.alt} · {range.current}%</span><span>{after.alt} · {Number((100 - range.current).toPrecision(12))}%</span></div>

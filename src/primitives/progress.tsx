@@ -31,6 +31,7 @@ import { Icon } from "../icons"
 import { hasOwnColor, ownColorAttrs, type OwnColorAttrs } from "../internal/own-color"
 import { cn } from "../lib/utils"
 import { useWords } from "../words"
+import { RollingValue } from "./count"
 
 export type ProgressProps = {
   /** How much is done, from 0 to `max`. `null`: it is not known how far it is. */
@@ -68,7 +69,7 @@ const RING_TRACK: Record<Mood, string> = { active: "stroke-ink/10", indeterminat
 const TEXT: Record<Mood, string> = { active: "text-ink-soft", indeterminate: "text-ink-soft", complete: "text-success", error: "text-destructive" }
 
 /** What a progress shows: where it is, in what mood, and what it says. */
-function useProgress({ value, max = 100, valueText, status, countdown }: Pick<ProgressProps, "value" | "max" | "valueText" | "status" | "countdown">) {
+function useProgress({ value, max = 100, valueText, status, countdown }: Pick<ProgressProps, "value" | "max" | "valueText" | "status" | "countdown">, showValue = false) {
   const words = useWords()
   const top = max > 0 ? max : 100
   const known = value !== null && Number.isFinite(value)
@@ -85,7 +86,10 @@ function useProgress({ value, max = 100, valueText, status, countdown }: Pick<Pr
   }
   // The toolkit's own word for a state is a word; the app's text keeps the figures' font, so a step count never changes width at its end (R14).
   const word = valueText === undefined && mood !== "active"
-  return { mood, now, top, fraction: now / top, text, word, aria }
+  const display = showValue && mood === "active" && !countdown && valueText === undefined
+    ? <RollingValue text={text} movement="progress" />
+    : text
+  return { mood, now, top, fraction: now / top, text: display, word, aria }
 }
 
 /** The colour the app gave to the range, unless the task failed: a failure is red, whatever is measured. */
@@ -118,7 +122,7 @@ const Text = ({ mood, mark = false, inline = false, own = false, word = false, c
 
 /** A bar that fills from the start. */
 function Progress({ size = "md", showValue, inline = false, color, className, ...props }: ProgressProps) {
-  const p = useProgress(props)
+  const p = useProgress(props, showValue)
   const c = ownColor(color, p.mood)
   return (
     <div data-slot="progress" data-state={p.mood} {...c.attrs} className={cn("flex w-full min-w-0 flex-col gap-1", inline && "w-48 shrink-0 flex-row items-center gap-2", className)}>
@@ -170,10 +174,10 @@ const RING = {
 
 /** A ring that fills from the top, clockwise. With the value falling (the time left) it empties: a countdown. */
 function ProgressRing({ size = "md", showValue, children, caption, tip, color, className, ...props }: ProgressRingProps) {
-  const p = useProgress(props)
+  const large = size === "lg"
+  const p = useProgress(props, children == null && (showValue || large))
   const c = ownColor(color, p.mood)
   const ring = RING[size]
-  const large = size === "lg"
   const center = ring.view / 2
   const circumference = 2 * Math.PI * ring.r
   const gradId = React.useId()
@@ -234,7 +238,7 @@ function ProgressRing({ size = "md", showValue, children, caption, tip, color, c
 
 /** Blocks that fill in one by one, like the level of a meter: `value` of `max` blocks (10 by default, at most 24). */
 function ProgressSegments({ size = "md", showValue, color, className, max = 10, ...props }: ProgressProps) {
-  const p = useProgress({ ...props, max: Math.min(Math.max(Math.round(max), 1), 24) })
+  const p = useProgress({ ...props, max: Math.min(Math.max(Math.round(max), 1), 24) }, showValue)
   const c = ownColor(color, p.mood)
   const filled = Math.round(p.now)
   return (

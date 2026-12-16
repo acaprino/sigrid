@@ -6,6 +6,14 @@
 
 ---
 
+## Current implementation
+
+The decision below records the original timing scale and scope on 2026-12-02. The 2026-12-15 migration retained
+one registry and adopted Motion Primitives inside Sigrid’s settings. The current [motion guide](../motion.md)
+and [registry](../../src/internal/motion-registry.ts) supersede the original times, effect limits and preview rules.
+Rich uses the 90, 140, 190, 280 and 340 ms scale. Calm shortens larger transitions and Minimal retains essential
+feedback. Gesture feedback and changes in visible data share the same per-movement overrides and reduced-motion gate.
+
 ## 1. Context
 
 The toolkit's times, distances and scales were written three times (the stylesheet's `:root`, `motionVariables`, the script's constants) and many more by hand in single rules. Nothing could be turned off or tuned one movement at a time, and three transitions moved with `animated` off. The owner asked for a motion system that feels premium, is the same in every part, and that a person can configure and disable.

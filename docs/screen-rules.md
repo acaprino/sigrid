@@ -96,8 +96,9 @@ timers or animations by hand:
   pointer or Space/Enter hold with progressive fill sweep) or use `<SlideToConfirm>` (`@acaprino/sigrid/primitives`,
   1:1 thumb drag with detent and spring snap-back). To point at something new (an update behind a toolbar button, a row
   just added), give `<Attention trigger={…}>` the thing that changed: one pass of light in the theme's form, once per
-  change and never in a loop, beside a still `Dot`, `Count` or `Badge` that stays until the person has seen it. Opt-in button and control micro-interactions stay strictly off until
-  requested: `Button pop` (radial burst + filled icon on `aria-pressed="true"`), `Button disabled disabledReason="..."`
+  change and never in a loop, beside a `Dot`, `Count` or `Badge` that stays until the person has seen it. Use the
+  component's own options for extra feedback. These include `Button pop` (radial burst + filled icon on
+  `aria-pressed="true"`), `Button disabled disabledReason="..."`
   (anchored info tooltip + `reject` feedback explaining why it is unavailable),
   `Button glass={true | 'light' | 'dark' | 'clear' | 'blur' | 'frosted'}`
   (translucent frosted control over photos/media with opaque fallbacks), `CopyButton confirmFill`, `Switch bouncy` (elastic
@@ -145,8 +146,9 @@ timers or animations by hand:
 - **Native feel on desktop and mobile (the five tests)**: every interactive surface answers on touchdown with opaque
   pressed tokens (`accent-active`, `accent-mark-active`, `destructive-active`), `touch-action: manipulation` and no
   iOS callout; direct gestures (`NavPages` edge-swipe back, `Sheet` grabber pull, `SheetPile`, `ItemRow swipe`) track
-  the finger 1:1 and settle on the calm spring without jumping; tapping the active tab of `BottomTabs`, `ToolbarTabs`
-  or `PillBar` calls `onReselect` and scrolls the view back to top; text fields step up to 16px (`pointer-coarse:text-base`)
+  the finger 1:1 and can settle on a spring when motion is enabled. Tapping the active tab of `BottomTabs`,
+  `ToolbarTabs` or `PillBar` calls `onReselect` if supplied and scrolls the view back to the top by default.
+  Text fields step up to 16px (`pointer-coarse:text-base`)
   on touch so iOS WKWebView never zooms; full-screen and desktop shells lock document overscroll while keeping
   `overscroll-held` on inner panes. A pane keeps the wheel only while it has more than it shows: a short list, tree,
   table or pane in a page that scrolls lets the wheel go on to the page. Only overlays keep `overscroll-contain`.
@@ -264,30 +266,24 @@ Use these rules together with [DESIGN.md](../DESIGN.md). Theme-specific measures
   400, 500 and 600; icons 16 or 14px (R7).
 - Use the toolkit's `tint="glass"`, `tint="blur"` or `tint="frosted"` on a surface that sits above changing content.
   Give the effect to one layer. Keep `Button glass` over photos or media. These effects fall back to opaque surfaces
-  with reduced transparency or forced colours. `Thumbnail` owns its image preview blur. No
-  gradient, emoji in the interface, decorative icon or idle looping animation; the only toolkit-owned busy loop is an
-  explicit opt-in `Button morph` while its promise runs (static under reduced motion). Window glass comes from a theme's
-  `material` (`'glass'` by default; `'solid'` opts out; the window's own material behind the page's ground), never drawn by
-  hand in an app.
+  with reduced transparency or forced colours. `Thumbnail` owns its image preview blur. Avoid decorative gradients,
+  emoji and decorative icons on controls. Window glass comes from the theme's `material` (`'glass'` by default,
+  `'solid'` to opt out).
 
 ### Motion, audio and speech
 
-- Motion only after a gesture, or following live data the app shows (a `Count` with `rolling`, a `LevelMeter`, a live
-  `Waveform`, the wave and the halo of a `Dictation`, the arriving words and pixel mark of a `ResponseStream`, the new rows of an animated `ItemList`), and only when the app turned it on (`animated`, or `MotionProvider`); never an idle
-  loop; everything works with it off. How it moves is the app's choice, once for the whole page: the curve (`fluent` at first, or
-  `ease-in-out`, `ease`, `ease-in`, `ease-out`) and the pace, with `applyMotionFeel` or `MotionProvider`'s `ease` and
-  `pace`. No part writes a time, a distance, a scale or a curve of its own: every movement is named in the registry
-  (`src/internal/motion-registry.ts`, `MOVEMENTS`, including opt-in `button-morph`, `pop-burst`, `switch-bounce`,
-  `speed-dial`, `screen-expand` and `attention`) and reads `--motion-t-<name>`, so a person can turn it off or change
-  its speed; a new part names its movement there first. What changes place or size after a gesture (a sheet of a
-  `SheetPile` rising, the pill under the chosen item) moves on the calm spring (`MOTION_SPRING`, in CSS
-  `--motion-spring` and `--motion-spring-ms`), with no bounce to see. The owner's rule of 2026-12-02: times go up to
-  400 ms for rare moments, the lively spring (`--motion-spring-lively`) is only for a thing turned on, a completion
-  and the end of a path, and the opt-in bouncy spring (`--motion-spring-bouncy`, `switch-bounce`) plays only on `Switch bouncy`
-  in the `Rich` preset when `effects.bounce` is enabled (settling calmly otherwise). A movement swept from the keyboard many times a day is still until the person turns it on.
-  What appears, leaves or changes colour stays on the short tweens. An app offers the person's choice with
-  `MotionChoice` (a preset, each movement, each behaviour), kept with `useKeptMotion` and `applyKeptMotion`: it draws
-  no motion switch of its own.
+- **Show one change clearly.** Use the component's built-in response to a gesture, a new selection, a view change
+  or incoming data. Keep actions available and the result readable if the person interrupts the transition.
+  For a separate effect use [Sigrid's Motion Primitives](motion.md) from `@acaprino/sigrid/motion`.
+  Leave timing, springs and cancellation to Sigrid. Avoid app-level animation timers and CSS keyframes.
+- **Respect the person's settings.** Motion starts off. Pass the saved choice to `MotionProvider` and offer
+  `MotionChoice`. Let components inherit that choice. Use a supported `animated={false}` to keep one part still.
+  Rich enables bounce and stagger by default. Calm shortens transitions and disables both by default. Minimal
+  limits registered movements to essential press, state, waiting and hold feedback. The system's
+  `prefers-reduced-motion` takes priority over every preset. Check focus, selection and status with motion off.
+- **Keep the task at rest between changes.** `Skeleton` holds space without moving. A `Button morph` spinner can
+  run while its action is busy. Keep repeating effects in optional media or background treatments away from
+  controls and reading text. For an update, use one pass of `Attention` and leave a persistent mark.
 - Sound and speech are the toolkit's parts, never a player or a recorder of the app's own (`/assemblies`): a recording
   is an `AudioPlayer` (a card of its own, or `plain` inside a `Card` or a message), what was said is a `Transcript`
   (the app gives it a height; the player's `onTimeChange` is its `time`, and its `onSeek` calls the player's `seek`),

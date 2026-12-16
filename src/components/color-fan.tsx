@@ -5,8 +5,9 @@ import { HUE_NAMES, hueScale } from '../hues'
 import { Icon } from '../icons'
 import { captureSwipe, releaseSwipe, usePinchCancel } from '../internal/gesture-target'
 import { useInteractionBridge, type InteractionSource } from '../internal/interaction'
-import { useMotion, useMotionSettings } from '../internal/motion'
-import { movementPlays } from '../internal/motion-registry'
+import { useMotion, useMotionFeel, useMotionSettings } from '../internal/motion'
+import { effectPlays, movementPlays } from '../internal/motion-registry'
+import { useChangedSinceMount } from '../internal/reveal'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
 import { RadioGroup, RadioGroupItem } from '../primitives/radio-group'
@@ -52,7 +53,7 @@ function fanCards(cards: readonly ColorFanCard[] | undefined, words: Words['colo
   })
 }
 
-type Drag = { id: number; x: number; y: number; spread: number | null; moved: boolean }
+type Drag = { id: number; x: number; y: number; spread: number | null; origin: number; travel: number; moved: boolean }
 type FanPointer = React.PointerEvent<HTMLDivElement>
 
 // Pointer capture keeps the drag alive across gaps. Hit-test the actual rotated and overlapping paper.
@@ -61,27 +62,33 @@ function shadeAt({ currentTarget, clientX, clientY }: FanPointer) {
   return hit && currentTarget.contains(hit) ? hit.dataset.fanShade : undefined
 }
 
-function useFanSpread(open: boolean, held: number | null, animated?: boolean) {
+function useFanSpread(open: boolean, held: boolean, drag: React.RefObject<Drag | null>, animated?: boolean) {
   const stage = React.useRef<HTMLDivElement>(null)
   const progress = React.useRef(Number(open))
-  const engine = useMotion(animated)
-  const settings = useMotionSettings(!!engine)
-  const motion = movementPlays('color-fan', settings) ? engine : null
+  const settings = useMotionSettings(animated !== false)
+  const motion = useMotion(movementPlays('color-fan', settings) ? animated : false)
+  const { pace } = useMotionFeel()
+  const speed = settings.speed['color-fan']
+  const bounce = effectPlays('bounce', settings)
+  // Pointer moves update one inherited property, without rendering every shade again.
+  const paint = React.useCallback((spread: number) => {
+    if (spread === progress.current && stage.current?.style.getPropertyValue('--fan-spread')) return
+    progress.current = spread
+    stage.current?.style.setProperty('--fan-spread', String(spread))
+  }, [])
   React.useLayoutEffect(() => {
-    const node = stage.current
-    if (!node) return
-    const paint = (spread: number) => {
-      progress.current = spread
-      node.style.setProperty('--fan-spread', String(spread))
-    }
-    const target = held ?? Number(open)
-    if (held !== null || !motion || target === progress.current) {
+    if (held) return
+    const target = Number(open)
+    if (!motion || target === progress.current) {
       paint(target)
       return
     }
-    return motion.settleColorFan(progress.current, target, paint)
-  }, [held, motion, open, settings])
-  return { stage, enabled: !!motion }
+    return motion.settleColorFan(progress.current, target, spread => {
+      // The spring can still deliver a last sample between pointerdown and effect cleanup.
+      if (!drag.current) paint(spread)
+    })
+  }, [bounce, drag, held, motion, open, pace, paint, settings.preset, speed])
+  return { stage, progress, paint, enabled: !!motion, stagger: !!motion && effectPlays('stagger', settings) }
 }
 
 /** Pick a shade from a fan of colour cards by tap, drag or the equivalent full-size controls. */
@@ -93,7 +100,7 @@ export function ColorFan({
   const [own, setOwn] = React.useState(defaultValue)
   const [expanded, setExpanded] = React.useState(defaultOpen)
   const [preview, setPreview] = React.useState<string>()
-  const [held, setHeld] = React.useState<number | null>(null)
+  const [held, setHeld] = React.useState(false)
   const drag = React.useRef<Drag | null>(null)
   const pivot = React.useRef<HTMLButtonElement>(null)
   const activeShade = React.useRef<HTMLInputElement>(null)
@@ -101,7 +108,7 @@ export function ColorFan({
   const watchPinch = usePinchCancel()
   const bridge = useInteractionBridge()
   const open = expanded || deck.length === 1
-  const { stage, enabled } = useFanSpread(open, held, deck.length > 1 ? animated : false)
+  const { stage, enabled, progress, paint, stagger } = useFanSpread(open, held, drag, deck.length > 1 ? animated : false)
   const requested = (value ?? own)?.toLowerCase()
   const index = Math.max(0, deck.findIndex(card => card.shades.includes(requested ?? '')))
   const card = deck[index]
@@ -111,7 +118,7 @@ export function ColorFan({
     if (!active) return
     drag.current = null
     if (stage.current) releaseSwipe(stage.current, active.id)
-    setHeld(null)
+    setHeld(false)
     setPreview(undefined)
   }, [stage])
 
@@ -119,6 +126,7 @@ export function ColorFan({
     if (disabled || !deck.length) cancel()
   }, [disabled, deck.length, cancel])
 
+  const changed = useChangedSinceMount(requested ?? '')
   if (!card) return <span data-slot="color-fan-empty" className="text-sm text-ink-mute">{words.emptyFan}</span>
   const selected = requested && card.shades.includes(requested) ? requested
     : value === undefined ? card.shades[Math.floor(card.shades.length / 2)]! : ''
@@ -148,13 +156,16 @@ export function ColorFan({
     if (open && !hex && (event.target !== leaf || deck.length === 1)) return
     // Otherwise the following mousedown blurs the focused control and Escape goes to the document.
     event.preventDefault()
+    const origin = progress.current
+    const spread = open && hex ? null : origin
+    const travel = spread === null ? 0 : Math.max(1, event.currentTarget.getBoundingClientRect().width * 0.4)
     const focus = pivot.current ?? activeShade.current
     focus?.focus({ preventScroll: true })
-    const spread = open && hex ? null : Number(open)
-    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, spread, moved: false }
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, spread, origin, travel, moved: false }
     watchPinch(event, cancel)
     captureSwipe(event.currentTarget, event.pointerId)
-    setHeld(spread)
+    // Freeze the hinge under a pressed shade so a stationary release cannot select its neighbour.
+    setHeld(true)
     if (spread === null) setPreview(hex)
   }
 
@@ -164,9 +175,9 @@ export function ColorFan({
     if (active.spread === null) return setPreview(shadeAt(event))
     const dx = Math.abs(event.clientX - active.x)
     if (Math.max(dx, Math.abs(event.clientY - active.y)) >= 4) active.moved = true
-    const distance = dx / (event.currentTarget.getBoundingClientRect().width * 0.4)
-    active.spread = open ? 1 - Math.min(1, distance) : Math.min(1, distance)
-    setHeld(active.spread)
+    const distance = dx / active.travel
+    active.spread = open ? Math.max(0, active.origin - distance) : Math.min(1, active.origin + distance)
+    paint(active.spread)
   }
 
   function finish(event: FanPointer) {
@@ -185,6 +196,7 @@ export function ColorFan({
   return (
     <div
       data-slot="color-fan"
+      data-motion-mode={enabled ? 'on' : 'off'}
       role="group"
       aria-label={label ?? words.group}
       aria-disabled={disabled || undefined}
@@ -202,6 +214,8 @@ export function ColorFan({
           data-slot="color-fan-stage"
           data-motion-mode={enabled ? 'on' : 'off'}
           data-open={open}
+          data-stagger={stagger || undefined}
+          data-settle={enabled && changed || undefined}
           data-swipe-own=""
           aria-hidden="true"
           className={cn('@container relative isolate aspect-[7/6] select-none', disabled && 'pointer-events-none opacity-50')}
@@ -215,9 +229,11 @@ export function ColorFan({
             <div
               key={family.shades[0]}
               data-slot="color-fan-card"
+              data-current={i === index || undefined}
               className="absolute overflow-hidden rounded-lg border border-line bg-raised shadow-sm"
               style={{
                 '--fan-angle': `${deck.length === 1 ? 28 : -10 + 86 * i / (deck.length - 1)}deg`,
+                '--fan-rank': deck.length === 1 ? 0 : i / (deck.length - 1),
                 zIndex: deck.length - Math.abs(index - i),
               } as React.CSSProperties}
             >
@@ -231,7 +247,7 @@ export function ColorFan({
                     className="grid min-h-0 flex-1 place-items-center"
                     style={{ backgroundColor: hex }}
                   >
-                    {hex === selected && <span className="pointer-events-none size-3 rounded-full border-2 border-paper ring-2 ring-ink" />}
+                    {hex === selected && <span data-slot="color-fan-mark" className="pointer-events-none size-3 rounded-full border-2 border-paper ring-2 ring-ink" />}
                   </span>
                 ))}
               </div>

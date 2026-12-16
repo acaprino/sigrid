@@ -23,6 +23,7 @@ Read these before measuring. They are the authority; this file only orders the w
 
 - `AGENTS.md`, "Work on the toolkit itself": layers, the motion protocol, the checks, what a change must keep in sync.
 - `maintainers/performance.md`: the rules every change follows and the reason behind each.
+- [Motion patterns](../../docs/motion.md) identifies the gesture, named movement and settings to preserve.
 - The header of `scripts/perf.mjs`: the six measurements (`app`, `weight`, `load`, `recalc`, `same`, `tokens`).
 - `bin/css-optimize.mjs` and `scripts/build.mjs`: what is already done to the compiled stylesheet and to `dist`.
 
@@ -107,6 +108,7 @@ person sees changes. Write the smaller ones in the report and leave them.
 | Colour arithmetic, tokens, themes | `tokens` gives the reference's hash; `npm run tokens:check` |
 | A stylesheet, a selector, the CSS optimiser | `same <reference url> <new url>` reports no property, in Chromium and with `--browser firefox`, on the starter and on showcase pages with many parts (`#button`, `#table`, `#menu` and three theme pages, against a showcase built from the reference on another port); then `npm run test:browser`, which runs on the showcase built with the plugin |
 | Startup, a provider, a hook | `same` on the starter, plus the Playwright spec of the system touched (`test/browser/systems/`) |
+| Motion, including a change to the lazy chunk or its CSS | `same` runs with reduced motion. Also [exercise the interaction](../../maintainers/testing.md#testing-motion) with motion enabled, interrupt it and verify focus, text and final geometry. Check `test/layers.test.ts` for static imports. |
 | A part | its spec in `test/browser/components/` |
 
 A custom property that `same` reports is a difference to explain: say which rule reads it and why the result is

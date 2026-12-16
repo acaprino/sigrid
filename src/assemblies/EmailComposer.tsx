@@ -17,6 +17,7 @@ import * as React from 'react'
 import { cn, isEmptyNode } from '../lib/utils'
 import { useWords } from '../words'
 import { useReveal } from '../internal/reveal'
+import { useMotionAllowed } from '../internal/motion'
 import { isEmailAddress } from '../internal/email'
 import { Icon } from '../icons'
 import { Button } from '../primitives/button'
@@ -88,6 +89,7 @@ function EmailComposer({ value, onChange, onSend, onDiscard, sending = false, la
   const copies = asked || held
   // They glide open and shut after a press on their button; shown because they hold an address, they are just there.
   const reveal = useReveal(copies)
+  const motion = useMotionAllowed()
   // The reason the last try to send did not go, until the draft changes; counted, so the same reason said again
   // is a new alert and is read again.
   const [problem, setProblem] = React.useState<{ why: 'noRecipient' | 'badAddress'; at: number } | null>(null)
@@ -176,7 +178,7 @@ function EmailComposer({ value, onChange, onSend, onDiscard, sending = false, la
       )}
       {/* In the page while shown, and after a press that hid them, so that they are seen closing. */}
       {copies || reveal.byPress ? (
-        <div data-slot="email-composer-copies" hidden={!copies} {...reveal.attrs} className="flex shrink-0 flex-col gap-2">
+        <div data-slot="email-composer-copies" hidden={!copies} {...(motion && reveal.attrs)} className="flex shrink-0 flex-col gap-2">
           {addresses('cc', words.cc)}
           {addresses('bcc', words.bcc)}
         </div>

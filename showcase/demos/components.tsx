@@ -1370,7 +1370,7 @@ export function ColorFans({ animated }: { animated: boolean }) {
     <Section
       id="color-fan"
       title="ColorFan"
-      note="Drag across the cards to preview a shade. Release to choose it, or press Escape to cancel. Tap the pin to fold the fan."
+      note="Tap the pin to fold the fan. Drag sideways to spread the cards, then choose a shade or use the arrows to bring another card forward. Escape cancels a preview."
       example={
         <>
           <ColorFan aria-label="Paint samples" cards={PAINT_CARDS} value={color} onValueChange={setColor} animated={animated} />

@@ -700,6 +700,7 @@
   --motion-peak: 340ms;
   /* Precision expo-out deceleration for enters and moves; crisp decisive exit. */
   --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-surface-ease: linear(0, 0.054, 0.181, 0.337, 0.495, 0.638, 0.759, 0.854, 0.924, 0.973, 1.005, 1.023, 1.031, 1.033, 1.031, 1.026, 1.021, 1.016, 1.011, 1.007, 1);
   --motion-ease-leave: cubic-bezier(0.4, 0, 1, 1);
   --motion-ease-move: cubic-bezier(0.22, 1, 0.36, 1);
   /* The delay between rows added together, the delay of what is inside a moving container, how far a refusal swings. */
@@ -717,7 +718,8 @@
   --motion-scale-press: 0.96;
   --motion-scale-press-small: 0.93;
   --motion-scale-press-wide: 0.988;
-  --motion-scale-popup-from: 0.965;
+  --motion-scale-popup-from: 0.94;
+  --motion-scale-dialog-from: 0.965;
   --motion-scale-popup-leave: 0.98;
   --motion-scale-chip-from: 0.94;
   --motion-scale-stamp-from: 0.72;
@@ -727,6 +729,7 @@
   /* How far a thing travels as it enters or leaves. */
   --motion-travel-hint: 4px;
   --motion-travel-card: 8px;
+  --motion-travel-dialog: 16px;
   --motion-travel-row: 8px;
   --motion-travel-leave: 8px;
   --motion-travel-page: 16px;
@@ -744,21 +747,21 @@
   --motion-t-button-expand: 265ms;
   --motion-t-button-morph: 265ms;
   --motion-t-chip: 140ms;
-  --motion-t-popup: 140ms;
+  --motion-t-popup: 190ms;
   --motion-t-speed-dial: 265ms;
   --motion-t-color-fan: 265ms;
   --motion-t-tooltip: 90ms;
-  --motion-t-dialog: 140ms;
-  --motion-t-drawer: 280ms;
+  --motion-t-dialog: 280ms;
+  --motion-t-drawer: 340ms;
   --motion-t-card-expand: 265ms;
   --motion-t-screen-expand: 265ms;
   --motion-t-avatar-spin: 265ms;
   --motion-t-media-expand: 280ms;
   --motion-t-palette: 0ms;
-  --motion-t-toast: 190ms;
+  --motion-t-toast: 280ms;
   --motion-t-tab-pill: 265ms;
   --motion-t-tab-panel: 0ms;
-  --motion-t-nav-page: 280ms;
+  --motion-t-nav-page: 340ms;
   --motion-t-swipe-page: 265ms;
   --motion-t-sidebar: 190ms;
   --motion-t-inspector: 190ms;

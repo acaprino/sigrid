@@ -2,7 +2,7 @@
 // and where the sidebar and the inspector are shown) and the person's own choice of motion (`MotionChoice`), live. How
 // each part moves is seen on the part's own page: the movements are the toolkit's, not a gallery of their own.
 import * as React from 'react'
-import { Button, Card, Cluster, Column, Count, Heading, MotionText, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Text, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { Button, Card, Cluster, Column, Count, Heading, Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Tabs, TabsContent, TabsList, TabsTrigger, Text } from '../src/primitives'
 import { MotionChoice, type KeptMotion, type MotionChoiceText } from '../src/assemblies'
 import { useWords, type MovementName } from '../src/index'
 import { NavPages, type NavPage } from '../src/layout'
@@ -18,14 +18,18 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   switch: ['colour', 'pop', 'switch-bounce'],
   tabs: ['tab-pill', 'tab-panel'],
   select: ['colour', 'popup'],
-  radio: ['colour', 'stamp'],
+  combobox: ['popup', 'colour'],
+  'searchable-select': ['popup', 'colour'],
+  'color-picker': ['popup', 'detent'],
+  'emoji-picker': ['popup'],
+  radio: ['colour', 'press', 'pop'],
   'media-grid': ['reorder', 'media-expand'],
   'media-card': ['media-expand'],
   'media-stage': ['media-expand'],
   'media-shelf': ['media-expand'],
-  'rotary-dial': ['detent'],
-  'ruler-slider': ['detent'],
-  'wheel-picker': ['detent'],
+  'rotary-dial': ['press', 'detent'],
+  'ruler-slider': ['colour', 'detent'],
+  'wheel-picker': ['press', 'colour', 'detent'],
   'image-compare': ['detent'],
   rating: ['detent'],
   'flip-card': ['card-expand'],
@@ -39,7 +43,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   popover: ['popup', 'tooltip'],
   sheet: ['drawer', 'screen-expand'],
   badge: ['live', 'count-up', 'cue'],
-  composition: ['card-expand', 'spotlight', 'count-up'],
+  composition: ['card-expand', 'spotlight', 'count-up', 'live'],
   attention: ['attention'],
   progress: ['progress', 'live'],
   table: ['row-exit', 'row-close'],
@@ -48,11 +52,13 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'slide-to-confirm': ['press', 'detent', 'rubber', 'reject', 'colour', 'stamp'],
   'speed-dial': ['speed-dial', 'icon-morph', 'press'],
   pickers: ['popup', 'reveal', 'pulse'],
-  swatches: ['colour', 'press'],
+  swatches: ['colour', 'press', 'detent'],
   'color-fan': ['color-fan', 'press'],
-  date: ['popup', 'press'],
+  date: ['popup', 'press', 'note'],
   fields: ['chip', 'popup'],
   steps: ['progress', 'stamp', 'peak'],
+  'save-status': ['note'],
+  'code-box': ['reveal'],
   toasts: ['toast', 'row-close', 'rubber'],
   note: ['note'],
   overlays: ['dialog', 'drawer', 'screen-expand'],
@@ -75,7 +81,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'extraction-review': ['popup', 'stamp'],
   'redaction-review': ['stamp', 'press'],
   'response-stream': ['note', 'chip', 'live', 'row-exit'],
-  'item-rows': ['hover-follow', 'row-enter', 'row-exit', 'row-close', 'row-restore', 'rubber', 'detent'],
+  'item-rows': ['reveal', 'hover-follow', 'row-enter', 'row-exit', 'row-close', 'row-restore', 'rubber', 'detent'],
   'overflow-list': ['chip'],
   'hub-grid': ['press', 'colour'],
   chat: ['note', 'reveal', 'busy'],
@@ -105,10 +111,12 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'sidebar-controls': ['reveal', 'drawer', 'tooltip'],
   rail: ['press', 'tooltip'],
   drawer: ['drawer', 'reveal', 'icon-morph'],
-  'nav-list': ['tab-pill', 'live', 'cue'],
+  'nav-list': ['reveal', 'tab-pill', 'live', 'cue'],
+  'nav-dock': ['tab-pill'],
+  'nav-strip': ['tab-pill'],
   'toolbar-tabs': ['tab-pill', 'press'],
   'bottom-tabs': ['press', 'colour'],
-  'page-head': ['press', 'colour'],
+  'page-head': ['press', 'colour', 'pop'],
   'document-tabs': ['tab-pill', 'tab-panel', 'row-close'],
   'nav-pages': ['nav-page', 'swipe-page', 'screen-expand'],
   'pill-bar': ['tab-pill', 'press', 'live'],
@@ -237,9 +245,6 @@ export function MotionNavigation({ animated }: { animated: boolean }) {
 /** What a person can change, as `MotionChoice` draws it for an app: a switch, three presets, the curve, the pace and each movement. */
 export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; onChange: (next: Partial<KeptMotion>) => void }) {
   const [count, setCount] = React.useState(128)
-  const [view, setView] = React.useState('list')
-  const [flag, setFlag] = React.useState(true)
-  const [phase, setPhase] = React.useState<'Continue' | 'Confirm'>('Continue')
   return (
     <Section
       id="motion-settings"
@@ -254,36 +259,23 @@ export function MotionSettingsSection({ kept, onChange }: { kept: KeptMotion; on
         <Card pad="lg" gap="lg" spotlight animated={kept.enabled}>
           <Column gap="xs">
             <Heading level={2} size="card">Test your settings live</Heading>
-            <Text variant="muted">Change the preset, bounce or pace in the motion settings, then interact below to feel the difference.</Text>
+            <Text variant="muted">Switch from List to Board, then try the same change with another preset.</Text>
           </Column>
-          <Row label="Sliding digits & text morph">
+          <Row label="File views this week">
             <Cluster gap="sm" wrap>
-              <Button variant="outline" size="sm" disabled={count === 0} onClick={() => setCount((value) => Math.max(0, value - 9))}>−9</Button>
-              <Heading level={3} size="section"><Count figure rolling value={count} showZero label={(n) => (n === 1 ? 'item' : 'items')} reserve animated={kept.enabled} /></Heading>
-              <Button variant="outline" size="sm" onClick={() => setCount((value) => value + 13)}>+13</Button>
-              <Button variant="outline" size="sm" magnetic animated={kept.enabled} onClick={() => setPhase((p) => (p === 'Continue' ? 'Confirm' : 'Continue'))}>
-                <MotionText by="morph" animated={kept.enabled}>{phase}</MotionText>
-              </Button>
+              <Button variant="outline" size="sm" disabled={count === 0} onAction={() => setCount((value) => Math.max(0, value - 9))}>−9</Button>
+              <Heading level={3} size="section"><Count figure rolling value={count} showZero label={(n) => (n === 1 ? 'view' : 'views')} reserve animated={kept.enabled} /></Heading>
+              <Button variant="outline" size="sm" onAction={() => setCount((value) => value + 13)}>+13</Button>
             </Cluster>
           </Row>
-          <Row label="Spring pill & switch">
-            <ToggleGroup aria-label="Sample view" value={view} onValueChange={(v) => v && setView(v)} animated={kept.enabled}>
-              <ToggleGroupItem value="list">List</ToggleGroupItem>
-              <ToggleGroupItem value="board">Board</ToggleGroupItem>
-              <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
-            </ToggleGroup>
-            <Switch checked={flag} onCheckedChange={setFlag} animated={kept.enabled}>Calm feedback</Switch>
-          </Row>
-          <Separator decorative />
-          <Row label="@acaprino/sigrid/motion kit">
-            <React.Suspense fallback={<Text variant="note">Loading motion primitives…</Text>}>
-              <MotionKitDemo enabled={kept.enabled} count={count} />
-            </React.Suspense>
-          </Row>
+          <React.Suspense fallback={<Text variant="note">Loading motion primitives…</Text>}>
+            <MotionKitDemo enabled={kept.enabled} count={count} />
+          </React.Suspense>
           <Separator decorative />
           <Row label="Try the components">
             <See view="foundations" id="motion-surfaces">Opening and closing</See>
             <See view="foundations" id="motion-choices">Archive and Undo</See>
+            <See view="components" id="color-fan">Colour fan</See>
             <See view="components" id="lightbox">Image expansion</See>
           </Row>
         </Card>

@@ -5,8 +5,8 @@
 // a step done is a check on the accent tint, a running one a clock on it, the step on the screen is the one solid dot
 // (with its number, or the mark of its status: a done step looked at keeps its check), the steps to come and the
 // skipped ones (a dash) are a quiet fill, and the line is the accent after each step done. Round, as a dot may be (R7).
-// Nothing moves: the toolkit has no loop to reuse (a progress that does not know how far it is stands still too), so a
-// running step is told by its mark and its word («in progress», shown at the end of its row in a column).
+// Progress and the compact step number can move when the step changes. A running step keeps its mark and
+// its word («in progress», shown at the end of its row in a column) without looping.
 // With `onStepSelect` a step that is done, running, skipped or failed is a button that goes to it; one to come only when
 // the app gave it a `status` itself; a `disabled` one never, and it shows why (`reason`). In a column the whole row is
 // the target and takes the focus ring.
@@ -29,6 +29,7 @@ import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
 import { useWords } from "../words"
 import { Progress } from "../primitives/progress"
+import { RollingValue } from "../primitives/count"
 import { Button } from "../primitives/button"
 
 export type StepItem = {
@@ -245,7 +246,9 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
       {horizontal && current >= 0 ? (
         // Seen only where the names are not; the list above already says it all to a screen reader.
         <div data-slot="steps-summary" aria-hidden="true" className="mt-2 @md:hidden">
-          <p className="text-xs text-ink-mute">{words.steps.summary(Math.min(current + 1, steps.length), steps.length)}</p>
+          <p className="text-xs text-ink-mute">
+            <RollingValue text={words.steps.summary(Math.min(current + 1, steps.length), steps.length)} movement="progress" />
+          </p>
           {steps[current] ? <p data-slot="steps-summary-name" className="text-sm font-semibold text-ink">{steps[current].label}</p> : null}
           {steps[current]?.description ? <p className="text-xs text-ink-mute">{steps[current].description}</p> : null}
         </div>

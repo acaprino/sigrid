@@ -53,7 +53,7 @@ import { cn, isEmptyNode } from "../lib/utils"
 import { resendKey } from "../lib/keys"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { ROW_CHOSEN, ROW_HOVER } from "../lib/rows"
-import { useMotion, useMotionAllowed, type MotionImpl } from "../internal/motion"
+import { moves, useMotionState, type MotionImpl } from "../internal/motion"
 import { Icon, type IconName } from "../icons"
 import { useWords } from "../words"
 import { Count } from "../primitives/count"
@@ -250,7 +250,7 @@ type Rows = {
   uid: string
   motion: MotionImpl | null
   /** The branch the person last opened or closed, while motion is on: its rows glide open and shut. */
-  pressed: string | null
+  pressed: { id: string; closing: boolean } | null
 }
 const RowsContext = React.createContext<Rows>({ icons: false, loading: new Map(), failed: new Map(), uid: "", motion: null, pressed: null })
 
@@ -300,7 +300,7 @@ const RowBody = React.memo(function RowBody({ nameId, name, branch, open, chosen
     <>
       <span className="flex shrink-0 items-center gap-1">
         {/* The chevron of the sidebar's groups, at the start as in every tree; a leaf keeps its slot, empty. */}
-        <span aria-hidden="true" data-slot="tree-chevron" className={cn("flex size-4 items-center justify-center", quiet)}>
+        <span aria-hidden="true" data-slot="tree-chevron" className={cn("pointer-events-none flex size-4 items-center justify-center", quiet)}>
           {branch ? motion ? <motion.Turn open={open}>{arrow}</motion.Turn> : <span className={cn("inline-flex", open && "rotate-90")}>{arrow}</span> : null}
         </span>
         {icons ? image !== undefined ? <Logo src={image} icon={icon} decorative /> : icon !== undefined ? <Icon name={icon} /> : <span aria-hidden="true" data-slot="tree-icon-empty" className="size-4" /> : null}
@@ -339,6 +339,7 @@ function TreeRow({ node, indexPath, flat }: { node: Inner; indexPath: number[]; 
   const busy = node.lazy && loading.get(node.id) === source
   const didFail = node.lazy && !busy && failed.get(node.id) === source
   const open = state.isBranch && state.expanded
+  const turning = pressed?.id === node.id
   const meta = source.meta
   const hasMeta = !isEmptyNode(meta)
   const hasCount = source.count !== undefined && source.count !== 0
@@ -363,7 +364,7 @@ function TreeRow({ node, indexPath, flat }: { node: Inner; indexPath: number[]; 
       count={hasCount ? source.count : undefined}
       lazy={node.lazy}
       status={busy ? "loading" : didFail ? "failed" : null}
-      motion={motion}
+      motion={turning ? motion : null}
     />
   )
   if (!state.isBranch) {
@@ -396,8 +397,8 @@ function TreeRow({ node, indexPath, flat }: { node: Inner; indexPath: number[]; 
       </TreeViewPrimitive.BranchControl>
       {/* The rows of the branch the person just opened or closed glide (theme.css, `[data-reveal]`): closing, they stay
           in the page, hidden, until another branch is pressed. Every other branch draws its rows only while open. */}
-      {!flat && (open || pressed === node.id) ? (
-        <div role="group" id={groupId} data-slot="tree-group" hidden={!open} {...(pressed === node.id ? { "data-reveal": "" } : {})} className="flex flex-col gap-0.5">
+      {!flat && (open || (turning && pressed?.closing)) ? (
+        <div role="group" id={groupId} data-slot="tree-group" hidden={!open} inert={!open} data-reveal={turning ? "" : undefined} className="flex flex-col gap-0.5">
           <TreeRows nodes={node.children ?? []} path={indexPath} />
         </div>
       ) : null}
@@ -448,7 +449,7 @@ function Tree({
   const words = useWords()
   const label = aria["aria-label"]
   const uid = React.useId()
-  const motion = useMotion(animated)
+  const { motion, allowed: moving } = useMotionState(animated)
   const canLoad = loadChildren !== undefined
   const [loaded, setLoaded] = React.useState<ReadonlyMap<string, Loaded>>(() => new Map())
   const [loading, setLoading] = React.useState<ReadonlyMap<string, TreeNode>>(() => new Map())
@@ -534,8 +535,7 @@ function Tree({
     [shown],
   )
   // The one branch the person last opened or closed, kept only with motion on: without it nothing changes in the page.
-  const moving = useMotionAllowed(animated)
-  const [pressed, setPressed] = React.useState<string | null>(null)
+  const [pressed, setPressed] = React.useState<Rows["pressed"]>(null)
   const rows = React.useMemo(() => ({ icons: tree.icons, loading, failed, uid, motion, pressed: moving ? pressed : null }), [tree.icons, loading, failed, uid, motion, moving, pressed])
 
   // What a load that ends after the paint it started in reads: the person's list and the app's callbacks as they are now.
@@ -743,9 +743,6 @@ function Tree({
           return !before.has(id) && node !== undefined && (node.lazy || node.children !== undefined) && !frozen(id)
         })
         const closed = new Set(view.filter((id) => !after.has(id) && !frozen(id)))
-        // One branch opened or closed is the person's press on it; several at once (`*`) glide nowhere.
-        const toggled = [...opened, ...closed]
-        setPressed(toggled.length === 1 ? toggled[0]! : null)
         // A branch whose rows are still to come loads them first, and opens once they are here.
         const ready = opened.filter((id) => {
           const node = tree.index.get(id)
@@ -792,10 +789,15 @@ function Tree({
         data-slot="tree-rows"
         onKeyDownCapture={(event) => {
           lately.current = null
+          if (pressed) setPressed(null)
           if (virtual) ends(event)
         }}
-        onPointerDownCapture={() => {
+        onPointerDownCapture={(event) => {
           lately.current = null
+          // Mount one Turn before the click. Keep children only when closing an already open branch.
+          if (!moving || event.button !== 0 || !(event.target instanceof Element)) return
+          const branch = moves("reveal") ? event.target.closest<HTMLElement>("[data-part=branch-control]") : null
+          setPressed(branch?.dataset.value === undefined ? null : { id: branch.dataset.value, closing: branch.ariaExpanded === "true" })
         }}
         onScroll={virtual ? (event) => scrolled(event.currentTarget.scrollTop) : undefined}
         onDoubleClick={onOpen ? (event) => asked(event.target) : undefined}

@@ -4,8 +4,8 @@ The [component provenance register](docs/component-provenance.md) links the orig
 implementations and records design influences and historical replacements.
 
 `@acaprino/sigrid` is the design system shared by the owner's apps: theme engine, tokens, primitives and motion. The
-behaviour of the components rests on a headless library, the form comes from Park UI's recipes, the motion takes its
-durations and curves from Fluent 2's tokens, the motion code and the rest of the look are ours, on top of SmoothUI pieces copied into the package and adapted. An app's product components (in the
+behaviour of the components rests on a headless library, the form comes from Park UI's recipes, and Sigrid adapts
+Motion Primitives inside its own registry and settings. The motion roles draw on Fluent 2. SmoothUI adaptations are listed below. An app's product components (in the
 app's own package, with its own `THIRD_PARTY.md`) are not listed here.
 
 - **Stringers** supplies reference metadata for the showcase. The [web style index](https://stringers.io/styles/index.tsv)
@@ -104,7 +104,7 @@ SOFTWARE.
 `ColorFan` in `src/components/color-fan.tsx` uses the same MIT-licensed Carousel pattern for the angular
 drag and spring release in `src/internal/motion-primitives.tsx` (`settleColorFan`).
 
-Sigrid's tree-shakeable `@acaprino/sigrid/motion` subpath (`src/motion.ts` and `src/components/motion/*.tsx`) and lazy-loaded motion core (`src/internal/motion-primitives.tsx`, wired through `src/internal/motion-impl.tsx` and `src/internal/motion-registry.ts`) adapt all 33 core components from [Motion Primitives](https://github.com/ibelick/motion-primitives/tree/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core) at commit `120f64f6ca60348e251f929e9c81f11ccbe45eda`. Sigrid wraps every component inside its own `MotionProvider` / `MotionChoice` configurability shell, keeps core entries at zero added cost with zero new npm dependencies (replacing `react-use-measure` with native `ResizeObserver` and `lucide-react` with Sigrid `<Icon>`), eliminates global document pointer leaks, and enforces `prefers-reduced-motion`, touch gating, forced-colors, RTL direction and Sigrid theme tokens. See the [component provenance register](docs/component-provenance.md#code-and-assets-adapted-into-sigrid).
+Sigrid's tree-shakeable `@acaprino/sigrid/motion` subpath (`src/motion.ts` and `src/components/motion/*.tsx`) and lazy-loaded motion core (`src/internal/motion-primitives.tsx`, wired through `src/internal/motion-impl.tsx` and `src/internal/motion-registry.ts`) adapt all 33 core components from [Motion Primitives](https://github.com/ibelick/motion-primitives/tree/120f64f6ca60348e251f929e9c81f11ccbe45eda/components/core) at commit `120f64f6ca60348e251f929e9c81f11ccbe45eda`. Sigrid wraps every component inside its own `MotionProvider` / `MotionChoice` configurability shell, keeps the engine out of static core imports without new npm dependencies (replacing `react-use-measure` with native `ResizeObserver` and `lucide-react` with Sigrid `<Icon>`), eliminates global document pointer leaks, and enforces `prefers-reduced-motion`, touch gating, forced-colors, RTL direction and Sigrid theme tokens. See the [component provenance register](docs/component-provenance.md#code-and-assets-adapted-into-sigrid).
 
 ```text
 MIT License
@@ -322,17 +322,11 @@ SOFTWARE.
 - Files read: `packages/tokens/src/global/durations.ts` and `packages/tokens/src/global/curves.ts`
 - License: **MIT** (full text below)
 
-What is taken: the **values** of the motion tokens the toolkit uses, and nothing else. No code of Fluent is copied
-or adapted, no component, no style, no animation. They are the constants `FLUENT_DURATIONS` and `FLUENT_CURVES` in
-`src/internal/motion-impl.tsx`, with Fluent's names.
-
-- Durations: `durationFaster` 100ms, `durationFast` 150ms, `durationNormal` 200ms. The other Fluent durations were
-  left out. Sigrid's 320 ms and 400 ms timings are defined in its own [motion registry](src/internal/motion-registry.ts).
-- Curves: `curveDecelerateMid` cubic-bezier(0,0,0,1), `curveAccelerateMin` cubic-bezier(0.8,0,0.78,1),
-  `curveEasyEase` cubic-bezier(0.33,0,0.67,1).
-
-Sigrid assigns the curves by movement type. Entering decelerates, leaving accelerates and moving in place eases at
-both ends. The [motion ADR](docs/adr/0002-motion-registry.md) records the current motion rules and the toolkit's own springs.
+Fluent 2 inspired the separation of entering, leaving and moving in place. Earlier versions used Fluent
+duration and curve values directly. Sigrid now defines the times in its [registry](src/internal/motion-registry.ts)
+and the curves in [FLUENT_BY_KIND](src/internal/motion.ts). The compatibility exports
+`FLUENT_DURATIONS` and `FLUENT_CURVES` resolve to Sigrid's current values. No Fluent code was copied for motion.
+See the [current motion guide](docs/motion.md#choosing-motion) and the [original decision](docs/adr/0002-motion-registry.md).
 
 The note at the end of Fluent UI's licence is about the fonts and icons referenced in Fluent UI React, not its
 tokens.

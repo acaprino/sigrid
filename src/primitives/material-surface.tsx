@@ -1,7 +1,8 @@
 // A procedural backdrop over a static base. Only moving textures in view need a render loop.
 import * as React from "react"
 import { cn } from "../lib/utils"
-import { moveMs, useMotionAllowed } from "../internal/motion"
+import { moveMs, useMotionAllowed, useMotionSettings } from "../internal/motion"
+import { movementPlays } from "../internal/motion-registry"
 import { pulseLinks, pulseNodes, pulseSteps } from "../internal/node-pulse"
 import { drawSurface } from "../internal/surface-shaders"
 
@@ -17,13 +18,15 @@ export type MaterialSurfaceProps = {
 }
 
 function MaterialSurface({ texture = "mesh", shader = false, level = 0, children, animated }: MaterialSurfaceProps) {
-  const allowed = useMotionAllowed(animated)
+  const gpu = shader && texture !== "paper" && texture !== "mesh" ? texture : undefined
+  const allowed = useMotionAllowed(gpu ? animated : false)
+  const settings = useMotionSettings(allowed)
+  const live = allowed && movementPlays("live", settings)
   const ref = React.useRef<HTMLCanvasElement>(null)
   const surface = React.useRef<ReturnType<typeof drawSurface>>(undefined)
   const phase = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0
   const previous = React.useRef(phase)
-  const gpu = shader && texture !== "paper" && texture !== "mesh" ? texture : undefined
-  const moving = allowed && gpu !== "silk"
+  const moving = live && gpu !== "silk"
   React.useEffect(() => {
     const canvas = ref.current
     if (!canvas || !gpu) return
@@ -48,7 +51,7 @@ function MaterialSurface({ texture = "mesh", shader = false, level = 0, children
   }, [gpu, moving])
   React.useEffect(() => {
     if (gpu !== "silk") { previous.current = phase; return }
-    const duration = allowed ? moveMs("live") : 0
+    const duration = live ? moveMs("live") : 0
     const start = performance.now()
     const from = previous.current
     let frame = 0
@@ -60,7 +63,7 @@ function MaterialSurface({ texture = "mesh", shader = false, level = 0, children
     }
     render(start)
     return () => cancelAnimationFrame(frame)
-  }, [allowed, phase, gpu])
+  }, [live, phase, gpu])
   return (
     <div data-slot="material-surface" data-texture={texture}
       className={cn("relative isolate size-full min-h-32 overflow-hidden rounded-lg bg-paper",

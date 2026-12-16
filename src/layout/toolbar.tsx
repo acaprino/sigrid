@@ -57,6 +57,7 @@ import { Tooltip } from "../primitives/tooltip"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../primitives/dropdown-menu"
 import { TitleBarDragContext, TitleBarSizeContext } from "./title-bar"
 import { ShellScrollContext } from "../internal/frame"
+import { useMotion } from "../internal/motion"
 import { trackPrimary } from "../internal/primary-actions"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useWords } from "../words"
@@ -428,7 +429,7 @@ export type ToolbarButtonProps = Omit<React.ComponentProps<"button">, "aria-labe
    * key is in the hint, not beside the word. `inline` (the default): the icon beside the word.
    */
   layout?: "inline" | "stacked" | undefined
-  /** The hint fades in (off by default, never with prefers-reduced-motion). */
+  /** The button responds to a press and the hint fades in (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
   /**
    * The tool is not there in this view or this state: its place stays, empty and as wide as the tool, so the tools
@@ -480,6 +481,11 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
   }, [variant, absent])
   const iconOnly = isEmptyNode(children)
   const stacked = layout === "stacked" && !iconOnly
+  const withHint = iconOnly || (stacked && !!shortcut)
+  const motion = useMotion(absent || disabled ? false : animated)
+  React.useEffect(() => {
+    if (motion && element.current) return motion.pressable(element.current)
+  }, [motion, withHint])
   // Keep the button's full foreground so the shortcut reads on quiet and filled buttons alike.
   const key = shortcut && !iconOnly && !stacked ? <span data-slot="toolbar-button-shortcut" className={cn("text-2xs font-medium", KEY_CAP)}>{shortcut}</span> : null
   const look = cn(buttonVariants({ variant: variant === "quiet" ? "outline" : variant, size: iconOnly ? (small ? "icon-xs" : "icon-sm") : small ? "xs" : "sm" }), variant === "quiet" && QUIET, ITEM, stacked && STACKED, "data-folded:hidden", className)
@@ -528,7 +534,7 @@ function ToolbarButton({ label, icon, shortcut, variant = "ghost", pressed, keep
       {body}
     </button>
   )
-  if (!iconOnly && !(stacked && shortcut)) return button
+  if (!withHint) return button
   return (
     <Tooltip label={label} shortcut={shortcut} animated={animated}>
       {button}

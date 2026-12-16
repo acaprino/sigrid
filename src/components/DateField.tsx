@@ -25,11 +25,10 @@ import { DEFAULT_WORDS, useLocale, useWords, type Words } from '../words'
 import { Button } from '../primitives/button'
 import { Checkbox } from '../primitives/checkbox'
 import { Input } from '../primitives/input'
-import { useEntrance } from '../internal/motion'
+import { useMotionAllowed } from '../internal/motion'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
 import { useProxyTabFocus } from '../internal/overlay'
-import { useMergedRef } from '../lib/refs'
 import { NARROW, useMedia } from '../internal/media'
 import { weekStartOf, type WeekDay } from '../internal/week-start'
 import { cn } from '../lib/utils'
@@ -153,14 +152,10 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
   const [first, setFirst] = React.useState<CalendarDate[] | null>(null)
   const value = first ?? chosen
   const ids = React.useMemo(() => (id ? { trigger: id } : undefined), [id])
-  // The card mounts when it opens: with `animated` it enters with a short fade (never with prefers-reduced-motion).
-  // The card enters from the side of the field it is really on (measured: the placement attribute comes too late).
-  const control = React.useRef<HTMLDivElement>(null)
-  const entered = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, control.current))
+  const motion = useMotionAllowed(animated)
   // Tab reads the open card as if it stood right after the button (see the head of this file).
   const button = React.useRef<HTMLButtonElement>(null)
   const card = React.useRef<HTMLDivElement>(null)
-  const content = useMergedRef(entered, card)
   const [open, setOpen] = React.useState(false)
   // Tab out of the card closes it, as a press outside does (on a touch screen Zag does not hear the focus leave).
   const close = React.useRef<(() => void) | null>(null)
@@ -206,7 +201,7 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
       className="min-w-0"
     >
       <CardCloser into={close} />
-      <DatePicker.Control ref={control} className={size === 'sm' ? 'inline-flex max-w-full min-w-0' : 'w-full min-w-0'}>
+      <DatePicker.Control className={size === 'sm' ? 'inline-flex max-w-full min-w-0' : 'w-full min-w-0'}>
         <DatePicker.Trigger
           ref={button}
           data-slot="date-field"
@@ -233,8 +228,10 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
             keep it as wide as a calendar of 44px days, wider than a phone of 320px; the calendar fits its width instead. */}
         <DatePicker.Positioner data-slot="date-field-positioner" className={cn(PHONE_SHEET_POSITIONER, 'max-md:pointer-coarse:min-w-0!')}>
           <DatePicker.Content
-            ref={content}
+            ref={card}
             data-slot="date-field-content"
+            data-anchor-side="bottom"
+            data-surface-motion={motion ? 'popup' : undefined}
             onFocus={revealDateFocus}
             // Esc closes the card (Ark hears it first, on the document): it must not go on to the sheet that holds the field.
             onKeyDown={(e) => {
@@ -255,7 +252,7 @@ function FieldShell({ id, text, placeholder, selected, onSelect, range, onRange,
                 }}
               />
             ) : null}
-            <Calendar onPressSelected={onPressSelected} />
+            <Calendar onPressSelected={onPressSelected} animated={animated} />
             {children}
           </DatePicker.Content>
         </DatePicker.Positioner>

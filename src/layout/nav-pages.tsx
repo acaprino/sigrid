@@ -99,6 +99,9 @@ function NavPages({ pages, onBack, origin, animated, children, actions, headingL
   }, [])
 
   React.useEffect(() => () => clearSwipeVisual(), [clearSwipeVisual])
+  React.useLayoutEffect(() => {
+    if (!allowed && surface.current?.getAttribute("data-swiping") === "settle") clearSwipeVisual()
+  }, [allowed, clearSwipeVisual])
 
   React.useLayoutEffect(() => {
     if (shown.current === top?.id) return
@@ -121,7 +124,7 @@ function NavPages({ pages, onBack, origin, animated, children, actions, headingL
   const settleBack = () => {
     const el = surface.current
     if (!el) return
-    const duration = allowed && el.ownerDocument.documentElement.hasAttribute("data-motion") ? moveMs("swipe-page") : 0
+    const duration = allowed ? moveMs("swipe-page") : 0
     if (!duration) return clearSwipeVisual()
     el.setAttribute("data-swiping", "settle")
     el.removeAttribute("data-armed")
@@ -262,8 +265,8 @@ function NavPages({ pages, onBack, origin, animated, children, actions, headingL
             {top.title}
           </Title>
         </header>
-        {/* A new element for each page, so it comes in (theme.css, `data-reveal="fade"`) and its scroll starts at the top. */}
-        <div key={top.id} data-slot="nav-pages-page" data-reveal={from && !expandedOrigin ? "fade" : undefined} data-from={from} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held px-4 pt-1 pb-4 scroll-py-1">
+        {/* A new element for each page, so it comes in and its scroll starts at the top. */}
+        <div key={top.id} data-slot="nav-pages-page" data-reveal={allowed && from && !expandedOrigin ? "page" : undefined} data-from={from} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-held px-4 pt-1 pb-4 scroll-py-1">
           {children}
         </div>
       </div>

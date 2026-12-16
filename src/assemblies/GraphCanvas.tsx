@@ -129,11 +129,11 @@
 //   mark, with `steps` or the lines' `path`.
 // - The light of the path (with motion on: `animated`, or a `MotionProvider`; never with reduced motion). When a line
 //   becomes the path's (a step hands over to the next, the person chooses another path) a light runs along it once,
-//   from its start to its end, in 200ms: a piece of the line, thicker, in the theme's second colour. Of several lines
+//   from its start to its end, over the configured graph duration: a piece of the line, thicker, in the theme's second colour. Of several lines
 //   that become the path's together, each waits for the ones that lead to it, so the light goes down the path from
 //   its start. Nothing runs at the first paint, by itself or twice, and a line that was the path's already stays still.
 // - Motion (`animated`, or a `MotionProvider` around it, and never with reduced motion): after a gesture that changes
-//   the places the things glide there in 200ms, the lines are hidden meanwhile and drawn again at the end, with what
+//   the places the things glide there over the configured graph duration, the lines are hidden meanwhile and drawn again at the end, with what
 //   is new, and the view goes where a gesture sends it in the same time. The gesture is the canvas's own (a group
 //   opened or closed, the reset) that new places follow within a second, or a press or a key in the canvas
 //   that a new `layoutKey` follows within a second. A new layout the app pushes by itself jumps. Nothing moves at the
@@ -296,7 +296,7 @@ export type Graph = { nodes: readonly GraphNode[]; edges: readonly GraphEdge[] }
 /** What the user did to the graph: a thing hung from another, two things joined, things and joins taken away. */
 export type GraphChange = { kind: 'add'; node: GraphNode; edge: GraphEdge } | { kind: 'join'; edge: GraphEdge } | { kind: 'remove'; nodes: readonly string[]; edges: readonly GraphEdge[] }
 
-/** What the app can do to the view, through the canvas's `ref`. The view jumps, or with `animated` goes there in 200ms. */
+/** What the app can do to the view, through the canvas's `ref`. The view jumps, or with `animated` goes there over the configured graph duration. */
 export type GraphCanvasHandle = {
   /** Brings these things into the view, as large as fits and never smaller than `minFitZoom`, opening what hides them. The keyboard focus stays where it is. `padding`: px around them (default 24). */
   focus: (ids: readonly string[], options?: { padding?: number | undefined }) => void
@@ -380,7 +380,7 @@ export type GraphCanvasProps = {
   onMove?: ((id: string, place: { x: number; y: number }) => void) | undefined
   /**
    * After a gesture that changes the places the things glide to them and the view goes where a gesture sends it (the
-   * buttons, the keys, `fit`, `focus`), in 200ms. A gesture is the canvas's own (a group opened or closed with its
+   * buttons, the keys, `fit`, `focus`), over the configured graph duration. A gesture is the canvas's own (a group opened or closed with its
    * button, the reset) that new places follow within a second, or a press or a key in the canvas that a
    * new `layoutKey` follows within a second; a layout or places the app pushes by itself jump. Absent: what the
    * `MotionProvider` around it says. Never with reduced motion, at the first paint or while a thing is dragged.

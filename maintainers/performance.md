@@ -110,6 +110,23 @@ import; it cannot drop what Sigrid imports for it.
 - Utilities compiled into an app's stylesheet come from every class Sigrid's source names. Do not write a class in a
   part for a state no prop can reach.
 
+## Keep motion work local
+
+Follow the [Motion Primitives + Sigrid shell protocol](../docs/motion.md). Use the existing named movement
+for the interaction and keep its timing in the [registry](../src/internal/motion-registry.ts).
+
+- In [core code](../src/internal/motion.ts), `useMotionAllowed` checks the local or inherited preference and
+  system reduced motion without loading Motion. Use `useMotion` for the lazy renderer or `useMotionState` for
+  both results with one subscription. Check the named movement as well.
+- Keep standalone primitives in `@acaprino/sigrid/motion`. Use the [shared shell](../src/components/motion/shell.tsx)
+  and gate work on `useMotionBridge`'s `plays` value. A disabled movement must leave no delay or pending cleanup.
+- Share motion state across a list. [Tree](../src/components/tree.tsx) mounts a spring on the pressed branch
+  only. The shared [reveal rules](../src/styles/theme/motion.css) limit follow-through to six direct children.
+  Keep keyboard navigation immediate and avoid timing work for every row.
+- Keep live updates local to the value that changed. In [ToolCallCard](../src/components/tool-call-card.tsx)
+  the elapsed clock can tick without rendering the same tokenized code again. Cancel obsolete playback and
+  detach observers and listeners when their target disappears.
+
 ## Measure before and after
 
 `scripts/perf.mjs` holds the measurements (`app`, `weight`, `load`, `recalc`, `same`, `tokens`; its header says what
@@ -126,4 +143,6 @@ by hand, whenever Sigrid's speed or weight is the subject.
 - Read a bundle by source file through the sourcemaps, not by chunk. A chunk's size says that something grew, not what.
 - Check Firefox as well as Chromium for every change to a stylesheet or to a selector: the same computed styles on the
   same page in both.
+- `same` requests reduced motion. For a change that affects an interaction, also [test the movement](testing.md#testing-motion)
+  with motion enabled.
 - Write the numbers in the pull request, with what was not measured.

@@ -28,7 +28,7 @@ import { usePinchCancel } from "../internal/gesture-target"
 import { useReveal } from "../internal/reveal"
 import { trackSurface } from "../internal/surfaces"
 import { Count } from "../primitives/count"
-import { motionCurve, motionMs, moveMs, onMotionChange, useMotion, useMotionAllowed } from "../internal/motion"
+import { motionCurve, motionMs, moveMs, onMotionChange, useMotionState } from "../internal/motion"
 import { MOTION_TIMING, rubberBand as rubber } from "../internal/motion-registry"
 import { STAGGER_CLEAR_MS } from "../internal/stagger"
 import { useInteraction } from "../internal/interaction"
@@ -307,8 +307,8 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, 
   const grouped = React.useContext(GroupedRowsContext)
   const divided = dividedProp ?? grouped
   // The same answer `HoverFollow` gets: the rows give up their own hover fill only while it draws the shared one.
-  const followed = useMotion(animated) !== null
-  const allowed = useMotionAllowed(animated)
+  const { motion, allowed } = useMotionState(animated)
+  const followed = motion !== null
   const [list, setList] = React.useState<HTMLUListElement | null>(null)
   // Only rows added after the first paint come in (the stylesheet: `theme.css`), so the mark waits for it.
   const [shown, setShown] = React.useState(false)
@@ -1188,15 +1188,15 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
     if (!el || !raised) return
     return trackSurface(el)
   }, [raised])
-  const motion = useMotion(animated)
+  const { motion, allowed } = useMotionState(collapsible ? animated : false)
   const [own, setOwn] = React.useState(defaultOpen)
   const shown = !collapsible || (held ?? own)
   const reveal = useReveal(shown)
   const headingId = React.useId()
   const bodyId = React.useId()
   const Heading = `h${level}` as "h2" | "h3" | "h4"
-  const toggle = () => {
-    reveal.pressed()
+  const toggle = (event: React.MouseEvent) => {
+    if (event.detail > 0) reveal.pressed()
     if (held === undefined) setOwn(!shown)
     onOpenChange?.(!shown)
   }
@@ -1240,7 +1240,7 @@ function ItemGroup({ title, level = 2, icon, count, actions, sticky = false, pro
           </span>
         )}
       </div>
-      <div ref={rowsRef} id={bodyId} data-slot="item-group-rows" data-variant={variant} hidden={!shown} {...reveal.attrs} className={variant === undefined ? undefined : cn("min-w-0", raised ? "rounded-lg bg-raised p-1 shadow-xs" : "border-b border-line")}>
+      <div ref={rowsRef} id={bodyId} data-slot="item-group-rows" data-variant={variant} hidden={!shown} inert={!shown} {...(allowed && reveal.attrs)} className={variant === undefined ? undefined : cn("min-w-0", raised ? "rounded-lg bg-raised p-1 shadow-xs" : "border-b border-line")}>
         <GroupedRowsContext.Provider value={variant !== undefined}>{children}</GroupedRowsContext.Provider>
       </div>
     </section>

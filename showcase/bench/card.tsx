@@ -396,9 +396,10 @@ export default function CardBench() {
           <Metric
             label="Revenue"
             value={revenue}
+            rolling
             interpolate
             format={(n) => `€${Math.round(n)}`}
-            delta={{ value: '+12%', direction: 'up' }}
+            delta={{ value: revenue === 1000 ? '+12%' : '+25%', direction: 'up' }}
             caption="vs last month"
           />
           <Cluster gap="md" wrap>

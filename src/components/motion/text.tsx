@@ -88,15 +88,15 @@ export function TextEffect({
     )
   }
 
-  const stagger = bridge.stagger ? (STAGGER_BY_PER[per] / Math.max(0.1, speedReveal)) * bridge.pace : 0
+  const stagger = bridge.stagger ? STAGGER_BY_PER[per] / Math.max(0.1, speedReveal) : 0
   const itemDuration = bridge.duration(0.28 / Math.max(0.1, speedSegment))
   const containerVariants: Variants = variants?.container ?? {
     hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: stagger, delayChildren: delay * bridge.pace, ...containerTransition } },
-    exit: { transition: { staggerChildren: stagger * 0.5, staggerDirection: -1 } },
+    visible: { opacity: 1, transition: bridge.transition({ staggerChildren: stagger, delayChildren: delay, ...containerTransition }) },
+    exit: { transition: bridge.transition({ staggerChildren: stagger * 0.5, staggerDirection: -1 }) },
   }
   const itemVariants: Variants = variants?.item ?? presetItemVariants(preset, bridge.blur)
-  const itemTransition: Transition = segmentTransition ?? (bridge.bounce ? bridge.spring() : { duration: itemDuration, ease: 'easeOut' })
+  const itemTransition: Transition = segmentTransition || bridge.bounce ? bridge.transition(segmentTransition) : { duration: itemDuration, ease: 'easeOut' }
   const MotionTag = m[as]
 
   return (
@@ -242,6 +242,7 @@ export function TextLoop({
   const bridge = useMotionBridge(animated, 'live', 'digit')
   const [currentIndex, setCurrentIndex] = useState(0)
   const items = Children.toArray(children)
+  const intervalMs = Math.max(250, bridge.duration(interval) * 1000)
   const onChangeRef = useRef(onIndexChange)
   onChangeRef.current = onIndexChange
 
@@ -253,9 +254,9 @@ export function TextLoop({
         onChangeRef.current?.(next)
         return next
       })
-    }, Math.max(250, interval * 1000 * bridge.pace))
+    }, intervalMs)
     return () => clearInterval(timer)
-  }, [items.length, interval, trigger, bridge.plays, bridge.pace])
+  }, [items.length, intervalMs, trigger, bridge.plays])
 
   const active = items[currentIndex % Math.max(1, items.length)]
   if (!bridge.plays) {
@@ -332,7 +333,7 @@ export function TextRoll({
     )
   }
 
-  const dur = bridge.duration(duration)
+  const resolved = bridge.transition({ ...transition, duration })
 
   return (
     <MotionEngineRoot>
@@ -346,7 +347,7 @@ export function TextRoll({
                 className="absolute inline-block"
                 initial={variants?.enter.initial ?? { rotateX: 0 }}
                 animate={variants?.enter.animate ?? { rotateX: 90 }}
-                transition={{ ...transition, duration: dur, delay: bridge.stagger ? getEnterDelay(i) * bridge.pace : 0 }}
+                transition={{ ...resolved, delay: bridge.stagger ? bridge.duration(getEnterDelay(i)) : 0 }}
               >
                 {glyph}
               </m.span>
@@ -355,7 +356,7 @@ export function TextRoll({
                 className="absolute inline-block"
                 initial={variants?.exit.initial ?? { rotateX: 90 }}
                 animate={variants?.exit.animate ?? { rotateX: 0 }}
-                transition={{ ...transition, duration: dur, delay: bridge.stagger ? getExitDelay(i) * bridge.pace : 0 }}
+                transition={{ ...resolved, delay: bridge.stagger ? bridge.duration(getExitDelay(i)) : 0 }}
                 {...(i === letters.length - 1 && onAnimationComplete ? { onAnimationComplete } : {})}
               >
                 {glyph}
@@ -403,14 +404,14 @@ export function TextScramble({
   const onDoneRef = useRef(onScrambleComplete)
   onDoneRef.current = onScrambleComplete
   const Tag = as
+  const totalMs = Math.max(80, bridge.duration(duration) * 1000)
+  const stepMs = Math.max(16, bridge.duration(speed) * 1000)
 
   useEffect(() => {
     if (!trigger || !bridge.plays || characterSet.length === 0) {
       setScrambled(null)
       return
     }
-    const totalMs = Math.max(80, duration * 1000 * bridge.pace)
-    const stepMs = Math.max(16, speed * 1000 * bridge.pace)
     const steps = Math.max(1, Math.round(totalMs / stepMs))
     let step = 0
     const chars = Array.from(children)
@@ -437,7 +438,7 @@ export function TextScramble({
       setScrambled(next)
     }, stepMs)
     return () => clearInterval(timer)
-  }, [trigger, children, duration, speed, characterSet, bridge.plays, bridge.pace])
+  }, [trigger, children, totalMs, stepMs, characterSet, bridge.plays])
 
   return (
     <Tag data-slot="text-scramble" className={className}>
@@ -547,13 +548,19 @@ export function TextShimmerWave({
     )
   }
 
-  const dur = bridge.duration(duration)
+  const resolved = bridge.transition({
+    duration,
+    repeat: Infinity,
+    repeatDelay: (chars.length * 0.05) / Math.max(0.1, spread),
+    ease: 'easeInOut',
+    ...transition,
+  })
   return (
     <MotionEngineRoot>
       <Tag data-slot="text-shimmer-wave" className={cn('relative inline-block text-ink', className)}>
         <span className="sr-only">{children}</span>
         {chars.map((char, i) => {
-          const delay = (i * dur * (1 / Math.max(0.1, spread))) / Math.max(1, chars.length)
+          const delay = bridge.stagger ? (i * (resolved.duration ?? 0)) / (Math.max(0.1, spread) * chars.length) : 0
           return (
             <m.span
               key={i}
@@ -569,14 +576,7 @@ export function TextShimmerWave({
                 rotateY: [0, rotateYDistance, 0],
                 opacity: [0.65, 1, 0.65],
               }}
-              transition={{
-                duration: dur,
-                repeat: Infinity,
-                repeatDelay: (chars.length * 0.05) / Math.max(0.1, spread),
-                delay,
-                ease: 'easeInOut',
-                ...transition,
-              }}
+              transition={{ delay, ...resolved }}
             >
               {char}
             </m.span>
@@ -659,7 +659,7 @@ export function SpinningText({
         initial="hidden"
         animate="visible"
         variants={variants?.container ?? { hidden: { rotate: 0 }, visible: { rotate: reverse ? -360 : 360 } }}
-        transition={{ repeat: Infinity, ease: 'linear', ...transition, duration: bridge.duration(duration) }}
+        transition={bridge.transition({ repeat: Infinity, ease: 'linear', ...transition, duration })}
       >
         {letterNodes}
         <span className="sr-only">{children}</span>

@@ -4,15 +4,68 @@
 import { describe, expect, test } from 'vitest'
 import * as MotionSubpath from '../src/motion'
 import { ENTRY_NAMES } from '../showcase/editor/entries'
+import { applyMotionFeel, applyMotionSettings, motionVariables } from '../src/internal/motion'
+import { tr } from '../src/internal/motion-impl'
 import {
   DEFAULT_MOTION_SETTINGS,
   MOTION_PHYSICS,
   allowsMotionBlur,
+  movementMs,
   resolveMotionSpring,
   type MotionSettings,
 } from '../src/internal/motion-registry'
 
 const dampingRatio = (k: number, c: number, m: number) => c / (2 * Math.sqrt(k * m))
+
+describe('shared motion timings', () => {
+  test('per-gesture speed composes with global pace on the way down and back up', () => {
+    try {
+      applyMotionFeel({ pace: 1.5 })
+      applyMotionSettings({ speed: { press: 2, 'row-exit': 0.5 } })
+      expect(tr('press').duration).toBe(0.27)
+      expect(tr('release').duration).toBe(0.42)
+      expect(tr('leave').duration).toBe(0.068)
+      applyMotionSettings({ off: ['press'] })
+      expect(tr('press').duration).toBe(0)
+    } finally {
+      applyMotionFeel({ pace: 1 })
+      applyMotionSettings(DEFAULT_MOTION_SETTINGS)
+    }
+  })
+
+  test('Rich distinguishes surface sizes, preserves the shorter Calm timings and keeps keyboard changes instant', () => {
+    const times = (preset: MotionSettings['preset']) =>
+      (['popup', 'dialog', 'drawer', 'nav-page', 'tab-panel'] as const).map(name => movementMs(name, { ...DEFAULT_MOTION_SETTINGS, preset }))
+    expect(times('premium')).toEqual([190, 280, 340, 340, 0])
+    expect(times('calm')).toEqual([140, 140, 190, 190, 0])
+    expect(times('quiet')).toEqual([0, 0, 0, 0, 0])
+    const fluent = { ease: 'fluent', pace: 1 } as const
+    const vars = motionVariables(fluent)
+    expect(vars['--motion-surface-ease']).toMatch(/^linear\(/)
+    for (const flat of [
+      motionVariables(fluent, { ...DEFAULT_MOTION_SETTINGS, effects: { bounce: false } }),
+      motionVariables({ ...fluent, ease: 'ease-in-out' }),
+      motionVariables(fluent, { ...DEFAULT_MOTION_SETTINGS, preset: 'calm' }),
+    ]) expect(flat['--motion-surface-ease']).toBe(flat['--motion-ease-enter'])
+  })
+
+  test('disabling a press or detent also removes its scale at zero duration', () => {
+    const feel = { ease: 'fluent', pace: 1 } as const
+    const off = motionVariables(feel, { ...DEFAULT_MOTION_SETTINGS, off: ['press', 'detent'] })
+    for (const scale of ['press', 'press-small', 'press-wide', 'detent'] as const) {
+      expect(off[`--motion-scale-${scale}`]).toBe('1')
+    }
+    expect(motionVariables(feel, { ...DEFAULT_MOTION_SETTINGS, preset: 'quiet' })['--motion-scale-detent']).toBe('1')
+  })
+
+  test('the selection marker settles visibly without a large rebound', () => {
+    const { stiffness, damping, mass } = MOTION_PHYSICS.layout
+    const ratio = dampingRatio(stiffness, damping, mass)
+    const overshoot = Math.exp(-Math.PI * ratio / Math.sqrt(1 - ratio ** 2))
+    expect(overshoot).toBeGreaterThan(0.03)
+    expect(overshoot).toBeLessThan(0.07)
+  })
+})
 
 describe('resolveMotionSpring bridges Motion Primitives physics to Sigrid settings', () => {
   test('the colour fan respects the surface spring, pace, speed, Minimal and its own switch', () => {

@@ -124,6 +124,7 @@ export default function ProgressBench() {
             aria-label={ring.ariaLabel}
             value={ring.value}
             max={ring.max}
+            showValue
             caption={ring.caption}
             status={ring.status}
           >

@@ -7,7 +7,7 @@
 // Never put behind it what people need before they commit: a price, a required field, what a delete removes.
 // The arrow is the one of every row that opens (a branch of the tree, a group of the sidebar): 14px in a 16px slot,
 // a quarter turn when open. With motion on it turns (`Turn`) when the reader pressed the row, and only then: a row
-// the app opens or closes by itself (a reasoning that ends) changes at once, since nothing moves without a gesture.
+// the app opens or closes by itself (a reasoning that ends) changes at once.
 // The panel glides open and shut the same way (`internal/reveal.ts`, theme.css).
 // As a row of a quiet `FieldGroup` (the less-used fields of a form, under the ones always seen) it is as tall as the
 // group's other rows, and the fields it opens are a run of the group's rows (`FieldGroup` nested).
@@ -16,7 +16,7 @@ import { Collapsible } from "@ark-ui/react/collapsible"
 import { Icon } from "../icons"
 import { cn, isEmptyNode } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
-import { useMotion } from "../internal/motion"
+import { useMotionState } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
 import { useFieldRow } from "../internal/field-group"
 
@@ -46,7 +46,7 @@ const IN_GROUP_ROW = "mb-1 min-h-[max(var(--control-md),calc(var(--row-height)-0
 const DISCLOSURE_SLOT = "inline-flex size-4 shrink-0 items-center justify-center"
 
 function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, disabled, animated, className, children }: DisclosureProps) {
-  const motion = useMotion(animated)
+  const { motion, allowed } = useMotionState(animated)
   // A row of a quiet field group: as tall as the group's rows (a field, 4px above and below it), the press area at the
   // same place open or closed; open, the fields it holds follow at once, their first hairline under the row.
   const inGroup = useFieldRow()?.quietGroup === true
@@ -71,7 +71,7 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
           event.stopPropagation()
           if (disabled) return
           const next = !isOpen
-          reveal.pressed()
+          if (event.detail > 0) reveal.pressed()
           setOwn(next)
           onOpenChange?.(next)
         }}
@@ -99,7 +99,8 @@ function Disclosure({ label, summary, defaultOpen = false, open, onOpenChange, d
         data-slot="disclosure-panel"
         data-state={isOpen ? "open" : "closed"}
         hidden={!isOpen}
-        {...reveal.attrs}
+        inert={!isOpen}
+        {...(allowed && reveal.attrs)}
         className={cn(inGroup ? "pt-0" : "pt-2", "data-[state=closed]:hidden")}
       >
         {children}

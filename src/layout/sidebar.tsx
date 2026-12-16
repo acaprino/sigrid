@@ -28,7 +28,7 @@ import { cn } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { GROUP_LABEL } from "../lib/rows"
 import { NARROW, useMedia } from "../internal/media"
-import { useMotion } from "../internal/motion"
+import { useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
 import { useReveal } from "../internal/reveal"
 import { useWords } from "../words"
 import { SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellResizeContext, UnifiedShellContext, useShellEffectiveMax } from "../internal/frame"
@@ -145,7 +145,7 @@ export function SidebarNav({ "aria-label": label, rail, query, animated, navSlot
   const followed = motion !== null
   const markId = React.useId()
   const rows = React.useMemo(
-    () => ({ rail, query, onItemSelect, mark: motion ? { Highlight: motion.Highlight, id: `${markId}${markSuffix}` } : null, followed }),
+    () => ({ rail, query, onItemSelect, mark: motion ? { Highlight: motion.Highlight, id: `${markId}${markSuffix}` } : null, followed, Turn: motion?.Turn }),
     [rail, query, motion, markId, markSuffix, followed, onItemSelect],
   )
   return (
@@ -251,6 +251,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
   const narrow = shell ? shell.sidebar === "drawer" : media
   const forced = shell?.sidebar === "rail"
   const rail = (collapsed || forced) && !narrow
+  const sidebarMotion = useMotionAllowed(animated)
   const blur = useCollapseOnBlur(collapseOnBlur && !rail && !narrow, owned ? unified.onCollapsedChange : onCollapsedChange)
   const panelId = React.useId()
   const panelRef = React.useRef<HTMLDivElement>(null)
@@ -319,6 +320,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       ref={panelRef}
       id={panelId}
       data-slot="sidebar"
+      data-sidebar-motion={sidebarMotion && !narrow && !sizing.dragging ? "" : undefined}
       data-collapsed={rail || undefined}
       // The mobile sheet paints the sidebar's surface once, behind this transparent body.
       {...(narrow ? {} : tintAttrs(tint, { region: "sidebar", style: widthStyle }))}
@@ -452,7 +454,7 @@ export type SidebarGroupProps = {
  */
 function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, actions, tint, className, children }: SidebarGroupProps) {
   const { rail, query, animated } = React.useContext(SidebarContext)
-  const motion = useMotion(animated)
+  const { motion, allowed } = useMotionState(collapsible ? animated : false)
   const [open, setOpen] = React.useState(defaultOpen)
   const shown = !collapsible || open || rail || query !== ""
   // The rows glide open and shut after a press on the heading; a search or the rail opens them at once.
@@ -499,7 +501,7 @@ function SidebarGroup({ label, icon, collapsible = false, defaultOpen = true, ac
           )}
         </div>
       )}
-      <ul ref={list} id={id} role="list" aria-label={label} hidden={!shown} {...reveal.attrs} className="flex flex-col gap-0.5">
+      <ul ref={list} id={id} role="list" aria-label={label} hidden={!shown} {...(allowed && reveal.attrs)} className="flex flex-col gap-0.5">
         <NavContext.Provider value={shown ? rows : unseen}>{children}</NavContext.Provider>
       </ul>
     </div>

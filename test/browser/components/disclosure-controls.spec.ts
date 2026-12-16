@@ -90,6 +90,25 @@ async function expectFileDropTouchTargets(container: Locator, minPx = 44): Promi
   expect(report.issues, `FileDrop controls smaller than ${minPx}px touch target`).toEqual([])
 }
 
+test('Disclosure honours its own animated prop when the global preference is off', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'disclosure-controls', { motion: 'off' })
+  const trigger = stage.getByRole('button', { name: /Initial overview/ })
+  await trigger.click()
+  await trigger.click()
+  const panel = stage.locator('[data-slot="disclosure-panel"][data-reveal]')
+  await expect(panel).toBeVisible()
+  await expect(panel).toHaveCSS('transition-property', /height/)
+  // The bench also sets Minimal in off mode. A local opt-in keeps that movement filter.
+  await expect(panel).toHaveCSS('transition-duration', /^0s(, 0s)*$/)
+  await setBenchState(page, { motion: 'calm' })
+  await expect(panel).not.toHaveCSS('transition-duration', /^0s(, 0s)*$/)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(panel).toHaveCount(0)
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  assertNoErrors()
+})
+
 test('Disclosure, SearchField, CopyButton, FileDrop, FilterBar and FilterPopover behavior, resizing, RTL and adaptivity', async ({ page }) => {
   await installClipboardSpy(page)
   const { stage, assertNoErrors } = await openBench(page, 'disclosure-controls')

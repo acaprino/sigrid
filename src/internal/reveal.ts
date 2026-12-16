@@ -36,8 +36,13 @@ export function useReveal(open: boolean): { pressed: () => void; byPress: boolea
  * each change after it. The stylesheet slides it in from, and out to, the edge it stands at.
  */
 export function useRevealAfterMount(open: boolean): { 'data-reveal'?: 'side' } {
-  const first = useRef(open)
+  return useChangedSinceMount(open) ? { 'data-reveal': 'side' } : {}
+}
+
+/** Skip the initial value, including an already-selected item or an already-saved document. */
+export function useChangedSinceMount(value: string | boolean): boolean {
+  const first = useRef(value)
   const changed = useRef(false)
-  if (first.current !== open) changed.current = true
-  return changed.current ? { 'data-reveal': 'side' } : {}
+  if (first.current !== value) changed.current = true
+  return changed.current
 }

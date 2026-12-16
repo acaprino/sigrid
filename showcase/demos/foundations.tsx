@@ -501,7 +501,7 @@ export function ThemeHooks({ scheme, animated }: { scheme: ThemeScheme; animated
 export function MotionFeelSection({ animated, ease, onEase, pace, onPace }: { animated: boolean; ease: MotionEase; onEase: (ease: MotionEase) => void; pace: number; onPace: (pace: number) => void }) {
   const [far, setFar] = React.useState(false)
   return (
-    <Section id="motion-feel" title="The feel: curve and pace" note="How the toolkit moves is the app's choice, once for the whole page: the curve of every movement (Fluent's own at first, one for each kind of movement, or one of the four of CSS) and the pace, a multiple of the toolkit's times (100 to 400ms). Which movements play, and the preset, are chosen in Motion settings, the first section of Motion. Choose here, or there, and try the sections below: every movement follows. Nothing moves with animations off, or where the system asks for less motion.">
+    <Section id="motion-feel" title="The feel: curve and pace" note="How the toolkit moves is the app's choice, once for the whole page: the curve of every movement (Fluent's own at first, one for each kind of movement, or one of the four of CSS) and the pace, a multiple of the toolkit’s base times (90 to 340 ms). Which movements play, and the preset, are chosen in Motion settings, the first section of Motion. Choose here, or there, and try the sections below: every movement follows. Nothing moves with animations off, or where the system asks for less motion.">
       <Row label="the curve">
         <ToggleGroup aria-label="Curve of the movements" value={ease} onValueChange={(v) => isMotionEase(v) && onEase(v)} animated={animated}>
           {MOTION_EASE_NAMES.map((name) => (
@@ -608,7 +608,7 @@ export function MotionSurfaces({ animated }: { animated: boolean }) {
         <Button variant="outline" onClick={() => setDialog(true)}>
           A window
         </Button>
-        <Dialog open={dialog} onOpenChange={setDialog} title="A window" description="It fades in, and out when it closes." animated={animated} footer={<Button onClick={() => setDialog(false)}>Done</Button>} />
+        <Dialog open={dialog} onOpenChange={setDialog} title="A window" description="In Rich, the window rises and settles. Press Escape to close it." animated={animated} footer={<Button onClick={() => setDialog(false)}>Done</Button>} />
         <Button variant="outline" onClick={() => { setSheetSide('right'); setSheet(true) }}>
           A sheet at the side
         </Button>

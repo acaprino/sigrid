@@ -316,6 +316,7 @@ test('Terminal, OverviewStrip, motion displays, MaterialSurface, VoiceOrb and Fr
     const surface = surfacesSection.locator('[data-slot="material-surface"]')
     const cycleTexBtn = surfacesSection.getByRole('button', { name: 'Cycle texture', exact: true })
     const stepSilkBtn = surfacesSection.getByRole('button', { name: 'Step silk', exact: true })
+    const liveValues = surfacesSection.getByRole('button', { name: 'Live values', exact: true })
 
     await expect(surface).toHaveAttribute('data-texture', 'mesh')
     await expect(surface).toContainText('Surface backdrop: mesh')
@@ -332,22 +333,35 @@ test('Terminal, OverviewStrip, motion displays, MaterialSurface, VoiceOrb and Fr
 
     await cycleTexBtn.click()
     await expect(surface).toHaveAttribute('data-texture', 'silk')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await liveValues.click()
+    await expect(liveValues).toHaveAttribute('aria-pressed', 'false')
+    await waitFrames(page, 3)
+    await resetWebGLDraws(page)
     await stepSilkBtn.click()
     await expect(telemetry).toContainText('silkLevel:0.55')
+    if (await surface.locator('canvas[data-live]').count()) {
+      await waitFrames(page, 6)
+      expect(await getWebGLDraws(page)).toBe(1)
+    }
 
     await cycleTexBtn.click()
     await expect(surface).toHaveAttribute('data-texture', 'fibra')
     await expect(surface).toContainText('Surface backdrop: fibra')
 
-    // On time-based shader `fibra`, verify WebGL animation ticks under `no-preference` (when WebGL 2 is active)
-    // and halts completely under `reducedMotion: 'reduce'`.
+    // The disabled live movement freezes time-based shaders even while the master switch is on.
     await surface.scrollIntoViewIfNeeded()
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
     await waitFrames(page, 3)
     const fibraCanvas = surface.locator('canvas')
     await expect(fibraCanvas).toHaveCount(1)
     const isWebGL2Live = await fibraCanvas.evaluate((el) => el.hasAttribute('data-live'))
+    await resetWebGLDraws(page)
+    await waitFrames(page, 8)
+    expect(await getWebGLDraws(page)).toBe(0)
+    await liveValues.click()
+    await expect(liveValues).toHaveAttribute('aria-pressed', 'true')
     if (isWebGL2Live) {
+      await waitFrames(page, 3)
       await resetWebGLDraws(page)
       await expect.poll(() => getWebGLDraws(page), { timeout: 2000 }).toBeGreaterThan(0)
     }

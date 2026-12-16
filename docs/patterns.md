@@ -119,8 +119,8 @@ content change inside it.
   pressed tool stays pressed while its field is open, the row that was ticked leaves from its own place and Undo
   counts it, the heading that reaches the top changes as it takes hold. Where a scroll comes to rest near the start
   of a group it settles on it, like a magnet, so the top of the list is always a whole heading and never half a
-  row; far from one it rests where the finger left it. This feedback follows the gesture, on the short tweens and
-  the calm spring: it never starts by itself and never runs on a timer.
+  row. Far from one it rests where the finger left it. Keep feedback local to the gesture. When the data changes
+  independently, show the update where the person is following it, such as a save status or progress value.
 - **What leaves the frame fades, it is not cut.** Content that goes under a floating bar fades out before it reaches
   it, so the bar never has half a row behind it and the edge of the frame reads as an edge.
 
@@ -574,8 +574,9 @@ All ten patterns follow the same rules.
   the selection tint or the weight of a title (R1), on every screen.
 - **The focus follows.** A page that opens takes the focus on its title; a sheet or a drawer that closes gives it
   back to what opened it. The toolkit's parts do both.
-- **Motion says the direction.** A page deeper comes from the end, the way back from the start; a sheet rises from
-  the foot and goes back to it. Only with motion on, and everything works with it off.
+- **Motion says the direction.** With motion enabled, `NavPages` brings a deeper page from the inline end
+  and returns from the start. A bottom sheet rises from the foot and returns there. Keep the same destination,
+  focus and way back when the transition is skipped.
 
 ## The settings of how it moves and sounds
 
@@ -584,11 +585,13 @@ switch, the three presets, each behaviour (the bounce, the stagger, the follow-t
 the pace, and in a fold each movement on or off and at its own speed. `SoundSettings` holds the sound switch, volume,
 library previews and the sound assigned to each UI event. The app draws no control of its own for either.
 
-- Keep the choice with `useKeptMotion({ storageKey, defaultEnabled })` and give it to `MotionProvider` (`animated`,
-  `ease`, `pace`, `settings`). Call `applyKeptMotion` with the same options in the entry file, before the first paint.
+- Call `applyKeptMotion` in the entry file before first paint. Reuse those options in
+  `const [motion, changeMotion] = useKeptMotion(options)`. Pass `motion.enabled` as `animated` and the saved
+  `ease`, `pace` and `settings` to `MotionProvider`. Render `<MotionChoice value={motion} onChange={changeMotion} />`.
+  See [Motion patterns](motion.md) for the presets and individual movements.
 - `useMotionCommands`, inside `CommandsProvider`, puts the presets in the palette: the same choice from the keyboard.
 - Keep the sound choice with `useKeptSound(storageKey)` and pass it to the settings and the root `InteractionSound`.
-- The words are the app's (`text`), in the person's language.
+- Both settings panels take their labels from `WordsProvider` unless the app supplies `text`.
 
 ## A page of reading, and the home of a wiki
 
@@ -817,7 +820,7 @@ Use the pattern that fits the task on both touch and desktop. Review the waiting
 |---|---|
 | Loading placeholders | Use `Loading` with still `Skeleton` shapes that reserve the initial content's space. `Loading` announces a long wait independently of the visual placeholders. Keep existing data visible during a background refresh. Use a progress indicator for the progress of a task. |
 | Optimistic updates | Update promptly when the app can safely reconcile a reversible write. Return the write's promise from `Button onAction` or the command's `run`. On refusal restore the last confirmed data without overwriting newer edits, signal failure by returning `false` or throwing, and offer recovery through a status such as `SaveStatus`. Confirmation and Undo follow the successful write. |
-| Stable digits | Use `Count`, `Metric` and end-aligned numeric table cells for values that change or are compared. Reserve width where the digit count itself can change. |
+| Stable digits | Give `Count` or `Metric` a number and a `format` function for currency or grouping. Reserve room for the largest value and align numeric table cells to the end. For a live ticker use `rolling={false}` and leave `interpolate` off. See [Numeric updates by theme](motion.md#numeric-updates-by-theme). |
 | Consistent corners | Use the theme's shape presets and concentric inner and outer radii from R7. Shared controls and surfaces carry the corner geometry. |
 | Swipe to dismiss | Use `Sheet` for a dismissible bottom panel. Keep its explicit close action and focus restoration for keyboard and assistive technology. |
 | Continuity between views | Use `SheetPile` for a sheet that grows into a page, `Lightbox` with an `origin` for a photo that grows from its thumbnail, and opt-in `origin` (`DOMRect` / `HTMLElement` / ref) on `Dialog`, `DialogContent`, `SheetContent` or `NavPages` for FLIP container-transform expansion from a tapped card or button (`screen-expand`). Destinations and focus behaviour work with motion disabled, reduced motion and without View Transitions support. See [Motion patterns](motion.md). |
@@ -862,7 +865,11 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
   the job, a `Progress` of a fixed width (`inline`, with `showValue` its percent stands beside the bar, in the one line of the row), how far as text («36%»), and the item it is on; what the row says at its end
   stays. The list is frozen meanwhile: what the job works on cannot change. At the end the row says the result
   («Analysis done · 13.48 GB to delete»).
-- A time that runs out: `ProgressRing` with the time left as its value and as its text; it empties by itself.
+- For a countdown, pass `countdown`, the total as `max` and the remaining time as `value` to `ProgressRing`.
+  Update `value` and `valueText` together as time passes. Use `showValue` to display the time inside a small ring.
+- `Progress`, `ProgressRing` and `ProgressSegments` can roll the digits of a built-in percentage as progress
+  changes. Custom `valueText`, countdowns and content supplied inside a ring stay as given. The accessible value
+  updates immediately. In a narrow horizontal `Steps` summary the current step number follows the same motion setting.
 - Where it is not known how far it is, `value={null}`: a track and the word «In progress». Nothing loops.
 - Do not make screen readers read every percent: say the end in a toast (`Toasts`), and the failure with a `Note`
   `tone="error"` beside the progress (announced as it appears, with «Retry» as its action): one look for a failure.

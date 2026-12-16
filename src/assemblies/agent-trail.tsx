@@ -163,6 +163,7 @@ function AgentTrail({
   const motionAllowed = useMotionAllowed(animated)
 
   const [manualToggles, setManualToggles] = React.useState<Record<string, boolean>>({})
+  const [pressedStep, setPressedStep] = React.useState<{ id: string; open: boolean } | null>(null)
   const [showAllSubsteps, setShowAllSubsteps] = React.useState<Record<string, boolean>>({})
   const [openApprovalId, setOpenApprovalId] = React.useState<string | null>(null)
   const [announcement, setAnnouncement] = React.useState('')
@@ -380,7 +381,10 @@ function AgentTrail({
                           type="button"
                           data-slot="agent-trail-toggle"
                           aria-expanded={expanded}
-                          onClick={() => toggleStep(step)}
+                          onClick={(event) => {
+                            setPressedStep(motionAllowed && event.detail > 0 ? { id: step.id, open: !expanded } : null)
+                            toggleStep(step)
+                          }}
                           className={cn(
                             'flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-sm text-start text-sm transition-colors hover:text-ink pointer-coarse:min-h-11',
                             step.state === 'running' && 'font-medium text-ink',
@@ -558,6 +562,7 @@ function AgentTrail({
                     {hasSubsteps && substepWindow ? (
                       <div
                         data-slot="agent-trail-substeps"
+                        data-reveal={motionAllowed && pressedStep?.id === step.id && pressedStep.open === expanded ? '' : undefined}
                         hidden={!expanded}
                         inert={!expanded}
                         className="mt-2 border-s border-line ps-3"

@@ -8,7 +8,7 @@
   width: 16%;
   height: 92%;
   transform-origin: 50% 90%;
-  rotate: calc(var(--fan-direction) * (28deg + (var(--fan-angle) - 28deg) * var(--fan-spread)));
+  rotate: calc(var(--fan-direction) * (28deg + (var(--fan-angle) - 28deg) * var(--fan-turn, var(--fan-spread))));
   touch-action: pinch-zoom;
   cursor: grab;
 }
@@ -187,9 +187,8 @@
   from { translate: 0 100%; }
 }
 
-/* Per-digit spring roller (`SlidingDigits`): CSS-drawn glyphs keep `textContent` and clipboard copy exact. */
-[data-slot="sliding-digit-roller"] > [data-digit]::before,
-[data-slot="sliding-digit-probe"]::before {
+/* Only the outgoing digit is generated. The visible target is also the copied text. */
+[data-slot="sliding-digit-roller"] > [data-digit]::before {
   content: attr(data-digit);
 }
 [data-slot="count"][data-sliding] [data-slot="count-previous"] {
@@ -213,7 +212,7 @@
   color: transparent;
   background-clip: text;
   background-size: 250% 100%, auto;
-  background-repeat: no-repeat, padding-box;
+  background-repeat: no-repeat;
   background-image:
     linear-gradient(
       90deg,
@@ -232,8 +231,8 @@
 [data-slot="border-trail"] {
   border: 1px solid transparent;
   mask-clip: padding-box, border-box;
-  mask-composite: intersect;
-  mask-image: linear-gradient(transparent, transparent), linear-gradient(black, black);
+  mask-composite: exclude;
+  mask-image: linear-gradient(black, black), linear-gradient(black, black);
 }
 [data-slot="motion-spotlight"] {
   opacity: 0;
@@ -376,6 +375,21 @@
   [data-slot="slide-confirm"][data-motion][data-state="confirmed"] [data-slot="slide-confirm-check"] {
     animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
   }
+  /* The outer cards lead through the middle of the arc. Both ends share the exact same pin and poses. */
+  [data-slot="color-fan-stage"][data-stagger] [data-slot="color-fan-card"] {
+    --fan-turn: calc(var(--fan-spread) + var(--fan-rank) * var(--fan-spread) * (1 - var(--fan-spread)));
+  }
+  [data-slot="color-fan-stage"][data-settle] [data-slot="color-fan-card"] {
+    transition: scale var(--motion-t-color-fan) var(--motion-surface-ease);
+  }
+  [data-slot="color-fan-stage"][data-open="true"][data-motion-mode="on"] [data-slot="color-fan-card"][data-current] {
+    scale: 1 var(--motion-scale-pop);
+  }
+  [data-slot="color-fan-stage"][data-settle] [data-slot="color-fan-mark"] {
+    transition: scale var(--motion-t-color-fan) var(--motion-surface-ease);
+    @starting-style { scale: var(--motion-scale-stamp-from); }
+  }
+
   /* SpeedDial staggered spring fan-out (`speed-dial` movement). */
   [data-slot="speed-dial"][data-motion] [data-slot="speed-dial-item"] {
     transition:
@@ -605,10 +619,6 @@
       scale: var(--motion-scale-chip-from);
       translate: calc(var(--motion-travel-hint) * -1) 0;
     }
-  }
-  /* DocumentTabs hover-hold close spacer: glides width to 0 when the pointer leaves the tab strip. */
-  [data-slot="document-tab-spacer"][data-moving] {
-    transition: width var(--motion-t-tab-pill) var(--motion-ease-move);
   }
   /* ChipStrip tactile press and post-mount entry. */
   :where(:root[data-motion]) {
@@ -862,62 +872,64 @@
       transition: scale var(--motion-t-tab-pill) var(--motion-ease-enter);
     }
 
-  /* The sidebar shrinks to its rail and widens again: its width eases, and labels crossfade cleanly on expand. */
-    & :where([data-slot="sidebar"]) {
-      transition: width var(--motion-t-sidebar) var(--motion-ease-move);
-    }
   /* An expandable inset toolbar search bar widens on click/focus and settles back when cleared. */
     & [data-slot="toolbar-search"][data-expandable] {
       transition: width var(--motion-t-reveal) var(--motion-ease-move);
     }
-    & [data-slot="sidebar"] :is([data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"], [data-slot="sidebar-footer"]) {
-      /* The words come a moment after the sidebar starts to widen (the follow-through), in less time than it takes. */
-      transition:
-        opacity min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) var(--motion-follow),
-        translate min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) var(--motion-follow);
-      @starting-style {
-        opacity: 0;
-        translate: calc(var(--motion-travel-hint) * -1) 0;
-      }
+  }
+  /* The sidebar follows a resize directly. Its labels follow the rail as it expands. */
+  [data-sidebar-motion] {
+    transition: width var(--motion-t-sidebar) var(--motion-ease-move);
+  }
+  [data-sidebar-motion] :is([data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"], [data-slot="sidebar-footer"]) {
+    transition:
+      opacity min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) min(var(--motion-t-sidebar), var(--motion-follow)),
+      translate min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) min(var(--motion-t-sidebar), var(--motion-follow));
+    @starting-style {
+      opacity: 0;
+      translate: calc(var(--motion-travel-hint) * -1) 0;
     }
-
-  /* What opens in place after the reader's press (`data-reveal`: internal/reveal.ts) glides open and shut: its height
-     eases to and from its own, and it fades. Where a height cannot ease to `auto` (`interpolate-size`), it only
-     fades; the element is the same either way. `display` waits for the end, so what closes is seen closing. */
-  /* On the root, and inherited: it has to hold before the element starts to change, not from the change on. */
-    & {
-      interpolate-size: allow-keywords;
-    }
-    & [data-reveal=""] {
-      overflow: clip;
-      /* In a column of a flex box a part is never shorter than what it holds, unless told so. */
-      min-height: 0;
-      transition:
-        height var(--motion-t-reveal) var(--motion-ease-move),
-        padding-block var(--motion-t-reveal) var(--motion-ease-move),
-        opacity var(--motion-t-reveal) var(--motion-ease-move),
-        display var(--motion-t-reveal) allow-discrete;
-      @starting-style {
-        height: 0;
-        padding-block: 0;
-        opacity: 0;
-      }
-    }
-  /* What is inside settles a moment after the container (the follow-through). */
-    & [data-reveal=""] > * {
-      transition: translate var(--motion-t-reveal) var(--motion-ease-move) var(--motion-follow);
-      @starting-style {
-        translate: 0 calc(var(--motion-travel-hint) * -1);
-      }
-    }
-    & [data-reveal=""]:is([hidden], [data-state="closed"]) {
+  }
+  /* Inherit before a size change. Locally enabled parts set their own marker even without a provider.
+     Where intrinsic heights cannot interpolate, panels still fade and caps change immediately. */
+  :root[data-motion], [data-reveal="cap"], [data-reveal=""] {
+    interpolate-size: allow-keywords;
+  }
+  [data-reveal="cap"] {
+    max-height: var(--tc-code-max, var(--code-box-max));
+    transition: max-height var(--motion-t-reveal) var(--motion-ease-move);
+  }
+  [data-reveal=""] {
+    overflow: clip;
+    /* In a column of a flex box a part is never shorter than what it holds, unless told so. */
+    min-height: 0;
+    transition:
+      height var(--motion-t-reveal) var(--motion-ease-move),
+      padding-block var(--motion-t-reveal) var(--motion-ease-move),
+      opacity var(--motion-t-reveal) var(--motion-ease-move),
+      display var(--motion-t-reveal) allow-discrete;
+    @starting-style {
       height: 0;
       padding-block: 0;
       opacity: 0;
     }
-    & [data-reveal=""]:is([hidden], [data-state="closed"]) > * {
+  }
+  /* What is inside settles a moment after the container (the follow-through). */
+  [data-reveal=""] > :nth-child(-n+6) {
+    transition: translate var(--motion-t-reveal) var(--motion-ease-move) min(var(--motion-t-reveal), var(--motion-follow));
+    @starting-style {
       translate: 0 calc(var(--motion-travel-hint) * -1);
     }
+  }
+  [data-reveal=""]:is([hidden], [data-state="closed"]) {
+    height: 0;
+    padding-block: 0;
+    opacity: 0;
+  }
+  [data-reveal=""]:is([hidden], [data-state="closed"]) > :nth-child(-n+6) {
+    translate: 0 calc(var(--motion-travel-hint) * -1);
+  }
+  :where(:root[data-motion]) {
   /* A region beside the page that the app opens and closes (the inspector, docked) slides in from the end and out to
      it: it keeps its width, so what is in it does not wrap again on the way, and the page takes the room it leaves. */
     & [data-reveal="side"] {
@@ -972,10 +984,10 @@
     }
   /* The incoming page or pane moves from the end going forward, and from the start going back. */
   }
-  :is(:where(:root[data-motion]) [data-slot="nav-pages-page"][data-reveal="fade"], [data-reveal="page"]) {
+  [data-reveal="page"] {
     transition:
       opacity var(--motion-t-nav-page) var(--motion-ease-enter),
-      translate var(--motion-t-nav-page) var(--motion-ease-enter);
+      translate var(--motion-t-nav-page) var(--motion-surface-ease);
     @starting-style {
       opacity: 0;
     }
@@ -985,15 +997,14 @@
     &[data-from="start"]:is([dir="rtl"] *, [dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]) { @starting-style { translate: var(--motion-travel-page) 0; } }
   }
   /* What is inside the new page settles a moment after it (follow-through). */
+  [data-slot="nav-pages-page"][data-reveal="page"] > * {
+    transition: translate var(--motion-t-nav-page) var(--motion-surface-ease) min(var(--motion-t-nav-page), var(--motion-follow));
+    @starting-style { translate: 0 var(--motion-travel-card); }
+  }
+  [data-slot="nav-pages-surface"][data-swiping="settle"] {
+    transition: transform var(--motion-t-swipe-page) var(--motion-spring);
+  }
   :where(:root[data-motion]) {
-    & [data-slot="nav-pages-page"][data-reveal="fade"] > * {
-      transition: translate var(--motion-t-nav-page) var(--motion-ease-enter) var(--motion-follow);
-      @starting-style { translate: 0 var(--motion-travel-card); }
-    }
-
-    & [data-slot="nav-pages-surface"][data-swiping="settle"] {
-      transition: transform var(--motion-t-swipe-page) var(--motion-spring);
-    }
     & [data-slot="sheet-pile-page"][data-swiping="settle"] {
       transition: transform var(--motion-t-rubber) var(--motion-spring);
     }
@@ -1024,9 +1035,10 @@
     --surface-scale-from: initial;
     --surface-scale-to: initial;
     --surface-ms: var(--surface-time);
-    --surface-ease: var(--motion-ease-enter);
+    --surface-ease: var(--motion-surface-ease);
+    --surface-fade: var(--motion-ease-enter);
     transition:
-      opacity var(--surface-ms) var(--surface-ease),
+      opacity var(--surface-ms) var(--surface-fade),
       translate var(--surface-ms) var(--surface-ease),
       scale var(--surface-ms) var(--surface-ease);
     @starting-style {
@@ -1041,14 +1053,16 @@
     --surface-scale-from: var(--motion-scale-popup-from);
     --surface-scale-to: var(--motion-scale-popup-leave);
     /* Prefer Ark's collision-resolved side (`data-side` or `data-placement`). The requested side covers the first style before placement is known. */
-    &:is([data-side="bottom"], [data-placement^="bottom"], :not([data-side]):not([data-placement])[data-anchor-side="bottom"]) { --surface-offset: 0 calc(-1 * var(--motion-travel-card)); }
-    &:is([data-side="top"], [data-placement^="top"], :not([data-side]):not([data-placement])[data-anchor-side="top"]) { --surface-offset: 0 var(--motion-travel-card); }
-    &:is([data-side="left"], [data-placement^="left"], :not([data-side]):not([data-placement])[data-anchor-side="left"]) { --surface-offset: var(--motion-travel-card) 0; }
-    &:is([data-side="right"], [data-placement^="right"], :not([data-side]):not([data-placement])[data-anchor-side="right"]) { --surface-offset: calc(-1 * var(--motion-travel-card)) 0; }
+    &:is([data-side="bottom"], [data-placement^="bottom"], :where(:not([data-side]):not([data-placement]))[data-anchor-side="bottom"]) { --surface-offset: 0 calc(-1 * var(--motion-travel-card)); }
+    &:is([data-side="top"], [data-placement^="top"], :where(:not([data-side]):not([data-placement]))[data-anchor-side="top"]) { --surface-offset: 0 var(--motion-travel-card); }
+    &:is([data-side="left"], [data-placement^="left"], :where(:not([data-side]):not([data-placement]))[data-anchor-side="left"]) { --surface-offset: var(--motion-travel-card) 0; }
+    &:is([data-side="right"], [data-placement^="right"], :where(:not([data-side]):not([data-placement]))[data-anchor-side="right"]) { --surface-offset: calc(-1 * var(--motion-travel-card)) 0; }
     transform-origin: var(--transform-origin, top center);
   }
   @media (width < 860px) and (pointer: coarse) {
-    :where([data-slot="select-content"][data-surface-motion="popup"]) {
+    /* A phone picker is attached to the bottom even if the positioner reports an anchor above it. */
+    :is([data-slot="select-content"], [data-slot="date-field-content"], [data-slot="searchable-select-content"], [data-slot="color-picker-content"], [data-slot="emoji-picker-content"])[data-surface-motion="popup"] {
+      --surface-ease: var(--motion-ease-enter);
       --surface-offset: 0 var(--motion-travel-sheet);
       --surface-scale-from: none;
       --surface-scale-to: none;
@@ -1057,7 +1071,10 @@
   :where([data-surface-motion="dialog"]) {
     --surface-time: var(--motion-t-dialog);
     --surface-exit-time: var(--motion-faster);
-    &[data-slot="dialog-content"] { --surface-offset: 0 var(--motion-travel-card); }
+    &[data-slot="dialog-content"] {
+      --surface-offset: 0 var(--motion-travel-dialog);
+      --surface-scale-from: var(--motion-scale-dialog-from);
+    }
   }
   :where([data-surface-motion])[data-expand-origin][data-state="open"] {
     --surface-offset: none;
@@ -1079,6 +1096,8 @@
     }
   }
   :where([data-surface-motion="drawer"]) {
+    /* A spring overshooting its target would open a gap along the attached edge. */
+    --surface-ease: var(--motion-ease-enter);
     --surface-time: var(--motion-t-drawer);
     --surface-exit-time: var(--motion-fast);
     &[data-side="right"] { --surface-offset: var(--motion-travel-sheet) 0; }
@@ -1091,6 +1110,7 @@
   [data-surface-motion][data-state="closed"] {
     --surface-ms: min(var(--surface-exit-time), var(--surface-time));
     --surface-ease: var(--motion-ease-leave);
+    --surface-fade: var(--motion-ease-leave);
     pointer-events: none;
     opacity: 0;
     translate: var(--surface-offset, none);
@@ -1101,7 +1121,7 @@
   [data-slot="sheet-content"][data-surface-motion][data-state="open"]:not([data-swiping]) {
     transition:
       transform var(--surface-time) var(--motion-spring),
-      opacity var(--surface-ms) var(--surface-ease),
+      opacity var(--surface-ms) var(--surface-fade),
       translate var(--surface-ms) var(--surface-ease);
   }
   [data-slot="sheet-content"][data-surface-motion][data-state="open"][data-swiping] {
@@ -1118,7 +1138,7 @@
     @starting-style { opacity: calc(1 - var(--drawer-swipe-progress, 0)); }
   }
 
-  /* The other floating cards use their own entrance and Ark's CSS exit. */
+  /* Tooltips also support instant changes between adjacent anchors. */
   :where(:root[data-motion]) {
     & :where([data-slot="tooltip-content"]) {
       --surface-ms: var(--motion-t-tooltip);
@@ -1126,13 +1146,6 @@
         opacity min(var(--motion-faster), var(--surface-ms)) var(--motion-ease-leave),
         translate min(var(--motion-fast), var(--surface-ms)) var(--motion-ease-leave),
         scale var(--surface-ms) var(--motion-ease-enter);
-    }
-  /* Anchor-origin micro-scale bloom on comboboxes and date cards. */
-    & :where([data-slot="combobox-content"], [data-slot="searchable-select-content"], [data-slot="date-field-content"]) {
-      transform-origin: var(--transform-origin, top center);
-      @starting-style {
-        scale: var(--motion-scale-popup-from);
-      }
     }
     & [data-slot="tooltip-content"][data-state="closed"] {
       opacity: 0;
@@ -1144,11 +1157,6 @@
   /* Menu check/radio indicator micro-stamp when checked. */
     & [data-slot="dropdown-menu-indicator"][data-state="checked"] {
       animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
-    }
-  /* The lists and the card that Ark draws (a combo box's, the suggestions of the labels, the calendar) leave the same
-     way: Ark keeps one in the page while an animation of its closed state runs, so their fade is one, played once. */
-    & :is([data-slot="combobox-content"], [data-slot="searchable-select-content"], [data-slot="chips-suggestions"], [data-slot="date-field-content"])[data-state="closed"] {
-      animation: surface-leave max(1ms, min(var(--motion-faster), var(--motion-t-popup))) var(--motion-ease-leave) forwards;
     }
 
   /* SheetPile: a sheet rising (a view transition the part starts only with motion on; it marks the root while it
@@ -1228,9 +1236,56 @@
     & :is([data-slot="checkbox-control"], [data-slot="radio-group-item"], [data-slot="switch-control"]):is(:active, [data-active]):not([data-disabled]) {
       scale: var(--motion-scale-press-small);
     }
+  /* The grip moves independently of the pointer-controlled position. Keep the hit box and track fixed. */
+    & [data-slot="slider-thumb"], & [data-slot="image-compare-handle"], & [data-slot="rating-mark"] {
+      transition:
+        scale var(--motion-t-detent) var(--motion-spring-lively),
+        border-color var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="slider-thumb"][data-dragging],
+    & [data-slot="image-compare"] [role="slider"]:active:not([aria-disabled="true"]) [data-slot="image-compare-handle"],
+    & [data-slot="rating-mark"][data-preview] {
+      scale: var(--motion-scale-detent);
+    }
+    & [data-slot="rotary-dial"]:active:not([aria-disabled="true"]) [data-slot="rotary-dial-value"] {
+      scale: var(--motion-scale-press-small);
+    }
+    & :is([data-slot="day-strip-item"], [data-slot="wheel-picker"] [role="option"]):active:not(:disabled) {
+      scale: var(--motion-scale-press);
+    }
+    & [data-slot="day-strip-item"], & [data-slot="wheel-picker"] [role="option"], & [data-slot="rotary-dial-value"] {
+      transition:
+        scale var(--motion-t-press) var(--motion-spring-lively),
+        background-color var(--motion-t-colour) var(--motion-ease-move),
+        color var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="day-strip-item"][data-settle] {
+      --motion-scale-detent: var(--motion-scale-pop);
+      animation: swipe-detent-pop var(--motion-t-pop) var(--motion-ease-move);
+    }
   /* A radio button chosen by the person (the group marks itself at the first choice): its dot grows into place. */
     & [data-slot="radio-group"][data-touched] [data-slot="radio-group-indicator"] > span {
       animation: pop-on var(--motion-t-pop) var(--motion-ease-enter);
+    }
+    & [data-slot="radio-group"][data-touched]:not([data-motion-mode="off"] *) [data-slot="radio-group-item"][data-variant="swatch"][data-state="checked"] {
+      animation: swipe-detent-pop var(--motion-t-detent) var(--motion-surface-ease);
+    }
+  }
+  :is([data-grip-motion], [data-slot="color-picker-content"][data-surface-motion]) [data-slot="color-picker-area-thumb"],
+  :is([data-grip-motion], [data-slot="color-picker-content"][data-surface-motion]) [data-slot="color-picker-hue-thumb"] {
+    transition: scale var(--motion-t-detent) var(--motion-spring-lively);
+  }
+  :is([data-grip-motion], [data-slot="color-picker-content"][data-surface-motion]) :active:not([data-disabled]) > [data-slot="color-picker-area-thumb"],
+  :is([data-grip-motion], [data-slot="color-picker-content"][data-surface-motion]) :active:not([data-disabled]) > [data-slot="color-picker-hue-thumb"] {
+    scale: var(--motion-scale-detent);
+  }
+  /* The incoming label replaces its predecessor inside the same button or live region. */
+  :is([data-label-motion], :root[data-motion] [data-slot="save-status"]) [data-reveal="label"] {
+    display: inline-block;
+    transition: opacity var(--motion-t-note) var(--motion-ease-enter), translate var(--motion-t-note) var(--motion-surface-ease);
+    @starting-style {
+      opacity: 0;
+      translate: 0 var(--motion-travel-hint);
     }
   }
   [data-slot="card"][data-expandable-motion] {

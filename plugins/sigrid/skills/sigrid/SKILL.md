@@ -85,13 +85,20 @@ For data people read or explore, use `GraphCanvas` with labelled nodes, edges an
 
 ## Choose feedback only when it helps
 
-Start every new animation or animated component from Sigrid's **Motion Primitives + Sigrid shell** protocol:
-use Sigrid's built-in animated controls or import from `@acaprino/sigrid/motion` inside `MotionProvider`
-(never hand-roll custom keyframes, rAF loops or unmanaged motion wrappers). Consult `docs/motion.md` and the installed catalogue. For buttons use `morph` for async progress without
+Follow the **Motion Primitives + Sigrid shell** protocol in the installed `docs/motion.md`. Check the
+component table first. For example, `NavDock` and `NavStrip` already move their selection mark. Use
+`@acaprino/sigrid/motion` for a separate effect. Never duplicate a built-in cue or add custom keyframes,
+animation loops or bare `motion` wrappers.
+
+Inherit `MotionProvider` to respect the app's opt-in. Where supported, a local `animated` overrides that
+switch. Presets, individual movement settings and system reduced motion still apply. Keep action, focus
+and announcements immediate, including when a transition is interrupted.
+
+For buttons use `morph` for async progress without
 layout shift, `hold` with `holdText` for deliberate confirmation, `pop` for a pressed toggle,
 `disabledReason` to explain a disabled action and `glass` over media. Use `SlideToConfirm` for a drag,
 `PinInput` with `FormField errorKey` for code entry and `SpeedDial` for two to five quick actions.
-`CopyButton confirmFill`, `Switch bouncy` (Rich with `effects.bounce`) and `origin` on `Dialog`,
+`CopyButton confirmFill`, `Switch bouncy` (requires `switch-bounce` and the bounce effect) and `origin` on `Dialog`,
 `DialogContent`, `SheetContent` or `NavPages` are opt-in. Use built-in error and detent feedback.
 To point at something new, give `Attention` the changed value as its `trigger`: one pass of light in the
 theme's form, never a loop, beside a still `Dot`, `Count` or `Badge`.
@@ -103,6 +110,7 @@ Use `sigrid-audit` for one report covering the source and changed pages. Keep `o
 For Imago shell changes also run `npm exec --no -- imago-check --root .`.
 
 Try the changed task at 390px and desktop width, in light and dark. Follow one item across the transition.
+For motion changes, repeat the action in Rich, Calm, Minimal, off and system reduced motion.
 Check R14 by pressing Next twice without moving the pointer. Compare shared controls' positions and sizes
 after going back and opening details, as described in `docs/checks.md`.
 Report changes, checks, remaining findings and anything you could not verify.

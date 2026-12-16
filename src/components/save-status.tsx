@@ -2,6 +2,7 @@
 import { useRef, useState, type MouseEvent } from 'react'
 import { Button } from '../primitives/button'
 import { FOCUS_TARGET } from '../internal/focus-target'
+import { useChangedSinceMount } from '../internal/reveal'
 import { cn } from '../lib/utils'
 import { useWords } from '../words'
 
@@ -15,6 +16,7 @@ export type SaveStatusProps = {
 
 export function SaveStatus({ state, label, onRetry }: SaveStatusProps) {
   const words = useWords().saveStatus
+  const changed = useChangedSinceMount(state)
   const [retrying, setRetrying] = useState(false)
   const status = useRef<HTMLSpanElement>(null)
 
@@ -32,7 +34,7 @@ export function SaveStatus({ state, label, onRetry }: SaveStatusProps) {
   return (
     <div data-slot="save-status" className="flex min-h-(--control-sm) flex-wrap items-center gap-2 text-sm text-ink-mute">
       <span ref={status} role="status" aria-atomic="true" tabIndex={-1} className={cn(FOCUS_TARGET, state === 'failed' && 'text-destructive')}>
-        {label ?? words[state]}
+        <span key={state} data-reveal={changed ? 'label' : undefined}>{label ?? words[state]}</span>
       </span>
       {onRetry && (state === 'failed' || retrying) && <Button variant="outline" size="sm" onAction={retry}>{words.retry}</Button>}
     </div>

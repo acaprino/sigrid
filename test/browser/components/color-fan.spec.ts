@@ -151,6 +151,30 @@ test('ColorFan reverses a moving hinge and settles immediately with reduced or d
     await expect(pin).toHaveAttribute('aria-expanded', 'true')
     await expect.poll(() => spread(deck)).toBe(1)
   }
+
+  // Catch a real moving card before the next frame and hold the pointer still over its centre.
+  await pin.click()
+  await expect.poll(() => spread(deck)).toBe(0)
+  const frozen = await deck.evaluate(async node => {
+    node.parentElement!.querySelector('button')!.click()
+    for (let frame = 0; frame < 60; frame++) {
+      await new Promise(requestAnimationFrame)
+      const current = Number(getComputedStyle(node).getPropertyValue('--fan-spread'))
+      if (current <= 0 || current >= 1) continue
+      const box = node.querySelector('[data-fan-shade="#e34432"]')!.getBoundingClientRect()
+      const init = { pointerId: 55, button: 0, isPrimary: true, bubbles: true, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
+      const hit = document.elementFromPoint(init.clientX, init.clientY)!
+      hit.dispatchEvent(new PointerEvent('pointerdown', init))
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+      const held = Number(getComputedStyle(node).getPropertyValue('--fan-spread'))
+      hit.dispatchEvent(new PointerEvent('pointerup', init))
+      return held === current
+    }
+    return false
+  })
+  expect(frozen).toBe(true)
+  await expect.poll(() => spread(deck)).toBe(1)
   const custom = stage.getByRole('group', { name: 'Vernici' })
   await expect(custom.locator('[data-slot="color-fan-stage"]')).toHaveAttribute('data-motion-mode', 'off')
   await pin.click()
@@ -161,6 +185,31 @@ test('ColorFan reverses a moving hinge and settles immediately with reduced or d
   expect(await spread(deck)).toBe(1)
   await expect(fan.getByRole('status')).toHaveText(label!)
   await expectCleanAudit(page)
+  assertNoErrors()
+})
+
+test('ColorFan brings the chosen family forward without moving the pin or delaying the value', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'color-fan', { motion: 'premium' })
+  const fan = stage.getByRole('group', { name: 'Paint' })
+  const deck = fan.locator('[data-slot="color-fan-stage"]')
+  const pin = fan.getByRole('button', { name: 'Close colour fan' })
+  const current = deck.locator('[data-slot="color-fan-card"][data-current]')
+  const mark = current.locator('[data-slot="color-fan-mark"]')
+  await expect(deck).toHaveAttribute('data-stagger', 'true')
+  await expect(mark).toHaveCSS('transition-duration', '0s')
+  const initial = await pin.boundingBox()
+  await fan.getByRole('button', { name: 'Next colour' }).press('Enter')
+  await expect(stage.getByTestId('color-fan-telemetry')).toContainText('changes:1')
+  await expect(mark).toHaveCSS('transition-property', 'scale')
+  await expect(current).toHaveCSS('scale', '1 1.05')
+  expect(await pin.boundingBox()).toEqual(initial)
+  await setBenchState(page, { motion: 'calm' })
+  await expect(deck).not.toHaveAttribute('data-stagger')
+  await expect(current).toHaveCSS('scale', '1')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(mark).toHaveCSS('transition-duration', '0s')
+  await expect(current).toHaveCSS('scale', 'none')
   assertNoErrors()
 })
 

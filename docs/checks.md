@@ -153,6 +153,9 @@ instructions. Report that gap before claiming coverage. Get permission before in
 With `--serve` or a configured `serve` command, the tool checks the first URL, starts the app only when
 needed and stops only the server it started. Widths below 600px use touch input.
 
+`sigrid-look` requests reduced motion in every browser context, including runs through `sigrid-audit --look`.
+To check how a change moves, [exercise the interaction separately](#check-motion-during-an-interaction).
+
 | Rule | What it finds on the page |
 |---|---|
 | `type-size` | text outside the base 12, 13, 14, 16, 18, 20 and 24px scale and any additional sizes allowed by the active theme or component |
@@ -211,6 +214,16 @@ For R14, compare states in the same viewport. A single `auditPage` call measures
 record each shared control's `boundingBox()` and check that it stays fully in view with the same position
 and size after each interaction. In a walkthrough, try a short step, a long one, expanded details, Back
 and the final action. Check that the body scrolls independently and each new step starts at the top.
+
+### Check motion during an interaction
+
+1. In Playwright, call `await page.emulateMedia({ reducedMotion: 'no-preference' })` and enable animations in the app.
+   Repeat one action under Rich, Calm and Minimal using the [motion guide](motion.md) to identify what should move.
+   Minimal keeps basic feedback for presses, state changes and waiting.
+2. Reverse the action or update the value again before it settles. Check that focus stays usable, the latest value
+   is readable and the next press reaches the intended control.
+3. Repeat with animations off, then with animations on and `reducedMotion: 'reduce'`. Check that the same content
+   and controls are immediately available, including by keyboard.
 
 Toolkit contributors working inside Sigrid's repository follow the full per-component and per-system Playwright bench
 specification in [`maintainers/testing.md`](../maintainers/testing.md) alongside `auditPage`.

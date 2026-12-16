@@ -7,16 +7,15 @@
 // the list: a dialog, sheet or popover that holds the field stays, see `KeepsEscape`). The text must end as one of the
 // options: on leaving, a text that is none goes back to the chosen one.
 // Ours: the options are filtered here by their label, ignoring case, unless the caller answers `onQuery` with a new
-// list (people from a server); the list mounts in `OverlayPortal` so `@container` or scrolling sheets never clip or bury it. No animation.
+// list (people from a server); the list mounts in `OverlayPortal` so `@container` or scrolling sheets never clip or bury it. The list shares the popup transition.
 import * as React from "react"
 import { Combobox as ComboboxPrimitive, createListCollection, useComboboxContext } from "@ark-ui/react/combobox"
 import { Check } from "../internal/chrome-glyphs"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
-import { useEntrance } from "../internal/motion"
+import { useMotionAllowed } from "../internal/motion"
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 import { PresentOverlayPortal } from "../internal/portal"
-import { useMergedRef } from "../lib/refs"
 import { useWords } from "../words"
 import { FOCUS_FIELD } from "../lib/focus"
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from "../lib/field"
@@ -140,11 +139,9 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
   const surface = resolvedVariant === "quiet" ? PICKER_QUIET : resolvedVariant === "soft" ? FIELD_SOFT : FIELD_SURFACE
   const words = useWords()
   // The list comes from the side of its field, as a select's and a menu's do.
-  const control = React.useRef<HTMLDivElement>(null)
   const root = React.useRef<HTMLDivElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
-  const enter = useEntrance<HTMLDivElement>(animated, (motion, el) => motion.enterPopup(el, control.current))
-  const mergedContentRef = useMergedRef(contentRef, enter)
+  const motion = useMotionAllowed(animated)
   const invalid = invalidProp || aria["aria-invalid"] === true || aria["aria-invalid"] === "true"
   const [open, setOpen] = React.useState(false)
   // What was typed since the list opened: empty again when it closes, so the next opening shows every option.
@@ -201,7 +198,7 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
     >
       <KeepsEscape root={root} content={contentRef} />
       <div role="status" className="sr-only">{open ? message : undefined}</div>
-      <ComboboxPrimitive.Control ref={control} data-slot="combobox-control" className="relative">
+      <ComboboxPrimitive.Control data-slot="combobox-control" className="relative">
         <ComboboxPrimitive.Input
           data-slot="combobox-input"
           data-variant={resolvedVariant !== "outline" ? resolvedVariant : undefined}
@@ -237,8 +234,10 @@ function Combobox<O extends ComboboxOption = ComboboxOption>({
       <PresentOverlayPortal>
         <ComboboxPrimitive.Positioner>
           <ComboboxPrimitive.Content
-            ref={mergedContentRef}
+            ref={contentRef}
             data-slot="combobox-content"
+            data-anchor-side="bottom"
+            data-surface-motion={motion ? "popup" : undefined}
             data-picker-surface=""
             aria-busy={loading || undefined}
             className={LIST_CARD}

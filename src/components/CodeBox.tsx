@@ -15,6 +15,8 @@ import {
   type HighlightedLine,
 } from '../internal/code-highlight'
 import { isDiffLanguage, resolveCodeLanguage, type CodeLanguageId } from '../internal/code-languages'
+import { useMotionAllowed } from '../internal/motion'
+import { useReveal } from '../internal/reveal'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { Button } from '../primitives/button'
@@ -342,7 +344,9 @@ function CodeBox(props: CodeBoxProps) {
   // Expand state for `maxHeight` capping.
   const [innerExpanded, setInnerExpanded] = React.useState(defaultExpanded)
   const isExpanded = expanded ?? innerExpanded
-  const toggleExpanded = () => {
+  const reveal = useReveal(isExpanded)
+  const toggleExpanded = (event: React.MouseEvent) => {
+    if (event.detail > 0) reveal.pressed()
     const next = !isExpanded
     if (expanded === undefined) setInnerExpanded(next)
     onExpandedChange?.(next)
@@ -370,6 +374,8 @@ function CodeBox(props: CodeBoxProps) {
   const measureKey = `${active.id}:${lines.length}:${wrapped ? 1 : 0}`
   const naturalHeight = useNaturalHeight(codeRef, maxHeight !== undefined && maxHeight > 0, measureKey)
   const capped = maxHeight !== undefined && maxHeight > 0 && naturalHeight > maxHeight + 24
+  const motionAllowed = useMotionAllowed(capped ? animated : false)
+  const revealCap = motionAllowed && reveal.byPress
 
   // Header display values.
   const languageLabel = diffMode ? 'Diff' : (spec?.label ?? active.language ?? '')
@@ -403,9 +409,10 @@ function CodeBox(props: CodeBoxProps) {
       tabIndex={0}
       aria-label={regionLabel}
       data-slot="code-box-body"
+      data-reveal={revealCap ? 'cap' : undefined}
       data-capped={capped && !isExpanded ? '' : undefined}
       data-wrap={wrapped ? '' : undefined}
-      style={capped && !isExpanded ? ({ '--code-box-max': `${maxHeight}px` } as React.CSSProperties) : undefined}
+      style={capped && (!isExpanded || revealCap) ? ({ '--code-box-max': isExpanded ? 'max-content' : `${maxHeight}px` } as React.CSSProperties) : undefined}
       className={cn(
         'm-0 overflow-x-auto overscroll-x-contain font-mono text-xs leading-5 text-ink',
         !showHeader && !capped && 'rounded-md',

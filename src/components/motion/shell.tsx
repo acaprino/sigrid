@@ -64,33 +64,34 @@ export function useMotionBridge(
   const settings = useMotionSettings(allowed)
   const feel = useMotionFeel()
   const rich = allowed && settings.preset === 'premium'
-  const movementOk = allowed && movementPlays(movement, settings)
-  const plays = options?.richOnly ? (animated === true ? allowed : rich && movementOk) : movementOk
+  const plays = allowed && movementPlays(movement, settings) && (!options?.richOnly || rich || settings.on.includes(movement))
   const pace = feel.pace
+  const scale = pace * (settings.speed[movement] ?? 1)
   const bounce = plays && effectPlays('bounce', settings)
   const stagger = plays && effectPlays('stagger', settings)
   const blur = plays && allowsMotionBlur(settings)
 
-  const scaleSpring = (override?: SpringOptions): Transition => {
+  const transition = (override?: Transition): Transition => {
     if (!plays) return { duration: 0 }
-    if (override) {
-      if (!bounce) return { type: 'spring', bounce: 0, duration: Math.min(0.2, 0.16 * pace) }
-      const { stiffness, damping, mass, duration, ...rest } = override
-      if (typeof stiffness === 'number' && typeof damping === 'number') {
-        return {
-          type: 'spring',
-          ...rest,
-          stiffness: stiffness / (pace * pace),
-          damping: damping / pace,
-          ...(mass !== undefined ? { mass } : {}),
-        }
-      }
-      if (typeof duration === 'number') {
-        return { type: 'spring', ...rest, duration: duration * pace }
-      }
-      return { type: 'spring', ...override }
+    if (!override) return resolveMotionSpring(movement, profile, settings, pace)
+    const scaled = { ...override }
+    if (typeof scaled.delay === 'number') scaled.delay *= scale
+    if (typeof scaled.repeatDelay === 'number') scaled.repeatDelay *= scale
+    if (typeof scaled.delayChildren === 'number') scaled.delayChildren *= scale
+    if (typeof scaled.staggerChildren === 'number') scaled.staggerChildren = stagger ? scaled.staggerChildren * scale : 0
+    if (scaled.type === 'spring' && !bounce) {
+      // Physical properties take precedence over a duration-based spring in Motion.
+      delete scaled.stiffness
+      delete scaled.damping
+      delete scaled.mass
+      delete scaled.visualDuration
+      return { ...scaled, ...resolveMotionSpring(movement, profile, settings, pace) }
     }
-    return resolveMotionSpring(movement, profile, settings, pace)
+    if (typeof scaled.duration === 'number') scaled.duration *= scale
+    if (typeof scaled.visualDuration === 'number') scaled.visualDuration *= scale
+    if (typeof scaled.stiffness === 'number') scaled.stiffness /= scale * scale
+    if (typeof scaled.damping === 'number') scaled.damping /= scale
+    return scaled
   }
 
   return {
@@ -101,16 +102,9 @@ export function useMotionBridge(
     bounce,
     pace,
     plays,
-    spring: scaleSpring,
-    duration: (seconds: number) => (plays ? Math.max(0.04, seconds * pace) : 0),
-    transition: (override?: Transition) => {
-      if (!plays) return { duration: 0 }
-      if (!override) return resolveMotionSpring(movement, profile, settings, pace)
-      if (typeof (override as { duration?: unknown }).duration === 'number') {
-        return { ...override, duration: (override as { duration: number }).duration * pace }
-      }
-      return override
-    },
+    spring: (override) => transition(override ? { ...override, type: 'spring' } : undefined),
+    duration: (seconds) => (plays ? Math.max(0, seconds * scale) : 0),
+    transition,
   }
 }
 

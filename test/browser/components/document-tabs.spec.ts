@@ -61,6 +61,27 @@ async function expectZeroDocumentTabsOverflow(stage: Locator): Promise<void> {
   expect(report.spilled, 'DocumentTabs containers spilling outside stage').toEqual([])
 }
 
+test('DocumentTabs fills a closed tab’s space immediately with motion enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'document-tabs', { motion: 'calm' })
+  const left = (strip: Locator, name: string) => itemOf(strip, name).evaluate(el => el.getBoundingClientRect().left)
+
+  // Keep the pointer over the strip and measure before moving it or waiting for an animation.
+  const attached = stage.getByTestId('under-panel-section')
+  const middle = await left(attached, 'Quote')
+  await attached.getByRole('button', { name: 'Close Quote', exact: true }).click()
+  expect(await left(attached, 'Log')).toBeCloseTo(middle, 0)
+  await expect(attached.getByRole('tab', { name: 'Log', exact: true })).toBeFocused()
+
+  await setBenchState(page, { motion: 'premium' })
+  const pill = stage.getByTestId('pill-strip-section')
+  const first = await left(pill, 'Trip to Lisbon')
+  await pill.getByRole('tab', { name: 'Trip to Lisbon', exact: true }).press('Delete')
+  expect(await left(pill, 'Ideas')).toBeCloseTo(first, 0)
+  await expect(pill.getByRole('tab', { name: 'Ideas', exact: true })).toBeFocused()
+  assertNoErrors()
+})
+
 test('DocumentTabs pill/attached looks, fillets, onReselect, close handling, ids, resizing and RTL', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'document-tabs')
   const telemetry = stage.getByTestId('document-tabs-telemetry')

@@ -55,7 +55,7 @@ export type SlidingNumberProps = {
   animated?: boolean | undefined
 }
 
-/** Per-digit spring odometer with 1 shared observer, exact `textContent`, and clean clipboard copy. */
+/** Per-digit spring odometer with no layout measurements, exact `textContent` and clean clipboard copy. */
 export function SlidingNumber({
   value,
   padStart = false,

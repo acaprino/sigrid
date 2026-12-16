@@ -36,6 +36,7 @@ in Sigrid before using it in an app. Never copy a control into the app or add a 
 | Build an AI interface, cite sources or review extracted text | [AI tools and document review](docs/ai-documents.md) and [Document desk](agents/examples/document-desk.tsx) |
 | Compose screens, lists and navigation | [Patterns](docs/patterns.md), [phone layouts](docs/mobile.md) and [interaction defaults](docs/patterns.md#familiar-interaction-defaults) |
 | Change a theme, command, field or gesture | [Screen rules](docs/screen-rules.md) and [technical reference](docs/reference.md) |
+| Show a change in state, location or data | [Motion by component](docs/motion.md#transitions-by-component) and [saved preferences](agents/starter/src/Settings.tsx) |
 | Review an interface | [Design rules R1–R14](DESIGN.md), [design laws](docs/design-laws.md) and [checks](docs/checks.md) |
 
 ## One base, one look inside a theme (the owner's rule)
@@ -201,11 +202,14 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
   reject, throw or return `false` on failure so feedback reflects the result.
 - Perform reversible actions immediately. Supply `undo` and connect `useInteractionUndo` to `Toasts` once,
   including retry on failure. Use `ConfirmDialog` before an irreversible action.
-- **Motion Primitives + Sigrid shell protocol (owner's rule of 2026-12-15):** every animated component or new
-  animation starts from **Motion Primitives** (`ibelick/motion-primitives`, MIT) inside Sigrid's configurability shell
-  (`MotionProvider`, `MotionChoice` presets `Rich`/`Calm`/`Minimal`, `pace`, `effects`, `prefers-reduced-motion`, theme
-  tokens and icon packs). In an app, use Sigrid's built-in animated parts or the tree-shakeable `@acaprino/sigrid/motion`
-  subpath; never hand-roll custom CSS keyframes, rAF loops or bare `motion` wrappers outside Sigrid's shell.
+- Follow the [Motion Primitives + Sigrid shell protocol](docs/motion.md) (owner's rule of 2026-12-15).
+  Use the control's own feedback first. For example, `NavDock` and `NavStrip` already move the selection mark.
+  For a separate effect, use the tree-shakeable `@acaprino/sigrid/motion` entry. Never duplicate a built-in cue
+  or write app keyframes, animation loops or bare `motion` wrappers.
+- Inherit `MotionProvider` by default. Where supported, `animated` overrides the provider's enable switch for
+  that part. The named movement, preset and system reduced-motion preference still apply. Rich (`premium`)
+  includes bounce and stagger by default. Calm (`calm`) shortens transitions and defaults to neither effect.
+  Minimal (`quiet`) keeps only essential feedback. Keep actions, focus and state updates immediate in every mode.
 - Keep micro-interactions opt-in. Use `Button morph` for async feedback, `hold` or `SlideToConfirm`
   for deliberate gestures and `Button glass` only over media. Respect reduced motion and transparency.
 - Point at something new with `Attention trigger={…}`: one pass of light when the trigger changes, around a
@@ -300,23 +304,28 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
   `showcase/editor/entries.ts`, the catalogue and examples.
 - **Every new component or animation in Sigrid MUST follow the Motion Primitives + Sigrid shell protocol
   (owner's rule of 2026-12-15):**
-  1. Start from the matching **Motion Primitives** (`ibelick/motion-primitives`) pattern instead of hand-rolling CSS
-     keyframes, raw rAF loops, ad-hoc WAAPI transitions or bare `motion` calls. Expose standalone motion primitives
+  1. Identify the triggering action and reuse a [named movement](docs/motion.md#transitions-by-component) when it fits.
+     Start from the matching **Motion Primitives** (`ibelick/motion-primitives`, MIT) pattern. Never hand-roll CSS
+     keyframes, raw rAF loops, ad-hoc WAAPI transitions and bare `motion` calls. Expose standalone motion primitives
      tree-shakeably under `src/components/motion/*` → `@acaprino/sigrid/motion`, or wire core interactive animations
      inside the lazy `motion-impl` chunk (`src/internal/motion-primitives.tsx` / `src/internal/motion-impl.tsx`).
   2. Wrap every animation inside Sigrid's configurability shell (`useMotionBridge` + `MotionEngineRoot` in
      `src/components/motion/shell.tsx`, or `resolveMotionSpring` / `allowsMotionBlur` / `MOTION_PHYSICS` in
      `src/internal/motion-registry.ts` + `useMotion` in `src/internal/motion.ts`) so `MotionProvider`, `MotionChoice`
-     presets (`Rich` / `Calm` / `Minimal`), `pace`, per-movement toggles and speeds, `effects` (`bounce`, `stagger`),
-     and OS `prefers-reduced-motion` always govern it.
+     presets, `pace`, per-movement toggles and speeds, `effects` (`bounce`, `stagger`, `follow`, `swing`)
+     and OS `prefers-reduced-motion` always govern it. In the bridge, check `plays` before starting an effect.
+     Use `movementPlays` for named switches. Only a matching `settings.on` entry can enable a keyboard movement
+     or an extra Rich movement in Calm. `settings.off` takes precedence. Minimal still excludes nonessential movements.
   3. Keep Sigrid light and clean: **zero static `motion` imports** in `index`, `primitives`, `components`, `layout`
      or `assemblies` (enforced by `test/layers.test.ts`); zero new npm dependencies (use native `ResizeObserver` /
      `useElementSize` and Sigrid `<Icon>`); scoped `AbortController` listeners with fine-pointer touch gating and zero
      global document pointer leaks; theme tokens + `src/styles/theme/motion.css` / `accessibility.css` (`forced-colors`)
      for visual effects; unbroken `textContent` and immediate static fallbacks when motion is off or reduced.
-  4. Register every new movement in `MOTION_REGISTRY` / `MOTION_PHYSICS`, keep `showcase/editor/entries.ts`,
-     `docs/component-provenance.md`, `THIRD_PARTY.md` and `npm run agents` (`agents/catalog.json`) in sync, and cover
-     off/Calm/Rich + reduced-motion behaviour in tests.
+  4. Register new movements in `MOVEMENTS` in `src/internal/motion-registry.ts`. Reuse `MOTION_PHYSICS` spring
+     profiles. Keep first-paint tokens, settings labels, the showcase, [motion guide](docs/motion.md),
+     `showcase/editor/entries.ts`, provenance, licences and the catalogue in sync.
+  5. Exercise the trigger in Rich, Calm, Minimal, off and system reduced motion. Check the individual switch,
+     speed and pace. Interrupt or repeat the action and confirm focus, text, hit targets and the latest state.
 - **Every change keeps Sigrid fast and light (owner's rule of 2026-12-15).** Follow
   [the performance rules](maintainers/performance.md) in all code, always:
   1. Write on `<html>` or `<body>` (a custom property, an attribute, a class) only a value that changed, read every

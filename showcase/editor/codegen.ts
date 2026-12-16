@@ -531,11 +531,13 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   and preserve the identifying reference when an item moves from a list to its detail view.
 - Set the look and providers in \`src/main.tsx\`. Keep \`src/app.css\` limited to the exported setup.
   Compose Sigrid parts without custom classes, inline styles or other UI libraries.
-- For any new animation or animated component, start from Sigrid's **Motion Primitives + Sigrid shell** protocol:
-  use Sigrid's built-in animated controls or the tree-shakeable \`@acaprino/sigrid/motion\` subpath under \`MotionProvider\`
-  (never hand-roll custom CSS keyframes, rAF loops or external motion kits).
+- Follow the installed **Motion Primitives + Sigrid shell** guide in \`docs/motion.md\`. Use the control's
+  built-in feedback first. For a separate effect use \`@acaprino/sigrid/motion\`. Never add custom keyframes,
+  animation loops or external motion kits.
+- Inherit \`MotionProvider\` to respect the app's opt-in. A local \`animated\` overrides that switch where supported.
+  The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
 - For decorative backgrounds, check the installed \`MaterialSurface\` textures in \`docs/motion.md\`.
-  \`node-pulse\` draws a fixed network. Use \`GraphCanvas\` for real nodes and edges. Keep motion opt-in.
+  \`node-pulse\` draws a fixed network. Use \`GraphCanvas\` for real nodes and edges.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the \`gap\` of \`Column\`, \`Cluster\` and \`Grid\`.
   Keep three levels on a screen: inside a group, between siblings, between sections.
 - Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
@@ -555,6 +557,8 @@ The browser check starts or reuses the app on port 5173. It measures the initial
 and 1440px in light and dark. Navigation lives in React state. Exercise other screens and dialogs
 with disposable test data in a local preview or open them in Playwright and run \`auditPage\` from \`@acaprino/sigrid/page-audit\`.
 Add new addressable pages to \`sigrid-look.config.json\`. Report findings, fixes and unverified states.
+For a motion change, try the same action with motion off, in Rich, Calm and Minimal, and with system
+reduced motion. Check the final state after repeated input.
 See the installed \`docs/checks.md\` for coverage and exit codes.
 `
 

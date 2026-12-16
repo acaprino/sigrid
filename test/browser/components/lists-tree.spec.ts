@@ -61,6 +61,35 @@ async function expectListLinkTouchHeights(container: Locator, minPx = 44): Promi
   expect(report.issues, `Tree/OnThisPage touch targets shorter than ${minPx}px`).toEqual([])
 }
 
+test('Only the pressed Tree branch and ItemGroup reveal their children while arrow keys stay immediate', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree', { motion: 'premium' })
+  const tree = stage.getByRole('tree', { name: 'Project files', exact: true })
+  const branch = tree.getByRole('treeitem', { name: 'Components', exact: true })
+  const revealed = tree.locator('[data-slot="tree-group"][data-reveal]')
+  await expect(revealed).toHaveCount(0)
+  await branch.click()
+  await expect(revealed).toHaveCount(1)
+  await expect(revealed.getByText('tree.tsx', { exact: true })).toBeVisible()
+  await branch.press('ArrowLeft')
+  await expect(branch).toBeFocused()
+  await expect(revealed).toHaveCount(0)
+  await branch.press('ArrowRight')
+  await expect(revealed).toHaveCount(0)
+  await branch.press('ArrowRight')
+  await expect(tree.getByRole('treeitem', { name: 'tree.tsx', exact: true })).toBeFocused()
+
+  const group = stage.getByRole('button', { name: /Active queue/ })
+  const rows = stage.locator('[data-slot="item-group-rows"]')
+  await group.click()
+  await expect(rows).toHaveAttribute('inert', '')
+  await expect(rows).toHaveAttribute('data-reveal', '')
+  await group.press('Space')
+  await expect(rows).toBeVisible()
+  await expect(rows).not.toHaveAttribute('data-reveal')
+  assertNoErrors()
+})
+
 test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, VirtualList and ReorderList behavior, resizing and RTL', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'lists-tree')
   const telemetry = stage.getByTestId('lists-tree-telemetry')
