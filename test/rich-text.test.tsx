@@ -23,6 +23,11 @@ for (const proto of [Range.prototype, Element.prototype] as { getClientRects?: u
 }
 if (typeof document.elementFromPoint !== 'function') Object.defineProperty(document, 'elementFromPoint', { value: () => null, configurable: true })
 
+test('Markdown keeps inline clipboard fragments together between blocks', () => {
+  const html = '<h2>Notes</h2><!--StartFragment--><b>Read</b> <a href="https://example.org">here</a><!--EndFragment--><p>End</p>'
+  expect(htmlToMarkdown(html)).toBe('## Notes\n\n**Read** [here](https://example.org)\n\nEnd')
+})
+
 function selectAll(box: HTMLElement) {
   act(() => {
     box.focus()

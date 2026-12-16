@@ -42,6 +42,7 @@ import { OnThisPage, type OnThisPageItem } from '../components/on-this-page'
 import { ReadingLayout } from '../layout/reading-layout'
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSearch, ToolbarSeparator, ToolbarSpacer } from '../layout/toolbar'
 import { CodeView, type CodeViewHandle } from './CodeView'
+import { useSourcePaste } from './editor-paste'
 import markdownSourceCss from './markdown-source.css?inline'
 
 const MARKDOWN_SOURCE_STYLE_ID = 'sigrid-markdown-source-look'
@@ -311,6 +312,8 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
   }, [])
   const chosen = canEdit ? (asked ?? own) : 'read'
   const shown: MarkdownDocumentMode = chosen === 'split' && !wide ? 'edit' : chosen
+  const focusSource = React.useCallback(() => editor.current?.view?.focus(), [])
+  const paste = useSourcePaste(true, shown !== 'read', focusSource, docId)
   const choose = (next: MarkdownDocumentMode) => {
     if (asked === undefined) setOwn(next)
     onModeChange?.(next)
@@ -505,6 +508,15 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
   const source = (
     <div
       data-slot="markdown-document-source"
+      onPasteCapture={(event) => {
+        const view = editor.current?.view
+        if (!view || !view.contentDOM.contains(event.target as Node)) return
+        const { doc, selection } = view.state
+        paste.capture(event, (content) => {
+          if (editor.current?.view !== view || view.state.doc !== doc || !view.state.selection.eq(selection)) return
+          view.dispatch({ ...view.state.replaceSelection(content), userEvent: 'input.paste', scrollIntoView: true })
+        })
+      }}
       data-size={size}
       style={sourceFont ? { [MONO_FONT_VARIABLE]: fontById(sourceFont).stack } as React.CSSProperties : undefined}
       className={cn('flex min-w-0 flex-col', fill && 'min-h-0 flex-1')}
@@ -515,6 +527,7 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
           <ToolbarButton label={words.italic} shortcut="Ctrl+I" icon={<Icon name="italic" />} onClick={withEditor((view) => toggleMark(view, '*'))} />
           <ToolbarButton label={words.code} icon={<Icon name="code" />} onClick={withEditor((view) => toggleMark(view, '`'))} />
           <ToolbarButton label={words.link} shortcut="Ctrl+K" icon={<Icon name="link" />} onClick={withEditor((view) => insertLink(view, linkText))} />
+          {paste.menu}
           <ToolbarSeparator />
           <ToolbarButton label={words.bulletList} icon={<Icon name="bulletList" />} onClick={withEditor((view) => toggleLines(view, 'bullet'))} />
           <ToolbarButton label={words.numberedList} icon={<Icon name="listOrdered" />} onClick={withEditor((view) => toggleLines(view, 'ordered'))} />
@@ -548,6 +561,7 @@ function MarkdownDocument({ ref, value, onChange, mode: asked, defaultMode = 're
           />
         ) : null}
       </div>
+      {paste.banner}
       <CodeView ref={editor} value={value} onChange={onChange} language="markdown" docId={docId} lineNumbers={false} wrap fill={fill} extensions={extensions} aria-label={words.source} />
     </div>
   )

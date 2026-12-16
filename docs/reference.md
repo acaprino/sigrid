@@ -1494,6 +1494,15 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
     that comes from outside (another draft) takes the place of the text and is not a step of the undo; a value of
     its own that the app hands back late (a store, a round trip to a native side) is known as its own, so the app
     may keep the value wherever it likes.
+  - `RichTextEditor` edits HTML or Markdown visually. For a message body, use
+    `<RichTextEditor aria-label="Message body" toolbarItems={EMAIL_EDITOR_TOOLBAR} toolbarViewMode="multiRow" hideInlineToolbar />`.
+    Both exports come from `@acaprino/sigrid/rich-text`. The app still owns the draft and sends the message.
+    The **Paste format** tool (`'pasteFormat'` in a custom toolbar) sets how subsequent pastes work in this editor.
+    Keep the original formatting, clean visual styles while preserving structure, insert only text, or ask on
+    each formatted paste. Escape cancels the choice. A fixed `pasteFormat` prop replaces this choice in the visual
+    pane. The compact `RichTextField` and `EmailComposer` offer the same tool within their smaller formatting set.
+    Source panes start with literal text. In split view the tool follows the last pane focused. Markdown source
+    and `MarkdownDocument` can convert clipboard HTML to Markdown. Image files retain their normal upload path.
 
   - `./graph` (with the stylesheet `./graph.css`): `GraphCanvas`, on React Flow for the canvas and dagre for the
     places. A graph of things and what joins them, laid out by itself in ranks (`direction="right"` or `"down"`) or

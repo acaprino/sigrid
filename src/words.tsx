@@ -760,6 +760,9 @@ export interface Words {
     readonly replaceAll: string
     readonly closeSearch: string
     readonly pastePrompt: string
+    readonly pasteFormat: string
+    readonly pasteAsk: string
+    readonly pasteMarkdown: string
     readonly pasteKeep: string
     readonly pasteClean: string
     readonly pastePlain: string
@@ -2097,7 +2100,10 @@ export const DEFAULT_WORDS: Words = {
     replace: 'Replace',
     replaceAll: 'Replace all',
     closeSearch: 'Close search',
-    pastePrompt: 'Formatted content pasted. Choose how to apply it:',
+    pastePrompt: 'How do you want to paste this content?',
+    pasteFormat: 'Paste format',
+    pasteAsk: 'Ask every time',
+    pasteMarkdown: 'Convert to Markdown',
     pasteKeep: 'Keep format',
     pasteClean: 'Clean format',
     pastePlain: 'Plain text',

@@ -119,6 +119,7 @@ export type EditorToolbarActions = {
 export type EditorMainToolbarProps = {
   editor: Editor
   items: readonly RichTextEditorToolbarItem[]
+  pasteMenu: React.ReactNode
   toolbarMode: RichTextEditorToolbarMode
   toolbarViewMode: RichTextEditorToolbarViewMode
   toolbarExpanded: boolean
@@ -157,6 +158,7 @@ function splitToolbarRows(items: readonly RichTextEditorToolbarItem[]): {
 export const EditorMainToolbar = React.memo(function EditorMainToolbar({
   editor,
   items,
+  pasteMenu,
   toolbarMode,
   toolbarViewMode,
   toolbarExpanded,
@@ -244,6 +246,8 @@ export const EditorMainToolbar = React.memo(function EditorMainToolbar({
     const disabled = isItemDisabled(item)
 
     switch (item) {
+      case 'pasteFormat':
+        return <React.Fragment key={key}>{pasteMenu ?? <ToolbarButton absent label={ed.pasteFormat} icon={<Icon name="clipboardList" />} />}</React.Fragment>
       case 'bold':
         return <ToolbarButton key={key} label={rt.bold} shortcut="Ctrl+B" icon={<Icon name="bold" />} pressed={state.bold} disabled={disabled} onClick={() => editor.chain().focus().toggleBold().run()} />
       case 'italic':
@@ -887,6 +891,7 @@ export type EditorContextMenuProps = {
   state: EditorContextMenuState | null
   onClose: () => void
   actions: EditorToolbarActions
+  onPaste: (content: { html: string; text: string }) => void
   onClipboardError?: ((message: string) => void) | undefined
 }
 
@@ -897,7 +902,7 @@ function pointAnchor(x: number, y: number) {
 }
 
 /** Dynamic right-click context menu adapting to plain text, hyperlinks, images, and table cells. */
-export function EditorContextMenu({ editor, state, onClose, actions, onClipboardError }: EditorContextMenuProps) {
+export function EditorContextMenu({ editor, state, onClose, actions, onPaste, onClipboardError }: EditorContextMenuProps) {
   const ed = useWords().richTextEditor
   const anchorX = state?.x
   const anchorY = state?.y
@@ -926,13 +931,16 @@ export function EditorContextMenu({ editor, state, onClose, actions, onClipboard
   }
 
   const pasteClipboard = async () => {
-    if (!navigator.clipboard?.readText) {
-      onClipboardError?.(ed.clipboardUnavailable)
-      return
-    }
+    const { doc, selection } = editor.state
     try {
-      const text = await navigator.clipboard.readText()
-      if (text && editor.isEditable) editor.chain().focus().insertContent(text).run()
+      const clipboard = navigator.clipboard
+      const item = clipboard?.read ? (await clipboard.read())[0] : undefined
+      const read = async (type: string) => item?.types.includes(type) ? (await item.getType(type)).text() : ''
+      const [html, text] = item ? await Promise.all([read('text/html'), read('text/plain')]) : ['', await clipboard.readText()]
+      if (editor.isDestroyed || !editor.isEditable || editor.state.doc !== doc || !editor.state.selection.eq(selection)) return
+      if (!editor.view.dom.isConnected || editor.view.dom.closest('[hidden], [inert]')) return
+      if (html || text) onPaste({ html, text })
+      else onClipboardError?.(ed.clipboardUnavailable)
     } catch {
       onClipboardError?.(ed.clipboardUnavailable)
     }

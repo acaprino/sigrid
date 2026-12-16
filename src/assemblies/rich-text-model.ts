@@ -15,6 +15,7 @@ export type RichTextEditorVerticalAlign = 'top' | 'middle' | 'bottom'
 export type RichTextEditorImageDisplay = 'inline' | 'block'
 
 export type RichTextEditorToolbarItem =
+  | 'pasteFormat'
   | 'bold'
   | 'italic'
   | 'underline'
@@ -49,12 +50,19 @@ export type RichTextEditorToolbarItem =
   | 'export'
   | '|'
 
+/** Compact WYSIWYG tools for a message body. Use the multi-row layout so they wrap on narrow screens. */
+export const EMAIL_EDITOR_TOOLBAR: readonly RichTextEditorToolbarItem[] = [
+  'bold', 'italic', 'underline', '|', 'unorderedList', 'orderedList', 'formats',
+  '|', 'hyperlink', 'clearFormat', 'pasteFormat', '|', 'undo', 'redo',
+]
+
 /** Primary toolbar row items (visible when `toolbarViewMode="toggle"` is collapsed). */
 export const DEFAULT_PRIMARY_TOOLBAR: readonly RichTextEditorToolbarItem[] = [
   'bold',
   'italic',
   'underline',
   'strikethrough',
+  'pasteFormat',
   'fontName',
   'fontSize',
   'fontColor',
@@ -103,6 +111,7 @@ export const DEFAULT_RICH_TEXT_TOOLBAR: readonly RichTextEditorToolbarItem[] = [
 
 /** Toolbar items that remain enabled while inspecting raw source code. */
 export const SOURCE_ENABLED_ITEMS = new Set<RichTextEditorToolbarItem>([
+  'pasteFormat',
   'print',
   'sourceCode',
   'splitMode',
@@ -523,6 +532,21 @@ export function htmlToMarkdown(html: string): string {
     return inner()
   }
 
+  // Browsers often copy a selection as adjacent inline nodes without their enclosing paragraph.
+  const blocks = (parent: Element, depth: number) => {
+    const parts: string[] = []
+    let line = ''
+    for (const child of Array.from(parent.childNodes)) {
+      if (child.nodeType === 3 || /^(A|B|BR|CODE|DEL|EM|I|IMG|S|SPAN|STRIKE|STRONG|SUB|SUP|U)$/.test(child.nodeName)) {
+        line += inline(child)
+      } else if (child.nodeType === 1) {
+        parts.push(line.trim(), block(child, depth))
+        line = ''
+      }
+    }
+    return [...parts, line.trim()].filter(Boolean).join('\n\n')
+  }
+
   const block = (node: Node, depth = 0): string => {
     if (node.nodeType === 3) return (node.textContent ?? '').trim()
     if (node.nodeType !== 1) return ''
@@ -539,7 +563,7 @@ export function htmlToMarkdown(html: string): string {
       return `\`\`\`\n${code.replace(/\n$/, '')}\n\`\`\``
     }
     if (tag === 'blockquote') {
-      const inner = Array.from(el.childNodes).map((c) => block(c, depth)).filter(Boolean).join('\n\n')
+      const inner = blocks(el, depth)
       return inner.split('\n').map((line) => `> ${line}`).join('\n')
     }
     if (tag === 'ul' || tag === 'ol') {
@@ -588,14 +612,10 @@ export function htmlToMarkdown(html: string): string {
       return cap ? `${imgMd}\n*${cap}*` : imgMd
     }
     if (tag === 'img') return inline(el)
-    return Array.from(el.childNodes).map((c) => block(c, depth)).filter(Boolean).join('\n\n')
+    return blocks(el, depth)
   }
 
-  return Array.from(doc.body.childNodes)
-    .map((child) => block(child, 0))
-    .filter(Boolean)
-    .join('\n\n')
-    .trim()
+  return blocks(doc.body, 0).trim()
 }
 
 function renderInlineMarkdown(text: string): string {

@@ -20,7 +20,6 @@ import { useWords } from '../words'
 import {
   HyperlinkDialog,
   ImageDialog,
-  PasteFormatBanner,
   SearchReplaceBar,
   TableDialog,
   type HyperlinkDialogValues,
@@ -57,7 +56,6 @@ import {
 } from './rich-text-extensions'
 import {
   DEFAULT_RICH_TEXT_TOOLBAR,
-  cleanPastedHtml,
   countTextStats,
   escapeHtml,
   htmlToMarkdown,
@@ -80,6 +78,8 @@ import {
   type EditorContextMenuState,
   type EditorToolbarActions,
 } from './rich-text-toolbars'
+import { useSourcePaste } from './editor-paste'
+import { useRichPaste } from './rich-text-paste'
 import { SelectionReview } from './selection-review'
 import richTextCss from './rich-text.css?inline'
 
@@ -133,7 +133,7 @@ export type RichTextEditorProps = {
   contextMenu?: RichTextEditorContextMenuMode | undefined
   /** Sanitize incoming and exported HTML against active tags, `on*` handlers, and unsafe URLs. Default `true`. */
   sanitized?: boolean | undefined
-  /** How pasted formatted clipboard content is handled (`keepFormat`, `cleanFormat`, `plainText`, `prompt`). */
+  /** Fix the paste policy. Omit to let the person choose in the toolbar (initially keep formatting). */
   pasteFormat?: RichTextEditorPasteFormat | undefined
   /** Show live word and character counts in the editor footer. */
   showCharCount?: boolean | undefined
@@ -261,7 +261,7 @@ function RichTextEditor({
   hideInlineToolbar = false,
   contextMenu = 'default',
   sanitized = true,
-  pasteFormat = 'keepFormat',
+  pasteFormat,
   showCharCount = false,
   maxCharCount = null,
   disableSearchBar = false,
@@ -315,6 +315,10 @@ function RichTextEditor({
   const handleToggleExpanded = React.useCallback(() => setToolbarExpanded((prev) => !prev), [])
   const [fullscreen, setFullscreen] = React.useState(false)
   const [sourceDraft, setSourceDraft] = React.useState(() => initialExternal)
+  const sourceRef = React.useRef<HTMLTextAreaElement>(null)
+  const [sourceFocused, setSourceFocused] = React.useState(false)
+  const focusSource = React.useCallback(() => sourceRef.current?.focus(), [])
+  const sourcePaste = useSourcePaste(editMode === 'markdown', editable && viewMode !== 'visual', focusSource)
   const [savedIndicator, setSavedIndicator] = React.useState(false)
   const [saveError, setSaveError] = React.useState(false)
   const [clipboardError, setClipboardError] = React.useState<string | null>(null)
@@ -344,17 +348,15 @@ function RichTextEditor({
   const [caseSensitive, setCaseSensitive] = React.useState(false)
   const searchInputRef = React.useRef<HTMLInputElement | null>(null)
 
-  // Pending paste prompt payload
-  const [pendingPaste, setPendingPaste] = React.useState<{ html: string; text: string } | null>(null)
   const [contextMenuState, setContextMenuState] = React.useState<EditorContextMenuState | null>(null)
 
   const canvasRef = React.useRef<HTMLDivElement | null>(null)
   const latestOnChange = React.useRef(onChange)
-  const latestMode = React.useRef({ editMode, sanitized, pasteFormat, viewMode })
+  const latestMode = React.useRef({ editMode, sanitized, viewMode })
   React.useLayoutEffect(() => {
     latestOnChange.current = onChange
-    latestMode.current = { editMode, sanitized, pasteFormat, viewMode }
-  }, [onChange, editMode, sanitized, pasteFormat, viewMode])
+    latestMode.current = { editMode, sanitized, viewMode }
+  }, [onChange, editMode, sanitized, viewMode])
 
   const sent = React.useRef<string[]>([])
   const prevEditModeRef = React.useRef<RichTextEditorMode>(editMode)
@@ -451,38 +453,7 @@ function RichTextEditor({
     [], // eslint-disable-line react-hooks/exhaustive-deps -- initial document parsed once on mount
   )
 
-  const editorRef = React.useRef<Editor | null>(null)
-  const handlePaste = React.useCallback((_view: unknown, event: ClipboardEvent) => {
-    const mode = latestMode.current.pasteFormat
-    if (mode === 'keepFormat') return false
-    const html = event.clipboardData?.getData('text/html') ?? ''
-    const text = event.clipboardData?.getData('text/plain') ?? ''
-    if (mode === 'plainText') {
-      if (!text) return false
-      event.preventDefault()
-      editorRef.current?.chain().focus().insertContent(text).run()
-      return true
-    }
-    if (mode === 'cleanFormat' && html) {
-      event.preventDefault()
-      editorRef.current?.chain().focus().insertContent(cleanPastedHtml(html)).run()
-      return true
-    }
-    if (mode === 'prompt' && html) {
-      event.preventDefault()
-      setPendingPaste({ html, text })
-      return true
-    }
-    return false
-  }, [])
-
-  const editorProps = React.useMemo(
-    () => ({
-      attributes,
-      handlePaste,
-    }),
-    [attributes, handlePaste],
-  )
+  const editorProps = React.useMemo(() => ({ attributes }), [attributes])
 
   const editor = useEditor({
     extensions,
@@ -497,7 +468,7 @@ function RichTextEditor({
       emitChange(fromInternalHtml(now.getHTML(), mode, safe, true))
     },
   })
-  editorRef.current = editor
+  const paste = useRichPaste(editor, editable && viewMode !== 'source', pasteFormat)
 
   // Keep live ProseMirror root DOM ARIA attributes synchronized across post-mount FormField label discovery & prop updates
   React.useLayoutEffect(() => {
@@ -911,6 +882,7 @@ function RichTextEditor({
         <EditorMainToolbar
           editor={editor}
           items={toolbarItems}
+          pasteMenu={viewMode === 'source' || (viewMode === 'split' && sourceFocused) ? sourcePaste.menu : paste.menu}
           toolbarMode={toolbarMode}
           toolbarViewMode={toolbarViewMode}
           toolbarExpanded={toolbarExpanded}
@@ -965,18 +937,8 @@ function RichTextEditor({
         </div>
       ) : null}
 
-      {pendingPaste && editor ? (
-        <PasteFormatBanner
-          onChoose={(choice) => {
-            const { html, text } = pendingPaste
-            setPendingPaste(null)
-            if (choice === 'plainText') editor.chain().focus().insertContent(text).run()
-            else if (choice === 'cleanFormat') editor.chain().focus().insertContent(cleanPastedHtml(html)).run()
-            else editor.chain().focus().insertContent(sanitized ? sanitizeEditorHtml(html) : html).run()
-          }}
-          onDismiss={() => setPendingPaste(null)}
-        />
-      ) : null}
+      {paste.banner}
+      {sourcePaste.banner}
 
       <div
         className={cn(
@@ -992,7 +954,7 @@ function RichTextEditor({
             onContextMenu={handleContextMenu}
             className="relative min-h-0 flex-1 overflow-y-auto overscroll-held bg-raised"
           >
-            <EditorContent editor={editor} className="min-h-full" />
+            <EditorContent editor={editor} onFocus={() => setSourceFocused(false)} onPasteCapture={paste.onPasteCapture} className="min-h-full" />
             {editor && editable && !hideInlineToolbar ? (
               <EditorInlineToolbar editor={editor} containerRef={canvasRef} actions={toolbarActions} />
             ) : null}
@@ -1001,12 +963,27 @@ function RichTextEditor({
 
         {showSource ? (
           <textarea
+            ref={sourceRef}
             data-slot="rich-text-editor-source"
             aria-label={editMode === 'markdown' ? edWords.markdownSourceLabel : edWords.sourceLabel}
             value={sourceDraft}
             readOnly={!editable}
             disabled={disabled}
             spellCheck={false}
+            onFocus={() => setSourceFocused(true)}
+            onPaste={(event) => {
+              const area = event.currentTarget
+              const { selectionStart, selectionEnd, value } = area
+              sourcePaste.capture(event, (content) => {
+                if (!area.isConnected || area.readOnly || area.value !== value) return
+                area.setSelectionRange(selectionStart, selectionEnd)
+                // Native insertion keeps the textarea's undo stack. Some embedded browsers only offer setRangeText.
+                if (!area.ownerDocument.execCommand?.('insertText', false, content)) {
+                  area.setRangeText(content, selectionStart, selectionEnd, 'end')
+                  handleSourceChange(area.value)
+                }
+              })
+            }}
             onChange={(e) => handleSourceChange(e.target.value)}
             className="min-h-60 w-full flex-1 resize-none bg-paper-2 p-4 font-mono text-xs leading-relaxed text-ink outline-none pointer-coarse:text-base"
           />
@@ -1136,6 +1113,7 @@ function RichTextEditor({
             state={contextMenuState}
             onClose={() => setContextMenuState(null)}
             actions={toolbarActions}
+            onPaste={paste.insert}
             onClipboardError={setClipboardError}
           />
         </>

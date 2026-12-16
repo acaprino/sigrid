@@ -30132,6 +30132,7 @@
       "DEFAULT_SECONDARY_TOOLBAR",
       "EDITOR_FONT_OPTIONS",
       "EDITOR_FONT_SIZES",
+      "EMAIL_EDITOR_TOOLBAR",
       "RichTextEditorAlign",
       "RichTextEditorContextMenuMode",
       "RichTextEditorExportFormat",
@@ -30234,7 +30235,7 @@
         {
          "name": "pasteFormat",
          "type": "RichTextEditorPasteFormat",
-         "doc": "How pasted formatted clipboard content is handled (`keepFormat`, `cleanFormat`, `plainText`, `prompt`)."
+         "doc": "Fix the paste policy. Omit to let the person choose in the toolbar (initially keep formatting)."
         },
         {
          "name": "showCharCount",

@@ -2,12 +2,12 @@
 // Markdown document editing, interactive tables, resizable figures, links, find & replace, contextual inline toolbars,
 // context menus, source/split/fullscreen views, paste modes, word/character counting, and safe HTML sanitization.
 import * as React from 'react'
-import { Checkbox, Cluster, Column, Select, ToggleGroup, ToggleGroupItem } from '../src/primitives'
+import { Checkbox, Cluster, Column, ToggleGroup, ToggleGroupItem } from '../src/primitives'
 import { Disclosure, Note } from '../src/components'
 import {
+  EMAIL_EDITOR_TOOLBAR,
   RichTextEditor,
   type RichTextEditorMode,
-  type RichTextEditorPasteFormat,
   type RichTextEditorToolbarMode,
   type RichTextEditorToolbarViewMode,
 } from '../src/rich-text'
@@ -66,7 +66,6 @@ export function RichTextEditors() {
   const [doc, setDoc] = React.useState(INITIAL_HTML)
   const [editMode, setEditMode] = React.useState<RichTextEditorMode>('html')
   const [toolbarLayout, setToolbarLayout] = React.useState<'toggle' | 'multiRow' | 'ribbon'>('toggle')
-  const [pasteFormat, setPasteFormat] = React.useState<RichTextEditorPasteFormat>('keepFormat')
   const [showCharCount, setShowCharCount] = React.useState(true)
   const [lastExport, setLastExport] = React.useState<{ format: string; content: string } | null>(null)
   const [markdownDoc, setMarkdownDoc] = React.useState(INITIAL_MARKDOWN)
@@ -111,18 +110,6 @@ export function RichTextEditors() {
             <ToggleGroupItem value="multiRow">Multi-row</ToggleGroupItem>
             <ToggleGroupItem value="ribbon">Ribbon</ToggleGroupItem>
           </ToggleGroup>
-          <Select
-            aria-label="Paste format"
-            size="sm"
-            value={pasteFormat}
-            onValueChange={(val) => setPasteFormat(val as RichTextEditorPasteFormat)}
-            options={[
-              { value: 'keepFormat', label: 'Paste: Keep format' },
-              { value: 'cleanFormat', label: 'Paste: Clean format' },
-              { value: 'plainText', label: 'Paste: Plain text' },
-              { value: 'prompt', label: 'Paste: Prompt' },
-            ]}
-          />
           <Checkbox
             checked={showCharCount}
             onCheckedChange={(v) => setShowCharCount(v === true)}
@@ -142,7 +129,6 @@ export function RichTextEditors() {
                 editMode={editMode}
                 toolbarMode={toolbarMode}
                 toolbarViewMode={toolbarViewMode}
-                pasteFormat={pasteFormat}
                 showCharCount={showCharCount}
                 maxCharCount={2000}
                 placeholder="Write a structured document…"
@@ -167,6 +153,18 @@ export function RichTextEditors() {
               </pre>
             </Disclosure>
           </Column>
+        </div>
+      </Row>
+
+      <Row label="email editor">
+        <div data-sample="rich-text-editor-mail" className="w-full max-w-4xl">
+          <RichTextEditor
+            aria-label="Message body"
+            defaultValue="<p>Hi Alex,</p><p>Here are the notes from our meeting.</p>"
+            toolbarItems={EMAIL_EDITOR_TOOLBAR}
+            toolbarViewMode="multiRow"
+            hideInlineToolbar
+          />
         </div>
       </Row>
 

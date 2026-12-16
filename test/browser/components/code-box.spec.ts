@@ -14,6 +14,29 @@ import {
 } from '../helpers/component-contract'
 
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control'
+
+test('Markdown paste converts rich links and emphasis only when requested, in one undo step', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'code-box')
+  const doc = stage.getByRole('region', { name: 'Release draft' })
+  await doc.getByRole('button', { name: 'Edit', exact: true }).click()
+  const source = doc.getByRole('textbox', { name: 'Markdown source' })
+  const before = await source.innerText()
+  await doc.getByRole('button', { name: 'Paste format' }).click()
+  await expect(page.getByRole('menuitemradio', { name: 'Plain text' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('menuitemradio', { name: 'Convert to Markdown' }).click()
+  await expect(source).toBeFocused()
+  await page.keyboard.press(`${MOD}+a`)
+  await source.evaluate(node => {
+    const clipboardData = new DataTransfer()
+    clipboardData.setData('text/html', '<strong>Read</strong> <a href="https://example.org">here</a>')
+    clipboardData.setData('text/plain', 'Read here')
+    node.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+  })
+  await expect(source).toHaveText('**Read** [here](https://example.org)')
+  await page.keyboard.press(`${MOD}+z`)
+  await expect(source).toHaveText(before, { useInnerText: true })
+  assertNoErrors()
+})
 const SINGLE_SOURCE = "const greeting = 'hello'\n\nconst oldVal = 1\nconst nextVal = 2"
 
 type ClipboardSpyState = {
@@ -406,6 +429,21 @@ test.describe('CodeBox, CodeView and MarkdownDocument on touch mobile', () => {
     await expect(editable.getByRole('button', { name: 'Side by side', exact: true })).toHaveCount(0)
     await editable.getByRole('button', { name: 'Edit', exact: true }).tap()
     await expect(editable).toHaveAttribute('data-mode', 'edit')
+    await editable.getByRole('button', { name: 'Paste format' }).tap()
+    await page.getByRole('menuitemradio', { name: 'Ask every time' }).tap()
+    const md = editable.getByRole('textbox', { name: 'Markdown source' })
+    await expect(md).toBeFocused()
+    await md.evaluate((node) => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/html', '<hr>')
+      node.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+    })
+    const choice = editable.getByRole('group', { name: /How do you want to paste/ })
+    await expect(choice).toBeVisible()
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+    await choice.getByRole('button', { name: 'Cancel' }).tap()
+    await expect(md).toBeFocused()
     await editable.getByRole('button', { name: 'Read', exact: true }).tap()
     await expect(editable).toHaveAttribute('data-mode', 'read')
 
