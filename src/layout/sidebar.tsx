@@ -326,6 +326,32 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
     shellResize?.syncSidebarWidth(shellWidth)
   }, [shellResize, shellWidth])
   React.useLayoutEffect(() => () => shellResize?.syncSidebarWidth(null), [shellResize])
+  // Inside a frame the sidebar takes its new width at once and the frame slides its work area beside it: the page is
+  // laid out once, not at each frame (sidebar-slide.ts). The width the slide starts from is the one last laid out,
+  // which the observer tells with no forced layout; the new one is read once, the layout this change needs anyway.
+  const slides = sidebarMotion && !narrow && shellResize !== undefined
+  const laidOut = React.useRef<number | null>(null)
+  React.useLayoutEffect(() => {
+    const el = panelRef.current
+    laidOut.current = null
+    if (!el || !slides || typeof ResizeObserver !== "function") return
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) laidOut.current = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width
+    })
+    observer.observe(el, { box: "border-box" })
+    return () => observer.disconnect()
+  }, [slides])
+  const railBefore = React.useRef(rail)
+  React.useLayoutEffect(() => {
+    if (railBefore.current === rail) return
+    railBefore.current = rail
+    const el = panelRef.current
+    const from = laidOut.current
+    if (!el || from === null || !slides) return
+    const to = el.getBoundingClientRect().width
+    laidOut.current = to
+    shellResize.slideSidebar(el, from, to)
+  }, [rail, slides, shellResize])
   const [typed, setTyped, memory] = useSidebarFilter(search)
   const query = rail ? "" : typed.trim().toLowerCase()
   // One icon at the foot, at its end on the column and in the middle of the rail: the name is a hint and the button's name, not
@@ -359,7 +385,8 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       ref={panelRef}
       id={panelId}
       data-slot="sidebar"
-      data-sidebar-motion={sidebarMotion && !narrow && !sizing.dragging ? "" : undefined}
+      // "slide": the frame slides its work area and the width does not ease (theme/motion.css).
+      data-sidebar-motion={sidebarMotion && !narrow && !sizing.dragging ? (slides ? "slide" : "") : undefined}
       data-collapsed={rail || undefined}
       // The mobile sheet paints the sidebar's surface once, behind this transparent body.
       {...(narrow ? {} : tintAttrs(tint, { region: "sidebar", style: widthStyle }))}

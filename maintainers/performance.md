@@ -127,6 +127,17 @@ for the interaction and keep its timing in the [registry](../src/internal/motion
   the elapsed clock can tick without rendering the same tokenized code again. Cancel obsolete playback and
   detach observers and listeners when their target disappears.
 
+- **Do not ease a size that the page is laid out by.** A transition of `width` or `height` on a region lays out and
+  paints everything beside it at each frame. The sidebar of a frame eased its width for 190 ms: with 400 rows beside it
+  each frame cost 20 to 25 ms, and 10 frames of 36 were drawn with the CPU slowed four times. Give the region its new
+  size at once and move what is beside it with `translate`, which the compositor draws
+  ([sidebar-slide.ts](../src/internal/sidebar-slide.ts)): one layout, 27 frames of 36. Read the size it starts from
+  with a `ResizeObserver`, not with a forced layout.
+- **Write a custom property on the element that reads it.** `--sidebar-width` was written on the frame's root for one
+  cell of the title row to read, and each shrink, widen and step of a resize styled every element of the app again
+  (4,000 elements, 40 ms). A property the element itself reads is also registered with `inherits: false`
+  (`--sidebar-slide-room`), so that writing it does not style what the element holds.
+
 ## Measure before and after
 
 `scripts/perf.mjs` holds the measurements (`app`, `weight`, `load`, `recalc`, `same`, `tokens`; its header says what

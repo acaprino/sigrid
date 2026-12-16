@@ -24,6 +24,14 @@
   }
 }
 
+/* The room a slide of the work area leaves beside its sidebar (internal/sidebar-slide.ts): not inherited, so writing it
+   on a region does not style the region's contents again. */
+@property --sidebar-slide-room {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* A list that scrolls fades out on the edge where it goes on, never where it ends (`data-scroll-shade`, or
    `data-scroll-shade="x"` for a row that scrolls sideways): a row cut by the edge reads as "there is more", not as a
    mistake. The fade follows the list's own scroll (`scroll(self)`); a list that does not scroll has no timeline, so no
@@ -877,11 +885,32 @@
       transition: width var(--motion-t-reveal) var(--motion-ease-move);
     }
   }
-  /* The sidebar follows a resize directly. Its labels follow the rail as it expands. */
-  [data-sidebar-motion] {
+  /* The sidebar follows a resize directly. Its labels follow the rail as it expands. Alone, its width eases. Inside a
+     frame (`data-sidebar-motion="slide"`) it takes its width at once and the frame slides the work area beside it
+     (internal/sidebar-slide.ts), so the page is laid out once and not at each frame. */
+  [data-sidebar-motion=""] {
     transition: width var(--motion-t-sidebar) var(--motion-ease-move);
   }
-  [data-sidebar-motion] :is([data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"], [data-slot="sidebar-footer"]) {
+  /* While the work area slides away from a sidebar that shrank, the sidebar's own surface fills the room it left. */
+  [data-slot="sidebar"][data-sidebar-slide] {
+    position: relative;
+  }
+  [data-slot="sidebar"][data-sidebar-slide]::after {
+    --sidebar-slide-room: inherit;
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    inline-size: var(--sidebar-slide-room);
+    background: inherit;
+    pointer-events: none;
+  }
+  /* The sheet that slides to its place beside a sidebar that widened reaches the frame's edge meanwhile. */
+  [data-slot="app-shell-work"][data-sheet][data-sidebar-slide] {
+    box-shadow: var(--sidebar-slide-room) 0 0 0 var(--color-paper);
+  }
+  /* Not on the rail: there the names are for screen readers alone, and easing them in would move what nobody sees. */
+  [data-sidebar-motion]:not([data-collapsed]) :is([data-slot="nav-item-label"], [data-slot="sidebar-group-heading"], [data-slot="sidebar-header"], [data-slot="sidebar-footer"]) {
     transition:
       opacity min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) min(var(--motion-t-sidebar), var(--motion-follow)),
       translate min(var(--motion-fast), var(--motion-t-sidebar)) var(--motion-ease-enter) min(var(--motion-t-sidebar), var(--motion-follow));

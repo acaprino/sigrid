@@ -79,6 +79,7 @@ import { motionMs } from "../internal/motion"
 import { AppShellContext, FrameTintsContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, ShellTabsContext, UnifiedShellContext, useShellEffectiveMax, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { lockDocumentOverscroll } from "../internal/overscroll"
+import { slideBesideSidebar, type SidebarSlide } from "../internal/sidebar-slide"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { Icon } from "../icons"
@@ -553,6 +554,34 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </Button>
     </Tooltip>
   ) : null
+  // The sidebar's width goes on the one cell that reads it (the row's start), never on the frame's root: a custom
+  // property written there styles every element of the app again, at each shrink, widen and step of a resize.
+  const topStart = React.useRef<HTMLDivElement | null>(null)
+  const topStartWidth = React.useRef<string | null>(null)
+  const writeTopStartWidth = React.useCallback(() => {
+    const el = topStart.current
+    if (!el) return
+    const width = topStartWidth.current
+    if (el.style.getPropertyValue("--sidebar-width") === (width ?? "")) return
+    if (width === null) el.style.removeProperty("--sidebar-width")
+    else el.style.setProperty("--sidebar-width", width)
+  }, [])
+  const setTopStart = React.useCallback((el: HTMLDivElement | null) => {
+    topStart.current = el
+    writeTopStartWidth()
+  }, [writeTopStartWidth])
+  const syncSidebarWidth = React.useCallback((width: number | null) => {
+    topStartWidth.current = width === null ? null : `${Math.round(width)}px`
+    writeTopStartWidth()
+  }, [writeTopStartWidth])
+  // A sidebar that shrinks or widens takes its width at once; the work area slides to its place (sidebar-slide.ts).
+  const work = React.useRef<HTMLDivElement>(null)
+  const sliding = React.useRef<SidebarSlide | null>(null)
+  const slideSidebar = React.useCallback((sidebar: HTMLElement, from: number, to: number) => {
+    const carried = sliding.current?.stop() ?? 0
+    sliding.current = work.current ? slideBesideSidebar(work.current, sidebar, from - to, carried, () => { sliding.current = null }) : null
+  }, [])
+  React.useEffect(() => () => { sliding.current?.stop() }, [])
   const frameTints = React.useContext(FrameTintsContext)
   const sidebarTint = React.isValidElement<{ tint?: ComponentTint }>(sidebar) ? sidebar.props.tint : undefined
   const band = unified ? (
@@ -572,6 +601,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         <UnifiedShellContext.Provider value={shared}>
           {beside ? (
             <div
+              ref={setTopStart}
               data-slot="app-shell-top-start"
               {...dragProps}
               {...tintAttrs(sidebarTint, { region: "sidebar" })}
@@ -622,6 +652,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       <div data-slot="app-shell-body" className="flex min-h-0 flex-1">
         <UnifiedShellContext.Provider value={shared}>{sidebar}</UnifiedShellContext.Provider>
         <div
+          ref={work}
           data-slot="app-shell-work"
           data-sheet={sheet ? (beside ? "beside" : "alone") : undefined}
           // Under the tabs of the one top row the corner is square: the sheet's start edge drops straight under the
@@ -672,12 +703,6 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </div>
     </>
   )
-  const syncSidebarWidth = React.useCallback((width: number | null) => {
-    const el = root.current
-    if (!el) return
-    if (width === null) el.style.removeProperty("--sidebar-width")
-    else el.style.setProperty("--sidebar-width", `${Math.round(width)}px`)
-  }, [])
   const resizeState = React.useMemo<ShellResizeState>(
     () => ({
       getShellWidth,
@@ -692,8 +717,9 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         storageKey: sidebarStorageKey,
       },
       syncSidebarWidth,
+      slideSidebar,
     }),
-    [getShellWidth, subscribeShellWidth, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, syncSidebarWidth],
+    [getShellWidth, subscribeShellWidth, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, syncSidebarWidth, slideSidebar],
   )
   const scrollMotion = useMotionAllowed()
   const scrollContentToTop = React.useCallback(() => {
