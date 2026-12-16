@@ -99,7 +99,8 @@ jobs:
     needs: plan
     if: ${{ !cancelled() && !needs.plan.outputs.run }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Room for a slow mirror and a shard whose tests all time out, so the traces are still kept.
+    timeout-minutes: 30
     strategy:
       # Every part reports its own failures.
       fail-fast: false
@@ -116,9 +117,30 @@ jobs:
       - name: install
         run: npm ci
 
+      # The runner's image and Playwright's version choose the system packages.
+      - name: name the system packages
+        id: packages
+        run: echo "key=$ImageOS-$ImageVersion-playwright-$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # Chromium's system packages come from Ubuntu's mirror, which sometimes sends them at 100 kB/s (6 minutes for
+      # 36 MB). The packages downloaded are kept between runs; apt takes from the mirror only what changed since.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/playwright-apt
+          key: playwright-apt-${{ steps.packages.outputs.key }}
+          restore-keys: playwright-apt-
+
       # The tests launch Chromium headless only: its headless shell is all they need.
       - name: install Chromium for browser tests
-        run: npx --no playwright install --with-deps --only-shell chromium
+        run: |
+          mkdir -p ~/.cache/playwright-apt
+          sudo cp ~/.cache/playwright-apt/*.deb /var/cache/apt/archives/ 2>/dev/null || true
+          npx --no playwright install --with-deps --only-shell chromium
+          # Only what the mirror still serves: an older copy of a package would be kept forever.
+          sudo apt-get autoclean -qq
+          rm -f ~/.cache/playwright-apt/*.deb
+          cp /var/cache/apt/archives/*.deb ~/.cache/playwright-apt/ 2>/dev/null || true
+          echo "$(ls ~/.cache/playwright-apt | wc -l) system packages kept for the next run"
 
       - name: browser tests
         run: npm run test:browser -- --shard=${{ matrix.shard }}/4
