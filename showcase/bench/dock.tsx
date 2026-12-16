@@ -30,6 +30,10 @@ function layDefaultPanels(api: DockviewApi) {
     title: 'Log',
     component: 'body',
     position: { referencePanel: 'build', direction: 'right' },
+    // Narrow and with a least width: a dock just over `tabsBelow` presses Build to keep Log's 200px, and the way back
+    // from the tabs must give the wide proportions again, not the pressed ones.
+    initialWidth: 240,
+    minimumWidth: 200,
   })
 }
 

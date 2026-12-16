@@ -2,8 +2,9 @@
 // default layout (`Build`, `Notes`, `Log`), closable vs non-closable tabs (`aria-description`, `aria-keyshortcuts`,
 // `[data-slot="dock-tab-close"]`, `Delete`/`Backspace` guard + focus handoff), right-click tab context menu
 // (localized actions, `Split right`, `disableFloatingGroups` hiding `Float`), adding panels, saving/restoring
-// `toJSON()` layouts, broken-layout fallback to `defaultLayout`, narrow-container collapse `[720, 360, 240]`,
-// RTL, `expectResponsiveSweep`, and `390x844` touch mobile adaptivity.
+// `toJSON()` layouts, broken-layout fallback to `defaultLayout`, narrow-container collapse `[720, 360, 240]`, the
+// wide proportions back after the tabs (also for a dock made narrow), RTL, `expectResponsiveSweep`, and `390x844`
+// touch mobile adaptivity.
 import { expect, test } from 'playwright/test'
 import {
   expectCleanAudit,
@@ -216,6 +217,44 @@ test('Dock tabs, keyboard close guards, context menu, layout persistence, narrow
         await expect(region.getByRole('tab', { name: 'Notes', exact: true })).toHaveCount(1)
       },
     })
+  })
+
+  await test.step('back from tabs, the groups have their wide proportions again, also in a dock made narrow', async () => {
+    const reset = stage.getByRole('button', { name: 'Reset layout', exact: true })
+    const groups = region.locator('.dv-groupview')
+    const widths = () => groups.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)))
+    const near = (want: number[]) => async () => {
+      const got = await widths()
+      return got.length === want.length && got.every((w, i) => Math.abs(w - want[i]!) <= 2)
+    }
+    await setStageWidth(page, null)
+    await reset.click()
+    await expect(groups).toHaveCount(2)
+    const before = await widths()
+
+    // At 520px the dock is still wide and Dockview presses Build to keep Log's 200px; at 360px the groups are tabs.
+    await setStageWidth(page, 520)
+    await expect(region).not.toHaveAttribute('data-narrow', '')
+    await setStageWidth(page, 360)
+    await expect(region).toHaveAttribute('data-narrow', '')
+    await setStageWidth(page, null)
+    await expect(groups).toHaveCount(2)
+    await expect.poll(near(before)).toBe(true)
+
+    // Made at 360px, then widened: the default layout as it is laid out wide (Build the wider, Log near its 240px),
+    // not as it was pressed into 326px (Log the wider). A dock made narrow does not know its wide width: it lays the
+    // layout out at a desktop window's and scales it.
+    await setStageWidth(page, 360)
+    await reset.click()
+    await expect(region).toHaveAttribute('data-narrow', '')
+    await setStageWidth(page, null)
+    await expect(groups).toHaveCount(2)
+    await expect
+      .poll(async () => {
+        const [build = 0, log = 0] = await widths()
+        return build > log * 2 && log < before[1]! * 2
+      })
+      .toBe(true)
   })
 
   assertNoErrors()
