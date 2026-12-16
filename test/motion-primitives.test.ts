@@ -1,6 +1,8 @@
 // @vitest-environment node
 // Pure contract tests for Sigrid's Motion Primitives configurability bridge (`resolveMotionSpring`, `allowsMotionBlur`,
 // `MOTION_PHYSICS`): preset resolution, damping-ratio preservation across pace/speed, bounce override and off-states.
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import * as MotionSubpath from '../src/motion'
 import { ENTRY_NAMES } from '../showcase/editor/entries'
@@ -10,7 +12,10 @@ import {
   DEFAULT_MOTION_SETTINGS,
   MOTION_PHYSICS,
   allowsMotionBlur,
+  MOTION_TIMES,
+  MOTION_TIMING,
   movementMs,
+  registryVariables,
   resolveMotionSpring,
   type MotionSettings,
 } from '../src/internal/motion-registry'
@@ -49,6 +54,26 @@ describe('shared motion timings', () => {
     ]) expect(flat['--motion-surface-ease']).toBe(flat['--motion-ease-enter'])
   })
 
+  test('the choices of a menu arrive in sequence only where their movement and the stagger both play', () => {
+    const arrival = (options: Partial<MotionSettings> = {}, pace = 1) => {
+      const vars = registryVariables({ ...DEFAULT_MOTION_SETTINGS, ...options }, pace)
+      return [vars['--motion-t-popup-items'], vars['--motion-stagger-popup']]
+    }
+    const still = ['0ms', '0ms']
+    expect(arrival()).toEqual(['140ms', '16ms'])
+    expect(arrival({}, 2)).toEqual(['280ms', '32ms'])
+    expect(arrival({ speed: { 'popup-items': 0.5 } })).toEqual(['70ms', '16ms'])
+    expect(arrival({ off: ['popup-items'] })).toEqual(still)
+    expect(arrival({ effects: { stagger: false } })).toEqual(still)
+    expect(arrival({ preset: 'calm' })).toEqual(still)
+    expect(arrival({ preset: 'calm', on: ['popup-items'] })).toEqual(still)
+    expect(arrival({ preset: 'calm', on: ['popup-items'], effects: { stagger: true } })).toEqual(['140ms', '16ms'])
+    expect(arrival({ preset: 'quiet', on: ['popup-items'], effects: { stagger: true } })).toEqual(still)
+    // The last choice is in within a quarter of a second of the press, and before the surface of a Rich menu has settled twice.
+    const { gap, max } = MOTION_TIMING.popupItems
+    expect(gap * max + MOTION_TIMES.fast).toBeLessThanOrEqual(250)
+  })
+
   test('disabling a press or detent also removes its scale at zero duration', () => {
     const feel = { ease: 'fluent', pace: 1 } as const
     const off = motionVariables(feel, { ...DEFAULT_MOTION_SETTINGS, off: ['press', 'detent'] })
@@ -64,6 +89,35 @@ describe('shared motion timings', () => {
     const overshoot = Math.exp(-Math.PI * ratio / Math.sqrt(1 - ratio ** 2))
     expect(overshoot).toBeGreaterThan(0.03)
     expect(overshoot).toBeLessThan(0.07)
+  })
+})
+
+describe('state easing stays under the motion shell', () => {
+  test('every Tailwind transition utility waits for the motion switch and for the system', () => {
+    // `transition-colors` alone eases with motion off, at Tailwind's own time and curve, and no setting of the
+    // person's reaches it. The toolkit's form is `EASE_COLOURS` (lib/ease.ts): the utility behind `motion-safe:`,
+    // and behind `[[data-motion]_&]:` unless the part reads the switch itself on the same line (`motion &&`).
+    const src = join(__dirname, '..', 'src')
+    const UTILITY = /(?<![\w\-])((?:[\w\-]+(?:\[[^\s'"`]*?\])?:|\[[^\s'"`]*?\]:)*)transition-(?:colors|opacity|all|transform|shadow|\[[^\]]+\])(?![\w-])/g
+    const found: string[] = []
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name)
+        if (entry.isDirectory()) walk(path)
+        else if (/\.tsx?$/.test(entry.name)) {
+          readFileSync(path, 'utf8').split('\n').forEach((line, index) => {
+            if (/^\s*(\/\/|\*)/.test(line)) return
+            const byScript = /(?:\bmotion|!reduceMotion)\s*&&/.test(line)
+            for (const match of line.matchAll(UTILITY)) {
+              const variants = match[1] ?? ''
+              if (!variants.includes('motion-safe:') || !(byScript || variants.includes('[data-motion]'))) found.push(`${path.slice(src.length + 1)}:${index + 1} ${match[0]}`)
+            }
+          })
+        }
+      }
+    }
+    walk(src)
+    expect(found).toEqual([])
   })
 })
 

@@ -158,6 +158,62 @@ test('Motion system covers MotionChoice, EaseCurveChoice, Attention, HoverFollow
     await expect(sharedFold).toHaveAttribute('aria-expanded', 'true')
   })
 
+  await test.step('MotionChoice holds what the person did not start by its cause: on in Rich, opt-in in Calm, held in Minimal', async () => {
+    const causes = motionSection.locator('[data-slot="motion-choice-causes"]')
+    const itself = switchControl(causes, 'Moves by itself')
+    const pointer = switchControl(causes, 'Follows the pointer')
+    const elsewhere = switchControl(causes, 'Signals from elsewhere')
+    const times = () =>
+      page.evaluate(() => {
+        const style = document.documentElement.style
+        const time = (name: string) => style.getPropertyValue(`--motion-t-${name}`)
+        return { loop: time('loop'), magnetic: time('magnetic'), follow: time('hover-follow'), cue: time('cue'), attention: time('attention'), popup: time('popup') }
+      })
+
+    // Rich plays all three. Each switch holds every movement of its cause and nothing else.
+    await expect(itself.input).toBeChecked()
+    await expect(pointer.input).toBeChecked()
+    await expect(elsewhere.input).toBeChecked()
+    await itself.root.click()
+    await expect(itself.input).not.toBeChecked()
+    await pointer.root.click()
+    await expect(pointer.input).not.toBeChecked()
+    await elsewhere.root.click()
+    await expect(elsewhere.input).not.toBeChecked()
+    await expect(telemetry).toContainText('popup:true attention:false')
+    const held = await times()
+    expect([held.loop, held.magnetic, held.follow, held.cue, held.attention]).toEqual(['0ms', '0ms', '0ms', '0ms', '0ms'])
+    expect(held.popup).not.toBe('0ms')
+
+    // Turned back on, each cause plays again.
+    await itself.root.click()
+    await pointer.root.click()
+    await elsewhere.root.click()
+    await expect(elsewhere.input).toBeChecked()
+    await expect(telemetry).toContainText('attention:true')
+    const back = await times()
+    for (const value of [back.loop, back.magnetic, back.follow, back.cue, back.attention]) expect(value).not.toBe('0ms')
+
+    // Calm leaves what moves by itself at rest until the person asks for it; Minimal holds the three, switches disabled.
+    await motionSection.getByRole('radio', { name: /^Calm\b/ }).click()
+    await expect(itself.input).not.toBeChecked()
+    expect((await times()).loop).toBe('0ms')
+    await itself.root.click()
+    await expect(itself.input).toBeChecked()
+    expect((await times()).loop).not.toBe('0ms')
+
+    await motionSection.getByRole('radio', { name: /^Minimal\b/ }).click()
+    for (const cause of [itself, pointer, elsewhere]) {
+      await expect(cause.input).not.toBeChecked()
+      await expect(cause.input).toBeDisabled()
+    }
+    expect((await times()).loop).toBe('0ms')
+
+    await motionSection.getByRole('radio', { name: /^Rich\b/ }).click()
+    await expect(telemetry).toContainText('preset:premium')
+    await expect(itself.input).toBeChecked()
+  })
+
   await test.step('EaseCurveChoice renders all 5 SVG curves, supports ArrowRight/Custom/Reset, and stays still when animated=false or reduced motion is active', async () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
 

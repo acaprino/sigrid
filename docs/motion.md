@@ -13,14 +13,81 @@ with `useKeptMotion`. The operating system's reduced-motion preference takes pri
 
 | Choice | Stored preset | Default behaviour at pace 1 |
 |---|---|---|
-| Rich | `premium` | Menus open in 190 ms, dialogs in 280 ms and drawers and pages in 340 ms. Springs, stagger and follow-through are enabled. |
-| Calm | `calm` | Menus and dialogs open in 140 ms, larger surfaces in 190 ms. Bounce, stagger and follow-through start off. |
+| Rich | `premium` | Menus open in 190 ms, dialogs in 280 ms and drawers and pages in 340 ms. Springs, stagger and follow-through are enabled. The choices of a menu arrive 16 ms apart. Continuous motion plays. |
+| Calm | `calm` | Menus and dialogs open in 140 ms, larger surfaces in 190 ms. Bounce, stagger, follow-through and continuous motion start off. |
 | Minimal | `quiet` | Keeps essential feedback such as a press. Skips the fan spring, panel travel and rolling figures. |
 | Off or system reduction | No preset change | A direct drag still works. Changes settle immediately and the saved preference is preserved. |
 
 These times describe surface transitions. A movement can have its own timing, spring or speed. The app's pace
 multiplies the movement speed. Keyboard-intensive changes such as a tab panel switch start without travel.
 See the [technical reference](reference.md#motion) for persistence and the [screen rules](screen-rules.md) for interaction defaults.
+
+## ADHD-first motion
+
+Motion in Sigrid answers a decision of the person: a press, a choice, a drag. It never competes for attention with
+the task. These rules hold for every part and every app. The registry, the stylesheet and the audits check them,
+so a new movement that breaks one fails a test.
+
+### The rules
+
+1. **Everything is optional.** Motion is off until the app turns it on (`MotionProvider animated`, or a part's
+   `animated`). The person then chooses a preset, each movement and its speed. The system's reduced-motion
+   preference wins over all of them. With motion off or reduced, no part keeps a transition or animation time.
+2. **The action comes first.** The new state, the focus and the announcement happen on the gesture. The movement
+   follows and can be interrupted. Nobody waits for an animation to finish before the next press.
+3. **A movement has a budget.** Nothing that answers a gesture lasts longer than 340 ms, or 190 ms in Calm. A
+   movement met many times a day stays at 280 ms or less. What leaves is quicker than what arrives.
+4. **The keyboard is still.** A change swept from the keyboard many times a day (the command palette, a tab panel)
+   starts without travel in every preset, until the person turns that movement on.
+5. **One thing moves, where the eye already is.** A surface grows from its trigger. Rows that arrive together come
+   one after the other, the first six, and are all there within 350 ms (a menu's choices within 250 ms).
+6. **Nothing moves by itself.** A shimmer, a marquee, a trail or a living background is *continuous motion*, the
+   `loop` movement: it plays in Rich, starts off in Calm and never plays in Minimal. A part that waits (the ring of
+   a busy button) and a measure of the person's own gesture (the fill of a held press) are not decoration and stay.
+7. **A signal from elsewhere passes once.** A count pulses once and a light passes once (`Attention`), never in a
+   loop. A still `Dot`, `Count` or `Badge` stays beside it: the movement is never the only sign.
+8. **The pointer passing is not a decision.** A control that leans, lights or opens its label under the pointer is
+   a movement the person can hold, apart from the colour of the state under the pointer, which is essential.
+9. **The first view is steady.** Nothing animates on first paint. A part that opens later, by a press, may.
+10. **Finishing feels different from saving.** A completed path has its own movement (`peak`, `pop`, `stamp`),
+    flat in Calm and absent in Minimal, with its still result in the content.
+
+### What a person can hold still
+
+`MotionChoice` offers the presets, the four behaviours, and three switches for **movement the person did not
+start**. Each switch holds every movement of one cause and leaves the rest of the choice as it is:
+
+| Switch | Cause | Movements it holds | Rich | Calm |
+|---|---|---|---|---|
+| Moves by itself | `itself` | `loop` | on | off, opt-in |
+| Follows the pointer | `pointer` | `hover-follow`, `magnetic`, `spotlight`, `button-expand` | on | glide and label on, lean and light opt-in |
+| Signals from elsewhere | `elsewhere` | `cue`, `attention`, `note-transfer` | on | count and note on, light opt-in |
+
+Turning a switch off turns its movements off. Turning it on returns them to what the preset says, and opts them
+in where the preset plays none. In Minimal the switches are disabled, because only the press, the colour of
+state, waiting and the hold play there. The same movements keep their own switches under **Each movement**.
+
+```tsx
+import { MOTION_CAUSES, withCause } from '@acaprino/sigrid'
+
+// A «Focus» command of the app: hold everything the person did not start, keep the rest of their choice.
+const focused = MOTION_CAUSES.reduce((next, cause) => withCause(cause, false, next), kept.settings)
+change({ settings: focused })
+```
+
+`kept` and `change` come from `useKeptMotion`. `causePlays(cause, settings)` says whether a cause moves now, and
+`MOVEMENTS_BY_CAUSE` lists the movements of each.
+
+### What checks the rules
+
+- `test/motion-rules.test.ts` holds the budget, the keyboard's stillness, what Minimal keeps, the length of a
+  sequence and the causes as contracts of the registry.
+- `test/browser/systems/motion-stillness.spec.ts` opens every bench part with motion off and again with reduced
+  motion, and reads the computed style of every element: none may keep a transition or animation time.
+- In an app, `sigrid-look` and `auditPage` report `reduced-motion` for a part that still animates or eases where
+  the view asks for reduced motion. See [the checks](checks.md).
+- A third-party part follows the same switch. `Dock` and `Terminal` set the times of Dockview and xterm to zero
+  until motion is on, then to the registry's. The caret of the code editor is the library's own and keeps blinking.
 
 ## Protocol: Motion Primitives + Sigrid shell
 
@@ -81,7 +148,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
 }
 ```
 
-Ember glow, Fibra and Node pulse hold a single frame unless motion and the `live` movement are enabled and the system allows them.
+Ember glow, Fibra and Node pulse are continuous motion. They hold a single frame unless motion and the `loop` movement play (Rich, or turned on in Calm) and the system allows them.
 Their animation pauses offscreen and in hidden tabs. In the showcase, use **Primitives → MaterialSurface**
 for the toolkit versions and **Shaders** for editable WebGPU studies with photo controls.
 
@@ -106,7 +173,8 @@ icon packs) can import them from the tree-shakeable `@acaprino/sigrid/motion` en
 - **Overlays (3):** `MotionDialog`, `MorphingDialog`, `MorphingPopover`
 
 Each primitive inherits `MotionProvider`. A local `animated` enables the component only when its named movement
-is allowed. The preset, individual switches and system reduced motion still apply. The global `pace` and the
+is allowed. The ones that keep moving by themselves (`TextShimmer`, `TextShimmerWave`, `TextLoop`, `SpinningText`,
+`BorderTrail`, `GlowEffect`, `InfiniteSlider`) are the `loop` movement and rest on their still form without it. The preset, individual switches and system reduced motion still apply. The global `pace` and the
 movement's speed multiply together, including for a button's press and release.
 
 In the showcase, open **Motion settings** and switch from **List** to **Board**. Follow the same three files,
@@ -150,19 +218,22 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `Switch` | Thumb settles smoothly across the track. Optional `bouncy` uses the elastic `bouncy` spring with press squash-and-stretch when both `switch-bounce` and `effects.bounce` are enabled. Calm starts with both off. | `colour`, `pop`, `switch-bounce` |
 | `SlideToConfirm` | Pointer drag follows 1:1 with progressive fill and a detent at completion; releasing early snaps back with spring physics; refused async commits trigger horizontal recoil. Keyboard `End`/`Enter` commits directly. | `press`, `detent`, `rubber`, `reject`, `stamp` |
 | `PinInput`, `FormField` | Segmented OTP/PIN code entry and labelled fields trigger horizontal recoil on every failed attempt (`errorKey` re-triggers even identical messages). | `reject`, `colour`, `stamp` |
-| `SpeedDial` | Round plus button morphs 45° into a close icon and fans 2–5 labelled action pills out with staggered spring motion. | `speed-dial`, `icon-morph`, `press` |
+| `SpeedDial` | Round plus button morphs 45° into a close icon and fans 2–5 labelled action pills out with staggered spring motion. Closing, the pills and the scrim fade together in 90 ms, with no stagger, and are inert meanwhile. | `speed-dial`, `icon-morph`, `press` |
 | `ColorFan` | Drag the folded deck or tap the pin. With stagger enabled, the outer cards lead through the middle of the arc. Selection raises the chosen family with bounce enabled and marks the exact shade. Cancelling restores the previous choice. | `color-fan`, `press`, `detent` |
 | `CopyButton` | Optional `confirmFill` smoothly shifts the button fill to success green with a stamped checkmark and self-resetting confirmation label. | `colour`, `stamp` |
 | `MorphIcon`, `DrawerButton` | Three horizontal menu lines morph into an X (outer lines rotate ±45°) or a plus turns 45° into an X when toggled. | `icon-morph` |
 | `Card` | Optional `expandable` opens its detail region in place from the card's position with follow-through; optional `spotlight` moves a subtle neutral `ink`-token light under a desktop pointer in `Rich`. | `card-expand`, `spotlight` |
 | `Attention` | One pass of light crosses a part when its `trigger` changes to a new value: an update is ready behind a toolbar button, a row was added, a figure changed. It plays once and never loops, toward the `start` edge by default (`toward="end"` reverses it; it mirrors in RTL). Wrap one control, or draw it with no children inside a `Toolbar`, row or `Card` to light that part edge to edge. The form is the theme's (`ThemeDef.attention`): a soft `sheen` (1360 ms), or a thin `laser` line with a tight glow and no tail (1020 ms, Neo-Tokyo). Enabled by default in Rich, available by explicit override in Calm. Keep a still `Dot`, `Count` or `Badge` beside it, which is the only sign without motion. | `attention` |
 | `Popover`, `DropdownMenu`, `Select`, `Dialog`, `Sheet`, `NavPages` | A surface reverses cleanly from its current mid-flight position when reopened or closed mid-transition. Pass optional `origin` to `Dialog`, `DialogContent`, `SheetContent` or `NavPages` to expand via FLIP geometry from the tapped control or card. | `popup`, `dialog`, `drawer`, `screen-expand` |
+| `Select`, `DropdownMenu`, `SearchableSelect` | As the list opens, its first six choices arrive 16 ms apart, each fading in and coming down 4 px over 140 ms. Later choices arrive with the sixth, so the whole list is there within about 240 ms. It closes all at once and faster, with the surface. Rich only by default: it needs both the `popup-items` movement and `effects.stagger`. A choice that mounts later (a filtered list while typing), a submenu, a `Menubar` menu (`staggerItems={false}` on `DropdownMenuContent`) and a phone picker that becomes a sheet stay still. | `popup-items`, `popup`, stagger |
 | `Combobox`, `ChipsInput`, `SearchableSelect`, `EmojiPicker`, `ColorPicker`, date fields | The popup follows the resolved anchor. A phone picker that becomes a sheet enters from the bottom without scaling. | `popup` |
 | `Calendar`, `SaveStatus` | The date range or status label changes inside its existing control or live region. | `note` |
 | `Slider`, `RulerSlider`, `Rating`, `ImageCompare`, `ColorPicker` | The grip or preview mark grows while the pointer is active. The value follows the pointer directly. | `detent` |
 | `RotaryDial`, `WheelPicker`, `DayStrip`, `Swatches` | A press compresses the readout or choice. The selected day or colour settles into place. | `press`, `colour`, `pop`, `detent` |
 | `NavDock`, `NavStrip`, `NavList`, `ToolbarButton` | Each navigation has its own moving selection mark. A folder arrow follows expansion. Toolbar commands respond to the press. | `tab-pill`, `reveal`, `press` |
 | `Disclosure`, `Tree`, `ItemGroup`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall` | Opening a group can reveal its contents in place. Only the activated tree or trace branch turns its arrow. | `reveal` |
+| `DecisionInbox`, `AgentTrail` | A folded decision opened with a pointer press, or the next one after an answer, reveals its detail and answers in place, and so do the answers of a waiting step. From the keyboard both open at once. Decisions open at first paint are still. | `reveal`, `row-exit`, `row-close` |
+| `Dock`, `Terminal` | Tabs and groups making room, the place a dragged tab will land and the scrollbars take the toolkit's times with motion on. With motion off or reduced they change at once. | `reorder`, `colour` |
 | `CodeBox`, `ToolCallCard`, `ToolCallGroup` | A pointer press reveals details or changes the height limit. Keyboard toggles are immediate. A height limit changes immediately when intrinsic size interpolation is unavailable. | `reveal` |
 | `Progress`, `ProgressRing`, `ProgressSegments`, compact `Steps` | Built-in numeric labels roll as the value changes. Custom text, countdowns and status words remain literal. Screen readers receive the new value immediately. | `progress` |
 | `ContentSplit` | A change from list to detail moves toward the start in one-pane mode. Returning reverses the direction and keeps the list's scroll position. Direction follows the writing mode. | `nav-page` |

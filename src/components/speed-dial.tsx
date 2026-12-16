@@ -1,7 +1,8 @@
 // An expandable plus action menu (`SpeedDial`): one round trigger whose `+` icon rotates 45° into `×` (`MorphIcon`)
 // while fanning 2–5 labelled pill actions vertically with staggered spring motion (`speed-dial` movement). Keeps
 // primary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,
-// Escape focus return, optional backdrop scrim, and inline or floating placement.
+// Escape focus return, optional backdrop scrim, and inline or floating placement. Closing, the pills and the scrim
+// fade together and faster than they came (the toolkit's shortest time), inert meanwhile; without motion they go at once.
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
@@ -10,8 +11,8 @@ import { MorphIcon } from "../primitives/morph-icon"
 import { Icon, type IconName } from "../icons"
 import { useWords } from "../words"
 import { BACKDROP } from "../internal/overlay"
-import { useMotionAllowed, useMotionSettings } from "../internal/motion"
-import { movementPlays } from "../internal/motion-registry"
+import { motionMs, useLeaving, useMotionAllowed, useMotionSettings } from "../internal/motion"
+import { MOTION_TIMES, movementPlays } from "../internal/motion-registry"
 import { useInteractionBridge } from "../internal/interaction"
 
 /** One secondary action revealed by `SpeedDial`. */
@@ -79,6 +80,7 @@ function SpeedDial({
   const open = openProp ?? innerOpen
   const showBackdrop = backdrop ?? placement === "floating"
   const dialMotion = motionAllowed && movementPlays("speed-dial", motionSettings)
+  const { shown, leaving } = useLeaving(open, dialMotion ? motionMs(MOTION_TIMES.faster) : 0)
   const rootRef = React.useRef<HTMLDivElement>(null)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([])
@@ -165,11 +167,12 @@ function SpeedDial({
 
   return (
     <>
-      {open && showBackdrop ? (
+      {shown && showBackdrop ? (
         <div
           aria-hidden="true"
           data-slot="speed-dial-backdrop"
           data-motion={dialMotion ? "" : undefined}
+          data-leaving={leaving ? "" : undefined}
           className={cn(placement === "floating" ? "fixed inset-0 z-40" : "absolute inset-0 z-20 rounded-[inherit]", BACKDROP)}
           onClick={() => setOpen(false, "pointer")}
         />
@@ -188,12 +191,14 @@ function SpeedDial({
           className,
         )}
       >
-        {open ? (
+        {shown ? (
           <div
             id={menuId}
             role="menu"
             aria-label={label ?? words.open}
             data-slot="speed-dial-menu"
+            data-leaving={leaving ? "" : undefined}
+            inert={leaving}
             className={cn(
               "absolute end-0 flex flex-col items-end gap-2",
               arc && "pointer-events-none size-12",

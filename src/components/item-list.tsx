@@ -24,6 +24,7 @@ import { clsx } from "clsx"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
 import { GROUP_LABEL, ROW_CHOSEN, ROW_HOVER, ROW_HOVER_FOLLOWED } from "../lib/rows"
+import { ChevronRight } from "../internal/chrome-glyphs"
 import { usePinchCancel } from "../internal/gesture-target"
 import { useReveal } from "../internal/reveal"
 import { trackSurface } from "../internal/surfaces"
@@ -545,7 +546,7 @@ export type ItemRowProps = {
   leading?: React.ReactNode
   /** A short fact at the end of the row, in tabular figures: a date, a size, or a structured `ItemFigure` (bold value + muted total). */
   meta?: React.ReactNode | ItemFigure
-  /** After the fact: a `Count`, a label. Not a control: the row is itself a button or a link. */
+  /** After the fact, before the built-in chevron on rows that open: a `Count` or label. Keep controls in `actions`. */
   end?: React.ReactNode
   /**
    * One control beside the row's button (a `Checkbox` with its own `aria-label`, «Complete «Pay the rent»»): the list
@@ -961,6 +962,9 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
         )
       ) : null}
       {end}
+      {!plain && (href !== undefined || onClick) ? (
+        <ChevronRight aria-hidden="true" data-slot="item-row-chevron" className={clsx("pointer-events-none size-3.5 shrink-0 rtl:rotate-180", quiet, disabled && "invisible")} />
+      ) : null}
     </>
   )
   const hasSwipe = !plain && !exiting && Boolean(swipe?.start || swipe?.end)

@@ -573,6 +573,9 @@ Room inside a surface is the theme's `room`, which writes variables only (`--car
 
 Five monotonic levels: `surface-ground`, `surface`, `surface-raised`, `surface-overlay`, `surface-popover`. No nested `Card` or sunken fills (`surface-nesting`). Raised surfaces keep `1px solid CanvasText` in `forced-colors`.
 
+Elevation groups content. A person using touch must also be able to identify which card or row opens
+before pressing it. Keep a visible action cue at rest, including in flat themes. Leave it off read-only content.
+
 - `xs`: Segment thumb, cards, field groups, tiles, metrics.
 - `sm`: Tooltips, graph nodes.
 - `md`: Menus, select lists, chart tooltips.
@@ -643,6 +646,7 @@ Themes pick `square`, `sharp`, `soft`, `round` or `ThemeDef.radii`; concentric c
 
 ### Status
 Pair `status-success`, `status-warning`, `status-info` or `destructive` with words; `status-match` marks hits.
+Give intermediate states a recognizable shape or value. Check the compact form with motion off and forced colours.
 
 ### Sound and speech
 Play waves in `accent`; mark speech as selection, speakers as dots; settled `on-surface`, live `text-muted`.

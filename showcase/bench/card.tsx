@@ -106,11 +106,13 @@ export default function CardBench() {
           <Card
             data-testid="card-clickable"
             title="Lunch"
+            end="420 kcal"
             onClick={() => setLunchClicks((n) => n + 1)}
           >
             Pasta
           </Card>
-          <Card data-testid="card-linked" title="Dinner" href="#dinner">
+          {/* Earlier callers supplied the trailing chevron in the end slot. */}
+          <Card data-testid="card-linked" title="Dinner" href="#dinner" end={<Icon name="chevron" />}>
             Salmon
           </Card>
         </Grid>

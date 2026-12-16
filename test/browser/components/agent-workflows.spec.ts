@@ -105,6 +105,19 @@ test('Agent details open in place after a press and remain immediate for keys an
   await expect(substeps).toBeVisible()
   await expect(substeps).not.toHaveAttribute('data-reveal')
 
+  // The answers of a waiting step open in place after a press, and at once from the keyboard.
+  const needsYou = trail.locator('[data-slot="agent-trail-needs-you"]')
+  const approval = trail.locator('[data-slot="agent-trail-approval"]')
+  await needsYou.click()
+  await expect(approval).toHaveAttribute('data-reveal', '')
+  await page.keyboard.press('Escape')
+  await expect(approval).toHaveCount(0)
+  await needsYou.press('Enter')
+  await expect(approval).toBeVisible()
+  await expect(approval).not.toHaveAttribute('data-reveal')
+  await page.keyboard.press('Escape')
+  await expect(approval).toHaveCount(0)
+
   const lost = stage.locator('[data-slot="agent-handoff-lost-trigger"]')
   await lost.click()
   await expect(stage.getByText('Context limit', { exact: true })).toBeVisible()
@@ -125,7 +138,7 @@ test('Agent details open in place after a press and remain immediate for keys an
   await head.click()
   await card.getByRole('button', { name: 'Show all', exact: true }).click()
   await expect.poll(() => transitions.evaluate((seen) => [...seen])).toEqual(expect.arrayContaining([
-    'agent-trail-substeps:opacity', 'agent-handoff-lost-detail:opacity', 'tool-call-group-list:opacity',
+    'agent-trail-substeps:opacity', 'agent-trail-approval:opacity', 'agent-handoff-lost-detail:opacity', 'tool-call-group-list:opacity',
     'tool-call-card-body:opacity', 'tool-call-card-code:max-height',
   ]))
   await head.press('Space')

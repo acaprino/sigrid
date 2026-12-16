@@ -17,7 +17,7 @@ import { COLOR_NAMES } from './colors'
 import type { InteractionSoundCue } from './internal/interaction-sound'
 import type { InteractionSoundName, InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { MotionEase } from './internal/motion'
-import { MOVEMENTS, MOVEMENT_NAMES, type MotionEffect, type MotionPresetName, type MovementGroup, type MovementName } from './internal/motion-registry'
+import { MOTION_TIMING, MOVEMENTS, MOVEMENT_NAMES, type MotionCause, type MotionEffect, type MotionPresetName, type MovementGroup, type MovementName } from './internal/motion-registry'
 
 /** The span the calendar's arrows move by, in its three views. */
 export type CalendarSpan = 'month' | 'year' | 'decade'
@@ -1483,6 +1483,11 @@ export interface Words {
     readonly presets: Readonly<Record<MotionPresetName, ChoiceWords>>
     /** The behaviours a person switches over what the preset says: the name of the group, and each one's name and note. */
     readonly effects: { readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceWords>> }
+    /**
+     * What moves without a decision of the person, held or let go by cause (`MOTION_CAUSES`): the name of the group, and
+     * each cause's name and note. Words of an app's own that leave it out show the toolkit's.
+     */
+    readonly causes?: { readonly label: string; readonly items: Readonly<Record<MotionCause, ChoiceWords>> } | undefined
     /** The curve of every movement: the label of the field, the name of each curve, and optional preset-link labels. */
     readonly ease: {
       readonly label: string
@@ -2694,9 +2699,17 @@ export const DEFAULT_WORDS: Words = {
       label: 'Behaviours',
       items: {
         bounce: { name: 'Bounce', note: 'A thing turned on or finished lands a hair past its place and settles.' },
-        stagger: { name: 'One after the other', note: 'Rows and chips added together arrive 40 ms apart.' },
+        stagger: { name: 'One after the other', note: `Rows and chips added together arrive ${MOTION_TIMING.stagger.gap} ms apart.` },
         follow: { name: 'Follow-through', note: 'What is inside a drawer, a page or a fold settles a moment after it.' },
-        swing: { name: 'Wide refusal', note: 'A refused action swings 8px instead of 3.' },
+        swing: { name: 'Wide refusal', note: `A refused action swings ${MOTION_TIMING.reject.lively}px instead of ${MOTION_TIMING.reject.calm}.` },
+      },
+    },
+    causes: {
+      label: 'Movement you did not start',
+      items: {
+        itself: { name: 'Moves by itself', note: 'A shimmer, a marquee or a living background keeps moving while it is in view.' },
+        pointer: { name: 'Follows the pointer', note: 'A control leans, lights up or opens its label as the pointer passes over it.' },
+        elsewhere: { name: 'Signals from elsewhere', note: 'A count pulses or a light passes over a part away from where you act. Its still mark stays.' },
       },
     },
     ease: {

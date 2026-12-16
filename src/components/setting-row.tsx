@@ -42,7 +42,7 @@ function SettingRow({ label, description, control, onClick }: SettingRowProps) {
       // A row that opens more answers the pointer as a quiet control does: the fill reaches a little past its words, to the row's edges.
       <button type="button" data-slot="setting-row" onClick={onClick} className={cn(ROW, "-mx-(--pad-xs) w-auto cursor-default rounded-md px-(--pad-xs) hover:bg-ink/6 active:bg-ink/9", FOCUS_RING_INSET)}>
         {words}
-        <Icon name="chevron" className="size-4 text-ink-mute" />
+        <Icon name="chevron" className="size-4 text-ink-mute rtl:rotate-180" />
       </button>
     )
   }

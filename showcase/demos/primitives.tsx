@@ -646,7 +646,7 @@ export function ProgressSection() {
         <Cell label="Interrupted">
           <ProgressRing aria-label="Ring, failed" value={40} status="error" showValue />
         </Cell>
-        <Cell label="Indeterminate">
+        <Cell label="Unknown duration">
           <ProgressRing aria-label="Ring, not known" value={null} />
         </Cell>
         <Cell label="Large: the one figure a screen is about, with what it is under it">
@@ -1221,6 +1221,7 @@ export function Keys() {
  * `Checkbox label`). Each sample is written as an app writes it.
  */
 export function Composition({ animated }: { animated: boolean }) {
+  const [ridgeOpen, setRidgeOpen] = React.useState(false)
   const [when, setWhen] = React.useState('today')
   const [revenue, setRevenue] = React.useState(48250)
   const [tasksDone, setTasksDone] = React.useState<Record<string, boolean>>({ a: true, b: false, c: false })
@@ -1271,20 +1272,28 @@ export function Composition({ animated }: { animated: boolean }) {
           </Heading>
         </Column>
       </Row>
-      <Row label="a card of a feed: its picture, its head, the whole card pressed">
+      <Row label="The lake card is a summary. The chevron on Ridge path opens route details.">
         <Grid min="md" stretch={false}>
           {/* Each card at the top of its cell: a card with its picture at the side keeps its own height. */}
           <LayoutCell align="start">
-            <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" ratio="wide" />} title="Lake at dawn" description="Two hours on foot from the hut, mostly flat" end={<Badge variant="secondary">6 km</Badge>} onClick={() => {}}>
+            <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" ratio="wide" />} title="Lake at dawn" description="Two hours on foot from the hut, mostly flat" end={<Badge variant="secondary">6 km</Badge>}>
               <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '180 m' }, { name: 'Time', value: '2 h 10' }]} />
             </SampleCard>
           </LayoutCell>
           <LayoutCell align="start">
-            <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" />} mediaSide="start" title="Ridge path" description="Open ground, wind in the afternoon" end={<Badge variant="secondary">11 km</Badge>} onClick={() => {}}>
+            <SampleCard as="article" media={<Picture src={SAMPLE_PICTURE} alt="" />} mediaSide="start" title="Ridge path" description="Open ground, wind in the afternoon" end={<Badge variant="secondary">11 km</Badge>} onClick={() => setRidgeOpen(true)}>
               <DescriptionList values="end" aria-label="The walk" items={[{ name: 'Climb', value: '640 m' }, { name: 'Time', value: '4 h 30' }]} />
             </SampleCard>
           </LayoutCell>
         </Grid>
+        <Sheet open={ridgeOpen} onOpenChange={setRidgeOpen}>
+          <SheetContent animated={animated}>
+            <SheetHeader>
+              <SheetTitle>Ridge path</SheetTitle>
+              <SheetDescription>Start at the hut, follow the ridge to the pass and return through the forest.</SheetDescription>
+            </SheetHeader>
+          </SheetContent>
+        </Sheet>
         <Column gap="sm">
           <Cluster gap="sm" align="end">
             <Picture src={SAMPLE_PICTURE} alt="" size="sm" />

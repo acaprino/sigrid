@@ -9,6 +9,7 @@
 import * as React from 'react'
 import { Icon } from '../icons'
 import { useMotionAllowed } from '../internal/motion'
+import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { FOCUS_TARGET } from '../internal/focus-target'
@@ -56,6 +57,8 @@ export type DecisionInboxProps = {
 
 type RowState = {
   open: boolean
+  /** Opened after the first view (by the person, or as the next one once the row above was answered): it reveals in place. */
+  revealed?: boolean | undefined
   answered?: string | undefined
   gone?: boolean | undefined
   pending?: boolean | undefined
@@ -111,11 +114,12 @@ function DecisionInbox({
   const formattedCount = new Intl.NumberFormat(locale).format(openCount)
   const allClear = openCount === 0
 
-  const expandRow = (id: string, trigger: HTMLButtonElement) => {
+  // A pointer press opens the row in place; the keyboard opens it at once, as every other disclosure does.
+  const expandRow = (id: string, trigger: HTMLButtonElement, byPointer: boolean) => {
     if (trigger === trigger.ownerDocument.activeElement) focusRequest.current = { previous: trigger, id }
     setRows((prev) => ({
       ...prev,
-      [id]: { ...(prev[id] ?? { open: false }), open: true },
+      [id]: { ...(prev[id] ?? { open: false }), open: true, revealed: byPointer },
     }))
   }
 
@@ -131,7 +135,7 @@ function DecisionInbox({
     setRows((prev) => {
       const next = { ...prev, [decision.id]: { open: true, answered: chosenText } }
       const nextFolded = decisions.find((item) => !(next[item.id] ?? { open: !item.collapsed }).open)
-      if (nextFolded) next[nextFolded.id] = { open: true }
+      if (nextFolded) next[nextFolded.id] = { open: true, revealed: true }
       return next
     })
     setAnnouncement(words.decided(decision.title, chosenText))
@@ -250,9 +254,10 @@ function DecisionInbox({
                       dir="auto"
                       title={decision.title}
                       aria-label={words.expand(decision.title)}
-                      onClick={(event) => expandRow(decision.id, event.currentTarget)}
+                      onClick={(event) => expandRow(decision.id, event.currentTarget, event.detail > 0)}
                       className={cn(
-                        'flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm text-ink-mute transition-colors hover:bg-ink/4 hover:text-ink',
+                        'flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm text-ink-mute hover:bg-ink/4 hover:text-ink',
+                        EASE_COLOURS,
                         FOCUS_RING_INSET,
                       )}
                     >
@@ -264,7 +269,8 @@ function DecisionInbox({
                   )}
 
                   {isOpen ? (
-                    <div data-slot="decision-inbox-content" className="min-w-0">
+                    // The clip of the reveal is 4px wider than the content, so the focus ring of an answer is whole.
+                    <div data-slot="decision-inbox-content" data-reveal={motionAllowed && row.revealed ? '' : undefined} className="-m-1 min-w-0 p-1">
                       {decision.detail ? (
                         <p data-slot="decision-inbox-detail" dir="auto" className="mt-1 text-start text-sm text-ink-soft whitespace-pre-line wrap-anywhere">
                           {decision.detail}

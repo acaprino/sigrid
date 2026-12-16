@@ -45,6 +45,12 @@ measurements after an interaction.
   Step between short and long content, open details and go back. Report a moving target even if the
   controls stay in the same order and each state passes its own audit.
   Compare aligned rows, grouping and sticky headers with `agents/examples/errands.tsx`.
+- Use “Actions, progress and navigation” in `docs/screen-rules.md`. Before touching the screen,
+  identify actionable cards and rows. Compare waiting, partial and finished steps without colour or
+  motion. Follow keyboard focus, filter and scroll position across sidebar, rail and drawer. Resize
+  again while typing in the page to check that navigation leaves focus alone.
+- In an isolated editor, select text and try **Paste format**. Check Escape, Undo and literal
+  source text. For a split view, verify that the menu follows the last focused pane.
 - Check the space: every gap is a step of the scale, a screen keeps three levels (inside a group, between
   siblings, between sections), the room between groups is at least twice the room inside one and a large
   title has more room above than under it.

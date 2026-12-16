@@ -3,7 +3,7 @@
 // `dir`), followed while the app is open, or the one given to a subtree. It draws nothing. `AppShell` mounts one around
 // everything it renders, so an app written from the right sets `<html dir="rtl">` and nothing else.
 import { LocaleProvider } from '@ark-ui/react/locale'
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, memo, useContext, useSyncExternalStore, type ReactNode } from 'react'
 
 /** Ark's own default: a page written from the left gives Ark exactly what it had before the bridge. */
 const LTR_LOCALE = 'en-US'
@@ -89,6 +89,17 @@ function subscribe(listener: () => void): () => void {
 /** The `dir` of the nearest `WritingDirectionProvider` above that was given one: what a provider without `dir` follows first. */
 const GivenDir = createContext<'ltr' | 'rtl' | null>(null)
 
+/** What a provider is around, handed past `ArkLocale` to where Ark's context is already given. */
+const Inside = createContext<ReactNode>(null)
+const Outlet = () => useContext(Inside)
+const OUTLET = <Outlet />
+// Ark's `LocaleProvider` makes its context value anew at each render, and every Ark part reads it (a checkbox, a menu, a
+// tooltip, a dialog). Rendered only when the locale changes, it keeps the value: a render of what holds the provider
+// (the frame, at each change of its own state) no longer renders every Ark part of the page (`maintainers/performance.md`).
+const ArkLocale = memo(function ArkLocale({ locale }: { locale: string }) {
+  return <LocaleProvider locale={locale}>{OUTLET}</LocaleProvider>
+})
+
 /** The effective writing direction (`'ltr'` or `'rtl'`) from the nearest `WritingDirectionProvider` or `<html dir>`. */
 export function useWritingDirection(): 'ltr' | 'rtl' {
   const given = useContext(GivenDir)
@@ -111,7 +122,9 @@ export function WritingDirectionProvider({ dir, children }: { dir?: 'ltr' | 'rtl
   const locale = wanted === pageDir ? pageLocale : wanted === 'rtl' ? RTL_STAND_IN : LTR_LOCALE
   return (
     <GivenDir.Provider value={dir ?? given}>
-      <LocaleProvider locale={locale}>{children}</LocaleProvider>
+      <Inside.Provider value={children}>
+        <ArkLocale locale={locale} />
+      </Inside.Provider>
     </GivenDir.Provider>
   )
 }

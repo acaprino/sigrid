@@ -338,6 +338,12 @@ export default function ListsTreeBench() {
           </ItemList>
         </ItemGroup>
 
+        <ItemList aria-label="Queue history">
+          <ItemRow title="Previous entries" href="#history" end={<Icon name="chevron" />} />
+          <ItemRow title="Pending sync" href="#sync" disabled />
+          <ItemRow title="Last sync" meta="09:30" plain />
+        </ItemList>
+
         <SwipeRow
           start={{
             label: 'Complete',

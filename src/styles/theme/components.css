@@ -860,6 +860,12 @@
   transform-origin: left center;
 }
 
+/* Older callers put a chevron in the end slot. Keep only the built-in one, which follows direction and state. */
+[data-icon="chevron"]:has(+ [data-slot="card-chevron"]),
+[data-icon="chevron"]:has(+ [data-slot="item-row-chevron"]) {
+  display: none;
+}
+
 /* Structural states that hold with or without motion (`Card expandable`, `MorphIcon`, `Button expandLabel`). */
 [data-slot="card-chevron"][data-expanded] {
   rotate: 90deg;
@@ -1464,10 +1470,26 @@
     opacity: 0;
   }
 }
+/* With motion on they fade as a control's colour does; without, they are there at once. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-slot="board-card-actions"],
-  [data-slot="board-column-grip"] {
+  :root[data-motion] [data-slot="board-card-actions"],
+  :root[data-motion] [data-slot="board-column-grip"] {
     transition: opacity var(--motion-t-colour) var(--motion-ease-enter);
+  }
+}
+
+/* Terminal: xterm fades its scrollbar in over 100 ms and out over 800 ms by itself. Here it is still, as the rest of
+   the toolkit, until the app turns motion on; then it takes the toolkit's times. */
+[data-slot="terminal-screen"] .xterm .xterm-scrollable-element > .visible,
+[data-slot="terminal-screen"] .xterm .xterm-scrollable-element > .invisible.fade {
+  transition-duration: 0s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion] [data-slot="terminal-screen"] .xterm .xterm-scrollable-element > .visible {
+    transition-duration: var(--motion-faster);
+  }
+  :root[data-motion] [data-slot="terminal-screen"] .xterm .xterm-scrollable-element > .invisible.fade {
+    transition-duration: var(--motion-peak);
   }
 }
 [data-slot="board"][data-dragging] [data-slot="board-empty"] {

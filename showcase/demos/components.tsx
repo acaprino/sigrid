@@ -49,7 +49,8 @@ const PIPELINE: StepItem[] = [
 ]
 const SCAN: StepItem[] = ['List the files', 'Read the code', 'Recognize the stack', 'Find the modules', 'Find the entry points', 'Link the calls', 'Run and observe', 'Assemble the graph', 'Report'].map((label, index) => ({
   label,
-  status: index < 3 ? 'done' : index === 3 ? 'error' : index === 4 ? 'running' : 'todo',
+  status: index < 2 ? 'done' : index === 2 ? 'skipped' : index === 3 ? 'error' : index === 4 ? 'running' : 'todo',
+  progress: index === 4 ? 65 : undefined,
   description: index === 4 ? 'Routes, commands and scheduled jobs' : undefined,
 }))
 const TUTORIAL = [{ label: 'Welcome' }, { label: 'Add a task' }, { label: 'Set a day' }, { label: 'Finish' }]
@@ -69,7 +70,7 @@ export function StepsSection() {
     </div>
   )
   return (
-    <Section id="steps" title="Steps" note="The steps of a task as a path: numbered dots joined by a line that lights up one by one. A step done is a check on the accent tint, the step the user is on is the one solid dot with its name in strong text, the steps to come are quiet (R2: the accent is progress). Show the next step by its name: people finish when they know what is left. Steps already done can be buttons that go back to them; a step that failed is red with the circle with an X (the one look of a failure, as in a Note error) and says so. A step may say what became of it whatever its place (done, running, to do, skipped, failed), with a short fact at the end of its row, and one that cannot be gone to yet says why. Nothing moves: a running step is a clock and the words «in progress». Each step also says its state in words for screen readers. In a row too narrow for the names the steps are small dots of their state, the current one whole, with «Step 2 of 4» and its name under the row: nine steps fit a phone. In a column a running step may show how far it is as a thin bar, and hold what the app has to say of it.">
+    <Section id="steps" title="Steps" note="A check means complete, a clock means in progress, a dash means skipped and a circled X marks a failure. The current step keeps its icon when you go back to it. On a narrow screen, future steps become empty circles and the current step keeps its name below the row. When progress is known, a bar appears below the clock in a row or below the step name in a column. Screen readers announce each state and the measured progress.">
       <Row label="a wizard">
         <div className="flex flex-col gap-4">
           <Steps aria-label="Signup" steps={SIGNUP} current={current} onStepSelect={setCurrent} />
@@ -103,7 +104,7 @@ export function StepsSection() {
         <div className="w-72">
           <Steps aria-label="Signup, narrow" orientation="horizontal" steps={SIGNUP} current={1} />
         </div>
-        <Cell label="nine steps in 342px (a phone of 390px): small dots of their state, the current one whole, its name under the row">
+        <Cell label="Nine steps in 342px. The scan is 65% through the current step.">
           <div className="w-[342px]">
             <Steps aria-label="Scan, narrow" orientation="horizontal" steps={SCAN} current={4} />
           </div>
@@ -493,7 +494,7 @@ export function ItemRows({ animated }: { animated: boolean }) {
   const { rows } = useSampleTaskRows(animated, true)
   const [swipeNote, setSwipeNote] = React.useState('Swipe a row left or right, or use the action button.')
   return (
-    <Section id="item-rows" title="ItemRow, ItemList and SwipeRow" note="A row can be opened or checked off. These actions have separate tab stops, and the facts under each title wrap on narrow screens. Use SwipeRow to add the same swipe physics to a custom row.">
+    <Section id="item-rows" title="ItemRow, ItemList and SwipeRow" note="A chevron marks rows that open. A checkbox beside a row has its own tab stop. Facts wrap on narrow screens. Use SwipeRow to add the same swipe gestures to a custom row.">
       <Row label="rows with checkboxes">
         <div data-sample="item-row-control" className="w-full max-w-md">{rows}</div>
       </Row>

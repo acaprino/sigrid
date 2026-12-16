@@ -136,6 +136,22 @@ both from the same ordered collection. If the task calls for a different order, 
 into the new view. When a record changes state, keep its identifying fields together in the same reading order.
 Pocket Ledger does this from bill review through receipt. See the [example app](../agents/examples/wallet.tsx).
 
+Keep the current destination and keyboard focus separate. For example, a person reading Today may
+have tabbed to Inbox without opening it. When a sidebar becomes bottom tabs, Today stays selected and
+Inbox keeps focus. If a drawer replaces the sidebar, put focus on its opener and leave it closed.
+Resizing while the person types in the page should leave the caret in the field.
+
+## Show what opens
+
+Give an actionable `Card` a title and an `href` or `onClick`. The built-in chevron points to the
+reading end and the whole card responds to the title's action. A summary can have the same surface
+without that cue. An expandable card has its own turning chevron.
+
+In an `ItemList`, use `ItemRow plain` for information and keep any independent actions in `actions`.
+Use an ordinary row with `href` or `onClick` to open a detail. Keep `end` for facts such as a count
+or label. The row supplies the directional cue itself. A separate `control` such as a checkbox keeps
+its own target. Remove any chevron previously supplied in `end`, especially inside a custom group.
+
 ## Two forms of the frame: lines, or a sheet
 
 The frame has two forms with the same regions and the same steps; `frame` chooses one.
@@ -305,6 +321,11 @@ chapter: Explorer (Atlante's four columns on `AppShell`), Workstation, Report co
 - **Account only.** A tabbed frame with just a `sidebarFooter` keeps the work area full width. Open the drawer to reach the account. Supplying a header or secondary group enables the configured secondary sidebar.
 - **Dual-pane spaces (`nav: 'rail-sidebar'`, `spaces` frame).** Pairs a persistent icon `Rail` with a docked resizable `Sidebar` beside it (`railPlaces` in the rail and `places` + `sidebarExtra` in the sidebar, or primary `places` in the rail and `sidebarExtra` groups in the sidebar; `sidebarSearch` turns on the sidebar's inset filter). At medium width (620px–850px) the secondary column folds into `Drawer` so two icon rails never stack; on narrow frames all spaces remain reachable in `Drawer`.
 - **Secondary header and groups (`sidebarHeader`, `sidebarExtra`).** Rendered inside `Sidebar` when docked (a `sidebar` frame, a `rail-sidebar` frame at full width, or a tabbed one with `secondaryDock: 'sidebar'`) and reachable through the same gesture (`DrawerButton` → `Drawer`, without duplicating primary `places`, with optional controlled `drawerOpen` / `onDrawerOpenChange`) in `rail`, `tabs`, `keys`, `dock`, `strip`, `switcher`, `drawer` and narrow frames.
+- **Sidebar search.** With `sidebarSearch`, `ThemeShell` keeps the query in memory when the sidebar
+  becomes a rail or a drawer. The rail shows all icons. Expanding restores the filter. Dismissing the
+  drawer with Escape keeps the query. Choosing a destination in the drawer or rail, or switching
+  bottom tabs, clears it so the new place is visible on return. A standalone `Drawer` starts with an
+  empty search each time it opens. The shell remembers the list's scroll position for this session.
 - **Narrow frames (`useAppShell().sidebar === 'drawer'`).** Every frame converges to the same mobile layout (`docs/mobile.md`): `PageHead` at the top, `BottomTabs` in `bottomBar` up to five places, or `Drawer` for six or more.
 
 ## The title bar and its toolbar
@@ -841,8 +862,11 @@ Adapted from [@jaimintf's ten UI rules](https://x.com/jaimintf/status/2123786458
   screen (-1: none), and `onStepSelect` makes the rows the way to each part. A part not ready yet is `disabled` with its
   `reason`. A step under way that knows how far it is shows it (`progress`, 0 to 100: a thin bar under its name), one
   that failed can be taken up again from there (`onStepRetry`: «Retry from here»), and `content` holds what the app
-  has to say of a step. In a narrow place (a sidebar, a phone) the row keeps every step in sight as a small dot of its
-  state, with the current one whole and its name under the row.
+  has to say of a step. In a narrow row, a check means done, a clock means running, a dash means skipped,
+  an X means failed and an empty circle marks an upcoming step. The current step keeps its name below the
+  row. Use `progress` when the running stage has a measured percentage, including in compact layouts.
+- For a job of unknown size, `ProgressRing value={null}` shows a clock unless the app supplies its own
+  centre. Use a numeric value as soon as the amount is known. Zero means the work has yet to advance.
 - Something asks for a right it does not have yet (a host outside, a command, a write): a `PermissionRequest` for
   each request, one under the other where they wait (the inspector, a drawer). What cannot be taken back and is the
   person's own action stays a `ConfirmDialog`.

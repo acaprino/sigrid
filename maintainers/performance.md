@@ -127,6 +127,26 @@ for the interaction and keep its timing in the [registry](../src/internal/motion
   the elapsed clock can tick without rendering the same tokenized code again. Cancel obsolete playback and
   detach observers and listeners when their target disappears.
 
+- **Do not ease a size that the page is laid out by.** A transition of `width` or `height` on a region lays out and
+  paints everything beside it at each frame. The sidebar of a frame eased its width for 190 ms: with 400 rows beside it
+  each frame cost 20 to 25 ms, and 10 frames of 36 were drawn with the CPU slowed four times. Give the region its new
+  size at once and move what is beside it with `translate`, which the compositor draws
+  ([sidebar-slide.ts](../src/internal/sidebar-slide.ts)): one layout, 27 frames of 36. Read the size it starts from
+  with a `ResizeObserver`, not with a forced layout.
+- **Write a custom property on the element that reads it.** `--sidebar-width` was written on the frame's root for one
+  cell of the title row to read, and each shrink, widen and step of a resize styled every element of the app again
+  (4,000 elements, 40 ms). A property the element itself reads is also registered with `inherits: false`
+  (`--sidebar-slide-room`), so that writing it does not style what the element holds.
+
+## Keep a render where the change is
+
+- **Give a context the same value while nothing changed.** A provider that makes its value anew at each render renders
+  every part that reads it, however far down and whatever `memo` stands between. Ark's `LocaleProvider` does, and every
+  Ark part reads it: each render of the frame (the sidebar shrinking, a resize) rendered every checkbox, menu and
+  tooltip of the page, 16,000 components for 800 rows and 600 ms of script. Keep the value with `useMemo`, and render a
+  library's provider only when what it is given changes (`ArkLocale` in
+  [direction.tsx](../src/internal/direction.tsx), `test/writing-direction.test.tsx`).
+
 ## Measure before and after
 
 `scripts/perf.mjs` holds the measurements (`app`, `weight`, `load`, `recalc`, `same`, `tokens`; its header says what

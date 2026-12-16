@@ -15,7 +15,7 @@
 //   smaller than the title and never competes with it: a card with a head keeps the text sizes of a pointer under a
 //   finger too, since it is glanced at among others and read on the page it opens.
 // - `onClick` or `href`: the whole card is pressed, and opens what it shows. The title is the button or the link, so the
-//   card has one name and one stop for the keyboard; what else is in the card is then read, not pressed.
+//   card has one name and one stop for the keyboard. A trailing chevron marks it before the first press.
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { ChevronRight } from "../internal/chrome-glyphs"
@@ -62,7 +62,7 @@ export type CardProps = Omit<LayoutAttributes, "title" | "onClick"> & {
   level?: 2 | 3 | 4 | undefined
   /** The quiet line under the title: what the thing is, in a line or two. */
   description?: React.ReactNode
-  /** At the end of the title's line: a `Badge`, an amount, a time. */
+  /** At the end of the title's line, before the built-in chevron on cards that open: a `Badge`, an amount, a time. */
   end?: React.ReactNode
   /** The whole card is a link to this address. It needs a `title`, which is the link. */
   href?: string | undefined
@@ -195,11 +195,11 @@ function Card({
               )}
             </Title>
           ) : null}
-          {end != null || hasExpandable ? (
+          {end != null || hasExpandable || pressed ? (
             <div data-slot="card-end" className="ms-auto flex shrink-0 items-center gap-2 text-xs text-ink-mute">
               {end}
-              {hasExpandable ? (
-                <span aria-hidden="true" data-slot="card-chevron" data-expanded={isExpanded ? "" : undefined} className="inline-flex size-4 shrink-0 items-center justify-center text-ink-mute">
+              {hasExpandable || pressed ? (
+                <span aria-hidden="true" data-slot="card-chevron" data-expanded={isExpanded ? "" : undefined} className={cn("pointer-events-none inline-flex size-4 shrink-0 items-center justify-center text-ink-mute", !isExpanded && "rtl:rotate-180")}>
                   <ChevronRight className="size-3.5" />
                 </span>
               ) : null}

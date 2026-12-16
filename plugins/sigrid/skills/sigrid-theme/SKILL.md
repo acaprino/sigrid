@@ -64,4 +64,7 @@ The `shader` prop requests WebGL 2. Keep motion opt-in and verify the static fal
 
 Build the app. Follow the installed `docs/checks.md` or `sigrid-audit` for a combined report.
 Review `themesChecked` for actual seed coverage. Verify rendered text, frame, glyphs, focus and selection
-in both schemes at phone and desktop widths. Report anything you could not verify.
+in both schemes at phone and desktop widths. Compare a linked card with a summary before hover.
+Check that step symbols and partial progress remain legible with forced colours and motion off.
+Change the theme with a place selected in the sidebar and verify the same place is still current.
+See “Actions, progress and navigation” in the installed `docs/screen-rules.md`. Report unverified states.

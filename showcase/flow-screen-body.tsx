@@ -274,7 +274,6 @@ function SpecimenBody({
                   title={event ?? time}
                   current={i === picked}
                   leading={<Badge tone={i === picked ? 'spot' : undefined}>{time}</Badge>}
-                  end={<Icon name="chevron" className="size-4 text-ink-mute" />}
                   onClick={() => onInput({ picked: i })}
                 />
               ))}
@@ -586,7 +585,6 @@ function SpecimenBody({
                 title={label}
                 current={i === picked}
                 meta={detail ? <Text variant="caption" numeric>{detail}</Text> : undefined}
-                end={<Icon name="chevron" className="size-4 text-ink-mute" />}
                 onClick={() => onInput({ picked: i })}
               />
             ))}
@@ -721,7 +719,6 @@ function GuidedBody({
                     className="size-10 shrink-0 rounded-sm object-cover"
                   />
                 }
-                end={<Icon name="chevron" className="size-4 text-ink-mute" />}
                 onClick={onAdvance}
               />
             ))}

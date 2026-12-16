@@ -505,7 +505,9 @@ where it went, or that a press was felt. See [choosing motion](motion.md#choosin
 - a surface that opens comes from the side of what opened it, and one that closes fades out (a sheet goes back
   towards its edge), with the veil behind it: windows, sheets, menus, popovers, selects, hints, the list of a
   combo box and of the labels, the calendar;
-- the sidebar's width eases between its column and its rail. `NavDock` and `NavStrip` keep separate selection marks.
+- inside an `AppShell` the sidebar takes its column's or its rail's width at once and the work area slides to its
+  place beside it, so the page is laid out once. A `Sidebar` outside a frame eases its width. `NavDock` and `NavStrip`
+  keep separate selection marks.
 - `Progress`, `ProgressRing`, `ProgressSegments` and compact `Steps` roll the changing number under `progress`.
   `Metric` uses `live` for a rolling delta. In every case the accessible value changes immediately.
 - `ToolCallCard`, `ToolCallGroup`, `AgentTrail`, `AgentHandoff` and `CodeBox` share `reveal` for pointer toggles.
@@ -519,6 +521,9 @@ where it went, or that a press was felt. See [choosing motion](motion.md#choosin
 - the tint of the chosen row of a `Sidebar` or a `NavList` slides to the row chosen next, as one mark for the whole
   navigation; the hover background of an `ItemList` follows the pointer from row to row, and `HoverFollow` gives the
   same to a list whose rows are the app's own (it gets the element that holds them and a selector of a row);
+- a folded decision of a `DecisionInbox` and the answers of a waiting step of an `AgentTrail` reveal in place when the
+  person opens them, and a `SpeedDial` closes with one short fade;
+- `Dock` and `Terminal` give Dockview's and xterm's own transitions the registry's times, and none with motion off;
 - one pass of light crosses a part when something new arrives there (`Attention trigger={…}`, in the `Rich` preset): around
   one control, or over the `Toolbar`, row or `Card` it is drawn in. It plays once per change of `trigger`, never loops and
   takes its form from the theme (`attention: 'sheen' | 'laser'`); a still `Dot`, `Count` or `Badge` stays beside it;
@@ -544,11 +549,15 @@ choice at each movement; what the stylesheet moves reads it from variables on th
 `--motion-ease-move`…: `motionVariables`). A part added to the toolkit takes its time and its curve from there and
 writes none of its own. Where a browser cannot ease a height to and from `auto`, what opens in place only fades.
 
-Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `drawer`, `nav-page`, `screen-expand`, `button-morph`, `pop-burst`, `switch-bounce`, `speed-dial`, `row-enter`, `reject`…)
+Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `popup-items`, `drawer`, `nav-page`, `screen-expand`, `button-morph`, `pop-burst`, `switch-bounce`, `speed-dial`, `row-enter`, `reject`…)
 and its own variable (`--motion-t-drawer`), 0 when it does not play. A movement swept from the keyboard many times a
 day (the command palette, the panel of a tab) is still until it is turned on. What a person may choose is
 `MotionSettings`: a preset (Rich `premium` by default, Calm `calm`, Minimal `quiet`), each movement on or off and at its own speed, and
-each behaviour over what the preset says (`bounce`, `stagger`, `follow`, `swing`):
+each behaviour over what the preset says (`bounce`, `stagger`, `follow`, `swing`). What keeps moving by itself is the
+`loop` movement (Rich only until it is turned on). `MotionChoice` also holds still, with one switch each, the three
+causes of movement the person did not start (`MOTION_CAUSES`: `itself`, `pointer`, `elsewhere`). An app does the same
+with `withCause(cause, on, settings)`, reads it with `causePlays` and changes one movement with `withMovement`. See
+[ADHD-first motion](motion.md#adhd-first-motion) for the rules and what checks them:
 
 ```tsx
 import { MotionProvider } from '@acaprino/sigrid'
@@ -994,6 +1003,11 @@ One need, one look. Which to use:
 A failure has the same mark wherever it is shown: Sigrid's `error` icon, the circle with an X, in a `Note`, in a toast
 with `kind: 'error'`, in a `ProgressRing` and before the «Failed» of a `Progress` or `ProgressSegments` with
 `status="error"`, and in the dot of a step of `Steps` that failed.
+
+For progress with a known amount, pass a number to `ProgressRing` or a percentage from 0 to 100 as
+`StepItem.progress` on a running step. A ring with `value={null}` uses a clock when its centre is free.
+The [task progress patterns](patterns.md#progress-of-a-task) cover compact and full step indicators.
+In `ToolCallCard` and `ToolCallGroup`, a clock marks a pending call and a stopwatch marks a running one.
 
 A screen has one protagonist: the figure or the title it is about, at the display size (40px), with everything else at
 the size of a row. A figure with a target is a `ProgressRing size="lg"` (160px, the figure inside it, what it is under

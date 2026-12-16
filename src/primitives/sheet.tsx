@@ -526,8 +526,8 @@ function SheetBody({ className, ref, ...props }: SheetBodyProps) {
         // The frame does not scroll: its hairlines stay on its edges, over the content that passes under them.
         // Only a sheet that is padded has room to give: in a plain one the pull would set the content on the sheet's edges.
         "relative -my-1 flex min-h-0 flex-1 flex-col [:where([data-slot=sheet-content][data-padded])_&]:-mx-4",
-        "before:pointer-events-none before:absolute before:inset-x-4 before:top-0 before:z-10 before:h-px before:bg-line motion-safe:before:transition-opacity",
-        "after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:z-10 after:h-px after:bg-line motion-safe:after:transition-opacity",
+        "before:pointer-events-none before:absolute before:inset-x-4 before:top-0 before:z-10 before:h-px before:bg-line [[data-motion]_&]:motion-safe:before:transition-opacity [[data-motion]_&]:motion-safe:before:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:before:ease-(--motion-ease-move)",
+        "after:pointer-events-none after:absolute after:inset-x-4 after:bottom-0 after:z-10 after:h-px after:bg-line [[data-motion]_&]:motion-safe:after:transition-opacity [[data-motion]_&]:motion-safe:after:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:after:ease-(--motion-ease-move)",
         edges.above ? "before:opacity-100" : "before:opacity-0",
         edges.below ? "after:opacity-100" : "after:opacity-0",
       )}

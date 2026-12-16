@@ -2556,6 +2556,11 @@
      "about": "The registry of the toolkit's movements: the one place that says how long, how far, how big and how often. The times\n(`MOTION_TIMES`), the travel (`MOTION_TRAVEL`), the scales (`MOTION_SCALE`), the resistances, the stagger, the\nfollow-through, the busy times, the springs and every named movement (`MOVEMENTS`) are written here and nowhere\nelse; the stylesheet's `:root` repeats only the first paint, `motionVariables` (motion.ts) writes the rest on the\nroot, and what moves by script reads them from here. The person's choices (`MotionSettings`: a preset, a movement\nturned off, a keyboard movement turned on, a speed for one movement, a behaviour switched) are resolved here too, so\nan app can offer them with `MotionChoice` and keep them with `applyKeptMotion` (assemblies/motion-commands.tsx). It\nhas no React and loads nothing.",
      "functions": [
       {
+       "name": "causePlays",
+       "call": "(cause: MotionCause, settings?: MotionSettings) => boolean",
+       "doc": "Whether anything of a cause moves under these settings."
+      },
+      {
        "name": "effectPlays",
        "call": "(effect: MotionEffect, settings?: MotionSettings) => boolean",
        "doc": "Whether a behaviour plays under these settings: the person's own choice, or else the preset's."
@@ -2609,6 +2614,16 @@
        "name": "springEasing",
        "call": "(spring?: { stiffness: number; damping: number; mass: number; }) => SpringEasing",
        "doc": "A spring for CSS and scripts: its sampled easing and the time it takes to come within half a part in a hundred of its end, in milliseconds."
+      },
+      {
+       "name": "withCause",
+       "call": "(cause: MotionCause, on: boolean, settings: MotionSettings) => MotionSettings",
+       "doc": "These settings with a cause held still or let go. Held: every movement of it is turned off. Let go: they return to what the preset says, and where the preset plays none of them (a loop in Calm) they are opted in."
+      },
+      {
+       "name": "withMovement",
+       "call": "(name: MovementName, on: boolean, settings: MotionSettings) => MotionSettings",
+       "doc": "These settings with one movement turned on or off. A movement of the keyboard, or one only Rich plays, is opted in by name."
       }
      ],
      "types": [
@@ -2726,6 +2741,11 @@
          "doc": "Plays by default only in the `premium` (Rich) preset; off in `calm` and `quiet` unless turned on explicitly."
         },
         {
+         "name": "endless",
+         "type": "true",
+         "doc": "It has no end of its own: it goes on while its part is in view, each part at its own time."
+        },
+        {
          "name": "tells",
          "type": "string",
          "required": true
@@ -2736,6 +2756,7 @@
      "also": [
       "DEFAULT_MOTION_PRESET",
       "DEFAULT_MOTION_SETTINGS",
+      "MOTION_CAUSES",
       "MOTION_EFFECTS",
       "MOTION_PRESET_NAMES",
       "MOTION_PRESETS",
@@ -2746,6 +2767,7 @@
       "MOTION_TIMES",
       "MOTION_TIMING",
       "MOTION_TRAVEL",
+      "MotionCause",
       "MotionEffect",
       "MotionFrequency",
       "MotionPresetName",
@@ -2755,7 +2777,8 @@
       "MOVEMENT_NAMES",
       "MovementGroup",
       "MovementName",
-      "MOVEMENTS"
+      "MOVEMENTS",
+      "MOVEMENTS_BY_CAUSE"
      ]
     },
     {
@@ -6004,6 +6027,7 @@
     "InteractionSource",
     "InteractionTone",
     "ItemKind",
+    "MotionCause",
     "MotionEase",
     "MotionEffect",
     "MotionFrequency",
@@ -6421,7 +6445,7 @@
     },
     {
      "file": "src/primitives/card.tsx",
-     "about": "A surface that holds a group of content that stands apart from the page: the one thing to do now, the item being\nsorted, a card of a board, a summary beside a message. One clean raised surface (R4): `bg-raised` with the smallest\nlayered shadow and no border, never a sunken grey fill. The large corner, as every surface that holds controls.\nNot every group is a card («Lines and space, not boxes», docs/design-laws.md): a group is told first by the space\naround it (`Column`, `Section`), then by a line (`Separator`); a card is for the few groups that are a thing of\ntheir own, and never nested inside another card or filled with sunken grey trays.\nIts inside is a pile (`Column`'s steps): what is in it is laid out with no class of the app's own, and a class or a\nstyle passed in spite of the types never reaches the page.\nA card that is a thing of the app (a meal, a trip, an article: the cards of a feed on a phone) has three parts more,\neach drawn by the card so that every card of the feed reads the same way:\n- `media`: its picture (a `Picture`), running to the card's edges with no margin, over the rest (`mediaSide=\"top\"`) or\n  beside it for the whole height (`\"start\"`). The card's corner cuts it; it has no corner or line of its own.\n- `title`, `description`, `end`: its head. The title is the largest text of the card, the description the quiet line\n  under it, `end` what stands at the end of the title's line (a `Badge`, an amount, a time). The rest of the card is\n  smaller than the title and never competes with it: a card with a head keeps the text sizes of a pointer under a\n  finger too, since it is glanced at among others and read on the page it opens.\n- `onClick` or `href`: the whole card is pressed, and opens what it shows. The title is the button or the link, so the\n  card has one name and one stop for the keyboard; what else is in the card is then read, not pressed.",
+     "about": "A surface that holds a group of content that stands apart from the page: the one thing to do now, the item being\nsorted, a card of a board, a summary beside a message. One clean raised surface (R4): `bg-raised` with the smallest\nlayered shadow and no border, never a sunken grey fill. The large corner, as every surface that holds controls.\nNot every group is a card («Lines and space, not boxes», docs/design-laws.md): a group is told first by the space\naround it (`Column`, `Section`), then by a line (`Separator`); a card is for the few groups that are a thing of\ntheir own, and never nested inside another card or filled with sunken grey trays.\nIts inside is a pile (`Column`'s steps): what is in it is laid out with no class of the app's own, and a class or a\nstyle passed in spite of the types never reaches the page.\nA card that is a thing of the app (a meal, a trip, an article: the cards of a feed on a phone) has three parts more,\neach drawn by the card so that every card of the feed reads the same way:\n- `media`: its picture (a `Picture`), running to the card's edges with no margin, over the rest (`mediaSide=\"top\"`) or\n  beside it for the whole height (`\"start\"`). The card's corner cuts it; it has no corner or line of its own.\n- `title`, `description`, `end`: its head. The title is the largest text of the card, the description the quiet line\n  under it, `end` what stands at the end of the title's line (a `Badge`, an amount, a time). The rest of the card is\n  smaller than the title and never competes with it: a card with a head keeps the text sizes of a pointer under a\n  finger too, since it is glanced at among others and read on the page it opens.\n- `onClick` or `href`: the whole card is pressed, and opens what it shows. The title is the button or the link, so the\n  card has one name and one stop for the keyboard. A trailing chevron marks it before the first press.",
      "components": [
       {
        "name": "Card",
@@ -6475,7 +6499,7 @@
         {
          "name": "end",
          "type": "React.ReactNode",
-         "doc": "At the end of the title's line: a `Badge`, an amount, a time."
+         "doc": "At the end of the title's line, before the built-in chevron on cards that open: a `Badge`, an amount, a time."
         },
         {
          "name": "href",
@@ -6939,7 +6963,7 @@
     },
     {
      "file": "src/primitives/dropdown-menu.tsx",
-     "about": "Park UI (MIT) menu 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/menu.ts)\nFrom Park's `menu` recipe comes the form (md): the card with l3 corners and the md elevation in place of a border,\n4px of padding and 2px between items; items 40px tall with l2 corners and a quiet fill on the highlighted one.\nBehaviour: Ark UI's Menu (`@ark-ui/react/menu`: Root, Trigger, Positioner, Content, Item, CheckboxItem,\nRadioItemGroup, RadioItem, ItemGroup, Separator, TriggerItem). The parts stay as before (`DropdownMenuTrigger`,\n`DropdownMenuItem`…) with the same props (`asChild`, `onSelect`, `variant`, `inset`, `align`, `sideOffset`).\nWith `animated` true (off by default, never with prefers-reduced-motion) the card enters with a short fade.\nEnter, Space and down arrow on the button open the menu with focus on the first item, arrows do not wrap by default,\nEsc closes and returns focus to the button, type-ahead comes from Ark UI, and the button carries `data-state=\"open\"|\"closed\"`.\nA menu that belongs to someone or something (the account's menu) opens with `DropdownMenuHeader`: who it is, in the\nbody's size and normal case, not an item, and the name the menu is read by.",
+     "about": "Park UI (MIT) menu 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/menu.ts)\nFrom Park's `menu` recipe comes the form (md): the card with l3 corners and the md elevation in place of a border,\n4px of padding and 2px between items; items 40px tall with l2 corners and a quiet fill on the highlighted one.\nBehaviour: Ark UI's Menu (`@ark-ui/react/menu`: Root, Trigger, Positioner, Content, Item, CheckboxItem,\nRadioItemGroup, RadioItem, ItemGroup, Separator, TriggerItem). The parts stay as before (`DropdownMenuTrigger`,\n`DropdownMenuItem`…) with the same props (`asChild`, `onSelect`, `variant`, `inset`, `align`, `sideOffset`).\nWith `animated` true (off by default, never with prefers-reduced-motion) the card enters with a short fade.\nIn Rich its items then arrive one after the other (`popup-items`); a submenu's stay still.\nEnter, Space and down arrow on the button open the menu with focus on the first item, arrows do not wrap by default,\nEsc closes and returns focus to the button, type-ahead comes from Ark UI, and the button carries `data-state=\"open\"|\"closed\"`.\nA menu that belongs to someone or something (the account's menu) opens with `DropdownMenuHeader`: who it is, in the\nbody's size and normal case, not an item, and the name the menu is read by.",
      "components": [
       {
        "name": "DropdownMenu",
@@ -7016,6 +7040,11 @@
          "name": "animated",
          "type": "boolean",
          "doc": "The card enters with a short fade (off by default, never with prefers-reduced-motion)."
+        },
+        {
+         "name": "staggerItems",
+         "type": "boolean",
+         "doc": "`false` keeps the items still as the card opens: a menu swept with the pointer or the arrows, like a menubar's."
         },
         {
          "name": "tint",
@@ -8666,7 +8695,7 @@
     },
     {
      "file": "src/primitives/progress.tsx",
-     "about": "How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.\nWritten by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no\nkeyboard to inherit. The bar is a slim continuous rail; discrete steps use separate short rails.\nThe colours: the active track is neutral (`stroke-ink/10`, matching linear `Progress`), the range is the accent\nas progress (R2); done is the success colour and a failure the destructive one, each with a word (DESIGN.md \"Status\":\na colour is never alone).\nA failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and\nbefore the word of the bar and of the blocks.\nThe range uses the registered progress transition when motion is enabled. Its fill uses the same accent mark\nas a checkbox or switch (DESIGN.md Colors).\nNot knowing how far it is (`value={null}`) is a track with no range and the word «In progress», not a loop.\nIn a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width\nthat does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,\n«In progress») stands beside the bar, in the same line, and never under it: a status row has one line.\nA colour of its own (`color`). The owner's rule of 2026-12-02: a part takes the colour the app gives it; the accent\nis what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks\nwhere the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a\npart. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),\nthe range is that colour. The colours are the toolkit's colour system (`internal/own-color.ts`): a tint by its\nname or by its colour of the palette is drawn in its Vivid scale, any other `#rrggbb` as given.\nIt stays that colour when it is full: it says what is measured, not how the task went.\nA failure is still red, and every state still says its word.\nA large ring (`size=\"lg\"`) is the one figure a screen is about (docs/mobile.md, «One thing is the largest»): what it\nholds is at the display size, in the ink, with what it is under it. The smaller rings stand beside a name.\nFor screen readers: `role=\"progressbar\"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,\n«Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should\nannounce the end and the failure only, in a live region of its own, not every percent.",
+     "about": "How far a task is: a bar (`Progress`), a ring (`ProgressRing`) or blocks (`ProgressSegments`), one API for the three.\nWritten by hand: Ark's Progress names the bar with its own value («45%») and gives no `aria-valuetext`, and there is no\nkeyboard to inherit. The bar is a slim continuous rail; discrete steps use separate short rails.\nThe colours: the active track is neutral (`stroke-ink/10`, matching linear `Progress`), the range is the accent\nas progress (R2); done is the success colour and a failure the destructive one, each with a word (DESIGN.md \"Status\":\na colour is never alone).\nA failure also has the one look it has everywhere: Sigrid's `error` icon (the circle with an X), inside the ring and\nbefore the word of the bar and of the blocks.\nThe range uses the registered progress transition when motion is enabled. Its fill uses the same accent mark\nas a checkbox or switch (DESIGN.md Colors).\nAn unknown value (`value={null}`) has an empty track and the words «In progress». A ring also shows a static clock.\nIn a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width\nthat does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,\n«In progress») stands beside the bar, in the same line, and never under it: a status row has one line.\nA colour of its own (`color`). The owner's rule of 2026-12-02: a part takes the colour the app gives it; the accent\nis what it has when the app gives none. It is the rule, not an exception to R2 or R10: R2 says what the accent marks\nwhere the theme chooses, R10 how a colour the person gave to a thing is shown; this is the app's own choice for a\npart. So where the bar measures one thing among others that each have a colour (a nutrient, a category, a budget),\nthe range is that colour. The colours are the toolkit's colour system (`internal/own-color.ts`): a tint by its\nname or by its colour of the palette is drawn in its Vivid scale, any other `#rrggbb` as given.\nIt stays that colour when it is full: it says what is measured, not how the task went.\nA failure is still red, and every state still says its word.\nA large ring (`size=\"lg\"`) is the one figure a screen is about (docs/mobile.md, «One thing is the largest»): what it\nholds is at the display size, in the ink, with what it is under it. The smaller rings stand beside a name.\nFor screen readers: `role=\"progressbar\"` named by the app, with `aria-valuenow` and, always, `aria-valuetext` («45%»,\n«Complete»). The visible text repeats it and is hidden from them. A page that updates a value often should\nannounce the end and the failure only, in a live region of its own, not every percent.",
      "components": [
       {
        "name": "Progress",
@@ -8971,7 +9000,7 @@
     },
     {
      "file": "src/primitives/select.tsx",
-     "about": "Park UI (MIT) select 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/select.ts)\nFrom Park's `select` recipe comes the form: its outline variant at the md size for the button (40px, l2 corners, 12px\nof side padding, a border and no fill, as the fields; 36px at `size=\"sm\"`; R4: a border, never a shadow too; open, the\nborder is the ink), and its list (l2 corners, md elevation in place\nof a border, 4px of padding, items 40px tall with l1 corners and a quiet fill on the highlighted one). The text is\n14px, not Park's 16px (the type scale of the app). The button's border stays `border-input` (3:1, WCAG 1.4.11):\nPark's outline border is lighter.\nBehaviour: Ark UI's Select (`@ark-ui/react/select`: Root, Control, Trigger, Indicator, Positioner, Content,\nItemGroup, ItemGroupLabel, Item, ItemText, ItemIndicator) for keyboard (arrows, type-ahead, Enter, Esc), ARIA roles\nand portaled positioning. The list uses the shared Motion entrance from the trigger. Tab in the open list does what\nit does in a WAI-ARIA select-only combobox: it takes the highlighted option, closes the list and goes on to the\nnext stop after the button (Shift+Tab, to the one before it).\nStates from Park's recipe (the owner's decision of 2026-11-20): `disabled` is the toolkit's disabled look (half\nopacity, no pointer, out of the Tab order), `invalid` sets `aria-invalid` and turns the 3:1 control border into the\ndestructive colour, also while the list is open (Park's `_invalid`).\nA value that is not among the options leaves the button empty (like `<option hidden>`) and cannot be chosen.",
+     "about": "Park UI (MIT) select 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/select.ts)\nFrom Park's `select` recipe comes the form: its outline variant at the md size for the button (40px, l2 corners, 12px\nof side padding, a border and no fill, as the fields; 36px at `size=\"sm\"`; R4: a border, never a shadow too; open, the\nborder is the ink), and its list (l2 corners, md elevation in place\nof a border, 4px of padding, items 40px tall with l1 corners and a quiet fill on the highlighted one). The text is\n14px, not Park's 16px (the type scale of the app). The button's border stays `border-input` (3:1, WCAG 1.4.11):\nPark's outline border is lighter.\nBehaviour: Ark UI's Select (`@ark-ui/react/select`: Root, Control, Trigger, Indicator, Positioner, Content,\nItemGroup, ItemGroupLabel, Item, ItemText, ItemIndicator) for keyboard (arrows, type-ahead, Enter, Esc), ARIA roles\nand portaled positioning. The list uses the shared Motion entrance from the trigger, and in Rich its choices arrive\none after the other (`popup-items`). Tab in the open list does what\nit does in a WAI-ARIA select-only combobox: it takes the highlighted option, closes the list and goes on to the\nnext stop after the button (Shift+Tab, to the one before it).\nStates from Park's recipe (the owner's decision of 2026-11-20): `disabled` is the toolkit's disabled look (half\nopacity, no pointer, out of the Tab order), `invalid` sets `aria-invalid` and turns the 3:1 control border into the\ndestructive colour, also while the list is open (Park's `_invalid`).\nA value that is not among the options leaves the button empty (like `<option hidden>`) and cannot be chosen.",
      "components": [
       {
        "name": "Select",
@@ -15589,7 +15618,7 @@
         {
          "name": "end",
          "type": "React.ReactNode",
-         "doc": "After the fact: a `Count`, a label. Not a control: the row is itself a button or a link."
+         "doc": "After the fact, before the built-in chevron on rows that open: a `Count` or label. Keep controls in `actions`."
         },
         {
          "name": "control",
@@ -17319,7 +17348,7 @@
     },
     {
      "file": "src/components/searchable-select.tsx",
-     "about": "A select with a stable button and a search field in its popup. The interaction follows Ariakit's Searchable\nCombobox Select example (https://ariakit.com/examples/select-combobox), implemented with Ark UI's combobox.",
+     "about": "A select with a stable button and a search field in its popup. The interaction follows Ariakit's Searchable\nCombobox Select example (https://ariakit.com/examples/select-combobox), implemented with Ark UI's combobox.\nIn Rich the options arrive one after the other as the popup opens (`popup-items`), and stay still while filtered.",
      "components": [
       {
        "name": "SearchableSelect",
@@ -17453,7 +17482,7 @@
     },
     {
      "file": "src/components/speed-dial.tsx",
-     "about": "An expandable plus action menu (`SpeedDial`): one round trigger whose `+` icon rotates 45° into `×` (`MorphIcon`)\nwhile fanning 2–5 labelled pill actions vertically with staggered spring motion (`speed-dial` movement). Keeps\nprimary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,\nEscape focus return, optional backdrop scrim, and inline or floating placement.",
+     "about": "An expandable plus action menu (`SpeedDial`): one round trigger whose `+` icon rotates 45° into `×` (`MorphIcon`)\nwhile fanning 2–5 labelled pill actions vertically with staggered spring motion (`speed-dial` movement). Keeps\nprimary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,\nEscape focus return, optional backdrop scrim, and inline or floating placement. Closing, the pills and the scrim\nfade together and faster than they came (the toolkit's shortest time), inert meanwhile; without motion they go at once.",
      "components": [
       {
        "name": "SpeedDial",
@@ -17572,7 +17601,7 @@
     },
     {
      "file": "src/components/steps.tsx",
-     "about": "The steps of a task as a path (a signup, an import, a lesson, a pipeline): numbered dots joined by a line. It shows\nwhat is done, where the user is and what is left, and the next step by its name: people finish when they know what\nremains. Two facts are kept apart: what became of a step (`status`: done, running, to do, skipped, failed; without\nit, what comes before `current` is done) and which step is on the screen (`current`). The accent is progress (R2):\na step done is a check on the accent tint, a running one a clock on it, the step on the screen is the one solid dot\n(with its number, or the mark of its status: a done step looked at keeps its check), the steps to come and the\nskipped ones (a dash) are a quiet fill, and the line is the accent after each step done. Round, as a dot may be (R7).\nProgress and the compact step number can move when the step changes. A running step keeps its mark and\nits word («in progress», shown at the end of its row in a column) without looping.\nWith `onStepSelect` a step that is done, running, skipped or failed is a button that goes to it; one to come only when\nthe app gave it a `status` itself; a `disabled` one never, and it shows why (`reason`). In a column the whole row is\nthe target and takes the focus ring.\nFor screen readers it is an ordered list; the step on the screen has `aria-current=\"step\"`, and each step says what\nbecame of it (`words.steps`, in any language).\nA step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.\nA row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state (a step done\nfilled, a running one a ring, a skipped one a dash, so they differ by their shape and not by colour alone; a failure as its 16px glyph,\nnever a red dot alone), the step on the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row\nnever sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,\na thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).\nA step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from\nhere», so a long task is not started over for its one part that went wrong.\nWith motion on, what a step gains (its bar, its content, the button of a failure) arrives as a note does: it fades in\nand comes down 4px, once (theme.css).",
+     "about": "The steps of a task as a path (a signup, an import, a lesson, a pipeline): numbered dots joined by a line. It shows\nwhat is done, where the user is and what is left, and the next step by its name: people finish when they know what\nremains. Two facts are kept apart: what became of a step (`status`: done, running, to do, skipped, failed; without\nit, what comes before `current` is done) and which step is on the screen (`current`). The accent is progress (R2):\na step done is a check on the accent tint, a running one a clock on it, the step on the screen is the one solid dot\n(with its number, or the mark of its status: a done step looked at keeps its check), the steps to come and the\nskipped ones (a dash) are a quiet fill, and the line is the accent after each step done. Round, as a dot may be (R7).\nProgress and the compact step number can move when the step changes. A running step keeps its mark and\nits word («in progress», shown at the end of its row in a column) without looping.\nWith `onStepSelect` a step that is done, running, skipped or failed is a button that goes to it; one to come only when\nthe app gave it a `status` itself; a `disabled` one never, and it shows why (`reason`). In a column the whole row is\nthe target and takes the focus ring.\nFor screen readers it is an ordered list; the step on the screen has `aria-current=\"step\"`, and each step says what\nbecame of it (`words.steps`, in any language).\nA step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.\nA row too narrow for the names keeps the status icons and an empty circle for a step to come. The current step\nstays at full size, with its position («Step 2 of 9»), name and description under the row. Nine steps fit at 390px.\nA running step can show a progress bar under its icon in a row or under its name in a column.\nA step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from\nhere», so a long task is not started over for its one part that went wrong.\nWith motion on, what a step gains (its bar, its content, the button of a failure) arrives as a note does: it fades in\nand comes down 4px, once (theme.css).",
      "components": [
       {
        "name": "Steps",
@@ -17612,7 +17641,7 @@
         {
          "name": "orientation",
          "type": "\"horizontal\" | \"vertical\"",
-         "doc": "`vertical` (the default): a column, with the descriptions beside the dots. `horizontal`: a row; it measures its own width, so it needs one of its own (`w-full`, or a width), and in a place too narrow for the names the steps are small dots, the current one at its full size, with «Step 2 of 4», its name and its line under the row."
+         "doc": "`vertical` (the default): a column, with the descriptions beside the dots. `horizontal`: a row; it measures its own width, so it needs one of its own (`w-full`, or a width), and in a place too narrow for the names the steps are small status icons, the current one at its full size, with «Step 2 of 4», its name and its line under the row."
         },
         {
          "name": "className",
@@ -17649,7 +17678,7 @@
         {
          "name": "progress",
          "type": "number",
-         "doc": "How far a step under way is, from 0 to 100: a thin bar under its name, with the value read by screen readers. In a column only, and only while the step is `running`. Absent: no bar (a step that does not know how far it is has none)."
+         "doc": "How far a running step is, from 0 to 100. A thin bar appears under the icon in a row or the name in a column. Omit for a running step of unknown duration."
         },
         {
          "name": "content",
@@ -25801,7 +25830,7 @@
       },
       {
        "name": "MotionChoice",
-       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. While the system asks for reduced motion the choices keep what the person set and a line under the switch says that nothing moves. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
+       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the movement the person did not start held by its cause (what moves by itself, what follows the pointer, what signals from elsewhere: `MOTION_CAUSES`), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. While the system asks for reduced motion the choices keep what the person set and a line under the switch says that nothing moves. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
        "props": [
         {
          "name": "value",
@@ -26069,6 +26098,11 @@
          "type": "{ readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceWords>>; }",
          "required": true,
          "doc": "The behaviours a person switches over what the preset says: the name of the group, and each one's name and note."
+        },
+        {
+         "name": "causes",
+         "type": "{ readonly label: string; readonly items: Readonly<Record<MotionCause, ChoiceWords>>; }",
+         "doc": "What moves without a decision of the person, held or let go by cause (`MOTION_CAUSES`): the name of the group, and each cause's name and note. Words of an app's own that leave it out show the toolkit's."
         },
         {
          "name": "ease",
@@ -34875,7 +34909,7 @@
      "components": [
       {
        "name": "BorderTrail",
-       "doc": "Orbiting accent light beam along the parent container's rounded border (`Rich` preset only).",
+       "doc": "Orbiting accent light beam along the parent container's rounded border (the `loop` movement: `Rich`, or turned on by the person).",
        "props": [
         {
          "name": "className",

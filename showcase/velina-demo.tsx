@@ -1,7 +1,7 @@
 // Distinta keeps invoice amounts, the collection total and the paid register in sync across theme previews.
 import * as React from 'react'
 import { ITALIAN_WORDS, WordsProvider, extendFrame, focusCurrent } from '../src/index'
-import { Button, Card, Cluster, Column, Grid, Heading, Icon, Page, Progress, Select, Split, Text } from '../src/primitives'
+import { Button, Card, Column, Grid, Heading, Icon, Page, Progress, Select, Split, Text } from '../src/primitives'
 import { DescriptionList, Dialog, Empty, FormField, ItemGroup, ItemList, ItemRow, Metric, Toasts, type ToastItem } from '../src/components'
 import { ThemeShell, ToolbarButton, useAppShell, type ThemePlace } from '../src/layout'
 import { CommandsProvider, useInteractionUndo } from '../src/assemblies'
@@ -135,7 +135,7 @@ function Register({ scheme, onToggleScheme, desktop, place = 'open', onPlaceChan
                 <ItemRow key={row.id} title={row.client} wrapTitle onClick={() => { opener.current = row; select(row) }}
                   facts={[{ text: row.id, numeric: true }, { text: row.due, numeric: true },
                     ...(place === 'all' ? [{ text: paid.includes(row.id) ? 'Incassata' : 'Aperta' }] : [])]}
-                  end={<Cluster gap="sm" wrap={false}><Text numeric>{euro.format(row.amount)}</Text><Icon name="chevron" /></Cluster>} />
+                  end={<Text numeric>{euro.format(row.amount)}</Text>} />
               ))}
             </ItemList>
           </ItemGroup>

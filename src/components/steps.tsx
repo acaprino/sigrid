@@ -13,11 +13,9 @@
 // For screen readers it is an ordered list; the step on the screen has `aria-current="step"`, and each step says what
 // became of it (`words.steps`, in any language).
 // A step that failed has the one look of a failure: Sigrid's `error` icon (the circle with an X) in its dot, in red.
-// A row too narrow for the names (a phone, a sidebar) keeps every step in sight as a small dot of its state (a step done
-// filled, a running one a ring, a skipped one a dash, so they differ by their shape and not by colour alone; a failure as its 16px glyph,
-// never a red dot alone), the step on the screen alone at its full size, and says under the row where it is («Step 2 of 9»), its name and its line: the row
-// never sticks out of its place, with nine steps at 390px too. In a column a step may show how far it is (`progress`,
-// a thin bar under its name) and hold what the app has to say of it (`content`: the notes it took, a short list).
+// A row too narrow for the names keeps the status icons and an empty circle for a step to come. The current step
+// stays at full size, with its position («Step 2 of 9»), name and description under the row. Nine steps fit at 390px.
+// A running step can show a progress bar under its icon in a row or under its name in a column.
 // A step that failed may be taken up again from where it stopped (`onStepRetry`): a quiet button under it, «Retry from
 // here», so a long task is not started over for its one part that went wrong.
 // With motion on, what a step gains (its bar, its content, the button of a failure) arrives as a note does: it fades in
@@ -45,8 +43,8 @@ export type StepItem = {
   /** A short fact at the end of the row («2 min», «3 of 6»), in figures of one width. In a column only. */
   meta?: string | undefined
   /**
-   * How far a step under way is, from 0 to 100: a thin bar under its name, with the value read by screen readers. In a
-   * column only, and only while the step is `running`. Absent: no bar (a step that does not know how far it is has none).
+   * How far a running step is, from 0 to 100. A thin bar appears under the icon in a row or the name in a column.
+   * Omit for a running step of unknown duration.
    */
   progress?: number | undefined
   /** Under the name and its line, in a column only: what the app has to say of the step (the notes it took, a short list). */
@@ -83,7 +81,7 @@ export type StepsProps = {
   /**
    * `vertical` (the default): a column, with the descriptions beside the dots. `horizontal`: a row; it measures its own
    * width, so it needs one of its own (`w-full`, or a width), and in a place too narrow for the names the steps are
-   * small dots, the current one at its full size, with «Step 2 of 4», its name and its line under the row.
+   * small status icons, the current one at its full size, with «Step 2 of 4», its name and its line under the row.
    */
   orientation?: "vertical" | "horizontal" | undefined
   className?: string | undefined
@@ -109,19 +107,6 @@ const LABEL: Record<State, string> = {
   running: "font-medium text-ink",
   skipped: "text-ink-mute",
 }
-// The mark of a status in its dot; a step to do shows its number.
-// In a row too narrow for the names a step that is not on the screen is an 8px dot of its state, with no mark in it:
-// filled when done, a ring of the same accent while running, and a short dash when skipped (the minus of its mark),
-// beside the quiet dot of a step to come: their shapes tell them apart (WCAG 1.4.1); a failure keeps its glyph
-// instead (below).
-const SMALL: Record<State, string> = {
-  done: "@max-md:bg-accent-mark",
-  current: "",
-  upcoming: "@max-md:bg-ink/20",
-  error: "",
-  running: "@max-md:border-2 @max-md:border-accent-mark @max-md:bg-transparent",
-  skipped: "@max-md:h-0.5 @max-md:w-2.5 @max-md:rounded-none @max-md:bg-ink/45",
-}
 const MARK = { done: "check", running: "clock", skipped: "minus", error: "error" } as const
 // In a column the button's target and its focus ring (R8) are the whole row: 8px over the row's own box at each end, so
 // the rows meet and the ring is even around the name. Under forced colours the system's outline is on the name.
@@ -143,13 +128,19 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
           const shown: State = on && state !== "error" ? "current" : state
           const mark = status === "todo" ? null : MARK[status]
           const button = onStepSelect !== undefined && !step.disabled && (status !== "todo" || step.status !== undefined)
-          // In a row too narrow for the names a failure keeps its glyph (16px, the circle with an X): a red dot alone
-          // would say it by its colour only (WCAG 1.4.1).
-          const smallError = horizontal && !on && shown === "error"
+          const compact = horizontal && !on
+          const progress = status === "running" && step.progress !== undefined && Number.isFinite(step.progress)
+            ? <Progress aria-label={step.label} value={step.progress} size="sm" />
+            : null
           const dot = (
-            <span data-slot="step-dot" data-state={shown} aria-hidden="true" className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums", DOT[shown], horizontal && !on && (smallError ? "@max-md:size-4 @max-md:bg-transparent" : cn("@max-md:size-2 @max-md:*:hidden", SMALL[shown])))}>
+            <span data-slot="step-dot" data-state={shown} aria-hidden="true" className={cn(
+              "flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums",
+              DOT[shown],
+              compact && "@max-md:bg-transparent",
+              compact && (mark ? "@max-md:size-4" : "@max-md:size-2 @max-md:border @max-md:border-ink-mute @max-md:*:hidden"),
+            )}>
               <span key={mark ?? "num"} data-slot="step-dot-mark" data-done={shown === "done" ? "" : undefined} data-peak={last && shown === "done" ? "" : undefined} className="inline-flex items-center justify-center">
-                {mark ? <Icon name={mark} className={cn("size-3.5", smallError && "@max-md:size-4")} /> : index + 1}
+                {mark ? <Icon name={mark} className={cn("size-3.5", compact && "@max-md:size-4")} /> : index + 1}
               </span>
             </span>
           )
@@ -195,11 +186,7 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
                   </Button>
                 </div>
               ) : null}
-              {!horizontal && status === "running" && step.progress !== undefined ? (
-                <div data-slot="step-progress" className="mt-1">
-                  <Progress aria-label={step.label} value={Math.max(0, Math.min(100, step.progress))} size="sm" />
-                </div>
-              ) : null}
+              {!horizontal && progress ? <div data-slot="step-progress" className="mt-1">{progress}</div> : null}
               {horizontal || step.content === undefined || step.content === null || step.content === false ? null : (
                 <div data-slot="step-content" className="mt-1">
                   {step.content}
@@ -219,7 +206,12 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
               {horizontal ? (
                 <>
                   <div className="flex items-center gap-2 @max-md:min-h-6 @max-md:gap-1">
-                    {dot}
+                    {progress ? (
+                      <div className="relative shrink-0">
+                        {dot}
+                        <div data-slot="step-progress" className="absolute inset-x-0 top-full mt-0.5 h-1 overflow-hidden">{progress}</div>
+                      </div>
+                    ) : dot}
                     {line}
                   </div>
                   {body}

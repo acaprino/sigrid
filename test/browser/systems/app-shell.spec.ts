@@ -11,6 +11,185 @@ import {
   waitFrames,
 } from '../helpers/component-contract'
 
+test('a filtered sidebar keeps its working row across collapse, the rail and a mobile drawer', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
+  await stage.getByRole('button', { name: 'Use 6 places' }).click()
+  const search = page.getByRole('searchbox', { name: 'Search the menu' })
+  const report = page.getByRole('button', { name: 'Report 29', exact: true })
+  await search.fill('Report')
+  await report.click()
+  await stage.getByRole('button', { name: 'Collapse the sidebar' }).click()
+  await expect(report).toBeInViewport({ ratio: 0.95 })
+  await stage.getByRole('button', { name: 'Expand the sidebar' }).click()
+  await expect(search).toHaveValue('Report')
+  await expect(report).toBeInViewport({ ratio: 0.95 })
+  await report.focus()
+  await page.setViewportSize({ width: 768, height: 600 })
+  await expect(stage.locator('[data-slot="sidebar"]')).toHaveAttribute('data-collapsed', 'true')
+  await expect(report).toBeFocused()
+  await page.setViewportSize({ width: 390, height: 620 })
+  const menu = stage.getByRole('button', { name: 'Open the menu' })
+  await expect(menu).toBeFocused()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await menu.press('Enter')
+  await expect(search).toHaveValue('Report')
+  await expect(report).toHaveAttribute('aria-current', 'page')
+  await expect(report).toBeInViewport({ ratio: 0.95 })
+  await report.focus()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
+  await menu.press('Enter')
+  await expect(search).toHaveValue('Report')
+  await report.focus()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(search).toHaveValue('Report')
+  await expect(report).toBeFocused()
+  await expect(report).toBeInViewport({ ratio: 0.95 })
+  await page.setViewportSize({ width: 390, height: 620 })
+  await menu.click()
+  await report.click()
+  await expect(menu).toBeFocused()
+  await menu.click()
+  await expect(search).toHaveValue('')
+  assertNoErrors()
+})
+
+test('a sidebar that shrinks or widens lays the page out once and slides the work area to its place', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true, motion: 'premium' })
+  const shell = stage.locator('[data-slot="app-shell"]').first()
+  const sidebar = stage.locator('[data-slot="sidebar"]')
+  const work = stage.locator('[data-slot="app-shell-work"]').first()
+  // Inside a frame the width does not ease: easing it laid out the whole page at each frame.
+  await expect(sidebar).toHaveAttribute('data-sidebar-motion', 'slide')
+  await expect(sidebar).not.toHaveCSS('transition-property', 'width')
+  const wide = (await sidebar.boundingBox())?.width ?? 0
+
+  // One toggle, read in the page as soon as React has committed it, with the slide held where it starts.
+  const toggle = (name: string) =>
+    page.evaluate(async (label) => {
+      const frame = document.querySelector<HTMLElement>('[data-slot="app-shell"]')
+      const side = frame?.querySelector<HTMLElement>('[data-slot="sidebar"]')
+      const area = frame?.querySelector<HTMLElement>('[data-slot="app-shell-work"]')
+      const button = Array.from(document.querySelectorAll('button')).find((el) => el.getAttribute('aria-label') === label)
+      if (!frame || !side || !area || !button) throw new Error('the frame is not there')
+      button.click()
+      await new Promise((done) => setTimeout(done, 0))
+      const slide = area.getAnimations().find((animation) => animation instanceof Animation && !(animation instanceof CSSTransition))
+      slide?.pause()
+      const at = {
+        sliding: slide !== undefined,
+        sidebar: side.getBoundingClientRect().width,
+        offset: new DOMMatrixReadOnly(getComputedStyle(area).translate === 'none' ? '' : `translate(${getComputedStyle(area).translate.split(' ')[0]})`).m41,
+        fill: getComputedStyle(side, '::after').inlineSize,
+        sheet: getComputedStyle(area).boxShadow,
+        marked: [side.hasAttribute('data-sidebar-slide'), area.hasAttribute('data-sidebar-slide')],
+        root: frame.style.getPropertyValue('--sidebar-width'),
+      }
+      slide?.finish()
+      return at
+    }, name)
+
+  const shrunk = await toggle('Collapse the sidebar')
+  await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+  const narrow = (await sidebar.boundingBox())?.width ?? 0
+  expect(narrow).toBeLessThan(wide)
+  // The sidebar is on its rail at once, and the work area starts where it was: as far from its place as the sidebar shrank.
+  expect(shrunk.sliding).toBe(true)
+  expect(shrunk.sidebar).toBe(narrow)
+  expect(shrunk.offset).toBeCloseTo(wide - narrow, 0)
+  // The sidebar's own surface fills the room between its rail and the work area.
+  expect(shrunk.marked).toEqual([true, false])
+  expect(shrunk.fill).toBe(`${Math.round(wide - narrow)}px`)
+  // The frame's root is not written: a custom property there styles every element of the app again.
+  expect(shrunk.root).toBe('')
+
+  const widened = await toggle('Expand the sidebar')
+  await expect(sidebar).not.toHaveAttribute('data-collapsed', 'true')
+  expect(widened.sliding).toBe(true)
+  expect(widened.sidebar).toBe(wide)
+  expect(widened.offset).toBeCloseTo(narrow - wide, 0)
+  expect(widened.marked[0]).toBe(false)
+  expect(widened.root).toBe('')
+
+  // Once the slide is over nothing of it is left on the page.
+  await expect(sidebar).not.toHaveAttribute('data-sidebar-slide', '')
+  await expect(work).not.toHaveAttribute('data-sidebar-slide', '')
+  await expect(work).toHaveCSS('translate', 'none')
+  await expect(shell).not.toHaveAttribute('style', /--sidebar-width/)
+  await expectNoHorizontalOverflow(shell)
+  assertNoErrors()
+})
+
+test('keyboard focus follows the same destination into bottom tabs without changing the current page', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
+  const inbox = stage.getByRole('button', { name: /Inbox/ })
+  await inbox.focus()
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(stage.locator('[data-slot="bottom-tabs"]')).toBeVisible()
+  await expect(inbox).toBeFocused()
+  await expect(stage.getByRole('button', { name: /Today/ })).toHaveAttribute('aria-current', 'page')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(stage.locator('[data-slot="sidebar"]')).toBeVisible()
+  await expect(inbox).toBeFocused()
+  const draft = stage.getByRole('textbox', { name: 'Notes draft' })
+  await draft.focus()
+  await page.setViewportSize({ width: 768, height: 700 })
+  await expect(stage.locator('[data-slot="sidebar"]')).toHaveAttribute('data-collapsed', 'true')
+  await expect(draft).toBeFocused()
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(stage.locator('[data-slot="bottom-tabs"]')).toBeVisible()
+  await expect(draft).toBeFocused()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const search = stage.getByRole('searchbox', { name: 'Search the menu' })
+  await search.fill('Today')
+  await stage.getByRole('button', { name: 'Collapse the sidebar' }).click()
+  await inbox.click()
+  await stage.getByRole('button', { name: 'Expand the sidebar' }).click()
+  await expect(search).toHaveValue('')
+  await expect(inbox).toHaveAttribute('aria-current', 'page')
+  await search.fill('Inbox')
+  await page.setViewportSize({ width: 390, height: 760 })
+  await stage.locator('[data-slot="bottom-tabs"]').getByRole('button', { name: /Today/ }).click()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(search).toHaveValue('')
+  await expect(stage.getByRole('button', { name: /Today/ })).toHaveAttribute('aria-current', 'page')
+  assertNoErrors()
+})
+
+test('a folded secondary column hands focus to its own drawer beside the rail', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
+  await stage.getByRole('button', { name: 'Frame: spaces' }).click()
+  await stage.getByRole('button', { name: 'Kitchen renovation' }).focus()
+  await page.setViewportSize({ width: 768, height: 800 })
+  const trigger = stage.getByRole('button', { name: 'Workspace projects' })
+  await expect(trigger).toBeFocused()
+  await trigger.press('Enter')
+  const project = page.getByRole('button', { name: 'Kitchen renovation' })
+  await project.focus()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(project).toBeFocused()
+  assertNoErrors()
+})
+
+test('the drawer keeps the scrolled part of a long sidebar even when the active row is above it', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
+  await stage.getByRole('button', { name: 'Use 6 places' }).click()
+  const list = stage.locator('[data-slot="sidebar-nav"]')
+  await list.evaluate(node => { node.scrollTop = 320 })
+  await waitFrames(page, 2)
+  await page.setViewportSize({ width: 390, height: 620 })
+  await stage.getByRole('button', { name: 'Open the menu' }).click()
+  const drawer = page.locator('[data-slot="drawer-nav"]')
+  await expect.poll(() => drawer.evaluate(node => node.scrollTop)).toBeCloseTo(320, -1)
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect.poll(() => list.evaluate(node => node.scrollTop)).toBeCloseTo(320, -1)
+  assertNoErrors()
+})
+
 test('ThemeShell and AppShell adapt continuously across desktop, tablet and phone without losing draft state', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'app-shell', { fullscreen: true })
   const telemetry = stage.getByTestId('shell-telemetry')

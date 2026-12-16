@@ -8,6 +8,7 @@ import { Disclosure } from '../components/disclosure'
 import { FormField } from '../components/form-field'
 import { Icon } from '../icons'
 import { ChevronDown } from '../internal/chrome-glyphs'
+import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING, FOCUS_RING_SWATCH } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { Button, buttonVariants } from '../primitives/button'
@@ -262,7 +263,8 @@ export function TableGridPopover({ disabled = false, onInsert, onOpenCustom }: T
                   onFocus={() => setHovered({ rows: row, cols: col })}
                   onClick={() => commit(row, col)}
                   className={cn(
-                    'size-5 rounded-xs border transition-colors',
+                    'size-5 rounded-xs border',
+                    EASE_COLOURS,
                     active ? 'border-accent-mark bg-selected' : 'border-line bg-paper hover:border-input',
                     FOCUS_RING,
                   )}

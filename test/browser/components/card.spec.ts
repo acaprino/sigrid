@@ -89,6 +89,7 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     await expect(headedCard.getByText('499 kcal')).toHaveAttribute('data-slot', 'card-end')
     await expect(headedCard.getByRole('button')).toHaveCount(0)
     await expect(headedCard).toHaveAttribute('data-head', '')
+    await expect(headedCard.locator('[data-slot="card-chevron"]')).toHaveCount(0)
 
     // Interactive cards: clickable card is one button (its title) and linked card is one link (its title), both h3.
     const interactiveGroup = cardsSection.getByTestId('cards-interactive')
@@ -96,7 +97,13 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     const clickableCard = cardsSection.getByTestId('card-clickable')
     const lunchButton = clickableCard.getByRole('button', { name: 'Lunch', exact: true })
     await expect(clickableCard).toHaveAttribute('data-pressed', '')
-    await lunchButton.click()
+    await expect(lunchButton).toBeVisible()
+    const cue = clickableCard.locator('[data-slot="card-chevron"]')
+    await expect(cue).toBeVisible()
+    await expect(cue).toHaveAttribute('aria-hidden', 'true')
+    await expect(clickableCard.locator('[data-slot="card-end"]')).toHaveText('420 kcal')
+    const cueBox = await requireBox(cue)
+    await page.mouse.click(cueBox.x + cueBox.width / 2, cueBox.y + cueBox.height / 2)
     await expect(telemetry).toContainText('lunch:1')
     // Clicking the body area of the pressed card also hits the card-spanning `::before` overlay.
     await clickableCard.getByText('Pasta').click()
@@ -105,6 +112,8 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
     const linkedCard = cardsSection.getByTestId('card-linked')
     const dinnerLink = linkedCard.getByRole('link', { name: 'Dinner', exact: true })
     await expect(linkedCard).toHaveAttribute('data-pressed', '')
+    await expect(linkedCard.locator('[data-slot="card-chevron"]')).toBeVisible()
+    await expect(linkedCard.locator('[data-icon="chevron"]')).toHaveCSS('display', 'none')
     await expect(dinnerLink).toHaveAttribute('href', '#dinner')
     await dinnerLink.click()
     await expect(page).toHaveURL(/#dinner$/)
@@ -507,6 +516,9 @@ test('Card, Picture, Thumbnail, DescriptionList, SettingRow, displays, Metric, F
 
     // In RTL, `Card mediaSide="start"` places the picture flush against the card's right edge.
     await setBenchState(page, { scheme: 'light', dir: 'rtl' })
+    await expect(cardsSection.getByTestId('card-linked').locator('[data-slot="card-chevron"]')).toHaveCSS('rotate', '180deg')
+    await expect(cardsSection.getByTestId('card-expandable').locator('[data-slot="card-chevron"]')).toHaveCSS('rotate', '90deg')
+    await expect(settingRowSection.locator('[data-icon="chevron"] svg')).toHaveCSS('rotate', '180deg')
     const mediaStart = cardsSection.getByTestId('card-media-start')
     const rtlCardBox = await requireBox(mediaStart)
     const rtlPicBox = await requireBox(mediaStart.locator('[data-slot="picture"]'))
@@ -541,6 +553,7 @@ test.describe('Card and surface components on touch mobile', () => {
     const displaysSection = stage.getByTestId('displays-section')
     const featuredCardsSection = stage.getByTestId('featured-cards-section')
 
+    await expect(cardsSection.getByTestId('card-clickable').locator('[data-slot="card-chevron"]')).toBeVisible()
     // Enable Rich motion briefly to verify pointer spotlight stays OFF on coarse touch interactions.
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await setBenchState(page, { motion: 'premium' })

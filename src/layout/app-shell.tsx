@@ -79,6 +79,7 @@ import { motionMs } from "../internal/motion"
 import { AppShellContext, FrameTintsContext, SIDEBAR_TOGGLE, SIDEBAR_TOGGLE_INSET, ShellBottomBarContext, ShellContentRefContext, ShellResizeContext, ShellScrollContext, ShellTabsContext, UnifiedShellContext, useShellEffectiveMax, type AppShellLayout, type ShellResizeState, type UnifiedShellState } from "../internal/frame"
 import { useMotionAllowed } from "../internal/motion"
 import { lockDocumentOverscroll } from "../internal/overscroll"
+import { slideBesideSidebar, type SidebarSlide } from "../internal/sidebar-slide"
 import { ResizeHandle, useResizableWidth } from "../internal/resize-handle"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { Icon } from "../icons"
@@ -319,6 +320,31 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   // An embedded shell keeps its own scroll and skip target inside the document's single main landmark.
   const Content = React.useContext(ContentContext) ? "section" : "main"
   const [layout, setLayout] = React.useState<AppShellLayout>(WIDE)
+  const navFocus = React.useRef<HTMLElement | null>(null)
+  React.useLayoutEffect(() => {
+    const before = navFocus.current
+    const frame = root.current
+    if (!before || !frame) return
+    // ThemeShell mounts the replacement in the same commit cycle, after it reads this shell's new width.
+    queueMicrotask(() => {
+      if (before.isConnected || !frame.isConnected || frame.ownerDocument.activeElement !== frame.ownerDocument.body) return
+      navFocus.current = null
+      const place = before.dataset.place
+      const name = before.querySelector('[data-slot="nav-item-label"]')?.textContent
+      const options = frame.querySelectorAll<HTMLElement>(
+        '[data-slot="sidebar"] [data-slot="nav-item"], [data-slot="rail-nav"] [data-slot="nav-item"], [data-slot="bottom-tabs"] [data-place], [data-slot="sidebar"] input[type="search"], [data-sidebar-trigger], [data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]',
+      )
+      const rows = Array.from(options).filter(row => row.closest('[data-slot="app-shell"]') === frame &&
+        !row.closest('[hidden], [inert], :disabled, [aria-disabled="true"]') && row.getClientRects().length)
+      const same = rows.filter(row => place !== undefined ? row.dataset.place === place
+        : name ? !row.dataset.place && row.querySelector('[data-slot="nav-item-label"]')?.textContent === name
+        : before.hasAttribute("data-sidebar-trigger") ? row.matches('[data-slot="sidebar-toggle"], [data-slot="sidebar-collapse"]')
+        : before.matches('input[type="search"]') && row.matches('input[type="search"]'))
+      const next = (same.length === 1 ? same[0] : null) ?? rows.find(row => row.hasAttribute("data-sidebar-trigger"))
+        ?? rows.find(row => row.getAttribute("aria-current") === "page")
+      next?.focus()
+    })
+  }, [layout.sidebar])
   const shellWidthRef = React.useRef(0)
   const widthListeners = React.useRef(new Set<() => void>())
   const getShellWidth = React.useCallback(() => shellWidthRef.current, [])
@@ -523,11 +549,39 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
   const head = sidebarHead && !rail ? sidebarHead : null
   const opener = opens && onSidebarOpen ? (
     <Tooltip label={words.sidebar.open}>
-      <Button variant="ghost" size="icon-sm" data-slot="sidebar-drawer-open" aria-label={words.sidebar.open} onClick={onSidebarOpen} className="ms-2 me-1 shrink-0 self-center">
+      <Button variant="ghost" size="icon-sm" data-slot="sidebar-drawer-open" data-sidebar-trigger="" aria-label={words.sidebar.open} onClick={onSidebarOpen} className="ms-2 me-1 shrink-0 self-center">
         <Icon name="sidebarOpen" />
       </Button>
     </Tooltip>
   ) : null
+  // The sidebar's width goes on the one cell that reads it (the row's start), never on the frame's root: a custom
+  // property written there styles every element of the app again, at each shrink, widen and step of a resize.
+  const topStart = React.useRef<HTMLDivElement | null>(null)
+  const topStartWidth = React.useRef<string | null>(null)
+  const writeTopStartWidth = React.useCallback(() => {
+    const el = topStart.current
+    if (!el) return
+    const width = topStartWidth.current
+    if (el.style.getPropertyValue("--sidebar-width") === (width ?? "")) return
+    if (width === null) el.style.removeProperty("--sidebar-width")
+    else el.style.setProperty("--sidebar-width", width)
+  }, [])
+  const setTopStart = React.useCallback((el: HTMLDivElement | null) => {
+    topStart.current = el
+    writeTopStartWidth()
+  }, [writeTopStartWidth])
+  const syncSidebarWidth = React.useCallback((width: number | null) => {
+    topStartWidth.current = width === null ? null : `${Math.round(width)}px`
+    writeTopStartWidth()
+  }, [writeTopStartWidth])
+  // A sidebar that shrinks or widens takes its width at once; the work area slides to its place (sidebar-slide.ts).
+  const work = React.useRef<HTMLDivElement>(null)
+  const sliding = React.useRef<SidebarSlide | null>(null)
+  const slideSidebar = React.useCallback((sidebar: HTMLElement, from: number, to: number) => {
+    const carried = sliding.current?.stop() ?? 0
+    sliding.current = work.current ? slideBesideSidebar(work.current, sidebar, from - to, carried, () => { sliding.current = null }) : null
+  }, [])
+  React.useEffect(() => () => { sliding.current?.stop() }, [])
   const frameTints = React.useContext(FrameTintsContext)
   const sidebarTint = React.isValidElement<{ tint?: ComponentTint }>(sidebar) ? sidebar.props.tint : undefined
   const band = unified ? (
@@ -547,6 +601,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         <UnifiedShellContext.Provider value={shared}>
           {beside ? (
             <div
+              ref={setTopStart}
               data-slot="app-shell-top-start"
               {...dragProps}
               {...tintAttrs(sidebarTint, { region: "sidebar" })}
@@ -597,6 +652,7 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       <div data-slot="app-shell-body" className="flex min-h-0 flex-1">
         <UnifiedShellContext.Provider value={shared}>{sidebar}</UnifiedShellContext.Provider>
         <div
+          ref={work}
           data-slot="app-shell-work"
           data-sheet={sheet ? (beside ? "beside" : "alone") : undefined}
           // Under the tabs of the one top row the corner is square: the sheet's start edge drops straight under the
@@ -647,12 +703,6 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       </div>
     </>
   )
-  const syncSidebarWidth = React.useCallback((width: number | null) => {
-    const el = root.current
-    if (!el) return
-    if (width === null) el.style.removeProperty("--sidebar-width")
-    else el.style.setProperty("--sidebar-width", `${Math.round(width)}px`)
-  }, [])
   const resizeState = React.useMemo<ShellResizeState>(
     () => ({
       getShellWidth,
@@ -667,8 +717,9 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
         storageKey: sidebarStorageKey,
       },
       syncSidebarWidth,
+      slideSidebar,
     }),
-    [getShellWidth, subscribeShellWidth, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, syncSidebarWidth],
+    [getShellWidth, subscribeShellWidth, sidebarResizable, sidebarWidth, defaultSidebarWidth, minSidebarWidth, maxSidebarWidth, onSidebarWidthChange, sidebarStorageKey, syncSidebarWidth, slideSidebar],
   )
   const scrollMotion = useMotionAllowed()
   const scrollContentToTop = React.useCallback(() => {
@@ -702,6 +753,17 @@ function AppShell({ titleBar, tabs, status, sidebar, inspector, inspectorAt = "e
       <div
         ref={root}
         data-slot="app-shell"
+        onFocusCapture={(event) => {
+          const el = event.target
+          const owner = el.closest('[data-slot="app-shell"]')
+          navFocus.current = (!owner || owner === event.currentTarget) && el.closest('[data-slot="sidebar"], [data-slot="drawer"], [data-slot="bottom-tabs"], [data-slot="rail"], [data-sidebar-trigger]') ? el : null
+        }}
+        onBlurCapture={(event) => {
+          const el = event.target
+          if (navFocus.current === el) queueMicrotask(() => {
+            if (el.isConnected && navFocus.current === el && !el.matches(":focus")) navFocus.current = null
+          })
+        }}
         data-frame={frame}
         data-top={unified ? "unified" : "bar"}
         data-desktop={desktop ? "" : undefined}

@@ -9,9 +9,11 @@ import {
   expectResponsiveSweep,
   expectTouchTargets,
   openBench,
+  readArrivals,
   setBenchState,
   setStageWidth,
   waitFrames,
+  watchArrivals,
 } from '../helpers/component-contract'
 
 /** Verifies every enabled menu item inside an open menu meets the 44px touch target floor on coarse pointers. */
@@ -73,6 +75,37 @@ test('Toolbar buttons answer a press in place and respect disabled, local and sy
   }
   await expect(pin).toHaveAttribute('aria-pressed', 'true')
   await expect(bold).toHaveAttribute('aria-pressed', 'true')
+  assertNoErrors()
+})
+
+test('Menubar menus keep their items still in Rich while a toolbar menu lets them arrive', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'toolbar-menubar', { motion: 'premium' })
+  const menubar = stage.getByTestId('menubar-section').getByRole('menubar', { name: 'Editor menu' })
+  const fileMenu = page.getByRole('menu', { name: 'File' })
+  const editMenu = page.getByRole('menu', { name: 'Edit' })
+
+  // A bar is swept with the pointer and the arrows: each menu opens with its surface and all of its items.
+  await watchArrivals(page)
+  await menubar.getByRole('menuitem', { name: 'File', exact: true }).click()
+  await expect(fileMenu).toBeVisible()
+  await expect(fileMenu).toHaveAttribute('data-surface-motion', 'popup')
+  await expect(fileMenu).not.toHaveAttribute('data-items-arriving')
+  await page.keyboard.press('ArrowRight')
+  await expect(editMenu).toBeVisible()
+  await expect(editMenu).not.toHaveAttribute('data-items-arriving')
+  await expect(editMenu.getByRole('menuitem', { name: /Undo/ })).toHaveCSS('opacity', '1')
+  await waitFrames(page, 4)
+  expect(await readArrivals(page)).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(editMenu).toBeHidden()
+
+  // A menu opened from one button a few times a session is the other case.
+  await stage.getByTestId('menus-section').getByRole('button', { name: 'Sort' }).click()
+  await expect.poll(async () => (await readArrivals(page)).length).toBeGreaterThan(1)
+  expect((await readArrivals(page)).slice(0, 2).map((row) => row.delay)).toEqual([0, 16])
+  await page.keyboard.press('Escape')
+
   assertNoErrors()
 })
 

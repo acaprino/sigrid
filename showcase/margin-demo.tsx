@@ -969,7 +969,6 @@ function Phone({
               title={m.label}
               description={m.about}
               leading={<Icon name={m.icon} />}
-              end={<Icon name="chevron" />}
               onClick={() => {
                 setMore(m.id)
                 if (m.id !== 'signals') onMarginPlaceChange?.(m.id)

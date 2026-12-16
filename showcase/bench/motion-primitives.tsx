@@ -154,14 +154,14 @@ const SCROLL_LINES = [
 
 function BridgeTelemetry({ preset }: { preset: MotionPresetName }) {
   const live = useMotionBridge()
-  const rich = useMotionBridge(undefined, 'attention', 'layout', { richOnly: true })
+  const rich = useMotionBridge(undefined, 'loop', 'layout')
   const spring = rich.spring({ stiffness: 400, damping: 20 })
   const transition = rich.transition({ duration: 0.25 })
 
   return (
     <Text variant="muted" data-testid="motion-bridge-telemetry">
       {`preset:${preset} enabled:${String(live.enabled)} rich:${String(live.rich)} blur:${String(live.blur)} stagger:${String(live.stagger)} bounce:${String(live.bounce)} pace:${live.pace} plays:${String(live.plays)} richPlays:${String(rich.plays)} dur1:${live.duration(1).toFixed(2)}`}
-      {` attention:${rich.duration(1)} tween:${transition.duration} stiffness:${spring.stiffness ?? 0} damping:${spring.damping ?? 0}`}
+      {` loop:${rich.duration(1)} tween:${transition.duration} stiffness:${spring.stiffness ?? 0} damping:${spring.damping ?? 0}`}
     </Text>
   )
 }
@@ -172,19 +172,19 @@ export default function MotionPrimitivesBench() {
   const [preset, setPreset] = React.useState<MotionPresetName>('premium')
   const [pace, setPace] = React.useState<number>(1)
   const [bounceOverride, setBounceOverride] = React.useState<boolean | undefined>(undefined)
-  const [attention, setAttention] = React.useState<boolean | undefined>(undefined)
-  const [slowAttention, setSlowAttention] = React.useState(false)
+  const [loop, setLoop] = React.useState<boolean | undefined>(undefined)
+  const [slowLoop, setSlowLoop] = React.useState(false)
 
   const settings = React.useMemo<MotionSettings>(
     () => ({
       ...DEFAULT_MOTION_SETTINGS,
       preset,
-      off: attention === false ? ['attention'] : [],
-      on: attention === true ? ['attention'] : [],
-      speed: slowAttention ? { attention: 2 } : {},
+      off: loop === false ? ['loop'] : [],
+      on: loop === true ? ['loop'] : [],
+      speed: slowLoop ? { loop: 2 } : {},
       effects: bounceOverride === undefined ? {} : { bounce: bounceOverride },
     }),
-    [preset, bounceOverride, attention, slowAttention],
+    [preset, bounceOverride, loop, slowLoop],
   )
   const effectiveBounce = effectPlays('bounce', settings)
 
@@ -262,11 +262,11 @@ export default function MotionPrimitivesBench() {
             <Switch checked={effectiveBounce} onCheckedChange={(checked) => setBounceOverride(checked)}>
               Bounce effect
             </Switch>
-            <Switch checked={attention ?? preset === 'premium'} onCheckedChange={setAttention} disabled={preset === 'quiet'}>
-              Attention
+            <Switch checked={loop ?? preset === 'premium'} onCheckedChange={setLoop} disabled={preset === 'quiet'}>
+              Continuous motion
             </Switch>
-            <Switch checked={slowAttention} onCheckedChange={setSlowAttention}>
-              Slow attention
+            <Switch checked={slowLoop} onCheckedChange={setSlowLoop}>
+              Slow continuous motion
             </Switch>
           </Cluster>
 
@@ -281,7 +281,7 @@ export default function MotionPrimitivesBench() {
                 onClick={() => {
                   setPreset(option.id)
                   setBounceOverride(undefined)
-                  setAttention(undefined)
+                  setLoop(undefined)
                 }}
               >
                 {option.label}

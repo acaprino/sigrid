@@ -9,7 +9,7 @@ import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useWords } from "../words"
 import { SearchField } from "../components/search-field"
 import { Sheet, SheetContent, SheetTitle } from "../primitives/sheet"
-import { SidebarNav } from "./sidebar"
+import { SidebarNav, useSidebarFilter } from "./sidebar"
 
 export type DrawerProps = {
   /** Name of the navigation for screen readers («Main»); also the accessible title of the drawer. */
@@ -38,10 +38,7 @@ export type DrawerProps = {
 /** A slide-over navigation drawer on the sidebar surface, always a drawer at every window width. */
 function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header, footer, search = false, animated, tint, className, children }: DrawerProps) {
   const words = useWords()
-  const [typed, setTyped] = React.useState("")
-  React.useEffect(() => {
-    if (!open) setTyped("")
-  }, [open])
+  const [typed, setTyped, memory] = useSidebarFilter(search, open)
   const query = typed.trim().toLowerCase()
 
   return (
@@ -64,7 +61,10 @@ function Drawer({ "aria-label": label, open, onOpenChange, side = "left", header
               className="shrink-0 [&_input]:bg-sidebar-ink/7 [&_input]:text-sidebar-ink [&_input]:placeholder:text-sidebar-mute [&_input]:focus:bg-raised [&_input]:focus:text-ink [&_input]:focus:placeholder:text-muted-foreground [&_svg]:text-sidebar-mute focus-within:[&_svg]:text-ink-mute"
             />
           ) : null}
-          <SidebarNav aria-label={label} rail={false} query={query} animated={animated} navSlot="drawer-nav" emptySlot="drawer-empty" onItemSelect={() => onOpenChange(false)}>
+          <SidebarNav aria-label={label} memory={memory} rail={false} query={query} animated={animated} navSlot="drawer-nav" emptySlot="drawer-empty" onItemSelect={() => {
+            if (typed) setTyped("")
+            onOpenChange(false)
+          }}>
             {children}
           </SidebarNav>
           {footer ? (

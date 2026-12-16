@@ -50,6 +50,10 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   in the installed toolkit. A supported `node-pulse` texture can illustrate a network on a welcome screen.
 - Give new destinations addresses and update `sigrid-look.config.json`. Keep one recognizable reference
   when moving between views, as in `agents/examples/wallet.tsx`.
+- Use one destination ID in every form of navigation. Start with one action and one read-only item
+  when the task needs both. Check that the action is clear on touch. For asynchronous work, show
+  the stage or measured progress even when motion and colour are unavailable. Follow “Actions,
+  progress and navigation” in the installed `docs/screen-rules.md`.
 
 An editor export is already a project. Its look lives in `src/main.tsx` and screens in `src/App.tsx`.
 Use its own instructions and exercise the state-driven screens separately.

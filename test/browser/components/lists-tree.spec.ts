@@ -148,6 +148,18 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(briefRow.locator('[data-slot="item-row-unread"]')).toBeVisible()
     await expect(briefRow.locator('[data-slot="item-row-fact"]')).toHaveCount(3)
 
+    // Only the main action carries an opening cue, including alongside a menu, checkbox or amount.
+    const cue = '[data-slot="item-row-chevron"]'
+    for (const row of [invoiceRow, briefRow, releaseRow]) {
+      await expect(row.locator(cue)).toBeVisible()
+      await expect(row.locator(cue)).toHaveAttribute('aria-hidden', 'true')
+    }
+    const history = itemSection.getByRole('list', { name: 'Queue history' })
+    await expect(history.getByRole('link', { name: 'Previous entries', exact: true }).locator(cue)).toBeVisible()
+    await expect(history.locator('[data-icon="chevron"]')).toHaveCSS('display', 'none')
+    await expect(history.getByRole('button', { name: 'Pending sync' }).locator(cue)).toBeHidden()
+    await expect(history.locator('[data-plain]').locator(cue)).toHaveCount(0)
+
     // Clicking a row selects it; row action & separate control toggle without hijacking selection.
     await briefRow.click()
     await expect(briefRow).toHaveAttribute('aria-current', 'true')
@@ -590,6 +602,7 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
 
   await test.step('RTL mirrors SwipeRow, Tree arrows & indentation, and expectResponsiveSweep preserves state across [720, 360, 240]', async () => {
     await setBenchState(page, { dir: 'rtl' })
+    await expect(invoiceRow.locator('[data-slot="item-row-chevron"]')).toHaveCSS('rotate', '180deg')
     await waitFrames(page, 2)
     await expectNoHorizontalOverflow(stage)
 
@@ -671,6 +684,7 @@ test.describe('Lists and tree on touch mobile', () => {
 
     // Tap ItemRow and SwipeRow fallback button.
     const briefRow = queueList.getByRole('button', { name: /Prepare design brief/ })
+    await expect(briefRow.locator('[data-slot="item-row-chevron"]')).toBeVisible()
     await briefRow.tap()
     await expect(briefRow).toHaveAttribute('aria-current', 'true')
     await expect(telemetry).toContainText('row:brief')

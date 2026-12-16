@@ -27,6 +27,20 @@ async function readDashArray(range: Locator): Promise<[number, number]> {
   return [parts[0] ?? Number.NaN, parts[1] ?? Number.NaN]
 }
 
+test('indeterminate ring shows a static clock instead of an empty zero value', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
+  const { stage, assertNoErrors } = await openBench(page, 'progress', { width: 342 })
+  const rings = stage.getByTestId('ring-section')
+  await rings.getByRole('button', { name: 'Indeterminate' }).click()
+  const clock = rings.locator('[data-icon="clock"] svg')
+  await expect(clock).toBeVisible()
+  await expect(clock).toHaveCSS('animation-name', 'none')
+  await expect(rings.getByRole('progressbar')).toHaveAttribute('aria-valuetext', 'In progress')
+  await rings.getByRole('button', { name: 'Zero 0%' }).click()
+  await expect(clock).toHaveCount(0)
+  assertNoErrors()
+})
+
 test('ProgressRing, Progress, ProgressSegments, Skeleton and Loading behavior, resizing and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'progress')
   const telemetry = stage.getByTestId('progress-telemetry')

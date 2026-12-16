@@ -363,7 +363,7 @@ export function InfiniteSlider({
   className,
   animated,
 }: InfiniteSliderProps) {
-  const bridge = useMotionBridge(animated, 'attention', 'layout', { richOnly: true })
+  const bridge = useMotionBridge(animated, 'loop', 'layout')
   const [hovering, setHovering] = useState(false)
   const [measureRef, { width, height }] = useElementSize<HTMLDivElement>()
   const translation = useMotionValue(0)

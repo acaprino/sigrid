@@ -46,6 +46,51 @@ async function expectCalendarTouchTargets(calendar: Locator, minPx = 36): Promis
   expect(report.issues, `Calendar buttons smaller than ${minPx}px touch floor`).toEqual([])
 }
 
+test('compact steps keep distinct marks, progress and current position without color or motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
+  const { stage, assertNoErrors } = await openBench(page, 'feedback-status', { width: 342 })
+  const steps = stage.getByRole('list', { name: 'Import overview' })
+  for (const [state, icon] of [['done', 'check'], ['running', 'clock'], ['error', 'error'], ['skipped', 'minus']]) {
+    await expect(steps.locator(`[data-state="${state}"] [data-icon="${icon}"] svg`)).toBeVisible()
+  }
+  await expect(steps.locator('[data-slot="step-dot"][data-state="upcoming"]')).toHaveCSS('border-top-style', 'solid')
+  const active = stage.getByRole('list', { name: 'Release pipeline' }).locator('[aria-current="step"] [data-slot="step-dot"]')
+  await expect(active).toHaveCSS('outline-style', 'solid')
+  const bar = steps.getByRole('progressbar', { name: 'Parse' })
+  await expect(bar).toHaveAttribute('aria-valuenow', '65')
+  const track = await requireBox(bar)
+  const fill = await requireBox(bar.locator('[data-slot="progress-range"]'))
+  expect((fill.x + fill.width - track.x) / track.width).toBeCloseTo(0.65, 1)
+  await setStageWidth(page, 720)
+  await expect(bar).toBeVisible()
+  await expect(steps.getByText('Parse', { exact: false })).toBeVisible()
+  assertNoErrors()
+})
+
+test('tool cards show a stopwatch during execution and a clock while waiting', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
+  const { stage, assertNoErrors } = await openBench(page, 'feedback-status')
+  const pending = stage.getByTestId('pending-tools')
+  await expect(pending.getByRole('button')).toHaveAccessibleName('Pending')
+  await expect(pending.getByRole('button').locator('[data-icon="clock"]')).toBeVisible()
+  await expect(pending.getByRole('status')).toHaveText('Pending')
+  const group = stage.getByTestId('tool-call-group-wrap')
+  const head = group.locator('[data-slot="tool-call-group-head"]')
+  await expect(head.locator('[data-icon="timer"]')).toBeVisible()
+  await head.click()
+  await expect(group.locator('[data-status="running"] [data-slot="tool-call-card-status"] [data-icon="timer"]')).toBeVisible()
+  await expect(group.locator('[data-status="pending"] [data-slot="tool-call-card-status"] [data-icon="clock"]')).toBeVisible()
+  await group.getByRole('button', { name: 'Toggle running tool' }).click()
+  await expect(head.locator('[data-icon="clock"]')).toBeVisible()
+  await expect(head).toContainText('Pending')
+  await expect(head).toContainText('1 failed')
+  await expect(group.locator('[data-slot="tool-call-group"] > [role="status"]')).toHaveText('Pending, 1 failed')
+  await group.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(head).toContainText('Used 4 tools')
+  await expect(head.locator('[data-icon="clock"]')).toHaveCount(0)
+  assertNoErrors()
+})
+
 test('Empty, Note, SaveStatus, Steps, PermissionRequest, ChangeSummary, ToolCallCard, ToolCallGroup, Reasoning, ToolCall, Suggestions and Calendar behavior, resizing and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'feedback-status')
   const telemetry = stage.getByTestId('feedback-telemetry')

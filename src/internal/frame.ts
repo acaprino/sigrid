@@ -58,13 +58,16 @@ export type ShellSidebarSizing = {
 /**
  * Shared resize bridge between `AppShell`, `Sidebar` and `Inspector`: carries a ref-backed frame width reader and
  * subscription (so `AppShell` never re-renders per pixel while docked panels still clamp cleanly), optional sidebar
- * sizing props from `AppShell`, and a live `--sidebar-width` writer so the unified top-start cell tracks drags.
+ * sizing props from `AppShell`, a live `--sidebar-width` writer so the unified top-start cell tracks drags, and the
+ * slide of the work area beside a sidebar that shrinks or widens.
  */
 export type ShellResizeState = {
   readonly getShellWidth: () => number
   readonly subscribeShellWidth: (listener: () => void) => () => void
   readonly sidebar: ShellSidebarSizing
   readonly syncSidebarWidth: (width: number | null) => void
+  /** The sidebar changed form (column, rail) and went from `from` px wide to `to`: the frame slides its work area there. */
+  readonly slideSidebar: (sidebar: HTMLElement, from: number, to: number) => void
 }
 
 export const ShellResizeContext = createContext<ShellResizeState | undefined>(undefined)

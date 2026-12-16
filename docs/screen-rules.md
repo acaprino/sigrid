@@ -6,6 +6,7 @@ File paths in code spans start at the installed package root.
 - [Choosing parts](#choosing-parts)
 - [Theme, type, icons, motion and language](#the-look-of-an-app)
 - [Commands and Undo](#commands-and-undo)
+- [Actions, progress and navigation](#actions-progress-and-navigation)
 - [Interaction, selection and native behaviour](#interaction-philosophy-for-developers-and-coding-agents)
 - [ADHD-first flows](#adhd-first-flow-principles)
 - [Hierarchy and navigation](#hierarchy-and-navigation)
@@ -77,6 +78,21 @@ useInteractionUndo({
 Return the write's promise from `Button onAction` or the command's `run`. Throw, reject or return `false` when the
 write fails. On success Sigrid can show its confirmation and offer Undo. A failed undo stays available for another
 attempt. The starter's [`App.tsx`](../agents/starter/src/App.tsx) wires up the notice and its retry action.
+
+## Actions, progress and navigation
+
+- **Recognize an action before touching it.** Give a card that opens a destination a title and an `href` or
+  `onClick`. Leave a summary without either. Use `ItemRow plain` for information. A row with its own switch
+  or button should make the scope of each action clear. Let the component supply the visual cue once.
+- **Read progress with motion off.** Use `Steps` for named stages and `ProgressRing` for a single task.
+  Supply a measured value when available. Use `value={null}` when the amount is unknown. A shape, word or
+  value must still distinguish waiting, work in progress, completion and failure in forced colours.
+- **Keep the same place.** Give each destination a stable ID and drive all navigation forms from one
+  selection. Keep the content and its draft mounted across width changes. Check the filter, visible row
+  and keyboard focus when switching between sidebar, rail and drawer. Resizing must leave typing in place.
+- **Choose how to paste.** Offer `'pasteFormat'` in custom `RichTextEditor` toolbars. Use `EMAIL_EDITOR_TOOLBAR`
+  for a message body. Keep literal input as the default in source panes. See
+  [the editor reference](reference.md) for HTML, Markdown and fixed paste policies.
 
 ## Interaction philosophy (for developers and coding agents)
 
@@ -171,7 +187,7 @@ Apply these five flow rules alongside R1 to R14 on every screen you design or ch
 
 1. **Zero-loss continuity & instant resume**: auto-save drafts instead of showing blocking "Discard changes?" modals or `window.confirm()`; leave a visible return anchor after interruptions; keep prior choices visible in multi-step flows and carry the identifying reference across views.
 2. **Capture-first start, ≤5 choices, anticipatory previews & single-step walkthroughs**: let a person save with one field and refine later; cap visible primary options per group (`ToggleGroup`, `BottomTabs`, `ToolbarTabs`, quick choices, and open `Inspector`/settings controls per R13) to 5; never end an empty state or flow at a dead end (name one clear next action). **Anticipatory preview**: when an option changes appearance or behaviour (colour harmonies, themes, shapes, density, modes), show a compact live preview *inside* each option before clicking (e.g., actual colour combo dots on harmony choices) — never force users to click blindly through abstract labels to find out what a choice does. For tutorials, onboarding, and interactive illustrations, present **one concept and one interactive stage per single viewport** (never two demos side by side, walls of theory cards, open code blocks, or a "Show all" dump): put progress + quick step jump at the top, code/details inside closed `Disclosure` folds, and fixed `Previous` / `Next` navigation at the foot (`docs/patterns.md`, «Single-step guided flows»).
-3. **Unified sensory profile & clean completion**: coordinate colour `tone`, `MotionChoice` and `SoundSettings` without hand-played sounds; make completing a task feel distinct from an ordinary save; coalesce rapid `<Count cue>` bursts calmly.
+3. **Unified sensory profile & clean completion**: coordinate colour `tone`, `MotionChoice` and `SoundSettings` without hand-played sounds; make completing a task feel distinct from an ordinary save; coalesce rapid `<Count cue>` bursts calmly Motion follows its own ten rules ([ADHD-first motion](motion.md#adhd-first-motion)): it answers a decision, nothing moves by itself, and a person can hold still what they did not start (loops, pointer effects, signals from elsewhere) with one switch each.
 4. **Concrete time & non-trapping waits**: lead with human time anchors ("in 20 min", "tomorrow 9:00") before raw timestamps; skip loading spinners under 300 ms; run long jobs in the background with progress rather than locking the screen.
 5. **Shame-free flows & focus shield**: never paint overdue counts or backlogs in destructive red (`tone="danger"` / `variant="destructive"` is strictly for irreversible deletes and real failures); validate fields only after a user gesture (blur/submit); silence non-urgent pings during focus states.
 
