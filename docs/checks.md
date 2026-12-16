@@ -136,6 +136,17 @@ Never disable a rule to clear a finding.
 `sigrid-look` measures the rendered page, including computed styles and the rectangles of visible elements.
 Pass the URLs directly or keep them in `sigrid-look.config.json`.
 
+For [actions, progress and navigation](screen-rules.md#actions-progress-and-navigation), add interaction
+checks to the initial measurements where the screen uses those features.
+
+1. Compare a read-only summary and an actionable item with the pointer away. Repeat on touch and in RTL.
+2. With motion off and forced colours on, distinguish waiting, partial progress, success and failure.
+3. Filter a long sidebar and focus a destination other than the current one. Resize from 1440px through
+   the rail to 390px, open the drawer and return. Check focus separately from selection. Repeat with
+   the caret in a page field and verify the same draft and selection.
+4. In a disposable draft, select text, choose **Ask every time**, paste formatted content and cancel.
+   Repeat with **Plain text** and undo the paste in one step.
+
 ```bash
 npm exec --no -- sigrid-look http://localhost:5173/            # that page at 390px and 1440px, in light and in dark
 npm exec --no -- sigrid-look http://localhost:5173/ http://localhost:5173/#settings --width 390 --scheme dark

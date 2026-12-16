@@ -197,6 +197,9 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
 
 ## Interaction philosophy (for developers and coding agents)
 
+- Follow [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation).
+  Check actions before hover, intermediate states with colour and motion removed, and the same destination
+  through sidebar, rail and drawer. For formatted input use the editor's **Paste format** menu.
 - Register shared actions with `useCommand` inside `CommandsProvider`. Connect buttons with `command`
   and use `onAction` for local work. Never pair either with `onClick`. Return the write's promise and
   reject, throw or return `false` on failure so feedback reflects the result.

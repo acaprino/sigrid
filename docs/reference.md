@@ -995,6 +995,11 @@ A failure has the same mark wherever it is shown: Sigrid's `error` icon, the cir
 with `kind: 'error'`, in a `ProgressRing` and before the «Failed» of a `Progress` or `ProgressSegments` with
 `status="error"`, and in the dot of a step of `Steps` that failed.
 
+For progress with a known amount, pass a number to `ProgressRing` or a percentage from 0 to 100 as
+`StepItem.progress` on a running step. A ring with `value={null}` uses a clock when its centre is free.
+The [task progress patterns](patterns.md#progress-of-a-task) cover compact and full step indicators.
+In `ToolCallCard` and `ToolCallGroup`, a clock marks a pending call and a stopwatch marks a running one.
+
 A screen has one protagonist: the figure or the title it is about, at the display size (40px), with everything else at
 the size of a row. A figure with a target is a `ProgressRing size="lg"` (160px, the figure inside it, what it is under
 it with `caption`); a figure alone is a `Metric size="lg"`, in its card or on the page itself (`variant="plain"`). One

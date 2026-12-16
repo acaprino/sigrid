@@ -33,7 +33,7 @@ import { AppMenu } from "./toolbar-menu"
 import { NavDock, NavStrip, PlaceSwitcher, renderPlaceIcon } from "./place-navigation"
 import { PageHead, type PageHeadProps } from "./page-head"
 import { Rail } from "./rail"
-import { Sidebar, SidebarGroup } from "./sidebar"
+import { Sidebar, SidebarGroup, SidebarMemory } from "./sidebar"
 import { SidebarRow } from "./sidebar-row"
 import { Menubar, type MenubarMenu } from "./menubar"
 import { TitleBar, type TitleBarDragProps } from "./title-bar"
@@ -277,6 +277,7 @@ function ThemeShell({
 }: ThemeShellProps) {
   const words = useWords()
   const [sidebarMode, setSidebarMode] = React.useState<"full" | "rail" | "drawer">("full")
+  const sidebarMemory = React.useRef({ filter: "", top: 0, height: 0 })
   const [collapsed, setCollapsed] = React.useState(false)
   const [internalDrawerOpen, setInternalDrawerOpen] = React.useState(false)
 
@@ -326,6 +327,12 @@ function ThemeShell({
   const useFramelessTop = !narrow && resolved.top === "none" && (effectiveNav === "sidebar" || isRailSidebar)
   const narrowUsesBottomTabs = narrow && places.length <= MAX_BAR_PLACES
   const narrowUsesPlacesDrawer = narrow && places.length > MAX_BAR_PLACES
+  const previousPlace = React.useRef(place)
+  React.useLayoutEffect(() => {
+    // Choosing another tab (including a swipe) must not leave the new destination behind a desktop filter.
+    if (narrowUsesBottomTabs && place !== previousPlace.current) sidebarMemory.current = { filter: "", top: 0, height: 0 }
+    previousPlace.current = place
+  }, [narrowUsesBottomTabs, place])
   const enabledPlaceIds = React.useMemo(() => places.filter((item) => !item.disabled).map((item) => item.id), [places])
   const swipeActive = narrowUsesBottomTabs && swipePlaces !== false && enabledPlaceIds.length > 1
   const swipe = useSwipePages({
@@ -360,6 +367,7 @@ function ThemeShell({
   const placeNavItems = places.map((item) => (
     <NavItem
       key={item.id}
+      data-place={item.id}
       current={place === item.id}
       icon={renderPlaceIcon(item.icon)}
       disabled={item.disabled}
@@ -538,6 +546,7 @@ function ThemeShell({
         variant="ghost"
         size="icon-sm"
         aria-label={narrowUsesPlacesDrawer ? words.sidebar.open : extraAriaLabel}
+        data-sidebar-trigger=""
         onClick={() => setDrawerOpen(true)}
       >
         <Icon name="sidebarOpen" />
@@ -715,12 +724,13 @@ function ThemeShell({
         {children}
       </div>
     )
+  // Keep the content subtree mounted when the phone gesture becomes available.
   const content = swipeActive ? (
     <div ref={swipe.page} {...swipe.area} data-slot="theme-shell-swipe" className="h-full min-h-0">
       {measuredContent}
     </div>
   ) : (
-    measuredContent
+    <div className="contents">{measuredContent}</div>
   )
 
   const shell = (
@@ -754,12 +764,16 @@ function ThemeShell({
       className={windowClass ? (className ? `${windowClass} ${className}` : windowClass) : className}
     >
       <ShellSidebarSync onChange={setSidebarMode} />
-      {content}
+      <SidebarMemory.Provider value={null}>{content}</SidebarMemory.Provider>
       {drawer}
-      {overlays}
+      <SidebarMemory.Provider value={null}>{overlays}</SidebarMemory.Provider>
     </AppShell>
   )
-  return <FrameTintsContext.Provider value={tints}>{shell}</FrameTintsContext.Provider>
+  return (
+    <FrameTintsContext.Provider value={tints}>
+      <SidebarMemory.Provider value={sidebarMemory}>{shell}</SidebarMemory.Provider>
+    </FrameTintsContext.Provider>
+  )
 }
 
 /** `ThemeShell` under the name that says what drives it: a `FrameId` preset or `FrameDef`. */

@@ -860,6 +860,12 @@
   transform-origin: left center;
 }
 
+/* Older callers put a chevron in the end slot. Keep only the built-in one, which follows direction and state. */
+[data-icon="chevron"]:has(+ [data-slot="card-chevron"]),
+[data-icon="chevron"]:has(+ [data-slot="item-row-chevron"]) {
+  display: none;
+}
+
 /* Structural states that hold with or without motion (`Card expandable`, `MorphIcon`, `Button expandLabel`). */
 [data-slot="card-chevron"][data-expanded] {
   rotate: 90deg;

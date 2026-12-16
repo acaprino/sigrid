@@ -658,6 +658,7 @@ function ToolbarTab({ value, icon, activeIcon, disabled, className, children }: 
     <button
       ref={element}
       data-slot="toolbar-tab"
+      data-place={value}
       data-layout={tabs?.layout === "stacked" ? "stacked" : undefined}
       data-toolbar-nav=""
       data-toolbar-fold={folds ? foldId : undefined}

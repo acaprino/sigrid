@@ -169,6 +169,12 @@ Choose one control for the primary places. The table covers custom `AppShell` la
 `FrameShell` uses `BottomTabs` for up to five places and a drawer for six or more, including in the
 `canvas`, `studio` and `sections` presets.
 
+Use the same destination IDs across widths. Try the transition with focus in navigation, then with the
+caret in a draft. The first should keep the destination within reach. The second should leave the draft
+alone. See [Keep a reference across views](patterns.md#keep-a-reference-across-views). On a touch screen
+check [what opens](patterns.md#show-what-opens) before tapping and read the compact step symbols with
+motion switched off.
+
 Keep selection actions in `AppShell actions`. Give `SelectionToolbar` a null `summary` when the last
 item is cleared. The space above the bottom navigation and the offset for notices shrink automatically.
 Keep the first selectable row mounted and pass its ref as `returnFocus` for hardware keyboard users.

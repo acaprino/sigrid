@@ -547,6 +547,8 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   Follow “Choose a part by its job” in the installed \`AGENTS.md\` and \`docs/screen-rules.md\`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.
   Use the catalogue's import for each name, including dedicated entries such as \`/chart\`.
+  Follow “Actions, progress and navigation” in the installed \`docs/screen-rules.md\`. Check action cues
+  before hover, progress without colour and selection after resizing. Keep editor paste choices available.
   Find icons with \`npm exec --no -- sigrid-catalog --search-icons "scontrino"\` and preview a brand seed
   with \`npm exec --no -- sigrid-colors\` followed by the quoted colour.
 

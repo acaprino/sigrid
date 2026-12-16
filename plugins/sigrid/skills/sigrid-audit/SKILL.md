@@ -54,6 +54,11 @@ On older releases such as v0.0.34, a zero exit status can conceal skipped or emp
 If the combined report lacks view details, use `sigrid-look --json` in a safe preview. Confirm the
 HTTP response and visible app independently. Never infer a verified page from a skipped check.
 
+Where applicable, record the states observed beyond the initial scan. Compare an action with a
+summary before hover, inspect a partly complete task in forced colours and follow a filtered
+destination from sidebar to drawer and back. In an isolated editor, cancel a formatted paste and
+check the original selection. See “Actions, progress and navigation” in `docs/screen-rules.md`.
+
 ## Report
 
 Report all five entries (`tokens`, `theme-color`, `layout-scale`, `adhd-flows`, `browser-look`)

@@ -26,6 +26,9 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   labels), never with the outer edge of a hover or selection highlight box.
 - Keep shared controls in place. Follow one item across a view change and preserve the name,
   amount, date or other reference that lets a person recognize it.
+- Use the installed `docs/screen-rules.md` section “Actions, progress and navigation”. Check the difference
+  between actions and summaries before hover, progress without colour, and the selected place after resizing.
+  For rich text, keep the built-in paste choices available.
 
 ## Where to make a change
 

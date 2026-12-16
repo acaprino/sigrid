@@ -6,6 +6,7 @@ File paths in code spans start at the installed package root.
 - [Choosing parts](#choosing-parts)
 - [Theme, type, icons, motion and language](#the-look-of-an-app)
 - [Commands and Undo](#commands-and-undo)
+- [Actions, progress and navigation](#actions-progress-and-navigation)
 - [Interaction, selection and native behaviour](#interaction-philosophy-for-developers-and-coding-agents)
 - [ADHD-first flows](#adhd-first-flow-principles)
 - [Hierarchy and navigation](#hierarchy-and-navigation)
@@ -77,6 +78,21 @@ useInteractionUndo({
 Return the write's promise from `Button onAction` or the command's `run`. Throw, reject or return `false` when the
 write fails. On success Sigrid can show its confirmation and offer Undo. A failed undo stays available for another
 attempt. The starter's [`App.tsx`](../agents/starter/src/App.tsx) wires up the notice and its retry action.
+
+## Actions, progress and navigation
+
+- **Recognize an action before touching it.** Give a card that opens a destination a title and an `href` or
+  `onClick`. Leave a summary without either. Use `ItemRow plain` for information. A row with its own switch
+  or button should make the scope of each action clear. Let the component supply the visual cue once.
+- **Read progress with motion off.** Use `Steps` for named stages and `ProgressRing` for a single task.
+  Supply a measured value when available. Use `value={null}` when the amount is unknown. A shape, word or
+  value must still distinguish waiting, work in progress, completion and failure in forced colours.
+- **Keep the same place.** Give each destination a stable ID and drive all navigation forms from one
+  selection. Keep the content and its draft mounted across width changes. Check the filter, visible row
+  and keyboard focus when switching between sidebar, rail and drawer. Resizing must leave typing in place.
+- **Choose how to paste.** Offer `'pasteFormat'` in custom `RichTextEditor` toolbars. Use `EMAIL_EDITOR_TOOLBAR`
+  for a message body. Keep literal input as the default in source panes. See
+  [the editor reference](reference.md) for HTML, Markdown and fixed paste policies.
 
 ## Interaction philosophy (for developers and coding agents)
 

@@ -20,7 +20,7 @@ const SIX_PLACES: readonly ThemePlace[] = [
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ]
 
-const FRAMES: readonly FrameId[] = ['workspace', 'suite', 'hud', 'workstation', 'feed', 'focus']
+const FRAMES: readonly FrameId[] = ['workspace', 'suite', 'hud', 'workstation', 'feed', 'focus', 'spaces']
 
 export default function AppShellBench() {
   const [mode, setMode] = React.useState<'theme-shell' | 'app-shell'>('theme-shell')
@@ -93,12 +93,18 @@ export default function AppShellBench() {
       places={places}
       place={place}
       onPlaceChange={setPlace}
+      sidebarSearch
       sidebarHeader={<Text variant="kicker">All accounts</Text>}
       sidebarExtra={
         <SidebarGroup label="Projects" icon={<Icon name="folder" />}>
           <NavItem icon={<Icon name="file" />} onClick={() => setExtraPicked('project:kitchen')}>
             Kitchen renovation
           </NavItem>
+          {sixPlaces && Array.from({ length: 32 }, (_, i) => (
+            <NavItem key={i} icon={<Icon name="file" />} current={extraPicked === String(i)} onClick={() => setExtraPicked(String(i))}>
+              {`Report ${i + 1}`}
+            </NavItem>
+          ))}
         </SidebarGroup>
       }
       sidebarExtraLabel="Workspace projects"

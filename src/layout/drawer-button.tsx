@@ -33,6 +33,7 @@ function DrawerButton({ onOpen, open, label, always = false, animated }: DrawerB
   return (
     <ToolbarButton
       label={label ?? (open ? words.common.close : words.sidebar.open)}
+      data-sidebar-trigger=""
       icon={icon}
       aria-expanded={open}
       onClick={onOpen}

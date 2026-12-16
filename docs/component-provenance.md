@@ -268,6 +268,13 @@ See the [icon licence notices](../THIRD_PARTY.md#icons).
 
 ## Interaction and tokens
 
+The owner's brief of 2026-12-16 drew on four Instagram posts
+([Dg-kaSiTPHq](https://www.instagram.com/p/Dg-kaSiTPHq/), [Dg4BiIdxzsh](https://www.instagram.com/p/Dg4BiIdxzsh/),
+[Dg5JrGth3UF](https://www.instagram.com/p/Dg5JrGth3UF/), [Dg9-oXcspmF](https://www.instagram.com/p/Dg9-oXcspmF/)).
+The brief inspired [action cues](../src/primitives/card.tsx), [step symbols](../src/components/steps.tsx),
+[navigation continuity](../src/layout/theme-shell.tsx) and [paste choices](../src/assemblies/editor-paste.tsx).
+Sigrid implements these interactions with its own controls and icon packs. No media or code was imported.
+
 | Original | What Sigrid uses | Code and evidence |
 |---|---|---|
 | **Park UI**, [theme tokens at the recorded commit][park-theme] | Control sizing, type scale, nested radii and layered elevation as visual targets. Sigrid adapts them into its own density and radius scales and keeps the layered elevation recipes in the theme stylesheet. | [Theme stylesheet](../src/styles/theme.css) · [density](../src/density.ts) · [Park notice](../THIRD_PARTY.md#park-ui) |

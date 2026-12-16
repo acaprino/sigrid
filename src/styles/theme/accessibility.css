@@ -84,6 +84,10 @@
     forced-color-adjust: none;
     background: CanvasText;
   }
+  [data-slot="step"][aria-current="step"] [data-slot="step-dot"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
   [data-slot="progress-ring-track"] {
     stroke: GrayText;
   }

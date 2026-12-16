@@ -289,6 +289,7 @@ export default function FeedbackStatusBench() {
           </Cluster>
         </Column>
 
+        <Steps aria-label="Import overview" orientation="horizontal" steps={verticalSteps} current={-1} />
         <Column gap="sm" data-testid="steps-vertical-wrap">
           <Steps
             aria-label="Import checklist"
@@ -356,6 +357,12 @@ export default function FeedbackStatusBench() {
           />
         </Column>
 
+        <Column gap="sm" data-testid="pending-tools">
+          <ToolCallGroup>
+            <ToolCall name="read_notes" status="pending" />
+            <ToolCall name="list_files" status="pending" />
+          </ToolCallGroup>
+        </Column>
         <Column gap="sm" data-testid="tool-call-group-wrap">
           <ToolCallGroup>
             <ToolCallCard
@@ -392,9 +399,8 @@ export default function FeedbackStatusBench() {
             />
             <ToolCallCard
               name="publish_tag"
-              summary="Queued"
               icon="package"
-              status="pending"
+              status={toolErrorRecovered && scanStatus === 'success' ? 'success' : 'pending'}
             />
           </ToolCallGroup>
 

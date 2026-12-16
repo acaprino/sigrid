@@ -113,9 +113,31 @@ export type SidebarProps = {
 
 const SidebarContext = React.createContext<{ rail: boolean; query: string; animated: boolean | undefined }>({ rail: false, query: "", animated: undefined })
 
+// The shell replaces its docked sidebar with a separate drawer. Keep their place in the same list.
+type SidebarPosition = React.RefObject<{ filter: string; top: number; height: number }>
+export const SidebarMemory = React.createContext<SidebarPosition | null>(null)
+
+export function useSidebarFilter(enabled: boolean, drawerOpen?: boolean) {
+  const shared = React.useContext(SidebarMemory)
+  const local = React.useRef({ filter: "", top: 0, height: 0 })
+  const memory = shared ?? (drawerOpen === undefined ? local : null)
+  const [typed, setTyped] = React.useState(() => memory?.current.filter ?? "")
+  const change = (value: string) => {
+    if (memory) memory.current = { filter: value, top: 0, height: 0 }
+    setTyped(value)
+  }
+  React.useLayoutEffect(() => {
+    // A standalone drawer starts a fresh search on each opening.
+    if (!memory && !drawerOpen) setTyped("")
+    else if (memory && drawerOpen) setTyped(memory.current.filter)
+  }, [drawerOpen, memory])
+  return [enabled ? typed : "", change, memory] as const
+}
+
 /** Internal shared navigation body for `Sidebar` and `Drawer`: contexts, hover glide, empty search notice and item selection. */
 export type SidebarNavProps = {
   "aria-label": string
+  memory: SidebarPosition | null
   rail: boolean
   query: string
   animated: boolean | undefined
@@ -126,9 +148,25 @@ export type SidebarNavProps = {
   children?: React.ReactNode
 }
 
-export function SidebarNav({ "aria-label": label, rail, query, animated, navSlot, emptySlot, markSuffix = "", onItemSelect, children }: SidebarNavProps) {
+export function SidebarNav({ "aria-label": label, memory, rail, query, animated, navSlot, emptySlot, markSuffix = "", onItemSelect, children }: SidebarNavProps) {
   const words = useWords()
   const nav = React.useRef<HTMLElement>(null)
+  React.useLayoutEffect(() => {
+    const list = nav.current
+    if (!list || !memory) return
+    // Keep an intentionally scrolled-away selection offscreen. Only scroll this list, never the outer page.
+    const { top, height } = memory.current
+    const current = list.querySelector<HTMLElement>('[aria-current="page"]:not([hidden] *)')
+    let next = top
+    if (current) {
+      const box = current.getBoundingClientRect()
+      const start = list.scrollTop + box.top - list.getBoundingClientRect().top
+      if (!height || (start >= top && start < top + height)) {
+        next = Math.max(top, start + box.height - list.clientHeight)
+      }
+    }
+    if (list.scrollTop !== next) list.scrollTop = next
+  }, [memory, rail])
   const [navEl, setNavEl] = React.useState<HTMLElement | null>(null)
   const setNav = React.useCallback((el: HTMLElement | null) => {
     nav.current = el
@@ -153,6 +191,10 @@ export function SidebarNav({ "aria-label": label, rail, query, animated, navSlot
       ref={setNav}
       aria-label={label}
       data-slot={navSlot}
+      onScroll={memory && !rail ? (event) => {
+        memory.current.top = event.currentTarget.scrollTop
+        memory.current.height = event.currentTarget.clientHeight
+      } : undefined}
       // A row cut by the edge while the list scrolls fades out there (the toolkit's scroll shade): "there is more",
       // not a row drawn in half. That fade already says the list goes on, so the list draws no scrollbar of its own (a
       // bar beside the rows is noise in the app's chrome): the wheel, a finger, the keys and focus still scroll it.
@@ -284,10 +326,7 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
     shellResize?.syncSidebarWidth(shellWidth)
   }, [shellResize, shellWidth])
   React.useLayoutEffect(() => () => shellResize?.syncSidebarWidth(null), [shellResize])
-  const [typed, setTyped] = React.useState("")
-  React.useEffect(() => {
-    if (narrow && !open) setTyped("")
-  }, [narrow, open])
+  const [typed, setTyped, memory] = useSidebarFilter(search)
   const query = rail ? "" : typed.trim().toLowerCase()
   // One icon at the foot, at its end on the column and in the middle of the rail: the name is a hint and the button's name, not
   // a line of text that takes a row of the sidebar.
@@ -370,13 +409,17 @@ function Sidebar({ collapsed: collapsedProp = false, onCollapsedChange, toggle: 
       ) : null}
       <SidebarNav
         aria-label={props["aria-label"]}
+        memory={memory}
         rail={rail}
         query={query}
         animated={animated}
         navSlot="sidebar-nav"
         emptySlot="sidebar-empty"
         markSuffix={`-${rail ? "rail" : "column"}`}
-        onItemSelect={narrow ? () => onOpenChange?.(false) : undefined}
+        onItemSelect={narrow || rail ? () => {
+          if (typed) setTyped("")
+          if (narrow) onOpenChange?.(false)
+        } : undefined}
       >
         {children}
       </SidebarNav>

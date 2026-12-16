@@ -8,7 +8,7 @@
 // before the word of the bar and of the blocks.
 // The range uses the registered progress transition when motion is enabled. Its fill uses the same accent mark
 // as a checkbox or switch (DESIGN.md Colors).
-// Not knowing how far it is (`value={null}`) is a track with no range and the word «In progress», not a loop.
+// An unknown value (`value={null}`) has an empty track and the words «In progress». A ring also shows a static clock.
 // In a line of words (the frame's status row, docs/patterns.md «Progress of a task») the bar is `inline`: a fixed width
 // that does not give way, so the words beside it stay put while the value moves. Its text (the value, «Complete»,
 // «In progress») stands beside the bar, in the same line, and never under it: a status row has one line.
@@ -185,8 +185,12 @@ function ProgressRing({ size = "md", showValue, children, caption, tip, color, c
   // caps align accurately with 0% (12 o'clock) and `fraction`, while 100% closes seamlessly with no seam.
   const dash = p.fraction <= 0 ? 0 : p.fraction >= 1 ? circumference : Math.max(0.01, p.fraction * circumference - ring.stroke)
   const trackStroke = p.mood === "indeterminate" ? RING_TRACK.indeterminate : c.own ? OWN_RING_TRACK : RING_TRACK[p.mood]
-  const inside =
-    children ?? (p.mood === "complete" ? <CheckIcon aria-hidden="true" className={ring.icon} /> : p.mood === "error" ? <Icon name="error" className={ring.icon} /> : (showValue || large) && p.mood === "active" ? p.text : null)
+  const inside = children ?? (
+    p.mood === "complete" ? <CheckIcon aria-hidden="true" className={ring.icon} />
+      : p.mood === "error" ? <Icon name="error" className={ring.icon} />
+      : p.mood === "indeterminate" ? <Icon name="clock" className={ring.icon} />
+      : showValue || large ? p.text : null
+  )
   // What a large ring holds is the figure of the screen: it is in the ink, and the mood is the ring's (and the check's, the X's).
   const ink = large && (children != null || p.mood === "active") ? "text-ink" : c.own ? TEXT.active : TEXT[p.mood]
   const ringVars = {

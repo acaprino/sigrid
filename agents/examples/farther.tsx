@@ -300,7 +300,7 @@ function Farther() {
   const profile = (
     <Column gap="lg" pad="lg" width="prose">
       <ByWidth wide={<Heading size="page">Profile</Heading>} />
-      <Card title={plus ? `${APP_NAME} Plus` : 'Try Plus free for seven days'} description={plus ? 'Seven free days, then the plan you chose.' : 'Alerts for every saved place, maps without a signal.'} onClick={plus ? undefined : () => setStage('plus')} end={plus ? <Badge tone="success">On</Badge> : <Icon name="chevron" />} />
+      <Card title={plus ? `${APP_NAME} Plus` : 'Try Plus free for seven days'} description={plus ? 'Seven free days, then the plan you chose.' : 'Alerts for every saved place, maps without a signal.'} onClick={plus ? undefined : () => setStage('plus')} end={plus ? <Badge tone="success">On</Badge> : null} />
       <Section title="Settings" icon={<Icon name="settings" />}>
         <Column gap="xs">
           <SettingRow label="Fare alerts" description="One a week at most" control={<Switch bouncy aria-label="Fare alerts" checked={alerts} onCheckedChange={setAlerts} />} />

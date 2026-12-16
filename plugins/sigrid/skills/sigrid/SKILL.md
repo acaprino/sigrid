@@ -75,6 +75,11 @@ Read `docs/patterns.md` and the closest example under `agents/examples/`. Use `l
    Use concrete times, avoid brief loading flashes and let long jobs continue in the background. Keep
    overdue items neutral and validate after blur or submit.
 
+For actions, progress and navigation, use the installed `docs/screen-rules.md`. A read-only row uses
+`ItemRow plain`. Let actionable cards and rows supply their own cue. Keep a single route ID when the
+sidebar changes form. Give waiting and partial progress distinct shapes or values. In an editor with
+a custom toolbar, look up `pasteFormat` and `EMAIL_EDITOR_TOOLBAR` in the installed version.
+
 ## Choose a background or a graph
 
 For a decorative network, run `npm exec --no -- sigrid-catalog MaterialSurface GraphCanvas`.

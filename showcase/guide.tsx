@@ -499,7 +499,8 @@ const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['Direct drag', 'NavPages, SheetPile and SlideToConfirm follow the thumb 1:1, fire a detent at threshold, and settle smoothly on the calm spring if cancelled.'],
   ['Active tab', 'Choosing the active place again in BottomTabs, ToolbarTabs, PillBar, NavDock, NavStrip or PlaceSwitcher calls onReselect and scrolls the current view back to the top.'],
   ['Key hints', 'Hidden on a phone: Kbd, the shortcuts of a menu, and the shortcuts and footer hints of the command palette (R5).'],
-  ['Sidebar', `A drawer when the frame is under ${APP_SHELL_STEPS.rail}px (outside a frame, when the screen is under 860px). A swipe towards its edge closes it.`],
+  ['Sidebar', `A drawer when the frame is under ${APP_SHELL_STEPS.rail}px (outside a frame, when the screen is under 860px). A swipe towards its edge closes it. ThemeShell keeps the current place and filter across width changes.`],
+  ['Cards and rows', 'A chevron marks a card or row that opens. Summaries leave the edge clear. Separate controls, such as a checkbox, have their own touch target.'],
   ['Inspector', `Under ${APP_SHELL_STEPS.rail}px a page that covers the frame, with the way back at the start of its head. From there to ${APP_SHELL_STEPS.inspector}px a panel over the end of the content, three quarters of the frame wide, not modal.`],
   ['Actions at the foot', `Under ${APP_SHELL_STEPS.rail}px the buttons at the foot of the frame share its width, the solid one last: each is as wide as a thumb.`],
   ['Toolbar', "Under 448px of its own width a button keeps its icon and drops its word, and a search field is its magnifier. Under 256px the app's name goes. The buttons never go."],
@@ -508,7 +509,7 @@ const PHONE_FACTS: readonly (readonly [string, React.ReactNode])[] = [
   ['Height & overscroll', <>The frame tracks <Code>visualViewport</Code> (<Code>--app-height</Code>, <Code>--app-offset-top</Code>, <Code>data-keyboard-open</Code>) and locks document overscroll in full-screen/desktop shells. Under 500px of height (<Code>{SHORT}</Code>) its bottom bar is 44px.</>],
   ['Places', <>A segment, a tab and a view are as wide chosen as not, so a two-state switch stays where it is in both states and nothing beside it moves. A tool that a view lacks keeps its place, empty (<Code>absent</Code>).</>],
   ['Notices', <>In the middle of the foot below 860px, above the bottom bar: the frame writes its bar&apos;s height to <Code>--bottom-bar-room</Code>; a bar of the app&apos;s own sets it.</>],
-  ['Steps', 'A row too narrow for its names draws the steps as small dots of their state, the current one whole, and says «Step 2 of 4» with its name under the row.'],
+  ['Steps', 'Narrow rows keep a check, clock, dash or error symbol and an empty circle for each upcoming step. A running step can show a progress bar. The current name and position stay below the row.'],
   ['Hover', 'Drawn only where the pointer can hover: a tap leaves no stuck hover.'],
   ['Tauri mobile', <>Platform detection (<Code>readPlatform</Code>), root markers (<Code>useNativeHost</Code>), Android hardware back stack (<Code>useBackNavigation</Code>) and automatic interaction haptics (<Code>useHaptics</Code>).</>],
 ]

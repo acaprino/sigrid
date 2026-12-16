@@ -13,7 +13,6 @@ import { formatToolDuration, formatToolPayload, tokenizeJson, type JsonTokenKind
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { cn, isEmptyNode } from '../lib/utils'
 import { Button } from '../primitives/button'
-import { Dot } from '../primitives/dot'
 import { useLocale, useWords } from '../words'
 import { CopyButton } from './copy-button'
 
@@ -319,7 +318,7 @@ function ToolCallCard({
 
         <span data-slot="tool-call-card-status" className="font-numeric inline-flex shrink-0 items-center gap-2 text-2xs whitespace-nowrap text-ink-mute tabular-nums">
           {status === 'pending' ? <Icon name="clock" aria-hidden="true" className="size-3.5 text-ink-mute" /> : null}
-          {status === 'running' ? <Dot tone="spot" /> : null}
+          {status === 'running' ? <Icon name="timer" className="size-3.5 text-ink-soft" /> : null}
           {status === 'success' ? <Icon name="checkCircle" aria-hidden="true" className="size-3.5 text-success" /> : null}
           {status === 'error' ? <Icon name="error" aria-hidden="true" className="size-3.5 text-destructive" /> : null}
           {status === 'error' ? (
@@ -423,7 +422,7 @@ function ToolCallGroup({
   animated,
   className,
 }: ToolCallGroupProps) {
-  const words = useWords().toolCall
+  const { toolCall: words, agentTrail } = useWords()
   const locale = useLocale()
   const id = React.useId()
   const motionAllowed = useMotionAllowed(animated)
@@ -434,6 +433,7 @@ function ToolCallGroup({
   const calls = React.useMemo(() => summarizeCalls(children), [children])
 
   const running = calls.some((call) => call.status === 'running')
+  const pending = !running && calls.some((call) => call.status === 'pending')
   const failed = calls.filter((call) => call.status === 'error').length
   const earliestStart = calls.reduce<number | undefined>(
     (min, call) =>
@@ -450,8 +450,9 @@ function ToolCallGroup({
   const totalMs = running ? measured : (duration ?? summed ?? measured)
 
   const formattedCount = React.useMemo(() => new Intl.NumberFormat(locale).format(calls.length), [locale, calls.length])
-  const countText = words.usedTools(formattedCount, calls.length)
-  const title = running ? (runningLabel ?? words.usingTools) : (label ?? countText)
+  const title = running ? (runningLabel ?? words.usingTools)
+    : pending ? agentTrail.pending
+    : (label ?? words.usedTools(formattedCount, calls.length))
   const iconSlice = calls.slice(-3)
 
   return (
@@ -496,7 +497,7 @@ function ToolCallGroup({
         ) : null}
 
         <span data-slot="tool-call-group-title" className="flex min-w-0 flex-wrap items-center gap-2">
-          {running ? <Dot tone="spot" /> : null}
+          {running || pending ? <Icon name={running ? 'timer' : 'clock'} className="size-3.5" /> : null}
           <span className="truncate">{title}</span>
           {failed > 0 ? (
             <span data-slot="tool-call-group-failed" className="font-numeric text-destructive">
