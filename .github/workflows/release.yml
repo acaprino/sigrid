@@ -23,6 +23,7 @@ on:
         default: false
 
 permissions:
+  actions: read
   contents: write
   # The labels of the merged pull request choose the step of the version.
   pull-requests: read
@@ -69,6 +70,13 @@ jobs:
         with:
           python-version: '3.13'
 
+      - name: Check for an identical tree tested on develop before bumping the version
+        id: verified
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/verified-ci.mjs
+
       # The step comes from the merged pull request's label: release:major, release:minor, otherwise a patch (a run by hand
       # is a patch). The next version is written in every version file before the build, so what is built carries it.
       - name: Next version
@@ -97,6 +105,8 @@ jobs:
           }
 
       - name: Prepare and build
+        env:
+          SIGRID_VERIFIED_CI_RUN: ${{ steps.verified.outputs.run }}
         run: |
           $commands = @(node .github/scripts/release.mjs config prepare) + @(node .github/scripts/release.mjs config build)
           foreach ($command in $commands) {

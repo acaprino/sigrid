@@ -51,7 +51,14 @@ mkdirSync(release, { recursive: true })
 npm(['run', 'build'])
 // The checks CI runs (.github/workflows/ci.yml), so a release is never built from a commit CI would refuse.
 for (const check of ['design:check', 'typecheck', 'showcase:typecheck', 'typecheck:test']) npm(['run', check])
-if (!args.includes('--skip-test')) npm(['test'])
+if (!args.includes('--skip-test')) {
+  // The version bump changes the exported package. Exercise it even when the other browser tests already passed.
+  if (process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_REF === 'refs/heads/main' &&
+      /^\d+$/.test(process.env.SIGRID_VERIFIED_CI_RUN ?? '')) {
+    npm(['run', 'test:unit'])
+    npm(['run', 'test:browser', '--', 'editor-export.spec.ts'])
+  } else npm(['test'])
+}
 
 try {
   // Every file the package will hold (dist/, src/ and the files listed in package.json), as npm itself counts them.
