@@ -10,6 +10,7 @@ import { Icon, isIconName, type IconName } from '../icons'
 import { useMotionAllowed } from '../internal/motion'
 import { useReveal } from '../internal/reveal'
 import { formatToolDuration, formatToolPayload, tokenizeJson, type JsonTokenKind } from '../internal/tool-call-model'
+import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING, FOCUS_RING_INSET } from '../lib/focus'
 import { cn, isEmptyNode } from '../lib/utils'
 import { Button } from '../primitives/button'
@@ -292,7 +293,8 @@ function ToolCallCard({
           setOpen(!open)
         }}
         className={cn(
-          'flex min-h-11 w-full items-center gap-3 rounded-lg px-4 py-2 text-start transition-colors hover:bg-ink/4',
+          'flex min-h-11 w-full items-center gap-3 rounded-lg px-4 py-2 text-start hover:bg-ink/4',
+          EASE_COLOURS,
           FOCUS_RING_INSET,
         )}
       >
@@ -479,7 +481,8 @@ function ToolCallGroup({
           onOpenChange?.(next)
         }}
         className={cn(
-          'inline-flex min-h-(--control-sm) max-w-full items-center gap-2 self-start rounded-md px-2 py-1 text-start text-xs font-medium text-ink-soft transition-colors hover:bg-ink/6 hover:text-ink pointer-coarse:min-h-11',
+          'inline-flex min-h-(--control-sm) max-w-full items-center gap-2 self-start rounded-md px-2 py-1 text-start text-xs font-medium text-ink-soft hover:bg-ink/6 hover:text-ink pointer-coarse:min-h-11',
+          EASE_COLOURS,
           FOCUS_RING,
         )}
       >

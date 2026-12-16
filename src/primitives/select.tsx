@@ -7,7 +7,8 @@
 // Park's outline border is lighter.
 // Behaviour: Ark UI's Select (`@ark-ui/react/select`: Root, Control, Trigger, Indicator, Positioner, Content,
 // ItemGroup, ItemGroupLabel, Item, ItemText, ItemIndicator) for keyboard (arrows, type-ahead, Enter, Esc), ARIA roles
-// and portaled positioning. The list uses the shared Motion entrance from the trigger. Tab in the open list does what
+// and portaled positioning. The list uses the shared Motion entrance from the trigger, and in Rich its choices arrive
+// one after the other (`popup-items`). Tab in the open list does what
 // it does in a WAI-ARIA select-only combobox: it takes the highlighted option, closes the list and goes on to the
 // next stop after the button (Shift+Tab, to the one before it).
 // States from Park's recipe (the owner's decision of 2026-11-20): `disabled` is the toolkit's disabled look (half
@@ -26,6 +27,8 @@ import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, 
 import { resolveFieldVariant, useFieldRow } from "../internal/field-group"
 import { PresentOverlayPortal } from "../internal/portal"
 import { useMotionAllowed } from "../internal/motion"
+import { useArrivalStagger } from "../internal/stagger"
+import { useMergedRef } from "../lib/refs"
 
 /**
  * An option: a value and its label, with an optional quiet `description` shown under the label in the open list or card
@@ -211,6 +214,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
   const trigger = React.useRef<HTMLButtonElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
   const motion = useMotionAllowed(animated)
+  const contentRefs = useMergedRef<HTMLDivElement>(contentRef, useArrivalStagger(motion))
   const all = React.useMemo(() => (groups ? [...options, ...groups.flatMap((g) => g.options)] : [...options]), [options, groups])
   const collection = React.useMemo(
     () => createListCollection<O>({ items: all, itemToValue: (o) => o.value, itemToString: (o) => o.label }),
@@ -314,7 +318,7 @@ function Select<O extends SelectOption = SelectOption>({ options, value, onValue
           <SelectPrimitive.Context>
             {(api) => (
               <SelectPrimitive.Content
-                ref={contentRef}
+                ref={contentRefs}
                 data-slot="select-content"
                 data-picker-surface=""
                 data-surface-motion={motion ? "popup" : undefined}

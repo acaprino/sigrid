@@ -2,7 +2,7 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
-import { useMotionAllowed, moveMs } from "../internal/motion"
+import { motionCurve, moveMs, useMotionAllowed } from "../internal/motion"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { Button } from "../primitives/button"
@@ -76,7 +76,7 @@ function MediaGrid({ items, layout = "grid", maxColumns = 4, animated, "aria-lab
         const old = from.get(cell)
         if (!old || (pos.x === old.x && pos.y === old.y) || !cell.animate) continue
         animations.push(cell.animate([{ transform: `translate(${old.x - pos.x}px,${old.y - pos.y}px)` }, { transform: "none" }],
-          { duration: moveMs("reorder"), easing: "ease-out" }))
+          { duration: moveMs("reorder"), easing: `cubic-bezier(${motionCurve("move").join(",")})` }))
       }
     }
     const observer = new ResizeObserver(measure)

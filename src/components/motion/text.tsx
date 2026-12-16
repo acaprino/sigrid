@@ -239,7 +239,7 @@ export function TextLoop({
   mode = 'popLayout',
   animated,
 }: TextLoopProps) {
-  const bridge = useMotionBridge(animated, 'live', 'digit')
+  const bridge = useMotionBridge(animated, 'loop', 'digit')
   const [currentIndex, setCurrentIndex] = useState(0)
   const items = Children.toArray(children)
   const intervalMs = Math.max(250, bridge.duration(interval) * 1000)
@@ -474,7 +474,7 @@ export const TextShimmer = React.memo(function TextShimmer({
   spread = 2,
   animated,
 }: TextShimmerProps) {
-  const bridge = useMotionBridge(animated, 'attention', 'layout', { richOnly: true })
+  const bridge = useMotionBridge(animated, 'loop', 'layout')
   const Tag = as
   const dynamicSpread = useMemo(() => children.length * spread, [children, spread])
 
@@ -536,7 +536,7 @@ export function TextShimmerWave({
   transition,
   animated,
 }: TextShimmerWaveProps) {
-  const bridge = useMotionBridge(animated, 'attention', 'layout', { richOnly: true })
+  const bridge = useMotionBridge(animated, 'loop', 'layout')
   const Tag = as
   const chars = useMemo(() => Array.from(children), [children])
 
@@ -615,7 +615,7 @@ export function SpinningText({
   variants,
   animated,
 }: SpinningTextProps) {
-  const bridge = useMotionBridge(animated, 'attention', 'layout', { richOnly: true })
+  const bridge = useMotionBridge(animated, 'loop', 'layout')
   const letters = useMemo(() => Array.from(children), [children])
   const total = Math.max(1, letters.length)
 

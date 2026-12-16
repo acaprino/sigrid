@@ -521,6 +521,9 @@ where it went, or that a press was felt. See [choosing motion](motion.md#choosin
 - the tint of the chosen row of a `Sidebar` or a `NavList` slides to the row chosen next, as one mark for the whole
   navigation; the hover background of an `ItemList` follows the pointer from row to row, and `HoverFollow` gives the
   same to a list whose rows are the app's own (it gets the element that holds them and a selector of a row);
+- a folded decision of a `DecisionInbox` and the answers of a waiting step of an `AgentTrail` reveal in place when the
+  person opens them, and a `SpeedDial` closes with one short fade;
+- `Dock` and `Terminal` give Dockview's and xterm's own transitions the registry's times, and none with motion off;
 - one pass of light crosses a part when something new arrives there (`Attention trigger={…}`, in the `Rich` preset): around
   one control, or over the `Toolbar`, row or `Card` it is drawn in. It plays once per change of `trigger`, never loops and
   takes its form from the theme (`attention: 'sheen' | 'laser'`); a still `Dot`, `Count` or `Badge` stays beside it;
@@ -546,11 +549,15 @@ choice at each movement; what the stylesheet moves reads it from variables on th
 `--motion-ease-move`…: `motionVariables`). A part added to the toolkit takes its time and its curve from there and
 writes none of its own. Where a browser cannot ease a height to and from `auto`, what opens in place only fades.
 
-Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `drawer`, `nav-page`, `screen-expand`, `button-morph`, `pop-burst`, `switch-bounce`, `speed-dial`, `row-enter`, `reject`…)
+Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `popup-items`, `drawer`, `nav-page`, `screen-expand`, `button-morph`, `pop-burst`, `switch-bounce`, `speed-dial`, `row-enter`, `reject`…)
 and its own variable (`--motion-t-drawer`), 0 when it does not play. A movement swept from the keyboard many times a
 day (the command palette, the panel of a tab) is still until it is turned on. What a person may choose is
 `MotionSettings`: a preset (Rich `premium` by default, Calm `calm`, Minimal `quiet`), each movement on or off and at its own speed, and
-each behaviour over what the preset says (`bounce`, `stagger`, `follow`, `swing`):
+each behaviour over what the preset says (`bounce`, `stagger`, `follow`, `swing`). What keeps moving by itself is the
+`loop` movement (Rich only until it is turned on). `MotionChoice` also holds still, with one switch each, the three
+causes of movement the person did not start (`MOTION_CAUSES`: `itself`, `pointer`, `elsewhere`). An app does the same
+with `withCause(cause, on, settings)`, reads it with `causePlays` and changes one movement with `withMovement`. See
+[ADHD-first motion](motion.md#adhd-first-motion) for the rules and what checks them:
 
 ```tsx
 import { MotionProvider } from '@acaprino/sigrid'

@@ -32,8 +32,11 @@
   --dv-separator-border: var(--color-line);
   --dv-sash-color: transparent;
   --dv-active-sash-color: var(--color-accent-mark);
-  --dv-active-sash-transition-duration: 0.1s;
+  /* Still until motion is on (below). The wait before a divider under the pointer lights is not a movement: it keeps
+     a pointer that only crosses the divider from flashing it. */
+  --dv-active-sash-transition-duration: 0s;
   --dv-active-sash-transition-delay: 0.3s;
+  --dv-transition-duration: 0s;
 
   /* Where a dragged tab or group will go. */
   --dv-drag-over-background-color: color-mix(in srgb, var(--color-accent-mark) 14%, transparent);
@@ -184,10 +187,37 @@
   background: var(--color-line);
 }
 
-/* No movement where the person asked for none. */
+/* Dockview sets its own times on the place a dragged tab will land and fades its scrollbars over a second: they are
+   still here, as the rest of the dock, until the app turns motion on. */
+.sigrid-dock .dv-drop-target-container,
+.sigrid-dock .dv-drop-target {
+  --dv-transition-duration: 0s;
+}
+.sigrid-dock .dv-scrollbar {
+  transition-duration: 0s;
+}
+
+/* With motion on, where the system allows it, Dockview's movements take the toolkit's times (the registry): tabs and
+   groups making room are `reorder`, the place a drop will land follows the pointer quickly, colours are `colour`. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion] .sigrid-dock {
+    --dv-active-sash-transition-duration: var(--motion-t-colour);
+    --dv-transition-duration: var(--motion-t-reorder);
+  }
+  :root[data-motion] .sigrid-dock .dv-drop-target-container {
+    --dv-transition-duration: var(--motion-t-reorder);
+  }
+  :root[data-motion] .sigrid-dock .dv-drop-target {
+    --dv-transition-duration: var(--motion-faster);
+  }
+  :root[data-motion] .sigrid-dock .dv-scrollbar {
+    transition-duration: var(--motion-normal);
+  }
+}
+
+/* No movement where the person asked for none: not even the wait. */
 @media (prefers-reduced-motion: reduce) {
   .sigrid-dock {
-    --dv-active-sash-transition-duration: 0s;
     --dv-active-sash-transition-delay: 0s;
   }
 }

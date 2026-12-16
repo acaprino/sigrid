@@ -18,6 +18,7 @@ import {
   type HandoffTaskStatus,
 } from '../internal/agent-handoff-model'
 import { useMotionAllowed } from '../internal/motion'
+import { EASE_COLOURS, EASE_OPACITY } from '../lib/ease'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { FOCUS_TARGET } from '../internal/focus-target'
@@ -216,7 +217,8 @@ function AgentHandoff({
                   aria-label={agent.name}
                   tabIndex={-1}
                   className={cn(
-                    'flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 shadow-xs transition-opacity',
+                    'flex min-w-0 flex-col gap-3 rounded-lg bg-raised p-4 shadow-xs',
+                    EASE_OPACITY,
                     FOCUS_TARGET,
                     isDropEligible && 'ring-2 ring-ring',
                     isDragOver && 'bg-accent-soft/40',
@@ -450,7 +452,8 @@ function AgentHandoff({
                                               setExpandedLost((prev) => ({ ...prev, [lostKey]: !prev[lostKey] }))
                                             }}
                                             className={cn(
-                                              'flex min-h-7 w-full items-center gap-2 rounded-sm px-1 text-start text-xs text-ink-mute transition-colors hover:bg-ink/4 hover:text-ink pointer-coarse:min-h-11',
+                                              'flex min-h-7 w-full items-center gap-2 rounded-sm px-1 text-start text-xs text-ink-mute hover:bg-ink/4 hover:text-ink pointer-coarse:min-h-11',
+                                              EASE_COLOURS,
                                               FOCUS_RING,
                                             )}
                                           >

@@ -1,6 +1,6 @@
 // Text, dot displays and one-shot completion feedback that respect reduced motion.
 import * as React from "react"
-import { moveMs, useMotion, useMotionAllowed } from "../internal/motion"
+import { motionCurve, moveMs, useMotion, useMotionAllowed } from "../internal/motion"
 
 export type MotionTextProps = {
   children: string
@@ -65,7 +65,7 @@ function Milestone({ trigger, children, animated }: MilestoneProps) {
       const x = Math.cos(angle) * (i % 2 ? 80 : 56)
       const y = Math.sin(angle) * 44 - 24
       return node.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translate(${x}px,${y}px) rotate(${i * 65}deg)` }],
-        { duration, easing: "ease-out" })
+        { duration, easing: `cubic-bezier(${motionCurve("enter").join(",")})` })
     })
     return () => animations.forEach(a => a.cancel())
   }, [trigger, allowed])

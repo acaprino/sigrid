@@ -196,6 +196,48 @@ async function expectTriageTouchTargets(container: Locator, minPx = 44): Promise
   expect(report.issues, `Controls smaller than ${minPx}px touch target`).toEqual([])
 }
 
+test('A folded decision opens in place after a press, and at once from the keyboard, at first paint and with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'triage-forms', { motion: 'premium' })
+  const transitions = await stage.evaluateHandle((root) => {
+    const seen = new Set<string>()
+    root.addEventListener('transitionrun', (event) => {
+      if (event instanceof TransitionEvent && event.target instanceof HTMLElement && event.target.hasAttribute('data-reveal')) {
+        seen.add(`${event.target.dataset.slot}:${event.propertyName}`)
+      }
+    })
+    return seen
+  })
+  const inbox = stage.getByTestId('decision-inbox-section').getByRole('region', { name: 'Decisions', exact: true })
+  const content = (id: string) => inbox.locator(`[data-decision-id="${id}"] [data-slot="decision-inbox-content"]`)
+
+  // A decision that is open when the page is drawn did not open: it is still.
+  const drawnOpen = stage.getByTestId('decision-inbox-it').locator('[data-slot="decision-inbox-content"]')
+  await expect(drawnOpen).toBeVisible()
+  await expect(drawnOpen).not.toHaveAttribute('data-reveal')
+
+  // The keyboard opens a folded decision at once and takes the focus to its answer.
+  const foldedTwo = inbox.getByRole('button', { name: /^Open decision: / }).nth(1)
+  await foldedTwo.press('Enter')
+  await expect(content('two')).toBeVisible()
+  await expect(content('two')).not.toHaveAttribute('data-reveal')
+
+  // A press opens it in place, the focus on its answer as before.
+  await inbox.getByRole('button', { name: 'Open decision: First decision', exact: true }).click()
+  await expect(content('one')).toHaveAttribute('data-reveal', '')
+  await expect.poll(() => transitions.evaluate((seen) => [...seen])).toEqual(expect.arrayContaining(['decision-inbox-content:opacity']))
+  await expect(inbox.getByRole('button', { name: 'Apply', exact: true })).toBeVisible()
+
+  // With reduced motion the same press marks nothing to move.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await expect(page.locator('[data-bench-ready="triage-forms"]')).toBeVisible()
+  await inbox.getByRole('button', { name: 'Open decision: First decision', exact: true }).click()
+  await expect(content('one')).toBeVisible()
+  await expect(content('one')).not.toHaveAttribute('data-reveal')
+  assertNoErrors()
+})
+
 test('DecisionInbox, LinesComposer, SwipeDeck, Board, Wizard, AuthForm, ContactForm, ColorMatch and ThemeGallery behavior, R14, resizing and RTL', async ({
   page,
 }) => {

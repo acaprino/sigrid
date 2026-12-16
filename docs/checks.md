@@ -183,6 +183,7 @@ To check how a change moves, [exercise the interaction separately](#check-motion
 | `one-primary` | multiple solid primary actions in a region, including the centre action of `BottomTabs` (R3), where the page is not a production build |
 | `surface-order` | a sunken tray or a card inside a raised card (R4), where the page is not a production build |
 | `group-align` | a group heading or menu/palette header horizontally offset (>1.5px) from the inline-start edge of the row content below it (icons, indicators or labels, ignoring hover/selection highlight boxes) |
+| `reduced-motion` | a part that keeps a transition or animation time although the view asks for reduced motion (an endless loop is named as such). Sigrid's parts stand still there, so a finding is the app's own style or a library's. A movement that follows the person's scroll is passed over. Read only where the view asks for reduced motion, as every view of `sigrid-look` does |
 
 A finding includes the page, affected views, element, nearby text and rule. Find the component using
 the text and its surrounding region. `known` identifies issues already recorded against the toolkit.

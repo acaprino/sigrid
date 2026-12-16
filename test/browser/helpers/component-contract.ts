@@ -253,6 +253,41 @@ export async function setBenchState(
   await waitFrames(page, 2)
 }
 
+
+/** One choice of an opening list that started to arrive: its text, and the delay and time of its fade in milliseconds. */
+export type RecordedArrival = { text: string; delay: number; duration: number }
+
+/**
+ * Starts recording the choices (`role="option"`, `role="menuitem…"`) whose opacity begins a transition: the
+ * `popup-items` movement of `Select`, `DropdownMenu` and `SearchableSelect`. Call it before the gesture that opens the
+ * list, and again to empty the record. Read it with `readArrivals`.
+ */
+export async function watchArrivals(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const host = window as unknown as { __sigridArrivals?: RecordedArrival[] }
+    if (host.__sigridArrivals) {
+      host.__sigridArrivals.length = 0
+      return
+    }
+    const seen: RecordedArrival[] = []
+    host.__sigridArrivals = seen
+    document.addEventListener('transitionrun', (event) => {
+      const el = event.target
+      if (!(el instanceof HTMLElement) || event.propertyName !== 'opacity') return
+      const role = el.getAttribute('role') ?? ''
+      if (role !== 'option' && !role.startsWith('menuitem')) return
+      const timing = el.getAnimations().find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity')?.effect?.getTiming()
+      seen.push({ text: (el.textContent ?? '').trim(), delay: Number(timing?.delay ?? NaN), duration: Number(timing?.duration ?? NaN) })
+    }, true)
+  })
+}
+
+/** The choices recorded since `watchArrivals`, in the order of their delay (the order they arrive in). */
+export async function readArrivals(page: Page): Promise<RecordedArrival[]> {
+  const seen = await page.evaluate(() => (window as unknown as { __sigridArrivals?: RecordedArrival[] }).__sigridArrivals ?? [])
+  return [...seen].sort((a, b) => a.delay - b.delay)
+}
+
 /** Reads interaction bridge events emitted since mount or last clear. */
 export async function getInteractionEvents(page: Page): Promise<RecordedInteractionEvent[]> {
   return page.evaluate(() => {

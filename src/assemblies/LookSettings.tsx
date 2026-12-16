@@ -13,7 +13,7 @@ import { Switch } from '../primitives/switch'
 import { Disclosure } from '../components/disclosure'
 import { SettingRow } from '../components/setting-row'
 import { FLUENT_BY_KIND, MOTION_EASES, MOTION_EASE_NAMES, MOTION_PACE, presetEase, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
-import { MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, attentionDuration, effectPlays, movementMs, movementPlays, movementsOf, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
+import { MOTION_CAUSES, MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, attentionDuration, causePlays, effectPlays, movementMs, movementPlays, movementsOf, withCause, withMovement, type MotionCause, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
 import type { KeptMotion } from './motion-commands'
 import { playInteractionSound } from '../internal/interaction-sound'
 import type { InteractionSoundName } from '../internal/interaction-sound-bank'
@@ -742,7 +742,7 @@ export function EaseCurveChoice({
                     playPreview(defaultValue)
                   }}
                   className={cn(
-                    'touch-area cursor-pointer rounded-sm text-2xs text-ink-mute underline decoration-line underline-offset-2 hover:text-ink [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
+                    'touch-area cursor-pointer rounded-sm text-2xs text-ink-mute underline decoration-line underline-offset-2 hover:text-ink [[data-motion]_&]:motion-safe:transition-colors [[data-motion]_&]:motion-safe:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:ease-(--motion-ease-move)',
                     FOCUS_RING,
                   )}
                 >
@@ -764,7 +764,7 @@ export function EaseCurveChoice({
           aria-disabled={!allowed || undefined}
           onClick={() => playPreview(value)}
           className={cn(
-            'group flex w-full min-w-0 flex-col gap-3 p-3 text-start [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
+            'group flex w-full min-w-0 flex-col gap-3 p-3 text-start [[data-motion]_&]:motion-safe:transition-colors [[data-motion]_&]:motion-safe:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:ease-(--motion-ease-move)',
             allowed ? 'cursor-pointer hover:bg-ink/2 active:bg-ink/4' : 'cursor-default',
             FOCUS_RING,
           )}
@@ -779,7 +779,7 @@ export function EaseCurveChoice({
             <span
               aria-hidden="true"
               className={cn(
-                'inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-ink/6 text-ink-soft [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
+                'inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-ink/6 text-ink-soft [[data-motion]_&]:motion-safe:transition-colors [[data-motion]_&]:motion-safe:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:ease-(--motion-ease-move)',
                 allowed ? 'group-hover:bg-selected group-hover:text-ink' : 'opacity-45',
               )}
             >
@@ -946,7 +946,7 @@ export function EaseCurveChoice({
                   playPreview(ease)
                 }}
                 className={cn(
-                  'group flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1 py-2 text-center [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)',
+                  'group flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border px-1 py-2 text-center [[data-motion]_&]:motion-safe:transition-colors [[data-motion]_&]:motion-safe:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:ease-(--motion-ease-move)',
                   selected
                     ? 'border-accent-mark bg-selected'
                     : 'border-transparent hover:bg-raised/80 active:bg-ink/4',
@@ -971,7 +971,7 @@ export function EaseCurveChoice({
                     stroke="currentColor"
                     strokeWidth="1.75"
                     strokeLinecap="round"
-                    className={selected ? 'text-accent-mark' : 'text-ink-soft group-hover:text-ink [[data-motion]_&]:transition-colors [[data-motion]_&]:duration-(--motion-t-colour)'}
+                    className={selected ? 'text-accent-mark' : 'text-ink-soft group-hover:text-ink [[data-motion]_&]:motion-safe:transition-colors [[data-motion]_&]:motion-safe:duration-(--motion-t-colour) [[data-motion]_&]:motion-safe:ease-(--motion-ease-move)'}
                   />
                 </svg>
                 <span
@@ -1008,7 +1008,8 @@ function MotionPreview({ preset }: { preset: MotionPresetName }) {
 /**
  * How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times
  * to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the
- * curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and
+ * movement the person did not start held by its cause (what moves by itself, what follows the pointer, what signals
+ * from elsewhere: `MOTION_CAUSES`), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and
  * at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that
  * changed; the app keeps it and puts it on the page. While the system asks for reduced motion the choices keep what the
  * person set and a line under the switch says that nothing moves. The words are the toolkit's (`WordsProvider`,
@@ -1037,13 +1038,9 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
     onChange({ settings: { ...settings, speed } })
   }
   const speedOf = (name: MovementName): MotionSpeedStep => MOTION_SPEED_STEPS.find((step) => Number(step) === settings.speed[name]) ?? '1'
-  const setMovement = (name: MovementName, on: boolean) => {
-    const spec = MOVEMENTS[name] as MovementSpec
-    const optIn = spec.frequency === 'keyboard' || (spec.richOnly === true && settings.preset !== 'premium')
-    const off = on ? settings.off.filter((n) => n !== name) : settings.off.includes(name) ? settings.off : [...settings.off, name]
-    const turnedOn = optIn ? (on ? (settings.on.includes(name) ? settings.on : [...settings.on, name]) : settings.on.filter((n) => n !== name)) : settings.on
-    onChange({ settings: { ...settings, off, on: turnedOn } })
-  }
+  const setMovement = (name: MovementName, on: boolean) => onChange({ settings: withMovement(name, on, settings) })
+  const setCause = (cause: MotionCause, on: boolean) => onChange({ settings: withCause(cause, on, settings) })
+  const causes = text.causes ?? toolkit.causes
   const movementGroups = MOVEMENT_GROUPS.map((group) => ({
     group,
     names: movementsOf(group).filter((name) => movements?.includes(name) ?? true),
@@ -1059,9 +1056,10 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
               const keyboard = spec.frequency === 'keyboard' ? text.advanced.keyboard : undefined
               const ms = allowed ? Math.round(movementMs(name, settings) * value.pace) : 0
               const formatDuration = text.advanced.duration
+              // What has no end has no time to show: only whether it is still.
               const duration = name === 'attention' && ms > 0 && formatDuration
                 ? (['sheen', 'laser'] as const).map((form) => `${form} ${formatDuration(Math.round(attentionDuration(form, settings) * value.pace))}`).join(' · ')
-                : formatDuration?.(ms)
+                : spec.endless && ms > 0 ? undefined : formatDuration?.(ms)
               const description = [duration, keyboard].filter(Boolean).join(' · ')
               const playing = movementPlays(name, settings)
               return (
@@ -1116,6 +1114,21 @@ export function MotionChoice({ value, onChange, text: ownText, movements }: {
           ))}
         </div>
       </ChoiceGroup>
+      {/* What moves without a decision of the person: one switch for each cause holds every movement of it. */}
+      {causes ? (
+        <ChoiceGroup level={4} label={causes.label}>
+          <div data-slot="motion-choice-causes" className="flex flex-col">
+            {MOTION_CAUSES.map((cause) => (
+              <SettingRow
+                key={cause}
+                label={causes.items[cause].name}
+                description={causes.items[cause].note}
+                control={<Switch checked={causePlays(cause, settings)} disabled={quiet} aria-label={causes.items[cause].name} onCheckedChange={(on) => setCause(cause, on)} />}
+              />
+            ))}
+          </div>
+        </ChoiceGroup>
+      ) : null}
       <EaseCurveChoice
         label={text.ease.label}
         value={value.ease}

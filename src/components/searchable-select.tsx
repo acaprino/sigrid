@@ -1,10 +1,13 @@
 // A select with a stable button and a search field in its popup. The interaction follows Ariakit's Searchable
 // Combobox Select example (https://ariakit.com/examples/select-combobox), implemented with Ark UI's combobox.
+// In Rich the options arrive one after the other as the popup opens (`popup-items`), and stay still while filtered.
 import * as React from 'react'
 import { ComboboxOptionRow, ComboboxPrimitive, createListCollection, type ComboboxOption } from '../primitives/combobox'
 import { Icon } from '../icons'
 import { Input } from '../primitives/input'
 import { useMotionAllowed } from '../internal/motion'
+import { useArrivalStagger } from '../internal/stagger'
+import { useMergedRef } from '../lib/refs'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 import { PresentOverlayPortal } from '../internal/portal'
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
@@ -83,6 +86,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
   const describedBy = [description, required ? requiredId : undefined, label || externalLabel ? valueId : undefined].filter(Boolean).join(' ')
   const expanded = open && !disabled
   const motion = useMotionAllowed(animated)
+  const contentRefs = useMergedRef<HTMLDivElement>(content, useArrivalStagger(motion))
 
   React.useLayoutEffect(() => {
     // Buttons are labelable. Reuse the label for the dialog and listbox as well as the button.
@@ -201,7 +205,7 @@ function SearchableSelect<O extends ComboboxOption = ComboboxOption>({
       <PresentOverlayPortal>
         <ComboboxPrimitive.Positioner data-slot="searchable-select-positioner" className={PHONE_SHEET_POSITIONER}>
           <ComboboxPrimitive.Content
-            ref={content}
+            ref={contentRefs}
             data-slot="searchable-select-content"
             data-anchor-side="bottom"
             data-surface-motion={motion ? 'popup' : undefined}

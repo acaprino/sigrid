@@ -9,6 +9,7 @@ import * as React from 'react'
 import { Icon, isIconName, type IconName } from '../icons'
 import { formatTrailDuration, windowSubsteps, type TrailStepState, type TrailSubstepState } from '../internal/agent-trail-model'
 import { useMotionAllowed } from '../internal/motion'
+import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { FOCUS_TARGET } from '../internal/focus-target'
@@ -166,6 +167,8 @@ function AgentTrail({
   const [pressedStep, setPressedStep] = React.useState<{ id: string; open: boolean } | null>(null)
   const [showAllSubsteps, setShowAllSubsteps] = React.useState<Record<string, boolean>>({})
   const [openApprovalId, setOpenApprovalId] = React.useState<string | null>(null)
+  // A pointer press reveals the answers in place; from the keyboard they are there at once.
+  const [approvalPressed, setApprovalPressed] = React.useState(false)
   const [announcement, setAnnouncement] = React.useState('')
 
   const firstAnswerRef = React.useRef<HTMLButtonElement>(null)
@@ -386,7 +389,8 @@ function AgentTrail({
                             toggleStep(step)
                           }}
                           className={cn(
-                            'flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-sm text-start text-sm transition-colors hover:text-ink pointer-coarse:min-h-11',
+                            'flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-sm text-start text-sm hover:text-ink pointer-coarse:min-h-11',
+                            EASE_COLOURS,
                             step.state === 'running' && 'font-medium text-ink',
                             step.state === 'done' && 'text-ink-soft',
                             step.state === 'pending' && 'text-ink-mute',
@@ -485,7 +489,10 @@ function AgentTrail({
                               size="xs"
                               animated={animated}
                               aria-expanded={isApprovalOpen}
-                              onClick={() => setOpenApprovalId((curr) => (curr === step.id ? null : step.id))}
+                              onClick={(event) => {
+                                setApprovalPressed(motionAllowed && event.detail > 0)
+                                setOpenApprovalId((curr) => (curr === step.id ? null : step.id))
+                              }}
                             >
                               {words.waiting}
                             </Button>
@@ -508,6 +515,7 @@ function AgentTrail({
                     {isApprovalOpen && canDecide ? (
                       <div
                         data-slot="agent-trail-approval"
+                        data-reveal={motionAllowed && approvalPressed ? '' : undefined}
                         onKeyDown={(event) => {
                           if (event.key !== 'Escape' || event.defaultPrevented) return
                           event.preventDefault()

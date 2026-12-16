@@ -27,6 +27,7 @@ import {
 } from 'motion/react'
 import { Icon } from '../../icons'
 import { useWritingDirection } from '../../internal/direction'
+import { EASE_COLOURS, EASE_OPACITY } from '../../lib/ease'
 import { FOCUS_RING } from '../../lib/focus'
 import { cn } from '../../lib/utils'
 import { MotionEngineRoot, useClickOutside, useElementSize, useMotionBridge } from './shell'
@@ -559,7 +560,8 @@ export function MotionCarouselNavigation({
 }) {
   const { index, setIndex, itemsCount } = useCarouselCtx()
   const btnCls = cn(
-    'pointer-events-auto relative inline-flex size-8 items-center justify-center rounded-full border border-line bg-raised text-ink shadow-xs transition-opacity touch-area disabled:opacity-40',
+    'pointer-events-auto relative inline-flex size-8 items-center justify-center rounded-full border border-line bg-raised text-ink shadow-xs touch-area disabled:opacity-40',
+    EASE_OPACITY,
     !alwaysShow && 'opacity-0 group-hover:opacity-100',
     FOCUS_RING,
     classNameButton,
@@ -587,7 +589,7 @@ export function MotionCarouselIndicator({ className, classNameButton }: { classN
           aria-label={`Go to slide ${i + 1}`}
           aria-current={index === i ? 'true' : undefined}
           onClick={() => setIndex(i)}
-          className={cn('relative size-2 rounded-full transition-colors touch-area', index === i ? 'bg-accent' : 'bg-line', FOCUS_RING, classNameButton)}
+          className={cn('relative size-2 rounded-full touch-area', EASE_COLOURS, index === i ? 'bg-accent' : 'bg-line', FOCUS_RING, classNameButton)}
         />
       ))}
     </div>
@@ -841,7 +843,8 @@ export function ToolbarExpandable({
                 aria-pressed={selected}
                 onClick={() => setActive(selected ? null : item.id)}
                 className={cn(
-                  'relative inline-flex size-9 shrink-0 items-center justify-center rounded-md text-ink-soft transition-colors touch-area hover:bg-ink/6 hover:text-ink',
+                  'relative inline-flex size-9 shrink-0 items-center justify-center rounded-md text-ink-soft touch-area hover:bg-ink/6 hover:text-ink',
+                  EASE_COLOURS,
                   selected && 'bg-selected text-selected-ink',
                   FOCUS_RING,
                 )}

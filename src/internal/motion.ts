@@ -365,6 +365,27 @@ export function useMotionAllowed(animated?: boolean): boolean {
 }
 
 /**
+ * Keeps a part that closed in the page for the time of its exit: `shown` while it is open or leaving, `leaving` while
+ * it goes. With `ms` 0 (motion off, or the movement turned off) it leaves at once and nothing is kept. Opening again
+ * while it leaves takes it back from where it is. The part marks itself (`data-leaving`) and is `inert` meanwhile.
+ */
+export function useLeaving(open: boolean, ms: number): { shown: boolean; leaving: boolean } {
+  const [leaving, setLeaving] = useState(false)
+  const was = useRef(open)
+  if (was.current !== open) {
+    was.current = open
+    const next = !open && ms > 0
+    if (next !== leaving) setLeaving(next)
+  }
+  useEffect(() => {
+    if (!leaving) return
+    const timer = setTimeout(() => setLeaving(false), ms)
+    return () => clearTimeout(timer)
+  }, [leaving, ms])
+  return { shown: open || leaving, leaving: !open && leaving }
+}
+
+/**
  * The `ref` of a surface that enters when it opens (a menu, a popover, a hint): `enter` is called once per element,
  * when it mounts, which is the user's gesture. The reference is stable and remembers the element it has seen: a later
  * render, a caller's `ref` that changes, or Motion arriving (or the system no longer asking for less motion) with the

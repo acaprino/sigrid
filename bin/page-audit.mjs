@@ -23,6 +23,7 @@ export const RULES = {
   'one-primary': 'One solid primary action in a region, including BottomTabs center action (R3)',
   'surface-order': 'Elevation climbs one way: no sunken tray or card inside a raised card (R4)',
   'group-align': 'Group headings share the inline-start edge (0px offset) of the row content below them, ignoring hover or selection highlight padding',
+  'reduced-motion': 'Where the system asks for reduced motion no part keeps a time to move or ease by: nothing travels, fades or loops by itself',
 }
 
 /**
@@ -34,7 +35,7 @@ export const RULES = {
  */
 export function auditPage(options) {
   const { rules = {}, ignore = [], touch = false } = options ?? {}
-  const ALL = ['type-size', 'type-weight', 'spacing', 'radius', 'inline-style', 'contrast', 'clipped-text', 'target-size', 'overlap', 'overflow', 'clipped-content', 'one-primary', 'surface-order', 'group-align']
+  const ALL = ['type-size', 'type-weight', 'spacing', 'radius', 'inline-style', 'contrast', 'clipped-text', 'target-size', 'overlap', 'overflow', 'clipped-content', 'one-primary', 'surface-order', 'group-align', 'reduced-motion']
   const on = (rule) => rules[rule] !== 'off'
   const findings = []
   const seen = new Set()
@@ -429,10 +430,23 @@ export function auditPage(options) {
   const cutBy = new Set()
   const controls = []
 
+  // Whether the view asks for reduced motion (`sigrid-look` opens every view so): only then is `reduced-motion` read.
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  const longest = (list) => Math.max(0, ...list.split(',').map((value) => (value.trim().endsWith('ms') ? parseFloat(value) / 1000 : parseFloat(value)) || 0))
+
   for (const el of document.body.querySelectorAll('*')) {
     if (el === probe || el.closest(FOREIGN) || !drawn(el)) continue
     elements += 1
     const style = getComputedStyle(el)
+
+    // Every movement of the toolkit is behind `prefers-reduced-motion: no-preference`, so a time left on a part here
+    // is the app's own or a library's. What follows the person's own scroll (a scroll timeline) is not by itself.
+    if (reduced && on('reduced-motion')) {
+      const runs = style.animationName !== 'none' && (style.animationTimeline ?? 'auto') === 'auto' ? longest(style.animationDuration) : 0
+      const eases = longest(style.transitionDuration)
+      if (runs > 0) report('reduced-motion', el, `animation ${style.animationName} ${round(runs * 1000)}ms${style.animationIterationCount === 'infinite' ? ', endless' : ''}`, 'A part animates although the system asks for reduced motion: move with the toolkit’s parts (`MotionProvider`, `animated`), which stand still here, and show the result at once.')
+      else if (eases > 0) report('reduced-motion', el, `transition ${style.transitionProperty.split(',')[0].trim()} ${round(eases * 1000)}ms`, 'A part eases although the system asks for reduced motion: leave the change to the toolkit’s part, which applies it at once here.')
+    }
     const box = el.getBoundingClientRect()
     const said = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim() !== '')
 
@@ -962,6 +976,7 @@ export function auditPage(options) {
   }
   if (on('one-primary') && !primary) notChecked.push('solid buttons (one-primary): no development action registry on this page')
   if (on('surface-order') && !surfaces) notChecked.push('nested surfaces (surface-order): no development surface registry on this page')
+  if (on('reduced-motion') && !reduced) notChecked.push('stillness under reduced motion (reduced-motion): the view does not ask for reduced motion')
 
   probe.remove()
   notChecked.push('a screen behind an interaction (an open dialog, a later step)', 'hover, focus and pressed states', 'the accent where it does not belong', 'a navigation row without an icon', 'the hierarchy of the screen')
@@ -973,6 +988,7 @@ export function auditPage(options) {
     if (rule === 'target-size' && !touch) return false
     if (rule === 'one-primary' && !primary) return false
     if (rule === 'surface-order' && !surfaces) return false
+    if (rule === 'reduced-motion' && !reduced) return false
     return on(rule)
   }) : []
   return { findings, elements, checked, notChecked, ...(theme ? { theme } : {}) }
