@@ -29,10 +29,9 @@ import { cn } from '../lib/utils'
 import { Icon } from '../icons'
 import { GROUP_LABEL } from '../lib/rows'
 import { FOCUS_RING } from '../lib/focus'
-import { motionCurve, motionMs, moveMs, moves, useMotionAllowed, useMotionSettings } from '../internal/motion'
-import { effectPlays, MOTION_TIMING, MOTION_TRAVEL } from '../internal/motion-registry'
-import { StagedExitBox, useStagedItems } from '../internal/staged-list'
-import { visibleBox } from '../internal/visible-box'
+import { moves, useMotion, useSteadyMotion } from '../internal/motion'
+import { MOTION_TIMING, MOTION_TRAVEL } from '../internal/motion-registry'
+import { QUICK_EXIT_HOLD_MS, useHeldList } from '../internal/staged-list'
 
 /**
  * The state of an attachment, as the app says it: `ready` can be opened; `uploading` is being uploaded (with `progress`);
@@ -120,19 +119,36 @@ export type AttachmentsSectionProps<A> = {
   animated?: boolean | undefined
 }
 
+const TILE = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-lg bg-raised px-3 py-3 text-sm shadow-xs @sm:grid-cols-[auto_minmax(0,1fr)_auto]"
+
 /** «Attachments»: the list and the zone to add (drop, «Add a file», a typed link). */
 export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFileBytes, thumbnails, thumbnailPreviews, onNeedThumbnail, textNotice: ownTextNotice, animated }: AttachmentsSectionProps<A>) {
   const words = useWords()
   const said = words.attachments
   const textNotice = ownTextNotice ?? said.textNotice
-  const motionAllowed = useMotionAllowed(animated)
-  const staged = useStagedItems(attachments, (a) => a.id, motionAllowed)
+  const listRef = useRef<HTMLUListElement>(null)
+  // With Motion the list stays while its last row leaves (`ListRow`), and the rows of a confirmed batch come in. The
+  // rows become Motion's once the focus is not among them (`useSteadyMotion`).
+  const motion = useSteadyMotion(useMotion(animated), listRef.current)
+  const [listed, emptied] = useHeldList(attachments.length > 0, motion !== null)
+  const drawn = useRef<ReadonlySet<string>>(new Set())
+  const confirmed = useRef(new Set<string>())
+  // The thumbnails asked for, once per attachment while it is listed, even when its row is drawn afresh.
+  const asked = useRef(new Set<string>())
+  useLayoutEffect(() => {
+    drawn.current = new Set(attachments.map(({ id }) => id))
+    for (const id of drawn.current) confirmed.current.delete(id)
+    for (const id of asked.current) if (!drawn.current.has(id)) asked.current.delete(id)
+  }, [attachments])
+  const needThumbnail = onNeedThumbnail && ((id: string) => {
+    if (asked.current.has(id)) return
+    asked.current.add(id)
+    onNeedThumbnail(id)
+  })
   const headingId = useId()
   const linkId = useId()
   const [notice, setNotice] = useState<string | null>(null)
   const [link, setLink] = useState('')
-  const listRef = useRef<HTMLUListElement>(null)
-  const confirmBatch = useBatchArrival(attachments, listRef, motionAllowed)
   const chooseRef = useRef<HTMLButtonElement>(null)
   // «Remove» or «Try again» pressed: when the row disappears or its retry button unmounts, focus moves to a reachable button in the row or to the picker.
   const removing = useRef<{ id: string; index: number } | null>(null)
@@ -141,7 +157,7 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
     const r = removing.current
     if (r && !attachments.some((a) => a.id === r.id)) {
       removing.current = null
-      const rows = listRef.current?.querySelectorAll<HTMLElement>(':scope > li:not([data-slot="staged-exit"])') ?? []
+      const rows = listRef.current?.querySelectorAll<HTMLElement>(':scope > li:not([data-slot="item-exit"])') ?? []
       const row = rows[Math.min(r.index, rows.length - 1)]
       // The first reachable button: the clickable thumbnail is out of the Tab order and hidden, it must not take focus.
       const target = row?.querySelector<HTMLElement>('button:not([tabindex="-1"])') ?? chooseRef.current
@@ -152,7 +168,7 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
       const current = attachments.find((a) => a.id === ret.id)
       if (!current || current.state !== 'failed') {
         retrying.current = null
-        const rows = listRef.current?.querySelectorAll<HTMLElement>(':scope > li:not([data-slot="staged-exit"])') ?? []
+        const rows = listRef.current?.querySelectorAll<HTMLElement>(':scope > li:not([data-slot="item-exit"])') ?? []
         const at = current ? attachments.indexOf(current) : Math.min(ret.index, rows.length - 1)
         const target = rows[at]?.querySelector<HTMLElement>('button:not([tabindex="-1"])') ?? chooseRef.current
         target?.focus()
@@ -162,7 +178,8 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
 
   const attach = (payload: AttachPayload) => {
     onAttach(payload, (ids) => {
-      if (payload.kind === 'files' && payload.files.length > 1) confirmBatch(ids)
+      if (payload.kind !== 'files' || payload.files.length < 2 || !motion || !moves('row-enter')) return
+      for (const id of ids) if (!drawn.current.has(id)) confirmed.current.add(id)
     })
   }
   // Ark's FileUpload, used for its picker and its check (`useFileChoice`): each choice is judged on its own and the
@@ -201,115 +218,117 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
     send({ kind: 'link', url, title: null })
   }
 
+  /** What a row of the list shows: `leaving` while it is drawn once more as it goes (`ListRow`). */
+  const content = (a: AttachmentView<A>, leaving: boolean) => {
+    const index = attachments.indexOf(a)
+    const Glyph = kindIcon(a.kind)
+    const state = a.stateLabel !== undefined ? a.stateLabel : stateText(a.state, maxFileBytes, words)
+    // Under the title: the detail, or the address. Always text: an `href` never becomes a link.
+    const detail = a.detail ?? a.href
+    const open = a.open
+    const canOpen = open !== null && a.state !== 'textOnly' && a.state !== 'uploading' && a.state !== 'failed'
+    const thumb = a.thumbnail ? thumbnails?.[a.id] : undefined
+    return (
+      <>
+        {a.thumbnail ? (
+          <>
+            <NeedThumbnail id={a.id} when={!leaving && (thumb === undefined || thumb === null)} onNeed={needThumbnail} />
+            <Thumbnail src={thumb} previewSrc={thumbnailPreviews?.[a.id]} kind={a.kind} size="sheet" label={kindLabel(a.kind, words)} onOpen={canOpen && open !== null ? () => onAction(open) : undefined} />
+          </>
+        ) : (
+          <Glyph role="img" aria-label={kindLabel(a.kind, words)} className="size-4 shrink-0 text-ink-mute" />
+        )}
+        <div className="min-w-0">
+          <p className="truncate font-medium text-ink" title={a.title}>
+            {a.title}
+          </p>
+          {detail ? (
+            <p className="truncate text-xs text-ink-mute" title={detail}>
+              {detail}
+            </p>
+          ) : null}
+          {a.state === 'uploading' ? (
+            <Progress
+              value={a.progress ?? null}
+              countdown={a.progress != null && a.progress >= 100}
+              size="sm"
+              showValue
+              valueText={a.stateLabel ?? (a.progress == null ? said.uploading : undefined)}
+              aria-label={a.title}
+              className="mt-2"
+            />
+          ) : a.state === 'failed' || a.state === 'overLimit' ? (
+            // A file over the limit is never sent: a failure, said as one, as an upload that failed.
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-destructive">
+              <Icon name="error" className="size-3.5 shrink-0" />
+              <span className="wrap-anywhere">{state ?? stateText(a.state, maxFileBytes, words)}</span>
+            </p>
+          ) : state ? (
+            <p className="text-xs wrap-anywhere text-ink-mute">{state}</p>
+          ) : null}
+        </div>
+        <div className="col-span-2 flex min-w-0 flex-wrap justify-end gap-3 @sm:col-span-1">
+          {a.state === 'failed' && a.retry != null ? (
+            <Button
+              variant="outline"
+              size="xs"
+              aria-label={said.retryNamed(a.title)}
+              onClick={() => {
+                retrying.current = { id: a.id, index }
+                onAction(a.retry!)
+              }}
+            >
+              <Icon name="refresh" className="size-3.5" />
+              {said.retry}
+            </Button>
+          ) : null}
+          {canOpen && open !== null ? (
+            <Button variant="ghost" size="xs" aria-label={said.openNamed(a.title)} onClick={() => onAction(open)}>
+              {said.open}
+            </Button>
+          ) : null}
+          <Tooltip label={said.removeNamed(a.title)}>
+            <Button
+              variant="ghost"
+              size="xs"
+              aria-label={said.removeNamed(a.title)}
+              onClick={() => {
+                removing.current = { id: a.id, index }
+                onAction(a.remove)
+              }}
+            >
+              {said.remove}
+            </Button>
+          </Tooltip>
+        </div>
+      </>
+    )
+  }
+  // A file tile is a raised surface: the xs shadow, no border (R4).
+  const tile = (a: AttachmentView<A>) => ({ 'data-slot': 'attachment-item', 'data-attachment-id': a.id, className: TILE })
+  let order = 0
+
   return (
     <section aria-labelledby={headingId} className="space-y-3">
       <h3 id={headingId} className={cn(GROUP_LABEL, "text-ink-mute")}>
         {said.heading}
       </h3>
-      {staged.entries.length > 0 ? (
+      {listed ? (
         <ul ref={listRef} aria-label={said.heading} className="@container flex min-w-0 flex-col gap-2">
-          {staged.entries.map((entry) => {
-            const a = entry.item
-            const index = entry.exiting ? -1 : attachments.indexOf(a)
-            const Glyph = kindIcon(a.kind)
-            const state = a.stateLabel !== undefined ? a.stateLabel : stateText(a.state, maxFileBytes, words)
-            // Under the title: the detail, or the address. Always text: an `href` never becomes a link.
-            const detail = a.detail ?? a.href
-            const open = a.open
-            const canOpen = open !== null && a.state !== 'textOnly' && a.state !== 'uploading' && a.state !== 'failed'
-            const thumb = a.thumbnail ? thumbnails?.[a.id] : undefined
-            const content = (
-              <>
-                {a.thumbnail ? (
-                  <>
-                    <NeedThumbnail id={a.id} when={!entry.exiting && (thumb === undefined || thumb === null)} onNeed={onNeedThumbnail} />
-                    <Thumbnail src={thumb} previewSrc={thumbnailPreviews?.[a.id]} kind={a.kind} size="sheet" label={kindLabel(a.kind, words)} onOpen={canOpen && open !== null ? () => onAction(open) : undefined} />
-                  </>
-                ) : (
-                  <Glyph role="img" aria-label={kindLabel(a.kind, words)} className="size-4 shrink-0 text-ink-mute" />
-                )}
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-ink" title={a.title}>
-                    {a.title}
-                  </p>
-                  {detail ? (
-                    <p className="truncate text-xs text-ink-mute" title={detail}>
-                      {detail}
-                    </p>
-                  ) : null}
-                  {a.state === 'uploading' ? (
-                    <Progress
-                      value={a.progress ?? null}
-                      countdown={a.progress != null && a.progress >= 100}
-                      size="sm"
-                      showValue
-                      valueText={a.stateLabel ?? (a.progress == null ? said.uploading : undefined)}
-                      aria-label={a.title}
-                      className="mt-2"
-                    />
-                  ) : a.state === 'failed' || a.state === 'overLimit' ? (
-                    // A file over the limit is never sent: a failure, said as one, as an upload that failed.
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-destructive">
-                      <Icon name="error" className="size-3.5 shrink-0" />
-                      <span className="wrap-anywhere">{state ?? stateText(a.state, maxFileBytes, words)}</span>
-                    </p>
-                  ) : state ? (
-                    <p className="text-xs wrap-anywhere text-ink-mute">{state}</p>
-                  ) : null}
-                </div>
-                <div className="col-span-2 flex min-w-0 flex-wrap justify-end gap-3 @sm:col-span-1">
-                  {a.state === 'failed' && a.retry != null ? (
-                    <Button
-                      variant="outline"
-                      size="xs"
-                      aria-label={said.retryNamed(a.title)}
-                      onClick={() => {
-                        retrying.current = { id: a.id, index }
-                        onAction(a.retry!)
-                      }}
-                    >
-                      <Icon name="refresh" className="size-3.5" />
-                      {said.retry}
-                    </Button>
-                  ) : null}
-                  {canOpen && open !== null ? (
-                    <Button variant="ghost" size="xs" aria-label={said.openNamed(a.title)} onClick={() => onAction(open)}>
-                      {said.open}
-                    </Button>
-                  ) : null}
-                  <Tooltip label={said.removeNamed(a.title)}>
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      aria-label={said.removeNamed(a.title)}
-                      onClick={() => {
-                        removing.current = { id: a.id, index }
-                        onAction(a.remove)
-                      }}
-                    >
-                      {said.remove}
-                    </Button>
-                  </Tooltip>
-                </div>
-              </>
-            )
-            const tileClass = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-lg bg-raised px-3 py-3 text-sm shadow-xs @sm:grid-cols-[auto_minmax(0,1fr)_auto]"
-            if (entry.exiting) {
-              return (
-                <StagedExitBox key={`__exit__${entry.key}`} as="li" gapPx={8} onDone={() => staged.finish(entry.key)}>
-                  <div data-slot="attachment-item" className={tileClass}>
-                    {content}
-                  </div>
-                </StagedExitBox>
-              )
-            }
-            return (
-              // A file tile is a raised surface: the xs shadow, no border (R4).
-              <li key={a.id} data-slot="attachment-item" data-attachment-id={a.id} className={tileClass}>
-                {content}
-              </li>
-            )
-          })}
+          {motion ? (
+            <motion.Presence onExitComplete={emptied}>
+              {attachments.map((a) => {
+                const enter = confirmed.current.has(a.id) && !drawn.current.has(a.id) && order < MOTION_TIMING.stagger.max
+                return (
+                  <motion.ListRow key={a.id} enter={enter} order={enter ? order++ : 0} hold={QUICK_EXIT_HOLD_MS} gap={8} rise={MOTION_TRAVEL.row} restores={false}>
+                    {(row) => (row ? <row.Li {...row.props} {...tile(a)}>{content(a, false)}</row.Li> : <div data-slot="attachment-item" className={TILE}>{content(a, true)}</div>)}
+                  </motion.ListRow>
+                )
+              })}
+            </motion.Presence>
+          ) : (
+            attachments.map((a) => <li key={a.id} {...tile(a)}>{content(a, false)}</li>)
+          )}
         </ul>
       ) : null}
       <FileUpload.RootProvider value={upload} asChild>
@@ -350,58 +369,4 @@ export function AttachmentsSection<A>({ attachments, onAction, onAttach, maxFile
       </p>
     </section>
   )
-}
-
-/** Limit arrivals to the visible, newly mounted rows of an explicitly confirmed batch. */
-function useBatchArrival(
-  attachments: readonly { id: string }[],
-  list: { current: HTMLUListElement | null },
-  motionAllowed: boolean,
-): (ids: readonly string[]) => void {
-  const settings = useMotionSettings()
-  const allowed = motionAllowed && moves('row-enter')
-  const liveAllowed = useRef(allowed)
-  liveAllowed.current = allowed
-  const previous = useRef(new Set<string>())
-  const confirmed = useRef(new Set<string>())
-  const running = useRef(new Map<string, Animation>())
-
-  useLayoutEffect(() => {
-    const before = previous.current
-    previous.current = new Set(attachments.map(({ id }) => id))
-    for (const [id, animation] of running.current) {
-      if (!allowed || !previous.current.has(id)) animation.cancel()
-    }
-    if (!allowed) confirmed.current.clear()
-    if (confirmed.current.size === 0 || !list.current) return
-
-    const duration = moveMs('row-enter')
-    const gap = effectPlays('stagger', settings) ? motionMs(MOTION_TIMING.stagger.gap) : 0
-    const easing = `cubic-bezier(${motionCurve('enter').join(', ')})`
-    let order = 0
-    for (const row of list.current.querySelectorAll<HTMLLIElement>(':scope > li[data-attachment-id]')) {
-      const id = row.dataset.attachmentId!
-      if (!confirmed.current.delete(id) || before.has(id) || order >= MOTION_TIMING.stagger.max) continue
-      if (typeof row.animate !== 'function' || !visibleBox(row)) continue
-
-      const animation = row.animate({ opacity: [0, 1], translate: [`0px ${MOTION_TRAVEL.row}px`, '0px 0px'] }, {
-        duration, delay: order * gap, easing, fill: 'backwards',
-      })
-      running.current.set(id, animation)
-      const done = () => {
-        if (running.current.get(id) === animation) running.current.delete(id)
-      }
-      void animation.finished.then(done, done)
-      order += 1
-    }
-  }, [allowed, attachments, list, settings])
-
-  useLayoutEffect(() => () => {
-    for (const animation of running.current.values()) animation.cancel()
-  }, [])
-
-  return (ids) => {
-    if (!allowed || !liveAllowed.current) return
-    for (const id of ids) if (!previous.current.has(id)) confirmed.current.add(id)
-  }
 }

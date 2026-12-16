@@ -153,6 +153,8 @@ export default function AttachmentsVoiceBench() {
   const [lastAttAction, setLastAttAction] = React.useState('none')
   const [lastAttachSummary, setLastAttachSummary] = React.useState('none')
   const [neededThumbs, setNeededThumbs] = React.useState<string[]>([])
+  // Every ask, also a repeated one: the section asks once per listed attachment.
+  const [thumbAsks, setThumbAsks] = React.useState(0)
   const nextAttId = React.useRef(1)
   const coverReady = attachments.some(({ id, state }) => id === 'upload-cover' && state === 'ready')
 
@@ -361,7 +363,7 @@ export default function AttachmentsVoiceBench() {
       <Column gap="xs">
         <Heading level={1}>Attachments &amp; voice bench</Heading>
         <Text variant="muted" data-testid="av-telemetry">
-          attCount:{attachments.length} attAction:{lastAttAction} attAttached:{lastAttachSummary} thumbNeed:{neededThumbs.length} viewer:{viewerMode ?? 'closed'} vZoom:{viewerZoom} vRot:{viewerRotation} vOrig:{originalOpens} vPages:{loadedPages.length} vInlinePage:{inlineScrollPos ? `${inlineScrollPos.page}:${inlineScrollPos.fraction.toFixed(2)}` : 'none'} vInlineSync:{String(inlineSyncOn)} dropCount:{droppedFiles.length} dropLast:{droppedFiles[droppedFiles.length - 1] ?? 'none'} dropRefuse:{lastDropRefusal} txSeek:{lastTxSeek} dictStart:{dictStarts} dictStop:{dictStops} ttTrack:{ttTrack} ttTime:{ttTime} ttPlay:{String(ttPlaying)} vrStart:{vrStarts} vrStop:{vrStops} vrDiscard:{vrDiscards} vrSend:{vrSends} vrDur:{vrSentDuration} vrCtrlPlay:{String(vrCtrlPlaying)}
+          attCount:{attachments.length} attAction:{lastAttAction} attAttached:{lastAttachSummary} thumbNeed:{neededThumbs.length} thumbAsk:{thumbAsks} viewer:{viewerMode ?? 'closed'} vZoom:{viewerZoom} vRot:{viewerRotation} vOrig:{originalOpens} vPages:{loadedPages.length} vInlinePage:{inlineScrollPos ? `${inlineScrollPos.page}:${inlineScrollPos.fraction.toFixed(2)}` : 'none'} vInlineSync:{String(inlineSyncOn)} dropCount:{droppedFiles.length} dropLast:{droppedFiles[droppedFiles.length - 1] ?? 'none'} dropRefuse:{lastDropRefusal} txSeek:{lastTxSeek} dictStart:{dictStarts} dictStop:{dictStops} ttTrack:{ttTrack} ttTime:{ttTime} ttPlay:{String(ttPlaying)} vrStart:{vrStarts} vrStop:{vrStops} vrDiscard:{vrDiscards} vrSend:{vrSends} vrDur:{vrSentDuration} vrCtrlPlay:{String(vrCtrlPlaying)}
         </Text>
       </Column>
 
@@ -390,7 +392,10 @@ export default function AttachmentsVoiceBench() {
           maxFileBytes={1024 * 1024}
           thumbnails={coverReady ? { 'upload-cover': COVER_THUMBNAIL } : undefined}
           thumbnailPreviews={{ 'upload-cover': COVER_PREVIEW }}
-          onNeedThumbnail={(id) => setNeededThumbs((prev) => (prev.includes(id) ? prev : [...prev, id]))}
+          onNeedThumbnail={(id) => {
+            setThumbAsks((n) => n + 1)
+            setNeededThumbs((prev) => (prev.includes(id) ? prev : [...prev, id]))
+          }}
         />
       </Column>
 

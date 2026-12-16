@@ -91,6 +91,172 @@ test('Only the pressed Tree branch and ItemGroup reveal their children while arr
   assertNoErrors()
 })
 
+test('A moving ItemList brings added rows in one after the other, holds a removed row\'s room, leaves to the swiped side and gives a row back mid-exit', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree', { motion: 'premium' })
+  const section = stage.getByTestId('moving-list-section')
+  const list = section.getByRole('list', { name: 'Moving list', exact: true })
+  await section.scrollIntoViewIfNeeded()
+  const row = (title: string) => list.locator(':scope > li').filter({ hasText: title })
+  const leaving = list.locator(':scope > li[data-slot="item-exit"]')
+
+  /** Samples the list every frame until no row is leaving: what a leaving row and the added rows looked like. */
+  const watch = () =>
+    list.evaluate(
+      (ul) =>
+        new Promise<{ added: number[][]; heldRoom: boolean; firstX: number | null; leftmost: number; ms: number }>((done) => {
+          const start = performance.now()
+          const out = { added: [] as number[][], heldRoom: false, firstX: null as number | null, leftmost: Infinity, ms: 0 }
+          const frame = () => {
+            const rows = [...ul.children] as HTMLElement[]
+            out.added.push(rows.filter((li) => /Added/.test(li.textContent ?? '')).map((li) => Number(getComputedStyle(li).opacity)))
+            const exit = rows.find((li) => li.dataset.slot === 'item-exit')
+            const inner = exit?.firstElementChild
+            if (exit && inner) {
+              const words = getComputedStyle(inner)
+              const x = inner.getBoundingClientRect().left - exit.getBoundingClientRect().left
+              out.firstX ??= x
+              out.leftmost = Math.min(out.leftmost, x)
+              if (Number(words.opacity) === 0 && exit.getBoundingClientRect().height > 30) out.heldRoom = true
+            }
+            const elapsed = performance.now() - start
+            if ((exit || elapsed < 300) && elapsed < 3000) requestAnimationFrame(frame)
+            else done({ ...out, ms: elapsed })
+          }
+          requestAnimationFrame(frame)
+        }),
+    )
+
+  await test.step('rows added together come in one after the other; the rows there at load stay still', async () => {
+    await expect(list.locator(':scope > li[style]')).toHaveCount(0)
+    const watching = watch()
+    await section.getByRole('button', { name: 'Add two', exact: true }).click()
+    const { added } = await watching
+    const firstFrames = added.filter((frame) => frame.length === 2)
+    expect(firstFrames[0]![0]!, 'the first added row starts faded').toBeLessThan(1)
+    expect(firstFrames.some(([first, second]) => second! < first!), 'the second added row comes after the first').toBe(true)
+    await expect(row('Added 2')).toHaveCSS('opacity', '1')
+  })
+
+  await test.step('a removed row leaves inert, holds its empty room, then closes up', async () => {
+    const below = await requireBox(row('Book the train'))
+    const watching = watch()
+    await section.getByRole('button', { name: 'Remove Call the bank', exact: true }).click()
+    await expect(leaving).toHaveCount(1)
+    await expect(leaving).toHaveAttribute('inert', '')
+    await expect(leaving).toHaveAttribute('aria-hidden', 'true')
+    const { heldRoom, leftmost, ms } = await watching
+    expect(heldRoom, 'the faded row kept its room for the hold').toBe(true)
+    expect(leftmost, 'with no swipe the words leave toward the left').toBeLessThan(-4)
+    expect(ms, 'leave, hold and close take their time').toBeGreaterThan(400)
+    await expect(leaving).toHaveCount(0)
+    expect((await requireBox(row('Book the train'))).y).toBeLessThan(below.y - 30)
+  })
+
+  await test.step('Undo during the exit gives the same row back once, live and focusable', async () => {
+    await section.getByRole('button', { name: 'Remove Water the plants', exact: true }).click()
+    await expect(leaving).toHaveCount(1)
+    await page.waitForTimeout(200)
+    await section.getByRole('button', { name: 'Undo', exact: true }).click()
+    await expect(leaving).toHaveCount(0)
+    await expect(row('Water the plants')).toHaveCount(1)
+    await expect(row('Water the plants')).not.toHaveAttribute('inert', '')
+    await expect(row('Water the plants')).toHaveCSS('opacity', '1')
+    await expect(row('Water the plants').getByRole('button', { name: 'Remove Water the plants', exact: true })).toBeEnabled()
+  })
+
+  await test.step('a row swiped away leaves on from where the finger let it go, to that side', async () => {
+    const title = row('Book the train').getByText('Book the train', { exact: true })
+    const box = await requireBox(title)
+    const y = box.y + box.height / 2
+    await page.mouse.move(box.x + 40, y)
+    await page.mouse.down()
+    for (let step = 1; step <= 10; step += 1) {
+      await page.mouse.move(box.x + 40 - step * 12, y)
+      await waitFrames(page, 1)
+    }
+    const watching = watch()
+    await page.mouse.up()
+    const { firstX, leftmost } = await watching
+    expect(firstX!, 'it starts where the swipe let it go').toBeLessThan(-SWIPE_ROW_THRESHOLD_PX)
+    expect(leftmost, 'and goes on to the same side').toBeLessThan(firstX! - 4)
+    await expect(row('Book the train')).toHaveCount(0)
+  })
+  await assertNoErrors()
+})
+
+test('Rows of an ItemList with no keys of their own, shown together, come in together', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree', { motion: 'premium' })
+  const section = stage.getByTestId('moving-list-section')
+  const list = section.getByRole('list', { name: 'Unkeyed list', exact: true })
+  await section.scrollIntoViewIfNeeded()
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => /motion-impl/.test(entry.name)))
+  await waitFrames(page, 3)
+  const watching = list.evaluate(
+    (ul) =>
+      new Promise<number[][]>((done) => {
+        const start = performance.now()
+        const frames: number[][] = []
+        const frame = () => {
+          frames.push(([...ul.children] as HTMLElement[]).filter((li) => /Shown/.test(li.textContent ?? '')).map((li) => Number(getComputedStyle(li).opacity)))
+          if (performance.now() - start < 600) requestAnimationFrame(frame)
+          else done(frames)
+        }
+        requestAnimationFrame(frame)
+      }),
+  )
+  await section.getByRole('button', { name: 'Show three', exact: true }).click()
+  const frames = (await watching).filter((frame) => frame.length === 3)
+  expect(frames.some((frame) => frame[0]! < 1), 'they fade in').toBe(true)
+  for (const frame of frames) expect(Math.max(...frame) - Math.min(...frame), `one opacity per frame: ${frame.join(', ')}`).toBeLessThan(0.02)
+  await assertNoErrors()
+})
+
+test('An ItemList drawn before Motion arrived keeps the focus of its row, and moves once the focus has left it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // The chunk is held until a row has the focus, as a route that focuses its current row at mount does.
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route(/motion-impl/, async (route) => {
+    await held
+    await route.continue()
+  })
+  const opening = openBench(page, 'lists-tree', { motion: 'premium' })
+  const section = page.locator('[data-bench-stage]').getByTestId('moving-list-section')
+  const list = section.getByRole('list', { name: 'Moving list', exact: true })
+  const remove = list.getByRole('button', { name: 'Remove Call the bank', exact: true })
+  await remove.focus()
+  await remove.evaluate((button) => { button.dataset.probe = 'focused' })
+  release()
+  const { assertNoErrors } = await opening
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => /motion-impl/.test(entry.name)))
+  await page.waitForTimeout(400)
+  await expect(remove, 'the focused button is still the same element, focused').toBeFocused()
+  await expect(remove).toHaveAttribute('data-probe', 'focused')
+
+  // The focus elsewhere, the list takes Motion at its next change: a removed row then leaves.
+  await section.getByRole('button', { name: 'Add two', exact: true }).click()
+  await expect(list.locator(':scope > li').filter({ hasText: 'Added 2' })).toHaveCSS('opacity', '1')
+  await list.getByRole('button', { name: 'Remove Water the plants', exact: true }).click()
+  await expect(list.locator(':scope > li[data-slot="item-exit"]')).toHaveCount(1)
+  await expect(list.locator(':scope > li[data-slot="item-exit"]')).toHaveCount(0)
+  await assertNoErrors()
+})
+
+test('With motion off a moving ItemList changes at once', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree', { motion: 'off' })
+  const section = stage.getByTestId('moving-list-section')
+  const list = section.getByRole('list', { name: 'Moving list', exact: true })
+  await section.getByRole('button', { name: 'Remove Call the bank', exact: true }).click()
+  await expect(list.locator(':scope > li[data-slot="item-exit"]')).toHaveCount(0)
+  await expect(list.locator(':scope > li').filter({ hasText: 'Call the bank' })).toHaveCount(0)
+  await section.getByRole('button', { name: 'Add two', exact: true }).click()
+  await expect(list.locator(':scope > li').filter({ hasText: 'Added 2' })).toHaveCSS('opacity', '1')
+  await expect(list.locator(':scope > li[style]')).toHaveCount(0)
+  await assertNoErrors()
+})
+
 test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, VirtualList and ReorderList behavior, resizing and RTL', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'lists-tree')
   const telemetry = stage.getByTestId('lists-tree-telemetry')

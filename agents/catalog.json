@@ -2946,7 +2946,7 @@
         },
         {
          "name": "Presence",
-         "type": "({ children, pop }: { children: ReactNode; pop?: boolean; }) => JSX.Element",
+         "type": "({ children, pop, onExitComplete }: { children: ReactNode; pop?: boolean; onExitComplete?: () => void; }) => JSX.Element",
          "required": true,
          "doc": "The elements with an exit animation. `initial={false}`: what is already there at mount does not move (no animation on load). `reducedMotion=\"user\"`: a second defense besides `useMotion`."
         },
@@ -2963,33 +2963,40 @@
          "doc": "Tells whether the child of `Presence` it sits in is leaving. A removed notice or item stays in the DOM for the duration of the exit (100-200 ms) with the handlers of the last render: whoever uses it must make the element inert (`inert`) and not let clicks through, otherwise a double click on «Cancel» or «Sort» would act twice."
         },
         {
+         "name": "ListRow",
+         "type": "({ enter, order, hold, gap, leaves, restores, rise, as, children }: { enter: boolean; order: number; hold: number; gap: number; leaves?: boolean; restores?: boolean; rise?: number; as?: \"li\" | \"div\";…",
+         "required": true,
+         "doc": "One row of a list, direct child of `Presence` (the keyed rows of `ItemList`, `AttachmentsSection`, `FilterPopover`): - added after the first drawing (`enter`), it fades and comes `rise` px into its place (4px down by default), `order` stagger steps after the first of the rows that came with it (`row-enter`; from the seventh on, with the first); - taken away, it is drawn once more (`children(null)`) in an inert box (`as`) that keeps its room: its words fade toward the side a swipe let them go (`mark`) or 12px to the left (`row-exit`), the empty room stays `hold` ms at the pace, then closes, `gap` px past the space after it (`row-close`), and only then the row goes; - given back while it leaves, it comes back from the room and the words it had then (`row-restore`), or at once with `restores` false. `leaves` false: taken away, it goes at once."
+        },
+        {
          "name": "popCheck",
          "type": "(el: Element) => void",
          "required": true,
          "doc": "The mark of a Checkbox just checked: stamped once while its SVG stroke draws briskly along its path (under 250 ms)."
         },
         {
-         "name": "enterSheet",
-         "type": "(el: Element, side?: \"left\" | \"right\" | \"top\" | \"bottom\") => void",
-         "required": true,
-         "doc": "The panel enters from its own edge. Its swipe transform remains under the finger."
-        },
-        {
-         "name": "enterDialog",
-         "type": "(el: Element) => void",
-         "required": true
-        },
-        {
-         "name": "enterPopup",
-         "type": "(el: Element, anchor?: Element | null) => void",
-         "required": true,
-         "doc": "The card of a menu or popover opening: it fades in, coming a few pixels from the side of its button. `anchor` is that button, for a caller whose positioning library does not tell the side in time: the side is then measured."
-        },
-        {
          "name": "rowExit",
          "type": "() => { initial: false; exit: { readonly opacity: 0; readonly height: 0; readonly paddingTop: 0; readonly paddingBottom: 0; readonly marginTop: 0; readonly marginBottom: 0; }; transition: Movement & …",
          "required": true,
          "doc": "`ROW_EXIT` as it plays now: the fade in the time of `row-exit` and the room closing in the time of `row-close`, at the app's pace and on its curve, each 0 where the person turned its movement off."
+        },
+        {
+         "name": "fan",
+         "type": "(up: boolean) => { group: HTMLMotionProps<\"div\">; item: (own: number) => HTMLMotionProps<\"button\">; scrim: HTMLMotionProps<\"div\">; }",
+         "required": true,
+         "doc": "The pills of a `SpeedDial`, as Motion Primitives' AnimatedGroup moves a group (variants, `delayChildren: stagger`), with an exit: they come in one after the other from the trigger's side (`speed-dial`: 0.75rem and a little smaller, on the calm spring, the fade on the curve of what enters), and leave all together in the toolkit's shortest time, shrinking a little. The scrim fades in, in the short time, and out with them. `item(own)`: a pill settles at its own opacity (a disabled one is dimmed)."
+        },
+        {
+         "name": "leaveUp",
+         "type": "(name: MovementName) => HTMLMotionProps<\"div\">",
+         "required": true,
+         "doc": "What a gesture takes away where it stands (a dismissed answer), as a child of `Presence`: it fades and rises the length of a hint in the time of `name`, on the curve of what leaves. Given back, it comes back the same way."
+        },
+        {
+         "name": "glide",
+         "type": "(name: MovementName) => { layout: \"position\"; transition: Movement; }",
+         "required": true,
+         "doc": "What changes place among others while staying (a cell of a reordered grid), as Motion Primitives moves it: Motion's layout projection, by position only (its size snaps), in the time of `name` on the curve of what moves. Give the element a `layoutDependency` that changes only with the order, so a later drawing or a resize does not move it."
         },
         {
          "name": "landCard",
@@ -3042,6 +3049,11 @@
         {
          "name": "m",
          "type": "(<Props, TagName extends keyof DOMMotionComponents | string = \"div\">(Component: TagName | string | ComponentType<Props>, { forwardMotionProps, type }?: MotionComponentOptions, preloadedFeatures?: Fea…",
+         "required": true
+        },
+        {
+         "name": "MotionRoot",
+         "type": "({ transition, children }: { transition?: Transition | undefined; children: ReactNode; }) => JSX.Element",
          "required": true
         },
         {
@@ -3127,12 +3139,6 @@
          "type": "{ readonly initial: { readonly opacity: 0; readonly y: number; }; readonly animate: { readonly opacity: 1; readonly y: 0; }; readonly exit: { readonly opacity: 0; readonly transition: { readonly dura…",
          "required": true,
          "doc": "An item of an animated list (an app's list of entries, the new one on top): it comes down a few pixels into its place and fades in (`MOTION.enter`), while the others make room (`layout`, with `MOTION.list`). Leaving, it only fades, in the short time (`MOTION.leave`): it stands still and is gone before the others have closed up over its place."
-        },
-        {
-         "name": "CARD_DURATION_MS",
-         "type": "190",
-         "required": true,
-         "doc": "Duration of the entrance of the card of a menu or popover under the premium preset, in milliseconds."
         },
         {
          "name": "ROW_EXIT",
@@ -6316,7 +6322,7 @@
         },
         {
          "name": "size",
-         "type": "\"icon\" | \"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
+         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null"
         },
         {
          "name": "asChild",
@@ -7523,13 +7529,13 @@
          "doc": "Emit step feedback on the interaction bridge. Default true."
         },
         {
-         "name": "disabled",
-         "type": "boolean"
-        },
-        {
          "name": "step",
          "type": "number",
          "doc": "The distance between two values. Default 1."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
         },
         {
          "name": "onValueChange",
@@ -7579,13 +7585,13 @@
          "doc": "Emit step feedback on the interaction bridge. Default true."
         },
         {
-         "name": "disabled",
-         "type": "boolean"
-        },
-        {
          "name": "step",
          "type": "number",
          "doc": "The distance between two values. Default 1."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
         },
         {
          "name": "onValueChange",
@@ -7630,13 +7636,13 @@
          "doc": "Emit step feedback on the interaction bridge. Default true."
         },
         {
-         "name": "disabled",
-         "type": "boolean"
-        },
-        {
          "name": "step",
          "type": "number",
          "doc": "The distance between two values. Default 1."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
         },
         {
          "name": "onValueChange",
@@ -10203,7 +10209,7 @@
         },
         {
          "name": "side",
-         "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+         "type": "\"bottom\" | \"left\" | \"right\" | \"top\"",
          "doc": "Where it sits, if there is room. Default below."
         },
         {
@@ -11648,6 +11654,10 @@
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
         },
         {
+         "name": "size",
+         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null"
+        },
+        {
          "name": "loading",
          "type": "boolean",
          "doc": "Waiting for the result of its action: the button keeps its size, is `aria-busy=\"true\"` and `aria-disabled=\"true\"`, keeps focus and ignores clicks. No spinner and no looping animation."
@@ -11655,10 +11665,6 @@
         {
          "name": "variant",
          "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
-        },
-        {
-         "name": "size",
-         "type": "\"icon\" | \"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
         },
         {
          "name": "hoverScale",
@@ -12075,12 +12081,12 @@
          "doc": "Hold-to-confirm gesture for destructive or high-stakes actions: press and hold with pointer or Space/Enter for the duration (`true` = 900 ms, or milliseconds clamped to 250–5000 ms). Releasing early cancels without acting."
         },
         {
-         "name": "variant",
-         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
+         "name": "size",
+         "type": "\"icon\" | \"default\" | \"inline\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null"
         },
         {
-         "name": "size",
-         "type": "\"icon\" | \"default\" | \"sm\" | \"xs\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | \"inline\" | null"
+         "name": "variant",
+         "type": "\"default\" | \"link\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | null"
         },
         {
          "name": "hoverScale",
@@ -12288,11 +12294,6 @@
          "type": "boolean"
         },
         {
-         "name": "variant",
-         "type": "FieldVariant",
-         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
-        },
-        {
          "name": "size",
          "type": "\"default\" | \"sm\"",
          "doc": "Compact inline button (`sm`, `--control-sm`) or default full-width field (`default`, `--control-md`)."
@@ -12301,6 +12302,11 @@
          "name": "disabled",
          "type": "boolean",
          "doc": "The field cannot be opened: half opacity, out of the Tab order."
+        },
+        {
+         "name": "variant",
+         "type": "FieldVariant",
+         "doc": "`outline` (default): 3:1 border. `soft`: light borderless fill (`bg-ink/6`). `quiet`: borderless transparent (automatic inside `FieldRow`)."
         },
         {
          "name": "required",
@@ -13691,7 +13697,7 @@
        "props": [
         {
          "name": "side",
-         "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+         "type": "\"bottom\" | \"left\" | \"right\" | \"top\"",
          "doc": "Preferred side relative to the trigger (`'bottom'` by default)."
         },
         {
@@ -15106,7 +15112,7 @@
         },
         {
          "name": "side",
-         "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+         "type": "\"bottom\" | \"left\" | \"right\" | \"top\"",
          "doc": "The preferred side, when there is room. Default below."
         },
         {
@@ -15222,13 +15228,13 @@
          "doc": "Emit step feedback on the interaction bridge. Default true."
         },
         {
-         "name": "disabled",
-         "type": "boolean"
-        },
-        {
          "name": "step",
          "type": "number",
          "doc": "The distance between two values. Default 1."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
         },
         {
          "name": "onValueChange",
@@ -17483,7 +17489,7 @@
     },
     {
      "file": "src/components/speed-dial.tsx",
-     "about": "An expandable plus action menu (`SpeedDial`): one round trigger whose `+` icon rotates 45° into `×` (`MorphIcon`)\nwhile fanning 2–5 labelled pill actions vertically with staggered spring motion (`speed-dial` movement). Keeps\nprimary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,\nEscape focus return, optional backdrop scrim, and inline or floating placement. Closing, the pills and the scrim\nfade together and faster than they came (the toolkit's shortest time), inert meanwhile; without motion they go at once.",
+     "about": "An expandable plus action menu (`SpeedDial`): one round trigger whose `+` icon rotates 45° into `×` (`MorphIcon`)\nwhile fanning 2–5 labelled pill actions vertically with staggered spring motion (`speed-dial` movement). Keeps\nprimary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,\nEscape focus return, optional backdrop scrim, and inline or floating placement. Closing, the pills and the scrim\nfade together and faster than they came (the toolkit's shortest time), inert meanwhile; without motion they go at once.\nThe movement is the motion chunk's `fan` (Motion's AnimatePresence and variants), drawn only with motion on.",
      "components": [
       {
        "name": "SpeedDial",
@@ -20509,7 +20515,7 @@
         },
         {
          "name": "hasPopup",
-         "type": "boolean | \"menu\" | \"grid\" | \"dialog\" | \"tree\" | \"true\" | \"false\" | \"listbox\"",
+         "type": "boolean | \"menu\" | \"grid\" | \"dialog\" | \"listbox\" | \"tree\" | \"true\" | \"false\"",
          "doc": "Type of popup opened by the button, when it opens one."
         },
         {
@@ -22569,7 +22575,7 @@
         },
         {
          "name": "edge",
-         "type": "\"top\" | \"bottom\"",
+         "type": "\"bottom\" | \"top\"",
          "doc": "The edge of its bar the accent bar of the current view sits on: `bottom` (the default) for tabs in or under the title bar, `top` for tabs in a bar at the foot of the window."
         },
         {
@@ -26360,7 +26366,7 @@
     },
     {
      "file": "src/assemblies/response-stream.tsx",
-     "about": "One streamed agent answer through every state: words arriving in a bounded window, stopped and continued from the\nexact word, failed with its reason and retried from there, or finished with copy, regenerate and token/time facts —\nplus steer and queued chips sent while it writes and quiet bend dividers where a steer changed course.\nUses Sigrid's own tokens, controls (`Button`, `Badge`, `Kbd`, `Tooltip`, `CopyButton`), icons across all packs,\ncontrast-solved `ownColorAttrs` for optional agent tints, and English/Italian words. Motion follows live data and\ngestures via the motion registry (`--motion-t-note`, `--motion-t-chip`, `--motion-t-live`, `--motion-t-row-exit`)\nwith no blur, no gradients and no looping animations: everything renders clearly with motion off or reduced.",
+     "about": "One streamed agent answer through every state: words arriving in a bounded window, stopped and continued from the\nexact word, failed with its reason and retried from there, or finished with copy, regenerate and token/time facts —\nplus steer and queued chips sent while it writes and quiet bend dividers where a steer changed course.\nUses Sigrid's own tokens, controls (`Button`, `Badge`, `Kbd`, `Tooltip`, `CopyButton`), icons across all packs,\ncontrast-solved `ownColorAttrs` for optional agent tints, and English/Italian words. Motion follows live data and\ngestures via the motion registry (`--motion-t-note`, `--motion-t-chip`, `--motion-t-live`; Dismiss leaves through\nMotion's presence in the chunk, `row-exit`) with no blur, no gradients and no looping animations: everything renders\nclearly with motion off or reduced.",
      "components": [
       {
        "name": "ResponseStream",
@@ -32770,7 +32776,7 @@
         },
         {
          "name": "yDomain",
-         "type": "readonly [number, number] | \"auto\" | \"zero\"",
+         "type": "\"auto\" | readonly [number, number] | \"zero\"",
          "doc": "Numeric y-axis domain: `'zero'` (default, starts at 0), `'auto'` (fits plotted values with calm padding for narrow series such as body weight), or an explicit `[min, max]` tuple."
         }
        ]
@@ -34815,7 +34821,7 @@
      "components": [
       {
        "name": "MotionEngineRoot",
-       "doc": "Shared LazyMotion + reduced-motion boundary for `@acaprino/sigrid/motion`.",
+       "doc": "Shared LazyMotion + reduced-motion boundary for `@acaprino/sigrid/motion`: the toolkit's one root (`MotionRoot`).",
        "props": [
         {
          "name": "transition",
@@ -35070,7 +35076,7 @@
        "props": [
         {
          "name": "direction",
-         "type": "\"left\" | \"right\" | \"top\" | \"bottom\""
+         "type": "\"bottom\" | \"left\" | \"right\" | \"top\""
         },
         {
          "name": "blurLayers",
@@ -37469,7 +37475,7 @@
        "fields": [
         {
          "name": "rules",
-         "type": "Partial<Record<AuditRule, \"error\" | \"warning\" | \"off\">>",
+         "type": "Partial<Record<AuditRule, \"error\" | \"off\" | \"warning\">>",
          "doc": "A rule set to `'off'` is not measured."
         },
         {
