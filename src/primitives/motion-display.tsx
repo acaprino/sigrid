@@ -1,6 +1,6 @@
 // Text, dot displays and one-shot completion feedback that respect reduced motion.
 import * as React from "react"
-import { motionCurve, moveMs, useMotion, useMotionAllowed } from "../internal/motion"
+import { moveMs, useMotion, useMotionAllowed, useMotionState } from "../internal/motion"
 
 export type MotionTextProps = {
   children: string
@@ -52,23 +52,18 @@ export type MilestoneProps = {
 }
 
 function Milestone({ trigger, children, animated }: MilestoneProps) {
-  const allowed = useMotionAllowed(animated)
+  const { allowed, motion } = useMotionState(animated)
   const previous = React.useRef(trigger)
   const ref = React.useRef<HTMLSpanElement>(null)
   React.useLayoutEffect(() => {
     const changed = previous.current !== trigger
     previous.current = trigger
-    const duration = allowed ? moveMs("peak") : 0
-    if (!changed || !duration || !ref.current?.animate) return
-    const animations = Array.from(ref.current.children).map((node, i) => {
+    if (!changed || !motion || !ref.current) return
+    return motion.burst(ref.current, "peak", (i) => {
       const angle = i * Math.PI / 8
-      const x = Math.cos(angle) * (i % 2 ? 80 : 56)
-      const y = Math.sin(angle) * 44 - 24
-      return node.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translate(${x}px,${y}px) rotate(${i * 65}deg)` }],
-        { duration, easing: `cubic-bezier(${motionCurve("enter").join(",")})` })
+      return `translate(${Math.cos(angle) * (i % 2 ? 80 : 56)}px,${Math.sin(angle) * 44 - 24}px) rotate(${i * 65}deg)`
     })
-    return () => animations.forEach(a => a.cancel())
-  }, [trigger, allowed])
+  }, [trigger, motion])
   return (
     <div data-slot="milestone" className="relative">
       {children}

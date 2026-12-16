@@ -18,7 +18,9 @@
 //   340  `peak`    a drawer, a page or the end of a path
 // Scale is for what is itself pressed, stamped or cued (`MOTION_SCALE`): the button under the finger, the check mark,
 // a count, and a surface that opens, which starts slightly smaller than it ends.
-// Only `transform` and `opacity` move; the one exception is the height of a row that closes up (`ROW_EXIT`).
+// Mostly `transform` and `opacity` move. The exceptions: the height of a row that closes up (`ROW_EXIT`) and of a
+// content that changes size (`resize`), the corners and blur of a surface that opens from its origin (`expandFrom`)
+// and the stroke of the check mark (`popCheck`).
 // Every movement has a name (`MOVEMENTS`) and the person may turn it off, or turn on one of the keyboard: a movement
 // that does not play has a time of 0 (`moveMs`), and every function below that plays one checks it first.
 //
@@ -29,9 +31,10 @@ import { animate, hover, press, stagger } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
 import { AnimatePresence, m, useIsPresent, usePresence, type HTMLMotionProps } from 'motion/react'
 
-import { FLUENT_BY_KIND, MOTION_SPRING, motionCurve, motionMs, motionSettings, motionSpring, moveMs, moves, type MotionKind } from './motion'
+import { FLUENT_BY_KIND, MOTION_SPRING, motionBlur, motionCurve, motionMs, motionSettings, motionSpring, moveMs, moves, type MotionKind } from './motion'
 import { MOTION_SCALE, MOTION_TIMES, MOTION_TIMING, MOTION_TRAVEL, effectPlays, springEasing, type MotionSpringTransition, type MovementName } from './motion-registry'
 import { MotionRoot } from './motion-primitives'
+import { visibleBox } from './visible-box'
 
 export { m }
 export { MotionRoot, SlidingDigits, TextEffectView, TextMorphView, attachMagnetic, attachSpotlight, settleColorFan, type TextMotionEffect, type TextMotionUnit } from './motion-primitives'
@@ -326,11 +329,107 @@ export function ListRow({ enter, order, hold, gap, leaves = true, restores = tru
  * End on the element's own declaration. An empty final CSS keyframe resolves to the underlying style.
  * The individual translate/scale properties compose with the positioning or drag transform of the primitive.
  */
-function enterStyle(el: Element, property: 'opacity' | 'translate' | 'scale', from: string, name: MovementName): void {
+function enterStyle(el: Element, property: 'opacity' | 'translate' | 'scale', from: string, name: MovementName): { cancel: () => void } | undefined {
   const ms = moveMs(name)
   if (typeof el.animate !== 'function' || ms === 0) return
   const rest = (el as HTMLElement).style.getPropertyValue(property)
-  animateStyle(el, { [property]: [from, rest] }, { duration: s(ms), ease: [...motionCurve('enter')] })
+  return animateStyle(el, { [property]: [from, rest] }, { duration: s(ms), ease: [...motionCurve('enter')] })
+}
+
+/** What replaces a wait the person saw (a viewer's loaded page) fades in, in the time of `name`. Returns what stops it. */
+export function fadeIn(el: Element, name: MovementName): () => void {
+  const run = enterStyle(el, 'opacity', '0', name)
+  return () => run?.cancel()
+}
+
+/**
+ * A burst of the children of `el` (a `Milestone` reached): each flies to `to(i)` (a transform) and fades, in the time
+ * of `name` on the curve of what enters. Returns what stops it.
+ */
+export function burst(el: Element, name: MovementName, to: (i: number) => string): () => void {
+  const ms = moveMs(name)
+  if (typeof el.animate !== 'function' || ms === 0) return () => {}
+  const runs = Array.from(el.children, (node, i) => animateStyle(node, { opacity: [1, 0], transform: ['none', to(i)] }, { duration: s(ms), ease: curve('enter') }))
+  return () => runs.forEach((run) => run.cancel())
+}
+
+/**
+ * A number carried from `from` to `to` in `ms` on `ease`, each frame handed to `onUpdate` (a count running through its
+ * values, a preview the caller draws), `onComplete` once it lands. Returns what stops it where it is.
+ */
+export function tween(from: number, to: number, ms: number, ease: 'linear' | ((t: number) => number), onUpdate: (value: number) => void, onComplete?: () => void): () => void {
+  const run = animate(from, to, { duration: s(ms), ease, onUpdate, ...(onComplete ? { onComplete } : {}) })
+  return () => run.stop()
+}
+
+/**
+ * A page arriving from one side (a palette's next page, a flow's page chosen on its bar): it comes `px` along the line
+ * (negative: from the start) and fades in, in the time of `nav-page` on the curve of what enters. Returns what stops it.
+ */
+export function enterPage(el: HTMLElement, px: number): () => void {
+  const ms = moveMs('nav-page')
+  if (typeof el.animate !== 'function' || ms === 0) return () => {}
+  const run = animateStyle(el, { transform: [`translateX(${px}px)`, el.style.transform], opacity: ['0', el.style.opacity] }, { duration: s(ms), ease: curve('enter') })
+  return () => run.cancel()
+}
+
+/**
+ * What a finger let go of (a page it dragged sideways) settles back to its place from where it was left, without a
+ * jolt, in the time of `swipe-page` on the calm spring. Nothing stays written on it. Returns what stops it.
+ */
+export function settle(el: HTMLElement): () => void {
+  const from = el.style.transform
+  el.style.transform = ''
+  const ms = moveMs('swipe-page')
+  if (typeof el.animate !== 'function' || ms === 0 || !from) return () => {}
+  const run = animateStyle(el, { transform: [from, ''] }, { duration: s(ms), ease: calmEase })
+  return () => run.cancel()
+}
+
+/**
+ * A box easing from `from` to `to` pixels tall in `ms` on the calm spring (a wizard's next step, a palette's page),
+ * clipped by `overflow` meanwhile; at rest it keeps no size of its own and `onDone` is told. Returns what stops it.
+ */
+export function resize(el: HTMLElement, from: number, to: number, ms: number, overflow: 'clip' | 'hidden', onDone?: () => void): () => void {
+  if (typeof el.animate !== 'function' || ms <= 0) return () => {}
+  const { height, overflow: own } = el.style
+  const rest = () => Object.assign(el.style, { height, overflow: own })
+  const run = animateStyle(el, { height: [`${from}px`, `${to}px`], overflow: [overflow, overflow] }, { duration: s(ms), ease: calmEase, onComplete: () => (rest(), onDone?.()) })
+  return () => run.cancel()
+}
+
+/**
+ * A surface growing out of what opened it (`screen-expand`: a card into its dialog, sheet or page): from the origin's
+ * visible box at one uniform scale, so its text stays crisp, with the origin's corners, faint and (in Rich) blurred, to
+ * its own place on the calm spring. Returns what stops it.
+ */
+export function expandFrom(surface: HTMLElement, origin: HTMLElement): () => void {
+  const view = surface.ownerDocument.defaultView
+  if (!view || typeof surface.animate !== 'function' || origin.ownerDocument !== surface.ownerDocument) return () => {}
+  const from = visibleBox(origin, true)
+  const to = surface.getBoundingClientRect()
+  const ms = moveMs('screen-expand')
+  if (!from || to.width <= 0 || to.height <= 0 || ms <= 0) return () => {}
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2)
+  const dy = from.top + from.height / 2 - (to.top + to.height / 2)
+  const uniform = Math.min(0.96, Math.max(0.76, Math.min(from.width / to.width, from.height / to.height)))
+  const blur = motionBlur()
+  const { style } = surface
+  const own = { transformOrigin: style.transformOrigin, willChange: style.willChange }
+  const restore = () => Object.assign(style, own)
+  Object.assign(style, { transformOrigin: 'center center', willChange: blur ? 'transform, opacity, filter' : 'transform, opacity' })
+  // Each value ends on the surface's own (an empty keyframe is its underlying style): nothing stays written on it.
+  const run = animateStyle(surface, {
+    transform: [`translate(${dx}px, ${dy}px) scale(${uniform})`, style.transform],
+    borderRadius: [view.getComputedStyle(origin).borderRadius || '0px', style.borderRadius],
+    opacity: ['0.4', style.opacity],
+    ...(blur ? { filter: ['blur(4px)', style.filter] } : {}),
+  }, { duration: s(ms), ease: calmEase })
+  void run.finished.then(restore, restore)
+  return () => {
+    run.cancel()
+    restore()
+  }
 }
 
 /**
@@ -384,15 +483,8 @@ export function popCheck(el: Element): void {
   enterStyle(el, 'opacity', '0', 'stamp')
   enterStyle(el, 'scale', String(MOTION_SCALE.markFrom), 'stamp')
   const path = el.querySelector('path')
-  if (path && typeof path.animate === 'function' && moves('stamp')) {
-    const measured = typeof (path as SVGPathElement).getTotalLength === 'function' ? (path as SVGPathElement).getTotalLength() : 0
-    const span = measured > 0 ? measured : 24
-    path.animate(
-      // Checkbox's snapshotted check path runs top-right -> bottom -> left (`M20 6L9 17l-5-5`); `-span -> 0` draws it left-to-right.
-      { strokeDasharray: [`${span}`, `${span}`], strokeDashoffset: [`-${span}`, '0'] },
-      { duration: moveMs('stamp'), easing: bezier(motionCurve('enter')), iterations: 1 },
-    )
-  }
+  // The path runs top-right -> bottom -> left (`M20 6L9 17l-5-5`): it grows from its end, so it draws left-to-right.
+  if (path && moves('stamp')) animate(path, { pathLength: [0, 1], pathOffset: [1, 0] }, { duration: s(moveMs('stamp')), ease: curve('enter') })
 }
 
 /**
@@ -453,6 +545,15 @@ export function leaveUp(name: MovementName): HTMLMotionProps<'div'> {
  */
 export function glide(name: MovementName): { layout: 'position'; transition: Movement } {
   return { layout: 'position', transition: { duration: s(moveMs(name)), ease: curve('move') } }
+}
+
+/**
+ * The props of an `m` element arriving among others that stay (a row added to a summary): it fades in, in the time of
+ * `name` on the curve of what enters. With `name` off it is there at once (no props, so not one frame unseen).
+ */
+export function arrive(name: MovementName): { initial?: { opacity: number }; animate?: { opacity: number }; transition?: Movement } {
+  const ms = moveMs(name)
+  return ms ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: s(ms), ease: curve('enter') } } : {}
 }
 
 /** The card just placed in a column settles without fading its contents or focus ring. */
@@ -585,13 +686,14 @@ export function enterTooltip(el: Element, anchor?: Element | null): void {
  * carries it from the old item to the new one (`layoutId`). On mount it is simply there. It moves for that alone
  * (`layoutDependency` never changes while it is in its item): when its item changes place or size because another came
  * or went, or the group was resized, it is drawn where the item is, at once, and never trails it. The value is the
- * mark's own: Motion hands a mark over to the next only when the two differ.
+ * mark's own: Motion hands a mark over to the next only when the two differ. When `tab-pill` does not play it has no
+ * `layoutId`, so the new mark is drawn in its item in the same frame and the old one never lingers.
  */
 export function Highlight({ id, className }: { id: string; className?: string }) {
   const own = useId()
   return (
     <MotionRoot>
-      <m.span aria-hidden="true" data-slot="highlight" layoutId={id} layoutDependency={own} transition={motionSpring('tab-pill', 'layout')} className={className} />
+      <m.span aria-hidden="true" data-slot="highlight" layoutId={moves('tab-pill') ? id : undefined} layoutDependency={own} transition={motionSpring('tab-pill', 'layout')} className={className} />
     </MotionRoot>
   )
 }

@@ -12,7 +12,7 @@ import { Slider } from '../primitives/slider'
 import { Switch } from '../primitives/switch'
 import { Disclosure } from '../components/disclosure'
 import { SettingRow } from '../components/setting-row'
-import { FLUENT_BY_KIND, MOTION_EASES, MOTION_EASE_NAMES, MOTION_PACE, presetEase, useMotion, useMotionAllowed, type MotionEase } from '../internal/motion'
+import { FLUENT_BY_KIND, MOTION_EASES, MOTION_EASE_NAMES, MOTION_PACE, presetEase, useMotion, useMotionAllowed, useMotionState, type MotionEase } from '../internal/motion'
 import { MOTION_CAUSES, MOTION_EFFECTS, MOTION_PRESETS, MOTION_PRESET_NAMES, MOTION_TIMES, MOVEMENTS, MOVEMENT_GROUPS, attentionDuration, causePlays, effectPlays, movementMs, movementPlays, movementsOf, withCause, withMovement, type MotionCause, type MotionEffect, type MotionPresetName, type MovementName, type MovementSpec } from '../internal/motion-registry'
 import type { KeptMotion } from './motion-commands'
 import { playInteractionSound } from '../internal/interaction-sound'
@@ -578,7 +578,7 @@ export function EaseCurveChoice({
   const autoLabelId = useId()
   const words = useWords().motionChoice.ease
   const options = ownOptions ?? words.options
-  const allowed = useMotionAllowed(animated)
+  const { allowed, motion } = useMotionState(animated)
   const groupLabelId = labelledBy ?? (label ? autoLabelId : undefined)
 
   const trackRef = useRef<HTMLSpanElement>(null)
@@ -588,7 +588,7 @@ export function EaseCurveChoice({
   const haloRef = useRef<SVGCircleElement>(null)
   const guideVRef = useRef<SVGLineElement>(null)
   const guideHRef = useRef<SVGLineElement>(null)
-  const rafRef = useRef(0)
+  const stopRef = useRef<(() => void) | null>(null)
   const prevValueRef = useRef<MotionEase>(value)
   const selfChangedRef = useRef(false)
 
@@ -609,10 +609,8 @@ export function EaseCurveChoice({
   }, [])
 
   const stopPreview = useCallback(() => {
-    if (rafRef.current && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(rafRef.current)
-    }
-    rafRef.current = 0
+    stopRef.current?.()
+    stopRef.current = null
     settleVisuals()
   }, [settleVisuals])
 
@@ -626,7 +624,7 @@ export function EaseCurveChoice({
   const playPreview = useCallback(
     (ease: MotionEase) => {
       stopPreview()
-      if (!allowed || typeof requestAnimationFrame !== 'function') return
+      if (!allowed || !motion) return
       const curve = curvePointsOf(ease)
       const track = trackRef.current
       const travel = track ? track.clientWidth : 0
@@ -671,27 +669,13 @@ export function EaseCurveChoice({
       }
 
       paint(0)
-      // Anchor start time on the first painted frame so React commit latency never truncates the curve's launch.
-      let started: number | null = null
-      const step = (now: number) => {
-        if (started === null) {
-          started = now
-          paint(0)
-          rafRef.current = requestAnimationFrame(step)
-          return
-        }
-        const t = Math.min(1, Math.max(0, (now - started) / duration))
-        if (t < 1) {
-          paint(t)
-          rafRef.current = requestAnimationFrame(step)
-        } else {
-          rafRef.current = 0
-          settleVisuals()
-        }
-      }
-      rafRef.current = requestAnimationFrame(step)
+      // Time runs linearly: `paint` applies the curve itself, so the preview never eases twice.
+      stopRef.current = motion.tween(0, 1, duration, 'linear', paint, () => {
+        stopRef.current = null
+        settleVisuals()
+      })
     },
-    [allowed, previewMs, settleVisuals, stopPreview],
+    [allowed, motion, previewMs, settleVisuals, stopPreview],
   )
 
   // When an external control (such as a motion preset button) changes the curve, preview the new curve once.

@@ -67,6 +67,58 @@ test('compact steps keep distinct marks, progress and current position without c
   assertNoErrors()
 })
 
+test('ChangeSummary rows are still at first paint, a row added later fades in and a removed row goes at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // The opacity of every row, sampled at each frame from the first paint on: a row that fades is seen below 1.
+  await page.addInitScript(() => {
+    const seen = new Set<string>()
+    ;(window as unknown as { __rowFades: Set<string> }).__rowFades = seen
+    const sample = () => {
+      for (const row of document.querySelectorAll<HTMLElement>('[data-slot="change-summary-row"]')) {
+        if (Number(getComputedStyle(row).opacity) < 0.99) seen.add(row.querySelector('[data-slot="change-summary-label"]')?.textContent ?? '')
+      }
+      requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  })
+  const { stage, assertNoErrors } = await openBench(page, 'feedback-status', { motion: 'premium' })
+  const section = stage.getByTestId('permission-change-section')
+  const rows = section.locator('[data-slot="change-summary-row"]')
+  const fades = () => page.evaluate(() => [...(window as unknown as { __rowFades: Set<string> }).__rowFades])
+
+  await expect(rows).toHaveCount(5)
+  await waitFrames(page, 20)
+  expect(await fades()).toEqual([])
+
+  await section.getByRole('button', { name: 'Add change', exact: true }).click()
+  await expect(rows).toHaveCount(6)
+  await expect.poll(fades).toEqual(['Docs pages'])
+  await expect(rows.last()).toHaveCSS('opacity', '1')
+
+  const left = await section.getByRole('button', { name: 'Remove change', exact: true }).evaluate(async (button) => {
+    ;(button as HTMLElement).click()
+    await Promise.resolve()
+    return document.querySelectorAll('[data-slot="change-summary-row"]').length
+  })
+  expect(left).toBe(5)
+
+  // Minimal (no `row-enter`) and motion off: a row added comes at once, not one frame unseen.
+  // Minimal is the bench's motion on with the `quiet` preset (its `off` also turns `MotionProvider` off).
+  for (const motion of ['quiet', 'off'] as const) {
+    await page.evaluate((m) => (window as unknown as { __sigridBench: { setMotion: (m: string) => void } }).__sigridBench.setMotion(m), motion)
+    await waitFrames(page, 2)
+    await page.evaluate(() => (window as unknown as { __rowFades: Set<string> }).__rowFades.clear())
+    await section.getByRole('button', { name: 'Add change', exact: true }).click()
+    await expect(rows).toHaveCount(6)
+    await waitFrames(page, 10)
+    expect(await fades()).toEqual([])
+    expect(await rows.last().evaluate((node) => node.getAnimations().length)).toBe(0)
+    await section.getByRole('button', { name: 'Remove change', exact: true }).click()
+    await expect(rows).toHaveCount(5)
+  }
+  assertNoErrors()
+})
+
 test('tool cards show a stopwatch during execution and a clock while waiting', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
   const { stage, assertNoErrors } = await openBench(page, 'feedback-status')

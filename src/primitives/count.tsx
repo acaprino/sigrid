@@ -95,7 +95,7 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
   const timing = figure ? feel.figures : undefined
   const rollByDefault = !figure || (isNumeric && timing !== undefined && timing !== 'still')
   const canRoll = !canInterpolate && (rolling ?? rollByDefault) && allowed && movementPlays('live', settings)
-  const motion = useMotion(canRoll && isNumeric ? true : false)
+  const motion = useMotion((canRoll && isNumeric) || canInterpolate ? true : false)
   const rollMs = Math.round(feel.pace * (timing && timing !== 'still'
     ? MOTION_PRESETS[settings.preset].times[timing] * (settings.speed.live ?? 1)
     : movementMs('live', settings)))
@@ -115,7 +115,6 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
   const [interpolated, setInterpolated] = useState<number | null>(() => (canInterpolate && isNumeric ? value : null))
   const currentNumericRef = useRef<number | null>(isNumeric ? value : null)
   const targetNumericRef = useRef<number | null>(isNumeric ? value : null)
-  const rafRef = useRef<number | null>(null)
 
   useEffect(() => {
     if (!isNumeric) {
@@ -126,10 +125,6 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
     }
     const previousTarget = targetNumericRef.current
     targetNumericRef.current = value
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current)
-      rafRef.current = null
-    }
     if (!canInterpolate) {
       currentNumericRef.current = value
       setInterpolated((prev) => (prev === null ? prev : null))
@@ -137,33 +132,18 @@ function Count({ value, label, reserve, showZero = false, figure = false, rollin
     }
     const from = currentNumericRef.current
     const duration = Math.round(movementMs('count-up', settings) * feel.pace)
-    if (duration <= 0 || from === null || previousTarget === null || Object.is(from, value)) {
+    const land = () => {
       currentNumericRef.current = value
       setInterpolated((prev) => (Object.is(prev, value) ? prev : value))
-      return
     }
-    const started = performance.now()
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - started) / duration)
-      // Crisp ease-out cubic deceleration so the figure settles cleanly onto the exact target.
-      const eased = 1 - (1 - progress) ** 3
-      const next = progress >= 1 ? value : from + (value - from) * eased
+    if (!motion || duration <= 0 || from === null || previousTarget === null || Object.is(from, value)) return land()
+    const draw = (next: number) => {
       currentNumericRef.current = next
       setInterpolated(next)
-      if (progress < 1) {
-        rafRef.current = requestAnimationFrame(step)
-      } else {
-        rafRef.current = null
-      }
     }
-    rafRef.current = requestAnimationFrame(step)
-    return () => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current)
-        rafRef.current = null
-      }
-    }
-  }, [value, isNumeric, canInterpolate, settings, feel.pace])
+    // Crisp ease-out cubic deceleration so the figure settles cleanly onto the exact target.
+    return motion.tween(from, value, duration, (t) => 1 - (1 - t) ** 3, draw, land)
+  }, [value, isNumeric, canInterpolate, settings, feel.pace, motion])
 
   const empty = value == null || value === "" || (!showZero && value === 0)
   const [shown, setShown] = useState<CountState>(() => ({ value, roll: null }))
