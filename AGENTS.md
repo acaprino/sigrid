@@ -390,6 +390,12 @@ Target `develop`. Each merge of `develop` into `main` publishes a new version. T
 `develop`. The default is a patch. The labels `release:minor` and `release:major` select a larger step.
 Never change the version or create a tag by hand, replace a published release or move a tag.
 
+Every push to `develop` runs the full suite. For a release PR and the merge into `main`, CI can reuse a
+successful `develop` push only when the merge has the exact same Git tree as its second parent. After
+the version bump, Release still builds, checks design and types, runs the unit suite, exercises the
+editor's package export in Chromium and verifies the packed files. Manual releases and merges without
+a verified match run all tests.
+
 ### Cross-page coherence and completeness
 
 Whenever you add, rename, change or remove a toolkit capability (a frame or top-bar form, navigation pattern, theme,

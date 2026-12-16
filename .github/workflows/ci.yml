@@ -4,39 +4,59 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   toolkit:
     name: design checks, typecheck and tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
+      - name: Check for an identical tree tested on develop
+        id: verified
+        if: github.ref == 'refs/heads/main' || (github.base_ref == 'main' && github.head_ref == 'develop' && github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/verified-ci.mjs
+
       - name: install
+        if: steps.verified.outputs.run == ''
         run: npm ci
 
       # New code with a colour, palette class, arbitrary size, font or effect that DESIGN.md does not permit fails.
       - name: check the code against DESIGN.md
+        if: steps.verified.outputs.run == ''
         run: npm run design:check
 
       - name: typecheck
+        if: steps.verified.outputs.run == ''
         run: npm run typecheck
 
       - name: typecheck the showcase
+        if: steps.verified.outputs.run == ''
         run: npm run showcase:typecheck
 
       # The tests and the sources together, with the lib of Node 22 (tsconfig.test.json).
       - name: typecheck the tests
+        if: steps.verified.outputs.run == ''
         run: npm run typecheck:test
 
       - name: install Chromium for browser tests
+        if: steps.verified.outputs.run == ''
         run: npx --no playwright install --with-deps chromium
 
       - name: test
+        if: steps.verified.outputs.run == ''
         run: npm test
 
       - name: keep browser failure traces
