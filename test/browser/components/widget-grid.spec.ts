@@ -1,8 +1,9 @@
 // Per-component Playwright E2E suite for `WidgetGrid` (headingLevel, clamped negative rowHeight, keyboard/pointer
 // resize & reorder, Escape non-bubbling cancel, mid-drag removal & editable teardown, secondary pointerId isolation,
 // pointercancel rollback, interactive tile controls & touch-press guards, RTL mirroring, Italian localization,
-// desktop [720, 360, 240] narrow 2-column adaptation, responsive sweep, and 390px touch mobile audit).
-import { expect, test, type Locator } from 'playwright/test'
+// desktop [720, 360, 240] narrow 2-column adaptation, responsive sweep, 390px touch mobile audit, and the cells' springs
+// under Rich, Calm, motion off and a motion change mid-drag).
+import { expect, test, type Locator, type Page } from 'playwright/test'
 import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
@@ -18,6 +19,52 @@ async function requireBox(locator: Locator) {
   const box = await locator.boundingBox()
   expect(box).not.toBeNull()
   return box!
+}
+
+type TileFrame = { x: number; z: number; tilt: number; shadow: number; none: boolean }
+
+/** Records the first tile's transform channels every frame until `stopTileFrames`. */
+async function startTileFrames(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __tileFrames: TileFrame[]; __tileRaf: number }
+    w.__tileFrames = []
+    const tick = () => {
+      const tile = document.querySelector<HTMLElement>('[data-slot="widget-tile"]')!
+      const transform = getComputedStyle(tile).transform
+      const m = new DOMMatrix(transform === 'none' ? undefined : transform)
+      const shadow = tile.querySelector('[data-slot="widget-lift-shadow"]')!
+      w.__tileFrames.push({
+        x: m.m41,
+        z: m.m43,
+        tilt: (Math.max(Math.abs(Math.asin(Math.max(-1, Math.min(1, m.m13)))), Math.abs(Math.asin(Math.max(-1, Math.min(1, m.m23))))) * 180) / Math.PI,
+        shadow: Number(getComputedStyle(shadow).opacity),
+        none: transform === 'none',
+      })
+      w.__tileRaf = requestAnimationFrame(tick)
+    }
+    w.__tileRaf = requestAnimationFrame(tick)
+  })
+}
+
+async function stopTileFrames(page: Page): Promise<TileFrame[]> {
+  return page.evaluate(() => {
+    const w = window as unknown as { __tileFrames: TileFrame[]; __tileRaf: number }
+    cancelAnimationFrame(w.__tileRaf)
+    return w.__tileFrames
+  })
+}
+
+/** Keyboard lift then drop of Revenue, sampled: how the cell rises and settles back. */
+async function liftAndDrop(page: Page, grip: Locator) {
+  await grip.focus()
+  await startTileFrames(page)
+  await page.keyboard.press('Space')
+  await page.waitForTimeout(450)
+  const rise = await stopTileFrames(page)
+  await startTileFrames(page)
+  await page.keyboard.press('Space')
+  await page.waitForTimeout(450)
+  return { rise, fall: await stopTileFrames(page) }
 }
 
 test('WidgetGrid keyboard/pointer resize & reorder, teardown, RTL, Italian and responsive sweep', async ({ page }) => {
@@ -346,6 +393,151 @@ test.describe('WidgetGrid on touch mobile', () => {
     await expectNoHorizontalOverflow(stage)
     await expectTouchTargets(stage, 44)
     await expectCleanAudit(page, { touch: true })
+
+    assertNoErrors()
+  })
+})
+
+test.describe('WidgetGrid springs follow the motion shell', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+  })
+
+  test('Rich lifts, tilts, throws and settles on springs; Calm settles without overshoot; motion off and a change mid-drag put cells in place at once', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'widget-grid', { motion: 'premium' })
+    const widgets = stage.getByRole('list', { name: 'Dashboard', exact: true })
+    const grip = widgets.getByRole('button', { name: 'Move Revenue (small)', exact: true })
+
+    await test.step('Rich: the lift rises along Z through the in-between frames, with the shadow, and drops back home', async () => {
+      const { rise, fall } = await liftAndDrop(page, grip)
+      expect(rise.some((f) => f.z > 1 && f.z < 17)).toBe(true)
+      expect(rise.at(-1)!.z).toBeCloseTo(18, 0)
+      expect(rise.at(-1)!.shadow).toBeGreaterThan(0.95)
+      expect(fall.some((f) => f.z > 1 && f.z < 17)).toBe(true)
+      expect(fall.at(-1)!.none).toBe(true)
+    })
+
+    await test.step('Rich: a pointer drag leans the cell within 7°, the throw springs it home and it comes to rest', async () => {
+      const box = await requireBox(grip)
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.waitForTimeout(100)
+      await startTileFrames(page)
+      for (let i = 1; i <= 6; i++) {
+        await page.mouse.move(x - i * 14, y + i * 6)
+        await page.waitForTimeout(16)
+      }
+      await page.mouse.up()
+      await page.waitForTimeout(1000)
+      const frames = await stopTileFrames(page)
+      const tilts = frames.map((f) => f.tilt)
+      expect(Math.max(...tilts)).toBeGreaterThan(0.5)
+      expect(Math.max(...tilts)).toBeLessThanOrEqual(7.01)
+      const drop = frames.findIndex((f, i) => i > 0 && Math.abs(f.x) < Math.abs(frames[i - 1]!.x) - 0.5)
+      expect(drop).toBeGreaterThan(0)
+      expect(frames.slice(drop).some((f) => Math.abs(f.x) > 1 && Math.abs(f.x) < 80)).toBe(true)
+      expect(frames.at(-1)!.none).toBe(true)
+    })
+
+    await test.step('Rich: a steady drag leans the cell as far as the former engine did, and the lean fades once the pointer rests', async () => {
+      const box = await requireBox(grip)
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.waitForTimeout(300)
+      await page.evaluate(() => {
+        const w = window as unknown as { __moves: [number, number][]; __movesOff: AbortController }
+        w.__moves = []
+        w.__movesOff = new AbortController()
+        window.addEventListener('pointermove', (e) => w.__moves.push([performance.now(), e.clientX]), { capture: true, signal: w.__movesOff.signal })
+      })
+      await startTileFrames(page)
+      // Leftward, out of the grid: nothing reflows under the pointer.
+      for (let i = 1; i <= 36; i++) {
+        await page.mouse.move(x - i * 3, y)
+      }
+      const frames = await stopTileFrames(page)
+      const moves = await page.evaluate(() => {
+        const w = window as unknown as { __moves: [number, number][]; __movesOff: AbortController }
+        w.__movesOff.abort()
+        return w.__moves
+      })
+      const half = moves.slice(Math.floor(moves.length / 2))
+      const [t0, x0] = half[0]!
+      const [t1, x1] = half.at(-1)!
+      const gap = (t1 - t0) / (half.length - 1)
+      const speed = Math.abs(x1 - x0) / (t1 - t0)
+      // Each move pulls the velocity 35% of the way to its own and it fades by e^-10 a second (pace 1) between moves,
+      // so it steadies at this share of the pointer's; the cell leans 9° for each px/ms.
+      const expected = (9 * speed * 0.35) / (1 - 0.65 * Math.exp(-gap / 100))
+      const tilts = frames.slice(Math.floor(frames.length / 2)).map((f) => f.tilt).sort((a, b) => a - b)
+      const steady = tilts[Math.floor(tilts.length / 2)]!
+      expect(steady / expected).toBeGreaterThan(0.85)
+      expect(steady / expected).toBeLessThan(1.15)
+      await page.waitForTimeout(700)
+      await startTileFrames(page)
+      await waitFrames(page, 2)
+      const rested = (await stopTileFrames(page)).at(-1)!
+      expect(rested.tilt).toBeLessThan(0.1)
+      expect(rested.z).toBeCloseTo(18, 0)
+      await page.mouse.up()
+      await page.waitForTimeout(1000)
+      await startTileFrames(page)
+      await waitFrames(page, 2)
+      expect((await stopTileFrames(page)).every((f) => f.none)).toBe(true)
+    })
+
+    await test.step('Calm: the lift is a short critically damped spring, without overshoot', async () => {
+      await setBenchState(page, { motion: 'calm' })
+      await waitFrames(page, 2)
+      const { rise, fall } = await liftAndDrop(page, grip)
+      expect(rise.some((f) => f.z > 1 && f.z < 17)).toBe(true)
+      expect(Math.max(...rise.map((f) => f.z))).toBeLessThanOrEqual(18.01)
+      expect(rise.at(-1)!.z).toBeCloseTo(18, 0)
+      expect(Math.min(...fall.map((f) => f.z))).toBeGreaterThanOrEqual(-0.01)
+      expect(fall.at(-1)!.none).toBe(true)
+    })
+
+    await test.step('motion off: the cell is lifted and dropped at once, with no frame in between', async () => {
+      await setBenchState(page, { motion: 'off' })
+      await waitFrames(page, 2)
+      const { rise, fall } = await liftAndDrop(page, grip)
+      expect(rise.filter((f) => f.z > 0.01).every((f) => Math.abs(f.z - 18) < 0.01)).toBe(true)
+      expect(rise.at(-1)!.shadow).toBe(1)
+      // Until the key lands the cell is still up; from then on it is home, with nothing in between.
+      expect(fall.every((f) => f.none || Math.abs(f.z - 18) < 0.01)).toBe(true)
+      expect(fall.at(-1)!.none).toBe(true)
+    })
+
+    await test.step('turning motion off mid-drag keeps the held cell lifted under the pointer and level', async () => {
+      await setBenchState(page, { motion: 'premium' })
+      await waitFrames(page, 2)
+      const box = await requireBox(grip)
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      for (let i = 1; i <= 4; i++) {
+        await page.mouse.move(x - i * 10, y + i * 5)
+        await page.waitForTimeout(16)
+      }
+      await setBenchState(page, { motion: 'off' })
+      await waitFrames(page, 2)
+      await startTileFrames(page)
+      await waitFrames(page, 3)
+      const held = (await stopTileFrames(page)).at(-1)!
+      expect(held.z).toBeCloseTo(18, 1)
+      expect(held.tilt).toBeLessThan(0.01)
+      expect(held.x).toBeCloseTo(-40, 0)
+      await page.mouse.up()
+      await waitFrames(page, 2)
+      await startTileFrames(page)
+      await waitFrames(page, 2)
+      expect((await stopTileFrames(page)).every((f) => f.none)).toBe(true)
+    })
 
     assertNoErrors()
   })

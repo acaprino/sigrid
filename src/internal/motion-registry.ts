@@ -80,6 +80,12 @@ export const MOTION_PHYSICS = {
   spotlight: { stiffness: 1400, damping: 34, mass: 0.2 },
   layout: { stiffness: 390, damping: 22, mass: 0.65 },
   surface: { stiffness: 320, damping: 22, mass: 0.7 },
+  // `WidgetGrid`, fitted to the feel of Kokonut UI's Widget Grid (its 120 Hz integrator of k 420 ζ 0.76, k 520 ζ 0.82
+  // and k 260 ζ 0.6 settles as these do): a cell travelling home, thrown or reflowed; rising as it is lifted; leaning
+  // toward the drag.
+  grid: { stiffness: 488, damping: 36, mass: 1 },
+  lift: { stiffness: 625, damping: 45, mass: 1 },
+  tilt: { stiffness: 284, damping: 21, mass: 1 },
 } as const
 
 /** The name of a physical spring profile for Motion Primitives. */
