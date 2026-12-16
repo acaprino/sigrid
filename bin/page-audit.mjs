@@ -917,7 +917,7 @@ export function auditPage(options) {
       const firstRow = [...rowsWrap.querySelectorAll('[data-slot="item-row"]')].find((r) => drawn(r) && !r.closest('[data-slot="item-row-below"]'))
       if (!firstRow) continue
       const startControl = firstRow.getAttribute('data-control') === 'start' ? firstRow.querySelector(':scope > [data-slot="item-row-control"]') : null
-      const rowButton = firstRow.querySelector(':scope > [data-slot="item-row-button"], :scope > [data-slot="item-row-main"] > [data-slot="item-row-button"]')
+      const rowButton = firstRow.querySelector(':scope > :is([data-slot="item-row-button"], [data-slot="item-row-body"]), :scope > [data-slot="item-row-main"] > :is([data-slot="item-row-button"], [data-slot="item-row-body"])')
       const rowTarget = startControl && drawn(startControl) ? startControl : rowButton && drawn(rowButton) ? rowButton : firstRow
       checkPair(headWrap, headX, startOf(contentBox(rowTarget), rtl), rtl, 'row content')
     }

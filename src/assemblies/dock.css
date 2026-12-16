@@ -171,11 +171,30 @@
 .sigrid-dock .dv-context-menu-item:focus {
   outline: none;
 }
-/* With a finger an entry is as tall as a row of the toolkit's menus (`LIST_ROW`, the row height: 44px at least). */
+/* With a finger an entry is as tall as a row of the toolkit's menus (`LIST_ROW`, the row height: 44px at least), and so
+   is a tab in the list of those past the edge of a strip, its words in the middle. The button that opens that list
+   stays a control's height, and what a finger presses is `--touch-target` (as `.touch-area`): down into the group,
+   whose top edge would cut off what stood above the strip. */
 @media (pointer: coarse) {
-  .sigrid-dock .dv-context-menu-item {
+  .sigrid-dock .dv-context-menu-item,
+  .sigrid-dock .dv-tabs-overflow-container > .dv-tab {
     height: auto;
     min-height: var(--row-height);
+  }
+  .sigrid-dock .dv-tabs-overflow-container > .dv-tab {
+    align-items: center;
+  }
+  .sigrid-dock .dv-tabs-overflow-dropdown-default {
+    position: relative;
+  }
+  .sigrid-dock .dv-tabs-overflow-dropdown-default::after {
+    content: "";
+    position: absolute;
+    inset-block: 0 min(0px, calc(100% - var(--touch-target)));
+    inset-inline: min(0px, calc((100% - var(--touch-target)) / 2));
+  }
+  .sigrid-dock .dv-groupview-header-bottom .dv-tabs-overflow-dropdown-default::after {
+    inset-block: min(0px, calc(100% - var(--touch-target))) 0;
   }
 }
 /* The places a tab can be moved to, listed under «Move to»: set in from its edge, as a level below it. */

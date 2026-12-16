@@ -160,6 +160,27 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(history.locator('[data-icon="chevron"]')).toHaveCSS('display', 'none')
     await expect(history.getByRole('button', { name: 'Pending sync' }).locator(cue)).toBeHidden()
     await expect(history.locator('[data-plain]').locator(cue)).toHaveCount(0)
+    // A row with nothing to do when pressed is read, never a button that does nothing: no tab stop, no cue, still chosen.
+    const next = history.locator('[data-slot="item-row"]', { hasText: 'Next sync' })
+    await expect(next).toHaveAttribute('aria-current', 'true')
+    await expect(next.locator(cue)).toHaveCount(0)
+    await expect(history.getByRole('button', { name: /Next sync|Sync log/ })).toHaveCount(0)
+    expect(await next.evaluate((el: HTMLElement) => [el.tagName, el.tabIndex])).toEqual(['DIV', -1])
+    await expect(history.getByRole('button', { name: 'Open log', exact: true })).toBeVisible()
+    // A row whose press goes away once used (its action done) keeps the keys, read now, in either form of row.
+    for (const title of ['Sync alert', 'Backup alert']) {
+      const alert = history.getByRole('button', { name: new RegExp(`^${title}`) })
+      await alert.focus()
+      await page.keyboard.press('Enter')
+      const read = history.locator('[data-slot="item-row"]', { hasText: title })
+      await expect(read).toContainText('Seen')
+      await expect(history.getByRole('button', { name: new RegExp(`^${title}`) })).toHaveCount(0)
+      expect(await read.evaluate((el) => el === document.activeElement)).toBe(true)
+      await expect(read).toHaveAttribute('data-plain', '')
+      // Leaving it, the row gives up its stop: read rows are never in the Tab order.
+      await page.keyboard.press('Tab')
+      expect(await read.evaluate((el: HTMLElement) => [el === document.activeElement, el.hasAttribute('tabindex')])).toEqual([false, false])
+    }
 
     // Clicking a row selects it; row action & separate control toggle without hijacking selection.
     await briefRow.click()
@@ -501,6 +522,10 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(virtualList.getByRole('button', { name: /Item 1\b/ })).toBeVisible()
     await expect(virtualList.getByRole('button', { name: /Item 250\b/ })).toHaveCount(0)
     await expect(virtualList.getByRole('button', { name: /Item 499\b/ })).toHaveCount(0)
+    // The scrolled box is a named stop of its own, so the keys reach and scroll it when its rows are only read.
+    await expect(virtualScroll).toHaveAttribute('role', 'region')
+    await expect(virtualScroll).toHaveAttribute('tabindex', '0')
+    await expect(virtualScroll).toHaveAccessibleName('Virtualized archive')
 
     // Scroll roughly halfway to Item 250: early items unmount, Item 250 mounts and handles click cleanly.
     await virtualScroll.evaluate((el) => {

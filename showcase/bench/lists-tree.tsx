@@ -200,6 +200,8 @@ export default function ListsTreeBench() {
   const [groupOpen, setGroupOpen] = React.useState(true)
   const [swipeAction, setSwipeAction] = React.useState('none')
   const [swipeCount, setSwipeCount] = React.useState(0)
+  const [alertSeen, setAlertSeen] = React.useState(false)
+  const [backupSeen, setBackupSeen] = React.useState(false)
 
   // 3. HubGrid & OnThisPage state
   const [hubSelected, setHubSelected] = React.useState('inbox')
@@ -352,6 +354,17 @@ export default function ListsTreeBench() {
           <ItemRow title="Previous entries" href="#history" end={<Icon name="chevron" />} />
           <ItemRow title="Pending sync" href="#sync" disabled />
           <ItemRow title="Last sync" meta="09:30" plain />
+          {/* Nothing to do when pressed: read, not a button, and still the chosen one; its action stays a button. */}
+          <ItemRow title="Next sync" meta="10:30" current />
+          <ItemRow title="Sync log" actions={<Button variant="ghost" size="sm">Open log</Button>} />
+          {/* Pressed once, its action is done and the row is read: the keys stay on it, not on the page. */}
+          <ItemRow title="Sync alert" meta={alertSeen ? 'Seen' : 'New'} onClick={alertSeen ? undefined : () => setAlertSeen(true)} />
+          <ItemRow
+            title="Backup alert"
+            meta={backupSeen ? 'Seen' : 'New'}
+            onClick={backupSeen ? undefined : () => setBackupSeen(true)}
+            actions={<Button variant="ghost" size="sm">Backup details</Button>}
+          />
         </ItemList>
 
         <SwipeRow

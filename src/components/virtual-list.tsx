@@ -14,13 +14,15 @@
 //   thousand of them, at each paint), and a new one only when the keys changed where the list can see them (its ends and
 //   the rows drawn).
 // - For screen readers it is a list that says how many items it holds and where each one is (`aria-setsize`,
-//   `aria-posinset`): what is not drawn is still counted.
+//   `aria-posinset`): what is not drawn is still counted. The box that scrolls is a stop of the keys, named as the list
+//   (as `ScrollArea` is): rows only to read take no focus, and the arrows still scroll them.
 // The box needs a height: `fill` makes it as tall as the region that holds it (the content, a pane of `ContentSplit`),
 // as `Empty fill` and `Page fit` are, so an app writes no class for it; beside other parts in a `Column fill` it takes
 // what they leave. `pad` is the room inside the box, around the rows, a step of the scale.
 import * as React from "react"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { cn } from "../lib/utils"
+import { FOCUS_RING_INSET } from "../lib/focus"
 import type { Space } from "../primitives/layout"
 
 // Whole class names, so that Tailwind finds them in this file.
@@ -153,7 +155,7 @@ function VirtualList({ count, children, rowKey, estimateSize = 44, variable = fa
     })
   })
   return (
-    <div ref={box} data-slot="virtual-list" data-fill={fill || undefined} data-variable={variable || undefined} className={cn("relative overflow-y-auto overscroll-held", fill && "h-full min-h-0 flex-1", pad && PAD[pad], className)}>
+    <div ref={box} role="region" tabIndex={0} aria-label={props["aria-label"]} data-slot="virtual-list" data-fill={fill || undefined} data-variable={variable || undefined} className={cn("relative overflow-y-auto overscroll-held", fill && "h-full min-h-0 flex-1", pad && PAD[pad], FOCUS_RING_INSET, className)}>
       <ul ref={list} role="list" {...props} className="flex flex-col gap-0.5" style={room}>
         {drawn.map((item) => (
           <React.Fragment key={rowKey ? rowKey(item.index) : item.index}>{children(item.index)}</React.Fragment>

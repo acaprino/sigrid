@@ -786,7 +786,8 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   }
   & [data-slot="item-row"] {
     border-radius: var(--radius-md);
-    &:not([aria-current="true"], [data-current]):hover {
+    /* A row only to read (`data-plain`) has no hover: nothing happens when it is pressed. */
+    &:not([aria-current="true"], [data-current], [data-plain]):hover {
       background-color: color-mix(in srgb, var(--color-ink) 3%, transparent);
     }
     &:is([aria-current="true"], [data-current]) {
