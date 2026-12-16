@@ -58,6 +58,7 @@ const MOVEMENTS_IT: Readonly<Record<MovementName, string>> = {
   'button-morph': 'Trasformazione del pulsante',
   chip: 'Chip',
   popup: 'Menu e riquadri a comparsa',
+  'popup-items': 'Voci dei menu in arrivo',
   'speed-dial': 'Menu azioni rapide',
   'color-fan': 'Mazzetta di colori',
   tooltip: 'Suggerimenti',

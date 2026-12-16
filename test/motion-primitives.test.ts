@@ -10,7 +10,10 @@ import {
   DEFAULT_MOTION_SETTINGS,
   MOTION_PHYSICS,
   allowsMotionBlur,
+  MOTION_TIMES,
+  MOTION_TIMING,
   movementMs,
+  registryVariables,
   resolveMotionSpring,
   type MotionSettings,
 } from '../src/internal/motion-registry'
@@ -47,6 +50,26 @@ describe('shared motion timings', () => {
       motionVariables({ ...fluent, ease: 'ease-in-out' }),
       motionVariables(fluent, { ...DEFAULT_MOTION_SETTINGS, preset: 'calm' }),
     ]) expect(flat['--motion-surface-ease']).toBe(flat['--motion-ease-enter'])
+  })
+
+  test('the choices of a menu arrive in sequence only where their movement and the stagger both play', () => {
+    const arrival = (options: Partial<MotionSettings> = {}, pace = 1) => {
+      const vars = registryVariables({ ...DEFAULT_MOTION_SETTINGS, ...options }, pace)
+      return [vars['--motion-t-popup-items'], vars['--motion-stagger-popup']]
+    }
+    const still = ['0ms', '0ms']
+    expect(arrival()).toEqual(['140ms', '16ms'])
+    expect(arrival({}, 2)).toEqual(['280ms', '32ms'])
+    expect(arrival({ speed: { 'popup-items': 0.5 } })).toEqual(['70ms', '16ms'])
+    expect(arrival({ off: ['popup-items'] })).toEqual(still)
+    expect(arrival({ effects: { stagger: false } })).toEqual(still)
+    expect(arrival({ preset: 'calm' })).toEqual(still)
+    expect(arrival({ preset: 'calm', on: ['popup-items'] })).toEqual(still)
+    expect(arrival({ preset: 'calm', on: ['popup-items'], effects: { stagger: true } })).toEqual(['140ms', '16ms'])
+    expect(arrival({ preset: 'quiet', on: ['popup-items'], effects: { stagger: true } })).toEqual(still)
+    // The last choice is in within a quarter of a second of the press, and before the surface of a Rich menu has settled twice.
+    const { gap, max } = MOTION_TIMING.popupItems
+    expect(gap * max + MOTION_TIMES.fast).toBeLessThanOrEqual(250)
   })
 
   test('disabling a press or detent also removes its scale at zero duration', () => {

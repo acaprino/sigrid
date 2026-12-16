@@ -5,9 +5,11 @@ import {
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   openBench,
+  readArrivals,
   setBenchState,
   setStageWidth,
   waitFrames,
+  watchArrivals,
 } from '../helpers/component-contract'
 
 const LONG_VIEW_LABEL = 'Quarterly workspace architecture review & sign-off folder'
@@ -248,6 +250,76 @@ test('Select behavior, interaction, resizing and adaptivity', async ({ page }) =
   assertNoErrors()
 })
 
+test('Select choices arrive in sequence in Rich and stay still in Calm, with motion off and under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'select', { motion: 'premium' })
+  const viewTrigger = stage.getByRole('combobox', { name: 'View', exact: true })
+  const listbox = page.getByRole('listbox', { name: 'View' })
+  const numbered = listbox.locator('[role="option"][style*="--i"]')
+
+  await test.step('Rich: the four choices fade in 16 ms apart over 140 ms, in reading order, and the mark goes', async () => {
+    await watchArrivals(page)
+    await viewTrigger.click()
+    await expect(listbox).toBeVisible()
+    await expect.poll(async () => (await readArrivals(page)).length).toBe(4)
+    expect(await readArrivals(page)).toEqual([
+      { text: 'Drafts', delay: 0, duration: 140 },
+      { text: 'Shared', delay: 16, duration: 140 },
+      { text: 'Archived vault (read-only)', delay: 32, duration: 140 },
+      { text: LONG_VIEW_LABEL, delay: 48, duration: 140 },
+    ])
+    // Keys act at once: the highlight does not wait for the choices to finish arriving.
+    await page.keyboard.press('ArrowDown')
+    await expect(listbox.getByRole('option', { name: 'Shared' })).toHaveAttribute('data-highlighted', '')
+    await expect(listbox).not.toHaveAttribute('data-items-arriving')
+    await expect(numbered).toHaveCount(0)
+    await expect(listbox.getByRole('option', { name: 'Shared' })).toHaveCSS('opacity', '1')
+    // Closing takes the choices with the surface: none of them starts a movement of its own.
+    await watchArrivals(page)
+    await page.keyboard.press('Escape')
+    await expect(listbox).toBeHidden()
+    expect(await readArrivals(page)).toEqual([])
+  })
+
+  await test.step('Calm: the surface still opens with motion, the choices are there at once', async () => {
+    await setBenchState(page, { motion: 'calm' })
+    await watchArrivals(page)
+    await viewTrigger.click()
+    await expect(listbox).toBeVisible()
+    await expect(listbox).toHaveAttribute('data-surface-motion', 'popup')
+    await expect(listbox.getByRole('option', { name: LONG_VIEW_LABEL })).toHaveCSS('opacity', '1')
+    await waitFrames(page, 4)
+    expect(await readArrivals(page)).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(listbox).toBeHidden()
+  })
+
+  await test.step('motion off and system reduced motion: nothing is marked or numbered', async () => {
+    await setBenchState(page, { motion: 'off' })
+    await viewTrigger.click()
+    await expect(listbox).toBeVisible()
+    await expect(listbox).not.toHaveAttribute('data-items-arriving')
+    await expect(numbered).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(listbox).toBeHidden()
+
+    await setBenchState(page, { motion: 'premium' })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await waitFrames(page, 2)
+    await watchArrivals(page)
+    await viewTrigger.click()
+    await expect(listbox).toBeVisible()
+    await expect(listbox).not.toHaveAttribute('data-items-arriving')
+    await expect(numbered).toHaveCount(0)
+    await expect(listbox.getByRole('option', { name: 'Drafts' })).toHaveCSS('opacity', '1')
+    expect(await readArrivals(page)).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(listbox).toBeHidden()
+  })
+
+  assertNoErrors()
+})
+
 test.describe('Select on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
@@ -295,6 +367,24 @@ test.describe('Select on touch mobile', () => {
     await waitFrames(page, 2)
     await expectNoHorizontalOverflow(stage)
     await expectCleanAudit(page, { touch: true })
+
+    assertNoErrors()
+  })
+
+  test('a phone picker that becomes a sheet brings its choices with it in Rich', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const { stage, assertNoErrors } = await openBench(page, 'select', { motion: 'premium' })
+    const listbox = page.getByRole('listbox', { name: 'View' })
+
+    await watchArrivals(page)
+    await stage.getByRole('combobox', { name: 'View', exact: true }).tap()
+    await expect(listbox).toBeVisible()
+    await expect(listbox).toHaveAttribute('data-surface-motion', 'popup')
+    await expect(listbox.getByRole('option', { name: LONG_VIEW_LABEL })).toHaveCSS('opacity', '1')
+    await waitFrames(page, 4)
+    expect(await readArrivals(page)).toEqual([])
+    await listbox.getByRole('option', { name: 'Shared' }).tap()
+    await expect(listbox).toBeHidden()
 
     assertNoErrors()
   })

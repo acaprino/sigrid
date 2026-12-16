@@ -705,6 +705,7 @@
   --motion-ease-move: cubic-bezier(0.22, 1, 0.36, 1);
   /* The delay between rows added together, the delay of what is inside a moving container, how far a refusal swings. */
   --motion-stagger: 32ms;
+  --motion-stagger-popup: 16ms;
   --motion-follow: 45ms;
   --motion-swing: 6px;
   /* The three springs (`MOTION_SPRINGS`) as curves and their times: calm detent, lively snap, and opt-in bouncy settle. */
@@ -748,6 +749,7 @@
   --motion-t-button-morph: 265ms;
   --motion-t-chip: 140ms;
   --motion-t-popup: 190ms;
+  --motion-t-popup-items: 140ms;
   --motion-t-speed-dial: 265ms;
   --motion-t-color-fan: 265ms;
   --motion-t-tooltip: 90ms;

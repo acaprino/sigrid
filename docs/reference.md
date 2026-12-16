@@ -544,7 +544,7 @@ choice at each movement; what the stylesheet moves reads it from variables on th
 `--motion-ease-move`…: `motionVariables`). A part added to the toolkit takes its time and its curve from there and
 writes none of its own. Where a browser cannot ease a height to and from `auto`, what opens in place only fades.
 
-Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `drawer`, `nav-page`, `screen-expand`, `button-morph`, `pop-burst`, `switch-bounce`, `speed-dial`, `row-enter`, `reject`…)
+Every movement has a name in the registry (`MOVEMENTS`: `press`, `popup`, `popup-items`, `drawer`, `nav-page`, `screen-expand`, `button-morph`, `pop-burst`, `switch-bounce`, `speed-dial`, `row-enter`, `reject`…)
 and its own variable (`--motion-t-drawer`), 0 when it does not play. A movement swept from the keyboard many times a
 day (the command palette, the panel of a tab) is still until it is turned on. What a person may choose is
 `MotionSettings`: a preset (Rich `premium` by default, Calm `calm`, Minimal `quiet`), each movement on or off and at its own speed, and

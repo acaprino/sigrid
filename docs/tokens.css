@@ -644,6 +644,7 @@
   --motion-ease-leave: cubic-bezier(0.4, 0, 1, 1);
   --motion-ease-move: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-stagger: 32ms;
+  --motion-stagger-popup: 16ms;
   --motion-follow: 45ms;
   --motion-swing: 6px;
   --motion-spring: linear(0, 0.038, 0.126, 0.239, 0.358, 0.472, 0.576, 0.666, 0.743, 0.805, 0.856, 0.895, 0.926, 0.949, 0.966, 0.979, 0.987, 0.993, 0.997, 1, 1);
@@ -683,6 +684,7 @@
   --motion-t-button-morph: 265ms;
   --motion-t-chip: 140ms;
   --motion-t-popup: 190ms;
+  --motion-t-popup-items: 140ms;
   --motion-t-speed-dial: 265ms;
   --motion-t-color-fan: 265ms;
   --motion-t-tooltip: 90ms;
@@ -1705,6 +1707,8 @@
       --surface-offset: 0 var(--motion-travel-sheet);
       --surface-scale-from: none;
       --surface-scale-to: none;
+      --motion-t-popup-items: 0ms;
+      --motion-stagger-popup: 0ms;
     }
   }
 }
@@ -1862,6 +1866,7 @@
    button-morph   265ms  rare
    chip           140ms  often
    popup          190ms  often
+   popup-items    140ms  often
    speed-dial     265ms  rare
    color-fan      265ms  rare
    tooltip         90ms  often

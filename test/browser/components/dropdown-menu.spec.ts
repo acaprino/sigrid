@@ -8,9 +8,11 @@ import {
   expectResponsiveSweep,
   expectTouchTargets,
   openBench,
+  readArrivals,
   setBenchState,
   setStageWidth,
   waitFrames,
+  watchArrivals,
 } from '../helpers/component-contract'
 
 /** Verifies every enabled menu item inside an open menu meets the 44px touch height minimum on coarse pointers. */
@@ -366,6 +368,59 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
       },
     })
   })
+
+  assertNoErrors()
+})
+
+test('DropdownMenu items arrive in sequence across groups, later ones with the sixth, and a submenu stays still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'dropdown-menu', { motion: 'premium' })
+  const trigger = stage.getByRole('button', { name: 'Workspace menu', exact: true })
+  const menu = page.getByRole('menu', { name: 'Ada Lovelace' })
+
+  await watchArrivals(page)
+  await trigger.click()
+  await expect(menu).toBeVisible()
+  await expect.poll(async () => (await readArrivals(page)).length).toBe(10)
+  const arrivals = await readArrivals(page)
+  // Items, checkbox items and radio items are numbered together in reading order, whatever group holds them.
+  expect(arrivals.map((row) => row.delay)).toEqual([0, 16, 32, 48, 64, 80, 96, 96, 96, 96])
+  expect(arrivals.slice(0, 6).map((row) => row.text)).toEqual([
+    expect.stringContaining('Rename'),
+    expect.stringContaining('Archive'),
+    expect.stringContaining('Duplicate'),
+    'Show grid',
+    'Show guides',
+    'Last updated',
+  ])
+  expect(new Set(arrivals.map((row) => row.duration))).toEqual(new Set([140]))
+  await expect(menu).not.toHaveAttribute('data-items-arriving')
+  await expect(menu.locator('[style*="--i"]')).toHaveCount(0)
+
+  // A submenu opens under a sweep of the pointer: its surface moves, its items do not.
+  await watchArrivals(page)
+  await menu.getByRole('menuitem', { name: 'Export as' }).click()
+  const subMenu = page.locator('[data-slot="dropdown-menu-sub-content"]')
+  await expect(subMenu).toBeVisible()
+  await expect(subMenu).toHaveAttribute('data-surface-motion', 'popup')
+  await expect(subMenu).not.toHaveAttribute('data-items-arriving')
+  await expect(subMenu.getByRole('menuitem', { name: 'CSV table' })).toHaveCSS('opacity', '1')
+  await waitFrames(page, 4)
+  expect(await readArrivals(page)).toEqual([])
+
+  // Opened again, the menu is a new list and plays the same arrival; keys act on it at once.
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await watchArrivals(page)
+  await trigger.click()
+  await expect(menu).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await expect(menu.locator('[data-highlighted]')).toHaveCount(1)
+  await expect.poll(async () => (await readArrivals(page)).length).toBe(10)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(trigger).toBeFocused()
 
   assertNoErrors()
 })

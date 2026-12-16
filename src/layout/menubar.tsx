@@ -73,6 +73,8 @@ function MenuPopup({ focusFirst, ...props }: React.ComponentProps<typeof Dropdow
         <DropdownMenuContent
           align="start"
           tabIndex={-1}
+          // The menus of a bar are swept with the pointer and the arrows many times a day: their items do not arrive.
+          staggerItems={false}
           {...props}
           ref={focusFirst ? (content) => {
             // Opening by a horizontal arrow enters the new menu at its first enabled item. Directly opening with

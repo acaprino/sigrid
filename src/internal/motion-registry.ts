@@ -36,12 +36,15 @@ export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
  * press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`:
  * how far a refusal swings, in pixels, in a calm and in a lively preset. `gap`: how long the place of a removed row
  * stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went.
+ * `popupItems`: the choices of a menu that opens come this many milliseconds apart, the first `max` of them; the gap
+ * is half the rows' own, so the last choice is there within a quarter of a second of the press.
  * `attention`: how long the one pass of light of `Attention` takes to cross its part, by the form a theme asks for
  * (`ThemeDef.attention`): the soft `sheen`, or the thin `laser` line, which is quicker. It is the one movement far
  * longer than `peak`, because it is a thing to notice and not an answer to a gesture: it plays once and never loops.
  */
 export const MOTION_TIMING = {
   stagger: { gap: 32, max: 6 },
+  popupItems: { gap: 16, max: 6 },
   follow: 45,
   busy: { showAfter: 300, holdFor: 500 },
   hold: 900,
@@ -180,6 +183,7 @@ export const MOVEMENTS = {
   'button-morph': { label: 'Async button morph', group: 'feedback', time: 'large', spring: 'calm', frequency: 'rare', tells: 'the button morphs into a spinner and confirmation' },
   chip: { label: 'Chips', group: 'press', time: 'fast', frequency: 'often', tells: 'a chip was added or pressed' },
   popup: { label: 'Menus and popovers', group: 'surfaces', time: 'fast', frequency: 'often', tells: 'where it came from' },
+  'popup-items': { label: 'Menu choices arriving', group: 'surfaces', time: 'fast', frequency: 'often', richOnly: true, tells: 'the choices, in the order they are read' },
   'speed-dial': { label: 'Quick-action fan', group: 'surfaces', time: 'normal', spring: 'calm', frequency: 'rare', tells: 'quick actions fan out from the plus button' },
   'color-fan': { label: 'Colour fan', group: 'surfaces', time: 'large', spring: 'calm', frequency: 'rare', tells: 'the shade cards spread around their shared pin' },
   tooltip: { label: 'Hints', group: 'surfaces', time: 'faster', frequency: 'often', tells: 'the name of the control' },
@@ -421,6 +425,8 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
   const bounce = effectPlays('bounce', settings)
   const press = movementPlays('press', settings)
   const rich = settings.preset === 'premium'
+  // The choices of a menu arrive one after the other or not at all: without the stagger the movement is nothing.
+  const popupItems = movementPlays('popup-items', settings) && effectPlays('stagger', settings)
   const lively = bounce ? springEasing(MOTION_SPRINGS.lively) : calm
   const bouncy = bounce ? springEasing(MOTION_SPRINGS.bouncy) : calm
   const vars: Record<string, string> = {
@@ -430,6 +436,7 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
     '--motion-large': ms(preset.times.large),
     '--motion-peak': ms(preset.times.peak),
     '--motion-stagger': effectPlays('stagger', settings) ? ms(MOTION_TIMING.stagger.gap) : '0ms',
+    '--motion-stagger-popup': popupItems ? ms(MOTION_TIMING.popupItems.gap) : '0ms',
     '--motion-follow': effectPlays('follow', settings) ? ms(MOTION_TIMING.follow) : '0ms',
     '--motion-swing': px(effectPlays('swing', settings) ? MOTION_TIMING.reject.lively : MOTION_TIMING.reject.calm),
     // The springs keep their own curves under every feel; only the pace stretches them.
@@ -455,6 +462,7 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
   }
   for (const [name, value] of Object.entries(MOTION_TRAVEL)) vars[`--motion-travel-${name}`] = px(value)
   for (const name of MOVEMENT_NAMES) vars[movementVariable(name)] = ms(movementMs(name, settings))
+  if (!popupItems) vars[movementVariable('popup-items')] = '0ms'
   for (const form of ['sheen', 'laser'] as const) vars[`--motion-attention-${form}`] = ms(attentionDuration(form, settings))
   return vars
 }

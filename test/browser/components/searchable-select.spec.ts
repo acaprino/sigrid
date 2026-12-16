@@ -5,9 +5,11 @@ import {
   expectNoHorizontalOverflow,
   expectResponsiveSweep,
   openBench,
+  readArrivals,
   setBenchState,
   setStageWidth,
   waitFrames,
+  watchArrivals,
 } from '../helpers/component-contract'
 
 const LONG_OFFICE_LABEL = 'San Francisco — Pacific Operations & Distributed Architecture Hub'
@@ -209,6 +211,42 @@ test('SearchableSelect behavior, interaction, resizing and adaptivity', async ({
     })
   })
 
+  assertNoErrors()
+})
+
+test('SearchableSelect options arrive in sequence when the list opens and stay still while it is filtered', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'searchable-select', { motion: 'premium' })
+  const trigger = stage.getByRole('button', { name: 'Office', exact: true })
+  const popup = page.locator('[data-slot="searchable-select-content"]')
+  const search = popup.getByRole('combobox', { name: 'Search offices', exact: true })
+  const listbox = popup.getByRole('listbox')
+
+  await watchArrivals(page)
+  await trigger.click()
+  await expect(popup).toBeVisible()
+  // The search field is ready at once: it belongs to the surface, not to the choices.
+  await expect(search).toBeFocused()
+  await expect.poll(async () => (await readArrivals(page)).length).toBe(14)
+  const arrivals = await readArrivals(page)
+  expect(arrivals.slice(0, 6).map((row) => row.delay)).toEqual([0, 16, 32, 48, 64, 80])
+  expect(new Set(arrivals.slice(6).map((row) => row.delay))).toEqual(new Set([96]))
+  expect(arrivals[0]?.text).toContain('Milan')
+  await expect(popup).not.toHaveAttribute('data-items-arriving')
+
+  // Typing and clearing mounts options again: once the list has arrived, none of them moves.
+  await watchArrivals(page)
+  await search.fill('utc+0')
+  await expect(listbox.getByRole('option')).toHaveCount(3)
+  await search.fill('')
+  await expect(listbox.getByRole('option')).toHaveCount(14)
+  await expect(listbox.getByRole('option').last()).toHaveCSS('opacity', '1')
+  await waitFrames(page, 4)
+  expect(await readArrivals(page)).toEqual([])
+
+  await page.keyboard.press('Escape')
+  await expect(popup).toBeHidden()
+  await expect(trigger).toBeFocused()
   assertNoErrors()
 })
 

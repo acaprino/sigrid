@@ -5,6 +5,7 @@
 // RadioItemGroup, RadioItem, ItemGroup, Separator, TriggerItem). The parts stay as before (`DropdownMenuTrigger`,
 // `DropdownMenuItem`…) with the same props (`asChild`, `onSelect`, `variant`, `inset`, `align`, `sideOffset`).
 // With `animated` true (off by default, never with prefers-reduced-motion) the card enters with a short fade.
+// In Rich its items then arrive one after the other (`popup-items`); a submenu's stay still.
 // Enter, Space and down arrow on the button open the menu with focus on the first item, arrows do not wrap by default,
 // Esc closes and returns focus to the button, type-ahead comes from Ark UI, and the button carries `data-state="open"|"closed"`.
 // A menu that belongs to someone or something (the account's menu) opens with `DropdownMenuHeader`: who it is, in the
@@ -16,6 +17,7 @@ import { cn } from "../lib/utils"
 import { KEY_CAP } from "./kbd"
 import { GROUP_LABEL, LIST_CARD, LIST_ROW, ROW_POPUP_OPEN } from "../lib/rows"
 import { useMotionAllowed } from "../internal/motion"
+import { useArrivalStagger } from "../internal/stagger"
 import { FrameTintsContext } from "../internal/frame"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { useMergedRef } from "../lib/refs"
@@ -235,6 +237,8 @@ type DropdownMenuContentProps = React.ComponentProps<"div"> & {
   finalFocus?: React.RefObject<HTMLElement | null> | undefined
   /** The card enters with a short fade (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
+  /** `false` keeps the items still as the card opens: a menu swept with the pointer or the arrows, like a menubar's. */
+  staggerItems?: boolean | undefined
   /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
 }
@@ -266,6 +270,7 @@ function DropdownMenuContent({
   anchor,
   finalFocus,
   animated,
+  staggerItems = true,
   tint,
   ref,
   children,
@@ -286,7 +291,9 @@ function DropdownMenuContent({
   const [header, setHeader] = React.useState<MenuHeaderIds | null>(null)
   const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined
   const headed = header && !named ? { "aria-labelledby": header.title, ...(header.lines && props["aria-describedby"] === undefined ? { "aria-describedby": header.lines } : {}) } : {}
-  const refs = useMergedRef<HTMLDivElement>(localRef, setContentEl, ref)
+  // The choices of the menu arrive in order as it opens. A submenu, opened by a sweep of the pointer, stays still,
+  // and so does a menu that asks for it (`staggerItems={false}`: a menubar's).
+  const refs = useMergedRef<HTMLDivElement>(localRef, setContentEl, ref, useArrivalStagger(motion && staggerItems))
 
   // Triggerless menus (such as `ContextMenu`) carry `aria-label` without a rendered trigger element; remove Ark's
   // dangling `aria-labelledby` IDREF so screen readers and a11y audits see a clean label.

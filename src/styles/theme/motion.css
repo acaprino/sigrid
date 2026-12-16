@@ -1066,6 +1066,24 @@
       --surface-offset: 0 var(--motion-travel-sheet);
       --surface-scale-from: none;
       --surface-scale-to: none;
+      /* What is inside a sheet arrives with it. */
+      --motion-t-popup-items: 0ms;
+      --motion-stagger-popup: 0ms;
+    }
+  }
+  /* The choices of a menu that opens arrive one after the other, each coming down 4px (`popup-items`): the
+     list numbers the first six as it mounts (`--i`) and the ones after them wait as long as the sixth. Both times are
+     zero where the movement or the stagger is off, and the list drops its mark once they are in. Closing takes them
+     all together, with the surface. */
+  [data-surface-motion="popup"][data-items-arriving] [role="option"],
+  [data-surface-motion="popup"][data-items-arriving] [role^="menuitem"] {
+    transition:
+      opacity var(--motion-t-popup-items) var(--motion-ease-enter),
+      translate var(--motion-t-popup-items) var(--motion-ease-enter);
+    transition-delay: calc(var(--i, 6) * var(--motion-stagger-popup));
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--motion-travel-hint) * -1);
     }
   }
   :where([data-surface-motion="dialog"]) {
