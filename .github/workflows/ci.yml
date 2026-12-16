@@ -120,16 +120,8 @@ jobs:
       - name: install Chromium for browser tests
         run: npx --no playwright install --with-deps --only-shell chromium
 
-      # A trace of every test made the suite 20 to 40% slower and pushed slow specs past their timeouts. Only the
-      # failures are recorded, in the next step.
       - name: browser tests
-        id: browser
-        run: npm run test:browser -- --shard=${{ matrix.shard }}/4 --trace off
-
-      # The job stays failed. This run records the traces, and says whether the failure comes back.
-      - name: run the failures again with their traces
-        if: failure() && steps.browser.outcome == 'failure'
-        run: npm run test:browser -- --last-failed --trace on
+        run: npm run test:browser -- --shard=${{ matrix.shard }}/4
 
       - name: keep browser failure traces
         if: failure()

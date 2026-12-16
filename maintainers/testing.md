@@ -325,11 +325,10 @@ On macOS / Linux / CI with Playwright's bundled Chromium installed, `SIGRID_TEST
 ### In CI
 
 `.github/workflows/ci.yml` runs the browser suite in four parts on four machines at once (`--shard=<n>/4`, two workers
-each), beside a job for the design check, the typechecks and the unit tests. The parts run with `--trace off`: a trace
-of every test made the suite 20 to 40% slower and pushed slow specs past their timeouts. When a part fails, the same
-job runs its failed tests again with `--last-failed --trace on`. The job stays failed, the artifact
-`browser-test-results-<n>` keeps the traces, and a pass in that second run says the failure did not come back. A run
-without traces is faster, so a spec that sends a key before its page listens (below) fails there first.
+each), beside a job for the design check, the typechecks and the unit tests. A failed part keeps its traces in the
+artifact `browser-test-results-<n>`. Recording a trace of every test makes the suite about 20% slower, but without it
+two runs in two lost a key or measured a popup too early (the pitfalls below): the time it saves is not worth a red
+run. A spec that passes only under that load is a race all the same; fix it as the pitfalls say.
 
 ### Known Browser & CSS Pitfalls (Use These Patterns)
 
