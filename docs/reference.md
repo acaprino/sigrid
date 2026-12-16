@@ -505,7 +505,9 @@ where it went, or that a press was felt. See [choosing motion](motion.md#choosin
 - a surface that opens comes from the side of what opened it, and one that closes fades out (a sheet goes back
   towards its edge), with the veil behind it: windows, sheets, menus, popovers, selects, hints, the list of a
   combo box and of the labels, the calendar;
-- the sidebar's width eases between its column and its rail. `NavDock` and `NavStrip` keep separate selection marks.
+- inside an `AppShell` the sidebar takes its column's or its rail's width at once and the work area slides to its
+  place beside it, so the page is laid out once. A `Sidebar` outside a frame eases its width. `NavDock` and `NavStrip`
+  keep separate selection marks.
 - `Progress`, `ProgressRing`, `ProgressSegments` and compact `Steps` roll the changing number under `progress`.
   `Metric` uses `live` for a rolling delta. In every case the accessible value changes immediately.
 - `ToolCallCard`, `ToolCallGroup`, `AgentTrail`, `AgentHandoff` and `CodeBox` share `reveal` for pointer toggles.
