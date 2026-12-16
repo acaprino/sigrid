@@ -623,26 +623,40 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
   // Nothing to do when pressed: the row is read, not a button. A disabled row stays a button, which says it is off; a
   // row that is swiped or dragged keeps the button its gestures start from.
   const reads = !plain && onClick === undefined && href === undefined && !disabled && !hasSwipe && drag === undefined
-  // A row whose press goes away while the keys are on it (its action done) keeps the focus, read now: taken away with
-  // its button, the focus would fall to the page.
-  const handed = React.useRef(false)
+  // A row whose press goes away while the keys are on it (its action done), or comes back, keeps the focus: taken away
+  // with the element that held it, the focus would fall to the page.
+  const handed = React.useRef<HTMLElement | null>(null)
+  const pressRef = React.useRef<HTMLElement | null>(null)
+  const readRef = React.useRef<HTMLElement | null>(null)
   const keep = React.useCallback((node: HTMLElement | null) => {
+    pressRef.current = node
     if (!node) return
     return () => {
-      if (node.contains(node.ownerDocument.activeElement)) handed.current = true
+      if (pressRef.current === node) pressRef.current = null
+      if (node.contains(node.ownerDocument.activeElement)) handed.current = node
     }
   }, [])
-  const readRef = React.useRef<HTMLElement | null>(null)
   const readAt = React.useCallback((node: HTMLElement | null) => {
     readRef.current = node
+    if (!node) return
+    return () => {
+      if (readRef.current === node) readRef.current = null
+      if (node.contains(node.ownerDocument.activeElement)) handed.current = node
+    }
   }, [])
   React.useLayoutEffect(() => {
-    if (!handed.current) return
-    handed.current = false
-    const node = readRef.current
-    if (!reads || !node || node.ownerDocument.activeElement !== node.ownerDocument.body) return
-    node.tabIndex = -1
-    node.addEventListener("blur", () => node.removeAttribute("tabindex"), { once: true })
+    const from = handed.current
+    if (!from) return
+    handed.current = null
+    const node = reads ? readRef.current : pressRef.current
+    const doc = from.ownerDocument
+    const active = doc.activeElement
+    // Where the focus fell to the page, or stayed on what no longer takes it (a read row's box, pressable again).
+    if (!node || node === active || (active !== doc.body && active !== from)) return
+    if (reads) {
+      node.tabIndex = -1
+      node.addEventListener("blur", () => node.removeAttribute("tabindex"), { once: true })
+    }
     node.focus({ preventScroll: true })
   })
   // On the chosen row the muted ink would not keep its contrast on the tint: the row's own ink, a step quieter.

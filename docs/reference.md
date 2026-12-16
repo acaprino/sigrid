@@ -929,8 +929,9 @@ function lay(api: DockviewApi) {
   layout stays still for `layoutDelay` ms (400), and when the dock goes away with a change not yet told. `restoreDockLayout`
   does the same check and putting back for an app's own «Reset layout» or «Load layout».
 - A narrow dock (under `tabsBelow`, 480px when absent; `false` never) shows its groups as the tabs of one group, each panel
-  the whole width. When it is wide again the person's layout comes back in the proportions it had wide, with the panels
-  they closed or opened meanwhile and the tab each group showed, and it is that layout `onLayoutChange` is told. A dock
+  the whole width. When it is wide again the person's layout comes back in the proportions Dockview keeps for it (the ones it
+  had wide, not the ones a window pressed narrow or short shows), with the panels they closed or opened meanwhile, the tab
+  each group showed and the group that filled the dock, and it is that layout `onLayoutChange` is told. A dock
   made narrow puts back `layout`, or runs `defaultLayout`, at a desktop width first (`api.width` is then 1024, or twice
   `tabsBelow`): size the panels for a wide dock.
 - A group that fills the dock leaves the others out of the keys' and the screen readers' way (`inert`) until it is put

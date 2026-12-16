@@ -81,7 +81,7 @@ test('Only the pressed Tree branch and ItemGroup reveal their children while arr
   await expect(tree.getByRole('treeitem', { name: 'tree.tsx', exact: true })).toBeFocused()
 
   const group = stage.getByRole('button', { name: /Active queue/ })
-  const rows = stage.locator('[data-slot="item-group-rows"]')
+  const rows = stage.locator('[data-slot="item-group"]', { hasText: 'Active queue' }).locator('[data-slot="item-group-rows"]')
   await group.click()
   await expect(rows).toHaveAttribute('inert', '')
   await expect(rows).toHaveAttribute('data-reveal', '')
@@ -265,7 +265,7 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
   const dragKeysReady = () => page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve)))
 
   const itemSection = stage.getByTestId('item-list-section')
-  const itemGroup = itemSection.locator('[data-slot="item-group"]')
+  const itemGroup = itemSection.locator('[data-slot="item-group"]', { hasText: 'Active queue' })
   const groupToggle = itemGroup.getByRole('button', { name: /Active queue/ })
   const queueList = itemGroup.getByRole('list', { name: 'Active queue', exact: true })
   const invoiceRow = queueList.getByRole('button', { name: /Review Q4 invoice/ })
@@ -343,10 +343,38 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
       await expect(history.getByRole('button', { name: new RegExp(`^${title}`) })).toHaveCount(0)
       expect(await read.evaluate((el) => el === document.activeElement)).toBe(true)
       await expect(read).toHaveAttribute('data-plain', '')
+      // Its press back while the keys are on it: the button takes them, not the page; then read again.
+      await page.keyboard.press('u')
+      await expect(read).toContainText('New')
+      await expect(history.getByRole('button', { name: new RegExp(`^${title}`) })).toBeFocused()
+      await expect(read).not.toHaveAttribute('tabindex')
+      await page.keyboard.press('Enter')
+      await expect(read).toContainText('Seen')
+      expect(await read.evaluate((el) => el === document.activeElement)).toBe(true)
+      // Nothing happens when a read row is pressed: no hover either.
+      const ground = () => read.evaluate((el) => getComputedStyle(el).backgroundColor)
+      await page.mouse.move(0, 0)
+      const still = await ground()
+      await read.hover()
+      await waitFrames(page, 2)
+      expect(await ground()).toBe(still)
       // Leaving it, the row gives up its stop: read rows are never in the Tab order.
       await page.keyboard.press('Tab')
       expect(await read.evaluate((el: HTMLElement) => [el === document.activeElement, el.hasAttribute('tabindex')])).toEqual([false, false])
     }
+    // Under a quiet chrome too (Ashfall's): a row only read, plain or with its actions, takes no hover.
+    await setBenchState(page, { theme: 'ashfall' })
+    await expect(page.locator('html')).toHaveAttribute('data-chrome', 'quiet')
+    for (const title of ['Last sync', 'Sync log']) {
+      const read = history.locator('[data-slot="item-row"]', { hasText: title })
+      const ground = () => read.evaluate((el) => getComputedStyle(el).backgroundColor)
+      await page.mouse.move(0, 0)
+      const still = await ground()
+      await read.hover()
+      await waitFrames(page, 2)
+      expect(await ground()).toBe(still)
+    }
+    await setBenchState(page, { theme: 'base' })
 
     // Clicking a row selects it; row action & separate control toggle without hijacking selection.
     await briefRow.click()
@@ -707,6 +735,14 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
 
     await item250.click()
     await expect(item250).toHaveAttribute('aria-current', 'true')
+    // A read row is chosen as a pressable one is: the same tint and the same bar at its start.
+    const chosen = (el: Element) => {
+      const bar = getComputedStyle(el, '::before')
+      return [getComputedStyle(el).backgroundColor, bar.backgroundColor, bar.width, bar.height, bar.insetInlineStart]
+    }
+    await page.mouse.move(0, 0)
+    const readChosen = itemSection.getByRole('list', { name: 'Queue history' }).locator('[data-slot="item-row"]', { hasText: 'Next sync' })
+    expect(await readChosen.evaluate(chosen)).toEqual(await item250.evaluate(chosen))
     await expect(telemetry).toContainText('vRow:250')
 
     // Scroll to the bottom for Item 499 and click it.
