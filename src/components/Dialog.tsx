@@ -11,7 +11,7 @@ import {
   DialogTitle,
   type DialogWidth,
 } from '../primitives/dialog'
-import { restoreFocus, SHEET_TOASTS_ROOM } from '../internal/overlay'
+import { DIALOG_TOASTS_ROOM, restoreFocus, SHEET_TOASTS_ROOM } from '../internal/overlay'
 import { cn } from '../lib/utils'
 import { usePortalContainer } from '../internal/portal-container'
 import { useScrollEdges } from '../internal/scroll-edges'
@@ -129,7 +129,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   const hasBody = Boolean(shown.description) || (shown.children !== undefined && shown.children !== null && shown.children !== false)
   return (
     <DialogRoot open={open} onOpenChange={(next) => onOpenChange(next)}>
-      <DialogContent tint={tint} animated={animated} origin={origin} width={width} finalFocus={finalFocus} movable className="flex flex-col gap-0 overflow-hidden p-0 md:p-0">
+      <DialogContent tint={tint} animated={animated} origin={origin} width={width} finalFocus={finalFocus} movable className={cn('flex flex-col gap-0 overflow-hidden p-0 md:p-0', DIALOG_TOASTS_ROOM)}>
         {/* The title bar: room at the end for the close button, which stays in its corner however long the message. */}
         <DialogHeader className={cn('shrink-0 border-b px-4 pt-4 pe-12 md:px-6 md:pt-6 md:pe-14', edges.above ? 'border-line' : 'border-transparent', 'pb-3')}>
           <DialogTitle>{shown.title}</DialogTitle>

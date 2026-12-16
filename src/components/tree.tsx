@@ -292,8 +292,9 @@ type BodyProps = {
  */
 const RowBody = React.memo(function RowBody({ nameId, name, branch, open, chosen, icons, icon, image, meta, count, lazy, status, motion }: BodyProps) {
   const words = useWords()
-  // On the chosen row the muted ink would not keep its contrast on the tint: the row's own ink, a step quieter.
-  const quiet = chosen ? "opacity-80" : "text-ink-mute"
+  // On the chosen row the muted ink would not keep its contrast on the tint: the row's own ink, a step quieter. Only the
+  // ink is quieter, not the whole part: a `Badge` or a `Count` in `meta` keeps its own colours and contrast.
+  const quiet = chosen ? "text-current/80" : "text-ink-mute"
   const arrow = <Icon name="chevron" className="size-3.5" />
   const detail = lazy || meta !== undefined || count !== undefined
   return (

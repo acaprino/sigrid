@@ -5,7 +5,8 @@
 // `SwipePager` (buttons, dots, keyboard & scroll-swipe), `Tree` (nested branches, click/keyboard nav & 240px indent),
 // `VirtualList` (500-item DOM windowing & deep scroll click), `ReorderList` (keyboard Space/Arrows/Escape & pointer drag),
 // plus live responsive sweep, RTL mirroring, and 390px touch mobile adaptivity.
-import { expect, test, type Locator } from 'playwright/test'
+import { expect, test, type Locator, type Page } from 'playwright/test'
+import { RULES } from '../../../bin/page-audit.mjs'
 import {
   escapeLayer,
   expectCleanAudit,
@@ -325,6 +326,27 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(history.locator('[data-icon="chevron"]')).toHaveCSS('display', 'none')
     await expect(history.getByRole('button', { name: 'Pending sync' }).locator(cue)).toBeHidden()
     await expect(history.locator('[data-plain]').locator(cue)).toHaveCount(0)
+    // A row with nothing to do when pressed is read, never a button that does nothing: no tab stop, no cue, still chosen.
+    const next = history.locator('[data-slot="item-row"]', { hasText: 'Next sync' })
+    await expect(next).toHaveAttribute('aria-current', 'true')
+    await expect(next.locator(cue)).toHaveCount(0)
+    await expect(history.getByRole('button', { name: /Next sync|Sync log/ })).toHaveCount(0)
+    expect(await next.evaluate((el: HTMLElement) => [el.tagName, el.tabIndex])).toEqual(['DIV', -1])
+    await expect(history.getByRole('button', { name: 'Open log', exact: true })).toBeVisible()
+    // A row whose press goes away once used (its action done) keeps the keys, read now, in either form of row.
+    for (const title of ['Sync alert', 'Backup alert']) {
+      const alert = history.getByRole('button', { name: new RegExp(`^${title}`) })
+      await alert.focus()
+      await page.keyboard.press('Enter')
+      const read = history.locator('[data-slot="item-row"]', { hasText: title })
+      await expect(read).toContainText('Seen')
+      await expect(history.getByRole('button', { name: new RegExp(`^${title}`) })).toHaveCount(0)
+      expect(await read.evaluate((el) => el === document.activeElement)).toBe(true)
+      await expect(read).toHaveAttribute('data-plain', '')
+      // Leaving it, the row gives up its stop: read rows are never in the Tab order.
+      await page.keyboard.press('Tab')
+      expect(await read.evaluate((el: HTMLElement) => [el === document.activeElement, el.hasAttribute('tabindex')])).toEqual([false, false])
+    }
 
     // Clicking a row selects it; row action & separate control toggle without hijacking selection.
     await briefRow.click()
@@ -666,6 +688,10 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(virtualList.getByRole('button', { name: /Item 1\b/ })).toBeVisible()
     await expect(virtualList.getByRole('button', { name: /Item 250\b/ })).toHaveCount(0)
     await expect(virtualList.getByRole('button', { name: /Item 499\b/ })).toHaveCount(0)
+    // The scrolled box is a named stop of its own, so the keys reach and scroll it when its rows are only read.
+    await expect(virtualScroll).toHaveAttribute('role', 'region')
+    await expect(virtualScroll).toHaveAttribute('tabindex', '0')
+    await expect(virtualScroll).toHaveAccessibleName('Virtualized archive')
 
     // Scroll roughly halfway to Item 250: early items unmount, Item 250 mounts and handles click cleanly.
     await virtualScroll.evaluate((el) => {
@@ -935,5 +961,45 @@ test.describe('Lists and tree on touch mobile', () => {
     await expectCleanAudit(page, { touch: true })
 
     assertNoErrors()
+  })
+})
+
+// On the chosen row a part placed in `meta` (a `Badge`) keeps its own colours: only the meta's own text is quieter.
+async function expectChosenMetaContrast(page: Page) {
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree')
+  const tree = stage.getByTestId('tree-section').getByRole('tree', { name: 'Project files', exact: true })
+  const chosen = tree.getByRole('treeitem', { name: 'tokens.css', exact: true })
+  await expect(chosen).toHaveAttribute('aria-selected', 'true')
+  const meta = chosen.locator('[data-slot="tree-meta"]')
+  await expect(meta.locator('[data-slot="badge"]')).toHaveCount(2)
+  const rules = Object.fromEntries(Object.keys(RULES).filter((rule) => rule !== 'contrast').map((rule) => [rule, 'off']))
+  for (const state of [{ scheme: 'light', dir: 'ltr' }, { scheme: 'dark', dir: 'ltr' }, { scheme: 'light', dir: 'rtl' }, { scheme: 'dark', dir: 'rtl' }] as const) {
+    await setBenchState(page, state)
+    await waitFrames(page, 2)
+    await expectCleanAudit(page, { rules })
+    // The meta's text is quieter than the name, and its badges are not faded with it.
+    const look = await meta.evaluate((el) => ({
+      opacity: getComputedStyle(el).opacity,
+      badges: [...el.querySelectorAll('[data-slot="badge"]')].map((badge) => {
+        let alpha = 1
+        for (let node: Element | null = badge; node; node = node.parentElement) alpha *= Number(getComputedStyle(node).opacity)
+        return alpha
+      }),
+    }))
+    expect(look.opacity).toBe('1')
+    expect(look.badges).toEqual([1, 1])
+  }
+  assertNoErrors()
+}
+
+test('A Badge in the meta of the chosen Tree row keeps its contrast at 1440px', async ({ page }) => {
+  await expectChosenMetaContrast(page)
+})
+
+test.describe('Tree chosen row meta on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('A Badge in the meta of the chosen Tree row keeps its contrast at 390px', async ({ page }) => {
+    await expectChosenMetaContrast(page)
   })
 })
