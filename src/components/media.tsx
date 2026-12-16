@@ -2,7 +2,7 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING, FOCUS_RING_INSET } from "../lib/focus"
-import { motionCurve, moveMs, useMotionAllowed } from "../internal/motion"
+import { moveMs, useMotion, useMotionAllowed, useSteadyMotion } from "../internal/motion"
 import { Icon } from "../icons"
 import { useWords } from "../words"
 import { Button } from "../primitives/button"
@@ -47,61 +47,45 @@ export type MediaGridProps = {
 
 /** A list in reading order. Measure the actual captions too, since text can grow beyond a cover's preferred ratio. */
 function MediaGrid({ items, layout = "grid", maxColumns = 4, animated, "aria-label": label }: MediaGridProps) {
-  const root = React.useRef<HTMLDivElement>(null)
-  const allowed = useMotionAllowed(animated)
-  const previous = React.useRef(new Map<HTMLElement, { x: number; y: number }>())
+  const [root, setRoot] = React.useState<HTMLDivElement | null>(null)
+  // A cell glides to its new place (Motion's layout projection) only when the order, the layout or the columns change;
+  // the cells become Motion's once the focus is not among them (`useSteadyMotion`).
+  const motion = useSteadyMotion(useMotion(animated), root)
+  const order = React.useMemo(() => [items, layout, maxColumns], [items, layout, maxColumns])
   React.useLayoutEffect(() => {
-    const list = root.current?.firstElementChild as HTMLElement | null
-    if (!list) return
+    const list = root?.firstElementChild as HTMLElement | null
+    if (!list || layout !== "masonry") return
     const cells = Array.from(list.children) as HTMLElement[]
-    const masonry = layout === "masonry"
     const measure = () => {
-      if (masonry) {
-        const heights = cells.map(cell => cell.firstElementChild?.getBoundingClientRect().height ?? 0)
-        cells.forEach((cell, i) => { cell.style.gridRowEnd = "span " + Math.ceil((heights[i] ?? 0) + 12) })
-      }
-      const positions = new Map<HTMLElement, { x: number; y: number }>()
-      for (const cell of cells) positions.set(cell, { x: cell.offsetLeft, y: cell.offsetTop })
-      previous.current = positions
+      const heights = cells.map(cell => cell.firstElementChild?.getBoundingClientRect().height ?? 0)
+      cells.forEach((cell, i) => { cell.style.gridRowEnd = "span " + Math.ceil((heights[i] ?? 0) + 12) })
     }
-    const from = previous.current
-    if (masonry) {
-      list.style.gridAutoRows = "1px"
-      list.style.rowGap = "0"
-    }
+    list.style.gridAutoRows = "1px"
+    list.style.rowGap = "0"
     measure()
-    const animations: Animation[] = []
-    if (allowed && moveMs("reorder")) {
-      for (const [cell, pos] of previous.current) {
-        const old = from.get(cell)
-        if (!old || (pos.x === old.x && pos.y === old.y) || !cell.animate) continue
-        animations.push(cell.animate([{ transform: `translate(${old.x - pos.x}px,${old.y - pos.y}px)` }, { transform: "none" }],
-          { duration: moveMs("reorder"), easing: `cubic-bezier(${motionCurve("move").join(",")})` }))
-      }
-    }
     const observer = new ResizeObserver(measure)
     for (const cell of cells) if (cell.firstElementChild) observer.observe(cell.firstElementChild)
     return () => {
       observer.disconnect()
-      animations.forEach(a => a.cancel())
-      if (masonry) {
-        list.style.gridAutoRows = ""
-        list.style.rowGap = ""
-        cells.forEach(cell => { cell.style.gridRowEnd = "" })
-      }
+      list.style.gridAutoRows = ""
+      list.style.rowGap = ""
+      cells.forEach(cell => { cell.style.gridRowEnd = "" })
     }
-  }, [layout, allowed, items, maxColumns])
+  }, [root, layout, items, maxColumns, motion])
+  const Li = motion ? motion.m.li : "li"
+  const glide = motion ? { ...motion.glide("reorder"), layoutDependency: order } : null
+  const cells = items.map(({ id, ...card }, i) => {
+    const feature = layout === "mosaic" && i % 5 === 0
+    return (
+      <Li key={id} {...glide} data-span={feature ? 2 : undefined} className={cn("min-w-0", layout === "mosaic" && "flex items-stretch")}>
+        <MediaCard {...card} row={layout === "list"} ratio={feature ? "wide" : card.ratio} />
+      </Li>
+    )
+  })
   return (
-    <div ref={root} data-slot="media-grid" data-layout={layout} className="relative min-w-0">
+    <div ref={setRoot} data-slot="media-grid" data-layout={layout} className="relative min-w-0">
       <Grid as="ul" aria-label={label} min="xs" maxColumns={layout === "list" ? 1 : maxColumns}>
-        {items.map(({ id, ...card }, i) => {
-          const feature = layout === "mosaic" && i % 5 === 0
-          return (
-            <li key={id} data-span={feature ? 2 : undefined} className={cn("min-w-0", layout === "mosaic" && "flex items-stretch")}>
-              <MediaCard {...card} row={layout === "list"} ratio={feature ? "wide" : card.ratio} />
-            </li>
-          )
-        })}
+        {motion ? <motion.MotionRoot>{cells}</motion.MotionRoot> : cells}
       </Grid>
     </div>
   )

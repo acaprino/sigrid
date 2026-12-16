@@ -7,7 +7,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { animate, motionValue, spring, type AnimationPlaybackControls } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
-import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, type Variants } from 'motion/react'
+import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, type Transition, type Variants } from 'motion/react'
 
 import { motionBlur, motionSpring, moves, useMotionFeel, useMotionSettings } from './motion'
 import { effectPlays, type MovementName } from './motion-registry'
@@ -18,11 +18,16 @@ export function settleColorFan(from: number, to: number, onUpdate: (spread: numb
   return () => playback.stop()
 }
 
-/** Shared LazyMotion + reduced-motion boundary for every Motion Primitives renderer. */
-export function MotionRoot({ children }: { children: ReactNode }) {
+/**
+ * The one LazyMotion + reduced-motion boundary of Sigrid: the lazy chunk's renderers and the `/motion` entry's
+ * `MotionEngineRoot` both render it. `transition` is the default of every movement under it.
+ */
+export function MotionRoot({ transition, children }: { transition?: Transition | undefined; children: ReactNode }) {
   return (
     <LazyMotion features={domMax} strict>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      <MotionConfig reducedMotion="user" {...(transition ? { transition } : {})}>
+        {children}
+      </MotionConfig>
     </LazyMotion>
   )
 }

@@ -1,7 +1,8 @@
 // Isolated bench for navigation controls: `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`,
 // `Breadcrumbs`, `HistoryButtons`, `BottomTabs`/`BottomTab`, `NavPages` (including `origin` FLIP container expand),
-// `PillBar`, and `SheetPile` (tones, focus transfer, closing).
+// `PillBar` (with the swipe of its pages, on the page and on the pills), and `SheetPile` (tones, focus transfer, closing).
 import * as React from 'react'
+import { useSwipePages } from '../../src'
 import { Badge, Button, Cluster, Column, Count, Heading, Icon, Separator, Text, type IconName } from '../../src/primitives'
 import {
   AppShell,
@@ -104,6 +105,11 @@ export default function NavControlsBench() {
   const [pillStep, setPillStep] = React.useState('inbox')
   const [pillMore, setPillMore] = React.useState(false)
   const [pillReselects, setPillReselects] = React.useState(0)
+  const choosePill = (next: string) => {
+    setPillMore(false)
+    setPillStep(next)
+  }
+  const pillSwipe = useSwipePages({ ids: PILL_STEPS.map((entry) => entry.value), value: pillMore ? 'more' : pillStep, onValueChange: choosePill })
 
   // 6B. SheetPile state (supports switching, keyboard focus transfer, and closing all sheets)
   const [sheetStep, setSheetStep] = React.useState('capture')
@@ -381,10 +387,7 @@ export default function NavControlsBench() {
             <PillBar
               aria-label="Workflow steps"
               value={pillMore ? 'more' : pillStep}
-              onValueChange={(next) => {
-                setPillMore(false)
-                setPillStep(next)
-              }}
+              onValueChange={choosePill}
               onReselect={() => setPillReselects((n) => n + 1)}
               scrollTopOnReselect={false}
               items={PILL_STEPS.map(({ icon, ...item }) => ({ ...item, icon: <Icon name={icon} /> }))}
@@ -395,15 +398,18 @@ export default function NavControlsBench() {
                 hasPopup: 'menu',
                 onClick: () => setPillMore((v) => !v),
               }}
+              swipe={pillSwipe.area}
             />
           }
         >
-          <Column pad="md" gap="xs">
-            <Text variant="strong" data-testid="pill-bar-active">
-              {activePillLabel}
-            </Text>
-            <Text variant="muted">Floating workflow steps hosted inside the shell foot.</Text>
-          </Column>
+          <div ref={pillSwipe.page} {...pillSwipe.area} data-testid="pill-bar-page">
+            <Column pad="md" gap="xs">
+              <Text variant="strong" data-testid="pill-bar-active">
+                {activePillLabel}
+              </Text>
+              <Text variant="muted">Floating workflow steps hosted inside the shell foot.</Text>
+            </Column>
+          </div>
         </AppShell>
       </Column>
 

@@ -18,7 +18,9 @@
 // two tab stops with their own names; a press on the control is the control's and never opens the row.
 // The rows of a navigation are `NavItem`: those are places, these are things.
 // A row only to read (`plain`: what a dictation has caught so far, as it arrives) is the same row without the button:
-// no press, no hover, no focus, not chosen; its words and facts are drawn the same.
+// no press, no hover, no focus, not chosen; its words and facts are drawn the same. A row given nothing to do when
+// pressed (no `onClick`, no `href`) is read the same way, never a button that does nothing: it keeps its chosen look
+// (`current`), its control and its actions.
 import * as React from "react"
 import { clsx } from "clsx"
 import { cn } from "../lib/utils"
@@ -29,9 +31,9 @@ import { usePinchCancel } from "../internal/gesture-target"
 import { useReveal } from "../internal/reveal"
 import { trackSurface } from "../internal/surfaces"
 import { Count } from "../primitives/count"
-import { motionCurve, motionMs, moveMs, onMotionChange, useMotionState } from "../internal/motion"
+import { useMotion, useMotionState, useSteadyMotion } from "../internal/motion"
+import type { ListRowMotion } from "../internal/motion-impl"
 import { MOTION_TIMING, rubberBand as rubber } from "../internal/motion-registry"
-import { STAGGER_CLEAR_MS } from "../internal/stagger"
 import { useInteraction } from "../internal/interaction"
 import { useWords } from "../words"
 import { Dot } from "../primitives/dot"
@@ -92,215 +94,36 @@ const FollowedContext = React.createContext(false)
 /** True inside the rows of an `ItemGroup` with a `variant`: the list there is divided unless it says otherwise. */
 const GroupedRowsContext = React.createContext(false)
 
-/** True inside a frozen exiting snapshot so `ItemRow` renders a `<div>` inside `<li data-slot="item-exit">`. */
+/** True inside a row that is leaving (`ListRow`): `ItemRow` draws a `<div>` in its frozen `<li data-slot="item-exit">`. */
 const ExitingRowContext = React.createContext(false)
 
-type SwipeExitHandoff = { direction: "left" | "right"; offsetPx: number; ts: number }
-type ExitDirectionApi = {
-  mark: (direction: "left" | "right", offsetPx: number) => void
-}
-const ExitDirectionContext = React.createContext<ExitDirectionApi | null>(null)
+/** The motion of the list item a row is, in a moving list (`ListRow`); `null` elsewhere, a list inside a row included. */
+const RowContext = React.createContext<ListRowMotion | null>(null)
 
-type KeyedChild = { key: string; element: React.ReactElement }
-type StagedEntry = {
-  key: string
-  element: React.ReactElement
-  status: "present" | "exiting"
-  direction: "left" | "right" | "none"
-  offsetPx: number
-}
-type ExitSnapshot = ReturnType<typeof measureRow>
+/** The space between two rows (`gap-0.5`), closed with the room of a row that leaves. */
+const ROW_GAP_PX = 2
 
-function measureRow(row: HTMLElement, inner = row) {
-  const view = row.ownerDocument.defaultView
-  const box = view?.getComputedStyle(row)
-  const content = inner === row ? box : view?.getComputedStyle(inner)
-  return {
-    height: `${row.getBoundingClientRect().height}px`,
-    marginBlockEnd: box?.marginBlockEnd || "0px",
-    opacity: content?.opacity || "1",
-    translate: content?.translate || "none",
-  }
-}
-
-function collectKeyedChildren(children: React.ReactNode): KeyedChild[] | null {
-  const out: KeyedChild[] = []
-  let hasUnkeyed = false
-  const walk = (node: React.ReactNode) => {
-    React.Children.forEach(node, (child) => {
+/**
+ * The rows of a list with a key each, fragments opened: their own, or their place where they have none. `keyed` false
+ * when one has none: then no row leaves animated (which row went is not known). `null` with a text among them.
+ */
+function rowsOf(children: React.ReactNode): { rows: { key: string; element: React.ReactElement }[]; keyed: boolean } | null {
+  const rows: { key: string; element: React.ReactElement }[] = []
+  let keyed = true
+  let text = false
+  const walk = (node: React.ReactNode, path: string) => {
+    React.Children.forEach(node, (child, at) => {
       if (child === null || child === undefined || typeof child === "boolean") return
-      if (React.isValidElement(child)) {
-        if (child.type === React.Fragment) {
-          walk((child.props as { children?: React.ReactNode }).children)
-          return
-        }
-        if (child.key === null) {
-          hasUnkeyed = true
-          return
-        }
-        out.push({ key: String(child.key), element: child })
-      } else {
-        hasUnkeyed = true
+      if (!React.isValidElement(child)) text = true
+      else if (child.type === React.Fragment) walk((child.props as { children?: React.ReactNode }).children, `${path}.${at}`)
+      else {
+        if (child.key === null) keyed = false
+        rows.push({ key: child.key ?? `${path}.${at}`, element: child })
       }
     })
   }
-  walk(children)
-  if (hasUnkeyed) return null
-  return out
-}
-
-type ExitPhase = "leave" | "hold" | "collapse"
-
-/**
- * Frozen snapshot of a removed row: holds exact measured height while fading/sliding out (`leave`), keeps the empty
- * gap readable (`hold`), then smoothly collapses height + flex gap (`collapse`) before unmounting.
- */
-function ExitingItem({
-  entry,
-  holdMs,
-  onDone,
-}: {
-  entry: StagedEntry
-  holdMs: number
-  onDone: (entry: StagedEntry) => void
-}) {
-  const { element, direction, offsetPx } = entry
-  const ref = React.useRef<HTMLLIElement | null>(null)
-  const [phase, setPhase] = React.useState<ExitPhase>("leave")
-  const [height, setHeight] = React.useState<number | undefined>(undefined)
-
-  React.useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const h = el.getBoundingClientRect().height
-    if (h > 0) setHeight(h)
-  }, [])
-
-  React.useLayoutEffect(() => {
-    // The row leaves in the time of `row-exit` and the gap closes in the time of `row-close` (the registry's, 0 for one the person turned off); the place stays empty in between only where the gap is seen closing.
-    const leaveDuration = moveMs("row-exit")
-    const collapseDuration = moveMs("row-close")
-    const holdDuration = holdMs > 0 && collapseDuration > 0 ? motionMs(holdMs) : 0
-    let t2: ReturnType<typeof setTimeout> | null = null
-    let t3: ReturnType<typeof setTimeout> | null = null
-    const t1 = setTimeout(() => {
-      if (holdDuration > 0) {
-        setPhase("hold")
-        t2 = setTimeout(() => {
-          setPhase("collapse")
-          t3 = setTimeout(() => onDone(entry), collapseDuration)
-        }, holdDuration)
-      } else {
-        setPhase("collapse")
-        t3 = setTimeout(() => onDone(entry), collapseDuration)
-      }
-    }, leaveDuration)
-    return () => {
-      clearTimeout(t1)
-      if (t2 !== null) clearTimeout(t2)
-      if (t3 !== null) clearTimeout(t3)
-    }
-  }, [entry, holdMs, onDone])
-
-  const style: React.CSSProperties & Record<string, string | number | undefined> = {
-    height: phase === "collapse" ? 0 : height,
-    ...(offsetPx !== 0 ? { "--item-exit-from": `${offsetPx}px` } : {}),
-  }
-
-  return (
-    <li ref={ref} data-slot="item-exit" data-phase={phase} data-direction={direction} aria-hidden="true" inert style={style}>
-      <div data-slot="item-exit-inner">
-        <ExitingRowContext.Provider value={true}>{element}</ExitingRowContext.Provider>
-      </div>
-    </li>
-  )
-}
-
-type ItemListRowsProps = {
-  list: HTMLUListElement | null
-  entries: readonly StagedEntry[] | null
-  exitHoldMs: number
-  finishExit: (entry: StagedEntry) => void
-  children?: React.ReactNode
-}
-
-/**
- * An Undo replaces the inert snapshot with the live item in one commit. Sample the old geometry before React removes
- * it, then use it to start the live item's motion without wrapping or remounting that item at the end.
- */
-class ItemListRows extends React.Component<ItemListRowsProps, never, Map<string, ExitSnapshot> | null> {
-  private restoring = new Map<string, { row: HTMLElement; stop: () => void }>()
-
-  getSnapshotBeforeUpdate(previous: ItemListRowsProps): Map<string, ExitSnapshot> | null {
-    const { entries, list } = this.props
-    if (!list || !entries || !previous.entries) return null
-    const snapshot = new Map<string, ExitSnapshot>()
-    const liveKeys = new Set(entries.filter((entry) => entry.status === "present").map((entry) => entry.key))
-    previous.entries.forEach((entry, index) => {
-      if (entry.status !== "exiting" || !liveKeys.has(entry.key)) return
-      const row = list.children[index]
-      if (row instanceof HTMLElement && row.dataset.slot === "item-exit" && row.firstElementChild instanceof HTMLElement) {
-        snapshot.set(entry.key, measureRow(row, row.firstElementChild))
-      }
-    })
-    return snapshot.size > 0 ? snapshot : null
-  }
-
-  componentDidUpdate(_previous: ItemListRowsProps, _state: never, snapshot: Map<string, ExitSnapshot> | null) {
-    if (!snapshot && this.restoring.size === 0) return
-    const { list, entries } = this.props
-    const live = new Map<string, HTMLElement>()
-    entries?.forEach((entry, index) => {
-      const row = list?.children[index]
-      if (entry.status === "present" && row instanceof HTMLElement) live.set(entry.key, row)
-    })
-    for (const [key, { row, stop }] of this.restoring) if (live.get(key) !== row) stop()
-    for (const [key, from] of snapshot ?? []) {
-      const row = live.get(key)
-      if (row) this.restore(key, row, from)
-    }
-  }
-
-  componentWillUnmount() {
-    for (const { stop } of this.restoring.values()) stop()
-  }
-
-  private restore(key: string, row: HTMLElement, from: ExitSnapshot) {
-    row.setAttribute("data-restoring", "")
-    const to = measureRow(row)
-    const duration = moveMs("row-restore")
-    if (duration === 0 || typeof row.animate !== "function") {
-      row.removeAttribute("data-restoring")
-      return
-    }
-
-    const easing = `cubic-bezier(${motionCurve("move").join(",")})`
-    const animation = row.animate([from, to], { duration, easing, fill: "both" })
-    const stop = () => {
-      if (this.restoring.get(key)?.stop !== stop) return
-      this.restoring.delete(key)
-      unsubscribe()
-      animation.onfinish = null
-      animation.oncancel = null
-      animation.cancel()
-      row.removeAttribute("data-restoring")
-    }
-    const unsubscribe = onMotionChange(() => {
-      if (moveMs("row-restore") === 0) stop()
-    })
-    this.restoring.set(key, { row, stop })
-    animation.onfinish = stop
-    animation.oncancel = stop
-  }
-
-  render() {
-    const { children, entries, exitHoldMs, finishExit } = this.props
-    return entries === null ? children : entries.map((entry) =>
-      entry.status === "present" ? entry.element : (
-        <ExitingItem key={entry.key} entry={entry} holdMs={exitHoldMs} onDone={finishExit} />
-      ),
-    )
-  }
+  walk(children, "")
+  return text ? null : { rows, keyed }
 }
 
 function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, divided: dividedProp, currentMark, className, children, ...props }: ItemListProps) {
@@ -308,129 +131,43 @@ function ItemList({ animated, exitHoldMs = DEFAULT_EXIT_HOLD_MS, flush = false, 
   const grouped = React.useContext(GroupedRowsContext)
   const divided = dividedProp ?? grouped
   // The same answer `HoverFollow` gets: the rows give up their own hover fill only while it draws the shared one.
-  const { motion, allowed } = useMotionState(animated)
+  const motion = useMotion(animated)
   const followed = motion !== null
   const [list, setList] = React.useState<HTMLUListElement | null>(null)
-  // Only rows added after the first paint come in (the stylesheet: `theme.css`), so the mark waits for it.
-  const [shown, setShown] = React.useState(false)
-  React.useEffect(() => setShown(true), [])
 
-  const lastSwipeRef = React.useRef<SwipeExitHandoff | null>(null)
-  const exitDirection = React.useMemo<ExitDirectionApi>(
-    () => ({
-      mark: (direction, offsetPx) => {
-        lastSwipeRef.current = { direction, offsetPx, ts: Date.now() }
-      },
-    }),
-    [],
-  )
-
-  const keyed = allowed ? collectKeyedChildren(children) : null
-  const entriesRef = React.useRef<StagedEntry[]>([])
-  const [, forceTick] = React.useReducer((n: number) => n + 1, 0)
-
-  const finishExit = React.useCallback((exiting: StagedEntry) => {
-    const before = entriesRef.current
-    const after = before.filter((entry) => entry !== exiting)
-    if (after.length !== before.length) {
-      entriesRef.current = after
-      forceTick()
-    }
-  }, [])
-
-  const nextEntries: StagedEntry[] = []
-  let consumedSwipe: SwipeExitHandoff | null = null
-  if (keyed !== null) {
-    const prev = entriesRef.current
-    const nextMap = new Map(keyed.map((k) => [k.key, k.element]))
-    const placed = new Set<string>()
-    let nextIdx = 0
-
-    // Walk previous order so exiting items stay pinned in their exact slot between surviving neighbors.
-    for (const entry of prev) {
-      const live = nextMap.get(entry.key)
-      if (live !== undefined) {
-        // Flush any brand-new keys that precede this live key in the new order.
-        while (nextIdx < keyed.length && keyed[nextIdx]!.key !== entry.key) {
-          const incoming = keyed[nextIdx]!
-          if (!placed.has(incoming.key)) {
-            placed.add(incoming.key)
-            nextEntries.push({ key: incoming.key, element: incoming.element, status: "present", direction: "none", offsetPx: 0 })
-          }
-          nextIdx += 1
-        }
-        if (nextIdx < keyed.length && keyed[nextIdx]!.key === entry.key) nextIdx += 1
-        if (!placed.has(entry.key)) {
-          placed.add(entry.key)
-          nextEntries.push({ key: entry.key, element: live, status: "present", direction: "none", offsetPx: 0 })
-        }
-      } else if (entry.status === "present") {
-        // Newly removed key: capture swipe direction if just swiped and enter 3-stage exit.
-        const swipe: SwipeExitHandoff | null = consumedSwipe === null ? lastSwipeRef.current : null
-        if (swipe) consumedSwipe = swipe
-        const recentSwipe = swipe && Date.now() - swipe.ts <= 250 ? swipe : null
-        nextEntries.push({
-          key: entry.key,
-          element: entry.element,
-          status: "exiting",
-          direction: recentSwipe?.direction ?? "none",
-          offsetPx: recentSwipe?.offsetPx ?? 0,
-        })
-      } else {
-        // Already mid-exit: keep until `finishExit` unmounts it.
-        nextEntries.push(entry)
-      }
-    }
-    while (nextIdx < keyed.length) {
-      const incoming = keyed[nextIdx]!
-      if (!placed.has(incoming.key)) {
-        placed.add(incoming.key)
-        nextEntries.push({ key: incoming.key, element: incoming.element, status: "present", direction: "none", offsetPx: 0 })
-      }
-      nextIdx += 1
-    }
-  }
+  // With Motion every row is a `ListRow`, which comes in, leaves and comes back. A key not drawn last time is a row
+  // added (the first drawing brings none in), and the rows of a keyed list added together come one after the other.
+  // The rows become Motion's once the focus is not in the list (`useSteadyMotion`).
+  const kit = useSteadyMotion(motion, list)
+  const found = motion ? rowsOf(children) : null
+  const seen = React.useRef<ReadonlySet<string> | null>(null)
   React.useLayoutEffect(() => {
-    entriesRef.current = nextEntries
-    if (lastSwipeRef.current === consumedSwipe) lastSwipeRef.current = null
+    seen.current = found && new Set(found.rows.map((row) => row.key))
   })
-
-  // Rows that arrive together after a gesture come one after the other (the registry's stagger: the first few, never on load):
-  // each gets its number (`--i`) before the first paint, and loses it once it is in, so it delays nothing later.
-  const seen = React.useRef<Set<string> | null>(null)
-  React.useLayoutEffect(() => {
-    if (!allowed || list === null) {
-      seen.current = null
-      return
-    }
-    const before = seen.current
-    const entries = entriesRef.current
-    seen.current = new Set(entries.map((entry) => entry.key))
-    if (before === null) return
-    let n = 0
-    entries.forEach((entry, index) => {
-      if (entry.status !== "present" || before.has(entry.key)) return
-      const row = list.children[index]
-      if (!(row instanceof HTMLElement) || n >= MOTION_TIMING.stagger.max) return
-      row.style.setProperty("--i", String(n))
-      n += 1
-      window.setTimeout(() => row.style.removeProperty("--i"), STAGGER_CLEAR_MS)
-    })
-  })
+  let order = 0
+  const rows =
+    kit && found ? (
+      <kit.Presence>
+        {found.rows.map(({ key, element }) => {
+          const enter = seen.current !== null && !seen.current.has(key)
+          return (
+            <kit.ListRow key={key} enter={enter} order={enter && found.keyed ? order++ : 0} hold={exitHoldMs} gap={ROW_GAP_PX} leaves={found.keyed}>
+              {(row) => (row ? <RowContext.Provider value={row}>{element}</RowContext.Provider> : <ExitingRowContext.Provider value={true}>{element}</ExitingRowContext.Provider>)}
+            </kit.ListRow>
+          )
+        })}
+      </kit.Presence>
+    ) : (
+      <RowContext.Provider value={null}>{children}</RowContext.Provider>
+    )
 
   // The line of a divided list is the stylesheet's (`theme.css`, `[data-divided]`): it is for the rows alone, and the
   // background that follows the pointer is a list item too.
   return (
-    <ul ref={setList} role="list" data-slot="item-list" data-entering={(allowed && shown) || undefined} {...props} data-flush={flush || undefined} data-divided={divided || undefined} data-current-mark={currentMark} className={cn("flex flex-col", !divided && "gap-0.5", flush && "-mx-3", className)}>
-      <ExitDirectionContext.Provider value={exitDirection}>
-        <GroupedRowsContext.Provider value={false}>
-        <FollowedContext.Provider value={followed}>
-          <ItemListRows list={list} entries={keyed === null ? null : nextEntries} exitHoldMs={exitHoldMs} finishExit={finishExit}>
-            {children}
-          </ItemListRows>
-        </FollowedContext.Provider>
-        </GroupedRowsContext.Provider>
-      </ExitDirectionContext.Provider>
+    <ul ref={setList} role="list" data-slot="item-list" {...props} data-flush={flush || undefined} data-divided={divided || undefined} data-current-mark={currentMark} className={cn("flex flex-col", !divided && "gap-0.5", flush && "-mx-3", className)}>
+      <GroupedRowsContext.Provider value={false}>
+        <FollowedContext.Provider value={followed}>{rows}</FollowedContext.Provider>
+      </GroupedRowsContext.Provider>
       {followed ? <HoverFollow container={list} rows='[data-slot="item-row"]:not([data-plain])' as="li" animated={animated} /> : null}
     </ul>
   )
@@ -598,6 +335,7 @@ export type ItemRowProps = {
   drag?: ItemRowDrag | undefined
   /** With it the row is a link. */
   href?: string | undefined
+  /** What a press on the row does. Without it and without `href` the row is only read: no button, no tab stop. */
   onClick?: React.MouseEventHandler<HTMLElement> | undefined
   disabled?: boolean | undefined
   className?: string | undefined
@@ -638,11 +376,12 @@ const ROW_BOX_CHOSEN =
   "data-current:bg-selected data-current:text-selected-ink data-current:before:absolute data-current:before:top-1/2 data-current:before:start-0 data-current:before:h-4 data-current:before:w-0.75 data-current:before:-translate-y-1/2 data-current:before:rounded-full data-current:before:bg-accent-mark data-current:before:content-['']"
 const ROW_BOX = cn(ROW_BOX_SHAPE, ROW_HOVER, ROW_BOX_CHOSEN)
 const ROW_BOX_FOLLOWED = cn(ROW_BOX_SHAPE, ROW_HOVER_FOLLOWED, ROW_BOX_CHOSEN)
-const ROW_BUTTON = cn(
-  "flex min-w-0 flex-1 cursor-default items-center gap-3 rounded-md px-3 py-2 text-start",
-  "disabled:pointer-events-none disabled:opacity-50",
-  FOCUS_RING_INSET,
-)
+const ROW_BODY = "flex min-w-0 flex-1 cursor-default items-center gap-3 rounded-md px-3 py-2 text-start"
+const ROW_BUTTON = cn(ROW_BODY, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
+// A row with nothing to do when pressed: the row's shape and its chosen look, without the hover of what can be pressed
+// (the ring is for the focus it keeps when its press goes away while the keys are on it).
+const ROW_READ = cn(ROW_SHAPE, ROW_CHOSEN, FOCUS_RING_INSET)
+const ROW_BOX_READ = cn(ROW_BOX_SHAPE, ROW_BOX_CHOSEN, FOCUS_RING_INSET)
 
 function swipeRailTone(tone: ItemSwipeAction["tone"], armed: boolean): string {
   if (tone === "destructive") return armed ? "bg-destructive text-destructive-foreground" : "bg-destructive-soft text-destructive"
@@ -662,7 +401,7 @@ function SwipeableShell({
   children: React.ReactNode
 }) {
   const interaction = useInteraction()
-  const exitDirection = React.useContext(ExitDirectionContext)
+  const row = React.useContext(RowContext)
   const [offset, setOffset] = React.useState(0)
   const [dragging, setDragging] = React.useState(false)
   const [armed, setArmed] = React.useState<"start" | "end" | null>(null)
@@ -778,8 +517,7 @@ function SwipeableShell({
     setArmed(null)
     setOffset(0)
     if (committedAction) {
-      const dir: "left" | "right" = committedOffset < 0 ? "left" : "right"
-      exitDirection?.mark(dir, Math.round(committedOffset))
+      row?.mark(Math.round(committedOffset))
       interaction.emit({
         kind: "commit",
         source: "pointer",
@@ -881,6 +619,46 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
   const followed = React.useContext(FollowedContext)
   const exiting = React.useContext(ExitingRowContext)
   const current = chosen && !plain
+  const hasSwipe = !plain && !exiting && Boolean(swipe?.start || swipe?.end)
+  // Nothing to do when pressed: the row is read, not a button. A disabled row stays a button, which says it is off; a
+  // row that is swiped or dragged keeps the button its gestures start from.
+  const reads = !plain && onClick === undefined && href === undefined && !disabled && !hasSwipe && drag === undefined
+  // A row whose press goes away while the keys are on it (its action done), or comes back, keeps the focus: taken away
+  // with the element that held it, the focus would fall to the page.
+  const handed = React.useRef<HTMLElement | null>(null)
+  const pressRef = React.useRef<HTMLElement | null>(null)
+  const readRef = React.useRef<HTMLElement | null>(null)
+  const keep = React.useCallback((node: HTMLElement | null) => {
+    pressRef.current = node
+    if (!node) return
+    return () => {
+      if (pressRef.current === node) pressRef.current = null
+      if (node.contains(node.ownerDocument.activeElement)) handed.current = node
+    }
+  }, [])
+  const readAt = React.useCallback((node: HTMLElement | null) => {
+    readRef.current = node
+    if (!node) return
+    return () => {
+      if (readRef.current === node) readRef.current = null
+      if (node.contains(node.ownerDocument.activeElement)) handed.current = node
+    }
+  }, [])
+  React.useLayoutEffect(() => {
+    const from = handed.current
+    if (!from) return
+    handed.current = null
+    const node = reads ? readRef.current : pressRef.current
+    const doc = from.ownerDocument
+    const active = doc.activeElement
+    // Where the focus fell to the page, or stayed on what no longer takes it (a read row's box, pressable again).
+    if (!node || node === active || (active !== doc.body && active !== from)) return
+    if (reads) {
+      node.tabIndex = -1
+      node.addEventListener("blur", () => node.removeAttribute("tabindex"), { once: true })
+    }
+    node.focus({ preventScroll: true })
+  })
   // On the chosen row the muted ink would not keep its contrast on the tint: the row's own ink, a step quieter.
   const quiet = current ? "opacity-80" : "text-ink-mute"
   const body = (
@@ -967,7 +745,10 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       ) : null}
     </>
   )
-  const hasSwipe = !plain && !exiting && Boolean(swipe?.start || swipe?.end)
+  // In a moving list the list item is Motion's (`ListRow`): it comes in and comes back. A row that swipes does not come in.
+  const row = React.useContext(RowContext)
+  const Li = (row?.Li ?? "li") as "li"
+  const moving = (row ? (hasSwipe ? row.still : row.props) : undefined) as React.LiHTMLAttributes<HTMLLIElement> | undefined
   const hasControl = control !== undefined && control !== null && control !== false
   const hasActions = actions !== undefined && actions !== null && actions !== false
   const hasBelow = !plain && below !== undefined && below !== null && below !== false
@@ -996,19 +777,19 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       )
     if (hasSwipe && swipe) {
       return (
-        <li {...data} {...carried}>
+        <Li {...data} {...carried} {...moving}>
           <SwipeableShell swipe={swipe} disabled={disabled} touchOnly={drag !== undefined}>
             {inner}
           </SwipeableShell>
           {under}
-        </li>
+        </Li>
       )
     }
     return (
-      <li {...data} {...carried}>
+      <Li {...data} {...carried} {...moving}>
         {inner}
         {under}
-      </li>
+      </Li>
     )
   }
 
@@ -1022,22 +803,25 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       )
     }
     return (
-      <li {...data} data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, className)}>
+      <Li {...data} {...moving} data-slot="item-row" data-plain="" className={cn(ROW_SHAPE, className)}>
         {body}
         {acts}
-      </li>
+      </Li>
     )
   }
   const currentAttr = current ? ("true" as const) : undefined
   if (hasControl || hasActions || pressed.length > 0) {
     const start = controlSide === "start"
-    const pressable =
-      href !== undefined && !disabled ? (
-        <a data-slot="item-row-button" aria-current={currentAttr} href={href} onClick={onClick} className={ROW_BUTTON}>
+    const pressable = reads ? (
+      <span data-slot="item-row-body" aria-current={currentAttr} className={ROW_BODY}>
+        {body}
+      </span>
+    ) : href !== undefined && !disabled ? (
+        <a ref={keep} data-slot="item-row-button" aria-current={currentAttr} href={href} onClick={onClick} className={ROW_BUTTON}>
           {body}
         </a>
       ) : (
-        <button data-slot="item-row-button" type="button" aria-current={currentAttr} disabled={disabled} onClick={onClick} className={ROW_BUTTON}>
+        <button ref={keep} data-slot="item-row-button" type="button" aria-current={currentAttr} disabled={disabled} onClick={onClick} className={ROW_BUTTON}>
           {body}
         </button>
       )
@@ -1073,15 +857,29 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
         {acts}
       </>
     )
-    const box = { "data-slot": "item-row", "data-control": hasControl ? controlSide : undefined, "data-current": current ? "" : undefined, className: cn(followed ? ROW_BOX_FOLLOWED : ROW_BOX, className) }
+    const box = {
+      ref: reads ? readAt : undefined,
+      "data-slot": "item-row",
+      "data-control": hasControl ? controlSide : undefined,
+      "data-current": current ? "" : undefined,
+      "data-plain": reads ? "" : undefined,
+      className: cn(reads ? ROW_BOX_READ : followed ? ROW_BOX_FOLLOWED : ROW_BOX, className),
+    }
     if (exiting || hasSwipe || hasBelow) return wrap(<div {...box}>{parts}</div>)
     return (
-      <li {...data} {...carried} {...box}>
+      <Li {...data} {...carried} {...moving} {...box}>
         {parts}
-      </li>
+      </Li>
     )
   }
-  const shared = { "data-slot": "item-row", "aria-current": currentAttr, className: cn(followed ? ROW_FOLLOWED : ROW, className) }
+  if (reads) {
+    return wrap(
+      <div ref={readAt} data-slot="item-row" data-plain="" aria-current={currentAttr} className={cn(ROW_READ, className)}>
+        {body}
+      </div>,
+    )
+  }
+  const shared = { ref: keep, "data-slot": "item-row", "aria-current": currentAttr, className: cn(followed ? ROW_FOLLOWED : ROW, className) }
   return wrap(
     href !== undefined && !disabled ? (
       <a {...shared} href={href} onClick={onClick}>

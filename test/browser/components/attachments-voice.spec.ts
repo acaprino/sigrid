@@ -888,6 +888,128 @@ test('AttachmentsSection, AttachmentMarks, AttachmentViewer, FileDrop, Transcrip
   assertNoErrors()
 })
 
+test('With motion AttachmentsSection asks for a thumbnail once, also when its rows become Motion\'s', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // The chunk is held until a row with a thumbnail to fetch is drawn without Motion.
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route(/motion-impl/, async (route) => {
+    await held
+    await route.continue()
+  })
+  const opening = openBench(page, 'attachments-voice', { motion: 'premium' })
+  const stage = page.locator('[data-bench-stage]')
+  const telemetry = stage.getByTestId('av-telemetry')
+  await stage.getByTestId('attachments-section').getByRole('button', { name: 'Simulate upload error', exact: true }).click()
+  await expect(telemetry).toContainText('thumbNeed:1 thumbAsk:1 ')
+  release()
+  const { assertNoErrors } = await opening
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => /motion-impl/.test(entry.name)))
+  await page.waitForTimeout(400)
+  await expect(telemetry).toContainText('thumbNeed:1 thumbAsk:1 ')
+  assertNoErrors()
+})
+
+test('With motion AttachmentsSection brings a confirmed batch in one after the other, holds a removed row\'s room and keeps the list while its last row leaves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'attachments-voice', { motion: 'premium' })
+  const section = stage.getByTestId('attachments-section')
+  const list = section.getByRole('list', { name: 'Attachments', exact: true })
+  const leaving = section.locator('ul > li[data-slot="item-exit"]')
+  const row = (title: string) => list.locator(':scope > li').filter({ hasText: title })
+  await section.scrollIntoViewIfNeeded()
+
+  /** Samples the list every frame until no row is leaving: the batch rows' opacity and offset, and the leaving row. */
+  const watch = () =>
+    section.evaluate(
+      (node) =>
+        new Promise<{ batch: { opacity: number; y: number }[][]; steady: number[]; heldRoom: boolean; leftmost: number; ms: number }>((done) => {
+          const start = performance.now()
+          const out = { batch: [] as { opacity: number; y: number }[][], steady: [] as number[], heldRoom: false, leftmost: Infinity, ms: 0 }
+          const offset = (el: Element) => {
+            const style = getComputedStyle(el)
+            const moved = style.translate === 'none' ? 0 : Number.parseFloat(style.translate.split(' ')[1] ?? '0') || 0
+            return moved + (style.transform === 'none' ? 0 : new DOMMatrixReadOnly(style.transform).m42)
+          }
+          const frame = () => {
+            const rows = [...(node.querySelector('ul')?.children ?? [])] as HTMLElement[]
+            out.batch.push(rows.filter((li) => /batch-/.test(li.textContent ?? '') && li.dataset.slot !== 'item-exit').map((li) => ({ opacity: Number(getComputedStyle(li).opacity), y: offset(li) })))
+            const kept = rows.find((li) => /Design specs/.test(li.textContent ?? '') && li.dataset.slot !== 'item-exit')
+            if (kept) out.steady.push(Number(getComputedStyle(kept).opacity))
+            const exit = rows.find((li) => li.dataset.slot === 'item-exit')
+            const inner = exit?.firstElementChild
+            if (exit && inner) {
+              out.leftmost = Math.min(out.leftmost, inner.getBoundingClientRect().left - exit.getBoundingClientRect().left)
+              if (Number(getComputedStyle(inner).opacity) === 0 && exit.getBoundingClientRect().height > 30) out.heldRoom = true
+            }
+            const elapsed = performance.now() - start
+            if ((exit || elapsed < 400) && elapsed < 3000) requestAnimationFrame(frame)
+            else done({ ...out, ms: elapsed })
+          }
+          requestAnimationFrame(frame)
+        }),
+    )
+
+  await test.step('the rows there at load are still; a batch of files arrives one after the other, rising into place', async () => {
+    await expect(list.locator(':scope > li[style]')).toHaveCount(0)
+    const watching = watch()
+    await section.locator('[data-slot="file-upload"] input[type="file"]').setInputFiles(
+      ['batch-a.txt', 'batch-b.txt', 'batch-c.txt'].map((name) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })),
+    )
+    const { batch, steady } = await watching
+    const frames = batch.filter((frame) => frame.length === 3)
+    expect(frames[0]![0]!.opacity, 'the first row of the batch starts faded').toBeLessThan(1)
+    expect(frames[0]![0]!.y, 'and below its place').toBeGreaterThan(0)
+    expect(frames.some(([first, , third]) => third!.opacity < first!.opacity), 'the later rows come after the first').toBe(true)
+    expect(steady.every((opacity) => opacity === 1), 'the rows already there stay still').toBe(true)
+    await expect(row('batch-c.txt')).toHaveCSS('opacity', '1')
+  })
+
+  await test.step('a removed attachment leaves inert, holds its empty room, then closes up and focus goes to the next row', async () => {
+    const below = await requireBox(row('Design specs'))
+    const watching = watch()
+    await section.getByRole('button', { name: 'Remove: Quarterly report.pdf', exact: true }).click()
+    await expect(leaving).toHaveCount(1)
+    await expect(leaving).toHaveAttribute('inert', '')
+    await expect(leaving).toHaveAttribute('aria-hidden', 'true')
+    await expect(list.getByRole('button', { name: 'Open: Design specs', exact: true })).toBeFocused()
+    const { heldRoom, leftmost, ms } = await watching
+    expect(heldRoom, 'the faded row kept its room for the pause').toBe(true)
+    expect(leftmost, 'its words leave toward the left').toBeLessThan(-4)
+    expect(ms, 'leave, pause and close take their time').toBeGreaterThan(300)
+    await expect(leaving).toHaveCount(0)
+    expect((await requireBox(row('Design specs'))).y).toBeLessThan(below.y - 30)
+  })
+
+  await test.step('the list stays while its last row leaves, then goes', async () => {
+    for (const title of ['batch-a.txt', 'batch-b.txt', 'batch-c.txt']) {
+      await section.getByRole('button', { name: `Remove: ${title}`, exact: true }).click()
+    }
+    await expect(leaving).toHaveCount(0)
+    await section.getByRole('button', { name: 'Remove: Design specs', exact: true }).click()
+    await expect(leaving).toHaveCount(1)
+    await expect(section.locator('ul')).toHaveCount(1)
+    await expect(section.locator('ul')).toHaveCount(0)
+    await expect(section.getByRole('button', { name: /^Add a file/ })).toBeFocused()
+  })
+  await assertNoErrors()
+})
+
+test('With motion off AttachmentsSection adds a batch and removes a row at once', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'attachments-voice', { motion: 'off' })
+  const section = stage.getByTestId('attachments-section')
+  const list = section.getByRole('list', { name: 'Attachments', exact: true })
+  await section.locator('[data-slot="file-upload"] input[type="file"]').setInputFiles(
+    ['batch-a.txt', 'batch-b.txt'].map((name) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })),
+  )
+  await expect(list.locator(':scope > li').filter({ hasText: 'batch-b.txt' })).toHaveCSS('opacity', '1')
+  await expect(list.locator(':scope > li[style]')).toHaveCount(0)
+  await section.getByRole('button', { name: 'Remove: Quarterly report.pdf', exact: true }).click()
+  await expect(section.locator('ul > li[data-slot="item-exit"]')).toHaveCount(0)
+  await expect(list.locator(':scope > li').filter({ hasText: 'Quarterly report.pdf' })).toHaveCount(0)
+  await assertNoErrors()
+})
+
 test.describe('Attachments and voice components on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 

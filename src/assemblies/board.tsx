@@ -14,7 +14,7 @@ import { FOCUS_TARGET } from "../internal/focus-target"
 import { FOCUS_RING } from "../lib/focus"
 import { GripVertical } from "../internal/chrome-glyphs"
 import { COARSE, NARROW, useMedia } from "../internal/media"
-import { useMotion, type MotionImpl } from "../internal/motion"
+import { motionCurve, moveMs, useMotion, type MotionImpl } from "../internal/motion"
 import { showBoardDragPreview } from "../internal/board-drag-preview"
 import { useEdgeAutoScroll } from "../internal/edge-scroll"
 import { useWords } from "../words"
@@ -109,20 +109,24 @@ type ItemDestination = { column: string; beforeKey: string | null }
 
 const BoardPlacements = React.createContext<ReadonlyMap<string, string> | null>(null)
 
-/** An outgoing card stays for a real removal only. Card moves paint a single copy in the destination. */
-function AnimatedBoardItem({ motion, column, itemKey, children }: {
+/** An outgoing card stays for a real removal only. Card moves paint a single copy in the destination, which lands. */
+function AnimatedBoardItem({ motion, column, itemKey, arrived, children }: {
   motion: MotionImpl
   column: string
   itemKey: string
+  arrived: boolean
   children: React.ReactNode
 }) {
   const liveColumn = React.useContext(BoardPlacements)?.get(itemKey)
+  const [land] = React.useState(arrived)
+  const exit = motion.rowExit()
+  const landing = land ? { initial: { y: -motion.TRAVEL_PX.card }, animate: { y: 0 }, transition: { ...exit.transition, y: { duration: moveMs("card-land") / 1000, ease: [...motionCurve("enter")] } } } : {}
   return (
     <motion.Leaving>
       {(leaving) => {
         if (liveColumn !== undefined && liveColumn !== column) return null
         return (
-          <motion.m.li {...motion.rowExit()} inert={leaving} className={leaving ? "overflow-hidden" : undefined}>
+          <motion.m.li {...exit} {...landing} inert={leaving} className={leaving ? "overflow-hidden" : undefined}>
             {children}
           </motion.m.li>
         )
@@ -187,13 +191,6 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
     const before = placed.current
     placed.current = placements
     if (dragKey.current !== null && before.has(dragKey.current) && !placements.has(dragKey.current)) endItemDrag()
-    if (!motion) return
-    for (const [key, col] of placements) {
-      const was = before.get(key)
-      if (was === undefined || was === col) continue
-      const el = lanes.current.get(col)?.querySelector(`[data-item-key="${CSS.escape(key)}"]`)
-      if (el) motion.landCard(el)
-    }
   })
   useEdgeAutoScroll(row)
   const [own, setOwn] = React.useState(real[0]?.id ?? "")
@@ -466,7 +463,7 @@ function Board<T>({ "aria-label": label, columns, getKey, renderItem, onItemMove
           {col.items.map((item, index) => {
             const key = getKey(item)
             return (
-              <AnimatedBoardItem key={key} itemKey={key} column={col.id} motion={motion}>
+              <AnimatedBoardItem key={key} itemKey={key} column={col.id} arrived={(placed.current.get(key) ?? col.id) !== col.id} motion={motion}>
                 {surface(item, col, index)}
               </AnimatedBoardItem>
             )

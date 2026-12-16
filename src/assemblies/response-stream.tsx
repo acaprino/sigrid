@@ -3,13 +3,14 @@
 // plus steer and queued chips sent while it writes and quiet bend dividers where a steer changed course.
 // Uses Sigrid's own tokens, controls (`Button`, `Badge`, `Kbd`, `Tooltip`, `CopyButton`), icons across all packs,
 // contrast-solved `ownColorAttrs` for optional agent tints, and English/Italian words. Motion follows live data and
-// gestures via the motion registry (`--motion-t-note`, `--motion-t-chip`, `--motion-t-live`, `--motion-t-row-exit`)
-// with no blur, no gradients and no looping animations: everything renders clearly with motion off or reduced.
+// gestures via the motion registry (`--motion-t-note`, `--motion-t-chip`, `--motion-t-live`; Dismiss leaves through
+// Motion's presence in the chunk, `row-exit`) with no blur, no gradients and no looping animations: everything renders
+// clearly with motion off or reduced.
 'use client'
 
 import * as React from 'react'
 import { Icon } from '../icons'
-import { moveMs, useMotionAllowed } from '../internal/motion'
+import { holdsFocus, moves, useMotionState } from '../internal/motion'
 import { MOTION_TIMES } from '../internal/motion-registry'
 import { ownColorAttrs } from '../internal/own-color'
 import {
@@ -184,6 +185,7 @@ function ResponseStreamBody({
   caret,
   motionAllowed,
   initialOffset,
+  stillCut,
   windowStart,
   animated,
   words,
@@ -195,6 +197,8 @@ function ResponseStreamBody({
   caret: React.ReactNode
   motionAllowed: boolean
   initialOffset: number
+  /** The «Stopped» line was already there when the answer was drawn afresh with the chunk: it does not rise again. */
+  stillCut: boolean
   windowStart: number
   animated?: boolean | undefined
   words: Words['responseStream']
@@ -312,7 +316,7 @@ function ResponseStreamBody({
       ) : null}
 
       {status === 'stopped' ? (
-        <div data-slot="response-stream-cut" aria-hidden="true" className="flex min-w-0 items-center gap-2 text-2xs text-ink-mute">
+        <div data-slot="response-stream-cut" data-still={stillCut || undefined} aria-hidden="true" className="flex min-w-0 items-center gap-2 text-2xs text-ink-mute">
           <span>{words.stopped}</span>
         </div>
       ) : null}
@@ -456,7 +460,7 @@ function ResponseStream({
   const allWords = useWords()
   const words = allWords.responseStream
   const locale = useLocale()
-  const motionAllowed = useMotionAllowed(animated)
+  const { allowed: motionAllowed, motion } = useMotionState(animated)
 
   const agentId = agent?.id || 'assistant'
   const agentName = agent?.name || allWords.chat.assistant
@@ -474,9 +478,24 @@ function ResponseStream({
     prevVisibleLen.current = visibleText.length
   }, [visibleText.length])
 
-  // First-paint guard for chip entrances so chips present at mount do not play entrance motion.
-  const [shown, setShown] = React.useState(false)
-  React.useEffect(() => setShown(true), [])
+  // Dismissed with motion, the answer leaves through Motion's presence (`leaveUp`) and `onDismiss` runs once it is gone;
+  // a new status gives it back. The chunk is taken while it stays and the focus is not inside: an answer drawn before it
+  // arrived is drawn again in Motion's element, with the words and the «Stopped» line there kept still.
+  const [article, setArticle] = React.useState<HTMLElement | null>(null)
+  const [kit, setKit] = React.useState(motion)
+  const [leaving, setLeaving] = React.useState(false)
+  const [stillCut, setStillCut] = React.useState(false)
+  if (leaving && status !== 'stopped') setLeaving(false)
+  if (stillCut && status !== 'stopped') setStillCut(false)
+  if (kit !== motion && !leaving && !(motion && holdsFocus(article))) {
+    setKit(motion)
+    setInitialOffset(visibleText.length)
+    setStillCut(status === 'stopped')
+  }
+
+  // First-paint guard for chip entrances so chips present at mount (or drawn again with the chunk) do not enter.
+  const [shown, setShown] = React.useState<unknown>(false)
+  React.useEffect(() => setShown(kit), [kit])
 
   // Live-data diagonal wave step on the 3x3 pixel mark: advances strictly as words arrive while streaming (no idle loop).
   const [markStep, setMarkStep] = React.useState(0)
@@ -504,32 +523,9 @@ function ResponseStream({
     if (chips.length <= RESPONSE_CHIP_LIMIT && chipsExpanded) setChipsExpanded(false)
   }, [chips.length, chipsExpanded])
 
-  // Dismiss leave transition before invoking `onDismiss`.
-  const [leaving, setLeaving] = React.useState(false)
-  const dismissTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const onDismissRef = React.useRef(onDismiss)
-  React.useLayoutEffect(() => {
-    onDismissRef.current = onDismiss
-  }, [onDismiss])
-  React.useEffect(() => {
-    if (status !== 'stopped' && leaving) {
-      clearTimeout(dismissTimer.current)
-      setLeaving(false)
-    }
-  }, [status, leaving])
-  React.useEffect(() => () => clearTimeout(dismissTimer.current), [])
-
   const handleDismiss = () => {
-    if (leaving) return
-    const exitMs = motionAllowed ? moveMs('row-exit') : 0
-    if (exitMs <= 0) {
-      onDismissRef.current?.()
-      return
-    }
-    setLeaving(true)
-    dismissTimer.current = setTimeout(() => {
-      onDismissRef.current?.()
-    }, exitMs)
+    if (kit && moves('row-exit')) setLeaving(true)
+    else onDismiss?.()
   }
 
   // Keep keyboard focus inside the footer only when a footer action (or Esc while focused in footer) triggered the status change.
@@ -630,16 +626,18 @@ function ResponseStream({
   const streaming = status === 'streaming'
   const caret = streaming ? <span data-slot="response-stream-caret" aria-hidden="true" {...agentColorAttrs} /> : null
 
-  return (
-    <article
+  const Article = (kit?.m.article ?? 'article') as 'article'
+  const answer = (gone: boolean) => (
+    <Article
+      ref={setArticle}
       data-slot="response-stream"
       data-status={status}
       data-animated={motionAllowed ? '' : undefined}
-      data-entering={motionAllowed && shown ? '' : undefined}
-      data-leaving={leaving ? '' : undefined}
+      data-entering={motionAllowed && shown === kit ? '' : undefined}
       aria-label={words.answerOf(agentName)}
       aria-busy={streaming || undefined}
       className={cn('flex w-full min-w-0 flex-col', className)}
+      {...(kit?.leaveUp('row-exit') as React.HTMLAttributes<HTMLElement>)}
     >
       <ResponseStreamChips
         chips={chips}
@@ -675,6 +673,7 @@ function ResponseStream({
         caret={caret}
         motionAllowed={motionAllowed}
         initialOffset={initialOffset}
+        stillCut={stillCut}
         windowStart={windowStart}
         animated={animated}
         words={words}
@@ -688,7 +687,7 @@ function ResponseStream({
         metaText={metaText}
         escToStop={escToStop}
         escapeKeyLabel={allWords.keys.escape}
-        leaving={leaving}
+        leaving={gone}
         animated={animated}
         words={words}
         onStop={triggerStop}
@@ -705,8 +704,10 @@ function ResponseStream({
       <span data-slot="response-stream-sr-status" role="status" className="sr-only">
         {statusAnnouncement}
       </span>
-    </article>
+    </Article>
   )
+  if (!kit) return answer(false)
+  return <kit.Presence onExitComplete={onDismiss}>{leaving ? null : <kit.Leaving key="answer">{answer}</kit.Leaving>}</kit.Presence>
 }
 
 export { ResponseStream }

@@ -112,9 +112,19 @@ Reuse a surface, disclosure, press or value pattern before adding a renderer. Fo
 `useMotionAllowed` and the existing `data-surface-motion` rules. They need no second entrance callback. When a
 renderer also needs the loaded engine, `useMotionState` provides both checks through one subscription.
 
+A part whose elements become Motion's with the chunk (the rows of `ItemList`, `AttachmentsSection` and `FilterPopover`,
+the cells of `MediaGrid`, the article of `ResponseStream`) is drawn afresh when it takes the chunk. Drawn before the
+chunk arrived, it takes it with `useSteadyMotion`: as the chunk arrives, or at a later drawing while the focus is not
+inside it, so a focused row keeps its focus. What a row holds only in its own state (an open disclosure) starts again
+at that moment. An app with motion on calls `preloadMotion()` at startup, before its first render, so its first screen
+mounts with the chunk and nothing is drawn afresh.
+
 ## Media, state changes and feedback
 
-`MediaGrid` moves the same keyed targets when its layout changes. `FlipCard` keeps a separate switch
+`MediaGrid` moves the same keyed targets when its order, layout or columns change: each cell glides from its old
+place to its new one by position only, its size changing at once, in the time of `reorder` (Motion's layout
+projection, `glide` in the lazy chunk). A resize does not move them. Until the chunk has loaded, a change is
+immediate; a grid drawn before it takes it as described above. `FlipCard` keeps a separate switch
 and makes the hidden face inert. `MotionText` accepts `word`, `character`, `flap` or shared-layout `morph` (with
 optional `effect` presets such as `fade-in-blur`, `blur`, `slide`, `scale`, `fade`) driven by real Motion springs
 inside the lazy `motion-impl` chunk, keeping the full phrase available to assistive technology and staying still on
@@ -218,7 +228,7 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `Switch` | Thumb settles smoothly across the track. Optional `bouncy` uses the elastic `bouncy` spring with press squash-and-stretch when both `switch-bounce` and `effects.bounce` are enabled. Calm starts with both off. | `colour`, `pop`, `switch-bounce` |
 | `SlideToConfirm` | Pointer drag follows 1:1 with progressive fill and a detent at completion; releasing early snaps back with spring physics; refused async commits trigger horizontal recoil. Keyboard `End`/`Enter` commits directly. | `press`, `detent`, `rubber`, `reject`, `stamp` |
 | `PinInput`, `FormField` | Segmented OTP/PIN code entry and labelled fields trigger horizontal recoil on every failed attempt (`errorKey` re-triggers even identical messages). | `reject`, `colour`, `stamp` |
-| `SpeedDial` | Round plus button morphs 45° into a close icon and fans 2–5 labelled action pills out with staggered spring motion. Closing, the pills and the scrim fade together in 90 ms, with no stagger, and are inert meanwhile. | `speed-dial`, `icon-morph`, `press` |
+| `SpeedDial` | Round plus button morphs 45° into a close icon and fans 2–5 labelled action pills out with staggered spring motion. Closing, the pills and the scrim fade together in 90 ms, with no stagger, and the menu is inert meanwhile. The fan and the exit are the chunk's `fan` (Motion's `AnimatePresence` and variants with `delayChildren: stagger`); until the chunk has loaded the dial opens and closes at once. | `speed-dial`, `icon-morph`, `press` |
 | `ColorFan` | Drag the folded deck or tap the pin. With stagger enabled, the outer cards lead through the middle of the arc. Selection raises the chosen family with bounce enabled and marks the exact shade. Cancelling restores the previous choice. | `color-fan`, `press`, `detent` |
 | `CopyButton` | Optional `confirmFill` smoothly shifts the button fill to success green with a stamped checkmark and self-resetting confirmation label. | `colour`, `stamp` |
 | `MorphIcon`, `DrawerButton` | Three horizontal menu lines morph into an X (outer lines rotate ±45°) or a plus turns 45° into an X when toggled. | `icon-morph` |
@@ -238,13 +248,13 @@ to count through intermediate values. The user’s motion settings and reduced m
 | `Progress`, `ProgressRing`, `ProgressSegments`, compact `Steps` | Built-in numeric labels roll as the value changes. Custom text, countdowns and status words remain literal. Screen readers receive the new value immediately. | `progress` |
 | `ContentSplit` | A change from list to detail moves toward the start in one-pane mode. Returning reverses the direction and keeps the list's scroll position. Direction follows the writing mode. | `nav-page` |
 | `Wizard` | An explicit step change brings in the new step and adapts the height of its body. The new title takes focus. | `nav-page`, `reveal` |
-| `ItemList` | Undo can restore the same keyed row while it is still leaving. The restored row starts from its current visible geometry. | `row-exit`, `row-close`, `row-restore` |
+| `ItemList` | Rows added after the first paint fade and come down 4 px, one after the other. A removed keyed row fades toward the side it was swiped to (or 12 px to the left), holds its empty room for `exitHoldMs`, then closes up. Undo can restore the same keyed row while it is still leaving. The restored row starts from its current visible geometry. Each row is a `ListRow` in Motion's `AnimatePresence` (the lazy chunk); until the list has taken the chunk (`useSteadyMotion`), changes are immediate. Rows of a list with a missing key come in together. | `row-enter`, `row-exit`, `row-close`, `row-restore` |
 | `ReorderList` | The dragged row follows the pointer. The other rows settle where the drop will put them. Keyboard reordering and cancellation use the same order. | `reorder` |
 | `DataTable` | With `animated` (and without `virtual`), changing the sort glides visible rows from their prior positions to their new rows using interruptible FLIP geometry. | `table-sort` |
 | `Lightbox` | A visible source thumbnail can expand into the same image. The source must still be visible and match the current image for the reverse transition. | `media-expand` |
 | `AgentSteering` | A queued note is matched to the receiving step by its ID after the step receives it. When the source is out of sight, the destination gets a local cue. | `note-transfer` |
-| `ResponseStream` | Newly arriving words fade in across a bounded 48-word tail window without blur or loops, mid-stream steer/queued chips rise in after first paint, the 3×3 agent pixel mark steps diagonally strictly as live chunks arrive, and Dismiss fades the stopped answer out before unmounting. | `note`, `chip`, `live`, `row-exit` |
-| `AttachmentsSection` | The first visible additions from a batch selected together can arrive in sequence. | `row-enter`, stagger |
+| `ResponseStream` | Newly arriving words fade in across a bounded 48-word tail window without blur or loops, mid-stream steer/queued chips rise in after first paint, the 3×3 agent pixel mark steps diagonally strictly as live chunks arrive, and Dismiss fades the stopped answer out through Motion's `AnimatePresence` (the chunk's `leaveUp`), calling `onDismiss` when the exit completes; until the answer has taken the chunk (not while the focus is inside it), Dismiss calls it at once. | `note`, `chip`, `live`, `row-exit` |
+| `AttachmentsSection`, `FilterPopover` | The first six additions from a batch of files selected together arrive in sequence: each fades in and rises 8 px. A removed attachment or filter rule fades 12 px to the left, holds its empty room for a short pause, then closes up. Each row is a `ListRow` in Motion's `AnimatePresence` (the lazy chunk); until the list has taken the chunk (`useSteadyMotion`), changes are immediate. A thumbnail is asked for once per listed attachment. | `row-enter`, stagger, `row-exit`, `row-close` |
 | `AttachmentViewer` | Ready content replaces a displayed waiting state inside the same viewer. | `result-arrival` |
 | `Count`, `Metric` | A discrete numeric change rolls in the direction of the change (`rolling`), or smoothly counts through intermediate values (`interpolate` with optional `format`) while keeping tabular digits (`tabular-nums`). | `live`, `count-up` |
 | `Waveform`, `Dictation` | A live wave draws the newest levels at its end, and the halo behind the microphone takes the size of the newest level. Both rest with motion off; the words and the time say what is going on. | `live` |

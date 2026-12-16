@@ -1647,13 +1647,8 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-slot="item-exit"][data-direction="left"] {
-    --item-exit-to: calc(var(--item-exit-from, 0px) - var(--motion-travel-exit));
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-slot="item-exit"][data-direction="right"] {
-    --item-exit-to: calc(var(--item-exit-from, 0px) + var(--motion-travel-exit));
+  [data-slot="sidebar"][data-sidebar-slide]::after {
+    --sidebar-slide-room: inherit;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

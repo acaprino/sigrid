@@ -34,6 +34,8 @@ export type SwipePages = {
   /**
    * Spread on the element a finger swipes on (the page's scrolling region, as large as the screen): its touch handlers,
    * and `touch-action: pan-y` so a sideways finger is the swipe and never the browser's own pan. Empty when nothing swipes.
+   * Pass it as well to the bar that names the pages (`PillBar swipe`, `BottomTabs swipe`): a swipe across the bar moves
+   * the page the same way, and the bar stays where it is.
    */
   area: {
     onTouchStart?: (e: TouchEvent<HTMLElement>) => void

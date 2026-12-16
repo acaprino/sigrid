@@ -1,7 +1,7 @@
 // Per-component Playwright E2E suite for `SpeedDial` and `HoverCard` (Quick add parity with `test/interaction.test.tsx`,
 // keyboard menu navigation & disabled skipping, animated motion opt-in, RTL placement, HoverCard hover/grace/active/
 // Escape/interactive link & button, edge positioning, narrow resizing, and 44px mobile touch adaptivity).
-import { expect, test } from 'playwright/test'
+import { expect, test, type Locator } from 'playwright/test'
 import {
   clearInteractionEvents,
   expectCleanAudit,
@@ -14,6 +14,39 @@ import {
   setStageWidth,
   waitFrames,
 } from '../helpers/component-contract'
+
+/** One frame of a SpeedDial: whether it is open, its menu, and each pill's opacity, vertical offset and scale. */
+type DialFrame = { expanded: string | null; menu: boolean; inert: boolean; items: { name: string; opacity: number; y: number; scale: number }[] }
+
+/** Records the dial every frame for 600ms from now; start it before the gesture and await it after. */
+function watchDial(root: Locator): Promise<DialFrame[]> {
+  return root.evaluate(
+    (el) =>
+      new Promise<DialFrame[]>((done) => {
+        const frames: DialFrame[] = []
+        const start = performance.now()
+        const frame = () => {
+          const menu = el.querySelector('[data-slot="speed-dial-menu"]')
+          frames.push({
+            expanded: el.querySelector('[data-slot="speed-dial-trigger"]')!.getAttribute('aria-expanded'),
+            menu: menu !== null,
+            inert: menu?.hasAttribute('inert') ?? false,
+            items: [...el.querySelectorAll<HTMLElement>('[data-slot="speed-dial-item"]')].map((item) => {
+              // Whether it moves by `transform` or by the `translate` and `scale` properties.
+              const style = getComputedStyle(item)
+              const matrix = new DOMMatrix(style.transform)
+              const y = matrix.m42 + (style.translate === 'none' ? 0 : parseFloat(style.translate.split(' ')[1] ?? '0'))
+              const scale = matrix.m11 * (style.scale === 'none' ? 1 : parseFloat(style.scale))
+              return { name: item.textContent ?? '', opacity: Number(style.opacity), y, scale: Math.round(scale * 1000) / 1000 }
+            }),
+          })
+          if (performance.now() - start < 600) requestAnimationFrame(frame)
+          else done(frames)
+        }
+        requestAnimationFrame(frame)
+      }),
+  )
+}
 
 test('SpeedDial and HoverCard behavior, keyboard, animated motion, edge positioning, RTL and adaptivity', async ({ page }) => {
   const { stage, assertNoErrors } = await openBench(page, 'speed-dial')
@@ -131,33 +164,32 @@ test('SpeedDial and HoverCard behavior, keyboard, animated motion, edge position
     await expect(morph).toHaveAttribute('data-active', '')
     await expect(morph).toHaveAttribute('data-morph-motion', '')
 
-    const staggerValues = await quickMenu.locator('[data-slot="speed-dial-item"]').evaluateAll((els) =>
-      els.map((el) => ({
-        i: (el as HTMLElement).style.getPropertyValue('--i').trim(),
-        transition: getComputedStyle(el).transitionProperty,
-      })),
-    )
-    expect(staggerValues.map((v) => v.i)).toEqual(['1', '0'])
-    for (const entry of staggerValues) {
-      expect(entry.transition).toContain('opacity')
-      expect(entry.transition).toContain('translate')
-    }
+    // Close, then open again with the motion chunk in place, watching every frame: the pills arrive one after the other,
+    // the one nearest the trigger first, rising from below and a little smaller, and settle at rest.
+    await quickTrigger.click()
+    await expect(quickMenu).toHaveCount(0)
+    await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => /motion-impl/.test(entry.name)))
+    await waitFrames(page, 3)
+    let watching = watchDial(quickRoot)
+    await quickTrigger.click()
+    await expect(quickTrigger).toHaveAttribute('aria-expanded', 'true')
+    const arrival = (await watching).filter((frame) => frame.menu)
+    const [write, voice] = [(frame: DialFrame) => frame.items.find((i) => i.name === 'Write')!, (frame: DialFrame) => frame.items.find((i) => i.name === 'Voice note')!]
+    expect(voice(arrival[0]!).opacity, 'the far pill starts faded').toBeLessThan(0.5)
+    expect(arrival.some((frame) => write(frame).opacity > voice(frame).opacity + 0.05), 'the pill nearest the trigger comes first').toBe(true)
+    expect(arrival.some((frame) => write(frame).y > 1 && write(frame).scale < 1), 'a pill rises from below, a little smaller').toBe(true)
+    expect(arrival.at(-1)!.items.map((i) => [i.opacity, Math.round(i.y), i.scale])).toEqual([[1, 0, 1], [1, 0, 1]])
 
-    // Closing lets the choices leave before the menu is taken away: it is marked as leaving, and inert, for that time.
-    await quickRoot.evaluate((root) => {
-      const seen = { leaving: false, inert: false }
-      ;(window as unknown as { __dialLeave: typeof seen }).__dialLeave = seen
-      new MutationObserver(() => {
-        const menu = root.querySelector('[data-slot="speed-dial-menu"][data-leaving]')
-        if (!menu) return
-        seen.leaving = true
-        seen.inert = menu.hasAttribute('inert')
-      }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-leaving'] })
-    })
+    // Closing lets the choices leave before the menu is taken away: all together, inert meanwhile, then gone.
+    watching = watchDial(quickRoot)
     await quickMenu.getByRole('menuitem', { name: 'Voice note' }).click()
     await expect(quickTrigger).toHaveAttribute('aria-expanded', 'false')
     await expect(quickMenu).toHaveCount(0)
-    expect(await page.evaluate(() => (window as unknown as { __dialLeave: unknown }).__dialLeave)).toEqual({ leaving: true, inert: true })
+    const leave = (await watching).filter((frame) => frame.expanded === 'false' && frame.menu)
+    expect(leave.length, 'the menu stays for its exit').toBeGreaterThan(0)
+    expect(leave.every((frame) => frame.inert), 'the leaving menu is inert').toBe(true)
+    expect(leave.some((frame) => frame.items.every((i) => i.opacity < 1 && i.scale < 1)), 'the pills fade and shrink').toBe(true)
+    expect(leave.every((frame) => Math.abs(write(frame).opacity - voice(frame).opacity) < 0.2), 'no stagger on the way out').toBe(true)
     const events = await getInteractionEvents(page)
     expect(events.some((e) => e.kind === 'commit' && e.tone === 'toggle')).toBe(true)
     expect(events.some((e) => e.kind === 'commit' && e.tone === 'commit' && e.label === 'Voice note')).toBe(true)
@@ -166,17 +198,14 @@ test('SpeedDial and HoverCard behavior, keyboard, animated motion, edge position
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(quickRoot).not.toHaveAttribute('data-motion', '')
 
-    // With nothing moving the menu is taken away in the same frame it closes: it never waits marked as leaving.
-    await page.evaluate(() => {
-      const seen = (window as unknown as { __dialLeave: { leaving: boolean; inert: boolean } }).__dialLeave
-      seen.leaving = false
-      seen.inert = false
-    })
+    // With nothing moving the menu is taken away in the same frame it closes: it never waits while leaving.
     await quickTrigger.click()
     await expect(quickMenu).toBeVisible()
+    await expect(quickMenu.locator('[data-slot="speed-dial-item"][style*="opacity"]')).toHaveCount(0)
+    watching = watchDial(quickRoot)
     await page.keyboard.press('Escape')
     await expect(quickMenu).toHaveCount(0)
-    expect(await page.evaluate(() => (window as unknown as { __dialLeave: { leaving: boolean } }).__dialLeave.leaving)).toBe(false)
+    expect((await watching).filter((frame) => frame.expanded === 'false' && frame.menu)).toEqual([])
   })
 
   await test.step('HoverCard opens on hover after delay, survives trigger-to-card pointer bridge, runs interactive button & link, supports keyboard disclosure, Escape and edge positioning', async () => {

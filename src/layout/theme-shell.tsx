@@ -684,7 +684,7 @@ function ThemeShell({
           : undefined
 
   const narrowBottomBar = narrowUsesBottomTabs ? (
-    <BottomTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect} action={bottomAction} tint={tints?.toolbar}>
+    <BottomTabs aria-label={navAriaLabel} value={place} onValueChange={onPlaceChange} onReselect={onPlaceReselect} action={bottomAction} tint={tints?.toolbar} swipe={swipeActive ? swipe.area : undefined}>
       {places.map((item) => (
         <BottomTab
           key={item.id}

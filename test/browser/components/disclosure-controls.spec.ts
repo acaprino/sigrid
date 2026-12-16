@@ -701,6 +701,66 @@ test('Disclosure, SearchField, CopyButton, FileDrop, FilterBar and FilterPopover
   assertNoErrors()
 })
 
+test('With motion a removed FilterPopover rule fades, holds its room and closes up, and the list stays while its last rule leaves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'disclosure-controls', { motion: 'premium' })
+  const filterSection = stage.getByTestId('filter-section')
+  await filterSection.scrollIntoViewIfNeeded()
+  const popover = page.locator('[data-slot="filter-popover-content"]')
+  const rules = popover.locator('[data-slot="filter-rule"]')
+  const leaving = popover.locator('[data-slot="item-exit"]')
+  await filterSection.getByRole('button', { name: /^Filters/ }).click()
+  await expect(popover).toBeVisible()
+  for (let n = 0; n < 2; n += 1) await popover.getByRole('button', { name: 'Add filter', exact: true }).click()
+  await expect(rules).toHaveCount(2)
+
+  /** Samples the popover every frame while a rule is leaving: its words, its room and how far they went. */
+  const watch = () =>
+    popover.evaluate(
+      (node) =>
+        new Promise<{ heldRoom: boolean; leftmost: number; ms: number }>((done) => {
+          const start = performance.now()
+          const out = { heldRoom: false, leftmost: Infinity, ms: 0 }
+          const frame = () => {
+            const exit = node.querySelector<HTMLElement>('[data-slot="item-exit"]')
+            const inner = exit?.firstElementChild
+            if (exit && inner) {
+              out.leftmost = Math.min(out.leftmost, inner.getBoundingClientRect().left - exit.getBoundingClientRect().left)
+              if (Number(getComputedStyle(inner).opacity) === 0 && exit.getBoundingClientRect().height > 20) out.heldRoom = true
+            }
+            const elapsed = performance.now() - start
+            if ((exit || elapsed < 400) && elapsed < 3000) requestAnimationFrame(frame)
+            else done({ ...out, ms: elapsed })
+          }
+          requestAnimationFrame(frame)
+        }),
+    )
+
+  await test.step('a removed rule leaves inert while focus moves to the next rule, holds its room, then closes up', async () => {
+    const watching = watch()
+    await popover.getByRole('group', { name: 'Filter 1', exact: true }).getByRole('button', { name: 'Remove filter', exact: true }).click()
+    await expect(leaving).toHaveCount(1)
+    await expect(leaving).toHaveAttribute('inert', '')
+    await expect(leaving).toHaveAttribute('aria-hidden', 'true')
+    await expect(rules).toHaveCount(1)
+    await expect(rules.getByRole('button', { name: 'Remove filter', exact: true })).toBeFocused()
+    const { heldRoom, leftmost, ms } = await watching
+    expect(heldRoom, 'the faded rule kept its room for the pause').toBe(true)
+    expect(leftmost, 'its words leave toward the left').toBeLessThan(-4)
+    expect(ms, 'leave, pause and close take their time').toBeGreaterThan(300)
+    await expect(leaving).toHaveCount(0)
+  })
+
+  await test.step('the last rule leaves before the empty message appears', async () => {
+    await rules.getByRole('button', { name: 'Remove filter', exact: true }).click()
+    await expect(leaving).toHaveCount(1)
+    await expect(popover.getByText('No filters added yet.', { exact: true })).toHaveCount(0)
+    await expect(popover.getByText('No filters added yet.', { exact: true })).toBeVisible()
+    await expect(leaving).toHaveCount(0)
+  })
+  await assertNoErrors()
+})
+
 test.describe('Disclosure, SearchField, CopyButton, FileDrop and FilterBar on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 

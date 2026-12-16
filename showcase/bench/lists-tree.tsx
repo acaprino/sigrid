@@ -150,7 +150,17 @@ const TREE_NODES: readonly TreeNode[] = [
           { id: 'workspace/components/item-list.tsx', name: 'item-list.tsx', icon: 'file', meta: '41 KB' },
         ],
       },
-      { id: 'workspace/tokens.css', name: 'tokens.css', icon: 'file', meta: '12 KB' },
+      // A part in the meta of the row chosen at mount: it keeps its own colours there (contrast on the selected tint).
+      {
+        id: 'workspace/tokens.css',
+        name: 'tokens.css',
+        icon: 'file',
+        meta: (
+          <>
+            12 KB <Badge tone="success">live</Badge> <Badge variant="secondary">draft</Badge>
+          </>
+        ),
+      },
     ],
   },
   {
@@ -190,6 +200,8 @@ export default function ListsTreeBench() {
   const [groupOpen, setGroupOpen] = React.useState(true)
   const [swipeAction, setSwipeAction] = React.useState('none')
   const [swipeCount, setSwipeCount] = React.useState(0)
+  const [alertSeen, setAlertSeen] = React.useState(false)
+  const [backupSeen, setBackupSeen] = React.useState(false)
 
   // 3. HubGrid & OnThisPage state
   const [hubSelected, setHubSelected] = React.useState('inbox')
@@ -338,11 +350,38 @@ export default function ListsTreeBench() {
           </ItemList>
         </ItemGroup>
 
+        {/* A row only read with its action, first under its heading: lined up with the heading as a pressable one is. */}
+        <ItemGroup title="Archive" level={3}>
+          <ItemList aria-label="Archive">
+            <ItemRow title="Old backup" meta="Mon" actions={<Button variant="ghost" size="sm">Restore backup</Button>} />
+          </ItemList>
+        </ItemGroup>
+
+        {/* «u» on a seen alert makes it new again, its press back, the keys still on it. */}
+        <div
+          onKeyDown={(event) => {
+            if (event.key !== 'u') return
+            setAlertSeen(false)
+            setBackupSeen(false)
+          }}
+        >
         <ItemList aria-label="Queue history">
           <ItemRow title="Previous entries" href="#history" end={<Icon name="chevron" />} />
           <ItemRow title="Pending sync" href="#sync" disabled />
           <ItemRow title="Last sync" meta="09:30" plain />
+          {/* Nothing to do when pressed: read, not a button, and still the chosen one; its action stays a button. */}
+          <ItemRow title="Next sync" meta="10:30" current />
+          <ItemRow title="Sync log" actions={<Button variant="ghost" size="sm">Open log</Button>} />
+          {/* Pressed once, its action is done and the row is read: the keys stay on it, not on the page. */}
+          <ItemRow title="Sync alert" meta={alertSeen ? 'Seen' : 'New'} onClick={alertSeen ? undefined : () => setAlertSeen(true)} />
+          <ItemRow
+            title="Backup alert"
+            meta={backupSeen ? 'Seen' : 'New'}
+            onClick={backupSeen ? undefined : () => setBackupSeen(true)}
+            actions={<Button variant="ghost" size="sm">Backup details</Button>}
+          />
         </ItemList>
+        </div>
 
         <SwipeRow
           start={{
@@ -396,6 +435,9 @@ export default function ListsTreeBench() {
       </Column>
 
       <Separator decorative />
+
+      {/* 1b. A moving ItemList: rows added together, a row taken away (by a button or a swipe) and given back. */}
+      <MovingList />
 
       {/* 2. OverflowList dynamically folding excess items into a `+N` Popover trigger */}
       <Column as="section" gap="md" data-testid="overflow-list-section">
@@ -544,6 +586,53 @@ export default function ListsTreeBench() {
           )}
         </ReorderList>
       </Column>
+    </Column>
+  )
+}
+
+const MOVING_ROWS = ['Water the plants', 'Call the bank', 'Book the train'] as const
+
+/** A moving `ItemList`: rows come in one after the other, a removed row leaves (hold, close up) and Undo gives it back. */
+function MovingList() {
+  const [rows, setRows] = React.useState<readonly string[]>(MOVING_ROWS)
+  const [removed, setRemoved] = React.useState<{ title: string; at: number }[]>([])
+  const [more, setMore] = React.useState(false)
+  const added = React.useRef(0)
+  const remove = (title: string) => {
+    setRemoved((list) => [{ title, at: rows.indexOf(title) }, ...list])
+    setRows((list) => list.filter((row) => row !== title))
+  }
+  const undo = () => {
+    const [last, ...rest] = removed
+    if (!last) return
+    setRemoved(rest)
+    setRows((list) => [...list.slice(0, last.at), last.title, ...list.slice(last.at)])
+  }
+  return (
+    <Column as="section" gap="md" data-testid="moving-list-section">
+      <Heading level={2}>Moving list</Heading>
+      <Cluster gap="xs">
+        <Button variant="outline" size="sm" onClick={() => setRows((list) => [...list, `Added ${(added.current += 1)}`, `Added ${(added.current += 1)}`])}>Add two</Button>
+        <Button variant="outline" size="sm" disabled={removed.length === 0} onClick={undo}>Undo</Button>
+        <Button variant="outline" size="sm" onClick={() => setMore((on) => !on)}>{more ? 'Hide three' : 'Show three'}</Button>
+      </Cluster>
+      <ItemList aria-label="Moving list" divided exitHoldMs={280}>
+        {rows.map((title) => (
+          <ItemRow
+            key={title}
+            title={title}
+            swipe={title.startsWith('Added') ? undefined : { end: { label: 'Delete', icon: 'delete', tone: 'destructive', onAction: () => remove(title) } }}
+            actions={<Button variant="ghost" size="icon-xs" aria-label={`Remove ${title}`} onClick={() => remove(title)}><Icon name="delete" /></Button>}
+          />
+        ))}
+      </ItemList>
+      {/* Rows with no key of their own (shown together by a condition): they come in together. */}
+      <ItemList aria-label="Unkeyed list">
+        <ItemRow title="Always here" />
+        {more && <ItemRow title="Shown one" />}
+        {more && <ItemRow title="Shown two" />}
+        {more && <ItemRow title="Shown three" />}
+      </ItemList>
     </Column>
   )
 }

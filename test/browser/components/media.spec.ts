@@ -770,3 +770,74 @@ test.describe('Media components on touch mobile', () => {
     assertNoErrors()
   })
 })
+
+/** Samples the second cell of the gallery every frame after `act`: where it is drawn, its width and its inline transform. */
+async function watchCell(gallery: Locator, act: () => Promise<void>) {
+  const before = await gallery.evaluate((ul) => {
+    const box = ul.children[1]!.getBoundingClientRect()
+    return { left: box.left, top: box.top }
+  })
+  const watching = gallery.evaluate(
+    (ul) =>
+      new Promise<{ left: number; top: number; width: number }[]>((done) => {
+        const frames: { left: number; top: number; width: number }[] = []
+        const start = performance.now()
+        const frame = () => {
+          const box = ul.children[1]!.getBoundingClientRect()
+          frames.push({ left: box.left, top: box.top, width: box.width })
+          if (performance.now() - start < 900) requestAnimationFrame(frame)
+          else done(frames)
+        }
+        requestAnimationFrame(frame)
+      }),
+  )
+  await act()
+  const frames = await watching
+  const after = await gallery.evaluate((ul) => {
+    const cell = ul.children[1] as HTMLElement
+    const box = cell.getBoundingClientRect()
+    return { left: box.left, top: box.top, width: box.width, transform: getComputedStyle(cell).transform }
+  })
+  return { before, frames, after }
+}
+
+test('With motion a MediaGrid cell glides from its old place to its new one when the layout changes, its size at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'media', { motion: 'premium', width: 1000 })
+  await page.waitForLoadState('networkidle')
+  const section = stage.getByTestId('media-collection-section')
+  const gallery = section.getByRole('list', { name: 'Island gallery', exact: true })
+  await section.scrollIntoViewIfNeeded()
+  await expect(gallery.locator(':scope > li[style]')).toHaveCount(0)
+
+  const { before, frames, after } = await watchCell(gallery, () => section.getByRole('button', { name: 'List', exact: true }).click())
+  const moved = frames.filter((f) => Math.abs(f.left - before.left) > 1 || Math.abs(f.top - before.top) > 1)
+  const firstMoved = moved[0]!
+  expect(Math.abs(after.left - before.left) + Math.abs(after.top - before.top), 'the cell has a new place in the list').toBeGreaterThan(40)
+  expect(firstMoved.width, 'the size changes at once').toBeCloseTo(after.width, 0)
+  const between = moved.filter((f) => Math.abs(f.left - after.left) > 2 || Math.abs(f.top - after.top) > 2)
+  expect(between.length, 'the cell is drawn between its two places for a few frames').toBeGreaterThan(2)
+  // It goes from the old place toward the new one, never beyond it.
+  for (const f of between) {
+    expect(Math.min(before.left, after.left) - 1).toBeLessThanOrEqual(f.left)
+    expect(f.left).toBeLessThanOrEqual(Math.max(before.left, after.left) + 1)
+    expect(Math.min(before.top, after.top) - 1).toBeLessThanOrEqual(f.top)
+    expect(f.top).toBeLessThanOrEqual(Math.max(before.top, after.top) + 1)
+  }
+  expect(after.transform === 'none' || after.transform === 'matrix(1, 0, 0, 1, 0, 0)', 'the cell settles with no offset').toBe(true)
+  assertNoErrors()
+})
+
+test('Without motion a MediaGrid cell takes its new place at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'media', { width: 1000 })
+  const section = stage.getByTestId('media-collection-section')
+  const gallery = section.getByRole('list', { name: 'Island gallery', exact: true })
+  await section.scrollIntoViewIfNeeded()
+  const { before, frames, after } = await watchCell(gallery, () => section.getByRole('button', { name: 'List', exact: true }).click())
+  const moved = frames.filter((f) => Math.abs(f.left - before.left) > 1 || Math.abs(f.top - before.top) > 1)
+  expect(moved.length).toBeGreaterThan(0)
+  expect(moved.every((f) => Math.abs(f.left - after.left) < 1 && Math.abs(f.top - after.top) < 1), 'no frame between the two places').toBe(true)
+  await expect(gallery.locator(':scope > li[style]')).toHaveCount(0)
+  assertNoErrors()
+})

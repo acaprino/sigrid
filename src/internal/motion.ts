@@ -353,6 +353,23 @@ export function useMotion(animated?: boolean): Impl | null {
   return useMotionState(animated).motion
 }
 
+/** Whether the focus is inside `root`: a part that would draw its elements afresh there must wait. */
+export function holdsFocus(root: Element | null | undefined): boolean {
+  return !!root && typeof document !== 'undefined' && root.contains(document.activeElement)
+}
+
+/**
+ * The chunk (`motion`) for a part whose elements become Motion's with it (a list item, an article): taking it draws
+ * them afresh, so a part drawn before it arrived takes it only while the focus is not inside `root`, as it arrives or
+ * at a later drawing, never pulling the focused control from under the person. Motion turned off lets it go at once.
+ */
+export function useSteadyMotion(motion: Impl | null, root: Element | null | undefined): Impl | null {
+  const [kit, setKit] = useState(motion)
+  const next = motion === null || kit !== null || !holdsFocus(root) ? motion : null
+  if (next !== kit) setKit(next)
+  return next
+}
+
 /**
  * Whether a part may move: the local or inherited preference is on and the system does not ask for less motion. It
  * loads nothing: for a part that moves with CSS alone (the things of a `GraphCanvas` gliding to their new places).
@@ -362,27 +379,6 @@ export function useMotionAllowed(animated?: boolean): boolean {
   const on = animated ?? preference
   const noMotion = useSyncExternalStore(on ? subscribe : never, on ? prefersReduced : reduced, reduced)
   return on && !noMotion
-}
-
-/**
- * Keeps a part that closed in the page for the time of its exit: `shown` while it is open or leaving, `leaving` while
- * it goes. With `ms` 0 (motion off, or the movement turned off) it leaves at once and nothing is kept. Opening again
- * while it leaves takes it back from where it is. The part marks itself (`data-leaving`) and is `inert` meanwhile.
- */
-export function useLeaving(open: boolean, ms: number): { shown: boolean; leaving: boolean } {
-  const [leaving, setLeaving] = useState(false)
-  const was = useRef(open)
-  if (was.current !== open) {
-    was.current = open
-    const next = !open && ms > 0
-    if (next !== leaving) setLeaving(next)
-  }
-  useEffect(() => {
-    if (!leaving) return
-    const timer = setTimeout(() => setLeaving(false), ms)
-    return () => clearTimeout(timer)
-  }, [leaving, ms])
-  return { shown: open || leaving, leaving: !open && leaving }
 }
 
 /**

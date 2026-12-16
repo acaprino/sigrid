@@ -5,7 +5,8 @@
 // `SwipePager` (buttons, dots, keyboard & scroll-swipe), `Tree` (nested branches, click/keyboard nav & 240px indent),
 // `VirtualList` (500-item DOM windowing & deep scroll click), `ReorderList` (keyboard Space/Arrows/Escape & pointer drag),
 // plus live responsive sweep, RTL mirroring, and 390px touch mobile adaptivity.
-import { expect, test, type Locator } from 'playwright/test'
+import { expect, test, type Locator, type Page } from 'playwright/test'
+import { RULES } from '../../../bin/page-audit.mjs'
 import {
   escapeLayer,
   expectCleanAudit,
@@ -80,7 +81,7 @@ test('Only the pressed Tree branch and ItemGroup reveal their children while arr
   await expect(tree.getByRole('treeitem', { name: 'tree.tsx', exact: true })).toBeFocused()
 
   const group = stage.getByRole('button', { name: /Active queue/ })
-  const rows = stage.locator('[data-slot="item-group-rows"]')
+  const rows = stage.locator('[data-slot="item-group"]', { hasText: 'Active queue' }).locator('[data-slot="item-group-rows"]')
   await group.click()
   await expect(rows).toHaveAttribute('inert', '')
   await expect(rows).toHaveAttribute('data-reveal', '')
@@ -88,6 +89,172 @@ test('Only the pressed Tree branch and ItemGroup reveal their children while arr
   await expect(rows).toBeVisible()
   await expect(rows).not.toHaveAttribute('data-reveal')
   assertNoErrors()
+})
+
+test('A moving ItemList brings added rows in one after the other, holds a removed row\'s room, leaves to the swiped side and gives a row back mid-exit', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree', { motion: 'premium' })
+  const section = stage.getByTestId('moving-list-section')
+  const list = section.getByRole('list', { name: 'Moving list', exact: true })
+  await section.scrollIntoViewIfNeeded()
+  const row = (title: string) => list.locator(':scope > li').filter({ hasText: title })
+  const leaving = list.locator(':scope > li[data-slot="item-exit"]')
+
+  /** Samples the list every frame until no row is leaving: what a leaving row and the added rows looked like. */
+  const watch = () =>
+    list.evaluate(
+      (ul) =>
+        new Promise<{ added: number[][]; heldRoom: boolean; firstX: number | null; leftmost: number; ms: number }>((done) => {
+          const start = performance.now()
+          const out = { added: [] as number[][], heldRoom: false, firstX: null as number | null, leftmost: Infinity, ms: 0 }
+          const frame = () => {
+            const rows = [...ul.children] as HTMLElement[]
+            out.added.push(rows.filter((li) => /Added/.test(li.textContent ?? '')).map((li) => Number(getComputedStyle(li).opacity)))
+            const exit = rows.find((li) => li.dataset.slot === 'item-exit')
+            const inner = exit?.firstElementChild
+            if (exit && inner) {
+              const words = getComputedStyle(inner)
+              const x = inner.getBoundingClientRect().left - exit.getBoundingClientRect().left
+              out.firstX ??= x
+              out.leftmost = Math.min(out.leftmost, x)
+              if (Number(words.opacity) === 0 && exit.getBoundingClientRect().height > 30) out.heldRoom = true
+            }
+            const elapsed = performance.now() - start
+            if ((exit || elapsed < 300) && elapsed < 3000) requestAnimationFrame(frame)
+            else done({ ...out, ms: elapsed })
+          }
+          requestAnimationFrame(frame)
+        }),
+    )
+
+  await test.step('rows added together come in one after the other; the rows there at load stay still', async () => {
+    await expect(list.locator(':scope > li[style]')).toHaveCount(0)
+    const watching = watch()
+    await section.getByRole('button', { name: 'Add two', exact: true }).click()
+    const { added } = await watching
+    const firstFrames = added.filter((frame) => frame.length === 2)
+    expect(firstFrames[0]![0]!, 'the first added row starts faded').toBeLessThan(1)
+    expect(firstFrames.some(([first, second]) => second! < first!), 'the second added row comes after the first').toBe(true)
+    await expect(row('Added 2')).toHaveCSS('opacity', '1')
+  })
+
+  await test.step('a removed row leaves inert, holds its empty room, then closes up', async () => {
+    const below = await requireBox(row('Book the train'))
+    const watching = watch()
+    await section.getByRole('button', { name: 'Remove Call the bank', exact: true }).click()
+    await expect(leaving).toHaveCount(1)
+    await expect(leaving).toHaveAttribute('inert', '')
+    await expect(leaving).toHaveAttribute('aria-hidden', 'true')
+    const { heldRoom, leftmost, ms } = await watching
+    expect(heldRoom, 'the faded row kept its room for the hold').toBe(true)
+    expect(leftmost, 'with no swipe the words leave toward the left').toBeLessThan(-4)
+    expect(ms, 'leave, hold and close take their time').toBeGreaterThan(400)
+    await expect(leaving).toHaveCount(0)
+    expect((await requireBox(row('Book the train'))).y).toBeLessThan(below.y - 30)
+  })
+
+  await test.step('Undo during the exit gives the same row back once, live and focusable', async () => {
+    await section.getByRole('button', { name: 'Remove Water the plants', exact: true }).click()
+    await expect(leaving).toHaveCount(1)
+    await page.waitForTimeout(200)
+    await section.getByRole('button', { name: 'Undo', exact: true }).click()
+    await expect(leaving).toHaveCount(0)
+    await expect(row('Water the plants')).toHaveCount(1)
+    await expect(row('Water the plants')).not.toHaveAttribute('inert', '')
+    await expect(row('Water the plants')).toHaveCSS('opacity', '1')
+    await expect(row('Water the plants').getByRole('button', { name: 'Remove Water the plants', exact: true })).toBeEnabled()
+  })
+
+  await test.step('a row swiped away leaves on from where the finger let it go, to that side', async () => {
+    const title = row('Book the train').getByText('Book the train', { exact: true })
+    const box = await requireBox(title)
+    const y = box.y + box.height / 2
+    await page.mouse.move(box.x + 40, y)
+    await page.mouse.down()
+    for (let step = 1; step <= 10; step += 1) {
+      await page.mouse.move(box.x + 40 - step * 12, y)
+      await waitFrames(page, 1)
+    }
+    const watching = watch()
+    await page.mouse.up()
+    const { firstX, leftmost } = await watching
+    expect(firstX!, 'it starts where the swipe let it go').toBeLessThan(-SWIPE_ROW_THRESHOLD_PX)
+    expect(leftmost, 'and goes on to the same side').toBeLessThan(firstX! - 4)
+    await expect(row('Book the train')).toHaveCount(0)
+  })
+  await assertNoErrors()
+})
+
+test('Rows of an ItemList with no keys of their own, shown together, come in together', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree', { motion: 'premium' })
+  const section = stage.getByTestId('moving-list-section')
+  const list = section.getByRole('list', { name: 'Unkeyed list', exact: true })
+  await section.scrollIntoViewIfNeeded()
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => /motion-impl/.test(entry.name)))
+  await waitFrames(page, 3)
+  const watching = list.evaluate(
+    (ul) =>
+      new Promise<number[][]>((done) => {
+        const start = performance.now()
+        const frames: number[][] = []
+        const frame = () => {
+          frames.push(([...ul.children] as HTMLElement[]).filter((li) => /Shown/.test(li.textContent ?? '')).map((li) => Number(getComputedStyle(li).opacity)))
+          if (performance.now() - start < 600) requestAnimationFrame(frame)
+          else done(frames)
+        }
+        requestAnimationFrame(frame)
+      }),
+  )
+  await section.getByRole('button', { name: 'Show three', exact: true }).click()
+  const frames = (await watching).filter((frame) => frame.length === 3)
+  expect(frames.some((frame) => frame[0]! < 1), 'they fade in').toBe(true)
+  for (const frame of frames) expect(Math.max(...frame) - Math.min(...frame), `one opacity per frame: ${frame.join(', ')}`).toBeLessThan(0.02)
+  await assertNoErrors()
+})
+
+test('An ItemList drawn before Motion arrived keeps the focus of its row, and moves once the focus has left it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // The chunk is held until a row has the focus, as a route that focuses its current row at mount does.
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route(/motion-impl/, async (route) => {
+    await held
+    await route.continue()
+  })
+  const opening = openBench(page, 'lists-tree', { motion: 'premium' })
+  const section = page.locator('[data-bench-stage]').getByTestId('moving-list-section')
+  const list = section.getByRole('list', { name: 'Moving list', exact: true })
+  const remove = list.getByRole('button', { name: 'Remove Call the bank', exact: true })
+  await remove.focus()
+  await remove.evaluate((button) => { button.dataset.probe = 'focused' })
+  release()
+  const { assertNoErrors } = await opening
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => /motion-impl/.test(entry.name)))
+  await page.waitForTimeout(400)
+  await expect(remove, 'the focused button is still the same element, focused').toBeFocused()
+  await expect(remove).toHaveAttribute('data-probe', 'focused')
+
+  // The focus elsewhere, the list takes Motion at its next change: a removed row then leaves.
+  await section.getByRole('button', { name: 'Add two', exact: true }).click()
+  await expect(list.locator(':scope > li').filter({ hasText: 'Added 2' })).toHaveCSS('opacity', '1')
+  await list.getByRole('button', { name: 'Remove Water the plants', exact: true }).click()
+  await expect(list.locator(':scope > li[data-slot="item-exit"]')).toHaveCount(1)
+  await expect(list.locator(':scope > li[data-slot="item-exit"]')).toHaveCount(0)
+  await assertNoErrors()
+})
+
+test('With motion off a moving ItemList changes at once', async ({ page }) => {
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree', { motion: 'off' })
+  const section = stage.getByTestId('moving-list-section')
+  const list = section.getByRole('list', { name: 'Moving list', exact: true })
+  await section.getByRole('button', { name: 'Remove Call the bank', exact: true }).click()
+  await expect(list.locator(':scope > li[data-slot="item-exit"]')).toHaveCount(0)
+  await expect(list.locator(':scope > li').filter({ hasText: 'Call the bank' })).toHaveCount(0)
+  await section.getByRole('button', { name: 'Add two', exact: true }).click()
+  await expect(list.locator(':scope > li').filter({ hasText: 'Added 2' })).toHaveCSS('opacity', '1')
+  await expect(list.locator(':scope > li[style]')).toHaveCount(0)
+  await assertNoErrors()
 })
 
 test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, VirtualList and ReorderList behavior, resizing and RTL', async ({ page }) => {
@@ -98,7 +265,7 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
   const dragKeysReady = () => page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve)))
 
   const itemSection = stage.getByTestId('item-list-section')
-  const itemGroup = itemSection.locator('[data-slot="item-group"]')
+  const itemGroup = itemSection.locator('[data-slot="item-group"]', { hasText: 'Active queue' })
   const groupToggle = itemGroup.getByRole('button', { name: /Active queue/ })
   const queueList = itemGroup.getByRole('list', { name: 'Active queue', exact: true })
   const invoiceRow = queueList.getByRole('button', { name: /Review Q4 invoice/ })
@@ -159,6 +326,55 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(history.locator('[data-icon="chevron"]')).toHaveCSS('display', 'none')
     await expect(history.getByRole('button', { name: 'Pending sync' }).locator(cue)).toBeHidden()
     await expect(history.locator('[data-plain]').locator(cue)).toHaveCount(0)
+    // A row with nothing to do when pressed is read, never a button that does nothing: no tab stop, no cue, still chosen.
+    const next = history.locator('[data-slot="item-row"]', { hasText: 'Next sync' })
+    await expect(next).toHaveAttribute('aria-current', 'true')
+    await expect(next.locator(cue)).toHaveCount(0)
+    await expect(history.getByRole('button', { name: /Next sync|Sync log/ })).toHaveCount(0)
+    expect(await next.evaluate((el: HTMLElement) => [el.tagName, el.tabIndex])).toEqual(['DIV', -1])
+    await expect(history.getByRole('button', { name: 'Open log', exact: true })).toBeVisible()
+    // A row whose press goes away once used (its action done) keeps the keys, read now, in either form of row.
+    for (const title of ['Sync alert', 'Backup alert']) {
+      const alert = history.getByRole('button', { name: new RegExp(`^${title}`) })
+      await alert.focus()
+      await page.keyboard.press('Enter')
+      const read = history.locator('[data-slot="item-row"]', { hasText: title })
+      await expect(read).toContainText('Seen')
+      await expect(history.getByRole('button', { name: new RegExp(`^${title}`) })).toHaveCount(0)
+      expect(await read.evaluate((el) => el === document.activeElement)).toBe(true)
+      await expect(read).toHaveAttribute('data-plain', '')
+      // Its press back while the keys are on it: the button takes them, not the page; then read again.
+      await page.keyboard.press('u')
+      await expect(read).toContainText('New')
+      await expect(history.getByRole('button', { name: new RegExp(`^${title}`) })).toBeFocused()
+      await expect(read).not.toHaveAttribute('tabindex')
+      await page.keyboard.press('Enter')
+      await expect(read).toContainText('Seen')
+      expect(await read.evaluate((el) => el === document.activeElement)).toBe(true)
+      // Nothing happens when a read row is pressed: no hover either.
+      const ground = () => read.evaluate((el) => getComputedStyle(el).backgroundColor)
+      await page.mouse.move(0, 0)
+      const still = await ground()
+      await read.hover()
+      await waitFrames(page, 2)
+      expect(await ground()).toBe(still)
+      // Leaving it, the row gives up its stop: read rows are never in the Tab order.
+      await page.keyboard.press('Tab')
+      expect(await read.evaluate((el: HTMLElement) => [el === document.activeElement, el.hasAttribute('tabindex')])).toEqual([false, false])
+    }
+    // Under a quiet chrome too (Ashfall's): a row only read, plain or with its actions, takes no hover.
+    await setBenchState(page, { theme: 'ashfall' })
+    await expect(page.locator('html')).toHaveAttribute('data-chrome', 'quiet')
+    for (const title of ['Last sync', 'Sync log']) {
+      const read = history.locator('[data-slot="item-row"]', { hasText: title })
+      const ground = () => read.evaluate((el) => getComputedStyle(el).backgroundColor)
+      await page.mouse.move(0, 0)
+      const still = await ground()
+      await read.hover()
+      await waitFrames(page, 2)
+      expect(await ground()).toBe(still)
+    }
+    await setBenchState(page, { theme: 'base' })
 
     // Clicking a row selects it; row action & separate control toggle without hijacking selection.
     await briefRow.click()
@@ -500,6 +716,10 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(virtualList.getByRole('button', { name: /Item 1\b/ })).toBeVisible()
     await expect(virtualList.getByRole('button', { name: /Item 250\b/ })).toHaveCount(0)
     await expect(virtualList.getByRole('button', { name: /Item 499\b/ })).toHaveCount(0)
+    // The scrolled box is a named stop of its own, so the keys reach and scroll it when its rows are only read.
+    await expect(virtualScroll).toHaveAttribute('role', 'region')
+    await expect(virtualScroll).toHaveAttribute('tabindex', '0')
+    await expect(virtualScroll).toHaveAccessibleName('Virtualized archive')
 
     // Scroll roughly halfway to Item 250: early items unmount, Item 250 mounts and handles click cleanly.
     await virtualScroll.evaluate((el) => {
@@ -515,6 +735,14 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
 
     await item250.click()
     await expect(item250).toHaveAttribute('aria-current', 'true')
+    // A read row is chosen as a pressable one is: the same tint and the same bar at its start.
+    const chosen = (el: Element) => {
+      const bar = getComputedStyle(el, '::before')
+      return [getComputedStyle(el).backgroundColor, bar.backgroundColor, bar.width, bar.height, bar.insetInlineStart]
+    }
+    await page.mouse.move(0, 0)
+    const readChosen = itemSection.getByRole('list', { name: 'Queue history' }).locator('[data-slot="item-row"]', { hasText: 'Next sync' })
+    expect(await readChosen.evaluate(chosen)).toEqual(await item250.evaluate(chosen))
     await expect(telemetry).toContainText('vRow:250')
 
     // Scroll to the bottom for Item 499 and click it.
@@ -769,5 +997,45 @@ test.describe('Lists and tree on touch mobile', () => {
     await expectCleanAudit(page, { touch: true })
 
     assertNoErrors()
+  })
+})
+
+// On the chosen row a part placed in `meta` (a `Badge`) keeps its own colours: only the meta's own text is quieter.
+async function expectChosenMetaContrast(page: Page) {
+  const { stage, assertNoErrors } = await openBench(page, 'lists-tree')
+  const tree = stage.getByTestId('tree-section').getByRole('tree', { name: 'Project files', exact: true })
+  const chosen = tree.getByRole('treeitem', { name: 'tokens.css', exact: true })
+  await expect(chosen).toHaveAttribute('aria-selected', 'true')
+  const meta = chosen.locator('[data-slot="tree-meta"]')
+  await expect(meta.locator('[data-slot="badge"]')).toHaveCount(2)
+  const rules = Object.fromEntries(Object.keys(RULES).filter((rule) => rule !== 'contrast').map((rule) => [rule, 'off']))
+  for (const state of [{ scheme: 'light', dir: 'ltr' }, { scheme: 'dark', dir: 'ltr' }, { scheme: 'light', dir: 'rtl' }, { scheme: 'dark', dir: 'rtl' }] as const) {
+    await setBenchState(page, state)
+    await waitFrames(page, 2)
+    await expectCleanAudit(page, { rules })
+    // The meta's text is quieter than the name, and its badges are not faded with it.
+    const look = await meta.evaluate((el) => ({
+      opacity: getComputedStyle(el).opacity,
+      badges: [...el.querySelectorAll('[data-slot="badge"]')].map((badge) => {
+        let alpha = 1
+        for (let node: Element | null = badge; node; node = node.parentElement) alpha *= Number(getComputedStyle(node).opacity)
+        return alpha
+      }),
+    }))
+    expect(look.opacity).toBe('1')
+    expect(look.badges).toEqual([1, 1])
+  }
+  assertNoErrors()
+}
+
+test('A Badge in the meta of the chosen Tree row keeps its contrast at 1440px', async ({ page }) => {
+  await expectChosenMetaContrast(page)
+})
+
+test.describe('Tree chosen row meta on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('A Badge in the meta of the chosen Tree row keeps its contrast at 390px', async ({ page }) => {
+    await expectChosenMetaContrast(page)
   })
 })

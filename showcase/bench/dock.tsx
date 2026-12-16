@@ -1,7 +1,8 @@
 // Isolated bench for `Dock`: default layout (`Build`, `Notes`, `Log`), closable vs non-closable tabs,
 // right-click tab context menu (localized actions, Split right, Float toggle via `disableFloatingGroups`),
 // adding panels, saving/restoring `toJSON()` layout, broken-layout fallback to `defaultLayout`,
-// and narrow-width single-group collapse (`tabsBelow`).
+// and narrow-width single-group collapse (`tabsBelow`), with a gap between the groups or a panel with a most width, a
+// layout put back in place, a group under Log with a least height, and a shorter dock.
 import * as React from 'react'
 import {
   Dock,
@@ -22,7 +23,7 @@ function SessionBody({ api }: IDockviewPanelProps) {
 
 const COMPONENTS = { body: SessionBody }
 
-function layDefaultPanels(api: DockviewApi) {
+function layDefaultPanels(api: DockviewApi, capped = false) {
   api.addPanel({ id: 'build', title: 'Build', component: 'body', params: { icon: 'terminal' } })
   api.addPanel({ id: 'notes', title: 'Notes', component: 'body', params: { closable: false } })
   api.addPanel({
@@ -30,6 +31,12 @@ function layDefaultPanels(api: DockviewApi) {
     title: 'Log',
     component: 'body',
     position: { referencePanel: 'build', direction: 'right' },
+    // Narrow and with a least width: a dock just over `tabsBelow` presses Build to keep Log's 200px, and the way back
+    // from the tabs must give the wide proportions again, not the pressed ones.
+    // Capped (a panel with a most width): the way back from the tabs keeps it at its 300px, never a share of a wider dock.
+    initialWidth: capped ? 300 : 240,
+    minimumWidth: 200,
+    ...(capped && { maximumWidth: 300 }),
   })
 }
 
@@ -39,6 +46,9 @@ export default function DockBench() {
   const [activeLayout, setActiveLayout] = React.useState<unknown>(undefined)
   const [savedLayout, setSavedLayout] = React.useState<SerializedDockview | null>(null)
   const [disableFloating, setDisableFloating] = React.useState(false)
+  const [gap, setGap] = React.useState(false)
+  const [capped, setCapped] = React.useState(false)
+  const [short, setShort] = React.useState(false)
   const [panelIds, setPanelIds] = React.useState<string[]>([])
   const [groupCount, setGroupCount] = React.useState(0)
   const [defaultCount, setDefaultCount] = React.useState(0)
@@ -57,10 +67,13 @@ export default function DockBench() {
     return () => sub.dispose()
   }, [dockApi, syncFromApi])
 
-  const handleDefaultLayout = React.useCallback((api: DockviewApi) => {
-    layDefaultPanels(api)
-    setDefaultCount((n) => n + 1)
-  }, [])
+  const handleDefaultLayout = React.useCallback(
+    (api: DockviewApi) => {
+      layDefaultPanels(api, capped)
+      setDefaultCount((n) => n + 1)
+    },
+    [capped],
+  )
 
   const handleReady = React.useCallback(
     (api: DockviewApi) => {
@@ -92,6 +105,22 @@ export default function DockBench() {
     if (!savedLayout) return
     setActiveLayout(savedLayout)
     setDockKey((k) => k + 1)
+  }
+
+  // What an app's own «Load layout» does: put a layout back in the dock as it is, at the size it has now.
+  const handleRestoreInPlace = () => {
+    if (dockApi && savedLayout) dockApi.fromJSON(savedLayout, { reuseExistingPanels: true })
+  }
+
+  const handleAddBelow = () => {
+    dockApi?.addPanel({
+      id: 'below',
+      title: 'Below',
+      component: 'body',
+      position: { referencePanel: 'log', direction: 'below' },
+      initialHeight: 150,
+      minimumHeight: 150,
+    })
   }
 
   const handleRestoreBroken = () => {
@@ -141,6 +170,15 @@ export default function DockBench() {
           <Button variant="outline" size="sm" disabled={savedLayout === null} onClick={handleRestoreSaved}>
             Restore saved
           </Button>
+          <Button variant="outline" size="sm" disabled={savedLayout === null} onClick={handleRestoreInPlace}>
+            Restore in place
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleAddBelow}>
+            Add panel under Log
+          </Button>
+          <Button variant="outline" size="sm" aria-pressed={short} onClick={() => setShort((v) => !v)}>
+            Short dock
+          </Button>
           <Button variant="outline" size="sm" onClick={handleRestoreBroken}>
             Restore broken
           </Button>
@@ -155,9 +193,23 @@ export default function DockBench() {
           >
             Disable floating
           </Button>
+          <Button variant="outline" size="sm" aria-pressed={gap} onClick={() => setGap((v) => !v)}>
+            Gap between groups
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={capped}
+            onClick={() => {
+              setCapped((v) => !v)
+              handleResetLayout()
+            }}
+          >
+            Cap Log at 300px
+          </Button>
         </Cluster>
 
-        <div data-testid="dock-frame" className="h-96 w-full overflow-hidden rounded-lg border border-line">
+        <div data-testid="dock-frame" className={`${short ? 'h-64' : 'h-96'} w-full overflow-hidden rounded-lg border border-line`}>
           <Dock
             key={dockKey}
             label="Sessions"
@@ -168,6 +220,7 @@ export default function DockBench() {
             onLayoutChange={() => setLayoutChanges((n) => n + 1)}
             layoutDelay={100}
             disableFloatingGroups={disableFloating}
+            gap={gap ? 4 : 0}
           />
         </div>
       </Column>
