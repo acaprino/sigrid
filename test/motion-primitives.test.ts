@@ -1,6 +1,8 @@
 // @vitest-environment node
 // Pure contract tests for Sigrid's Motion Primitives configurability bridge (`resolveMotionSpring`, `allowsMotionBlur`,
 // `MOTION_PHYSICS`): preset resolution, damping-ratio preservation across pace/speed, bounce override and off-states.
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import * as MotionSubpath from '../src/motion'
 import { ENTRY_NAMES } from '../showcase/editor/entries'
@@ -87,6 +89,30 @@ describe('shared motion timings', () => {
     const overshoot = Math.exp(-Math.PI * ratio / Math.sqrt(1 - ratio ** 2))
     expect(overshoot).toBeGreaterThan(0.03)
     expect(overshoot).toBeLessThan(0.07)
+  })
+})
+
+describe('state easing stays under the motion shell', () => {
+  test('no part eases with a bare Tailwind transition utility', () => {
+    // `transition-colors` alone eases with motion off, at Tailwind's own time and curve: `EASE_COLOURS` (lib/ease.ts)
+    // or a `motion-safe:` / `[[data-motion]_&]:` gate with a registry time is the toolkit's form.
+    const src = join(__dirname, '..', 'src')
+    const BARE = /(?<![\w:\-\]])transition-(?:colors|opacity|all|transform|shadow|\[[^\]]+\])(?![\w-])/g
+    const found: string[] = []
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name)
+        if (entry.isDirectory()) walk(path)
+        else if (/\.tsx?$/.test(entry.name)) {
+          readFileSync(path, 'utf8').split('\n').forEach((line, index) => {
+            if (!/^\s*(\/\/|\*)/.test(line) && BARE.test(line)) found.push(`${path.slice(src.length + 1)}:${index + 1}`)
+            BARE.lastIndex = 0
+          })
+        }
+      }
+    }
+    walk(src)
+    expect(found).toEqual([])
   })
 })
 

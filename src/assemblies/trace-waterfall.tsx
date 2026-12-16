@@ -26,6 +26,7 @@ import {
   type TraceSpanKind,
   type TraceSpanStatus,
 } from '../internal/trace-waterfall-model'
+import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { Badge } from '../primitives/badge'
@@ -394,7 +395,8 @@ function TraceWaterfall({
               onKeyDown={(event) => handleRowKeyDown(event, index)}
               onClick={() => setOpenSpan(span)}
               className={cn(
-                'min-h-10 cursor-pointer px-4 py-2 transition-colors hover:bg-ink/4 pointer-coarse:min-h-11',
+                'min-h-10 cursor-pointer px-4 py-2 hover:bg-ink/4 pointer-coarse:min-h-11',
+                EASE_COLOURS,
                 isOpen && 'bg-selected text-selected-ink',
                 FOCUS_RING_INSET,
               )}

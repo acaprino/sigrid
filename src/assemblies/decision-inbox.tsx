@@ -9,6 +9,7 @@
 import * as React from 'react'
 import { Icon } from '../icons'
 import { useMotionAllowed } from '../internal/motion'
+import { EASE_COLOURS } from '../lib/ease'
 import { FOCUS_RING_INSET } from '../lib/focus'
 import { cn } from '../lib/utils'
 import { FOCUS_TARGET } from '../internal/focus-target'
@@ -252,7 +253,8 @@ function DecisionInbox({
                       aria-label={words.expand(decision.title)}
                       onClick={(event) => expandRow(decision.id, event.currentTarget)}
                       className={cn(
-                        'flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm text-ink-mute transition-colors hover:bg-ink/4 hover:text-ink',
+                        'flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm text-ink-mute hover:bg-ink/4 hover:text-ink',
+                        EASE_COLOURS,
                         FOCUS_RING_INSET,
                       )}
                     >

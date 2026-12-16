@@ -17,6 +17,7 @@ import { inFloatingOverlay, inToasts } from '../internal/overlay'
 import { PresentOverlayPortal } from '../internal/portal'
 import { FrameTintsContext } from '../internal/frame'
 import { tintAttrs, type ComponentTint } from '../internal/tint'
+import { EASE_COLOURS } from '../lib/ease'
 import { FIELD_HEIGHT, FIELD_HEIGHT_SM, FIELD_HOVER, FIELD_OFF_NOW, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { FOCUS_FIELD, FOCUS_RING, FOCUS_RING_INSET, FOCUS_WITHIN_FIELD } from '../lib/focus'
 import { useMergedRef } from '../lib/refs'
@@ -1695,7 +1696,8 @@ function EmojiPickerSets({ className, ...props }: React.ComponentProps<'div'>) {
             onClick={() => ctx.setActiveSet(set.id)}
             onKeyDown={(event) => handleSetKeyDown(index, event)}
             className={cn(
-              'inline-flex h-7 min-w-0 items-center justify-center gap-1 rounded-sm px-2 text-xs font-medium transition-colors outline-hidden pointer-coarse:min-h-9',
+              'inline-flex h-7 min-w-0 items-center justify-center gap-1 rounded-sm px-2 text-xs font-medium outline-hidden pointer-coarse:min-h-9',
+              EASE_COLOURS,
               FOCUS_RING_INSET,
               selected
                 ? 'bg-raised text-ink shadow-xs'
@@ -1928,7 +1930,8 @@ function EmojiPickerCategories({ className, ...props }: React.ComponentProps<'di
               onClick={() => ctx.jumpToCategory(tab.id)}
               onKeyDown={(event) => handleTabKeyDown(index, event)}
               className={cn(
-                'inline-flex h-7 min-w-6 flex-1 items-center justify-center rounded-sm transition-colors outline-hidden pointer-coarse:h-9 pointer-coarse:min-w-9',
+                'inline-flex h-7 min-w-6 flex-1 items-center justify-center rounded-sm outline-hidden pointer-coarse:h-9 pointer-coarse:min-w-9',
+                EASE_COLOURS,
                 FOCUS_RING_INSET,
                 isActive
                   ? 'bg-selected text-selected-ink'
@@ -2024,7 +2027,8 @@ const EmojiVirtualRow = React.memo(function EmojiVirtualRow({
               onCellSelect(item, event.shiftKey, 'pointer')
             }}
             className={cn(
-              'relative flex cursor-default items-center justify-center rounded-sm text-ink select-none motion-safe:transition-colors motion-safe:duration-100',
+              'relative flex cursor-default items-center justify-center rounded-sm text-ink select-none',
+              EASE_COLOURS,
               isDisabled && 'opacity-40',
             )}
           >
