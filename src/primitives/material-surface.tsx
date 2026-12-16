@@ -26,7 +26,8 @@ function MaterialSurface({ texture = "mesh", shader = false, level = 0, children
   const surface = React.useRef<ReturnType<typeof drawSurface>>(undefined)
   const phase = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0
   const previous = React.useRef(phase)
-  const moving = live && gpu !== "silk"
+  // What keeps going by itself is a loop: held on one frame unless «Continuous motion» plays (Rich, or turned on).
+  const moving = live && gpu !== "silk" && movementPlays("loop", settings)
   React.useEffect(() => {
     const canvas = ref.current
     if (!canvas || !gpu) return

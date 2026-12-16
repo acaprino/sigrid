@@ -93,11 +93,12 @@ describe('shared motion timings', () => {
 })
 
 describe('state easing stays under the motion shell', () => {
-  test('no part eases with a bare Tailwind transition utility', () => {
-    // `transition-colors` alone eases with motion off, at Tailwind's own time and curve: `EASE_COLOURS` (lib/ease.ts)
-    // or a `motion-safe:` / `[[data-motion]_&]:` gate with a registry time is the toolkit's form.
+  test('every Tailwind transition utility waits for the motion switch and for the system', () => {
+    // `transition-colors` alone eases with motion off, at Tailwind's own time and curve, and no setting of the
+    // person's reaches it. The toolkit's form is `EASE_COLOURS` (lib/ease.ts): the utility behind `motion-safe:`,
+    // and behind `[[data-motion]_&]:` unless the part reads the switch itself on the same line (`motion &&`).
     const src = join(__dirname, '..', 'src')
-    const BARE = /(?<![\w:\-\]])transition-(?:colors|opacity|all|transform|shadow|\[[^\]]+\])(?![\w-])/g
+    const UTILITY = /(?<![\w\-])((?:[\w\-]+(?:\[[^\s'"`]*?\])?:|\[[^\s'"`]*?\]:)*)transition-(?:colors|opacity|all|transform|shadow|\[[^\]]+\])(?![\w-])/g
     const found: string[] = []
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -105,8 +106,12 @@ describe('state easing stays under the motion shell', () => {
         if (entry.isDirectory()) walk(path)
         else if (/\.tsx?$/.test(entry.name)) {
           readFileSync(path, 'utf8').split('\n').forEach((line, index) => {
-            if (!/^\s*(\/\/|\*)/.test(line) && BARE.test(line)) found.push(`${path.slice(src.length + 1)}:${index + 1}`)
-            BARE.lastIndex = 0
+            if (/^\s*(\/\/|\*)/.test(line)) return
+            const byScript = /(?:\bmotion|!reduceMotion)\s*&&/.test(line)
+            for (const match of line.matchAll(UTILITY)) {
+              const variants = match[1] ?? ''
+              if (!variants.includes('motion-safe:') || !(byScript || variants.includes('[data-motion]'))) found.push(`${path.slice(src.length + 1)}:${index + 1} ${match[0]}`)
+            }
           })
         }
       }

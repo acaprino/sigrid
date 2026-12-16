@@ -209,6 +209,9 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
   Use the control's own feedback first. For example, `NavDock` and `NavStrip` already move the selection mark.
   For a separate effect, use the tree-shakeable `@acaprino/sigrid/motion` entry. Never duplicate a built-in cue
   or write app keyframes, animation loops or bare `motion` wrappers.
+- Keep motion [ADHD-first](docs/motion.md#adhd-first-motion): it answers a decision, stays within its budget and never
+  runs by itself. Continuous effects are the `loop` movement. `MotionChoice` lets a person hold loops, pointer effects
+  and signals from elsewhere with one switch each (`withCause` for an app's own Focus command).
 - Inherit `MotionProvider` by default. Where supported, `animated` overrides the provider's enable switch for
   that part. The named movement, preset and system reduced-motion preference still apply. Rich (`premium`)
   includes bounce and stagger by default. Calm (`calm`) shortens transitions and defaults to neither effect.
@@ -327,7 +330,10 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
   4. Register new movements in `MOVEMENTS` in `src/internal/motion-registry.ts`. Reuse `MOTION_PHYSICS` spring
      profiles. Keep first-paint tokens, settings labels, the showcase, [motion guide](docs/motion.md),
      `showcase/editor/entries.ts`, provenance, licences and the catalogue in sync.
-  5. Exercise the trigger in Rich, Calm, Minimal, off and system reduced motion. Check the individual switch,
+  5. Keep the [ADHD-first rules](docs/motion.md#adhd-first-motion): the budget and the causes are contracts in
+     `test/motion-rules.test.ts`, and `test/browser/systems/motion-stillness.spec.ts` fails for a part that keeps a
+     transition or animation time with motion off or reduced. Gate a third-party part's own transitions the same way.
+  6. Exercise the trigger in Rich, Calm, Minimal, off and system reduced motion. Check the individual switch,
      speed and pace. Interrupt or repeat the action and confirm focus, text, hit targets and the latest state.
 - **Every change keeps Sigrid fast and light (owner's rule of 2026-12-15).** Follow
   [the performance rules](maintainers/performance.md) in all code, always:

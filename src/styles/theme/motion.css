@@ -340,7 +340,7 @@
       scale var(--motion-fast) var(--motion-ease-enter);
   }
   [data-slot="button"][data-morph][data-morph-motion][data-morph-state="busy"] > [data-slot="button-morph-spinner"] svg {
-    animation: button-morph-spin 720ms linear infinite;
+    animation: button-morph-spin var(--motion-busy-turn) linear infinite;
   }
   [data-slot="button"][data-morph][data-morph-motion][data-morph-state="done"] [data-slot="button-morph-check"] path {
     stroke-dasharray: 24;
@@ -416,6 +416,16 @@
     @starting-style {
       opacity: 0;
     }
+  }
+  /* Closing is quicker than opening and all at once: no stagger on the way out. */
+  [data-slot="speed-dial"][data-motion] [data-slot="speed-dial-menu"][data-leaving] [data-slot="speed-dial-item"] {
+    opacity: 0;
+    scale: var(--motion-scale-popup-leave);
+    transition: opacity var(--motion-faster) var(--motion-ease-leave), scale var(--motion-faster) var(--motion-ease-leave);
+  }
+  [data-slot="speed-dial-backdrop"][data-motion][data-leaving] {
+    opacity: 0;
+    transition: opacity var(--motion-faster) var(--motion-ease-leave);
   }
   [data-slot="count"][data-cued][data-cue-motion] {
     display: inline-flex;

@@ -32,8 +32,8 @@ export const MOTION_RESIST = { rubber: 0.35, edge: 0.25 } as const
 /**
  * The rest of the numbers a movement needs. `stagger`: rows that arrive together after a gesture come this many
  * milliseconds apart, the first `max` of them. `follow`: what is inside a moving container settles this long after it.
- * `busy`: a waiting button says so only after `showAfter`, and keeps saying it at least `holdFor` once shown. `hold`: a
- * press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`:
+ * `busy`: a waiting button says so only after `showAfter`, keeps saying it at least `holdFor` once shown, and its ring
+ * goes round once every `turn`. `hold`: a press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`:
  * how far a refusal swings, in pixels, in a calm and in a lively preset. `gap`: how long the place of a removed row
  * stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went.
  * `popupItems`: the choices of a menu that opens come this many milliseconds apart, the first `max` of them; the gap
@@ -46,7 +46,7 @@ export const MOTION_TIMING = {
   stagger: { gap: 32, max: 6 },
   popupItems: { gap: 16, max: 6 },
   follow: 45,
-  busy: { showAfter: 300, holdFor: 500 },
+  busy: { showAfter: 300, holdFor: 500, turn: 720 },
   hold: 900,
   tooltip: { open: 450, close: 260 },
   reject: { calm: 3, lively: 6 },
@@ -165,6 +165,8 @@ export type MovementSpec = {
   essential?: true
   /** Plays by default only in the `premium` (Rich) preset; off in `calm` and `quiet` unless turned on explicitly. */
   richOnly?: true
+  /** It has no end of its own: it goes on while its part is in view, each part at its own time. */
+  endless?: true
   tells: string
 }
 
@@ -221,6 +223,7 @@ export const MOVEMENTS = {
   stamp: { label: 'Check marks', group: 'feedback', time: 'fast', frequency: 'rare', tells: 'it is checked' },
   progress: { label: 'Progress and steps', group: 'feedback', time: 'normal', frequency: 'often', tells: 'how far it is' },
   live: { label: 'Live values', group: 'feedback', time: 'faster', frequency: 'often', tells: 'the value as it is now' },
+  loop: { label: 'Continuous motion', group: 'feedback', time: 'peak', frequency: 'rare', richOnly: true, endless: true, tells: 'a part that keeps moving by itself while it is in view: a shimmer, a marquee, a living background' },
   attention: { label: 'Passing light', group: 'feedback', time: 'peak', frequency: 'rare', richOnly: true, tells: 'something new is here: one pass of light, never a loop' },
   note: { label: 'Notes appearing', group: 'feedback', time: 'normal', frequency: 'rare', tells: 'something to read arrived' },
   'note-transfer': { label: 'Notes applied to a step', group: 'feedback', time: 'normal', frequency: 'often', tells: 'which step received the queued note' },
@@ -348,6 +351,48 @@ export function movementPlays(name: MovementName, settings: MotionSettings = DEF
   return true
 }
 
+/** These settings with one movement turned on or off. A movement of the keyboard, or one only Rich plays, is opted in by name. */
+export function withMovement(name: MovementName, on: boolean, settings: MotionSettings): MotionSettings {
+  const spec: MovementSpec = MOVEMENTS[name]
+  const optIn = spec.frequency === 'keyboard' || (spec.richOnly === true && settings.preset !== 'premium')
+  const off = on ? settings.off.filter((other) => other !== name) : settings.off.includes(name) ? settings.off : [...settings.off, name]
+  const turnedOn = !optIn ? settings.on : on ? (settings.on.includes(name) ? settings.on : [...settings.on, name]) : settings.on.filter((other) => other !== name)
+  return { ...settings, off, on: turnedOn }
+}
+
+/**
+ * What makes a thing move when the person did not decide it, the three a person who is easily pulled away may want
+ * still: `itself` (it keeps going while it is in view), `pointer` (the pointer only passed over it) and `elsewhere`
+ * (something changed away from where they act). Everything else in the registry answers a press, a choice or a drag.
+ */
+export type MotionCause = 'itself' | 'pointer' | 'elsewhere'
+
+/** The causes, in the order they are offered. */
+export const MOTION_CAUSES: readonly MotionCause[] = ['itself', 'pointer', 'elsewhere']
+
+/** The movements of each cause: one switch of `MotionChoice` holds them all. */
+export const MOVEMENTS_BY_CAUSE: Readonly<Record<MotionCause, readonly MovementName[]>> = {
+  itself: ['loop'],
+  pointer: ['hover-follow', 'magnetic', 'spotlight', 'button-expand'],
+  elsewhere: ['cue', 'attention', 'note-transfer'],
+}
+
+/** Whether anything of a cause moves under these settings. */
+export function causePlays(cause: MotionCause, settings: MotionSettings = DEFAULT_MOTION_SETTINGS): boolean {
+  return MOVEMENTS_BY_CAUSE[cause].some((name) => movementPlays(name, settings))
+}
+
+/**
+ * These settings with a cause held still or let go. Held: every movement of it is turned off. Let go: they return to
+ * what the preset says, and where the preset plays none of them (a loop in Calm) they are opted in.
+ */
+export function withCause(cause: MotionCause, on: boolean, settings: MotionSettings): MotionSettings {
+  const names = MOVEMENTS_BY_CAUSE[cause]
+  if (!on) return names.reduce<MotionSettings>((next, name) => withMovement(name, false, next), settings)
+  const back: MotionSettings = { ...settings, off: settings.off.filter((name) => !names.includes(name)) }
+  return causePlays(cause, back) ? back : names.reduce<MotionSettings>((next, name) => withMovement(name, true, next), back)
+}
+
 /** How long the selected form of the passing light takes at the toolkit's own pace. */
 export function attentionDuration(form: keyof typeof MOTION_TIMING.attention, settings: MotionSettings): number {
   return movementPlays('attention', settings) ? MOTION_TIMING.attention[form] * (settings.speed.attention ?? 1) : 0
@@ -438,6 +483,7 @@ export function registryVariables(settings: MotionSettings = DEFAULT_MOTION_SETT
     '--motion-stagger': effectPlays('stagger', settings) ? ms(MOTION_TIMING.stagger.gap) : '0ms',
     '--motion-stagger-popup': popupItems ? ms(MOTION_TIMING.popupItems.gap) : '0ms',
     '--motion-follow': effectPlays('follow', settings) ? ms(MOTION_TIMING.follow) : '0ms',
+    '--motion-busy-turn': ms(MOTION_TIMING.busy.turn),
     '--motion-swing': px(effectPlays('swing', settings) ? MOTION_TIMING.reject.lively : MOTION_TIMING.reject.calm),
     // The springs keep their own curves under every feel; only the pace stretches them.
     '--motion-spring': calm.linear,

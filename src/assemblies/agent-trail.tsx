@@ -167,6 +167,8 @@ function AgentTrail({
   const [pressedStep, setPressedStep] = React.useState<{ id: string; open: boolean } | null>(null)
   const [showAllSubsteps, setShowAllSubsteps] = React.useState<Record<string, boolean>>({})
   const [openApprovalId, setOpenApprovalId] = React.useState<string | null>(null)
+  // A pointer press reveals the answers in place; from the keyboard they are there at once.
+  const [approvalPressed, setApprovalPressed] = React.useState(false)
   const [announcement, setAnnouncement] = React.useState('')
 
   const firstAnswerRef = React.useRef<HTMLButtonElement>(null)
@@ -487,7 +489,10 @@ function AgentTrail({
                               size="xs"
                               animated={animated}
                               aria-expanded={isApprovalOpen}
-                              onClick={() => setOpenApprovalId((curr) => (curr === step.id ? null : step.id))}
+                              onClick={(event) => {
+                                setApprovalPressed(motionAllowed && event.detail > 0)
+                                setOpenApprovalId((curr) => (curr === step.id ? null : step.id))
+                              }}
                             >
                               {words.waiting}
                             </Button>
@@ -510,6 +515,7 @@ function AgentTrail({
                     {isApprovalOpen && canDecide ? (
                       <div
                         data-slot="agent-trail-approval"
+                        data-reveal={motionAllowed && approvalPressed ? '' : undefined}
                         onKeyDown={(event) => {
                           if (event.key !== 'Escape' || event.defaultPrevented) return
                           event.preventDefault()

@@ -143,8 +143,21 @@ test('SpeedDial and HoverCard behavior, keyboard, animated motion, edge position
       expect(entry.transition).toContain('translate')
     }
 
+    // Closing lets the choices leave before the menu is taken away: it is marked as leaving, and inert, for that time.
+    await quickRoot.evaluate((root) => {
+      const seen = { leaving: false, inert: false }
+      ;(window as unknown as { __dialLeave: typeof seen }).__dialLeave = seen
+      new MutationObserver(() => {
+        const menu = root.querySelector('[data-slot="speed-dial-menu"][data-leaving]')
+        if (!menu) return
+        seen.leaving = true
+        seen.inert = menu.hasAttribute('inert')
+      }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-leaving'] })
+    })
     await quickMenu.getByRole('menuitem', { name: 'Voice note' }).click()
     await expect(quickTrigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(quickMenu).toHaveCount(0)
+    expect(await page.evaluate(() => (window as unknown as { __dialLeave: unknown }).__dialLeave)).toEqual({ leaving: true, inert: true })
     const events = await getInteractionEvents(page)
     expect(events.some((e) => e.kind === 'commit' && e.tone === 'toggle')).toBe(true)
     expect(events.some((e) => e.kind === 'commit' && e.tone === 'commit' && e.label === 'Voice note')).toBe(true)
@@ -152,6 +165,18 @@ test('SpeedDial and HoverCard behavior, keyboard, animated motion, edge position
     await setBenchState(page, { motion: 'off' })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(quickRoot).not.toHaveAttribute('data-motion', '')
+
+    // With nothing moving the menu is taken away in the same frame it closes: it never waits marked as leaving.
+    await page.evaluate(() => {
+      const seen = (window as unknown as { __dialLeave: { leaving: boolean; inert: boolean } }).__dialLeave
+      seen.leaving = false
+      seen.inert = false
+    })
+    await quickTrigger.click()
+    await expect(quickMenu).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(quickMenu).toHaveCount(0)
+    expect(await page.evaluate(() => (window as unknown as { __dialLeave: { leaving: boolean } }).__dialLeave.leaving)).toBe(false)
   })
 
   await test.step('HoverCard opens on hover after delay, survives trigger-to-card pointer bridge, runs interactive button & link, supports keyboard disclosure, Escape and edge positioning', async () => {

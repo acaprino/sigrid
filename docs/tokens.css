@@ -646,6 +646,7 @@
   --motion-stagger: 32ms;
   --motion-stagger-popup: 16ms;
   --motion-follow: 45ms;
+  --motion-busy-turn: 720ms;
   --motion-swing: 6px;
   --motion-spring: linear(0, 0.038, 0.126, 0.239, 0.358, 0.472, 0.576, 0.666, 0.743, 0.805, 0.856, 0.895, 0.926, 0.949, 0.966, 0.979, 0.987, 0.993, 0.997, 1, 1);
   --motion-spring-ms: 265ms;
@@ -722,6 +723,7 @@
   --motion-t-stamp: 140ms;
   --motion-t-progress: 190ms;
   --motion-t-live: 90ms;
+  --motion-t-loop: 340ms;
   --motion-t-attention: 1360ms;
   --motion-t-note: 190ms;
   --motion-t-note-transfer: 190ms;
@@ -1904,6 +1906,7 @@
    stamp          140ms  rare
    progress       190ms  often
    live            90ms  often
+   loop           340ms  rare
    attention      1360ms  rare
    note           190ms  rare
    note-transfer  190ms  often

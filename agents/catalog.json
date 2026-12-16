@@ -2556,6 +2556,11 @@
      "about": "The registry of the toolkit's movements: the one place that says how long, how far, how big and how often. The times\n(`MOTION_TIMES`), the travel (`MOTION_TRAVEL`), the scales (`MOTION_SCALE`), the resistances, the stagger, the\nfollow-through, the busy times, the springs and every named movement (`MOVEMENTS`) are written here and nowhere\nelse; the stylesheet's `:root` repeats only the first paint, `motionVariables` (motion.ts) writes the rest on the\nroot, and what moves by script reads them from here. The person's choices (`MotionSettings`: a preset, a movement\nturned off, a keyboard movement turned on, a speed for one movement, a behaviour switched) are resolved here too, so\nan app can offer them with `MotionChoice` and keep them with `applyKeptMotion` (assemblies/motion-commands.tsx). It\nhas no React and loads nothing.",
      "functions": [
       {
+       "name": "causePlays",
+       "call": "(cause: MotionCause, settings?: MotionSettings) => boolean",
+       "doc": "Whether anything of a cause moves under these settings."
+      },
+      {
        "name": "effectPlays",
        "call": "(effect: MotionEffect, settings?: MotionSettings) => boolean",
        "doc": "Whether a behaviour plays under these settings: the person's own choice, or else the preset's."
@@ -2609,6 +2614,16 @@
        "name": "springEasing",
        "call": "(spring?: { stiffness: number; damping: number; mass: number; }) => SpringEasing",
        "doc": "A spring for CSS and scripts: its sampled easing and the time it takes to come within half a part in a hundred of its end, in milliseconds."
+      },
+      {
+       "name": "withCause",
+       "call": "(cause: MotionCause, on: boolean, settings: MotionSettings) => MotionSettings",
+       "doc": "These settings with a cause held still or let go. Held: every movement of it is turned off. Let go: they return to what the preset says, and where the preset plays none of them (a loop in Calm) they are opted in."
+      },
+      {
+       "name": "withMovement",
+       "call": "(name: MovementName, on: boolean, settings: MotionSettings) => MotionSettings",
+       "doc": "These settings with one movement turned on or off. A movement of the keyboard, or one only Rich plays, is opted in by name."
       }
      ],
      "types": [
@@ -2726,6 +2741,11 @@
          "doc": "Plays by default only in the `premium` (Rich) preset; off in `calm` and `quiet` unless turned on explicitly."
         },
         {
+         "name": "endless",
+         "type": "true",
+         "doc": "It has no end of its own: it goes on while its part is in view, each part at its own time."
+        },
+        {
          "name": "tells",
          "type": "string",
          "required": true
@@ -2736,6 +2756,7 @@
      "also": [
       "DEFAULT_MOTION_PRESET",
       "DEFAULT_MOTION_SETTINGS",
+      "MOTION_CAUSES",
       "MOTION_EFFECTS",
       "MOTION_PRESET_NAMES",
       "MOTION_PRESETS",
@@ -2746,6 +2767,7 @@
       "MOTION_TIMES",
       "MOTION_TIMING",
       "MOTION_TRAVEL",
+      "MotionCause",
       "MotionEffect",
       "MotionFrequency",
       "MotionPresetName",
@@ -2755,7 +2777,8 @@
       "MOVEMENT_NAMES",
       "MovementGroup",
       "MovementName",
-      "MOVEMENTS"
+      "MOVEMENTS",
+      "MOVEMENTS_BY_CAUSE"
      ]
     },
     {
@@ -6004,6 +6027,7 @@
     "InteractionSource",
     "InteractionTone",
     "ItemKind",
+    "MotionCause",
     "MotionEase",
     "MotionEffect",
     "MotionFrequency",
@@ -17458,7 +17482,7 @@
     },
     {
      "file": "src/components/speed-dial.tsx",
-     "about": "An expandable plus action menu (`SpeedDial`): one round trigger whose `+` icon rotates 45° into `×` (`MorphIcon`)\nwhile fanning 2–5 labelled pill actions vertically with staggered spring motion (`speed-dial` movement). Keeps\nprimary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,\nEscape focus return, optional backdrop scrim, and inline or floating placement.",
+     "about": "An expandable plus action menu (`SpeedDial`): one round trigger whose `+` icon rotates 45° into `×` (`MorphIcon`)\nwhile fanning 2–5 labelled pill actions vertically with staggered spring motion (`speed-dial` movement). Keeps\nprimary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,\nEscape focus return, optional backdrop scrim, and inline or floating placement. Closing, the pills and the scrim\nfade together and faster than they came (the toolkit's shortest time), inert meanwhile; without motion they go at once.",
      "components": [
       {
        "name": "SpeedDial",
@@ -25806,7 +25830,7 @@
       },
       {
        "name": "MotionChoice",
-       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. While the system asks for reduced motion the choices keep what the person set and a line under the switch says that nothing moves. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
+       "doc": "How the interface moves, among what the app offers: whether it moves at all, a preset (each card draws its three times to scale), the behaviours switched one by one (the bounce, the stagger, the follow-through, the wide refusal), the movement the person did not start held by its cause (what moves by itself, what follows the pointer, what signals from elsewhere: `MOTION_CAUSES`), the curve and the pace and, in a fold of its own, each movement of the registry (`MOVEMENTS`) turned on or off and at its own speed. Choosing a preset puts the behaviours back to what it says. `value` is what the person chose (`KeptMotion`, from `useKeptMotion`) and `onChange` receives the part that changed; the app keeps it and puts it on the page. While the system asks for reduced motion the choices keep what the person set and a line under the switch says that nothing moves. The words are the toolkit's (`WordsProvider`, `motionChoice`), or the app's own for this one place (`text`).",
        "props": [
         {
          "name": "value",
@@ -26074,6 +26098,11 @@
          "type": "{ readonly label: string; readonly items: Readonly<Record<MotionEffect, ChoiceWords>>; }",
          "required": true,
          "doc": "The behaviours a person switches over what the preset says: the name of the group, and each one's name and note."
+        },
+        {
+         "name": "causes",
+         "type": "{ readonly label: string; readonly items: Readonly<Record<MotionCause, ChoiceWords>>; }",
+         "doc": "What moves without a decision of the person, held or let go by cause (`MOTION_CAUSES`): the name of the group, and each cause's name and note. Words of an app's own that leave it out show the toolkit's."
         },
         {
          "name": "ease",
@@ -34880,7 +34909,7 @@
      "components": [
       {
        "name": "BorderTrail",
-       "doc": "Orbiting accent light beam along the parent container's rounded border (`Rich` preset only).",
+       "doc": "Orbiting accent light beam along the parent container's rounded border (the `loop` movement: `Rich`, or turned on by the person).",
        "props": [
         {
          "name": "className",

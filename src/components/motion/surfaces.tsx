@@ -274,9 +274,9 @@ export type BorderTrailProps = {
   animated?: boolean | undefined
 }
 
-/** Orbiting accent light beam along the parent container's rounded border (`Rich` preset only). */
+/** Orbiting accent light beam along the parent container's rounded border (the `loop` movement: `Rich`, or turned on by the person). */
 export function BorderTrail({ className, size = 60, transition, onAnimationComplete, style, animated }: BorderTrailProps) {
-  const bridge = useMotionBridge(animated, 'attention', 'layout', { richOnly: true })
+  const bridge = useMotionBridge(animated, 'loop', 'layout')
   if (!bridge.plays) return null
 
   const resolved = bridge.transition({ repeat: Infinity, ease: 'linear', duration: 5, ...transition })
@@ -327,7 +327,7 @@ export function GlowEffect({
   duration = 5,
   animated,
 }: GlowEffectProps) {
-  const bridge = useMotionBridge(animated, 'attention', 'layout', { richOnly: true })
+  const bridge = useMotionBridge(animated, 'loop', 'layout')
   const c0 = colors[0] ?? DEFAULT_GLOW_TOKENS[0]
   const c1 = colors[1] ?? DEFAULT_GLOW_TOKENS[1]
   const c2 = colors[2] ?? DEFAULT_GLOW_TOKENS[2]

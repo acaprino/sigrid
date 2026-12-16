@@ -5,7 +5,7 @@
 // Invio, Canc); the words a developer's interface keeps in English in Italy too (Ctrl, Tab, Password, Email, Input)
 // stay as they are.
 import { COLORS } from './colors'
-import type { MovementName } from './internal/motion-registry'
+import { MOTION_TIMING, type MovementName } from './internal/motion-registry'
 import type { CalendarSpan, Words } from './words'
 
 /** «1 etichetta», «3 etichette»: the number with the singular or the plural of the noun. */
@@ -96,6 +96,7 @@ const MOVEMENTS_IT: Readonly<Record<MovementName, string>> = {
   stamp: 'Segni di spunta',
   progress: 'Avanzamento e passaggi',
   live: 'Valori in tempo reale',
+  loop: 'Movimento continuo',
   attention: 'Passata di luce',
   note: 'Note in arrivo',
   'note-transfer': 'Note applicate a un passaggio',
@@ -1255,9 +1256,17 @@ export const ITALIAN_WORDS: Words = {
       label: 'Comportamenti',
       items: {
         bounce: { name: 'Rimbalzo', note: 'Ciò che si attiva o si completa oltrepassa appena il suo posto e si assesta.' },
-        stagger: { name: "Uno dopo l'altro", note: 'Righe e chip aggiunti insieme arrivano a 40 ms di distanza.' },
+        stagger: { name: "Uno dopo l'altro", note: `Righe e chip aggiunti insieme arrivano a ${MOTION_TIMING.stagger.gap} ms di distanza.` },
         follow: { name: 'Assestamento', note: 'Ciò che sta in un cassetto, in una pagina o in una sezione si assesta un attimo dopo.' },
-        swing: { name: 'Rifiuto ampio', note: "Un'azione rifiutata oscilla di 8px invece che di 3." },
+        swing: { name: 'Rifiuto ampio', note: `Un'azione rifiutata oscilla di ${MOTION_TIMING.reject.lively}px invece che di ${MOTION_TIMING.reject.calm}.` },
+      },
+    },
+    causes: {
+      label: 'Movimento che non hai avviato tu',
+      items: {
+        itself: { name: 'Si muove da solo', note: 'Un riflesso, uno scorrimento o uno sfondo animato continuano a muoversi finché sono in vista.' },
+        pointer: { name: 'Segue il puntatore', note: 'Un controllo si inclina, si illumina o apre la sua etichetta quando il puntatore ci passa sopra.' },
+        elsewhere: { name: 'Segnali da altrove', note: 'Un contatore pulsa o una luce attraversa una parte lontana da dove agisci. Il segno fermo resta.' },
       },
     },
     ease: {
