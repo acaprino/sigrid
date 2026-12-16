@@ -1,6 +1,6 @@
 {
   "name": "@acaprino/sigrid-plugin",
-  "version": "0.0.45",
+  "version": "0.0.46",
   "description": "Five skills to scaffold, build, theme, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue.",
   "type": "module",
   "license": "MIT",
