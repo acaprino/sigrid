@@ -9,11 +9,11 @@
 // - The tab is `DockTab`: the title (live), an icon or a colour, a count, the close button (and a middle press closes).
 //   The app passes what a tab shows in the panel's `params` (`DockTabParams`), or makes its own tab around `DockTab`.
 // - The bar of a group has its buttons (`groupActions`): float the group, put a floating group back in the layout,
-//   fill the dock with the group and put it back, open it in a window of its own, close it. The menu of a tab (right
-//   press, Menu key) closes it, the others or all, moves it to another group or a new one, splits its group to the
-//   right or below, fills, floats, opens it in a window: in the app's words (`useWords().dock`), and worked from the
-//   keys as a menu is (the arrows, Enter, Escape); `getTabContextMenuItems` replaces it, `dockTabMenu` gives it to an
-//   app that adds its own. So every move of a drag has a way without one.
+//   fill the dock with the group (the others out of the keys' way meanwhile) and put it back, open it in a window of
+//   its own, close it. The menu of a tab (right press, Menu key) closes it, the others or all, moves it to another group
+//   or a new one, splits its group to the right or below, fills, floats, opens it in a window: in the app's words
+//   (`useWords().dock`), and worked from the keys as a menu is (the arrows, Enter, Escape); `getTabContextMenuItems`
+//   replaces it, `dockTabMenu` gives it to an app that adds its own. So every move of a drag has a way without one.
 // - A narrow dock (`tabsBelow`, a phone) shows its groups as the tabs of one group, each panel the whole width; the
 //   person's layout comes back when it is wide again, in the proportions it had wide (a dock made narrow is laid out
 //   wide first). Its tab menu offers no move or split while it is narrow.
@@ -100,7 +100,10 @@ export type DockProps = Omit<IDockviewReactProps, 'onReady' | 'theme' | 'classNa
   onReady?: ((api: DockviewApi) => void) | undefined
   /** A layout to put back when the dock is made (the app's saved `onLayoutChange`), checked first (`isDockLayout`). Read once. */
   layout?: unknown
-  /** Lays the panels out when there is no layout to put back, or it could not be. */
+  /**
+   * Lays the panels out when there is no layout to put back, or it could not be. A dock made narrower than `tabsBelow`
+   * runs it at a desktop width (`api.width` is then 1024, or twice `tabsBelow`): size the panels for a wide dock.
+   */
   defaultLayout?: ((api: DockviewApi) => void) | undefined
   /** Told the layout once it settles after a change, to keep it. */
   onLayoutChange?: ((layout: SerializedDockview) => void) | undefined
@@ -749,9 +752,9 @@ export function Dock({
   const told = React.useRef<string | null>(null)
   // The person's layout while the dock is narrow and shows its groups as the tabs of one (`tabsBelow`).
   const wide = React.useRef<SerializedDockview | null>(null)
-  // The layout as last seen wide. By the time the dock knows it is narrow, Dockview has laid the grid out at the narrow
-  // width, each group pressed to its least: that layout, made wide again, would keep the pressed proportions.
-  const seen = React.useRef<SerializedDockview | null>(null)
+  // The widest the dock has been. Pressed near `tabsBelow`, each group held at its least, Dockview keeps the proportions
+  // of the grid: laid out this wide again for a moment, the grid gives them back.
+  const widest = React.useRef(0)
   const kept = React.useCallback((made: DockviewApi) => (wide.current ? backFromTabs(wide.current, made.toJSON()) : made.toJSON()), [])
 
   const ready = React.useCallback((event: { api: DockviewApi }) => {
@@ -767,9 +770,9 @@ export function Dock({
       now.layout !== undefined &&
       restoreDockLayout(made, now.layout, { components: now.components, tabComponents: now.tabComponents, floating: now.floating, popout: now.popout !== undefined })
     if (!restored) now.defaultLayout?.(made)
-    seen.current = made.toJSON()
+    const laid = made.toJSON()
     if (below) made.layout(width, made.height, true)
-    told.current = layoutText(seen.current)
+    told.current = layoutText(laid)
     setApi(made)
     now.onReady?.(made)
   }, [])
@@ -804,14 +807,20 @@ export function Dock({
     }
   }, [api, kept])
 
-  // The layout is seen again when it changes while the dock is wide: a group moved, a sash dragged, a panel opened.
+  // A group that fills the dock leaves the others pressed to nothing: out of the keys' way and the readers' too, until it
+  // is restored. The floating groups stay usable over it.
   React.useEffect(() => {
     if (!api) return
-    const subscription = api.onDidLayoutChange(() => {
-      const limit = latest.current.tabsBelow
-      if (wide.current === null && (limit === false || api.width >= limit)) seen.current = api.toJSON()
-    })
-    return () => subscription.dispose()
+    const hide = () => {
+      const filled = api.hasMaximizedGroup()
+      for (const group of api.groups) group.element.toggleAttribute('inert', filled && group.api.location.type === 'grid' && !group.api.isMaximized())
+    }
+    hide()
+    const subscriptions = [api.onDidMaximizedGroupChange(hide), api.onDidLayoutChange(({ reasons }) => reasons.has('structure') && hide())]
+    return () => {
+      subscriptions.forEach((subscription) => subscription.dispose())
+      for (const group of api.groups) group.element.removeAttribute('inert')
+    }
   }, [api])
 
   // Narrow or not: the dock's own width, not the window's.
@@ -824,6 +833,7 @@ export function Dock({
     }
     const read = () => {
       const width = el.getBoundingClientRect().width
+      if (width >= tabsBelow) widest.current = Math.max(widest.current, Math.round(width))
       setNarrow(width > 0 && width < tabsBelow)
     }
     read()
@@ -838,16 +848,22 @@ export function Dock({
   React.useEffect(() => {
     if (!api) return
     if (narrow && !wide.current) {
+      if (gridGroups(api) < 2 || api.groups.some((group) => group.api.location.type === 'popout')) return
+      // The layout kept is the one the grid has wide (the widest the dock has been, or a desktop window's for a dock made
+      // narrow), not the one pressed into the narrow width.
+      const at = api.width
+      const limit = latest.current.tabsBelow
+      api.layout(Math.max(widest.current, DOCK_LAID_OUT_WIDE, limit === false ? 0 : limit * 2), api.height, true)
       const layout = api.toJSON()
-      const tabs = (layout.popoutGroups?.length ?? 0) === 0 ? asTabs(layout) : null
+      api.layout(at, api.height, true)
+      const tabs = asTabs(layout)
       if (!tabs) return
-      wide.current = seen.current ? backFromTabs(seen.current, layout) : layout
+      wide.current = layout
       api.fromJSON(tabs, { reuseExistingPanels: true })
     } else if (!narrow && wide.current) {
       const now = api.toJSON()
       const back = backFromTabs(wide.current, now)
       wide.current = null
-      seen.current = back
       if ((now.popoutGroups?.length ?? 0) === 0) api.fromJSON(back, { reuseExistingPanels: true })
     }
     // The menu of a tab reads it (`dockTabMenu`): no move or split while the groups are the tabs of one.

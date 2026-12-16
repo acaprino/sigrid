@@ -3,8 +3,8 @@
 // `FrameShell`; the Explorer has four columns, which no named frame has, and is composed on `AppShell`. The Dashboard
 // opens on a bento of tiles (`WidgetGrid`), the Panels on a dock the person lays out (`Dock`).
 import * as React from 'react'
-import { extendFrame, type FrameDef, type FrameId } from '../src/index'
-import { Button, Cell, Cluster, Column, DropdownMenuItem, Heading, Icon, Input, Sparkline, Text } from '../src/primitives'
+import { extendFrame, focusCurrent, type FrameDef, type FrameId } from '../src/index'
+import { Button, Cell, Cluster, Column, DropdownMenuItem, Heading, Icon, Input, ScrollArea, Sparkline, Text } from '../src/primitives'
 import { DescriptionList, FormField, ItemList, ItemRow, Metric, type MetricDelta } from '../src/components'
 import { WidgetGrid, type WidgetGridItem, type WidgetSize } from '../src/widget-grid'
 import { Dock, type DockTabParams, type DockviewApi, type IDockviewPanelProps, type SerializedDockview } from '../src/dock'
@@ -39,7 +39,7 @@ export const APP_PATTERNS = {
     name: 'Dashboard',
     use: 'Tiles of figures, read at a glance',
     usedBy: { app: 'Venti Workspace', view: 'theme-ashfall' },
-    advice: 'For an overview read at a glance before the work starts. The places are in the sidebar and the first is the overview: raised tiles on a grid of six columns, each two to six wide, that show more as they grow (a figure, then its trend, then its facts) and lead to the work. Venti\'s overview is such a bento, fixed; Margin\'s Board is one the person drags and resizes, a WidgetGrid as here (without onLayoutChange it stays as laid out). On a phone the grid has two columns: a small tile in one, a wide one across both. FrameShell frame="workspace".',
+    advice: 'For an overview read at a glance before the work starts. The places are in the sidebar and the first is the overview: raised tiles on a grid of six columns, each two to six wide, that show more as they grow (a figure, then its trend, then its facts); the rows waiting for review lead to the work. Venti\'s overview is such a bento, fixed; Margin\'s Board is one the person drags and resizes, a WidgetGrid as here (without onLayoutChange it stays as laid out). On a phone the grid has two columns: a small tile in one, a wide one across both. FrameShell frame="workspace".',
   },
   panels: {
     name: 'Panels',
@@ -132,15 +132,16 @@ const TILES: readonly Tile[] = [
 
 /**
  * One tile, at the detail its width allows: small, the figure and its change; medium, its trend beside it; large, its
- * facts too. The tile without a figure holds the rows waiting for review, each leading to them.
+ * facts too. The tile without a figure holds the first rows waiting for review (a tile grows wider, never taller), each
+ * opening its row among the items.
  */
-function TileBody({ tile, size, onOpen }: { tile: Tile; size: WidgetSize; onOpen: () => void }) {
+function TileBody({ tile, size, onOpen }: { tile: Tile; size: WidgetSize; onOpen: (row: number) => void }) {
   const { figure } = tile
   if (!figure) {
     return (
       <ItemList aria-label={tile.title} flush>
-        {ROWS.slice(0, size === 'small' ? 2 : 3).map(([title, , when]) => (
-          <ItemRow key={title} title={title} meta={when} onClick={onOpen} />
+        {ROWS.slice(0, 2).map(([title, , when], i) => (
+          <ItemRow key={title} title={title} meta={when} onClick={() => onOpen(i)} />
         ))}
       </ItemList>
     )
@@ -148,7 +149,7 @@ function TileBody({ tile, size, onOpen }: { tile: Tile; size: WidgetSize; onOpen
   const metric = <Metric variant="plain" label={figure.label} value={figure.value} delta={figure.delta} />
   if (size === 'small') return metric
   return (
-    <Cluster gap="lg" align="end">
+    <Cluster gap="lg" align="end" wrap={false}>
       {metric}
       <Cell grow>
         <Sparkline values={figure.trend} label={`${figure.label}, this week`} area highlightLast height={48} />
@@ -159,7 +160,7 @@ function TileBody({ tile, size, onOpen }: { tile: Tile; size: WidgetSize; onOpen
 }
 
 /** The Dashboard's overview: the tiles, kept by the frame so a drag or a resize outlives a visit to another place. */
-function Tiles({ label, tiles, onTilesChange, onOpen }: { label: string; tiles: readonly Tile[]; onTilesChange: (tiles: Tile[]) => void; onOpen: () => void }) {
+function Tiles({ label, tiles, onTilesChange, onOpen }: { label: string; tiles: readonly Tile[]; onTilesChange: (tiles: Tile[]) => void; onOpen: (row: number) => void }) {
   return (
     <Column pad="lg">
       <WidgetGrid aria-label={label} items={tiles} onLayoutChange={onTilesChange} rowHeight={160} renderItem={(tile, size) => <TileBody tile={tile} size={size} onOpen={onOpen} />} />
@@ -170,7 +171,7 @@ function Tiles({ label, tiles, onTilesChange, onOpen }: { label: string; tiles: 
 /** The row chosen in the Panels' list, which its details show. */
 const Chosen = React.createContext<readonly [number, (row: number) => void]>([0, () => {}])
 
-/** A panel's own scrolling box: the group's tabs stay in place while its rows scroll. */
+/** A panel's own scrolling box: the group's tabs stay in place while its rows scroll, each row a stop of Tab. */
 function PanelScroll({ children }: { children: React.ReactNode }) {
   return <div className="h-full overflow-y-auto overscroll-contain">{children}</div>
 }
@@ -196,33 +197,35 @@ function DetailsPanel(_: IDockviewPanelProps<DockTabParams>) {
   const [chosen] = React.useContext(Chosen)
   const [title, about, when] = ROWS[chosen] ?? ROWS[0]!
   return (
-    <PanelScroll>
-      <Column pad="md">
-        <DescriptionList aria-label="Details" items={[{ name: 'Name', value: title }, { name: 'About', value: about }, { name: 'Updated', value: when }, { name: 'State', value: 'To review' }]} />
-      </Column>
-    </PanelScroll>
+    <ScrollArea fill pad="md" aria-label={`${title}, details`}>
+      <DescriptionList items={[{ name: 'Name', value: title }, { name: 'About', value: about }, { name: 'Updated', value: when }, { name: 'State', value: 'To review' }]} />
+    </ScrollArea>
   )
 }
 
-/** What happened, newest first: rows only to read. */
+/** What happened, newest first: rows only to read, in an area the keys scroll (nothing in it takes the focus). */
 function Events({ label, events }: { label: string; events: readonly (readonly [string, string])[] }) {
   return (
-    <PanelScroll>
-      <ItemList aria-label={label} className="p-2">
+    <ScrollArea fill pad="sm" aria-label={`${label}, newest first`}>
+      <ItemList aria-label={label}>
         {events.map(([what, when]) => (
           <ItemRow key={what} plain title={what} meta={when} />
         ))}
       </ItemList>
-    </PanelScroll>
+    </ScrollArea>
   )
 }
 
-const LogPanel = (_: IDockviewPanelProps<DockTabParams>) => (
-  <Events label="Log" events={[['First item opened', '09:41'], ['Second item saved', '09:12'], ['Third item moved', '08:55'], ['Fourth item added', '08:30']]} />
-)
-const HistoryPanel = (_: IDockviewPanelProps<DockTabParams>) => (
-  <Events label="History" events={[['Fourth item archived', 'Mon'], ['Third item renamed', 'Sun'], ['Second item added', 'Sat']]} />
-)
+const LOG = [['First item opened', '09:41'], ['Second item saved', '09:12'], ['Third item moved', '08:55'], ['Fourth item added', '08:30']] as const
+const HISTORY = [['Fourth item archived', 'Mon'], ['Third item renamed', 'Sun'], ['Second item added', 'Sat']] as const
+
+function LogPanel(_: IDockviewPanelProps<DockTabParams>) {
+  return <Events label="Log" events={LOG} />
+}
+
+function HistoryPanel(_: IDockviewPanelProps<DockTabParams>) {
+  return <Events label="History" events={HISTORY} />
+}
 
 const DOCK_COMPONENTS = { list: ListPanel, main: MainPanel, details: DetailsPanel, log: LogPanel, history: HistoryPanel }
 
@@ -338,6 +341,15 @@ export function AppPatternFrame({ id, animated }: { id: AppPatternId; animated: 
   const [query, setQuery] = React.useState('')
   const [tiles, setTiles] = React.useState<readonly Tile[]>(TILES)
   const [desk, setDesk] = React.useState<SerializedDockview>()
+  // A row opened from the Dashboard's tile is the one chosen among the items, and the focus goes to it.
+  const [item, setItem] = React.useState(0)
+  const rows = React.useRef<HTMLDivElement>(null)
+  const opened = React.useRef(false)
+  React.useEffect(() => {
+    if (!opened.current) return
+    opened.current = false
+    focusCurrent(rows.current)
+  }, [place])
   if (id === 'explorer') return <Explorer animated={animated} />
   const label = PLACES.find((entry) => entry.id === place)?.label ?? 'Overview'
   return (
@@ -367,11 +379,22 @@ export function AppPatternFrame({ id, animated }: { id: AppPatternId; animated: 
       animated={animated}
     >
       {id === 'dashboard' && place === 'overview' ? (
-        <Tiles label={label} tiles={tiles} onTilesChange={setTiles} onOpen={() => setPlace('items')} />
+        <Tiles
+          label={label}
+          tiles={tiles}
+          onTilesChange={setTiles}
+          onOpen={(row) => {
+            setItem(row)
+            opened.current = true
+            setPlace('items')
+          }}
+        />
       ) : id === 'panels' && place === 'overview' ? (
         <Desk layout={desk} onLayoutChange={setDesk} />
       ) : (
-        <Rows label={label} />
+        <div ref={rows}>
+          <Rows label={label} {...(place === 'items' && { chosen: item, onChoose: setItem })} />
+        </div>
       )}
     </FrameShell>
   )

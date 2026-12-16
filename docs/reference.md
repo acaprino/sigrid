@@ -928,6 +928,13 @@ function lay(api: DockviewApi) {
   them); a layout that does not pass, or that fails, gives way to `defaultLayout`. `onLayoutChange(layout)` is told once the
   layout stays still for `layoutDelay` ms (400), and when the dock goes away with a change not yet told. `restoreDockLayout`
   does the same check and putting back for an app's own «Reset layout» or «Load layout».
+- A narrow dock (under `tabsBelow`, 480px when absent; `false` never) shows its groups as the tabs of one group, each panel
+  the whole width. When it is wide again the person's layout comes back in the proportions it had wide, with the panels
+  they closed or opened meanwhile and the tab each group showed, and it is that layout `onLayoutChange` is told. A dock
+  made narrow puts back `layout`, or runs `defaultLayout`, at a desktop width first (`api.width` is then 1024, or twice
+  `tabsBelow`): size the panels for a wide dock.
+- A group that fills the dock leaves the others out of the keys' and the screen readers' way (`inert`) until it is put
+  back; the floating groups stay usable over it.
 - Dragging works by pointer events (`dndStrategy="pointer"`): a desktop webview (Tauri on Windows) does not intercept them.
   `dndStrategy="html5"` takes drops from outside the dock. Floating groups stay in the window
   (`floatingGroupBounds="boundedWithinViewport"`); `disableFloatingGroups` turns them off. A window of its own needs a blank

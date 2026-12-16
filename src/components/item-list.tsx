@@ -18,7 +18,9 @@
 // two tab stops with their own names; a press on the control is the control's and never opens the row.
 // The rows of a navigation are `NavItem`: those are places, these are things.
 // A row only to read (`plain`: what a dictation has caught so far, as it arrives) is the same row without the button:
-// no press, no hover, no focus, not chosen; its words and facts are drawn the same.
+// no press, no hover, no focus, not chosen; its words and facts are drawn the same. A row given nothing to do when
+// pressed (no `onClick`, no `href`) is read the same way, never a button that does nothing: it keeps its chosen look
+// (`current`), its control and its actions.
 import * as React from "react"
 import { clsx } from "clsx"
 import { cn } from "../lib/utils"
@@ -598,6 +600,7 @@ export type ItemRowProps = {
   drag?: ItemRowDrag | undefined
   /** With it the row is a link. */
   href?: string | undefined
+  /** What a press on the row does. Without it and without `href` the row is only read: no button, no tab stop. */
   onClick?: React.MouseEventHandler<HTMLElement> | undefined
   disabled?: boolean | undefined
   className?: string | undefined
@@ -638,11 +641,10 @@ const ROW_BOX_CHOSEN =
   "data-current:bg-selected data-current:text-selected-ink data-current:before:absolute data-current:before:top-1/2 data-current:before:start-0 data-current:before:h-4 data-current:before:w-0.75 data-current:before:-translate-y-1/2 data-current:before:rounded-full data-current:before:bg-accent-mark data-current:before:content-['']"
 const ROW_BOX = cn(ROW_BOX_SHAPE, ROW_HOVER, ROW_BOX_CHOSEN)
 const ROW_BOX_FOLLOWED = cn(ROW_BOX_SHAPE, ROW_HOVER_FOLLOWED, ROW_BOX_CHOSEN)
-const ROW_BUTTON = cn(
-  "flex min-w-0 flex-1 cursor-default items-center gap-3 rounded-md px-3 py-2 text-start",
-  "disabled:pointer-events-none disabled:opacity-50",
-  FOCUS_RING_INSET,
-)
+const ROW_BODY = "flex min-w-0 flex-1 cursor-default items-center gap-3 rounded-md px-3 py-2 text-start"
+const ROW_BUTTON = cn(ROW_BODY, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
+// A row with nothing to do when pressed: the row's shape and its chosen look, without the hover of what can be pressed.
+const ROW_READ = cn(ROW_SHAPE, ROW_BOX_CHOSEN)
 
 function swipeRailTone(tone: ItemSwipeAction["tone"], armed: boolean): string {
   if (tone === "destructive") return armed ? "bg-destructive text-destructive-foreground" : "bg-destructive-soft text-destructive"
@@ -1029,10 +1031,16 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
     )
   }
   const currentAttr = current ? ("true" as const) : undefined
+  // Nothing to do when pressed: the row is read, not a button. A disabled row stays a button, which says it is off; a
+  // row that is swiped or dragged keeps the button its gestures start from.
+  const reads = onClick === undefined && href === undefined && !disabled && !hasSwipe && drag === undefined
   if (hasControl || hasActions || pressed.length > 0) {
     const start = controlSide === "start"
-    const pressable =
-      href !== undefined && !disabled ? (
+    const pressable = reads ? (
+      <span data-slot="item-row-body" aria-current={currentAttr} className={ROW_BODY}>
+        {body}
+      </span>
+    ) : href !== undefined && !disabled ? (
         <a data-slot="item-row-button" aria-current={currentAttr} href={href} onClick={onClick} className={ROW_BUTTON}>
           {body}
         </a>
@@ -1079,6 +1087,13 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       <li {...data} {...carried} {...box}>
         {parts}
       </li>
+    )
+  }
+  if (reads) {
+    return wrap(
+      <div data-slot="item-row" data-plain="" data-current={current ? "" : undefined} aria-current={currentAttr} className={cn(ROW_READ, className)}>
+        {body}
+      </div>,
     )
   }
   const shared = { "data-slot": "item-row", "aria-current": currentAttr, className: cn(followed ? ROW_FOLLOWED : ROW, className) }

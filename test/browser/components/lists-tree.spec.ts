@@ -159,6 +159,13 @@ test('Lists, SwipeRow, OverflowList, HubGrid, OnThisPage, SwipePager, Tree, Virt
     await expect(history.locator('[data-icon="chevron"]')).toHaveCSS('display', 'none')
     await expect(history.getByRole('button', { name: 'Pending sync' }).locator(cue)).toBeHidden()
     await expect(history.locator('[data-plain]').locator(cue)).toHaveCount(0)
+    // A row with nothing to do when pressed is read, never a button that does nothing: no tab stop, no cue, still chosen.
+    const next = history.locator('[data-slot="item-row"]', { hasText: 'Next sync' })
+    await expect(next).toHaveAttribute('aria-current', 'true')
+    await expect(next.locator(cue)).toHaveCount(0)
+    await expect(history.getByRole('button', { name: /Next sync|Sync log/ })).toHaveCount(0)
+    expect(await next.evaluate((el: HTMLElement) => [el.tagName, el.tabIndex])).toEqual(['DIV', -1])
+    await expect(history.getByRole('button', { name: 'Open log', exact: true })).toBeVisible()
 
     // Clicking a row selects it; row action & separate control toggle without hijacking selection.
     await briefRow.click()

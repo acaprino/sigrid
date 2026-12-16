@@ -342,6 +342,9 @@ export default function ListsTreeBench() {
           <ItemRow title="Previous entries" href="#history" end={<Icon name="chevron" />} />
           <ItemRow title="Pending sync" href="#sync" disabled />
           <ItemRow title="Last sync" meta="09:30" plain />
+          {/* Nothing to do when pressed: read, not a button, and still the chosen one; its action stays a button. */}
+          <ItemRow title="Next sync" meta="10:30" current />
+          <ItemRow title="Sync log" actions={<Button variant="ghost" size="sm">Open log</Button>} />
         </ItemList>
 
         <SwipeRow
