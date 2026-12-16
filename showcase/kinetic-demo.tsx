@@ -1093,6 +1093,7 @@ function KineticDemoInner({
               aria-label="Navigazione principale"
               value={mobileTab}
               onValueChange={(next) => onTabChange(next as KineticPlaceId)}
+              swipe={mobileSwipe.area}
               action={
                 tab === 'profile' && profileSection === 'account'
                   ? undefined

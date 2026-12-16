@@ -9,6 +9,7 @@ import { ShellBottomBarContext, ShellScrollContext } from "../internal/frame"
 import { useMotion } from "../internal/motion"
 import { BOTTOM_BAR_ROOM_VAR } from "../internal/overlay"
 import { useNoticePortalContainer } from "../internal/portal-container"
+import type { SwipePages } from "../internal/swipe-pages"
 import { FOCUS_RING } from "../lib/focus"
 import { cn } from "../lib/utils"
 import { Count } from "../primitives/count"
@@ -51,11 +52,16 @@ export type PillBarProps = {
   action?: PillBarAction | undefined
   /** The solid pill slides to the chosen step on the toolkit's spring (off by default, never with prefers-reduced-motion). */
   animated?: boolean | undefined
+  /**
+   * The sideways swipe of the pages these steps open (`useSwipePages(…).area`, the same one spread on the page): a
+   * finger that swipes across the pills turns the page as it does on the page itself, the bar stays put, a tap stays a tap.
+   */
+  swipe?: SwipePages["area"] | undefined
   className?: string | undefined
 }
 
 /** Floating pill navigator at the foot of a phone screen. */
-function PillBar({ "aria-label": label, items, value, onValueChange, onReselect, scrollTopOnReselect = true, action, animated, className }: PillBarProps) {
+function PillBar({ "aria-label": label, items, value, onValueChange, onReselect, scrollTopOnReselect = true, action, animated, swipe, className }: PillBarProps) {
   const motion = useMotion(animated)
   const scrollTop = React.useContext(ShellScrollContext)
   const inBottomBar = React.useContext(ShellBottomBarContext)
@@ -141,7 +147,7 @@ function PillBar({ "aria-label": label, items, value, onValueChange, onReselect,
 
   return (
     <nav ref={navRef} aria-label={label} data-slot="pill-bar" data-in-shell={inBottomBar || undefined} className={cn("pointer-events-none", inBottomBar ? "w-full" : "fixed inset-x-0 bottom-0 z-30", className)}>
-      <div ref={trackRef} data-slot="pill-bar-track" className="pointer-events-auto flex items-center gap-1 rounded-full bg-popover p-1 shadow-lg">
+      <div ref={trackRef} data-slot="pill-bar-track" {...swipe} className="pointer-events-auto flex items-center gap-1 rounded-full bg-popover p-1 shadow-lg">
         {items.map((item) => {
           const active = item.value === value
           return (

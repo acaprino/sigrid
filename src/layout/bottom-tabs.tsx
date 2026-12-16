@@ -7,6 +7,7 @@
 import * as React from "react"
 import { Icon } from "../icons"
 import type { SigridCommandId } from "../internal/interaction"
+import type { SwipePages } from "../internal/swipe-pages"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { cn } from "../lib/utils"
 import { Button } from "../primitives/button"
@@ -54,6 +55,11 @@ export type BottomTabsProps = {
   action?: BottomTabsAction | undefined
   /** A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`. */
   tint?: ComponentTint | undefined
+  /**
+   * The sideways swipe of the pages these places open (`useSwipePages(…).area`, the same one spread on the page): a
+   * finger that swipes across the tabs turns the page as it does on the page itself, the bar stays put, a tap stays a tap.
+   */
+  swipe?: SwipePages["area"] | undefined
   className?: string | undefined
   /** Two to five `BottomTab` (or `ToolbarTab`) entries, each with an icon and short label. */
   children?: React.ReactNode
@@ -67,7 +73,7 @@ function BottomTab(props: BottomTabProps) {
 }
 
 /** Bottom navigation bar for two to five primary places on narrow windows and phones. */
-function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scrollTopOnReselect = true, mark, action, tint, className, children }: BottomTabsProps) {
+function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scrollTopOnReselect = true, mark, action, tint, swipe, className, children }: BottomTabsProps) {
   const root = React.useRef<HTMLElement>(null)
   const roving = useToolbarRoving(root)
   const context = React.useMemo(
@@ -113,6 +119,7 @@ function BottomTabs({ "aria-label": label, value, onValueChange, onReselect, scr
       data-tabs-mark={mark}
       data-has-action={action ? "" : undefined}
       {...roving}
+      {...swipe}
       {...tintAttrs(tint, { region: "toolbar" })}
       className={cn(
         "flex min-h-12 w-full shrink-0 items-stretch border-t border-line bg-paper px-2 select-none short:min-h-11",
