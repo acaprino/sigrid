@@ -21,7 +21,7 @@ async function requireBox(locator: Locator) {
   return box!
 }
 
-type TileFrame = { x: number; z: number; tilt: number; shadow: number; none: boolean }
+type TileFrame = { t: number; x: number; z: number; tilt: number; shadow: number; none: boolean }
 
 /** Records the first tile's transform channels every frame until `stopTileFrames`. */
 async function startTileFrames(page: Page) {
@@ -34,6 +34,7 @@ async function startTileFrames(page: Page) {
       const m = new DOMMatrix(transform === 'none' ? undefined : transform)
       const shadow = tile.querySelector('[data-slot="widget-lift-shadow"]')!
       w.__tileFrames.push({
+        t: performance.now(),
         x: m.m41,
         z: m.m43,
         tilt: (Math.max(Math.abs(Math.asin(Math.max(-1, Math.min(1, m.m13)))), Math.abs(Math.asin(Math.max(-1, Math.min(1, m.m23))))) * 180) / Math.PI,
@@ -465,18 +466,26 @@ test.describe('WidgetGrid springs follow the motion shell', () => {
         w.__movesOff.abort()
         return w.__moves
       })
-      const half = moves.slice(Math.floor(moves.length / 2))
-      const [t0, x0] = half[0]!
-      const [t1, x1] = half.at(-1)!
-      const gap = (t1 - t0) / (half.length - 1)
-      const speed = Math.abs(x1 - x0) / (t1 - t0)
-      // Each move pulls the velocity 35% of the way to its own and it fades by e^-10 a second (pace 1) between moves,
-      // so it steadies at this share of the pointer's; the cell leans 9° for each px/ms.
-      const expected = (9 * speed * 0.35) / (1 - 0.65 * Math.exp(-gap / 100))
-      const tilts = frames.slice(Math.floor(frames.length / 2)).map((f) => f.tilt).sort((a, b) => a - b)
-      const steady = tilts[Math.floor(tilts.length / 2)]!
-      expect(steady / expected).toBeGreaterThan(0.85)
-      expect(steady / expected).toBeLessThan(1.15)
+      // The former engine's lean, replayed over the moves as they came: each move pulls the velocity 35% of the way to
+      // its own, and it fades by e^-10 a second (pace 1) from one move to the next and after the last; the cell leans 9°
+      // for each px/ms. Replayed rather than modelled, since the moves do not come evenly (a late frame, then two close).
+      let v = 0
+      let last = moves[0]!
+      const after: [number, number][] = []
+      for (const move of moves.slice(1)) {
+        v = v * 0.65 * Math.exp(-(move[0] - last[0]) / 100) + (0.35 * Math.abs(move[1] - last[1])) / Math.max(1, move[0] - last[0])
+        after.push([move[0], v])
+        last = move
+      }
+      const leanAt = (t: number) => {
+        const at = after.filter(([tm]) => tm <= t).at(-1)
+        return at ? 9 * at[1] * Math.exp(-(t - at[0]) / 100) : 0
+      }
+      const late = frames.slice(Math.floor(frames.length / 2))
+      const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
+      const ratio = mean(late.map((f) => f.tilt)) / mean(late.map((f) => leanAt(f.t)))
+      expect(ratio).toBeGreaterThan(0.85)
+      expect(ratio).toBeLessThan(1.15)
       await page.waitForTimeout(700)
       await startTileFrames(page)
       await waitFrames(page, 2)
