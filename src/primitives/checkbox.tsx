@@ -4,9 +4,9 @@
 // `control-edge` token (3:1 on every surface, WCAG 1.4.11: nothing else names the box). The fill is `accent-mark`, with `accent-mark-foreground`
 // paired for the mark (the owner's design of 2026-11-22; it was the ink). A theme can round the control independently with `radii.checkbox`.
 // Behaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type="checkbox">` inside a `<label>`, with
-// native Space toggle, Enter ignored, and native `"indeterminate"` state). With `animated` the mark grows once, with
-// the Web animation from `motion-impl` (`popCheck`), only after the user's click, never on a mark already present at
-// mount and never with `prefers-reduced-motion`.
+// native Space toggle, Enter ignored, and native `"indeterminate"` state). With `animated` the mark grows once and its
+// stroke draws, with Motion from `motion-impl` (`popCheck`), only after the user's click, never on a mark already
+// present at mount and never with `prefers-reduced-motion`.
 // With `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the
 // row as tall as the smallest control (44px with a finger), in the text of what is around it.
 import * as React from "react"

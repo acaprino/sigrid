@@ -11,7 +11,7 @@
 import * as React from 'react'
 import { cn } from '../lib/utils'
 import { FOCUS_TARGET } from '../internal/focus-target'
-import { motionCurve, moveMs, onMotionChange, springEasing, useMotionAllowed } from '../internal/motion'
+import { moveMs, onMotionChange, useMotionState } from '../internal/motion'
 import { useWords } from '../words'
 import { Button } from '../primitives/button'
 import { Steps } from '../components/steps'
@@ -54,14 +54,13 @@ export type WizardProps = {
   children: (step: WizardStep, index: number) => React.ReactNode
 }
 
-const HEIGHT_EASING = springEasing().linear
 const revealDuration = () => moveMs('reveal')
 const noDuration = () => 0
 
 /** A path of steps taken one at a time, with the path above the step and two buttons at its foot. */
 function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel, busy = false, animated, className, children }: WizardProps) {
   const words = useWords().wizard
-  const motionAllowed = useMotionAllowed(animated)
+  const { allowed: motionAllowed, motion } = useMotionState(animated)
   const at = Math.min(Math.max(current, 0), Math.max(steps.length - 1, 0))
   const step = steps[at]
   const stepId = step?.id
@@ -71,7 +70,7 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
   const frame = React.useRef<HTMLDivElement>(null)
   const body = React.useRef<HTMLDivElement>(null)
   const measured = React.useRef({ at, current, stepId, height: 0 })
-  const heightRun = React.useRef<Animation | null>(null)
+  const heightRun = React.useRef<(() => void) | null>(null)
   const duration = React.useSyncExternalStore(onMotionChange, motionAllowed ? revealDuration : noDuration, noDuration)
   const [page, setPage] = React.useState<{ at: number; current: number; stepId: string | undefined; from?: 'start' | 'end' }>({ at, current, stepId })
   const requested = !Object.is(page.current, current)
@@ -84,7 +83,7 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
   const measure = duration > 0 && step !== undefined
 
   const stopHeight = React.useCallback(() => {
-    heightRun.current?.cancel()
+    heightRun.current?.()
     heightRun.current = null
   }, [])
   React.useLayoutEffect(() => stopHeight, [stopHeight])
@@ -100,18 +99,11 @@ function Wizard({ label, steps, current, onCurrentChange, onFinish, finishLabel,
     measured.current = { at, current, stepId, height: after }
     if (changed || previous.stepId !== stepId || !duration || !frameElement) stopHeight()
     if (!changed) return
-    if (stepped && duration && before && after && before !== after && typeof frameElement?.animate === 'function') {
-      const easing = globalThis.CSS?.supports?.('animation-timing-function', HEIGHT_EASING)
-        ? HEIGHT_EASING
-        : `cubic-bezier(${motionCurve('move').join(',')})`
-      const run = frameElement.animate(
-        [{ height: `${before}px`, overflow: 'clip' }, { height: `${after}px`, overflow: 'clip' }],
-        { duration, easing },
-      )
-      heightRun.current = run
-      run.onfinish = () => {
+    if (stepped && motion && duration && before && after && before !== after && frameElement) {
+      const run = motion.resize(frameElement, before, after, duration, 'clip', () => {
         if (heightRun.current === run) heightRun.current = null
-      }
+      })
+      heightRun.current = run
     }
     if (viewport.current) viewport.current.scrollTop = 0
     title.current?.focus()

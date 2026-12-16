@@ -195,6 +195,22 @@ export async function escapeLayer(page: Page, layer: Locator): Promise<void> {
   await page.keyboard.press('Escape')
 }
 
+/** How a `ToolbarTab` draws the line of the chosen view: its `highlight`, still with motion off, sliding with motion on. */
+export type TabLine = { left: string; right: string; top: string; bottom: string; height: string; color: string; radius: string; shadow: string; shown: boolean }
+
+/** Reads the line of a `ToolbarTab` (or `BottomTab`), so the still and the sliding one can be compared at rest. */
+export async function readTabLine(tab: Locator): Promise<TabLine> {
+  return tab.evaluate((node) => {
+    const mark = node.querySelector<HTMLElement>(':scope > [data-slot="highlight"]')
+    const style = mark ? getComputedStyle(mark) : null
+    return {
+      left: style?.left ?? '', right: style?.right ?? '', top: style?.top ?? '', bottom: style?.bottom ?? '', height: style?.height ?? '',
+      color: style?.backgroundColor ?? '', radius: style?.borderRadius ?? '', shadow: style?.boxShadow ?? '',
+      shown: style !== null && style.display !== 'none',
+    }
+  })
+}
+
 /** Waits N animation frames so ResizeObserver, Floating UI and CSS layout settle deterministically. */
 export async function waitFrames(page: Page, count = 2): Promise<void> {
   await page.evaluate(

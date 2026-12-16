@@ -12,7 +12,7 @@ import { cn } from '../lib/utils'
 import { Icon } from '../icons'
 import { useWords } from '../words'
 import { FOCUS_RING_INSET } from '../lib/focus'
-import { motionCurve, moveMs, moves, useMotionAllowed, useMotionSettings } from '../internal/motion'
+import { moves, useMotionSettings, useMotionState } from '../internal/motion'
 
 /** How the viewer appears: over the page as a right-hand sheet (default), or embedded inside a pane. */
 export type AttachmentViewerPresentation = 'sheet' | 'inline'
@@ -350,7 +350,8 @@ function ViewerBody({ open, title, kind, animated, children }: {
   const region = useRef<HTMLDivElement>(null)
   const shown = useRef<string | null>(null)
   useMotionSettings()
-  const allowed = useMotionAllowed(animated) && moves('result-arrival')
+  const { allowed: motionOn, motion } = useMotionState(animated)
+  const allowed = motionOn && moves('result-arrival')
 
   useLayoutEffect(() => {
     const node = region.current
@@ -366,13 +367,8 @@ function ViewerBody({ open, title, kind, animated, children }: {
       })
       return () => view.cancelAnimationFrame(frame)
     }
-    if (kind === 'ready' && loadingWasShown && typeof node.animate === 'function') {
-      const animation = node.animate({ opacity: [0, 1] }, {
-        duration: moveMs('result-arrival'), easing: `cubic-bezier(${motionCurve('enter').join(', ')})`,
-      })
-      return () => animation.cancel()
-    }
-  }, [open, title, kind, allowed])
+    if (kind === 'ready' && loadingWasShown && motion) return motion.fadeIn(node, 'result-arrival')
+  }, [open, title, kind, allowed, motion])
 
   return <div ref={region} className="flex min-h-0 flex-1 flex-col">{children}</div>
 }

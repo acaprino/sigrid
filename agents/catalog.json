@@ -2969,6 +2969,48 @@
          "doc": "One row of a list, direct child of `Presence` (the keyed rows of `ItemList`, `AttachmentsSection`, `FilterPopover`): - added after the first drawing (`enter`), it fades and comes `rise` px into its place (4px down by default), `order` stagger steps after the first of the rows that came with it (`row-enter`; from the seventh on, with the first); - taken away, it is drawn once more (`children(null)`) in an inert box (`as`) that keeps its room: its words fade toward the side a swipe let them go (`mark`) or 12px to the left (`row-exit`), the empty room stays `hold` ms at the pace, then closes, `gap` px past the space after it (`row-close`), and only then the row goes; - given back while it leaves, it comes back from the room and the words it had then (`row-restore`), or at once with `restores` false. `leaves` false: taken away, it goes at once."
         },
         {
+         "name": "fadeIn",
+         "type": "(el: Element, name: MovementName) => () => void",
+         "required": true,
+         "doc": "What replaces a wait the person saw (a viewer's loaded page) fades in, in the time of `name`. Returns what stops it."
+        },
+        {
+         "name": "burst",
+         "type": "(el: Element, name: MovementName, to: (i: number) => string) => () => void",
+         "required": true,
+         "doc": "A burst of the children of `el` (a `Milestone` reached): each flies to `to(i)` (a transform) and fades, in the time of `name` on the curve of what enters. Returns what stops it."
+        },
+        {
+         "name": "tween",
+         "type": "(from: number, to: number, ms: number, ease: \"linear\" | ((t: number) => number), onUpdate: (value: number) => void, onComplete?: () => void) => () => void",
+         "required": true,
+         "doc": "A number carried from `from` to `to` in `ms` on `ease`, each frame handed to `onUpdate` (a count running through its values, a preview the caller draws), `onComplete` once it lands. Returns what stops it where it is."
+        },
+        {
+         "name": "enterPage",
+         "type": "(el: HTMLElement, px: number) => () => void",
+         "required": true,
+         "doc": "A page arriving from one side (a palette's next page, a flow's page chosen on its bar): it comes `px` along the line (negative: from the start) and fades in, in the time of `nav-page` on the curve of what enters. Returns what stops it."
+        },
+        {
+         "name": "settle",
+         "type": "(el: HTMLElement) => () => void",
+         "required": true,
+         "doc": "What a finger let go of (a page it dragged sideways) settles back to its place from where it was left, without a jolt, in the time of `swipe-page` on the calm spring. Nothing stays written on it. Returns what stops it."
+        },
+        {
+         "name": "resize",
+         "type": "(el: HTMLElement, from: number, to: number, ms: number, overflow: \"clip\" | \"hidden\", onDone?: () => void) => () => void",
+         "required": true,
+         "doc": "A box easing from `from` to `to` pixels tall in `ms` on the calm spring (a wizard's next step, a palette's page), clipped by `overflow` meanwhile; at rest it keeps no size of its own and `onDone` is told. Returns what stops it."
+        },
+        {
+         "name": "expandFrom",
+         "type": "(surface: HTMLElement, origin: HTMLElement) => () => void",
+         "required": true,
+         "doc": "A surface growing out of what opened it (`screen-expand`: a card into its dialog, sheet or page): from the origin's visible box at one uniform scale, so its text stays crisp, with the origin's corners, faint and (in Rich) blurred, to its own place on the calm spring. Returns what stops it."
+        },
+        {
          "name": "popCheck",
          "type": "(el: Element) => void",
          "required": true,
@@ -2997,6 +3039,12 @@
          "type": "(name: MovementName) => { layout: \"position\"; transition: Movement; }",
          "required": true,
          "doc": "What changes place among others while staying (a cell of a reordered grid), as Motion Primitives moves it: Motion's layout projection, by position only (its size snaps), in the time of `name` on the curve of what moves. Give the element a `layoutDependency` that changes only with the order, so a later drawing or a resize does not move it."
+        },
+        {
+         "name": "arrive",
+         "type": "(name: MovementName) => { initial?: { opacity: number; }; animate?: { opacity: number; }; transition?: Movement; }",
+         "required": true,
+         "doc": "The props of an `m` element arriving among others that stay (a row added to a summary): it fades in, in the time of `name` on the curve of what enters. With `name` off it is there at once (no props, so not one frame unseen)."
         },
         {
          "name": "landCard",
@@ -3032,7 +3080,7 @@
          "name": "Highlight",
          "type": "({ id, className }: { id: string; className?: string; }) => JSX.Element",
          "required": true,
-         "doc": "The pill under the chosen item of a group. Rendered inside the chosen item only; when the choice changes Motion carries it from the old item to the new one (`layoutId`). On mount it is simply there. It moves for that alone (`layoutDependency` never changes while it is in its item): when its item changes place or size because another came or went, or the group was resized, it is drawn where the item is, at once, and never trails it. The value is the mark's own: Motion hands a mark over to the next only when the two differ."
+         "doc": "The pill under the chosen item of a group. Rendered inside the chosen item only; when the choice changes Motion carries it from the old item to the new one (`layoutId`). On mount it is simply there. It moves for that alone (`layoutDependency` never changes while it is in its item): when its item changes place or size because another came or went, or the group was resized, it is drawn where the item is, at once, and never trails it. The value is the mark's own: Motion hands a mark over to the next only when the two differ. When `tab-pill` does not play it has no `layoutId`, so the new mark is drawn in its item in the same frame and the old one never lingers."
         },
         {
          "name": "Turn",
@@ -6566,7 +6614,7 @@
     },
     {
      "file": "src/primitives/checkbox.tsx",
-     "about": "Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)\nFrom Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid\nvariant: when checked the box is a fill with the mark in the contrast color). The border at rest uses our\n`control-edge` token (3:1 on every surface, WCAG 1.4.11: nothing else names the box). The fill is `accent-mark`, with `accent-mark-foreground`\npaired for the mark (the owner's design of 2026-11-22; it was the ink). A theme can round the control independently with `radii.checkbox`.\nBehaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type=\"checkbox\">` inside a `<label>`, with\nnative Space toggle, Enter ignored, and native `\"indeterminate\"` state). With `animated` the mark grows once, with\nthe Web animation from `motion-impl` (`popCheck`), only after the user's click, never on a mark already present at\nmount and never with `prefers-reduced-motion`.\nWith `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the\nrow as tall as the smallest control (44px with a finger), in the text of what is around it.",
+     "about": "Park UI (MIT) checkbox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/checkbox.ts)\nFrom Park's `checkbox` recipe comes the form of the control (its sm size: an 18px box with l1 corners, its solid\nvariant: when checked the box is a fill with the mark in the contrast color). The border at rest uses our\n`control-edge` token (3:1 on every surface, WCAG 1.4.11: nothing else names the box). The fill is `accent-mark`, with `accent-mark-foreground`\npaired for the mark (the owner's design of 2026-11-22; it was the ink). A theme can round the control independently with `radii.checkbox`.\nBehaviour: Ark UI's Checkbox (`@ark-ui/react/checkbox`: a hidden `<input type=\"checkbox\">` inside a `<label>`, with\nnative Space toggle, Enter ignored, and native `\"indeterminate\"` state). With `animated` the mark grows once and its\nstroke draws, with Motion from `motion-impl` (`popCheck`), only after the user's click, never on a mark already\npresent at mount and never with `prefers-reduced-motion`.\nWith `label` the box comes with its words: one `<label>` around both, so a press on the words checks it too, the\nrow as tall as the smallest control (44px with a finger), in the text of what is around it.",
      "components": [
       {
        "name": "Checkbox",
@@ -10994,7 +11042,7 @@
     },
     {
      "file": "src/components/change-summary.tsx",
-     "about": "What changed since the last scan, checkpoint or period, one item per row inside a single raised card: a heading row\nwith an icon and optional period/context at the end, followed by hairline-separated definition rows pairing each\nlabel with a tinted direction/state mark (`good`, `bad`, `warning`, `neutral`) and its readable change text.\nAdapts to narrow containers via a container query in `theme.css` so each label stacks above its change without\nclipping numbers, uses Sigrid's own tokens, icons across all packs, tabular figures, logical RTL spacing, forced-\ncolors elevation borders and English/Italian words. Motion is gated on `useMotionAllowed` with no looping effects.",
+     "about": "What changed since the last scan, checkpoint or period, one item per row inside a single raised card: a heading row\nwith an icon and optional period/context at the end, followed by hairline-separated definition rows pairing each\nlabel with a tinted direction/state mark (`good`, `bad`, `warning`, `neutral`) and its readable change text.\nAdapts to narrow containers via a container query in `theme.css` so each label stacks above its change without\nclipping numbers, uses Sigrid's own tokens, icons across all packs, tabular figures, logical RTL spacing, forced-\ncolors elevation borders and English/Italian words. With motion on, a row added after the first paint fades in\n(the chunk's `arrive`): the rows there at first paint are still, and a removed row goes at once.",
      "components": [
       {
        "name": "ChangeSummary",
@@ -11024,7 +11072,7 @@
         {
          "name": "animated",
          "type": "boolean",
-         "doc": "Rows fade in when added. Absent: follows `MotionProvider`."
+         "doc": "Rows added after the first paint fade in. Absent: follows `MotionProvider`."
         },
         {
          "name": "className",

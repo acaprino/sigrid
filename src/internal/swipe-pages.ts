@@ -1,7 +1,7 @@
 // Moving between a few pages of one flow with a sideways swipe: the hook behind the pages of a `PillBar`. It draws
 // nothing; the app gives it the element of the page and the area a finger swipes on.
 import { useLayoutEffect, useRef, type CSSProperties, type RefObject, type TouchEvent } from 'react'
-import { moveMs, moves, useMotionAllowed } from './motion'
+import { moves, useMotion } from './motion'
 import { MOTION_RESIST, MOTION_TRAVEL, rubberBand } from './motion-registry'
 
 /** What a finger that starts here keeps for itself: a strip that scrolls sideways, a row that swipes, a field. */
@@ -60,7 +60,9 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
   const gesture = useRef<{ x: number; y: number; at: number; sideways: boolean | null; dx: number } | null>(null)
   const index = disabled ? -1 : ids.findIndex((id) => id === value)
   const before = useRef(index)
-  const glide = useMotionAllowed(animated ?? false)
+  // What stops the page's movement (coming in, settling back): a finger that takes the page has it at once.
+  const moving = useRef<() => void>(() => {})
+  const motion = useMotion(animated ?? false)
 
   // The page that opens comes in from its side: from the end when it is later in the flow, from the start when earlier.
   useLayoutEffect(() => {
@@ -69,41 +71,22 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
     const el = page.current
     if (!el || from === index) return
     // What a swipe left on the page (it stays under the finger until the next page is drawn) goes with the old page.
-    el.style.transition = ''
+    moving.current()
     el.style.transform = ''
-    if (!glide || !moves('swipe-page') || from < 0 || index < 0) return
-    el.style.transition = 'none'
-    el.style.transform = `translate3d(${index > from ? ENTER_FROM : -ENTER_FROM}px,0,0)`
-    el.style.opacity = '0'
-    const frame = requestAnimationFrame(() => {
-      el.style.transition = 'transform var(--motion-t-nav-page) var(--motion-ease-enter), opacity var(--motion-t-nav-page) var(--motion-ease-enter)'
-      el.style.transform = ''
-      el.style.opacity = ''
-    })
-    const done = setTimeout(() => {
-      el.style.transition = ''
-    }, moveMs('nav-page') + 80)
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(done)
-      el.style.transition = ''
-      el.style.transform = ''
-      el.style.opacity = ''
-    }
-  }, [index, glide])
+    if (!motion || !moves('swipe-page') || from < 0 || index < 0) return
+    moving.current = motion.enterPage(el, index > from ? ENTER_FROM : -ENTER_FROM)
+    return moving.current
+  }, [index, motion])
 
   if (index < 0) return { page, area: {} }
 
-  const rest = (moving: boolean) => {
+  const rest = () => {
     const el = page.current
     if (!el) return
-    // What the finger let go of settles on the calm spring: it goes on from where it was left, without a jolt.
-    el.style.transition = moving && moves('swipe-page') ? 'transform var(--motion-t-swipe-page) var(--motion-spring)' : ''
-    el.style.transform = ''
-    if (moving)
-      setTimeout(() => {
-        if (gesture.current === null) el.style.transition = ''
-      }, moveMs('swipe-page') + 80)
+    // What the finger let go of settles on the calm spring (the chunk's `settle`), or at once without it.
+    moving.current()
+    if (motion) moving.current = motion.settle(el)
+    else el.style.transform = ''
   }
   const neighbour = (dx: number): Id | undefined => {
     const rtl = page.current ? getComputedStyle(page.current).direction === 'rtl' : false
@@ -141,7 +124,7 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
         g.dx = neighbour(dx) ? dx : rubberBand(dx, 0, Number.POSITIVE_INFINITY, RESISTANCE)
         const el = page.current
         if (!el) return
-        el.style.transition = 'none'
+        moving.current()
         el.style.transform = `translate3d(${Math.round(g.dx)}px,0,0)`
       },
       onTouchEnd: (e) => {
@@ -157,12 +140,12 @@ export function useSwipePages<Id extends string>({ ids, value, onValueChange, an
           // put back first, it would be seen at rest for a frame. If the app does not change the page, it comes back.
           onValueChange(next)
           setTimeout(() => {
-            if (gesture.current === null && el && el.style.transform !== '' && el.style.transition === 'none') rest(glide)
+            if (gesture.current === null && el && el.style.transform !== '') rest()
           }, 400)
-        } else rest(glide)
+        } else rest()
       },
       onTouchCancel: () => {
-        if (gesture.current?.sideways) rest(glide)
+        if (gesture.current?.sideways) rest()
         gesture.current = null
       },
     },

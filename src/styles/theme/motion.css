@@ -514,12 +514,6 @@
   [data-slot="trace-waterfall"][data-animated] [data-slot="trace-waterfall-bar"] {
     transition: inset-inline-start var(--motion-t-progress) var(--motion-ease-move), inline-size var(--motion-t-progress) var(--motion-ease-move);
   }
-  [data-slot="change-summary"][data-animated] [data-slot="change-summary-row"] {
-    transition: opacity var(--motion-t-row-enter) var(--motion-ease-enter);
-    @starting-style {
-      opacity: 0;
-    }
-  }
   /* Swipeable row (`ItemRow swipe`): spring-back on cancel and crisp detent icon pop when crossing the threshold. */
   :where(:root[data-motion]) {
     & [data-slot="item-row-swipe-fg"]:not([data-dragging]) {
@@ -796,11 +790,6 @@
         transform var(--motion-fast) var(--motion-ease-move),
         translate var(--motion-fast) var(--motion-ease-move),
         background-color var(--motion-t-colour) var(--motion-ease-move);
-    }
-
-  /* The line under the chosen view of a bar (toolbar.tsx) grows from its middle and shrinks back. */
-    & [data-slot="toolbar-tab"]::after {
-      transition: scale var(--motion-t-tab-pill) var(--motion-ease-enter);
     }
 
   /* An expandable inset toolbar search bar widens on click/focus and settles back when cleared. */

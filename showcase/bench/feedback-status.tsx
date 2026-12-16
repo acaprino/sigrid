@@ -110,6 +110,9 @@ const METRIC_CHANGES: readonly MetricChange[] = [
   },
 ]
 
+// A row that arrives after the first paint (the rows above are there at load and stay still).
+const LATE_CHANGE: MetricChange = { id: 'docs', label: 'Docs pages', change: '+3 guides', tone: 'good', direction: 'up' }
+
 const SUGGESTION_ITEMS: readonly Suggestion[] = [
   { id: 'summarize', label: 'Summarize findings', icon: 'ai' },
   { id: 'diff', label: 'Compare against v0.0.40', icon: 'branch' },
@@ -128,6 +131,7 @@ export default function FeedbackStatusBench() {
 
   const [emptyActions, setEmptyActions] = React.useState(0)
   const [noteRetries, setNoteRetries] = React.useState(0)
+  const [changes, setChanges] = React.useState<readonly MetricChange[]>(METRIC_CHANGES)
 
   const [saveMode, setSaveMode] = React.useState<SaveMode>('saved')
   const [saveRetries, setSaveRetries] = React.useState(0)
@@ -335,8 +339,17 @@ export default function FeedbackStatusBench() {
         <ChangeSummary
           title="Release impact"
           period="Since v0.0.40"
-          changes={METRIC_CHANGES}
+          changes={changes}
         />
+        <Cluster gap="sm">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setChanges(changes.length > METRIC_CHANGES.length ? METRIC_CHANGES : [...METRIC_CHANGES, LATE_CHANGE])}
+          >
+            {changes.length > METRIC_CHANGES.length ? 'Remove change' : 'Add change'}
+          </Button>
+        </Cluster>
       </Column>
 
       <Separator decorative />
