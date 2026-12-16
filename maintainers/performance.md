@@ -138,6 +138,15 @@ for the interaction and keep its timing in the [registry](../src/internal/motion
   (4,000 elements, 40 ms). A property the element itself reads is also registered with `inherits: false`
   (`--sidebar-slide-room`), so that writing it does not style what the element holds.
 
+## Keep a render where the change is
+
+- **Give a context the same value while nothing changed.** A provider that makes its value anew at each render renders
+  every part that reads it, however far down and whatever `memo` stands between. Ark's `LocaleProvider` does, and every
+  Ark part reads it: each render of the frame (the sidebar shrinking, a resize) rendered every checkbox, menu and
+  tooltip of the page, 16,000 components for 800 rows and 600 ms of script. Keep the value with `useMemo`, and render a
+  library's provider only when what it is given changes (`ArkLocale` in
+  [direction.tsx](../src/internal/direction.tsx), `test/writing-direction.test.tsx`).
+
 ## Measure before and after
 
 `scripts/perf.mjs` holds the measurements (`app`, `weight`, `load`, `recalc`, `same`, `tokens`; its header says what
