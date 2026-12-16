@@ -312,7 +312,8 @@ changes any field. The showcase's example apps use these (Atlante composes `AppS
 | [Distinta](../showcase/velina-demo.tsx) | `suite` on lines with a centred register | `line` | `bar` | `tabs` | `false` | `paper` | `page` |
 
 The showcase shows these structures apart from the apps, with neutral content, under «Layout patterns» in the Layouts
-chapter: Explorer (Atlante's four columns on `AppShell`), Workstation, Report console, Monitor (`hud`) and Feed.
+chapter: Explorer (Atlante's four columns on `AppShell`), Workstation, Report console, Monitor (`hud`), Dashboard (a
+bento of tiles, `WidgetGrid`, in `workspace`), Panels (a `Dock` in `workstation`) and Feed.
 
 - **No hidden default.** `frame` is required: a `FrameId` or a complete `FrameDef`. No theme supplies one.
 - **Status strip.** When `statusBar` is `true` on a wide frame, `status` renders in `AppShell`'s `status` region directly under the bar (omitted on narrow frames).

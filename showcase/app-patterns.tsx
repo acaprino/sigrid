@@ -1,10 +1,13 @@
-// Five layout patterns taken from the showcase's example apps, as structures alone: neutral content in the frame each
-// app chose, so the layout can be judged apart from the app and from any theme. Four are a named frame given to
-// `FrameShell`; the Explorer has four columns, which no named frame has, and is composed on `AppShell`.
+// Seven layout patterns taken from the showcase's example apps, as structures alone: neutral content in the frame each
+// app chose, so the layout can be judged apart from the app and from any theme. Six are a named frame given to
+// `FrameShell`; the Explorer has four columns, which no named frame has, and is composed on `AppShell`. The Dashboard
+// fills its work area with a bento of tiles (`WidgetGrid`), the Panels with a dock the person arranges (`Dock`).
 import * as React from 'react'
 import { extendFrame, type FrameDef, type FrameId } from '../src/index'
 import { Button, Column, DropdownMenuItem, Heading, Icon, Input, Text } from '../src/primitives'
 import { FormField, ItemList, ItemRow, Metric } from '../src/components'
+import { WidgetGrid, type WidgetGridItem, type WidgetSize } from '../src/widget-grid'
+import { Dock, type DockTabParams, type DockviewApi, type IDockviewPanelProps } from '../src/dock'
 import { AppShell, DrawerButton, FrameShell, Inspector, NavItem, Sidebar, SidebarGroup, StatusBar, StatusCell, Toolbar, ToolbarButton, ToolbarSpacer, useAppShell, type FramePlace } from '../src/layout'
 
 export const APP_PATTERNS = {
@@ -32,6 +35,18 @@ export const APP_PATTERNS = {
     usedBy: { app: 'Relay HUD', view: 'theme-neotokyo' },
     advice: 'For a console that watches something run. The places are a rail of icons, so the readings keep the width; the state is under a low bar and the keys at the foot. FrameShell frame="hud".',
   },
+  dashboard: {
+    name: 'Dashboard',
+    use: 'Figures and charts as tiles of a bento',
+    usedBy: { app: 'Venti Workspace', view: 'theme-ashfall' },
+    advice: 'For an overview read at a glance before the work starts. The places are in the sidebar, the work area is a bento of raised tiles on a grid of six columns: each tile spans two to six and shows more as it grows (a figure, then its trend, then its rows), and on a phone they stand one under the other. The person drags and resizes them with WidgetGrid; a dashboard nobody rearranges is a Grid with a Cell span={2} for the wide tile, as Venti\'s overview. FrameShell frame="workspace".',
+  },
+  panels: {
+    name: 'Panels',
+    use: 'A deck of panels the person arranges',
+    usedBy: { app: 'Margin Workstation', view: 'theme-margin' },
+    advice: 'For a desk watched and worked at once (quotes and orders, sources and output). The work area is a Dock: panels side by side and one over the other, grouped as tabs, that the person drags, splits, maximizes and floats; under a narrow width the groups become the tabs of one, so each panel has the whole width. The frame stays the workstation\'s: menus and places in a low bar, the status at the foot. FrameShell frame="workstation" with Dock from /dock.',
+  },
   feed: {
     name: 'Feed',
     use: 'A personal app, made for the phone',
@@ -45,6 +60,8 @@ const FRAMES: Record<Exclude<AppPatternId, 'explorer'>, FrameId | FrameDef> = {
   workstation: 'workstation',
   report: extendFrame('suite', { shell: 'line', bar: 'tall', searchBar: 'inset', foot: 'status', secondaryDock: undefined, tabSeparator: true }),
   hud: 'hud',
+  dashboard: 'workspace',
+  panels: 'workstation',
   feed: 'feed',
 }
 
@@ -71,6 +88,74 @@ function Rows({ label }: { label: string }) {
       ))}
     </ItemList>
   )
+}
+
+const TILES: readonly WidgetGridItem[] = [
+  { id: 'first', title: 'Throughput', icon: 'trendUp', span: 2 },
+  { id: 'second', title: 'Response', icon: 'clock', span: 2 },
+  { id: 'third', title: 'Quality', icon: 'activity', span: 2 },
+  { id: 'trend', title: 'Trend', icon: 'stats', span: 4 },
+  { id: 'review', title: 'To review', icon: 'all', span: 2 },
+]
+const SERIES: Record<string, readonly number[]> = {
+  first: [12, 14, 13, 16, 15, 18, 17, 20],
+  second: [30, 28, 29, 26, 27, 25, 24, 22],
+  third: [8, 9, 9, 10, 9, 11, 12, 12],
+  trend: [31, 34, 33, 36, 35, 39, 38, 41, 40, 43, 42, 45, 44, 48],
+}
+/** What each tile measures, and its figure: the tile's title names the area, the label the measure. */
+const FIGURES: Record<string, readonly [string, string]> = {
+  first: ['Items done', '1,284'],
+  second: ['Median reply', '22 min'],
+  third: ['Checks passed', '96%'],
+  trend: ['Visits', '48.2K'],
+}
+
+/** One tile of the bento: a figure that gains its trend when the tile is wide enough, or a few rows to act on. */
+function Tile({ item, size }: { item: WidgetGridItem; size: WidgetSize }) {
+  if (item.id === 'review') {
+    return (
+      <ItemList aria-label={item.title} flush>
+        {ROWS.slice(0, size === 'small' ? 2 : 3).map(([title, , when]) => (
+          <ItemRow key={title} title={title} meta={when} />
+        ))}
+      </ItemList>
+    )
+  }
+  const [label, value] = FIGURES[item.id] ?? [item.title, '']
+  return <Metric variant="plain" label={label} value={value} caption="this week" sparkline={size === 'small' ? undefined : SERIES[item.id]} />
+}
+
+/** The Dashboard's work area: the tiles, kept in state so a drag or a resize stays. */
+function Tiles() {
+  const [items, setItems] = React.useState<WidgetGridItem[]>(() => [...TILES])
+  return (
+    <Column pad="md">
+      <WidgetGrid aria-label="Overview" items={items} onLayoutChange={setItems} rowHeight={160} renderItem={(item, size) => <Tile item={item} size={size} />} />
+    </Column>
+  )
+}
+
+const PanelBody = ({ api }: IDockviewPanelProps<DockTabParams>) => <Rows label={api.title ?? 'Panel'} />
+const PanelCanvas = (_: IDockviewPanelProps<DockTabParams>) => (
+  <Column pad="md">
+    <Text variant="muted">The main panel: a chart, an editor, a view</Text>
+  </Column>
+)
+const PANELS = { body: PanelBody, canvas: PanelCanvas }
+
+function layPanels(api: DockviewApi) {
+  api.addPanel({ id: 'main', title: 'Main', component: 'canvas', params: { icon: 'stats', closable: false } })
+  api.addPanel({ id: 'list', title: 'List', component: 'body', params: { icon: 'all' }, position: { referencePanel: 'main', direction: 'left' }, initialWidth: 240, minimumWidth: 208 })
+  api.addPanel({ id: 'details', title: 'Details', component: 'body', params: { icon: 'info' }, position: { referencePanel: 'main', direction: 'right' }, initialWidth: 240, minimumWidth: 208 })
+  api.addPanel({ id: 'log', title: 'Log', component: 'body', params: { icon: 'activity' }, position: { referencePanel: 'main', direction: 'below' }, initialHeight: 160 })
+  api.addPanel({ id: 'history', title: 'History', component: 'body', params: { icon: 'history' }, position: { referencePanel: 'log', direction: 'within' } })
+  api.getPanel('log')?.api.setActive()
+  api.getPanel('main')?.api.setActive()
+  // The dock may be laid out before it has its width; the sides keep theirs so the main panel takes the rest.
+  requestAnimationFrame(() => {
+    for (const id of ['list', 'details']) api.getPanel(id)?.group.api.setSize({ width: 240 })
+  })
 }
 
 /**
@@ -151,7 +236,7 @@ function Explorer({ animated }: { animated: boolean }) {
   )
 }
 
-/** One of the five patterns, live: neutral content in the frame its app chose. */
+/** One of the seven patterns, live: neutral content in the frame its app chose. */
 export function AppPatternFrame({ id, animated }: { id: AppPatternId; animated: boolean }) {
   const [place, setPlace] = React.useState('overview')
   const [query, setQuery] = React.useState('')
@@ -182,15 +267,25 @@ export function AppPatternFrame({ id, animated }: { id: AppPatternId; animated: 
       pageHead={{ level: 2, title: label }}
       animated={animated}
     >
-      <Rows label={label} />
+      {id === 'dashboard' ? (
+        <Tiles />
+      ) : id === 'panels' ? (
+        // The gallery's narrowest frame is 480px, a phone: there the dock is just as wide, so its groups become tabs.
+        <div className="h-full">
+          <Dock label="Panels" components={PANELS} defaultLayout={layPanels} groupActions={['float', 'maximize']} gap={4} tabsBelow={520} />
+        </div>
+      ) : (
+        <Rows label={label} />
+      )}
     </FrameShell>
   )
 }
 
 /** A small drawing of an app pattern's regions, shown inside its option before it is chosen. */
 export function AppPatternMiniPreview({ id }: { id: AppPatternId }) {
-  const bar = id === 'workstation' || id === 'report' || id === 'hud'
-  const side = id === 'explorer' || id === 'feed'
+  const bar = id === 'workstation' || id === 'report' || id === 'hud' || id === 'dashboard' || id === 'panels'
+  const side = id === 'explorer' || id === 'feed' || id === 'dashboard'
+  const tile = (wide: boolean) => <span className={`h-full rounded-sm bg-raised shadow-xs ${wide ? 'col-span-2' : ''}`} />
   const lines = (
     <div className="flex min-w-0 flex-1 flex-col gap-1 p-2">
       <span className="h-2 rounded-sm bg-selected" />
@@ -240,11 +335,28 @@ export function AppPatternMiniPreview({ id }: { id: AppPatternId }) {
               <span className="h-1 w-3/4 rounded-sm bg-ink/15" />
             </div>
           </>
+        ) : id === 'dashboard' ? (
+          <div className="grid min-w-0 flex-1 grid-cols-3 grid-rows-2 gap-1 bg-paper-2 p-1">
+            {tile(false)}
+            {tile(false)}
+            {tile(false)}
+            {tile(true)}
+            {tile(false)}
+          </div>
+        ) : id === 'panels' ? (
+          <div className="flex min-w-0 flex-1 gap-0.5 bg-paper-2 p-0.5">
+            <span className="w-5 shrink-0 rounded-sm bg-paper" />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="flex-1 rounded-sm bg-paper" />
+              <span className="h-3 shrink-0 rounded-sm bg-paper" />
+            </div>
+            <span className="w-5 shrink-0 rounded-sm bg-paper" />
+          </div>
         ) : (
           lines
         )}
       </div>
-      {id === 'feed' || id === 'explorer' ? null : <div className="h-2 shrink-0 border-t border-line bg-paper-2" />}
+      {id === 'feed' || id === 'explorer' || id === 'dashboard' ? null : <div className="h-2 shrink-0 border-t border-line bg-paper-2" />}
     </div>
   )
 }
