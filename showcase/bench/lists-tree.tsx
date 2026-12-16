@@ -150,7 +150,17 @@ const TREE_NODES: readonly TreeNode[] = [
           { id: 'workspace/components/item-list.tsx', name: 'item-list.tsx', icon: 'file', meta: '41 KB' },
         ],
       },
-      { id: 'workspace/tokens.css', name: 'tokens.css', icon: 'file', meta: '12 KB' },
+      // A part in the meta of the row chosen at mount: it keeps its own colours there (contrast on the selected tint).
+      {
+        id: 'workspace/tokens.css',
+        name: 'tokens.css',
+        icon: 'file',
+        meta: (
+          <>
+            12 KB <Badge tone="success">live</Badge> <Badge variant="secondary">draft</Badge>
+          </>
+        ),
+      },
     ],
   },
   {

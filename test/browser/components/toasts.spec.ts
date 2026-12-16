@@ -1,7 +1,7 @@
 // Per-component Playwright E2E suite for `Toasts` and `PortalContainerProvider` (inline preview, AppShell + outer
 // modal Dialog portal isolation, scoped PortalContainerProvider `--toasts-room` lifecycle, error priority & eviction,
 // undo + key hint, quick-choice actions, timer/progress pause on hover & focus, stacking variants, swipe, RTL & touch).
-import { expect, test } from 'playwright/test'
+import { expect, test, type Locator, type Page } from 'playwright/test'
 import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
@@ -380,5 +380,90 @@ test.describe('Toasts on touch mobile', () => {
       .toBe('')
 
     assertNoErrors()
+  })
+})
+
+// An error notice stays until it is closed: the buttons of a `Panel`'s foot and of a centred `Dialog`'s foot must stay
+// clear of the stack (`--toasts-room`, above the frame's own foot `--bottom-bar-room`), and nothing moves without notices.
+type Rect = { x: number; y: number; width: number; height: number }
+const meets = (a: Rect, b: Rect) =>
+  a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5
+
+async function rectsOf(buttons: Locator): Promise<Rect[]> {
+  const out: Rect[] = []
+  for (const button of await buttons.all()) {
+    const box = await button.boundingBox()
+    expect(box).not.toBeNull()
+    out.push(box!)
+  }
+  return out
+}
+
+async function expectClearOfNotices(page: Page, buttons: Locator) {
+  const stack = page.locator('body > [data-sigrid-portal="notice"] [data-toasts]')
+  await expect(stack.locator('[data-toast-id]').first()).toBeVisible()
+  await waitFrames(page, 2)
+  const notices = await rectsOf(stack.locator('[data-toast-id]'))
+  const rects = await rectsOf(buttons)
+  expect(rects.length).toBeGreaterThan(0)
+  for (const rect of rects) for (const notice of notices) expect(meets(rect, notice), `button ${JSON.stringify(rect)} under notice ${JSON.stringify(notice)}`).toBe(false)
+}
+
+async function checkFootsClear(page: Page, press: (target: Locator) => Promise<void>) {
+  const { stage, assertNoErrors } = await openBench(page, 'toasts-footers', { fullscreen: true })
+  const telemetry = stage.getByTestId('toasts-footers-telemetry')
+  const panelFoot = stage.locator('[data-slot="panel-footer"]').getByRole('button')
+  for (const state of [{ scheme: 'light', dir: 'ltr' }, { scheme: 'dark', dir: 'ltr' }, { scheme: 'light', dir: 'rtl' }] as const) {
+    await setBenchState(page, state)
+    await waitFrames(page, 2)
+    const resting = await rectsOf(panelFoot)
+
+    // The panel's foot, under an error notice.
+    await press(stage.getByRole('button', { name: 'Show error', exact: true }))
+    await expect(telemetry).toContainText('notices:1')
+    await expectClearOfNotices(page, panelFoot)
+    await press(stage.getByRole('button', { name: 'Leave the room', exact: true }))
+    await expect(telemetry).toContainText('left:')
+    await press(stage.getByRole('button', { name: 'Clear notices', exact: true }))
+    await expect(telemetry).toContainText('notices:0')
+    await waitFrames(page, 2)
+    expect(await rectsOf(panelFoot)).toEqual(resting)
+
+    // The centred dialog's foot: an error told while it is open.
+    await press(stage.getByRole('button', { name: 'Open receipt', exact: true }))
+    const dialog = page.getByRole('dialog', { name: 'Receipt' })
+    await expect(dialog).toBeVisible()
+    const dialogFoot = dialog.locator('[data-slot="dialog-footer"]').getByRole('button')
+    await press(dialog.getByRole('button', { name: 'Show error', exact: true }))
+    await expectClearOfNotices(page, dialogFoot)
+    await press(dialog.locator('[data-slot="dialog-footer"]').getByRole('button', { name: 'Close', exact: true }))
+    await expect(dialog).toBeHidden()
+    await press(stage.getByRole('button', { name: 'Clear notices', exact: true }))
+    await expect(telemetry).toContainText('notices:0')
+
+    // The side sheet's foot, which already kept clear of the stack, now also above the frame's own foot.
+    await press(stage.getByRole('button', { name: 'Open details', exact: true }))
+    const sheet = page.getByRole('dialog', { name: 'Details' })
+    await expect(sheet).toBeVisible()
+    const sheetFoot = sheet.locator('[data-slot="sheet-footer"]').getByRole('button')
+    await press(sheet.getByRole('button', { name: 'Show error', exact: true }))
+    await expectClearOfNotices(page, sheetFoot)
+    await press(sheet.getByRole('button', { name: 'Done', exact: true }))
+    await expect(sheet).toBeHidden()
+    await press(stage.getByRole('button', { name: 'Clear notices', exact: true }))
+    await expect(telemetry).toContainText('notices:0')
+  }
+  assertNoErrors()
+}
+
+test('Notices keep clear of the buttons of a Panel foot, a centred Dialog foot and a sheet foot at 1440px', async ({ page }) => {
+  await checkFootsClear(page, (target) => target.click())
+})
+
+test.describe('Notices over footers on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('Notices keep clear of the buttons of a Panel foot, a centred Dialog foot and a sheet foot at 390px', async ({ page }) => {
+    await checkFootsClear(page, (target) => target.tap())
   })
 })

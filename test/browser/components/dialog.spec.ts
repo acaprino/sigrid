@@ -1,5 +1,5 @@
 // Per-component Playwright E2E suite for `Dialog` and `DialogRoot` (behavior, interaction, resizing & adaptivity).
-import { expect, test } from 'playwright/test'
+import { expect, test, type Page } from 'playwright/test'
 import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
@@ -250,5 +250,54 @@ test.describe('Dialog on touch mobile', () => {
     await expectCleanAudit(page, { touch: true, ignore: SCOPED_IGNORE })
 
     assertNoErrors()
+  })
+})
+
+// A centred dialog keeps its foot clear of the stack of notices (`--toasts-room`, above the frame's foot), and stands
+// where it stood once the notices are gone.
+async function checkDialogFootClear(page: Page, press: 'click' | 'tap') {
+  const { stage, assertNoErrors } = await openBench(page, 'toasts-footers', { fullscreen: true })
+  const telemetry = stage.getByTestId('toasts-footers-telemetry')
+  const notices = page.locator('body > [data-sigrid-portal="notice"] [data-toasts] [data-toast-id]')
+  for (const state of [{ scheme: 'light', dir: 'ltr' }, { scheme: 'dark', dir: 'ltr' }, { scheme: 'light', dir: 'rtl' }] as const) {
+    await setBenchState(page, state)
+    await waitFrames(page, 2)
+    await stage.getByRole('button', { name: 'Open receipt', exact: true })[press]()
+    const dialog = page.getByRole('dialog', { name: 'Receipt' })
+    await expect(dialog).toBeVisible()
+    const close = dialog.locator('[data-slot="dialog-footer"]').getByRole('button', { name: 'Close', exact: true })
+    await waitFrames(page, 2)
+    const resting = await close.boundingBox()
+
+    await dialog.getByRole('button', { name: 'Show error', exact: true })[press]()
+    await expect(notices.first()).toBeVisible()
+    await waitFrames(page, 2)
+    const box = (await close.boundingBox())!
+    const notice = (await notices.first().boundingBox())!
+    // The whole button stands above the top of the notice.
+    expect(box.y + box.height).toBeLessThanOrEqual(notice.y)
+
+    // Closing the notice puts the dialog back where it was.
+    await page.getByRole('button', { name: /^Close the notice/ }).first()[press]()
+    await expect(notices).toHaveCount(0)
+    await waitFrames(page, 2)
+    expect(await close.boundingBox()).toEqual(resting)
+
+    await close[press]()
+    await expect(dialog).toBeHidden()
+    await expect(telemetry).toContainText('receipt:closed')
+  }
+  assertNoErrors()
+}
+
+test('A centred Dialog keeps its foot clear of an error notice at 1440px', async ({ page }) => {
+  await checkDialogFootClear(page, 'click')
+})
+
+test.describe('Dialog foot and notices on touch mobile', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('A centred Dialog keeps its foot clear of an error notice at 390px', async ({ page }) => {
+    await checkDialogFootClear(page, 'tap')
   })
 })

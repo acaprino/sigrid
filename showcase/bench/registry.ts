@@ -32,6 +32,7 @@ export const BENCH_PARTS = {
   sheet: () => import('./sheet'),
   'confirm-dialog': () => import('./confirm-dialog'),
   toasts: () => import('./toasts'),
+  'toasts-footers': () => import('./toasts-footers'),
   'speed-dial': () => import('./speed-dial'),
   'disclosure-controls': () => import('./disclosure-controls'),
   'feedback-status': () => import('./feedback-status'),
