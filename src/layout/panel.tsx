@@ -7,6 +7,7 @@
 // (the page, or the sheet of `AppShell frame="sheet"`), and only the foot has a line above it (R4). It is a region
 // named by its title, so a screen reader can jump to it.
 import * as React from "react"
+import { FOOT_TOASTS_ROOM } from "../internal/overlay"
 import { tintAttrs, type ComponentTint } from "../internal/tint"
 import { cn } from "../lib/utils"
 
@@ -74,7 +75,8 @@ function Panel({ title, subtitle, actions, tools, footer, hideHeader = false, le
         {children}
       </div>
       {footer ? (
-        <div data-slot="panel-footer" className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-2">
+        // While notices show, the foot makes room for them so they cover none of its buttons.
+        <div data-slot="panel-footer" className={cn("flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line px-4 pt-2", FOOT_TOASTS_ROOM)}>
           {footer}
         </div>
       ) : null}

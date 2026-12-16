@@ -41,11 +41,32 @@ export const TOASTS_LAYER = 'z-(--sigrid-z-notice)'
 export const TOASTS_ROOM_VAR = '--toasts-room'
 
 /**
+ * Where the stack of notices stops, from the bottom of the window, for what lies over the whole window (a sheet, a
+ * centred dialog): `--toasts-room` and, while notices show, the frame's own foot under them (`--bottom-bar-room`, the
+ * stack sits above it). The foot counts only with notices: `--toasts-room` times 100 is 0px without them and far more
+ * than any foot with one, so the `min()` is 0px or the foot. Without notices every value below is its resting one.
+ *
  * The bottom padding of a sheet, at every width: 1.5rem (the sheet's `p-6`) or the space of the notices, if greater.
- * Without notices the variable is 0px and the sheet does not change. It used to apply only below 860px: above that, the
- * stack centered at the bottom covered the foot of the sheet on the right (the controls an app puts there).
+ * It used to apply only below 860px: above that, the stack centered at the bottom covered the foot of the sheet on the
+ * right (the controls an app puts there).
  */
-export const SHEET_TOASTS_ROOM = 'pb-[max(1.5rem,calc(var(--toasts-room,0px)_+_0.5rem))]'
+export const SHEET_TOASTS_ROOM = 'pb-[max(1.5rem,calc(var(--toasts-room,0px)_+_min(var(--bottom-bar-room,0px),var(--toasts-room,0px)*100)_+_0.5rem))]'
+
+/**
+ * A centred dialog (`Dialog`) while notices show: it stands centred in the window less the stack (a margin under it, as
+ * tall as the stack and the frame's foot under it, see `SHEET_TOASTS_ROOM`), and its height leaves that room, so the
+ * buttons at its foot stay over the notices with 1rem between them. Without notices it is where it always was.
+ */
+export const DIALOG_TOASTS_ROOM = 'mb-[calc(var(--toasts-room,0px)_+_min(var(--bottom-bar-room,0px),var(--toasts-room,0px)*100))] max-h-[calc(100%_-_2rem_-_var(--toasts-room,0px)_-_min(var(--bottom-bar-room,0px),var(--toasts-room,0px)*100))]'
+
+/**
+ * The bottom padding of a foot that stays in sight at the end of a region of the frame (`Panel`'s): 0.5rem, or the
+ * space of the notices and 0.5rem while they show. The region ends above the frame's own foot, where the stack starts
+ * from, so `--bottom-bar-room` is not counted again.
+ * shortcut: a panel that does not reach the foot of the frame also makes the room while notices show; measure the
+ * distance to the stack if a screen needs such a panel to stay still.
+ */
+export const FOOT_TOASTS_ROOM = 'pb-[max(0.5rem,calc(var(--toasts-room,0px)_+_0.5rem))]'
 
 /**
  * The space kept at the bottom of the window (a tab bar on the phone, with the safe area; the actions and the footer

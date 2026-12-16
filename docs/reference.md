@@ -1977,8 +1977,9 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   `src`, and `@source not` on `src/internal/motion-impl.tsx`).
 - `./styles.css`: the compiled CSS, for a page that does not compile Tailwind itself.
 - DOM hooks an app can rely on: the stack of notices carries `data-toasts` (`TOASTS_ATTR`) and writes the room it takes
-  at the bottom of the window to `--toasts-room` on the root (`TOASTS_ROOM_VAR`; sheets keep their foot above it with
-  `SHEET_TOASTS_ROOM`); `AppShell` writes what it keeps at its foot (its actions, footer and `bottomBar`) to
+  at the bottom of the window to `--toasts-room` on the root (`TOASTS_ROOM_VAR`, only while notices show; sheets keep
+  their foot above it with `SHEET_TOASTS_ROOM`, and a centred `Dialog` and the foot of a `Panel` keep their buttons
+  above it by themselves); `AppShell` writes what it keeps at its foot (its actions, footer and `bottomBar`) to
   `--bottom-bar-room` on the root (`BOTTOM_BAR_ROOM_VAR`), an app with a bar of its own sets it, and the notices sit
   above it.
 - Heights (`docs/mobile.md`, «Heights and orientation»): `useAppHeight()` keeps `--app-height` on the root as the
