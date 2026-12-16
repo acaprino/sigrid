@@ -25,15 +25,16 @@
 // `layout` is on (the items of a list slide into place): it needs `domMax` instead of `domAnimation`: with the gesture
 // helpers the chunk goes from 94 to 157 kB minified (esbuild), and it only reaches the browser with animations on.
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
-import { animate, hover, press } from 'motion'
+import { animate, hover, press, stagger } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
-import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useIsPresent, type HTMLMotionProps } from 'motion/react'
+import { AnimatePresence, m, useIsPresent, usePresence, type HTMLMotionProps } from 'motion/react'
 
 import { FLUENT_BY_KIND, MOTION_SPRING, motionCurve, motionMs, motionSettings, motionSpring, moveMs, moves, type MotionKind } from './motion'
-import { MOTION_SCALE, MOTION_TIMES, MOTION_TRAVEL, effectPlays, springEasing, type MotionSpringTransition, type MovementName } from './motion-registry'
+import { MOTION_SCALE, MOTION_TIMES, MOTION_TIMING, MOTION_TRAVEL, effectPlays, springEasing, type MotionSpringTransition, type MovementName } from './motion-registry'
+import { MotionRoot } from './motion-primitives'
 
 export { m }
-export { SlidingDigits, TextEffectView, TextMorphView, attachMagnetic, attachSpotlight, settleColorFan, type TextMotionEffect, type TextMotionUnit } from './motion-primitives'
+export { MotionRoot, SlidingDigits, TextEffectView, TextMorphView, attachMagnetic, attachSpotlight, settleColorFan, type TextMotionEffect, type TextMotionUnit } from './motion-primitives'
 
 /**
  * Short duration tokens in milliseconds from `MOTION_TIMES` (`90 / 140 / 190`), keeping the legacy export name
@@ -180,7 +181,7 @@ export function NoticeCard({ y, stack, covered, enter, still = false, leaving, b
 
 /** Motion's features for `NoticeCard`: the column is rendered by Ark's `Toaster`, so the provider goes around it. */
 export function Notices({ children }: { children: ReactNode }) {
-  return <Motion>{children}</Motion>
+  return <MotionRoot>{children}</MotionRoot>
 }
 
 /**
@@ -199,22 +200,13 @@ export const LIST_ITEM = {
  * The elements with an exit animation. `initial={false}`: what is already there at mount does not move (no animation
  * on load). `reducedMotion="user"`: a second defense besides `useMotion`.
  */
-export function Presence({ children, pop = false }: { children: ReactNode; /** The leaving element steps out of the flow at once and the others slide (`popLayout`). */ pop?: boolean }) {
+export function Presence({ children, pop = false, onExitComplete }: { children: ReactNode; /** The leaving element steps out of the flow at once and the others slide (`popLayout`). */ pop?: boolean; /** Every child that left is gone. */ onExitComplete?: () => void }) {
   return (
-    <Motion>
-      <AnimatePresence initial={false} mode={pop ? 'popLayout' : 'sync'}>
+    <MotionRoot>
+      <AnimatePresence initial={false} mode={pop ? 'popLayout' : 'sync'} onExitComplete={onExitComplete}>
         {children}
       </AnimatePresence>
-    </Motion>
-  )
-}
-
-/** Motion's features for the `m` elements below it. `reducedMotion="user"`: a second defense besides `useMotion`. */
-function Motion({ children }: { children: ReactNode }) {
-  return (
-    <LazyMotion features={domMax} strict>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
-    </LazyMotion>
+    </MotionRoot>
   )
 }
 
@@ -239,6 +231,95 @@ export function ListItem({ ref, enter, className, children }: { ref?: Ref<HTMLLI
  */
 export function Leaving({ children }: { children: (leaving: boolean) => ReactNode }) {
   return <>{children(!useIsPresent())}</>
+}
+
+/** What `ListRow` gives a row that is there: Motion's list item and its props, the same without the entrance, and `mark`. */
+export type ListRowMotion = {
+  Li: typeof m.li
+  props: HTMLMotionProps<'li'>
+  still: HTMLMotionProps<'li'>
+  /** A swipe lets the row go `offset` px to its side: taken away right after, it leaves on from there to that side. */
+  mark: (offset: number) => void
+}
+
+/** Where a leaving row was when it was given back: the room it held and its words, from which it comes back. */
+type RowBack = { height: number; marginBottom: number; opacity: number; x: number }
+
+/** How long a swipe that let a row go gives it its side, and how far a row goes that nothing threw (to the left). */
+const SWIPE_HANDOFF_MS = 250
+const ROW_LEAVE_PX = 12
+
+/** A curve of `motionCurve` as Motion takes it. */
+function curve(kind: MotionKind): Movement['ease'] {
+  const [a, b, c, d] = motionCurve(kind)
+  return [a, b, c, d]
+}
+
+function measureBack(shell: HTMLElement | null): RowBack | null {
+  const inner = shell?.firstElementChild
+  if (!shell || !inner) return null
+  const words = getComputedStyle(inner)
+  return {
+    height: shell.getBoundingClientRect().height,
+    marginBottom: parseFloat(getComputedStyle(shell).marginBottom) || 0,
+    opacity: Number(words.opacity),
+    x: words.transform === 'none' ? 0 : new DOMMatrixReadOnly(words.transform).m41,
+  }
+}
+
+/**
+ * One row of a list, direct child of `Presence` (the keyed rows of `ItemList`, `AttachmentsSection`, `FilterPopover`):
+ * - added after the first drawing (`enter`), it fades and comes `rise` px into its place (4px down by default),
+ *   `order` stagger steps after the first of the rows that came with it (`row-enter`; from the seventh on, with the first);
+ * - taken away, it is drawn once more (`children(null)`) in an inert box (`as`) that keeps its room: its words fade
+ *   toward the side a swipe let them go (`mark`) or 12px to the left (`row-exit`), the empty room stays `hold` ms at the
+ *   pace, then closes, `gap` px past the space after it (`row-close`), and only then the row goes;
+ * - given back while it leaves, it comes back from the room and the words it had then (`row-restore`), or at once
+ *   with `restores` false.
+ * `leaves` false: taken away, it goes at once.
+ */
+export function ListRow({ enter, order, hold, gap, leaves = true, restores = true, rise = -TRAVEL_PX.hint, as = 'li', children }: { enter: boolean; order: number; hold: number; gap: number; leaves?: boolean; restores?: boolean; rise?: number; as?: 'li' | 'div'; children: (row: ListRowMotion | null) => ReactNode }) {
+  const [present, safeToRemove] = usePresence()
+  const shell = useRef<HTMLLIElement>(null)
+  const swipe = useRef<{ offset: number; at: number } | null>(null)
+  const [entering, setEntering] = useState(enter)
+  const Shell = (as === 'div' ? m.div : m.li) as typeof m.li
+  const [leave, setLeave] = useState<{ from: number; to: number } | null>(null)
+  const [back, setBack] = useState<RowBack | null>(null)
+  const [settled, setSettled] = useState(true)
+  useEffect(() => {
+    if (!present && !leaves) safeToRemove?.()
+  }, [present, leaves, safeToRemove])
+  if (!present) {
+    if (!leaves) return null
+    const thrown = swipe.current && Date.now() - swipe.current.at <= SWIPE_HANDOFF_MS ? swipe.current.offset : 0
+    const going = leave ?? { from: thrown, to: thrown === 0 ? -ROW_LEAVE_PX : thrown + Math.sign(thrown) * TRAVEL_PX.exit }
+    if (leave === null) setLeave(going)
+    const close = moveMs('row-close')
+    const wait = moveMs('row-exit') + (hold > 0 && close > 0 ? motionMs(hold) : 0)
+    return (
+      // Its own key: drawn afresh, never as the row's own list item, so its movement starts as it mounts.
+      <Shell key="leaving" ref={shell} data-slot="item-exit" aria-hidden="true" inert style={{ overflow: 'clip', pointerEvents: 'none' }} animate={{ height: 0, marginBottom: -gap }} transition={{ duration: s(close), delay: s(wait), ease: curve('move') }} onAnimationComplete={safeToRemove}>
+        <m.div data-slot="item-exit-inner" initial={{ opacity: 1, x: going.from }} animate={{ opacity: 0, x: going.to }} transition={{ duration: s(moveMs('row-exit')), ease: curve('leave') }}>
+          {children(null)}
+        </m.div>
+      </Shell>
+    )
+  }
+  if (leave !== null) {
+    const from = restores ? measureBack(shell.current) : null
+    setLeave(null)
+    setBack(from)
+    setEntering(false)
+    if (from) setSettled(false)
+  }
+  const gapMs = effectPlays('stagger', motionSettings()) ? motionMs(MOTION_TIMING.stagger.gap) : 0
+  const props: HTMLMotionProps<'li'> = back
+    ? { initial: back, animate: { height: 'auto', marginBottom: 0, opacity: 1, x: 0 }, transition: { duration: s(moveMs('row-restore')), ease: curve('move') }, style: settled ? undefined : { overflow: 'clip' }, onAnimationComplete: () => setSettled(true) }
+    : entering
+      ? { initial: { opacity: 0, y: rise }, animate: { opacity: 1, y: 0 }, transition: { duration: s(moveMs('row-enter')), ease: curve('enter'), delay: s(order < MOTION_TIMING.stagger.max ? order * gapMs : 0) } }
+      : { initial: false }
+  return children({ Li: m.li, props, still: back ? props : { initial: false }, mark: (offset) => { swipe.current = { offset, at: Date.now() } } })
 }
 
 /**
@@ -314,28 +395,6 @@ export function popCheck(el: Element): void {
   }
 }
 
-/** The panel enters from its own edge. Its swipe transform remains under the finger. */
-export function enterSheet(el: Element, side: 'left' | 'right' | 'top' | 'bottom' = 'right'): void {
-  enterStyle(el, 'opacity', '0', 'drawer')
-  enterStyle(el, 'translate', fromSide(side, -TRAVEL_PX.sheet), 'drawer')
-}
-
-export function enterDialog(el: Element): void {
-  enterStyle(el, 'opacity', '0', 'dialog')
-  enterStyle(el, 'translate', `0px ${TRAVEL_PX.card}px`, 'dialog')
-}
-
-/** Duration of the entrance of the card of a menu or popover under the premium preset, in milliseconds. */
-export const CARD_DURATION_MS = DURATION_MS.popup
-
-/**
- * The card of a menu or popover opening: it fades in, coming a few pixels from the side of its button. `anchor` is that
- * button, for a caller whose positioning library does not tell the side in time: the side is then measured.
- */
-export function enterPopup(el: Element, anchor?: Element | null): void {
-  playFromAnchor(el, anchor, TRAVEL_PX.card, 'popup')
-}
-
 /**
  * A row (or a card) leaving the list, usually because it was completed: the row may have already dimmed on click (the
  * app's row decides), here it fades and closes up in height, so the rows below rise without a jolt. No entrance: a new
@@ -353,8 +412,47 @@ export const ROW_EXIT = {
  * the app's pace and on its curve, each 0 where the person turned its movement off.
  */
 export function rowExit(): { initial: false; exit: typeof ROW_EXIT.exit; transition: Movement & { opacity: Movement } } {
-  const [a, b, c, d] = motionCurve('move')
-  return { initial: false, exit: ROW_EXIT.exit, transition: { duration: s(moveMs('row-close')), ease: [a, b, c, d], opacity: tr('leave') } }
+  return { initial: false, exit: ROW_EXIT.exit, transition: { duration: s(moveMs('row-close')), ease: curve('move'), opacity: tr('leave') } }
+}
+
+/**
+ * The pills of a `SpeedDial`, as Motion Primitives' AnimatedGroup moves a group (variants, `delayChildren: stagger`),
+ * with an exit: they come in one after the other from the trigger's side (`speed-dial`: 0.75rem and a little smaller,
+ * on the calm spring, the fade on the curve of what enters), and leave all together in the toolkit's shortest time,
+ * shrinking a little. The scrim fades in, in the short time, and out with them. `item(own)`: a pill settles at its own
+ * opacity (a disabled one is dimmed).
+ */
+export function fan(up: boolean): { group: HTMLMotionProps<'div'>; item: (own: number) => HTMLMotionProps<'button'>; scrim: HTMLMotionProps<'div'> } {
+  const enter = s(moveMs('speed-dial'))
+  const gap = effectPlays('stagger', motionSettings()) ? s(motionMs(MOTION_TIMING.stagger.gap)) : 0
+  const leave = { duration: s(motionMs(MOTION_TIMES.faster)), ease: curve('leave') }
+  return {
+    group: { initial: 'hidden', animate: 'shown', exit: 'gone', variants: { shown: { transition: { delayChildren: stagger(gap, { from: up ? 'last' : 'first' }) } } } },
+    item: (own) => ({ variants: {
+      hidden: { opacity: 0, y: up ? '0.75rem' : '-0.75rem', scale: 0.9 },
+      shown: { opacity: own, y: '0rem', scale: 1, transition: { duration: enter, ease: calmEase, opacity: { duration: enter, ease: curve('enter') } } },
+      gone: { opacity: 0, scale: MOTION_SCALE.popupLeave, transition: leave },
+    } }),
+    scrim: { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: leave }, transition: { duration: s(motionMs(MOTION_TIMES.fast)), ease: curve('enter') } },
+  }
+}
+
+/**
+ * What a gesture takes away where it stands (a dismissed answer), as a child of `Presence`: it fades and rises the
+ * length of a hint in the time of `name`, on the curve of what leaves. Given back, it comes back the same way.
+ */
+export function leaveUp(name: MovementName): HTMLMotionProps<'div'> {
+  const away = { opacity: 0, y: -TRAVEL_PX.hint }
+  return { initial: away, animate: { opacity: 1, y: 0 }, exit: away, transition: { duration: s(moveMs(name)), ease: curve('leave') } }
+}
+
+/**
+ * What changes place among others while staying (a cell of a reordered grid), as Motion Primitives moves it: Motion's
+ * layout projection, by position only (its size snaps), in the time of `name` on the curve of what moves. Give the
+ * element a `layoutDependency` that changes only with the order, so a later drawing or a resize does not move it.
+ */
+export function glide(name: MovementName): { layout: 'position'; transition: Movement } {
+  return { layout: 'position', transition: { duration: s(moveMs(name)), ease: curve('move') } }
 }
 
 /** The card just placed in a column settles without fading its contents or focus ring. */
@@ -492,20 +590,20 @@ export function enterTooltip(el: Element, anchor?: Element | null): void {
 export function Highlight({ id, className }: { id: string; className?: string }) {
   const own = useId()
   return (
-    <Motion>
+    <MotionRoot>
       <m.span aria-hidden="true" data-slot="highlight" layoutId={id} layoutDependency={own} transition={motionSpring('tab-pill', 'layout')} className={className} />
-    </Motion>
+    </MotionRoot>
   )
 }
 
 /** One arrow that turns a quarter when its group opens. */
 export function Turn({ open, children }: { open: boolean; children: ReactNode }) {
   return (
-    <Motion>
+    <MotionRoot>
       <m.span aria-hidden="true" initial={false} animate={{ rotate: open ? 90 : 0 }} transition={motionSpring('reveal', 'layout')} className="inline-flex">
         {children}
       </m.span>
-    </Motion>
+    </MotionRoot>
   )
 }
 
@@ -585,7 +683,7 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
   // One element or the other, with the same props: the list item is told apart only by its name and its role.
   const Mark = (as === 'li' ? m.li : m.div) as typeof m.div
   return (
-    <Motion>
+    <MotionRoot>
       <AnimatePresence>
         {box ? (
           <Mark
@@ -603,6 +701,6 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
           />
         ) : null}
       </AnimatePresence>
-    </Motion>
+    </MotionRoot>
   )
 }

@@ -3,6 +3,7 @@
 // primary screens uncluttered while exposing secondary creation modes on demand, with full keyboard menu navigation,
 // Escape focus return, optional backdrop scrim, and inline or floating placement. Closing, the pills and the scrim
 // fade together and faster than they came (the toolkit's shortest time), inert meanwhile; without motion they go at once.
+// The movement is the motion chunk's `fan` (Motion's AnimatePresence and variants), drawn only with motion on.
 import * as React from "react"
 import { cn } from "../lib/utils"
 import { FOCUS_RING } from "../lib/focus"
@@ -11,8 +12,8 @@ import { MorphIcon } from "../primitives/morph-icon"
 import { Icon, type IconName } from "../icons"
 import { useWords } from "../words"
 import { BACKDROP } from "../internal/overlay"
-import { motionMs, useLeaving, useMotionAllowed, useMotionSettings } from "../internal/motion"
-import { MOTION_TIMES, movementPlays } from "../internal/motion-registry"
+import { useMotionSettings, useMotionState } from "../internal/motion"
+import { movementPlays } from "../internal/motion-registry"
 import { useInteractionBridge } from "../internal/interaction"
 
 /** One secondary action revealed by `SpeedDial`. */
@@ -74,13 +75,18 @@ function SpeedDial({
 }: SpeedDialProps) {
   const words = useWords().speedDial
   const bridge = useInteractionBridge()
-  const motionAllowed = useMotionAllowed(animated)
+  const { allowed, motion } = useMotionState(animated)
   const motionSettings = useMotionSettings()
   const [innerOpen, setInnerOpen] = React.useState(defaultOpen)
   const open = openProp ?? innerOpen
   const showBackdrop = backdrop ?? placement === "floating"
-  const dialMotion = motionAllowed && movementPlays("speed-dial", motionSettings)
-  const { shown, leaving } = useLeaving(open, dialMotion ? motionMs(MOTION_TIMES.faster) : 0)
+  const dialMotion = allowed && movementPlays("speed-dial", motionSettings)
+  // The chunk is taken only while closed: an open menu is never drawn again in another element.
+  const [kit, setKit] = React.useState(dialMotion ? motion : null)
+  if (!open && kit !== (dialMotion ? motion : null)) setKit(dialMotion ? motion : null)
+  const fan = kit?.fan(direction === "up")
+  const Layer = (kit?.m.div ?? "div") as "div"
+  const Pill = (kit?.m.button ?? "button") as "button"
   const rootRef = React.useRef<HTMLDivElement>(null)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([])
@@ -165,18 +171,24 @@ function SpeedDial({
     return ordered[index] && !ordered[index]?.disabled ? index : -1
   }
 
+  // With the chunk, what closes leaves through Motion's presence (inert meanwhile); without it, at once.
+  function present(shown: boolean, key: string, draw: (leaving: boolean) => React.ReactNode) {
+    if (!kit) return shown ? draw(false) : null
+    return <kit.Presence>{shown ? <kit.Leaving key={key}>{draw}</kit.Leaving> : null}</kit.Presence>
+  }
+
   return (
     <>
-      {shown && showBackdrop ? (
-        <div
+      {present(open && showBackdrop, "scrim", (leaving) => (
+        <Layer
           aria-hidden="true"
           data-slot="speed-dial-backdrop"
           data-motion={dialMotion ? "" : undefined}
-          data-leaving={leaving ? "" : undefined}
           className={cn(placement === "floating" ? "fixed inset-0 z-40" : "absolute inset-0 z-20 rounded-[inherit]", BACKDROP)}
-          onClick={() => setOpen(false, "pointer")}
+          onClick={leaving ? undefined : () => setOpen(false, "pointer")}
+          {...fan?.scrim as React.HTMLAttributes<HTMLDivElement>}
         />
-      ) : null}
+      ))}
       <div
         ref={rootRef}
         data-slot="speed-dial"
@@ -191,14 +203,14 @@ function SpeedDial({
           className,
         )}
       >
-        {shown ? (
-          <div
+        {present(open, "menu", (leaving) => (
+          <Layer
             id={menuId}
             role="menu"
             aria-label={label ?? words.open}
             data-slot="speed-dial-menu"
-            data-leaving={leaving ? "" : undefined}
             inert={leaving}
+            {...fan?.group as React.HTMLAttributes<HTMLDivElement>}
             className={cn(
               "absolute end-0 flex flex-col items-end gap-2",
               arc && "pointer-events-none size-12",
@@ -239,7 +251,7 @@ function SpeedDial({
                 insetInlineEnd: radius * Math.cos(angle), [direction === "up" ? "bottom" : "top"]: radius * Math.sin(angle),
               } : {}
               return (
-                <button
+                <Pill
                   key={item.id}
                   ref={(node) => { itemRefs.current[index] = node }}
                   type="button"
@@ -250,8 +262,10 @@ function SpeedDial({
                   data-slot="speed-dial-item"
                   data-tone={item.tone === "destructive" ? "destructive" : undefined}
                   title={arc ? item.label : undefined}
-                  style={{ ...offset, "--i": staggerOrder } as React.CSSProperties & { "--i": number }}
+                  style={offset}
+                  {...fan?.item(item.disabled ? 0.5 : 1) as React.ButtonHTMLAttributes<HTMLButtonElement>}
                   className={cn(
+                    // Moving, a pill settles at its own opacity (`fan(…).item`): 0.5 for a disabled one, as here.
                     "inline-flex h-10 shrink-0 items-center gap-3 rounded-full bg-raised px-4 text-sm font-medium whitespace-nowrap text-ink shadow-md hover:bg-paper-2 active:bg-ink/8 disabled:pointer-events-none disabled:opacity-50 touch-area",
                     arc && "pointer-events-auto absolute size-12 justify-center px-0",
                     arc && aim === index && "bg-selected text-selected-ink outline-2 outline-ring",
@@ -262,11 +276,11 @@ function SpeedDial({
                 >
                   <Icon name={item.icon} />
                   <span className={arc ? "sr-only" : undefined}>{item.label}</span>
-                </button>
+                </Pill>
               )
             })}
-          </div>
-        ) : null}
+          </Layer>
+        ))}
 
         <Button
           ref={triggerRef}

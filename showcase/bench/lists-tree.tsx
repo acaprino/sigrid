@@ -397,6 +397,9 @@ export default function ListsTreeBench() {
 
       <Separator decorative />
 
+      {/* 1b. A moving ItemList: rows added together, a row taken away (by a button or a swipe) and given back. */}
+      <MovingList />
+
       {/* 2. OverflowList dynamically folding excess items into a `+N` Popover trigger */}
       <Column as="section" gap="md" data-testid="overflow-list-section">
         <Heading level={2}>Overflow list</Heading>
@@ -544,6 +547,53 @@ export default function ListsTreeBench() {
           )}
         </ReorderList>
       </Column>
+    </Column>
+  )
+}
+
+const MOVING_ROWS = ['Water the plants', 'Call the bank', 'Book the train'] as const
+
+/** A moving `ItemList`: rows come in one after the other, a removed row leaves (hold, close up) and Undo gives it back. */
+function MovingList() {
+  const [rows, setRows] = React.useState<readonly string[]>(MOVING_ROWS)
+  const [removed, setRemoved] = React.useState<{ title: string; at: number }[]>([])
+  const [more, setMore] = React.useState(false)
+  const added = React.useRef(0)
+  const remove = (title: string) => {
+    setRemoved((list) => [{ title, at: rows.indexOf(title) }, ...list])
+    setRows((list) => list.filter((row) => row !== title))
+  }
+  const undo = () => {
+    const [last, ...rest] = removed
+    if (!last) return
+    setRemoved(rest)
+    setRows((list) => [...list.slice(0, last.at), last.title, ...list.slice(last.at)])
+  }
+  return (
+    <Column as="section" gap="md" data-testid="moving-list-section">
+      <Heading level={2}>Moving list</Heading>
+      <Cluster gap="xs">
+        <Button variant="outline" size="sm" onClick={() => setRows((list) => [...list, `Added ${(added.current += 1)}`, `Added ${(added.current += 1)}`])}>Add two</Button>
+        <Button variant="outline" size="sm" disabled={removed.length === 0} onClick={undo}>Undo</Button>
+        <Button variant="outline" size="sm" onClick={() => setMore((on) => !on)}>{more ? 'Hide three' : 'Show three'}</Button>
+      </Cluster>
+      <ItemList aria-label="Moving list" divided exitHoldMs={280}>
+        {rows.map((title) => (
+          <ItemRow
+            key={title}
+            title={title}
+            swipe={title.startsWith('Added') ? undefined : { end: { label: 'Delete', icon: 'delete', tone: 'destructive', onAction: () => remove(title) } }}
+            actions={<Button variant="ghost" size="icon-xs" aria-label={`Remove ${title}`} onClick={() => remove(title)}><Icon name="delete" /></Button>}
+          />
+        ))}
+      </ItemList>
+      {/* Rows with no key of their own (shown together by a condition): they come in together. */}
+      <ItemList aria-label="Unkeyed list">
+        <ItemRow title="Always here" />
+        {more && <ItemRow title="Shown one" />}
+        {more && <ItemRow title="Shown two" />}
+        {more && <ItemRow title="Shown three" />}
+      </ItemList>
     </Column>
   )
 }

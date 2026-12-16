@@ -14,8 +14,8 @@ import { Separator } from "../primitives/separator"
 import { Icon } from "../icons"
 import { cn } from "../lib/utils"
 import { useWords, type Words } from "../words"
-import { useMotionAllowed } from "../internal/motion"
-import { StagedExitBox, useStagedItems } from "../internal/staged-list"
+import { useMotion, useSteadyMotion } from "../internal/motion"
+import { QUICK_EXIT_HOLD_MS, useHeldList } from "../internal/staged-list"
 import { SearchField } from "./search-field"
 
 /** The comparison a filter rule makes against a field. */
@@ -141,10 +141,12 @@ export function FilterPopover({ fields, rules, onApply, appliedCount, disabled =
   const said = words.filters
   const [open, setOpen] = React.useState(false)
   const [draft, setDraft] = React.useState<FilterRule[]>(() => [...rules])
-  const motionAllowed = useMotionAllowed(animated)
-  const staged = useStagedItems(draft, (r) => r.id, motionAllowed && open)
   const seq = React.useRef(0)
   const listRef = React.useRef<HTMLDivElement>(null)
+  // A removed rule leaves with Motion (`ListRow`), the list staying while its last rule leaves. The rules become
+  // Motion's once the focus is not among them (`useSteadyMotion`).
+  const motion = useSteadyMotion(useMotion(animated), listRef.current)
+  const [listed, emptied] = useHeldList(draft.length > 0, motion !== null)
   const addRef = React.useRef<HTMLButtonElement>(null)
   const removedIndex = React.useRef<number | null>(null)
 
@@ -213,6 +215,95 @@ export function FilterPopover({ fields, rules, onApply, appliedCount, disabled =
   }
 
   const count = appliedCount ?? rules.length
+  const ruleRows = draft.map((rule, index) => {
+    const knownField = fieldById.get(rule.field)
+    const field = knownField ?? fields[0]
+    const ops = operatorsOf(field)
+    const opOptions: SelectOption[] = ops.map((op) => ({ value: op, label: operatorLabel(op, said) }))
+    const inputType = field?.kind === "number" ? "number" : field?.kind === "date" ? "date" : "text"
+    const isBetween = rule.operator === "between" && field?.kind !== "select"
+    const rowContent = (
+      <>
+        <Select
+          size="sm"
+          aria-label={said.field}
+          options={fieldOptions}
+          value={knownField ? rule.field : ""}
+          placeholder={knownField ? undefined : rule.field}
+          onValueChange={(value) => updateRule(rule.id, { field: value })}
+          className="min-w-28 flex-1"
+        />
+        <Select
+          size="sm"
+          aria-label={said.operator}
+          options={opOptions}
+          value={rule.operator}
+          onValueChange={(value) => updateRule(rule.id, { operator: value as FilterOperator })}
+          className="min-w-28 flex-1"
+        />
+        {field?.kind === "select" && field.options?.length ? (
+          <Select
+            size="sm"
+            aria-label={said.value}
+            options={[...field.options]}
+            value={rule.value}
+            onValueChange={(value) => updateRule(rule.id, { value })}
+            className="min-w-28 flex-1"
+          />
+        ) : isBetween ? (
+          <div className="flex min-w-44 flex-1 items-center gap-2">
+            <Input
+              type={inputType}
+              aria-label={said.from}
+              placeholder={said.from}
+              value={rule.value}
+              onChange={(e) => updateRule(rule.id, { value: e.target.value })}
+              className="h-(--control-sm) min-w-0 flex-1"
+            />
+            <span aria-hidden="true" className="text-xs text-ink-mute">
+              –
+            </span>
+            <Input
+              type={inputType}
+              aria-label={said.to}
+              placeholder={said.to}
+              value={rule.valueEnd ?? ""}
+              onChange={(e) => updateRule(rule.id, { valueEnd: e.target.value })}
+              className="h-(--control-sm) min-w-0 flex-1"
+            />
+          </div>
+        ) : (
+          <Input
+            type={inputType}
+            aria-label={said.value}
+            placeholder={said.value}
+            value={rule.value}
+            onChange={(e) => updateRule(rule.id, { value: e.target.value })}
+            className="h-(--control-sm) min-w-28 flex-1"
+          />
+        )}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          data-slot="filter-rule-remove"
+          aria-label={said.remove}
+          onClick={() => removeRule(rule.id, index)}
+        >
+          <Icon name="close" className="size-4" />
+        </Button>
+      </>
+    )
+    const live = (
+      <div key={rule.id} role="group" aria-label={said.rule(index + 1)} data-slot="filter-rule" className="flex flex-wrap items-center gap-2">
+        {rowContent}
+      </div>
+    )
+    return motion ? (
+      <motion.ListRow key={rule.id} as="div" enter={false} order={0} hold={QUICK_EXIT_HOLD_MS} gap={8} leaves={open} restores={false}>
+        {(row) => (row ? live : <div data-slot="filter-rule-snapshot" className="flex flex-wrap items-center gap-2">{rowContent}</div>)}
+      </motion.ListRow>
+    ) : live
+  })
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
@@ -224,111 +315,11 @@ export function FilterPopover({ fields, rules, onApply, appliedCount, disabled =
         </Button>
       </PopoverTrigger>
       <PopoverContent align={align} width="lg" animated={animated} data-slot="filter-popover-content" className="flex flex-col gap-3">
-        {staged.entries.length === 0 ? (
+        {!listed ? (
           <p className="py-2 text-sm text-ink-mute">{said.empty}</p>
         ) : (
           <div ref={listRef} className="flex flex-col gap-2">
-            {staged.entries.map((entry) => {
-              const rule = entry.item
-              const index = entry.exiting ? -1 : draft.indexOf(rule)
-              const knownField = fieldById.get(rule.field)
-              const field = knownField ?? fields[0]
-              const ops = operatorsOf(field)
-              const opOptions: SelectOption[] = ops.map((op) => ({ value: op, label: operatorLabel(op, said) }))
-              const inputType = field?.kind === "number" ? "number" : field?.kind === "date" ? "date" : "text"
-              const isBetween = rule.operator === "between" && field?.kind !== "select"
-              const rowContent = (
-                <>
-                  <Select
-                    size="sm"
-                    aria-label={said.field}
-                    options={fieldOptions}
-                    value={knownField ? rule.field : ""}
-                    placeholder={knownField ? undefined : rule.field}
-                    onValueChange={(value) => updateRule(rule.id, { field: value })}
-                    className="min-w-28 flex-1"
-                  />
-                  <Select
-                    size="sm"
-                    aria-label={said.operator}
-                    options={opOptions}
-                    value={rule.operator}
-                    onValueChange={(value) => updateRule(rule.id, { operator: value as FilterOperator })}
-                    className="min-w-28 flex-1"
-                  />
-                  {field?.kind === "select" && field.options?.length ? (
-                    <Select
-                      size="sm"
-                      aria-label={said.value}
-                      options={[...field.options]}
-                      value={rule.value}
-                      onValueChange={(value) => updateRule(rule.id, { value })}
-                      className="min-w-28 flex-1"
-                    />
-                  ) : isBetween ? (
-                    <div className="flex min-w-44 flex-1 items-center gap-2">
-                      <Input
-                        type={inputType}
-                        aria-label={said.from}
-                        placeholder={said.from}
-                        value={rule.value}
-                        onChange={(e) => updateRule(rule.id, { value: e.target.value })}
-                        className="h-(--control-sm) min-w-0 flex-1"
-                      />
-                      <span aria-hidden="true" className="text-xs text-ink-mute">
-                        –
-                      </span>
-                      <Input
-                        type={inputType}
-                        aria-label={said.to}
-                        placeholder={said.to}
-                        value={rule.valueEnd ?? ""}
-                        onChange={(e) => updateRule(rule.id, { valueEnd: e.target.value })}
-                        className="h-(--control-sm) min-w-0 flex-1"
-                      />
-                    </div>
-                  ) : (
-                    <Input
-                      type={inputType}
-                      aria-label={said.value}
-                      placeholder={said.value}
-                      value={rule.value}
-                      onChange={(e) => updateRule(rule.id, { value: e.target.value })}
-                      className="h-(--control-sm) min-w-28 flex-1"
-                    />
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    data-slot="filter-rule-remove"
-                    aria-label={said.remove}
-                    onClick={() => removeRule(rule.id, index)}
-                  >
-                    <Icon name="close" className="size-4" />
-                  </Button>
-                </>
-              )
-              if (entry.exiting) {
-                return (
-                  <StagedExitBox key={`__exit__${entry.key}`} as="div" gapPx={8} onDone={() => staged.finish(entry.key)}>
-                    <div data-slot="filter-rule-snapshot" className="flex flex-wrap items-center gap-2">
-                      {rowContent}
-                    </div>
-                  </StagedExitBox>
-                )
-              }
-              return (
-                <div
-                  key={rule.id}
-                  role="group"
-                  aria-label={said.rule(index + 1)}
-                  data-slot="filter-rule"
-                  className="flex flex-wrap items-center gap-2"
-                >
-                  {rowContent}
-                </div>
-              )
-            })}
+            {motion ? <motion.Presence onExitComplete={emptied}>{ruleRows}</motion.Presence> : ruleRows}
           </div>
         )}
         <Separator decorative />

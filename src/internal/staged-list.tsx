@@ -1,8 +1,7 @@
-// Shared lightweight 3-stage vertical exit (`leave -> hold -> collapse`) for lists of keyed items
-// (AttachmentsSection, FilterPopover): fades the removed row while holding its exact height for a brief calm beat,
-// then smoothly collapses height + gap so surviving rows glide up together. Zero DOM change when motion is off.
+// The rows of a list that leave in three stages (`leave -> hold -> collapse`): `useStagedItems` keeps a removed row of
+// `TableBody` in its slot until its exit ends; the lists that leave with Motion (`ListRow` in `AttachmentsSection` and
+// `FilterPopover`) take their pause from here and stay drawn while their last row leaves (`useHeldList`).
 import * as React from "react"
-import { motionMs, moveMs } from "./motion"
 import { MOTION_TIMING } from "./motion-registry"
 
 /** Quick empty-slot pause (ms, at pace 1) for compact lists (attachments, filter rules). */
@@ -85,74 +84,19 @@ function mergeStagedItems<T>(prev: readonly StagedItem<T>[], live: readonly Stag
 }
 
 /**
- * Inert wrapper that holds a removed row's measured height through `leave` -> `hold` -> `collapse`, then calls `onDone`.
+ * Whether a list of rows that leave with Motion (`Presence` and `ListRow`) is drawn: while it `has` rows, and while
+ * the last of them leaves (`moving`), until the second value is called (`Presence onExitComplete`).
  */
-export function StagedExitBox({
-  as = "div",
-  holdMs = QUICK_EXIT_HOLD_MS,
-  gapPx = 8,
-  onDone,
-  children,
-}: {
-  as?: "div" | "li"
-  holdMs?: number
-  gapPx?: number
-  onDone: () => void
-  children: React.ReactNode
-}) {
-  const ref = React.useRef<HTMLElement | null>(null)
-  const [phase, setPhase] = React.useState<"leave" | "hold" | "collapse">("leave")
-  const [height, setHeight] = React.useState<number | undefined>(undefined)
-  const doneRef = React.useRef(onDone)
-  React.useLayoutEffect(() => { doneRef.current = onDone }, [onDone])
-
-  React.useLayoutEffect(() => {
-    const h = ref.current?.getBoundingClientRect().height ?? 0
-    if (h > 0) setHeight(h)
+export function useHeldList(has: boolean, moving: boolean): [boolean, () => void] {
+  const [, redraw] = React.useReducer((n: number) => n + 1, 0)
+  // A ref, not state: a state update from an exit that ended earlier could undo the hold set while drawing.
+  const last = React.useRef({ has, moving, held: false })
+  const was = last.current
+  if (was.has !== has || was.moving !== moving) last.current = { has, moving, held: !has && was.has && was.moving && moving }
+  const emptied = React.useCallback(() => {
+    if (!last.current.held) return
+    last.current = { ...last.current, held: false }
+    redraw()
   }, [])
-
-  React.useEffect(() => {
-    // The row leaves in the time of `row-exit` and the gap closes in the time of `row-close` (the registry's, 0 for one the person turned off); the place stays empty in between only where the gap is seen closing.
-    const leaveMs = moveMs("row-exit")
-    const collapseMs = moveMs("row-close")
-    const pauseMs = holdMs > 0 && collapseMs > 0 ? motionMs(holdMs) : 0
-    let t2: ReturnType<typeof setTimeout> | null = null
-    let t3: ReturnType<typeof setTimeout> | null = null
-    const t1 = setTimeout(() => {
-      if (pauseMs > 0) {
-        setPhase("hold")
-        t2 = setTimeout(() => {
-          setPhase("collapse")
-          t3 = setTimeout(() => doneRef.current(), collapseMs)
-        }, pauseMs)
-      } else {
-        setPhase("collapse")
-        t3 = setTimeout(() => doneRef.current(), collapseMs)
-      }
-    }, leaveMs)
-    return () => {
-      clearTimeout(t1)
-      if (t2 !== null) clearTimeout(t2)
-      if (t3 !== null) clearTimeout(t3)
-    }
-  }, [holdMs])
-
-  const Tag = as
-  const style: React.CSSProperties & Record<string, string | number | undefined> = {
-    height: phase === "collapse" ? 0 : height,
-    marginBlockEnd: phase === "collapse" && gapPx > 0 ? -gapPx : undefined,
-  }
-
-  return (
-    <Tag
-      ref={ref as React.Ref<never>}
-      data-slot="staged-exit"
-      data-phase={phase}
-      aria-hidden="true"
-      inert
-      style={style}
-    >
-      <div data-slot="staged-exit-inner">{children}</div>
-    </Tag>
-  )
+  return [has || last.current.held, emptied]
 }

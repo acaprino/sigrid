@@ -633,6 +633,97 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
   assertNoErrors()
 })
 
+test('With motion a dismissed ResponseStream fades and rises away, and onDismiss runs once its exit is over', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'chat', { motion: 'premium' })
+  const telemetry = stage.getByTestId('chat-telemetry')
+  const article = stage.getByTestId('response-stream-en').getByRole('article', { name: 'Atlas answer', exact: true })
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => /motion-impl/.test(entry.name)))
+  await waitFrames(page, 3)
+  await article.getByRole('button', { name: /Stop/ }).click()
+  await expect(article).toHaveAttribute('data-status', 'stopped')
+
+  // Every frame from the click until the bench counts the dismissal: how the answer looked, and when it was told.
+  const watching = page.evaluate(
+    () =>
+      new Promise<{ ms: number; faded: boolean; rose: boolean; seenBefore: boolean }>((done) => {
+        const out = { ms: 0, faded: false, rose: false, seenBefore: false }
+        let start = 0
+        document.addEventListener('click', () => { start = performance.now() }, { capture: true, once: true })
+        const frame = () => {
+          const answer = document.querySelector<HTMLElement>('[data-testid="response-stream-en"] [data-slot="response-stream"]')
+          const told = /sDismiss:1/.test(document.querySelector('[data-testid="chat-telemetry"]')?.textContent ?? '')
+          if (answer && start > 0 && !told) {
+            const style = getComputedStyle(answer)
+            out.seenBefore = true
+            if (Number(style.opacity) < 0.9) out.faded = true
+            if (new DOMMatrix(style.transform).m42 + parseFloat(style.translate.split(' ')[1] ?? '0') < -0.5) out.rose = true
+          }
+          if (told) done({ ...out, ms: performance.now() - start })
+          else if (start === 0 || performance.now() - start < 2000) requestAnimationFrame(frame)
+          else done({ ...out, ms: Infinity })
+        }
+        requestAnimationFrame(frame)
+      }),
+  )
+  await article.getByRole('button', { name: 'Dismiss', exact: true }).click()
+  const { ms, faded, rose, seenBefore } = await watching
+  expect(seenBefore, 'the answer stays while it leaves').toBe(true)
+  expect(faded && rose, 'it fades and rises before onDismiss').toBe(true)
+  expect(ms, 'onDismiss waits for the exit (row-exit, 140ms)').toBeGreaterThanOrEqual(130)
+  expect(ms).toBeLessThan(600)
+  await expect(telemetry).toContainText('sDismiss:1')
+  assertNoErrors()
+})
+
+test('A stopped ResponseStream drawn again as Motion arrives keeps its words and its Stopped line still, and Dismiss then leaves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // The chunk is held until the answer is stopped and the focus has left it.
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route(/motion-impl/, async (route) => {
+    await held
+    await route.continue()
+  })
+  const opening = openBench(page, 'chat', { motion: 'premium' })
+  const stage = page.locator('[data-bench-stage]')
+  const article = stage.getByTestId('response-stream-en').getByRole('article', { name: 'Atlas answer', exact: true })
+  await article.getByRole('button', { name: /Stop/ }).click()
+  await expect(article).toHaveAttribute('data-status', 'stopped')
+  await page.waitForTimeout(400)
+  await article.evaluate((node) => (node.ownerDocument.activeElement as HTMLElement | null)?.blur())
+  await article.evaluate((node) => { node.dataset.probe = 'first' })
+  const watching = article.evaluate(
+    (node) =>
+      new Promise<{ redrawn: boolean; moving: string[] }>((done) => {
+        const start = performance.now()
+        const out = { redrawn: false, moving: [] as string[] }
+        const frame = () => {
+          const answer = node.ownerDocument.querySelector<HTMLElement>('[data-testid="response-stream-en"] [data-slot="response-stream"]')
+          if (answer && answer.dataset.probe !== 'first') {
+            out.redrawn = true
+            for (const animation of answer.getAnimations({ subtree: true })) {
+              const target = (animation.effect as KeyframeEffect | null)?.target as HTMLElement | null
+              if (animation.playState === 'running' && target?.dataset.slot) out.moving.push(target.dataset.slot)
+            }
+          }
+          if (performance.now() - start < 1500) requestAnimationFrame(frame)
+          else done(out)
+        }
+        requestAnimationFrame(frame)
+      }),
+  )
+  release()
+  const { assertNoErrors } = await opening
+  const { redrawn, moving } = await watching
+  expect(redrawn, 'the answer is drawn again in Motion\'s element').toBe(true)
+  expect([...new Set(moving)], 'nothing there rises or fades again').toEqual([])
+  await expect(stage.getByTestId('chat-telemetry')).not.toContainText('sDismiss:1')
+  await article.getByRole('button', { name: 'Dismiss', exact: true }).click()
+  await expect(stage.getByTestId('chat-telemetry')).toContainText('sDismiss:1')
+  assertNoErrors()
+})
+
 test.describe('Chat and AI conversation components on touch mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 

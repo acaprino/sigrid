@@ -1,7 +1,7 @@
 // Shared Sigrid configurability bridge and zero-dependency hooks for `@acaprino/sigrid/motion`.
 // Every Motion Primitive reads `MotionProvider`, `MotionChoice` presets/pace/effects and OS reduced-motion from here.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefCallback, type RefObject } from 'react'
-import { LazyMotion, MotionConfig, domMax, type SpringOptions, type Transition } from 'motion/react'
+import { type SpringOptions, type Transition } from 'motion/react'
 import {
   useMotionAllowed,
   useMotionFeel,
@@ -15,16 +15,11 @@ import {
   type MotionPhysicsName,
   type MovementName,
 } from '../../internal/motion-registry'
+import { MotionRoot } from '../../internal/motion-primitives'
 
-/** Shared LazyMotion + reduced-motion boundary for `@acaprino/sigrid/motion`. */
-export function MotionEngineRoot({ transition, children }: { transition?: Transition | undefined; children: ReactNode }) {
-  return (
-    <LazyMotion features={domMax} strict>
-      <MotionConfig reducedMotion="user" {...(transition ? { transition } : {})}>
-        {children}
-      </MotionConfig>
-    </LazyMotion>
-  )
+/** Shared LazyMotion + reduced-motion boundary for `@acaprino/sigrid/motion`: the toolkit's one root (`MotionRoot`). */
+export function MotionEngineRoot(props: { transition?: Transition | undefined; children: ReactNode }) {
+  return <MotionRoot {...props} />
 }
 
 export type MotionBridge = {

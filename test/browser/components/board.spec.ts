@@ -185,3 +185,57 @@ test.describe('Board on touch mobile', () => {
     assertNoErrors()
   })
 })
+
+test('With motion a card moved to another lane lands there, coming down into its place, while the cards drawn at load and a new card stay still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const { stage, assertNoErrors } = await openBench(page, 'board', { motion: 'premium' })
+  const board = stage.locator('[data-slot="board"]')
+  await expect(board).toBeVisible()
+  const card = (key: string) => board.locator(`[data-slot="board-item"][data-item-key="${key}"]`)
+  /** The card's offset from where it rests, every frame for a while after `act`. */
+  const offsets = async (key: string, act: () => Promise<void>) => {
+    const sampling = board.evaluate(
+      (node, wanted) =>
+        new Promise<number[]>((done) => {
+          const seen: number[] = []
+          const start = performance.now()
+          const frame = () => {
+            const el = node.querySelector<HTMLElement>(`[data-slot="board-item"][data-item-key="${wanted}"]`)
+            const moved = (box: Element) => {
+              const style = getComputedStyle(box)
+              const by = style.translate === 'none' ? 0 : Number.parseFloat(style.translate.split(' ')[1] ?? '0') || 0
+              return by + (style.transform === 'none' ? 0 : new DOMMatrixReadOnly(style.transform).m42)
+            }
+            const li = el?.closest('li')
+            if (el && li) seen.push(moved(el) + moved(li))
+            if (performance.now() - start < 600) requestAnimationFrame(frame)
+            else done(seen)
+          }
+          requestAnimationFrame(frame)
+        }),
+      key,
+    )
+    await act()
+    return sampling
+  }
+
+  await expect(board.locator('li[style]')).toHaveCount(0)
+  const moveBtn = card('t-1').getByRole('button', { name: 'Move Finalize onboarding copy' })
+  await moveBtn.focus()
+  await moveBtn.press('Enter')
+  await expect(page.getByRole('menuitem', { name: 'Done' })).toBeVisible()
+  const landed = await offsets('t-1', () => page.getByRole('menuitem', { name: 'Done' }).click())
+  const doneLane = board.locator('[data-slot="board-column"][data-column-id="done"]')
+  await expect(doneLane.getByRole('button', { name: 'Move Finalize onboarding copy' })).toBeFocused()
+  expect(Math.min(...landed), 'the card starts above its place').toBeLessThan(-1)
+  expect(Math.min(...landed), 'by at most the travel of a card').toBeGreaterThanOrEqual(-8.5)
+  expect(Math.abs(landed.at(-1)!), 'and rests in it').toBeLessThan(0.5)
+
+  const progressLane = board.locator('[data-slot="board-column"][data-column-id="progress"]')
+  const added = await offsets('added-1', async () => {
+    await progressLane.getByRole('button', { name: 'Add card to In progress' }).click()
+  })
+  await expect(progressLane.getByText('Quick card 1')).toBeVisible()
+  expect(added.every((y) => Math.abs(y) < 0.5), 'a card added to a lane does not land').toBe(true)
+  await assertNoErrors()
+})
