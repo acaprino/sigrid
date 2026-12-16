@@ -209,8 +209,8 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await expect(animMenu).toHaveAttribute('data-anchor-side', 'bottom')
     await expect(animMenu).toHaveAttribute('data-side', 'bottom')
     await expect(animMenu).toHaveAttribute('data-placement', /^bottom/)
-    const menuBoxBelow = (await animMenu.boundingBox())!
-    expect(menuBoxBelow.y).toBeGreaterThanOrEqual(triggerBoxBelow.y + triggerBoxBelow.height - 1)
+    // The popup arrives from its anchor: its box is where it rests only once the movement has ended.
+    await expect.poll(async () => (await animMenu.boundingBox())!.y).toBeGreaterThanOrEqual(triggerBoxBelow.y + triggerBoxBelow.height - 1)
     await page.keyboard.press('Escape')
     await expect(animMenu).toBeHidden()
 
@@ -236,9 +236,11 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await expect(animMenu).toHaveAttribute('data-anchor-side', 'bottom')
     await expect(animMenu).toHaveAttribute('data-side', 'top')
     await expect(animMenu).toHaveAttribute('data-placement', /^top/)
-    const flippedBox = (await animMenu.boundingBox())!
-    expect(flippedBox.y).toBeGreaterThanOrEqual(0)
-    expect(flippedBox.y + flippedBox.height).toBeLessThanOrEqual(triggerBoxFlip.y + 2)
+    await expect(async () => {
+      const flippedBox = (await animMenu.boundingBox())!
+      expect(flippedBox.y).toBeGreaterThanOrEqual(0)
+      expect(flippedBox.y + flippedBox.height).toBeLessThanOrEqual(triggerBoxFlip.y + 2)
+    }).toPass()
     await expect(animMenu).toBeInViewport({ ratio: 1 })
 
     await animMenu.getByRole('menuitem', { name: 'Pin item' }).click()
