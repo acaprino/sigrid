@@ -140,9 +140,8 @@ test('Combobox behavior, interaction, resizing and adaptivity', async ({ page })
       await box.click()
       const list = page.getByRole('listbox')
       await expect(list).toBeVisible()
-      const controlRect = (await box.boundingBox())!
-      const listRect = (await list.boundingBox())!
-      expect(Math.abs(listRect.width - controlRect.width)).toBeLessThanOrEqual(4)
+      // Visible is not placed: the popup takes the control's width a frame later.
+      await expect.poll(async () => Math.abs((await list.boundingBox())!.width - (await box.boundingBox())!.width)).toBeLessThanOrEqual(4)
       await expect(list).toBeInViewport()
       await page.keyboard.press('Escape')
       await expect(list).toBeHidden()
