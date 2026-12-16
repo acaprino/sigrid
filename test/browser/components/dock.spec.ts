@@ -4,7 +4,8 @@
 // (localized actions, `Split right`, `disableFloatingGroups` hiding `Float`), adding panels, saving/restoring
 // `toJSON()` layouts, broken-layout fallback to `defaultLayout`, narrow-container collapse `[720, 360, 240]`, the
 // wide proportions back after the tabs (also for a dock made narrow, a tab chosen while pressed, a group split while
-// narrow), the layout told once and not at every switch, the other groups inert while one fills the dock, RTL,
+// narrow, a panel with a most width, a gap between the groups), no switch told as a change, the other groups inert while
+// one fills the dock, RTL,
 // `expectResponsiveSweep`, and `390x844` touch mobile adaptivity (the list of the tabs past the edge pressed 44px).
 import { expect, test } from 'playwright/test'
 import {
@@ -287,6 +288,64 @@ test('Dock tabs, keyboard close guards, context menu, layout persistence, narrow
     expect(await told()).toBe(settled)
   })
 
+  await test.step('a panel with a most width, and groups with a gap between them, keep their sizes after the tabs', async () => {
+    const reset = stage.getByRole('button', { name: 'Reset layout', exact: true })
+    const groups = region.locator('.dv-groupview')
+    const widths = () => groups.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)))
+    const within = (want: number[], px: number) => async () => {
+      const got = await widths()
+      return got.length === want.length && got.every((w, i) => Math.abs(w - want[i]!) <= px)
+    }
+    const told = async () => Number((await telemetry.textContent())?.match(/changes:(\d+)/)?.[1] ?? '0')
+
+    // A dock never wider than 760px, Log held at its most 300px: never a share of a wider grid after the tabs.
+    const cap = stage.getByRole('button', { name: 'Cap Log at 300px', exact: true })
+    await setStageWidth(page, 760)
+    await cap.click()
+    await expect(cap).toHaveAttribute('aria-pressed', 'true')
+    await expect(groups).toHaveCount(2)
+    await expect.poll(async () => (await widths())[1]).toBe(300)
+    const capped = await widths()
+    await page.waitForTimeout(300)
+    const before = await told()
+    for (let turn = 0; turn < 2; turn++) {
+      await setStageWidth(page, 360)
+      await expect(region).toHaveAttribute('data-narrow', '')
+      await setStageWidth(page, 760)
+      await expect(groups).toHaveCount(2)
+      await expect.poll(within(capped, 1)).toBe(true)
+    }
+    await page.waitForTimeout(300)
+    expect(await told()).toBe(before)
+    await cap.click()
+    await expect(cap).toHaveAttribute('aria-pressed', 'false')
+
+    // With a gap the groups are read a little smaller than they are laid out: switching again and again does not wear
+    // them down, and is never told as a change.
+    const gap = stage.getByRole('button', { name: 'Gap between groups', exact: true })
+    await setStageWidth(page, null)
+    await gap.click()
+    await reset.click()
+    await expect(groups).toHaveCount(2)
+    await page.waitForTimeout(300)
+    const settled = await told()
+    await setStageWidth(page, 360)
+    await setStageWidth(page, null)
+    await expect(groups).toHaveCount(2)
+    const spaced = await widths()
+    for (let turn = 0; turn < 3; turn++) {
+      await setStageWidth(page, 360)
+      await expect(region).toHaveAttribute('data-narrow', '')
+      await setStageWidth(page, null)
+      await expect(groups).toHaveCount(2)
+    }
+    await expect.poll(within(spaced, 1)).toBe(true)
+    await page.waitForTimeout(300)
+    expect(await told()).toBe(settled)
+    await gap.click()
+    await expect(gap).toHaveAttribute('aria-pressed', 'false')
+  })
+
   await test.step('a group split while the dock is narrow but not in tabs stays after the tabs', async () => {
     const reset = stage.getByRole('button', { name: 'Reset layout', exact: true })
     const groups = region.locator('.dv-groupview')
@@ -365,19 +424,32 @@ test.describe('Dock on touch mobile', () => {
     await expectTouchTargets(stage, 44)
     await expectCleanAudit(page, { touch: true })
 
-    // The tabs past the edge of the strip: the button that lists them is pressed 44px around, and so tall is each row.
+    // The tabs past the edge of the strip: a finger presses the button that lists them over 44px, counted down the
+    // button where a press lands (the group's top edge would cut off an area drawn above the strip); across, its area
+    // is drawn 44px wide, the button beside it keeping its own as every pair of controls does.
     const more = region.locator('.dv-tabs-overflow-dropdown-default')
     await expect(more).toHaveCount(1)
     const pressed = await more.evaluate((el) => {
-      const area = getComputedStyle(el, '::after')
-      return [parseFloat(area.width), parseFloat(area.height)]
+      const box = el.getBoundingClientRect()
+      let tall = 0
+      for (let y = box.top - 20; y < box.bottom + 20; y++) if (el.contains(el.ownerDocument.elementFromPoint(box.left + box.width / 2, y))) tall++
+      return [parseFloat(getComputedStyle(el, '::after').width), tall]
     })
     expect(Math.min(...pressed)).toBeGreaterThanOrEqual(44)
     await more.tap()
     const rows = region.locator('.dv-tabs-overflow-container > .dv-tab')
     await expect(rows.first()).toBeVisible()
-    const heights = await rows.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)))
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44)
+    const placed = await rows.evaluateAll((els) =>
+      els.map((row) => {
+        const box = row.getBoundingClientRect()
+        const title = row.querySelector('[data-slot="dock-tab"] .truncate')!.getBoundingClientRect()
+        return [Math.round(box.height), Math.abs((box.top + box.bottom) / 2 - (title.top + title.bottom) / 2)]
+      }),
+    )
+    for (const [height, off] of placed) {
+      expect(height).toBeGreaterThanOrEqual(44)
+      expect(off).toBeLessThanOrEqual(1.5)
+    }
     await rows.first().tap()
     await expect(rows).toHaveCount(0)
 

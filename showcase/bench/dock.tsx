@@ -1,7 +1,7 @@
 // Isolated bench for `Dock`: default layout (`Build`, `Notes`, `Log`), closable vs non-closable tabs,
 // right-click tab context menu (localized actions, Split right, Float toggle via `disableFloatingGroups`),
 // adding panels, saving/restoring `toJSON()` layout, broken-layout fallback to `defaultLayout`,
-// and narrow-width single-group collapse (`tabsBelow`).
+// and narrow-width single-group collapse (`tabsBelow`), with a gap between the groups or a panel with a most width.
 import * as React from 'react'
 import {
   Dock,
@@ -22,7 +22,7 @@ function SessionBody({ api }: IDockviewPanelProps) {
 
 const COMPONENTS = { body: SessionBody }
 
-function layDefaultPanels(api: DockviewApi) {
+function layDefaultPanels(api: DockviewApi, capped = false) {
   api.addPanel({ id: 'build', title: 'Build', component: 'body', params: { icon: 'terminal' } })
   api.addPanel({ id: 'notes', title: 'Notes', component: 'body', params: { closable: false } })
   api.addPanel({
@@ -32,8 +32,10 @@ function layDefaultPanels(api: DockviewApi) {
     position: { referencePanel: 'build', direction: 'right' },
     // Narrow and with a least width: a dock just over `tabsBelow` presses Build to keep Log's 200px, and the way back
     // from the tabs must give the wide proportions again, not the pressed ones.
-    initialWidth: 240,
+    // Capped (a panel with a most width): the way back from the tabs keeps it at its 300px, never a share of a wider dock.
+    initialWidth: capped ? 300 : 240,
     minimumWidth: 200,
+    ...(capped && { maximumWidth: 300 }),
   })
 }
 
@@ -43,6 +45,8 @@ export default function DockBench() {
   const [activeLayout, setActiveLayout] = React.useState<unknown>(undefined)
   const [savedLayout, setSavedLayout] = React.useState<SerializedDockview | null>(null)
   const [disableFloating, setDisableFloating] = React.useState(false)
+  const [gap, setGap] = React.useState(false)
+  const [capped, setCapped] = React.useState(false)
   const [panelIds, setPanelIds] = React.useState<string[]>([])
   const [groupCount, setGroupCount] = React.useState(0)
   const [defaultCount, setDefaultCount] = React.useState(0)
@@ -61,10 +65,13 @@ export default function DockBench() {
     return () => sub.dispose()
   }, [dockApi, syncFromApi])
 
-  const handleDefaultLayout = React.useCallback((api: DockviewApi) => {
-    layDefaultPanels(api)
-    setDefaultCount((n) => n + 1)
-  }, [])
+  const handleDefaultLayout = React.useCallback(
+    (api: DockviewApi) => {
+      layDefaultPanels(api, capped)
+      setDefaultCount((n) => n + 1)
+    },
+    [capped],
+  )
 
   const handleReady = React.useCallback(
     (api: DockviewApi) => {
@@ -159,6 +166,20 @@ export default function DockBench() {
           >
             Disable floating
           </Button>
+          <Button variant="outline" size="sm" aria-pressed={gap} onClick={() => setGap((v) => !v)}>
+            Gap between groups
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={capped}
+            onClick={() => {
+              setCapped((v) => !v)
+              handleResetLayout()
+            }}
+          >
+            Cap Log at 300px
+          </Button>
         </Cluster>
 
         <div data-testid="dock-frame" className="h-96 w-full overflow-hidden rounded-lg border border-line">
@@ -172,6 +193,7 @@ export default function DockBench() {
             onLayoutChange={() => setLayoutChanges((n) => n + 1)}
             layoutDelay={100}
             disableFloatingGroups={disableFloating}
+            gap={gap ? 4 : 0}
           />
         </div>
       </Column>

@@ -266,6 +266,26 @@ function layoutText(layout: SerializedDockview): string {
   return JSON.stringify(backFromTabs(layout, layout))
 }
 
+/**
+ * `now` with the sizes of `sized`, a layout of the same grid (no group added, moved or resized since): the panels, the
+ * tabs shown and the floating groups of today, the proportions as they were put back. `null` where the grids differ.
+ */
+function sizedAs(now: SerializedDockview, sized: SerializedDockview): SerializedDockview | null {
+  const copy = (node: GridNode, from: GridNode): GridNode | null => {
+    if (!Array.isArray(node.data)) return Array.isArray(from.data) || node.data.id !== from.data.id ? null : { ...node, size: from.size }
+    if (!Array.isArray(from.data) || from.data.length !== node.data.length) return null
+    const data: GridNode[] = []
+    for (let at = 0; at < node.data.length; at++) {
+      const child = copy(node.data[at]!, from.data[at]!)
+      if (!child) return null
+      data.push(child)
+    }
+    return { ...node, size: from.size, data }
+  }
+  const root = copy(now.grid.root, sized.grid.root)
+  return root ? { ...now, grid: { ...now.grid, width: sized.grid.width, height: sized.grid.height, root } } : null
+}
+
 /** Whether a panel is on screen (its tab shown, its group not hidden behind a filled one): live. */
 export function useDockPanelVisible(api: DockviewPanelApi): boolean {
   return React.useSyncExternalStore(
@@ -752,9 +772,15 @@ export function Dock({
   const told = React.useRef<string | null>(null)
   // The person's layout while the dock is narrow and shows its groups as the tabs of one (`tabsBelow`).
   const wide = React.useRef<SerializedDockview | null>(null)
-  // The widest the dock has been. Pressed near `tabsBelow`, each group held at its least, Dockview keeps the proportions
-  // of the grid: laid out this wide again for a moment, the grid gives them back.
-  const widest = React.useRef(0)
+  // The width at which Dockview last saved the proportions of the grid (a divider let go, a group added, moved or
+  // closed, a layout put back): laid out at it, the grid shows them as they are, no group held at its least or its most.
+  // Pressed near `tabsBelow`, or wider than it ever was, Dockview keeps them but shows them held.
+  const savedAt = React.useRef(0)
+  // The layout the dock last put back itself, while nothing has changed since: going narrow again takes its sizes, not
+  // sizes read again (Dockview reads each group a gap's share smaller than it lays it out).
+  const putBack = React.useRef<SerializedDockview | null>(null)
+  // The dock is putting a layout back itself: Dockview's change that follows (a microtask later) is not the person's.
+  const putting = React.useRef(false)
   const kept = React.useCallback((made: DockviewApi) => (wide.current ? backFromTabs(wide.current, made.toJSON()) : made.toJSON()), [])
 
   const ready = React.useCallback((event: { api: DockviewApi }) => {
@@ -771,6 +797,7 @@ export function Dock({
       restoreDockLayout(made, now.layout, { components: now.components, tabComponents: now.tabComponents, floating: now.floating, popout: now.popout !== undefined })
     if (!restored) now.defaultLayout?.(made)
     const laid = made.toJSON()
+    savedAt.current = restored ? (now.layout as SerializedDockview).grid.width : made.width
     if (below) made.layout(width, made.height, true)
     told.current = layoutText(laid)
     setApi(made)
@@ -789,9 +816,10 @@ export function Dock({
       told.current = text
       latest.current.onLayoutChange?.(layout)
     }
-    // Dockview tells a change of the layout in a microtask after it; the app is told once it stays still.
+    // Dockview tells a change of the layout in a microtask after it; the app is told once it stays still. A switch
+    // between the groups and their tabs is no change.
     const subscription = api.onDidLayoutChange(() => {
-      if (!latest.current.onLayoutChange) return
+      if (!latest.current.onLayoutChange || putting.current) return
       if (timer !== undefined) clearTimeout(timer)
       timer = setTimeout(tell, latest.current.layoutDelay)
     })
@@ -806,6 +834,17 @@ export function Dock({
       }
     }
   }, [api, kept])
+
+  // The proportions saved again (`savedAt`): a divider let go, a group added, moved or closed while the groups are shown.
+  React.useEffect(() => {
+    if (!api) return
+    const subscription = api.onDidLayoutChange(({ reasons }) => {
+      if (putting.current || wide.current !== null || !(reasons.has('geometry') || reasons.has('structure'))) return
+      savedAt.current = api.width
+      putBack.current = null
+    })
+    return () => subscription.dispose()
+  }, [api])
 
   // A group that fills the dock leaves the others pressed to nothing: out of the keys' way and the readers' too, until it
   // is restored. The floating groups stay usable over it.
@@ -833,7 +872,6 @@ export function Dock({
     }
     const read = () => {
       const width = el.getBoundingClientRect().width
-      if (width >= tabsBelow) widest.current = Math.max(widest.current, Math.round(width))
       setNarrow(width > 0 && width < tabsBelow)
     }
     read()
@@ -847,24 +885,39 @@ export function Dock({
   // putting a layout back would open again.
   React.useEffect(() => {
     if (!api) return
+    const put = (layout: SerializedDockview) => {
+      putting.current = true
+      api.fromJSON(layout, { reuseExistingPanels: true })
+      // Dockview's change is told in the microtask fromJSON queued, before this one.
+      queueMicrotask(() => {
+        putting.current = false
+      })
+    }
     if (narrow && !wide.current) {
       if (gridGroups(api) < 2 || api.groups.some((group) => group.api.location.type === 'popout')) return
-      // The layout kept is the one the grid has wide (the widest the dock has been, or a desktop window's for a dock made
-      // narrow), not the one pressed into the narrow width.
+      // The layout kept is the grid's at the width its proportions were saved at, not the one pressed narrow.
       const at = api.width
-      const limit = latest.current.tabsBelow
-      api.layout(Math.max(widest.current, DOCK_LAID_OUT_WIDE, limit === false ? 0 : limit * 2), api.height, true)
-      const layout = api.toJSON()
-      api.layout(at, api.height, true)
-      const tabs = asTabs(layout)
+      let layout = putBack.current && sizedAs(api.toJSON(), putBack.current)
+      if (!layout) {
+        const limit = latest.current.tabsBelow
+        const width = savedAt.current > 0 ? savedAt.current : Math.max(DOCK_LAID_OUT_WIDE, limit === false ? 0 : limit * 2)
+        if (width !== at) api.layout(width, api.height, true)
+        layout = api.toJSON()
+        if (width !== at) api.layout(at, api.height, true)
+      }
+      const tabs = asTabs({ ...layout, grid: { ...layout.grid, width: at, height: api.height } })
       if (!tabs) return
       wide.current = layout
-      api.fromJSON(tabs, { reuseExistingPanels: true })
+      put(tabs)
     } else if (!narrow && wide.current) {
       const now = api.toJSON()
       const back = backFromTabs(wide.current, now)
       wide.current = null
-      if ((now.popoutGroups?.length ?? 0) === 0) api.fromJSON(back, { reuseExistingPanels: true })
+      if ((now.popoutGroups?.length ?? 0) === 0) {
+        put(back)
+        putBack.current = back
+        savedAt.current = back.grid.width
+      }
     }
     // The menu of a tab reads it (`dockTabMenu`): no move or split while the groups are the tabs of one.
     box.current?.toggleAttribute('data-narrow', wide.current !== null)

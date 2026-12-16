@@ -643,8 +643,10 @@ const ROW_BOX = cn(ROW_BOX_SHAPE, ROW_HOVER, ROW_BOX_CHOSEN)
 const ROW_BOX_FOLLOWED = cn(ROW_BOX_SHAPE, ROW_HOVER_FOLLOWED, ROW_BOX_CHOSEN)
 const ROW_BODY = "flex min-w-0 flex-1 cursor-default items-center gap-3 rounded-md px-3 py-2 text-start"
 const ROW_BUTTON = cn(ROW_BODY, "disabled:pointer-events-none disabled:opacity-50", FOCUS_RING_INSET)
-// A row with nothing to do when pressed: the row's shape and its chosen look, without the hover of what can be pressed.
-const ROW_READ = cn(ROW_SHAPE, ROW_BOX_CHOSEN)
+// A row with nothing to do when pressed: the row's shape and its chosen look, without the hover of what can be pressed
+// (the ring is for the focus it keeps when its press goes away while the keys are on it).
+const ROW_READ = cn(ROW_SHAPE, ROW_CHOSEN, FOCUS_RING_INSET)
+const ROW_BOX_READ = cn(ROW_BOX_SHAPE, ROW_BOX_CHOSEN, FOCUS_RING_INSET)
 
 function swipeRailTone(tone: ItemSwipeAction["tone"], armed: boolean): string {
   if (tone === "destructive") return armed ? "bg-destructive text-destructive-foreground" : "bg-destructive-soft text-destructive"
@@ -883,6 +885,32 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
   const followed = React.useContext(FollowedContext)
   const exiting = React.useContext(ExitingRowContext)
   const current = chosen && !plain
+  const hasSwipe = !plain && !exiting && Boolean(swipe?.start || swipe?.end)
+  // Nothing to do when pressed: the row is read, not a button. A disabled row stays a button, which says it is off; a
+  // row that is swiped or dragged keeps the button its gestures start from.
+  const reads = !plain && onClick === undefined && href === undefined && !disabled && !hasSwipe && drag === undefined
+  // A row whose press goes away while the keys are on it (its action done) keeps the focus, read now: taken away with
+  // its button, the focus would fall to the page.
+  const handed = React.useRef(false)
+  const keep = React.useCallback((node: HTMLElement | null) => {
+    if (!node) return
+    return () => {
+      if (node.contains(node.ownerDocument.activeElement)) handed.current = true
+    }
+  }, [])
+  const readRef = React.useRef<HTMLElement | null>(null)
+  const readAt = React.useCallback((node: HTMLElement | null) => {
+    readRef.current = node
+  }, [])
+  React.useLayoutEffect(() => {
+    if (!handed.current) return
+    handed.current = false
+    const node = readRef.current
+    if (!reads || !node || node.ownerDocument.activeElement !== node.ownerDocument.body) return
+    node.tabIndex = -1
+    node.addEventListener("blur", () => node.removeAttribute("tabindex"), { once: true })
+    node.focus({ preventScroll: true })
+  })
   // On the chosen row the muted ink would not keep its contrast on the tint: the row's own ink, a step quieter.
   const quiet = current ? "opacity-80" : "text-ink-mute"
   const body = (
@@ -969,7 +997,6 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
       ) : null}
     </>
   )
-  const hasSwipe = !plain && !exiting && Boolean(swipe?.start || swipe?.end)
   const hasControl = control !== undefined && control !== null && control !== false
   const hasActions = actions !== undefined && actions !== null && actions !== false
   const hasBelow = !plain && below !== undefined && below !== null && below !== false
@@ -1031,9 +1058,6 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
     )
   }
   const currentAttr = current ? ("true" as const) : undefined
-  // Nothing to do when pressed: the row is read, not a button. A disabled row stays a button, which says it is off; a
-  // row that is swiped or dragged keeps the button its gestures start from.
-  const reads = onClick === undefined && href === undefined && !disabled && !hasSwipe && drag === undefined
   if (hasControl || hasActions || pressed.length > 0) {
     const start = controlSide === "start"
     const pressable = reads ? (
@@ -1041,11 +1065,11 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
         {body}
       </span>
     ) : href !== undefined && !disabled ? (
-        <a data-slot="item-row-button" aria-current={currentAttr} href={href} onClick={onClick} className={ROW_BUTTON}>
+        <a ref={keep} data-slot="item-row-button" aria-current={currentAttr} href={href} onClick={onClick} className={ROW_BUTTON}>
           {body}
         </a>
       ) : (
-        <button data-slot="item-row-button" type="button" aria-current={currentAttr} disabled={disabled} onClick={onClick} className={ROW_BUTTON}>
+        <button ref={keep} data-slot="item-row-button" type="button" aria-current={currentAttr} disabled={disabled} onClick={onClick} className={ROW_BUTTON}>
           {body}
         </button>
       )
@@ -1081,7 +1105,14 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
         {acts}
       </>
     )
-    const box = { "data-slot": "item-row", "data-control": hasControl ? controlSide : undefined, "data-current": current ? "" : undefined, className: cn(followed ? ROW_BOX_FOLLOWED : ROW_BOX, className) }
+    const box = {
+      ref: reads ? readAt : undefined,
+      "data-slot": "item-row",
+      "data-control": hasControl ? controlSide : undefined,
+      "data-current": current ? "" : undefined,
+      "data-plain": reads ? "" : undefined,
+      className: cn(reads ? ROW_BOX_READ : followed ? ROW_BOX_FOLLOWED : ROW_BOX, className),
+    }
     if (exiting || hasSwipe || hasBelow) return wrap(<div {...box}>{parts}</div>)
     return (
       <li {...data} {...carried} {...box}>
@@ -1091,12 +1122,12 @@ function ItemRow({ title, wrapTitle = false, wrapDescription = false, descriptio
   }
   if (reads) {
     return wrap(
-      <div data-slot="item-row" data-plain="" data-current={current ? "" : undefined} aria-current={currentAttr} className={cn(ROW_READ, className)}>
+      <div ref={readAt} data-slot="item-row" data-plain="" aria-current={currentAttr} className={cn(ROW_READ, className)}>
         {body}
       </div>,
     )
   }
-  const shared = { "data-slot": "item-row", "aria-current": currentAttr, className: cn(followed ? ROW_FOLLOWED : ROW, className) }
+  const shared = { ref: keep, "data-slot": "item-row", "aria-current": currentAttr, className: cn(followed ? ROW_FOLLOWED : ROW, className) }
   return wrap(
     href !== undefined && !disabled ? (
       <a {...shared} href={href} onClick={onClick}>

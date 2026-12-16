@@ -4,7 +4,7 @@
 import * as React from 'react'
 import { useExampleState } from './example-state'
 import { DEFAULT_WORDS, WordsProvider, extendFrame, type FrameDef, type ThemePresetId, type ThemeScheme } from '../src/index'
-import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, SlideToConfirm, Sparkline, type BadgeTone, type IconName } from '../src/primitives'
+import { Badge, Button, Cluster, Column, Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle, ToggleGroup, ToggleGroupItem, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, Icon, Spacer, Text, ScrollArea, SlideToConfirm, Sparkline, type BadgeTone, type IconName } from '../src/primitives'
 import { ArticleHeader, ChipStrip, CopyButton, DescriptionList, Infobox, ItemGroup, ItemList, ItemRow, Metric, OnThisPage, Prose, Toasts, type ToastItem } from '../src/components'
 import { ReadingLayout, StatusBar, StatusCell, ThemeShell, ToolbarButton, ToolbarSeparator, type MenubarMenu, type ThemePlace } from '../src/layout'
 import { CommandPalette, CommandsProvider, KeyHints, formatKeys, useCommand, useCommandPalette } from '../src/assemblies'
@@ -214,11 +214,13 @@ function OrdersPanel(_: IDockviewPanelProps<DockTabParams>) {
 
 function SignalsPanel(_: IDockviewPanelProps<DockTabParams>) {
   return (
-    <ItemList aria-label="Signals" divided flush className="h-full overflow-y-auto">
-      {SIGNALS.map((s) => (
-        <ItemRow key={s.id} title={s.title} wrapTitle description={s.about} wrapDescription leading={<Icon name={s.icon} />} meta={s.when} />
-      ))}
-    </ItemList>
+    <ScrollArea fill aria-label="Signals, newest first">
+      <ItemList aria-label="Signals" divided flush>
+        {SIGNALS.map((s) => (
+          <ItemRow key={s.id} title={s.title} wrapTitle description={s.about} wrapDescription leading={<Icon name={s.icon} />} meta={s.when} />
+        ))}
+      </ItemList>
+    </ScrollArea>
   )
 }
 
