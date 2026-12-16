@@ -363,6 +363,13 @@ describe('ThemeShell', () => {
     fireEvent.touchMove(swipeArea, { touches: [{ clientX: 140, clientY: 202 }] })
     fireEvent.touchEnd(swipeArea)
     expect(onSwipePlace).toHaveBeenCalledWith('inbox')
+    // The same swipe across the bottom tabs turns the page as well.
+    onSwipePlace.mockClear()
+    const tabs = mobileParts.container.querySelector<HTMLElement>('[data-slot="bottom-tabs"]')!
+    fireEvent.touchStart(tabs, { touches: [{ clientX: 300, clientY: 20 }] })
+    fireEvent.touchMove(tabs, { touches: [{ clientX: 140, clientY: 22 }] })
+    fireEvent.touchEnd(tabs)
+    expect(onSwipePlace).toHaveBeenCalledWith('inbox')
     mobileParts.unmount()
   }, 20_000)
 

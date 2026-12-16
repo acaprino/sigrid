@@ -1,8 +1,8 @@
 // Per-component Playwright E2E suite for navigation controls: `NavList`/`NavItem`, `NavDock`, `NavStrip`,
 // `PlaceSwitcher`, `Breadcrumbs`, `HistoryButtons`, `BottomTabs`/`BottomTab`, `NavPages` (superseding the
-// `NavPages origin` container-expand assertion from `test/interaction.test.tsx`), `PillBar`, and `SheetPile`
-// (keyboard navigation, resizing `[720, 360, 240]`, RTL, light/dark schemes, and 390px touch mobile adaptivity).
-import { expect, test, type Locator } from 'playwright/test'
+// `NavPages origin` container-expand assertion from `test/interaction.test.tsx`), `PillBar` (with the swipe of its
+// pages on the pills), and `SheetPile` (keyboard navigation, resizing `[720, 360, 240]`, RTL, light/dark schemes, and 390px touch mobile adaptivity).
+import { expect, test, type Locator, type Page } from 'playwright/test'
 import {
   expectCleanAudit,
   expectNoHorizontalOverflow,
@@ -94,6 +94,68 @@ test('Dock and strip keep independent selection marks and the folder arrow follo
   await expect(strip.getByRole('button', { name: /^Library/ })).toHaveAttribute('aria-current', 'page')
   await expect(marks).toHaveCount(0)
   assertNoErrors()
+})
+
+/** One finger through Chromium's CDP touch input: down on `from`, `steps` moves to `dx` sideways, up. */
+async function touchSwipe(page: Page, from: Locator, dx: number, steps = 10): Promise<void> {
+  const box = await requireBox(from)
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  const cdp = await page.context().newCDPSession(page)
+  try {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] })
+    for (let i = 1; i <= steps; i += 1)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / steps, y, id: 1 }] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  } finally {
+    await cdp.detach()
+  }
+}
+
+test.describe('PillBar on a touch screen', () => {
+  // Touch input on: Chromium turns a tap into a click and a moved finger into none, as on a phone.
+  test.use({ hasTouch: true })
+
+  test('PillBar turns the page with a sideways swipe across the pills, presses no pill and keeps a tap a tap', async ({ page }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'nav-controls', { width: 390 })
+    const telemetry = stage.getByTestId('nav-controls-telemetry')
+    const section = stage.getByTestId('pill-bar-section')
+    const pills = section.getByRole('navigation', { name: 'Workflow steps', exact: true })
+    const inbox = pills.getByRole('button', { name: /^Inbox/ })
+    const tasks = pills.getByRole('button', { name: /^Tasks/ })
+    const done = pills.getByRole('button', { name: 'Done', exact: true })
+    await section.scrollIntoViewIfNeeded()
+    const barBefore = await requireBox(pills)
+
+    // A tap is a press.
+    await tasks.tap()
+    await expect(tasks).toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('pill:tasks pillReselect:0')
+
+    // Leftwards from the open pill: the next step opens, and the pill the finger started on is not pressed after it.
+    await touchSwipe(page, tasks, -160)
+    await expect(done).toHaveAttribute('aria-current', 'page')
+    await waitFrames(page, 6)
+    await expect(telemetry).toContainText('pill:done pillReselect:0')
+    await expect(section.getByTestId('pill-bar-active')).toHaveText('Done')
+    // The bar stays where it is: only the page moves.
+    expect(await requireBox(pills)).toMatchObject({ x: barBefore.x, y: barBefore.y })
+
+    // Rightwards from a pill that is not open: back one step, never to the pill under the finger.
+    await touchSwipe(page, inbox, 160)
+    await expect(tasks).toHaveAttribute('aria-current', 'page')
+    await waitFrames(page, 6)
+    await expect(telemetry).toContainText('pill:tasks pillReselect:0')
+    await touchSwipe(page, tasks, 160)
+    await expect(inbox).toHaveAttribute('aria-current', 'page')
+
+    // Rightwards from the first step: nothing before it, the page gives a little and comes back, and nothing is pressed.
+    await touchSwipe(page, inbox, 160)
+    await waitFrames(page, 6)
+    await expect(inbox).toHaveAttribute('aria-current', 'page')
+    await expect(telemetry).toContainText('pill:inbox pillReselect:0')
+    assertNoErrors()
+  })
 })
 
 test('NavPages settles a cancelled edge swipe and clears it immediately with reduced motion', async ({ page }) => {

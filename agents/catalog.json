@@ -3236,7 +3236,7 @@
          "name": "area",
          "type": "{ onTouchStart?: (e: TouchEvent<HTMLElement>) => void; onTouchMove?: (e: TouchEvent<HTMLElement>) => void; onTouchEnd?: (e: TouchEvent<HTMLElement>) => void; onTouchCancel?: () => void; style?: CSSPr…",
          "required": true,
-         "doc": "Spread on the element a finger swipes on (the page's scrolling region, as large as the screen): its touch handlers, and `touch-action: pan-y` so a sideways finger is the swipe and never the browser's own pan. Empty when nothing swipes."
+         "doc": "Spread on the element a finger swipes on (the page's scrolling region, as large as the screen): its touch handlers, and `touch-action: pan-y` so a sideways finger is the swipe and never the browser's own pan. Empty when nothing swipes. Pass it as well to the bar that names the pages (`PillBar swipe`, `BottomTabs swipe`): a swipe across the bar moves the page the same way, and the bar stays where it is."
         }
        ]
       },
@@ -19214,6 +19214,11 @@
          "doc": "A palette role, tonal shade, `'glass'`, `'blur'`, `'frosted'` or `{ role, shade, grade, saturation, material }`."
         },
         {
+         "name": "swipe",
+         "type": "{ onTouchStart?: (e: React.TouchEvent<HTMLElement>) => void; onTouchMove?: (e: React.TouchEvent<HTMLElement>) => void; onTouchEnd?: (e: React.TouchEvent<HTMLElement>) => void; onTouchCancel?: () => v…",
+         "doc": "The sideways swipe of the pages these places open (`useSwipePages(…).area`, the same one spread on the page): a finger that swipes across the tabs turns the page as it does on the page itself, the bar stays put, a tap stays a tap."
+        },
+        {
          "name": "className",
          "type": "string"
         },
@@ -20468,6 +20473,11 @@
          "name": "animated",
          "type": "boolean",
          "doc": "The solid pill slides to the chosen step on the toolkit's spring (off by default, never with prefers-reduced-motion)."
+        },
+        {
+         "name": "swipe",
+         "type": "{ onTouchStart?: (e: React.TouchEvent<HTMLElement>) => void; onTouchMove?: (e: React.TouchEvent<HTMLElement>) => void; onTouchEnd?: (e: React.TouchEvent<HTMLElement>) => void; onTouchCancel?: () => v…",
+         "doc": "The sideways swipe of the pages these steps open (`useSwipePages(…).area`, the same one spread on the page): a finger that swipes across the pills turns the page as it does on the page itself, the bar stays put, a tap stays a tap."
         },
         {
          "name": "className",
