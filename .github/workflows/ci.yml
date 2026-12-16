@@ -1,17 +1,34 @@
 name: ci
 
+# Every pull request, and every push to develop and main. A branch is tested through its pull request, once: a push
+# to a branch with an open pull request used to start the same tests twice. Run it by hand on any branch (Actions,
+# Run workflow).
 on:
   push:
+    branches: [develop, main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
   actions: read
 
+# A new push to a pull request stops the tests of the commit it replaces. A push to develop or main is never stopped:
+# a release reuses the run of the develop commit it merges (.github/scripts/verified-ci.mjs).
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  toolkit:
-    name: design checks, typecheck and tests
+  # A release merge reuses the full run of the identical tree pushed to develop: the jobs below are then skipped.
+  plan:
+    name: reuse a tested tree
+    if: github.ref == 'refs/heads/main' || (github.base_ref == 'main' && github.head_ref == 'develop' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
+    # The script waits up to 15 minutes for the develop run.
+    timeout-minutes: 20
+    outputs:
+      run: ${{ steps.verified.outputs.run }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,53 +37,47 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Check for an identical tree tested on develop
         id: verified
-        if: github.ref == 'refs/heads/main' || (github.base_ref == 'main' && github.head_ref == 'develop' && github.event.pull_request.head.repo.full_name == github.repository)
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/verified-ci.mjs
 
+  checks:
+    name: design checks, typecheck and unit tests
+    needs: plan
+    # Also when plan is skipped (every other event) or fails (then nothing is reused).
+    if: ${{ !cancelled() && !needs.plan.outputs.run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
       - name: install
-        if: steps.verified.outputs.run == ''
         run: npm ci
 
       # New code with a colour, palette class, arbitrary size, font or effect that DESIGN.md does not permit fails.
       - name: check the code against DESIGN.md
-        if: steps.verified.outputs.run == ''
         run: npm run design:check
 
       - name: typecheck
-        if: steps.verified.outputs.run == ''
         run: npm run typecheck
 
       - name: typecheck the showcase
-        if: steps.verified.outputs.run == ''
         run: npm run showcase:typecheck
 
       # The tests and the sources together, with the lib of Node 22 (tsconfig.test.json).
       - name: typecheck the tests
-        if: steps.verified.outputs.run == ''
         run: npm run typecheck:test
 
-      - name: install Chromium for browser tests
-        if: steps.verified.outputs.run == ''
-        run: npx --no playwright install --with-deps chromium
-
-      - name: test
-        if: steps.verified.outputs.run == ''
-        run: npm test
-
-      - name: keep browser failure traces
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: browser-test-results
-          path: test-results
-          if-no-files-found: ignore
-          retention-days: 3
+      - name: unit tests
+        run: npm run test:unit
 
       # When a step fails, the catalogue's test among them, keep the agents' catalogue the source
       # writes, so it can be committed: `npm run agents` compiles, and nothing is compiled on the owner's machine.
@@ -80,4 +91,51 @@ jobs:
         with:
           name: agents
           path: agents
+          retention-days: 3
+
+  # The browser suite in four parts on four machines, at the same time. Each machine builds the showcase it serves.
+  browser:
+    name: browser tests ${{ matrix.shard }}/4
+    needs: plan
+    if: ${{ !cancelled() && !needs.plan.outputs.run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # Every part reports its own failures.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: install
+        run: npm ci
+
+      # The tests launch Chromium headless only: its headless shell is all they need.
+      - name: install Chromium for browser tests
+        run: npx --no playwright install --with-deps --only-shell chromium
+
+      # A trace of every test made the suite 20 to 40% slower and pushed slow specs past their timeouts. Only the
+      # failures are recorded, in the next step.
+      - name: browser tests
+        id: browser
+        run: npm run test:browser -- --shard=${{ matrix.shard }}/4 --trace off
+
+      # The job stays failed. This run records the traces, and says whether the failure comes back.
+      - name: run the failures again with their traces
+        if: failure() && steps.browser.outcome == 'failure'
+        run: npm run test:browser -- --last-failed --trace on
+
+      - name: keep browser failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results-${{ matrix.shard }}
+          path: test-results
+          if-no-files-found: ignore
           retention-days: 3

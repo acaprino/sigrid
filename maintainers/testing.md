@@ -322,6 +322,15 @@ npm run design:check
 
 On macOS / Linux / CI with Playwright's bundled Chromium installed, `SIGRID_TEST_BROWSER` can be omitted (or set to `chrome`). `playwright.config.ts` automatically builds the showcase (`npm run showcase:build`) and serves it on `http://127.0.0.1:5182` (`--strictPort`), so avoid running two Playwright commands concurrently in the same checkout.
 
+### In CI
+
+`.github/workflows/ci.yml` runs the browser suite in four parts on four machines at once (`--shard=<n>/4`, two workers
+each), beside a job for the design check, the typechecks and the unit tests. The parts run with `--trace off`: a trace
+of every test made the suite 20 to 40% slower and pushed slow specs past their timeouts. When a part fails, the same
+job runs its failed tests again with `--last-failed --trace on`. The job stays failed, the artifact
+`browser-test-results-<n>` keeps the traces, and a pass in that second run says the failure did not come back. A run
+without traces is faster, so a spec that sends a key before its page listens (below) fails there first.
+
 ### Known Browser & CSS Pitfalls (Use These Patterns)
 
 - **A key pressed in the frame after an overlay or a move shows is lost**: Playwright presses a key in the same frame a click returns, which no person does. `openBench` therefore paces the page: `page.keyboard.press`, `down` and `type` and `page.mouse.down` and `click` each wait two frames first. A spec that opens its page another way, or sends a key through a locator (`locator.press`), is not paced. Where two frames are not what the key needs, wait for the thing itself. Escape on a dialog or popover: `escapeLayer(page, overlay)` (visible and focused is not enough, the dismiss listener comes a frame later). Arrows on a dialog that handles them (`Lightbox`): `await expect(heading).toBeFocused()`. Space or Enter after an arrow in a roving group: `await expect(nextItem).toBeFocused()`. A drop after an arrow in a `ReorderList`: wait for the announced place (`'Gamma at 2 of 4'`).
