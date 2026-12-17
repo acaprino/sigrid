@@ -441,9 +441,10 @@ export type ToolbarButtonProps = Omit<React.ComponentProps<"button">, "aria-labe
 
 // A switch that is on has the selection tint and its ink; a disabled item stays in the arrows' path, dimmed. With a
 // mouse a button is pressed on more than it draws: 6px above and below it (a 28px icon is a 40px target, as tall as the
-// bar it sits in) and 2px at each side. With a finger the toolkit's `touch-area` needs 4px on each side of a 36px
-// icon button. The 8px coarse gaps leave room for both neighbouring targets.
-const ITEM = "relative aria-pressed:bg-selected aria-pressed:text-selected-ink data-disabled:pointer-events-none data-disabled:opacity-50 pointer-fine:after:absolute pointer-fine:after:-inset-x-0.5 pointer-fine:after:-inset-y-1.5 pointer-fine:after:content-['']"
+// bar it sits in) and 2px at each side; in a vertical `ToolRail` (`gap-1`, `p-1`) the axes transpose to 2px above and
+// below and 4px at each side so stacked targets neither overlap nor overflow the rail's padding. With a finger the
+// toolkit's `touch-area` needs 4px on each side of a 36px icon button. The 8px coarse gaps leave room for both neighbouring targets.
+const ITEM = "relative aria-pressed:bg-selected aria-pressed:text-selected-ink data-disabled:pointer-events-none data-disabled:opacity-50 pointer-fine:after:absolute pointer-fine:after:-inset-x-0.5 pointer-fine:after:-inset-y-1.5 in-data-[slot=tool-rail]:pointer-fine:after:-inset-x-1 in-data-[slot=tool-rail]:pointer-fine:after:-inset-y-0.5 pointer-fine:after:content-['']"
 
 /** Gone while the toolbar is under 448px wide, or while its tools do not fit (`data-tight`). */
 const NARROW_GONE = "@max-md/toolbar:hidden group-data-[tight]/toolbar:hidden"

@@ -23,7 +23,7 @@ export function ToolRail({ size = 'md', tint, children, className, onKeyDown, ..
       {...props}
       {...tintAttrs(tint, { region: 'toolbar' })}
       className={cn(
-        'flex max-h-full w-fit shrink-0 flex-col items-center gap-1 overflow-y-auto rounded-lg border border-line bg-raised p-1 shadow-sm pointer-coarse:gap-2',
+        'flex max-h-full w-fit shrink-0 flex-col items-center gap-1 overflow-y-auto overscroll-y-contain rounded-lg border border-line bg-raised p-1 shadow-sm [scrollbar-width:none] pointer-coarse:gap-2',
         className,
       )}
     >

@@ -104,7 +104,7 @@ function PlaceRow({ dock, ...props }: NavDockProps & { dock: boolean }) {
       data-slot={dock ? 'nav-dock' : 'nav-strip'}
       aria-label={props['aria-label']}
       className={cn(
-        'flex min-w-0 max-w-full items-stretch gap-1 overflow-x-auto overscroll-x-contain select-none',
+        'flex min-w-0 max-w-full items-stretch gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] select-none',
         dock ? 'mx-auto my-2 self-center rounded-lg border border-line bg-raised p-1 shadow-md' : 'flex-1 py-1',
         className,
       )}

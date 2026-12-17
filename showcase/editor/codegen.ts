@@ -664,7 +664,7 @@ export function exportFiles(app: AppModel, toolkit: { version: string } | { bund
       react: '^19.2.0',
       'react-dom': '^19.2.0',
     },
-    devDependencies: { '@tailwindcss/vite': '^4.3.5', '@tauri-apps/cli': '^2.0.0', '@types/react': '^19.1.0', '@types/react-dom': '^19.1.0', '@vitejs/plugin-react': '^6.2.1', tailwindcss: '^4.3.5', typescript: '^5.9.0', vite: '^8.3.6' },
+    devDependencies: { '@tailwindcss/vite': '^4.3.5', '@tauri-apps/cli': '^2.0.0', '@types/react': '^19.1.0', '@types/react-dom': '^19.1.0', '@vitejs/plugin-react': '^6.2.1', tailwindcss: '^4.3.5', typescript: '^5.9.0', vite: '^8.3.8' },
   }
   return [
     { path: 'src/App.tsx', text: appSource(app) },

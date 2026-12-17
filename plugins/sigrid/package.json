@@ -1,6 +1,6 @@
 {
   "name": "@acaprino/sigrid-plugin",
-  "version": "0.0.52",
+  "version": "0.0.53",
   "description": "Six skills to scaffold, build, theme, make native in Tauri, review and audit React apps with @acaprino/sigrid. Find parts and imports in the installed catalogue.",
   "type": "module",
   "license": "MIT",
