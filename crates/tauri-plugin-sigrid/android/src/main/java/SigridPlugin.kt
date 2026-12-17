@@ -16,6 +16,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -77,8 +78,11 @@ class SigridPlugin(private val activity: Activity) : Plugin(activity) {
 
   override fun load(webView: WebView) {
     this.webView = webView
-    // No `plugins.sigrid` is a configuration of `null`: the defaults.
-    val config = runCatching { getConfig(SigridConfig::class.java) }.getOrNull() ?: SigridConfig()
+    // No `plugins.sigrid` is a configuration of `null`: the defaults. One that does not read is said, not hidden.
+    val config =
+      runCatching { getConfig(SigridConfig::class.java) }
+        .onFailure { Log.w("tauri-plugin-sigrid", "plugins.sigrid was not read, the defaults apply: ${it.message}") }
+        .getOrNull() ?: SigridConfig()
     mode = config.insets
     activity.runOnUiThread {
       if (mode != "off") ownInsets()
@@ -181,7 +185,11 @@ class SigridPlugin(private val activity: Activity) : Plugin(activity) {
 
   /** Covers the page with the launch background, taking its touches, until `appReady` or the timeout. */
   private fun holdFirstFrame(timeoutMs: Long) {
-    val host = content as? ViewGroup ?: return
+    val host = content as? ViewGroup
+    if (host == null) {
+      Log.w("tauri-plugin-sigrid", "holdFirstFrame was not applied: the activity has no content view to cover")
+      return
+    }
     val attributes = activity.theme.obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground))
     val ground = attributes.getDrawable(0)
     attributes.recycle()
@@ -227,7 +235,7 @@ class SigridPlugin(private val activity: Activity) : Plugin(activity) {
       try {
         args.files.map(::sharedUri)
       } catch (error: IllegalArgumentException) {
-        invoke.reject("A shared file must be in the app's own files or cache folder: ${error.message}")
+        invoke.reject("The share sheet did not open: ${error.message}")
         return
       }
     val words = listOfNotNull(args.text, args.url).joinToString("\n")
@@ -259,7 +267,12 @@ class SigridPlugin(private val activity: Activity) : Plugin(activity) {
     }
   }
 
-  private fun sharedUri(file: String): Uri =
-    if (file.startsWith("content://")) Uri.parse(file)
-    else FileProvider.getUriForFile(activity, "${activity.packageName}.sigrid.files", File(file.removePrefix("file://")))
+  /** A file of the app as an address another app may read. One that is missing, or outside the app's own files and
+   * cache folders, is refused here: the chosen app would otherwise receive nothing, with no word to the page. */
+  private fun sharedUri(file: String): Uri {
+    if (file.startsWith("content://")) return Uri.parse(file)
+    val shared = File(file.removePrefix("file://"))
+    require(shared.isFile) { "${shared.name} was not found" }
+    return FileProvider.getUriForFile(activity, "${activity.packageName}.sigrid.files", shared)
+  }
 }

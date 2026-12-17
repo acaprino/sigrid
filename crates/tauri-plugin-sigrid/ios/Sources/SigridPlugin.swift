@@ -71,6 +71,7 @@ class SigridPlugin: Plugin {
   private weak var webview: WKWebView?
   private var cover: UIView?
   private var keyboard: CGFloat = 0
+  private var asked: UIUserInterfaceStyle?
 
   public override func load(webview: WKWebView) {
     self.webview = webview
@@ -80,6 +81,7 @@ class SigridPlugin: Plugin {
     let center = NotificationCenter.default
     center.addObserver(self, selector: #selector(keyboardChanged(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
     center.addObserver(self, selector: #selector(keyboardHidden(_:)), name: UIResponder.keyboardWillHideNotification, object: nil)
+    center.addObserver(self, selector: #selector(becameActive(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
     // No `plugins.sigrid` is a configuration of `null`, which does not decode: the defaults.
     let config = try? parseConfig(SigridConfig.self)
     if config?.holdFirstFrame == true {
@@ -96,6 +98,27 @@ class SigridPlugin: Plugin {
 
   @objc private func keyboardHidden(_ notification: Notification) {
     keyboard = 0
+  }
+
+  @objc private func becameActive(_ notification: Notification) {
+    // The system's scheme may have changed while the app was away.
+    applyScheme()
+  }
+
+  /// The bars take the scheme the page asked for. Where that is the system's own, nothing is forced, and the bars
+  /// and the page follow the system as it changes. Where the app holds a scheme of its own, the window takes it and
+  /// the page keeps the system's: its `prefers-color-scheme` still tells the truth, so "follow the system" in the
+  /// app can come back. Forcing the window alone would answer the page with its own choice for ever.
+  private func applyScheme() {
+    guard let asked = asked, let webview = webview, let window = webview.window else { return }
+    let system = window.windowScene?.screen.traitCollection.userInterfaceStyle ?? .unspecified
+    if asked == system {
+      window.overrideUserInterfaceStyle = .unspecified
+      webview.overrideUserInterfaceStyle = .unspecified
+    } else {
+      window.overrideUserInterfaceStyle = asked
+      webview.overrideUserInterfaceStyle = system
+    }
   }
 
   @objc public func getInsets(_ invoke: Invoke) {
@@ -116,7 +139,8 @@ class SigridPlugin: Plugin {
         return
       }
       // The status bar's default style follows the window's scheme: dark words on a light page, light on a dark one.
-      window.overrideUserInterfaceStyle = args.theme == "light" ? .light : .dark
+      self.asked = args.theme == "light" ? .light : .dark
+      self.applyScheme()
       if let background = args.background, let ground = UIColor(opaqueHex: background) {
         // What shows behind the page while it loads and where it gives way (the keyboard, a turn of the phone).
         window.backgroundColor = ground
@@ -181,7 +205,13 @@ class SigridPlugin: Plugin {
       if let address = URL(string: link) { items.append(address) } else { items.append(link) }
     }
     for file in args.files ?? [] {
-      items.append(file.hasPrefix("file://") ? URL(string: file) ?? URL(fileURLWithPath: file) : URL(fileURLWithPath: file))
+      let address = file.hasPrefix("file://") ? URL(string: file) ?? URL(fileURLWithPath: file) : URL(fileURLWithPath: file)
+      // A file that is not there would open a sheet with nothing in it, and no word to the page.
+      guard FileManager.default.fileExists(atPath: address.path) else {
+        invoke.reject("The share sheet did not open: \(address.lastPathComponent) was not found")
+        return
+      }
+      items.append(address)
     }
     DispatchQueue.main.async {
       // UIKit refuses to present from a controller that is already presenting: take the one on top.

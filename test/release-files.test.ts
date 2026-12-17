@@ -94,6 +94,16 @@ describe('multi-platform plugin release', () => {
     expect(Object.keys(readZipEntries(zipDirectory(scratch)))).toEqual(['plugin.json'])
   })
 
+  // A release bumps every file of release.json together and refuses when one lags: a stale crate fails here first.
+  test('keeps the native plugin crate at the version of the package', () => {
+    const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
+    const releaseConfig = JSON.parse(readFileSync(join(root, '.github', 'release.json'), 'utf8'))
+    const crate = 'crates/tauri-plugin-sigrid/Cargo.toml'
+    expect(releaseConfig.files).toContain(crate)
+    const manifest = readFileSync(join(root, crate), 'utf8')
+    expect(/^\[package\][^[]*?^version = "([^"]+)"/ms.exec(manifest)?.[1]).toBe(version)
+  })
+
   test('keeps plugin manifests aligned across Claude Code, Antigravity, Codex and OpenCode', async () => {
     const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
     const releaseConfig = JSON.parse(readFileSync(join(root, '.github', 'release.json'), 'utf8'))

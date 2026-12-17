@@ -14,7 +14,9 @@ an app used to write by hand in `src-tauri`, in `MainActivity.kt` and in a Swift
 On Android the plugin also owns the insets: the page is drawn edge to edge, the keyboard resizes it, and
 `--safe-top`, `--safe-right`, `--safe-bottom` and `--safe-left` are written on the page, where Sigrid's stylesheet
 reads them before `env(safe-area-inset-*)`. On iOS the page does not rubber-band as a whole and a long press on a
-link opens no web preview.
+link opens no web preview. Where the app holds a scheme of its own, the status bar takes it and the page still
+reads the system's in `prefers-color-scheme`, so the app can go back to following the system. The page needs
+`viewport-fit=cover` in its viewport to reach the edges of the screen.
 
 ## Use it
 

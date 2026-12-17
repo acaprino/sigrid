@@ -132,6 +132,8 @@ export function createNativeShare(options: NativeShareOptions = {}): NativeShare
         return await shareNatively(payload)
       } catch (error: unknown) {
         fail('share', error)
+        // The page's own sheet carries words only: a share of files that failed is not passed off as one without them.
+        if (payload.files?.length || payload.file) return false
         return shareOnPage(payload)
       }
     },

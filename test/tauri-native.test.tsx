@@ -256,6 +256,11 @@ describe('the share sheet and the clipboard', () => {
     expect(pageShare).toHaveBeenCalledWith({ title: 'Note', text: 'Hello' })
     expect(onError).toHaveBeenCalledWith('share', expect.any(Error))
 
+    // Files that could not be shared are not passed off as a share of the words alone.
+    pageShare.mockClear()
+    expect(await createNativeShare({ command: SIGRID_PLUGIN.share, api: { invoke }, onError }).share({ text: 'Hello', files: ['/data/report.pdf'] })).toBe(false)
+    expect(pageShare).not.toHaveBeenCalled()
+
     const clipboard = createNativeClipboard({ api: { invoke }, onError })
     expect(await clipboard.writeText('copied')).toBe(true)
     expect(writeText).toHaveBeenCalledWith('copied')
