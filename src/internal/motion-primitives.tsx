@@ -101,6 +101,8 @@ function SlidingDigitColumn({ digit, movement }: { digit: number; movement: Move
     const up = shortestDelta(from, digit) > 0
     glyph.dataset.digit = String(from)
     glyph.style.top = up ? '-100%' : '100%'
+    // A hidden window sends no finish event: Motion would stop the ended roll, and throw if its digit is not drawn.
+    playback.current?.cancel()
     playback.current = animateStyle(
       glyph.parentElement,
       { transform: [up ? 'translateY(100%)' : 'translateY(-100%)', 'translateY(0%)'] },
