@@ -1,10 +1,7 @@
-// Park UI (MIT) date-picker 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/date-picker.ts)
-//
-// From Park's `date-picker` recipe (and its component, which draws each day as a plain icon button) comes the look: the
-// title between two plain arrows, the weekday row in semibold muted text, the days as 36px plain buttons (Park's sm)
-// with l2 corners and a quiet fill under the pointer, the chosen day solid in the accent (Park's solid variant), today
-// marked by a short accent dash under the number, 16px of padding. The grid itself is not written here: it is the day,
-// month and year views of Ark UI's DatePicker (`@ark-ui/react/date-picker`). It lives inside a `DatePicker.Root` (see
+// Month, year and day calendar grid on Ark UI's DatePicker (`@ark-ui/react/date-picker`): title between two plain
+// arrows, weekday row in semibold muted text, days as 36px plain buttons with l2 corners and a quiet fill under the
+// pointer, the chosen day solid in the accent, today marked by a short spot dash under the number, 16px of padding.
+// The grid itself is not written here: it is the day, month and year views of Ark UI's DatePicker. It lives inside a `DatePicker.Root` (see
 // `components/DateField.tsx`), which holds the value.
 // Ark gives the grid and its keyboard (arrows between days, PageUp and PageDown for the month, with Shift for the year,
 // Home and End for the week, Enter chooses; one day only has `tabIndex` 0), the days outside the month, today, the
@@ -51,7 +48,7 @@ const CELL_CLASS = cn(
   'hover:bg-ink/6 active:bg-ink/10',
   FOCUS_RING,
   'focus-visible:z-10',
-  // Today: Park's short dash under the number, in the spot mark (in the chosen day's text color when it is chosen).
+  // Today: short dash under the number, in the spot mark (in the chosen day's text color when it is chosen).
   "data-today:font-semibold data-today:after:absolute data-today:after:bottom-1 data-today:after:left-1/2 data-today:after:h-0.5 data-today:after:w-2 data-today:after:-translate-x-1/2 data-today:after:rounded-full data-today:after:bg-spot-mark data-today:after:content-['']",
   // Days outside the month: `text-ink-soft` (not a half-transparent ink) to keep the text at 4.5:1.
   'data-outside-range:text-ink-soft',

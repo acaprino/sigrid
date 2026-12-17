@@ -1,8 +1,5 @@
-// Park UI (MIT) tags-input 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tags-input.ts)
-//
-// From Park's `tags-input` recipe (md) comes the look: the field 40px tall with l2 corners and side padding, room
-// between the chips (Park's 6px; 8px here, a step of the scale of space), each chip 28px tall with l1 corners and its own 20px remove button. What the field does rests
-// on Ark UI's TagsInput (`@ark-ui/react/tags-input`).
+// Multi-label input field on Ark UI's TagsInput (`@ark-ui/react/tags-input`): control-height field with l2 corners and
+// side padding, 8px spacing between chips, and 28px chips with l1 corners and a 20px remove button.
 // Ark gives: Enter and the comma that close a label, a pasted «a, b, c» split into labels, the text left in the box
 // added when the field is left, the arrows that walk the chips from the box (Delete or Backspace removes the one
 // reached), the remove button of each chip with its name, the announcements to screen readers, one Tab stop for the
@@ -222,7 +219,7 @@ function Box({ value, onChange, typed, display, invalid, field, split, dot = tru
       data-entering={(allowed && shown) || undefined}
       className={cn(
         surface,
-        // design-check-ignore-next-line dimension-value: Park's md tags-input padding (5px), so a row of 28px chips with the 1px border makes a 40px field; with the density it is half of what the control height leaves (30px: the chip and the two borders)
+        // design-check-ignore-next-line dimension-value: vertical padding centers a row of 28px chips inside --control-md with 1px top/bottom borders (30px occupied)
         'flex min-h-(--control-md) w-full flex-wrap items-center gap-2 px-2 py-[calc((var(--control-md)_-_30px)/2)] pointer-coarse:min-h-11 pointer-coarse:py-2',
         stackRow && (row?.quietGroup ? 'px-0' : 'px-2'),
         // Beside its name the text typed starts where the text of the fields above and below it does: their side padding, less the 4px the text box has of its own.

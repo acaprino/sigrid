@@ -64,7 +64,7 @@ export type BenchAppProps = {
   keysIn?: string
 }
 
-function useNotices() {
+export function useNotices() {
   const [notices, setNotices] = React.useState<ToastItem[]>([])
   const notify = React.useCallback((text: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
@@ -74,7 +74,7 @@ function useNotices() {
   return { notices, notify, dismiss }
 }
 
-function SchemeTool({ scheme, onToggleScheme }: Pick<BenchAppProps, 'scheme' | 'onToggleScheme'>) {
+export function SchemeTool({ scheme, onToggleScheme }: Pick<BenchAppProps, 'scheme' | 'onToggleScheme'>) {
   return (
     <ToolbarButton
       label={scheme === 'dark' ? 'Switch to light scheme' : 'Switch to dark scheme'}

@@ -693,7 +693,7 @@ export function Highlight({ id, className }: { id: string; className?: string })
   const own = useId()
   return (
     <MotionRoot>
-      <m.span aria-hidden="true" data-slot="highlight" layoutId={moves('tab-pill') ? id : undefined} layoutDependency={own} transition={motionSpring('tab-pill', 'layout')} className={className} />
+      <m.span aria-hidden="true" data-slot="highlight" layoutId={moves('tab-pill') ? id : undefined} layoutDependency={own} transition={motionSpring('tab-pill', 'calm')} className={className} />
     </MotionRoot>
   )
 }
@@ -797,7 +797,7 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
             initial={false}
             animate={{ x: box.left, y: box.top, scaleX: box.fromX === 1 ? 1 : [box.fromX, 1], scaleY: box.fromY === 1 ? 1 : [box.fromY, 1], opacity: 1 }}
             exit={{ opacity: 0, transition: tr('leave', 'hover-follow') }}
-            transition={motionSpring('hover-follow', 'layout')}
+            transition={motionSpring('hover-follow', 'calm')}
             style={{ top: 0, left: 0, width: box.width, height: box.height, originX: 0, originY: 0, pointerEvents: 'none', ...(box.radius ? { '--row-radius': box.radius, borderRadius: 'var(--row-radius)' } : {}) }}
             className={className}
           />

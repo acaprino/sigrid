@@ -1,7 +1,5 @@
-// Park UI (MIT) file-upload 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/file-upload.ts)
-//
 // A zone that takes a file: dropped on it, or chosen with the system picker, so dragging is never the only way (WCAG
-// 2.5.7). The look is the attachments zone's (Park's `file-upload` recipe): the raised sheet with l3 corners and a 2px
+// 2.5.7). Styled on Sigrid's dropzone tokens: a raised sheet with l3 corners and a 2px
 // dashed border in the control colour that turns solid ink while a file is dragged over it (the accent is not for this,
 // R2), two lines of text and no upload icon (the words say it, R6), 96px tall so it is an easy target with a mouse and a
 // finger. Ark UI's FileUpload gives the real button that opens the picker, the input behind it (outside the
@@ -96,8 +94,8 @@ export function useFileChoice({ maxFiles, maxFileBytes, accept, disabled, onFile
 }
 
 /**
- * The zone, from Park's `file-upload` recipe: the raised sheet with l3 corners and a 2px dashed border in the control
- * colour, and 8px around the button inside it (Park's 6px, here a step of the scale of space). While something is dragged over it, `DROP_ZONE_ACTIVE`.
+ * The dropzone surface: a raised sheet with l3 corners, a 2px dashed border in the control colour, and 8px around the
+ * button inside it. While something is dragged over it, `DROP_ZONE_ACTIVE`.
  */
 export const DROP_ZONE = 'rounded-lg border-2 border-dashed border-input bg-raised p-2'
 

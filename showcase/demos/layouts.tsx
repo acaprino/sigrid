@@ -25,7 +25,7 @@ import { VirtualList } from '../../src/virtual'
 import { PreviewIcons } from '../preview-icons'
 import { AccountMenu } from '../nav-components'
 import { Cell, ChoiceGallery, Code, Row, Section, See, Step } from '../parts'
-import { APP_PATTERNS, AppPatternFrame, AppPatternMiniPreview, type AppPatternId } from '../app-patterns'
+import { APP_PATTERNS, AppPatternFrame, AppPatternMiniPreview, type AppPatternId, type AppPatternMeta } from '../app-patterns'
 import { touchDensity } from '../phone'
 import { Forced, SAMPLE_PICTURE, useSampleTaskRows } from './shared'
 
@@ -627,7 +627,7 @@ const PATTERNS = {
   documents: { name: 'Documents', advice: 'For several things kept open (notes, files, pages). The sheet frame with one top row (AppShell frame="sheet" top="unified"): the row is the title bar of the window. Over the sidebar, as wide as it, the button that shrinks it to the rail (always in the same place; at 700px the frame forces the rail and the button waits, disabled) and the app; then the open notes (DocumentTabs), which rise from the sheet as one piece with it, room that moves the window, the tools and the buttons of the window. Add notes with the plus until the row scrolls. At 480px there is no drawer: the places are tabs at the foot and the notes take the row.' },
 } as const
 type CorePatternId = keyof typeof PATTERNS
-/** The five common patterns, then the seven taken from the example apps (`showcase/app-patterns.tsx`). */
+/** The five common patterns, then the fifteen taken from the example and test apps (`showcase/app-patterns.tsx`). */
 type PatternId = CorePatternId | AppPatternId
 const isAppPattern = (id: PatternId): id is AppPatternId => id in APP_PATTERNS
 const CORE_PATTERN_IDS = Object.keys(PATTERNS) as CorePatternId[]
@@ -1104,7 +1104,7 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
   const pickerLayout = 'max-w-full flex-wrap pointer-coarse:gap-y-2'
   const fixedBar = pattern === 'documents' || isAppPattern(pattern)
   return (
-    <Section id="patterns" icon="column" title="Layout patterns" note="Twelve frames composed whole, each a working screen with neutral content: five common ones and the seven the example apps are built on. Choose one, then narrow its frame and watch it give way.">
+    <Section id="patterns" icon="column" title="Layout patterns" note={`${PATTERN_IDS.length} frames composed whole, each a working screen with neutral content: five common ones and the fifteen the flagship and layout test apps are built on. Choose one, then narrow its frame and watch it give way.`}>
       <Step n={1} title="Choose a pattern" hint={patternUse(pattern)}>
         <ChoiceGallery<PatternId>
           label="Pattern"
@@ -1169,7 +1169,7 @@ export function Shells({ animated, choice, onChoose }: { animated: boolean; choi
       {isAppPattern(pattern) ? (
         <Cluster gap="xs" align="center">
           <Text variant="note">The example app built on it:</Text>
-          <See view={APP_PATTERNS[pattern].usedBy.view}>{APP_PATTERNS[pattern].usedBy.app}</See>
+          <See view={APP_PATTERNS[pattern].usedBy.view} example={(APP_PATTERNS[pattern] as AppPatternMeta).usedBy.example}>{APP_PATTERNS[pattern].usedBy.app}</See>
         </Cluster>
       ) : null}
       <Disclosure label="How the frame gives way" animated={animated}>

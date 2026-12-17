@@ -1,4 +1,3 @@
-// Park UI (MIT) tree-view 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tree-view.ts)
 // A tree of rows: things that hold other things (folders and files, sections and pages, any hierarchy), each a row with
 // its name, one of Sigrid's icons, a short fact and a count at its end, and the rows it holds under it, one level in.
 // Behaviour: Ark UI's TreeView. The rows are one Tab stop (the chosen row when it is in sight); Down and Up move, Right
@@ -19,14 +18,13 @@
 // The filter (`query`, typed in the field of `search` or given by the app) keeps what `match` finds (by default: the name
 // holds the text) with all it holds, and the branches that lead to a find, opened. What the person opens or closes
 // meanwhile is theirs: when the filter is cleared their own branches come back, with those changes.
-// Form: Park's `tree-view` recipe on the toolkit's tokens: rows of the density's row height (44px with a finger), l2,
-// 14px, one level in 20px (Park's 22px, on the 4px grid). At the start the chevron of the sidebar's groups (14px in a
+// Form: styled on the toolkit's tokens: rows of the density's row height (44px with a finger), l2,
+// 14px, one level in 20px (on the 4px grid). At the start the chevron of the sidebar's groups (14px in a
 // 16px slot, a quarter turn when open, turning only with `animated`), then the icon, the name, and at the end the fact
 // in 12px tabular figures and a `Count` (R5). The row's look is that of every list of things (`lib/rows.ts`, as
 // `ItemRow`): under the pointer a share of the selection tint; the chosen row has the whole tint, its ink and the short
-// accent bar at its start (R1), and its name in semibold. Not taken from Park: the chevron in the accent (R2: it is
-// chrome, in the muted ink), the semibold of the first level (semibold says «chosen»), the line that guides the eye
-// down a branch, the transitions.
+// accent bar at its start (R1), and its name in semibold. The chevron stays in the muted ink (R2: chrome, not accent),
+// without connector lines or unrequested transitions.
 // What a row draws is memoised: a move of the focus paints Ark's own parts again (its context is new at each move), not
 // the icons, names and facts of every row.
 // A row may be `disabled`: it stays in sight and in the keys' way, says so (`aria-disabled`), is drawn quieter, and is

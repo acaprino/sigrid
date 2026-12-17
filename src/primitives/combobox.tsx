@@ -1,8 +1,7 @@
-// Park UI (MIT) combobox 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/combobox.ts)
-// From Park's `combobox` recipe comes the form (its md size, its outline variant): the field is the toolkit's input
-// (40px, l2 corners, the 3:1 border) with the chevron at its end, and the list is the select's (l2 corners, the md
-// elevation, 4px of padding, a 2px gap, rows at least 40px tall with 8px of side padding and l1 corners). The row
-// under the pointer or the arrows is the quiet fill; the chosen one carries a check, in the ink (Park's is its accent).
+// Filterable single-choice combobox: the field shares Sigrid's input tokens (control height, l2 corners, field border)
+// with a trailing chevron, and the popup list shares `Select`'s card (l2 corners, md elevation, 4px padding, 2px gap,
+// control-height rows with 8px side padding and l1 corners). The row under the pointer or arrows gets the quiet fill;
+// the chosen row carries a check in the ink.
 // Behaviour: Ark UI's Combobox: typing filters, the arrows move, Enter chooses, Esc closes the list first (and only
 // the list: a dialog, sheet or popover that holds the field stays, see `KeepsEscape`). The text must end as one of the
 // options: on leaving, a text that is none goes back to the chosen one.

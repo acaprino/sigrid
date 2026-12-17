@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "repository": "github:acaprino/sigrid",
-  "description": "A React UI system for developers and coding agents. Primitives, components, assemblies and layouts share one theme engine, with Ark UI behaviour, Park UI recipes and Tauri window integration.",
+  "description": "A React UI system for developers and coding agents. Primitives, components, assemblies and layouts share one theme engine, with Ark UI behaviour, configurable Motion animations and Tauri window integration.",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",

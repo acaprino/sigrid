@@ -1,10 +1,8 @@
-// Park UI (MIT) file-upload 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/file-upload.ts)
-//
-// «Attachments» (a section of an entry's details): the list of the attachments and the zone to add one. From Park's `file-upload`
-// recipe comes the look: the zone on the raised sheet with l3 corners and a 2px dashed border that turns solid (in the
-// ink, R2) while something is dragged over it, two lines of text (no upload icon: the words say it, R6), and each
-// attachment a raised item with l3 corners and the xs shadow in place of Park's hairline (R4: file tiles get a shadow). The control rests on Ark UI's
-// FileUpload (`@ark-ui/react/file-upload`).
+// «Attachments» (a section of an entry's details): the list of the attachments and the zone to add one. The zone sits
+// on the raised sheet with l3 corners and a 2px dashed border that turns solid (in the ink, R2) while something is
+// dragged over it, two lines of text (no upload icon: the words say it, R6), and each attachment is a raised item with
+// l3 corners and the xs shadow (R4: file tiles get a shadow). The control rests on Ark UI's FileUpload
+// (`@ark-ui/react/file-upload`).
 // Ark gives: the button that opens the system picker and the `<input type="file">` behind it (outside the
 // accessibility tree and the Tab order, emptied before each choice so the same file can be chosen again), and the
 // check of every file against the limit (`maxFileSize`): the ones within it are accepted, the others rejected with

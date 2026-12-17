@@ -1,8 +1,6 @@
-// Park UI (MIT) segment-group 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/segment-group.ts)
-// From Park's `segment-group` recipe comes the form (its md size): a quiet gray group with l3 corners and a hairline
-// ring inside its edge, items with 14px medium text and 14px of side padding, and the chosen item as a raised sheet
-// (Park's indicator, here with its xs elevation, as in the approved preview). Unlike Park's, the track holds its items
-// half a spacing step inside its edge, with concentric corners, so the raised sheet lies in the track and never reaches
+// Segmented choice group on Ark UI (`@ark-ui/react/toggle-group`): a quiet gray track with l3 corners and a hairline
+// ring inside its edge, items with 14px medium text and side padding, and the chosen item as a raised sheet with xs
+// elevation. The track holds its items half a spacing step inside its edge, with concentric corners, so the raised sheet lies in the track and never reaches
 // over its hairline; the sheet is the one mark of the choice (owner, 2026-12-06: no second mark under it). In a row of
 // a form (`FieldRow`, inline) the items take the narrower side padding of a field, so the group stays on the row's line.
 // With `animated` the background of the pressed item is one pill that slides from the old choice to the new one
@@ -174,7 +172,7 @@ const ITEM_BOLD_PRESSED =
 const PILL_BOLD = "[[data-tabs=bold]_&]:-inset-px [[data-tabs=bold]_&]:border [[data-tabs=bold]_&]:border-accent/55 [[data-tabs=bold]_&]:bg-accent/16 [[data-tabs=bold]_&]:shadow-none"
 
 const ITEM = cn(
-  // Park's segment item, md: as tall as a control less the track's inset, 14px medium text; the chosen one is a raised
+  // Segment item: as tall as a control less the track's inset, 14px medium text; the chosen one is a raised
   // sheet with the xs elevation, its corners concentric with the track's.
   // The label stays on one line and the item never shrinks under it: a group too narrow for its items scrolls or stacks.
   "relative inline-flex h-(--segment-size) min-w-(--segment-size) shrink-0 items-center justify-center gap-2 rounded-(--segment-item-radius) px-(--pad-md) text-sm font-medium whitespace-nowrap text-ink-mute touch-area hover:text-ink active:bg-ink/6 active:text-ink data-[state=on]:hover:bg-raised data-[state=on]:active:bg-raised pointer-coarse:min-h-[max(var(--segment-size),var(--touch-control))] pointer-coarse:min-w-[max(var(--segment-size),var(--touch-target))]",

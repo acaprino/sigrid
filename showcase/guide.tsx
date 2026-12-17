@@ -144,7 +144,7 @@ const LEVELS: readonly { name: string; text: string; view?: ViewTarget; id?: str
 /** What the toolkit rests on, as the README says it, each with where to see it. */
 const LAYERS: readonly { name: string; text: string; view: ViewTarget; id: string; see: string }[] = [
   { name: 'Behaviour', text: 'Ark UI and Zag state machines carry keyboard navigation, ARIA anatomy, focus restoration and swipeable sheets across every control and overlay.', view: 'primitives', id: 'select', see: 'Select' },
-  { name: 'Form', text: "Park UI's recipes, translated by hand to Tailwind classes: the sizes, variants, corner levels and elevation of every primitive.", view: 'primitives', id: 'button', see: 'Button' },
+  { name: 'Form', text: "Sigrid's theme engine and tokens: density, shape, elevation and OKLCH surfaces across every primitive.", view: 'primitives', id: 'button', see: 'Button' },
   { name: 'Motion', text: 'One named registry: Fluent 2 tweens, a calm spring for direct gestures and sheet settle, and a lively spring for rare moments. Driven by gestures or live data, tuned by the person, and safe when off.', view: 'motion', id: 'motion-pieces', see: 'Motion pieces' },
   { name: 'Colours', text: 'The theme engine computes every colour in OKLCH — including contrast-verified hover and opaque pressed fill tokens — from the chosen theme and scheme and writes it on the root.', view: 'foundations', id: 'themes-colors', see: 'Palettes & OKLCH Generator' },
 ]
@@ -353,7 +353,7 @@ export function PhilosophyView({
           </Disclosure>
         </Column>
       )
-      takeaway = 'Behaviour rests on Ark UI, form on Park UI recipes, motion on one named registry, and colour on the OKLCH contrast engine.'
+      takeaway = 'Behaviour rests on Ark UI, form on Sigrid tokens, motion on one named registry, and colour on the OKLCH contrast engine.'
       footerLink = <See view="guidelines">Open Rules R1–R14</See>
       break
   }

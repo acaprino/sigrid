@@ -28,7 +28,7 @@ import {
   type ViewTarget,
 } from './catalog'
 import { showcaseHref, useShowcaseLinks } from './parts'
-import type { ThemeExample } from './theme-page'
+import { exampleInfo, isExampleId, type ThemeExample } from './theme-page'
 
 function readLocation(search = new URLSearchParams(location.search)) {
   const hash = location.hash.slice(1)
@@ -43,7 +43,16 @@ function readLocation(search = new URLSearchParams(location.search)) {
 
 export function useShowcaseNav(initialParams: URLSearchParams) {
   const [route, setRoute] = React.useState(() => ({ ...readLocation(initialParams), revision: 0, fromHistory: false }))
-  const [themeExample, setThemeExample] = React.useState<ThemeExample | null>(() => history.state?.themeExample ?? null)
+  const [themeExample, setThemeExample] = React.useState<ThemeExample | null>(() => {
+    if (history.state?.themeExample) return history.state.themeExample as ThemeExample
+    const app = initialParams.get('example')
+    if (!isExampleId(app)) return null
+    const info = exampleInfo(app)
+    const device = initialParams.get('device') === 'phone' ? 'phone' : info.defaultDevice
+    const placeParam = initialParams.get('place')
+    const place = placeParam && info.places.some((p) => p.id === placeParam) ? placeParam : info.places[0]!.id
+    return { id: app, device, place }
+  })
 
   const keepExample = React.useCallback((example: ThemeExample) => {
     history.replaceState({ ...history.state, themeExample: example }, '')

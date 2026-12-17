@@ -1,19 +1,16 @@
-// Park UI (MIT) select 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/select.ts)
-// From Park's `select` recipe comes the form: its outline variant at the md size for the button (40px, l2 corners, 12px
-// of side padding, a border and no fill, as the fields; 36px at `size="sm"`; R4: a border, never a shadow too; open, the
-// border is the ink), and its list (l2 corners, md elevation in place
-// of a border, 4px of padding, items 40px tall with l1 corners and a quiet fill on the highlighted one). The text is
-// 14px, not Park's 16px (the type scale of the app). The button's border stays `border-input` (3:1, WCAG 1.4.11):
-// Park's outline border is lighter.
+// Single-choice select primitive: field-styled trigger (`--control-md` default, `--control-sm` at `size="sm"`, l2
+// corners, side padding, border and no fill by default; R4: border without shadow; open, the border turns to ink) and a
+// raised popup list (l2 corners, md elevation in place of a border, 4px padding, items with l1 corners and a quiet fill
+// on the highlighted row). Text follows the 14px UI scale (`border-input` at rest).
 // Behaviour: Ark UI's Select (`@ark-ui/react/select`: Root, Control, Trigger, Indicator, Positioner, Content,
 // ItemGroup, ItemGroupLabel, Item, ItemText, ItemIndicator) for keyboard (arrows, type-ahead, Enter, Esc), ARIA roles
 // and portaled positioning. The list uses the shared Motion entrance from the trigger, and in Rich its choices arrive
 // one after the other (`popup-items`). Tab in the open list does what
 // it does in a WAI-ARIA select-only combobox: it takes the highlighted option, closes the list and goes on to the
 // next stop after the button (Shift+Tab, to the one before it).
-// States from Park's recipe (the owner's decision of 2026-11-20): `disabled` is the toolkit's disabled look (half
-// opacity, no pointer, out of the Tab order), `invalid` sets `aria-invalid` and turns the 3:1 control border into the
-// destructive colour, also while the list is open (Park's `_invalid`).
+// States (the owner's decision of 2026-11-20): `disabled` is the toolkit's disabled look (half
+// opacity, no pointer, out of the Tab order), `invalid` sets `aria-invalid` and turns the control border into the
+// destructive colour, also while the list is open.
 // A value that is not among the options leaves the button empty (like `<option hidden>`) and cannot be chosen.
 import * as React from "react"
 import { Select as SelectPrimitive, createListCollection, type UseSelectContext } from "@ark-ui/react/select"

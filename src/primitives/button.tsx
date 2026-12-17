@@ -1,23 +1,19 @@
-// Park UI (MIT) button 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/button.ts)
 // A plain `<button>` with `type="button"` by default and `asChild` via Ark UI's `ark.button` factory (`@ark-ui/react/factory`,
-// which merges classes, styles, handlers and ref). Our variant and size names stay (the ones the package uses).
-// From Park's `button` recipe comes the form: l2 corners, and its variants and sizes under our names. The label is
-// medium (Park's is semibold: lighter here).
-// Variants: `default` is Park's solid, `secondary` its subtle in the neutral gray, `outline` its outline (with the 3:1
-// control border), `ghost` its plain, `destructive` its subtle in red; `link` is ours. A neutral subtle chip is
-// `QUIET_CHIP` below, for an app's chips: it is not a public variant.
-// Sizes: `default`, `sm` and `xs` are 36, 32 and 28px at normal density, one 4px step under Park's md, sm and xs (40, 36
-// and 32px, which is the large density); `lg` is the default height with a 16px label; the `icon-*` sizes are the same
-// heights, square; `inline` is a link in a line of text or in a cell, with no padding and no height of its own. Colors are the theme engine's
-// tokens, not Park's palettes. Focus: the toolkit's ring (`lib/focus.ts`, R8).
+// which merges classes, styles, handlers and ref), styled on Sigrid's theme tokens with l2 corners and medium-weight labels.
+// Variants: `default` (solid accent), `secondary` (subtle neutral gray, R4: no border and shadow together), `outline`
+// (control border), `ghost` (plain), `destructive` (solid red) and `link`. A neutral subtle chip is `QUIET_CHIP` below,
+// for an app's chips: it is not a public variant.
+// Sizes: `default`, `sm` and `xs` follow the density tokens (`src/density.ts`: 36, 32 and 28px at normal density; 40, 36
+// and 32px at large density); `lg` is the default height with a 16px label; the `icon-*` sizes are the same heights,
+// square; `inline` is a link in a line of text or in a cell, with no padding and no height of its own. Colors come from
+// the theme engine's tokens. Focus: the toolkit's ring (`lib/focus.ts`, R8).
 // A button that is a switch (Details open or not, in a panel's header) says so with `aria-pressed`: on, it has the selection tint and
 // its ink, as the toolbar's switch has. A button that is not one says nothing and looks as before.
-// The variant `secondary` is Park's subtle in the neutral gray (R4: no border and shadow together).
 // Motion, only with `animated` true and without prefers-reduced-motion: the button goes down a little while pressed
 // (`tapScale`) and, if asked, grows under the pointer (`hoverScale`). The gestures are attached to the `<button>` that is
 // already there (`pressable` in `motion-impl`), so the element is the same with animations on or off and nothing
 // remounts when the Motion chunk arrives. With `animated` false the DOM is the same as before.
-// Park's `loading` state, without its spinner (the owner's decision of 2026-11-20: no looping animation, as the
+// The `loading` state uses no looping spinner (the owner's decision of 2026-11-20: no looping animation, as the
 // attachment viewer): a busy button keeps its size and its place, is `aria-busy` and `aria-disabled` (it keeps focus,
 // unlike `disabled`), ignores clicks and the pointer, and may show the caller's `loadingText` ("Saving…") in place of
 // its label. With `loadingText` the label and the loading text share one grid cell (`SwapLabel`), so the width is the
@@ -110,15 +106,15 @@ const BUTTON_BASE = clsx(
 )
 
 const BUTTON_VARIANT = {
-  // Park solid, with contrast-verified opaque hover and touchdown tokens from the theme engine.
+  // Solid primary fill, with contrast-verified opaque hover and touchdown tokens from the theme engine.
   default: "bg-primary text-primary-foreground hover:bg-accent-hover active:bg-accent-active",
-  // Park solid, in red: a destructive action is a filled red button with opaque hover and touchdown tokens.
+  // Solid red fill: a destructive action is a filled red button with opaque hover and touchdown tokens.
   destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active",
   // Machined tactile outline keycap on a raised surface; sharpens edge on hover.
   outline: "border border-line bg-raised text-ink hover:bg-ink/4 hover:border-ink/20 active:bg-ink/8 [:where([data-controls=strong])_&]:border-input",
   // Subtle matte fill with faint etched inset hairline for crisp edge definition.
   secondary: "bg-ink/6 text-ink inset-ring inset-ring-ink/6 hover:bg-ink/10 hover:inset-ring-ink/10 active:bg-ink/14",
-  // Park plain: text only; a quiet fill under the pointer and deeper wash on touchdown.
+  // Plain: text only; a quiet fill under the pointer and deeper wash on touchdown.
   ghost: "text-ink-soft hover:bg-ink/6 hover:text-ink active:bg-ink/10 active:text-ink",
   // A link is underlined at rest, as a link in a text is (`md-link`): without the line it reads as plain text
   // until the pointer finds it. The line is muted, and takes the text colour under the pointer.
@@ -129,7 +125,7 @@ const BUTTON_SIZE = {
   // A control is 36px tall, with a finger too: what is pressed is 44px around it (`touch-area`, from the base classes). The heights and the side padding are the
   // density tokens (`src/density.ts`): 36/32/28px and 12/10/8px at `normal`.
   default: "h-(--control-md) min-w-(--control-md) px-(--pad-md)",
-  // Park xs and sm: only inside a dense row.
+  // Compact xs and sm controls: only inside a dense row.
   xs: "h-(--control-xs) min-w-(--control-xs) px-(--pad-xs)",
   sm: "h-(--control-sm) min-w-(--control-sm) px-(--pad-sm)",
   // R7 caps a control at the default height: `lg` keeps its name for compatibility and differs from `default` only by its 16px label.
@@ -1054,7 +1050,7 @@ const BUSY = "pointer-events-none"
 const WAITING = "opacity-70"
 
 /**
- * The neutral quiet chip: Park's subtle variant for chips (a row of quick choices in an app), on top of the `ghost`
+ * The neutral quiet chip (a row of quick choices in an app), on top of the `ghost`
  * variant. R2 keeps the accent for the primary action, the selection, today and focus: chips are neutral, so the fill is
  * the subtle fill (the ink at 6%) with the ink as text; the pressed chip is the caller's selection tint.
  */

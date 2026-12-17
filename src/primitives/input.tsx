@@ -1,4 +1,4 @@
-// Park UI (MIT) input 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/input.ts)
+// Single-line text input primitive on Ark UI's `Field.Input` (`@ark-ui/react/field`), styled on Sigrid's field tokens.
 import * as React from 'react'
 import { Field } from '@ark-ui/react/field'
 import { cn } from '../lib/utils'
@@ -6,7 +6,7 @@ import { FOCUS_FIELD } from '../lib/focus'
 import { FIELD_HEIGHT, FIELD_HOVER, FIELD_OFF, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 
-// The form is Park's `input` recipe, md size and outline variant: 40px tall, l2 corners, 12px of side padding, no fill.
+// Outline field by default: `--control-md` tall, l2 corners, side padding from `--pad-sm`, no fill.
 // Resting fields use `border-input` (1.65:1 hairline by default; 3:1 when `controls: 'strong'`; snaps to `ring` >= 3:1 on focus).
 // The text is 14px at every width. The border is every field's (`lib/field.ts`), the
 // toolkit's focus ring (`lib/focus.ts`, R8), no automatic motion, the same height with a finger, no forced default `type`. The parts every field shares are in `lib/field.ts`.

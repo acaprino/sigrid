@@ -1,10 +1,9 @@
 // SmoothUI (MIT) toast 4.0.0 — adapted for @acaprino/sigrid (https://smoothui.dev/r/base-nova/toast.json)
-// Park UI (MIT) toast 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/toast.ts)
 //
 // From SmoothUI the surface of a notice is left: the dark card (the ink, with the paper as its text, as in the approved
-// preview), with the text, the action and the close button on one row, the quick choices on a second one. Park's
-// toast recipe is a light surface card: of it we take the form (l3 corners, the lg elevation, 16px of side padding, the
-// action in semibold) and the keys as outline keys, not its colors. Everything it does rests on Ark UI's Toast (`@ark-ui/react/toast`): a
+// preview), with the text, the action and the close button on one row, the quick choices on a second one, styled on
+// Sigrid's tokens (l3 corners, lg elevation, 16px side padding, semibold action and outline keys). Everything it does
+// rests on Ark UI's Toast (`@ark-ui/react/toast`): a
 // toaster store, the `Toaster` region and one toast machine per notice (its time, its leaving). What Ark gives and what
 // stays ours:
 // - Ark: the region (Alt+T moves focus to it, Ark's own key; in an `AppShell` F6 reaches it in the round of the frame), the life of a notice (its timer, the "dismissing" phase that keeps it in

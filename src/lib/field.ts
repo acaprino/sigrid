@@ -1,5 +1,5 @@
 // What every field of the toolkit shares, so a text box, a select, a combo box, a date, the labels field and the
-// formatted text look and answer alike. `Input` is the original (Park's md field, outline variant); the others take
+// formatted text look and answer alike. `Input` is the baseline outline field; the others take
 // these parts and add what is their own. The focus ring is in `focus.ts` (`FOCUS_FIELD` and its forms). Tailwind reads
 // the classes as they are written here, so a part with a variant is a constant of its own, in each form it is used.
 
@@ -75,7 +75,7 @@ export const FIELD_QUIET_RADIUS = 'rounded-full'
 
 /**
  * A field that does not ask to be looked at, for a search in a bar, where a full frame would weigh as much as the
- * page's own fields: Park's `subtle` variant of the same `input` recipe (a clear 1px border, a quiet fill, the ring
+ * page's own fields: a soft well variant (a clear 1px border, a quiet fill, the ring
  * inside), as a well (the owner's design of 2026-11-24). Laid over the classes of `Input`, each written on the same
  * chain as the one it replaces, so only these are left.
  * - The surface is the toolkit's quiet fill, the ink at 6% over whatever it lies on (darker than the bar in light, a

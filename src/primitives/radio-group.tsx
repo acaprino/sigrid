@@ -1,5 +1,5 @@
 // Radio group on Ark UI (`@ark-ui/react/radio-group`): `role="radiogroup"`, single Tab stop, arrows wrapping at the
-// ends, Home and End to jump and select, and two variants: "radio" (18px circle, Park's sm control, accent dot) and
+// ends, Home and End to jump and select, and two variants: "radio" (18px circle, accent dot) and
 // "swatch" (24px filled pill, 44px with touch, detached 2px ink ring when chosen and focus outline 6px away).
 import * as React from "react"
 import { ownColorAttrs } from "../internal/own-color"
@@ -160,7 +160,7 @@ type RadioOwnProps = {
 
 const ITEM_CLASSES = {
   radio: cn(
-    // 18px, as the checkbox (Park's sm control for both).
+    // 18px circle, matching the checkbox control size.
     "peer relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-control-edge bg-raised after:absolute after:-inset-1 after:content-[''] pointer-coarse:after:-inset-3.5",
     "outline-hidden data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-ring",
     // Under the pointer the ring sharpens cleanly, as a field's border and a checkbox do.

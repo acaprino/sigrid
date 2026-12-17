@@ -1,9 +1,8 @@
-// Park UI (MIT) dialog 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/dialog.ts)
-// From Park's `dialog` recipe comes the form: the window on the raised sheet with l3 corners and the lg elevation in
-// place of a border, 16px of padding (24px from 768px) and as much between its parts; the backdrop is the toolkit's one
-// backdrop (`BACKDROP`: the elevation's `drop` color at 40%, the same for every overlay that dims); the close button is a
-// 36px plain icon button (Park's sm), muted at rest and the ink under the pointer, like the sheet's. The title is 16px
-// semibold (Park's is 18px: R7, text sizes from the toolkit's tokens) and the header is aligned to the start at every width.
+// Modal and movable dialog primitives on a raised sheet with l3 corners and lg elevation in place of a border, 16px of
+// padding (24px from 768px) and as much between its parts; the backdrop is the toolkit's one backdrop (`BACKDROP`: the
+// elevation's `drop` color at 40%, the same for every overlay that dims); the close button is a compact plain icon
+// button, muted at rest and ink under the pointer, like the sheet's. The title is 16px semibold (R7, text sizes from
+// the toolkit's tokens) and the header aligns to the start at every width.
 // Behaviour: Ark UI's Dialog (`@ark-ui/react/dialog`: Root, Trigger, Backdrop, Positioner, Content, Title, Description,
 // CloseTrigger). Colors and borders are the tokens from `theme.css`.
 import * as React from "react"

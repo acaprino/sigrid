@@ -14,7 +14,7 @@ export function isSidebarKind(value: unknown): value is SidebarKind {
 /**
  * How round the corners of a theme are. The three nested levels (what sits inside a control, a control, what holds
  * controls) move together, so a preset is a choice of character, not three free numbers: `square` 0/0/0px (no
- * corner anywhere: a terminal, a trading desk), `sharp` 2/4/6px (Park UI as it ships), `soft` 4/6/10px (the default),
+ * corner anywhere: a terminal, a trading desk), `sharp` 2/4/6px, `soft` 4/6/10px (the default),
  * `round` 6/10/14px. A theme chooses its own with `ThemeDef.shape`.
  */
 export type ThemeShape = 'square' | 'sharp' | 'soft' | 'round'

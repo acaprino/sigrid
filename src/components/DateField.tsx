@@ -1,8 +1,6 @@
-// Park UI (MIT) input 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/input.ts)
-// From Park's `input` recipe (md): the button that opens the calendar has the field's form (40px, l2 corners, 12px of
-// side padding); the card is Park's date-picker content (l3 corners, the lg elevation).
-// The date field: a button that shows the date and opens the calendar, on Ark UI's DatePicker
-// (`@ark-ui/react/date-picker`). Two variants (a form can use both), with the same contract as the native fields they
+// Date, date-range and date-time fields on Ark UI's DatePicker (`@ark-ui/react/date-picker`): a field-styled trigger
+// button (control height, l2 corners, side padding) that opens Sigrid's `Calendar` in a raised card (l3 corners, lg
+// elevation). Two variants (a form can use both), with the same contract as the native fields they
 // replace: `DateField` gives and receives `YYYY-MM-DD` (or null), `DateTimeField` `YYYY-MM-DDTHH:mm` in local time
 // (or null; the time is switched on with the «Time» checkbox, otherwise 09:00). Only formatting of local dates: no time
 // zones, no «tomorrow». The button takes the `id` of the field's `<label>` (accessible name «Due date», «Reminder»).

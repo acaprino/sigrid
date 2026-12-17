@@ -1,10 +1,7 @@
-// Park UI (MIT) tabs 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/tabs.ts)
-// From Park's `tabs` recipe comes the form (its md size, its subtle variant): a row of triggers 40px tall with 14px
-// semibold text, 16px of side padding and a 4px gap between them, the chosen one on a tinted sheet with l2 corners,
-// and the panels below, 8px away. The tint is the theme's selection (`selected`, with `selected-ink`), the one tint a
-// view has for what is chosen (R1); the others are muted text that turns to ink under the pointer. Park's `line`
-// variant (a 2px bar under the chosen tab) is not offered: R1 keeps bars off the toolkit. For a choice with no panels
-// use `ToggleGroup` (Park's `enclosed` look).
+// Tabbed panel primitives: a row of triggers with 14px semibold text, 16px side padding and a 4px gap between them,
+// the chosen tab on a tinted sheet with l2 corners, and the panels 8px below. The tint is the theme's selection
+// (`selected`, with `selected-ink`), the one tint a view has for what is chosen (R1); the others are muted text that
+// turns to ink under the pointer. No underline variant is offered (R1). For a choice with no panels use `ToggleGroup`.
 // Behaviour: Ark UI's Tabs (`role="tablist"`, one Tab stop, arrows move and, by default, choose; Home and End). With
 // `animated` the tint is one sheet that slides from the old tab to the new one (`Highlight` in `motion-impl`).
 // A row too long for its room scrolls sideways (`scroll`) and says there is more by fading its edges, or, with

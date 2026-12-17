@@ -197,7 +197,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   scale: revert-layer;
 }
 
-/* Solid and bordered buttons: the theme's radius (Park's l2); icon buttons read --radius-icon-button (9999px under kinetic). */
+/* Solid and bordered buttons: the theme's l2 radius; icon buttons read --radius-icon-button (9999px under kinetic). */
 [data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"]) {
   border-radius: var(--radius-button, 6px);
 }

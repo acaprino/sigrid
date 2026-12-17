@@ -1,6 +1,6 @@
 # @acaprino/sigrid: component inventory (historical audit, 2026-11-20)
 
-> **Historical snapshot:** This document records the 2026-11-20 component audit against Ark UI, Base UI (since removed) and Park UI. For the live component list, props and entries, read [`../agents/catalog.json`](../agents/catalog.json) (`npm exec --no -- sigrid-catalog Button`). For current design rules and tokens, read [`../DESIGN.md`](../DESIGN.md) and [`tokens.css`](./tokens.css). The original audit uses the motion rules in force on that date. For current triggers, presets and timings, see the [motion guide](./motion.md).
+> **Historical snapshot:** This document records the 2026-11-20 component audit against Ark UI, Base UI and Park UI (Base UI and Park UI references have since been retired). For the live component list, props and entries, read [`../agents/catalog.json`](../agents/catalog.json) (`npm exec --no -- sigrid-catalog Button`). For current design rules and tokens, read [`../DESIGN.md`](../DESIGN.md) and [`tokens.css`](./tokens.css). The original audit uses the motion rules in force on that date. For current triggers, presets and timings, see the [motion guide](./motion.md).
 
 The [component provenance register](component-provenance.md) links the original components and design references to
 Sigrid's code and records their adoption or replacement.

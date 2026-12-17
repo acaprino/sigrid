@@ -1,7 +1,6 @@
-// Park UI (MIT) switch 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/switch.ts)
-// From Park's `switch` recipe comes the form (its md size, its solid variant): a round 40x20px track and a round thumb
-// of 16px (Park's 20px thumb at scale 0.8), 2px from the edge, that sits at the start when off and at the end when on.
-// Ours: the track is one flat fill in both states, with no line around it, so off and on are the same shape and the
+// Binary switch primitive on Ark UI (`@ark-ui/react/switch`): a round 40x20px track and a round 16px thumb, 2px from
+// the edge, that sits at the start when off and at the end when on.
+// The track is one flat fill in both states, with no line around it, so off and on are the same shape and the
 // thumb keeps the same 2px of track on every side: at rest the `control-edge` token (3:1 on every surface, WCAG
 // 1.4.11), when on the accent mark. The thumb is a flat disc on it, with no shadow: on a full fill a
 // shadow reads as a smudge. Only a switch that is invalid has a line, the red one; under the pointer an off track's

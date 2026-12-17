@@ -10,14 +10,15 @@ import { CopyButton, Disclosure } from '../src/components'
 import { radioArrows } from '../src/assemblies'
 import { cn } from '../src/lib/utils'
 import { destination, type Destination, type ViewTarget } from './catalog'
+import type { ThemeExample } from './theme-page'
 
 /** A word of code in a sentence. */
 export const Code = ({ children }: { children: React.ReactNode }) => (
   <code className="rounded-sm bg-paper-2 px-1 py-0.5 font-mono text-xs text-ink">{children}</code>
 )
 
-/** Takes the page to a view, and optionally to one of its sections. The frame provides it. */
-export const Go = React.createContext<(view: ViewTarget, id?: string, replace?: boolean) => void>(() => {})
+/** Takes the page to a view, and optionally to one of its sections or example apps. The frame provides it. */
+export const Go = React.createContext<(view: ViewTarget, id?: string, replace?: boolean, example?: ThemeExample) => void>(() => {})
 
 /** The current link query, supplied by the shell before its URL update has committed. */
 export const LookSearch = React.createContext<string | undefined>(undefined)
@@ -34,24 +35,24 @@ export function showcaseHref({ view, id }: Destination, lookSearch = location.se
 export function useShowcaseLinks() {
   const go = React.useContext(Go)
   const lookSearch = React.useContext(LookSearch)
-  return (view: ViewTarget, id?: string) => ({
+  return (view: ViewTarget, id?: string, example?: ThemeExample) => ({
     href: showcaseHref(destination(view, id), lookSearch),
     onClick: (event: React.MouseEvent<HTMLElement>) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
       event.preventDefault()
-      go(view, id)
+      go(view, id, false, example)
     },
   })
 }
 
 /** An in-page link to a section of another view: calm ghost styling without 90s permanent underlines. */
-export function See({ view, id, back = false, children }: { view: ViewTarget; id?: string; back?: boolean; children: React.ReactNode }) {
+export function See({ view, id, example, back = false, children }: { view: ViewTarget; id?: string; example?: ThemeExample; back?: boolean; children: React.ReactNode }) {
   const link = useShowcaseLinks()
   const phone = usePhone()
   return (
     // The way back is a short chapter name: kept on one line, where a link in a sentence may wrap.
     <Button variant="ghost" size="xs" edge="start" asChild className={cn('h-auto min-h-(--control-xs) max-w-full text-start text-accent hover:text-accent', back ? 'whitespace-nowrap' : 'whitespace-normal')}>
-      <a {...link(view, id)}>
+      <a {...link(view, id, example)}>
         {back ? <Icon name="moveLeft" className="rtl:rotate-180" /> : null}
         {/* On a phone the way back is its arrow alone, so the chapter's switcher keeps its row. */}
         {back && phone ? <span className="sr-only">{children}</span> : children}

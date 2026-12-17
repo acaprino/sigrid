@@ -112,6 +112,7 @@ pass `{ motion: 'premium' }` to `openBench`.
 4. Test local `animated={false}` and system `reducedMotion: 'reduce'` separately with the provider enabled.
    Check for immediate state changes, intact `textContent` and no lingering effects. Verify keyboard navigation
    and that closing content leaves the tab order immediately.
+5. Fold bug fixes and motion regressions into the owning `test.step` of the existing component or system spec via live `setBenchState` (avoid adding a new top-level `test()` page load per fix), and assert user-visible invariants across realistic travel distances (including tall vertical lists, not just narrow horizontal controls) rather than locking arbitrary overshoot percentages into unit tests.
 
 ---
 

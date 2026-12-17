@@ -1,4 +1,4 @@
-// Park UI (MIT) textarea 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/textarea.ts)
+// Multi-line auto-growing text input primitive on Ark UI's `Field.Textarea` (`@ark-ui/react/field`), styled on Sigrid's field tokens.
 import * as React from 'react'
 import { Field } from '@ark-ui/react/field'
 import { cn } from '../lib/utils'
@@ -6,14 +6,13 @@ import { FOCUS_FIELD } from '../lib/focus'
 import { FIELD_HOVER, FIELD_SOFT, FIELD_SURFACE, FIELD_TEXT, PICKER_QUIET, type FieldVariant } from '../lib/field'
 import { resolveFieldVariant, useFieldRow } from '../internal/field-group'
 
-// The form is Park's `textarea` recipe, md size: l2 corners, 12px of side padding and 7px above and below, so one line
-// is as tall as a field (40px). The border stays `border-input` (3:1), not Park's lighter one.
+// Styled with l2 corners, side padding from `--pad-sm`, `border-input` and 7px vertical padding so one line matches field height.
 // Built on Ark UI's `Field.Textarea` (`@ark-ui/react/field`), with `field-sizing-content` and `min-h-16`; `rows` and
 // `resize-*` are left to the caller.
 // The surface, the text, the hover and the invalid border are every field's (`lib/field.ts`). Off it fades like `Input`
 // but keeps the pointer: a long text that is off still scrolls under the wheel or the finger.
 const TEXTAREA_BASE = cn(
-  // design-check-ignore-next-line dimension-value: Park's md textarea padding (7px), so one line with its 1px border is 40px like a field
+  // design-check-ignore-next-line dimension-value: 7px vertical padding aligns single-line height (20px line + 14px pad + 2px border) with control height
   'flex field-sizing-content min-h-16 w-full px-(--pad-sm) py-[7px]',
   FIELD_TEXT,
   'disabled:cursor-not-allowed disabled:opacity-50',

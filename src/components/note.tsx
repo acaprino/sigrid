@@ -1,4 +1,3 @@
-// Park UI (MIT) alert 102769c — recipe translated to Tailwind for @acaprino/sigrid (https://github.com/chakra-ui/park-ui/blob/102769c/packages/preset/src/recipes/alert.ts)
 // A message that stays in the page until the app removes it: a failure, a warning, a success or a piece of
 // information, with a title, its text, an optional list and the actions that answer it. It has no close button: it
 // goes when its cause is gone. One need, one look: a failure the page shows is a note with `tone="error"` (with
@@ -17,14 +16,13 @@
 // A long word (a path, a JSON value, an address) breaks where it must (`overflow-wrap: anywhere`, inherited by the
 // title, the text and the list), so the note never grows wider than its place; a tool's output, with its line breaks,
 // goes in the text as a `<Text pre>`.
-// Form: Park's `alert` recipe, its default `subtle` variant at its `md` size: a row with the icon at the start and the
-// content beside it (12px apart, 16px of padding, l3 corners, 14px text), the title semibold over the text, 4px apart.
+// Form: a flat subtle status banner with the 16px icon at the start and the content beside it (12px apart, 16px of
+// padding, l3 corners, 14px text), the title semibold over the text, 4px apart.
 // The fill is the tone's soft colour (the theme engine's `success-soft`, `warning-soft`, `destructive-soft`, as the
 // error box of `FormField`); information has no status colour and is never the accent (R2), so it is the quiet fill
 // (the ink at 6%). A fill and no border or shadow: it lies in the page, it is not raised (R4). The icon and the title
 // take the tone's colour, which reads on its soft fill in every theme; the text and the list stay in the ink.
-// Not taken from Park: its colour palettes (blue, orange, green, red: here the status tokens), the 20px icon (16px, R7),
-// the `solid`, `surface` and `outline` variants and the `lg` size (one form for every app). The actions are the
+// Status tokens supply the colours and icons stay 16px (R7), in a single consistent form for every app. The actions are the
 // app's buttons, `outline` (the ink) or `ghost` (the soft ink), both at 4.5:1 on the four fills in every theme: a note
 // never holds the solid action unless it is the one of its screen (R3).
 import type * as React from "react"

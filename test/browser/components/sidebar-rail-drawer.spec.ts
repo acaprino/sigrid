@@ -171,10 +171,45 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
     await expect(inboxItem.locator('[data-slot="count"]')).toContainText('4')
     await expect(telemetry).toContainText('inboxCount:4')
 
+    // Under Rich motion, pressing an unselected row keeps a lighter tint than the committed selection pill,
+    // and the shared `Highlight` glides across groups without overshooting or rebounding upward.
+    const archiveItem = sidebar.getByRole('button', { name: 'Archive', exact: true })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await setBenchState(page, { motion: 'premium' })
+    try {
+      await archiveItem.scrollIntoViewIfNeeded()
+      await expect(sidebar.locator('[data-slot="highlight"]')).toHaveCount(1)
+      const selectedFill = await sidebar.locator('[data-slot="highlight"]').evaluate((el) => getComputedStyle(el).backgroundColor)
+      const archiveBox = await requireBox(archiveItem)
+      await page.mouse.move(archiveBox.x + archiveBox.width / 2, archiveBox.y + archiveBox.height / 2)
+      await page.mouse.down()
+      await waitFrames(page, 2)
+      expect(await archiveItem.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(selectedFill)
+      await sidebar.evaluate((el) => {
+        const tops: number[] = []
+        let active = true
+        ;(window as unknown as { __stopPill?: () => number[] }).__stopPill = () => ((active = false), tops)
+        const tick = () => {
+          const hl = el.querySelector('[data-slot="highlight"]')
+          if (hl) tops.push(hl.getBoundingClientRect().top)
+          if (active) requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      })
+      await page.mouse.up()
+      await page.waitForTimeout(320)
+      const tops = await page.evaluate(() => (window as unknown as { __stopPill: () => number[] }).__stopPill())
+      expect(Math.max(...tops)).toBeLessThanOrEqual(archiveBox.y + 1.5)
+      await expect(archiveItem).toHaveAttribute('aria-current', 'page')
+    } finally {
+      await setBenchState(page, { motion: 'off' })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+    }
+
     // Selecting rows updates `aria-current="page"` and `data-current` on unified action/expand rows.
     await tasksItem.click()
     await expect(tasksItem).toHaveAttribute('aria-current', 'page')
-    await expect(inboxItem).not.toHaveAttribute('aria-current', 'page')
+    await expect(archiveItem).not.toHaveAttribute('aria-current', 'page')
     await expect(telemetry).toContainText('sidebarPlace:tasks')
 
     await projectsItem.click()

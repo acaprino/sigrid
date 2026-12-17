@@ -1,14 +1,44 @@
 // The frame composer of the Layouts chapter: a frame is put together region by region (the device, the form of the
 // frame, where the places are, what the content is, what stands around it) from the toolkit's own parts, drawn live
-// on a computer or on a phone, with the code of the combination in sight. The five patterns under it are five of
-// the combinations made here.
+// on a computer or on a phone, with the code of the combination in sight.
 import * as React from 'react'
 import { PortalContainerProvider, densityVariables, usePhone, type DensityId } from '../src/index'
-import { Badge, Button, Card, Cluster, Column, DropdownMenuItem, Grid, Heading, Icon, ProgressRing, Switch, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
+import { Badge, Button, Card, Cell, Cluster, Column, DropdownMenuItem, Grid, Heading, Icon, Page, Progress, ProgressRing, Switch, Text, ToggleGroup, ToggleGroupItem, type IconName } from '../src/primitives'
 import { ArticleHeader, CopyButton, Disclosure, ItemList, ItemRow, Metric, OnThisPage, Prose, SettingRow } from '../src/components'
 import {
-  AppMenu, AppShell, BottomTab, BottomTabs, DocumentTab, DocumentTabs, DrawerButton, Inspector, NavDock, NavItem, NavStrip, PageHead, Panel, PillBar, PlaceSwitcher, Rail, ReadingLayout, Sidebar, SidebarGroup,
-  SplitPane, StatusBar, StatusCell, TitleBar, Toolbar, ToolbarBrand, ToolbarButton, ToolbarSpacer, ToolbarTab, ToolbarTabs,
+  AppMenu,
+  AppShell,
+  BottomTab,
+  BottomTabs,
+  DocumentTab,
+  DocumentTabs,
+  Drawer,
+  DrawerButton,
+  Inspector,
+  Menubar,
+  NavDock,
+  NavItem,
+  NavStrip,
+  PageHead,
+  Panel,
+  PillBar,
+  PlaceSwitcher,
+  Rail,
+  ReadingLayout,
+  Sidebar,
+  SidebarGroup,
+  SidebarRow,
+  SplitPane,
+  StatusBar,
+  StatusCell,
+  TitleBar,
+  ToolRail,
+  Toolbar,
+  ToolbarBrand,
+  ToolbarButton,
+  ToolbarSpacer,
+  ToolbarTab,
+  ToolbarTabs,
 } from '../src/layout'
 import { cn } from '../src/lib/utils'
 import { ChoiceGallery, Section, Step } from './parts'
@@ -16,15 +46,16 @@ import { MultiPaneSample } from './demos/layouts'
 import { touchDensity } from './phone'
 
 type Device = 'computer' | 'phone'
-type Form = 'line' | 'sheet' | 'unified'
-type Nav = 'sidebar' | 'rail' | 'rail-sidebar' | 'tabs-bar' | 'tabs-under' | 'switcher' | 'strip' | 'dock' | 'none'
+type Form = 'line' | 'frameless' | 'sheet' | 'unified'
+type Nav = 'sidebar' | 'rail' | 'rail-sidebar' | 'tabs-bar' | 'tabs-under' | 'keys' | 'switcher' | 'strip' | 'dock' | 'drawer' | 'none'
 type PhoneNav = 'dock' | 'strip' | 'switcher' | 'bottom' | 'pill' | 'drawer'
-type Content = 'list' | 'details' | 'board' | 'page' | 'focus' | 'feed' | 'figure' | 'reading' | 'panels' | 'columns'
-type Extras = { status: boolean; actions: boolean; footer: boolean }
-type Spec = { appMenu: boolean; device: Device; form: Form; nav: Nav; phoneNav: PhoneNav; content: Content } & Extras
+type Content = 'list' | 'details' | 'board' | 'page' | 'focus' | 'triage' | 'feed' | 'figure' | 'reading' | 'columns' | 'panels' | 'stage'
+type Extras = { appMenu: boolean; menubar: boolean; status: boolean; actions: boolean; footer: boolean }
+type Spec = { device: Device; form: Form; nav: Nav; phoneNav: PhoneNav; content: Content } & Extras
 
 const FORMS: Record<Form, { name: string; use: string }> = {
   line: { name: 'Lines', use: 'One surface, a line between the regions' },
+  frameless: { name: 'Lines, no top bar', use: 'Columns as tall as the window (feed, spaces)' },
   sheet: { name: 'Sheet', use: 'The work area is one sheet on the window’s ground' },
   unified: { name: 'Sheet, one top row', use: 'No bar of its own: the row over the sheet is the bar' },
 }
@@ -34,9 +65,11 @@ const NAVS: Record<Nav, { name: string; use: string }> = {
   'rail-sidebar': { name: 'Rail + sidebar', use: 'Spaces in a rail beside the active sidebar' },
   'tabs-bar': { name: 'Tabs in the bar', use: 'Two to five views of one thing' },
   'tabs-under': { name: 'Tabs under the bar', use: 'Views, with the bar left to the tools' },
+  keys: { name: 'Labelled keys', use: 'Stacked icon-and-word keys under the bar (scoreboard)' },
   switcher: { name: 'Place switcher', use: 'The current place opens the full list' },
   strip: { name: 'Section strip', use: 'A scrollable index under the bar' },
   dock: { name: 'Navigation dock', use: 'A short row of places at the foot' },
+  drawer: { name: 'Drawer button', use: 'Places tucked in a drawer on wide windows too (focus)' },
   none: { name: 'None', use: 'One place: nothing to move between' },
 }
 const PHONE_NAVS: Record<PhoneNav, { name: string; use: string }> = {
@@ -53,11 +86,13 @@ const CONTENTS: Record<Content, { name: string; use: string }> = {
   board: { name: 'Board', use: 'Work that moves through stages' },
   page: { name: 'Page', use: 'Settings, a form, a document' },
   focus: { name: 'One thing', use: 'One task, one action' },
+  triage: { name: 'Single-screen fit', use: 'Page fit: fixed head and answers, scrolling card' },
   feed: { name: 'Feed of cards', use: 'A card each, on the quiet ground' },
   figure: { name: 'One figure', use: 'A number the screen is about' },
   reading: { name: 'Reading', use: 'Long text on a measure, its index beside' },
   columns: { name: 'Adaptive columns', use: 'Places, queue, work and optional facts' },
   panels: { name: 'Two panels', use: 'A list and its work, side by side' },
+  stage: { name: 'Stage and tool rail', use: 'A vertical ToolRail beside the active work' },
 }
 
 const PLACES: readonly { id: string; label: string; icon: IconName }[] = [
@@ -74,12 +109,17 @@ const ROWS = [
   ['Book the train to Rome', 'Travel', 'Tue'],
 ] as const
 const noop = () => {}
-// The composer draws its frame beside the choices, narrower than a window: its steps are lowered so that the choice
-// made is the one drawn. How a frame gives way to a narrow window is the patterns' part, under this one.
 const STEPS = { inspector: 800, sidebar: 640, rail: 480 }
 
-/** Under the one top row the places are the sidebar's (whole, or its rail): tabs belong to the two frames with a bar. */
-const navAllowed = (form: Form, nav: Nav) => form !== 'unified' || nav === 'sidebar' || nav === 'rail'
+/** Valid computer navigation per frame form: unified top shares the sidebar head; frameless columns hold a sidebar or rail. */
+const navAllowed = (form: Form, nav: Nav) => {
+  if (form === 'unified') return nav === 'sidebar' || nav === 'rail'
+  if (form === 'frameless') return nav === 'sidebar' || nav === 'rail' || nav === 'rail-sidebar'
+  return true
+}
+
+const menubarAllowed = (spec: Pick<Spec, 'device' | 'form'>) => spec.device === 'computer' && (spec.form === 'line' || spec.form === 'sheet')
+const appMenuAllowed = (spec: Pick<Spec, 'device' | 'form'>) => spec.device === 'phone' || spec.form !== 'frameless'
 
 /** A small drawing of a whole combination: what the frame is with this choice, before it is chosen. */
 function FrameMini({ spec }: { spec: Spec }) {
@@ -96,6 +136,7 @@ function FrameMini({ spec }: { spec: Spec }) {
       case 'board': return <div className="grid flex-1 grid-cols-3 gap-1 p-2"><span className="rounded-sm bg-paper-2" /><span className="rounded-sm bg-paper-2" /><span className="rounded-sm bg-paper-2" /></div>
       case 'page': return <div className="mx-auto flex w-2/3 flex-col gap-1 py-2"><span className="h-1.5 w-1/2 rounded-sm bg-ink/30" /><span className="h-1 rounded-sm bg-ink/15" /><span className="h-1 rounded-sm bg-ink/15" /></div>
       case 'focus': return <div className="m-auto flex w-2/3 flex-col gap-1"><span className="h-1.5 rounded-sm bg-ink/30" /><span className="h-2 w-1/2 rounded-sm bg-primary" /></div>
+      case 'triage': return <div className="flex flex-1 flex-col justify-between p-1.5"><span className="h-1 w-1/2 rounded-sm bg-accent-mark" /><span className="h-4 rounded-sm bg-raised shadow-xs" /><span className="ms-auto h-1.5 w-4 rounded-sm bg-primary" /></div>
       case 'feed': return <div className="flex flex-1 flex-col gap-1 bg-paper-2 p-2"><span className="h-3 rounded-sm bg-raised" /><span className="h-3 rounded-sm bg-raised" /></div>
       case 'figure': return <div className="flex flex-1 items-center justify-center gap-2 p-1"><span className="size-5 shrink-0 rounded-full border-2 border-accent-mark" /><span className="flex w-1/3 flex-col gap-1"><span className={cn('h-1', bar)} /><span className={cn('h-1', bar)} /></span></div>
       case 'reading': return (
@@ -106,6 +147,7 @@ function FrameMini({ spec }: { spec: Spec }) {
       )
       case 'columns': return <div className="grid flex-1 grid-cols-[1fr_2fr_3fr] divide-x divide-line"><div className="bg-sidebar-paper" /><div className="p-1"><span className={cn('block h-1.5', bar)} /></div><div className="bg-paper-2" /></div>
       case 'panels': return <div className="grid flex-1 grid-cols-[2fr_3fr] divide-x divide-line"><div className="flex flex-col gap-1 p-1"><span className="h-1.5 rounded-sm bg-selected" /><span className={cn('h-1.5', bar)} /></div><div className="p-1"><span className="block h-full rounded-sm bg-paper-2" /></div></div>
+      case 'stage': return <div className="flex flex-1 gap-1 bg-paper-2 p-1.5"><span className="w-2 shrink-0 rounded-sm bg-raised shadow-xs" /><span className="flex-1 rounded-sm bg-raised shadow-xs" /></div>
     }
   })()
   const foot = (
@@ -138,20 +180,25 @@ function FrameMini({ spec }: { spec: Spec }) {
       </div>
     )
   }
-  const sheet = spec.form !== 'line'
+  const sheet = spec.form === 'sheet' || spec.form === 'unified'
   const tabs = <span className="flex items-center gap-0.5"><span className="h-1 w-3 rounded-sm bg-accent-mark" /><span className="h-1 w-2 rounded-sm bg-ink/25" /><span className="h-1 w-2 rounded-sm bg-ink/25" /></span>
   return (
     <div className={cn('flex h-16 w-full flex-col overflow-hidden rounded-md outline-1 -outline-offset-1 outline-(--image-outline)', sheet ? 'bg-paper-2' : 'bg-paper')}>
-      <div className={cn('flex h-3 shrink-0 items-center gap-1 px-2', !sheet && 'border-b border-line')}>
-        <span className="size-1.5 rounded-sm bg-primary" />
-        {spec.appMenu && <span className="size-1.5 rounded-sm bg-ink/50" />}
-        {spec.nav === 'switcher' && <span className="h-2 w-6 rounded-sm bg-selected" />}
-        {spec.nav === 'tabs-bar' ? tabs : null}
-        {spec.form === 'unified' ? <span className="ms-3 h-2 w-6 self-end rounded-t-sm bg-paper" /> : null}
-        <span className="ms-auto h-1 w-3 rounded-sm bg-ink/25" />
-      </div>
+      {spec.form !== 'frameless' ? (
+        <div className={cn('flex h-3 shrink-0 items-center gap-1 px-2', !sheet && 'border-b border-line')}>
+          {spec.nav === 'drawer' ? <span className="size-1.5 rounded-sm bg-ink/40" /> : null}
+          <span className="size-1.5 rounded-sm bg-primary" />
+          {spec.appMenu && <span className="size-1.5 rounded-sm bg-ink/50" />}
+          {spec.menubar && <span className="flex items-center gap-0.5"><span className="h-1 w-2 rounded-sm bg-ink/35" /><span className="h-1 w-2 rounded-sm bg-ink/25" /></span>}
+          {spec.nav === 'switcher' && <span className="h-2 w-6 rounded-sm bg-selected" />}
+          {spec.nav === 'tabs-bar' ? tabs : null}
+          {spec.form === 'unified' ? <span className="ms-3 h-2 w-6 self-end rounded-t-sm bg-paper" /> : null}
+          <span className="ms-auto h-1 w-3 rounded-sm bg-ink/25" />
+        </div>
+      ) : null}
       {spec.nav === 'strip' && <div className="flex shrink-0 gap-1 border-b border-line px-1 py-0.5"><span className="h-2 flex-1 rounded-sm bg-selected" /><span className="flex-1 rounded-sm bg-paper-2" /><span className="flex-1 rounded-sm bg-paper-2" /></div>}
       {spec.nav === 'tabs-under' ? <div className={cn('flex h-2 shrink-0 items-center px-2', !sheet && 'border-b border-line')}>{tabs}</div> : null}
+      {spec.nav === 'keys' ? <div className={cn('flex h-2.5 shrink-0 items-center gap-1 px-2', !sheet && 'border-b border-line')}><span className="h-1.5 w-3 rounded-sm bg-selected" /><span className="h-1.5 w-3 rounded-sm bg-ink/20" /><span className="h-1.5 w-3 rounded-sm bg-ink/20" /></div> : null}
       <div className="flex min-h-0 flex-1">
         {spec.nav === 'sidebar' ? (
           <div className={cn('flex w-7 shrink-0 flex-col gap-1 p-1', sheet ? '' : 'border-e border-line bg-sidebar-paper')}>
@@ -188,8 +235,9 @@ const List = ({ label = 'Tasks', onOpen = noop }: { label?: string; onOpen?: () 
   </ItemList>
 )
 
-/** The content of the frame: nine things a screen can be, each made of the toolkit's parts. */
+/** The content of the frame: twelve things a screen can be, each made of the toolkit's parts. */
 function Body({ place, content, phone, solid, onOpen }: { place: string; content: Content; phone: boolean; solid: boolean; onOpen: () => void }) {
+  const [tool, setTool] = React.useState<'move' | 'layout' | 'penTool'>('move')
   const title = phone ? null : <Heading level={3}>{place}</Heading>
   switch (content) {
     case 'list':
@@ -224,6 +272,17 @@ function Body({ place, content, phone, solid, onOpen }: { place: string; content
         <Text variant="muted">Electricity contract · about 20 minutes</Text>
         <Cluster><Button variant={solid ? 'default' : 'outline'}>Complete</Button><Button variant="ghost">Next task</Button></Cluster>
       </Column>
+    )
+    case 'triage': return (
+      <Page
+        fit
+        header={<Progress aria-label="Triage progress" value={40} size="sm" />}
+        footer={<Cluster justify="end"><Button variant="outline">Later</Button><Button variant={solid ? 'default' : 'outline'}>Approve</Button></Cluster>}
+      >
+        <Card title="Compare the electricity offers" description="Electricity contract · 2 of 5">
+          <Text variant="soft">Fixed price against market tariff before Friday noon.</Text>
+        </Card>
+      </Page>
     )
     case 'feed': return (
       <Column gap="md" pad="lg" width="prose">
@@ -272,6 +331,20 @@ function Body({ place, content, phone, solid, onOpen }: { place: string; content
         </Panel>
       </SplitPane>
     )
+    case 'stage': return (
+      <Cluster gap="md" pad="lg" align="start" wrap={false}>
+        <ToolRail aria-label="Stage tools" size="sm">
+          {([['move', 'Select'], ['layout', 'Frame'], ['penTool', 'Vector']] as const).map(([icon, label]) => (
+            <ToolbarButton key={icon} label={label} icon={<Icon name={icon} />} pressed={tool === icon} onClick={() => setTool(icon)} />
+          ))}
+        </ToolRail>
+        <Cell grow>
+          <Column gap="md">
+            {ROWS.slice(0, 2).map(([name, description, meta]) => <Card key={name} title={name} description={description} end={<Badge variant="secondary">{meta}</Badge>} onClick={onOpen} />)}
+          </Column>
+        </Cell>
+      </Cluster>
+    )
   }
 }
 
@@ -291,22 +364,44 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
       {PLACES.map((item) => <ToolbarTab key={item.id} value={item.id} icon={<Icon name={item.icon} />}>{item.label}</ToolbarTab>)}
     </ToolbarTabs>
   )
+  const keysRow = (
+    <Toolbar aria-label="Places" size="sm">
+      {PLACES.map((item) => (
+        <ToolbarButton key={item.id} label={item.label} layout="stacked" keepWord icon={<Icon name={item.icon} />} pressed={item.id === place} onClick={() => setPlace(item.id)}>
+          {item.label}
+        </ToolbarButton>
+      ))}
+    </Toolbar>
+  )
   const navigation = { 'aria-label': 'Places', places: PLACES, value: place, onValueChange: setPlace }
-  const menu = spec.appMenu ? (
-    <AppMenu label="Workspace menu" menus={[{
-      id: 'view', label: 'View', icon: 'layout', items: <>
+  const viewMenu = {
+    id: 'view',
+    label: 'View',
+    icon: 'layout' as const,
+    items: (
+      <>
         <DropdownMenuItem onSelect={() => change({ status: !spec.status })}>{spec.status ? 'Hide status' : 'Show status'}</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => change({ actions: !spec.actions })}>{spec.actions ? 'Hide actions' : 'Show actions'}</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => change({ footer: !spec.footer })}>{spec.footer ? 'Hide footer' : 'Show footer'}</DropdownMenuItem>
-      </>,
-    }]} />
+      </>
+    ),
+  }
+  const menu = spec.appMenu && appMenuAllowed(spec) ? <AppMenu label="Workspace menu" menus={[viewMenu]} /> : null
+  const menubar = spec.menubar && menubarAllowed(spec) ? (
+    <Menubar
+      aria-label="Workspace"
+      menus={[
+        { id: 'go', label: 'Go', items: PLACES.map((item) => <DropdownMenuItem key={item.id} onSelect={() => setPlace(item.id)}>{item.label}</DropdownMenuItem>) },
+        viewMenu,
+      ]}
+    />
   ) : null
-  // One solid action in the frame (R3): in the action bar where there is one, otherwise the content's own.
   const tool = <ToolbarButton label="New task" icon={<Icon name="plus" />} variant="outline" onClick={noop}>New</ToolbarButton>
   const contract = !phone && spec.form === 'unified' && doc === 'contract'
+  const quietGround = spec.content === 'feed' || spec.content === 'stage'
   const around = {
     contentLabel: contract ? 'Electricity contract' : current.label,
-    ground: spec.content === 'feed' ? 'quiet' as const : 'paper' as const,
+    ground: quietGround ? 'quiet' as const : 'paper' as const,
     status: spec.status ? <Text variant="note">Synced 2 min ago · 5 tasks · 2 due today</Text> : undefined,
     actions: spec.actions ? <Cluster justify="end"><Button variant="outline">Postpone</Button><Button>Done</Button></Cluster> : undefined,
     footer: spec.footer ? <StatusBar><StatusCell>Online</StatusCell><StatusCell end mono>v2.4.0</StatusCell></StatusBar> : undefined,
@@ -347,12 +442,13 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
       </AppShell>
     )
   }
+  const framelessHead = spec.form === 'frameless' ? <ToolbarBrand name="Workspace" /> : undefined
   const sidebar =
     spec.nav === 'rail-sidebar'
       ? (
         <div className="flex h-full shrink-0">
           <Rail aria-label="Spaces" animated={animated} className="border-e border-sidebar-ink/12">{rows}</Rail>
-          <Sidebar aria-label="Projects" search resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}>
+          <Sidebar aria-label="Projects" search header={framelessHead} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}>
             <SidebarGroup label="Projects">
               <NavItem current icon={<Icon name="folder" />} onClick={noop}>Electricity contract</NavItem>
               <NavItem icon={<Icon name="folder" />} onClick={noop}>Kitchen renovation</NavItem>
@@ -361,7 +457,7 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
         </div>
       )
       : spec.nav === 'sidebar' || spec.nav === 'rail'
-        ? <Sidebar aria-label="Places" collapsed={spec.nav === 'rail'} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}><SidebarGroup>{rows}</SidebarGroup></Sidebar>
+        ? <Sidebar aria-label="Places" header={spec.nav === 'sidebar' ? framelessHead : undefined} collapsed={spec.nav === 'rail'} resizable={false} open={drawer} onOpenChange={setDrawer} animated={animated}><SidebarGroup>{rows}</SidebarGroup></Sidebar>
         : undefined
   if (spec.form === 'unified') {
     return (
@@ -390,23 +486,36 @@ function Frame({ spec, animated, change }: { spec: Spec; animated: boolean; chan
       {...around}
       steps={STEPS}
       sidebar={sidebar}
-      frame={spec.form}
+      frame={spec.form === 'sheet' ? 'sheet' : 'line'}
       bottomBar={spec.nav === 'dock' ? <NavDock {...navigation} /> : undefined}
-      tabs={spec.nav === 'strip' ? <NavStrip {...navigation} /> : spec.nav === 'tabs-under' ? <Toolbar aria-label="Views">{tabs}</Toolbar> : undefined}
+      tabs={
+        spec.nav === 'strip' ? <NavStrip {...navigation} /> :
+        spec.nav === 'tabs-under' ? <Toolbar aria-label="Views">{tabs}</Toolbar> :
+        spec.nav === 'keys' ? keysRow : undefined
+      }
       titleBar={
-        <TitleBar>
-          <Toolbar aria-label="Workspace">
-            {menu}
-            <ToolbarBrand name="Workspace" page={spec.nav === 'tabs-bar' || spec.nav === 'switcher' ? undefined : current.label} />
-            {spec.nav === 'switcher' ? <PlaceSwitcher {...navigation} /> : null}
-            {spec.nav === 'tabs-bar' ? tabs : null}
-            <ToolbarSpacer />
-            {tool}
-          </Toolbar>
-        </TitleBar>
+        spec.form === 'frameless' ? undefined : (
+          <TitleBar>
+            <Toolbar aria-label="Workspace">
+              {spec.nav === 'drawer' ? <DrawerButton always label="Open navigation" onOpen={() => setDrawer(true)} animated={animated} /> : null}
+              {menu}
+              <ToolbarBrand name="Workspace" page={spec.nav === 'tabs-bar' || spec.nav === 'switcher' || Boolean(menubar) ? undefined : current.label} />
+              {menubar}
+              {spec.nav === 'switcher' ? <PlaceSwitcher {...navigation} /> : null}
+              {spec.nav === 'tabs-bar' ? tabs : null}
+              <ToolbarSpacer />
+              {tool}
+            </Toolbar>
+          </TitleBar>
+        )
       }
     >
       {body}
+      {spec.nav === 'drawer' ? (
+        <Drawer aria-label="Places" open={drawer} onOpenChange={setDrawer} animated={animated} header={<SidebarRow>Workspace</SidebarRow>}>
+          <SidebarGroup>{rows}</SidebarGroup>
+        </Drawer>
+      ) : null}
     </AppShell>
   )
 }
@@ -417,11 +526,13 @@ const CONTENT_CODE: Record<Content, string> = {
   board: '<Grid min="sm">{lanes}</Grid>',
   page: '<Column pad="lg" width="prose">{settings}</Column>',
   focus: '<Column pad="lg" width="prose">{task}</Column>',
+  triage: '<Page fit header={<Progress … />} footer={answers}>{card}</Page>',
   feed: '<Column pad="lg" width="prose">{cards}</Column>',
   figure: '<Column pad="lg" width="page"><ProgressRing size="lg" … />{metrics}</Column>',
   reading: '<ReadingLayout header={<ArticleHeader … />} index={<OnThisPage … />}><Prose size="lg">…</Prose></ReadingLayout>',
   columns: '<MultiPane columns={columns} drawer={drawerId} onDrawerChange={setDrawerId} onVisibleColumnsChange={setVisible} />',
   panels: '<SplitPane start={<Panel title="Queue">…</Panel>} …><Panel title="…">…</Panel></SplitPane>',
+  stage: '<Cluster pad="lg" align="start" wrap={false}><ToolRail aria-label="Tools">{tools}</ToolRail><Cell grow>{cards}</Cell></Cluster>',
 }
 
 /** The combination as an app writes it: the regions it fills, and nothing of the ones it leaves out. */
@@ -429,7 +540,8 @@ function codeOf(spec: Spec): string {
   const unified = spec.device === 'computer' && spec.form === 'unified'
   const props: string[] = [unified ? "contentLabel={doc === 'tasks' ? place.label : 'Electricity contract'}" : 'contentLabel={place.label}']
   const nav = 'aria-label="Places" places={places} value={place.id} onValueChange={go}'
-  const menu = spec.appMenu ? '<AppMenu label="Workspace menu" menus={menus} />' : ''
+  const menu = spec.appMenu && appMenuAllowed(spec) ? '<AppMenu label="Workspace menu" menus={menus} />' : ''
+  const menubar = spec.menubar && menubarAllowed(spec) ? '<Menubar aria-label="Workspace" menus={menus} />' : ''
   if ((spec.device === 'phone' ? spec.phoneNav : spec.nav) === 'dock') props.push(`bottomBar={<NavDock ${nav} />}`)
   if (spec.device === 'phone') {
     const title = spec.phoneNav === 'switcher' ? `<PlaceSwitcher ${nav} />` : 'place.label'
@@ -438,40 +550,50 @@ function codeOf(spec: Spec): string {
     if (spec.phoneNav === 'drawer') props.push('sidebar={<Sidebar aria-label="Places" open={drawer} onOpenChange={setDrawer}>{places}</Sidebar>}')
     if (spec.phoneNav === 'bottom') props.push('bottomBar={<BottomTabs aria-label="Places" value={place.id} onValueChange={go}>{tabs}</BottomTabs>}')
   } else {
-    if (spec.form !== 'line') props.push('frame="sheet"')
+    if (spec.form === 'sheet' || spec.form === 'unified') props.push('frame="sheet"')
     if (spec.form === 'unified') props.push('top="unified"', 'tabs={<DocumentTabs aria-label="Open documents" value={doc} onValueChange={setDoc}>{documents}</DocumentTabs>}', 'sidebarHead={<ToolbarBrand name="Workspace" />}', `topActions={<Toolbar aria-label="Tools">${menu}{tools}</Toolbar>}`)
-    else props.push(`titleBar={<TitleBar><Toolbar aria-label="Workspace">${menu}<ToolbarBrand name="Workspace" />${spec.nav === 'switcher' ? `<PlaceSwitcher ${nav} />` : ''}${spec.nav === 'tabs-bar' ? '{tabs}' : ''}<ToolbarSpacer />{tools}</Toolbar></TitleBar>}`)
+    else if (spec.form !== 'frameless') {
+      const drawerTrigger = spec.nav === 'drawer' ? '<DrawerButton always onOpen={openDrawer} />' : ''
+      props.push(`titleBar={<TitleBar><Toolbar aria-label="Workspace">${drawerTrigger}${menu}<ToolbarBrand name="Workspace" />${menubar}${spec.nav === 'switcher' ? `<PlaceSwitcher ${nav} />` : ''}${spec.nav === 'tabs-bar' ? '{tabs}' : ''}<ToolbarSpacer />{tools}</Toolbar></TitleBar>}`)
+    }
     if (spec.nav === 'strip') props.push(`tabs={<NavStrip ${nav} />}`)
     if (spec.nav === 'tabs-under') props.push('tabs={<Toolbar aria-label="Views">{tabs}</Toolbar>}')
+    if (spec.nav === 'keys') props.push('tabs={<Toolbar aria-label="Places" size="sm">{stackedKeys}</Toolbar>}')
     if (spec.nav === 'sidebar') props.push('sidebar={<Sidebar aria-label="Places">{places}</Sidebar>}')
     if (spec.nav === 'rail-sidebar') props.push('sidebar={<div className="flex h-full shrink-0"><Rail aria-label="Spaces">{spaces}</Rail><Sidebar aria-label="Projects" search>{projects}</Sidebar></div>}')
-    if (spec.nav === 'rail') props.push(spec.form === 'unified' ? 'sidebarCollapsed' : '', `sidebar={<Sidebar aria-label="Places" collapsed>{places}</Sidebar>}`)
+    if (spec.nav === 'rail') props.push(spec.form === 'unified' ? 'sidebarCollapsed' : '', 'sidebar={<Sidebar aria-label="Places" collapsed>{places}</Sidebar>}')
   }
   if (spec.status) props.push('status={<Text variant="note">{summary}</Text>}')
   if (spec.content === 'details') props.push(`inspector={${unified ? "doc === 'tasks' && " : ''}<Inspector title="Details" open={open} onOpenChange={setOpen}>{details}</Inspector>}`)
-  if (spec.content === 'feed') props.push('ground="quiet"')
+  if (spec.content === 'feed' || spec.content === 'stage') props.push('ground="quiet"')
   if (spec.actions) props.push('actions={<Cluster justify="end"><Button variant="outline">Postpone</Button><Button>Done</Button></Cluster>}')
   if (spec.footer) props.push('footer={<StatusBar><StatusCell>{state}</StatusCell></StatusBar>}')
   const pill = spec.device === 'phone' && spec.phoneNav === 'pill' ? '\n  <PillBar aria-label="Places" items={steps} value={place.id} onValueChange={go} />' : ''
+  const drawerNode = spec.device === 'computer' && spec.nav === 'drawer' ? '\n  <Drawer aria-label="Places" open={drawer} onOpenChange={setDrawer}>{places}</Drawer>' : ''
   const content = CONTENT_CODE[spec.content]
   const body = unified
     ? `{doc === 'tasks' ? (\n    ${content}\n  ) : (\n    <Column gap="md" pad="lg" width="prose">\n      <Heading level={3}>Electricity contract</Heading>\n      <Text>Compare fixed and market prices before Friday.</Text>\n    </Column>\n  )}`
     : content
-  return `<AppShell\n${props.filter(Boolean).map((prop) => `  ${prop}`).join('\n')}\n>\n  ${body}${pill}\n</AppShell>`
+  return `<AppShell\n${props.filter(Boolean).map((prop) => `  ${prop}`).join('\n')}\n>\n  ${body}${pill}${drawerNode}\n</AppShell>`
 }
 
-const START: Spec = { appMenu: false, device: 'computer', form: 'line', nav: 'sidebar', phoneNav: 'bottom', content: 'list', status: false, actions: false, footer: false }
+const START: Spec = { appMenu: false, menubar: false, device: 'computer', form: 'line', nav: 'sidebar', phoneNav: 'bottom', content: 'list', status: false, actions: false, footer: false }
 
-/** How many frames the choices on screen make, said beside the title so the number is the composer's, not a claim. */
+/** Exact count of distinct valid frames reachable from the controls on screen. */
 const COUNT = (() => {
   const forms = Object.keys(FORMS) as Form[]
   const navs = Object.keys(NAVS) as Nav[]
-  const computer = forms.reduce((sum, form) => sum + navs.filter((nav) => navAllowed(form, nav)).length, 0)
-  return (computer + Object.keys(PHONE_NAVS).length) * Object.keys(CONTENTS).length * 16
+  const contents = Object.keys(CONTENTS).length
+  const computer = forms.reduce((sum, form) => {
+    const validNavs = navs.filter((nav) => navAllowed(form, nav)).length
+    const menuChoices = 1 + (appMenuAllowed({ device: 'computer', form }) ? 1 : 0) + (menubarAllowed({ device: 'computer', form }) ? 1 : 0)
+    return sum + validNavs * menuChoices * 8
+  }, 0)
+  const phone = Object.keys(PHONE_NAVS).length * 2 * 8
+  return (computer + phone) * contents
 })()
 
 export function FrameComposer({ animated, density }: { animated: boolean; density: DensityId }) {
-  // On a phone the showcase starts from the phone's frame: a computer's would not fit the screen it is read on.
   const narrow = usePhone()
   const [spec, setSpec] = React.useState<Spec>(() => (narrow ? { ...START, device: 'phone' } : START))
   const [layer, setLayer] = React.useState<HTMLDivElement | null>(null)
@@ -479,6 +601,10 @@ export function FrameComposer({ animated, density }: { animated: boolean; densit
   const phone = spec.device === 'phone'
   const set = (next: Partial<Spec>) => setSpec((now) => {
     const merged = { ...now, ...next }
+    if (next.appMenu) merged.menubar = false
+    if (next.menubar) merged.appMenu = false
+    if (!menubarAllowed(merged)) merged.menubar = false
+    if (!appMenuAllowed(merged)) merged.appMenu = false
     return navAllowed(merged.form, merged.nav) ? merged : { ...merged, nav: 'sidebar' }
   })
   React.useLayoutEffect(() => {
@@ -507,7 +633,6 @@ export function FrameComposer({ animated, density }: { animated: boolean; densit
       note={`A frame is not one fixed layout: it is regions you fill or leave out. Put one together here, on a computer or on a phone. These choices alone make ${COUNT.toLocaleString('en')} frames, every one from the toolkit's own parts.`}
     >
       <div className="flex min-w-0 flex-col gap-6 @5xl/showcase:flex-row @5xl/showcase:items-start">
-        {/* The frame first, kept in sight on a wide page; its steps beside it at the end, below it on a phone. */}
         <div className="flex min-w-0 flex-1 flex-col gap-3 @5xl/showcase:sticky @5xl/showcase:top-4">
           <div className="max-w-full overflow-x-auto p-1 pb-2">
             <div
@@ -547,7 +672,7 @@ export function FrameComposer({ animated, density }: { animated: boolean; densit
               <Step n={2} title="The form of the frame" hint={FORMS[spec.form].use}>
                 <ChoiceGallery<Form> label="Form of the frame" value={spec.form} onValueChange={(form) => set({ form })} options={options(FORMS, (form) => ({ form, nav: navAllowed(form, spec.nav) ? spec.nav : 'sidebar' }))} />
               </Step>
-              <Step n={3} title="Where the places are" hint={spec.form === 'unified' ? 'The one top row holds the sidebar’s head: tabs go with the other two forms.' : NAVS[spec.nav].use}>
+              <Step n={3} title="Where the places are" hint={spec.form === 'unified' ? 'The one top row holds the sidebar’s head: tabs go with the other forms.' : spec.form === 'frameless' ? 'With no top bar, the places live in a sidebar or rail column.' : NAVS[spec.nav].use}>
                 <ChoiceGallery<Nav> label="Navigation" value={spec.nav} onValueChange={(nav) => set({ nav })} options={options(NAVS, (nav) => ({ nav }), (nav) => !navAllowed(spec.form, nav))} />
               </Step>
             </>
@@ -557,7 +682,10 @@ export function FrameComposer({ animated, density }: { animated: boolean; densit
           </Step>
           <Step n={phone ? 4 : 5} title="What stands around it" hint="Leave out what the screen does not need: an empty region is not kept for symmetry.">
             <Column gap="sm">
-              <Switch checked={spec.appMenu} onCheckedChange={(appMenu) => set({ appMenu })} animated={animated}>Application menu</Switch>
+              <Switch checked={spec.appMenu} disabled={!appMenuAllowed(spec)} onCheckedChange={(appMenu) => set({ appMenu })} animated={animated}>Application menu</Switch>
+              {!phone ? (
+                <Switch checked={spec.menubar} disabled={!menubarAllowed(spec)} onCheckedChange={(menubar) => set({ menubar })} animated={animated}>Menu bar in title bar</Switch>
+              ) : null}
               <Switch checked={spec.status} onCheckedChange={(status) => set({ status })} animated={animated}>Status under the bar</Switch>
               <Switch checked={spec.actions} onCheckedChange={(actions) => set({ actions })} animated={animated}>Actions at the foot</Switch>
               <Switch checked={spec.footer} onCheckedChange={(footer) => set({ footer })} animated={animated}>Footer</Switch>

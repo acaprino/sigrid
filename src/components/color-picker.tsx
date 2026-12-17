@@ -1,4 +1,4 @@
-// Park UI / Ark UI ColorPicker component for @acaprino/sigrid: 2D saturation-brightness area, full-spectrum hue
+// ColorPicker component on Ark UI (`@ark-ui/react/color-picker`): 2D saturation-brightness area, full-spectrum hue
 // slider, unified hex field with live swatch and copy action, native EyeDropper trigger (where supported), quiet wheel
 // harmony preview and circular preset swatches. Works as a field-styled popover trigger or inline inside panels.
 import * as React from "react"

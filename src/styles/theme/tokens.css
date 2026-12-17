@@ -24,7 +24,7 @@
   --radius-lg: 10px;
   --radius-xl: 10px;
 
-  /* Park UI's elevation (its `shadows` tokens): a soft drop and a 1px ring, in place of a border. The values change
+  /* Layered elevation (`--elevation-*` tokens): a soft drop and a 1px ring, in place of a border. The values change
      with the scheme. Each utility reads the corresponding `--elevation-*` token from the theme scope:
      Tailwind copies a shadow token into its utility at build time, and a literal value here could never follow the
      scheme. `xs`: the surface button, the fields with a fill, the chosen item of a segmented control, the cards of a
@@ -36,8 +36,8 @@
   --shadow-lg: var(--elevation-lg);
   --shadow-float: var(--elevation-float);
 
-  /* Park UI's type scale (its text styles): text 14px/20px (`sm`), titles 16px/24px (`base`, Park's `md`), labels and
-     keys 12px/18px (`2xs`, Park's `xs`). `xs` is the 13px step of the approved preview, for dates and counts beside a
+  /* Base type scale: text 14px/20px (`sm`), titles 16px/24px (`base`), labels and
+     keys 12px/18px (`2xs`). `xs` is the 13px step of the approved preview, for dates and counts beside a
      14px title. With a finger the two sizes that are read step up (the owner, 2026-12-05; «The text of a finger», below):
      a phone is held further than a mouse is worked, and a row at 14px reads as a desktop page made small. A field at
      16px also keeps iOS from zooming the page on focus. */
