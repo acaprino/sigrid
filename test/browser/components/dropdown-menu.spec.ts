@@ -125,6 +125,34 @@ test('DropdownMenu and ContextMenu behavior, animated popup flip, resizing and a
     await trigger.click()
     await expect(menu).toBeVisible()
 
+    // An icon before the words of a checkbox or radio row sits as in an action row: as wide, as far from its word,
+    // centred on it, and every word of those rows starts on one line.
+    const rows = await menu.evaluate((node) => {
+      const measure = (item: Element) => {
+        const icon = item.querySelector('[data-icon]')!.getBoundingClientRect()
+        const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT)
+        let text = walker.nextNode()
+        while (text && !text.textContent?.trim()) text = walker.nextNode()
+        const range = document.createRange()
+        range.selectNodeContents(text!)
+        const word = range.getBoundingClientRect()
+        const offCentre = Math.abs((icon.top + icon.bottom) / 2 - (word.top + word.bottom) / 2)
+        return { width: icon.width, gap: word.left - icon.right, offCentre, start: word.left }
+      }
+      const actions = [...node.querySelectorAll('[role="menuitem"]')]
+      const action = measure(actions.find((item) => item.textContent?.includes('Rename'))!)
+      const marked = [...node.querySelectorAll('[role="menuitemcheckbox"], [role="menuitemradio"]')].map(measure)
+      return { action, marked }
+    })
+    expect(rows.marked).toHaveLength(5)
+    for (const row of rows.marked) {
+      expect(Math.abs(row.width - rows.action.width)).toBeLessThan(0.5)
+      expect(Math.abs(row.gap - rows.action.gap)).toBeLessThan(0.5)
+      expect(row.gap).toBeGreaterThan(4)
+      expect(row.offCentre).toBeLessThan(1.5)
+      expect(Math.abs(row.start - rows.marked[0]!.start)).toBeLessThan(0.5)
+    }
+
     const gridItem = menu.getByRole('menuitemcheckbox', { name: 'Show grid' })
     const guidesItem = menu.getByRole('menuitemcheckbox', { name: 'Show guides' })
     await expect(gridItem).toHaveAttribute('aria-checked', 'false')

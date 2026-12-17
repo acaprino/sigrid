@@ -357,6 +357,10 @@ const ITEM = cn(
   DATA_INSET_START,
 )
 
+// The words of a checkbox or radio row. An icon written before them sits where it does in `DropdownMenuItem`: the
+// row's gap, 16px and muted. A shortcut after them goes to the end of the row.
+const ITEM_TEXT = "flex min-w-0 flex-1 items-center gap-2.5 [&_svg:not([class*='text-'])]:text-muted-foreground"
+
 type DropdownMenuItemProps = Omit<React.ComponentProps<"div">, "onSelect"> & {
   value?: string | undefined
   disabled?: boolean | undefined
@@ -436,7 +440,7 @@ function DropdownMenuCheckboxItem({ className, value: valueProp, children, ...pr
           <CheckIcon className="size-4" />
         </Menu.ItemIndicator>
       </span>
-      <Menu.ItemText>{children}</Menu.ItemText>
+      <Menu.ItemText className={ITEM_TEXT}>{children}</Menu.ItemText>
     </Menu.CheckboxItem>
   )
 }
@@ -468,7 +472,7 @@ function DropdownMenuRadioItem({ className, children, value, ...props }: React.C
           <CircleIcon className="size-2 fill-current" />
         </Menu.ItemIndicator>
       </span>
-      <Menu.ItemText>{children}</Menu.ItemText>
+      <Menu.ItemText className={ITEM_TEXT}>{children}</Menu.ItemText>
     </Menu.RadioItem>
   )
 }

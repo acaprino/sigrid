@@ -44,6 +44,11 @@ test('the published agent catalogue matches the source and finds icons by meanin
     upcoming: 'calendarDays', alba: 'sunrise', 'prossima settimana': 'calendarRange', sveglia: 'alarm', rimanda: 'snooze', fatto: 'checkCircle', 'nota adesiva': 'stickyNote', pomodoro: 'timer', 'nuovo progetto': 'listPlus', ricorrenza: 'repeat', comprimi: 'chevronUp', progetto: 'clipboardList',
     divano: 'sofa', gatto: 'cat', cane: 'dog', razzo: 'rocket', chitarra: 'guitar', martello: 'hammer', forbici: 'scissors', tenda: 'tent', pizza: 'pizza', caffè: 'coffee',
     'disattiva audio': 'mute', 'grafico a candele': 'candlestick', processore: 'cpu', 'coda di messaggi': 'queue', funzionalità: 'feature', eye: 'show', 'pagina precedente': 'back',
+    // The words of a management app: money, a stay and its plurals.
+    'prezzi giornalieri': 'tag', price: 'tag', tariffe: 'tag', fattura: 'receipt', costi: 'banknote', euro: 'banknote',
+    ricavi: 'trendUp', contabilità: 'calculator', 'tassa di soggiorno': 'bank', prenotazione: 'date', ospiti: 'contacts',
+    camere: 'bed', arrivi: 'door', notti: 'moon', recensioni: 'favorite', notifiche: 'notifications', hotel: 'building',
+    lavanderia: 'shirt', magazzino: 'package',
   }
   for (const [query, name] of Object.entries(meanings)) {
     const result = search(query)

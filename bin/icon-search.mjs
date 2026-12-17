@@ -14,6 +14,14 @@ function keywords(value) {
   return value.split(' ').filter((word) => word && !STOP_WORDS.has(word))
 }
 
+// Singular and plural meet: «prezzi» finds «prezzo», «notifiche» «notifica», «nights» «night», «costi» «cost».
+function fold(word) {
+  if (word.length < 5) return word
+  const singular = word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word
+  const stem = singular.length >= 5 && /[aeio]$/.test(singular) ? singular.slice(0, -1) : singular
+  return stem.replace(/([cg])h$/, '$1')
+}
+
 function termsFor(name) {
   return Object.hasOwn(ICON_TERMS, name) ? ICON_TERMS[name].split('|').map(normalize) : []
 }
@@ -59,6 +67,7 @@ function entry(name, kind, asset, category, categoryMeta, categoryEntries) {
     normalized,
     aliases,
     words: wordSet,
+    stems: new Set([...wordSet].map(fold)),
     categoryWords: categoryWordsFor(resolvedCategory, categoryMeta),
   }
 }
@@ -78,6 +87,9 @@ function score(entry, query, words) {
   const phrase = words.join(' ')
   if (entry.aliases.some((alias) => keywords(alias).join(' ') === phrase)) return 230 + bonus
   if (words.every((word) => entry.words.has(word))) return 165 + bonus - entry.normalized.split(' ').length
+  if (words.every((word) => entry.words.has(word) || entry.stems.has(fold(word)))) {
+    return 150 + bonus - entry.normalized.split(' ').length
+  }
   if (entry.aliases.some((alias) => {
     const concept = keywords(alias).join(' ')
     return concept.includes(' ') && ` ${phrase} `.includes(` ${concept} `)
@@ -97,10 +109,16 @@ function score(entry, query, words) {
 }
 
 function partialScore(entry, words) {
-  const hits = words.filter((word) => word.length >= 3 && (entry.words.has(word) || entry.categoryWords.has(word)))
-  if (!hits.length) return 0
+  // A word found as written weighs twice one found only by its singular or plural.
+  const weights = words.map((word) => {
+    if (word.length < 3) return 0
+    if (entry.words.has(word) || entry.categoryWords.has(word)) return 10
+    return entry.stems.has(fold(word)) ? 5 : 0
+  })
+  const total = weights.reduce((sum, weight) => sum + weight, 0)
+  if (!total) return 0
   // A description can contain extra context such as "a place to sleep". Prefer the earliest matching concept.
-  return hits.length * 10 + (hits[0] === words[0] ? 4 : 0) + (entry.kind === 'icon' ? 2 : 0)
+  return total + (weights[0] ? 4 : 0) + (entry.kind === 'icon' ? 2 : 0)
 }
 
 function ranked(entries, getScore) {
