@@ -59,6 +59,9 @@ measurements after an interaction.
 - Use the installed `docs/motion.md` to identify the named movement. Compare the same action in Rich,
   Calm, Minimal, off and system reduced motion. Repeat or reverse it before it settles. Flag delayed
   keyboard actions, stale values, duplicate feedback or focus that waits for the animation.
+- In a long sidebar, press a distant row briefly, release and go back. Reverse the pointer between
+  unselected rows during a glide. Flag a second tint, an initial step the wrong way or a bounce past
+  the target. See “Navigation rows” in `docs/motion.md`.
 - Check one primary action per region and the order of surfaces. Keep Home free of duplicate navigation,
   counts limited to actionable queues, and extra controls folded away. Keep underlined links in prose.
 - Check that surfaces follow the chosen theme or palette. Use toolkit controls for opt-in interactions

@@ -115,6 +115,10 @@ component table first. For example, `NavDock` and `NavStrip` already move their 
 `@acaprino/sigrid/motion` for a separate effect. Never duplicate a built-in cue or add custom keyframes,
 animation loops or bare `motion` wrappers.
 
+For `Sidebar`, `Rail`, `Drawer` and `NavList`, set `current` on the chosen `NavItem`. Let the navigation
+handle hover, press and selection. Avoid wrapping rows in another moving background. See “Navigation rows”
+in the installed `docs/motion.md`.
+
 Inherit `MotionProvider` to respect the app's opt-in. Where supported, a local `animated` overrides that
 switch. Presets, individual movement settings and system reduced motion still apply. Keep action, focus
 and announcements immediate, including when a transition is interrupted.

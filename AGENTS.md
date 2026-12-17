@@ -370,6 +370,10 @@ and examples with `npm run agents` and verify with `npm run agents:check`.
        sibling labels and icons, and use `z-10` (`pointer-events-none`) on transparent border rings or edge bars
        (`ChoiceCards`, `ToolbarTabs`, `BottomTabs`) so later `position: relative` siblings never paint over backward
        travel.
+     - *[Navigation rows](docs/motion.md#navigation-rows).* Keep `HoverFollow` off pressed and current rows,
+       including rows with actions. Only `Highlight` travels on selection. A reversal starts at the visible
+       position without momentum towards the old target. [Trace both directions](maintainers/testing.md#navigation-marks)
+       when changing either movement, the shared row or its container.
      - *Bounded physics and pure React updaters:* keep unbounded-travel markers (`Highlight`, `HoverFollow`,
        `AnimatedBackground`, `Turn`) critically damped (`calm`, ζ >= 1, zero overshoot), keep contained elastic thumbs
        (`Switch bouncy`) strictly inside their track inset (`travel * overshoot < inset`), and never invoke parent

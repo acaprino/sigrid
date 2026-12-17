@@ -39,8 +39,9 @@ the same viewport. Follow “Measure a state after an interaction” in `docs/ch
 
 For motion changes, find the named movement in the installed `docs/motion.md`. Report the modes
 actually observed. Verify the individual switch, off, Rich, Calm, Minimal and system reduced motion
-with the same action. Check the final text, focus and hit targets after repeated input. A static scan
-cannot establish this behaviour.
+with the same action. Check the final text, focus and hit targets after repeated input. For navigation,
+observe the mark from release to arrival between distant rows in both directions. Report a second
+hover tint or a reversal even if the mark lands correctly. A static scan cannot establish this behaviour.
 
 Flag hand-written blurs and spinners in app code. Allow toolkit-managed `Thumbnail` previews,
 `ThemeDef.material` and opt-in `Button glass` over media. Only `Button morph` may show a busy

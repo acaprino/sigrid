@@ -114,6 +114,23 @@ pass `{ motion: 'premium' }` to `openBench`.
    and that closing content leaves the tab order immediately.
 5. Fold bug fixes and motion regressions into the owning `test.step` of the existing component or system spec via live `setBenchState` (avoid adding a new top-level `test()` page load per fix), and assert user-visible invariants across realistic travel distances (including tall vertical lists, not just narrow horizontal controls) rather than locking arbitrary overshoot percentages into unit tests.
 
+#### Navigation marks
+
+Use the [sidebar test](../test/browser/components/sidebar-rail-drawer.spec.ts) for the
+[navigation row behaviour](../docs/motion.md#navigation-rows). A check of the final position or the
+furthest point alone misses a step backwards at the start.
+
+1. Enable Rich in place. Press a distant row in another group for about 80 ms, then travel back.
+   Include a row with trailing controls. While held, the selection stays put and the hover tint disappears.
+2. Record the mark at `pointerup` and on each animation frame until it settles. Keep the pointer still.
+   Require an intermediate position, progress towards the target in both directions, no overshoot and
+   no frame with a second hover tint. Allow 1 CSS pixel for rounding. Check `aria-current` on activation.
+3. Reverse hover between two unselected rows before the first glide finishes. Sample from `pointerover`
+   to catch any further travel towards the abandoned row. Repeat after changing the movement settings
+   without a reload so the first press also exercises the shared mark.
+
+Run `npm run test:browser -- sidebar-rail-drawer.spec.ts` from the repository root.
+
 ---
 
 ## 4. Bench Authoring Rules
