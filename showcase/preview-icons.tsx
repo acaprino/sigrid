@@ -192,7 +192,7 @@ export function IconStyleFields({
             <Text variant="note">Stroke weight</Text>
             <Select
               size="sm"
-              aria-label="Icon stroke weight"
+              aria-label="Stroke weight"
               options={STROKE_OPTIONS}
               value={String(settings?.strokeWidth ?? 1.5)}
               onValueChange={next => {
@@ -205,7 +205,7 @@ export function IconStyleFields({
             <Text variant="note">Terminals</Text>
             <Select
               size="sm"
-              aria-label="Icon stroke cap"
+              aria-label="Terminals"
               options={CAP_OPTIONS}
               value={settings?.cap ?? 'pack'}
               onValueChange={next => patch({ cap: isIconStrokeCap(next) ? next : undefined })}
@@ -215,7 +215,7 @@ export function IconStyleFields({
             <Text variant="note">Corner joins</Text>
             <Select
               size="sm"
-              aria-label="Icon stroke join"
+              aria-label="Corner joins"
               options={JOIN_OPTIONS}
               value={settings?.join ?? 'pack'}
               onValueChange={next => patch({ join: isIconStrokeJoin(next) ? next : undefined })}
@@ -229,7 +229,7 @@ export function IconStyleFields({
             <Text variant="note">Secondary tone</Text>
             <Select
               size="sm"
-              aria-label="Secondary layer tone"
+              aria-label="Secondary tone"
               options={SECONDARY_TONE_OPTIONS}
               value={settings?.secondaryTone ?? 'current'}
               onValueChange={next => patch({ secondaryTone: isIconSecondaryTone(next) && next !== 'current' ? next : undefined })}
@@ -239,7 +239,7 @@ export function IconStyleFields({
             <Text variant="note">Secondary opacity</Text>
             <Select
               size="sm"
-              aria-label="Secondary layer opacity"
+              aria-label="Secondary opacity"
               options={SECONDARY_OPACITY_OPTIONS}
               value={settings?.secondaryOpacity != null ? String(settings.secondaryOpacity) : 'pack'}
               onValueChange={next => {
