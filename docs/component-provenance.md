@@ -475,6 +475,10 @@ The [icon notice](../THIRD_PARTY.md#icons) records [Lucide](https://github.com/l
 
 For a future entry, record the upstream project, component or symbol, revision or release where available, a direct source link, the Sigrid path or symbol, and the part that was copied, translated or used as inspiration. Cite the decision or commit when the relationship is historical. Keep copyright and licence notices in [`THIRD_PARTY.md`](../THIRD_PARTY.md).
 
+## Optional desktop shell (`@acaprino/sigrid/shell` and `tauri-plugin-sigrid` `shell`)
+
+The optional desktop application shell (`shell/` and `crates/tauri-plugin-sigrid/src/shell/`, exercised live by the native Showcase in `showcase/desktop.tsx` and `showcase/src-tauri/`) consolidates the owner's `acaprino/imago` desktop shell (`ts/` and `crates/imago-native` + `crates/imago-shell`) directly into Sigrid so desktop apps share one versioned design system and native window plugin, upgraded to load all 15 official Sigrid icon packs on demand while keeping `src/` and mobile builds free of desktop-shell dependencies.
+
 [ark-avatar]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/avatar/index.js
 [ark-check]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/checkbox/index.js
 [ark-collapse]: https://unpkg.com/@ark-ui/react@5.39.3/dist/components/collapsible/index.js

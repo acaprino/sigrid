@@ -778,6 +778,30 @@
 [data-sigrid-portal] {
   --sigrid-layer-base: calc(var(--sigrid-z-overlay) + 3 * var(--sigrid-layer-index, 0));
 }
+[data-icon-sec-tone="accent"] svg[data-glyph]:not([data-local-sec-tone]), svg[data-local-sec-tone="accent"] {
+  --resolved-icon-sec: var(--color-accent);
+}
+[data-icon-sec-tone="spot"] svg[data-glyph]:not([data-local-sec-tone]), svg[data-local-sec-tone="spot"] {
+  --resolved-icon-sec: var(--color-spot);
+}
+[data-icon-sec-tone="muted"] svg[data-glyph]:not([data-local-sec-tone]), svg[data-local-sec-tone="muted"] {
+  --resolved-icon-sec: var(--color-ink-mute);
+}
+:is([data-slot="sidebar"], [data-slot="rail"], [data-slot="drawer"], [data-slot="nav-list"][data-tone="sidebar"]) {
+  &[data-icon-sec-tone="accent"] svg[data-glyph]:not([data-local-sec-tone]), [data-icon-sec-tone="accent"] & svg[data-glyph]:not([data-local-sec-tone]), & svg[data-local-sec-tone="accent"] {
+    --resolved-icon-sec: var(--color-sidebar-accent);
+  }
+}
+:is([data-slot="sidebar"], [data-slot="rail"], [data-slot="drawer"], [data-slot="nav-list"][data-tone="sidebar"]) {
+  &[data-icon-sec-tone="spot"] svg[data-glyph]:not([data-local-sec-tone]), [data-icon-sec-tone="spot"] & svg[data-glyph]:not([data-local-sec-tone]), & svg[data-local-sec-tone="spot"] {
+    --resolved-icon-sec: var(--color-sidebar-place-mark);
+  }
+}
+:is([data-slot="sidebar"], [data-slot="rail"], [data-slot="drawer"], [data-slot="nav-list"][data-tone="sidebar"]) {
+  &[data-icon-sec-tone="muted"] svg[data-glyph]:not([data-local-sec-tone]), [data-icon-sec-tone="muted"] & svg[data-glyph]:not([data-local-sec-tone]), & svg[data-local-sec-tone="muted"] {
+    --resolved-icon-sec: var(--color-sidebar-mute);
+  }
+}
 .bg-primary, .bg-accent {
   --on-solid: var(--color-primary-foreground);
 }
@@ -819,12 +843,6 @@
 }
 .bg-ink {
   --on-solid: var(--color-paper);
-}
-@scope ( .bg-primary, .bg-accent, .bg-accent-mark, .bg-destructive, .bg-spot, .bg-spot-mark, .bg-harmony-1, .bg-harmony-1-mark, .bg-harmony-2, .bg-harmony-2-mark, .bg-harmony-3, .bg-harmony-3-mark, .bg-harmony-4, .bg-harmony-4-mark, .bg-ink ) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
-  :is(svg[data-glyph], [data-icon-empty]) {
-    --local-icon-secondary-color: var(--on-solid);
-    --icon-secondary-color: var(--on-solid);
-  }
 }
 [data-slot="card"]:not([data-variant="section"]) [data-slot="progress-ring"] {
   --ring-tip-bg: var(--color-raised);

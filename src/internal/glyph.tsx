@@ -42,7 +42,7 @@ export interface SvgGlyphOptions {
 export interface ActiveIconStyle {
   readonly style: CSSProperties
   readonly secOpacity?: '' | undefined
-  readonly secTone?: '' | undefined
+  readonly secTone?: 'accent' | 'spot' | 'muted' | undefined
 }
 
 export const IconStyleContext = createContext<ActiveIconStyle | null>(null)
@@ -53,11 +53,18 @@ export function useActiveIconStyle(): ActiveIconStyle | null {
 
 /** Every drawing produced by the toolkit's icon packs, plus pack-aware chrome proxies (`isGlyph`). */
 const DRAWINGS = new WeakSet<object>()
+const GLYPH_CAPS = new WeakMap<object, 'round' | 'butt' | 'square'>()
 
-/** Register a glyph component so `Button` recognizes it for optical padding. */
-export function registerGlyph<T extends object>(drawing: T): T {
+/** Register a glyph component so `Button` recognizes it for optical padding and `MorphIcon` can match its native cap. */
+export function registerGlyph<T extends object>(drawing: T, cap?: 'round' | 'butt' | 'square'): T {
   DRAWINGS.add(drawing)
+  if (cap) GLYPH_CAPS.set(drawing, cap)
   return drawing
+}
+
+/** Native stroke-linecap of a registered stroke glyph (`undefined` for filled-contour glyphs). */
+export function glyphCap(type: unknown): 'round' | 'butt' | 'square' | undefined {
+  return typeof type === 'object' && type !== null ? GLYPH_CAPS.get(type) : undefined
 }
 
 /** True for the component of a drawing of any Sigrid icon pack (the `type` of its element), and for nothing else. */
@@ -92,11 +99,12 @@ function buildNodes(nodes: readonly GlyphNode[], solidFillNoStroke = false) {
 
 function mergeGlyphProps(props: GlyphProps, active: ActiveIconStyle | null): GlyphProps {
   if (!active) return props
+  const hasVars = Object.keys(active.style).length > 0
   return {
     ...props,
-    style: props.style ? { ...active.style, ...props.style } : active.style,
+    ...(hasVars ? { style: props.style ? { ...active.style, ...props.style } : active.style } : {}),
     ...(active.secOpacity !== undefined ? { 'data-local-sec-opacity': '' } : {}),
-    ...(active.secTone !== undefined ? { 'data-local-sec-tone': '' } : {}),
+    ...(active.secTone !== undefined ? { 'data-local-sec-tone': active.secTone } : {}),
   } as GlyphProps
 }
 
@@ -171,7 +179,7 @@ export function svgGlyph(name: string, nodes: readonly GlyphNode[], options: 'st
         )
       })
   drawing.displayName = name
-  return registerGlyph(drawing)
+  return registerGlyph(drawing, cap)
 }
 
 /**

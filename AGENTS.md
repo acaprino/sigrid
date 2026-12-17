@@ -81,10 +81,11 @@ The app chooses one pack for its interface.
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
   weighed by the function that is missing, never by how the app looked before: a former look is no reason to change
   Sigrid.
-- The shell in Xiox's style (the window and its title bar, the frame, the commands, the look) is Imago's, which is built
-  with Sigrid: Shinatama, Daodan, Muro, Mukade and Xiox stand on it and bring only their screens. Sigrid knows no app.
-  Ethel and Qamille use Sigrid without Imago and keep its look.
-- Where Sigrid or Imago has already decided something, that decision holds (the owner's rule of 2026-12-04). Other
+- The optional desktop shell (`@acaprino/sigrid/shell` paired with `tauri-plugin-sigrid` `features = ["shell"]`, both
+  outside `src/`) provides the frameless desktop window, Snap Layouts, Mica/Acrylic material, commands and look for
+  desktop apps that want a ready-made shell. Sigrid knows no app. Apps that build their own frame use `@acaprino/sigrid`
+  and `@acaprino/sigrid/tauri` directly.
+- Where Sigrid has already decided something, that decision holds (the owner's rule of 2026-12-04). Other
   design systems are a reference only where there is no decision, and then for one thing: shadcn/ui is the target for
   cleanliness and polish (light edges, quiet secondary text, room around things). Touch as little as possible. Nothing
   taken from the web replaces what was made for a native app: the corners, the heights and touch targets, the type
@@ -113,8 +114,8 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 - **Build** — keep `sigrid()` from `@acaprino/sigrid/vite` in the app's Vite plugins, after Tailwind's. A production
   build then carries only the rules of the parts and classes the app uses, and one icon pack. Write a class and a
   `data-slot` whole, never from pieces. See [Build only what the app uses](docs/reference.md#build-only-what-the-app-uses).
-- **Existing app** — reuse its structure. If `@acaprino/imago` is installed, read its `docs/design-file.md`
-  and `docs/using-imago.md` before editing the shell. Run `npm exec --no -- imago-check --root .` after shell changes.
+- **Existing app** — reuse its structure. Desktop apps using `@acaprino/sigrid/shell` pair `defineApp`, `startApp` and
+  `AppWindow` on the page with `tauri-plugin-sigrid` (`features = ["shell"]`, capability `sigrid:shell`) on the Rust side.
 
 ## The look of an app
 

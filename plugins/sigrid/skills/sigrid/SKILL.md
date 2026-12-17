@@ -13,8 +13,8 @@ Read `AGENTS.md` beside that file. Paths below refer to that package. If depende
 use the project's install procedure. Rely on the installed APIs when the plugin describes a newer release.
 
 Use `sigrid-new-app` for an empty project, `sigrid-theme` for appearance, `sigrid-native` for Tauri, `sigrid-review` for a usability
-review and `sigrid-audit` for a measured report. For an Imago app, consult the installed Imago
-`docs/design-file.md` and `docs/using-imago.md` before changing the shell.
+review and `sigrid-audit` for a measured report. For desktop apps using `@acaprino/sigrid/shell`, look up `defineApp`, `startApp`
+and `AppWindow` via `sigrid-catalog`.
 
 ## Look up the parts
 
@@ -132,7 +132,6 @@ theme's form, never a loop, beside a still `Dot`, `Count` or `Badge`.
 
 Run the app's build and tests. Follow its generated instructions or the installed `docs/checks.md`.
 Use `sigrid-audit` for one report covering the source and changed pages. Keep `own-class` enabled.
-For Imago shell changes also run `npm exec --no -- imago-check --root .`.
 
 Try the changed task at 390px and desktop width, in light and dark. Follow one item across the transition.
 For motion changes, repeat the action in Rich, Calm, Minimal, off and system reduced motion.

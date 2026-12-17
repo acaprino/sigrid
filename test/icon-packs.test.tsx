@@ -303,12 +303,11 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     const tagSvg = container.querySelector('[data-icon="tag"] svg') as SVGSVGElement
     expect(tagSvg.getAttribute('data-glyph-sharp')).toBe('square')
     expect(tagSvg.getAttribute('data-local-sec-opacity')).toBe('')
-    expect(tagSvg.getAttribute('data-local-sec-tone')).toBe('')
+    expect(tagSvg.getAttribute('data-local-sec-tone')).toBe('accent')
     expect(tagSvg.style.getPropertyValue('--local-icon-stroke')).toBe('1.75')
     expect(tagSvg.style.getPropertyValue('--local-icon-cap')).toBe('square')
     expect(tagSvg.style.getPropertyValue('--local-icon-join')).toBe('miter')
     expect(tagSvg.style.getPropertyValue('--local-icon-secondary-opacity')).toBe('0.45')
-    expect(tagSvg.style.getPropertyValue('--local-icon-secondary-color')).toBe('var(--color-accent)')
     expect(tagSvg.querySelector('[data-glyph-sec="fill"]')).not.toBeNull()
 
     // Two mounted slash icons (`hide` → Omakase `eye-off`) generate distinct React `useId()` mask IDs.
@@ -327,9 +326,8 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     expect(host.style.getPropertyValue('--icon-cap-override')).toBe('butt')
     expect(host.style.getPropertyValue('--icon-join-override')).toBe('bevel')
     expect(host.style.getPropertyValue('--icon-secondary-opacity')).toBe('0.35')
-    expect(host.style.getPropertyValue('--icon-secondary-color')).toBe('var(--color-spot)')
     expect(host.hasAttribute('data-icon-sec-opacity')).toBe(true)
-    expect(host.hasAttribute('data-icon-sec-tone')).toBe(true)
+    expect(host.getAttribute('data-icon-sec-tone')).toBe('spot')
     applyIconSettings(host, null)
     expect(host.style.cssText).toBe('')
     expect(host.hasAttribute('data-icon-sec-opacity')).toBe(false)

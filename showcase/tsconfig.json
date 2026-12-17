@@ -36,11 +36,19 @@
       ],
       "@acaprino/sigrid/tauri": [
         "tauri/index.ts"
+      ],
+      "@acaprino/sigrid/shell": [
+        "shell/index.ts"
+      ],
+      "@acaprino/sigrid/*": [
+        "src/*.ts"
       ]
     }
   },
   "include": [
     "./",
-    "../src"
+    "../src",
+    "../tauri",
+    "../shell"
   ]
 }

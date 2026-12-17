@@ -589,8 +589,9 @@ function TypographyStep({ animated }: { animated: boolean }) {
   const activeSettings = effectiveIconSettings(packId, variant, settings)
   const providerAttrs = iconProviderAttrs(packId === 'dreamdiver' ? null : activePack.symbol, activeSettings)
 
+  const sigridImports = [...(providerAttrs ? ['IconProvider'] : []), 'applyFont'].join(', ')
   const code = [
-    `import { IconProvider, applyFont } from '@acaprino/sigrid'`,
+    `import { ${sigridImports} } from '@acaprino/sigrid'`,
     ...(packId === 'dreamdiver' ? [] : [`import { ${activePack.symbol} } from '${activePack.entry}'`]),
     ``,
     `applyFont(document.documentElement, '${font}')`,

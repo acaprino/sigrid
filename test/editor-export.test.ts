@@ -179,7 +179,7 @@ test('the source of every app the editor starts from, and of every component, ty
   expect(files['custom/src/main.tsx']).toContain("import { COOLICONS } from '@acaprino/sigrid/icon-variants/coolicons-round-filled'")
   expect(files['custom/src/main.tsx']).toContain('<IconProvider pack={COOLICONS}>')
   expect(files['omakase-themed/src/main.tsx']).toContain("import { OMAKASE_ICONS } from '@acaprino/sigrid/icon-variants/omakase-sharp-16-two-tone'")
-  expect(files['omakase-themed/src/main.tsx']).toContain('<IconProvider pack={OMAKASE_ICONS} strokeWidth={1.75} cap="square" secondaryOpacity={0.45} secondaryTone="accent">')
+  expect(files['omakase-themed/src/main.tsx']).toContain('<IconProvider pack={OMAKASE_ICONS}>')
   expect(files['omakase-themed/src/main.tsx']).toContain("iconSettings: { strokeWidth: 1.75, cap: 'square', secondaryOpacity: 0.45, secondaryTone: 'accent' }")
   const themedMain = files['ashfall-themed/src/main.tsx']!
   expect(themedMain).toContain("extendTheme('ashfall'")

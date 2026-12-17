@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "emitDeclarationOnly": false,
+    "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {
+      "@acaprino/sigrid": [
+        "src/index.ts"
+      ],
+      "@acaprino/sigrid/tauri": [
+        "tauri/index.ts"
+      ],
+      "@acaprino/sigrid/*": [
+        "src/*.ts"
+      ]
+    }
+  },
+  "include": [
+    "shell"
+  ]
+}

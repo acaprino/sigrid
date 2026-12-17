@@ -91,9 +91,10 @@ export function BarList({
   )
 
   const normalized = React.useMemo(() => {
-    const mapped = items.map((item) => ({
+    const mapped = items.map((item, index) => ({
       item,
       id: item.id ?? item.label,
+      rowKey: item.id ?? `${item.label}-${index}`,
       cleanValue: clampNonNegative(item.value),
     }))
     if (sortOrder === 'none') return mapped
@@ -118,11 +119,12 @@ export function BarList({
 
   // Ease bar width changes only when data mutates after initial mount, never on first paint.
   const signature = normalized.map((entry) => `${entry.id}:${entry.cleanValue}`).join('|')
-  const initialSigRef = React.useRef(signature)
+  const prevSigRef = React.useRef(signature)
   const [moving, setMoving] = React.useState(false)
-  React.useEffect(() => {
-    if (signature !== initialSigRef.current) setMoving(true)
-  }, [signature])
+  if (prevSigRef.current !== signature) {
+    prevSigRef.current = signature
+    if (!moving) setMoving(true)
+  }
 
   return (
     <div
@@ -140,7 +142,7 @@ export function BarList({
         </div>
       ) : (
         <ul aria-label={ariaLabel} className="m-0 flex list-none flex-col gap-2 p-0">
-          {normalized.map(({ item, id, cleanValue }) => {
+          {normalized.map(({ item, id, rowKey, cleanValue }) => {
             const pct = scaleMax <= 0 || cleanValue <= 0 ? 0 : Math.min(100, Math.max(2, (cleanValue / scaleMax) * 100))
             const sharePct = shareBase > 0 ? Math.round((cleanValue / shareBase) * 100) : 0
             const formatted = formatValue ? formatValue(cleanValue, item) : numberFormat(cleanValue)
@@ -208,7 +210,7 @@ export function BarList({
 
             if (onSelect) {
               return (
-                <li key={id} data-slot="bar-list-item" className="min-w-0">
+                <li key={rowKey} data-slot="bar-list-item" className="min-w-0">
                   <button
                     type="button"
                     data-slot="bar-list-row"
@@ -227,7 +229,7 @@ export function BarList({
             const safeHref = isSafeHref(item.href) ? item.href.trim() : null
             if (safeHref) {
               return (
-                <li key={id} data-slot="bar-list-item" className="min-w-0">
+                <li key={rowKey} data-slot="bar-list-item" className="min-w-0">
                   <a
                     href={safeHref}
                     target={item.external ? '_blank' : undefined}
@@ -244,7 +246,7 @@ export function BarList({
             }
 
             return (
-              <li key={id} data-slot="bar-list-item" className="min-w-0">
+              <li key={rowKey} data-slot="bar-list-item" className="min-w-0">
                 <div
                   data-slot="bar-list-row"
                   data-selected={isSelected ? '' : undefined}

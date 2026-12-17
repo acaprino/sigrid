@@ -29,8 +29,23 @@ const inlineCss = {
   },
 }
 
+// `shell/` sits outside `src/` and imports the toolkit through its public package specifiers so emitted `.d.ts` files
+// carry `@acaprino/sigrid` imports; inside the build, resolve them directly to the source entries so chunks are shared.
+const sigridSelf = {
+  name: 'sigrid-self',
+  setup(b) {
+    b.onResolve({ filter: /^@acaprino\/sigrid(\/.*)?$/ }, (args) => {
+      const sub = args.path.slice('@acaprino/sigrid'.length)
+      if (!sub) return { path: `${root}src/index.ts` }
+      if (sub === '/tauri') return { path: `${root}tauri/index.ts` }
+      if (sub === '/shell') return { path: `${root}shell/index.ts` }
+      return { path: `${root}src${sub}.ts` }
+    })
+  },
+}
+
 await build({
-  plugins: [inlineCss],
+  plugins: [inlineCss, sigridSelf],
   // The main entry (the ground: themes, words, helpers), one for each level that draws (primitives, components, the
   // frame, assemblies), optional subpath entries (`table`, `virtual`, `reorder`, `widget-grid`, `avatar-picker`, `rich-text`,
   // `graph`, `terminal`, `dock`, `code`, `markdown`, `mermaid`, `chart`), and the icon packs and their variants: what they share is in common chunks.
@@ -39,6 +54,7 @@ await build({
   entryPoints: {
     ...Object.fromEntries(['index', 'primitives', 'components', 'layout', 'assemblies', 'table', 'virtual', 'reorder', 'widget-grid', 'avatar-picker', 'rich-text', 'graph', 'terminal', 'dock', 'code', 'markdown', 'mermaid', 'chart', 'motion', 'generative', 'generative/core', ...readdirSync(`${root}src`).filter(name => /^(?:icons|emojis)-.*\.ts$/.test(name)).map(name => name.slice(0, -3)), ...readdirSync(`${root}src/icon-variants`).filter(name => name.endsWith('.ts')).map(name => 'icon-variants/' + name.slice(0, -3))].map((entry) => [entry, `${root}src/${entry}.ts`])),
     tauri: `${root}tauri/index.ts`,
+    shell: `${root}shell/index.ts`,
   },
   // `splitting`: Motion (src/internal/motion-impl.tsx) stays in a separate chunk, loaded only with animations on.
   outdir: `${root}dist`,
@@ -70,10 +86,12 @@ run('typescript/bin/tsc', ['-p', 'tsconfig.json'])
 // `dist/tauri.d.ts` is the door to them, beside `dist/tauri.js`.
 run('typescript/bin/tsc', ['-p', 'tsconfig.tauri.json'])
 writeFileSync(`${root}dist/tauri.d.ts`, "export * from './tauri/index'\n")
+run('typescript/bin/tsc', ['-p', 'tsconfig.shell.build.json'])
+writeFileSync(`${root}dist/shell.d.ts`, "export * from './shell/index'\n")
 run('@tailwindcss/cli/dist/index.mjs', ['-i', 'src/styles/entry.css', '-o', 'dist/styles.css', '--minify'])
 // Quicker for Chromium to match and without the colours Tailwind repeats for browsers it does not run in. Every part's
 // rules stay: this file does not know the page it will style (an app's own build does, with `sigrid()`).
 writeFileSync(`${root}dist/styles.css`, optimizeCss(readFileSync(`${root}dist/styles.css`, 'utf8')).css)
 
 for (const f of readdirSync(`${root}src/styles/fonts`)) cpSync(`${root}src/styles/fonts/${f}`, `${root}dist/fonts/${f}`)
-console.log('@acaprino/sigrid: dist/index.js and its entries (primitives, components, layout, assemblies, table, virtual, reorder, widget-grid, avatar-picker, rich-text, graph, terminal, dock, code, markdown, mermaid, chart, motion, generative, generative/core, icons-*, emojis-*, icon-variants/*, tauri), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')
+console.log('@acaprino/sigrid: dist/index.js and its entries (primitives, components, layout, assemblies, table, virtual, reorder, widget-grid, avatar-picker, rich-text, graph, terminal, dock, code, markdown, mermaid, chart, motion, generative, generative/core, icons-*, emojis-*, icon-variants/*, tauri, shell), their .d.ts, dist/styles.css, dist/graph.css, dist/fonts/')

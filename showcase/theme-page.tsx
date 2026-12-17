@@ -1028,7 +1028,8 @@ export default function ThemePage({
     () =>
       lookConfigSnippet({
         themePreset: themeId,
-        iconPack: iconOverride ?? (def.iconPack === 'dreamdiver' ? undefined : def.iconPack),
+        iconPack: activeIconSet,
+        defaultIconPack: def.iconPack,
         iconVariant,
         iconSettings: activeIconSettings,
         paletteOverride: activePalette ?? null,
@@ -1044,7 +1045,7 @@ export default function ThemePage({
         tints: effectiveTints,
         defaultTints,
       }),
-    [themeId, iconOverride, iconVariant, activeIconSettings, activePalette, spotOverride, effectiveSeed, def, effectiveHarmony, defaultHarmony, effectiveTone, defaultThemeTone, effectiveSoundPack, effectiveTints, defaultTints],
+    [themeId, activeIconSet, iconVariant, activeIconSettings, activePalette, spotOverride, effectiveSeed, def, effectiveHarmony, defaultHarmony, effectiveTone, defaultThemeTone, effectiveSoundPack, effectiveTints, defaultTints],
   )
 
   const paletteGroups = React.useMemo(() => {

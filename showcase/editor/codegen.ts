@@ -5,7 +5,7 @@
 // The frame printed by `frameSource` is the one render.tsx draws (`Frame`, `RunApp`): change the two together.
 import { DEFAULT_SHAPE, DENSITIES, themePresetById } from '../../src/index'
 import { editorIcons } from './look'
-import { effectiveIconSettings, iconImport, iconProviderAttrs } from '../icon-pack-imports'
+import { effectiveIconSettings, iconImport } from '../icon-pack-imports'
 import { byEntry } from './entries'
 import { TAURI_PERMISSIONS } from '../../tauri/permissions'
 import { openDocs } from './catalog'
@@ -374,10 +374,9 @@ function mainSource(app: AppModel): string {
   const activeIconSettings = effectiveIconSettings(pack, look.iconVariant, look.iconSettings)
   const iconPackImport = pack === 'dreamdiver' ? null : iconImport(pack, look.iconVariant)
   const iconImportLine = iconPackImport ? `import { ${iconPackImport.symbol} } from '${iconPackImport.entry}'\n` : ''
-  const needsIconProvider = Boolean(iconPackImport || activeIconSettings)
-  const providerAttrs = iconProviderAttrs(iconPackImport ? iconPackImport.symbol : null, activeIconSettings)
-  const tree = needsIconProvider
-    ? `    <IconProvider ${providerAttrs}>
+  const needsIconProvider = Boolean(iconPackImport)
+  const tree = iconPackImport
+    ? `    <IconProvider pack={${iconPackImport.symbol}}>
       <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
         <CommandsProvider>
           <SchemeCommands />

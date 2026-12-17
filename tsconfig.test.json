@@ -5,7 +5,14 @@
     "emitDeclarationOnly": false,
     "rootDir": ".",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node"]
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@acaprino/sigrid": ["src/index.ts"],
+      "@acaprino/sigrid/tauri": ["tauri/index.ts"],
+      "@acaprino/sigrid/shell": ["shell/index.ts"],
+      "@acaprino/sigrid/*": ["src/*.ts"]
+    }
   },
-  "include": ["src", "test", "playwright.config.ts"]
+  "include": ["src", "tauri", "shell", "test", "playwright.config.ts"]
 }
