@@ -4,39 +4,50 @@ Every Sigrid app chooses **one** official icon pack once at its root with `<Icon
 
 > **Axiom — No cross-pack fallback (owner's rule of 2026-12-08):** Once an app chooses icon pack X, **every** icon in `ICON_NAMES` and every chrome glyph in `CHROME_GLYPH_NAMES` MUST come from pack X itself. Packs NEVER fall back to `DREAMDIVER_ICONS` or any other pack. When an upstream dataset lacks a literal match for a semantic meaning, map that meaning to the **semantically or graphically closest icon from that same upstream pack**.
 
-## Choosing a family and style
+## Choosing a family, style and live rendering parameters
 
-Use **Icons** in the showcase to compare the 14 families. **Themes → Customize → Icons & sound** and the app
-editor also offer the styles and corners supported by the selected family. The first value in each column is the
-default. Copy the setup from the showcase or use `sigrid-catalog --packs` to see the available options.
+Use **Icons** in the showcase to compare the 15 families and tune their rendering parameters at `14px`, `16px`, `20px` and `24px`.
+**Themes → Customize → Icons & sound** and the app editor also expose every style, corner, optical grid and live rendering
+setting supported by the selected family. The first value in each column is the default. Copy the setup from the showcase
+or use `sigrid-catalog --packs` to inspect available entries and settings.
 
-| Family | ID | Export | Styles | Corners | Technical sheet |
-|---|---|---|---|---|---|
-| Dreamdiver | `dreamdiver` | `DREAMDIVER_ICONS` | Default | Fixed | [Specification](dreamdiver.md) |
-| Lucide | `lucide` | `LUCIDE_ICONS` | Default | Fixed | [Specification](lucide.md) |
-| Tabler | `tabler` | `TABLER_ICONS` | regular, filled | Fixed | [Specification](tabler.md) |
-| Phosphor | `phosphor` | `PHOSPHOR_ICONS` | regular, filled, thin, light, bold, duotone | Fixed | [Specification](phosphor.md) |
-| Hugeicons | `hugeicons` | `HUGEICONS` | Default | Fixed | [Specification](hugeicons.md) |
-| Remix Icon | `remix` | `REMIX_ICONS` | line, filled | Fixed | [Specification](remix.md) |
-| Carbon | `carbon` | `CARBON_ICONS` | regular, filled | Fixed | [Specification](carbon.md) |
-| coolicons | `coolicons` | `COOLICONS` | line, filled, duotone, duocolor, bulk | sharp, regular, round | [Native styles](variants.md) |
-| Keyline | `keyline` | `KEYLINE_ICONS` | stroke, filled, two-tone, duotone | sharp, round | [Native styles](variants.md) |
-| TDesign | `tdesign` | `TDESIGN_ICONS` | regular, filled | Fixed | [Native styles](variants.md) |
-| Siemens iX | `siemens-ix` | `SIEMENS_IX_ICONS` | regular, filled | Fixed | [Native styles](variants.md) |
-| Iconaut | `iconaut` | `ICONAUT_ICONS` | line, filled, two-tone, duotone | Fixed | [Native styles](variants.md) |
-| Fluent UI | `fluent` | `FLUENT_ICONS` | regular, filled | Fixed | [Native styles](variants.md) |
-| MingCute | `mingcute` | `MINGCUTE_ICONS` | regular, filled | Fixed | [Native styles](variants.md) |
+| Family | ID | Export | Styles | Corners | Optical grids | Live `IconProvider` settings | Technical sheet |
+|---|---|---|---|---|---|---|---|
+| Dreamdiver | `dreamdiver` | `DREAMDIVER_ICONS` | Default | Fixed | 24px | `strokeWidth`, `cap`, `join` | [Specification](dreamdiver.md) |
+| Lucide | `lucide` | `LUCIDE_ICONS` | Default | Fixed | 24px | `strokeWidth`, `cap`, `join` | [Specification](lucide.md) |
+| Tabler | `tabler` | `TABLER_ICONS` | regular, filled | Fixed | 24px | `strokeWidth`, `cap`, `join` | [Specification](tabler.md) |
+| Phosphor | `phosphor` | `PHOSPHOR_ICONS` | regular, filled, thin, light, bold, duotone | Fixed | 256px | `secondaryOpacity`, `secondaryTone` | [Specification](phosphor.md) |
+| Hugeicons | `hugeicons` | `HUGEICONS` | Default | Fixed | 24px | `strokeWidth`, `cap`, `join` | [Specification](hugeicons.md) |
+| Remix Icon | `remix` | `REMIX_ICONS` | line, filled | Fixed | 24px | — | [Specification](remix.md) |
+| Carbon | `carbon` | `CARBON_ICONS` | regular, filled | Fixed | 32px | — | [Specification](carbon.md) |
+| coolicons | `coolicons` | `COOLICONS` | line, filled, duotone, duocolor, bulk | sharp, regular, round | 24px | `strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone` | [Native styles](variants.md) |
+| Keyline | `keyline` | `KEYLINE_ICONS` | stroke, filled, two-tone, duotone | sharp, round | 24px | `strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone` | [Native styles](variants.md) |
+| TDesign | `tdesign` | `TDESIGN_ICONS` | regular, filled | Fixed | 24px | `strokeWidth`, `cap`, `join` | [Native styles](variants.md) |
+| Siemens iX | `siemens-ix` | `SIEMENS_IX_ICONS` | regular, filled | Fixed | 512px | — | [Native styles](variants.md) |
+| Iconaut | `iconaut` | `ICONAUT_ICONS` | line, filled, two-tone, duotone | Fixed | 24px | `strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone` | [Native styles](variants.md) |
+| Fluent UI | `fluent` | `FLUENT_ICONS` | regular, filled | Fixed | Native | — | [Native styles](variants.md) |
+| MingCute | `mingcute` | `MINGCUTE_ICONS` | regular, filled | Fixed | 24px | — | [Native styles](variants.md) |
+| Omakase | `omakase` | `OMAKASE_ICONS` | stroke, filled, bold, two-tone, duotone | round, sharp | 24px, 20px, 16px | `strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone` | [Native styles](variants.md) |
 
 Use `@acaprino/sigrid/icons-<id>` for the default drawing. Dreamdiver also ships in `@acaprino/sigrid`.
-For a different style use `@acaprino/sigrid/icon-variants/<id>-<style>`. Include a non-default corner before
-the style, even for the first style. The export name stays the same.
+For a different style, corner or pixel-snapped optical grid use `@acaprino/sigrid/icon-variants/<id>-[<corner>-][<grid>-]<style>`.
+Include any non-default corner and non-default grid before the style, even when keeping the default style. The export name stays the same.
 
 ```tsx
 import { IconProvider } from '@acaprino/sigrid'
-import { COOLICONS } from '@acaprino/sigrid/icon-variants/coolicons-round-filled'
+import { OMAKASE_ICONS } from '@acaprino/sigrid/icon-variants/omakase-sharp-16-two-tone'
 
-<IconProvider pack={COOLICONS}><App /></IconProvider>
+<IconProvider
+  pack={OMAKASE_ICONS}
+  strokeWidth={1.75}
+  secondaryTone="accent"
+  secondaryOpacity={0.45}
+>
+  <App />
+</IconProvider>
 ```
+
+Live rendering parameters (`IconSettings`: `strokeWidth` 1–2.5px, `cap` `'round' | 'butt' | 'square'`, `join` `'round' | 'miter' | 'bevel'`, `secondaryOpacity` 0.1–0.8, `secondaryTone` `'current' | 'accent' | 'spot' | 'muted'`) can be passed directly on `<IconProvider>`, configured on a theme via `extendTheme(base, { iconSettings })`, or applied imperatively with `applyIconSettings(root, settings)`. Portaled overlays (`Select`, `DropdownMenu`, `Dialog`, `Tooltip`, `CommandPalette`) inherit them automatically, and solid fills (`.bg-primary`, `.bg-accent`, `.bg-destructive`, `.bg-spot`) reset secondary layers to `--on-solid` so contrast always holds.
 
 For just one selected item use `<Icon name="favorite" filled />` with the base pack. A filled request keeps
 the family's regular drawing wherever the upstream set has no matching solid variant. See the
@@ -52,7 +63,7 @@ Every pack satisfies the same structural, rendering, accessibility, and ADHD-rea
 
 ### 1. Coverage Contract
 - **261 semantic meanings** (`ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx)), partitioned into **11 theme areas** (`ICON_CATEGORIES` in [`src/icon-categories.ts`](../../src/icon-categories.ts)): `navigation`, `actions`, `files`, `communication`, `time`, `finance`, `charts`, `development`, `media`, `security`, `lifestyle`.
-- **Zero cross-pack fallback (axiom):** Every one of the 14 packs is self-contained and maps **all 261 semantic meanings** from its own set — never importing or falling back to `DREAMDIVER_ICONS` or another pack. Where an upstream dataset has no literal icon for a meaning, pick the semantically or graphically closest icon from **that same upstream dataset**.
+- **Zero cross-pack fallback (axiom):** Every one of the 15 packs is self-contained and maps **all 261 semantic meanings** from its own set — never importing or falling back to `DREAMDIVER_ICONS` or another pack. Where an upstream dataset has no literal icon for a meaning, pick the semantically or graphically closest icon from **that same upstream dataset**.
 - **18 internal chrome glyphs** (`CHROME_GLYPH_NAMES` in [`src/internal/icon-pack.tsx`](../../src/internal/icon-pack.tsx)): `arrowDown`, `arrowRight`, `arrowUp`, `check`, `chevronDown`, `chevronLeft`, `chevronRight`, `chevronUp`, `circle`, `emphasizedCheck`, `fileText`, `gripVertical`, `link`, `mail`, `maximize`, `refresh`, `search`, `textAlignLeft`.
 - Every glyph component is created via `svgGlyph()` or `fillGlyph()` so it registers with `isGlyph()` — `Button` uses `isGlyph()` to apply optical leading/trailing padding automatically.
 
@@ -60,9 +71,12 @@ Every pack satisfies the same structural, rendering, accessibility, and ADHD-rea
 - **Standard stroke packs (`data-glyph=""`)**:
   - `theme.css` sets `stroke-width: var(--font-icon-stroke, var(--icon-stroke, 1.5))`, `stroke-linecap: var(--icon-cap, round)`, `stroke-linejoin: var(--icon-join, round)`, and `vector-effect: non-scaling-stroke` on every child primitive (`path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`).
   - Because `non-scaling-stroke` holds stroke thickness steady across rendered sizes (`14px` dense rows, `16px` standard controls, `20px` coarse-pointer touch, `24px` previews), an app can tune the shared stroke once via `applyFont(root, id, { iconStroke })` to pair optically with its typeface.
-- **Sharp-corner & editorial-cap stroke packs (`data-glyph-sharp=""`, `data-glyph-cap="butt"`)**:
-  - Sharp coolicons, sharp Keyline and TDesign stroke glyphs emit `strokeLinecap="butt"`, `strokeLinejoin="miter"`, `strokeMiterlimit={3}`, and `data-glyph-sharp=""`. `theme.css` pins `svg[data-glyph=""][data-glyph-sharp=""]` to `stroke-linecap: butt; stroke-linejoin: miter;` so theme defaults never round off its 45°/90° edges.
-  - `Dreamdiver` emits `strokeLinecap="butt"`, `strokeLinejoin="round"`, and `data-glyph-cap="butt"`. `theme.css` pins `svg[data-glyph=""][data-glyph-cap="butt"]` to `stroke-linecap: butt; stroke-linejoin: round;` so open terminals stay crisply flat while corners and organic curves stay calm and rounded. Both still inherit `--font-icon-stroke` and `non-scaling-stroke`.
+- **Sharp-corner & editorial-cap stroke packs (`data-glyph-sharp=""`, `data-glyph-sharp="square"`, `data-glyph-cap="butt"`)**:
+  - Sharp coolicons, sharp Keyline and TDesign stroke glyphs emit `strokeLinecap="butt"`, `strokeLinejoin="miter"`, `strokeMiterlimit={3}`, and `data-glyph-sharp=""`. Sharp Omakase emits `strokeLinecap="square"`, `strokeLinejoin="miter"`, `strokeMiterlimit={3}`, and `data-glyph-sharp="square"`. `theme.css` pins each native cap/join while still letting `IconProvider` (`cap`, `join`) and `applyIconSettings` override them when requested.
+  - `Dreamdiver` emits `strokeLinecap="butt"`, `strokeLinejoin="round"`, and `data-glyph-cap="butt"`. `theme.css` pins `svg[data-glyph=""][data-glyph-cap="butt"]` to `stroke-linecap: butt; stroke-linejoin: round;` by default so open terminals stay crisply flat while corners and organic curves stay calm and rounded. All stroke packs inherit `--local-icon-stroke` / `--font-icon-stroke` and `non-scaling-stroke`.
+  - Omakase `-off` glyphs with a negative-space slash (`hide`, `offline`, `snooze`, `mute`) render an isolated React `useId()` `<mask>` (`data-glyph-slash-cut=""`) whose gap scales dynamically with the active stroke width (`calc(stroke + 3px)`).
+- **Multi-layer secondary shapes (`data-glyph-sec="fill" | "stroke" | "both" | "opacity"`)**:
+  - Two-tone, duotone, duocolor and bulk styles (`Omakase`, `Phosphor`, `coolicons`, `Keyline`, `Iconaut`) preserve their exact upstream secondary opacity and `currentColor` by default, while responding dynamically to `secondaryOpacity` and `secondaryTone` (`'current' | 'accent' | 'spot' | 'muted'`) from `IconProvider` or `applyIconSettings`.
 - **Solid-accent stroke rule (`solidFillNoStroke: true`)**:
   - Used by `Dreamdiver`. Any child node with `fill: "currentColor"` and no explicit `stroke` receives `stroke: "none"` automatically so crisp focal dots (`r = 0.9..1.8`) render cleanly without stroke-width bloat.
 - **Filled-contour & carved packs (`data-glyph="fill"`)**:
@@ -121,5 +135,5 @@ Whenever a genuine missing function requires a new `IconName`:
 1. Search first (`npm exec --no -- sigrid-catalog --search-icons "<meaning>"`) to verify no existing meaning covers it.
 2. Add the name to `ICON_NAMES` in [`src/icons.tsx`](../../src/icons.tsx) and assign it to one of the 11 areas in [`src/icon-categories.ts`](../../src/icon-categories.ts) plus EN/IT search terms in [`bin/icon-terms.mjs`](../../bin/icon-terms.mjs).
 3. Draw the glyph in Dreamdiver on its `2..22` grid. Map the exact or closest native equivalent in every upstream pack, including the [generated styles](variants.md).
-4. Visually inspect the new glyph across **all 14 packs** at `14px`, `16px`, `20px`, and `24px` in light and dark mode on the showcase (`npm run showcase` → `?view=icons`). Verify that every pack renders exclusively its own native grammar with zero cross-pack fallback.
+4. Visually inspect the new glyph across **all 15 packs** at `14px`, `16px`, `20px`, and `24px` in light and dark mode on the showcase (`npm run showcase` → `?view=icons`). Verify that every pack renders exclusively its own native grammar with zero cross-pack fallback.
 5. Run verification: `npm run agents`, `npm run typecheck`, `npm run typecheck:test`, `npm run showcase:typecheck`, `npm run build`, `npm run test:unit`.

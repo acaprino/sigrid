@@ -157,20 +157,64 @@
 
 /* The interface outline pairs with the shared text roles. Standard glyphs keep the same stroke across icon sizes. */
 svg[data-glyph=""] {
-  stroke-width: var(--font-icon-stroke, var(--icon-stroke, 1.5));
-  stroke-linecap: var(--icon-cap, round);
-  stroke-linejoin: var(--icon-join, round);
+  stroke-width: var(--local-icon-stroke, var(--font-icon-stroke, var(--icon-stroke, 1.5)));
+  stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, var(--icon-cap, round)));
+  stroke-linejoin: var(--local-icon-join, var(--icon-join-override, var(--icon-join, round)));
 }
 svg[data-glyph=""][data-glyph-sharp=""] {
-  stroke-linecap: butt;
-  stroke-linejoin: miter;
+  stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, butt));
+  stroke-linejoin: var(--local-icon-join, var(--icon-join-override, miter));
+}
+svg[data-glyph=""][data-glyph-sharp="square"] {
+  stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, square));
+  stroke-linejoin: var(--local-icon-join, var(--icon-join-override, miter));
 }
 svg[data-glyph=""][data-glyph-cap="butt"] {
-  stroke-linecap: butt;
-  stroke-linejoin: round;
+  stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, butt));
+  stroke-linejoin: var(--local-icon-join, var(--icon-join-override, round));
 }
 svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   vector-effect: non-scaling-stroke;
+}
+svg[data-glyph=""] mask {
+  forced-color-adjust: none;
+}
+svg[data-glyph=""] [data-glyph-slash-base=""] {
+  fill: #fff;
+  stroke: none;
+}
+svg[data-glyph=""] [data-glyph-slash-cut=""] {
+  fill: none;
+  stroke: #000;
+  stroke-width: calc(var(--local-icon-stroke, var(--font-icon-stroke, var(--icon-stroke, 1.5))) + 3px);
+  stroke-linecap: round;
+}
+svg[data-slot="morph-icon"] {
+  stroke-linecap: var(--local-icon-cap, var(--icon-cap-override, var(--icon-cap, round)));
+  stroke-linejoin: var(--local-icon-join, var(--icon-join-override, var(--icon-join, round)));
+}
+:is([data-icon-sec-opacity], svg[data-local-sec-opacity]) [data-glyph-sec="opacity"] {
+  opacity: var(--local-icon-secondary-opacity, var(--icon-secondary-opacity));
+}
+:is([data-icon-sec-opacity], svg[data-local-sec-opacity]) [data-glyph-sec="fill"] {
+  fill-opacity: var(--local-icon-secondary-opacity, var(--icon-secondary-opacity));
+}
+:is([data-icon-sec-opacity], svg[data-local-sec-opacity]) [data-glyph-sec="stroke"] {
+  stroke-opacity: var(--local-icon-secondary-opacity, var(--icon-secondary-opacity));
+}
+:is([data-icon-sec-opacity], svg[data-local-sec-opacity]) [data-glyph-sec="both"] {
+  fill-opacity: var(--local-icon-secondary-opacity, var(--icon-secondary-opacity));
+  stroke-opacity: var(--local-icon-secondary-opacity, var(--icon-secondary-opacity));
+}
+:is([data-icon-sec-tone], svg[data-local-sec-tone]) [data-glyph-sec]:is([data-glyph-sec="opacity"], [data-glyph-sec="fill"]) {
+  fill: var(--local-icon-secondary-color, var(--icon-secondary-color));
+}
+:is([data-icon-sec-tone], svg[data-local-sec-tone]) [data-glyph-sec="stroke"] {
+  stroke: var(--local-icon-secondary-color, var(--icon-secondary-color));
+}
+:is([data-icon-sec-tone], svg[data-local-sec-tone]) [data-glyph-sec="both"] {
+  fill: var(--local-icon-secondary-color, var(--icon-secondary-color));
+  stroke: var(--local-icon-secondary-color, var(--icon-secondary-color));
 }
 /* An icon on a solid fill (the mark of an app, a solid button, a badge, the mark of today) is drawn in that fill's
    own foreground, whatever colour the icon was given: a tone written on the icon (`text-accent`, a tone of the data)
@@ -195,7 +239,11 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   .bg-harmony-1, .bg-harmony-1-mark, .bg-harmony-2, .bg-harmony-2-mark,
   .bg-harmony-3, .bg-harmony-3-mark, .bg-harmony-4, .bg-harmony-4-mark, .bg-ink
 ) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
-  :is(svg[data-glyph], [data-icon-empty]) { color: var(--on-solid); }
+  :is(svg[data-glyph], [data-icon-empty]) {
+    color: var(--on-solid);
+    --local-icon-secondary-color: var(--on-solid);
+    --icon-secondary-color: var(--on-solid);
+  }
 }
 /* Directional icons mirror under RTL (`dir="ltr"` subtrees like Lightbox/SwipeDeck keep physical arrows; `Tabs` handles its own local strip direction; rotated chevrons stay unmirrored until call sites invert rotation). Written with `[dir="rtl"]` rather than `:dir(rtl)` so LightningCSS never lowers it to `:lang(...)` and drops `<html dir="rtl" lang="en">`. */
 :is([dir="rtl"] [data-icon], [data-icon][dir="rtl"]):not([dir="ltr"] *, [dir="ltr"]):is(
@@ -1091,6 +1139,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
   [data-slot="message"][data-from="user"] [data-slot="message-body"],
   [data-slot="chart-tooltip"],
   [data-slot="heatmap-tooltip"],
+  [data-slot="tracker-tooltip"],
   [data-slot="graph-words"],
   [data-slot="attachment-item"],
   [data-slot="color-match-sample"],
@@ -1118,7 +1167,7 @@ svg[data-glyph=""] :is(path, circle, rect, line, polyline, polygon, ellipse) {
 :is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
   --surface-pad: 0.5rem;
 }
-:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"]) {
+:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="tracker-tooltip"], [data-slot="graph-words"]) {
   --surface-inner-radius: var(--radius-sm, 4px);
   --surface-pad: 0.5rem;
 }

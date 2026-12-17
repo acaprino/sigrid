@@ -163,7 +163,9 @@ const FLOWCHART_CODE = [
 
 export default function ChartsBench() {
   const [showForecast, setShowForecast] = React.useState(true)
-  const [barsStacked, setBarsStacked] = React.useState(false)
+  const [barsMode, setBarsMode] = React.useState<'grouped' | 'stacked' | 'percent'>('grouped')
+  const [selectedBarSeries, setSelectedBarSeries] = React.useState<string | null>(null)
+  const [selectedSlice, setSelectedSlice] = React.useState<string | null>(null)
   const [gaugeValue, setGaugeValue] = React.useState(60)
   const [selectedLang, setSelectedLang] = React.useState<string | null>('ts')
   const [selectedFile, setSelectedFile] = React.useState<string | null>('src/app/main.ts')
@@ -186,7 +188,7 @@ export default function ChartsBench() {
       <Column gap="xs">
         <Heading level={1}>Charts bench</Heading>
         <Text variant="muted" data-testid="charts-telemetry">
-          forecast:{showForecast ? 'on' : 'off'} bars:{barsStacked ? 'stacked' : 'grouped'} gauge:{gaugeValue}% treemap:{selectedLang ?? 'none'} filemap:{selectedFile ?? 'none'} heatmap:{selectedDay ?? 'none'} mermaid:{showMermaidSource ? 'source' : 'diagram'}
+          forecast:{showForecast ? 'on' : 'off'} bars:{barsMode} barSel:{selectedBarSeries ?? 'none'} pieSel:{selectedSlice ?? 'none'} gauge:{gaugeValue}% treemap:{selectedLang ?? 'none'} filemap:{selectedFile ?? 'none'} heatmap:{selectedDay ?? 'none'} mermaid:{showMermaidSource ? 'source' : 'diagram'}
         </Text>
       </Column>
 
@@ -218,25 +220,34 @@ export default function ChartsBench() {
 
       <Separator decorative />
 
-      {/* 1b. BarChart: grouped vs stacked bars with interactive datum tooltips. */}
+      {/* 1b. BarChart: grouped, stacked and 100%-percent bars with series isolation and datum tooltips. */}
       <Column gap="md" data-testid="bar-chart-section">
         <Heading level={2}>Bar chart</Heading>
         <Cluster gap="md" wrap>
           <Button
             variant="outline"
-            aria-pressed={barsStacked}
-            onClick={() => setBarsStacked((v) => !v)}
+            aria-pressed={barsMode === 'stacked'}
+            onClick={() => setBarsMode((m) => (m === 'stacked' ? 'grouped' : 'stacked'))}
           >
             Stacked bars
+          </Button>
+          <Button
+            variant="outline"
+            aria-pressed={barsMode === 'percent'}
+            onClick={() => setBarsMode((m) => (m === 'percent' ? 'grouped' : 'percent'))}
+          >
+            Percent stack
           </Button>
         </Cluster>
         <BarChart
           aria-label="Quarterly channel sales"
           data={CHANNEL_QUARTERS}
           xKey="quarter"
-          stacked={barsStacked}
+          stacked={barsMode === 'percent' ? 'percent' : barsMode === 'stacked'}
+          selected={selectedBarSeries}
+          onSelect={setSelectedBarSeries}
           height={240}
-          formatAxis={formatCompactEuro}
+          formatAxis={barsMode === 'percent' ? undefined : formatCompactEuro}
           formatValue={formatPreciseEuro}
           series={[
             { key: 'direct', label: 'Direct sales' },
@@ -284,6 +295,8 @@ export default function ChartsBench() {
               centerValue={formatCompactEuro(16000)}
               centerLabel="Total"
               formatValue={formatPreciseEuro}
+              selected={selectedSlice}
+              onSelect={setSelectedSlice}
               height={220}
             />
           </Column>

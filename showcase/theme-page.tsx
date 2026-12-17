@@ -37,6 +37,7 @@ import {
   type ComponentTint,
   type FrameId,
   type IconPackId,
+  type IconSettings,
   type InteractionSoundPackId,
   type ThemePresetId,
   type ThemeRegionTints,
@@ -88,6 +89,7 @@ import { ANDANTE_PLACES, AndanteDemo } from './andante-demo'
 import { VELINA_PLACES, VelinaDemo } from './velina-demo'
 import { BreraDemo, type BreraPlaceId } from './brera-demo'
 import { lookConfigSnippet, tintsEqual } from './look-state'
+import { effectiveIconSettings } from './icon-pack-imports'
 import { NeoTokyoDemo, type NeoTokyoPlaceId } from './neotokyo-demo'
 import { FRONT_DESK_PLACES, FrontDeskApp, SPECIMEN_PLACES, SpecimenApp } from './theme-bench-apps'
 import {
@@ -112,7 +114,7 @@ import {
 } from './theme-layout-apps'
 import { touchDensity } from './phone'
 import { FaceSample } from './typography'
-import { benchSearch, type PalettePick, type StagePick } from './theme-address'
+import { benchSearch, type StagePick } from './theme-address'
 import { ICON_PACK_IMPORTS, isIconPackId } from './icon-pack-imports'
 import { ComparisonCopy, ExampleData } from './example-state'
 import { ThemePresetGallery } from './theme-picker'
@@ -127,7 +129,7 @@ import {
 
 export type ThemeChoice = 'base' | ThemePresetId
 
-export type StagedThemeLook = PalettePick & {
+export type StagedThemeLook = StagePick & {
   readonly themeId: ThemePresetId
   readonly nonce: number
 }
@@ -528,7 +530,7 @@ export function IsolatedThemeStage({
           }}
           className={`relative overflow-hidden border border-line bg-paper text-ink ${desktop ? 'rounded-lg' : 'mx-auto rounded-lg'}`}
         >
-          <PreviewIcons id={iconPack} variant={pick.iconVariant}>
+          <PreviewIcons id={iconPack} variant={pick.iconVariant} settings={pick.iconSettings}>
             <MotionScope.Provider value={preset?.motion ?? null}>
               <PortalContainerProvider container={layer}>{children}</PortalContainerProvider>
             </MotionScope.Provider>
@@ -877,8 +879,9 @@ export default function ThemePage({
   }
   const [harmonyOverride, setHarmonyOverride] = React.useState<ColorHarmony | null>(() => stagedLook?.harmony ?? null)
   const [toneOverride, setToneOverride] = React.useState<ThemeTone | null | undefined>(() => stagedLook?.tone)
-  const [iconOverride, setIconOverride] = React.useState<IconPackId>()
-  const [iconVariant, setIconVariant] = React.useState('')
+  const [iconOverride, setIconOverride] = React.useState<IconPackId | undefined>(() => stagedLook?.iconPack)
+  const [iconVariant, setIconVariant] = React.useState(() => stagedLook?.iconVariant ?? '')
+  const [iconSettings, setIconSettings] = React.useState<IconSettings | undefined>(() => stagedLook?.iconSettings)
   const [soundOverride, setSoundOverride] = React.useState<InteractionSoundPackId | null>(null)
   const [tintOverrides, setTintOverrides] = React.useState<Partial<ThemeRegionTints>>(stagedLook?.tints ?? {})
   const [selectedRegion, setSelectedRegion] = React.useState<StageTintRegion>('sidebar')
@@ -902,6 +905,9 @@ export default function ThemePage({
     setSpotOverride(stagedLook.spot)
     setHarmonyOverride(stagedLook.harmony ?? null)
     if (stagedLook.tone !== undefined) setToneOverride(stagedLook.tone)
+    if (stagedLook.iconPack !== undefined) setIconOverride(stagedLook.iconPack)
+    if (stagedLook.iconVariant !== undefined) setIconVariant(stagedLook.iconVariant)
+    if (stagedLook.iconSettings !== undefined) setIconSettings(stagedLook.iconSettings)
   }
 
   const activePalettePreset = activePalette ? palettePresetById(activePalette) : null
@@ -945,9 +951,17 @@ export default function ThemePage({
     updateSelectedRegionTint({ role: role === 'surface' && shade === 'soft' ? 'primary' : role, shade, material })
   }
 
+  const activeIconSet: IconPackId = iconOverride ?? def.iconPack
+  const activeIconSettings = React.useMemo(
+    () => effectiveIconSettings(activeIconSet, iconVariant, iconSettings),
+    [activeIconSet, iconVariant, iconSettings],
+  )
+
   const stagePick = React.useMemo<StagePick>(
     () => ({
-      iconPack: iconOverride ?? (iconVariant ? def.iconPack : undefined), iconVariant,
+      iconPack: iconOverride ?? (iconVariant ? def.iconPack : undefined),
+      iconVariant,
+      iconSettings: activeIconSettings,
       palette: activePalette,
       color: activePalette ? undefined : brandOverride,
       harmony: harmonyOverride ?? undefined,
@@ -955,7 +969,7 @@ export default function ThemePage({
       tone: isToneCustomized ? effectiveTone : undefined,
       tints: customizedRegionCount > 0 ? tintOverrides : undefined,
     }),
-    [iconOverride, iconVariant, def.iconPack, activePalette, brandOverride, spotOverride, harmonyOverride, isToneCustomized, effectiveTone, customizedRegionCount, tintOverrides],
+    [iconOverride, iconVariant, activeIconSettings, def.iconPack, activePalette, brandOverride, spotOverride, harmonyOverride, isToneCustomized, effectiveTone, customizedRegionCount, tintOverrides],
   )
 
   const harmonySwatches = React.useMemo(() => {
@@ -981,7 +995,7 @@ export default function ThemePage({
   }, [def, stagePick.palette, stagePick.color, stagePick.spot, scheme, effectiveTone])
 
   const isStageCustomized =
-    iconOverride !== undefined || iconVariant !== '' ||
+    iconOverride !== undefined || iconVariant !== '' || activeIconSettings !== undefined ||
     activePalette !== undefined ||
     brandOverride !== undefined ||
     spotOverride !== undefined ||
@@ -993,6 +1007,7 @@ export default function ThemePage({
   const resetStageLook = () => {
     setIconOverride(undefined)
     setIconVariant('')
+    setIconSettings(undefined)
     setActivePalette(undefined)
     setBrandOverride(undefined)
     setSpotOverride(undefined)
@@ -1015,6 +1030,7 @@ export default function ThemePage({
         themePreset: themeId,
         iconPack: iconOverride ?? (def.iconPack === 'dreamdiver' ? undefined : def.iconPack),
         iconVariant,
+        iconSettings: activeIconSettings,
         paletteOverride: activePalette ?? null,
         color: effectiveSeed,
         defaultThemeColor: def.color,
@@ -1028,7 +1044,7 @@ export default function ThemePage({
         tints: effectiveTints,
         defaultTints,
       }),
-    [themeId, iconOverride, iconVariant, activePalette, spotOverride, effectiveSeed, def, effectiveHarmony, defaultHarmony, effectiveTone, defaultThemeTone, effectiveSoundPack, effectiveTints, defaultTints],
+    [themeId, iconOverride, iconVariant, activeIconSettings, activePalette, spotOverride, effectiveSeed, def, effectiveHarmony, defaultHarmony, effectiveTone, defaultThemeTone, effectiveSoundPack, effectiveTints, defaultTints],
   )
 
   const paletteGroups = React.useMemo(() => {
@@ -1072,7 +1088,6 @@ export default function ThemePage({
 
   const headingFont = def.heading?.font ?? def.font
   const numericFont = def.numeric?.font ?? def.font
-  const activeIconSet = iconOverride ?? def.iconPack
   const icons = ICON_PACK_IMPORTS[activeIconSet]
   const iconOptions = React.useMemo(() => ICON_SETS.map((value) => ({
     value,
@@ -1112,7 +1127,7 @@ export default function ThemePage({
     </Cluster>
   )
   const iconSample = (
-    <PreviewIcons id={activeIconSet} variant={iconVariant}>
+    <PreviewIcons id={activeIconSet} variant={iconVariant} settings={activeIconSettings}>
       <Cluster gap="md" align="center" wrap>
         <Icon name="home" /><Icon name="search" /><Icon name="stats" /><Icon name="settings" />
         <Text variant="note">{icons.label}</Text>
@@ -1193,10 +1208,12 @@ export default function ThemePage({
       activeIconSet={activeIconSet}
       onIconChange={next => { setIconOverride(next); setIconVariant('') }}
       iconVariant={iconVariant}
+      iconSettings={iconSettings}
       onIconVariantChange={variant => {
         setIconOverride(variant || activeIconSet !== def.iconPack ? activeIconSet : undefined)
         setIconVariant(variant)
       }}
+      onIconSettingsChange={setIconSettings}
       soundOptions={soundOptions}
       effectiveSoundPack={effectiveSoundPack}
       onSoundChange={setSoundOverride}

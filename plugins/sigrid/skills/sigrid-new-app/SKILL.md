@@ -41,7 +41,7 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
 - Replace the sample steps in `src/App.tsx`. Keep the providers, palette, Undo and saved preferences.
   Follow `sigrid` to choose a primitive for one control, a component for a local need or an assembly
   for a whole task. Keep the starter layout unless the task needs a different frame. For example, run
-  `npm exec --no -- sigrid-catalog Textarea PromptInput Chat` (or `GenerativeSurface generativePlugin`
+  `npm exec --no -- sigrid-catalog Textarea PromptInput Chat Inquiry ChainOfThought` (or `GenerativeSurface generativePlugin`
   from `@acaprino/sigrid/generative` when an AI assistant streams structured UI) and use the installed import for each
   part you need. Mockups can use local sample data.
 - For AI panels follow `docs/ai-documents.md`. Pair Chat with `SIGRID_GENERATIVE.prompt({ mode: 'fenced' })`.

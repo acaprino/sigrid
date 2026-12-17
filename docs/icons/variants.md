@@ -15,6 +15,7 @@ variant separately. The showcase imports each selected entry on demand. An app i
 | Iconaut | 24px outlines and layered paths | Use line by default. Map solid to filled and duo to two-tone. |
 | Fluent UI | System icon contours | Use the native size in each viewBox and pair regular with filled at the same size. |
 | MingCute | 24px contours | Preserve the line and fill paths, winding rules and cutouts. |
+| Omakase | 24px master vectors with 20px and 16px pixel-snapped stroke grids, rounded and sharp geometries, 1.5 and 2.0 solid contours, and negative-space slash cutouts | Use rounded stroke by default. Map `filled` to 1.5 solid and `bold` to 2.0 solid, preserve `square`/`miter` terminals on `sharp`, keep `two-tone` (`0.6`) and `duotone` (`0.3`) layers tunable via `IconProvider`, and cut slash gaps with React `useId()` masks. |
 | Phosphor | 256px contours | Preserve the thin, light, regular, bold, fill and duotone geometry. |
 | Tabler, Remix Icon and Carbon | Original default paths and matching solid variants | Preserve the native grid of each drawing. Retain the default icon when the upstream name has no filled counterpart. |
 

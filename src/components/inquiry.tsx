@@ -58,14 +58,22 @@ export type InquiryProps = {
   options?: readonly InquiryOption[] | undefined
   /** Allow picking more than one option when `options` are provided. */
   multiple?: boolean | undefined
+  /** Controlled selected option values for a choice inquiry (persisting draft selections across visits). */
+  selected?: readonly string[] | undefined
   /** Initial selected option values for an uncontrolled choice inquiry. */
   defaultSelected?: readonly string[] | undefined
+  onSelectedChange?: ((selected: string[]) => void) | undefined
   /** Offer an «Other…» choice that reveals a free-text input. */
   allowCustom?: boolean | undefined
   /** Custom label for the «Other…» option. */
   customLabel?: string | undefined
   /** Placeholder for the «Other…» free-text input. */
   customPlaceholder?: string | undefined
+  /** Controlled text for the «Other…» custom input. */
+  customValue?: string | undefined
+  /** Initial text for an uncontrolled «Other…» custom input. */
+  defaultCustomValue?: string | undefined
+  onCustomValueChange?: ((value: string) => void) | undefined
   /** Controlled text value for a free-text inquiry. */
   value?: string | undefined
   /** Initial text value for an uncontrolled free-text inquiry. */
@@ -108,10 +116,15 @@ function Inquiry({
   icon = "help",
   options,
   multiple = false,
+  selected: controlledSelected,
   defaultSelected,
+  onSelectedChange,
   allowCustom = false,
   customLabel,
   customPlaceholder,
+  customValue,
+  defaultCustomValue = "",
+  onCustomValueChange,
   value,
   defaultValue = "",
   onValueChange,
@@ -144,23 +157,45 @@ function Inquiry({
   }
 
   const isChoice = options !== undefined && options.length > 0
-  const [selected, setSelected] = React.useState<readonly string[]>(() => defaultSelected ?? [])
-  const [customText, setCustomText] = React.useState("")
+  const [ownSelected, setOwnSelected] = React.useState<readonly string[]>(() => defaultSelected ?? [])
+  const selected = controlledSelected ?? ownSelected
+  const updateSelected = (next: string[]) => {
+    if (controlledSelected === undefined) setOwnSelected(next)
+    onSelectedChange?.(next)
+  }
 
-  // Keep focus anchored on the card when the active controls unmount into the settled line (or reopen via Change).
+  const [ownCustomText, setOwnCustomText] = React.useState(defaultCustomValue)
+  const customText = customValue ?? ownCustomText
+  const updateCustomText = (next: string) => {
+    if (customValue === undefined) setOwnCustomText(next)
+    onCustomValueChange?.(next)
+  }
+
+  // Keep focus anchored on the card when settling, and focus the first interactive control when reopened via Change.
   const decided = Boolean(decision)
   const wasDecided = React.useRef(decided)
   React.useEffect(() => {
     if (wasDecided.current === decided) return
     wasDecided.current = decided
-    const doc = card.current?.ownerDocument
-    if (doc && (doc.activeElement === null || doc.activeElement === doc.body)) {
-      card.current?.focus({ preventScroll: true })
+    const root = card.current
+    const doc = root?.ownerDocument
+    if (!root || !doc) return
+    if (!decided) {
+      const target =
+        inputRef.current ??
+        textareaRef.current ??
+        root.querySelector<HTMLElement>('input:not([type="hidden"]):not(:disabled), [role="combobox"]:not([aria-disabled="true"]), button:not(:disabled)') ??
+        root
+      target.focus({ preventScroll: true })
+      return
+    }
+    if (doc.activeElement === null || doc.activeElement === doc.body) {
+      root.focus({ preventScroll: true })
     }
   }, [decided])
 
   const otherText = customLabel ?? words.inquiryOther
-  const { allOptions, customValue } = React.useMemo(() => {
+  const { allOptions, customToken } = React.useMemo(() => {
     const seen = new Set<string>()
     const allOptions: InquiryOption[] = []
     for (const option of options ?? []) {
@@ -168,10 +203,10 @@ function Inquiry({
       seen.add(option.value)
       allOptions.push(option)
     }
-    let customValue = CUSTOM_CHOICE_VALUE
-    while (seen.has(customValue)) customValue += "_"
-    if (allowCustom) allOptions.push({ value: customValue, label: otherText })
-    return { allOptions, customValue }
+    let customToken = CUSTOM_CHOICE_VALUE
+    while (seen.has(customToken)) customToken += "_"
+    if (allowCustom) allOptions.push({ value: customToken, label: otherText })
+    return { allOptions, customToken }
   }, [allowCustom, options, otherText])
 
   const trimmedCustom = customText.trim()
@@ -183,7 +218,7 @@ function Inquiry({
     return multiple ? valid : valid.slice(0, 1)
   }, [allOptions, multiple, selected])
 
-  const customSelected = allowCustom && validOptionValues.includes(customValue)
+  const customSelected = allowCustom && validOptionValues.includes(customToken)
   const disabled = busy || !onSubmit
   const canSubmit = !disabled && (
     isChoice
@@ -200,7 +235,7 @@ function Inquiry({
     const chosenValues: string[] = []
     const chosenLabels: string[] = []
     for (const option of allOptions) {
-      if (option.value !== customValue && validOptionValues.includes(option.value)) {
+      if (option.value !== customToken && validOptionValues.includes(option.value)) {
         chosenValues.push(option.value)
         chosenLabels.push(option.label)
       }
@@ -290,23 +325,25 @@ function Inquiry({
                 return (
                   <Checkbox
                     key={option.value}
+                    aria-label={option.description ? `${option.label} — ${option.description}` : option.label}
                     checked={checked}
                     disabled={disabled}
                     animated={animated}
                     onCheckedChange={(next) => {
                       const on = next === true
-                      setSelected((prev) =>
-                        on ? [...prev.filter((v) => v !== option.value), option.value] : prev.filter((v) => v !== option.value),
-                      )
-                      if (on && option.value === customValue) {
+                      const updated = on
+                        ? [...selected.filter((v) => v !== option.value), option.value]
+                        : selected.filter((v) => v !== option.value)
+                      updateSelected(updated)
+                      if (on && option.value === customToken) {
                         queueMicrotask(() => customInputRef.current?.focus())
                       }
                     }}
                     label={
                       option.description ? (
-                        <span>
-                          <span className="font-medium text-ink">{option.label}</span>
-                          <span className="text-ink-mute">{` — ${option.description}`}</span>
+                        <span className="block">
+                          <span className="block font-medium text-ink">{option.label}</span>
+                          <span className="block text-xs text-ink-mute">{option.description}</span>
                         </span>
                       ) : (
                         option.label
@@ -319,11 +356,12 @@ function Inquiry({
           ) : allOptions.length > INLINE_CHOICE_CAP ? (
             <Select
               aria-label={question}
+              aria-describedby={context ? `${id}-context` : undefined}
               options={allOptions}
               value={validOptionValues[0] ?? ""}
               onValueChange={(next) => {
-                setSelected([next])
-                if (next === customValue) {
+                updateSelected([next])
+                if (next === customToken) {
                   queueMicrotask(() => customInputRef.current?.focus())
                 }
               }}
@@ -334,10 +372,11 @@ function Inquiry({
           ) : (
             <RadioGroup
               aria-labelledby={`${id}-question`}
+              aria-describedby={context ? `${id}-context` : undefined}
               value={validOptionValues[0] ?? ""}
               onValueChange={(next) => {
-                setSelected([next])
-                if (next === customValue) {
+                updateSelected([next])
+                if (next === customToken) {
                   queueMicrotask(() => customInputRef.current?.focus())
                 }
               }}
@@ -346,8 +385,14 @@ function Inquiry({
             >
               {allOptions.map((option) => (
                 <RadioGroupItem key={option.value} value={option.value}>
-                  {option.label}
-                  {option.description ? <span className="font-normal text-ink-mute">{` — ${option.description}`}</span> : null}
+                  {option.description ? (
+                    <span className="block">
+                      <span className="block font-medium text-ink">{option.label}</span>
+                      <span className="block text-xs font-normal text-ink-mute">{option.description}</span>
+                    </span>
+                  ) : (
+                    option.label
+                  )}
                 </RadioGroupItem>
               ))}
             </RadioGroup>
@@ -361,7 +406,7 @@ function Inquiry({
               value={customText}
               disabled={disabled}
               placeholder={customPlaceholder ?? words.inquiryOtherPlaceholder}
-              onChange={(event) => setCustomText(event.target.value)}
+              onChange={(event) => updateCustomText(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return
                 event.preventDefault()

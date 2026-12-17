@@ -49,7 +49,7 @@ export { Combobox, type ComboboxOption, type ComboboxProps } from './primitives/
 export { FrameSurface, frameRect, type FramePoint, type FrameKeyEvent, type FramePointerEvent, type FrameSize, type FrameSource, type FrameSurfaceHandle, type FrameSurfaceProps, type FrameWheelEvent } from './primitives/frame-surface'
 export { PinInput, type PinInputProps } from './primitives/pin-input'
 export { SlideToConfirm, type SlideToConfirmProps } from './primitives/slide-to-confirm'
-export { Sparkline, type SparklineProps, type SparklineTone } from './primitives/sparkline'
+export { Sparkbars, Sparkline, type SparkbarsProps, type SparklineProps, type SparklineTone } from './primitives/sparkline'
 export { Swatches, type SwatchesProps } from './primitives/Swatches'
 export { RotaryDial, type RotaryDialProps, RulerSlider, type RulerSliderProps, Rating, type RatingProps, WheelPicker, type WheelPickerProps } from './primitives/instruments'
 export { MotionText, type MotionTextProps, DotMatrix, type DotMatrixProps, Milestone, type MilestoneProps } from './primitives/motion-display'

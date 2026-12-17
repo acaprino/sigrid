@@ -20,6 +20,11 @@ import { Tooltip } from "../primitives/tooltip"
 /** How near the end, in px, the reader counts as back at the latest message. */
 export const CONVERSATION_NEAR_PX = 48
 
+/** Imperative handle for scrolling a `Conversation` back to its latest turn. */
+export type ConversationHandle = {
+  scrollToEnd: () => void
+}
+
 export type ConversationProps = {
   /** The name of the thread for screen readers («Chat with the assistant»). Absent: the toolkit's word. */
   label?: string | undefined
@@ -29,6 +34,7 @@ export type ConversationProps = {
   empty?: React.ReactNode
   /** The button back to the latest message enters with a movement. Absent: as `MotionProvider` says. */
   animated?: boolean | undefined
+  ref?: React.Ref<ConversationHandle> | undefined
   className?: string | undefined
   /** The messages, oldest first: `Message`, `Reasoning`, `ToolCall`, a `Note` for a failure. */
   children?: React.ReactNode
@@ -82,22 +88,22 @@ export function useStickToEnd(scroller: React.RefObject<HTMLDivElement | null>, 
   }
 
   /** The thread goes to the latest message, and follows the next ones again. */
-  const end = () => {
+  const end = React.useCallback(() => {
     atEnd.current = true
     setAway(false)
     toEnd()
-  }
+  }, [toEnd])
   /** The reader is taken away from the end (to a message, to the start): the thread no longer follows. */
-  const leave = () => {
+  const leave = React.useCallback(() => {
     atEnd.current = false
     setAway(true)
-  }
+  }, [])
   /** The reader asks for the latest message: the end is taken up again and the focus goes to the thread. */
-  const back = () => {
+  const back = React.useCallback(() => {
     end()
     // The button goes: the focus it had goes to the thread it acted on.
     scroller.current?.focus()
-  }
+  }, [end, scroller])
   return { away, onScroll, back, end, leave }
 }
 
@@ -127,14 +133,15 @@ export function ConversationLatest({ away, onBack, animated }: { away: boolean; 
 }
 
 /** The thread of a conversation: it follows the latest message while the reader is at the end. */
-function Conversation({ label, busy = false, empty, animated, className, children }: ConversationProps) {
+function Conversation({ label, busy = false, empty, animated, ref, className, children }: ConversationProps) {
   const words = useWords().chat
   const allowed = useMotionAllowed(animated)
   const [shown, setShown] = React.useState(false)
   React.useEffect(() => setShown(true), [])
   const scroller = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
-  const { away, onScroll, back } = useStickToEnd(scroller, content)
+  const { away, onScroll, back, end } = useStickToEnd(scroller, content)
+  React.useImperativeHandle(ref, () => ({ scrollToEnd: end }), [end])
   // A condition that came out false is not a message: `{turns.map(…)}{busy ? … : null}` with no turn is empty.
   const none = React.Children.toArray(children).length === 0
   return (

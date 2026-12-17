@@ -1358,6 +1358,15 @@ export interface Words {
     readonly noActivity: string
     readonly heatmapDay: (date: string, value: string) => string
     readonly heatmapSummary: (activeDays: number, totalDays: number) => string
+    /** Default status labels and slot readout for `Tracker`, and marker readout for `CategoryBar`. */
+    readonly trackerStatus: {
+      readonly ok: string
+      readonly degraded: string
+      readonly down: string
+      readonly empty: string
+    }
+    readonly trackerSlot: (label: string, status: string, detail?: string) => string
+    readonly categoryMarker: (value: string, label?: string) => string
   }
   /** What a `MermaidDiagram` says by itself. */
   readonly diagram: {
@@ -2626,6 +2635,14 @@ export const DEFAULT_WORDS: Words = {
     noActivity: 'No activity',
     heatmapDay: (date, value) => `${date}: ${value}`,
     heatmapSummary: (activeDays, totalDays) => `${plural(activeDays, 'active day', 'active days')} of ${plural(totalDays, 'day', 'days')}`,
+    trackerStatus: {
+      ok: 'Operational',
+      degraded: 'Degraded',
+      down: 'Outage',
+      empty: 'No data',
+    },
+    trackerSlot: (label, status, detail) => (detail ? `${label}: ${status} (${detail})` : `${label}: ${status}`),
+    categoryMarker: (value, label) => (label ? `${label}: ${value}` : `Marker: ${value}`),
   },
   documentTabs: {
     tabs: 'Open tabs',

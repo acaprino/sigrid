@@ -1149,6 +1149,111 @@ export const CATALOG = {
       return h('Cluster', { gap: 'md', wrap: false }, h('Avatar', { name: who, size: 'sm', decorative: true }), h('Column', { gap: 'xs' }, h('Text', { variant: 'strong' }, who), line ? h('Text', { variant: 'note' }, line) : null))
     },
   },
+  BarList: {
+    label: 'Bar list',
+    icon: 'stats',
+    group: 'Data',
+    about: 'Ranked horizontal bars with inline labels and tabular figures.',
+    into: ['content'],
+    fields: {
+      label: { kind: 'text', label: 'Name, for screen readers' },
+      rows: {
+        kind: 'rows',
+        label: 'Items',
+        named: 'label',
+        of: { label: { kind: 'text', label: 'Label' }, value: { kind: 'number', label: 'Value', min: 0 } },
+        fresh: { label: 'Item', value: 120 },
+      },
+      share: { kind: 'toggle', label: 'Show share (%)' },
+    },
+    fresh: {
+      label: 'Top pages',
+      rows: [
+        { label: '/docs/getting-started', value: 1420 },
+        { label: '/docs/components', value: 980 },
+        { label: '/docs/themes', value: 610 },
+      ],
+      share: true,
+    },
+    build: (p) => {
+      const items = list(p['rows']).map((r) => ({ label: text(r['label'], 'Item'), value: Math.max(0, number(r['value'], 0)) }))
+      return h('BarList', { 'aria-label': text(p['label'], 'Ranked items'), items: json(items), showShare: flag(p['share']) || undefined })
+    },
+  },
+  CategoryBar: {
+    label: 'Category bar',
+    icon: 'stats',
+    group: 'Data',
+    about: 'A segmented proportion or threshold bar with an optional reading pin.',
+    into: ['content'],
+    fields: {
+      label: { kind: 'text', label: 'Name, for screen readers' },
+      segments: {
+        kind: 'rows',
+        label: 'Segments',
+        named: 'label',
+        of: { label: { kind: 'text', label: 'Name' }, value: { kind: 'number', label: 'Value', min: 0 } },
+        fresh: { label: 'Segment', value: 25 },
+      },
+      labels: { kind: 'toggle', label: 'Show scale ticks' },
+    },
+    fresh: {
+      label: 'Storage breakdown',
+      segments: [
+        { label: 'Documents', value: 42 },
+        { label: 'Media', value: 28 },
+        { label: 'Backups', value: 16 },
+      ],
+      labels: true,
+    },
+    build: (p) => {
+      const segments = list(p['segments']).map((s) => ({ label: text(s['label'], 'Segment'), value: Math.max(0, number(s['value'], 0)) }))
+      return h('CategoryBar', { 'aria-label': text(p['label'], 'Breakdown'), segments: json(segments), showLabels: flag(p['labels']) || undefined })
+    },
+  },
+  Tracker: {
+    label: 'Tracker',
+    icon: 'now',
+    group: 'Status',
+    about: 'A single-row temporal status and uptime strip across checks or days.',
+    into: ['content'],
+    fields: {
+      title: { kind: 'text', label: 'Service name' },
+      summary: { kind: 'text', label: 'Summary' },
+      slots: {
+        kind: 'rows',
+        label: 'Intervals',
+        named: 'label',
+        of: {
+          label: { kind: 'text', label: 'Label' },
+          status: { kind: 'choice', label: 'Status', options: [['ok', 'Operational'], ['degraded', 'Degraded'], ['down', 'Outage'], ['empty', 'No data']] },
+        },
+        fresh: { label: 'Day', status: 'ok' },
+      },
+    },
+    fresh: {
+      title: 'API Gateway',
+      summary: '99.8% uptime',
+      slots: [
+        { label: 'Mon', status: 'ok' },
+        { label: 'Tue', status: 'ok' },
+        { label: 'Wed', status: 'degraded' },
+        { label: 'Thu', status: 'ok' },
+        { label: 'Fri', status: 'ok' },
+        { label: 'Sat', status: 'ok' },
+        { label: 'Sun', status: 'ok' },
+      ],
+    },
+    build: (p) => {
+      const title = text(p['title'], 'Service')
+      const summary = text(p['summary'])
+      const data = list(p['slots']).map((s) => ({
+        label: text(s['label'], 'Slot'),
+        status: oneOf(s['status'], ['ok', 'degraded', 'down', 'empty'] as const),
+      }))
+      return h('Tracker', { 'aria-label': title, title, summary: summary || undefined, data: json(data) })
+    },
+  },
 
   /* ——— Status ——— */
   Label: {
@@ -1409,6 +1514,8 @@ export const CATALOG = {
         only: (p) => p['mode'] === 'choice',
       },
       multiple: { kind: 'toggle', label: 'Allow multiple choices', only: (p) => p['mode'] === 'choice' },
+      allowCustom: { kind: 'toggle', label: 'Allow custom «Other…» answer', only: (p) => p['mode'] === 'choice' },
+      skippable: { kind: 'toggle', label: 'Allow skipping' },
     },
     fresh: {
       question: 'Who is this brief for?',
@@ -1417,6 +1524,8 @@ export const CATALOG = {
       placeholder: 'e.g. Product leadership',
       options: [{ label: 'Product leadership' }, { label: 'Engineering' }, { label: 'Finance' }],
       multiple: false,
+      allowCustom: false,
+      skippable: false,
     },
     build: (p, ctx) => {
       const decision = ctx.state('inquiryDecision', null, "import('@acaprino/sigrid/components').InquiryDecision | null")
@@ -1430,6 +1539,12 @@ export const CATALOG = {
             text: answer.kind === 'text' ? answer.text : answer.labels.join(', '),
           }),
       }
+      const onSkip: Expr | undefined = flag(p['skippable'])
+        ? {
+            $expr: `() => ${decision.setter}({ answered: false, text: 'Skipped' })`,
+            run: (scope) => () => (scope[decision.setter] as (v: unknown) => void)({ answered: false, text: 'Skipped' }),
+          }
+        : undefined
       const onChange = handler(call(decision.setter, null))
       return h('Inquiry', {
         question: text(p['question'], 'Who is this brief for?'),
@@ -1437,8 +1552,10 @@ export const CATALOG = {
         placeholder: !isChoice ? text(p['placeholder']) || undefined : undefined,
         options: options ? json(options) : undefined,
         multiple: isChoice && flag(p['multiple']) ? true : undefined,
+        allowCustom: isChoice && flag(p['allowCustom']) ? true : undefined,
         decision: decision.value,
         onSubmit,
+        onSkip,
         onChange,
       })
     },

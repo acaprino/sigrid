@@ -820,6 +820,12 @@
 .bg-ink {
   --on-solid: var(--color-paper);
 }
+@scope ( .bg-primary, .bg-accent, .bg-accent-mark, .bg-destructive, .bg-spot, .bg-spot-mark, .bg-harmony-1, .bg-harmony-1-mark, .bg-harmony-2, .bg-harmony-2-mark, .bg-harmony-3, .bg-harmony-3-mark, .bg-harmony-4, .bg-harmony-4-mark, .bg-ink ) to (:is(.bg-paper, .bg-paper-2, .bg-raised, .bg-overlay, .bg-popover)) {
+  :is(svg[data-glyph], [data-icon-empty]) {
+    --local-icon-secondary-color: var(--on-solid);
+    --icon-secondary-color: var(--on-solid);
+  }
+}
 [data-slot="card"]:not([data-variant="section"]) [data-slot="progress-ring"] {
   --ring-tip-bg: var(--color-raised);
 }
@@ -873,7 +879,7 @@
     --nav-edge-offset: 0.5rem;
   }
 }
-:where( [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
+:where( [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="tracker-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
   --surface-inner-radius: var(--radius-md, 6px);
   --surface-pad: 1rem;
 }
@@ -898,7 +904,7 @@
 :is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
   --surface-pad: 0.5rem;
 }
-:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"]) {
+:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="tracker-tooltip"], [data-slot="graph-words"]) {
   --surface-inner-radius: var(--radius-sm, 4px);
   --surface-pad: 0.5rem;
 }
@@ -937,6 +943,12 @@
   --heat-2: color-mix(in srgb, var(--color-accent-mark) 46%, transparent);
   --heat-3: color-mix(in srgb, var(--color-accent-mark) 72%, transparent);
   --heat-4: var(--color-accent-mark);
+}
+[data-slot="bar-list"] {
+  --bar-fill: color-mix(in srgb, var(--color-accent-mark) 14%, transparent);
+  --bar-hover: color-mix(in srgb, var(--color-accent-mark) 22%, transparent);
+  --bar-on: color-mix(in srgb, var(--color-accent-mark) 30%, transparent);
+  --bar-ring: var(--color-accent-mark);
 }
 [data-slot="card-carousel"] {
   --carousel-dir: 1;

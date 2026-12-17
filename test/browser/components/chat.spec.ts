@@ -619,13 +619,13 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     const hilLog = hilChatRegion.getByRole('log', { name: 'Rollout agent', exact: true })
 
     // Settled ChainOfThought starts closed behind its summary row and expands on click to reveal steps and source badges.
-    const cotTrigger = hilLog.getByRole('button', { name: /Thought through 2 steps · 2 s/ })
+    const cotTrigger = hilLog.getByRole('button', { name: /Thought through 2 steps\s+2 s/ })
     await expect(cotTrigger).toHaveAttribute('aria-expanded', 'false')
     await cotTrigger.click()
     await expect(cotTrigger).toHaveAttribute('aria-expanded', 'true')
     await expect(hilLog).toContainText('roadmap-q3')
 
-    // Free-text HIL Inquiry: suggestion chip fills input, Skip settles into status line, Change re-opens, Enter submits and resumes turn.
+    // Free-text HIL Inquiry: suggestion chip fills input, Skip settles into status line, Change re-opens and focuses input, Enter submits and resumes turn.
     const inquiryCard = hilLog.locator('[data-slot="inquiry"]')
     await expect(inquiryCard).toHaveAttribute('data-state', 'asking')
     await inquiryCard.getByRole('button', { name: 'Eng leads', exact: true }).click()
@@ -640,6 +640,8 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     await inquiryCard.getByRole('button', { name: 'Change', exact: true }).click()
     await expect(inquiryCard).toHaveAttribute('data-state', 'asking')
     const reopenedInput = inquiryCard.getByRole('textbox', { name: 'Who is the primary audience?', exact: true })
+    await expect(reopenedInput).toHaveValue('Eng leads')
+    await expect(reopenedInput).toBeFocused()
     await reopenedInput.fill('Platform directors')
     await reopenedInput.press('Enter')
     await expect(telemetry).toContainText('hilAns:1')
@@ -647,7 +649,19 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     await expect(inquiryCard.getByRole('status')).toHaveText('Platform directors')
     await expect(hilLog).toContainText('Brief tailored for Platform directors.')
 
-    // Send a new turn so the agent enters live busy CoT (`Thinking · Draft rollout matrix` auto-open) and test while-busy Queue + Steer + R14 Stop anchor.
+    // Chronological order: settled Inquiry receipt sits above the resumed prose answer.
+    const receiptPrecedesProse = await hilLog.evaluate((logEl) => {
+      const receipt = logEl.querySelector('[data-slot="inquiry"]')!
+      const prose = logEl.querySelector('[data-slot="markdown"]')!
+      return receipt.getBoundingClientRect().bottom <= prose.getBoundingClientRect().top + 2
+    })
+    expect(receiptPrecedesProse).toBe(true)
+
+    // Scroll thread to top so `away` activates, then send a new turn: Chat automatically re-anchors to the bottom.
+    await hilLog.evaluate((el) => {
+      el.scrollTop = 0
+      el.dispatchEvent(new Event('scroll'))
+    })
     const composer = hilChatRegion.getByRole('textbox', { name: 'Message', exact: true })
     const endBtn = hilChatRegion.locator('[data-slot="prompt-input-button"]')
     const sendRect = (await endBtn.boundingBox())!
@@ -655,14 +669,17 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     await composer.press('Enter')
     await expect(telemetry).toContainText('hilBusy:true')
     await expect(endBtn).toHaveAttribute('data-state', 'stop')
+    await expect(hilChatRegion.getByRole('button', { name: 'Go to the latest message', exact: true })).toHaveCount(0)
 
     // Active ChainOfThought opens automatically while busy and displays the running step in its summary.
     const liveCot = hilLog.locator('[data-slot="chain-of-thought"][data-busy]')
     await expect(liveCot).toContainText('Thinking')
     await expect(liveCot).toContainText('Draft rollout matrix')
 
-    // Typing while busy leaves the Stop button fixed at the exact same inline-end coordinates (R14).
+    // Typing while busy leaves the Stop button fixed at the exact same inline-end coordinates (R14) and exposes shortcut metadata on Now & Queue.
     await composer.fill('Add EU latency numbers')
+    await expect(hilChatRegion.locator('[data-slot="prompt-input-steer"]')).toHaveAttribute('aria-keyshortcuts', /Control\+Enter/)
+    await expect(hilChatRegion.locator('[data-slot="prompt-input-queue"]')).toHaveAttribute('aria-keyshortcuts', 'Enter')
     const stopWithSteerToolsRect = (await endBtn.boundingBox())!
     expect(Math.abs(stopWithSteerToolsRect.x - sendRect.x)).toBeLessThanOrEqual(2)
     expect(Math.abs(stopWithSteerToolsRect.y - sendRect.y)).toBeLessThanOrEqual(2)
@@ -717,7 +734,7 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
 
     // Italian WordsProvider localization for ChainOfThought and Inquiry.
     const itArea = hilSection.getByTestId('hil-italian')
-    await expect(itArea).toContainText('Ragionamento in 2 passaggi · 3 s')
+    await expect(itArea.getByRole('button', { name: /Ragionamento in 2 passaggi\s+3 s/ })).toBeVisible()
     await itArea.getByRole('button', { name: 'Salta', exact: true }).click()
     await expect(telemetry).toContainText('itInq:set')
     await expect(itArea.getByRole('status')).toHaveText('Saltato')

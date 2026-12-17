@@ -12,5 +12,6 @@
   "siemens-ix": {"label":"Siemens iX","symbol":"SIEMENS_IX_ICONS","style":"fill","description":"Industrial controls","variants":["regular","filled"],"corners":[]},
   "iconaut": {"label":"Iconaut","symbol":"ICONAUT_ICONS","style":"stroke","description":"Line, fill and two tones","variants":["line","filled","two-tone","duotone"],"corners":[]},
   "fluent": {"label":"Fluent UI","symbol":"FLUENT_ICONS","style":"fill","description":"Microsoft system icons","variants":["regular","filled"],"corners":[]},
-  "mingcute": {"label":"MingCute","symbol":"MINGCUTE_ICONS","style":"fill","description":"Regular and filled contours","variants":["regular","filled"],"corners":[]}
+  "mingcute": {"label":"MingCute","symbol":"MINGCUTE_ICONS","style":"fill","description":"Regular and filled contours","variants":["regular","filled"],"corners":[]},
+  "omakase": {"label":"Omakase","symbol":"OMAKASE_ICONS","style":"stroke","description":"Five styles, sharp or round corners and pixel-snapped grids","variants":["stroke","filled","bold","two-tone","duotone"],"corners":["round","sharp"],"grids":["24","20","16"]}
 }

@@ -42,7 +42,12 @@ const FIRST_TURNS: ChatMessage[] = [
   },
 ]
 
-/** Complete simulated AI agent chat coordinating thinking, ChainOfThought, live steering/queueing, ToolCall, Inquiry and PermissionRequest — plus optional shared AgentSteering view. */
+const RESUMED_PREFIX = '\n\nResumed with '
+function stripResumedTail(text: string): string {
+  if (text.startsWith('Resumed with ')) return ''
+  const idx = text.indexOf(RESUMED_PREFIX)
+  return idx >= 0 ? text.slice(0, idx) : text
+}
 function WholeChat({ animated }: { animated?: boolean | undefined }) {
   const [messages, setMessages] = React.useState<ChatMessage[]>(FIRST_TURNS)
   const [busy, setBusy] = React.useState(false)
@@ -170,6 +175,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
           }
         })
         activeIdRef.current = null
+        setSteerChips((prev) => prev.filter((chip) => chip.kind === 'queued'))
         setBusy(false)
       }, 3300),
     ]
@@ -236,14 +242,17 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
 
   const handleInquiryDecision = (message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer | null) => {
     const summary = answer ? formatInquiryAnswer(answer) : 'Skipped — using default assumptions'
-    patchMessage(message.id, (m) => ({
-      ...m,
-      inquiries: (m.inquiries ?? []).map((item) =>
-        item.id === inquiry.id ? { ...item, decision: { answered: answer !== null, text: summary } } : item,
-      ),
-      text: `${m.text ? `${m.text}\n\n` : ''}Resumed with **${summary}** — drafted the tailored output and queued the next actions.`,
-      time: 'now',
-    }))
+    patchMessage(message.id, (m) => {
+      const baseText = stripResumedTail(m.text)
+      return {
+        ...m,
+        inquiries: (m.inquiries ?? []).map((item) =>
+          item.id === inquiry.id ? { ...item, decision: { answered: answer !== null, text: summary } } : item,
+        ),
+        text: `${baseText ? `${baseText}\n\n` : ''}Resumed with **${summary}** — drafted the tailored output and queued the next actions.`,
+        time: 'now',
+      }
+    })
     setSteerChips((prev) => prev.filter((c) => c.kind === 'queued'))
   }
 
@@ -344,6 +353,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
             onChangeInquiry={(message, inquiry) =>
               patchMessage(message.id, (m) => ({
                 ...m,
+                text: stripResumedTail(m.text),
                 inquiries: (m.inquiries ?? []).map((i) => (i.id === inquiry.id ? { ...i, decision: null } : i)),
               }))
             }
@@ -366,16 +376,16 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
         </div>
 
         {showPlan ? (
-          <div className="lg:col-span-2" data-primary-free="">
+          <div className="lg:col-span-2">
             <AgentSteering
               title="Active turn plan"
               agent="Atlas"
               status={busy ? 'running' : waitingOnHuman ? 'paused' : 'done'}
               steps={steeringSteps}
               queue={queuedNotes}
+              composer={false}
               animated={animated}
-              onQueue={handleQueue}
-              onInterrupt={busy ? handleSteer : undefined}
+              onInterrupt={handleSteer}
               onRemove={(id) => setSteerChips((prev) => prev.filter((c) => c.id !== id))}
             />
           </div>

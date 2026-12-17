@@ -172,7 +172,7 @@ export const BASE_ENGINES_CHAPTERS = [
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
   { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural Web Audio interaction sound packs, cue by cue.' },
   { id: 'typography', label: 'Typography', icon: 'font', description: 'Typographic roles tuned by six type scales, 17 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
-  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 14 official icon packs and search semantic icons in English or Italian.' },
+  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 15 official icon packs, tune live rendering settings, and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
 
 export type ThemeViewId = `theme-${ThemePresetId}`
@@ -460,7 +460,7 @@ const GROUPS = {
     { label: 'Composition and data', icon: 'layout', items: [
       { id: 'layout', title: 'Layout primitives', description: 'Column, Cluster, Split, Grid, Cell, Section, and ScrollArea', importSnippet: "import { Column, Cluster, Split, Grid, Cell, Section, ScrollArea } from '@acaprino/sigrid/primitives'", keywords: 'Column Cluster Split Grid Cell Spacer Section ScrollArea Page Text TextList' },
       { id: 'table', title: 'Table', description: 'Clean tabular rows with numeric alignment and headers', importSnippet: "import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@acaprino/sigrid/primitives'", keywords: 'static tabular rows columns' },
-      { id: 'sparkline', title: 'Sparkline', description: 'Compact trends with a marked last value', importSnippet: "import { Sparkline } from '@acaprino/sigrid/primitives'", keywords: 'line trend data metric' },
+      { id: 'sparkline', title: 'Sparkline and Sparkbars', description: 'Compact pure-SVG line, area, bar and win/loss trends', importSnippet: "import { Sparkline, Sparkbars } from '@acaprino/sigrid/primitives'", keywords: 'line bar win loss trend data metric sparkbars' },
     ] },
   ],
   components: [
@@ -529,7 +529,10 @@ const GROUPS = {
       { id: 'reorder', title: 'ReorderList', description: 'Drag-and-drop and keyboard-accessible sortable lists', importSnippet: "import { ReorderList } from '@acaprino/sigrid/reorder'", keywords: 'drag drop sortable' },
     ] },
     { label: 'Charts and diagrams', icon: 'stats', items: [
-      { id: 'statistical-charts', title: 'Statistical charts', description: 'Harmony-aware Line, Bar, Combo, Donut, and RadialGauge charts', importSnippet: "import { LineChart, BarChart, ComboChart, PieChart, RadialGauge } from '@acaprino/sigrid/chart'", keywords: 'LineChart BarChart ComboChart ChartLegend ChartTooltip PieChart line area bar combo composed second axis band pie donut radial gauge time series target reference chart' },
+      { id: 'statistical-charts', title: 'Statistical charts', description: 'Harmony-aware Line, Bar, Combo, Donut, and RadialGauge charts with series isolation and 100% stacking', importSnippet: "import { LineChart, BarChart, ComboChart, PieChart, RadialGauge } from '@acaprino/sigrid/chart'", keywords: 'LineChart BarChart ComboChart ChartLegend ChartTooltip PieChart line area bar combo composed second axis band pie donut radial gauge time series target reference chart percent stack cross filter' },
+      { id: 'bar-list', title: 'BarList', description: 'Ranked horizontal proportional bars with inline labels and tabular figures', importSnippet: "import { BarList } from '@acaprino/sigrid/components'", keywords: 'bar list ranking top pages leaderboard proportional horizontal bars' },
+      { id: 'category-bar', title: 'CategoryBar', description: 'Multi-segment proportion and threshold bars with reading markers', importSnippet: "import { CategoryBar } from '@acaprino/sigrid/components'", keywords: 'category bar segmented meter quota threshold marker breakdown' },
+      { id: 'tracker', title: 'Tracker', description: 'Single-row temporal status and uptime strips across checks or days', importSnippet: "import { Tracker } from '@acaprino/sigrid/components'", keywords: 'tracker uptime sla status timeline incidents blocks' },
       { id: 'treemap', title: 'Treemap', description: 'Proportional part-to-whole tiles and FileMap disk views', importSnippet: "import { Treemap, FileMap } from '@acaprino/sigrid/chart'", keywords: 'chart share weight part whole tiles proportion languages FileMap' },
       { id: 'heatmap', title: 'Heatmap', description: 'Year-long contribution and streak activity calendars', importSnippet: "import { Heatmap } from '@acaprino/sigrid/chart'", keywords: 'chart calendar contribution graph activity matrix streak days weeks' },
       { id: 'mermaid-diagram', title: 'MermaidDiagram and Markdown plugins', description: 'Mermaid diagrams in the theme colours, and plugins that draw fenced Markdown blocks', importSnippet: "import { MermaidDiagram, mermaidPlugin } from '@acaprino/sigrid/mermaid'", keywords: 'mermaid diagram flowchart sequence gantt plugin markdown fence fenced extension' },

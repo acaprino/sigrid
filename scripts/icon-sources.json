@@ -64,5 +64,12 @@
     "version": "1.2.30",
     "integrity": "sha512-54GoLfi17qzhbdwOAbYvzpRBz2QNYAekghLyEHv1GpQN/Jmd3c/la8T71109n8lfmyWknPcLi/+OTAIT1VL0IA==",
     "dir": "Carbon"
+  },
+  "omakase": {
+    "package": "@uv-foundry/icons-core",
+    "key": "omakase",
+    "version": "0.10.0",
+    "integrity": "sha512-5TrdCVKfQp5/LNpq/lVVCLBC2dQUC0euVBKpiVQ0c8/uuLcaRAYhiqS3J5OiBLKWuglckDC+GMa+vwD7thBK8g==",
+    "dir": "Omakase"
   }
 }

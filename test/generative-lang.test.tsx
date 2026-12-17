@@ -155,7 +155,7 @@ describe('sigrid-ui streaming parser & schema resolver', () => {
     expect(prompt).toContain('```sigrid-ui')
     expect(prompt).toContain('StatusBanner(message: string, level?="low" | "high")')
     expect(prompt).toContain('Use EUR for currency.')
-    expect(SIGRID_GENERATIVE.partList).toHaveLength(22)
+    expect(SIGRID_GENERATIVE.partList).toHaveLength(26)
     const example = prompt.split('\n').filter(line => line.startsWith('   ')).join('\n')
     expect(resolveGenerativeTree(example, SIGRID_GENERATIVE)).toMatchObject({
       root: { part: 'Column' }, diagnostics: [], hasPending: false,
@@ -310,5 +310,32 @@ describe('GenerativeSurface & generativePlugin React integration', () => {
     expect(screen.getByText(ITALIAN_WORDS.generative.invalid)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: ITALIAN_WORDS.generative.showSource }))
     expect(screen.getByText('=== invalid ===')).toBeTruthy()
+  })
+
+  test('renders Sparkbars, BarList, CategoryBar and Tracker in SIGRID_GENERATIVE and dispatches BarList row intents', () => {
+    const onAction = vi.fn()
+    const code = [
+      'root = Column([sb, bl, cb, tr])',
+      'sb = Sparkbars([4, -2, 7, 10], "Daily flow", tone="success", negativeTone="danger", highlightLast=true)',
+      'bl = BarList([{id: "docs", label: "/docs", value: 320}, {id: "api", label: "/api", value: 180}], label="Top routes", intent="route.select", showShare=true)',
+      'cb = CategoryBar([{label: "Fast", value: 150, hue: "emerald"}, {label: "Slow", value: 50, hue: "coral"}], label="Latency zones", markerValue=120, markerLabel="p95")',
+      'tr = Tracker([{id: "d1", label: "Mon", status: "ok"}, {id: "d2", label: "Tue", status: "down", detail: "2m"}], label="API uptime", title="API", summary="99.9%")',
+    ].join('\n')
+
+    render(<GenerativeSurface code={code} onAction={onAction} />)
+
+    expect(screen.getByRole('img', { name: 'Daily flow' }).getAttribute('data-slot')).toBe('sparkbars')
+    expect(screen.getByRole('figure', { name: 'Latency zones' }).getAttribute('data-slot')).toBe('category-bar')
+    expect(screen.getByRole('figure', { name: 'API uptime' }).getAttribute('data-slot')).toBe('tracker')
+
+    const docsRow = screen.getByRole('button', { name: /\/docs/i })
+    fireEvent.click(docsRow)
+    expect(onAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        intent: 'route.select',
+        values: { id: 'docs' },
+        part: 'BarList',
+      }),
+    )
   })
 })

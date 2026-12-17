@@ -15,7 +15,7 @@ import {
 } from '../helpers/component-contract'
 
 type PackSpec = {
-  readonly id: 'dreamdiver' | 'lucide' | 'tabler' | 'phosphor' | 'carbon' | 'fluent'
+  readonly id: 'dreamdiver' | 'lucide' | 'tabler' | 'phosphor' | 'carbon' | 'fluent' | 'omakase'
   readonly label: string
   readonly glyphAttr: '' | 'fill'
   readonly buttCap?: boolean
@@ -27,6 +27,7 @@ const PACKS: readonly PackSpec[] = [
   { id: 'tabler', label: 'Tabler', glyphAttr: '' },
   { id: 'phosphor', label: 'Phosphor', glyphAttr: 'fill' },
   { id: 'carbon', label: 'Carbon', glyphAttr: 'fill' },
+  { id: 'omakase', label: 'Omakase', glyphAttr: '' },
   { id: 'fluent', label: 'Fluent UI', glyphAttr: 'fill' },
 ]
 
@@ -210,6 +211,42 @@ test('IconProvider switches 6 official packs with unique SVG markup, valid boxes
     await expect(favWrapper).toHaveAttribute('data-filled', '')
     expect(await loveSvg.evaluate((svg) => svg.innerHTML)).toBe(filledLoveMarkup)
     expect(await favSvg.evaluate((svg) => svg.innerHTML)).toBe(filledFavMarkup)
+  })
+
+  await test.step('IconProvider live strokeWidth, cap and Omakase sharp accent duotone update computed SVG styles in Chromium', async () => {
+    await stage.getByTestId('toggle-omakase-duotone-btn').click()
+    await expect(telemetry).toContainText('pack:omakase')
+    await expect(telemetry).toContainText('duotone:true')
+    await stage.getByTestId('toggle-stroke-btn').click()
+    await expect(telemetry).toContainText('stroke:2 cap:square')
+    await waitFrames(page, 2)
+
+    const homeSvg = stage.getByTestId('icon-tile-home').locator('svg')
+    const computed = await homeSvg.evaluate((svg) => {
+      const style = getComputedStyle(svg)
+      const sec = svg.querySelector<SVGPathElement>('[data-glyph-sec="fill"]')
+      const secStyle = sec ? getComputedStyle(sec) : null
+      return {
+        strokeWidth: style.strokeWidth,
+        strokeLinecap: style.strokeLinecap,
+        strokeLinejoin: style.strokeLinejoin,
+        primaryColor: style.color,
+        secFill: secStyle?.fill ?? null,
+        secFillOpacity: secStyle?.fillOpacity ?? null,
+      }
+    })
+    expect(computed.strokeWidth).toBe('2px')
+    expect(computed.strokeLinecap).toBe('square')
+    expect(computed.strokeLinejoin).toBe('miter')
+    expect(computed.secFill).not.toBeNull()
+    expect(computed.secFill).not.toBe(computed.primaryColor)
+    expect(Number(computed.secFillOpacity)).toBeCloseTo(0.45, 2)
+
+    // Return to Fluent UI so the filled and responsive steps keep their expected state.
+    await stage.getByTestId('toggle-stroke-btn').click()
+    await stage.getByTestId('toggle-omakase-duotone-btn').click()
+    await stage.getByTestId('pack-btn-fluent').click()
+    await expect(telemetry).toContainText('pack:fluent')
   })
 
   await test.step('MorphIcon plus and menu toggle data-active, aria-hidden and active line transforms', async () => {

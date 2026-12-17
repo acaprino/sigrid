@@ -150,6 +150,10 @@
       "types": "./dist/icons-mingcute.d.ts",
       "import": "./dist/icons-mingcute.js"
     },
+    "./icons-omakase": {
+      "types": "./dist/icons-omakase.d.ts",
+      "import": "./dist/icons-omakase.js"
+    },
     "./icon-variants/*": {
       "types": "./dist/icon-variants/*.d.ts",
       "import": "./dist/icon-variants/*.js"

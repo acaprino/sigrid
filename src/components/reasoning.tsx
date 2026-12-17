@@ -37,8 +37,13 @@ export type ReasoningProps = {
 /** The reasoning behind an answer, behind a row: open while it is written, closed once done. */
 function Reasoning({ busy = false, seconds, open, onOpenChange, animated, className, children }: ReasoningProps) {
   const words = useWords().chat
-  // The reader's own choice, once made; until then it follows `busy`.
+  // The reader's own choice, once made; until then it follows `busy` (and resets when a new run begins).
   const [chosen, setChosen] = React.useState<boolean | null>(null)
+  const prevBusy = React.useRef(busy)
+  if (busy && !prevBusy.current && chosen !== null) {
+    setChosen(null)
+  }
+  prevBusy.current = busy
   return (
     <div data-slot="reasoning" data-busy={busy ? "" : undefined} className={cn("min-w-0", className)}>
       <Disclosure
@@ -50,7 +55,7 @@ function Reasoning({ busy = false, seconds, open, onOpenChange, animated, classN
         }}
         animated={animated}
       >
-        <div data-slot="reasoning-text" className="border-s-2 border-line ps-3 text-sm text-ink-soft">
+        <div data-slot="reasoning-text" className="ms-1.5 border-s-2 border-line ps-4 text-sm text-ink-soft">
           {typeof children === "string" ? <MarkdownBlocks text={children} /> : children}
         </div>
       </Disclosure>
@@ -96,18 +101,24 @@ export type ChainOfThoughtProps = {
 function ChainOfThought({ steps, busy, seconds, open, defaultOpen, onOpenChange, animated, className }: ChainOfThoughtProps) {
   const words = useWords().chat
   const [chosen, setChosen] = React.useState<boolean | null>(defaultOpen ?? null)
-  if (steps.length === 0) return null
   const runningIndex = steps.findIndex((step) => step.status === "running")
+  const pendingIndex = steps.findIndex((step) => (step.status ?? "done") !== "done")
   const active = busy ?? (runningIndex >= 0)
-  const activeIndex = runningIndex >= 0 ? runningIndex : steps.length - 1
+  const prevActive = React.useRef(active)
+  if (active && !prevActive.current && chosen !== null && defaultOpen === undefined) {
+    setChosen(null)
+  }
+  prevActive.current = active
+  if (steps.length === 0) return null
+  const activeIndex = runningIndex >= 0 ? runningIndex : pendingIndex >= 0 ? pendingIndex : steps.length - 1
   const current = active ? activeIndex : steps.length
-  const activeSummary = active ? steps[activeIndex]?.label : undefined
+  const summary = active ? steps[activeIndex]?.label : seconds !== undefined ? `${seconds} s` : undefined
 
   return (
     <div data-slot="chain-of-thought" data-busy={active ? "" : undefined} className={cn("min-w-0", className)}>
       <Disclosure
-        label={active ? words.thinking : words.thoughtSteps(steps.length, seconds)}
-        summary={activeSummary}
+        label={active ? words.thinking : words.thoughtSteps(steps.length)}
+        summary={summary}
         open={open ?? chosen ?? active}
         onOpenChange={(next) => {
           setChosen(next)
@@ -117,6 +128,7 @@ function ChainOfThought({ steps, busy, seconds, open, defaultOpen, onOpenChange,
       >
         <Steps
           aria-label={words.chainOfThought}
+          size="sm"
           current={current}
           steps={steps.map((step) => {
             const hasDetail = !isEmptyNode(step.detail)
@@ -136,8 +148,8 @@ function ChainOfThought({ steps, busy, seconds, open, defaultOpen, onOpenChange,
                     ) : null}
                     {hasSources ? (
                       <div data-slot="chain-of-thought-sources" className="flex flex-wrap items-center gap-1">
-                        {step.sources!.map((source) => (
-                          <Badge key={source} variant="secondary">
+                        {step.sources!.map((source, sourceIdx) => (
+                          <Badge key={`${source}-${sourceIdx}`} variant="secondary">
                             {source}
                           </Badge>
                         ))}

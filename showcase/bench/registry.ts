@@ -47,6 +47,7 @@ export const BENCH_PARTS = {
   media: () => import('./media'),
   'lists-tree': () => import('./lists-tree'),
   charts: () => import('./charts'),
+  'data-bars': () => import('./data-bars'),
   article: () => import('./article'),
   board: () => import('./board'),
   'code-box': () => import('./code-box'),

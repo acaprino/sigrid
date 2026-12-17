@@ -59,8 +59,8 @@ theme. Inside a theme, what differs from one app to the next is the
 layout, which follows what the app does, its brand colour (palette) and its app mark. An app's icon is its
 own mark (the picture of the app, its window and its brand); the icons of its interface are drawn through `Icon`
 from Sigrid's default original set (`DREAMDIVER_ICONS`, Dreamdiver) or another official pack chosen once at the app root
-with `IconProvider`. The 13 upstream sets are Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, and MingCute.
-Use `sigrid-catalog --packs` for their entries and [the icon guide](docs/icons/README.md) for native variants.
+with `IconProvider` (alongside optional live rendering parameters `strokeWidth`, `cap`, `join`, `secondaryOpacity` and `secondaryTone`, or `iconSettings` on `extendTheme`). The 14 upstream sets are Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, MingCute, and Omakase.
+Use `sigrid-catalog --packs` for their entries, native variants and supported settings, and [the icon guide](docs/icons/README.md) for native variants.
 The app chooses one pack for its interface.
 
 - An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
@@ -75,7 +75,7 @@ The app chooses one pack for its interface.
   shows it, 16px in a menu, next to its words (Lucide `coins` reads as a clock there). **No cross-pack fallback
   (axiom, owner's rule of 2026-12-08):** when an app chooses icon pack X at its root, every icon in `ICON_NAMES` and
   every chrome glyph MUST come from pack X itself — never falling back to `DREAMDIVER_ICONS` or any other pack. When a
-  function needs a meaning outside `ICON_NAMES`, draw it in Dreamdiver **and** map it in all 13 upstream packs using
+  function needs a meaning outside `ICON_NAMES`, draw it in Dreamdiver **and** map it in all 14 upstream packs using
   that pack's exact icon or, if no literal match exists upstream, the semantically or graphically closest icon from
   **that same pack**. See [docs/icons/README.md](docs/icons/README.md).
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is

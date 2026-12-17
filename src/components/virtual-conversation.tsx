@@ -37,7 +37,7 @@ export type VirtualConversationHandle = {
   scrollToIndex: (index: number, align?: "start" | "center" | "end") => void
 }
 
-export type VirtualConversationProps = Omit<ConversationProps, "children"> & {
+export type VirtualConversationProps = Omit<ConversationProps, "children" | "ref"> & {
   /** How many messages the thread holds, oldest first. */
   count: number
   /** The message at a place, counted from 0: one element each (a `Message`, a `Reasoning`, a `ToolCall`, a `Note`). */

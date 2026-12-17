@@ -4,6 +4,7 @@
 // after the first paint and respects reduced motion.
 import * as React from "react"
 import { cn } from "../lib/utils"
+import { useActiveIconStyle } from "../internal/glyph"
 import { useMotionAllowed, useMotionSettings } from "../internal/motion"
 import { movementPlays } from "../internal/motion-registry"
 
@@ -20,9 +21,10 @@ export type MorphIconProps = Omit<React.ComponentPropsWithoutRef<"svg">, "childr
 }
 
 /** Geometric toggle icon (`menu` to X or `plus` to X) driven by Sigrid's `icon-morph` motion token. */
-function MorphIcon({ name = "menu", active, animated, className, ...props }: MorphIconProps) {
+function MorphIcon({ name = "menu", active, animated, className, style, ...props }: MorphIconProps) {
   const allowed = useMotionAllowed(animated)
   const settings = useMotionSettings()
+  const activeIconStyle = useActiveIconStyle()
   const [touched, setTouched] = React.useState(false)
   const previous = React.useRef(active)
   if (previous.current !== active) {
@@ -30,13 +32,16 @@ function MorphIcon({ name = "menu", active, animated, className, ...props }: Mor
     if (!touched) setTouched(true)
   }
   const morphMotion = allowed && touched && movementPlays("icon-morph", settings)
+  const mergedStyle = activeIconStyle
+    ? (style ? { ...activeIconStyle.style, ...style } : activeIconStyle.style)
+    : style
 
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="var(--icon-stroke, 1.5)"
+      strokeWidth="var(--local-icon-stroke, var(--font-icon-stroke, var(--icon-stroke, 1.5)))"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -46,6 +51,7 @@ function MorphIcon({ name = "menu", active, animated, className, ...props }: Mor
       data-active={active ? "" : undefined}
       data-morph-motion={morphMotion ? "" : undefined}
       className={cn("size-4 shrink-0", className)}
+      style={mergedStyle}
       {...props}
     >
       {name === "plus" ? (

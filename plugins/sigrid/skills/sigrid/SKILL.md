@@ -94,6 +94,13 @@ from `@acaprino/sigrid/primitives`. Inherit the app’s motion preference. Omit 
 Use the installed `docs/motion.md` for other textures. Keep gallery controls out of app props.
 For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
 
+For AI agent chats, step-by-step reasoning, live steering and human-in-the-loop pauses, look up `Chat`,
+`ChainOfThought`, `Reasoning`, `Inquiry`, `PermissionRequest`, `AgentTrail`, `AgentSteering` and
+`ResponseStream` (`docs/ai-documents.md`). Wire `onQueue` (`Enter`) and `onSteer` (`Ctrl/Cmd+Enter` or «Now»)
+on `Chat` or `PromptInput` so `Stop` stays anchored at inline-end while `busy` (R14), pass `composer={false}`
+on a companion `AgentSteering` panel beside `Chat` so `PromptInput` remains the single composer (R3), and use
+`Inquiry` for inline free-text or single/multiple-choice pauses rather than custom chat cards.
+
 For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
 Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
 `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.

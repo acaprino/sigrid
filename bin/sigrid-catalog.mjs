@@ -76,9 +76,12 @@ if (listingPacks) {
   const packs = catalog.iconPacks ?? []
   const lines = packs.map((pack) => {
     const entry = `${pack.id.padEnd(10)} ${pack.label.padEnd(13)} import { ${pack.export} } from '${pack.import}'`
-    if (!pack.variants?.length) return entry
-    const corners = pack.corners.length ? "   corners: " + pack.corners.join(", ") : ""
-    return entry + "\n  styles: " + pack.variants.join(", ") + corners
+    const details = []
+    if (pack.variants?.length) details.push('styles: ' + pack.variants.join(', '))
+    if (pack.corners?.length) details.push('corners: ' + pack.corners.join(', '))
+    if (pack.grids?.length) details.push('grids: ' + pack.grids.map((g) => `${g}px`).join(', '))
+    if (pack.settings?.length) details.push('settings: ' + pack.settings.join(', '))
+    return details.length ? `${entry}\n  ${details.join('   ')}` : entry
   })
   process.stdout.write(`${json ? JSON.stringify(packs, null, 2) : lines.join('\n')}\n`)
 } else if (listingCategories) {

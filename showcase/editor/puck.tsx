@@ -409,7 +409,7 @@ export function CanvasDocument({ children, document: doc }: { children: React.Re
   }, [doc])
   return (
     <MotionProvider animated={false}>
-      <PreviewIcons id={editorIcons(look)} variant={look.iconVariant}>
+      <PreviewIcons id={editorIcons(look)} variant={look.iconVariant} settings={look.iconSettings}>
         <PortalContainerProvider container={layer}>{children}</PortalContainerProvider>
       </PreviewIcons>
     </MotionProvider>

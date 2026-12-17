@@ -392,10 +392,13 @@ in menus. Previously saved IDs still work, including `royal-blue` for Voltage Bl
 
 In the Themes showcase, open **Customize**. **Colours** groups the theme's colours and global palettes in
 one menu. **Surfaces** adjusts one region at a time. **Icons & sound → Icon set** previews any of the
-14 official packs. The selected family determines which **Icon style** and **Icon corners** options appear. A choice applies to
+15 official packs. The selected family determines which **Icon style**, **Icon corners**, **Optical grid**
+and live rendering parameters (**Stroke weight**, **Terminals**, **Corner joins**, **Secondary tone**,
+**Secondary opacity**) appear. A choice applies to
 both sides of a comparison and follows **Open full window**. Choose the set marked **Default** to restore each
-theme's own icons while keeping the palette. **Copy code** includes the selected pack and its import.
-In an app, pass that pack to one `IconProvider` at the root.
+theme's own icons while keeping the palette. **Copy code** includes the selected pack, its import and any
+active `IconSettings` (`extendTheme` `iconSettings` and `<IconProvider>` props).
+In an app, pass that pack and its optional parameters to one `IconProvider` at the root.
 
 The gallery shows the exact seed and companion separately from contrast-adjusted controls. Nitro Orange
 uses `#ff6a00` with graphite for sport and nutrition. Kinetic starts with this palette. Cosmic Latte uses
@@ -1108,19 +1111,38 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   and the app's own (`actions`).
 - `PromptInput` grows with the text up to eight lines. Enter sends, Shift+Enter makes a new line (with a finger Enter
   makes a new line and the button sends). Its one button sends; while `busy` it stops the answer (`onStop`), in the
-  same place. On a chat screen it is the one solid button (R3). With `onSubmitNow`, Ctrl+Enter (Cmd+Enter on a Mac)
-  sends the second way (a note applied at once instead of waiting its turn); `sendLabel` names the button when it
+  same place (R14). While `busy`, supplying `onQueue` lets Enter (or «Queue») queue a follow-up for the next turn, and
+  supplying `onSteer` lets Ctrl+Enter / Cmd+Enter (or «Now») redirect the running turn immediately while `Stop` stays
+  anchored at the inline-end. On a chat screen it is the one solid button (R3). With `onSubmitNow`, Ctrl+Enter (Cmd+Enter on a Mac)
+  sends the second way when idle (a note applied at once instead of waiting its turn); `sendLabel` names the button when it
   does something more exact than send. For text written as lines (a capture box, one thing a line), `enter="newline"`:
-  Enter makes a new line everywhere, Ctrl+Enter (Cmd+Enter) sends, and Ctrl+Shift+Enter is the second way. A key held
+  Enter makes a new line everywhere, Ctrl+Enter (Cmd+Enter) sends (or queues while `busy`), and Ctrl+Shift+Enter is the second way (or steers while `busy`). A key held
   down sends once. `marks` (`PromptInputMark`: `start`, `end`, `color`) colours the pieces the app recognized under
   the words as they are written, each on the soft ground of its colour (a tint's name, a colour of `COLORS`, any
   `#rrggbb`, or the accent's when none); a mark that no longer fits the text is skipped. Give a list, even an empty
   one, while the field may have marks. `readOnly` shows a text that is not changed nor sent, and `describedBy` is the
   field's `aria-describedby`.
 - `Suggestions` are quiet chips: `onSelect` usually puts the text in the field, for the user to send or change.
-- `Reasoning` is open while it is written (`busy`) and closes when it is done, unless the reader chose; `ToolCall`
-  says a tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
-- `ResponseStream` (`/components`) draws one controlled agent answer through its four states (`status`: `streaming`,
+- `Reasoning` and `ChainOfThought` (`/components`) are open while being written (`busy`) and close when done, unless
+  the reader toggled them (resetting automatically if a retry starts a fresh run). `Reasoning` holds prose thinking
+  aligned under the disclosure chevron; `ChainOfThought` composes `Disclosure` and compact `Steps` (`size="sm"`) for
+  step-by-step reasoning traces (`steps`: `label`, `status`, `description`, `meta`, `detail`, `sources` badges),
+  showing the active step while thinking and the settled duration in `tabular-nums` once complete. `ToolCall` says a
+  tool's name and its state (`pending`, `running`, `success`, `error`) and opens on `input` and `output`.
+- `Inquiry` and `formatInquiryAnswer` (`/components`) pause an assistant turn inline for missing human context: omit
+  `options` for free text (`Input` or `multiline` `Textarea`, optional quick-fill `suggestions`, controlled `value` /
+  `onValueChange`) or pass `options` for single choice (`RadioGroup`, compacting above five options into `Select`),
+  `multiple` (`Checkbox`, controlled `selected` / `onSelectedChange`), and `allowCustom` («Other…», controlled
+  `customValue` / `onCustomValueChange`), with `outline` Continue and optional `ghost` Skip (`onSkip`). Once answered
+  or skipped (`decision`), the card collapses into one `bg-paper-2` status line with optional «Change» (`onChange`,
+  returning focus to the reopened field).
+- `Chat` (`/assemblies`) coordinates a complete multi-turn agent thread (`messages`, `onSend`, `busy`, `onStop`) by
+  composing `Conversation` (re-anchoring to the latest turn whenever a new user message is sent), `Message`,
+  `Reasoning`, `ChainOfThought` (`thoughtSteps`), `AgentTrail` (`trail`, flush `plain`), `ToolCall` (`tools`),
+  mid-turn steer chips and inline bends (`steer`, `steers`, `onQueue`, `onSteer`, `onRemoveSteer`), `PermissionRequest`
+  (`permissions`) and `Inquiry` (`inquiries`: settled receipts sit above the final prose alongside completed tools,
+  while unresolved cards wait at the foot of the turn).
+- `ResponseStream` (`/assemblies`) draws one controlled agent answer through its four states (`status`: `streaming`,
   `stopped`, `failed`, `done`): keep appending to `text` while it writes (a trailing partial word waits until whole;
   triple-or-more backtick fences become copyable, horizontally scrollable code blocks). `steer` renders mid-stream
   `steer` and `queued` chips above the header (first queued chip reads «Next»; more than three fold behind «+ n more»;
@@ -1155,7 +1177,8 @@ answer, `Reasoning` and `ToolCall`. The app holds the messages and talks to its 
   `total` names a whole larger than the parts (a drive's size, beside the folders listed on it): every share is of it,
   so the map says the share a list beside it says, and the tiles still fill the map.
 - `AgentSteering` (`/assemblies`) is an agent steered while it runs: its plan as `Steps`, the notes that wait for its
-  next step, and the field a note is written in. Enter or the field's button queues a note (`onQueue`); Ctrl+Enter or
+  next step, and the field a note is written in (pass `composer={false}` when paired beside `Chat`, whose own
+  `PromptInput` already owns the screen's single composer, R3). Enter or the field's button queues a note (`onQueue`); Ctrl+Enter or
   «Now» applies it to the step under way (`onInterrupt`); a waiting note can be applied now or taken away
   (`onRemove`); one button pauses and resumes (`onPause`, `onResume`); a step that failed is retried from there
   (`onRetry`). The app holds the run as data (`steps`, `queue`, `status`, the time written out in `elapsed`) and
@@ -1439,7 +1462,8 @@ list below goes by what a part is for, and names parts of every level):
 - `/components`: `FormField`, `InputGroup*`, `SearchField`, `Combobox`, `Calendar`, `DateField` and its kin,
   `DurationField`, `ChipsInput`, `ColorFan`, `ColorPicker`, `CopyButton`, `Disclosure`, `Note`, `Empty`, `Steps`, `ItemList`/`ItemRow`,
   `DescriptionList`, `DayStrip`, `SettingRow`, `OverflowList`, `FileDrop`, `Dialog`, `ConfirmDialog`, `ContextMenu`, `Toasts`, `InlineMarkdown`/`MarkdownBlocks`
-  (with fenced code), and of a conversation `Message`, `Suggestions`, `Reasoning`, `ToolCall`.
+  (with fenced code), and of a conversation `Conversation`, `PromptInput`, `Message`, `Suggestions`, `Reasoning`,
+  `ChainOfThought`, `ToolCall`, `PermissionRequest`, `Inquiry` and `formatInquiryAnswer`.
   AI and document tools include `ModelSelector`, `ContextMeter`, `ContextPicker`, `PromptTemplate`,
   `ResponseBranches`, `ResponseFeedback`, `TokenAlternatives`, `Citation`, `CitedAnswer`, `SourceList`,
   `SourceExcerpt`, `DocumentSearch`, `TextDiff`, `ExtractionField`, `RedactionPreview` and `redactText`.
@@ -1447,8 +1471,8 @@ list below goes by what a part is for, and names parts of every level):
   `DrawerButton`, `NavList`/`NavItem`, `NavDock`, `NavStrip`, `PlaceSwitcher`, `Breadcrumbs`, `HistoryButtons`,
   `Menubar`, `AppMenu`, `ToolRail`, `Ribbon`, `SelectionToolbar`, `Panel`, `ContentSplit`, `SplitPane`, `MultiPane` (`solveMultiPane`).
 - `/assemblies`: `CommandPalette`, `CommandsProvider` and `KeyHints`, `useSchemeCommands`, `AuthForm`, `ContactForm`, `Wizard`,
-  `Lightbox`, `Chat`, `Conversation`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
-  `PromptInput`, `LinesComposer`, `AgentSteering`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer` (`sheet` overlay or `inline` pane with `ref` scroll-sync handle and header `tools`), the look settings, `ThemeGallery`,
+  `Lightbox`, `Chat`, `ResponseStream`, `DocumentAssistant`, `searchPassages`, `RevisionReview`, `applyDocumentEdits`, `ExtractionReview`, `RedactionReview`,
+  `LinesComposer`, `AgentSteering`, `AgentTrail`, `AgentHandoff`, `TraceWaterfall`, `DecisionInbox`, `AudioPlayer`, `TurntablePlayer`, `Transcript`, `Dictation` and `useDictation`, `VoiceRecorder` and `useVoiceRecorder`, `SwipeDeck`, `Tree`, `AttachmentsSection`, `AttachmentViewer` (`sheet` overlay or `inline` pane with `ref` scroll-sync handle and header `tools`), the look settings, `ThemeGallery`,
   `ColorMatch`.
 
 - `/page-audit` supplies `auditPage`, `RULES` and the report types for [rendered-state tests](checks.md#the-page-as-drawn).
@@ -1969,23 +1993,26 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   component (`kindLabel`, `stateText`, `overLimitNotice`, `withinLimit`) take the words
   as their last argument, and `useWords()` gives them to an app's own component.
 - `DREAMDIVER_ICONS` (Dreamdiver) is the built-in default original icon pack for all Sigrid apps. An app may switch its
-  whole interface to another official pack at its root with `<IconProvider pack={…}>` (`IconProvider`,
-  `DREAMDIVER_ICONS` and `useIconPack` from `@acaprino/sigrid`). The 13 optional packs are
-  Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, and MingCute.
-  The [icon guide](icons/README.md) lists the available style and corner combinations and shows their imports.
+  whole interface to another official pack and configure live rendering parameters at its root with
+  `<IconProvider pack={…} strokeWidth={…} cap={…} join={…} secondaryOpacity={…} secondaryTone={…}>` (`IconProvider`,
+  `DREAMDIVER_ICONS`, `useIconPack`, `useIconSettings` and `applyIconSettings` from `@acaprino/sigrid`, or `iconSettings`
+  on `extendTheme` / `applyThemePreset`). The 14 optional packs are
+  Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, MingCute, and Omakase.
+  The [icon guide](icons/README.md) lists the available style, corner and pixel-snapped optical-grid (`24` / `20` / `16`) combinations and shows their imports.
   When a filled variant is absent, the regular drawing from the selected family stays in place.
   `DREAMDIVER_ICONS` is also re-exported from `@acaprino/sigrid/icons-dreamdiver`.
   Both `<Icon name="…" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips, item kinds)
-  follow the active pack and share coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs;
+  follow the active pack and settings, sharing coarse-pointer sizing (and the theme's non-scaling stroke on stroke packs;
   `Dreamdiver` preserves crisp `butt` terminals with calm `round` joins via `data-glyph-cap="butt"` and renders
-  unbloated solid focal dots without stroke bleed, sharp outlines in coolicons, Keyline and TDesign use `data-glyph-sharp`). **No cross-pack fallback (axiom):** every official
+  unbloated solid focal dots without stroke bleed, sharp outlines in coolicons, Keyline and TDesign use `data-glyph-sharp=""`,
+  and Omakase sharp outlines use `data-glyph-sharp="square"`). **No cross-pack fallback (axiom):** every official
   pack is self-contained and maps all 261 semantic meanings and 18 chrome glyphs natively from its own set — when an
   upstream set lacks an exact match, it selects the semantically or graphically closest icon from that same set, never
   falling back to `DREAMDIVER_ICONS` or another pack. Packs are chosen once by the app at its root, not by the user.
   All 261 semantic names are grouped into 11 theme areas (`ICON_CATEGORIES`, `ICON_CATEGORY_META`, `ICON_CATEGORY_OF`,
   `iconsInCategory` from `@acaprino/sigrid/primitives`), searchable in English and Italian with
   `npm exec --no -- sigrid-catalog --search-icons "prova di pagamento"`, `--category finance`, `--categories` and `--packs`,
-  and browsable across all 8 packs in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
+  and browsable across all 15 packs with live style, corner, optical-grid, stroke, terminal/join and secondary-layer controls in the showcase's Icons page (`?view=icons`). Full per-pack technical specification
   sheets (visual DNA, distinctive signatures, grid/stroke/cutout rules and extension guidelines) live in
   [docs/icons/README.md](icons/README.md). See [icon credits](../THIRD_PARTY.md#icons).
   In app interfaces, give `Icon` a registered meaning such as `<Icon name="archive" />`. `ICON_NAMES` covers the views

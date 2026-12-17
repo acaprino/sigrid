@@ -84,6 +84,8 @@ export type StepsProps = {
    * small status icons, the current one at its full size, with «Step 2 of 4», its name and its line under the row.
    */
   orientation?: "vertical" | "horizontal" | undefined
+  /** `md` (24px dots, default) or `sm` (16px dots aligned to `Disclosure`'s 16px chevron slot). */
+  size?: "md" | "sm" | undefined
   className?: string | undefined
 }
 
@@ -113,9 +115,10 @@ const MARK = { done: "check", running: "clock", skipped: "minus", error: "error"
 const ROW_TARGET =
   "outline-hidden after:absolute after:inset-x-0 after:-top-2 after:rounded-sm after:content-[''] focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring"
 
-function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "vertical", color, className, ...props }: StepsProps) {
+function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "vertical", size = "md", color, className, ...props }: StepsProps) {
   const words = useWords()
   const horizontal = orientation === "horizontal"
+  const small = size === "sm" && !horizontal
   // Keep steps already completed at first paint steady; stamp only steps that transition to done after mount.
   const [initialDone, setInitialDone] = React.useState<ReadonlySet<number>>(() =>
     new Set(
@@ -158,13 +161,14 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
           const stampDone = shown === "done" && !initialDone.has(index)
           const dot = (
             <span data-slot="step-dot" data-state={shown} aria-hidden="true" className={cn(
-              "flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums",
+              "flex shrink-0 items-center justify-center rounded-full text-2xs font-medium tabular-nums",
+              small ? "mt-0.5 size-4" : "size-6",
               DOT[shown],
               compact && "@max-md:bg-transparent",
               compact && (mark ? "@max-md:size-4" : "@max-md:size-2 @max-md:border @max-md:border-ink-mute @max-md:*:hidden"),
             )}>
               <span key={mark ?? "num"} data-slot="step-dot-mark" data-done={stampDone && !last ? "" : undefined} data-peak={stampDone && last ? "" : undefined} className="inline-flex items-center justify-center">
-                {mark ? <Icon name={mark} className={cn("size-3.5", compact && "@max-md:size-4")} /> : index + 1}
+                {mark ? <Icon name={mark} className={cn(small ? "size-3" : "size-3.5", compact && "@max-md:size-4")} /> : index + 1}
               </span>
             </span>
           )
@@ -181,7 +185,7 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
           )
           const body = (
             // In a row too narrow for the names they are still read, and the summary under the row shows the current one.
-            <div className={cn("min-w-0", horizontal ? "pe-2 @max-md:sr-only" : last ? "flex-1" : "flex-1 pb-4")}>
+            <div className={cn("min-w-0", horizontal ? "pe-2 @max-md:sr-only" : last ? "flex-1" : small ? "flex-1 pb-3" : "flex-1 pb-4")}>
               {button ? (
                 <button
                   type="button"
@@ -225,7 +229,7 @@ function Steps({ steps, current, onStepSelect, onStepRetry, orientation = "verti
               data-state={state}
               data-disabled={step.disabled ? "" : undefined}
               aria-current={on ? "step" : undefined}
-              className={cn("flex", horizontal ? cn("min-w-0 flex-col gap-2 @max-md:gap-0", last ? "flex-none" : "flex-1") : cn("gap-3", button && "relative pointer-coarse:min-h-11"))}
+              className={cn("flex", horizontal ? cn("min-w-0 flex-col gap-2 @max-md:gap-0", last ? "flex-none" : "flex-1") : cn(small ? "gap-2" : "gap-3", button && "relative pointer-coarse:min-h-11"))}
             >
               {horizontal ? (
                 <>

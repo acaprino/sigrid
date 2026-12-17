@@ -23,6 +23,7 @@ release, use its own command help and available options.
 ```bash
 npm exec --no -- sigrid-catalog Button useCommand ToastItem
 npm exec --no -- sigrid-catalog Avatar AvatarGroup AvatarPicker
+npm exec --no -- sigrid-catalog Chat Inquiry ChainOfThought AgentSteering
 npm exec --no -- sigrid-catalog GenerativeSurface generativePlugin SIGRID_GENERATIVE
 npm exec --no -- sigrid-catalog MaterialSurface GraphCanvas
 npm exec --no -- sigrid-catalog --search-icons "scontrino"

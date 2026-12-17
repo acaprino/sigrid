@@ -157,8 +157,17 @@ test('the source of every app the editor starts from, and of every component, ty
   }
   const manual: AppModel = { ...themedBase, look: { ...themedBase.look, themePreset: null, dials: { ...themedApp.look.dials, look: { elevation: 'flat', typeScale: 'expressive' } } } }
   const custom = readApp({ ...manual, look: { ...manual.look, iconPack: 'coolicons', iconVariant: 'round-filled' } })!
+  const omakaseApp = readApp({
+    ...themedApp,
+    look: {
+      ...themedApp.look,
+      iconPack: 'omakase',
+      iconVariant: 'sharp-16-two-tone',
+      iconSettings: { strokeWidth: 1.75, cap: 'square', secondaryOpacity: 0.45, secondaryTone: 'accent' },
+    },
+  })!
   expect(readApp({ ...manual, look: { ...manual.look, iconPack: 'lucide', iconVariant: 'round-filled' } })!.look.iconVariant).toBe('')
-  const apps: Record<string, AppModel> = { custom, manual, everything: everything(), 'everything-unified': everythingUnified(), bare: bare(), 'ashfall-themed': themedApp, ...Object.fromEntries(STARTERS.map((starter) => [starter.id, starter.make()])) }
+  const apps: Record<string, AppModel> = { custom, 'omakase-themed': omakaseApp, manual, everything: everything(), 'everything-unified': everythingUnified(), bare: bare(), 'ashfall-themed': themedApp, ...Object.fromEntries(STARTERS.map((starter) => [starter.id, starter.make()])) }
   const files: Record<string, string> = {}
   for (const [id, app] of Object.entries(apps)) {
     const made = exportFiles(app, { version: '0.0.0' })
@@ -169,6 +178,9 @@ test('the source of every app the editor starts from, and of every component, ty
   expect(files['manual/src/main.tsx']).toContain("applyThemeRegionTints(root, { card: 'frosted', titleBar: 'primary' })")
   expect(files['custom/src/main.tsx']).toContain("import { COOLICONS } from '@acaprino/sigrid/icon-variants/coolicons-round-filled'")
   expect(files['custom/src/main.tsx']).toContain('<IconProvider pack={COOLICONS}>')
+  expect(files['omakase-themed/src/main.tsx']).toContain("import { OMAKASE_ICONS } from '@acaprino/sigrid/icon-variants/omakase-sharp-16-two-tone'")
+  expect(files['omakase-themed/src/main.tsx']).toContain('<IconProvider pack={OMAKASE_ICONS} strokeWidth={1.75} cap="square" secondaryOpacity={0.45} secondaryTone="accent">')
+  expect(files['omakase-themed/src/main.tsx']).toContain("iconSettings: { strokeWidth: 1.75, cap: 'square', secondaryOpacity: 0.45, secondaryTone: 'accent' }")
   const themedMain = files['ashfall-themed/src/main.tsx']!
   expect(themedMain).toContain("extendTheme('ashfall'")
   expect(themedMain).toContain("font: 'plex'")

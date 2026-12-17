@@ -5,7 +5,7 @@
 // The frame printed by `frameSource` is the one render.tsx draws (`Frame`, `RunApp`): change the two together.
 import { DEFAULT_SHAPE, DENSITIES, themePresetById } from '../../src/index'
 import { editorIcons } from './look'
-import { iconImport } from '../icon-pack-imports'
+import { effectiveIconSettings, iconImport, iconProviderAttrs } from '../icon-pack-imports'
 import { byEntry } from './entries'
 import { TAURI_PERMISSIONS } from '../../tauri/permissions'
 import { openDocs } from './catalog'
@@ -371,10 +371,13 @@ function mainSource(app: AppModel): string {
   const own = look.colors === 'own'
   const { heading, numeric, display, monoFont, tints, harmony, look: surface } = look.dials ?? {}
   const pack = editorIcons(look)
+  const activeIconSettings = effectiveIconSettings(pack, look.iconVariant, look.iconSettings)
   const iconPackImport = pack === 'dreamdiver' ? null : iconImport(pack, look.iconVariant)
   const iconImportLine = iconPackImport ? `import { ${iconPackImport.symbol} } from '${iconPackImport.entry}'\n` : ''
-  const tree = iconPackImport
-    ? `    <IconProvider pack={${iconPackImport.symbol}}>
+  const needsIconProvider = Boolean(iconPackImport || activeIconSettings)
+  const providerAttrs = iconProviderAttrs(iconPackImport ? iconPackImport.symbol : null, activeIconSettings)
+  const tree = needsIconProvider
+    ? `    <IconProvider ${providerAttrs}>
       <MotionProvider animated={${look.animated === true ? 'true' : 'false'}}>
         <CommandsProvider>
           <SchemeCommands />
@@ -392,10 +395,11 @@ function mainSource(app: AppModel): string {
     </MotionProvider>`
   if (look.themePreset) {
     const basePreset = themePresetById(look.themePreset)
-    const parts = ['MotionProvider', 'extendTheme', 'presetTone', ...(iconPackImport ? ['IconProvider'] : [])].sort((a, b) => a.localeCompare(b))
+    const parts = ['MotionProvider', 'extendTheme', 'presetTone', ...(needsIconProvider ? ['IconProvider'] : [])].sort((a, b) => a.localeCompare(b))
     const colorLine = own ? `    // design-check-ignore-next-line color-value: the app's own colour, the one value the theme engine starts from\n    color: ${lit(look.accent)},\n` : ''
     const groundLine = own && look.page ? `    // design-check-ignore-next-line color-value: optional page surface tint\n    ground: ${lit(look.page)},\n` : ''
     const fontLine = look.font !== basePreset.font ? `    font: ${lit(look.font)},\n` : ''
+    const iconSettingsLine = activeIconSettings ? `    iconSettings: ${literal(activeIconSettings)},\n` : ''
     const defaultShape = basePreset.look.shape ?? DEFAULT_SHAPE
     const roles = Object.entries({ heading, numeric, display, monoFont, tints, harmony }).filter(([, v]) => v).map(([k, v]) => `    ${k}: ${literal(v)},\n`).join('')
     const lookLine = roles + (look.shape !== defaultShape
@@ -413,7 +417,7 @@ const LOOK: SchemeCommandsOptions = {
   theme: extendTheme(${lit(look.themePreset)}, {
     id: ${lit(slug(app.name, 'app'))},
     label: ${lit(app.name)},
-${pack !== basePreset.iconPack ? `    iconPack: ${lit(pack)},\n` : ''}${colorLine}${groundLine}${fontLine}${lookLine}    density: ${density},
+${pack !== basePreset.iconPack ? `    iconPack: ${lit(pack)},\n` : ''}${iconSettingsLine}${colorLine}${groundLine}${fontLine}${lookLine}    density: ${density},
   }),
   tone: presetTone(${lit(look.tone)}),
   storageKey: ${lit(`${slug(app.name, 'app')}.scheme`)},
@@ -436,7 +440,7 @@ ${tree}
 `
   }
   const surfaceSource = (harmony ? `, harmony: ${lit(harmony)}` : '') + (surface ? `, ...${literal(surface)} as const` : '')
-  const parts = [...(iconPackImport ? ['IconProvider'] : []), ...(tints ? ['applyThemeRegionTints'] : []), ...(heading ? ['applyHeadingFont'] : []), ...(numeric ? ['applyNumericFont'] : []), ...(display ? ['applyDisplayType'] : []), 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
+  const parts = [...(needsIconProvider ? ['IconProvider'] : []), ...(activeIconSettings ? ['applyIconSettings'] : []), ...(tints ? ['applyThemeRegionTints'] : []), ...(heading ? ['applyHeadingFont'] : []), ...(numeric ? ['applyNumericFont'] : []), ...(display ? ['applyDisplayType'] : []), 'MotionProvider', 'applyDensity', 'applyFont', 'presetTone', own ? 'colorPalette' : 'BASE_THEME'].sort((a, b) => a.localeCompare(b))
   const themeExpr = own
     ? `colorPalette({ id: ${lit(slug(app.name, 'app'))}, label: ${lit(app.name)}, color: ${lit(look.accent)}, ground: ${lit(look.page ?? 'neutral')}, shape: ${lit(look.shape)}${surfaceSource} })`
     : `{ ...BASE_THEME, shape: ${lit(look.shape)}${surfaceSource} }`
@@ -459,7 +463,7 @@ ${own ? `  // design-check-ignore-next-line color-value: the app's own colours, 
 const root = document.documentElement
 applyKeptScheme(LOOK)
 applyDensity(root, ${density})
-applyFont(root, ${lit(look.font)}${monoFont ? `, { monoFont: ${lit(monoFont)} }` : ''})${tints ? `\napplyThemeRegionTints(root, ${literal(tints)})` : ''}${heading ? `\napplyHeadingFont(root, ${lit(heading.font)}, ${heading.weight}, ${literal(heading.stretch ?? null)})` : ''}${numeric ? `\napplyNumericFont(root, ${lit(numeric.font)}, ${literal({ stretch: numeric.stretch, displayOnly: numeric.displayOnly })})` : ''}${display ? `\napplyDisplayType(root, ${literal(display)})` : ''}
+applyFont(root, ${lit(look.font)}${monoFont ? `, { monoFont: ${lit(monoFont)} }` : ''})${activeIconSettings ? `\napplyIconSettings(root, ${literal(activeIconSettings)})` : ''}${tints ? `\napplyThemeRegionTints(root, ${literal(tints)})` : ''}${heading ? `\napplyHeadingFont(root, ${lit(heading.font)}, ${heading.weight}, ${literal(heading.stretch ?? null)})` : ''}${numeric ? `\napplyNumericFont(root, ${lit(numeric.font)}, ${literal({ stretch: numeric.stretch, displayOnly: numeric.displayOnly })})` : ''}${display ? `\napplyDisplayType(root, ${literal(display)})` : ''}
 
 /** Light, dark and the system's look: three commands of the palette, the same in every app. */
 function SchemeCommands() {
@@ -538,6 +542,10 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
 - For decorative backgrounds, check the installed \`MaterialSurface\` textures in \`docs/motion.md\`.
   \`node-pulse\` draws a fixed network. Use \`GraphCanvas\` for real nodes and edges.
+- For AI agent chats, Chain of Thought, live steering and human-in-the-loop pauses, compose \`Chat\` (with
+  \`thoughtSteps\`, \`steer\`, \`onQueue\`, \`onSteer\`, \`inquiries\` and \`permissions\`), \`ChainOfThought\`, \`Inquiry\`,
+  \`PermissionRequest\`, \`AgentTrail\` and \`AgentSteering\` (\`composer={false}\` beside \`Chat\`) rather than custom
+  accordions or inline form cards (\`docs/ai-documents.md\`).
 - For model-generated interfaces use \`@acaprino/sigrid/generative\` and \`docs/ai-documents.md\`.
   Use \`SIGRID_GENERATIVE.prompt()\` with \`GenerativeSurface\` and \`.prompt({ mode: 'fenced' })\` with
   \`generativePlugin({ actions, onAction })\` in \`Chat\`. Keep standalone actions disabled until streaming ends.

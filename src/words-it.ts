@@ -1147,6 +1147,14 @@ export const ITALIAN_WORDS: Words = {
     noActivity: 'Nessuna attività',
     heatmapDay: (date, value) => `${date}: ${value}`,
     heatmapSummary: (activeDays, totalDays) => `${plural(activeDays, 'giorno attivo', 'giorni attivi')} su ${plural(totalDays, 'giorno', 'giorni')}`,
+    trackerStatus: {
+      ok: 'Operativo',
+      degraded: 'Degradato',
+      down: 'Interruzione',
+      empty: 'Nessun dato',
+    },
+    trackerSlot: (label, status, detail) => (detail ? `${label}: ${status} (${detail})` : `${label}: ${status}`),
+    categoryMarker: (value, label) => (label ? `${label}: ${value}` : `Indicatore: ${value}`),
   },
   documentTabs: {
     tabs: 'Schede aperte',

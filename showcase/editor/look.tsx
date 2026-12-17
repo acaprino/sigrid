@@ -2,9 +2,9 @@
 // two colours of the theme, the tone of the accents, the corner shape, the font, the density and each of its measures,
 // motion). One icon choice follows the canvas, the run page and the exported app.
 import * as React from 'react'
-import { applyHeadingFont, applyNumericFont, applyDisplayType, applyThemeRegionTints } from '../../src/index'
-import type { IconPackId } from '../../src/index'
-import { ICON_OPTIONS, isIconPackId, readIconVariant } from '../icon-pack-imports'
+import { applyHeadingFont, applyIconSettings, applyNumericFont, applyDisplayType, applyThemeRegionTints, readIconSettings } from '../../src/index'
+import type { IconPackId, IconSettings } from '../../src/index'
+import { ICON_OPTIONS, effectiveIconSettings, isIconPackId, readIconVariant } from '../icon-pack-imports'
 import { IconStyleFields } from '../preview-icons'
 import { DesignPicker } from '../stringers'
 import { DialFields, readDials, type Dials } from './dials'
@@ -17,6 +17,7 @@ export type Look = {
   themePreset?: ThemePresetId | null
   iconPack?: IconPackId
   iconVariant?: string
+  iconSettings?: IconSettings
   scheme: ThemeScheme
   dials?: Dials
   /** The toolkit's gray baseline, or a colour palette from a base page tint and brand accent. */
@@ -49,8 +50,10 @@ export function readLook(value: unknown): Look {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return start
   const given = value as Record<string, unknown>
   const among = <T extends string>(it: unknown, all: readonly T[], otherwise: T): T => (typeof it === 'string' && (all as readonly string[]).includes(it) ? (it as T) : otherwise)
+  const parsedIconSettings = readIconSettings(given['iconSettings'])
   return {
     ...(isIconPackId(given['iconPack']) && { iconPack: given['iconPack'], iconVariant: readIconVariant(given['iconPack'], given['iconVariant']) }),
+    ...(parsedIconSettings && { iconSettings: parsedIconSettings }),
     themePreset: readThemePresetId(given['themePreset']),
     dials: readDials(given['dials']),
     scheme: among(given['scheme'], ['light', 'dark'] as const, start.scheme),
@@ -80,16 +83,18 @@ const suggestionName = (s: { harmony: AccentSuggestionHarmony; turn: number; id:
 
 /** Puts a look on the root of a document: the canvas's own, the run page's, the editor's. */
 export function applyLook(root: HTMLElement, look: Look, scheme: ThemeScheme = look.scheme) {
+  const activeIcons = effectiveIconSettings(editorIcons(look), look.iconVariant, look.iconSettings)
   if (look.themePreset) {
     const basePreset = themePresetById(look.themePreset)
     const defaultShape = basePreset.look.shape ?? DEFAULT_SHAPE
     const shapeChanged = look.shape !== defaultShape
     const effectivePreset =
-      look.font !== basePreset.font || shapeChanged || look.dials
+      look.font !== basePreset.font || shapeChanged || look.dials || activeIcons
         ? extendTheme(basePreset, {
             ...look.dials,
             ...(look.font !== basePreset.font ? { font: look.font } : {}),
             ...(shapeChanged ? { look: { ...look.dials?.look, shape: look.shape, radii: undefined } } : {}),
+            ...(activeIcons ? { iconSettings: activeIcons } : {}),
           })
         : basePreset
     applyThemePreset(root, effectivePreset, {
@@ -106,6 +111,7 @@ export function applyLook(root: HTMLElement, look: Look, scheme: ThemeScheme = l
   applyDensity(root, look.density)
   const { heading, numeric, display, monoFont, tints } = look.dials ?? {}
   applyFont(root, look.font, { monoFont })
+  applyIconSettings(root, activeIcons ?? null)
   if (tints) applyThemeRegionTints(root, tints)
   if (heading) applyHeadingFont(root, heading.font, heading.weight, heading.stretch)
   if (numeric) applyNumericFont(root, numeric.font, numeric)
@@ -171,7 +177,7 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
     <div className="flex flex-col gap-4">
       <DesignPicker value={design} onChange={setDesign} onApply={mapped => {
         const preset = themePresetById(mapped.theme)
-        onLook({ iconPack: undefined, iconVariant: undefined, themePreset: mapped.theme, scheme: mapped.scheme ?? look.scheme, accent: mapped.color ?? preset.color, accentAuto: false,
+        onLook({ iconPack: undefined, iconVariant: undefined, iconSettings: undefined, themePreset: mapped.theme, scheme: mapped.scheme ?? look.scheme, accent: mapped.color ?? preset.color, accentAuto: false,
           font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, colors: 'own', page: null, dials: readDials(mapped.overrides) })
       }} />
       <Group label="Theme">
@@ -185,9 +191,9 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
           onValueChange={(v) => {
             if (isThemePresetId(v)) {
               const preset = themePresetById(v)
-              onLook({ iconPack: undefined, iconVariant: undefined, themePreset: v, dials: undefined, font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
+              onLook({ iconPack: undefined, iconVariant: undefined, iconSettings: undefined, themePreset: v, dials: undefined, font: preset.font, shape: preset.look.shape ?? DEFAULT_SHAPE, density: preset.density, tone: preset.tone, accent: preset.color, colors: 'own' })
             } else {
-              onLook({ iconPack: undefined, iconVariant: undefined, themePreset: null, dials: undefined })
+              onLook({ iconPack: undefined, iconVariant: undefined, iconSettings: undefined, themePreset: null, dials: undefined })
             }
           }}
         />
@@ -196,7 +202,13 @@ export function LookPanel({ look, onLook }: { look: Look; onLook: (change: Parti
         <Select aria-label="Icon set" options={ICON_OPTIONS} value={iconPack} onValueChange={value => {
           if (isIconPackId(value)) onLook({ iconPack: value, iconVariant: undefined })
         }} />
-        <IconStyleFields id={iconPack} variant={look.iconVariant ?? ''} onChange={iconVariant => onLook({ iconPack, iconVariant })} />
+        <IconStyleFields
+          id={iconPack}
+          variant={look.iconVariant ?? ''}
+          onChange={iconVariant => onLook({ iconPack, iconVariant })}
+          settings={look.iconSettings}
+          onSettingsChange={iconSettings => onLook({ iconSettings })}
+        />
       </Group>
       <Group label="Scheme">
         <ToggleGroup aria-label="Scheme" value={look.scheme} onValueChange={(v) => v && onLook({ scheme: v as ThemeScheme })}>

@@ -273,6 +273,11 @@
    "style": "stroke",
    "variants": [],
    "corners": [],
+   "settings": [
+    "strokeWidth",
+    "cap",
+    "join"
+   ],
    "default": true
   },
   {
@@ -282,7 +287,12 @@
    "export": "LUCIDE_ICONS",
    "style": "stroke",
    "variants": [],
-   "corners": []
+   "corners": [],
+   "settings": [
+    "strokeWidth",
+    "cap",
+    "join"
+   ]
   },
   {
    "id": "tabler",
@@ -294,7 +304,12 @@
     "regular",
     "filled"
    ],
-   "corners": []
+   "corners": [],
+   "settings": [
+    "strokeWidth",
+    "cap",
+    "join"
+   ]
   },
   {
    "id": "phosphor",
@@ -310,7 +325,11 @@
     "bold",
     "duotone"
    ],
-   "corners": []
+   "corners": [],
+   "settings": [
+    "secondaryOpacity",
+    "secondaryTone"
+   ]
   },
   {
    "id": "hugeicons",
@@ -319,7 +338,12 @@
    "export": "HUGEICONS",
    "style": "stroke",
    "variants": [],
-   "corners": []
+   "corners": [],
+   "settings": [
+    "strokeWidth",
+    "cap",
+    "join"
+   ]
   },
   {
    "id": "remix",
@@ -362,6 +386,13 @@
     "sharp",
     "regular",
     "round"
+   ],
+   "settings": [
+    "strokeWidth",
+    "cap",
+    "join",
+    "secondaryOpacity",
+    "secondaryTone"
    ]
   },
   {
@@ -379,6 +410,13 @@
    "corners": [
     "sharp",
     "round"
+   ],
+   "settings": [
+    "strokeWidth",
+    "cap",
+    "join",
+    "secondaryOpacity",
+    "secondaryTone"
    ]
   },
   {
@@ -391,7 +429,12 @@
     "regular",
     "filled"
    ],
-   "corners": []
+   "corners": [],
+   "settings": [
+    "strokeWidth",
+    "cap",
+    "join"
+   ]
   },
   {
    "id": "siemens-ix",
@@ -417,7 +460,14 @@
     "two-tone",
     "duotone"
    ],
-   "corners": []
+   "corners": [],
+   "settings": [
+    "strokeWidth",
+    "cap",
+    "join",
+    "secondaryOpacity",
+    "secondaryTone"
+   ]
   },
   {
    "id": "fluent",
@@ -442,6 +492,36 @@
     "filled"
    ],
    "corners": []
+  },
+  {
+   "id": "omakase",
+   "label": "Omakase",
+   "import": "@acaprino/sigrid/icons-omakase",
+   "export": "OMAKASE_ICONS",
+   "style": "stroke",
+   "variants": [
+    "stroke",
+    "filled",
+    "bold",
+    "two-tone",
+    "duotone"
+   ],
+   "corners": [
+    "round",
+    "sharp"
+   ],
+   "grids": [
+    "24",
+    "20",
+    "16"
+   ],
+   "settings": [
+    "strokeWidth",
+    "cap",
+    "join",
+    "secondaryOpacity",
+    "secondaryTone"
+   ]
   }
  ],
  "iconCategories": {
@@ -1961,23 +2041,23 @@
     },
     {
      "file": "src/internal/glyph.tsx",
-     "about": "Shared SVG glyph factory for Sigrid icon packs.\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Sharp styles mark `data-glyph-sharp=\"\"` to preserve `butt`/`miter` joins, while `Dreamdiver`\nmarks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins. Filled-contour glyphs (`Phosphor`, `Remix`, `MingCute`) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
+     "about": "Shared SVG glyph factory for Sigrid icon packs.\nOutline stroke glyphs draw on a 24x24 viewBox with `currentColor` stroke and read `--font-icon-stroke` / `--icon-stroke`\nvia `data-glyph=\"\"`. Sharp styles mark `data-glyph-sharp=\"\"` (`butt`/`miter`) or `data-glyph-sharp=\"square\"` (`square`/`miter`),\nwhile `Dreamdiver` marks `data-glyph-cap=\"butt\"` to preserve crisp `butt` terminals with calm `round` joins.\nMulti-layer secondary shapes (`opacity`, `fillOpacity`, `strokeOpacity`) mark `data-glyph-sec` so `IconProvider` and\n`applyIconSettings` can tune secondary opacity and accent tone across all duotone, two-tone, duocolor and bulk packs.\nFilled-contour glyphs (`Phosphor`, `Remix`, `MingCute`, `Omakase` filled/bold) render with `fill=\"currentColor\"` and\n`data-glyph=\"fill\"` so touch scaling applies without distorting contour shapes. Every glyph registers with `isGlyph`.",
      "also": [
       "Glyph",
       "GlyphProps"
      ],
      "alsoDocs": {
       "Glyph": "A drawing of an icon pack, as a component.",
-      "GlyphProps": "SVG attributes for a glyph. The icon set owns its stroke weight."
+      "GlyphProps": "SVG attributes for a glyph. The icon set owns its stroke weight unless `IconProvider` or theme settings override it."
      }
     },
     {
      "file": "src/internal/icon-pack.tsx",
-     "about": "Root icon pack context: an app picks one icon pack for its whole interface at the root (`IconProvider`), keeping\n`<Icon name=\"…\" />` and every built-in control's chrome (chevrons, checks, sort arrows, drag grips) on the same set.\nWithout `IconProvider` (or with `pack={undefined}`), Sigrid renders its built-in `DREAMDIVER_ICONS` pack.\nAxiom (no cross-pack fallback): once pack X is chosen, every semantic icon and chrome glyph MUST belong to pack X\nitself — never falling back to `DREAMDIVER_ICONS` or another pack.",
+     "about": "Root icon pack and rendering settings context: an app picks one icon pack for its whole interface at the root\n(`IconProvider`), keeping `<Icon name=\"…\" />`, `kindIcon`, `MorphIcon` and every built-in control's chrome (chevrons,\nchecks, sort arrows, drag grips) on the same set and rendering parameters (`strokeWidth`, `cap`, `join`,\n`secondaryOpacity`, `secondaryTone`). Without `IconProvider` (or with `pack={undefined}`), Sigrid renders its\nbuilt-in `DREAMDIVER_ICONS` pack.\nAxiom (no cross-pack fallback): once pack X is chosen, every semantic icon and chrome glyph MUST belong to pack X\nitself — never falling back to `DREAMDIVER_ICONS` or another pack.",
      "components": [
       {
        "name": "IconProvider",
-       "doc": "Sets the icon pack for an app at its root (`DREAMDIVER_ICONS` by default, or an optional official pack such as `LUCIDE_ICONS` from `@acaprino/sigrid/icons-lucide`). Both `<Icon name=\"…\" />` and internal toolkit controls (selects, menus, tables, toolbars, drag grips) switch together.",
+       "doc": "Sets the icon pack and optional rendering parameters (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`) for an app at its root (`DREAMDIVER_ICONS` by default, or an optional official pack such as `OMAKASE_ICONS` from `@acaprino/sigrid/icons-omakase`). `<Icon name=\"…\" />`, `kindIcon`, `MorphIcon` and internal toolkit controls (including portaled selects, menus, dialogs and tooltips) inherit the choice together.",
        "props": [
         {
          "name": "pack",
@@ -1988,8 +2068,62 @@
          "name": "children",
          "type": "ReactNode",
          "required": true
+        },
+        {
+         "name": "strokeWidth",
+         "type": "number | null",
+         "doc": "Shared outline stroke width in CSS pixels (1 to 2.5; 1.5 by default). Applies to stroke-rendered icon packs."
+        },
+        {
+         "name": "cap",
+         "type": "\"square\" | \"round\" | \"butt\" | null",
+         "doc": "Terminal line-cap override for stroke-rendered icon packs. Omit to preserve each pack's native cap."
+        },
+        {
+         "name": "join",
+         "type": "\"round\" | \"miter\" | \"bevel\" | null",
+         "doc": "Corner line-join override for stroke-rendered icon packs. Omit to preserve each pack's native join."
+        },
+        {
+         "name": "secondaryOpacity",
+         "type": "number | null",
+         "doc": "Secondary layer opacity (0.1 to 0.8) for two-tone, duotone, duocolor and bulk styles. Omit for the pack's native opacity."
+        },
+        {
+         "name": "secondaryTone",
+         "type": "\"spot\" | \"accent\" | \"current\" | \"muted\" | null",
+         "doc": "Secondary layer colour role for two-tone, duotone, duocolor and bulk styles (`'current'` monochrome by default)."
         }
        ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "applyIconSettings",
+       "call": "(el: HTMLElement, settings?: IconSettings | null) => void",
+       "doc": "Applies or clears shared icon rendering parameters (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`) on a root or scoped element without redundant style invalidations."
+      },
+      {
+       "name": "isIconSecondaryTone",
+       "call": "(value: unknown) => value is IconSecondaryTone"
+      },
+      {
+       "name": "isIconStrokeCap",
+       "call": "(value: unknown) => value is IconStrokeCap"
+      },
+      {
+       "name": "isIconStrokeJoin",
+       "call": "(value: unknown) => value is IconStrokeJoin"
+      },
+      {
+       "name": "readIconSettings",
+       "call": "(value: unknown) => IconSettings | undefined",
+       "doc": "Validates and normalizes untrusted icon rendering settings, returning `undefined` when every field uses its default."
+      },
+      {
+       "name": "useIconSettings",
+       "call": "() => Readonly<IconSettings>",
+       "doc": "The active icon rendering settings inherited from the nearest `IconProvider` (`{}` when using pack/theme defaults)."
       }
      ],
      "types": [
@@ -2001,13 +2135,13 @@
          "name": "id",
          "type": "string",
          "required": true,
-         "doc": "Stable identifier of the pack (for example `'dreamdiver'` or `'lucide'`)."
+         "doc": "Stable identifier of the pack (for example `'dreamdiver'`, `'lucide'` or `'omakase'`)."
         },
         {
          "name": "label",
          "type": "string",
          "required": true,
-         "doc": "Display name of the pack (for example `'Dreamdiver'` or `'Lucide'`)."
+         "doc": "Display name of the pack (for example `'Dreamdiver'`, `'Lucide'` or `'Omakase'`)."
         },
         {
          "name": "icons",
@@ -2027,15 +2161,63 @@
          "doc": "Internal control chrome drawings (chevrons, checks, grips, sort arrows, item kinds)."
         }
        ]
+      },
+      {
+       "name": "IconSettings",
+       "doc": "Live rendering parameters shared across Sigrid's official icon packs (`IconProvider`, `applyIconSettings`, and `ThemePreset.iconSettings`). Every field is optional; omitted fields preserve each icon pack's native geometry.",
+       "fields": [
+        {
+         "name": "strokeWidth",
+         "type": "number | null",
+         "doc": "Shared outline stroke width in CSS pixels (1 to 2.5; 1.5 by default). Applies to stroke-rendered icon packs."
+        },
+        {
+         "name": "cap",
+         "type": "\"square\" | \"round\" | \"butt\" | null",
+         "doc": "Terminal line-cap override for stroke-rendered icon packs. Omit to preserve each pack's native cap."
+        },
+        {
+         "name": "join",
+         "type": "\"round\" | \"miter\" | \"bevel\" | null",
+         "doc": "Corner line-join override for stroke-rendered icon packs. Omit to preserve each pack's native join."
+        },
+        {
+         "name": "secondaryOpacity",
+         "type": "number | null",
+         "doc": "Secondary layer opacity (0.1 to 0.8) for two-tone, duotone, duocolor and bulk styles. Omit for the pack's native opacity."
+        },
+        {
+         "name": "secondaryTone",
+         "type": "\"spot\" | \"accent\" | \"current\" | \"muted\" | null",
+         "doc": "Secondary layer colour role for two-tone, duotone, duocolor and bulk styles (`'current'` monochrome by default)."
+        }
+       ]
       }
      ],
      "also": [
       "CHROME_GLYPH_NAMES",
       "ChromeGlyphName",
-      "IconProviderProps"
+      "ICON_SECONDARY_OPACITY_LIMITS",
+      "ICON_SECONDARY_TONES",
+      "ICON_SETTING_VARIABLES",
+      "ICON_STROKE_CAPS",
+      "ICON_STROKE_JOINS",
+      "ICON_STROKE_LIMITS",
+      "ICON_STROKE_PRESETS",
+      "IconProviderProps",
+      "IconSecondaryTone",
+      "IconStrokeCap",
+      "IconStrokeJoin"
      ],
      "alsoDocs": {
-      "CHROME_GLYPH_NAMES": "Internal control chrome drawings rendered directly as `<svg>` without `Icon`'s wrapper `<span>`."
+      "CHROME_GLYPH_NAMES": "Internal control chrome drawings rendered directly as `<svg>` without `Icon`'s wrapper `<span>`.",
+      "ICON_SECONDARY_OPACITY_LIMITS": "Supported numeric range for secondary layer opacity in two-tone, duotone, duocolor and bulk icon styles.",
+      "ICON_SECONDARY_TONES": "Colour roles for secondary layers in two-tone, duotone, duocolor and bulk icon styles.",
+      "ICON_SETTING_VARIABLES": "CSS custom properties written by `applyIconSettings` (alongside `--font-icon-stroke`).",
+      "ICON_STROKE_CAPS": "Terminal cap choices for stroke-rendered icon packs (`'round'`, `'butt'` or `'square'`).",
+      "ICON_STROKE_JOINS": "Corner join choices for stroke-rendered icon packs (`'round'`, `'miter'` or `'bevel'`).",
+      "ICON_STROKE_LIMITS": "Supported numeric range for outline icon stroke widths in CSS pixels.",
+      "ICON_STROKE_PRESETS": "Standard stroke-width presets in CSS pixels on the 24px grid (`vector-effect: non-scaling-stroke`)."
      }
     },
     {
@@ -4667,6 +4849,11 @@
          "doc": "Optional regional chromatic tonality overrides layered over the theme's predefined `tints`."
         },
         {
+         "name": "iconSettings",
+         "type": "IconSettings | null",
+         "doc": "Optional shared icon rendering overrides (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`)."
+        },
+        {
          "name": "sidebar",
          "type": "SidebarKind",
          "doc": "Optional sidebar surface override (`tenue`, `piena`, `scura`)."
@@ -4944,6 +5131,11 @@
          "doc": "The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack)."
         },
         {
+         "name": "iconSettings",
+         "type": "IconSettings",
+         "doc": "Optional shared icon rendering parameters (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`)."
+        },
+        {
          "name": "soundPack",
          "type": "\"editorial\" | \"telemetry\" | \"precision\" | \"mechanical\" | \"chrono\" | \"felt\" | \"warm\" | null",
          "required": true,
@@ -5046,6 +5238,10 @@
         {
          "name": "iconPack",
          "type": "IconPackId"
+        },
+        {
+         "name": "iconSettings",
+         "type": "IconSettings | null"
         },
         {
          "name": "soundPack",
@@ -6303,6 +6499,9 @@
     "HueName",
     "IconPackId",
     "IconProviderProps",
+    "IconSecondaryTone",
+    "IconStrokeCap",
+    "IconStrokeJoin",
     "InteractionEventInput",
     "InteractionKind",
     "InteractionListener",
@@ -8379,7 +8578,7 @@
        "props": [
         {
          "name": "variant",
-         "type": "\"soft\" | \"strong\" | \"body\" | \"caption\" | \"note\" | \"muted\" | \"kicker\"",
+         "type": "\"soft\" | \"strong\" | \"body\" | \"caption\" | \"muted\" | \"note\" | \"kicker\"",
          "doc": "`body` (the default) is the text around it; `soft`: running text, the body of a message or a paragraph under a title; `strong`: the words that carry a line (a name, a subject), at medium weight in the colour of the line; `muted`: words of less weight, in the muted ink; `note`: a 13px muted line beside or under a title (a date, an address); `caption`: a small line under a thing; `kicker`: the small label above a title."
         },
         {
@@ -9870,8 +10069,60 @@
     },
     {
      "file": "src/primitives/sparkline.tsx",
-     "about": "A tiny inline trend line for a KPI or a table cell: pure SVG with zero external chart dependencies, styled purely\nthrough the theme's tokens (`currentColor`), with no gradients and no looping animations (DESIGN.md). When `area`\nis set, a flat translucent fill sits under the line; `highlightLast` marks the final point with a circular dot that\nstays round at any aspect ratio via `vectorEffect=\"non-scaling-stroke\"`.",
+     "about": "Tiny inline trend graphics for a KPI card or a table cell (`Sparkline` and `Sparkbars`): pure SVG with zero external\nchart dependencies, styled purely through the theme's tokens (`currentColor`), with no gradients and no looping\nanimations (DESIGN.md). In `Sparkline`, `area` places a flat translucent fill under the line and `highlightLast`\nmarks the final point with a circular dot that stays round at any aspect ratio via `vectorEffect=\"non-scaling-stroke\"`.\nIn `Sparkbars`, discrete values draw proportional columns from a zero baseline (splitting above and below zero when\nnegative readings appear), with `highlightLast` emphasizing the newest bar.",
      "components": [
+      {
+       "name": "Sparkbars",
+       "doc": "A lightweight inline micro-bar and win/loss chart in pure SVG, with zero Recharts cost.",
+       "props": [
+        {
+         "name": "values",
+         "type": "readonly number[]",
+         "required": true,
+         "doc": "Ordered numeric values, oldest first. Non-finite values are skipped; an empty series renders nothing."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name describing what the bars represent («Daily deployments», «Net cash flow»)."
+        },
+        {
+         "name": "tone",
+         "type": "SparklineTone",
+         "doc": "Colour role of the bars. Default `accent`."
+        },
+        {
+         "name": "negativeTone",
+         "type": "SparklineTone",
+         "doc": "Distinct tone for negative (`< 0`) bars in win/loss series, such as `danger`. Absent: uses the primary bar colour."
+        },
+        {
+         "name": "color",
+         "type": "string",
+         "doc": "A colour of its own for the bars, in place of `tone`: a tint name (`HUE_NAMES`), palette colour (`COLORS`), or `#rrggbb`."
+        },
+        {
+         "name": "highlightLast",
+         "type": "boolean",
+         "doc": "Dim earlier bars so the final reading stands at full contrast. Default false."
+        },
+        {
+         "name": "height",
+         "type": "number",
+         "doc": "Height in pixels (default 32, minimum 16)."
+        },
+        {
+         "name": "width",
+         "type": "number",
+         "doc": "Optional fixed width in pixels (useful inside a `Cluster` or table cell). Absent: fills container width."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
       {
        "name": "Sparkline",
        "doc": "A lightweight inline trend line in pure SVG, suitable inside `Metric` cards and dense rows.",
@@ -9926,11 +10177,12 @@
       }
      ],
      "also": [
+      "SparkbarsProps",
       "SparklineProps",
       "SparklineTone"
      ],
      "alsoDocs": {
-      "SparklineTone": "Token colour of the trend line: accent (default), neutral, success or danger."
+      "SparklineTone": "Token colour of the trend line or bars: accent (default), neutral, success or danger."
      }
     },
     {
@@ -10699,6 +10951,7 @@
     "SliderProps",
     "SlideToConfirmProps",
     "Space",
+    "SparkbarsProps",
     "SparklineProps",
     "SparklineTone",
     "SplitProps",
@@ -11182,6 +11435,121 @@
      ]
     },
     {
+     "file": "src/components/bar-list.tsx",
+     "about": "Ranked horizontal proportional bars (`BarList`), inspired by Tremor Raw `BarList` and built on Sigrid's theme\nengine with zero Recharts dependency. Each row pairs a full-width readable label (with optional leading icon or safe\nlink) over a quiet `hueScale` / accent fill and a trailing column of tabular figures (`font-numeric`, R5), with\noptional percentage shares, sorting and `aria-pressed` toggle selection for dashboard cross-filtering.",
+     "components": [
+      {
+       "name": "BarList",
+       "doc": "Ranked horizontal proportional bars with inline labels and tabular figures, free of Recharts.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible name of the ranked list («Top pages by views»)."
+        },
+        {
+         "name": "items",
+         "type": "readonly BarListItem[]",
+         "required": true,
+         "doc": "Ranked entries to render."
+        },
+        {
+         "name": "sortOrder",
+         "type": "BarListSortOrder",
+         "doc": "Sort order by `value`. Default `'descending'`."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number, item: BarListItem) => string)",
+         "doc": "Format each row's numeric value. Absent: locale number formatting."
+        },
+        {
+         "name": "showShare",
+         "type": "boolean",
+         "doc": "Append each row's percentage share beside its formatted value. Default false."
+        },
+        {
+         "name": "total",
+         "type": "number",
+         "doc": "Reference total for percentage share (and bar scale when larger than the maximum item). Absent: sum/max of `items`."
+        },
+        {
+         "name": "hue",
+         "type": "\"orchid\" | \"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "Optional named Sigrid hue (`hueScale`) for bars without an item `hue`. Absent: quiet theme accent wash."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "doc": "Tone preset when a named `hue` is resolved. Absent: follows active theme's `data-tone`."
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "Currently selected row id (or `label` when `id` is omitted)."
+        },
+        {
+         "name": "onSelect",
+         "type": "((id: string | null) => void)",
+         "doc": "Toggle row selection (`aria-pressed`), passing `null` when the active row is pressed again."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "BarListItem",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Stable identifier used for keys and `selected` / `onSelect`. Absent: falls back to `label`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Visible row label («/docs/getting-started», «Claude Sonnet 4»)."
+        },
+        {
+         "name": "value",
+         "type": "number",
+         "required": true,
+         "doc": "Numeric magnitude driving bar length and sorting (negative or non-finite values clamp to 0)."
+        },
+        {
+         "name": "icon",
+         "type": "React.ReactNode",
+         "doc": "Optional leading semantic icon (`IconName`) or custom visual node."
+        },
+        {
+         "name": "href",
+         "type": "string",
+         "doc": "Optional safe destination URL (`https:`, `http:`, `mailto:`, `/` or `#`), used when `onSelect` is absent."
+        },
+        {
+         "name": "external",
+         "type": "boolean",
+         "doc": "Open `href` in a new tab with `rel=\"noopener noreferrer\"`. Default false."
+        },
+        {
+         "name": "hue",
+         "type": "\"orchid\" | \"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "Optional named Sigrid hue (`hueScale`) for this row's bar. Absent: uses the list's `hue` or theme accent wash."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "BarListProps",
+      "BarListSortOrder"
+     ]
+    },
+    {
      "file": "src/components/calendar.tsx",
      "about": "Month, year and day calendar grid on Ark UI's DatePicker (`@ark-ui/react/date-picker`): title between two plain\narrows, weekday row in semibold muted text, days as 36px plain buttons with l2 corners and a quiet fill under the\npointer, the chosen day solid in the accent, today marked by a short spot dash under the number, 16px of padding.\nThe grid itself is not written here: it is the day, month and year views of Ark UI's DatePicker. It lives inside a `DatePicker.Root` (see\n`components/DateField.tsx`), which holds the value.\nArk gives the grid and its keyboard (arrows between days, PageUp and PageDown for the month, with Shift for the year,\nHome and End for the week, Enter chooses; one day only has `tabIndex` 0), the days outside the month, today, the\ntitle that opens the months and then the years, and the announcement of the month when it changes.\nOurs: the sizes (a day is the density token `--control-sm`, 2.25rem at `normal`, 2.75rem with a finger, or less where\nthe calendar's own width is less: it is measured in container units, never from the window; the days outside the month softer), the names in English (see `CALENDAR_WORDS`), a real `<button>` for each day (Space\nchooses too), the weekday headers left readable by screen readers, with the full name in `abbr`, and Home and End\nfor the start and the end of the week, as in the APG date grid (Ark's go to the start and the end of the month).",
      "components": [
@@ -11324,6 +11692,112 @@
      "alsoDocs": {
       "CardCarouselLayout": "Visual arrangement of cards in a `CardCarousel`: fanned side peek (`fan`, default) or stacked pile (`stack`)."
      }
+    },
+    {
+     "file": "src/components/category-bar.tsx",
+     "about": "Multi-segment proportional distribution & threshold bar (`CategoryBar`), inspired by Tremor Raw `CategoryBar` and\nbuilt on Sigrid's harmony colour engine (`chartSeriesColors`, `chartSeriesStyle`) with zero Recharts cost. Supports\nnamed segments, partial-capacity remainders (`total`), non-colliding cumulative scale ticks (`showLabels`), an\noptional live reading `marker` pin with accessible tooltip, non-colour texture reinforcement in monochromatic\nthemes (WCAG 1.4.1), and an R10 dot legend.",
+     "components": [
+      {
+       "name": "CategoryBar",
+       "doc": "A multi-segment distribution or threshold bar with optional reading marker, ticks and R10 legend.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the figure («Latency zones», «Storage usage»)."
+        },
+        {
+         "name": "segments",
+         "type": "readonly CategorySegment[]",
+         "required": true,
+         "doc": "Ordered segments along the bar."
+        },
+        {
+         "name": "total",
+         "type": "number",
+         "doc": "Explicit upper bound when segments represent partial consumption of a larger capacity. Absent: sum of segments."
+        },
+        {
+         "name": "marker",
+         "type": "CategoryMarker",
+         "doc": "Optional reading pin placed proportionally along the bar."
+        },
+        {
+         "name": "showLabels",
+         "type": "boolean",
+         "doc": "Show non-colliding cumulative threshold ticks (`0`, interior splits, `total`) above the bar. Default false."
+        },
+        {
+         "name": "showLegend",
+         "type": "boolean",
+         "doc": "Show an R10 dot legend with segment labels and formatted values below the bar. Default true."
+        },
+        {
+         "name": "formatValue",
+         "type": "((value: number) => string)",
+         "doc": "Format numeric values in ticks, legend and marker tooltip. Absent: locale number formatting."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "doc": "Tone preset for `hueScale` segment colours. Absent: follows active theme's `data-tone`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "CategoryMarker",
+       "fields": [
+        {
+         "name": "value",
+         "type": "number",
+         "required": true,
+         "doc": "Numeric reading along `0..total` (clamped into range)."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "doc": "Optional reading label shown in the tooltip and screen-reader readout («Current p95»)."
+        }
+       ]
+      },
+      {
+       "name": "CategorySegment",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Optional stable identifier. Absent: falls back to `label`."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Segment or threshold zone name («Healthy», «Compute», «Media»)."
+        },
+        {
+         "name": "value",
+         "type": "number",
+         "required": true,
+         "doc": "Non-negative numeric span of this segment."
+        },
+        {
+         "name": "hue",
+         "type": "\"orchid\" | \"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "Optional named Sigrid hue (`hueScale`). Absent: resolved via active theme harmony slots."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "CategoryBarProps"
+     ]
     },
     {
      "file": "src/components/change-summary.tsx",
@@ -12344,6 +12818,10 @@
          "doc": "The button back to the latest message enters with a movement. Absent: as `MotionProvider` says."
         },
         {
+         "name": "ref",
+         "type": "React.Ref<ConversationHandle>"
+        },
+        {
          "name": "className",
          "type": "string"
         },
@@ -12351,6 +12829,19 @@
          "name": "children",
          "type": "React.ReactNode",
          "doc": "The messages, oldest first: `Message`, `Reasoning`, `ToolCall`, a `Note` for a failure."
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "ConversationHandle",
+       "doc": "Imperative handle for scrolling a `Conversation` back to its latest turn.",
+       "fields": [
+        {
+         "name": "scrollToEnd",
+         "type": "() => void",
+         "required": true
         }
        ]
       }
@@ -12931,7 +13422,7 @@
         },
         {
          "name": "dot",
-         "type": "boolean | \"accent\" | \"success\" | \"warning\" | \"muted\"",
+         "type": "boolean | \"accent\" | \"muted\" | \"success\" | \"warning\"",
          "doc": "Status dot drawn underneath in `disc` mode: `accent` (today), `success` (on target), `warning` (off target), `muted` (empty/future), or `true` (has data)."
         },
         {
@@ -15855,9 +16346,18 @@
          "doc": "Allow picking more than one option when `options` are provided."
         },
         {
+         "name": "selected",
+         "type": "readonly string[]",
+         "doc": "Controlled selected option values for a choice inquiry (persisting draft selections across visits)."
+        },
+        {
          "name": "defaultSelected",
          "type": "readonly string[]",
          "doc": "Initial selected option values for an uncontrolled choice inquiry."
+        },
+        {
+         "name": "onSelectedChange",
+         "type": "((selected: string[]) => void)"
         },
         {
          "name": "allowCustom",
@@ -15873,6 +16373,20 @@
          "name": "customPlaceholder",
          "type": "string",
          "doc": "Placeholder for the «Other…» free-text input."
+        },
+        {
+         "name": "customValue",
+         "type": "string",
+         "doc": "Controlled text for the «Other…» custom input."
+        },
+        {
+         "name": "defaultCustomValue",
+         "type": "string",
+         "doc": "Initial text for an uncontrolled «Other…» custom input."
+        },
+        {
+         "name": "onCustomValueChange",
+         "type": "((value: string) => void)"
         },
         {
          "name": "value",
@@ -18346,6 +18860,11 @@
          "doc": "`vertical` (the default): a column, with the descriptions beside the dots. `horizontal`: a row; it measures its own width, so it needs one of its own (`w-full`, or a width), and in a place too narrow for the names the steps are small status icons, the current one at its full size, with «Step 2 of 4», its name and its line under the row."
         },
         {
+         "name": "size",
+         "type": "\"md\" | \"sm\"",
+         "doc": "`md` (24px dots, default) or `sm` (16px dots aligned to `Disclosure`'s 16px chevron slot)."
+        },
+        {
          "name": "className",
          "type": "string"
         }
@@ -18828,6 +19347,116 @@
      }
     },
     {
+     "file": "src/components/tracker.tsx",
+     "about": "Single-row temporal status & uptime strip (`Tracker`), inspired by Tremor Raw `Tracker` and upgraded to Sigrid's\naccessibility and performance rules: zero per-slot Radix portals (one shared floating tooltip + detail readout),\nroving `tabIndex` keyboard navigation with RTL arrow mirroring, finger touch-scrubbing across slots, 44px touch\ntargets when `onSelect` is active, and non-colour status geometry (`ok` full column, `degraded` stepped 70% column,\n`down` interrupted split column, `empty` short neutral track) so status never relies on colour alone (DESIGN.md).",
+     "components": [
+      {
+       "name": "Tracker",
+       "doc": "Single-row temporal status & uptime strip with shared tooltip, roving keyboard focus and non-colour status cues.",
+       "props": [
+        {
+         "name": "aria-label",
+         "type": "string",
+         "required": true,
+         "doc": "Accessible name of the tracker («API Gateway uptime, last 30 days»)."
+        },
+        {
+         "name": "data",
+         "type": "readonly TrackerSlot[]",
+         "required": true,
+         "doc": "Ordered slots from oldest (inline-start) to newest (inline-end)."
+        },
+        {
+         "name": "title",
+         "type": "React.ReactNode",
+         "doc": "Optional heading at the start of the header row («API Gateway»)."
+        },
+        {
+         "name": "summary",
+         "type": "React.ReactNode",
+         "doc": "Optional aggregate readout at the end of the header row («99.8% uptime»)."
+        },
+        {
+         "name": "startLabel",
+         "type": "React.ReactNode",
+         "doc": "Optional start range caption under the strip («30 days ago»)."
+        },
+        {
+         "name": "endLabel",
+         "type": "React.ReactNode",
+         "doc": "Optional end range caption under the strip («Today»)."
+        },
+        {
+         "name": "tone",
+         "type": "\"calm\" | \"balanced\" | \"vivid\"",
+         "doc": "Tone preset when any slot uses a custom `hue`. Absent: active theme's `data-tone`."
+        },
+        {
+         "name": "showTooltip",
+         "type": "boolean",
+         "doc": "Show a raised floating tooltip when hovering, focusing or touch-scrubbing slots. Default true."
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "Currently selected slot id."
+        },
+        {
+         "name": "onSelect",
+         "type": "((id: string | null) => void)",
+         "doc": "Toggle slot selection (`aria-pressed`), passing `null` when the selected slot is clicked again."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "types": [
+      {
+       "name": "TrackerSlot",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Stable slot identifier (such as `'2026-12-01'`). Absent: index-based fallback."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Time or check label («Dec 1», «14:00 UTC»)."
+        },
+        {
+         "name": "status",
+         "type": "TrackerStatus",
+         "doc": "Operational status of this time slot. Default `'ok'`."
+        },
+        {
+         "name": "detail",
+         "type": "string",
+         "doc": "Optional incident or metric detail («99.99%», «4m DB failover»)."
+        },
+        {
+         "name": "statusLabel",
+         "type": "string",
+         "doc": "Optional explicit status label override («Maintenance»). Absent: localized `words.chart.trackerStatus[status]`."
+        },
+        {
+         "name": "hue",
+         "type": "\"orchid\" | \"red\" | \"coral\" | \"orange\" | \"brown\" | \"amber\" | \"lime\" | \"green\" | \"emerald\" | \"teal\" | \"turquoise\" | \"blue\" | \"slate\" | \"indigo\" | \"violet\" | \"magenta\" | \"pink\" | \"burgundy\"",
+         "doc": "Optional named Sigrid hue (`hueScale`) overriding the status colour token."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "TrackerProps",
+      "TrackerStatus"
+     ]
+    },
+    {
      "file": "src/components/transcript.tsx",
      "about": "A conversation that was spoken, to read and to move through, by turns: who speaks (their picture or initials, a dot\nin their colour and the name: the colour is never alone, R10) and, under the name, each passage of the turn with the\nmoment it starts as a small pill at the end of its line. With `time` (where a player is) the passage being spoken\nis the current one: it takes the selection's ground (`aria-current`) and the list keeps it in sight, scrolling only\nitself, unless the reader has the pointer or the focus inside. With `onSeek` the pill is a button that goes there;\nthe words stay text, to select and copy. A passage still being heard (`interim`: a live transcription) is quieter,\nas in `Dictation`. A passage answers the pointer with a quiet ground, so the eye keeps its line.\nIt scrolls by itself and has no surface of its own: the app gives it a height (a `Panel`'s body, a `flex-1`) and\nputs it on the page, in a `Card` or beside a player. Its region takes a tab stop when there is no button to carry\nthe keys inside.",
      "components": [
@@ -19209,9 +19838,12 @@
     "ArticleHeaderProps",
     "AudioPlayerProps",
     "AvatarGroupProps",
+    "BarListProps",
+    "BarListSortOrder",
     "CalendarProps",
     "CardCarouselLayout",
     "CardCarouselProps",
+    "CategoryBarProps",
     "ChainOfThoughtProps",
     "ChangeDirection",
     "ChangeSummaryProps",
@@ -19328,6 +19960,8 @@
     "ToolCallGroupProps",
     "ToolCallProps",
     "ToolCallStatus",
+    "TrackerProps",
+    "TrackerStatus",
     "TranscriptProps",
     "TreeProps"
    ]
@@ -23665,9 +24299,13 @@
         },
         {
          "name": "onQueue",
-         "type": "(text: string) => void",
-         "required": true,
-         "doc": "The person wrote a note for the next step: the app adds it to `queue`."
+         "type": "((text: string) => void)",
+         "doc": "The person wrote a note for the next step: the app adds it to `queue`. Omit (or set `composer={false}`) when paired beside `Chat`, whose own `PromptInput` already owns the screen's composer (R3)."
+        },
+        {
+         "name": "composer",
+         "type": "boolean",
+         "doc": "Show the built-in `PromptInput` composer at the foot. Defaults to `true` when `onQueue` is supplied."
         },
         {
          "name": "onInterrupt",
@@ -33479,6 +34117,16 @@
          "doc": "Show the legend below the chart. Default true when more than one series."
         },
         {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "Currently isolated series `key` (dims non-selected series in the plot and legend)."
+        },
+        {
+         "name": "onSelect",
+         "type": "((key: string | null) => void)",
+         "doc": "Toggle series isolation from the legend or plot, passing `null` when cleared."
+        },
+        {
          "name": "height",
          "type": "number",
          "doc": "Height in pixels, including the legend. Default 240. The chart may grow if the legend wraps."
@@ -33489,8 +34137,8 @@
         },
         {
          "name": "stacked",
-         "type": "boolean",
-         "doc": "Stack series bars on top of one another. Default false."
+         "type": "ChartStackMode",
+         "doc": "Stack series bars on top of one another (`'percent'` normalizes each category to `0%–100%`). Default false."
         },
         {
          "name": "horizontal",
@@ -33511,7 +34159,7 @@
       },
       {
        "name": "ChartLegend",
-       "doc": "Legend list with 8px dots (R10) and logical spacing.",
+       "doc": "Legend list with 8px dots (R10), logical spacing, and optional interactive series isolation.",
        "props": [
         {
          "name": "payload",
@@ -33528,6 +34176,16 @@
         {
          "name": "reversed",
          "type": "boolean"
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "Currently isolated series/slice key."
+        },
+        {
+         "name": "onSelect",
+         "type": "((key: string | null) => void)",
+         "doc": "Toggle series/slice isolation from the legend (`aria-pressed`)."
         },
         {
          "name": "className",
@@ -33602,9 +34260,19 @@
          "doc": "Accessible name of the chart («Monthly revenue»)."
         },
         {
+         "name": "onSelect",
+         "type": "((key: string | null) => void)",
+         "doc": "Toggle series isolation from the legend or plot, passing `null` when cleared."
+        },
+        {
          "name": "formatValue",
          "type": "((value: number, seriesKey: string) => string)",
          "doc": "Format tooltip values. Also used for the numeric axis when `formatAxis` is absent, with an empty series key."
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "Currently isolated series `key` (dims non-selected series in the plot and legend)."
         },
         {
          "name": "xKey",
@@ -33654,8 +34322,13 @@
         },
         {
          "name": "stacked",
+         "type": "ChartStackMode",
+         "doc": "Stack the bars read on the same axis on top of one another (`'percent'` normalizes primary-axis bars to `0%–100%`). Default false."
+        },
+        {
+         "name": "connectNulls",
          "type": "boolean",
-         "doc": "Stack the bars read on the same axis on top of one another. Default false."
+         "doc": "Bridge missing or null points along line and area series. Default false."
         },
         {
          "name": "formatEndAxis",
@@ -33737,6 +34410,16 @@
          "doc": "Show the legend below the chart. Default true when more than one series."
         },
         {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "Currently isolated series `key` (dims non-selected series in the plot and legend)."
+        },
+        {
+         "name": "onSelect",
+         "type": "((key: string | null) => void)",
+         "doc": "Toggle series isolation from the legend or plot, passing `null` when cleared."
+        },
+        {
          "name": "height",
          "type": "number",
          "doc": "Height in pixels, including the legend. Default 240. The chart may grow if the legend wraps."
@@ -33752,8 +34435,13 @@
         },
         {
          "name": "stacked",
+         "type": "ChartStackMode",
+         "doc": "Stack areas when `area` is true (`'percent'` normalizes each point to `0%–100%`). Default false."
+        },
+        {
+         "name": "connectNulls",
          "type": "boolean",
-         "doc": "Stack areas when `area` is true. Default false."
+         "doc": "Bridge missing or null points along a line or area series. Default false."
         },
         {
          "name": "yDomain",
@@ -33802,6 +34490,16 @@
         {
          "name": "showLegend",
          "type": "boolean"
+        },
+        {
+         "name": "selected",
+         "type": "string | null",
+         "doc": "Currently isolated slice `name` (dims non-selected slices and marks the active legend button)."
+        },
+        {
+         "name": "onSelect",
+         "type": "((name: string | null) => void)",
+         "doc": "Toggle slice isolation from the ring or legend, passing `null` when cleared."
         },
         {
          "name": "height",
@@ -33872,23 +34570,6 @@
          "type": "string"
         }
        ]
-      }
-     ],
-     "functions": [
-      {
-       "name": "chartSeriesColors",
-       "call": "(series: readonly Pick<ChartSeries, \"hue\">[], scheme?: ThemeScheme, tone?: TonePreset, accent?: string | null, harmony?: ColorHarmony, harmonyPalette?: readonly (string | undefined)[]) => string[]",
-       "doc": "Resolves each series to a concrete CSS colour from the active theme's resolved harmony roles (`--color-harmony-1..4`) before drawing unused `DEFAULT_CHART_HUES` fallbacks in the active scheme and tone. Unnamed fallback hues avoid colliding with explicitly chosen hues and with the resolved harmony slot hues already in use."
-      },
-      {
-       "name": "chartSeriesStyle",
-       "call": "(series: Pick<ChartSeries, \"dashed\">, index: number, total: number, harmony?: ColorHarmony) => ChartSeriesStyle",
-       "doc": "Resolves non-colour differentiation (line dash, legend/tooltip marker shape, bar/slice texture) for series `index` out of `total` under `harmony`. In `monochromatic` and `complementary` (when `total > 1`), series automatically gain distinct dashes, shapes and fill textures so colour is never the sole differentiator (WCAG 1.4.1)."
-      },
-      {
-       "name": "selectEvenlySpacedItems",
-       "call": "<T>(items: readonly T[], count: number) => T[]",
-       "doc": "Picks `count` evenly spaced items from `items`, always including the first and last when `count >= 2`. Useful for capping x-axis ticks on dense time series without clipping the range ends."
       }
      ],
      "types": [
@@ -34000,25 +34681,6 @@
        ]
       },
       {
-       "name": "ChartSeriesStyle",
-       "fields": [
-        {
-         "name": "dash",
-         "type": "string"
-        },
-        {
-         "name": "shape",
-         "type": "ChartMarkerShape",
-         "required": true
-        },
-        {
-         "name": "pattern",
-         "type": "ChartFillPattern",
-         "required": true
-        }
-       ]
-      },
-      {
        "name": "PieSlice",
        "doc": "One slice of a `PieChart`.",
        "fields": [
@@ -34062,21 +34724,17 @@
      "also": [
       "BarChartProps",
       "ChartComboSeries",
-      "ChartFillPattern",
       "ChartLegendProps",
-      "ChartMarkerShape",
+      "ChartStackMode",
       "ChartTooltipProps",
       "ComboChartProps",
-      "DEFAULT_CHART_HUES",
       "LineChartProps",
       "PieChartProps",
       "RadialGaugeProps"
      ],
      "alsoDocs": {
-      "DEFAULT_CHART_HUES": "Default series hue order when a series omits `hue` (beyond series 0, which follows `--color-accent-mark`).",
       "ChartComboSeries": "One series of a `ComboChart`: a `ChartSeries` with how it is drawn and the value axis it is read on.",
-      "ChartFillPattern": "Distinct non-colour fill patterns for bars and slices when harmony restricts hues (monochromatic / complementary).",
-      "ChartMarkerShape": "Distinct non-colour marker shapes for categorical series (WCAG 1.4.1 Use of Color)."
+      "ChartStackMode": "Stacking mode for cartesian charts: `true` stacks raw values, `'percent'` normalizes each category to `0%–100%`."
      }
     },
     {
@@ -34604,6 +35262,58 @@
       "FileMapProps",
       "TreemapProps"
      ]
+    },
+    {
+     "file": "src/internal/chart-series.ts",
+     "about": "Shared categorical series colour, harmony and non-colour differentiation helpers (WCAG 1.4.1), kept free of Recharts\nso lightweight DOM visualizations (`CategoryBar`, `BarList`) and statistical charts (`./chart`) share one engine.",
+     "functions": [
+      {
+       "name": "chartSeriesColors",
+       "call": "(series: readonly { readonly hue?: HueName | undefined; }[], scheme?: ThemeScheme, tone?: TonePreset, accent?: string | null, harmony?: ColorHarmony, harmonyPalette?: readonly (string | undefined)[]) => string[]",
+       "doc": "Resolves each series to a concrete CSS colour from the active theme's resolved harmony roles (`--color-harmony-1..4`) before drawing unused `DEFAULT_CHART_HUES` fallbacks in the active scheme and tone. Unnamed fallback hues avoid colliding with explicitly chosen hues and with the resolved harmony slot hues already in use."
+      },
+      {
+       "name": "chartSeriesStyle",
+       "call": "(series: { readonly dashed?: boolean | undefined; }, index: number, total: number, harmony?: ColorHarmony) => ChartSeriesStyle",
+       "doc": "Resolves non-colour differentiation (line dash, legend/tooltip marker shape, bar/slice texture) for series `index` out of `total` under `harmony`. In `monochromatic` and `complementary` (when `total > 1`), series automatically gain distinct dashes, shapes and fill textures so colour is never the sole differentiator (WCAG 1.4.1)."
+      },
+      {
+       "name": "selectEvenlySpacedItems",
+       "call": "<T>(items: readonly T[], count: number) => T[]",
+       "doc": "Picks `count` evenly spaced items from `items`, always including the first and last when `count >= 2`. Useful for capping x-axis ticks on dense time series without clipping the range ends."
+      }
+     ],
+     "types": [
+      {
+       "name": "ChartSeriesStyle",
+       "fields": [
+        {
+         "name": "dash",
+         "type": "string"
+        },
+        {
+         "name": "shape",
+         "type": "ChartMarkerShape",
+         "required": true
+        },
+        {
+         "name": "pattern",
+         "type": "ChartFillPattern",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "ChartFillPattern",
+      "ChartMarkerShape",
+      "DEFAULT_CHART_HUES"
+     ],
+     "alsoDocs": {
+      "DEFAULT_CHART_HUES": "Default series hue order when a series omits `hue` (beyond series 0, which follows `--color-accent-mark`).",
+      "ChartFillPattern": "Distinct non-colour fill patterns for bars and slices when harmony restricts hues (monochromatic / complementary).",
+      "ChartMarkerShape": "Distinct non-colour marker shapes for categorical series (WCAG 1.4.1 Use of Color)."
+     }
     }
    ],
    "typeOnly": [
@@ -34612,6 +35322,7 @@
     "ChartFillPattern",
     "ChartLegendProps",
     "ChartMarkerShape",
+    "ChartStackMode",
     "ChartTooltipProps",
     "ComboChartProps",
     "FileMapProps",
@@ -37328,7 +38039,7 @@
       "SIGRID_GENERATIVE"
      ],
      "alsoDocs": {
-      "SIGRID_GENERATIVE": "Built-in library of 22 Sigrid parts. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts."
+      "SIGRID_GENERATIVE": "Built-in library of 26 Sigrid parts. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts."
      }
     },
     {
@@ -38238,6 +38949,18 @@
    ]
   },
   {
+   "import": "@acaprino/sigrid/icons-omakase",
+   "files": [
+    {
+     "file": "src/internal/OmakaseIcons/index.tsx",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
    "import": "@acaprino/sigrid/emojis-blobmoji",
    "files": [
     {
@@ -38629,6 +39352,258 @@
      "about": "MingCute via @iconify-json/mingcute 1.2.10. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
      "also": [
       "MINGCUTE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-16-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-16-duotone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-16-stroke",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-16-stroke.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-16-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-16-two-tone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-20-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-20-duotone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-20-stroke",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-20-stroke.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-20-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-20-two-tone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-bold",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-bold.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-duotone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-filled.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-16-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-16-duotone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-16-stroke",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-16-stroke.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-16-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-16-two-tone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-20-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-20-duotone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-20-stroke",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-20-stroke.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-20-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-20-two-tone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-bold",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-bold.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-duotone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-duotone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-filled",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-filled.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-stroke",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-stroke.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-sharp-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-sharp-two-tone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
+     ]
+    }
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/icon-variants/omakase-two-tone",
+   "files": [
+    {
+     "file": "src/icon-variants/omakase-two-tone.ts",
+     "about": "Omakase via @uv-foundry/icons-core 0.10.0. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.",
+     "also": [
+      "OMAKASE_ICONS"
      ]
     }
    ]

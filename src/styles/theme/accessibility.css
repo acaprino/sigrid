@@ -76,9 +76,14 @@
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
-  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled], [data-slot="turntable-player-fill"], [data-slot="turntable-player-bar"], [data-slot="voice-recorder-played-bar"], [data-slot="voice-recorder-stop-mark"], [data-slot="voice-recorder-rec-dot"], [data-slot="voice-recorder"][data-mode="recording"] [data-slot="voice-recorder-bar"], [data-slot="response-stream-caret"], [data-slot="response-stream-mark"] > i[data-on], [data-slot="trace-waterfall-bar"], [data-slot="trace-waterfall-now"]) {
+  :is([data-slot="progress-range"], [data-slot="progress-segment"][data-filled], [data-slot="category-bar-segment"], [data-slot="category-bar-marker"], [data-slot="tracker-slot"]:not([data-status="empty"]) [data-slot="tracker-bar"], [data-slot="turntable-player-fill"], [data-slot="turntable-player-bar"], [data-slot="voice-recorder-played-bar"], [data-slot="voice-recorder-stop-mark"], [data-slot="voice-recorder-rec-dot"], [data-slot="voice-recorder"][data-mode="recording"] [data-slot="voice-recorder-bar"], [data-slot="response-stream-caret"], [data-slot="response-stream-mark"] > i[data-on], [data-slot="trace-waterfall-bar"], [data-slot="trace-waterfall-now"]) {
     forced-color-adjust: none;
     background: Highlight;
+  }
+  [data-slot="bar-list-fill"] {
+    forced-color-adjust: none;
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
   }
   [data-slot="voice-recorder"]:not([data-mode="recording"]) [data-slot="voice-recorder-bar"] {
     forced-color-adjust: none;
@@ -125,6 +130,7 @@
     [data-slot="card-carousel-card"],
     [data-slot="chart-tooltip"],
     [data-slot="heatmap-tooltip"],
+    [data-slot="tracker-tooltip"],
     [data-slot="app-shell-skip"],
     [data-slot="focus-card"][data-tone="soft"],
     [data-slot="pill-bar-track"],

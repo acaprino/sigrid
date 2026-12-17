@@ -23,7 +23,7 @@ export { DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, InteractionSound, SOUND_C
 export { INTERACTION_SOUNDS, INTERACTION_SOUND_PACKS, INTERACTION_SOUND_PACK_IDS, interactionSoundFor, isInteractionSoundPackId, type InteractionSoundName, type InteractionSoundPackId } from './internal/interaction-sound-bank'
 export { kindIcon, kindLabel, type AttachmentKind, type ItemKind } from './internal/kinds'
 export { DREAMDIVER_ICONS, useIconPack } from './icons'
-export { CHROME_GLYPH_NAMES, IconProvider, type ChromeGlyphName, type IconPack, type IconProviderProps } from './internal/icon-pack'
+export { CHROME_GLYPH_NAMES, ICON_SECONDARY_OPACITY_LIMITS, ICON_SECONDARY_TONES, ICON_SETTING_VARIABLES, ICON_STROKE_CAPS, ICON_STROKE_JOINS, ICON_STROKE_LIMITS, ICON_STROKE_PRESETS, IconProvider, applyIconSettings, isIconSecondaryTone, isIconStrokeCap, isIconStrokeJoin, readIconSettings, useIconSettings, type ChromeGlyphName, type IconPack, type IconProviderProps, type IconSecondaryTone, type IconSettings, type IconStrokeCap, type IconStrokeJoin } from './internal/icon-pack'
 export { EMOJI_PACK_IDS, EmojiProvider, emojiToHexcode, isEmojiPackId, resolveEmojiAsset, useEmojiPack, type EmojiPack, type EmojiPackFormat, type EmojiPackId, type EmojiProviderProps } from './internal/emoji-pack'
 export type { Glyph, GlyphProps } from './internal/glyph'
 export { splitLines } from './internal/lines'

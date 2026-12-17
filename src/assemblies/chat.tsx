@@ -18,7 +18,7 @@ import { RESPONSE_CHIP_LIMIT, type ResponseSteer } from '../internal/response-st
 import { cn, isEmptyNode } from '../lib/utils'
 import { Button } from '../primitives/button'
 import { useWords } from '../words'
-import { Conversation } from '../components/conversation'
+import { Conversation, type ConversationHandle } from '../components/conversation'
 import { Inquiry, type InquiryAnswer, type InquiryProps } from '../components/inquiry'
 import { MarkdownBlocks } from '../components/markdown-blocks'
 import { Message, type MessageVote } from '../components/message'
@@ -194,6 +194,7 @@ function Chat({
   const [shown, setShown] = React.useState(false)
   React.useEffect(() => setShown(true), [])
 
+  const conversation = React.useRef<ConversationHandle>(null)
   const field = React.useRef<HTMLTextAreaElement>(null)
   const [own, setOwn] = React.useState('')
   const text = draft ?? own
@@ -208,6 +209,21 @@ function Chat({
     if (chips.length <= RESPONSE_CHIP_LIMIT && chipsExpanded) setChipsExpanded(false)
   }, [chips.length, chipsExpanded])
 
+  // Re-anchor the thread to the latest turn whenever a new user message is appended (whether typed or triggered).
+  const lastUserId = React.useMemo(() => {
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      if (messages[i]!.from === 'user') return messages[i]!.id
+    }
+    return null
+  }, [messages])
+  const prevLastUserId = React.useRef(lastUserId)
+  React.useLayoutEffect(() => {
+    if (lastUserId !== prevLastUserId.current) {
+      prevLastUserId.current = lastUserId
+      if (lastUserId !== null) conversation.current?.scrollToEnd()
+    }
+  }, [lastUserId])
+
   const last = messages[messages.length - 1]
   return (
     <div
@@ -216,7 +232,7 @@ function Chat({
       data-entering={motionAllowed && shown ? '' : undefined}
       className={cn('flex min-h-0 min-w-0 flex-1 flex-col gap-3', className)}
     >
-      <Conversation label={label} busy={busy} empty={empty} animated={animated}>
+      <Conversation ref={conversation} label={label} busy={busy} empty={empty} animated={animated}>
         {messages.map((message) => {
           if (message.from === 'user') {
             return (
@@ -227,12 +243,137 @@ function Chat({
           }
           const writing = busy && message === last
           const failed = message.error !== undefined
+          const permissions = message.permissions ?? []
+          const inquiries = message.inquiries ?? []
+          const settledPermissions = permissions.filter((item) => Boolean(item.decision))
+          const pendingPermissions = permissions.filter((item) => !item.decision)
+          const settledInquiries = inquiries.filter((item) => Boolean(item.decision))
+          const pendingInquiries = inquiries.filter((item) => !item.decision)
           const waitingOnHuman =
-            (message.inquiries ?? []).some((item) => !item.decision) ||
-            (message.permissions ?? []).some((item) => !item.decision) ||
+            pendingInquiries.length > 0 ||
+            pendingPermissions.length > 0 ||
             (message.trail ?? []).some((step) => step.state === 'waiting')
           const done = !writing && !failed && !waitingOnHuman
           const hasThoughtSteps = message.thoughtSteps !== undefined && message.thoughtSteps.length > 0
+
+          const renderPermission = (permission: ChatPermission) => {
+            const { id: permissionId, changeable, ...props } = permission
+            return (
+              <PermissionRequest
+                key={`perm:${permissionId}`}
+                {...props}
+                onAllow={onAllowPermission ? (scope) => onAllowPermission(message, permission, scope) : undefined}
+                onDeny={onDenyPermission ? (scope) => onDenyPermission(message, permission, scope) : undefined}
+                onChange={changeable && onChangePermission ? () => onChangePermission(message, permission) : undefined}
+              />
+            )
+          }
+          const renderInquiry = (inquiry: ChatInquiry) => {
+            const { id: inquiryId, skippable, changeable, ...inquiryProps } = inquiry
+            return (
+              <Inquiry
+                key={`inq:${inquiryId}`}
+                {...inquiryProps}
+                animated={animated}
+                onSubmit={onAnswerInquiry ? (answer) => onAnswerInquiry(message, inquiry, answer) : undefined}
+                onSkip={skippable && onSkipInquiry ? () => onSkipInquiry(message, inquiry) : undefined}
+                onChange={changeable && onChangeInquiry ? () => onChangeInquiry(message, inquiry) : undefined}
+              />
+            )
+          }
+
+          // One flat keyed list so moving a settled Inquiry/PermissionRequest receipt above `__prose__` (or back below
+          // `__prose__` on «Change») preserves the component Fiber, uncontrolled draft inputs, and keyboard focus recovery.
+          const blocks: React.ReactNode[] = []
+          if (message.reasoning !== undefined) {
+            blocks.push(
+              <Reasoning
+                key="__reasoning__"
+                busy={writing && !waitingOnHuman && !hasThoughtSteps && message.text === ''}
+                seconds={message.reasoningSeconds}
+                animated={animated}
+              >
+                {message.reasoning}
+              </Reasoning>,
+            )
+          }
+          if (hasThoughtSteps) {
+            blocks.push(
+              <ChainOfThought
+                key="__cot__"
+                steps={message.thoughtSteps!}
+                busy={writing && !waitingOnHuman && message.text === ''}
+                seconds={message.reasoningSeconds}
+                animated={animated}
+              />,
+            )
+          }
+          if (message.trail && message.trail.length > 0) {
+            blocks.push(
+              <AgentTrail
+                key="__trail__"
+                variant="plain"
+                steps={message.trail}
+                animated={animated}
+                onApprove={onApproveTrailStep ? (step) => onApproveTrailStep(message, step) : undefined}
+                onDecline={onDeclineTrailStep ? (step) => onDeclineTrailStep(message, step) : undefined}
+              />,
+            )
+          }
+          for (const tool of message.tools ?? []) {
+            blocks.push(
+              <ToolCall
+                key={`tool:${tool.id}`}
+                name={tool.name}
+                status={tool.status}
+                summary={tool.summary}
+                input={tool.input}
+                output={tool.output}
+                animated={animated}
+              />,
+            )
+          }
+          for (const item of settledPermissions) blocks.push(renderPermission(item))
+          for (const item of settledInquiries) blocks.push(renderInquiry(item))
+          for (const note of message.steers ?? []) {
+            const steerLabel = allWords.responseStream.steered(note.text)
+            blocks.push(
+              <div
+                key={`steer:${note.id}`}
+                data-slot="response-stream-bend"
+                role="separator"
+                aria-label={allWords.responseStream.bendLabel(note.text)}
+                className="flex min-w-0 items-center gap-2 text-2xs text-ink-mute"
+              >
+                <Icon name="forward" aria-hidden="true" className="size-3.5 shrink-0 rtl:-scale-x-100" />
+                <span dir="auto" title={note.text} className="min-w-0 truncate">
+                  {steerLabel}
+                </span>
+              </div>,
+            )
+          }
+          if (message.text !== '') {
+            blocks.push(<MarkdownBlocks key="__prose__" text={message.text} plugins={plugins} streaming={writing && !failed} />)
+          }
+          for (const item of pendingPermissions) blocks.push(renderPermission(item))
+          for (const item of pendingInquiries) blocks.push(renderInquiry(item))
+          if (failed) {
+            blocks.push(
+              <Note
+                key="__error__"
+                tone="error"
+                title={message.error}
+                actions={
+                  onRetry ? (
+                    <Button variant="outline" onClick={() => onRetry(message)}>
+                      {words.retry}
+                    </Button>
+                  ) : undefined
+                }
+              />,
+            )
+          }
+
           return (
             <Message
               key={message.id}
@@ -245,87 +386,7 @@ function Chat({
               animated={animated}
               onVote={done && onVote ? (vote) => onVote(message, vote) : undefined}
             >
-              {message.reasoning === undefined ? null : (
-                <Reasoning busy={writing && !waitingOnHuman && !hasThoughtSteps && message.text === ''} seconds={message.reasoningSeconds} animated={animated}>
-                  {message.reasoning}
-                </Reasoning>
-              )}
-              {hasThoughtSteps ? (
-                <ChainOfThought
-                  steps={message.thoughtSteps!}
-                  busy={writing && !waitingOnHuman && message.text === ''}
-                  seconds={message.reasoningSeconds}
-                  animated={animated}
-                />
-              ) : null}
-              {message.trail && message.trail.length > 0 ? (
-                <AgentTrail
-                  variant="plain"
-                  steps={message.trail}
-                  animated={animated}
-                  onApprove={onApproveTrailStep ? (step) => onApproveTrailStep(message, step) : undefined}
-                  onDecline={onDeclineTrailStep ? (step) => onDeclineTrailStep(message, step) : undefined}
-                />
-              ) : null}
-              {(message.tools ?? []).map((tool) => (
-                <ToolCall key={tool.id} name={tool.name} status={tool.status} summary={tool.summary} input={tool.input} output={tool.output} animated={animated} />
-              ))}
-              {(message.steers ?? []).map((note) => {
-                const steerLabel = allWords.responseStream.steered(note.text)
-                return (
-                  <div
-                    key={note.id}
-                    data-slot="response-stream-bend"
-                    role="separator"
-                    aria-label={allWords.responseStream.bendLabel(note.text)}
-                    className="flex min-w-0 items-center gap-2 text-2xs text-ink-mute"
-                  >
-                    <Icon name="forward" aria-hidden="true" className="size-3.5 shrink-0 rtl:-scale-x-100" />
-                    <span dir="auto" title={note.text} className="min-w-0 truncate">
-                      {steerLabel}
-                    </span>
-                  </div>
-                )
-              })}
-              {message.text === '' ? null : <MarkdownBlocks text={message.text} plugins={plugins} streaming={writing && !failed} />}
-              {(message.permissions ?? []).map((permission) => {
-                const { id, changeable, ...props } = permission
-                return (
-                  <PermissionRequest
-                    key={id}
-                    {...props}
-                    onAllow={onAllowPermission ? (scope) => onAllowPermission(message, permission, scope) : undefined}
-                    onDeny={onDenyPermission ? (scope) => onDenyPermission(message, permission, scope) : undefined}
-                    onChange={changeable && onChangePermission ? () => onChangePermission(message, permission) : undefined}
-                  />
-                )
-              })}
-              {(message.inquiries ?? []).map((inquiry) => {
-                const { id: inquiryId, skippable, changeable, ...inquiryProps } = inquiry
-                return (
-                  <Inquiry
-                    key={inquiryId}
-                    {...inquiryProps}
-                    animated={animated}
-                    onSubmit={onAnswerInquiry ? (answer) => onAnswerInquiry(message, inquiry, answer) : undefined}
-                    onSkip={skippable && onSkipInquiry ? () => onSkipInquiry(message, inquiry) : undefined}
-                    onChange={changeable && onChangeInquiry ? () => onChangeInquiry(message, inquiry) : undefined}
-                  />
-                )
-              })}
-              {failed ? (
-                <Note
-                  tone="error"
-                  title={message.error}
-                  actions={
-                    onRetry ? (
-                      <Button variant="outline" onClick={() => onRetry(message)}>
-                        {words.retry}
-                      </Button>
-                    ) : undefined
-                  }
-                />
-              ) : null}
+              {blocks}
             </Message>
           )
         })}
@@ -357,7 +418,10 @@ function Chat({
         ref={field}
         value={text}
         onValueChange={setText}
-        onSubmit={onSend}
+        onSubmit={(msg) => {
+          conversation.current?.scrollToEnd()
+          onSend(msg)
+        }}
         busy={busy}
         onStop={onStop}
         onQueue={onQueue}

@@ -178,7 +178,7 @@ export function Overview({
               icon="sliders"
               title="Interactive engines"
               meta="5 engines"
-              description="Color & Palettes (OKLCH + APCA), Motion, Sound, Typography, and 14 official Icon packs ready to operate."
+              description="Color & Palettes (OKLCH + APCA), Motion, Sound, Typography, and 15 official Icon packs ready to operate."
               view="foundations"
             />
           </Grid>

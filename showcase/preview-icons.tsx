@@ -1,8 +1,28 @@
-// Resolve the selected family and style only when its preview is mounted.
+// Resolve the selected family, native variant and live rendering parameters only when its preview is mounted.
 import { Suspense, use, useState, type ReactNode } from 'react'
-import { DREAMDIVER_ICONS, IconProvider, type IconPack, type IconPackId } from '../src/index'
+import {
+  DREAMDIVER_ICONS,
+  ICON_SECONDARY_TONES,
+  ICON_STROKE_CAPS,
+  ICON_STROKE_JOINS,
+  ICON_STROKE_PRESETS,
+  IconProvider,
+  isIconSecondaryTone,
+  isIconStrokeCap,
+  isIconStrokeJoin,
+  readIconSettings,
+  type IconPack,
+  type IconPackId,
+  type IconSettings,
+} from '../src/index'
 import { Button, Column, Select, Text } from '../src/primitives'
-import { ICON_PACK_IMPORTS, iconImport, iconVariant } from './icon-pack-imports'
+import {
+  ICON_PACK_IMPORTS,
+  effectiveIconSettings,
+  iconImport,
+  iconPackCapabilities,
+  iconVariant,
+} from './icon-pack-imports'
 
 const requests = new Map<string, Promise<IconPack | null>>()
 
@@ -18,9 +38,15 @@ export function loadIcons(id: IconPackId, style?: string): Promise<IconPack | nu
   return request
 }
 
-type PreviewProps = { id: IconPackId; variant?: string; decorative?: boolean; children: ReactNode }
+type PreviewProps = {
+  id: IconPackId
+  variant?: string
+  settings?: IconSettings | undefined
+  decorative?: boolean
+  children: ReactNode
+}
 
-function LoadedIcons({ id, variant, children, decorative }: PreviewProps) {
+function LoadedIcons({ id, variant, settings, children, decorative }: PreviewProps) {
   const [, retry] = useState(0)
   const pack = id === 'dreamdiver' ? DREAMDIVER_ICONS : use(loadIcons(id, variant))
   if (!pack && decorative) return null
@@ -30,41 +56,199 @@ function LoadedIcons({ id, variant, children, decorative }: PreviewProps) {
       retry(n => n + 1)
     }}>Retry loading {ICON_PACK_IMPORTS[id].label} icons</Button>
   )
-  return <IconProvider pack={pack}>{children}</IconProvider>
+  const activeSettings = effectiveIconSettings(id, variant, settings)
+  return (
+    <IconProvider
+      pack={pack}
+      strokeWidth={activeSettings?.strokeWidth}
+      cap={activeSettings?.cap}
+      join={activeSettings?.join}
+      secondaryOpacity={activeSettings?.secondaryOpacity}
+      secondaryTone={activeSettings?.secondaryTone}
+    >
+      {children}
+    </IconProvider>
+  )
 }
 
 export function PreviewIcons(props: PreviewProps) {
   return <Suspense fallback={null}><LoadedIcons {...props} /></Suspense>
 }
 
-const options = (values: readonly string[]) => values.map(value => ({
-  description: value === 'filled' ? 'Icons without a filled version keep their usual shape.' : undefined,
-  value, label: value === 'two-tone' ? 'Two-tone' : value.charAt(0).toUpperCase() + value.slice(1),
+const variantOptions = (values: readonly string[]) => values.map(value => ({
+  description: value === 'filled' ? 'Icons without a filled version keep their usual shape.'
+    : value === 'bold' ? 'Heavier solid contour drawing.'
+      : undefined,
+  value,
+  label: value === 'two-tone' ? 'Two-tone' : value.charAt(0).toUpperCase() + value.slice(1),
 }))
 
-export function IconStyleFields({ id, variant, onChange }: {
+const gridOptions = (values: readonly string[]) => values.map(value => ({
+  value,
+  label: `${value} px`,
+  description: value === '24' ? 'Master 24px vector grid' : `Pixel-snapped for ${value}px controls`,
+}))
+
+const STROKE_OPTIONS = ICON_STROKE_PRESETS.map(value => ({
+  value: String(value),
+  label: `${value} px`,
+  description: value === 1.5 ? 'Toolkit default' : undefined,
+}))
+
+const CAP_OPTIONS = [
+  { value: 'pack', label: 'Pack default' },
+  ...ICON_STROKE_CAPS.map(value => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) })),
+]
+
+const JOIN_OPTIONS = [
+  { value: 'pack', label: 'Pack default' },
+  ...ICON_STROKE_JOINS.map(value => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) })),
+]
+
+const SECONDARY_OPACITY_OPTIONS = [
+  { value: 'pack', label: 'Pack default' },
+  ...[0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75].map(value => ({
+    value: String(value),
+    label: `${Math.round(value * 100)}%`,
+  })),
+]
+
+const SECONDARY_TONE_LABELS: Readonly<Record<(typeof ICON_SECONDARY_TONES)[number], string>> = {
+  current: 'Monochrome',
+  accent: 'Brand accent',
+  spot: 'Spot accent',
+  muted: 'Muted ink',
+}
+
+const SECONDARY_TONE_OPTIONS = ICON_SECONDARY_TONES.map(value => ({
+  value,
+  label: SECONDARY_TONE_LABELS[value],
+}))
+
+export function IconStyleFields({
+  id,
+  variant,
+  onChange,
+  settings,
+  onSettingsChange,
+}: {
   id: IconPackId
   variant: string
   onChange: (variant: string) => void
+  settings?: IconSettings | undefined
+  onSettingsChange?: ((settings: IconSettings | undefined) => void) | undefined
 }) {
   const { variants, corners } = ICON_PACK_IMPORTS[id]
-  if (!variants.length) return null
-  const prefix = corners.find(c => variant.startsWith(c + '-'))
-  const corner = prefix ?? corners[0]
-  const style = (prefix ? variant.slice(prefix.length + 1) : variant) || variants[0]!
+  const { style, corner, grid, hasStroke, hasSecondary, grids } = iconPackCapabilities(id, variant)
+  const canEditSettings = typeof onSettingsChange === 'function'
+
+  if (!variants.length && !corners.length && (!canEditSettings || (!hasStroke && !hasSecondary))) return null
+
+  const patch = (next: Partial<IconSettings>) => {
+    onSettingsChange?.(readIconSettings({ ...settings, ...next }))
+  }
+
   return (
     <>
-      <Column gap="xs">
-        <Text variant="note">Icon style</Text>
-        <Select size="sm" aria-label="Icon style" options={options(variants)} value={style}
-          onValueChange={next => onChange(iconVariant(id, next, corner))} />
-      </Column>
-      {corner && (
+      {variants.length > 0 && (
+        <Column gap="xs">
+          <Text variant="note">Icon style</Text>
+          <Select
+            size="sm"
+            aria-label="Icon style"
+            options={variantOptions(variants)}
+            value={style}
+            onValueChange={next => onChange(iconVariant(id, next, corner, grid))}
+          />
+        </Column>
+      )}
+      {corners.length > 0 && (
         <Column gap="xs">
           <Text variant="note">Icon corners</Text>
-          <Select size="sm" aria-label="Icon corners" options={options(corners)} value={corner}
-            onValueChange={next => onChange(iconVariant(id, style, next))} />
+          <Select
+            size="sm"
+            aria-label="Icon corners"
+            options={variantOptions(corners)}
+            value={corner}
+            onValueChange={next => onChange(iconVariant(id, style, next, grid))}
+          />
         </Column>
+      )}
+      {grids.length > 0 && (
+        <Column gap="xs">
+          <Text variant="note">Optical grid</Text>
+          <Select
+            size="sm"
+            aria-label="Optical grid"
+            options={gridOptions(grids)}
+            value={grid}
+            onValueChange={next => onChange(iconVariant(id, style, corner, next))}
+          />
+        </Column>
+      )}
+      {canEditSettings && hasStroke && (
+        <>
+          <Column gap="xs">
+            <Text variant="note">Stroke weight</Text>
+            <Select
+              size="sm"
+              aria-label="Icon stroke weight"
+              options={STROKE_OPTIONS}
+              value={String(settings?.strokeWidth ?? 1.5)}
+              onValueChange={next => {
+                const parsed = Number(next)
+                patch({ strokeWidth: parsed === 1.5 ? undefined : parsed })
+              }}
+            />
+          </Column>
+          <Column gap="xs">
+            <Text variant="note">Terminals</Text>
+            <Select
+              size="sm"
+              aria-label="Icon stroke cap"
+              options={CAP_OPTIONS}
+              value={settings?.cap ?? 'pack'}
+              onValueChange={next => patch({ cap: isIconStrokeCap(next) ? next : undefined })}
+            />
+          </Column>
+          <Column gap="xs">
+            <Text variant="note">Corner joins</Text>
+            <Select
+              size="sm"
+              aria-label="Icon stroke join"
+              options={JOIN_OPTIONS}
+              value={settings?.join ?? 'pack'}
+              onValueChange={next => patch({ join: isIconStrokeJoin(next) ? next : undefined })}
+            />
+          </Column>
+        </>
+      )}
+      {canEditSettings && hasSecondary && (
+        <>
+          <Column gap="xs">
+            <Text variant="note">Secondary tone</Text>
+            <Select
+              size="sm"
+              aria-label="Secondary layer tone"
+              options={SECONDARY_TONE_OPTIONS}
+              value={settings?.secondaryTone ?? 'current'}
+              onValueChange={next => patch({ secondaryTone: isIconSecondaryTone(next) && next !== 'current' ? next : undefined })}
+            />
+          </Column>
+          <Column gap="xs">
+            <Text variant="note">Secondary opacity</Text>
+            <Select
+              size="sm"
+              aria-label="Secondary layer opacity"
+              options={SECONDARY_OPACITY_OPTIONS}
+              value={settings?.secondaryOpacity != null ? String(settings.secondaryOpacity) : 'pack'}
+              onValueChange={next => {
+                const parsed = Number(next)
+                patch({ secondaryOpacity: Number.isFinite(parsed) ? parsed : undefined })
+              }}
+            />
+          </Column>
+        </>
       )}
     </>
   )

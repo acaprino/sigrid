@@ -626,13 +626,28 @@
         width var(--motion-t-progress) var(--motion-ease-move),
         height var(--motion-t-progress) var(--motion-ease-move);
     }
-  /* Calendar heatmap (`Heatmap`): cell fills ease when the range or year changes; tooltip glides in cleanly. */
-    & [data-slot="heatmap-cell"] {
+  /* Calendar heatmap (`Heatmap`), status strip (`Tracker`), ranked bars (`BarList`) and segmented bars (`CategoryBar`). */
+    & [data-slot="heatmap-cell"], & [data-slot="tracker-bar"], & [data-slot="bar-list-fill"] {
       transition:
         background-color var(--motion-t-colour) var(--motion-ease-move),
         box-shadow var(--motion-t-colour) var(--motion-ease-move);
     }
-    & [data-slot="heatmap-tooltip"] {
+    & [data-slot="bar-list"][data-moving] [data-slot="bar-list-fill"] {
+      transition:
+        width var(--motion-t-progress) var(--motion-ease-move),
+        background-color var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="category-bar"][data-moving] [data-slot="category-bar-segment"] {
+      transition:
+        width var(--motion-t-progress) var(--motion-ease-move),
+        background-color var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="category-bar"][data-moving] [data-slot="category-bar-marker"] {
+      transition:
+        inset-inline-start var(--motion-t-progress) var(--motion-ease-move),
+        background-color var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="heatmap-tooltip"], & [data-slot="tracker-tooltip"] {
       transition:
         opacity var(--motion-t-tooltip) var(--motion-ease-enter),
         translate var(--motion-t-tooltip) var(--motion-ease-enter);

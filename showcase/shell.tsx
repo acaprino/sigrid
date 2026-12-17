@@ -159,7 +159,9 @@ import {
 import {
   AttachmentIndicators,
   AvatarGroups,
+  BarLists,
   CardCarousels,
+  CategoryBars,
   ChainOfThoughtParts,
   ColorFans,
   ColorPickers,
@@ -187,6 +189,7 @@ import {
   SpeedDials,
   StatisticalCharts,
   StepsSection,
+  Trackers,
   Treemaps,
   Trees,
 } from './demos/components'
@@ -610,6 +613,9 @@ export function ShowcaseShell({
       case 'audio-player': return <AudioPlayback animated={animated} />
       case 'voice': return <Voice animated={animated} />
       case 'statistical-charts': return <StatisticalCharts />
+      case 'bar-list': return <BarLists />
+      case 'category-bar': return <CategoryBars />
+      case 'tracker': return <Trackers />
       case 'treemap': return <Treemaps />
       case 'heatmap': return <Heatmaps />
       case 'permission-request': return <Permissions />
@@ -780,7 +786,7 @@ export function ShowcaseShell({
         break
       case 'icons':
         content = (
-          <Page title="Icons" lead={`14 official icon packs and ${ICON_NAMES.length} semantic React icons. Search by name or meaning in English or Italian, then click any icon to copy.`}>
+          <Page title="Icons" lead={`15 official icon packs and ${ICON_NAMES.length} semantic React icons. Tune native styles, corners, optical grids, stroke weight and secondary layers, or click any icon to copy.`}>
             <React.Suspense fallback={<Text role="status">Loading icons…</Text>}>
               <IconNavigator />
             </React.Suspense>

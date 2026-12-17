@@ -59,6 +59,7 @@ export function createGenerativeCharts(
           data: g.array(g.record(g.value()), { max: 120 }),
           series: seriesSchema,
           stacked: g.optional(g.boolean()),
+          percent: g.optional(g.boolean({ description: 'Normalize stacked bars to 0%-100%' })),
           horizontal: g.optional(g.boolean()),
           height: g.optional(g.number({ min: 140, max: 520 })),
         },
@@ -68,7 +69,7 @@ export function createGenerativeCharts(
             xKey={props.xKey}
             data={props.data as readonly Record<string, unknown>[]}
             series={toChartSeries(props.series)}
-            stacked={props.stacked}
+            stacked={props.percent ? 'percent' : props.stacked}
             horizontal={props.horizontal}
             height={props.height}
           />
@@ -92,6 +93,8 @@ export function createGenerativeCharts(
           series: seriesSchema,
           area: g.optional(g.boolean({ description: 'Fill translucent area beneath lines' })),
           stacked: g.optional(g.boolean()),
+          percent: g.optional(g.boolean({ description: 'Normalize stacked areas to 0%-100%' })),
+          connectNulls: g.optional(g.boolean()),
           yDomain: g.optional(g.enum(['zero', 'auto'] as const, { default: 'zero' })),
           height: g.optional(g.number({ min: 140, max: 520 })),
         },
@@ -102,7 +105,8 @@ export function createGenerativeCharts(
             data={props.data as readonly Record<string, unknown>[]}
             series={toChartSeries(props.series)}
             area={props.area}
-            stacked={props.stacked}
+            stacked={props.percent ? 'percent' : props.stacked}
+            connectNulls={props.connectNulls}
             yDomain={props.yDomain}
             height={props.height}
           />

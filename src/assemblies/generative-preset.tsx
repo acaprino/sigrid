@@ -1,5 +1,6 @@
 // The default Sigrid component library. All generated actions go through the surface's host policy.
 import type * as React from 'react'
+import { isHueName, type HueName } from '../hues'
 import { isIconName, Icon } from '../icons'
 import {
   MAX_PRIMARY_CHOICES, createGenerativeLibrary, defineGenerativePart as defineCoreGenerativePart, g,
@@ -14,13 +15,17 @@ import { Card } from '../primitives/card'
 import { Cluster, Column, Grid, Section, Split, Text, type Space } from '../primitives/layout'
 import { Select } from '../primitives/select'
 import { Separator } from '../primitives/separator'
+import { Sparkbars, type SparklineTone } from '../primitives/sparkline'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../primitives/table'
+import { BarList, type BarListItem, type BarListSortOrder } from '../components/bar-list'
+import { CategoryBar, type CategorySegment } from '../components/category-bar'
 import { DescriptionList } from '../components/description-list'
 import { ItemGroup, ItemList, ItemRow } from '../components/item-list'
 import { Metric, type MetricDeltaDirection, type MetricDeltaTone } from '../components/metric'
 import { Note, type NoteTone } from '../components/note'
 import { Steps, type StepItem } from '../components/steps'
 import { Suggestions } from '../components/suggestions'
+import { Tracker, type TrackerSlot, type TrackerStatus } from '../components/tracker'
 import {
   GenerativeCheckboxFieldBlock, GenerativeChoiceFieldBlock, GenerativeFormBlock,
   GenerativeSwitchFieldBlock, GenerativeTextFieldBlock,
@@ -35,6 +40,9 @@ const DELTA_DIRECTIONS = ['up', 'down', 'flat'] as const
 const DELTA_TONES = ['success', 'danger', 'neutral'] as const
 const STEP_STATUSES = ['done', 'running', 'todo', 'skipped', 'error'] as const
 const TABLE_ALIGNS = ['start', 'center', 'end'] as const
+const SPARK_TONES = ['accent', 'neutral', 'success', 'danger'] as const
+const BAR_LIST_SORTS = ['descending', 'ascending', 'none'] as const
+const TRACKER_STATUSES = ['ok', 'degraded', 'down', 'empty'] as const
 
 function GenerativeItemListBlock({
   title,
@@ -849,10 +857,176 @@ function buildPreset(): readonly AnyGenerativePart<React.ReactNode>[] {
         )
       },
     }),
+
+    defineReactPart({
+      name: 'Sparkbars',
+      description: 'Compact inline SVG micro-bar or win/loss chart for discrete series without Recharts.',
+      role: 'content',
+      positional: ['values', 'label'],
+      props: {
+        values: g.array(g.number(), { max: 90, description: 'Ordered numeric values, oldest first' }),
+        label: g.string({ description: 'Accessible trend summary' }),
+        tone: g.optional(g.enum(SPARK_TONES)),
+        negativeTone: g.optional(g.enum(SPARK_TONES)),
+        highlightLast: g.optional(g.boolean()),
+        height: g.optional(g.number({ min: 16, max: 96 })),
+      },
+      render: ({ props }) => (
+        <Sparkbars
+          values={props.values}
+          label={props.label}
+          tone={props.tone as SparklineTone | undefined}
+          negativeTone={props.negativeTone as SparklineTone | undefined}
+          highlightLast={props.highlightLast}
+          height={props.height}
+        />
+      ),
+    }),
+
+    defineReactPart({
+      name: 'BarList',
+      description: 'Ranked horizontal proportional bars with inline labels and right-aligned tabular figures.',
+      role: 'content',
+      positional: ['items'],
+      props: {
+        items: g.array(
+          g.object({
+            id: g.optional(g.string()),
+            label: g.string({ description: 'Row label' }),
+            value: g.number({ min: 0, description: 'Numeric magnitude' }),
+            icon: g.optional(g.string({ description: 'Optional Sigrid icon name' })),
+            hue: g.optional(g.string({ description: 'Optional Sigrid hue name' })),
+          }),
+          { max: 30 },
+        ),
+        label: g.optional(g.string({ description: 'Accessible list label' })),
+        sortOrder: g.optional(g.enum(BAR_LIST_SORTS, { default: 'descending' })),
+        showShare: g.optional(g.boolean()),
+        total: g.optional(g.number({ min: 0 })),
+        hue: g.optional(g.string()),
+        intent: g.optional(g.string({ description: 'Optional action intent dispatched when a row is pressed' })),
+      },
+      render: ({ props, helpers }) => {
+        const rowIntent = props.intent && helpers.canTrigger(props.intent) ? props.intent : undefined
+        const mapped: BarListItem[] = props.items.map((it) => ({
+          id: it.id,
+          label: it.label,
+          value: it.value,
+          icon: it.icon && isIconName(it.icon) ? it.icon : undefined,
+          hue: it.hue && isHueName(it.hue) ? (it.hue as HueName) : undefined,
+        }))
+        return (
+          <BarList
+            aria-label={props.label}
+            items={mapped}
+            sortOrder={props.sortOrder as BarListSortOrder | undefined}
+            showShare={props.showShare}
+            total={props.total}
+            hue={props.hue && isHueName(props.hue) ? (props.hue as HueName) : undefined}
+            onSelect={
+              rowIntent
+                ? (id) => {
+                    if (id !== null) helpers.triggerAction({ intent: rowIntent, values: { id } })
+                  }
+                : undefined
+            }
+          />
+        )
+      },
+    }),
+
+    defineReactPart({
+      name: 'CategoryBar',
+      description: 'Multi-segment proportional distribution or threshold bar with optional reading marker and legend.',
+      role: 'content',
+      positional: ['segments'],
+      props: {
+        label: g.string({ description: 'Accessible figure label' }),
+        segments: g.array(
+          g.object({
+            id: g.optional(g.string()),
+            label: g.string({ description: 'Segment name' }),
+            value: g.number({ min: 0 }),
+            hue: g.optional(g.string()),
+          }),
+          { max: 12 },
+        ),
+        total: g.optional(g.number({ min: 0 })),
+        markerValue: g.optional(g.number()),
+        markerLabel: g.optional(g.string()),
+        showLabels: g.optional(g.boolean()),
+        showLegend: g.optional(g.boolean({ default: true })),
+      },
+      render: ({ props }) => {
+        const segs: CategorySegment[] = props.segments.map((s) => ({
+          id: s.id,
+          label: s.label,
+          value: s.value,
+          hue: s.hue && isHueName(s.hue) ? (s.hue as HueName) : undefined,
+        }))
+        return (
+          <CategoryBar
+            aria-label={props.label}
+            segments={segs}
+            total={props.total}
+            marker={
+              props.markerValue !== undefined
+                ? { value: props.markerValue, label: props.markerLabel }
+                : undefined
+            }
+            showLabels={props.showLabels}
+            showLegend={props.showLegend ?? true}
+          />
+        )
+      },
+    }),
+
+    defineReactPart({
+      name: 'Tracker',
+      description: 'Single-row temporal status and uptime strip across ordered intervals.',
+      role: 'content',
+      positional: ['data'],
+      props: {
+        label: g.string({ description: 'Accessible tracker label' }),
+        data: g.array(
+          g.object({
+            id: g.optional(g.string()),
+            label: g.string({ description: 'Date or interval label' }),
+            status: g.optional(g.enum(TRACKER_STATUSES)),
+            detail: g.optional(g.string()),
+            hue: g.optional(g.string()),
+          }),
+          { max: 120 },
+        ),
+        title: g.optional(g.string()),
+        summary: g.optional(g.string()),
+        startLabel: g.optional(g.string()),
+        endLabel: g.optional(g.string()),
+      },
+      render: ({ props }) => {
+        const slots: TrackerSlot[] = props.data.map((d) => ({
+          id: d.id,
+          label: d.label,
+          status: d.status as TrackerStatus | undefined,
+          detail: d.detail,
+          hue: d.hue && isHueName(d.hue) ? (d.hue as HueName) : undefined,
+        }))
+        return (
+          <Tracker
+            aria-label={props.label}
+            data={slots}
+            title={props.title}
+            summary={props.summary}
+            startLabel={props.startLabel}
+            endLabel={props.endLabel}
+          />
+        )
+      },
+    }),
   ]
 }
 
-/** Built-in library of 22 Sigrid parts. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts. */
+/** Built-in library of 26 Sigrid parts. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts. */
 export const SIGRID_GENERATIVE: GenerativeLibrary<React.ReactNode> = /* @__PURE__ */ createGenerativeLibrary({
   parts: CORE_GENERATIVE_PARTS,
 })

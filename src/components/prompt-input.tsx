@@ -154,6 +154,10 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
   const { mirror, onScroll } = useMirrorScroll(field, text, marks)
   const stopping = busy && !disabled
   const name = stopping ? words.stop : (sendLabel ?? words.send)
+  const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)
+  const modKey = mac ? allWords.keys.cmd : allWords.keys.ctrl
+  const steerKeys = enter === "newline" ? `${modKey}+${allWords.keys.shift}+${allWords.keys.enter}` : `${modKey}+${allWords.keys.enter}`
+  const queueKeys = enter === "newline" ? `${modKey}+${allWords.keys.enter}` : coarse ? undefined : allWords.keys.enter
   const box = (
     <textarea
       ref={merged}
@@ -243,58 +247,66 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
           {box}
         </MirroredText>
       )}
-      <div data-slot="prompt-input-row" className="flex items-center gap-2 border-t border-line/60 px-3 py-2">
-        <div data-slot="prompt-input-tools" className="flex min-w-0 flex-1 items-center gap-1">
+      <div data-slot="prompt-input-row" className="flex flex-wrap items-center gap-2 border-t border-line/60 px-3 py-2">
+        <div data-slot="prompt-input-tools" className={cn("flex min-w-0 flex-1 items-center gap-1", !isEmptyNode(tools) && "min-w-20")}>
           {tools}
         </div>
-        {canSteerWhileBusy && onSteer ? (
-          <Button
-            data-slot="prompt-input-steer"
-            type="button"
-            variant="ghost"
-            size="xs"
-            animated={animated}
-            disabled={!hasText}
-            onClick={() => sendWhileBusy(true)}
-          >
-            <Icon name="now" />
-            {allWords.steering.now}
-          </Button>
-        ) : null}
-        {canSteerWhileBusy && onQueue ? (
-          <Button
-            data-slot="prompt-input-queue"
-            type="button"
-            variant="ghost"
-            size="xs"
-            animated={animated}
-            disabled={!hasText}
-            onClick={() => sendWhileBusy(false)}
-          >
-            <Icon name="waiting" />
-            {words.queue}
-          </Button>
-        ) : null}
-        {maxLength === undefined ? null : (
-          <span data-slot="prompt-input-count" aria-hidden="true" className="px-(--pad-xs) text-2xs text-ink-mute tabular-nums">
-            {text.length}/{maxLength}
-          </span>
-        )}
-        <Tooltip label={name} side="top" animated={animated}>
-          <Button
-            data-slot="prompt-input-button"
-            data-state={stopping ? "stop" : "send"}
-            type={stopping ? "button" : "submit"}
-            variant={stopping ? "outline" : "default"}
-            size="icon-sm"
-            animated={animated}
-            aria-label={name}
-            disabled={stopping ? onStop === undefined : !ready}
-            onClick={stopping ? onStop : undefined}
-          >
-            <Icon name={stopping ? "stop" : "send"} />
-          </Button>
-        </Tooltip>
+        <div className="ms-auto flex shrink-0 items-center gap-2">
+          {canSteerWhileBusy && onSteer ? (
+            <Tooltip label={`${allWords.steering.now} (${steerKeys})`} side="top" animated={animated}>
+              <Button
+                data-slot="prompt-input-steer"
+                type="button"
+                variant="ghost"
+                size="xs"
+                animated={animated}
+                aria-keyshortcuts={enter === "newline" ? "Control+Shift+Enter Meta+Shift+Enter" : "Control+Enter Meta+Enter"}
+                disabled={!hasText}
+                onClick={() => sendWhileBusy(true)}
+              >
+                <Icon name="now" />
+                {allWords.steering.now}
+              </Button>
+            </Tooltip>
+          ) : null}
+          {canSteerWhileBusy && onQueue ? (
+            <Tooltip label={queueKeys ? `${words.queue} (${queueKeys})` : words.queue} side="top" animated={animated}>
+              <Button
+                data-slot="prompt-input-queue"
+                type="button"
+                variant="ghost"
+                size="xs"
+                animated={animated}
+                aria-keyshortcuts={enter === "newline" ? "Control+Enter Meta+Enter" : coarse ? undefined : "Enter"}
+                disabled={!hasText}
+                onClick={() => sendWhileBusy(false)}
+              >
+                <Icon name="waiting" />
+                {words.queue}
+              </Button>
+            </Tooltip>
+          ) : null}
+          {maxLength === undefined ? null : (
+            <span data-slot="prompt-input-count" aria-hidden="true" className="px-(--pad-xs) text-2xs text-ink-mute tabular-nums">
+              {text.length}/{maxLength}
+            </span>
+          )}
+          <Tooltip label={name} side="top" animated={animated}>
+            <Button
+              data-slot="prompt-input-button"
+              data-state={stopping ? "stop" : "send"}
+              type={stopping ? "button" : "submit"}
+              variant={stopping ? "outline" : "default"}
+              size="icon-sm"
+              animated={animated}
+              aria-label={name}
+              disabled={stopping ? onStop === undefined : !ready}
+              onClick={stopping ? onStop : undefined}
+            >
+              <Icon name={stopping ? "stop" : "send"} />
+            </Button>
+          </Tooltip>
+        </div>
       </div>
     </form>
   )
