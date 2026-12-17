@@ -29,7 +29,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
 import { animate, hover, press, stagger } from 'motion'
 import { animate as animateStyle } from 'motion/mini'
-import { AnimatePresence, m, useIsPresent, usePresence, type HTMLMotionProps } from 'motion/react'
+import { AnimatePresence, m, useIsPresent, useMotionValue, usePresence, type HTMLMotionProps } from 'motion/react'
 
 import { FLUENT_BY_KIND, MOTION_SPRING, motionBlur, motionCurve, motionMs, motionSettings, motionSpring, moveMs, moves, useMotionFeel, useMotionSettings, type MotionKind } from './motion'
 import { MOTION_SCALE, MOTION_TIMES, MOTION_TIMING, MOTION_TRAVEL, effectPlays, springEasing, type MotionSpringTransition, type MovementName } from './motion-registry'
@@ -753,6 +753,8 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
   // null fades on leave. Drop the whole presence immediately when a selection takes over the row.
   const [box, setBox] = useState<Box | null | undefined>(undefined)
   const mark = useRef<HTMLDivElement | null>(null)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
   useMotionSettings()
   useMotionFeel()
   useEffect(() => {
@@ -771,12 +773,14 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
         fromX: ratio(seen?.width, r.width), fromY: ratio(seen?.height, r.height),
         radius: getComputedStyle(row).borderRadius,
       }
-      // Keep momentum through consecutive rows. On a turn, start at the visible position now, before
-      // Motion can sample another frame of the previous spring in the wrong direction.
+      // Keep momentum through consecutive rows. On a turn, stop both axes at the painted position
+      // during the input event. Otherwise the old spring can advance before React commits the new target.
       if (seen && target) {
         const top = seen.top - originY
         const left = seen.left - originX
         if ((next.top - target.top) * (target.top - top) < 0 || (next.left - target.left) * (target.left - left) < 0) {
+          x.jump(left)
+          y.jump(top)
           next.restart = { top, left }
         }
       }
@@ -828,7 +832,7 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
       rows?.disconnect()
       size?.disconnect()
     }
-  }, [container, selector])
+  }, [container, selector, x, y])
   if (box === undefined) return null
   const spring = motionSpring('hover-follow', 'calm')
   // One element or the other, with the same props: the list item is told apart only by its name and its role.
@@ -853,7 +857,7 @@ export function HoverHighlight({ container, selector, className, as = 'div' }: {
             }}
             exit={{ opacity: 0, transition: tr('leave', 'hover-follow') }}
             transition={box.restart ? { ...spring, velocity: 0 } : spring}
-            style={{ top: 0, left: 0, width: box.width, height: box.height, originX: 0, originY: 0, pointerEvents: 'none', ...(box.radius ? { '--row-radius': box.radius, borderRadius: 'var(--row-radius)' } : {}) }}
+            style={{ x, y, top: 0, left: 0, width: box.width, height: box.height, originX: 0, originY: 0, pointerEvents: 'none', ...(box.radius ? { '--row-radius': box.radius, borderRadius: 'var(--row-radius)' } : {}) }}
             className={className}
           />
         ) : null}

@@ -236,20 +236,29 @@ test('DrawerButton, MorphIcon, Drawer, Sidebar, Rail, Panel and StatusBar behavi
         }
       }
 
-      // Reverse a glide while it is still travelling between two unselected rows.
+      // Interrupt an unselected hover in both directions. A stale spring can move for just one
+      // frame after pointerover, even though the mark eventually settles on the correct row.
       const tasks = await requireBox(tasksItem)
       const archive = await requireBox(archiveItem)
-      await page.mouse.move(tasks.x + tasks.width / 2, tasks.y + tasks.height / 2)
-      await expect(hover).toBeVisible()
-      await page.mouse.move(archive.x + archive.width / 2, archive.y + archive.height / 2)
-      await waitFrames(page, 3)
-      const stop = await trackMark(nav, 'hover-highlight')
-      await page.mouse.move(tasks.x + tasks.width / 2, tasks.y + tasks.height / 2)
-      await expect.poll(async () => Math.abs((await requireBox(hover)).y - tasks.y)).toBeLessThan(1)
-      const { tops: returning } = await stop()
-      expect(returning[0]).toBeGreaterThan(tasks.y + 1)
-      expect(returning[0]).toBeLessThan(archive.y - 1)
-      expect(Math.max(...returning)).toBeLessThanOrEqual(returning[0]! + 1)
+      for (const [home, away] of [[tasks, archive], [archive, tasks]] as const) {
+        await page.mouse.move(home.x + home.width / 2, home.y + home.height / 2)
+        await expect(hover).toBeVisible()
+        await expect.poll(async () => Math.abs((await requireBox(hover)).y - home.y)).toBeLessThan(1)
+        await page.mouse.move(away.x + away.width / 2, away.y + away.height / 2)
+        await waitFrames(page, 3)
+        const stop = await trackMark(nav, 'hover-highlight')
+        await page.mouse.move(home.x + home.width / 2, home.y + home.height / 2)
+        await expect.poll(async () => Math.abs((await requireBox(hover)).y - home.y)).toBeLessThan(1)
+        const { tops: returning } = await stop()
+        expect(returning[0]).toBeGreaterThan(tasks.y + 1)
+        expect(returning[0]).toBeLessThan(archive.y - 1)
+        let closest = Math.abs(returning[0]! - home.y)
+        for (const top of returning) {
+          const distance = Math.abs(top - home.y)
+          expect(distance).toBeLessThanOrEqual(closest + 1)
+          closest = Math.min(closest, distance)
+        }
+      }
 
       // The shared nav container owns `isolate`, never the active row, so `-z-10` Highlight glides under earlier rows' labels.
       await expect(nav).toHaveCSS('isolation', 'isolate')
