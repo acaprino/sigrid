@@ -294,14 +294,30 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
       button.click()
     })
     await expect(slidingNumber).toHaveText('167')
-    await expect.poll(() => slidingNumber.locator('[data-slot="sliding-digit-roller"]').evaluateAll((rollers) =>
+    const paintedDigits = () => slidingNumber.locator('[data-slot="sliding-digit-roller"]').evaluateAll((rollers) =>
       rollers.map((roller) => {
         const clip = roller.parentElement?.getBoundingClientRect()
         const rect = roller.getBoundingClientRect()
         return clip && rect.height > 0 && Math.abs(clip.top - rect.top) < 0.5 ? roller.textContent : ''
       }).join(''),
-    )).toBe('167')
+    )
+    await expect.poll(paintedDigits).toBe('167')
     await expect(slidingNumber.locator('[data-digit]')).toHaveCount(2)
+
+    // A hidden window draws no frame: a roll ends there without its finish event, and the count changes again while its
+    // group is shut. `finish()` and the second click share one task, so no frame can deliver the event between them.
+    await addToSliding.evaluate(async (button: HTMLButtonElement) => {
+      const group = button.parentElement!
+      button.click()
+      await new Promise(requestAnimationFrame)
+      for (const roll of group.getAnimations({ subtree: true })) roll.finish()
+      group.style.display = 'none'
+      button.click()
+      await new Promise(requestAnimationFrame)
+      group.style.display = ''
+    })
+    await expect(slidingNumber).toHaveText('193')
+    await expect.poll(paintedDigits).toBe('193')
 
     // TextMorph, TextScramble, TextEffect, TextRoll, TextLoop.
     await numbersTextSection.getByRole('button', { name: 'Toggle text morph', exact: true }).click()
@@ -710,7 +726,7 @@ test('Motion Primitives subpath covers MotionProvider shell, all 33 primitives, 
       containerWidths: [720, 360, 240],
       preserveState: async () => {
         await expect(telemetry).toContainText('num:55')
-        await expect(telemetry).toContainText('slide:167')
+        await expect(telemetry).toContainText('slide:193')
         await expect(telemetry).toContainText('bg:two')
         await expect(telemetry).toContainText('panel:1')
         await expect(telemetry).toContainText('dock:inbox')

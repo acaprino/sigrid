@@ -132,6 +132,46 @@ export const BOX = 'flex min-w-0 flex-col'
 /* ———— The components ———— */
 
 const GO_SCREEN: Expr = { $expr: '(next) => go(next as Screen)', run: (scope) => scope['go'] }
+/** Build the same allowlist and intent routing for the running app and its TypeScript export. */
+function buildGenerativeSurface(p: Props, ctx: BuildCtx): Child {
+  const routes = new Map<string, { call: Call; confirm: string }>()
+  for (const row of list(p['routes'])) {
+    const intent = text(row['intent']).trim()
+    if (!intent || intent === '__proto__' || routes.has(intent)) continue
+    const action = ctx.act(row['action'], row['said'])
+    if (action) routes.set(intent, { call: action, confirm: text(row['confirm']).trim() })
+  }
+
+  const last = flag(p['showEvent']) && routes.size ? ctx.state('lastEvent', '') : undefined
+  const actions = Object.fromEntries([...routes].map(([intent, { confirm }]) => [
+    intent, confirm ? { confirm: { title: confirm, confirmLabel: 'Confirm' } } : {},
+  ]))
+  const cases = [...routes].map(([intent, { call }]) =>
+    `if (event.intent === ${lit(intent)}) return ${call.fn}(${call.args.map(lit).join(', ')})`,
+  )
+  const onAction: Expr = {
+    $expr: [
+      '(event) => {',
+      ...(last ? [`  ${last.setter}(event.intent + ' ' + JSON.stringify(event.values))`] : []),
+      ...cases.map((line) => `  ${line}`),
+      '}',
+    ].join('\n'),
+    run: (scope) => (event: { intent: string; values: unknown }) => {
+      const route = routes.get(event.intent)
+      if (!route) return
+      if (last) (scope[last.setter] as (value: string) => void)(event.intent + ' ' + JSON.stringify(event.values))
+      return (scope[route.call.fn] as (...args: unknown[]) => unknown)(...route.call.args)
+    },
+  }
+  const surface = h('GenerativeSurface', {
+    code: text(p['code']),
+    inline: flag(p['inline']) || undefined,
+    actions: json(actions),
+    onAction: routes.size ? onAction : undefined,
+  })
+  return last ? h('Column', { gap: 'sm' }, surface, h('Text', { variant: 'note', mono: true }, last.value)) : surface
+}
+
 function placeControl(tag: 'NavStrip' | 'NavDock' | 'PlaceSwitcher', label: string, icon: IconName, region: Region, about: string): Def {
   return {
     label, icon, group: 'Navigation', about, into: [region],
@@ -1109,6 +1149,111 @@ export const CATALOG = {
       return h('Cluster', { gap: 'md', wrap: false }, h('Avatar', { name: who, size: 'sm', decorative: true }), h('Column', { gap: 'xs' }, h('Text', { variant: 'strong' }, who), line ? h('Text', { variant: 'note' }, line) : null))
     },
   },
+  BarList: {
+    label: 'Bar list',
+    icon: 'stats',
+    group: 'Data',
+    about: 'Ranked horizontal bars with inline labels and tabular figures.',
+    into: ['content'],
+    fields: {
+      label: { kind: 'text', label: 'Name, for screen readers' },
+      rows: {
+        kind: 'rows',
+        label: 'Items',
+        named: 'label',
+        of: { label: { kind: 'text', label: 'Label' }, value: { kind: 'number', label: 'Value', min: 0 } },
+        fresh: { label: 'Item', value: 120 },
+      },
+      share: { kind: 'toggle', label: 'Show share (%)' },
+    },
+    fresh: {
+      label: 'Top pages',
+      rows: [
+        { label: '/docs/getting-started', value: 1420 },
+        { label: '/docs/components', value: 980 },
+        { label: '/docs/themes', value: 610 },
+      ],
+      share: true,
+    },
+    build: (p) => {
+      const items = list(p['rows']).map((r) => ({ label: text(r['label'], 'Item'), value: Math.max(0, number(r['value'], 0)) }))
+      return h('BarList', { 'aria-label': text(p['label'], 'Ranked items'), items: json(items), showShare: flag(p['share']) || undefined })
+    },
+  },
+  CategoryBar: {
+    label: 'Category bar',
+    icon: 'stats',
+    group: 'Data',
+    about: 'A segmented proportion or threshold bar with an optional reading pin.',
+    into: ['content'],
+    fields: {
+      label: { kind: 'text', label: 'Name, for screen readers' },
+      segments: {
+        kind: 'rows',
+        label: 'Segments',
+        named: 'label',
+        of: { label: { kind: 'text', label: 'Name' }, value: { kind: 'number', label: 'Value', min: 0 } },
+        fresh: { label: 'Segment', value: 25 },
+      },
+      labels: { kind: 'toggle', label: 'Show scale ticks' },
+    },
+    fresh: {
+      label: 'Storage breakdown',
+      segments: [
+        { label: 'Documents', value: 42 },
+        { label: 'Media', value: 28 },
+        { label: 'Backups', value: 16 },
+      ],
+      labels: true,
+    },
+    build: (p) => {
+      const segments = list(p['segments']).map((s) => ({ label: text(s['label'], 'Segment'), value: Math.max(0, number(s['value'], 0)) }))
+      return h('CategoryBar', { 'aria-label': text(p['label'], 'Breakdown'), segments: json(segments), showLabels: flag(p['labels']) || undefined })
+    },
+  },
+  Tracker: {
+    label: 'Tracker',
+    icon: 'now',
+    group: 'Status',
+    about: 'A single-row temporal status and uptime strip across checks or days.',
+    into: ['content'],
+    fields: {
+      title: { kind: 'text', label: 'Service name' },
+      summary: { kind: 'text', label: 'Summary' },
+      slots: {
+        kind: 'rows',
+        label: 'Intervals',
+        named: 'label',
+        of: {
+          label: { kind: 'text', label: 'Label' },
+          status: { kind: 'choice', label: 'Status', options: [['ok', 'Operational'], ['degraded', 'Degraded'], ['down', 'Outage'], ['empty', 'No data']] },
+        },
+        fresh: { label: 'Day', status: 'ok' },
+      },
+    },
+    fresh: {
+      title: 'API Gateway',
+      summary: '99.8% uptime',
+      slots: [
+        { label: 'Mon', status: 'ok' },
+        { label: 'Tue', status: 'ok' },
+        { label: 'Wed', status: 'degraded' },
+        { label: 'Thu', status: 'ok' },
+        { label: 'Fri', status: 'ok' },
+        { label: 'Sat', status: 'ok' },
+        { label: 'Sun', status: 'ok' },
+      ],
+    },
+    build: (p) => {
+      const title = text(p['title'], 'Service')
+      const summary = text(p['summary'])
+      const data = list(p['slots']).map((s) => ({
+        label: text(s['label'], 'Slot'),
+        status: oneOf(s['status'], ['ok', 'degraded', 'down', 'empty'] as const),
+      }))
+      return h('Tracker', { 'aria-label': title, title, summary: summary || undefined, data: json(data) })
+    },
+  },
 
   /* ——— Status ——— */
   Label: {
@@ -1354,6 +1499,91 @@ export const CATALOG = {
       }, "import('@acaprino/sigrid/assemblies').RedactionDraft")
       return h('RedactionReview', { value: draft.value, onValueChange: draft.set })
     },
+  },
+  Inquiry: {
+    label: 'Agent inquiry', icon: 'help', group: 'AI and documents', into: ['content'],
+    about: 'Pause an AI flow to collect a free-text answer or a structured choice.',
+    fields: {
+      question: { kind: 'text', label: 'Question' },
+      context: { kind: 'text', label: 'Context' },
+      mode: { kind: 'choice', label: 'Input kind', options: [['text', 'Free text'], ['choice', 'Choices']] },
+      placeholder: { kind: 'text', label: 'Placeholder', only: (p) => (p['mode'] ?? 'text') === 'text' },
+      options: {
+        kind: 'rows', label: 'Choices', named: 'label', fresh: { label: 'Option' },
+        of: { label: { kind: 'text', label: 'Choice' } },
+        only: (p) => p['mode'] === 'choice',
+      },
+      multiple: { kind: 'toggle', label: 'Allow multiple choices', only: (p) => p['mode'] === 'choice' },
+      allowCustom: { kind: 'toggle', label: 'Allow custom «Other…» answer', only: (p) => p['mode'] === 'choice' },
+      skippable: { kind: 'toggle', label: 'Allow skipping' },
+    },
+    fresh: {
+      question: 'Who is this brief for?',
+      context: 'The assistant uses your answer to tailor tone and detail.',
+      mode: 'text',
+      placeholder: 'e.g. Product leadership',
+      options: [{ label: 'Product leadership' }, { label: 'Engineering' }, { label: 'Finance' }],
+      multiple: false,
+      allowCustom: false,
+      skippable: false,
+    },
+    build: (p, ctx) => {
+      const decision = ctx.state('inquiryDecision', null, "import('@acaprino/sigrid/components').InquiryDecision | null")
+      const isChoice = p['mode'] === 'choice'
+      const options = isChoice ? named(list(p['options'])) : undefined
+      const onSubmit: Expr = {
+        $expr: `(answer) => ${decision.setter}({ answered: true, text: answer.kind === 'text' ? answer.text : answer.labels.join(', ') })`,
+        run: (scope) => (answer: { kind: 'text'; text: string } | { kind: 'choice'; labels: readonly string[] }) =>
+          (scope[decision.setter] as (v: unknown) => void)({
+            answered: true,
+            text: answer.kind === 'text' ? answer.text : answer.labels.join(', '),
+          }),
+      }
+      const onSkip: Expr | undefined = flag(p['skippable'])
+        ? {
+            $expr: `() => ${decision.setter}({ answered: false, text: 'Skipped' })`,
+            run: (scope) => () => (scope[decision.setter] as (v: unknown) => void)({ answered: false, text: 'Skipped' }),
+          }
+        : undefined
+      const onChange = handler(call(decision.setter, null))
+      return h('Inquiry', {
+        question: text(p['question'], 'Who is this brief for?'),
+        context: text(p['context']) || undefined,
+        placeholder: !isChoice ? text(p['placeholder']) || undefined : undefined,
+        options: options ? json(options) : undefined,
+        multiple: isChoice && flag(p['multiple']) ? true : undefined,
+        allowCustom: isChoice && flag(p['allowCustom']) ? true : undefined,
+        decision: decision.value,
+        onSubmit,
+        onSkip,
+        onChange,
+      })
+    },
+  },
+  GenerativeSurface: {
+    label: 'Generative UI', icon: 'ai', group: 'AI and documents', into: ['content'],
+    about: 'Render a streamed sigrid-ui program into native Sigrid parts and actions.',
+    fields: {
+      code: { kind: 'area', label: 'Program (sigrid-ui)' },
+      inline: { kind: 'toggle', label: 'Inline (leave solid primary to screen)' },
+      routes: {
+        kind: 'rows', label: 'Allowed intents', named: 'intent',
+        of: {
+          intent: { kind: 'text', label: 'Intent', placeholder: 'batch.approve' },
+          confirm: { kind: 'text', label: 'Confirmation question (optional)' },
+          action: ACTION, said: SAID,
+        },
+        fresh: { intent: '', confirm: '', action: 'say', said: 'Done' },
+      },
+      showEvent: { kind: 'toggle', label: 'Show last intent and values' },
+    },
+    fresh: {
+      code: 'root = Column([kpis, actions])\nkpis = Grid([m1, m2], columns=2)\nm1 = Metric("Net revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Open invoices", "4", delta="Due Friday", direction="flat")\nactions = Cluster([approve])\napprove = Button("Approve batch", "batch.approve", primary=true)',
+      inline: false,
+      routes: [{ intent: 'batch.approve', confirm: 'Approve this batch?', action: 'say', said: 'Batch approved' }],
+      showEvent: false,
+    },
+    build: buildGenerativeSurface,
   },
 } as const satisfies Record<string, Def>
 

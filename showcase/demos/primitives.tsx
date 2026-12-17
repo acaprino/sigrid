@@ -9,7 +9,7 @@ import {
   FrameSurface, Grid, Heading, Icon, Input, Kbd, Loading, Logo, MorphIcon, Picture, PinInput, Popover, PopoverAnchor,
   PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, ProgressRing,
   ProgressSegments, RadioGroup, RadioGroupItem, Select, Separator, Sheet, SheetContent, SheetDescription,
-  SheetFooter, SheetHeader, SheetTitle, Shortcut, Skeleton, Slider, SlideToConfirm, Sparkline, Swatches, Switch,
+  SheetFooter, SheetHeader, SheetTitle, Shortcut, Skeleton, Slider, SlideToConfirm, Sparkbars, Sparkline, Swatches, Switch,
   Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea, ToggleGroup, ToggleGroupItem, Tooltip, type FrameSize,
   type FrameSurfaceHandle,
 } from '../../src/primitives'
@@ -732,10 +732,14 @@ export function Logos() {
 
 export function Sparklines() {
   return (
-    <Section id="sparkline" title="Sparkline" note="Use a short series to show the direction of a metric. Describe the trend in its accessible label.">
-      <Row label="Past seven days">
+    <Section id="sparkline" title="Sparkline and Sparkbars" note="Use short pure-SVG series to show the direction, discrete volume, or win/loss balance of a metric without loading Recharts. Describe the trend in its accessible label.">
+      <Row label="Sparkline: continuous trend lines and flat areas">
         <Cell label="Orders"><Sparkline values={[12, 16, 15, 21, 18, 24, 28]} label="Orders rose from 12 to 28" highlightLast /></Cell>
         <Cell label="Open tickets"><Sparkline values={[22, 23, 18, 14, 17, 15, 12]} label="Open tickets fell from 22 to 12" tone="neutral" area /></Cell>
+      </Row>
+      <Row label="Sparkbars: discrete daily bars and win/loss around zero">
+        <Cell label="Deploys"><Sparkbars values={[3, 5, 2, 7, 4, 8, 11]} label="Daily deployments rose to 11" highlightLast /></Cell>
+        <Cell label="Net flow"><Sparkbars values={[8, -4, 6, -7, 12, -2, 15]} label="Net flow across seven days" tone="success" negativeTone="danger" /></Cell>
       </Row>
     </Section>
   )

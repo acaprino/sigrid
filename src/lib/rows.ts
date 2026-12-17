@@ -62,10 +62,13 @@ export const GROUP_LABEL = 'type-label'
 /**
  * On a phone (`max-md` with a coarse pointer), picker popups (`Select`, `SearchableSelect`, `DateField`) dock as a
  * bottom sheet with the shared dim surface (`BACKDROP`, `bg-drop/40`). Tapping the dim surface hits the positioner
- * outside the content and dismisses the sheet. Desktop (`pointer: fine` or `>= md`) keeps anchored positioning.
+ * outside the content and dismisses the sheet. The positioner takes pointer events itself: inside a modal `Sheet` or
+ * `Dialog` Zag sets `pointer-events: none` on the body and `auto` only on the layers, so without it the tap on the dim
+ * surface went through to the control of the window underneath. Desktop (`pointer: fine` or `>= md`) keeps anchored
+ * positioning.
  */
 export const PHONE_SHEET_POSITIONER =
-  "max-md:pointer-coarse:fixed! max-md:pointer-coarse:inset-x-0! max-md:pointer-coarse:top-auto! max-md:pointer-coarse:bottom-0! max-md:pointer-coarse:w-full! max-md:pointer-coarse:min-w-0! max-md:pointer-coarse:max-w-full! max-md:pointer-coarse:transform-none! max-md:pointer-coarse:before:fixed max-md:pointer-coarse:before:inset-0 max-md:pointer-coarse:before:-z-10 max-md:pointer-coarse:before:bg-drop/40 max-md:pointer-coarse:before:content-['']"
+  "max-md:pointer-coarse:fixed! max-md:pointer-coarse:inset-x-0! max-md:pointer-coarse:top-auto! max-md:pointer-coarse:bottom-0! max-md:pointer-coarse:w-full! max-md:pointer-coarse:min-w-0! max-md:pointer-coarse:max-w-full! max-md:pointer-coarse:transform-none! max-md:pointer-coarse:pointer-events-auto max-md:pointer-coarse:before:fixed max-md:pointer-coarse:before:inset-0 max-md:pointer-coarse:before:-z-10 max-md:pointer-coarse:before:bg-drop/40 max-md:pointer-coarse:before:content-['']"
 
 // design-check-ignore-next-line dimension-value: 85% of host-measured --app-height, matching bottom Sheet height cap
 export const PHONE_SHEET_SURFACE =

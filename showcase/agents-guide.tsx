@@ -83,6 +83,8 @@ const APP_CHECKS = 'npm exec --no -- sigrid-audit --url http://localhost:5173/ -
 
 const LOOKUP = [
   'npm exec --no -- sigrid-catalog Button useCommand ToastItem',
+  'npm exec --no -- sigrid-catalog Chat Inquiry ChainOfThought AgentSteering',
+  'npm exec --no -- sigrid-catalog GenerativeSurface generativePlugin SIGRID_GENERATIVE GenerativeActions parseGenerativeProgram',
   'npm exec --no -- sigrid-catalog ThemePresetOverride --json',
   'npm exec --no -- sigrid-catalog --search-icons "prova di pagamento"',
   'npm exec --no -- sigrid-catalog --packs',
@@ -97,6 +99,7 @@ const READS: readonly (readonly [string, React.ReactNode])[] = [
   ['agents/starter', 'The project written by sigrid-new, including the frame, palette, Undo and saved preferences.'],
   ['agents/examples', 'Follow a payment with SlideToConfirm and Button morph in wallet.tsx. See glass controls, pop toggles and SpeedDial in trails.tsx and farther.tsx, PIN feedback in signup.tsx and stable filters in errands.tsx.'],
   ['DESIGN.md', 'Rules R1–R14 and the base design tokens.'],
+  ['docs/ai-documents.md', 'Agent Chat (ChainOfThought, live steering, HIL Inquiry & PermissionRequest), cited document review, standalone panels, fenced Chat prompts, allowed actions and host validation. Use /generative/core for the parser alone.'],
   ['docs/reference.md', 'Setup, public entries and theme options. Follow the links in the installed AGENTS.md for screen rules and checks.'],
 ]
 

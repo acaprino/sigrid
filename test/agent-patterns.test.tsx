@@ -3,8 +3,11 @@
 // `trace-waterfall-model`). Interactive DecisionInbox, AgentTrail, AgentHandoff, TraceWaterfall, ToolCallCard,
 // ToolCallGroup and ChangeSummary E2E coverage lives in `test/browser/components/agent-workflows.spec.ts`,
 // `test/browser/components/triage-forms.spec.ts` and `test/browser/components/feedback-status.spec.ts`.
+import * as React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
 import type { TraceSpan } from '../src/assemblies'
+import { ChainOfThought, Inquiry, formatInquiryAnswer } from '../src/components'
 import { formatToolDuration, formatToolPayload, tokenizeJson } from '../src/internal/tool-call-model'
 import { formatTrailDuration, windowSubsteps } from '../src/internal/agent-trail-model'
 import { canAssignForward, handoffsForColumn, previewHandoffItems, resolveAgentTask } from '../src/internal/agent-handoff-model'
@@ -111,5 +114,64 @@ describe('Agent workflow pure models', () => {
     expect(formatTraceDuration(2500)).toBe('2.5s')
     expect(formatTraceDuration(2500, 'it')).toBe('2,5s')
     expect(formatTraceCost(0.042)).toBe('$0.042')
+  })
+
+  test('formatInquiryAnswer, ChainOfThought pending-step fallback, and Inquiry controlled choice/Select ARIA hold', () => {
+    expect(formatInquiryAnswer({ kind: 'text', text: 'Executive team' })).toBe('Executive team')
+    expect(
+      formatInquiryAnswer({
+        kind: 'choice',
+        values: ['canary', 'Custom guard'],
+        labels: ['Canary 5 %', 'Custom guard'],
+        customText: 'Custom guard',
+      }),
+    ).toBe('Canary 5 %, Custom guard')
+
+    // ChainOfThought with `busy` and no explicit `running` step highlights the first non-done step (`Step B`), not the last (`Step C`).
+    const cotHtml = renderToStaticMarkup(
+      React.createElement(ChainOfThought, {
+        busy: true,
+        steps: [
+          { id: '1', label: 'Step A', status: 'done' },
+          { id: '2', label: 'Step B', status: 'todo' },
+          { id: '3', label: 'Step C', status: 'todo' },
+        ],
+      }),
+    )
+    expect(cotHtml).toContain('Thinking')
+    expect(cotHtml).toContain('Step B')
+    expect(cotHtml).not.toContain('>Step C</span>')
+    expect(cotHtml).toContain('size-4')
+
+    // Controlled multi-choice Inquiry renders controlled `selected` + `customValue`, and >5 single-choice wires `aria-describedby` on Select.
+    const controlledMultiHtml = renderToStaticMarkup(
+      React.createElement(Inquiry, {
+        question: 'Pick safeguards',
+        context: 'Choose before rollout.',
+        options: [
+          { value: 'a', label: 'Canary', description: 'Internal first' },
+          { value: 'b', label: 'Kill switch', description: 'Fast revert' },
+        ],
+        multiple: true,
+        allowCustom: true,
+        selected: ['b', '__sigrid_custom__'],
+        customValue: 'DBA check',
+        onSubmit: () => {},
+      }),
+    )
+    expect(controlledMultiHtml).toContain('DBA check')
+
+    const sixOptions = Array.from({ length: 6 }, (_, i) => ({ value: `r${i}`, label: `Region ${i}` }))
+    const selectHtml = renderToStaticMarkup(
+      React.createElement(Inquiry, {
+        question: 'Primary region',
+        context: 'Data residency requirement.',
+        options: sixOptions,
+        selected: ['r2'],
+        onSubmit: () => {},
+      }),
+    )
+    expect(selectHtml).toContain('Region 2')
+    expect(selectHtml).toMatch(/aria-describedby="[^"]+-context"/)
   })
 })

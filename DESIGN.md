@@ -108,6 +108,7 @@ x-zsd:
       - src/internal/IconautIcons/index.tsx
       - src/internal/FluentIcons/index.tsx
       - src/internal/MingCuteIcons/index.tsx
+      - src/internal/OmakaseIcons/index.tsx
       - src/internal/LucideIcons/index.tsx
       - src/internal/TablerIcons/index.tsx
       - src/internal/PhosphorIcons/index.tsx

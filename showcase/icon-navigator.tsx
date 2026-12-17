@@ -2,14 +2,14 @@
 // progressive scroll loading, 1-click tile copy, and a compact selection tray for JSX / name snippets.
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createIconIndex, searchIcons, type IconSearchEntry } from '../bin/icon-search.mjs'
-import { cn, type IconPackId } from '../src/index'
+import { cn, type IconPackId, type IconSettings } from '../src/index'
 import { ChipStrip, CopyButton, Empty, SearchField, type ChipStripItem } from '../src/components'
 import {
   Button, Count, Icon, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES,
-  Progress, Select, type IconCategory, type IconName, type SelectOption,
+  Progress, Select, ToggleGroup, ToggleGroupItem, type IconCategory, type IconName, type SelectOption,
 } from '../src/primitives'
 
-import { ICON_OPTIONS, iconImport, isIconPackId } from './icon-pack-imports'
+import { ICON_OPTIONS, effectiveIconSettings, iconImport, iconProviderAttrs, isIconPackId } from './icon-pack-imports'
 import { IconStyleFields, PreviewIcons } from './preview-icons'
 
 const index = createIconIndex(ICON_NAMES, [], ICON_CATEGORY_OF, ICON_CATEGORY_META)
@@ -44,11 +44,13 @@ async function writeClipboard(text: string): Promise<void> {
 
 const IconTile = memo(function IconTile({
   entry,
+  sizeClass,
   selected,
   feedback,
   onPick,
 }: {
   entry: IconSearchEntry
+  sizeClass: string
   selected: boolean
   feedback: 'copied' | 'failed' | null
   onPick: (entry: IconSearchEntry) => void
@@ -92,7 +94,7 @@ const IconTile = memo(function IconTile({
           data-icon-preview=""
           className="flex size-8 items-center justify-center text-ink"
         >
-          <Icon name={name} className="size-6" />
+          <Icon name={name} className={sizeClass} />
         </span>
 
         <span
@@ -115,9 +117,18 @@ const IconTile = memo(function IconTile({
 
 type IconSection = { id: string; title: string; listLabel: string; total: number; entries: IconSearchEntry[] }
 
+const PREVIEW_SIZE_CLASS: Readonly<Record<'14' | '16' | '20' | '24', string>> = {
+  '14': 'size-3.5',
+  '16': 'size-4',
+  '20': 'size-5',
+  '24': 'size-6',
+}
+
 export default function IconNavigator() {
   const [packId, setPackId] = useState<IconPackId>('dreamdiver')
   const [variant, setVariant] = useState('')
+  const [settings, setSettings] = useState<IconSettings | undefined>(undefined)
+  const [previewSize, setPreviewSize] = useState<'14' | '16' | '20' | '24'>('24')
   const [category, setCategory] = useState<string>('all')
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH)
@@ -125,25 +136,32 @@ export default function IconNavigator() {
   const [feedback, setFeedback] = useState<{ key: string; state: 'copied' | 'failed' } | null>(null)
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const toolbarRef = useRef<HTMLDivElement>(null)
+  const trayRef = useRef<HTMLDivElement>(null)
+  const hasPicked = picked !== null
 
   useEffect(() => () => clearTimeout(feedbackTimer.current), [])
 
   useEffect(() => {
     const toolbar = toolbarRef.current
+    const tray = trayRef.current
     const scroller = findScrollParent(toolbar)
     if (!toolbar || !(scroller instanceof HTMLElement)) return
-    const prev = scroller.style.scrollPaddingTop
+    const prevTop = scroller.style.scrollPaddingTop
+    const prevBottom = scroller.style.scrollPaddingBottom
     const sync = () => {
       scroller.style.scrollPaddingTop = `${toolbar.offsetHeight + 12}px`
+      scroller.style.scrollPaddingBottom = tray ? `${tray.offsetHeight + 24}px` : prevBottom
     }
     sync()
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null
     observer?.observe(toolbar)
+    if (tray) observer?.observe(tray)
     return () => {
       observer?.disconnect()
-      scroller.style.scrollPaddingTop = prev
+      scroller.style.scrollPaddingTop = prevTop
+      scroller.style.scrollPaddingBottom = prevBottom
     }
-  }, [packId])
+  }, [packId, hasPicked])
 
   const selectedPack = iconImport(packId, variant)
   const trimmedQuery = query.trim()
@@ -303,10 +321,20 @@ export default function IconNavigator() {
     }
   }
 
+  const activeSettings = effectiveIconSettings(packId, variant, settings)
+  const hasPackCustomization = variant !== '' || activeSettings !== undefined
+  const providerAttrs = iconProviderAttrs(packId === 'dreamdiver' ? null : selectedPack.symbol, activeSettings)
+  const providerLine = providerAttrs ? `<IconProvider ${providerAttrs}>` : '<IconProvider>'
+  const importLine = packId === 'dreamdiver'
+    ? (activeSettings ? "import { IconProvider } from '@acaprino/sigrid'" : '// Dreamdiver is active by default without IconProvider')
+    : `import { ${selectedPack.symbol} } from '${selectedPack.entry}'`
+  const packSnippet = packId === 'dreamdiver'
+    ? (activeSettings ? `${importLine}\n\n${providerLine}` : importLine)
+    : `import { IconProvider } from '@acaprino/sigrid'\n${importLine}\n\n${providerLine}`
+
   const pickedArea = picked?.category && picked.category in ICON_CATEGORY_META
     ? ICON_CATEGORY_META[picked.category as IconCategory].label
     : null
-  const packSnippet = `import { ${selectedPack.symbol} } from '${selectedPack.entry}'\n\n<IconProvider pack={${selectedPack.symbol}}>`
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -331,12 +359,12 @@ export default function IconNavigator() {
             value={category}
             onValueChange={setCategory}
             renderMark={(o) => (
-              <PreviewIcons decorative id={packId} variant={variant}>
+              <PreviewIcons decorative id={packId} variant={variant} settings={activeSettings}>
                 <Icon name={o.samples[0] ?? 'layout'} className="size-4 shrink-0" />
               </PreviewIcons>
             )}
             renderPreview={(o) => (
-              <PreviewIcons decorative id={packId} variant={variant}>
+              <PreviewIcons decorative id={packId} variant={variant} settings={activeSettings}>
                 <span className="flex items-center justify-center gap-3 text-ink">
                   {o.samples.map((name) => (
                     <Icon key={name} name={name} className="size-4" />
@@ -374,25 +402,56 @@ export default function IconNavigator() {
             ) : null}
           </div>
         </div>
+      </div>
 
-        {packId !== 'dreamdiver' ? (
-          <div className="flex min-w-0 flex-wrap items-end gap-3">
-            <IconStyleFields id={packId} variant={variant} onChange={setVariant} />
-            <div className="ms-auto flex min-w-0 items-center gap-2 @md/showcase:flex-1 @md/showcase:basis-64 @md/showcase:justify-between @md/showcase:rounded-md @md/showcase:border @md/showcase:border-(--line-subtle) @md/showcase:bg-raised @md/showcase:px-3 @md/showcase:py-2">
-              <code className="hidden min-w-0 truncate font-mono text-2xs text-ink-soft @md/showcase:block">
-                {`import { ${selectedPack.symbol} } from '${selectedPack.entry}'`}
-              </code>
-              <CopyButton value={packSnippet} label="Copy pack setup" size="sm" />
-            </div>
-          </div>
+      <div data-icon-parameters="" className="flex min-w-0 flex-wrap items-end gap-3 border-b border-(--line-subtle) pb-4">
+        <IconStyleFields
+          id={packId}
+          variant={variant}
+          onChange={setVariant}
+          settings={settings}
+          onSettingsChange={setSettings}
+        />
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-ink-mute">Preview size</span>
+          <ToggleGroup
+            aria-label="Preview size"
+            value={previewSize}
+            onValueChange={next => {
+              if (next === '14' || next === '16' || next === '20' || next === '24') setPreviewSize(next)
+            }}
+          >
+            <ToggleGroupItem value="14">14</ToggleGroupItem>
+            <ToggleGroupItem value="16">16</ToggleGroupItem>
+            <ToggleGroupItem value="20">20</ToggleGroupItem>
+            <ToggleGroupItem value="24">24</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+        {hasPackCustomization ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setVariant('')
+              setSettings(undefined)
+            }}
+          >
+            Reset pack
+          </Button>
         ) : null}
+        <div className="ms-auto flex min-w-0 items-center gap-2 @md/showcase:flex-1 @md/showcase:basis-64 @md/showcase:justify-between @md/showcase:rounded-md @md/showcase:border @md/showcase:border-(--line-subtle) @md/showcase:bg-raised @md/showcase:px-3 @md/showcase:py-2">
+          <code className="hidden min-w-0 truncate font-mono text-2xs text-ink-soft @md/showcase:block">
+            {packId === 'dreamdiver' && activeSettings ? providerLine : importLine}
+          </code>
+          <CopyButton value={packSnippet} label="Copy pack setup" size="sm" />
+        </div>
       </div>
 
       <span role="status" className="sr-only">
         {feedback?.state === 'copied' ? 'Copied to clipboard' : feedback?.state === 'failed' ? 'Could not copy' : ''}
       </span>
 
-      <PreviewIcons id={packId} variant={variant}>
+      <PreviewIcons id={packId} variant={variant} settings={activeSettings}>
         {ordered.length > 0 ? (
           <section aria-label="Icon results" data-icon-results="" className="flex min-w-0 flex-col gap-6">
             {sections.map((section) => (
@@ -408,6 +467,7 @@ export default function IconNavigator() {
                     <IconTile
                       key={entry.name}
                       entry={entry}
+                      sizeClass={PREVIEW_SIZE_CLASS[previewSize]}
                       selected={picked?.name === entry.name}
                       feedback={feedback?.key === entry.name ? feedback.state : null}
                       onPick={handlePick}
@@ -460,6 +520,7 @@ export default function IconNavigator() {
 
         {picked ? (
           <div
+            ref={trayRef}
             data-icon-tray=""
             role="region"
             aria-label="Selected icon"

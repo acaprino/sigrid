@@ -12,16 +12,26 @@ test('the published agent catalogue matches the source and finds icons by meanin
   const catalog = JSON.parse(readFileSync(`${root}agents/catalog.json`, 'utf8'))
   const typed = Object.keys(pkg.exports).filter((key) => pkg.exports[key].types).flatMap(key => {
     if (key !== './icon-variants/*') return [key]
-    return catalog.iconPacks.flatMap(({ id, variants, corners }: { id: string; variants: string[]; corners: string[] }) =>
+    return catalog.iconPacks.flatMap(({ id, variants, corners, grids = [] }: { id: string; variants: string[]; corners: string[]; grids?: string[] }) =>
       (corners.length ? corners : ['']).flatMap((corner, i) =>
-        variants.slice(i === 0 ? 1 : 0).map(style => key.replace('*', [id, i ? corner : '', style].filter(Boolean).join('-')))))
+        variants.flatMap((style, sIdx) => {
+          const gridList = grids.length && style !== 'filled' && style !== 'bold' ? grids : ['']
+          return gridList.flatMap((grid, gIdx) => {
+            if (i === 0 && gIdx === 0 && sIdx === 0) return []
+            return [key.replace('*', [id, i ? corner : '', gIdx ? grid : '', style].filter(Boolean).join('-'))]
+          })
+        })))
   })
   expect(catalog.entries.map((entry: { import: string }) => entry.import).sort())
     .toEqual(typed.map((key) => pkg.name + key.slice(1)).sort())
   const lookup = execFileSync(process.execPath, [
     `${root}bin/sigrid-catalog.mjs`, 'auditPage', 'AuditOptions', 'AuditRule', 'RULES', 'DockviewApi',
-    'Combobox', 'AvatarGroup', 'AvatarGroupProps', 'AvatarPicker', 'Conversation', 'DecisionInbox', 'Heatmap',
+    'SIGRID_GENERATIVE', 'parseGenerativeProgram', 'GenerativeSurface', 'GenerativeActions', 'Combobox', 'AvatarGroup', 'AvatarGroupProps', 'AvatarPicker', 'Conversation', 'DecisionInbox', 'Heatmap',
   ], { encoding: 'utf8' })
+  expect(lookup).toContain("import { parseGenerativeProgram } from '@acaprino/sigrid/generative/core'")
+  expect(lookup).toContain("import { GenerativeSurface } from '@acaprino/sigrid/generative'")
+  expect(lookup).toContain(".prompt({ mode: 'fenced' })")
+  expect(lookup).toContain('Map intent names to GenerativeActionRule')
   expect(lookup).toContain("import { Combobox } from '@acaprino/sigrid/primitives'")
   expect(lookup).toContain("import { AvatarGroup } from '@acaprino/sigrid/components'")
   expect(lookup).toContain("import type { AvatarGroupProps } from '@acaprino/sigrid/components'")

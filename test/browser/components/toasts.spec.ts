@@ -448,7 +448,16 @@ async function checkFootsClear(page: Page, press: (target: Locator) => Promise<v
     const sheetFoot = sheet.locator('[data-slot="sheet-footer"]').getByRole('button')
     await press(sheet.getByRole('button', { name: 'Show error', exact: true }))
     await expectClearOfNotices(page, sheetFoot)
+    // A sheet that covers a narrow window covers the frame's foot too: the stack stands on the bottom of the window
+    // (16px from it), not over a bar that is out of sight, and goes back above the bar when the sheet closes.
+    const view = page.viewportSize()!
+    const noticeGap = async () => {
+      const box = (await page.locator('body > [data-sigrid-portal="notice"] [data-toasts] [data-toast-id]').last().boundingBox())!
+      return view.height - (box.y + box.height)
+    }
+    if (view.width < 640) await expect.poll(noticeGap).toBeLessThanOrEqual(17)
     await press(sheet.getByRole('button', { name: 'Done', exact: true }))
+    if (view.width < 640) await expect.poll(noticeGap).toBeGreaterThan(17)
     await expect(sheet).toBeHidden()
     await press(stage.getByRole('button', { name: 'Clear notices', exact: true }))
     await expect(telemetry).toContainText('notices:0')

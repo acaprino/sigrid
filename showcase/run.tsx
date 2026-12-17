@@ -51,7 +51,7 @@ function Run() {
   }
   return (
     <MotionProvider animated={app.look.animated}>
-      <PreviewIcons id={editorIcons(app.look)} variant={app.look.iconVariant}>
+      <PreviewIcons id={editorIcons(app.look)} variant={app.look.iconVariant} settings={app.look.iconSettings}>
         {/* Keep the editor on the same screen when the running app navigates. */}
         <RunApp app={app} host={host} screen={params.get('screen') ?? undefined} onScreen={(id) => window.parent !== window && window.parent.postMessage({ type: 'sigrid-run-screen', id }, location.origin)} />
       </PreviewIcons>

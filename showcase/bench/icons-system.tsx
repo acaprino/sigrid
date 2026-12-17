@@ -3,13 +3,22 @@
 // representative semantic icon categories (navigation, actions, status, directional arrows, filled heart/star),
 // internal chrome glyph inheritance (`Select`), `MorphIcon` (`plus` & `menu`) active morphing, RTL mirroring and touch.
 import * as React from 'react'
-import { IconProvider, useIconPack, type IconPack } from '../../src/index'
+import {
+  IconProvider,
+  useIconPack,
+  useIconSettings,
+  type IconPack,
+  type IconSecondaryTone,
+  type IconStrokeCap,
+} from '../../src/index'
 import { DREAMDIVER_ICONS } from '../../src/icons-dreamdiver'
 import { LUCIDE_ICONS } from '../../src/icons-lucide'
 import { TABLER_ICONS } from '../../src/icons-tabler'
 import { PHOSPHOR_ICONS } from '../../src/icons-phosphor'
 import { CARBON_ICONS } from '../../src/icons-carbon'
 import { FLUENT_ICONS } from '../../src/icons-fluent'
+import { OMAKASE_ICONS } from '../../src/icons-omakase'
+import { OMAKASE_ICONS as OMAKASE_SHARP_DUOTONE } from '../../src/icon-variants/omakase-sharp-duotone'
 import {
   Badge,
   Button,
@@ -26,7 +35,7 @@ import {
   type IconName,
 } from '../../src/primitives'
 
-type BenchPackId = 'dreamdiver' | 'lucide' | 'tabler' | 'phosphor' | 'carbon' | 'fluent'
+type BenchPackId = 'dreamdiver' | 'lucide' | 'tabler' | 'phosphor' | 'carbon' | 'fluent' | 'omakase'
 
 type PackEntry = {
   readonly id: BenchPackId
@@ -41,6 +50,7 @@ const PACKS: readonly PackEntry[] = [
   { id: 'phosphor', label: PHOSPHOR_ICONS.label, pack: PHOSPHOR_ICONS },
   { id: 'carbon', label: CARBON_ICONS.label, pack: CARBON_ICONS },
   { id: 'fluent', label: FLUENT_ICONS.label, pack: FLUENT_ICONS },
+  { id: 'omakase', label: OMAKASE_ICONS.label, pack: OMAKASE_ICONS },
 ]
 
 const PACK_BY_ID: Readonly<Record<BenchPackId, IconPack>> = {
@@ -50,6 +60,7 @@ const PACK_BY_ID: Readonly<Record<BenchPackId, IconPack>> = {
   phosphor: PHOSPHOR_ICONS,
   carbon: CARBON_ICONS,
   fluent: FLUENT_ICONS,
+  omakase: OMAKASE_ICONS,
 }
 
 const PACK_OPTIONS = PACKS.map((entry) => ({
@@ -101,15 +112,18 @@ function ActivePackTelemetry({
   filled,
   plusActive,
   menuActive,
+  sharpDuotone,
 }: {
   filled: boolean
   plusActive: boolean
   menuActive: boolean
+  sharpDuotone: boolean
 }) {
   const pack = useIconPack()
+  const settings = useIconSettings()
   return (
     <Text variant="muted" data-testid="icons-telemetry">
-      pack:{pack.id} filled:{String(filled)} plus:{String(plusActive)} menu:{String(menuActive)}
+      pack:{pack.id} filled:{String(filled)} plus:{String(plusActive)} menu:{String(menuActive)} stroke:{settings.strokeWidth ?? 1.5} cap:{settings.cap ?? 'pack'} duotone:{String(sharpDuotone)}
     </Text>
   )
 }
@@ -119,18 +133,32 @@ export default function IconsSystemBench() {
   const [filled, setFilled] = React.useState(true)
   const [plusActive, setPlusActive] = React.useState(false)
   const [menuActive, setMenuActive] = React.useState(false)
+  const [strokeWidth, setStrokeWidth] = React.useState<number | undefined>(undefined)
+  const [cap, setCap] = React.useState<IconStrokeCap | undefined>(undefined)
+  const [secondaryTone, setSecondaryTone] = React.useState<IconSecondaryTone | undefined>(undefined)
+  const [sharpDuotone, setSharpDuotone] = React.useState(false)
 
-  const activePack = PACK_BY_ID[packId]
+  const activePack = packId === 'omakase' && sharpDuotone ? OMAKASE_SHARP_DUOTONE : PACK_BY_ID[packId]
 
   const resetDefaults = () => {
     setPackId('dreamdiver')
     setFilled(true)
     setPlusActive(false)
     setMenuActive(false)
+    setStrokeWidth(undefined)
+    setCap(undefined)
+    setSecondaryTone(undefined)
+    setSharpDuotone(false)
   }
 
   return (
-    <IconProvider pack={activePack}>
+    <IconProvider
+      pack={activePack}
+      strokeWidth={strokeWidth}
+      cap={cap}
+      secondaryTone={secondaryTone}
+      secondaryOpacity={sharpDuotone ? 0.45 : undefined}
+    >
       <Column gap="lg">
         <Column gap="xs">
           <Heading level={1}>Icons system bench</Heading>
@@ -138,6 +166,7 @@ export default function IconsSystemBench() {
             filled={filled}
             plusActive={plusActive}
             menuActive={menuActive}
+            sharpDuotone={sharpDuotone}
           />
         </Column>
 
@@ -189,6 +218,33 @@ export default function IconsSystemBench() {
             <Badge tone="info" data-testid="pack-badge">
               {activePack.label}
             </Badge>
+            <Button
+              variant="outline"
+              aria-pressed={strokeWidth === 2}
+              onClick={() => {
+                const next = strokeWidth === 2 ? undefined : 2
+                setStrokeWidth(next)
+                setCap(next ? 'square' : undefined)
+              }}
+              data-testid="toggle-stroke-btn"
+            >
+              Bold square stroke
+            </Button>
+            <Button
+              variant="outline"
+              aria-pressed={sharpDuotone}
+              onClick={() => {
+                setPackId('omakase')
+                setSharpDuotone((prev) => {
+                  const next = !prev
+                  setSecondaryTone(next ? 'accent' : undefined)
+                  return next
+                })
+              }}
+              data-testid="toggle-omakase-duotone-btn"
+            >
+              Omakase sharp duotone
+            </Button>
           </Cluster>
 
           <Grid min="xs" gap="sm" as="ul" aria-label="Semantic icon grid" data-testid="semantic-icon-grid">

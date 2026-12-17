@@ -13,8 +13,8 @@ Read `AGENTS.md` beside that file. Paths below refer to that package. If depende
 use the project's install procedure. Rely on the installed APIs when the plugin describes a newer release.
 
 Use `sigrid-new-app` for an empty project, `sigrid-theme` for appearance, `sigrid-native` for Tauri, `sigrid-review` for a usability
-review and `sigrid-audit` for a measured report. For an Imago app, consult the installed Imago
-`docs/design-file.md` and `docs/using-imago.md` before changing the shell.
+review and `sigrid-audit` for a measured report. For desktop apps using `@acaprino/sigrid/shell`, look up `defineApp`, `startApp`
+and `AppWindow` via `sigrid-catalog`.
 
 ## Look up the parts
 
@@ -94,6 +94,20 @@ from `@acaprino/sigrid/primitives`. Inherit the app’s motion preference. Omit 
 Use the installed `docs/motion.md` for other textures. Keep gallery controls out of app props.
 For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
 
+For AI agent chats, step-by-step reasoning, live steering and human-in-the-loop pauses, look up `Chat`,
+`ChainOfThought`, `Reasoning`, `Inquiry`, `PermissionRequest`, `AgentTrail`, `AgentSteering` and
+`ResponseStream` (`docs/ai-documents.md`). Wire `onQueue` (`Enter`) and `onSteer` (`Ctrl/Cmd+Enter` or «Now»)
+on `Chat` or `PromptInput` so `Stop` stays anchored at inline-end while `busy` (R14), pass `composer={false}`
+on a companion `AgentSteering` panel beside `Chat` so `PromptInput` remains the single composer (R3), and use
+`Inquiry` for inline free-text or single/multiple-choice pauses rather than custom chat cards.
+
+For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
+Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
+`generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
+Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
+Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
+For charts, add only the required adapters with `createGenerativeCharts` and generate the prompt from the extended library.
+
 ## Choose feedback only when it helps
 
 Follow the **Motion Primitives + Sigrid shell** protocol in the installed `docs/motion.md`. Check the
@@ -118,7 +132,6 @@ theme's form, never a loop, beside a still `Dot`, `Count` or `Badge`.
 
 Run the app's build and tests. Follow its generated instructions or the installed `docs/checks.md`.
 Use `sigrid-audit` for one report covering the source and changed pages. Keep `own-class` enabled.
-For Imago shell changes also run `npm exec --no -- imago-check --root .`.
 
 Try the changed task at 390px and desktop width, in light and dark. Follow one item across the transition.
 For motion changes, repeat the action in Rich, Calm, Minimal, off and system reduced motion.

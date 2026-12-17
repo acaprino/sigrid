@@ -33,15 +33,33 @@ import {
   type PieSectorShapeProps,
   type RadialBarSectorProps,
 } from 'recharts'
-import { hueColor, hueScale, type HueName } from '../hues'
+import { type HueName } from '../hues'
 import { useChartLook } from '../internal/chart-scheme'
+import {
+  DEFAULT_CHART_HUES,
+  chartHuesNearAccent,
+  chartSeriesColors,
+  chartSeriesStyle,
+  selectEvenlySpacedItems,
+  type ChartFillPattern,
+  type ChartMarkerShape,
+  type ChartSeriesStyle,
+} from '../internal/chart-series'
+import { FOCUS_RING } from '../lib/focus'
 import { cn } from '../lib/utils'
-import type { ColorHarmony } from '../theme-catalog'
-import type { ThemeScheme, TonePreset } from '../theme-engine'
+import type { TonePreset } from '../theme-engine'
 import { useLocale, useWords } from '../words'
 
-/** Default series hue order when a series omits `hue` (beyond series 0, which follows `--color-accent-mark`). */
-export const DEFAULT_CHART_HUES: readonly HueName[] = ['blue', 'teal', 'amber', 'violet', 'coral', 'emerald', 'indigo', 'magenta']
+export {
+  DEFAULT_CHART_HUES,
+  chartHuesNearAccent,
+  chartSeriesColors,
+  chartSeriesStyle,
+  selectEvenlySpacedItems,
+  type ChartFillPattern,
+  type ChartMarkerShape,
+  type ChartSeriesStyle,
+}
 
 /** One plotted data series of a `LineChart` or `BarChart`. */
 export type ChartSeries = {
@@ -53,132 +71,6 @@ export type ChartSeries = {
   hue?: HueName | undefined
   /** Draw a dashed line in line and area charts, for example to distinguish planned values. */
   dashed?: boolean | undefined
-}
-
-/**
- * Picks `count` evenly spaced items from `items`, always including the first and last when `count >= 2`.
- * Useful for capping x-axis ticks on dense time series without clipping the range ends.
- */
-export function selectEvenlySpacedItems<T>(items: readonly T[], count: number): T[] {
-  if (items.length === 0 || count <= 0) return []
-  if (items.length <= count) return [...items]
-  if (count === 1) return [items[0]!]
-  const out: T[] = []
-  for (let i = 0; i < count; i++) {
-    const index = Math.round((i * (items.length - 1)) / (count - 1))
-    out.push(items[Math.max(0, Math.min(index, items.length - 1))]!)
-  }
-  return out
-}
-
-/** The hue angle of a `#rrggbb` colour in degrees, or null for a gray (too little colour to have one). */
-function hueAngle(hex: string): number | null {
-  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
-  if (!m) return null
-  const [r, g, b] = [m[1]!, m[2]!, m[3]!].map((part) => parseInt(part, 16) / 255) as [number, number, number]
-  const max = Math.max(r, g, b)
-  const delta = max - Math.min(r, g, b)
-  if (delta < 0.08) return null
-  const raw = max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4
-  return (raw * 60 + 360) % 360
-}
-
-/** How far apart two hue angles are, in degrees (0 to 180). */
-const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b))
-
-/** Under this gap a default hue reads as the accent's own colour, and two series would look the same. */
-const ACCENT_HUE_GAP = 40
-
-/**
- * The default hues that would be mistaken for `accent` (a `#rrggbb` colour): the ones `chartSeriesColors` leaves out
- * when the first series is drawn in the accent. None for a gray accent or a colour that is not hex.
- */
-export function chartHuesNearAccent(accent: string | null | undefined): HueName[] {
-  const at = accent ? hueAngle(accent) : null
-  if (at === null) return []
-  return DEFAULT_CHART_HUES.filter((hue) => {
-    const angle = hueAngle(hueColor(hue))
-    return angle !== null && hueGap(angle, at) < ACCENT_HUE_GAP
-  })
-}
-
-/** Distinct non-colour marker shapes for categorical series (WCAG 1.4.1 Use of Color). */
-export type ChartMarkerShape = 'circle' | 'square' | 'diamond' | 'triangle'
-/** Distinct non-colour fill patterns for bars and slices when harmony restricts hues (monochromatic / complementary). */
-export type ChartFillPattern = 'solid' | 'diagonal' | 'dots' | 'cross'
-
-export type ChartSeriesStyle = {
-  readonly dash?: string | undefined
-  readonly shape: ChartMarkerShape
-  readonly pattern: ChartFillPattern
-}
-
-const SERIES_SHAPES: readonly ChartMarkerShape[] = ['circle', 'square', 'diamond', 'triangle']
-const SERIES_DASHES: readonly (string | undefined)[] = [undefined, '6 4', '2 3', '8 3 2 3']
-const SERIES_PATTERNS: readonly ChartFillPattern[] = ['solid', 'diagonal', 'dots', 'cross']
-const HARMONY_SLOTS: Readonly<Record<ColorHarmony, readonly string[]>> = {
-  monochromatic: ['var(--color-harmony-1)', 'var(--color-harmony-2)'],
-  complementary: ['var(--color-harmony-1)', 'var(--color-harmony-2)'],
-  analogous: ['var(--color-harmony-1)', 'var(--color-harmony-2)', 'var(--color-harmony-3)'],
-  tetradic: ['var(--color-harmony-1)', 'var(--color-harmony-2)', 'var(--color-harmony-3)', 'var(--color-harmony-4)'],
-}
-
-/**
- * Resolves non-colour differentiation (line dash, legend/tooltip marker shape, bar/slice texture) for series `index`
- * out of `total` under `harmony`. In `monochromatic` and `complementary` (when `total > 1`), series automatically gain
- * distinct dashes, shapes and fill textures so colour is never the sole differentiator (WCAG 1.4.1).
- */
-export function chartSeriesStyle(
-  series: Pick<ChartSeries, 'dashed'>,
-  index: number,
-  total: number,
-  harmony?: ColorHarmony,
-): ChartSeriesStyle {
-  const reinforce = total > 1 && (harmony === 'monochromatic' || harmony === 'complementary')
-  const dash = series.dashed === true ? '6 4' : series.dashed === false ? undefined : reinforce ? SERIES_DASHES[index % SERIES_DASHES.length] : undefined
-  const shape = reinforce ? SERIES_SHAPES[index % SERIES_SHAPES.length]! : 'circle'
-  const pattern = reinforce ? SERIES_PATTERNS[index % SERIES_PATTERNS.length]! : 'solid'
-  return { ...(dash ? { dash } : {}), shape, pattern }
-}
-
-/**
- * Resolves each series to a concrete CSS colour from the active theme's resolved harmony roles (`--color-harmony-1..4`)
- * before drawing unused `DEFAULT_CHART_HUES` fallbacks in the active scheme and tone. Unnamed fallback hues avoid
- * colliding with explicitly chosen hues and with the resolved harmony slot hues already in use.
- */
-export function chartSeriesColors(
-  series: readonly Pick<ChartSeries, 'hue'>[],
-  scheme: ThemeScheme = 'light',
-  tone: TonePreset = 'balanced',
-  accent?: string | null,
-  harmony?: ColorHarmony,
-  harmonyPalette?: readonly (string | undefined)[],
-): string[] {
-  const taken = new Set<HueName>(series.flatMap((item) => (item.hue ? [item.hue] : [])))
-  const roleTokens = harmony ? HARMONY_SLOTS[harmony] : ['var(--color-accent-mark)']
-  const unnamedCount = series.filter((item) => !item.hue).length
-  const usedRoleCount = Math.min(unnamedCount, roleTokens.length)
-  if (usedRoleCount > 0) {
-    const usedHexes = harmonyPalette && harmonyPalette.length > 0 ? harmonyPalette.slice(0, usedRoleCount) : [accent]
-    for (const hex of usedHexes) {
-      for (const hue of chartHuesNearAccent(hex)) taken.add(hue)
-    }
-  }
-  const pool = DEFAULT_CHART_HUES.filter((h) => !taken.has(h))
-  const available = pool.length > 0 ? pool : DEFAULT_CHART_HUES
-  let slotIndex = 0
-  let auto = 0
-  return series.map((item) => {
-    if (item.hue) return hueScale(item.hue, tone, scheme).mark
-    if (slotIndex < roleTokens.length) {
-      const token = roleTokens[slotIndex]!
-      slotIndex += 1
-      return token
-    }
-    const fallback = available[auto % available.length]!
-    auto += 1
-    return hueScale(fallback, tone, scheme).mark
-  })
 }
 
 type TooltipEntry = {
@@ -245,6 +137,7 @@ export function ChartTooltip({ active, payload, label, nameFromPayload = false, 
 }
 
 type LegendEntry = {
+  key?: string | undefined
   value?: string | undefined
   color?: string | undefined
   dashed?: boolean | undefined
@@ -313,14 +206,19 @@ export type ChartLegendProps = {
   layout?: 'horizontal' | 'vertical' | undefined
   align?: 'left' | 'center' | 'right' | undefined
   reversed?: boolean | undefined
+  /** Currently isolated series/slice key. */
+  selected?: string | null | undefined
+  /** Toggle series/slice isolation from the legend (`aria-pressed`). */
+  onSelect?: ((key: string | null) => void) | undefined
   className?: string | undefined
 }
 
-/** Legend list with 8px dots (R10) and logical spacing. */
-export function ChartLegend({ payload, layout = 'horizontal', align = 'left', reversed = false, className }: ChartLegendProps) {
+/** Legend list with 8px dots (R10), logical spacing, and optional interactive series isolation. */
+export function ChartLegend({ payload, layout = 'horizontal', align = 'left', reversed = false, selected, onSelect, className }: ChartLegendProps) {
   if (!payload || payload.length === 0) return null
   const items = reversed ? [...payload].reverse() : payload
   const justify = align === 'center' ? 'justify-center' : align === 'right' ? 'justify-end' : 'justify-start'
+  const hasSelection = selected !== undefined && selected !== null
   return (
     <ul
       data-slot="chart-legend"
@@ -330,12 +228,47 @@ export function ChartLegend({ payload, layout = 'horizontal', align = 'left', re
         className,
       )}
     >
-      {items.map((entry, index) => (
-        <li key={`${entry.value ?? ''}-${index}`} className="flex min-w-0 items-center gap-2">
-          <SeriesMarker color={entry.color} dashed={entry.dashed} shape={entry.shape} band={entry.band} target={entry.target} />
-          <span className="wrap-break-word">{entry.value}</span>
-        </li>
-      ))}
+      {items.map((entry, index) => {
+        const entryKey = entry.key
+        const interactive = Boolean(onSelect && entryKey && !entry.band && !entry.target)
+        const isSelected = Boolean(entryKey && selected === entryKey)
+        const dimmed = hasSelection && !isSelected && !entry.band && !entry.target
+        if (interactive && entryKey && onSelect) {
+          return (
+            <li key={`${entryKey}-${index}`} className="flex min-w-0 items-center">
+              <button
+                type="button"
+                data-slot="chart-legend-item"
+                data-selected={isSelected ? '' : undefined}
+                aria-pressed={isSelected}
+                onClick={() => onSelect(isSelected ? null : entryKey)}
+                className={cn(
+                  'inline-flex min-h-7 min-w-0 cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:px-3',
+                  FOCUS_RING,
+                  isSelected
+                    ? 'bg-ink/8 font-medium text-ink ring-1 ring-line ring-inset'
+                    : dimmed
+                      ? 'text-ink-mute hover:bg-ink/4 hover:text-ink-soft'
+                      : 'text-ink-soft hover:bg-ink/4 hover:text-ink',
+                )}
+              >
+                <span className={cn('inline-flex shrink-0', dimmed && 'opacity-45')}>
+                  <SeriesMarker color={entry.color} dashed={entry.dashed} shape={entry.shape} band={entry.band} target={entry.target} />
+                </span>
+                <span className="wrap-break-word">{entry.value}</span>
+              </button>
+            </li>
+          )
+        }
+        return (
+          <li key={`${entry.value ?? ''}-${index}`} className="flex min-w-0 items-center gap-2">
+            <span className={cn('inline-flex shrink-0', dimmed && 'opacity-45')}>
+              <SeriesMarker color={entry.color} dashed={entry.dashed} shape={entry.shape} band={entry.band} target={entry.target} />
+            </span>
+            <span className={cn('wrap-break-word', isSelected ? 'font-medium text-ink' : dimmed ? 'text-ink-mute' : undefined)}>{entry.value}</span>
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -569,13 +502,23 @@ function referenceLines(lines: readonly ChartReferenceLine[] | undefined, horizo
   ))
 }
 
-function useNumericTick(formatAxis?: (value: number) => string, formatValue?: ChartTooltipProps['formatValue']) {
+/** Stacking mode for cartesian charts: `true` stacks raw values, `'percent'` normalizes each category to `0%–100%`. */
+export type ChartStackMode = boolean | 'percent'
+
+function formatPercentAxis(value: number): string {
+  return `${Math.round(Number(value) * 100)}%`
+}
+
+function useNumericTick(formatAxis?: (value: number) => string, formatValue?: ChartTooltipProps['formatValue'], percent = false) {
   const numberFormat = useChartNumberFormat()
-  return formatAxis ?? (formatValue ? (value: number) => formatValue(Number(value), '') : numberFormat)
+  if (formatAxis) return formatAxis
+  if (percent) return formatPercentAxis
+  return formatValue ? (value: number) => formatValue(Number(value), '') : numberFormat
 }
 
 function legendItems(series: readonly ChartSeries[], colors: readonly string[], styles: readonly ChartSeriesStyle[], lines = false): LegendEntry[] {
-  return series.map(({ label }, index) => ({
+  return series.map(({ key, label }, index) => ({
+    key,
     value: label,
     color: colors[index],
     dashed: lines && Boolean(styles[index]?.dash),
@@ -609,6 +552,10 @@ type CartesianBaseProps<Row extends Record<string, unknown>> = {
   tone?: TonePreset | undefined
   /** Show the legend below the chart. Default true when more than one series. */
   showLegend?: boolean | undefined
+  /** Currently isolated series `key` (dims non-selected series in the plot and legend). */
+  selected?: string | null | undefined
+  /** Toggle series isolation from the legend or plot, passing `null` when cleared. */
+  onSelect?: ((key: string | null) => void) | undefined
   /** Height in pixels, including the legend. Default 240. The chart may grow if the legend wraps. */
   height?: number | undefined
   className?: string | undefined
@@ -617,8 +564,10 @@ type CartesianBaseProps<Row extends Record<string, unknown>> = {
 export type LineChartProps<Row extends Record<string, unknown>> = CartesianBaseProps<Row> & {
   /** Fill under the lines with a flat translucent tint (`fillOpacity: 0.12`, no gradient). Default false. */
   area?: boolean | undefined
-  /** Stack areas when `area` is true. Default false. */
-  stacked?: boolean | undefined
+  /** Stack areas when `area` is true (`'percent'` normalizes each point to `0%–100%`). Default false. */
+  stacked?: ChartStackMode | undefined
+  /** Bridge missing or null points along a line or area series. Default false. */
+  connectNulls?: boolean | undefined
   /** Numeric y-axis domain: `'zero'` (default, starts at 0), `'auto'` (fits plotted values with calm padding for narrow series such as body weight), or an explicit `[min, max]` tuple. */
   yDomain?: 'zero' | 'auto' | readonly [number, number] | undefined
 }
@@ -669,8 +618,11 @@ export function LineChart<Row extends Record<string, unknown>>({
   tone,
   area = false,
   stacked = false,
+  connectNulls = false,
   yDomain = 'zero',
   showLegend,
+  selected,
+  onSelect,
   height = 240,
   className,
 }: LineChartProps<Row>) {
@@ -678,18 +630,23 @@ export function LineChart<Row extends Record<string, unknown>>({
   const { scheme, harmony, tone: activeTone, accent, harmonyPalette } = useChartLook(figureRef)
   const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
-  const tickFormatter = useNumericTick(formatAxis, formatValue)
+  const isStacked = Boolean(stacked)
+  const isPercent = area && stacked === 'percent'
+  const tickFormatter = useNumericTick(formatAxis, formatValue, isPercent)
   const legendOn = showLegend ?? series.length > 1
   const ticks = xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
-  const { domain: yBounds, showZero } = resolveLineDomain(data, series, yDomain)
+  const resolvedDomain = resolveLineDomain(data, series, yDomain)
+  const yBounds: [number, number] | undefined = isPercent ? [0, 1] : resolvedDomain.domain
+  const showZero = isPercent ? true : resolvedDomain.showZero
   const Plot = area ? AreaChart : RechartsLineChart
   const banded = useTightBands(bands, targets)
+  const hasSelection = selected !== undefined && selected !== null
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className}
-      legend={(legendOn || banded.legend.length > 0) && <ChartLegend payload={[...(legendOn ? legendItems(series, colors, styles, true) : []), ...banded.legend]} />}>
+      legend={(legendOn || banded.legend.length > 0) && <ChartLegend selected={selected} onSelect={onSelect} payload={[...(legendOn ? legendItems(series, colors, styles, true) : []), ...banded.legend]} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
-        <Plot title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN}>
+        <Plot title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN} stackOffset={isPercent ? 'expand' : undefined}>
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
           <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
           <YAxis domain={yBounds} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
@@ -700,15 +657,31 @@ export function LineChart<Row extends Record<string, unknown>>({
           {series.map((s, index) => {
             const color = colors[index]!
             const strokeDasharray = styles[index]?.dash
+            const dimmed = hasSelection && selected !== s.key
             const style = {
               type: 'monotone', dataKey: s.key, name: s.label, stroke: color, strokeWidth: 2,
+              strokeOpacity: dimmed ? 0.25 : 1,
               strokeDasharray,
+              connectNulls,
               dot: !area && data.length === 1 ? { r: 3, fill: color } : false,
-              activeDot: { r: 4, fill: 'var(--color-raised)', stroke: color, strokeWidth: 2 },
+              activeDot: {
+                r: 4,
+                fill: 'var(--color-raised)',
+                stroke: color,
+                strokeWidth: 2,
+                ...(onSelect
+                  ? {
+                      className: 'cursor-pointer',
+                      onClick: () => onSelect(selected === s.key ? null : s.key),
+                    }
+                  : {}),
+              },
               isAnimationActive: false,
+              className: onSelect ? 'cursor-pointer' : undefined,
+              onClick: onSelect ? () => onSelect(selected === s.key ? null : s.key) : undefined,
             } as const
             return area
-              ? <Area key={s.key} {...style} stackId={stacked ? 'stack' : undefined} fill={color} fillOpacity={0.12} />
+              ? <Area key={s.key} {...style} stackId={isStacked ? 'stack' : undefined} fill={color} fillOpacity={dimmed ? 0.04 : 0.12} />
               : <Line key={s.key} {...style} />
           })}
           {referencePoints(points)}
@@ -719,8 +692,8 @@ export function LineChart<Row extends Record<string, unknown>>({
 }
 
 export type BarChartProps<Row extends Record<string, unknown>> = CartesianBaseProps<Row> & {
-  /** Stack series bars on top of one another. Default false. */
-  stacked?: boolean | undefined
+  /** Stack series bars on top of one another (`'percent'` normalizes each category to `0%–100%`). Default false. */
+  stacked?: ChartStackMode | undefined
   /** Horizontal bars (`layout="vertical"` in Recharts). Default false. */
   horizontal?: boolean | undefined
   /** Draw background grid lines along the value axis. Defaults to `false` under `charts: 'minimal'`, `true` otherwise. */
@@ -748,6 +721,8 @@ export function BarChart<Row extends Record<string, unknown>>({
   showGrid,
   showValueAxis,
   showLegend,
+  selected,
+  onSelect,
   height = 240,
   className,
 }: BarChartProps<Row>) {
@@ -759,18 +734,22 @@ export function BarChart<Row extends Record<string, unknown>>({
   const valueAxisOn = showValueAxis ?? !minimal
   const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
-  const tickFormatter = useNumericTick(formatAxis, formatValue)
+  const isStacked = Boolean(stacked)
+  const isPercent = stacked === 'percent'
+  const tickFormatter = useNumericTick(formatAxis, formatValue, isPercent)
   const legendOn = showLegend ?? series.length > 1
   const ticks = !horizontal && xTickCount !== undefined && xTickCount > 0 && data.length > xTickCount ? selectEvenlySpacedItems(data, xTickCount).map((row) => row[xKey] as string | number) : undefined
   const rows = data as Row[]
   const margin = !valueAxisOn && !horizontal ? { top: 8, right: 2, left: 2, bottom: 0 } : CHART_MARGIN
   const banded = useTightBands(bands, targets)
+  const hasSelection = selected !== undefined && selected !== null
+  const percentDomain: [number, number] | undefined = isPercent ? [0, 1] : undefined
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className}
-      legend={(legendOn || banded.legend.length > 0) && <ChartLegend payload={[...(legendOn ? legendItems(series, colors, styles) : []), ...banded.legend]} />}>
+      legend={(legendOn || banded.legend.length > 0) && <ChartLegend selected={selected} onSelect={onSelect} payload={[...(legendOn ? legendItems(series, colors, styles) : []), ...banded.legend]} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
-        <RechartsBarChart title={ariaLabel} aria-label={ariaLabel} data={rows} layout={horizontal ? 'vertical' : 'horizontal'} margin={margin} stackOffset={stacked ? 'sign' : undefined}>
+        <RechartsBarChart title={ariaLabel} aria-label={ariaLabel} data={rows} layout={horizontal ? 'vertical' : 'horizontal'} margin={margin} stackOffset={isPercent ? 'expand' : isStacked ? 'sign' : undefined}>
           <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: st.pattern }))} />
           {minimal ? (
             <defs>
@@ -783,13 +762,13 @@ export function BarChart<Row extends Record<string, unknown>>({
           {gridOn ? <CartesianGrid vertical={horizontal} horizontal={!horizontal} stroke="var(--line-subtle)" /> : null}
           {horizontal ? (
             <>
-              <XAxis type="number" hide={!valueAxisOn} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={tickFormatter} />
+              <XAxis type="number" domain={percentDomain} hide={!valueAxisOn} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={tickFormatter} />
               <YAxis type="category" dataKey={xKey as string} tick={AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={formatX} />
             </>
           ) : (
             <>
               <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} />
-              <YAxis hide={!valueAxisOn} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width={valueAxisOn ? 'auto' : 0} tickFormatter={tickFormatter} />
+              <YAxis domain={percentDomain} hide={!valueAxisOn} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width={valueAxisOn ? 'auto' : 0} tickFormatter={tickFormatter} />
             </>
           )}
           {referenceBands(bands, horizontal, false, banded.onFit)}
@@ -801,7 +780,7 @@ export function BarChart<Row extends Record<string, unknown>>({
               key={s.key}
               dataKey={s.key}
               name={s.label}
-              stackId={stacked ? 'stack' : undefined}
+              stackId={isStacked ? 'stack' : undefined}
               fill={
                 styles[i]?.pattern && styles[i]!.pattern !== 'solid'
                   ? `url(#${patternPrefix}-pat-${i})`
@@ -809,9 +788,12 @@ export function BarChart<Row extends Record<string, unknown>>({
                     ? `url(#${patternPrefix}-data-grad)`
                     : colors[i]!
               }
-              radius={stacked || minimal ? 0 : 4}
+              fillOpacity={hasSelection && selected !== s.key ? 0.24 : 1}
+              radius={isStacked || minimal ? 0 : 4}
               maxBarSize={minimal ? 48 : 32}
               isAnimationActive={false}
+              className={onSelect ? 'cursor-pointer' : undefined}
+              onClick={onSelect ? () => onSelect(selected === s.key ? null : s.key) : undefined}
             />
           ))}
           {referencePoints(points, horizontal)}
@@ -832,8 +814,10 @@ export type ChartComboSeries = ChartSeries & {
 export type ComboChartProps<Row extends Record<string, unknown>> = Omit<CartesianBaseProps<Row>, 'series'> & {
   /** Series plotted from each row, each as bars, a line or an area. */
   series: readonly ChartComboSeries[]
-  /** Stack the bars read on the same axis on top of one another. Default false. */
-  stacked?: boolean | undefined
+  /** Stack the bars read on the same axis on top of one another (`'percent'` normalizes primary-axis bars to `0%–100%`). Default false. */
+  stacked?: ChartStackMode | undefined
+  /** Bridge missing or null points along line and area series. Default false. */
+  connectNulls?: boolean | undefined
   /** Format the ticks of the second value axis. Absent: `formatValue` with the key of its first series. */
   formatEndAxis?: ((value: number) => string) | undefined
 }
@@ -858,7 +842,10 @@ export function ComboChart<Row extends Record<string, unknown>>({
   referenceBands: bands,
   tone,
   stacked = false,
+  connectNulls = false,
   showLegend,
+  selected,
+  onSelect,
   height = 240,
   className,
 }: ComboChartProps<Row>) {
@@ -869,7 +856,9 @@ export function ComboChart<Row extends Record<string, unknown>>({
   const numberFormat = useChartNumberFormat()
   const colors = chartSeriesColors(series, scheme, tone ?? activeTone, accent, harmony, harmonyPalette)
   const styles = series.map((s, index) => chartSeriesStyle(s, index, series.length, harmony))
-  const tickFormatter = useNumericTick(formatAxis, formatValue)
+  const isStacked = Boolean(stacked)
+  const isPercent = stacked === 'percent'
+  const tickFormatter = useNumericTick(formatAxis, formatValue, isPercent)
   // The second axis is drawn only when the two axes each have a series: alone, a series is read on the first.
   const firstEnd = series.find((s) => s.axis === 'end')
   const twoAxes = firstEnd !== undefined && series.some((s) => s.axis !== 'end')
@@ -881,17 +870,18 @@ export function ComboChart<Row extends Record<string, unknown>>({
   // Areas lie under the bars and the lines over them, whatever the order of `series` (which the legend keeps).
   const layers = [...drawn.filter((d) => d.kind === 'area'), ...drawn.filter((d) => d.kind === 'bar'), ...drawn.filter((d) => d.kind === 'line')]
   const banded = useTightBands(bands, targets)
-  const seriesLegend: LegendEntry[] = legendOn ? series.map(({ label, as }, index) => ({ value: label, color: colors[index], dashed: Boolean(styles[index]?.dash) && as !== undefined && as !== 'bar', shape: styles[index]?.shape })) : []
+  const seriesLegend: LegendEntry[] = legendOn ? series.map(({ key, label, as }, index) => ({ key, value: label, color: colors[index], dashed: Boolean(styles[index]?.dash) && as !== undefined && as !== 'bar', shape: styles[index]?.shape })) : []
+  const hasSelection = selected !== undefined && selected !== null
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={series.length} pointCount={data.length} height={height} empty={data.length === 0 || series.length === 0} className={className}
-      legend={(legendOn || banded.legend.length > 0) && <ChartLegend payload={[...seriesLegend, ...banded.legend]} />}>
+      legend={(legendOn || banded.legend.length > 0) && <ChartLegend selected={selected} onSelect={onSelect} payload={[...seriesLegend, ...banded.legend]} />}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
-        <ComposedChart title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN} stackOffset={stacked ? 'sign' : undefined}>
+        <ComposedChart title={ariaLabel} aria-label={ariaLabel} data={data as Row[]} margin={CHART_MARGIN} stackOffset={isPercent ? 'expand' : isStacked ? 'sign' : undefined}>
           <ChartPatternDefs prefix={patternPrefix} entries={styles.map((st, index) => ({ color: colors[index]!, pattern: (series[index]?.as ?? 'bar') === 'bar' ? st.pattern : 'solid' }))} />
           <CartesianGrid vertical={false} stroke="var(--line-subtle)" />
           <XAxis dataKey={xKey as string} ticks={ticks} tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={formatX} {...(hasBars ? { scale: 'band' as const } : {})} />
-          <YAxis tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
+          <YAxis domain={isPercent ? [0, 1] : undefined} tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={tickFormatter} />
           {twoAxes ? <YAxis yAxisId={END_AXIS} orientation="right" tick={NUMERIC_AXIS_TICK} tickLine={false} axisLine={false} width="auto" tickFormatter={endTickFormatter} /> : null}
           {referenceBands(bands, false, twoAxes, banded.onFit)}
           <ReferenceLine y={0} stroke="var(--color-line)" />
@@ -900,19 +890,50 @@ export function ComboChart<Row extends Record<string, unknown>>({
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} cursor={hasBars ? { fill: 'var(--line-subtle)' } : { stroke: 'var(--color-ink-mute)', strokeDasharray: '2 4' }}
             content={<ChartTooltip series={series.map(({ key, label, as }, index) => ({ key, label, dash: as !== undefined && as !== 'bar' ? styles[index]?.dash : undefined, shape: styles[index]?.shape, color: colors[index] }))} formatLabel={formatX} formatValue={formatValue} />} />
           {layers.map(({ s, index, color, seriesStyle, kind, axisId }) => {
+            const dimmed = hasSelection && selected !== s.key
             if (kind === 'bar') {
               const barFill = seriesStyle.pattern !== 'solid' ? `url(#${patternPrefix}-pat-${index})` : color
-              return <Bar key={s.key} {...axisId} dataKey={s.key} name={s.label} stackId={stacked ? `stack-${s.axis === 'end' && twoAxes ? 'end' : 'start'}` : undefined} fill={barFill} radius={stacked || minimal ? 0 : 4} maxBarSize={32} isAnimationActive={false} />
+              return (
+                <Bar
+                  key={s.key}
+                  {...axisId}
+                  dataKey={s.key}
+                  name={s.label}
+                  stackId={isStacked ? `stack-${s.axis === 'end' && twoAxes ? 'end' : 'start'}` : undefined}
+                  fill={barFill}
+                  fillOpacity={dimmed ? 0.24 : 1}
+                  radius={isStacked || minimal ? 0 : 4}
+                  maxBarSize={32}
+                  isAnimationActive={false}
+                  className={onSelect ? 'cursor-pointer' : undefined}
+                  onClick={onSelect ? () => onSelect(selected === s.key ? null : s.key) : undefined}
+                />
+              )
             }
             const style = {
               type: 'monotone', dataKey: s.key, name: s.label, stroke: color, strokeWidth: 2,
+              strokeOpacity: dimmed ? 0.25 : 1,
               strokeDasharray: seriesStyle.dash,
+              connectNulls,
               dot: data.length === 1 ? { r: 3, fill: color } : false,
-              activeDot: { r: 4, fill: 'var(--color-raised)', stroke: color, strokeWidth: 2 },
+              activeDot: {
+                r: 4,
+                fill: 'var(--color-raised)',
+                stroke: color,
+                strokeWidth: 2,
+                ...(onSelect
+                  ? {
+                      className: 'cursor-pointer',
+                      onClick: () => onSelect(selected === s.key ? null : s.key),
+                    }
+                  : {}),
+              },
               isAnimationActive: false,
+              className: onSelect ? 'cursor-pointer' : undefined,
+              onClick: onSelect ? () => onSelect(selected === s.key ? null : s.key) : undefined,
             } as const
             return kind === 'area'
-              ? <Area key={s.key} {...axisId} {...style} fill={color} fillOpacity={0.12} />
+              ? <Area key={s.key} {...axisId} {...style} fill={color} fillOpacity={dimmed ? 0.04 : 0.12} />
               : <Line key={s.key} {...axisId} {...style} />
           })}
           {referencePoints(points, false, twoAxes)}
@@ -944,6 +965,10 @@ export type PieChartProps = {
   formatValue?: ((value: number, name: string) => string) | undefined
   tone?: TonePreset | undefined
   showLegend?: boolean | undefined
+  /** Currently isolated slice `name` (dims non-selected slices and marks the active legend button). */
+  selected?: string | null | undefined
+  /** Toggle slice isolation from the ring or legend, passing `null` when cleared. */
+  onSelect?: ((name: string | null) => void) | undefined
   height?: number | undefined
   className?: string | undefined
 }
@@ -1045,7 +1070,7 @@ function inspectionSector(props: PieSectorShapeProps | RadialBarSectorProps) {
 }
 
 /** A pie or donut chart with `hueScale` slice colours, raised tooltip and R10 dot legend. */
-export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerValue, centerLabel, formatValue, tone, showLegend = true, height = 240, className }: PieChartProps) {
+export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerValue, centerLabel, formatValue, tone, showLegend = true, selected, onSelect, height = 240, className }: PieChartProps) {
   const figureRef = React.useRef<HTMLElement>(null)
   const patternPrefix = React.useId().replace(/:/g, '')
   const { scheme, harmony, tone: activeTone, accent, harmonyPalette } = useChartLook(figureRef)
@@ -1061,13 +1086,14 @@ export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerVa
   const [crowded, setCrowded] = React.useState(false)
   const under = donut && crowded && centerLabel !== undefined
   const underRef = React.useRef<HTMLParagraphElement>(null)
+  const hasSelection = selected !== undefined && selected !== null
 
   return (
     <ChartFrame figureRef={figureRef} label={ariaLabel} seriesCount={1} pointCount={data.length} height={height} empty={data.length === 0} className={className}
       legend={(showLegend || under) && (
         <>
           {under ? <CenterLabelUnder ref={underRef} label={centerLabel} /> : null}
-          {showLegend ? <ChartLegend align="center" payload={slices.map(({ name, color, shape }) => ({ value: name, color, shape }))} /> : null}
+          {showLegend ? <ChartLegend align="center" selected={selected} onSelect={onSelect} payload={slices.map(({ name, color, shape }) => ({ key: name, value: name, color, shape }))} /> : null}
         </>
       )}
       center={donut && <ChartCenter value={centerValue} label={centerLabel} hole={PIE_HOLE} onCrowded={setCrowded} under={underRef} />}>
@@ -1085,10 +1111,29 @@ export function PieChart({ 'aria-label': ariaLabel, data, donut = true, centerVa
             rootTabIndex={-1}
             shape={inspectionSector}
             isAnimationActive={false}
+            className={onSelect ? 'cursor-pointer' : undefined}
+            onClick={
+              onSelect
+                ? (_data, index) => {
+                    const target = slices[index]?.name
+                    if (target) onSelect(selected === target ? null : target)
+                  }
+                : undefined
+            }
           >
-            {slices.map((slice, index) => (
-              <Cell key={`${slice.name}-${index}`} fill={slice.fill} />
-            ))}
+            {slices.map((slice, index) => {
+              const isSelected = selected === slice.name
+              const dimmed = hasSelection && !isSelected
+              return (
+                <Cell
+                  key={`${slice.name}-${index}`}
+                  fill={slice.fill}
+                  fillOpacity={dimmed ? 0.25 : 1}
+                  stroke={isSelected ? 'var(--color-ink)' : 'none'}
+                  strokeWidth={isSelected ? 2 : 0}
+                />
+              )
+            })}
           </Pie>
           <Tooltip isAnimationActive={false} wrapperStyle={TOOLTIP_WRAPPER} content={<ChartTooltip nameFromPayload series={slices.map(({ name, color, shape }) => ({ key: name, label: name, color, shape }))} formatValue={formatValue} />} />
         </RechartsPieChart>

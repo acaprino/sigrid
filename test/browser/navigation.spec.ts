@@ -382,11 +382,24 @@ test.describe('narrow shell', () => {
     await expect(receipt).toHaveAttribute('data-glyph-sharp', '')
     await page.getByRole('combobox', { name: 'Icon style' }).tap()
     await page.getByRole('option', { name: 'Filled' }).tap()
-    await page.getByRole('combobox', { name: 'Icon corners' }).tap()
-    await page.getByRole('option', { name: 'Round' }).tap()
+    await page.getByRole('group', { name: 'Icon corners' }).getByRole('button', { name: 'Round' }).tap()
     await expect(receipt).toHaveAttribute('data-glyph', 'fill')
     await page.getByRole('button', { name: 'Copy pack setup' }).tap()
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('/icon-variants/coolicons-round-filled')
+
+    await page.getByRole('combobox', { name: 'Icon pack' }).tap()
+    await page.getByRole('option', { name: /Omakase/ }).tap()
+    await page.getByRole('combobox', { name: 'Icon style' }).tap()
+    await page.getByRole('option', { name: 'Duotone' }).tap()
+    await page.getByRole('group', { name: 'Icon corners' }).getByRole('button', { name: 'Sharp' }).tap()
+    await expect(receipt).toHaveAttribute('data-glyph-sharp', 'square')
+    await page.getByRole('group', { name: 'Optical grid' }).getByRole('button', { name: '16 px' }).tap()
+    await page.getByRole('button', { name: 'Fine-tune stroke & layers' }).tap()
+    await page.getByRole('combobox', { name: 'Secondary tone' }).tap()
+    await page.getByRole('option', { name: /Brand accent/ }).tap()
+    await page.getByRole('button', { name: 'Copy pack setup' }).tap()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('/icon-variants/omakase-sharp-16-duotone')
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('secondaryTone="accent"')
 
     await page.evaluate(() => {
       Object.defineProperty(navigator.clipboard, 'writeText', {

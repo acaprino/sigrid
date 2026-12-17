@@ -7,3 +7,6 @@ effectiveness-metrics.json
 /test-results/
 /test-results-e2e/
 /playwright-report/
+/crates/tauri-plugin-sigrid/target/
+/showcase/src-tauri/target/
+/showcase/src-tauri/gen/

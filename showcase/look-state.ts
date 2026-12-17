@@ -13,11 +13,13 @@ import {
   isPalettePresetId,
   normalizeTint,
   paletteDef,
+  readIconSettings,
   toneValues,
   type ColorHarmony,
   type ComponentTint,
   type DensityId,
   type IconPackId,
+  type IconSettings,
   type PalettePreset,
   type PalettePresetGroup,
   type PalettePresetId,
@@ -226,6 +228,8 @@ export function lookConfigSnippet(input: {
   themePreset?: ThemePresetId | null
   iconVariant?: string | undefined
   iconPack?: IconPackId | undefined
+  defaultIconPack?: IconPackId | undefined
+  iconSettings?: IconSettings | undefined
   palette?: PaletteId
   paletteOverride?: PalettePresetId | null
   color: string
@@ -245,8 +249,16 @@ export function lookConfigSnippet(input: {
 }): string {
   if (input.themePreset) {
     const overrides: string[] = []
-    const icons = input.iconPack && iconImport(input.iconPack, input.iconVariant)
-    if (input.iconPack) overrides.push(`  iconPack: '${input.iconPack}',`)
+    const needsPackExport = Boolean(input.iconPack && (input.iconPack !== 'dreamdiver' || input.iconVariant))
+    const icons = needsPackExport && input.iconPack ? iconImport(input.iconPack, input.iconVariant) : null
+    const iconSettings = readIconSettings(input.iconSettings)
+    if (input.iconPack && input.iconPack !== input.defaultIconPack) {
+      overrides.push(`  iconPack: '${input.iconPack}',`)
+    }
+    if (iconSettings) {
+      const entries = Object.entries(iconSettings).map(([k, v]) => `${k}: ${typeof v === 'string' ? `'${v}'` : String(v)}`)
+      overrides.push(`  iconSettings: { ${entries.join(', ')} },`)
+    }
     if (input.paletteOverride) {
       overrides.push(`  palette: '${input.paletteOverride}',`)
     } else if (!input.defaultThemeColor || input.color.toLowerCase() !== input.defaultThemeColor.toLowerCase()) {
@@ -278,9 +290,17 @@ export function lookConfigSnippet(input: {
         overrides.push(`  tints: {`, ...tintLines, `  },`)
       }
     }
+    const iconHeader = icons ? [
+      `// Use this pack at the app root in main.tsx.`,
+      `// import { ICONS } from './look'`,
+      `// import { IconProvider } from '@acaprino/sigrid'`,
+      `// <IconProvider pack={ICONS}><App /></IconProvider>`,
+      `export { ${icons.symbol} as ICONS } from '${icons.entry}'`,
+    ] : []
     if (overrides.length === 0) {
       return [
         `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
+        ...(iconHeader.length > 0 ? [``, ...iconHeader] : []),
         ``,
         `applyKeptScheme({ theme: '${input.themePreset}', storageKey: 'app.scheme' })`,
       ].join('\n')
@@ -288,14 +308,7 @@ export function lookConfigSnippet(input: {
     return [
       `import { extendTheme } from '@acaprino/sigrid'`,
       `import { applyKeptScheme } from '@acaprino/sigrid/assemblies'`,
-      ...(icons ? [
-        ``,
-        `// Use this pack at the app root in main.tsx.`,
-        `// import { ICONS } from './look'`,
-        `// import { IconProvider } from '@acaprino/sigrid'`,
-        `// <IconProvider pack={ICONS}><App /></IconProvider>`,
-        `export { ${icons.symbol} as ICONS } from '${icons.entry}'`,
-      ] : []),
+      ...(iconHeader.length > 0 ? [``, ...iconHeader] : []),
       ``,
       `export const THEME = extendTheme('${input.themePreset}', {`,
       `  id: 'my-app',`,

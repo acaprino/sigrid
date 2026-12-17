@@ -12,17 +12,17 @@ import {
   ToggleGroup, ToggleGroupItem, Tooltip, type DialogWidth,
 } from '../../src/primitives'
 import {
-  AttachmentMarks, AvatarGroup, Calendar, calendarWords, CardCarousel, ChipsInput, ColorFan, ColorPicker, ConfirmDialog,
+  AttachmentMarks, AvatarGroup, BarList, Calendar, calendarWords, CardCarousel, CategoryBar, ChainOfThought, ChipsInput, ColorFan, ColorPicker, ConfirmDialog,
   Conversation, CopyButton, DateField, DateRangeField, DateTimeField, dayPicks, DescriptionList, Dialog, Disclosure,
   DurationField, EmojiPicker, EmojiPickerCategories, EmojiPickerColor, EmojiPickerContent, EmojiPickerFooter,
   EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSets, EmojiPickerSkinTone,
-  EmojiPickerTrigger, EmojiPickerValue, Empty, FieldDefaults, FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, FormField,
-  InlineMarkdown, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, Lightbox,
+  EmojiPickerTrigger, EmojiPickerValue, Empty, FieldDefaults, FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, formatInquiryAnswer, FormField,
+  InlineMarkdown, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, Inquiry, ItemList, ItemRow, Lightbox,
   MarkdownBlocks, Message, Note, OverflowList, PermissionRequest, PromptInput, rangePicks, Reasoning,
-  SearchableSelect, SearchField, SettingRow, SpeedDial, Steps, Suggestions, SwipeRow, Toasts, ToolCall, Tree,
+  SearchableSelect, SearchField, SettingRow, SpeedDial, Steps, Suggestions, SwipeRow, Toasts, ToolCall, Tracker, Tree,
   applySkinTone, createEmojiSet, createIconSet, searchPickerItems, useEmojiPicker,
-  type DateRange, type EmojiPickerItem, type FileDropRefusal, type FilterField, type FilterRule, type PromptInputMark, type StepItem,
-  type ToastItem, type TreeNode,
+  type BarListItem, type DateRange, type EmojiPickerItem, type FileDropRefusal, type FilterField, type FilterRule, type InquiryDecision, type PromptInputMark, type StepItem,
+  type ThoughtStep, type ToastItem, type TrackerSlot, type TreeNode,
 } from '../../src/components'
 import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
@@ -2101,6 +2101,155 @@ export function ConversationParts() {
   )
 }
 
+const CHOICE_SCOPES = [
+  { value: 'canary', label: 'Canary 5 %', description: 'Internal workspaces first' },
+  { value: 'flags', label: 'Feature flag', description: 'Instant rollback switch' },
+  { value: 'audit', label: 'Audit log', description: 'Record every tool decision' },
+] as const
+
+const SIX_REGIONS = [
+  { value: 'eu-west', label: 'EU West (Dublin)' },
+  { value: 'eu-central', label: 'EU Central (Frankfurt)' },
+  { value: 'eu-south', label: 'EU South (Milan)' },
+  { value: 'us-east', label: 'US East (Virginia)' },
+  { value: 'us-west', label: 'US West (Oregon)' },
+  { value: 'ap-northeast', label: 'AP Northeast (Tokyo)' },
+] as const
+
+export function InquiryParts({ animated }: { animated: boolean }) {
+  const [textDecision, setTextDecision] = React.useState<InquiryDecision | null>(null)
+  const [multiDecision, setMultiDecision] = React.useState<InquiryDecision | null>(null)
+  const [regionDecision, setRegionDecision] = React.useState<InquiryDecision | null>(null)
+
+  return (
+    <Section
+      id="inquiry"
+      title="Inquiry"
+      note="An inline human-in-the-loop question when an agent pauses mid-turn for missing context. Omit `options` for an open-ended text prompt (with optional quick-fill `suggestions` or `multiline`), or pass `options` for single choice (`RadioGroup`, compacting above five choices into `Select`), `multiple` (`Checkbox`), and `allowCustom` («Other…»). Once answered or skipped, the card settles into one quiet status line with optional «Change»."
+    >
+      <Row label="open-ended free-text inquiry (with suggestions, Skip and Change)">
+        <div className="w-full max-w-xl">
+          <Inquiry
+            question="Who is this brief for, and what decision should it support?"
+            context="The agent paused before drafting so the tone and figures match your audience."
+            placeholder="e.g. Executive leadership deciding Q3 headcount"
+            suggestions={['Product leadership', 'Finance review', 'Customer advisory board']}
+            decision={textDecision}
+            animated={animated}
+            onSubmit={(answer) => setTextDecision({ answered: true, text: formatInquiryAnswer(answer) })}
+            onSkip={() => setTextDecision({ answered: false, text: 'Skipped — using general executive tone' })}
+            onChange={() => setTextDecision(null)}
+          />
+        </div>
+      </Row>
+      <Row label="multiple-choice inquiry with custom «Other…» input">
+        <div className="w-full max-w-xl">
+          <Inquiry
+            question="Which rollout safeguards should the agent wire?"
+            context="Select one or more safeguards, or write a custom check."
+            options={CHOICE_SCOPES}
+            multiple
+            allowCustom
+            defaultSelected={['flags']}
+            decision={multiDecision}
+            animated={animated}
+            onSubmit={(answer) => setMultiDecision({ answered: true, text: formatInquiryAnswer(answer) })}
+            onChange={() => setMultiDecision(null)}
+          />
+        </div>
+      </Row>
+      <Row label="single choice above five options compacts automatically into Select">
+        <div className="w-full max-w-xl">
+          <Inquiry
+            question="Which primary region should host the workspace?"
+            options={SIX_REGIONS}
+            decision={regionDecision}
+            animated={animated}
+            onSubmit={(answer) => setRegionDecision({ answered: true, text: formatInquiryAnswer(answer) })}
+            onChange={() => setRegionDecision(null)}
+          />
+        </div>
+      </Row>
+      <See view="assemblies" id="chat">See Inquiry inside a full AI agent Chat</See>
+    </Section>
+  )
+}
+
+const COT_SAMPLE: readonly ThoughtStep[] = [
+  {
+    id: 'cot-1',
+    label: 'Query open invoices',
+    meta: '1.1 s',
+    detail: 'Filtered `invoices` for unpaid entries past their net-30 window.',
+    sources: ['paid: false', 'overdue > 7d'],
+  },
+  {
+    id: 'cot-2',
+    label: 'Cross-check payment ledger',
+    meta: '1.4 s',
+    detail: 'Matched bank feed settlements through Friday 17:00 CET; **#104** and **#107** remain unsettled.',
+    sources: ['ledger-2026-q4.csv'],
+  },
+  {
+    id: 'cot-3',
+    label: 'Prepare action options',
+    meta: '0.8 s',
+    detail: 'Drafted reminder summary and checked external email permission scope.',
+  },
+]
+
+export function ChainOfThoughtParts({ animated }: { animated: boolean }) {
+  const [phase, setPhase] = React.useState<number>(1)
+  const liveSteps = React.useMemo<readonly ThoughtStep[]>(
+    () =>
+      COT_SAMPLE.map((step, idx) => ({
+        ...step,
+        status: idx < phase ? 'done' : idx === phase ? 'running' : 'todo',
+        meta: idx < phase ? step.meta : undefined,
+        detail: idx <= phase ? step.detail : undefined,
+        sources: idx <= phase ? step.sources : undefined,
+      })),
+    [phase],
+  )
+  const busy = phase < COT_SAMPLE.length
+
+  return (
+    <Section
+      id="chain-of-thought"
+      title="ChainOfThought and Reasoning"
+      note="Two disclosures for what an assistant thought before answering, aligned with `ToolCall`. `Reasoning` holds prose thinking; `ChainOfThought` composes `Disclosure` and `Steps` for step-by-step reasoning traces with consulted query/source badges. Both stay open while `busy` and fold automatically once the answer begins unless the reader toggled them."
+    >
+      <Row label="live ChainOfThought trace (auto-folds when all steps finish)">
+        <div className="flex w-full max-w-xl flex-col gap-3">
+          <ChainOfThought
+            steps={liveSteps}
+            busy={busy}
+            seconds={busy ? undefined : 3}
+            animated={animated}
+          />
+          <Cluster gap="sm" wrap>
+            <Button variant="outline" size="sm" disabled={!busy} onClick={() => setPhase((p) => Math.min(COT_SAMPLE.length, p + 1))}>
+              Advance thought step
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setPhase(0)}>
+              Restart thinking
+            </Button>
+          </Cluster>
+        </div>
+      </Row>
+      <Row label="prose Reasoning beside settled ChainOfThought">
+        <div className="flex w-full max-w-xl flex-col gap-2">
+          <Reasoning seconds={2} animated={animated}>
+            Comparing overdue invoices against today’s bank settlement export before suggesting reminders.
+          </Reasoning>
+          <ChainOfThought steps={COT_SAMPLE} seconds={3} animated={animated} />
+        </div>
+      </Row>
+      <See view="assemblies" id="chat">See ChainOfThought and Reasoning inside Chat</See>
+    </Section>
+  )
+}
+
 const INVITES = [
   { id: 'inv-1', badge: 'Hosting', title: 'Design review dinner', when: 'Thu, 19:30', where: 'Studio courtyard', people: 'Ada, Grace, Alan' },
   { id: 'inv-2', badge: 'Invited', title: 'Release retrospective', when: 'Fri, 15:00', where: 'Room 4B · Hybrid', people: 'Linus, Margaret' },
@@ -2193,13 +2342,16 @@ const EURO = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR', m
 const EURO_PRECISE = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' }).format
 
 export function StatisticalCharts() {
+  const [isolatedSeries, setIsolatedSeries] = React.useState<string | null>(null)
+  const [isolatedSlice, setIsolatedSlice] = React.useState<string | null>(null)
   return (
-    <Section id="statistical-charts" title="Statistical charts" note="Compare series, mark a target and show how the total breaks down.">
+    <Section id="statistical-charts" title="Statistical charts" note="Compare series, mark a target, normalize stacked shares to 100%, and isolate a series from the legend or plot.">
       <div className="grid w-full min-w-0 gap-4 min-[920px]:grid-cols-2">
         <div className="min-w-0 p-4 min-[920px]:col-span-2">
           <Column gap="md">
             <Heading size="section">Monthly revenue</Heading>
             <LineChart aria-label="Monthly revenue" data={REVENUE} xKey="month" height={264} formatAxis={EURO} formatValue={EURO_PRECISE}
+              selected={isolatedSeries} onSelect={setIsolatedSeries}
               series={[{ key: 'recorded', label: 'Actual revenue' }, { key: 'planned', label: 'Forecast', dashed: true }]}
               referencePoints={[{ category: 'Mar', value: 10150, label: 'Review' }]}
               referenceLines={[{ value: 16000, label: 'Half-year target' }]} />
@@ -2225,7 +2377,8 @@ export function StatisticalCharts() {
         <div className="min-w-0 p-4">
           <Column gap="md">
             <Heading size="section">June by channel</Heading>
-            <PieChart aria-label="June by channel" data={CHANNELS} centerValue={EURO(16000)} centerLabel="Total revenue" formatValue={EURO_PRECISE} height={212} />
+            <PieChart aria-label="June by channel" data={CHANNELS} centerValue={EURO(16000)} centerLabel="Total revenue" formatValue={EURO_PRECISE}
+              selected={isolatedSlice} onSelect={setIsolatedSlice} height={212} />
           </Column>
         </div>
         <div className="min-w-0 p-4">
@@ -2236,6 +2389,140 @@ export function StatisticalCharts() {
           </Column>
         </div>
       </div>
+    </Section>
+  )
+}
+
+const TOP_ROUTES: readonly BarListItem[] = [
+  { id: 'overview', label: '/docs/getting-started', value: 4820, icon: 'file' },
+  { id: 'components', label: '/docs/components/data-table', value: 3610, icon: 'layout' },
+  { id: 'themes', label: '/docs/themes-and-palettes', value: 2490, icon: 'palette' },
+  { id: 'motion', label: '/docs/motion-primitives', value: 1840, icon: 'ai' },
+  { id: 'tauri', label: '/docs/tauri-native-host', value: 1190, icon: 'terminal' },
+]
+
+export function BarLists() {
+  const [chosenRoute, setChosenRoute] = React.useState<string | null>('overview')
+  return (
+    <Section
+      id="bar-list"
+      title="BarList"
+      note="Ranked horizontal proportional bars with full-width inline labels over quiet hue washes and right-aligned tabular figures, with zero Recharts cost. Press a row when onSelect is provided to isolate or cross-filter."
+    >
+      <Row label="top documentation routes: selectable rows with percentage share">
+        <div className="w-full max-w-xl">
+          <BarList
+            aria-label="Top documentation routes"
+            items={TOP_ROUTES}
+            showShare
+            formatValue={(v) => `${v.toLocaleString('en-US')} views`}
+            selected={chosenRoute}
+            onSelect={setChosenRoute}
+          />
+        </div>
+      </Row>
+      <Row label="named hue (teal), ascending order">
+        <div className="w-full max-w-md">
+          <BarList
+            aria-label="Fastest endpoints by p95 latency"
+            hue="teal"
+            sortOrder="ascending"
+            formatValue={(v) => `${v} ms`}
+            items={[
+              { id: 'health', label: 'GET /healthz', value: 14 },
+              { id: 'session', label: 'GET /api/session', value: 38 },
+              { id: 'search', label: 'POST /api/search', value: 112 },
+            ]}
+          />
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+export function CategoryBars() {
+  return (
+    <Section
+      id="category-bar"
+      title="CategoryBar"
+      note="Multi-segment proportional distribution or threshold bars built on Sigrid's harmony palette and non-colour pattern engine, with optional non-colliding scale ticks and a reading marker pin."
+    >
+      <Row label="latency zones with live p95 reading marker">
+        <div className="w-full max-w-xl">
+          <CategoryBar
+            aria-label="Latency threshold zones"
+            showLabels
+            formatValue={(v) => `${v} ms`}
+            marker={{ value: 184, label: 'Current p95' }}
+            segments={[
+              { id: 'fast', label: 'Fast', value: 150, hue: 'emerald' },
+              { id: 'fair', label: 'Degraded', value: 200, hue: 'amber' },
+              { id: 'slow', label: 'Critical', value: 150, hue: 'coral' },
+            ]}
+          />
+        </div>
+      </Row>
+      <Row label="partial workspace storage quota (total={500})">
+        <div className="w-full max-w-xl">
+          <CategoryBar
+            aria-label="Workspace storage usage"
+            total={500}
+            showLabels
+            formatValue={(v) => `${v} GB`}
+            segments={[
+              { id: 'artifacts', label: 'Build artifacts', value: 160 },
+              { id: 'datasets', label: 'Datasets', value: 110 },
+              { id: 'logs', label: 'Snapshots', value: 55 },
+            ]}
+          />
+        </div>
+      </Row>
+    </Section>
+  )
+}
+
+const SAMPLE_UPTIME: readonly TrackerSlot[] = Array.from({ length: 30 }, (_, i) => {
+  const day = i + 1
+  const id = `2026-11-${String(day).padStart(2, '0')}`
+  const label = `Nov ${day}`
+  if (day === 12) return { id, label, status: 'down', detail: '4m primary failover' }
+  if (day === 7 || day === 23) return { id, label, status: 'degraded', detail: 'p95 > 420 ms' }
+  if (day === 30) return { id, label, status: 'empty', detail: 'Window open' }
+  return { id, label, status: 'ok', detail: '100% available' }
+})
+
+export function Trackers() {
+  const [selectedDay, setSelectedDay] = React.useState<string | null>('2026-11-12')
+  return (
+    <Section
+      id="tracker"
+      title="Tracker"
+      note="Single-row temporal status and uptime strips using one shared floating tooltip, roving keyboard focus, touch scrubbing, and distinct column silhouettes so outages and degraded intervals never rely on colour alone."
+    >
+      <Row label="30-day service availability with keyboard inspection">
+        <div className="w-full max-w-2xl">
+          <Tracker
+            aria-label="API Gateway availability, November"
+            title="API Gateway"
+            summary="99.82% uptime"
+            startLabel="30 days ago"
+            endLabel="Today"
+            data={SAMPLE_UPTIME}
+          />
+        </div>
+      </Row>
+      <Row label="selectable incident slots with inline detail readout">
+        <div className="w-full max-w-2xl">
+          <Tracker
+            aria-label="Worker queue checks"
+            title="Inference workers"
+            summary="1 incident"
+            data={SAMPLE_UPTIME.slice(0, 18)}
+            selected={selectedDay}
+            onSelect={setSelectedDay}
+          />
+        </div>
+      </Row>
     </Section>
   )
 }

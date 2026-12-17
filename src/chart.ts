@@ -24,6 +24,7 @@ export {
   type ChartReferencePoint,
   type ChartSeries,
   type ChartSeriesStyle,
+  type ChartStackMode,
   type ChartTooltipProps,
   type ComboChartProps,
   type LineChartProps,

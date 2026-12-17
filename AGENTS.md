@@ -59,8 +59,8 @@ theme. Inside a theme, what differs from one app to the next is the
 layout, which follows what the app does, its brand colour (palette) and its app mark. An app's icon is its
 own mark (the picture of the app, its window and its brand); the icons of its interface are drawn through `Icon`
 from Sigrid's default original set (`DREAMDIVER_ICONS`, Dreamdiver) or another official pack chosen once at the app root
-with `IconProvider`. The 13 upstream sets are Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, and MingCute.
-Use `sigrid-catalog --packs` for their entries and [the icon guide](docs/icons/README.md) for native variants.
+with `IconProvider` (alongside optional live rendering parameters `strokeWidth`, `cap`, `join`, `secondaryOpacity` and `secondaryTone`, or `iconSettings` on `extendTheme`). The 14 upstream sets are Lucide, Tabler, Phosphor, Hugeicons, Remix Icon, Carbon, coolicons, Keyline, TDesign, Siemens iX, Iconaut, Fluent UI, MingCute, and Omakase.
+Use `sigrid-catalog --packs` for their entries, native variants and supported settings, and [the icon guide](docs/icons/README.md) for native variants.
 The app chooses one pack for its interface.
 
 - An app uses only Sigrid's components. It never makes a component of its own that draws: no stylesheet, no class,
@@ -75,16 +75,17 @@ The app chooses one pack for its interface.
   shows it, 16px in a menu, next to its words (Lucide `coins` reads as a clock there). **No cross-pack fallback
   (axiom, owner's rule of 2026-12-08):** when an app chooses icon pack X at its root, every icon in `ICON_NAMES` and
   every chrome glyph MUST come from pack X itself — never falling back to `DREAMDIVER_ICONS` or any other pack. When a
-  function needs a meaning outside `ICON_NAMES`, draw it in Dreamdiver **and** map it in all 13 upstream packs using
+  function needs a meaning outside `ICON_NAMES`, draw it in Dreamdiver **and** map it in all 14 upstream packs using
   that pack's exact icon or, if no literal match exists upstream, the semantically or graphically closest icon from
   **that same pack**. See [docs/icons/README.md](docs/icons/README.md).
 - Before asking for a new part, look in the catalogue for the one Sigrid already has for the need. A request is
   weighed by the function that is missing, never by how the app looked before: a former look is no reason to change
   Sigrid.
-- The shell in Xiox's style (the window and its title bar, the frame, the commands, the look) is Imago's, which is built
-  with Sigrid: Shinatama, Daodan, Muro, Mukade and Xiox stand on it and bring only their screens. Sigrid knows no app.
-  Ethel and Qamille use Sigrid without Imago and keep its look.
-- Where Sigrid or Imago has already decided something, that decision holds (the owner's rule of 2026-12-04). Other
+- The optional desktop shell (`@acaprino/sigrid/shell` paired with `tauri-plugin-sigrid` `features = ["shell"]`, both
+  outside `src/`) provides the frameless desktop window, Snap Layouts, Mica/Acrylic material, commands and look for
+  desktop apps that want a ready-made shell. Sigrid knows no app. Apps that build their own frame use `@acaprino/sigrid`
+  and `@acaprino/sigrid/tauri` directly.
+- Where Sigrid has already decided something, that decision holds (the owner's rule of 2026-12-04). Other
   design systems are a reference only where there is no decision, and then for one thing: shadcn/ui is the target for
   cleanliness and polish (light edges, quiet secondary text, room around things). Touch as little as possible. Nothing
   taken from the web replaces what was made for a native app: the corners, the heights and touch targets, the type
@@ -113,8 +114,8 @@ a Sigrid checkout. `--toolkit` overrides the dependency with a URL, tarball or `
 - **Build** — keep `sigrid()` from `@acaprino/sigrid/vite` in the app's Vite plugins, after Tailwind's. A production
   build then carries only the rules of the parts and classes the app uses, and one icon pack. Write a class and a
   `data-slot` whole, never from pieces. See [Build only what the app uses](docs/reference.md#build-only-what-the-app-uses).
-- **Existing app** — reuse its structure. If `@acaprino/imago` is installed, read its `docs/design-file.md`
-  and `docs/using-imago.md` before editing the shell. Run `npm exec --no -- imago-check --root .` after shell changes.
+- **Existing app** — reuse its structure. Desktop apps using `@acaprino/sigrid/shell` pair `defineApp`, `startApp` and
+  `AppWindow` on the page with `tauri-plugin-sigrid` (`features = ["shell"]`, capability `sigrid:shell`) on the Rust side.
 
 ## The look of an app
 
@@ -190,8 +191,13 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
-   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
+   `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`, `/generative`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
+   For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
+   Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
+   `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
+   Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
+   Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
    `referenceBands` shades a range of values or a stretch of the category axis. Two measures over the same categories

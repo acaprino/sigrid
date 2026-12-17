@@ -18,6 +18,15 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
 - For decorative backgrounds, check the installed `MaterialSurface` textures in `docs/motion.md`.
   `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges.
+- For AI agent chats, Chain of Thought, live steering and human-in-the-loop pauses, compose `Chat` (with
+  `thoughtSteps`, `steer`, `onQueue`, `onSteer`, `inquiries` and `permissions`), `ChainOfThought`, `Inquiry`,
+  `PermissionRequest`, `AgentTrail` and `AgentSteering` (`composer={false}` beside `Chat`) rather than custom
+  accordions or inline form cards (`docs/ai-documents.md`).
+- For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
+  Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
+  `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
+  Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
+  Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
 - Compose Sigrid parts and wire them to app data. Keep `src/app.css` limited to the starter setup.
   Add no custom classes, inline styling, replacement controls or other UI library.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.

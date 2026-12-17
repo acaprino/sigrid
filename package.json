@@ -86,6 +86,14 @@
       "types": "./dist/motion.d.ts",
       "import": "./dist/motion.js"
     },
+    "./generative/core": {
+      "types": "./dist/generative/core.d.ts",
+      "import": "./dist/generative/core.js"
+    },
+    "./generative": {
+      "types": "./dist/generative.d.ts",
+      "import": "./dist/generative.js"
+    },
     "./icons-lucide": {
       "types": "./dist/icons-lucide.d.ts",
       "import": "./dist/icons-lucide.js"
@@ -142,6 +150,10 @@
       "types": "./dist/icons-mingcute.d.ts",
       "import": "./dist/icons-mingcute.js"
     },
+    "./icons-omakase": {
+      "types": "./dist/icons-omakase.d.ts",
+      "import": "./dist/icons-omakase.js"
+    },
     "./icon-variants/*": {
       "types": "./dist/icon-variants/*.d.ts",
       "import": "./dist/icon-variants/*.js"
@@ -174,6 +186,10 @@
       "types": "./dist/tauri.d.ts",
       "import": "./dist/tauri.js"
     },
+    "./shell": {
+      "types": "./dist/shell.d.ts",
+      "import": "./dist/shell.js"
+    },
     "./page-audit": {
       "types": "./bin/page-audit.d.mts",
       "import": "./bin/page-audit.mjs"
@@ -193,6 +209,7 @@
     "dist",
     "src",
     "tauri",
+    "shell",
     "bin",
     "agents",
     "docs",
@@ -222,10 +239,12 @@
     "test": "npm run test:unit && npm run test:browser",
     "test:unit": "vitest run",
     "test:browser": "playwright test",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tauri.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tauri.json --noEmit && tsc -p tsconfig.shell.json --noEmit",
     "lint": "eslint src showcase",
     "showcase": "vite --config showcase/vite.config.mjs",
     "showcase:build": "vite build --config showcase/vite.config.mjs",
+    "showcase:desktop": "cargo tauri dev --manifest-path showcase/src-tauri/Cargo.toml",
+    "showcase:desktop:build": "cargo tauri build --manifest-path showcase/src-tauri/Cargo.toml",
     "showcase:typecheck": "tsc -p showcase/tsconfig.json",
     "typecheck:test": "tsc -p tsconfig.test.json",
     "design:lint": "node tools/zero-slop-design/zsd.mjs lint DESIGN.md --strict",

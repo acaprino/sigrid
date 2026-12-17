@@ -62,8 +62,10 @@ export type AgentSteeringProps = {
   queue: readonly SteeringNote[]
   /** The state of the run. `running` by default; `done` turns the field and the pause button off. */
   status?: 'running' | 'paused' | 'done' | undefined
-  /** The person wrote a note for the next step: the app adds it to `queue`. */
-  onQueue: (text: string) => void
+  /** The person wrote a note for the next step: the app adds it to `queue`. Omit (or set `composer={false}`) when paired beside `Chat`, whose own `PromptInput` already owns the screen's composer (R3). */
+  onQueue?: ((text: string) => void) | undefined
+  /** Show the built-in `PromptInput` composer at the foot. Defaults to `true` when `onQueue` is supplied. */
+  composer?: boolean | undefined
   /**
    * The person wants a note applied to the step under way at once: a new one (its text), or one that waits (its text
    * and its `id`, for the app to take it out of `queue`). Absent: notes only wait, and there is no «Now».
@@ -193,7 +195,7 @@ class TransferSection extends React.Component<TransferSectionProps, unknown, Not
 }
 
 /** An agent at work, steered while it runs: its plan, the notes that wait for its next step, and the field a note is written in. */
-function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running', onQueue, onInterrupt, onRemove, onRetry, onPause, onResume, draft, onDraftChange, placeholder, maxLength, animated, className }: AgentSteeringProps) {
+function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running', onQueue, composer, onInterrupt, onRemove, onRetry, onPause, onResume, draft, onDraftChange, placeholder, maxLength, animated, className }: AgentSteeringProps) {
   const all = useWords()
   const words = all.steering
   const [own, setOwn] = React.useState('')
@@ -232,9 +234,11 @@ function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running'
   }, [steps, words])
 
   const queueNote = (note: string) => {
+    if (!onQueue) return
     onQueue(note)
     setSaid(words.queued)
   }
+  const showComposer = (composer ?? onQueue !== undefined) && onQueue !== undefined
   const applyNow = (note: string, queuedId?: string) => {
     onInterrupt?.(note, queuedId)
     setSaid(words.applied)
@@ -334,44 +338,46 @@ function AgentSteering({ title, agent, elapsed, steps, queue, status = 'running'
         </ul>
       )}
 
-      <div className="flex flex-col gap-1">
-        <PromptInput
-          value={text}
-          onValueChange={setText}
-          onSubmit={queueNote}
-          onSubmitNow={onInterrupt === undefined ? undefined : (note) => applyNow(note)}
-          sendLabel={words.send}
-          label={words.field}
-          placeholder={placeholder ?? words.placeholder}
-          maxLength={maxLength}
-          disabled={done}
-          animated={animated}
-          tools={
-            onInterrupt === undefined ? null : (
-              <Button
-                data-slot="agent-steering-now"
-                type="button"
-                variant="ghost"
-                size="sm"
-                animated={animated}
-                disabled={!ready}
-                onClick={() => {
-                  applyNow(text.trim())
-                  setText('')
-                }}
-              >
-                <Icon name="now" />
-                {words.now}
-              </Button>
-            )
-          }
-        />
-        {onInterrupt === undefined ? null : (
-          <p data-slot="agent-steering-keys" className="text-xs text-ink-mute pointer-coarse:hidden">
-            {words.hint(formatKeys('Ctrl+Enter', undefined, all.keys))}
-          </p>
-        )}
-      </div>
+      {showComposer ? (
+        <div className="flex flex-col gap-1">
+          <PromptInput
+            value={text}
+            onValueChange={setText}
+            onSubmit={queueNote}
+            onSubmitNow={onInterrupt === undefined ? undefined : (note) => applyNow(note)}
+            sendLabel={words.send}
+            label={words.field}
+            placeholder={placeholder ?? words.placeholder}
+            maxLength={maxLength}
+            disabled={done}
+            animated={animated}
+            tools={
+              onInterrupt === undefined ? null : (
+                <Button
+                  data-slot="agent-steering-now"
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  animated={animated}
+                  disabled={!ready}
+                  onClick={() => {
+                    applyNow(text.trim())
+                    setText('')
+                  }}
+                >
+                  <Icon name="now" />
+                  {words.now}
+                </Button>
+              )
+            }
+          />
+          {onInterrupt === undefined ? null : (
+            <p data-slot="agent-steering-keys" className="text-xs text-ink-mute pointer-coarse:hidden">
+              {words.hint(formatKeys('Ctrl+Enter', undefined, all.keys))}
+            </p>
+          )}
+        </div>
+      ) : null}
 
       <span data-slot="agent-steering-said" aria-live="polite" className="sr-only">
         {said}

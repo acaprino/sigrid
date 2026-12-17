@@ -76,9 +76,12 @@ if (listingPacks) {
   const packs = catalog.iconPacks ?? []
   const lines = packs.map((pack) => {
     const entry = `${pack.id.padEnd(10)} ${pack.label.padEnd(13)} import { ${pack.export} } from '${pack.import}'`
-    if (!pack.variants?.length) return entry
-    const corners = pack.corners.length ? "   corners: " + pack.corners.join(", ") : ""
-    return entry + "\n  styles: " + pack.variants.join(", ") + corners
+    const details = []
+    if (pack.variants?.length) details.push('styles: ' + pack.variants.join(', '))
+    if (pack.corners?.length) details.push('corners: ' + pack.corners.join(', '))
+    if (pack.grids?.length) details.push('grids: ' + pack.grids.map((g) => `${g}px`).join(', '))
+    if (pack.settings?.length) details.push('settings: ' + pack.settings.join(', '))
+    return details.length ? `${entry}\n  ${details.join('   ')}` : entry
   })
   process.stdout.write(`${json ? JSON.stringify(packs, null, 2) : lines.join('\n')}\n`)
 } else if (listingCategories) {
@@ -121,12 +124,12 @@ function lookupNames() {
   const all = []
   for (const entry of catalog.entries) {
     const typeOnly = new Set(entry.typeOnly)
-    const addName = (name, file) => all.push({ kind: typeOnly.has(name) ? 'type' : 'name', from: entry.import, file, name })
+    const addName = (name, file, doc) => all.push({ kind: typeOnly.has(name) ? 'type' : 'name', from: entry.import, file, name, ...(doc ? { doc } : {}) })
     for (const file of entry.files) {
       for (const item of file.components ?? []) all.push({ kind: 'component', from: entry.import, file: file.file, ...item })
       for (const item of file.functions ?? []) all.push({ kind: 'function', from: entry.import, file: file.file, ...item })
       for (const item of file.types ?? []) all.push({ kind: 'type', from: entry.import, file: file.file, ...item })
-      for (const name of file.also ?? []) addName(name, file.file)
+      for (const name of file.also ?? []) addName(name, file.file, file.alsoDocs?.[name])
     }
     for (const name of entry.fromLibraries ?? []) addName(name, 're-exported from a dependency')
   }
@@ -165,7 +168,7 @@ function lookupNames() {
       if (item.passesOn) lines.push(`  It also takes the props of ${typeof item.passesOn === 'string' ? item.passesOn : 'the element or the part it draws'}.`)
       if (item.props?.length) lines.push('  props (a ? marks one that can be left out):', ...item.props.map((prop) => `  ${field(prop)}`))
       if (item.fields?.length) lines.push('  fields:', ...item.fields.map((prop) => `  ${field(prop)}`))
-      if (item.kind === 'name' || (item.kind === 'type' && !item.fields)) lines.push('  See the declaration for the full definition.')
+      if (!item.doc && (item.kind === 'name' || (item.kind === 'type' && !item.fields))) lines.push('  See the declaration for the full definition.')
       lines.push('')
     }
   }

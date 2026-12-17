@@ -11,6 +11,7 @@ import type { IconPackId } from './frame'
 import { colorPalette, isPalettePresetId, palettePresetById, type ColorPalettePick, type PalettePreset, type PalettePresetId } from './color-palette'
 import { applyDensity, DEFAULT_DENSITY, densityById, densityWith, isDensityId, type DensityDef, type DensityId } from './density'
 import { warnDevOnce } from './internal/dev-warn'
+import { applyIconSettings, readIconSettings, type IconSettings } from './internal/icon-pack'
 import { applyMotionFeel, DEFAULT_MOTION_FEEL, type MotionFeel } from './internal/motion'
 import { INTERACTION_SOUND_PACKS, type InteractionSoundPackId } from './internal/interaction-sound-bank'
 import type { InteractionSoundMap } from './internal/interaction-sound'
@@ -69,6 +70,8 @@ export interface ThemePreset {
   readonly monoFont: FontId | null
   /** The icon pack for `<IconProvider pack={…}>`, by its id (core imports no optional pack). */
   readonly iconPack: IconPackId
+  /** Optional shared icon rendering parameters (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`). */
+  readonly iconSettings?: IconSettings | undefined
   /** The sound pack for `<InteractionSound pack={…}>` and `<SoundSettings pack={…}>`; `null`, the toolkit's own sounds. */
   readonly soundPack: InteractionSoundPackId | null
   /** The curve, pace and default motion of figures. The app and system decide whether motion is enabled. */
@@ -100,6 +103,7 @@ export interface ThemePresetOverride {
   readonly display?: DisplayType | undefined
   readonly monoFont?: FontId | null | undefined
   readonly iconPack?: IconPackId | undefined
+  readonly iconSettings?: IconSettings | null | undefined
   readonly soundPack?: InteractionSoundPackId | null | undefined
   readonly motion?: Partial<MotionFeel> | undefined
   /** Regional chromatic tonalities (`sidebar`, `titleBar`, `menu`, `toolbar`, `statusBar`, `card`) derived strictly from the active Palette & Harmony. */
@@ -754,6 +758,11 @@ export function extendTheme(base: ThemePreset | PresetIdInput, overrides: ThemeP
     ...(overrides.numeric !== undefined ? { numeric: overrides.numeric } : {}),
     ...(overrides.monoFont !== undefined ? { monoFont: overrides.monoFont } : {}),
     ...(overrides.iconPack !== undefined ? { iconPack: overrides.iconPack } : {}),
+    ...(overrides.iconSettings === null
+      ? { iconSettings: undefined }
+      : overrides.iconSettings !== undefined
+        ? { iconSettings: readIconSettings({ ...source.iconSettings, ...overrides.iconSettings }) }
+        : {}),
     ...(overrides.soundPack !== undefined ? { soundPack: overrides.soundPack } : {}),
     ...(overrides.motion !== undefined ? { motion: { ...source.motion, ...overrides.motion } } : {}),
     ...(source.tints || overrides.tints ? { tints: { ...DEFAULT_THEME_TINTS, ...source.tints, ...overrides.tints } } : {}),
@@ -887,6 +896,8 @@ export interface ApplyThemePresetOptions extends Omit<ThemeSpecPick, 'theme'> {
   readonly density?: DensityId | DensityDef | undefined
   /** Optional regional chromatic tonality overrides layered over the theme's predefined `tints`. */
   readonly tints?: Partial<ThemeRegionTints> | undefined
+  /** Optional shared icon rendering overrides (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`). */
+  readonly iconSettings?: IconSettings | null | undefined
 }
 
 const LOOK_DIAL_ATTRIBUTES = ['data-elevation', 'data-room', 'data-type-scale', 'data-chrome', 'data-charts', 'data-nav-mark', 'data-nav-counts'] as const
@@ -919,6 +930,7 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdI
     syncLookDialAttributes(el, null)
     applyThemeRegionTints(el, null)
     applyFont(el, 'instrument', { monoFont: null })
+    applyIconSettings(el, null)
     applyDisplayType(el, null)
     applyHeadingFont(el, null)
     applyNumericFont(el, null)
@@ -928,6 +940,12 @@ export function applyThemePreset(el: HTMLElement, theme: ThemePreset | PresetIdI
   }
   const def = resolvePreset(theme)
   applyFont(el, def.font, { monoFont: def.monoFont })
+  const mergedIconSettings = options.iconSettings === null
+    ? null
+    : options.iconSettings !== undefined
+      ? readIconSettings({ ...def.iconSettings, ...options.iconSettings }) ?? null
+      : def.iconSettings ?? null
+  applyIconSettings(el, mergedIconSettings)
   applyDisplayType(el, def.display ?? null)
   applyHeadingFont(el, def.heading?.font ?? null, def.heading?.weight, def.heading?.stretch)
   applyNumericFont(el, def.numeric?.font ?? null, { displayOnly: def.numeric?.displayOnly, stretch: def.numeric?.stretch })

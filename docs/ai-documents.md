@@ -1,8 +1,8 @@
 # AI tools and document review
 
 Start with [Document desk](../agents/examples/document-desk.tsx) for a working four-screen app.
-In the showcase, open **Components → AI and documents** for parts such as `PromptInput` and `Conversation`.
-Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `PromptTemplate`, `AgentTrail` and document reviews.
+In the showcase, open **Components → AI and documents** for parts such as `PromptInput`, `Conversation`, `Inquiry` and `ChainOfThought`.
+Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `GenerativeSurface`, `PromptTemplate`, `AgentSteering`, `AgentTrail` and document reviews.
 Use **Assemblies → Workflows and communication** for `DecisionInbox`. The app editor exports React code.
 Use fictional data in editor fields because the editor saves and exports its inputs.
 
@@ -95,6 +95,106 @@ Copying an answer copies its paragraphs as plain text. Preserve the structured r
 | `TokenAlternatives` | Supply literal strings and named slots with candidate words. The first choice is the original. Optional probabilities are fractions from 0 to 1. `onValueChange` returns the chosen indices and composed text. Include spaces in the pieces. |
 
 For a streamed response, use [ResponseStream](reference.md#a-conversation-with-an-assistant) while writing and show the cited parts when your provider finishes.
+
+## Agent chat: thinking, Chain of Thought, live steering and human-in-the-loop inputs
+
+`Chat` coordinates multi-turn agent loops by composing Sigrid's existing conversation and workflow parts without duplicating controls:
+
+| Capability | Part in `@acaprino/sigrid` | Role inside `Chat` (or standalone) |
+| --- | --- | --- |
+| Prose thinking | `Reasoning` (`/components`) | Collapsible Markdown reasoning disclosure (`busy` → «Thought for N s»). |
+| Step-by-step CoT | `ChainOfThought` (`/components`) | Composes `Disclosure` and `Steps` (`ChatMessage.thoughtSteps`) with consulted query/source badges, auto-folding once prose begins. |
+| Phased trail & gates | `AgentTrail` (`/assemblies`) | Embedded flush (`variant="plain"`) via `ChatMessage.trail` with expandable substeps and inline approval gates. |
+| Live steering & queue | `PromptInput` (`/components`), `ResponseStream`, `AgentSteering` (`/assemblies`) | While `busy`, `Stop` stays anchored at the end of `PromptInput` (R14) while `onQueue` (`Enter`) queues follow-ups and `onSteer` (`Ctrl/Cmd+Enter` or «Now») redirects the active turn in flight (`Chat.steer` chips and `ChatMessage.steers` bend markers). Pair with `<AgentSteering composer={false} />` when displaying a dedicated plan and waiting-queue panel beside `Chat` without adding a second composer (R3). |
+| HIL text & choices | `Inquiry` (`/components`) | Pauses a turn (`ChatMessage.inquiries`) for free-text answers (controlled `value` / `onValueChange`, optional quick-fill `suggestions` or `multiline`) or single/multiple choices (controlled `selected` / `onSelectedChange`, compacting >5 single choices into `Select` and supporting `allowCustom` «Other…»), settling into a single status row above the resumed prose with optional «Change». |
+| HIL rights & scopes | `PermissionRequest` (`/components`) | Pauses a turn (`ChatMessage.permissions`) for scoped Allow / Deny decisions, settling into a compact receipt. |
+
+Wire `onAnswerInquiry`, `onAllowPermission` and `onDenyPermission` for the decisions the app supports.
+Missing handlers disable their controls. A single-choice inquiry keeps only the first valid default.
+
+## Stream interactive interfaces (`@acaprino/sigrid/generative`)
+
+Choose the output format before sending the system prompt. For a panel on its own, use
+`SIGRID_GENERATIVE.prompt()` and pass the accumulated program to `GenerativeSurface`. For a conversation,
+use `mode: 'fenced'` and append tokens to the last assistant message. A complete block looks like this.
+
+````text
+Here is your draft.
+
+```sigrid-ui
+root = Column([count, form])
+count = Metric("Drafts", "1")
+form = Form([note], intent="draft.save", submit="Save draft")
+note = TextField("note", "Note", required=true)
+```
+````
+
+Pass the same action rules to both renderers. In this example the host owns the confirmation and the
+save operation. The model can ask for `draft.save` and supply the note. It cannot pick the destination.
+
+```tsx
+import { Chat, type ChatProps } from '@acaprino/sigrid/assemblies'
+import {
+  GenerativeSurface, SIGRID_GENERATIVE, generativePlugin, type GenerativeActionOptions,
+} from '@acaprino/sigrid/generative'
+
+const instructions = 'Use only draft.save with one required text field named note (1–500 characters).'
+export const chatPrompt = SIGRID_GENERATIVE.prompt({ mode: 'fenced', instructions })
+export const panelPrompt = SIGRID_GENERATIVE.prompt({ instructions })
+
+function draftActions(save: (note: string) => Promise<void>): GenerativeActionOptions {
+  return {
+    actions: {
+      'draft.save': {
+        validate: ({ note }) => typeof note === 'string' && note.trim().length > 0 && note.length <= 500,
+        confirm: { title: 'Save this draft?', confirmLabel: 'Save draft', destructive: false },
+      },
+    },
+    onAction: ({ intent, confirmed, values }) => {
+      const note = values['note']
+      if (intent !== 'draft.save' || !confirmed || typeof note !== 'string') throw new Error('Invalid draft')
+      return save(note.trim())
+    },
+  }
+}
+
+type DraftHost = { save: (note: string) => Promise<void> }
+
+export function DraftChat({ save, ...chat }: DraftHost & ChatProps) {
+  return <Chat {...chat} plugins={[generativePlugin(draftActions(save))]} />
+}
+
+export function DraftPanel({ save, code, streaming }: DraftHost & { code: string, streaming: boolean }) {
+  return <GenerativeSurface code={code} streaming={streaming} {...draftActions(save)} />
+}
+```
+
+Set `Chat.busy` while the response is growing. Open fences stay read-only and show source if the
+response stops before the closing fence. A closed fence can accept input while subsequent prose arrives.
+For a standalone panel, set `streaming` to false only when the program is complete. A new complete
+program clears old fields and dialogs. Give distinct messages distinct React keys.
+
+- Supplying `actions` denies unlisted intents. Without it, `onAction` must filter every intent.
+  Without `onAction` the panel cannot send actions. A `confirm` or `destructive` flag on a button or
+  form also opens `ConfirmDialog`. **Require sensitive confirmations in app code** because model flags
+  can be omitted. Repeat authorization and validation in your server or Tauri command. Never use
+  `event.intent` directly as an IPC command name or pass through an unchecked payload.
+- Return the host promise. Sigrid blocks repeat dispatch until it settles. A rejected promise shows
+  a localized error and keeps the inputs available for retry. Make host operations idempotent.
+- Use `onDiagnostics` to inspect repairs and errors. Nested raised cards and metrics flatten, extra
+  primary buttons become secondary, and more than five choices collapse into a `Select`. Inline panels
+  leave the solid action to `PromptInput`. An incomplete or invalid final program offers a source view.
+- Add charts with `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart }))`.
+  Import `BarChart` from `@acaprino/sigrid/chart`. Give the resulting library to the renderer and use
+  its `prompt` so the model sees the same components. The base preset adds no chart dependency.
+- For workers and servers, import `parseGenerativeProgram`, `resolveGenerativeTree`, `g` and library
+  builders from `@acaprino/sigrid/generative/core`. This entry has no React or DOM dependency.
+  Parsing checks syntax. Resolution requires your part library and checks references and props.
+
+Try **Assemblies → GenerativeSurface → Replay stream**. Step through the payout example and inspect
+the simulated event. In the Visual Builder, map each allowed intent to an action. Turn on **Show last
+intent and values** only with sample data. The Builder migrates the former shared action to the explicit intents in a valid saved program.
+Bind new intents separately.
 
 ## Review a document
 

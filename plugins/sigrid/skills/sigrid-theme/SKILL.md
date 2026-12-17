@@ -41,9 +41,11 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    `CommandsProvider`. Let the palette select Light, Dark or System. A theme carries no frame: `ThemeShell`
    takes the app's own `frame`, and changing the theme never changes the structure.
 5. Check the provider import when changing presets. `THEME.iconPack` is an ID. Pass the corresponding pack
-   **object** to `IconProvider` once. The starter pairs Ashfall with `LUCIDE_ICONS`. Use `Icon` for every
-   semantic name, with no cross-pack fallback or user-facing pack picker. Use the same export from the
-   variant entry in `docs/icons/README.md` for a native style such as `filled` or `round-filled`.
+   **object** to `IconProvider` once, along with any pack rendering parameters (`strokeWidth`, `cap`, `join`,
+   `secondaryOpacity`, `secondaryTone`; or `iconSettings` on `extendTheme` / `applyIconSettings`). The starter
+   pairs Ashfall with `LUCIDE_ICONS`. Use `Icon` for every semantic name, with no cross-pack fallback or
+   user-facing pack picker. Use `sigrid-catalog --packs` and `docs/icons/README.md` for native style, corner
+   and optical-grid entries such as `filled`, `round-filled` or `omakase-sharp-16-two-tone`.
 6. Coordinate the sensory profile with saved preferences. Keep motion and sound opt-in with
    `useKeptMotion`, `MotionProvider`, `MotionChoice` and `useKeptSound`. Use the same
    `pack={THEME.soundPack ?? undefined}` for `InteractionSound` and `SoundSettings`.

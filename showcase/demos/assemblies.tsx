@@ -5,11 +5,11 @@ import {
   Button, Cluster, Heading, Input, RadioGroup, RadioGroupItem, Text, Thumbnail, ToggleGroup, ToggleGroupItem,
 } from '../../src/primitives'
 import {
-  DescriptionList, Empty, FormField, Toasts, ToolCall, type ToastItem,
+  DescriptionList, Empty, formatInquiryAnswer, FormField, Toasts, ToolCall, type InquiryAnswer, type ToastItem,
 } from '../../src/components'
 import {
   AgentSteering, AttachmentsSection, AttachmentViewer, AuthForm, Chat, ContactForm, SwipeDeck, type AttachmentView,
-  type AuthMode, type ChatMessage, type SteeringNote, type SteeringStep, type SwipeDeckLayout, Wizard,
+  type AuthMode, type ChatInquiry, type ChatMessage, type ChatPermission, type ResponseSteer, type SteeringNote, type SteeringStep, type SwipeDeckLayout, Wizard,
 } from '../../src/assemblies'
 import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
@@ -17,64 +17,389 @@ import { ATTACHMENTS, PICTURES, PIXEL } from './shared'
 import { SETUP_STEPS } from './components'
 
 const FIRST_TURNS: ChatMessage[] = [
-  { id: 'm1', from: 'user', text: 'Which invoices are still open?' },
+  { id: 'm1', from: 'user', text: 'Audit open Q4 invoices and prepare a collection plan.' },
   {
     id: 'm2',
     from: 'assistant',
     time: '10:42',
-    reasoning: 'I look for invoices that were sent and have no payment against them.',
     reasoningSeconds: 3,
-    tools: [{ id: 't1', name: 'Search invoices', summary: '2 results', input: '{ "paid": false }', output: '[{ "number": 104 }, { "number": 107 }]' }],
-    text: 'Two invoices are open:\n\n- **104**, Acme, due on Friday\n- **107**, Globex, due next week',
+    thoughtSteps: [
+      { id: 'c1', label: 'Query unpaid Q4 invoices', meta: '1.1 s', sources: ['paid: false', 'quarter: Q4'] },
+      { id: 'c2', label: 'Cross-check Friday bank feed', meta: '1.9 s', detail: 'Matched 14 settlements; **#104** (€4,800) and **#107** (€1,950) remain open.' },
+    ],
+    tools: [{ id: 't1', name: 'Search invoices', summary: '2 open', input: '{ "paid": false }', output: '[{ "number": 104, "client": "Acme" }, { "number": 107, "client": "Globex" }]' }],
+    text: 'Two invoices are still open:\n\n- **#104** · Acme (€4,800, due Friday)\n- **#107** · Globex (€1,950, due next week)',
+    inquiries: [
+      {
+        id: 'inq-tone',
+        question: 'How should I word the Acme reminder?',
+        placeholder: 'Mention PO-884',
+        suggestions: ['Warm follow-up', 'Firm notice', 'Offer a split invoice'],
+        skippable: true,
+        changeable: true,
+      },
+    ],
   },
-  { id: 'm3', from: 'user', text: 'Send a reminder for 104.' },
-  { id: 'm4', from: 'assistant', text: '', tools: [{ id: 't2', name: 'Send the email', status: 'error', summary: 'no connection' }], error: 'The reminder was not sent' },
 ]
 
-/** `Chat` wired to a model that is a timer: the app holds the messages and adds to them. */
-function WholeChat() {
-  const [messages, setMessages] = React.useState(FIRST_TURNS)
+const RESUMED_PREFIX = '\n\nResumed with '
+function stripResumedTail(text: string): string {
+  if (text.startsWith('Resumed with ')) return ''
+  const idx = text.indexOf(RESUMED_PREFIX)
+  return idx >= 0 ? text.slice(0, idx) : text
+}
+function WholeChat({ animated }: { animated?: boolean | undefined }) {
+  const [messages, setMessages] = React.useState<ChatMessage[]>(FIRST_TURNS)
   const [busy, setBusy] = React.useState(false)
+  const [steerChips, setSteerChips] = React.useState<ResponseSteer[]>([])
+  const [resetCount, setResetCount] = React.useState(0)
+  const [showPlan, setShowPlan] = React.useState(false)
+  const activeIdRef = React.useRef<string | null>(null)
+  const appliedSteersRef = React.useRef<string[]>([])
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([])
-  React.useEffect(() => () => timers.current.forEach(clearTimeout), [])
-  const answer = (after: ChatMessage[], about: string) => {
-    const id = `a${Date.now()}`
-    setMessages([...after, { id, from: 'assistant', text: '', reasoning: 'Reading the request…' }])
-    setBusy(true)
-    const patch = (part: Partial<ChatMessage>) => setMessages((all) => all.map((m) => (m.id === id ? { ...m, ...part } : m)))
-    timers.current = [
-      setTimeout(() => patch({ reasoning: 'Reading the request. It is a sample, so I answer with its own words.', reasoningSeconds: 1, text: 'You asked:' }), 900),
-      setTimeout(() => {
-        patch({ text: `You asked: «${about}». This answer is a sample: the app writes the real one.`, time: 'now' })
-        setBusy(false)
-      }, 1800),
-    ]
+
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
   }
-  return (
-    <Chat
-      label="Chat about the invoices"
-      messages={messages}
-      busy={busy}
-      onSend={(text) => answer([...messages, { id: `u${Date.now()}`, from: 'user', text }], text)}
-      onStop={() => {
-        timers.current.forEach(clearTimeout)
+  React.useEffect(() => clearTimers, [])
+
+  const patchMessage = (id: string, updater: (msg: ChatMessage) => ChatMessage) => {
+    setMessages((all) => all.map((m) => (m.id === id ? updater(m) : m)))
+  }
+
+  const runTurn = React.useCallback((after: ChatMessage[], prompt: string) => {
+    clearTimers()
+    const id = `a-${Date.now()}`
+    activeIdRef.current = id
+    setSteerChips((prev) => prev.filter((chip) => chip.kind === 'queued'))
+    appliedSteersRef.current = []
+    const lower = prompt.toLowerCase()
+    const wantsChoice = lower.includes('rollout') || lower.includes('choice') || lower.includes('safeguard')
+    const wantsPermission = lower.includes('send') || lower.includes('104') || lower.includes('email')
+
+    const initialSteps = [
+      { id: 's1', label: 'Parse request & constraints', status: 'running' as const },
+      { id: 's2', label: wantsChoice ? 'Gather rollout options' : wantsPermission ? 'Verify recipient & mail scope' : 'Synthesize context', status: 'todo' as const },
+      { id: 's3', label: 'Prepare response or human check', status: 'todo' as const },
+    ]
+
+    setMessages([
+      ...after,
+      {
+        id,
+        from: 'assistant',
+        text: '',
+        thoughtSteps: initialSteps,
+      },
+    ])
+    setBusy(true)
+
+    timers.current = [
+      setTimeout(() => {
+        patchMessage(id, (m) => ({
+          ...m,
+          thoughtSteps: (m.thoughtSteps ?? []).map((s, idx) =>
+            idx === 0 ? { ...s, status: 'done', meta: '0.9 s', sources: ['workspace-context'] } : idx === 1 ? { ...s, status: 'running' } : s,
+          ),
+          tools: [{ id: `tool-${id}`, name: wantsPermission ? 'Lookup contact' : 'Read workspace notes', status: 'running', summary: prompt.slice(0, 32) }],
+        }))
+      }, 1100),
+      setTimeout(() => {
+        patchMessage(id, (m) => ({
+          ...m,
+          reasoningSeconds: 2,
+          thoughtSteps: (m.thoughtSteps ?? []).map((s, idx) =>
+            idx <= 1 ? { ...s, status: 'done', meta: idx === 0 ? '0.9 s' : '1.1 s' } : { ...s, status: 'running' },
+          ),
+          tools: (m.tools ?? []).map((t) => ({ ...t, status: 'success', output: '{ "ok": true }' })),
+        }))
+      }, 2200),
+      setTimeout(() => {
+        const steeredNote =
+          appliedSteersRef.current.length > 0
+            ? `\n\n_Adjusted live via steering:_ ${appliedSteersRef.current.map((s) => `«${s}»`).join(', ')}.`
+            : ''
+        patchMessage(id, (m) => {
+          const settledSteps = (m.thoughtSteps ?? []).map((s) => ({ ...s, status: 'done' as const, meta: s.meta ?? '0.6 s' }))
+          if (wantsChoice) {
+            return {
+              ...m,
+              reasoningSeconds: 3,
+              thoughtSteps: settledSteps,
+              inquiries: [
+                {
+                  id: `inq-${id}`,
+                  question: 'Which rollout safeguards should I include in the plan?',
+                  context: 'Pick one or more, or add your own.',
+                  options: [
+                    { value: 'canary', label: 'Canary 5 %', description: 'Internal accounts for 24 h' },
+                    { value: 'flag', label: 'Kill-switch flag', description: 'Revert in under 10 s' },
+                    { value: 'alerts', label: 'Latency SLO alert', description: 'Page on p95 > 180 ms' },
+                  ],
+                  multiple: true,
+                  allowCustom: true,
+                  defaultSelected: ['canary', 'flag'],
+                  skippable: true,
+                  changeable: true,
+                },
+              ],
+            }
+          }
+          if (wantsPermission) {
+            return {
+              ...m,
+              reasoningSeconds: 3,
+              thoughtSteps: settledSteps,
+              permissions: [
+                {
+                  id: `perm-${id}`,
+                  title: 'Atlas wants to send an external reminder email',
+                  target: 'Invoice #104 · billing@acme.example',
+                  reason: `Ready to send the collection reminder for €4,800.${steeredNote ? ` (${appliedSteersRef.current.join('; ')})` : ''}`,
+                  scopes: [
+                    { id: 'once', label: 'This reminder' },
+                    { id: 'session', label: 'This session' },
+                  ],
+                  changeable: true,
+                },
+              ],
+            }
+          }
+          return {
+            ...m,
+            reasoningSeconds: 3,
+            thoughtSteps: settledSteps,
+            text: `Prepared response for **«${prompt}»**.${steeredNote}`,
+            time: 'now',
+          }
+        })
+        activeIdRef.current = null
+        setSteerChips((prev) => prev.filter((chip) => chip.kind === 'queued'))
         setBusy(false)
-      }}
-      onRetry={(message) => answer(messages.filter((m) => m.id !== message.id), 'the same again')}
-      onVote={(message, vote) => setMessages((all) => all.map((m) => (m.id === message.id ? { ...m, vote } : m)))}
-      suggestions={[{ id: 's1', label: 'What is due this week?' }, { id: 's2', label: 'Draft a reminder' }]}
-      placeholder="Ask about the invoices"
-    />
+      }, 3300),
+    ]
+  }, [])
+
+  const stopTurn = () => {
+    clearTimers()
+    const id = activeIdRef.current
+    activeIdRef.current = null
+    appliedSteersRef.current = []
+    setBusy(false)
+    setSteerChips([])
+    if (!id) return
+    patchMessage(id, (message) => ({
+      ...message,
+      text: 'Response stopped.',
+      thoughtSteps: message.thoughtSteps?.map((step) =>
+        step.status === 'running' || step.status === 'todo' ? { ...step, status: 'skipped', meta: 'Stopped' } : step,
+      ),
+      tools: message.tools?.filter((tool) => tool.status !== 'running' && tool.status !== 'pending'),
+    }))
+  }
+
+  const send = (text: string) => runTurn([...messages, { id: `u-${Date.now()}`, from: 'user', text }], text)
+  const retry = (message: ChatMessage) => {
+    const history = messages.slice(0, messages.indexOf(message))
+    const prompt = [...history].reverse().find((turn) => turn.from === 'user')
+    if (prompt) runTurn(history, prompt.text)
+  }
+
+  const last = messages[messages.length - 1]
+  const waitingOnHuman = last?.from === 'assistant' &&
+    (last.inquiries?.some((i) => !i.decision) || last.permissions?.some((p) => !p.decision))
+
+  // Drain the next queued message only once the turn and any human decision have settled.
+  React.useEffect(() => {
+    if (busy || waitingOnHuman) return
+    const nextQueued = steerChips.find((chip) => chip.kind === 'queued')
+    if (!nextQueued) return
+    setSteerChips((prev) => prev.filter((chip) => chip.id !== nextQueued.id))
+    runTurn([...messages, { id: `u-${Date.now()}`, from: 'user', text: nextQueued.text }], nextQueued.text)
+  }, [busy, messages, runTurn, steerChips, waitingOnHuman])
+
+  const handleSteer = (text: string, queuedId?: string) => {
+    const chipId = queuedId ?? `st-${Date.now()}`
+    setSteerChips((prev) =>
+      queuedId
+        ? prev.map((c) => (c.id === queuedId ? { ...c, kind: 'steer' } : c))
+        : [...prev, { id: chipId, kind: 'steer', text }],
+    )
+    appliedSteersRef.current = [...appliedSteersRef.current, text]
+    const targetId = activeIdRef.current ?? messages[messages.length - 1]?.id
+    if (targetId) {
+      patchMessage(targetId, (m) => ({
+        ...m,
+        steers: [...(m.steers ?? []), { id: chipId, text }],
+      }))
+    }
+  }
+
+  const handleQueue = (text: string) => {
+    setSteerChips((prev) => [...prev, { id: `q-${Date.now()}`, kind: 'queued', text }])
+  }
+
+  const handleInquiryDecision = (message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer | null) => {
+    const summary = answer ? formatInquiryAnswer(answer) : 'Skipped — using default assumptions'
+    patchMessage(message.id, (m) => {
+      const baseText = stripResumedTail(m.text)
+      return {
+        ...m,
+        inquiries: (m.inquiries ?? []).map((item) =>
+          item.id === inquiry.id ? { ...item, decision: { answered: answer !== null, text: summary } } : item,
+        ),
+        text: `${baseText ? `${baseText}\n\n` : ''}Resumed with **${summary}** — drafted the tailored output and queued the next actions.`,
+        time: 'now',
+      }
+    })
+    setSteerChips((prev) => prev.filter((c) => c.kind === 'queued'))
+  }
+
+  const handlePermissionDecision = (message: ChatMessage, permission: ChatPermission, allowed: boolean, scope: string | undefined) => {
+    const decisionText = allowed
+      ? scope === 'session'
+        ? 'Allowed for this session'
+        : 'Allowed for this reminder'
+      : 'Denied — kept as local draft'
+    patchMessage(message.id, (m) => ({
+      ...m,
+      permissions: (m.permissions ?? []).map((item) =>
+        item.id === permission.id ? { ...item, decision: { allowed, text: decisionText } } : item,
+      ),
+      text: allowed
+        ? 'Reminder sent to `billing@acme.example` for invoice **#104** (€4,800).'
+        : 'Left the reminder unsent and saved the draft locally.',
+      time: 'now',
+    }))
+    setSteerChips((prev) => prev.filter((c) => c.kind === 'queued'))
+  }
+
+  const lastAssistant = [...messages].reverse().find((m) => m.from === 'assistant')
+  const steeringSteps: readonly SteeringStep[] = (lastAssistant?.thoughtSteps ?? []).map((step, idx) => ({
+    id: step.id,
+    label: step.label,
+    status: step.status ?? 'done',
+    meta: step.meta,
+    notes: idx === (lastAssistant?.thoughtSteps?.length ?? 1) - 1 ? lastAssistant?.steers : undefined,
+  }))
+  const queuedNotes: readonly SteeringNote[] = steerChips
+    .filter((chip) => chip.kind === 'queued')
+    .map(({ id, text }) => ({ id, text }))
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <Cluster gap="sm" justify="between" wrap>
+        <Cluster gap="xs" wrap>
+          <Button
+            variant="outline"
+            size="xs"
+            animated={animated}
+            disabled={busy}
+            onClick={() => send('Plan rollout safeguards')}
+          >
+            Simulate HIL choices
+          </Button>
+          <Button
+            variant="outline"
+            size="xs"
+            animated={animated}
+            disabled={busy}
+            onClick={() => send('Send reminder for 104')}
+          >
+            Simulate HIL permission
+          </Button>
+          <Button
+            variant="ghost"
+            size="xs"
+            animated={animated}
+            onClick={() => {
+              stopTurn()
+              setMessages(FIRST_TURNS)
+              setResetCount((count) => count + 1)
+            }}
+          >
+            Reset demo
+          </Button>
+        </Cluster>
+        <Button
+          variant="ghost"
+          size="xs"
+          aria-pressed={showPlan}
+          animated={animated}
+          onClick={() => setShowPlan((v) => !v)}
+        >
+          AgentSteering plan
+        </Button>
+      </Cluster>
+
+      <div className={showPlan ? 'grid w-full grid-cols-1 gap-4 lg:grid-cols-5' : 'flex w-full flex-col'}>
+        <div className={showPlan ? 'flex h-152 min-w-0 flex-col lg:col-span-3' : 'flex h-152 w-full max-w-2xl flex-col'}>
+          <Chat
+            key={resetCount}
+            label="Chat about the invoices"
+            assistantName="Atlas"
+            messages={messages}
+            busy={busy}
+            steer={steerChips}
+            animated={animated}
+            onSend={send}
+            onQueue={handleQueue}
+            onSteer={handleSteer}
+            onRemoveSteer={(id) => setSteerChips((prev) => prev.filter((c) => c.id !== id))}
+            onStop={stopTurn}
+            onAnswerInquiry={(message, inquiry, answer) => handleInquiryDecision(message, inquiry, answer)}
+            onSkipInquiry={(message, inquiry) => handleInquiryDecision(message, inquiry, null)}
+            onChangeInquiry={(message, inquiry) =>
+              patchMessage(message.id, (m) => ({
+                ...m,
+                text: stripResumedTail(m.text),
+                inquiries: (m.inquiries ?? []).map((i) => (i.id === inquiry.id ? { ...i, decision: null } : i)),
+              }))
+            }
+            onAllowPermission={(message, permission, scope) => handlePermissionDecision(message, permission, true, scope)}
+            onDenyPermission={(message, permission, scope) => handlePermissionDecision(message, permission, false, scope)}
+            onChangePermission={(message, permission) =>
+              patchMessage(message.id, (m) => ({
+                ...m,
+                permissions: (m.permissions ?? []).map((p) => (p.id === permission.id ? { ...p, decision: null } : p)),
+              }))
+            }
+            onRetry={busy ? undefined : retry}
+            onVote={(message, vote) => patchMessage(message.id, (m) => ({ ...m, vote }))}
+            suggestions={waitingOnHuman ? undefined : [
+              { id: 's1', label: 'Plan rollout safeguards' },
+              { id: 's2', label: 'Send reminder for 104' },
+            ]}
+            placeholder={busy ? 'Type to queue (Enter) or steer now (Ctrl+Enter)…' : 'Ask Atlas, or steer while it thinks…'}
+          />
+        </div>
+
+        {showPlan ? (
+          <div className="lg:col-span-2">
+            <AgentSteering
+              title="Active turn plan"
+              agent="Atlas"
+              status={busy ? 'running' : waitingOnHuman ? 'paused' : 'done'}
+              steps={steeringSteps}
+              queue={queuedNotes}
+              composer={false}
+              animated={animated}
+              onInterrupt={handleSteer}
+              onRemove={(id) => setSteerChips((prev) => prev.filter((c) => c.id !== id))}
+            />
+          </div>
+        ) : null}
+      </div>
+    </div>
   )
 }
 
-export function ChatParts() {
+export function ChatParts({ animated }: { animated?: boolean | undefined }) {
   return (
-    <Section id="chat" collapsible title="Chat" note="Supply messages, suggestions and callbacks to Chat. Try sending a message, stopping the reply or retrying it.">
-      <Row label="Chat">
-        <div className="flex h-96 w-full max-w-2xl flex-col">
-          <WholeChat />
-        </div>
+    <Section id="chat" collapsible title="Chat" note="A complete AI agent chat built by composing Sigrid's parts (`Conversation`, `Message`, `Reasoning`, `ChainOfThought`, `AgentTrail`, `ToolCall`, `Inquiry`, `PermissionRequest`, `Suggestions`, and `PromptInput` with live `steer`/`onQueue`/`onSteer`). Answer the open HIL text inquiry below, trigger choice or permission pauses, or type while a reply is running to queue (`Enter`) or steer immediately (`Ctrl+Enter` / «Now») while `Stop` stays anchored in place (R14).">
+      <Row label="complete AI chat with thinking, ChainOfThought, live steering and HIL inputs">
+        <WholeChat animated={animated} />
       </Row>
       <Row label="a tool's call, its four states">
         <div className="flex w-full max-w-xl flex-col gap-1">
@@ -87,10 +412,14 @@ export function ChatParts() {
       <Row label="related agent components">
         <Cluster gap="sm" wrap>
           <See view="components" id="conversation">Conversation and PromptInput</See>
+          <See view="components" id="inquiry">Inquiry (HIL text and choice inputs)</See>
+          <See view="components" id="chain-of-thought">ChainOfThought and Reasoning</See>
+          <See view="components" id="permission-request">PermissionRequest (rights and scopes)</See>
           <See view="assemblies" id="document-assistant">DocumentAssistant (search selected sources)</See>
           <See view="components" id="model-selector">ModelSelector and context budget</See>
           <See view="components" id="cited-answer">CitedAnswer (check supporting passages)</See>
           <See view="assemblies" id="response-stream">ResponseStream (live streamed answer)</See>
+          <See view="assemblies" id="generative-ui">GenerativeSurface (streaming generative UI)</See>
           <See view="components" id="tool-call-card">ToolCallCard &amp; ToolCallGroup (grouped JSON tool calls)</See>
           <See view="assemblies" id="agent-trail">AgentTrail (phased steps and approval gates)</See>
           <See view="assemblies" id="decision-inbox">DecisionInbox (triage queue)</See>

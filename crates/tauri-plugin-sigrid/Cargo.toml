@@ -1,30 +1,66 @@
-# The native side of the Sigrid toolkit for Tauri 2 (`@acaprino/sigrid/tauri` is the page side). An app takes it by
-# git, at the tag of the toolkit it installs:
+# The native side of the Sigrid toolkit for Tauri 2 (`@acaprino/sigrid/tauri` and `@acaprino/sigrid/shell` are the page
+# sides). An app takes it by git, at the tag of the toolkit it installs:
 #   tauri-plugin-sigrid = { git = "https://github.com/acaprino/sigrid", tag = "v<version>" }
+# Desktop apps using `@acaprino/sigrid/shell` enable the optional `shell` feature:
+#   tauri-plugin-sigrid = { git = "https://github.com/acaprino/sigrid", tag = "v<version>", features = ["shell"] }
 # Its dependencies are ranges and not exact pins, unlike the toolkit's npm ones: a library crate that pinned `tauri`
 # exactly would refuse the version the app already resolved.
 [package]
 name = "tauri-plugin-sigrid"
 version = "0.0.54"
-description = "Native side of the Sigrid toolkit for Tauri 2: system bars, first frame, safe areas and keyboard, system accent and share sheet, on desktop, Android and iOS."
+description = "Native side of the Sigrid toolkit for Tauri 2: system bars, first frame, safe areas and keyboard, system accent, share sheet, and optional desktop shell, on desktop, Android and iOS."
 edition = "2021"
-rust-version = "1.77.2"
+rust-version = "1.87"
 license = "MIT"
 repository = "https://github.com/acaprino/sigrid"
 links = "tauri-plugin-sigrid"
 publish = false
 include = ["/src", "/build.rs", "/permissions", "/android", "/ios", "/README.md"]
 
+[features]
+default = []
+shell = [
+  "tauri/wry",
+  "dep:raw-window-handle",
+  "dep:serde_json",
+  "dep:tauri-winrt-notification",
+  "dep:webview2-com",
+  "dep:windows-core",
+  "dep:windows-sys",
+]
+
 [build-dependencies]
 tauri-plugin = { version = "2", features = ["build"] }
 
 [dependencies]
+raw-window-handle = { version = "0.6", optional = true }
 serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", optional = true }
 tauri = { version = "2", default-features = false }
 thiserror = "2"
 
 [target.'cfg(target_os = "ios")'.dependencies]
 tauri = { version = "2", default-features = false, features = ["wry"] }
 
+[target.'cfg(windows)'.dependencies]
+tauri-winrt-notification = { version = "0.8", optional = true }
+webview2-com = { version = "0.39", optional = true }
+windows-core = { version = "0.62", optional = true }
+windows-sys = { version = "0.61", optional = true, features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_Security",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
 [dev-dependencies]
 serde_json = "1"
+tauri = { version = "2", default-features = false, features = ["test", "dynamic-acl"] }
+tempfile = "3"

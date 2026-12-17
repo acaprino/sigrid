@@ -18,6 +18,7 @@ import {
   type ColorHarmony,
   type ComponentTint,
   type IconPackId,
+  type IconSettings,
   type InteractionSoundPackId,
   type NormalizedTint,
   type PalettePresetId,
@@ -174,7 +175,9 @@ export type ThemeSettingsPanelProps = {
   iconOptions: readonly (SelectOption & { readonly value: IconPackId })[]
   activeIconSet: IconPackId
   iconVariant: string
+  iconSettings: IconSettings | undefined
   onIconVariantChange: (variant: string) => void
+  onIconSettingsChange: (settings: IconSettings | undefined) => void
   onIconChange: (next: IconPackId | undefined) => void
   soundOptions: readonly SelectOption[]
   effectiveSoundPack: InteractionSoundPackId | null
@@ -216,7 +219,9 @@ export function ThemeSettingsPanel({
   iconOptions,
   activeIconSet,
   iconVariant,
+  iconSettings,
   onIconVariantChange,
+  onIconSettingsChange,
   onIconChange,
   soundOptions,
   effectiveSoundPack,
@@ -519,13 +524,19 @@ export function ThemeSettingsPanel({
                   }}
                 />
               </FieldSlot>
-              <IconStyleFields id={activeIconSet} variant={iconVariant} onChange={onIconVariantChange} />
+              <IconStyleFields
+                id={activeIconSet}
+                variant={iconVariant}
+                onChange={onIconVariantChange}
+                settings={iconSettings}
+                onSettingsChange={onIconSettingsChange}
+              />
             </div>
 
             {dock && <Separator />}
 
             <Cluster justify="between" align="center" gap="sm" wrap>
-              <PreviewIcons id={activeIconSet} variant={iconVariant}>
+              <PreviewIcons id={activeIconSet} variant={iconVariant} settings={iconSettings}>
                 <Cluster gap="sm" align="center" wrap>
                   <Text variant="caption">{icons.label}</Text>
                   <Cluster gap="sm" align="center" wrap={false}>

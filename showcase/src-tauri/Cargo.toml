@@ -1,0 +1,15 @@
+# Native Tauri 2 desktop runner for the Sigrid Showcase (`npm run showcase:desktop`), exercising
+# `tauri-plugin-sigrid` with `features = ["shell"]` alongside `@acaprino/sigrid/shell`.
+[package]
+name = "sigrid-showcase"
+version = "0.0.0"
+description = "Native desktop version of the Sigrid Showcase on Tauri 2 and tauri-plugin-sigrid (shell)"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-sigrid = { path = "../../crates/tauri-plugin-sigrid", features = ["shell"] }

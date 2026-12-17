@@ -778,6 +778,30 @@
 [data-sigrid-portal] {
   --sigrid-layer-base: calc(var(--sigrid-z-overlay) + 3 * var(--sigrid-layer-index, 0));
 }
+[data-icon-sec-tone="accent"] svg[data-glyph]:not([data-local-sec-tone]), svg[data-local-sec-tone="accent"] {
+  --resolved-icon-sec: var(--color-accent);
+}
+[data-icon-sec-tone="spot"] svg[data-glyph]:not([data-local-sec-tone]), svg[data-local-sec-tone="spot"] {
+  --resolved-icon-sec: var(--color-spot);
+}
+[data-icon-sec-tone="muted"] svg[data-glyph]:not([data-local-sec-tone]), svg[data-local-sec-tone="muted"] {
+  --resolved-icon-sec: var(--color-ink-mute);
+}
+:is([data-slot="sidebar"], [data-slot="rail"], [data-slot="drawer"], [data-slot="nav-list"][data-tone="sidebar"]) {
+  &[data-icon-sec-tone="accent"] svg[data-glyph]:not([data-local-sec-tone]), [data-icon-sec-tone="accent"] & svg[data-glyph]:not([data-local-sec-tone]), & svg[data-local-sec-tone="accent"] {
+    --resolved-icon-sec: var(--color-sidebar-accent);
+  }
+}
+:is([data-slot="sidebar"], [data-slot="rail"], [data-slot="drawer"], [data-slot="nav-list"][data-tone="sidebar"]) {
+  &[data-icon-sec-tone="spot"] svg[data-glyph]:not([data-local-sec-tone]), [data-icon-sec-tone="spot"] & svg[data-glyph]:not([data-local-sec-tone]), & svg[data-local-sec-tone="spot"] {
+    --resolved-icon-sec: var(--color-sidebar-place-mark);
+  }
+}
+:is([data-slot="sidebar"], [data-slot="rail"], [data-slot="drawer"], [data-slot="nav-list"][data-tone="sidebar"]) {
+  &[data-icon-sec-tone="muted"] svg[data-glyph]:not([data-local-sec-tone]), [data-icon-sec-tone="muted"] & svg[data-glyph]:not([data-local-sec-tone]), & svg[data-local-sec-tone="muted"] {
+    --resolved-icon-sec: var(--color-sidebar-mute);
+  }
+}
 .bg-primary, .bg-accent {
   --on-solid: var(--color-primary-foreground);
 }
@@ -873,7 +897,7 @@
     --nav-edge-offset: 0.5rem;
   }
 }
-:where( [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
+:where( [data-slot="preview-card"], [data-slot="field-group"][data-variant="raised"], [data-slot="item-group-rows"][data-variant="raised"], [data-slot="graph-view-bar"], [data-picker-surface], [data-slot="color-picker-inline"], [data-slot="command-palette"], [data-slot="rich-text"], [data-slot="rich-text-editor"], [data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"], [data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="tracker-tooltip"], [data-slot="graph-words"], [data-slot="attachment-item"], [data-slot="color-match-sample"], [data-slot="prompt-input"], [data-slot="popover-content"], [data-slot="note"], [data-slot="swipe-deck-card"], [data-slot="swipe-deck-next"], [data-slot="swipe-deck-back"], [data-slot="card-carousel-card"], [data-slot="date-field-content"], [data-slot="dialog-content"] ) {
   --surface-inner-radius: var(--radius-md, 6px);
   --surface-pad: 1rem;
 }
@@ -898,7 +922,7 @@
 :is([data-slot="file-drop"], [data-scope="toast"][data-part="root"], [data-slot="choice-card"], [data-slot="message"][data-from="user"] [data-slot="message-body"]) {
   --surface-pad: 0.5rem;
 }
-:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="graph-words"]) {
+:is([data-slot="chart-tooltip"], [data-slot="heatmap-tooltip"], [data-slot="tracker-tooltip"], [data-slot="graph-words"]) {
   --surface-inner-radius: var(--radius-sm, 4px);
   --surface-pad: 0.5rem;
 }
@@ -937,6 +961,12 @@
   --heat-2: color-mix(in srgb, var(--color-accent-mark) 46%, transparent);
   --heat-3: color-mix(in srgb, var(--color-accent-mark) 72%, transparent);
   --heat-4: var(--color-accent-mark);
+}
+[data-slot="bar-list"] {
+  --bar-fill: color-mix(in srgb, var(--color-accent-mark) 14%, transparent);
+  --bar-hover: color-mix(in srgb, var(--color-accent-mark) 22%, transparent);
+  --bar-on: color-mix(in srgb, var(--color-accent-mark) 30%, transparent);
+  --bar-ring: var(--color-accent-mark);
 }
 [data-slot="card-carousel"] {
   --carousel-dir: 1;

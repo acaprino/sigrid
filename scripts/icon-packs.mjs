@@ -1,5 +1,5 @@
-// Import the reviewed semantic map from integrity-pinned Iconify snapshots. Run with Node and tar.
-// Standalone entries keep unselected styles out of the default pack and out of the app bundle.
+// Import the reviewed semantic map from integrity-pinned Iconify and npm snapshots. Run with Node and tar.
+// Standalone entries keep unselected styles, corners and optical grids out of the default pack and out of the app bundle.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -12,12 +12,27 @@ const packs = read('../showcase/icon-packs.json')
 const { document } = new JSDOM('').window
 const container = document.createElement('template')
 
-async function load({ key, version, integrity }) {
-  const url = `https://registry.npmjs.org/@iconify-json/${key}/-/${key}-${version}.tgz`
+async function load(source) {
+  const { key, version, integrity, package: pkgName } = source
+  const url = pkgName
+    ? `https://registry.npmjs.org/${pkgName}/-/${pkgName.split('/').pop()}-${version}.tgz`
+    : `https://registry.npmjs.org/@iconify-json/${key}/-/${key}-${version}.tgz`
   const res = await fetch(url)
   if (!res.ok) throw new Error(`${url}: ${res.status}`)
   const input = Buffer.from(await res.arrayBuffer())
   if ('sha512-' + createHash('sha512').update(input).digest('base64') !== integrity) throw new Error(`Invalid integrity: ${key}`)
+  if (pkgName === '@uv-foundry/icons-core') {
+    const indexJs = execFileSync('tar', ['-xOzf', '-', 'package/index.js'], { input, maxBuffer: 40e6 }).toString()
+    const icons = {}
+    for (const line of indexJs.split('\n')) {
+      const match = line.match(/^export const \w+ = (\{.+\});$/)
+      if (match) {
+        const parsed = JSON.parse(match[1])
+        icons[parsed.n] = parsed
+      }
+    }
+    return { kind: 'omakase', prefix: key, icons }
+  }
   return JSON.parse(execFileSync('tar', ['-xOzf', '-', 'package/icons.json'], { input, maxBuffer: 40e6 }))
 }
 
@@ -82,6 +97,60 @@ function drawing(data, key, name, sharp, emphasis) {
   return (stroke ? 'svgGlyph' : 'fillGlyph') + '(' + args.join(', ') + ')'
 }
 
+function omakaseDrawing(data, key, name, corner, style, grid, emphasis) {
+  const icon = data.icons[key]
+  if (!icon) throw new Error(`Missing omakase icon: ${key}`)
+  const isSharp = corner === 'sharp'
+  const solids = isSharp ? icon.s.s : icon.r.s
+  const geo = isSharp && icon.s.e ? icon.s : icon.r
+  if (style === 'filled' || style === 'bold') {
+    if (style === 'filled' && !geo.e.some(([role]) => role === 0)) return null
+    const [d, eo] = solids[style === 'bold' || emphasis ? '2' : '1.5']
+    const node = eo ? ['path', { d, fillRule: 'evenodd' }] : ['path', d]
+    const args = [JSON.stringify(name), JSON.stringify([node])]
+    if (emphasis) args.push("'0 0 24 24'", "'emphasis'")
+    return `fillGlyph(${args.join(', ')})`
+  }
+  const snapped = grid && grid !== '24' && geo.h?.[grid] ? geo.h[grid] : undefined
+  const dOf = index => (snapped ? snapped[index] : geo.e[index][1])
+  const nodes = []
+  const slash = []
+  if (style === 'duotone') {
+    geo.e.forEach(([role], index) => {
+      if (role === 0) {
+        nodes.push(['path', { d: dOf(index), fill: 'currentColor', fillOpacity: '.3', stroke: 'none' }])
+      }
+    })
+  }
+  for (let index = 0; index < geo.e.length; index += 1) {
+    const [role, , sec] = geo.e[index]
+    const d = dOf(index)
+    if (role === 3) {
+      slash.push(d)
+      continue
+    }
+    const dim = style === 'two-tone' && sec ? '.6' : undefined
+    const attrs = { d }
+    if (role === 2) {
+      attrs.fill = 'currentColor'
+      if (dim) attrs.fillOpacity = dim
+    }
+    if (dim) attrs.strokeOpacity = dim
+    // Preserve zero-length dot ticks (e.g. `v.05` in `alert-octagon` and `server`) if a caller sets `cap="butt"`.
+    if (/(?:^|[^a-zA-Z])[hv]-?0?\.0+\d(?!\d)/.test(d)) {
+      attrs.strokeLinecap = isSharp ? 'square' : 'round'
+    }
+    nodes.push(Object.keys(attrs).length === 1 ? ['path', d] : ['path', attrs])
+  }
+  const opts = {
+    ...(isSharp && { sharp: 'square' }),
+    stroke: 1.5,
+    ...(emphasis && { weight: 'emphasis' }),
+    ...(slash.length > 0 && { slash }),
+  }
+  return `svgGlyph(${JSON.stringify(name)}, ${JSON.stringify(nodes)}, ${JSON.stringify(opts)})`
+}
+
 function upstream(id, name, corner, style) {
   const filled = style === 'filled'
   if (id === 'coolicons') return name.slice(0, -6) + (filled ? '-fill' : style === 'line' ? '' : '-' + style) + (corner === 'regular' ? '' : '-' + corner)
@@ -98,7 +167,7 @@ function upstream(id, name, corner, style) {
   return name + '-filled'
 }
 
-function drawings(id, data, corner, style) {
+function drawings(id, data, corner, style, grid = '') {
   const { dir, key } = packages[id]
   const column = sources.indexOf(key)
   const filled = style === 'filled'
@@ -109,6 +178,19 @@ function drawings(id, data, corner, style) {
     if (!data.icons[base]) throw new Error(`Missing ${id}:${semantic} → ${base}`)
     const emphasis = semantic === '@emphasizedCheck'
     if (filled && emphasis) continue
+    if (data.kind === 'omakase') {
+      const variantTag = [corner, grid && grid !== '24' ? grid : '', style].filter(Boolean).join('-')
+      const rendered = omakaseDrawing(data, base, `${dir}.${base}-${variantTag}`, corner, style, grid, emphasis)
+      if (!rendered) continue
+      const symbol = 'I' + base.replaceAll('-', '_') + (emphasis ? '_emphasis' : '')
+      if (!defs.has(symbol)) {
+        defs.set(symbol, rendered)
+      }
+      const field = semantic.replace(/^@/, '')
+      const target = semantic.startsWith('@') ? chrome : icons
+      target.push(`  ${field.includes('-') ? JSON.stringify(field) : field}: ${symbol},`)
+      continue
+    }
     const name = emphasis && id === 'phosphor' ? 'check-bold' : upstream(id, base, corner, style)
     if (filled && (!data.icons[name] || name === base)) continue
     const symbol = 'I' + name.replaceAll('-', '_') + (emphasis ? '_emphasis' : '')
@@ -126,17 +208,18 @@ function drawings(id, data, corner, style) {
 }
 
 function generate(id, data) {
-  const { dir, key, version } = packages[id]
-  const { symbol, label, variants, corners } = packs[id]
+  const { dir, key, version, package: pkgName } = packages[id]
+  const { symbol, label, variants, corners, grids = [] } = packs[id]
   const folder = `internal/${dir}Icons`
+  const origin = pkgName ?? `@iconify-json/${key}`
   const save = (path, code) => {
     const url = new URL('../src/' + path, import.meta.url)
     mkdirSync(new URL('.', url), { recursive: true })
-    writeFileSync(url, `// ${label} via @iconify-json/${key} ${version}. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.\n${code}\n`)
+    writeFileSync(url, `// ${label} via ${origin} ${version}. Generated by scripts/icon-packs.mjs. See THIRD_PARTY.md.\n${code}\n`)
   }
   for (const corner of corners.length ? corners : ['']) {
-    const prefix = corner === corners[0] || !corner ? '' : corner + '-'
-    const state = `${prefix}filled`
+    const cornerPrefix = corner === corners[0] || !corner ? '' : corner + '-'
+    const state = `${cornerPrefix}filled`
     const fill = drawings(id, data, corner, 'filled')
     save(`${folder}/${state}.ts`, `import { ${fill.helpers.join(', ')} } from '../glyph'
 import type { IconPack } from '../icon-pack'
@@ -150,7 +233,7 @@ ${fill.icons}
 export const filledChrome: Partial<IconPack['chrome']> = {
 ${fill.chrome}
 }`)
-    const basePath = prefix ? `./${id}-${prefix}${variants[0]}` : `../icons-${id}`
+    const basePath = cornerPrefix ? `./${id}-${cornerPrefix}${variants[0]}` : `../icons-${id}`
     save(`icon-variants/${id}-${state}.ts`, `import { ${symbol} as base } from '${basePath}'
 import { filledChrome } from '../${folder}/${state}'
 import type { IconPack } from '../internal/icon-pack'
@@ -158,15 +241,20 @@ import type { IconPack } from '../internal/icon-pack'
 export const ${symbol}: IconPack = {
   ...base, icons: { ...base.icons, ...base.filled }, chrome: { ...base.chrome, ...filledChrome },
 }`)
+    const gridList = grids.length ? grids : ['']
     for (const style of variants) {
       if (style === 'filled') continue
-      const primary = !prefix && style === variants[0]
-      if (primary && ['phosphor', 'tabler', 'remix', 'carbon'].includes(id)) continue
-      const draw = drawings(id, data, corner, style)
-      const path = primary ? `${folder}/index.tsx` : `icon-variants/${id}-${prefix}${style}.ts`
-      const internal = primary ? '..' : '../internal'
-      const fillPath = primary ? './' : `../${folder}/`
-      save(path, `import { ${draw.helpers.join(', ')} } from '${internal}/glyph'
+      const styleUsesGrid = grids.length > 0 && style !== 'bold'
+      for (const grid of styleUsesGrid ? gridList : ['']) {
+        const gridPrefix = !grid || grid === grids[0] ? '' : grid + '-'
+        const prefix = cornerPrefix + gridPrefix
+        const primary = !prefix && style === variants[0]
+        if (primary && ['phosphor', 'tabler', 'remix', 'carbon'].includes(id)) continue
+        const draw = drawings(id, data, corner, style, grid)
+        const path = primary ? `${folder}/index.tsx` : `icon-variants/${id}-${prefix}${style}.ts`
+        const internal = primary ? '..' : '../internal'
+        const fillPath = primary ? './' : `../${folder}/`
+        save(path, `import { ${draw.helpers.join(', ')} } from '${internal}/glyph'
 import type { IconPack } from '${internal}/icon-pack'
 import { filled } from '${fillPath}${state}'
 
@@ -181,6 +269,7 @@ ${draw.chrome}
 }
 
 export const ${symbol}: IconPack = { id: '${id}', label: '${label}', icons, chrome, filled }`)
+      }
     }
   }
 }

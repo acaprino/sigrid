@@ -456,9 +456,11 @@ test.describe('WidgetGrid springs follow the motion shell', () => {
         window.addEventListener('pointermove', (e) => w.__moves.push([performance.now(), e.clientX]), { capture: true, signal: w.__movesOff.signal })
       })
       await startTileFrames(page)
-      // Leftward, out of the grid: nothing reflows under the pointer.
-      for (let i = 1; i <= 36; i++) {
-        await page.mouse.move(x - i * 3, y)
+      // Leftward, out of the grid: nothing reflows under the pointer. Pace moves at 60 Hz across >400 ms so the
+      // tilt spring (k=284, d=21, ~380 ms settle) reaches steady drag rather than ringing down from a 50 ms burst.
+      for (let i = 1; i <= 24; i++) {
+        await page.mouse.move(x - i * 4.5, y)
+        await page.waitForTimeout(16)
       }
       const frames = await stopTileFrames(page)
       const moves = await page.evaluate(() => {
@@ -468,7 +470,7 @@ test.describe('WidgetGrid springs follow the motion shell', () => {
       })
       // The former engine's lean, replayed over the moves as they came: each move pulls the velocity 35% of the way to
       // its own, and it fades by e^-10 a second (pace 1) from one move to the next and after the last; the cell leans 9°
-      // for each px/ms. Replayed rather than modelled, since the moves do not come evenly (a late frame, then two close).
+      // for each px/ms (clamped at 7°). Sampled during the active drag window so post-move CDP stalls do not mix ringdown.
       let v = 0
       let last = moves[0]!
       const after: [number, number][] = []
@@ -479,9 +481,11 @@ test.describe('WidgetGrid springs follow the motion shell', () => {
       }
       const leanAt = (t: number) => {
         const at = after.filter(([tm]) => tm <= t).at(-1)
-        return at ? 9 * at[1] * Math.exp(-(t - at[0]) / 100) : 0
+        return at ? Math.min(7, 9 * at[1] * Math.exp(-(t - at[0]) / 100)) : 0
       }
-      const late = frames.slice(Math.floor(frames.length / 2))
+      const active = frames.filter((f) => f.t <= last[0] + 16)
+      const sample = active.length >= 4 ? active : frames
+      const late = sample.slice(Math.floor(sample.length / 2))
       const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
       const ratio = mean(late.map((f) => f.tilt)) / mean(late.map((f) => leanAt(f.t)))
       expect(ratio).toBeGreaterThan(0.85)

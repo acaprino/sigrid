@@ -11,7 +11,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 ## Start here
 
 - [Agent instructions](AGENTS.md) for existing apps, new apps and toolkit contributors
-- [Choose a part by its job](AGENTS.md#choose-a-part-by-its-job) for primitives, components, assemblies and layouts. Look up each import in the installed catalogue, including dedicated entries such as `/avatar-picker` and `/chart`.
+- [Choose a part by its job](AGENTS.md#choose-a-part-by-its-job) for primitives, components, assemblies and layouts. Look up each import in the installed catalogue, including dedicated entries such as `/avatar-picker`, `/chart` and `/generative`.
 - [Quick start](README.md#quick-start) to scaffold an app with `sigrid-new` from a release
 - [Starter instructions](agents/starter/AGENTS.md) for the routes, commands, preferences and checks
 - [Theme](agents/starter/src/look.ts), [entry file](agents/starter/src/main.tsx), [app shell](agents/starter/src/App.tsx) and [settings](agents/starter/src/Settings.tsx) for working provider and Undo wiring
@@ -20,8 +20,8 @@ Paths start at the installed package root. From the app workspace, locate it wit
 
 ## Choose a screen example
 
-- [Document desk](agents/examples/document-desk.tsx) and [AI tools](docs/ai-documents.md) for cited answers, field verification, edit decisions and text masking
-
+- [Document desk](agents/examples/document-desk.tsx) and [AI tools](docs/ai-documents.md) cover agent `Chat` with `ChainOfThought`, live while-busy steering (`onQueue`, `onSteer`, `AgentSteering`), inline human-in-the-loop questions and approvals (`Inquiry`, `PermissionRequest`, `AgentTrail`, `DecisionInbox`), `ResponseStream`, cited answers, field verification, edits and masking.
+- [Streaming UI](docs/ai-documents.md#stream-interactive-interfaces-acaprinosigridgenerative) uses `@acaprino/sigrid/generative`. Pair `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface`, or `.prompt({ mode: 'fenced' })` with `generativePlugin({ actions, onAction })` in `Chat`. Allowlist intents, validate payloads and require host confirmation for sensitive actions. Use `/generative/core` to parse without React.
 - [Tasks](agents/examples/tasks.tsx) and [Mail](agents/examples/mail.tsx) for lists and detail views in the line frame
 - [Workspace](agents/examples/workspace.tsx) and [Notes](agents/examples/notes.tsx) for the sheet frame and unified document tabs
 - [Triage](agents/examples/triage.tsx) for one item at a time in a page that fits
@@ -41,11 +41,11 @@ Paths start at the installed package root. From the app workspace, locate it wit
 - [Actions, progress and navigation](docs/screen-rules.md#actions-progress-and-navigation) for touch cues, progress without colour, sidebar continuity and editor paste choices
 - [Layout patterns](docs/patterns.md) and [mobile layouts](docs/mobile.md) for navigation, stable controls and continuity across views
 - [Design laws](docs/design-laws.md) for a review in task order
-- [Technical reference](docs/reference.md) for setup, themes, locale, Tauri (`@acaprino/sigrid/tauri`: `TauriNative`, `useWindowReady`, `useNativeMenu`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`, `useWindowState`, `useCloseGuard`, `useNativeFileDrop`, `createNativeDialogs`, `createNativeShare`, `createNativeClipboard`, `createNativeNotifications`, `createNativeUpdater`, and `SIGRID_PLUGIN` for the native plugin `tauri-plugin-sigrid`) and public entries, including `/widget-grid` and `/page-audit`
+- [Technical reference](docs/reference.md) for setup, themes, locale, Tauri (`@acaprino/sigrid/tauri`: `TauriNative`, `useWindowReady`, `useNativeMenu`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`, `useWindowState`, `useCloseGuard`, `useNativeFileDrop`, `createNativeDialogs`, `createNativeShare`, `createNativeClipboard`, `createNativeNotifications`, `createNativeUpdater`, and `SIGRID_PLUGIN` for the native plugin `tauri-plugin-sigrid`), the optional desktop shell (`@acaprino/sigrid/shell`: `defineApp`, `startApp`, `AppWindow`, `ScreenBoundary`, `useLook`, `useGlass`, `useWindow`, `useNotify`, `useNotices`, paired with `tauri-plugin-sigrid` `features = ["shell"]`), and public entries, including `/widget-grid` and `/page-audit`
 - [App and website backgrounds](docs/motion.md#media-state-changes-and-feedback) for `MaterialSurface`, including Node pulse. Use `GraphCanvas` for interactive data.
 - [Motion](docs/motion.md) for the **Motion Primitives + Sigrid shell** protocol, `@acaprino/sigrid/motion`, opt-in `MotionProvider`, Rich, Calm, Minimal and system reduced motion
 - [Transitions by component](docs/motion.md#transitions-by-component) for built-in feedback and named movements, including `Button morph`, `Switch bouncy`, shared selection marks, `origin` expansion and one-pass `Attention`
-- [Icons](docs/icons/README.md) for the 14 packs and their native styles and corners. Search meanings in English or Italian with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`. Choose one pack at the root and keep every glyph in it.
+- [Icons](docs/icons/README.md) for the 15 packs, their native styles, corners and optical grids, and live `IconProvider` rendering parameters (`strokeWidth`, `cap`, `join`, `secondaryOpacity`, `secondaryTone`). Search meanings in English or Italian with `npm exec --no -- sigrid-catalog --search-icons "scontrino"`. Choose one pack at the root and keep every glyph in it.
 
 ## Optional
 

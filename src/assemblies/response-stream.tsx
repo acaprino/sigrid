@@ -103,20 +103,26 @@ function hasOpenModalOverlay(): boolean {
   return typeof document !== 'undefined' && document.querySelector(OPEN_MODAL_SELECTOR) !== null
 }
 
-function ResponseStreamChips({
+export function ResponseStreamChips({
   chips,
   expanded,
   onToggleExpanded,
+  onSteerNow,
   onRemoveSteer,
   animated,
   words,
+  steeringWords,
+  className,
 }: {
   chips: readonly ResponseSteer[]
   expanded: boolean
   onToggleExpanded: () => void
+  onSteerNow?: ((chip: ResponseSteer) => void) | undefined
   onRemoveSteer?: ((id: string) => void) | undefined
   animated?: boolean | undefined
   words: Words['responseStream']
+  steeringWords?: Words['steering'] | undefined
+  className?: string | undefined
 }) {
   if (chips.length === 0) return null
   const firstQueuedId = chips.find((chip) => chip.kind === 'queued')?.id
@@ -124,7 +130,7 @@ function ResponseStreamChips({
   const visible = expanded && hiddenCount > 0 ? chips : chips.slice(0, RESPONSE_CHIP_LIMIT)
 
   return (
-    <div data-slot="response-stream-chips-wrap" className="mb-3 flex min-w-0 flex-col items-start gap-1">
+    <div data-slot="response-stream-chips-wrap" className={cn('mb-3 flex min-w-0 flex-col items-start gap-1', className)}>
       <ul data-slot="response-stream-chips" role="list" aria-label={words.chipsLabel} className="grid w-full min-w-0 gap-1">
         {visible.map((chip) => {
           const isSteer = chip.kind === 'steer'
@@ -145,6 +151,18 @@ function ResponseStreamChips({
               <span data-slot="response-stream-chip-text" dir="auto" title={chip.text} className="min-w-0 flex-1 truncate text-xs text-ink-soft">
                 {chip.text}
               </span>
+              {!isSteer && onSteerNow && steeringWords ? (
+                <Button
+                  data-slot="response-stream-chip-now"
+                  variant="ghost"
+                  size="xs"
+                  animated={animated}
+                  aria-label={steeringWords.nowOf(chip.text)}
+                  onClick={() => onSteerNow(chip)}
+                >
+                  {steeringWords.now}
+                </Button>
+              ) : null}
               {onRemoveSteer ? (
                 <Button
                   variant="ghost"

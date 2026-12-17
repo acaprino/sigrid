@@ -25,9 +25,16 @@ impl<R: Runtime> Sigrid<R> {
         Ok(())
     }
 
-    /// Not read on a computer: `None`, and the page keeps its own colour.
+    /// Reads the desktop OS accent colour when the `shell` feature is enabled; `None` otherwise.
     pub fn system_accent(&self) -> Result<Option<String>> {
-        Ok(None)
+        #[cfg(feature = "shell")]
+        {
+            Ok(crate::shell::system_accent())
+        }
+        #[cfg(not(feature = "shell"))]
+        {
+            Ok(None)
+        }
     }
 
     /// A computer has no share sheet here: the page side uses the webview's own, where there is one.

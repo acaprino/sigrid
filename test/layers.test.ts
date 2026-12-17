@@ -64,6 +64,7 @@ const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
   mermaid: 'components',
   chart: 'components',
   motion: 'components',
+  generative: 'assemblies',
 }
 // These optional entries also expose one independently usable component.
 const SHARED_COMPONENTS: Readonly<Record<string, string>> = {
@@ -111,12 +112,28 @@ describe('the layers of the source', () => {
     expect(wrong).toEqual([])
   })
 
+  test('the generative language has no runtime dependencies outside TypeScript source', () => {
+    const seen = new Set<string>()
+    const queue = [join(src, 'generative/core.ts')]
+    while (queue.length) {
+      const file = queue.pop()!
+      if (seen.has(file)) continue
+      seen.add(file)
+      for (const { specifier, typeOnly } of importsOf(file)) {
+        if (typeOnly) continue
+        const imported = target(file, specifier)
+        expect(imported, `${rel(file)} → ${specifier}`).toMatch(/\.ts$/)
+        if (imported) queue.push(imported)
+      }
+    }
+  })
+
   test('the main entry and the entries of the levels reach none of the heavy libraries or optional icon packs by a static import', () => {
     const HEAVY = /^(@tanstack\/|@dnd-kit\/|@tiptap\/|@xyflow\/|@dagrejs\/|@xterm\/|dockview($|-|\/)|@codemirror\/|@lezer\/|recharts($|\/)|motion($|\/))/
     const OPTIONAL_PACKS = /(?:^|\/)src\/(?:icons-(?!dreamdiver\.)[\w-]+\.ts|emojis-[\w-]+\.ts|icon-variants\/|internal\/(?:(?!DreamdiverIcons\/)\w+Icons\/|emoji-packs\/))/
     const seen = new Set<string>()
     const found: string[] = []
-    const queue = ['index', ...LEVELS].map((entry) => join(src, `${entry}.ts`))
+    const queue = ['index', ...LEVELS, 'generative'].map((entry) => join(src, `${entry}.ts`))
     while (queue.length) {
       const file = queue.pop()!
       if (seen.has(file)) continue

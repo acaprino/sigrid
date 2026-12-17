@@ -38,6 +38,8 @@ const ENTRIES = [
   ['@acaprino/sigrid/mermaid', 'src/mermaid.ts'],
   ['@acaprino/sigrid/chart', 'src/chart.ts'],
   ['@acaprino/sigrid/motion', 'src/motion.ts'],
+  ['@acaprino/sigrid/generative/core', 'src/generative/core.ts'],
+  ['@acaprino/sigrid/generative', 'src/generative.ts'],
   ...Object.keys(iconPacks).map(id => [`@acaprino/sigrid/icons-${id}`, `src/icons-${id}.ts`]),
   ...readdirSync(`${root}src`).filter(name => /^emojis-.*\.ts$/.test(name)).sort().map(file => [
     `@acaprino/sigrid/${file.slice(0, -3)}`, `src/${file}`,
@@ -47,6 +49,7 @@ const ENTRIES = [
   ]),
   // Its source is outside `src/`: the toolkit knows no shell (test/no-shell.test.ts).
   ['@acaprino/sigrid/tauri', 'tauri/index.ts'],
+  ['@acaprino/sigrid/shell', 'shell/index.ts'],
   // The browser audit ships as JavaScript with a public TypeScript declaration alongside it.
   ['@acaprino/sigrid/page-audit', 'bin/page-audit.d.mts'],
   // The Vite plugin for an app's stylesheet, JavaScript with its declaration beside it.
@@ -55,7 +58,17 @@ const ENTRIES = [
 
 const config = ts.readConfigFile(`${root}tsconfig.json`, ts.sys.readFile)
 const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, root)
-const program = ts.createProgram(ENTRIES.map(([, file]) => `${root}${file}`), { ...options, noEmit: true })
+const program = ts.createProgram(ENTRIES.map(([, file]) => `${root}${file}`), {
+  ...options,
+  baseUrl: root,
+  paths: {
+    '@acaprino/sigrid': ['src/index.ts'],
+    '@acaprino/sigrid/tauri': ['tauri/index.ts'],
+    '@acaprino/sigrid/shell': ['shell/index.ts'],
+    '@acaprino/sigrid/*': ['src/*.ts'],
+  },
+  noEmit: true,
+})
 const checker = program.getTypeChecker()
 
 const own = (file) => file.startsWith(root) && !file.includes('/node_modules/')
@@ -200,7 +213,12 @@ function catalog() {
         const call = symbol.flags & ts.SymbolFlags.Value ? callOf(symbol) : null
         if (call) files.get(path).functions.push({ name: exported.name, call, ...(doc ? { doc } : {}) })
         else {
-          files.get(path).also.push(exported.name)
+          const file = files.get(path)
+          file.also.push(exported.name)
+          if (doc) {
+            file.alsoDocs ??= {}
+            file.alsoDocs[exported.name] = doc
+          }
           if (isTypeOnly) typeOnly.push(exported.name)
         }
       }
@@ -225,13 +243,22 @@ function catalog() {
   }
   const { categories, categoryMeta } = iconCategoryData()
   return {
-    about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and optional features with their own entries): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` lists library re-exports. Among `also` and `fromLibraries`, use `import type` for the names in `typeOnly`. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
+    about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and optional features with their own entries): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` lists the other exported names. `alsoDocs` provides comments for documented constants and type aliases. `fromLibraries` lists library re-exports. Among `also` and `fromLibraries`, use `import type` for the names in `typeOnly`. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
     rules: 'DESIGN.md',
     icons: iconNames(),
-    iconPacks: Object.entries(iconPacks).map(([id, { label, symbol, style, variants, corners }]) => ({
-      id, label, import: id === 'dreamdiver' ? '@acaprino/sigrid' : `@acaprino/sigrid/icons-${id}`,
-      export: symbol, style, variants, corners, ...(id === 'dreamdiver' && { default: true }),
-    })),
+    iconPacks: Object.entries(iconPacks).map(([id, { label, symbol, style, variants, corners, grids = [] }]) => {
+      const settings = [
+        ...(style.startsWith('stroke') ? ['strokeWidth', 'cap', 'join'] : []),
+        ...(variants.some(v => ['two-tone', 'duotone', 'duocolor', 'bulk'].includes(v)) ? ['secondaryOpacity', 'secondaryTone'] : []),
+      ]
+      return {
+        id, label, import: id === 'dreamdiver' ? '@acaprino/sigrid' : `@acaprino/sigrid/icons-${id}`,
+        export: symbol, style, variants, corners,
+        ...(grids.length ? { grids } : {}),
+        ...(settings.length ? { settings } : {}),
+        ...(id === 'dreamdiver' && { default: true }),
+      }
+    }),
     iconCategories: categories,
     iconCategoryMeta: categoryMeta,
     entries,

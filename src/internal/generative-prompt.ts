@@ -1,0 +1,102 @@
+// Generate model instructions from the active library without importing a renderer.
+import type { AnyGenerativePart, GenFieldSchema, GenerativeLibrary, GenerativePartRole, GenerativePromptOptions } from './generative-schema'
+
+// ---------------------------------------------------------------------------
+// System Prompt Generator (`library.prompt()`)
+// ---------------------------------------------------------------------------
+
+function formatFieldType(schema: GenFieldSchema): string {
+  switch (schema.type) {
+    case 'string':
+      return 'string'
+    case 'number':
+      return 'number'
+    case 'boolean':
+      return 'boolean'
+    case 'value':
+      return 'string | number'
+    case 'enum':
+      return (schema.values ?? []).map((v) => `"${v}"`).join(' | ')
+    case 'node':
+      return 'Node'
+    case 'nodes':
+      return 'Node[]'
+    case 'array':
+      return `${formatFieldType(schema.item ?? { type: 'value' })}[]`
+    case 'object': {
+      const shape = schema.shape ?? {}
+      const entries = Object.entries(shape).map(([k, s]) => `${k}${s.optional ? '?' : ''}: ${formatFieldType(s)}`)
+      return `{ ${entries.join(', ')} }`
+    }
+    case 'record':
+      return `Record<string, ${formatFieldType(schema.value ?? { type: 'value' })}>`
+  }
+}
+
+function formatPartSignature<Out>(part: AnyGenerativePart<Out>): string {
+  const pos = new Set(part.positional ?? [])
+  const posArgs = (part.positional ?? []).map((key) => {
+    const field = part.props[key]
+    return field ? `${key}${field.optional ? '?' : ''}: ${formatFieldType(field)}` : key
+  })
+  const namedArgs = Object.entries(part.props)
+    .filter(([key]) => !pos.has(key))
+    .map(([key, field]) => `${key}${field.optional ? '?' : ''}=${formatFieldType(field)}`)
+  const all = [...posArgs, ...namedArgs].join(', ')
+  return `- ${part.name}(${all}) — ${part.description}`
+}
+
+/** Generates the system prompt instructions teaching an LLM how to stream valid Sigrid UI trees. */
+export function generativePrompt<Out>(
+  library: GenerativeLibrary<Out>,
+  options?: GenerativePromptOptions,
+): string {
+  const mode = options?.mode ?? 'standalone'
+  const fence = options?.fenceLanguage ?? 'sigrid-ui'
+  const roles: readonly GenerativePartRole[] = ['layout', 'surface', 'content', 'form', 'action']
+  const sections: string[] = []
+
+  sections.push(
+    mode === 'fenced'
+      ? `When an interactive UI helps the user read metrics, inspect items, or take an action, embed a \`\`\`${fence} fenced block using Sigrid's streaming UI language.`
+      : `Respond with Sigrid's streaming UI language (${fence}) only. Do not wrap the output in prose or HTML.`,
+  )
+
+  sections.push(
+    [
+      '## Syntax rules',
+      '1. Declare `root = ...` first using forward references so the UI streams progressively top-to-bottom.',
+      ...(library.parts.has('Column') && library.parts.has('Metric')
+        ? ['   root = Column([summary])', '   summary = Metric("Revenue", "€4,800", delta="+12%", direction="up")']
+        : []),
+      '2. Every binding is `name = Component(positional..., key=value)`. Strings use double quotes `"..."`; arrays use `[...]`; objects use `{ key: value }`.',
+      '3. Define each referenced binding exactly once. Never emit HTML, CSS classes, or executable code.',
+      '4. Never nest forms. Use only intents the application provides. Mark irreversible actions destructive.',
+    ].join('\n'),
+  )
+
+  sections.push(
+    [
+      '## Sigrid design & ADHD rules',
+      '- Keep at most ONE primary action per view; leave secondary actions neutral.',
+      '- Never nest a `Card` inside another `Card`: group inside cards with `Column`, `Section`, or `Separator`.',
+      '- Keep at most 5 primary choices visible at once.',
+      '- Write concise, concrete labels and verb-first action buttons (never "OK" or "Yes").',
+    ].join('\n'),
+  )
+
+  const byRole: string[] = ['## Allowed components']
+  for (const role of roles) {
+    const group = library.partList.filter((part) => part.role === role)
+    if (group.length === 0) continue
+    byRole.push(`### ${role[0]!.toUpperCase()}${role.slice(1)}`)
+    for (const part of group) byRole.push(formatPartSignature(part))
+  }
+  sections.push(byRole.join('\n'))
+
+  if (options?.instructions?.trim()) {
+    sections.push(`## Application instructions\n${options.instructions.trim()}`)
+  }
+
+  return sections.join('\n\n')
+}

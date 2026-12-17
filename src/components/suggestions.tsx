@@ -15,6 +15,8 @@ export type Suggestion = {
   label: string
   /** An icon that tells what kind of request it is; none for most. */
   icon?: IconName | undefined
+  /** The app cannot currently handle this suggestion. */
+  disabled?: boolean | undefined
 }
 
 export type SuggestionsProps = {
@@ -35,7 +37,7 @@ function Suggestions({ items, onSelect, label, disabled, animated, className }: 
   return (
     <div data-slot="suggestions" role="group" aria-label={label ?? words.suggestions} className={cn("flex min-w-0 flex-wrap gap-2", className)}>
       {items.map((item) => (
-        <Button key={item.id} variant="ghost" size="sm" disabled={disabled} animated={animated} className={cn(QUIET_CHIP, "max-w-full")} onClick={() => onSelect(item)}>
+        <Button key={item.id} variant="ghost" size="sm" disabled={disabled || item.disabled} animated={animated} className={cn(QUIET_CHIP, "max-w-full")} onClick={() => onSelect(item)}>
           {item.icon ? <Icon name={item.icon} /> : null}
           <span className="truncate">{item.label}</span>
         </Button>

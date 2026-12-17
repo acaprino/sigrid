@@ -106,6 +106,7 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
   const modelSection = stage.getByTestId('model-context-section')
   const branchSection = stage.getByTestId('response-branches-section')
   const tokenSection = stage.getByTestId('token-alternatives-section')
+  const hilSection = stage.getByTestId('agent-chat-hil-section')
 
   // Strictly one h1 per view.
   await expect(stage.locator('h1')).toHaveCount(1)
@@ -613,6 +614,132 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
     await expect(copyBtn).toBeFocused()
   })
 
+  await test.step('Agent Chat coordinates ChainOfThought, while-busy steering/queueing (R14), HIL Inquiry (text, multi-choice + custom, >5 Select, Skip & Change) and Italian words', async () => {
+    const hilChatRegion = hilSection.getByTestId('hil-chat-region')
+    const hilLog = hilChatRegion.getByRole('log', { name: 'Rollout agent', exact: true })
+
+    // Settled ChainOfThought starts closed behind its summary row and expands on click to reveal steps and source badges.
+    const cotTrigger = hilLog.getByRole('button', { name: /Thought through 2 steps\s+2 s/ })
+    await expect(cotTrigger).toHaveAttribute('aria-expanded', 'false')
+    await cotTrigger.click()
+    await expect(cotTrigger).toHaveAttribute('aria-expanded', 'true')
+    await expect(hilLog).toContainText('roadmap-q3')
+
+    // Free-text HIL Inquiry: suggestion chip fills input, Skip settles into status line, Change re-opens and focuses input, Enter submits and resumes turn.
+    const inquiryCard = hilLog.locator('[data-slot="inquiry"]')
+    await expect(inquiryCard).toHaveAttribute('data-state', 'asking')
+    await inquiryCard.getByRole('button', { name: 'Eng leads', exact: true }).click()
+    const inquiryInput = inquiryCard.getByRole('textbox', { name: 'Who is the primary audience?', exact: true })
+    await expect(inquiryInput).toHaveValue('Eng leads')
+
+    await inquiryCard.getByRole('button', { name: 'Skip', exact: true }).click()
+    await expect(telemetry).toContainText('hilSkip:1')
+    await expect(inquiryCard).toHaveAttribute('data-state', 'skipped')
+    await expect(inquiryCard.getByRole('status')).toHaveText('Skipped')
+
+    await inquiryCard.getByRole('button', { name: 'Change', exact: true }).click()
+    await expect(inquiryCard).toHaveAttribute('data-state', 'asking')
+    const reopenedInput = inquiryCard.getByRole('textbox', { name: 'Who is the primary audience?', exact: true })
+    await expect(reopenedInput).toHaveValue('Eng leads')
+    await expect(reopenedInput).toBeFocused()
+    await reopenedInput.fill('Platform directors')
+    await reopenedInput.press('Enter')
+    await expect(telemetry).toContainText('hilAns:1')
+    await expect(inquiryCard).toHaveAttribute('data-state', 'answered')
+    await expect(inquiryCard.getByRole('status')).toHaveText('Platform directors')
+    await expect(hilLog).toContainText('Brief tailored for Platform directors.')
+
+    // Chronological order: settled Inquiry receipt sits above the resumed prose answer.
+    const receiptPrecedesProse = await hilLog.evaluate((logEl) => {
+      const receipt = logEl.querySelector('[data-slot="inquiry"]')!
+      const prose = logEl.querySelector('[data-slot="markdown"]')!
+      return receipt.getBoundingClientRect().bottom <= prose.getBoundingClientRect().top + 2
+    })
+    expect(receiptPrecedesProse).toBe(true)
+
+    // Scroll thread to top so `away` activates, then send a new turn: Chat automatically re-anchors to the bottom.
+    await hilLog.evaluate((el) => {
+      el.scrollTop = 0
+      el.dispatchEvent(new Event('scroll'))
+    })
+    const composer = hilChatRegion.getByRole('textbox', { name: 'Message', exact: true })
+    const endBtn = hilChatRegion.locator('[data-slot="prompt-input-button"]')
+    const sendRect = (await endBtn.boundingBox())!
+    await composer.fill('Generate regional rollout matrix')
+    await composer.press('Enter')
+    await expect(telemetry).toContainText('hilBusy:true')
+    await expect(endBtn).toHaveAttribute('data-state', 'stop')
+    await expect(hilChatRegion.getByRole('button', { name: 'Go to the latest message', exact: true })).toHaveCount(0)
+
+    // Active ChainOfThought opens automatically while busy and displays the running step in its summary.
+    const liveCot = hilLog.locator('[data-slot="chain-of-thought"][data-busy]')
+    await expect(liveCot).toContainText('Thinking')
+    await expect(liveCot).toContainText('Draft rollout matrix')
+
+    // Typing while busy leaves the Stop button fixed at the exact same inline-end coordinates (R14) and exposes shortcut metadata on Now & Queue.
+    await composer.fill('Add EU latency numbers')
+    await expect(hilChatRegion.locator('[data-slot="prompt-input-steer"]')).toHaveAttribute('aria-keyshortcuts', /Control\+Enter/)
+    await expect(hilChatRegion.locator('[data-slot="prompt-input-queue"]')).toHaveAttribute('aria-keyshortcuts', 'Enter')
+    const stopWithSteerToolsRect = (await endBtn.boundingBox())!
+    expect(Math.abs(stopWithSteerToolsRect.x - sendRect.x)).toBeLessThanOrEqual(2)
+    expect(Math.abs(stopWithSteerToolsRect.y - sendRect.y)).toBeLessThanOrEqual(2)
+
+    // Enter while busy queues the follow-up message into the chips bar; clicking Now promotes it to an immediate steer and draws an inline bend divider.
+    await composer.press('Enter')
+    await expect(telemetry).toContainText('hilQ:1')
+    const chipList = hilChatRegion.getByRole('list', { name: 'Sent while it writes', exact: true })
+    await expect(chipList).toContainText('Next')
+    await expect(chipList).toContainText('Add EU latency numbers')
+    await chipList.getByRole('button', { name: 'Apply now: Add EU latency numbers', exact: true }).click()
+    await expect(telemetry).toContainText('hilSt:1')
+    await expect(hilLog.locator('[data-slot="response-stream-bend"]')).toContainText('Steered · Add EU latency numbers')
+
+    // Ctrl+Enter while busy steers immediately without queueing first; Stop halts the busy turn.
+    await composer.fill('Keep table under 5 rows')
+    await page.keyboard.press('Control+Enter')
+    await expect(telemetry).toContainText('hilSt:2')
+    await endBtn.click()
+    await expect(telemetry).toContainText('hilBusy:false')
+    await expect(telemetry).toContainText('hilStop:1')
+
+    // Standalone multi-choice Inquiry with Other… custom answer + >5 single-choice Select compaction.
+    const choiceArea = hilSection.getByTestId('hil-standalone-choices')
+    const multiCard = choiceArea.locator('[data-slot="inquiry"]').first()
+    await multiCard.getByText('Other…', { exact: true }).click()
+    const customBox = multiCard.locator('[data-slot="inquiry-custom-input"]')
+    await expect(customBox).toBeVisible()
+    // Cannot submit while Other… is checked with empty text.
+    await expect(multiCard.locator('[data-slot="inquiry-submit"]')).toBeDisabled()
+    await customBox.fill('Manual DBA sign-off')
+    await customBox.press('Enter')
+    await expect(multiCard).toHaveAttribute('data-state', 'answered')
+    await expect(multiCard.getByRole('status')).toContainText('Canary 5 %, Manual DBA sign-off')
+
+    // >5 options single-choice Inquiry renders a compact Select combobox.
+    const regionCard = choiceArea.locator('[data-slot="inquiry"]').nth(1)
+    await regionCard.locator('[data-slot="inquiry-submit"]').click()
+    await expect(regionCard.getByRole('status')).toHaveText('EU Central')
+    await regionCard.getByRole('button', { name: 'Change' }).click()
+    await regionCard.getByRole('combobox', { name: 'Choose target region', exact: true }).click()
+    await page.getByRole('option', { name: 'EU South', exact: true }).click()
+    await regionCard.locator('[data-slot="inquiry-submit"]').click()
+    await expect(telemetry).toContainText('reg:set')
+    await expect(regionCard.getByRole('status')).toHaveText('EU South')
+
+    const partial = hilSection.getByTestId('hil-partial-handlers')
+    await expect(partial.getByRole('button', { name: 'Continue', exact: true })).toBeDisabled()
+    await expect(partial.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled()
+    await expect(partial.getByRole('button', { name: 'Decline', exact: true })).toBeEnabled()
+    await expect(partial.locator('[data-slot="chain-of-thought"][data-busy]')).toHaveCount(0)
+
+    // Italian WordsProvider localization for ChainOfThought and Inquiry.
+    const itArea = hilSection.getByTestId('hil-italian')
+    await expect(itArea.getByRole('button', { name: /Ragionamento in 2 passaggi\s+3 s/ })).toBeVisible()
+    await itArea.getByRole('button', { name: 'Salta', exact: true }).click()
+    await expect(telemetry).toContainText('itInq:set')
+    await expect(itArea.getByRole('status')).toHaveText('Saltato')
+  })
+
   await test.step('resizing across [720, 360, 240], light/dark, RTL and auditPage pass cleanly', async () => {
     for (const width of [720, 360, 240]) {
       await setStageWidth(page, width)
@@ -741,6 +868,7 @@ test.describe('Chat and AI conversation components on touch mobile', () => {
     const modelSection = stage.getByTestId('model-context-section')
     const branchSection = stage.getByTestId('response-branches-section')
     const tokenSection = stage.getByTestId('token-alternatives-section')
+    const hilSection = stage.getByTestId('agent-chat-hil-section')
 
     // Tap suggestion chip in Chat, tap Send, then tap Stop.
     await chatSection.getByRole('button', { name: 'Draft a reminder', exact: true }).tap()
@@ -781,6 +909,13 @@ test.describe('Chat and AI conversation components on touch mobile', () => {
     await templateSection.getByRole('button', { name: 'Use prompt', exact: true }).tap()
     await expect(templateSection.getByTestId('prompt-template-output')).toContainText('Print estimate')
 
+    // Tap suggestion chip and Skip on mobile HIL Inquiry, then Change back so active controls are audited too.
+    const hilInquiry = hilSection.getByTestId('hil-chat-region').locator('[data-slot="inquiry"]')
+    await hilInquiry.getByRole('button', { name: 'Exec team', exact: true }).tap()
+    await expect(hilInquiry.getByRole('textbox', { name: 'Who is the primary audience?', exact: true })).toHaveValue('Exec team')
+    await hilInquiry.getByRole('button', { name: 'Continue', exact: true }).tap()
+    await expect(telemetry).toContainText('hilAns:1')
+
     // Move focus off controls before auditing touch targets and contrast.
     await stage.getByRole('heading', { level: 1 }).tap()
     await waitFrames(page, 2)
@@ -795,6 +930,7 @@ test.describe('Chat and AI conversation components on touch mobile', () => {
       await expectModelSectionTouchTargets(modelSection, 44)
       await expectTouchTargets(branchSection, 44)
       await expectTouchTargets(tokenSection, 44)
+      await expectTouchTargets(hilSection.getByTestId('hil-chat-region'), 44)
     }
 
     await expectNoHorizontalOverflow(stage)

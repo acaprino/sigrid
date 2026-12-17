@@ -135,6 +135,10 @@ Sigrid's statistical charts draw on [Apache ECharts](https://echarts.apache.org/
 [labeled reference lines](https://echarts.apache.org/examples/en/editor.html?c=line-markline).
 Sigrid implements these interactions and marks with Recharts and its own theme tokens.
 
+## Tremor design reference
+
+`BarList` (`src/components/bar-list.tsx`), `CategoryBar` (`src/components/category-bar.tsx`), `Tracker` (`src/components/tracker.tsx`), `Sparkbars` (`src/primitives/sparkline.tsx`), and the series-isolation (`selected` / `onSelect`), 100%-stacked (`stacked="percent"`), and `connectNulls` options in `src/components/Chart.tsx` draw design inspiration from [Tremor Raw (`tremorlabs/tremor`)](https://github.com/tremorlabs/tremor/tree/ca4d588f47820ff3d514d37fa4ee08a4222dec11) at commit `ca4d588f47820ff3d514d37fa4ee08a4222dec11` (Copyright Tremor Labs Inc., licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0)). Sigrid implements every part from scratch on its own theme tokens, `hueScale` harmony roles, pure-SVG micro-charts, single shared tooltip and roving keyboard navigation, non-colour status silhouettes, RTL geometry, forced-colors styles, Motion shell rules, and bilingual words, adding zero third-party packages. See the [component provenance register](docs/component-provenance.md#code-and-assets-adapted-into-sigrid).
+
 ## Ark UI
 
 - Project: Ark UI, https://ark-ui.com (repository https://github.com/chakra-ui/ark), on the Zag.js state machines
@@ -277,13 +281,13 @@ NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to t
 
 ## Icons
 
-Dreamdiver is original Sigrid artwork. The 13 optional families use upstream drawings without a runtime dependency
+Dreamdiver is original Sigrid artwork. The 14 optional families use upstream drawings without a runtime dependency
 on their source packages. Sigrid converts SVGs to React glyph nodes, adjusts stroke and colour handling, and
 maps the names to its public icons and control glyphs.
 
-### Iconify snapshots
+### Iconify and npm snapshots
 
-These build-time sources supply seven complete families and extra styles for four existing ones.
+These build-time sources supply eight complete families and extra styles for four existing ones.
 The SHA-512 pins live in `scripts/icon-sources.json` in the toolkit checkout. Redistribution of each
 drawing follows its upstream licence.
 
@@ -300,13 +304,15 @@ drawing follows its upstream licence.
 | [Tabler](https://github.com/tabler/tabler-icons) | [`@iconify-json/tabler` 1.2.51](https://www.npmjs.com/package/@iconify-json/tabler/v/1.2.51) | MIT |
 | [Remix Icon](https://github.com/Remix-Design/RemixIcon) | [`@iconify-json/ri` 1.2.10](https://www.npmjs.com/package/@iconify-json/ri/v/1.2.10) | Remix Icon License v1.0 |
 | [Carbon](https://github.com/carbon-design-system/carbon/tree/main/packages/icons) | [`@iconify-json/carbon` 1.2.30](https://www.npmjs.com/package/@iconify-json/carbon/v/1.2.30) | Apache 2.0 |
+| [Omakase Icons](https://github.com/neueworld/omakase-icons) | [`@uv-foundry/icons-core` 0.10.0](https://www.npmjs.com/package/@uv-foundry/icons-core/v/0.10.0) | MIT |
 
-The following MIT notice covers coolicons, Keyline, TDesign, Siemens iX, Iconaut and Fluent UI.
+The following MIT notice covers coolicons, Keyline, Omakase Icons, TDesign, Siemens iX, Iconaut and Fluent UI.
 
 ```text
 MIT License
 
 Copyright (c) 2026 Keyline Icons
+Copyright (c) 2026 UV Foundry LLC
 Copyright (c) 2020 Microsoft Corporation
 Copyright (c) 2022 Siemens AG
 Copyright (c) 2026 Kryston Schwarze
@@ -864,3 +870,15 @@ Microsoft Fluent Emoji — Copyright (c) Microsoft Corporation. Licensed under t
 Google Noto Emoji SVG source — Copyright 2013–2026 Google LLC. Licensed under the Apache License, Version 2.0.
 Blobmoji SVG source — Copyright C1710 & Google LLC contributors. Licensed under the Apache License, Version 2.0.
 ```
+
+## Optional native desktop shell crate dependencies (`crates/tauri-plugin-sigrid`)
+
+The npm package `@acaprino/sigrid` adds zero runtime dependencies for `@acaprino/sigrid/shell`. On the native Rust side,
+`crates/tauri-plugin-sigrid` links optional crates only when an application explicitly enables `features = ["shell"]` on
+desktop targets:
+
+- `raw-window-handle` `0.6` (MIT OR Apache-2.0 OR Zlib) — cross-platform window handle trait.
+- `serde_json` `1` (MIT OR Apache-2.0) — saved `window.json` geometry serialization.
+- `webview2-com` `0.39` (MIT, Windows only) — WebView2 accelerator, context-menu and `ProcessFailed` recovery hooks.
+- `windows-core` `0.62` and `windows-sys` `0.61` (MIT OR Apache-2.0, Windows only) — Win32 DWM backdrop, Snap Layouts overlay, system-menu reload, session notifications and named single-instance events.
+- `tauri-winrt-notification` `0.8` (MIT OR Apache-2.0, Windows only) — unfocused desktop toast notifications.

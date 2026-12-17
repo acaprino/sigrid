@@ -172,7 +172,7 @@ export const BASE_ENGINES_CHAPTERS = [
   { id: 'motion', label: 'Motion', icon: 'animations', description: 'Spring and tween registry, easing curves, pace scaling, and per-movement controls.' },
   { id: 'sound', label: 'Sound', icon: 'volume', description: 'Seven procedural Web Audio interaction sound packs, cue by cue.' },
   { id: 'typography', label: 'Typography', icon: 'font', description: 'Typographic roles tuned by six type scales, 17 bundled faces, tabular numeric fonts, and icon stroke pairing.' },
-  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 14 official icon packs and search semantic icons in English or Italian.' },
+  { id: 'icons', label: 'Icons', icon: 'changeIcon', description: 'Browse all 15 official icon packs, tune live rendering settings, and search semantic icons in English or Italian.' },
 ] as const satisfies readonly Chapter[]
 
 export type ThemeViewId = `theme-${ThemePresetId}`
@@ -460,7 +460,7 @@ const GROUPS = {
     { label: 'Composition and data', icon: 'layout', items: [
       { id: 'layout', title: 'Layout primitives', description: 'Column, Cluster, Split, Grid, Cell, Section, and ScrollArea', importSnippet: "import { Column, Cluster, Split, Grid, Cell, Section, ScrollArea } from '@acaprino/sigrid/primitives'", keywords: 'Column Cluster Split Grid Cell Spacer Section ScrollArea Page Text TextList' },
       { id: 'table', title: 'Table', description: 'Clean tabular rows with numeric alignment and headers', importSnippet: "import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@acaprino/sigrid/primitives'", keywords: 'static tabular rows columns' },
-      { id: 'sparkline', title: 'Sparkline', description: 'Compact trends with a marked last value', importSnippet: "import { Sparkline } from '@acaprino/sigrid/primitives'", keywords: 'line trend data metric' },
+      { id: 'sparkline', title: 'Sparkline and Sparkbars', description: 'Compact pure-SVG line, area, bar and win/loss trends', importSnippet: "import { Sparkline, Sparkbars } from '@acaprino/sigrid/primitives'", keywords: 'line bar win loss trend data metric sparkbars' },
     ] },
   ],
   components: [
@@ -502,7 +502,9 @@ const GROUPS = {
       { id: 'tool-call-card', title: 'ToolCallCard and ToolCallGroup', description: 'Expandable JSON tool cards folded under one quiet summary row', importSnippet: "import { ToolCallCard, ToolCallGroup } from '@acaprino/sigrid/components'", keywords: 'tool call card group json arguments result retry agent' },
     ] },
     { label: 'AI and documents', icon: 'ai', items: [
-      { id: 'conversation', title: 'Conversation and PromptInput', description: 'Follow replies and compose the next message', importSnippet: "import { Conversation, PromptInput } from '@acaprino/sigrid/components'", keywords: 'chat thread stream prompt' },
+      { id: 'conversation', title: 'Conversation and PromptInput', description: 'Follow replies, compose messages, and queue or steer while busy', importSnippet: "import { Conversation, PromptInput } from '@acaprino/sigrid/components'", keywords: 'chat thread stream prompt queue steer busy' },
+      { id: 'inquiry', title: 'Inquiry', description: 'Pause an agent turn to collect free-text answers or single and multiple choices', importSnippet: "import { Inquiry } from '@acaprino/sigrid/components'", keywords: 'human in the loop hil hitl inquire text multiple choice agent question pause resume' },
+      { id: 'chain-of-thought', title: 'ChainOfThought and Reasoning', description: 'Inspect step-by-step agent reasoning traces, consulted sources and thinking time', importSnippet: "import { ChainOfThought, Reasoning } from '@acaprino/sigrid/components'", keywords: 'cot chain of thought thinking reasoning steps sources agent' },
       { id: 'model-selector', title: 'ModelSelector and sources', description: 'Choose a model, reasoning level and sources within a token budget', importSnippet: "import { ModelSelector, ContextMeter, ContextPicker } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut ModelSelector ContextMeter ContextPicker' },
       { id: 'response-branches', title: 'ResponseBranches, ResponseFeedback', description: 'Compare drafts and keep a separate vote for each response', importSnippet: "import { ResponseBranches, ResponseFeedback } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut ResponseBranches ResponseFeedback' },
       { id: 'token-alternatives', title: 'TokenAlternatives', description: 'Pick alternate words with model probabilities and copy the result', importSnippet: "import { TokenAlternatives } from '@acaprino/sigrid/components'", keywords: 'AI document Kokonut TokenAlternatives' },
@@ -527,7 +529,10 @@ const GROUPS = {
       { id: 'reorder', title: 'ReorderList', description: 'Drag-and-drop and keyboard-accessible sortable lists', importSnippet: "import { ReorderList } from '@acaprino/sigrid/reorder'", keywords: 'drag drop sortable' },
     ] },
     { label: 'Charts and diagrams', icon: 'stats', items: [
-      { id: 'statistical-charts', title: 'Statistical charts', description: 'Harmony-aware Line, Bar, Combo, Donut, and RadialGauge charts', importSnippet: "import { LineChart, BarChart, ComboChart, PieChart, RadialGauge } from '@acaprino/sigrid/chart'", keywords: 'LineChart BarChart ComboChart ChartLegend ChartTooltip PieChart line area bar combo composed second axis band pie donut radial gauge time series target reference chart' },
+      { id: 'statistical-charts', title: 'Statistical charts', description: 'Harmony-aware Line, Bar, Combo, Donut, and RadialGauge charts with series isolation and 100% stacking', importSnippet: "import { LineChart, BarChart, ComboChart, PieChart, RadialGauge } from '@acaprino/sigrid/chart'", keywords: 'LineChart BarChart ComboChart ChartLegend ChartTooltip PieChart line area bar combo composed second axis band pie donut radial gauge time series target reference chart percent stack cross filter' },
+      { id: 'bar-list', title: 'BarList', description: 'Ranked horizontal proportional bars with inline labels and tabular figures', importSnippet: "import { BarList } from '@acaprino/sigrid/components'", keywords: 'bar list ranking top pages leaderboard proportional horizontal bars' },
+      { id: 'category-bar', title: 'CategoryBar', description: 'Multi-segment proportion and threshold bars with reading markers', importSnippet: "import { CategoryBar } from '@acaprino/sigrid/components'", keywords: 'category bar segmented meter quota threshold marker breakdown' },
+      { id: 'tracker', title: 'Tracker', description: 'Single-row temporal status and uptime strips across checks or days', importSnippet: "import { Tracker } from '@acaprino/sigrid/components'", keywords: 'tracker uptime sla status timeline incidents blocks' },
       { id: 'treemap', title: 'Treemap', description: 'Proportional part-to-whole tiles and FileMap disk views', importSnippet: "import { Treemap, FileMap } from '@acaprino/sigrid/chart'", keywords: 'chart share weight part whole tiles proportion languages FileMap' },
       { id: 'heatmap', title: 'Heatmap', description: 'Year-long contribution and streak activity calendars', importSnippet: "import { Heatmap } from '@acaprino/sigrid/chart'", keywords: 'chart calendar contribution graph activity matrix streak days weeks' },
       { id: 'mermaid-diagram', title: 'MermaidDiagram and Markdown plugins', description: 'Mermaid diagrams in the theme colours, and plugins that draw fenced Markdown blocks', importSnippet: "import { MermaidDiagram, mermaidPlugin } from '@acaprino/sigrid/mermaid'", keywords: 'mermaid diagram flowchart sequence gantt plugin markdown fence fenced extension' },
@@ -540,9 +545,10 @@ const GROUPS = {
   ],
   assemblies: [
     { label: 'AI and documents', icon: 'ai', items: [
-      { id: 'chat', title: 'Chat and AI', description: 'An assistant chat with messages, tool calls and suggestions', importSnippet: "import { Chat } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Message Suggestions Reasoning ToolCall ResponseStream streaming' },
+      { id: 'chat', title: 'Chat and AI', description: 'Complete AI agent chat with thinking, ChainOfThought, live steering, tool calls and HIL inquiries', importSnippet: "import { Chat } from '@acaprino/sigrid/assemblies'", keywords: 'Chat Message Suggestions Reasoning ChainOfThought Inquiry PermissionRequest AgentSteering ToolCall ResponseStream streaming hil hitl cot steer' },
       { id: 'prompt-template', title: 'PromptTemplate', description: 'Fill named variables once and reuse the expanded prompt', importSnippet: "import { PromptTemplate } from '@acaprino/sigrid/assemblies'", keywords: 'AI document Kokonut PromptTemplate' },
       { id: 'response-stream', title: 'ResponseStream', description: 'Streamed agent answer across writing, stopped, failed, and done states with steer/queued chips', importSnippet: "import { ResponseStream } from '@acaprino/sigrid/assemblies'", keywords: 'response stream agent ai streaming stop continue retry dismiss steer queued bend code' },
+      { id: 'generative-ui', title: 'GenerativeSurface', description: 'Stream Sigrid panels and forms with layout corrections and app-defined action rules', importSnippet: "import { GenerativeSurface, generativePlugin, SIGRID_GENERATIVE } from '@acaprino/sigrid/generative'", keywords: 'generative ui openui sigrid-ui streaming llm agent form chart markdown fence plugin tauri prompt parser core intent confirm' },
       { id: 'agent-steering', title: 'AgentSteering', description: 'Live agent plan steps, queued notes, and pause/steer controls', importSnippet: "import { AgentSteering } from '@acaprino/sigrid/assemblies'", keywords: 'agent run plan steps queue note interrupt pause steer' },
       { id: 'agent-trail', title: 'AgentTrail', description: 'Vertical execution trail with branching substeps and inline approval gates', importSnippet: "import { AgentTrail } from '@acaprino/sigrid/assemblies'", keywords: 'agent trail phases steps substeps approval gate waiting' },
       { id: 'agent-handoff', title: 'AgentHandoff', description: 'Multi-agent relay showing transferred items, lost context, resume commands and forward assignment', importSnippet: "import { AgentHandoff } from '@acaprino/sigrid/assemblies'", keywords: 'agent handoff relay transfer subagent lost context resume command' },

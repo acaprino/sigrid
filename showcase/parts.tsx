@@ -79,6 +79,10 @@ const DETAIL_SUMMARIES: Record<string, string> = {
   workspace: 'Work with documents and their contextual commands.',
   voice: 'Record and review voice takes, play recordings, follow synced transcripts, and dictate.',
   'response-stream': 'Stream an agent answer through writing, stopped, failed, and done states with steer and queued chips.',
+  'generative-ui': 'Stream interactive Sigrid interfaces and forms from top-down sigrid-ui statements or Markdown fences.',
+  chat: 'Coordinate an AI agent thread with thinking, Chain of Thought, tool calls, live steering, and human-in-the-loop inputs.',
+  inquiry: 'Pause an AI turn to ask an open-ended question or a single/multiple-choice decision inline.',
+  'chain-of-thought': 'Reveal step-by-step assistant reasoning traces and prose thinking behind quiet disclosures.',
 }
 
 /** Demos whose live preview is a few small controls: they stand centred on a stage of their own, not in its corner. */

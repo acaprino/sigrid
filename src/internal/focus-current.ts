@@ -63,6 +63,10 @@ export function focusInvalid(region?: Element | null): boolean {
   const within = region === undefined ? (topDialog() ?? content()) : region
   const field = within?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? null
   if (!field) return false
-  field.focus()
+  const control = field.matches('[role="radiogroup"]')
+    ? field.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')
+    : null
+  const target = control ?? field
+  target.focus()
   return true
 }

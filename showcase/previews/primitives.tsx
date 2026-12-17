@@ -6,7 +6,7 @@ import { FormField } from '../../src/components'
 import {
   Avatar, Badge, Button, Card, Cell, Checkbox, Cluster, Column, Combobox, Dot, DropdownMenuShortcut, Heading, Icon,
   Input, Kbd, Loading, Logo, PinInput, PopoverDescription, PopoverHeader, Progress, RadioGroup, RadioGroupItem,
-  Select, Separator, Shortcut, Skeleton, Slider, SlideToConfirm, Sparkline, Split, Swatches, Switch, Table,
+  Select, Separator, Shortcut, Skeleton, Slider, SlideToConfirm, Sparkbars, Sparkline, Split, Swatches, Switch, Table,
   TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea,
   ToggleGroup, ToggleGroupItem,
 } from '../../src/primitives'
@@ -32,7 +32,12 @@ const swatchColors = COLORS.slice(0, 5)
 
 export const primitivePreviews = {
   combobox: <Combobox aria-label="Assignee" options={[{ value: 'ada', label: 'Ada Lovelace' }]} value="ada" onValueChange={keepSample} />,
-  sparkline: <Sparkline values={[8, 14, 12, 21, 17, 26, 34]} label="Orders rose from 8 to 34" height={48} width={148} highlightLast />,
+  sparkline: (
+    <Cluster gap="md">
+      <Sparkline values={[8, 14, 12, 21, 17, 26, 34]} label="Orders rose from 8 to 34" height={36} width={88} highlightLast />
+      <Sparkbars values={[5, -3, 8, -2, 11, 14]} label="Net flow rose to 14" tone="success" negativeTone="danger" height={36} width={72} highlightLast />
+    </Cluster>
+  ),
   'rotary-dial': <MediaSample id="rotary-dial" preview />,
   'ruler-slider': <MediaSample id="ruler-slider" preview />,
   'wheel-picker': <MediaSample id="wheel-picker" preview />,

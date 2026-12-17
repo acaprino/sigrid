@@ -2,7 +2,7 @@
 // Keeps one persistent StepStage mounted so Progress glides smoothly and each step slides directionally (`nav-page`).
 import * as React from 'react'
 import { IconStyleFields, PreviewIcons } from './preview-icons'
-import { ICON_OPTIONS, iconImport, isIconPackId } from './icon-pack-imports'
+import { ICON_OPTIONS, effectiveIconSettings, iconImport, iconProviderAttrs, isIconPackId } from './icon-pack-imports'
 import {
   COLOR_HARMONIES,
   COLORS,
@@ -35,6 +35,7 @@ import {
   type DensityId,
   type FontId,
   type IconPackId,
+  type IconSettings,
   type MotionEase,
   type MotionPresetName,
   type MotionSettings,
@@ -583,14 +584,18 @@ function TypographyStep({ animated }: { animated: boolean }) {
   const [font, setFont] = React.useState<FontId>(DEFAULT_FONT)
   const [packId, setPackId] = React.useState<IconPackId>('dreamdiver')
   const [variant, setVariant] = React.useState('')
+  const [settings, setSettings] = React.useState<IconSettings | undefined>(undefined)
   const activePack = iconImport(packId, variant)
+  const activeSettings = effectiveIconSettings(packId, variant, settings)
+  const providerAttrs = iconProviderAttrs(packId === 'dreamdiver' ? null : activePack.symbol, activeSettings)
 
+  const sigridImports = [...(providerAttrs ? ['IconProvider'] : []), 'applyFont'].join(', ')
   const code = [
-    `import { IconProvider, applyFont } from '@acaprino/sigrid'`,
-    `import { ${activePack.symbol} } from '${activePack.entry}'`,
+    `import { ${sigridImports} } from '@acaprino/sigrid'`,
+    ...(packId === 'dreamdiver' ? [] : [`import { ${activePack.symbol} } from '${activePack.entry}'`]),
     ``,
     `applyFont(document.documentElement, '${font}')`,
-    `<IconProvider pack={${activePack.symbol}}><App /></IconProvider>`,
+    providerAttrs ? `<IconProvider ${providerAttrs}><App /></IconProvider>` : `<App />`,
   ].join('\n')
 
   return (
@@ -616,12 +621,18 @@ function TypographyStep({ animated }: { animated: boolean }) {
               />
             </div>
           </Column>
-          <IconStyleFields id={packId} variant={variant} onChange={setVariant} />
+          <IconStyleFields
+            id={packId}
+            variant={variant}
+            onChange={setVariant}
+            settings={settings}
+            onSettingsChange={setSettings}
+          />
         </Cluster>
 
         <Separator decorative />
 
-        <PreviewIcons id={packId} variant={variant}>
+        <PreviewIcons id={packId} variant={variant} settings={activeSettings}>
           <div
             ref={(node) => { if (node) applyFont(node, font) }}
             className="grid gap-6 sm:grid-cols-2"

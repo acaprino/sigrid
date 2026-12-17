@@ -1,12 +1,16 @@
-// Multi-icon pack & theme-area contract: Dreamdiver is the built-in default. Thirteen upstream sets
+// Multi-icon pack & theme-area contract: Dreamdiver is the built-in default. Fourteen upstream sets
 // are optional packs selected at the app root via `IconProvider`. Every pack maps all semantic `IconName`s and
-// 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`), and
-// shares the 11-area theme taxonomy and bilingual semantic search (`bin/icon-search.mjs`, `bin/sigrid-catalog.mjs`).
+// 18 internal chrome glyphs, preserves `data-glyph` touch/stroke markers and `Button` optical padding (`isGlyph`),
+// exposes its native styles, corners, optical grids and live `IconProvider` rendering parameters (`strokeWidth`, `cap`,
+// `join`, `secondaryOpacity`, `secondaryTone`), and shares the 11-area theme taxonomy and bilingual semantic search.
 import { spawnSync } from 'node:child_process'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { createIconIndex, searchIcons } from '../bin/icon-search.mjs'
-import { CHROME_GLYPH_NAMES, DREAMDIVER_ICONS, IconProvider, kindIcon, useIconPack, type IconPack } from '../src/index'
+import {
+  CHROME_GLYPH_NAMES, DREAMDIVER_ICONS, IconProvider, applyIconSettings, kindIcon,
+  readIconSettings, useIconPack, useIconSettings, type IconPack,
+} from '../src/index'
 import { DREAMDIVER_ICONS as DREAMDIVER_SUBPATH } from '../src/icons-dreamdiver'
 import { HUGEICONS } from '../src/icons-hugeicons'
 import { LUCIDE_ICONS } from '../src/icons-lucide'
@@ -21,6 +25,7 @@ import { SIEMENS_IX_ICONS } from '../src/icons-siemens-ix'
 import { ICONAUT_ICONS } from '../src/icons-iconaut'
 import { FLUENT_ICONS } from '../src/icons-fluent'
 import { MINGCUTE_ICONS } from '../src/icons-mingcute'
+import { OMAKASE_ICONS } from '../src/icons-omakase'
 import { isGlyph } from '../src/internal/glyph'
 import {
   Button, ICON_CATEGORIES, ICON_CATEGORY_META, ICON_CATEGORY_OF, ICON_NAMES, Icon, ProgressRing, Select,
@@ -46,11 +51,13 @@ const ALL_PACKS: readonly { pack: IconPack; glyphAttr: string; sharp?: boolean; 
   { pack: PHOSPHOR_ICONS, glyphAttr: 'data-glyph="fill"' },
   { pack: REMIX_ICONS, glyphAttr: 'data-glyph="fill"' },
   { pack: CARBON_ICONS, glyphAttr: 'data-glyph="fill"' },
+  { pack: OMAKASE_ICONS, glyphAttr: 'data-glyph=""' },
 ]
 
 function PackBadge() {
   const pack = useIconPack()
-  return <output>{pack.id}</output>
+  const settings = useIconSettings()
+  return <output>{pack.id}{settings.strokeWidth ? `@${settings.strokeWidth}` : ''}</output>
 }
 
 function FileKindSample() {
@@ -60,7 +67,7 @@ function FileKindSample() {
 
 describe('icon packs, IconProvider and theme-area semantic search', () => {
   test('all official packs map every semantic icon and chrome glyph, switch Icon and preserve Button optical padding', async () => {
-    expect(ALL_PACKS).toHaveLength(14)
+    expect(ALL_PACKS).toHaveLength(15)
     expect(DREAMDIVER_SUBPATH).toBe(DREAMDIVER_ICONS)
     for (const { pack } of ALL_PACKS) {
       expect(Object.keys(pack.icons).sort()).toEqual([...ICON_NAMES].sort())
@@ -70,19 +77,22 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     }
     for (const { pack } of ALL_PACKS) {
       if (!isIconPackId(pack.id)) throw new Error('Unlisted pack ' + pack.id)
-      const { variants, corners } = ICON_PACK_IMPORTS[pack.id]
+      const { variants, corners, grids = [] } = ICON_PACK_IMPORTS[pack.id]
       for (const corner of corners.length ? corners : ['']) {
         for (const style of variants) {
-          const variant = iconVariant(pack.id, style, corner)
-          const chosen = await loadIcons(pack.id, variant)
-          expect(chosen?.id, pack.id + '-' + variant).toBe(pack.id)
-          expect(Object.keys(chosen!.icons).sort()).toEqual([...ICON_NAMES].sort())
-          expect(Object.keys(chosen!.chrome).sort()).toEqual([...CHROME_GLYPH_NAMES].sort())
-          expect(chosen!.icons.all).not.toBe(chosen!.icons.bulletList)
-          if (style === 'filled') {
-            expect(Object.keys(chosen!.filled!).length).toBeGreaterThan(0)
-            for (const name of ICON_NAMES) {
-              if (chosen!.filled![name]) expect(chosen!.icons[name]).toBe(chosen!.filled![name])
+          const gridList = grids.length && style !== 'filled' && style !== 'bold' ? grids : ['']
+          for (const grid of gridList) {
+            const variant = iconVariant(pack.id, style, corner, grid)
+            const chosen = await loadIcons(pack.id, variant)
+            expect(chosen?.id, `${pack.id}-${variant}`).toBe(pack.id)
+            expect(Object.keys(chosen!.icons).sort()).toEqual([...ICON_NAMES].sort())
+            expect(Object.keys(chosen!.chrome).sort()).toEqual([...CHROME_GLYPH_NAMES].sort())
+            expect(chosen!.icons.all).not.toBe(chosen!.icons.bulletList)
+            if (style === 'filled') {
+              expect(Object.keys(chosen!.filled!).length).toBeGreaterThan(0)
+              for (const name of ICON_NAMES) {
+                if (chosen!.filled![name]) expect(chosen!.icons[name]).toBe(chosen!.filled![name])
+              }
             }
           }
         }
@@ -155,7 +165,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     }
     // Every official pack renders its own distinct drawing for `settings`.
     expect(rendered.size).toBe(ALL_PACKS.length)
-  })
+  }, 20_000)
 
   test('internal toolkit controls (Select, SearchField, ProgressRing, kindIcon) follow stroke and fill packs', () => {
     const view = (
@@ -241,7 +251,7 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     expect(packsRes.status, packsRes.stderr).toBe(0)
     expect(JSON.parse(packsRes.stdout).map((p: { id: string }) => p.id)).toEqual([
       'dreamdiver', 'lucide', 'tabler', 'phosphor', 'hugeicons', 'remix', 'carbon',
-      'coolicons', 'keyline', 'tdesign', 'siemens-ix', 'iconaut', 'fluent', 'mingcute',
+      'coolicons', 'keyline', 'tdesign', 'siemens-ix', 'iconaut', 'fluent', 'mingcute', 'omakase',
     ])
 
     const catsRes = runCatalog(['--categories', '--json'])
@@ -264,5 +274,63 @@ describe('icon packs, IconProvider and theme-area semantic search', () => {
     expect(searchIcons(index, 'non binario', { kind: 'icon' })[0]?.name).toBe('nonbinary')
     expect(searchIcons(index, 'codice a barre', { kind: 'icon' })[0]?.name).toBe('barcode')
     expect(searchIcons(index, 'model temperature', { kind: 'icon' })[0]?.name).toBe('temperature')
+  })
+
+  test('IconProvider, applyIconSettings and Omakase variants support live stroke, cap/join, secondary layer and unique slash mask IDs', async () => {
+    const omakaseSharpDuotone = (await loadIcons('omakase', 'sharp-16-duotone'))!
+    const omakaseBold = (await loadIcons('omakase', 'bold'))!
+    expect(omakaseSharpDuotone.icons.home).not.toBe(OMAKASE_ICONS.icons.home)
+    expect(omakaseBold.icons.home).not.toBe(OMAKASE_ICONS.filled!.home)
+
+    const { container } = render(
+      <IconProvider
+        pack={omakaseSharpDuotone}
+        strokeWidth={1.75}
+        cap="square"
+        join="miter"
+        secondaryOpacity={0.45}
+        secondaryTone="accent"
+      >
+        <PackBadge />
+        <Icon name="tag" />
+        <Icon name="hide" />
+        <Icon name="hide" />
+        <FileKindSample />
+      </IconProvider>,
+    )
+
+    expect(screen.getByRole('status').textContent).toBe('omakase@1.75')
+    const tagSvg = container.querySelector('[data-icon="tag"] svg') as SVGSVGElement
+    expect(tagSvg.getAttribute('data-glyph-sharp')).toBe('square')
+    expect(tagSvg.getAttribute('data-local-sec-opacity')).toBe('')
+    expect(tagSvg.getAttribute('data-local-sec-tone')).toBe('accent')
+    expect(tagSvg.style.getPropertyValue('--local-icon-stroke')).toBe('1.75')
+    expect(tagSvg.style.getPropertyValue('--local-icon-cap')).toBe('square')
+    expect(tagSvg.style.getPropertyValue('--local-icon-join')).toBe('miter')
+    expect(tagSvg.style.getPropertyValue('--local-icon-secondary-opacity')).toBe('0.45')
+    expect(tagSvg.querySelector('[data-glyph-sec="fill"]')).not.toBeNull()
+
+    // Two mounted slash icons (`hide` → Omakase `eye-off`) generate distinct React `useId()` mask IDs.
+    const masks = [...container.querySelectorAll('[data-icon="hide"] mask')]
+    expect(masks).toHaveLength(2)
+    expect(masks[0]!.id).not.toBe(masks[1]!.id)
+
+    // `kindIcon` glyphs inherit `IconProvider` parameters too.
+    const fileKind = screen.getByLabelText('file kind')
+    expect(fileKind.style.getPropertyValue('--local-icon-stroke')).toBe('1.75')
+
+    // Imperative `applyIconSettings` writes and clears root/scoped CSS variables and flags cleanly.
+    const host = document.createElement('div')
+    applyIconSettings(host, readIconSettings({ strokeWidth: 2, cap: 'butt', join: 'bevel', secondaryOpacity: 0.35, secondaryTone: 'spot' }))
+    expect(host.style.getPropertyValue('--font-icon-stroke')).toBe('2')
+    expect(host.style.getPropertyValue('--icon-cap-override')).toBe('butt')
+    expect(host.style.getPropertyValue('--icon-join-override')).toBe('bevel')
+    expect(host.style.getPropertyValue('--icon-secondary-opacity')).toBe('0.35')
+    expect(host.hasAttribute('data-icon-sec-opacity')).toBe(true)
+    expect(host.getAttribute('data-icon-sec-tone')).toBe('spot')
+    applyIconSettings(host, null)
+    expect(host.style.cssText).toBe('')
+    expect(host.hasAttribute('data-icon-sec-opacity')).toBe(false)
+    expect(host.hasAttribute('data-icon-sec-tone')).toBe(false)
   })
 })

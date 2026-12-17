@@ -4,7 +4,7 @@
 // the ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`
 // (the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the
 // assemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,
-// `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example
+// `/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`, `/generative`). No app concepts anywhere: each app composes its screens on top of this (the example
 // applications are in `agents/examples`).
 export { FRAME_IDS, FRAME_PRESETS, extendFrame, frameById, isFrameId, type FrameBar, type FrameDef, type FrameFoot, type FrameGround, type FrameId, type FrameMeasure, type FrameNav, type FrameShell, type FrameTop, type FrameWindow, type IconPackId } from './frame'
 export { COLOR_HARMONIES, DEFAULT_COLOR_HARMONY, PALETTE_PRESETS, PALETTE_PRESET_IDS, colorPalette, harmonyColors, isColorHarmony, isPalettePresetId, paletteDef, palettePresetById, spotFor, spotOf, type ColorHarmony, type ColorPalettePick, type PalettePreset, type PalettePresetGroup, type PalettePresetId } from './color-palette'
@@ -23,7 +23,7 @@ export { DEFAULT_SOUND_VOLUME, INTERACTION_SOUND_CUES, InteractionSound, SOUND_C
 export { INTERACTION_SOUNDS, INTERACTION_SOUND_PACKS, INTERACTION_SOUND_PACK_IDS, interactionSoundFor, isInteractionSoundPackId, type InteractionSoundName, type InteractionSoundPackId } from './internal/interaction-sound-bank'
 export { kindIcon, kindLabel, type AttachmentKind, type ItemKind } from './internal/kinds'
 export { DREAMDIVER_ICONS, useIconPack } from './icons'
-export { CHROME_GLYPH_NAMES, IconProvider, type ChromeGlyphName, type IconPack, type IconProviderProps } from './internal/icon-pack'
+export { CHROME_GLYPH_NAMES, ICON_SECONDARY_OPACITY_LIMITS, ICON_SECONDARY_TONES, ICON_SETTING_VARIABLES, ICON_STROKE_CAPS, ICON_STROKE_JOINS, ICON_STROKE_LIMITS, ICON_STROKE_PRESETS, IconProvider, applyIconSettings, isIconSecondaryTone, isIconStrokeCap, isIconStrokeJoin, readIconSettings, useIconSettings, type ChromeGlyphName, type IconPack, type IconProviderProps, type IconSecondaryTone, type IconSettings, type IconStrokeCap, type IconStrokeJoin } from './internal/icon-pack'
 export { EMOJI_PACK_IDS, EmojiProvider, emojiToHexcode, isEmojiPackId, resolveEmojiAsset, useEmojiPack, type EmojiPack, type EmojiPackFormat, type EmojiPackId, type EmojiProviderProps } from './internal/emoji-pack'
 export type { Glyph, GlyphProps } from './internal/glyph'
 export { splitLines } from './internal/lines'

@@ -6,11 +6,11 @@ import { OverviewStrip } from '../../src/terminal'
 import { ToolbarPager } from '../../src/layout'
 import { Heatmap, LineChart, Treemap } from '../../src/chart'
 import {
-  ArticleHeader, AttachmentMarks, AvatarGroup, CardCarousel, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
+  ArticleHeader, AttachmentMarks, AvatarGroup, BarList, CardCarousel, CategoryBar, ChainOfThought, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
   DateField, DateRangeField, DescriptionList, DocumentSearch, DurationField, EmojiPicker, Empty, ExtractionField, FileDrop,
-  FilterBar, FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
+  FilterBar, FormField, HubGrid, Inquiry, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
   OverflowList, PermissionRequest, RedactionPreview, ResponseBranches, SaveStatus, SearchField, SettingRow,
-  SpeedDial, Steps, SwipePager, TextDiff, Toasts, TokenAlternatives, ToolCallCard, ToolCallGroup, Tree,
+  SpeedDial, Steps, SwipePager, TextDiff, Toasts, TokenAlternatives, ToolCallCard, ToolCallGroup, Tracker, Tree,
 } from '../../src/components'
 import type { ReactNode } from 'react'
 import { COLORS } from '../../src/index'
@@ -71,6 +71,25 @@ export const componentPreviews = {
       <Message from="assistant">Which draft should I send?</Message>
       <Input aria-label="Message" defaultValue="The latest one" />
     </Column>
+  ),
+  inquiry: (
+    <Inquiry
+      question="Who is this brief for?"
+      placeholder="e.g. Product leadership"
+      onSubmit={noop}
+      animated={false}
+    />
+  ),
+  'chain-of-thought': (
+    <ChainOfThought
+      defaultOpen
+      seconds={3}
+      animated={false}
+      steps={[
+        { id: 'c1', label: 'Scan open invoices', meta: '1.2 s', sources: ['paid: false'] },
+        { id: 'c2', label: 'Draft reminder summary', meta: '1.8 s' },
+      ]}
+    />
   ),
   'audio-player': (
     <Cluster wrap={false}>
@@ -139,6 +158,45 @@ export const componentPreviews = {
     <LineChart aria-label="Monthly revenue" xKey="month" height={116} showLegend={false}
       data={[{ month: 'Apr', recorded: 8, planned: 9 }, { month: 'May', recorded: 10, planned: 11 }, { month: 'Jun', recorded: 14, planned: 12 }]}
       series={[{ key: 'recorded', label: 'Recorded' }, { key: 'planned', label: 'Planned', dashed: true }]} />
+  ),
+  'bar-list': (
+    <BarList
+      aria-label="Top routes"
+      items={[
+        { id: 'docs', label: '/docs/start', value: 480 },
+        { id: 'api', label: '/docs/charts', value: 310 },
+        { id: 'cli', label: '/docs/audit', value: 190 },
+      ]}
+    />
+  ),
+  'category-bar': (
+    <CategoryBar
+      aria-label="Latency zones"
+      marker={{ value: 180, label: 'p95' }}
+      segments={[
+        { label: 'Fast', value: 150, hue: 'emerald' },
+        { label: 'Fair', value: 200, hue: 'amber' },
+        { label: 'Slow', value: 150, hue: 'coral' },
+      ]}
+    />
+  ),
+  tracker: (
+    <Tracker
+      aria-label="API uptime"
+      title="API"
+      summary="99.8%"
+      showTooltip={false}
+      data={[
+        { label: 'Mon', status: 'ok' },
+        { label: 'Tue', status: 'ok' },
+        { label: 'Wed', status: 'ok' },
+        { label: 'Thu', status: 'degraded' },
+        { label: 'Fri', status: 'ok' },
+        { label: 'Sat', status: 'ok' },
+        { label: 'Sun', status: 'down' },
+        { label: 'Mon 2', status: 'ok' },
+      ]}
+    />
   ),
   treemap: <Treemap aria-label="Storage by type" items={storage} height={96} showLegend={false} />,
   heatmap: (

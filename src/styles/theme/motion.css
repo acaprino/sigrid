@@ -494,7 +494,7 @@
   [data-slot="response-stream"][data-animated] [data-slot="response-stream-cut"]:not([data-still]) {
     animation: response-stream-rise var(--motion-t-note) var(--motion-ease-enter) both;
   }
-  [data-slot="response-stream"][data-animated][data-entering] [data-slot="response-stream-chip"] {
+  :is([data-slot="response-stream"], [data-slot="chat"])[data-animated][data-entering] [data-slot="response-stream-chip"] {
     transition: opacity var(--motion-t-chip) var(--motion-ease-enter), translate var(--motion-t-chip) var(--motion-ease-enter);
     @starting-style {
       opacity: 0;
@@ -585,7 +585,7 @@
     }
   /* What a step gains while it runs or after it failed (its bar, what the app says of it, «Retry from here»), a request
      for a right (`PermissionRequest`) and the line of its answer arrive as a note does; the mark of the answer is stamped. */
-    & :is([data-slot="step-content"], [data-slot="step-retry"], [data-slot="step-progress"], [data-slot="permission-request"][data-state="asking"], [data-slot="permission-request-decided"]) {
+    & :is([data-slot="step-content"], [data-slot="step-retry"], [data-slot="step-progress"], [data-slot="permission-request"][data-state="asking"], [data-slot="permission-request-decided"], [data-slot="inquiry"][data-state="asking"], [data-slot="inquiry-decided"]) {
       transition:
         opacity var(--motion-t-note) var(--motion-ease-enter),
         translate var(--motion-t-note) var(--motion-ease-enter);
@@ -594,7 +594,7 @@
         translate: 0 calc(var(--motion-travel-hint) * -1);
       }
     }
-    & :is([data-slot="permission-request-mark"], [data-slot="agent-steering-pause-icon"][data-changed]) {
+    & :is([data-slot="permission-request-mark"], [data-slot="inquiry-mark"], [data-slot="agent-steering-pause-icon"][data-changed]) {
       animation: icon-stamp var(--motion-t-stamp) var(--motion-ease-enter);
     }
   /* An agent steered while it runs (`AgentSteering`): a note that joins the queue, and one a step takes, rises into its
@@ -626,13 +626,28 @@
         width var(--motion-t-progress) var(--motion-ease-move),
         height var(--motion-t-progress) var(--motion-ease-move);
     }
-  /* Calendar heatmap (`Heatmap`): cell fills ease when the range or year changes; tooltip glides in cleanly. */
-    & [data-slot="heatmap-cell"] {
+  /* Calendar heatmap (`Heatmap`), status strip (`Tracker`), ranked bars (`BarList`) and segmented bars (`CategoryBar`). */
+    & [data-slot="heatmap-cell"], & [data-slot="tracker-bar"], & [data-slot="bar-list-fill"] {
       transition:
         background-color var(--motion-t-colour) var(--motion-ease-move),
         box-shadow var(--motion-t-colour) var(--motion-ease-move);
     }
-    & [data-slot="heatmap-tooltip"] {
+    & [data-slot="bar-list"][data-moving] [data-slot="bar-list-fill"] {
+      transition:
+        width var(--motion-t-progress) var(--motion-ease-move),
+        background-color var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="category-bar"][data-moving] [data-slot="category-bar-segment"] {
+      transition:
+        width var(--motion-t-progress) var(--motion-ease-move),
+        background-color var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="category-bar"][data-moving] [data-slot="category-bar-marker"] {
+      transition:
+        inset-inline-start var(--motion-t-progress) var(--motion-ease-move),
+        background-color var(--motion-t-colour) var(--motion-ease-move);
+    }
+    & [data-slot="heatmap-tooltip"], & [data-slot="tracker-tooltip"] {
       transition:
         opacity var(--motion-t-tooltip) var(--motion-ease-enter),
         translate var(--motion-t-tooltip) var(--motion-ease-enter);
@@ -759,7 +774,7 @@
     }
   /* Conversation post-mount message rise & ToolCall completion micro-stamp. */
   }
-  [data-slot="conversation-content"][data-entering] > :is([data-slot="message"], [data-slot="tool-call"], [data-slot="reasoning"]) {
+  [data-slot="conversation-content"][data-entering] > :is([data-slot="message"], [data-slot="tool-call"], [data-slot="reasoning"], [data-slot="chain-of-thought"], [data-slot="inquiry"]) {
     transition:
       opacity var(--motion-t-row-enter) var(--motion-ease-enter),
       translate var(--motion-t-row-enter) var(--motion-ease-enter);

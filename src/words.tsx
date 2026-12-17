@@ -91,10 +91,11 @@ export interface Words {
     readonly noDateTime: string
     /** The button text of a range field without a value. */
     readonly noRange: string
-    /** The quick choices above the calendar (`dayPicks`, `rangePicks`, `pastRangePicks`). */
+    /** The quick choices under the calendar (`dayPicks`, `rangePicks`, `pastRangePicks`). */
     readonly today: string
     readonly tomorrow: string
     readonly weekend: string
+    readonly nextMonday: string
     readonly nextDays: (days: number) => string
     readonly lastDays: (days: number) => string
     readonly thisMonth: string
@@ -102,6 +103,10 @@ export interface Words {
     readonly thisYear: string
     readonly time: string
     readonly timeOfDay: string
+    /** The button that takes the time off again, and the two wheels of the time. */
+    readonly noTime: string
+    readonly hours: string
+    readonly minutes: string
     readonly done: string
     /** The name of the calendar's card. */
     readonly calendar: string
@@ -798,6 +803,9 @@ export interface Words {
     /** The row of a reasoning: while it is being written, and once it is done (with the seconds it took, when known). */
     readonly thinking: string
     readonly thought: (seconds?: number) => string
+    /** Structured chain-of-thought disclosure heading and accessible path label. */
+    readonly chainOfThought: string
+    readonly thoughtSteps: (count: number, seconds?: number) => string
     /** The state of a tool's call, read after its name; and the headings of what it was given and what it gave back. */
     readonly toolPending: string
     readonly toolRunning: string
@@ -805,6 +813,15 @@ export interface Words {
     readonly toolError: string
     readonly toolInput: string
     readonly toolOutput: string
+    /** Human-in-the-loop `Inquiry` controls and while-busy composer queueing. */
+    readonly inquirySubmit: string
+    readonly inquirySkip: string
+    readonly inquirySkipped: string
+    readonly inquiryOther: string
+    readonly inquiryOtherPlaceholder: string
+    readonly inquiryPlaceholder: string
+    readonly inquiryChoose: string
+    readonly queue: string
   }
   readonly aiDocuments: {
     readonly unique: string
@@ -1341,6 +1358,15 @@ export interface Words {
     readonly noActivity: string
     readonly heatmapDay: (date: string, value: string) => string
     readonly heatmapSummary: (activeDays: number, totalDays: number) => string
+    /** Default status labels and slot readout for `Tracker`, and marker readout for `CategoryBar`. */
+    readonly trackerStatus: {
+      readonly ok: string
+      readonly degraded: string
+      readonly down: string
+      readonly empty: string
+    }
+    readonly trackerSlot: (label: string, status: string, detail?: string) => string
+    readonly categoryMarker: (value: string, label?: string) => string
   }
   /** What a `MermaidDiagram` says by itself. */
   readonly diagram: {
@@ -1558,6 +1584,25 @@ export interface Words {
       readonly flags: string
     }
   }
+  /** What `GenerativeSurface` and `generativePlugin` say by themselves. */
+  readonly generative: {
+    /** Default accessible name of a generative UI surface when the caller supplies none. */
+    readonly label: string
+    /** Quiet announcement while a streamed UI tree is still arriving. */
+    readonly streaming: string
+    /** Notice shown when a non-streaming block contains no valid UI tree. */
+    readonly invalid: string
+    /** Toggle button to inspect or hide the raw `sigrid-ui` source on a failed block. */
+    readonly showSource: string
+    readonly hideSource: string
+    /** Default verb on a confirmation dialog when an action gives a prompt without a custom confirm label. */
+    readonly confirmAction: string
+    readonly actionFailed: string
+    /** Default submit button label on a generated `Form` when the model omits `submit`. */
+    readonly submit: string
+    /** Placeholder for a generated single-choice picker when the model omits `placeholder`. */
+    readonly chooseOption: string
+  }
 }
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? `1 ${one}` : `${count} ${many}`)
@@ -1599,6 +1644,7 @@ export const DEFAULT_WORDS: Words = {
     today: 'Today',
     tomorrow: 'Tomorrow',
     weekend: 'This weekend',
+    nextMonday: 'Next Monday',
     nextDays: (days) => `Next ${days} days`,
     lastDays: (days) => `Last ${days} days`,
     thisMonth: 'This month',
@@ -1606,6 +1652,9 @@ export const DEFAULT_WORDS: Words = {
     thisYear: 'This year',
     time: 'Time',
     timeOfDay: 'Time of day',
+    noTime: 'Remove the time',
+    hours: 'Hours',
+    minutes: 'Minutes',
     done: 'Done',
     calendar: 'Calendar',
     previous: (span) => `Previous ${span}`,
@@ -2137,12 +2186,25 @@ export const DEFAULT_WORDS: Words = {
     suggestions: 'Suggestions',
     thinking: 'Thinking',
     thought: (seconds) => (seconds === undefined ? 'Thought' : `Thought for ${seconds} s`),
+    chainOfThought: 'Chain of thought',
+    thoughtSteps: (count, seconds) => {
+      const steps = count === 1 ? '1 step' : `${count} steps`
+      return seconds === undefined ? `Thought through ${steps}` : `Thought through ${steps} · ${seconds} s`
+    },
     toolPending: 'waiting',
     toolRunning: 'running',
     toolSuccess: 'done',
     toolError: 'failed',
     toolInput: 'Input',
     toolOutput: 'Output',
+    inquirySubmit: 'Continue',
+    inquirySkip: 'Skip',
+    inquirySkipped: 'Skipped',
+    inquiryOther: 'Other…',
+    inquiryOtherPlaceholder: 'Write your own answer…',
+    inquiryPlaceholder: 'Your answer…',
+    inquiryChoose: 'Choose an option',
+    queue: 'Queue',
   },
   aiDocuments: {
     unique: 'Each item needs a unique identifier.',
@@ -2573,6 +2635,14 @@ export const DEFAULT_WORDS: Words = {
     noActivity: 'No activity',
     heatmapDay: (date, value) => `${date}: ${value}`,
     heatmapSummary: (activeDays, totalDays) => `${plural(activeDays, 'active day', 'active days')} of ${plural(totalDays, 'day', 'days')}`,
+    trackerStatus: {
+      ok: 'Operational',
+      degraded: 'Degraded',
+      down: 'Outage',
+      empty: 'No data',
+    },
+    trackerSlot: (label, status, detail) => (detail ? `${label}: ${status} (${detail})` : `${label}: ${status}`),
+    categoryMarker: (value, label) => (label ? `${label}: ${value}` : `Marker: ${value}`),
   },
   documentTabs: {
     tabs: 'Open tabs',
@@ -2772,6 +2842,17 @@ export const DEFAULT_WORDS: Words = {
       symbols: 'Symbols',
       flags: 'Flags',
     },
+  },
+  generative: {
+    label: 'Generated interface',
+    streaming: 'Preparing interface…',
+    invalid: 'This interface block could not be drawn.',
+    showSource: 'Show source',
+    hideSource: 'Hide source',
+    confirmAction: 'Confirm action',
+    actionFailed: 'Action failed. Check the details and try again.',
+    submit: 'Apply',
+    chooseOption: 'Choose an option',
   },
 }
 

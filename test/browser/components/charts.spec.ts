@@ -28,7 +28,7 @@ async function expectChartButtonTouchTargets(container: Locator, minPx = 44): Pr
     const issues: string[] = []
     let checked = 0
     const controls = node.querySelectorAll<HTMLElement>(
-      'button[data-slot="button"]:not(:disabled), button[data-slot="heatmap-cell"]:not(:disabled)',
+      'button[data-slot="button"]:not(:disabled), button[data-slot="heatmap-cell"]:not(:disabled), button[data-slot="chart-legend-item"]:not(:disabled)',
     )
     for (const el of controls) {
       const style = getComputedStyle(el)
@@ -192,11 +192,10 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     const grouped1 = await requireBox(q1Series1)
     expect(Math.abs(grouped1.x - grouped0.x)).toBeGreaterThan(4)
 
-    // Hovering and clicking a Q1 bar displays the datum tooltip with both formatted series values.
+    // Hovering a Q1 bar displays the datum tooltip with both formatted series values.
     await barFigure.scrollIntoViewIfNeeded()
     const q1Box = await requireBox(q1Series0)
     await page.mouse.move(q1Box.x + q1Box.width / 2, q1Box.y + q1Box.height / 2)
-    await page.mouse.click(q1Box.x + q1Box.width / 2, q1Box.y + q1Box.height / 2)
     await expect(tooltip).toBeVisible()
     await expect(tooltip).toContainText('Q1')
     await expect(tooltip).toContainText('Direct sales')
@@ -205,6 +204,16 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     await expect(tooltip).toContainText('€4,200.00')
     await page.mouse.move(0, 0)
     await expect(tooltip).toBeHidden()
+
+    // Legend button isolates Direct sales (`aria-pressed="true"`) and clicking again clears isolation.
+    const directLegendBtn = barFigure.locator('button[data-slot="chart-legend-item"]').first()
+    await expect(directLegendBtn).toHaveAttribute('aria-pressed', 'false')
+    await directLegendBtn.click()
+    await expect(directLegendBtn).toHaveAttribute('aria-pressed', 'true')
+    await expect(telemetry).toContainText('barSel:direct')
+    await directLegendBtn.click()
+    await expect(directLegendBtn).toHaveAttribute('aria-pressed', 'false')
+    await expect(telemetry).toContainText('barSel:none')
 
     // Switching to stacked bars updates telemetry and stacks series 1 vertically above series 0.
     await expect(stackBtn).toHaveAttribute('aria-pressed', 'false')
@@ -216,6 +225,14 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     const stacked1 = await requireBox(q1Series1)
     expect(Math.abs(stacked1.x - stacked0.x)).toBeLessThanOrEqual(2)
     expect(stacked1.y).toBeLessThan(stacked0.y)
+
+    // Switching to 100%-percent stack normalizes axis ticks to 0%..100%.
+    const percentBtn = stage.getByRole('button', { name: 'Percent stack', exact: true })
+    await percentBtn.click()
+    await expect(telemetry).toContainText('bars:percent')
+    await expect.poll(() => barFigure.locator('svg').first().textContent()).toContain('100%')
+    await stackBtn.click()
+    await expect(telemetry).toContainText('bars:stacked')
 
     // Keyboard navigation still opens formatted tooltip in stacked mode.
     await barApp.focus()
@@ -301,6 +318,14 @@ test('Charts, Sparkline, Treemap, FileMap, Heatmap and MermaidDiagram behavior, 
     await expect(pieTooltip).toContainText('€6,400.00')
     await page.mouse.move(0, 0)
     await expect(pieTooltip).toBeHidden()
+
+    // Interactive slice isolation via legend button toggles `pieSel` and `aria-pressed`.
+    const pieLegendBtn = pieFigure.locator('button[data-slot="chart-legend-item"]').first()
+    await pieLegendBtn.click()
+    await expect(pieLegendBtn).toHaveAttribute('aria-pressed', 'true')
+    await expect(telemetry).toContainText('pieSel:Direct')
+    await pieLegendBtn.click()
+    await expect(telemetry).toContainText('pieSel:none')
 
     // RadialGauge initial state (60%) with arc ticks, needle rotation and center label.
     const gaugeCenter = gaugeFigure.locator('[data-slot="chart-center"]')
