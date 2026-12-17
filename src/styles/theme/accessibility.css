@@ -114,6 +114,7 @@
     [data-slot="item-group-rows"][data-variant="raised"],
     [data-slot="metric"][data-variant="raised"],
     [data-slot="permission-request"][data-state="asking"],
+    [data-slot="inquiry"][data-state="asking"],
     [data-slot="board-column"],
     [data-slot="board-item"],
     [data-slot="audio-player"][data-surface="raised"],

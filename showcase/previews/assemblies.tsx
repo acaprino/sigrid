@@ -1,12 +1,13 @@
 // Compact visual examples for the assemblies in the showcase catalog.
 import { edits, fields, original, passages, template } from '../demos/document-data'
 import { avatarSeed, GeneratedAvatar } from '../../src/avatar-picker'
+import { GenerativeSurface } from '../../src/generative'
 import {
   AgentTrail, AuthForm, Board, BoardCard, ContactForm, DecisionInbox, DocumentAssistant, ExtractionReview,
   LinesComposer, PromptTemplate, ResponseStream, RevisionReview, ScheduleEventItem, ScheduleSpanBar, SwipeDeck,
   TraceWaterfall,
 } from '../../src/assemblies'
-import { AttachmentMarks, ItemList, ItemRow, Message, RedactionPreview, SearchField, Steps } from '../../src/components'
+import { AttachmentMarks, ChainOfThought, Inquiry, ItemList, ItemRow, Message, RedactionPreview, SearchField, Steps } from '../../src/components'
 import { WidgetGridExample } from '../widget-grid'
 import type { ReactNode } from 'react'
 import { ToolbarPager } from '../../src/layout'
@@ -53,15 +54,28 @@ export const assemblyPreviews = {
       onStop={noAction}
     />
   ),
+  'generative-ui': (
+    <GenerativeSurface
+      animated={false}
+      code={'root = Column([m, b])\nm = Metric("Net revenue", "€24,800", delta="+14%", direction="up")\nb = Button("Release payout", "payout.release", primary=true)'}
+      onAction={noAction}
+    />
+  ),
   'document-assistant': <DocumentAssistant sources={passages.slice(0, 1)} defaultQuestion="budget" />,
   'revision-review': <RevisionReview original={original} edits={edits.slice(0, 1)} />,
   'extraction-review': <ExtractionReview fields={fields.slice(0, 1)} />,
   'redaction-review': <RedactionPreview text="Send a proof to dana@example.org" />,
   chat: (
     <Column gap="sm">
-      <Message from="user">What changed?</Message>
-      <Message from="assistant"><Text>Three fixes are ready to review.</Text></Message>
-      <Input aria-label="Message" placeholder="Ask a follow-up" />
+      <Message from="user">Draft the Q3 brief</Message>
+      <Message from="assistant">
+        <ChainOfThought
+          seconds={2}
+          animated={false}
+          steps={[{ id: 'p1', label: 'Check Q3 targets' }, { id: 'p2', label: 'Ask for audience' }]}
+        />
+        <Inquiry question="Who is the primary audience?" placeholder="e.g. Executive team" onSubmit={noAction} animated={false} />
+      </Message>
     </Column>
   ),
   'agent-steering': (

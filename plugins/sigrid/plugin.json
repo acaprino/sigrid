@@ -22,6 +22,7 @@
     "react",
     "ui",
     "design-system",
+    "generative-ui",
     "tauri"
   ],
   "extensions": {

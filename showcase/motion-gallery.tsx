@@ -81,6 +81,7 @@ export const DEMO_MOVEMENTS: Partial<Record<DemoId, readonly MovementName[]>> = 
   'extraction-review': ['popup', 'stamp'],
   'redaction-review': ['stamp', 'press'],
   'response-stream': ['note', 'chip', 'live', 'row-exit'],
+  'generative-ui': ['dialog', 'press', 'popup', 'busy'],
   'item-rows': ['reveal', 'hover-follow', 'row-enter', 'row-exit', 'row-close', 'row-restore', 'rubber', 'detent'],
   'overflow-list': ['chip'],
   'hub-grid': ['press', 'colour'],

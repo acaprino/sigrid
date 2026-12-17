@@ -803,6 +803,9 @@ export interface Words {
     /** The row of a reasoning: while it is being written, and once it is done (with the seconds it took, when known). */
     readonly thinking: string
     readonly thought: (seconds?: number) => string
+    /** Structured chain-of-thought disclosure heading and accessible path label. */
+    readonly chainOfThought: string
+    readonly thoughtSteps: (count: number, seconds?: number) => string
     /** The state of a tool's call, read after its name; and the headings of what it was given and what it gave back. */
     readonly toolPending: string
     readonly toolRunning: string
@@ -810,6 +813,15 @@ export interface Words {
     readonly toolError: string
     readonly toolInput: string
     readonly toolOutput: string
+    /** Human-in-the-loop `Inquiry` controls and while-busy composer queueing. */
+    readonly inquirySubmit: string
+    readonly inquirySkip: string
+    readonly inquirySkipped: string
+    readonly inquiryOther: string
+    readonly inquiryOtherPlaceholder: string
+    readonly inquiryPlaceholder: string
+    readonly inquiryChoose: string
+    readonly queue: string
   }
   readonly aiDocuments: {
     readonly unique: string
@@ -1563,6 +1575,24 @@ export interface Words {
       readonly flags: string
     }
   }
+  /** What `GenerativeSurface` and `generativePlugin` say by themselves. */
+  readonly generative: {
+    /** Default accessible name of a generative UI surface when the caller supplies none. */
+    readonly label: string
+    /** Quiet announcement while a streamed UI tree is still arriving. */
+    readonly streaming: string
+    /** Notice shown when a non-streaming block contains no valid UI tree. */
+    readonly invalid: string
+    /** Toggle button to inspect or hide the raw `sigrid-ui` source on a failed block. */
+    readonly showSource: string
+    readonly hideSource: string
+    /** Default verb on a confirmation dialog when an action gives a prompt without a custom confirm label. */
+    readonly confirmAction: string
+    /** Default submit button label on a generated `Form` when the model omits `submit`. */
+    readonly submit: string
+    /** Placeholder for a generated single-choice picker when the model omits `placeholder`. */
+    readonly chooseOption: string
+  }
 }
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? `1 ${one}` : `${count} ${many}`)
@@ -2146,12 +2176,25 @@ export const DEFAULT_WORDS: Words = {
     suggestions: 'Suggestions',
     thinking: 'Thinking',
     thought: (seconds) => (seconds === undefined ? 'Thought' : `Thought for ${seconds} s`),
+    chainOfThought: 'Chain of thought',
+    thoughtSteps: (count, seconds) => {
+      const steps = count === 1 ? '1 step' : `${count} steps`
+      return seconds === undefined ? `Thought through ${steps}` : `Thought through ${steps} · ${seconds} s`
+    },
     toolPending: 'waiting',
     toolRunning: 'running',
     toolSuccess: 'done',
     toolError: 'failed',
     toolInput: 'Input',
     toolOutput: 'Output',
+    inquirySubmit: 'Continue',
+    inquirySkip: 'Skip',
+    inquirySkipped: 'Skipped',
+    inquiryOther: 'Other…',
+    inquiryOtherPlaceholder: 'Write your own answer…',
+    inquiryPlaceholder: 'Your answer…',
+    inquiryChoose: 'Choose an option',
+    queue: 'Queue',
   },
   aiDocuments: {
     unique: 'Each item needs a unique identifier.',
@@ -2781,6 +2824,16 @@ export const DEFAULT_WORDS: Words = {
       symbols: 'Symbols',
       flags: 'Flags',
     },
+  },
+  generative: {
+    label: 'Generated interface',
+    streaming: 'Preparing interface…',
+    invalid: 'This interface block could not be drawn.',
+    showSource: 'Show source',
+    hideSource: 'Hide source',
+    confirmAction: 'Confirm action',
+    submit: 'Apply',
+    chooseOption: 'Choose an option',
   },
 }
 

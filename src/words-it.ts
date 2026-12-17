@@ -698,12 +698,25 @@ export const ITALIAN_WORDS: Words = {
     suggestions: 'Suggerimenti',
     thinking: 'Sta ragionando',
     thought: (seconds) => (seconds === undefined ? 'Ragionamento' : `Ha ragionato per ${seconds} s`),
+    chainOfThought: 'Catena di ragionamento',
+    thoughtSteps: (count, seconds) => {
+      const steps = count === 1 ? '1 passaggio' : `${count} passaggi`
+      return seconds === undefined ? `Ragionamento in ${steps}` : `Ragionamento in ${steps} · ${seconds} s`
+    },
     toolPending: 'in attesa',
     toolRunning: 'in esecuzione',
     toolSuccess: 'completato',
     toolError: 'non riuscito',
     toolInput: 'Input',
     toolOutput: 'Output',
+    inquirySubmit: 'Continua',
+    inquirySkip: 'Salta',
+    inquirySkipped: 'Saltato',
+    inquiryOther: 'Altro…',
+    inquiryOtherPlaceholder: 'Scrivi la tua risposta…',
+    inquiryPlaceholder: 'La tua risposta…',
+    inquiryChoose: 'Scegli un’opzione',
+    queue: 'In coda',
   },
   aiDocuments: {
     unique: 'Ogni elemento richiede un identificativo univoco.',
@@ -1333,5 +1346,15 @@ export const ITALIAN_WORDS: Words = {
       symbols: 'Simboli',
       flags: 'Bandiere',
     },
+  },
+  generative: {
+    label: 'Interfaccia generata',
+    streaming: 'Preparazione interfaccia…',
+    invalid: 'Impossibile disegnare questo blocco di interfaccia.',
+    showSource: 'Mostra sorgente',
+    hideSource: 'Nascondi sorgente',
+    confirmAction: 'Conferma azione',
+    submit: 'Applica',
+    chooseOption: 'Scegli un’opzione',
   },
 }

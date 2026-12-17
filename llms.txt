@@ -11,7 +11,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 ## Start here
 
 - [Agent instructions](AGENTS.md) for existing apps, new apps and toolkit contributors
-- [Choose a part by its job](AGENTS.md#choose-a-part-by-its-job) for primitives, components, assemblies and layouts. Look up each import in the installed catalogue, including dedicated entries such as `/avatar-picker` and `/chart`.
+- [Choose a part by its job](AGENTS.md#choose-a-part-by-its-job) for primitives, components, assemblies and layouts. Look up each import in the installed catalogue, including dedicated entries such as `/avatar-picker`, `/chart` and `/generative`.
 - [Quick start](README.md#quick-start) to scaffold an app with `sigrid-new` from a release
 - [Starter instructions](agents/starter/AGENTS.md) for the routes, commands, preferences and checks
 - [Theme](agents/starter/src/look.ts), [entry file](agents/starter/src/main.tsx), [app shell](agents/starter/src/App.tsx) and [settings](agents/starter/src/Settings.tsx) for working provider and Undo wiring
@@ -20,7 +20,7 @@ Paths start at the installed package root. From the app workspace, locate it wit
 
 ## Choose a screen example
 
-- [Document desk](agents/examples/document-desk.tsx) and [AI tools](docs/ai-documents.md) for cited answers, field verification, edit decisions and text masking
+- [Document desk](agents/examples/document-desk.tsx) and [AI tools](docs/ai-documents.md) for cited answers, field verification, edit decisions, text masking and streaming generative UI (`@acaprino/sigrid/generative`: `GenerativeSurface`, `generativePlugin`, `SIGRID_GENERATIVE`)
 
 - [Tasks](agents/examples/tasks.tsx) and [Mail](agents/examples/mail.tsx) for lists and detail views in the line frame
 - [Workspace](agents/examples/workspace.tsx) and [Notes](agents/examples/notes.tsx) for the sheet frame and unified document tabs

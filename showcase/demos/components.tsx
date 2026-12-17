@@ -12,17 +12,17 @@ import {
   ToggleGroup, ToggleGroupItem, Tooltip, type DialogWidth,
 } from '../../src/primitives'
 import {
-  AttachmentMarks, AvatarGroup, Calendar, calendarWords, CardCarousel, ChipsInput, ColorFan, ColorPicker, ConfirmDialog,
+  AttachmentMarks, AvatarGroup, Calendar, calendarWords, CardCarousel, ChainOfThought, ChipsInput, ColorFan, ColorPicker, ConfirmDialog,
   Conversation, CopyButton, DateField, DateRangeField, DateTimeField, dayPicks, DescriptionList, Dialog, Disclosure,
   DurationField, EmojiPicker, EmojiPickerCategories, EmojiPickerColor, EmojiPickerContent, EmojiPickerFooter,
   EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSets, EmojiPickerSkinTone,
-  EmojiPickerTrigger, EmojiPickerValue, Empty, FieldDefaults, FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, FormField,
-  InlineMarkdown, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, ItemList, ItemRow, Lightbox,
+  EmojiPickerTrigger, EmojiPickerValue, Empty, FieldDefaults, FieldGroup, FieldRow, FileDrop, FilterBar, FilterPopover, formatInquiryAnswer, FormField,
+  InlineMarkdown, InputGroup, InputGroupButton, InputGroupPills, InputGroupText, Inquiry, ItemList, ItemRow, Lightbox,
   MarkdownBlocks, Message, Note, OverflowList, PermissionRequest, PromptInput, rangePicks, Reasoning,
   SearchableSelect, SearchField, SettingRow, SpeedDial, Steps, Suggestions, SwipeRow, Toasts, ToolCall, Tree,
   applySkinTone, createEmojiSet, createIconSet, searchPickerItems, useEmojiPicker,
-  type DateRange, type EmojiPickerItem, type FileDropRefusal, type FilterField, type FilterRule, type PromptInputMark, type StepItem,
-  type ToastItem, type TreeNode,
+  type DateRange, type EmojiPickerItem, type FileDropRefusal, type FilterField, type FilterRule, type InquiryDecision, type PromptInputMark, type StepItem,
+  type ThoughtStep, type ToastItem, type TreeNode,
 } from '../../src/components'
 import { Cell, Row, Section, See } from '../parts'
 import { isOpenDemo } from '../look-state'
@@ -2097,6 +2097,153 @@ export function ConversationParts() {
       <Row label="PromptInput written as lines, with marks">
         <CapturePrompt />
       </Row>
+    </Section>
+  )
+}
+
+const CHOICE_SCOPES = [
+  { value: 'canary', label: 'Canary 5 %', description: 'Internal workspaces first' },
+  { value: 'flags', label: 'Feature flag', description: 'Instant rollback switch' },
+  { value: 'audit', label: 'Audit log', description: 'Record every tool decision' },
+] as const
+
+const SIX_REGIONS = [
+  { value: 'eu-west', label: 'EU West (Dublin)' },
+  { value: 'eu-central', label: 'EU Central (Frankfurt)' },
+  { value: 'eu-south', label: 'EU South (Milan)' },
+  { value: 'us-east', label: 'US East (Virginia)' },
+  { value: 'us-west', label: 'US West (Oregon)' },
+  { value: 'ap-northeast', label: 'AP Northeast (Tokyo)' },
+] as const
+
+export function InquiryParts({ animated }: { animated: boolean }) {
+  const [textDecision, setTextDecision] = React.useState<InquiryDecision | null>(null)
+  const [multiDecision, setMultiDecision] = React.useState<InquiryDecision | null>(null)
+  const [regionDecision, setRegionDecision] = React.useState<InquiryDecision | null>(null)
+
+  return (
+    <Section
+      id="inquiry"
+      title="Inquiry"
+      note="An inline human-in-the-loop question when an agent pauses mid-turn for missing context. Omit `options` for an open-ended text prompt (with optional quick-fill `suggestions` or `multiline`), or pass `options` for single choice (`RadioGroup`, compacting above five choices into `Select`), `multiple` (`Checkbox`), and `allowCustom` («Other…»). Once answered or skipped, the card settles into one quiet status line with optional «Change»."
+    >
+      <Row label="open-ended free-text inquiry (with suggestions, Skip and Change)">
+        <div className="w-full max-w-xl">
+          <Inquiry
+            question="Who is this brief for, and what decision should it support?"
+            context="The agent paused before drafting so the tone and figures match your audience."
+            placeholder="e.g. Executive leadership deciding Q3 headcount"
+            suggestions={['Product leadership', 'Finance review', 'Customer advisory board']}
+            decision={textDecision}
+            animated={animated}
+            onSubmit={(answer) => setTextDecision({ answered: true, text: formatInquiryAnswer(answer) })}
+            onSkip={() => setTextDecision({ answered: false, text: 'Skipped — using general executive tone' })}
+            onChange={() => setTextDecision(null)}
+          />
+        </div>
+      </Row>
+      <Row label="multiple-choice inquiry with custom «Other…» input">
+        <div className="w-full max-w-xl">
+          <Inquiry
+            question="Which rollout safeguards should the agent wire?"
+            context="Select one or more safeguards, or write a custom check."
+            options={CHOICE_SCOPES}
+            multiple
+            allowCustom
+            defaultSelected={['flags']}
+            decision={multiDecision}
+            animated={animated}
+            onSubmit={(answer) => setMultiDecision({ answered: true, text: formatInquiryAnswer(answer) })}
+            onChange={() => setMultiDecision(null)}
+          />
+        </div>
+      </Row>
+      <Row label="single choice above five options compacts automatically into Select">
+        <div className="w-full max-w-xl">
+          <Inquiry
+            question="Which primary region should host the workspace?"
+            options={SIX_REGIONS}
+            decision={regionDecision}
+            animated={animated}
+            onSubmit={(answer) => setRegionDecision({ answered: true, text: formatInquiryAnswer(answer) })}
+            onChange={() => setRegionDecision(null)}
+          />
+        </div>
+      </Row>
+      <See view="assemblies" id="chat">See Inquiry inside a full AI agent Chat</See>
+    </Section>
+  )
+}
+
+const COT_SAMPLE: readonly ThoughtStep[] = [
+  {
+    id: 'cot-1',
+    label: 'Query open invoices',
+    meta: '1.1 s',
+    detail: 'Filtered `invoices` for unpaid entries past their net-30 window.',
+    sources: ['paid: false', 'overdue > 7d'],
+  },
+  {
+    id: 'cot-2',
+    label: 'Cross-check payment ledger',
+    meta: '1.4 s',
+    detail: 'Matched bank feed settlements through Friday 17:00 CET; **#104** and **#107** remain unsettled.',
+    sources: ['ledger-2026-q4.csv'],
+  },
+  {
+    id: 'cot-3',
+    label: 'Prepare action options',
+    meta: '0.8 s',
+    detail: 'Drafted reminder summary and checked external email permission scope.',
+  },
+]
+
+export function ChainOfThoughtParts({ animated }: { animated: boolean }) {
+  const [phase, setPhase] = React.useState<number>(1)
+  const liveSteps = React.useMemo<readonly ThoughtStep[]>(
+    () =>
+      COT_SAMPLE.map((step, idx) => ({
+        ...step,
+        status: idx < phase ? 'done' : idx === phase ? 'running' : 'todo',
+        meta: idx < phase ? step.meta : undefined,
+      })),
+    [phase],
+  )
+  const busy = phase < COT_SAMPLE.length
+
+  return (
+    <Section
+      id="chain-of-thought"
+      title="ChainOfThought and Reasoning"
+      note="Two disclosures for what an assistant thought before answering, aligned with `ToolCall`. `Reasoning` holds prose thinking; `ChainOfThought` composes `Disclosure` and `Steps` for step-by-step reasoning traces with consulted query/source badges. Both stay open while `busy` and fold automatically once the answer begins unless the reader toggled them."
+    >
+      <Row label="live ChainOfThought trace (auto-folds when all steps finish)">
+        <div className="flex w-full max-w-xl flex-col gap-3">
+          <ChainOfThought
+            steps={liveSteps}
+            busy={busy}
+            seconds={busy ? undefined : 3}
+            animated={animated}
+          />
+          <Cluster gap="sm" wrap>
+            <Button variant="outline" size="sm" disabled={!busy} onClick={() => setPhase((p) => Math.min(COT_SAMPLE.length, p + 1))}>
+              Advance thought step
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setPhase(0)}>
+              Restart thinking
+            </Button>
+          </Cluster>
+        </div>
+      </Row>
+      <Row label="prose Reasoning beside settled ChainOfThought">
+        <div className="flex w-full max-w-xl flex-col gap-2">
+          <Reasoning seconds={2} animated={animated}>
+            Comparing overdue invoices against today’s bank settlement export before suggesting reminders.
+          </Reasoning>
+          <ChainOfThought steps={COT_SAMPLE} seconds={3} animated={animated} />
+        </div>
+      </Row>
+      <See view="assemblies" id="chat">See ChainOfThought and Reasoning inside Chat</See>
     </Section>
   )
 }

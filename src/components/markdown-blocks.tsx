@@ -282,7 +282,7 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, pl
           if (!plugin) return <MarkdownCodeBlock key={i} lang={b.lang} text={b.text} />
           return (
             <div key={i} data-slot="md-plugin" data-lang={b.lang}>
-              {plugin.render({ code: b.text, lang: b.lang, source: <MarkdownCodeBlock lang={b.lang} text={b.text} /> })}
+              {plugin.render({ code: b.text, lang: b.lang, open: b.open, source: <MarkdownCodeBlock lang={b.lang} text={b.text} /> })}
             </div>
           )
         }

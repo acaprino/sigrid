@@ -1,9 +1,9 @@
 // What an assistant did on the way to its answer, kept behind a row each so the answer stays the thing to read:
-// `Reasoning`, what it thought, and `ToolCall`, a tool it used. Both are the toolkit's row that opens in place
-// (`Disclosure`): the same row, the same arrow, the same panel.
-// `Reasoning` is open while it is being written (`busy`) and closes by itself when it is done, unless the reader
-// opened or closed it: the reader's choice stays. Its row says «Thinking», then «Thought for 4 s». Its text is set
-// apart as a quote is: the soft ink behind a line at its start.
+// `Reasoning`, what it thought as prose; `ChainOfThought`, what it worked through step by step (on `Steps`); and
+// `ToolCall`, a tool it used. All three are the toolkit's row that opens in place (`Disclosure`): the same row, the
+// same arrow, the same panel.
+// `Reasoning` and `ChainOfThought` are open while they are being written (`busy`) and close by themselves when done,
+// unless the reader opened or closed them: the reader's choice stays.
 // `ToolCall` says the tool's name and its state three ways, never by colour alone: an icon (a clock while it waits,
 // the bolt while it runs, a check, the circle with an X of a failure), its colour, and a word for screen readers. It
 // opens only when there is something to show: what the tool was given and what it gave back, as written, in the
@@ -14,8 +14,10 @@ import { cn, isEmptyNode } from "../lib/utils"
 import { FOCUS_RING_INSET } from "../lib/focus"
 import { Icon, type IconName } from "../icons"
 import { useWords } from "../words"
+import { Badge } from "../primitives/badge"
 import { MarkdownBlocks } from "./markdown-blocks"
 import { DISCLOSURE_ROW, DISCLOSURE_SLOT, Disclosure } from "./disclosure"
+import { Steps, type StepItem } from "./steps"
 
 export type ReasoningProps = {
   /** It is being written: the row says so, and it is open unless the reader closed it. */
@@ -51,6 +53,101 @@ function Reasoning({ busy = false, seconds, open, onOpenChange, animated, classN
         <div data-slot="reasoning-text" className="border-s-2 border-line ps-3 text-sm text-ink-soft">
           {typeof children === "string" ? <MarkdownBlocks text={children} /> : children}
         </div>
+      </Disclosure>
+    </div>
+  )
+}
+
+/** One step in an assistant's structured `ChainOfThought`. */
+export type ThoughtStep = {
+  id: string
+  /** Short step headline («Check open invoices», «Cross-check payment ledger»). */
+  label: string
+  /** Step lifecycle state: `'done'` by default. */
+  status?: StepItem["status"]
+  /** Optional secondary line under the step headline. */
+  description?: string | undefined
+  /** Optional right-aligned fact or duration («1.2 s», «2 matches»). */
+  meta?: string | undefined
+  /** Optional reasoning note under the step; a string renders as Markdown. */
+  detail?: React.ReactNode
+  /** Optional search queries, files or passages consulted in this step. */
+  sources?: readonly string[] | undefined
+}
+
+export type ChainOfThoughtProps = {
+  /** Reasoning steps in execution order. */
+  steps: readonly ThoughtStep[]
+  /** Active while the model is still reasoning: opens automatically and shows the active step in the row summary. */
+  busy?: boolean | undefined
+  /** Total reasoning duration in seconds once settled. */
+  seconds?: number | undefined
+  /** Controlled open state. */
+  open?: boolean | undefined
+  /** Uncontrolled initial open override. Absent: follows `busy`. */
+  defaultOpen?: boolean | undefined
+  onOpenChange?: ((open: boolean) => void) | undefined
+  /** The arrow turns when the reader opens or closes the row. Absent: as `MotionProvider` says. */
+  animated?: boolean | undefined
+  className?: string | undefined
+}
+
+/** Structured step-by-step chain-of-thought disclosure built on `Disclosure` and `Steps`. */
+function ChainOfThought({ steps, busy = false, seconds, open, defaultOpen, onOpenChange, animated, className }: ChainOfThoughtProps) {
+  const words = useWords().chat
+  const [chosen, setChosen] = React.useState<boolean | null>(defaultOpen ?? null)
+  if (steps.length === 0) return null
+  const runningIndex = steps.findIndex((step) => step.status === "running")
+  const active = busy || runningIndex >= 0
+  const activeIndex = runningIndex >= 0 ? runningIndex : steps.length - 1
+  const current = runningIndex >= 0 ? runningIndex : active ? activeIndex : steps.length
+  const activeSummary = active ? steps[activeIndex]?.label : undefined
+
+  return (
+    <div data-slot="chain-of-thought" data-busy={active ? "" : undefined} className={cn("min-w-0", className)}>
+      <Disclosure
+        label={active ? words.thinking : words.thoughtSteps(steps.length, seconds)}
+        summary={activeSummary}
+        open={open ?? chosen ?? active}
+        onOpenChange={(next) => {
+          setChosen(next)
+          onOpenChange?.(next)
+        }}
+        animated={animated}
+      >
+        <Steps
+          aria-label={words.chainOfThought}
+          current={current}
+          steps={steps.map((step) => {
+            const hasDetail = !isEmptyNode(step.detail)
+            const hasSources = step.sources !== undefined && step.sources.length > 0
+            return {
+              label: step.label,
+              description: step.description,
+              status: step.status ?? "done",
+              meta: step.meta,
+              content:
+                !hasDetail && !hasSources ? undefined : (
+                  <div data-slot="chain-of-thought-detail" className="flex min-w-0 flex-col gap-2">
+                    {hasDetail ? (
+                      <div className="text-xs text-ink-soft">
+                        {typeof step.detail === "string" ? <MarkdownBlocks text={step.detail} /> : step.detail}
+                      </div>
+                    ) : null}
+                    {hasSources ? (
+                      <div data-slot="chain-of-thought-sources" className="flex flex-wrap items-center gap-1">
+                        {step.sources!.map((source) => (
+                          <Badge key={source} variant="secondary">
+                            {source}
+                          </Badge>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ),
+            }
+          })}
+        />
       </Disclosure>
     </div>
   )
@@ -143,4 +240,4 @@ function ToolCall({ name, status = "success", summary, input, output, defaultOpe
   )
 }
 
-export { Reasoning, ToolCall }
+export { ChainOfThought, Reasoning, ToolCall }

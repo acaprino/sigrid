@@ -73,6 +73,7 @@ measurements after an interaction.
   Review opt-in feedback, concrete time cues, loading delays, neutral overdue states and validation timing.
 - In isolation, try Undo and a simulated failed write. A rejection must leave the work recoverable and a failed undo must be retryable.
 - In a Tauri app, verify a single `<TauriNative />` at the root, zero white flash (`ready` / `useWindowReady`), browser-inert fallbacks when opened outside Tauri, and reuse of `@acaprino/sigrid/tauri` (`useNativeMenu`, `popupNativeMenu`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`, `createNativeDialogs`, `createNativeShare`, `createNativeClipboard`) over custom IPC wrappers.
+- On screens with model-generated UI, verify they use `@acaprino/sigrid/generative` (`GenerativeSurface` or `generativePlugin` inside `Chat`) rather than raw HTML/iframes or a second widget kit, keep `inline` enabled inside chat threads so `PromptInput` stays the single solid action (R3), and gate destructive intents through `ConfirmDialog`.
 
 ## Report
 

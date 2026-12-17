@@ -28,7 +28,7 @@ when startup is safe. For a requested implementation, use a trusted development 
 
 For a suspected part or import mismatch, consult the installed `AGENTS.md` and `docs/screen-rules.md`.
 Look up the exact symbol with `sigrid-catalog`. A component can ship under a dedicated entry
-such as `/chart`, and an older path may still resolve. Keep any manual recommendation about the
+such as `/chart` or `/generative`, and an older path may still resolve. Keep any manual recommendation about the
 choice of primitive, component, assembly or layout separate from the CLI scorecard.
 
 Read `root`, `files`, `source`, `scorecard`, `themesChecked`, `findings`, `browser` and `manualChecks`.

@@ -41,7 +41,9 @@ A name the installed catalogue lacks is not in that version. Say so and use what
 6. Grant only what the app calls. Copy the groups it uses from `TAURI_PERMISSIONS` into the window's capability,
    and register the Tauri plugin each group names.
 7. Add a close guard, file drop, deep links, notifications or the updater only when the task asks for them. Send
-   failures to one `onError` and show them through the app's `Toasts`.
+   failures to one `onError` and show them through the app's `Toasts`. When an AI agent generates interactive UI inside
+   a Tauri WebView, render it declaratively through `@acaprino/sigrid/generative` (`GenerativeSurface` or
+   `generativePlugin`) rather than injecting raw HTML/scripts, and gate destructive intents behind `ConfirmDialog`.
 
 Editing `src-tauri` and installing the dependencies the task names is in scope. Ask before signing, publishing or
 changing a bundle identifier, and before replacing native code the app already has.

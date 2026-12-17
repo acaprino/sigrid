@@ -94,6 +94,13 @@ from `@acaprino/sigrid/primitives`. Inherit the app’s motion preference. Omit 
 Use the installed `docs/motion.md` for other textures. Keep gallery controls out of app props.
 For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
 
+For runtime AI answers that stream interactive metrics, lists, charts or forms, look up
+`GenerativeSurface`, `generativePlugin`, `SIGRID_GENERATIVE` and `createGenerativeCharts` in
+`@acaprino/sigrid/generative` (`docs/ai-documents.md`). Generate the model instructions with
+`SIGRID_GENERATIVE.prompt()`, render standalone panels with `<GenerativeSurface code={stream} streaming />`
+or fenced ```` ```sigrid-ui ```` blocks in `<Chat plugins={[generativePlugin({ onAction })]} />`, and never
+inject raw HTML/iframes or a second generative UI widget library.
+
 ## Choose feedback only when it helps
 
 Follow the **Motion Primitives + Sigrid shell** protocol in the installed `docs/motion.md`. Check the

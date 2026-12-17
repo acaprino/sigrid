@@ -1355,6 +1355,75 @@ export const CATALOG = {
       return h('RedactionReview', { value: draft.value, onValueChange: draft.set })
     },
   },
+  Inquiry: {
+    label: 'Agent inquiry', icon: 'help', group: 'AI and documents', into: ['content'],
+    about: 'Pause an AI flow to collect a free-text answer or a structured choice.',
+    fields: {
+      question: { kind: 'text', label: 'Question' },
+      context: { kind: 'text', label: 'Context' },
+      mode: { kind: 'choice', label: 'Input kind', options: [['text', 'Free text'], ['choice', 'Choices']] },
+      placeholder: { kind: 'text', label: 'Placeholder', only: (p) => (p['mode'] ?? 'text') === 'text' },
+      options: {
+        kind: 'rows', label: 'Choices', named: 'label', fresh: { label: 'Option' },
+        of: { label: { kind: 'text', label: 'Choice' } },
+        only: (p) => p['mode'] === 'choice',
+      },
+      multiple: { kind: 'toggle', label: 'Allow multiple choices', only: (p) => p['mode'] === 'choice' },
+    },
+    fresh: {
+      question: 'Who is this brief for?',
+      context: 'The assistant uses your answer to tailor tone and detail.',
+      mode: 'text',
+      placeholder: 'e.g. Product leadership',
+      options: [{ label: 'Product leadership' }, { label: 'Engineering' }, { label: 'Finance' }],
+      multiple: false,
+    },
+    build: (p, ctx) => {
+      const decision = ctx.state('inquiryDecision', null, "import('@acaprino/sigrid/components').InquiryDecision | null")
+      const isChoice = p['mode'] === 'choice'
+      const options = isChoice ? named(list(p['options'])) : undefined
+      const onSubmit: Expr = {
+        $expr: `(answer) => ${decision.setter}({ answered: true, text: answer.kind === 'text' ? answer.text : answer.labels.join(', ') })`,
+        run: (scope) => (answer: { kind: 'text'; text: string } | { kind: 'choice'; labels: readonly string[] }) =>
+          (scope[decision.setter] as (v: unknown) => void)({
+            answered: true,
+            text: answer.kind === 'text' ? answer.text : answer.labels.join(', '),
+          }),
+      }
+      const onChange = handler(call(decision.setter, null))
+      return h('Inquiry', {
+        question: text(p['question'], 'Who is this brief for?'),
+        context: text(p['context']) || undefined,
+        placeholder: !isChoice ? text(p['placeholder']) || undefined : undefined,
+        options: options ? json(options) : undefined,
+        multiple: isChoice && flag(p['multiple']) ? true : undefined,
+        decision: decision.value,
+        onSubmit,
+        onChange,
+      })
+    },
+  },
+  GenerativeSurface: {
+    label: 'Generative UI', icon: 'ai', group: 'AI and documents', into: ['content'],
+    about: 'Render a streamed sigrid-ui program into native Sigrid parts and actions.',
+    fields: {
+      code: { kind: 'area', label: 'Program (sigrid-ui)' },
+      inline: { kind: 'toggle', label: 'Inline (leave solid primary to screen)' },
+      action: ACTION,
+      said: SAID,
+    },
+    fresh: {
+      code: 'root = Column([kpis, actions])\nkpis = Grid([m1, m2], columns=2)\nm1 = Metric("Net revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Open invoices", "4", delta="Due Friday", direction="flat")\nactions = Cluster([approve])\napprove = Button("Approve batch", "batch.approve", primary=true)',
+      inline: false,
+      action: 'say',
+      said: 'Batch approved',
+    },
+    build: (p, ctx) => h('GenerativeSurface', {
+      code: text(p['code']),
+      inline: flag(p['inline']) || undefined,
+      onAction: handler(ctx.act(p['action'], p['said'])),
+    }),
+  },
 } as const satisfies Record<string, Def>
 
 export type Kind = keyof typeof CATALOG

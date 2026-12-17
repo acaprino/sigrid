@@ -52,7 +52,7 @@ value and select `axis: 'end'` for a secondary numeric axis.
 Use `sigrid-catalog` to find the current import. Optional entries group related dependencies and can
 span levels. For example, `/terminal` exports the `OverviewStrip` component and the `Terminal` assembly.
 The other dedicated entries are `/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`,
-`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid` and `/chart`.
+`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion` and `/generative`.
 
 The main entry (`@acaprino/sigrid`) provides themes, tokens, fonts, words and helpers. The page side
 of a Tauri window lives in `@acaprino/sigrid/tauri` (`TauriNative`, `useWindowReady`, `useWindowControls`,
@@ -973,10 +973,11 @@ the theme's colours of code (below). A table («| a | b |» over «| --- | :-: |
 in the second line sets the side of a column, and a table wider than its place scrolls sideways. A link is shown
 underlined and not followed, with its address as a hint; `onLink(href)` makes the links real anchors that hand their
 address to the app (http(s), mailto, and the places of the same documents: `#anchor`, `/path`, `./page.md`; any other
-scheme stays text). `plugins` (a list of `MarkdownPlugin`: `languages` and `render({ code, lang, source })`) draw a
+scheme stays text). `plugins` (a list of `MarkdownPlugin`: `languages` and `render({ code, lang, source, open })`) draw a
 fenced block of their language in place of the code box: `mermaidPlugin` (`@acaprino/sigrid/mermaid`) draws a
-«```mermaid» fence as a diagram, and an app writes its own the same way, out of the toolkit's parts (a «```metric»
-fence drawn with `Metric`); `source` is the block as code, for a plugin that cannot draw the text it was given.
+«```mermaid» fence as a diagram, `generativePlugin` (`@acaprino/sigrid/generative`) draws a «```sigrid-ui» fence as a
+live streaming `GenerativeSurface`, and an app writes its own the same way, out of the toolkit's parts (a «```metric»
+fence drawn with `Metric`); `open` is true while the closing fence has not arrived yet, and `source` is the block as code, for a plugin that cannot draw the text it was given.
 
 A quote that opens with «[!NOTE]», «[!TIP]», «[!IMPORTANT]», «[!WARNING]» or «[!CAUTION]» (GitHub's callouts; the names
 other editors of notes give them, such as «[!info]» or «[!danger]», are read as the nearest of the five) is a callout:
@@ -1834,6 +1835,16 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
 
   <MarkdownBlocks variant="article" text={source} plugins={PLUGINS} />
   ```
+
+  - `./generative`: `GenerativeSurface` parses and draws Sigrid's zero-dependency streaming generative UI language
+    (`sigrid-ui`, top-down bindings such as `root = Column([kpis, form])` with forward references so views fill in
+    progressively while tokens stream), `SIGRID_GENERATIVE` supplies the core 18-part preset (`SIGRID_GENERATIVE.prompt()`
+    generates the model's system prompt), `createGenerativeCharts` plugs `@acaprino/sigrid/chart` components into
+    `extendGenerativeLibrary` without bundling Recharts by default, and `generativePlugin` draws «```sigrid-ui» fences
+    inside `Chat`, `MarkdownBlocks` and `MarkdownDocument` (`Chat` accepts `plugins`). The runtime normalizes R3 (one
+    solid primary action per region; inline chat surfaces leave the solid button to `PromptInput`), R4 (flattening nested
+    `Card`s and `Metric`s inside raised cards) and ADHD flow limits (compacting above five choices into `Select`), and
+    gates `confirm` or `destructive` intents behind `ConfirmDialog` before calling `onAction`.
 
   ```tsx
   import { DataTable, type DataColumn } from '@acaprino/sigrid/table'

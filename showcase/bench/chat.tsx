@@ -16,9 +16,12 @@ import {
   Text,
 } from '../../src/primitives'
 import {
+  ChainOfThought,
   ContextMeter,
   Conversation,
   Dialog,
+  formatInquiryAnswer,
+  Inquiry,
   Message,
   ModelSelector,
   PromptInput,
@@ -27,6 +30,7 @@ import {
   Suggestions,
   TokenAlternatives,
   type ContextSegment,
+  type InquiryDecision,
   type MessageVote,
   type ModelOption,
   type ModelSelection,
@@ -205,6 +209,46 @@ const TOKEN_WORDING: readonly TokenPiece[] = [
   ' 800 copies of Night Atlas.',
 ]
 
+const HIL_INITIAL_MESSAGES: readonly ChatMessage[] = [
+  { id: 'h1', from: 'user', text: 'Prepare the Q3 rollout brief.' },
+  {
+    id: 'h2',
+    from: 'assistant',
+    reasoningSeconds: 2,
+    thoughtSteps: [
+      { id: 'hs1', label: 'Scan Q3 milestones', status: 'done', meta: '0.8 s', sources: ['roadmap-q3'] },
+      { id: 'hs2', label: 'Check audience scope', status: 'done', meta: '1.2 s' },
+    ],
+    inquiries: [
+      {
+        id: 'inq-audience',
+        question: 'Who is the primary audience?',
+        context: 'Used to set technical depth.',
+        placeholder: 'e.g. Engineering leads',
+        suggestions: ['Exec team', 'Eng leads'],
+        skippable: true,
+        changeable: true,
+      },
+    ],
+    text: '',
+  },
+]
+
+const MULTI_CHOICE_OPTIONS = [
+  { value: 'canary', label: 'Canary 5 %', description: 'Internal first' },
+  { value: 'flag', label: 'Feature flag', description: 'Fast rollback' },
+  { value: 'slo', label: 'SLO alert', description: 'Latency guard' },
+] as const
+
+const SIX_REGIONS = [
+  { value: 'eu-w', label: 'EU West' },
+  { value: 'eu-c', label: 'EU Central' },
+  { value: 'eu-s', label: 'EU South' },
+  { value: 'us-e', label: 'US East' },
+  { value: 'us-w', label: 'US West' },
+  { value: 'ap-n', label: 'AP North' },
+] as const
+
 export default function ChatBench() {
   // 1. Full Chat assembly state
   const chatSeqRef = React.useRef(10)
@@ -263,6 +307,19 @@ export default function ChatBench() {
   // 9. TokenAlternatives state
   const [tokenChoices, setTokenChoices] = React.useState<Record<string, number>>({})
   const [tokenText, setTokenText] = React.useState('Our first edition includes 800 copies of Night Atlas.')
+
+  // 10. Agent Chat with ChainOfThought, while-busy steering, and HIL Inquiry state
+  const [hilMessages, setHilMessages] = React.useState<readonly ChatMessage[]>(HIL_INITIAL_MESSAGES)
+  const [hilBusy, setHilBusy] = React.useState(false)
+  const [hilSteer, setHilSteer] = React.useState<readonly ResponseSteer[]>([])
+  const [hilQueues, setHilQueues] = React.useState(0)
+  const [hilSteers, setHilSteers] = React.useState(0)
+  const [hilStops, setHilStops] = React.useState(0)
+  const [hilAnswers, setHilAnswers] = React.useState(0)
+  const [hilSkips, setHilSkips] = React.useState(0)
+  const [multiDecision, setMultiDecision] = React.useState<InquiryDecision | null>(null)
+  const [regionDecision, setRegionDecision] = React.useState<InquiryDecision | null>(null)
+  const [itDecision, setItDecision] = React.useState<InquiryDecision | null>(null)
 
   const handleChatSend = React.useCallback((text: string) => {
     const userId = `u-${++chatSeqRef.current}`
@@ -383,7 +440,7 @@ export default function ChatBench() {
       <Column gap="xs">
         <Heading level={1}>Chat bench</Heading>
         <Text variant="muted" data-testid="chat-telemetry">
-          {`chatMsgs:${chatMessages.length} chatBusy:${String(chatBusy)} chatStops:${chatStoppedCount} chatRetries:${chatRetryCount} standaloneVote:${standaloneVote ?? 'none'} standaloneRetry:${standaloneRetryCount} suggestion:${pickedSuggestion} vCount:${virtualCount} marksMode:${marksMode} marksSub:${marksSubmits} linesSub:${linesSubmitted.map((s) => s.replace(/\n/g, '\\n')).join('|') || 'none'} linesNow:${linesSubmittedNow.map((s) => s.replace(/\n/g, '\\n')).join('|') || 'none'} stream:${streamStatus} sStops:${streamStops} sCont:${streamContinues} sRetry:${streamRetries} sDismiss:${streamDismisses} sRegen:${streamRegenerates} sRemoved:${removedSteerIds.join(',') || 'none'} sCopiedLen:${streamCopied.length} itStops:${italianStops} model:${modelSelection.model}:${modelSelection.effort ?? 'none'} compact:${String(compacted)} branch:${activeBranchId}`}
+          {`chatMsgs:${chatMessages.length} chatBusy:${String(chatBusy)} chatStops:${chatStoppedCount} chatRetries:${chatRetryCount} standaloneVote:${standaloneVote ?? 'none'} standaloneRetry:${standaloneRetryCount} suggestion:${pickedSuggestion} vCount:${virtualCount} marksMode:${marksMode} marksSub:${marksSubmits} linesSub:${linesSubmitted.map((s) => s.replace(/\n/g, '\\n')).join('|') || 'none'} linesNow:${linesSubmittedNow.map((s) => s.replace(/\n/g, '\\n')).join('|') || 'none'} stream:${streamStatus} sStops:${streamStops} sCont:${streamContinues} sRetry:${streamRetries} sDismiss:${streamDismisses} sRegen:${streamRegenerates} sRemoved:${removedSteerIds.join(',') || 'none'} sCopiedLen:${streamCopied.length} itStops:${italianStops} model:${modelSelection.model}:${modelSelection.effort ?? 'none'} compact:${String(compacted)} branch:${activeBranchId} hilBusy:${String(hilBusy)} hilQ:${hilQueues} hilSt:${hilSteers} hilAns:${hilAnswers} hilSkip:${hilSkips} hilStop:${hilStops} reg:${regionDecision ? 'set' : 'none'} itInq:${itDecision ? 'set' : 'none'}`}
         </Text>
       </Column>
 
@@ -736,6 +793,156 @@ export default function ChatBench() {
         <Text variant="note" data-testid="token-alternatives-output">
           {tokenText}
         </Text>
+      </Column>
+
+      <Separator decorative />
+
+      {/* 10. Agent Chat with ChainOfThought, while-busy steering/queueing, and HIL Inquiry */}
+      <Column as="section" gap="md" data-testid="agent-chat-hil-section">
+        <Heading level={2}>Agent chat, CoT and HIL</Heading>
+
+        <Column gap="sm" data-testid="hil-chat-region" data-primary-region="">
+          <ScrollArea aria-label="Agent chat preview" pad="sm">
+            <Chat
+              label="Rollout agent"
+              assistantName="Atlas"
+              messages={hilMessages}
+              busy={hilBusy}
+              steer={hilSteer}
+              onSend={(text) => {
+                setHilMessages((prev) => [
+                  ...prev,
+                  { id: `hu-${prev.length + 1}`, from: 'user', text },
+                  {
+                    id: `ha-${prev.length + 2}`,
+                    from: 'assistant',
+                    text: '',
+                    thoughtSteps: [
+                      { id: 'live-1', label: 'Analyze constraints', status: 'done', meta: '0.5 s' },
+                      { id: 'live-2', label: 'Draft rollout matrix', status: 'running' },
+                    ],
+                  },
+                ])
+                setHilBusy(true)
+              }}
+              onQueue={(text) => {
+                setHilQueues((n) => n + 1)
+                setHilSteer((prev) => [...prev, { id: `hq-${prev.length + 1}`, kind: 'queued', text }])
+              }}
+              onSteer={(text, queuedId) => {
+                setHilSteers((n) => n + 1)
+                setHilSteer((prev) =>
+                  queuedId
+                    ? prev.map((c) => (c.id === queuedId ? { ...c, kind: 'steer' } : c))
+                    : [...prev, { id: `hs-${prev.length + 1}`, kind: 'steer', text }],
+                )
+                setHilMessages((prev) =>
+                  prev.map((m, idx) =>
+                    idx === prev.length - 1 && m.from === 'assistant'
+                      ? { ...m, steers: [...(m.steers ?? []), { id: `bend-${(m.steers?.length ?? 0) + 1}`, text }] }
+                      : m,
+                  ),
+                )
+              }}
+              onRemoveSteer={(id) => setHilSteer((prev) => prev.filter((c) => c.id !== id))}
+              onStop={() => {
+                setHilBusy(false)
+                setHilStops((n) => n + 1)
+              }}
+              onAnswerInquiry={(message, inquiry, answer) => {
+                const summary = formatInquiryAnswer(answer)
+                setHilAnswers((n) => n + 1)
+                setHilMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === message.id
+                      ? {
+                          ...m,
+                          inquiries: (m.inquiries ?? []).map((i) =>
+                            i.id === inquiry.id ? { ...i, decision: { answered: true, text: summary } } : i,
+                          ),
+                          text: `Brief tailored for **${summary}**.`,
+                          time: '11:10',
+                        }
+                      : m,
+                  ),
+                )
+              }}
+              onSkipInquiry={(message, inquiry) => {
+                setHilSkips((n) => n + 1)
+                setHilMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === message.id
+                      ? {
+                          ...m,
+                          inquiries: (m.inquiries ?? []).map((i) =>
+                            i.id === inquiry.id ? { ...i, decision: { answered: false, text: 'Skipped' } } : i,
+                          ),
+                          text: 'Brief drafted with default assumptions.',
+                          time: '11:10',
+                        }
+                      : m,
+                  ),
+                )
+              }}
+              onChangeInquiry={(message, inquiry) => {
+                setHilMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === message.id
+                      ? {
+                          ...m,
+                          inquiries: (m.inquiries ?? []).map((i) => (i.id === inquiry.id ? { ...i, decision: null } : i)),
+                        }
+                      : m,
+                  ),
+                )
+              }}
+              placeholder="Ask or steer the rollout agent"
+              className="h-96"
+            />
+          </ScrollArea>
+        </Column>
+
+        <Column gap="sm" data-testid="hil-standalone-choices">
+          <Heading level={3}>Choice and custom inquiries</Heading>
+          <Inquiry
+            question="Select rollout safeguards"
+            options={MULTI_CHOICE_OPTIONS}
+            multiple
+            allowCustom
+            defaultSelected={['canary']}
+            decision={multiDecision}
+            onSubmit={(answer) => setMultiDecision({ answered: true, text: formatInquiryAnswer(answer) })}
+            onChange={() => setMultiDecision(null)}
+          />
+          <Inquiry
+            question="Choose target region"
+            options={SIX_REGIONS}
+            decision={regionDecision}
+            onSubmit={(answer) => setRegionDecision({ answered: true, text: formatInquiryAnswer(answer) })}
+            onChange={() => setRegionDecision(null)}
+          />
+        </Column>
+
+        <div data-testid="hil-italian">
+          <WordsProvider words={ITALIAN_WORDS} locale="it-IT">
+            <Column gap="sm">
+              <ChainOfThought
+                seconds={3}
+                steps={[
+                  { id: 'it-1', label: 'Verifica fatture aperte', meta: '1,2 s' },
+                  { id: 'it-2', label: 'Prepara sintesi', meta: '1,8 s' },
+                ]}
+              />
+              <Inquiry
+                question="Quale tono preferisci?"
+                decision={itDecision}
+                onSubmit={(answer) => setItDecision({ answered: true, text: formatInquiryAnswer(answer) })}
+                onSkip={() => setItDecision({ answered: false, text: 'Saltato' })}
+                onChange={() => setItDecision(null)}
+              />
+            </Column>
+          </WordsProvider>
+        </div>
       </Column>
     </Column>
   )

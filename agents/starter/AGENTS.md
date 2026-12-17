@@ -18,6 +18,9 @@ If the dependency is hoisted, locate its folder with `node -p "require.resolve('
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
 - For decorative backgrounds, check the installed `MaterialSurface` textures in `docs/motion.md`.
   `node-pulse` draws a fixed network. Use `GraphCanvas` for real nodes and edges.
+- When an assistant or agent streams interactive metrics, lists, charts or forms at runtime, use
+  `GenerativeSurface`, `generativePlugin` (for ```` ```sigrid-ui ```` fences in `Chat`) and `SIGRID_GENERATIVE.prompt()`
+  from `@acaprino/sigrid/generative` (`docs/ai-documents.md`), never raw HTML or a second generative UI library.
 - Compose Sigrid parts and wire them to app data. Keep `src/app.css` limited to the starter setup.
   Add no custom classes, inline styling, replacement controls or other UI library.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the `gap` of `Column`, `Cluster` and `Grid`.

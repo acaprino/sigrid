@@ -70,10 +70,20 @@ export type PromptInputProps = {
   marks?: readonly TextMark[] | undefined
   /** The name of the button that sends, when it does something more exact than send («Queue for the next step»). Absent: the toolkit's word. */
   sendLabel?: string | undefined
-  /** An answer is being written: the button stops it instead of sending, and Enter keeps the text. */
+  /** An answer is being written: the button stops it instead of sending, and Enter keeps the text unless `onQueue` or `onSteer` is supplied. */
   busy?: boolean | undefined
   /** Stop the answer being written. Absent: while `busy` the button is off. */
   onStop?: (() => void) | undefined
+  /**
+   * Queue a message while `busy`: Enter (or «Queue») sends the typed message to wait for the next turn while `Stop`
+   * stays in its place at the end of the row (R14).
+   */
+  onQueue?: ((text: string) => void) | undefined
+  /**
+   * Steer the running answer at once while `busy`: Ctrl+Enter (Cmd+Enter on a Mac) or «Now» sends the typed message to
+   * redirect the active turn immediately while `Stop` stays in its place (R14).
+   */
+  onSteer?: ((text: string) => void) | undefined
   disabled?: boolean | undefined
   /** The text can be read, selected and copied, but not changed, and it is not sent: the button that sends is off. */
   readOnly?: boolean | undefined
@@ -108,9 +118,10 @@ const TEXT = cn("px-3 pt-3 pb-2", FIELD_TEXT)
 const MIRROR_SLOTS = { body: "prompt-input-body", mirror: "prompt-input-mirror", mark: "prompt-input-mark" }
 
 /** The field a message is written in, with the button that sends it or stops the answer. */
-function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubmitNow, enter = "send", marks, sendLabel, busy = false, onStop, disabled = false, readOnly = false, label, describedBy, placeholder, maxLength, attachments, tools, autoFocus, ref, animated, variant, className }: PromptInputProps) {
+function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubmitNow, enter = "send", marks, sendLabel, busy = false, onStop, onQueue, onSteer, disabled = false, readOnly = false, label, describedBy, placeholder, maxLength, attachments, tools, autoFocus, ref, animated, variant, className }: PromptInputProps) {
   const soft = resolveFieldVariant(variant, useFieldRow()) !== "outline"
-  const words = useWords().chat
+  const allWords = useWords()
+  const words = allWords.chat
   const coarse = useMedia(COARSE)
   const field = React.useRef<HTMLTextAreaElement>(null)
   const merged = useMergedRef(field, ref)
@@ -120,7 +131,9 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
     if (value === undefined) setOwn(next)
     onValueChange?.(next)
   }
-  const ready = text.trim() !== "" && !disabled && !busy && !readOnly
+  const hasText = text.trim() !== "" && !disabled && !readOnly
+  const ready = hasText && !busy
+  const canSteerWhileBusy = busy && !disabled && !readOnly && (onQueue !== undefined || onSteer !== undefined)
   const send = (now = false) => {
     if (!ready) return
     if (now) onSubmitNow?.(text.trim())
@@ -128,6 +141,14 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
     set("")
     // Sent with the button, the focus would stay on a button that is now off (the text is empty): it goes back to
     // the text, where the next message is written, and a phone's keyboard stays open.
+    field.current?.focus()
+  }
+  const sendWhileBusy = (now: boolean) => {
+    if (!hasText || !canSteerWhileBusy) return
+    const target = now ? (onSteer ?? onQueue) : (onQueue ?? onSteer)
+    if (!target) return
+    target(text.trim())
+    set("")
     field.current?.focus()
   }
   const { mirror, onScroll } = useMirrorScroll(field, text, marks)
@@ -164,10 +185,24 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
           // when the field has one. A key held down repeats its press: the message is sent once.
           if (!held) return
           event.preventDefault()
-          if (!event.repeat) send(event.shiftKey && onSubmitNow !== undefined)
+          if (!event.repeat) {
+            if (canSteerWhileBusy) sendWhileBusy(event.shiftKey && onSteer !== undefined)
+            else send(event.shiftKey && onSubmitNow !== undefined)
+          }
           return
         }
         if (event.shiftKey) return
+        if (canSteerWhileBusy) {
+          if (held && onSteer !== undefined) {
+            event.preventDefault()
+            if (!event.repeat) sendWhileBusy(true)
+            return
+          }
+          if (coarse) return
+          event.preventDefault()
+          if (!event.repeat) sendWhileBusy(false)
+          return
+        }
         // With Ctrl, or Cmd: the second way to send, with a finger's keyboard too (it has no such key by itself).
         if (held && onSubmitNow !== undefined) {
           event.preventDefault()
@@ -212,6 +247,34 @@ function PromptInput({ value, defaultValue = "", onValueChange, onSubmit, onSubm
         <div data-slot="prompt-input-tools" className="flex min-w-0 flex-1 items-center gap-1">
           {tools}
         </div>
+        {canSteerWhileBusy && onSteer ? (
+          <Button
+            data-slot="prompt-input-steer"
+            type="button"
+            variant="ghost"
+            size="xs"
+            animated={animated}
+            disabled={!hasText}
+            onClick={() => sendWhileBusy(true)}
+          >
+            <Icon name="now" />
+            {allWords.steering.now}
+          </Button>
+        ) : null}
+        {canSteerWhileBusy && onQueue ? (
+          <Button
+            data-slot="prompt-input-queue"
+            type="button"
+            variant="ghost"
+            size="xs"
+            animated={animated}
+            disabled={!hasText}
+            onClick={() => sendWhileBusy(false)}
+          >
+            <Icon name="waiting" />
+            {words.queue}
+          </Button>
+        ) : null}
         {maxLength === undefined ? null : (
           <span data-slot="prompt-input-count" aria-hidden="true" className="px-(--pad-xs) text-2xs text-ink-mute tabular-nums">
             {text.length}/{maxLength}

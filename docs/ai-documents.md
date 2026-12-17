@@ -1,8 +1,8 @@
 # AI tools and document review
 
 Start with [Document desk](../agents/examples/document-desk.tsx) for a working four-screen app.
-In the showcase, open **Components → AI and documents** for parts such as `PromptInput` and `Conversation`.
-Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `PromptTemplate`, `AgentTrail` and document reviews.
+In the showcase, open **Components → AI and documents** for parts such as `PromptInput`, `Conversation`, `Inquiry` and `ChainOfThought`.
+Open **Assemblies → AI and documents** for `Chat`, `ResponseStream`, `GenerativeSurface`, `PromptTemplate`, `AgentSteering`, `AgentTrail` and document reviews.
 Use **Assemblies → Workflows and communication** for `DecisionInbox`. The app editor exports React code.
 Use fictional data in editor fields because the editor saves and exports its inputs.
 
@@ -95,6 +95,36 @@ Copying an answer copies its paragraphs as plain text. Preserve the structured r
 | `TokenAlternatives` | Supply literal strings and named slots with candidate words. The first choice is the original. Optional probabilities are fractions from 0 to 1. `onValueChange` returns the chosen indices and composed text. Include spaces in the pieces. |
 
 For a streamed response, use [ResponseStream](reference.md#a-conversation-with-an-assistant) while writing and show the cited parts when your provider finishes.
+
+## Agent chat: thinking, Chain of Thought, live steering and human-in-the-loop inputs
+
+`Chat` coordinates multi-turn agent loops by composing Sigrid's existing conversation and workflow parts without duplicating controls:
+
+| Capability | Part in `@acaprino/sigrid` | Role inside `Chat` (or standalone) |
+| --- | --- | --- |
+| Prose thinking | `Reasoning` (`/components`) | Collapsible Markdown reasoning disclosure (`busy` → «Thought for N s»). |
+| Step-by-step CoT | `ChainOfThought` (`/components`) | Composes `Disclosure` and `Steps` (`ChatMessage.thoughtSteps`) with consulted query/source badges, auto-folding once prose begins. |
+| Phased trail & gates | `AgentTrail` (`/assemblies`) | Embedded flush (`variant="plain"`) via `ChatMessage.trail` with expandable substeps and inline approval gates. |
+| Live steering & queue | `PromptInput` (`/components`), `ResponseStream`, `AgentSteering` (`/assemblies`) | While `busy`, `Stop` stays anchored at the end of `PromptInput` (R14) while `onQueue` (`Enter`) queues follow-ups and `onSteer` (`Ctrl/Cmd+Enter` or «Now») redirects the active turn in flight (`Chat.steer` chips and `ChatMessage.steers` bend markers). Pair with `AgentSteering` when displaying a dedicated plan panel. |
+| HIL text & choices | `Inquiry` (`/components`) | Pauses a turn (`ChatMessage.inquiries`) for free-text answers (with optional quick-fill `suggestions` or `multiline`) or single/multiple choices (compacting >5 single choices into `Select` and supporting `allowCustom` «Other…»), settling into a single status row with optional «Change». |
+| HIL rights & scopes | `PermissionRequest` (`/components`) | Pauses a turn (`ChatMessage.permissions`) for scoped Allow / Deny decisions, settling into a compact receipt. |
+
+## Stream interactive interfaces (`@acaprino/sigrid/generative`)
+
+When an assistant or local agent answers with structured metrics, lists, charts or forms rather than prose alone, import `GenerativeSurface`, `generativePlugin` and `SIGRID_GENERATIVE` from `@acaprino/sigrid/generative`. The language uses top-down bindings (`root = Column([kpis, form])`) so forward references resolve progressively while tokens stream, with zero extra npm dependencies and zero arbitrary HTML in a browser or Tauri WebView.
+
+```tsx
+import { Chat } from '@acaprino/sigrid/assemblies'
+import { GenerativeSurface, SIGRID_GENERATIVE, generativePlugin } from '@acaprino/sigrid/generative'
+
+// Teach the model the allowed Sigrid parts and R1–R14 rules:
+const systemPrompt = SIGRID_GENERATIVE.prompt({ mode: 'fenced' })
+
+// Render ```sigrid-ui fences live inside Chat (or mount <GenerativeSurface code={stream} streaming /> directly):
+const plugins = [generativePlugin({ onAction: (event) => console.info(event.intent, event.values) })]
+```
+
+The runtime enforces Sigrid's layout and safety invariants automatically: nested `Card`s or `Metric`s inside raised cards flatten (R4), extra solid buttons demote so at most one primary solid action stays in sight per region (R3; inline chat blocks leave the screen's solid button to `PromptInput`), choice sets above five options compact into `Select` (ADHD flow rule #2), and destructive or `confirm`-annotated actions open `ConfirmDialog` before firing `onAction`. Add charts on demand without bundling Recharts by default via `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart, LineChart }))`.
 
 ## Review a document
 

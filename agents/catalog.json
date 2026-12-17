@@ -1585,7 +1585,7 @@
     },
     {
      "file": "src/index.ts",
-     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,\n`/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
+     "about": "@acaprino/sigrid, its main entry: the ground every level stands on, with nothing that draws. The theme engine and\nthe colours, the density, the words the parts say by themselves, the switch for motion, and the helpers of\nbehaviour (media queries, drops, overlays, Markdown as data). What draws is in the entries of the levels, each on\nthe ones before it: `/primitives` (one control), `/components` (primitives put together for one need), `/layout`\n(the frame of an app and its regions) and `/assemblies` (components that do a whole function together); the\nassemblies that rest on a library an app may not need have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`,\n`/avatar-picker`, `/rich-text`, `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`, `/generative`). No app concepts anywhere: each app composes its screens on top of this (the example\napplications are in `agents/examples`).",
      "also": [
       "SigridCommands",
       "SigridCues"
@@ -5643,6 +5643,12 @@
          "type": "{ readonly choose: string; readonly chooseIcon: string; readonly chooseAny: string; readonly searchEmoji: string; readonly searchIcon: string; readonly searchAny: string; readonly clearSearch: string…",
          "required": true,
          "doc": "What `EmojiPicker` says by itself for emojis, Sigrid icons, and custom symbol sets."
+        },
+        {
+         "name": "generative",
+         "type": "{ readonly label: string; readonly streaming: string; readonly invalid: string; readonly showSource: string; readonly hideSource: string; readonly confirmAction: string; readonly submit: string; read…",
+         "required": true,
+         "doc": "What `GenerativeSurface` and `generativePlugin` say by themselves."
         }
        ]
       },
@@ -6027,6 +6033,11 @@
          "name": "emojiPicker",
          "type": "Partial<{ readonly choose: string; readonly chooseIcon: string; readonly chooseAny: string; readonly searchEmoji: string; readonly searchIcon: string; readonly searchAny: string; readonly clearSearch…",
          "doc": "What `EmojiPicker` says by itself for emojis, Sigrid icons, and custom symbol sets."
+        },
+        {
+         "name": "generative",
+         "type": "Partial<{ readonly label: string; readonly streaming: string; readonly invalid: string; readonly showSource: string; readonly hideSource: string; readonly confirmAction: string; readonly submit: stri…",
+         "doc": "What `GenerativeSurface` and `generativePlugin` say by themselves."
         }
        ]
       }
@@ -15496,6 +15507,212 @@
      ]
     },
     {
+     "file": "src/components/inquiry.tsx",
+     "about": "An inline human-in-the-loop question inside a conversation (`Inquiry`): an agent pauses mid-turn to ask the person\nan open-ended question (free text, with optional quick-fill suggestions) or a structured choice (single or multiple,\ncompacting >5 single choices into `Select` and optionally offering an «Other…» text input) before resuming its loop.\nBuilt exclusively from Sigrid's existing controls (`Input`, `Textarea`, `RadioGroup`, `Checkbox`, `Select`,\n`Suggestions`, `Button`) and matching `PermissionRequest`'s surface and settled-receipt choreography:\n- while asking (`decision` absent): one raised card (`bg-raised p-4 shadow-xs`, R4), with `outline` Continue and\n  `ghost` Skip so the screen's single solid button stays `PromptInput`'s (R3);\n- once answered or skipped (`decision` present): one quiet recessed line (`bg-paper-2 p-3`) announced via\n  `role=\"status\"`, with optional «Change» (`onChange`) and automatic keyboard focus recovery (`FOCUS_TARGET`).",
+     "components": [
+      {
+       "name": "Inquiry",
+       "doc": "Inline human-in-the-loop question card for open-ended text or single/multiple-choice agent inquiries.",
+       "props": [
+        {
+         "name": "question",
+         "type": "string",
+         "required": true,
+         "doc": "The question asked by the agent."
+        },
+        {
+         "name": "context",
+         "type": "string",
+         "doc": "Optional background context explaining why the agent needs this input."
+        },
+        {
+         "name": "icon",
+         "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
+         "doc": "Leading semantic icon. `'help'` by default."
+        },
+        {
+         "name": "options",
+         "type": "readonly InquiryOption[]",
+         "doc": "Structured options. Omit (or pass empty) for an open-ended free-text inquiry."
+        },
+        {
+         "name": "multiple",
+         "type": "boolean",
+         "doc": "Allow picking more than one option when `options` are provided."
+        },
+        {
+         "name": "defaultSelected",
+         "type": "readonly string[]",
+         "doc": "Initial selected option values for an uncontrolled choice inquiry."
+        },
+        {
+         "name": "allowCustom",
+         "type": "boolean",
+         "doc": "Offer an «Other…» choice that reveals a free-text input."
+        },
+        {
+         "name": "customLabel",
+         "type": "string",
+         "doc": "Custom label for the «Other…» option."
+        },
+        {
+         "name": "customPlaceholder",
+         "type": "string",
+         "doc": "Placeholder for the «Other…» free-text input."
+        },
+        {
+         "name": "value",
+         "type": "string",
+         "doc": "Controlled text value for a free-text inquiry."
+        },
+        {
+         "name": "defaultValue",
+         "type": "string",
+         "doc": "Initial text value for an uncontrolled free-text inquiry."
+        },
+        {
+         "name": "onValueChange",
+         "type": "((value: string) => void)"
+        },
+        {
+         "name": "placeholder",
+         "type": "string",
+         "doc": "Placeholder for a free-text inquiry."
+        },
+        {
+         "name": "multiline",
+         "type": "boolean",
+         "doc": "Use a growing multi-line `Textarea` (Ctrl/Cmd+Enter submits) instead of a single-line `Input` (Enter submits)."
+        },
+        {
+         "name": "suggestions",
+         "type": "readonly (string | Suggestion)[]",
+         "doc": "Quick-fill suggestion chips above a free-text input: clicking one fills and focuses the field."
+        },
+        {
+         "name": "onSubmit",
+         "type": "(answer: InquiryAnswer) => void",
+         "required": true,
+         "doc": "Called with the structured answer when the person submits."
+        },
+        {
+         "name": "onSkip",
+         "type": "(() => void)",
+         "doc": "Optional handler allowing the person to skip the question without answering."
+        },
+        {
+         "name": "submitLabel",
+         "type": "string",
+         "doc": "Override the submit button label («Continue» by default)."
+        },
+        {
+         "name": "skipLabel",
+         "type": "string",
+         "doc": "Override the skip button label («Skip» by default)."
+        },
+        {
+         "name": "busy",
+         "type": "boolean",
+         "doc": "True while the app is sending the answer to resume the agent loop."
+        },
+        {
+         "name": "decision",
+         "type": "InquiryDecision | null",
+         "doc": "Once answered or skipped, collapses the card into a single settled status row."
+        },
+        {
+         "name": "onChange",
+         "type": "(() => void)",
+         "doc": "Re-open or revise a settled answer («Change»). Absent: no button."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "formatInquiryAnswer",
+       "call": "(answer: InquiryAnswer) => string",
+       "doc": "Formats an `InquiryAnswer` as a human-readable summary string for a settled `InquiryDecision`."
+      }
+     ],
+     "types": [
+      {
+       "name": "InquiryAnswer",
+       "doc": "Structured payload emitted when the person submits an `Inquiry`.",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"text\""
+        },
+        {
+         "name": "text",
+         "type": "string"
+        },
+        {
+         "name": "values",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "labels",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "customText",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "InquiryDecision",
+       "doc": "Settled receipt shown in place of the form once an `Inquiry` has been answered or skipped.",
+       "fields": [
+        {
+         "name": "answered",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "InquiryOption",
+       "doc": "One structured option offered by a choice `Inquiry`.",
+       "fields": [
+        {
+         "name": "value",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "doc": "Short secondary context shown beside or under the label."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "InquiryProps"
+     ]
+    },
+    {
      "file": "src/components/item-list.tsx",
      "about": "A list of things to read and act on (messages, files, records): the content of the «list and detail» layout. Each\nrow has a title and, if the app has them, a second line under it, something before the title (an avatar, an icon), a\nshort fact at the end (a date, a size) and whatever else the caller adds there (a `Count`, a label).\nIt speaks the one language of every list of the toolkit:\n- the row the user chose has the selection tint, stronger text and a short accent bar at its start (R1), and under\n  the pointer a row takes a share of that tint;\n- a row not read yet has a dot in the theme's spot colour (the accent itself, in a theme with no second colour) before its title and the title in semibold (R2: unread is one of the\n  accent's places); the dot's slot stays when empty, so the titles line up;\n- a row is one line as tall as the density's row, or two lines; with a finger it is at least 44px.\nWith `animated` the share of the tint under the pointer is one background for the whole list, which follows the\npointer from row to row (`HoverFollow`); the chosen row keeps its own tint over it, and the keyboard's focus ring\nis the row's own, as without it.\nThe second line is a sentence (`description`), or short facts side by side (`facts`: a label with its dot, a project,\nthe day, a count of steps), which wrap rather than cut.\nA row is a button, or a link with `href`, so nothing in it is a control: a button cannot hold a button. A thing one\nboth ticks and opens (a task, a file to clean) carries its one control beside the button (`control`, at the start or\nthe end): the list item is then the row, with the tint, the bar and the hover, and the control and the button are\ntwo tab stops with their own names; a press on the control is the control's and never opens the row.\nThe rows of a navigation are `NavItem`: those are places, these are things.\nA row only to read (`plain`: what a dictation has caught so far, as it arrives) is the same row without the button:\nno press, no hover, no focus, not chosen; its words and facts are drawn the same. A row given nothing to do when\npressed (no `onClick`, no `href`) is read the same way, never a button that does nothing: it keeps its chosen look\n(`current`), its control and its actions.",
      "components": [
@@ -16935,12 +17152,22 @@
         {
          "name": "busy",
          "type": "boolean",
-         "doc": "An answer is being written: the button stops it instead of sending, and Enter keeps the text."
+         "doc": "An answer is being written: the button stops it instead of sending, and Enter keeps the text unless `onQueue` or `onSteer` is supplied."
         },
         {
          "name": "onStop",
          "type": "(() => void)",
          "doc": "Stop the answer being written. Absent: while `busy` the button is off."
+        },
+        {
+         "name": "onQueue",
+         "type": "((text: string) => void)",
+         "doc": "Queue a message while `busy`: Enter (or «Queue») sends the typed message to wait for the next turn while `Stop` stays in its place at the end of the row (R14)."
+        },
+        {
+         "name": "onSteer",
+         "type": "((text: string) => void)",
+         "doc": "Steer the running answer at once while `busy`: Ctrl+Enter (Cmd+Enter on a Mac) or «Now» sends the typed message to redirect the active turn immediately while `Stop` stays in its place (R14)."
         },
         {
          "name": "disabled",
@@ -17070,8 +17297,53 @@
     },
     {
      "file": "src/components/reasoning.tsx",
-     "about": "What an assistant did on the way to its answer, kept behind a row each so the answer stays the thing to read:\n`Reasoning`, what it thought, and `ToolCall`, a tool it used. Both are the toolkit's row that opens in place\n(`Disclosure`): the same row, the same arrow, the same panel.\n`Reasoning` is open while it is being written (`busy`) and closes by itself when it is done, unless the reader\nopened or closed it: the reader's choice stays. Its row says «Thinking», then «Thought for 4 s». Its text is set\napart as a quote is: the soft ink behind a line at its start.\n`ToolCall` says the tool's name and its state three ways, never by colour alone: an icon (a clock while it waits,\nthe bolt while it runs, a check, the circle with an X of a failure), its colour, and a word for screen readers. It\nopens only when there is something to show: what the tool was given and what it gave back, as written, in the\nmonospace of code; a long one scrolls in its block, which the keyboard reaches.\nNothing loops: no shimmer and no spinner. A state changes once, when the app says so.",
+     "about": "What an assistant did on the way to its answer, kept behind a row each so the answer stays the thing to read:\n`Reasoning`, what it thought as prose; `ChainOfThought`, what it worked through step by step (on `Steps`); and\n`ToolCall`, a tool it used. All three are the toolkit's row that opens in place (`Disclosure`): the same row, the\nsame arrow, the same panel.\n`Reasoning` and `ChainOfThought` are open while they are being written (`busy`) and close by themselves when done,\nunless the reader opened or closed them: the reader's choice stays.\n`ToolCall` says the tool's name and its state three ways, never by colour alone: an icon (a clock while it waits,\nthe bolt while it runs, a check, the circle with an X of a failure), its colour, and a word for screen readers. It\nopens only when there is something to show: what the tool was given and what it gave back, as written, in the\nmonospace of code; a long one scrolls in its block, which the keyboard reaches.\nNothing loops: no shimmer and no spinner. A state changes once, when the app says so.",
      "components": [
+      {
+       "name": "ChainOfThought",
+       "doc": "Structured step-by-step chain-of-thought disclosure built on `Disclosure` and `Steps`.",
+       "props": [
+        {
+         "name": "steps",
+         "type": "readonly ThoughtStep[]",
+         "required": true,
+         "doc": "Reasoning steps in execution order."
+        },
+        {
+         "name": "busy",
+         "type": "boolean",
+         "doc": "Active while the model is still reasoning: opens automatically and shows the active step in the row summary."
+        },
+        {
+         "name": "seconds",
+         "type": "number",
+         "doc": "Total reasoning duration in seconds once settled."
+        },
+        {
+         "name": "open",
+         "type": "boolean",
+         "doc": "Controlled open state."
+        },
+        {
+         "name": "defaultOpen",
+         "type": "boolean",
+         "doc": "Uncontrolled initial open override. Absent: follows `busy`."
+        },
+        {
+         "name": "onOpenChange",
+         "type": "((open: boolean) => void)"
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "The arrow turns when the reader opens or closes the row. Absent: as `MotionProvider` says."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      },
       {
        "name": "Reasoning",
        "doc": "The reasoning behind an answer, behind a row: open while it is written, closed once done.",
@@ -17158,7 +17430,52 @@
        ]
       }
      ],
+     "types": [
+      {
+       "name": "ThoughtStep",
+       "doc": "One step in an assistant's structured `ChainOfThought`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Short step headline («Check open invoices», «Cross-check payment ledger»)."
+        },
+        {
+         "name": "status",
+         "type": "\"error\" | \"done\" | \"running\" | \"todo\" | \"skipped\"",
+         "doc": "Step lifecycle state: `'done'` by default."
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "doc": "Optional secondary line under the step headline."
+        },
+        {
+         "name": "meta",
+         "type": "string",
+         "doc": "Optional right-aligned fact or duration («1.2 s», «2 matches»)."
+        },
+        {
+         "name": "detail",
+         "type": "React.ReactNode",
+         "doc": "Optional reasoning note under the step; a string renders as Markdown."
+        },
+        {
+         "name": "sources",
+         "type": "readonly string[]",
+         "doc": "Optional search queries, files or passages consulted in this step."
+        }
+       ]
+      }
+     ],
      "also": [
+      "ChainOfThoughtProps",
       "ReasoningProps",
       "ToolCallProps",
       "ToolCallStatus"
@@ -18514,9 +18831,9 @@
         },
         {
          "name": "render",
-         "type": "(block: { code: string; lang: string; source: ReactNode; }) => ReactNode",
+         "type": "(block: { code: string; lang: string; source: ReactNode; open?: boolean | undefined; }) => ReactNode",
          "required": true,
-         "doc": "Draws the block. `code` is the text between the fences and `lang` the language as written; `source` is the block as the toolkit shows code (the box with its `CopyButton`), for a plugin that cannot draw this text (a diagram still being typed) or that shows the source beside its drawing."
+         "doc": "Draws the block. `code` is the text between the fences and `lang` the language as written; `source` is the block as the toolkit shows code (the box with its `CopyButton`), for a plugin that cannot draw this text (a diagram still being typed) or that shows the source beside its drawing. `open` is true while the closing fence has not arrived yet (for example in a streaming assistant message)."
         }
        ]
       }
@@ -18557,6 +18874,7 @@
     "CalendarProps",
     "CardCarouselLayout",
     "CardCarouselProps",
+    "ChainOfThoughtProps",
     "ChangeDirection",
     "ChangeSummaryProps",
     "ChangeTone",
@@ -18619,6 +18937,7 @@
     "InputGroupPillsProps",
     "InputGroupProps",
     "InputGroupTextProps",
+    "InquiryProps",
     "ItemGroupProps",
     "ItemListProps",
     "ItemRowData",
@@ -24098,11 +24417,11 @@
     },
     {
      "file": "src/assemblies/chat.tsx",
-     "about": "A whole chat with an assistant, ready to wire to a model: the thread, what the assistant did on the way to each\nanswer, the ready-made requests and the field, put together the one way they go together. The app holds the\nmessages as data and talks to its model; the chat draws them and tells the app what the user did: sent a message,\nstopped the answer, asked for it again, said it was good or not.\nIt is the parts of a conversation and nothing more (`Conversation`, `Message`, `Reasoning`, `ToolCall`,\n`Suggestions`, `PromptInput`): an app whose chat needs another arrangement composes those itself.\nWhat it decides, so every app's chat behaves alike: an answer still being written (`busy`, the last message) shows\nno actions yet, and its reasoning is open until the text starts; «try again» is offered on the last answer only; a\nfailed answer is a `Note` with `tone=\"error\"` in the thread, with «Try again»; a suggestion fills the field and\ngives it the focus, for the user to send or change; the field keeps its text while an answer is written.",
+     "about": "A whole chat with an assistant, ready to wire to a model or an agent loop: the thread, what the assistant thought\n(`Reasoning`) and worked through step by step (`ChainOfThought`), its execution phases (`AgentTrail`), the tools it\ncalled (`ToolCall`), mid-turn human-in-the-loop pauses (`Inquiry` for free text or choices, `PermissionRequest` for\nrights and approvals), live steering and queued follow-ups while busy (`ResponseStreamChips` + `PromptInput`), the\nready-made requests (`Suggestions`) and the composer (`PromptInput`).\nIt composes Sigrid's existing parts and nothing more: an app whose chat needs another arrangement composes those\nitself. What it decides, so every app's chat behaves alike: an answer still being written (`busy`, the last message)\nshows no vote/copy/retry actions yet, and its reasoning or chain of thought stays open until prose starts or a human\ninput card pauses the loop; «try again» is offered on the last answer only; a failed answer is a `Note` with\n`tone=\"error\"` in the thread, with «Try again»; a suggestion fills the field and gives it the focus; while `busy`,\n`Stop` stays fixed at the end of `PromptInput` (R14) while `onQueue` (Enter) and `onSteer` (Ctrl/Cmd+Enter or «Now»)\nlet the person queue the next turn or redirect the active turn in flight.",
      "components": [
       {
        "name": "Chat",
-       "doc": "A whole chat with an assistant: the thread, the ready-made requests and the field.",
+       "doc": "A whole chat with an assistant: the thread, thinking/CoT, tool calls, HIL inquiries, live steering and the field.",
        "props": [
         {
          "name": "messages",
@@ -24119,12 +24438,71 @@
         {
          "name": "busy",
          "type": "boolean",
-         "doc": "An answer is being written: the last message is the one growing, and the field's button stops it."
+         "doc": "An answer is being written: the last message is the one growing, and the field's end button stops it."
         },
         {
          "name": "onStop",
          "type": "(() => void)",
          "doc": "Stop the answer being written."
+        },
+        {
+         "name": "steer",
+         "type": "readonly ResponseSteer[]",
+         "doc": "Active steer and queued follow-up chips shown above the composer while an agent works."
+        },
+        {
+         "name": "onQueue",
+         "type": "((text: string) => void)",
+         "doc": "Queue a follow-up message while `busy` (Enter, or «Queue» in the composer)."
+        },
+        {
+         "name": "onSteer",
+         "type": "((text: string, queuedId?: string) => void)",
+         "doc": "Steer the running turn immediately while `busy` (Ctrl/Cmd+Enter, «Now» in the composer, or «Now» on a queued chip)."
+        },
+        {
+         "name": "onRemoveSteer",
+         "type": "((id: string) => void)",
+         "doc": "Remove a steer or queued chip above the composer."
+        },
+        {
+         "name": "onAnswerInquiry",
+         "type": "((message: ChatMessage, inquiry: ChatInquiry, answer: InquiryAnswer) => void)",
+         "doc": "Called when the person answers an inline `Inquiry` inside an assistant turn."
+        },
+        {
+         "name": "onSkipInquiry",
+         "type": "((message: ChatMessage, inquiry: ChatInquiry) => void)",
+         "doc": "Called when the person skips a `skippable` inline `Inquiry`."
+        },
+        {
+         "name": "onChangeInquiry",
+         "type": "((message: ChatMessage, inquiry: ChatInquiry) => void)",
+         "doc": "Called when the person presses «Change» on a settled `changeable` `Inquiry`."
+        },
+        {
+         "name": "onAllowPermission",
+         "type": "((message: ChatMessage, permission: ChatPermission, scope: string | undefined) => void)",
+         "doc": "Called when the person allows an inline `PermissionRequest`."
+        },
+        {
+         "name": "onDenyPermission",
+         "type": "((message: ChatMessage, permission: ChatPermission, scope: string | undefined) => void)",
+         "doc": "Called when the person denies an inline `PermissionRequest`."
+        },
+        {
+         "name": "onChangePermission",
+         "type": "((message: ChatMessage, permission: ChatPermission) => void)",
+         "doc": "Called when the person presses «Change» on a settled `changeable` `PermissionRequest`."
+        },
+        {
+         "name": "onApproveTrailStep",
+         "type": "((message: ChatMessage, step: TrailStep) => void)",
+         "doc": "Called when the person approves or declines a `waiting` gate step inside a message's `trail`."
+        },
+        {
+         "name": "onDeclineTrailStep",
+         "type": "((message: ChatMessage, step: TrailStep) => void)"
         },
         {
          "name": "onRetry",
@@ -24181,6 +24559,11 @@
          "doc": "The app's tools in the field's row (attach a file, choose a model)."
         },
         {
+         "name": "plugins",
+         "type": "readonly MarkdownPlugin[]",
+         "doc": "Optional Markdown fence plugins for assistant answers (for example `generativePlugin` from `@acaprino/sigrid/generative` or `mermaidPlugin`)."
+        },
+        {
          "name": "animated",
          "type": "boolean",
          "doc": "Its buttons answer the press and its hints enter with a movement. Absent: as `MotionProvider` says."
@@ -24228,9 +24611,34 @@
          "type": "number"
         },
         {
+         "name": "thoughtSteps",
+         "type": "readonly ThoughtStep[]",
+         "doc": "Structured step-by-step chain of thought (`ChainOfThought`)."
+        },
+        {
+         "name": "trail",
+         "type": "readonly TrailStep[]",
+         "doc": "Multi-phase execution trail with substeps and optional approval gates (`AgentTrail` in `plain` variant)."
+        },
+        {
          "name": "tools",
          "type": "readonly ChatTool[]",
          "doc": "The tools it used, in order."
+        },
+        {
+         "name": "steers",
+         "type": "readonly ChatSteerNote[]",
+         "doc": "Mid-turn steer notes absorbed by this assistant turn."
+        },
+        {
+         "name": "inquiries",
+         "type": "readonly ChatInquiry[]",
+         "doc": "Inline human-in-the-loop inquiries (`Inquiry`: open-ended text or single/multiple choice)."
+        },
+        {
+         "name": "permissions",
+         "type": "readonly ChatPermission[]",
+         "doc": "Inline permission or tool-approval cards (`PermissionRequest`)."
         },
         {
          "name": "error",
@@ -24241,6 +24649,22 @@
          "name": "vote",
          "type": "MessageVote | null",
          "doc": "What the reader said of the answer."
+        }
+       ]
+      },
+      {
+       "name": "ChatSteerNote",
+       "doc": "A mid-turn steer instruction that redirected an assistant turn.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "required": true
         }
        ]
       },
@@ -24282,6 +24706,8 @@
       }
      ],
      "also": [
+      "ChatInquiry",
+      "ChatPermission",
       "ChatProps"
      ]
     },
@@ -29181,6 +29607,8 @@
     "AuthMode",
     "BoardCardProps",
     "BoardProps",
+    "ChatInquiry",
+    "ChatPermission",
     "ChatProps",
     "ColorMatchProps",
     "CommandMenubarProps",
@@ -35646,6 +36074,583 @@
     "ToolbarDynamicProps",
     "ToolbarExpandableProps",
     "TransitionPanelProps"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/generative",
+   "files": [
+    {
+     "file": "src/assemblies/generative-ui.tsx",
+     "about": "Streaming generative UI runtime (`@acaprino/sigrid/generative`), inspired by OpenUI Lang and built on Sigrid's own\nzero-dependency language engine (`src/internal/generative-lang.ts`). Models stream top-down component assignments\n(`root = Column([summary, actions])`) either into a standalone `<GenerativeSurface>` panel or inside ```sigrid-ui\nMarkdown fences in `<Chat>` / `<MarkdownBlocks>` via `generativePlugin`.\nEnforces R1-R14 and ADHD-first flow rules by construction: one solid primary action per region (R3; inline chat blocks\nleave the screen's solid button to `PromptInput`), nested raised cards or metrics inside cards flatten automatically\n(R4), choice sets above five options compact into a `Select` (ADHD rule #2), fast streams hold skeletons invisible\nfor `MOTION_TIMING.busy.showAfter` (ADHD rule #4), validation waits for submit gestures (ADHD rule #5), and any\ndestructive or confirmation-gated action passes through Sigrid's `ConfirmDialog` before reaching the host app.",
+     "components": [
+      {
+       "name": "GenerativeSurface",
+       "doc": "Renders a streaming or complete `sigrid-ui` program into native Sigrid components with R1-R14 and host action guards.",
+       "props": [
+        {
+         "name": "code",
+         "type": "string",
+         "required": true,
+         "doc": "Streamed or completed `sigrid-ui` program text (`root = Column([...])`)."
+        },
+        {
+         "name": "streaming",
+         "type": "boolean",
+         "doc": "True while tokens are still arriving: unresolved forward references and partial calls wait cleanly without error banners."
+        },
+        {
+         "name": "library",
+         "type": "GenerativeLibrary<React.ReactNode>",
+         "doc": "Component library allowed for this surface. Defaults to `SIGRID_GENERATIVE`."
+        },
+        {
+         "name": "onAction",
+         "type": "((event: GenerativeActionEvent) => void | Promise<unknown>)",
+         "doc": "Handler invoked when the user activates a generated button, row, suggestion, or form. May return a Promise."
+        },
+        {
+         "name": "onDiagnostics",
+         "type": "((diagnostics: readonly GenDiagnostic[]) => void)",
+         "doc": "Receives parser, schema, and R1-R14 normalization diagnostics whenever the resolved tree changes."
+        },
+        {
+         "name": "inline",
+         "type": "boolean",
+         "doc": "Inline mode for surfaces embedded inside `Chat` or `MarkdownBlocks` messages: omits `[data-primary-region]` and demotes solid primary buttons to `secondary` so `PromptInput` remains the chat screen's single solid action (R3)."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible region label when standalone (`role=\"region\"`). Defaults to `words.generative.label`."
+        },
+        {
+         "name": "fallback",
+         "type": "React.ReactNode",
+         "doc": "Optional fallback node (such as `MarkdownPlugin`'s `source` code box) offered under a toggle when `code` cannot be drawn."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override passed to interactive Sigrid controls and `ConfirmDialog`. Absent: inherits `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "createGenerativeCharts",
+       "call": "(charts: GenerativeChartComponents) => readonly AnyGenerativePart<React.ReactNode>[]",
+       "doc": "Builds generative UI parts for Sigrid's statistical charts from `@acaprino/sigrid/chart` without bundling Recharts into apps that do not pass them: `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart, LineChart }))`."
+      },
+      {
+       "name": "defineGenerativePart",
+       "call": "<Shape extends GenShape, Out = React.ReactNode>(spec: GenerativePartSpec<Shape, Out>) => AnyGenerativePart<Out>",
+       "doc": "Declares one typed React component mapping for `@acaprino/sigrid/generative`."
+      },
+      {
+       "name": "generativePlugin",
+       "call": "(options?: GenerativePluginOptions) => MarkdownPlugin",
+       "doc": "Builds a `MarkdownPlugin` that draws ```sigrid-ui fenced blocks inside `Chat`, `MarkdownBlocks`, or `MarkdownDocument` as live streaming `<GenerativeSurface inline>` trees."
+      }
+     ],
+     "types": [
+      {
+       "name": "GenerativeChartComponents",
+       "fields": [
+        {
+         "name": "BarChart",
+         "type": "React.ComponentType<BarChartProps<Record<string, unknown>>>"
+        },
+        {
+         "name": "LineChart",
+         "type": "React.ComponentType<LineChartProps<Record<string, unknown>>>"
+        },
+        {
+         "name": "PieChart",
+         "type": "React.ComponentType<PieChartProps>"
+        },
+        {
+         "name": "RadialGauge",
+         "type": "React.ComponentType<RadialGaugeProps>"
+        }
+       ]
+      },
+      {
+       "name": "GenerativePluginOptions",
+       "fields": [
+        {
+         "name": "library",
+         "type": "GenerativeLibrary<React.ReactNode>",
+         "doc": "Custom component library (defaults to `SIGRID_GENERATIVE`)."
+        },
+        {
+         "name": "onAction",
+         "type": "((event: GenerativeActionEvent) => void | Promise<unknown>)",
+         "doc": "Action handler invoked when the user interacts with a generated UI block inside `Chat` or `MarkdownBlocks`."
+        },
+        {
+         "name": "onDiagnostics",
+         "type": "((diagnostics: readonly GenDiagnostic[]) => void)",
+         "doc": "Receives diagnostics emitted by fenced `sigrid-ui` blocks."
+        },
+        {
+         "name": "languages",
+         "type": "readonly string[]",
+         "doc": "Override fence language names recognized in Markdown (defaults to `['sigrid-ui', 'sigrid']`)."
+        },
+        {
+         "name": "streaming",
+         "type": "boolean",
+         "doc": "Force streaming state when known externally; absent, follows whether the Markdown fence is still open."
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "CORE_GENERATIVE_PARTS",
+      "GENERATIVE_PLUGIN",
+      "GenerativeSurfaceProps",
+      "SIGRID_GENERATIVE"
+     ]
+    },
+    {
+     "file": "src/internal/generative-lang.ts",
+     "about": "Pure zero-dependency engine for Sigrid's streaming generative UI language (`sigrid-ui`), inspired by OpenUI Lang.\nParses top-down variable bindings (`root = Column([summary, actions])`) and inline call expressions as tokens stream\nin, validates props against typed schemas without external libraries, enforces Sigrid's R1-R14 and ADHD-first layout\ninvariants (no nested raised cards, one primary solid action per region, <= 5 visible primary choices), and builds\nthe system prompt that teaches an LLM the allowed parts. Zero React and zero DOM imports (test/layers.test.ts).",
+     "functions": [
+      {
+       "name": "createGenerativeLibrary",
+       "call": "<Out = unknown>(config: { readonly parts: readonly AnyGenerativePart<Out>[] | Readonly<Record<string, AnyGenerativePart<Out>>>; readonly root?: string | undefined; }) => GenerativeLibrary<Out>",
+       "doc": "Assembles a generative component library from a list or record of `defineGenerativePart` definitions."
+      },
+      {
+       "name": "extendGenerativeLibrary",
+       "call": "<Out = unknown>(base: GenerativeLibrary<Out>, extra: readonly AnyGenerativePart<Out>[] | Readonly<Record<string, AnyGenerativePart<Out>>>) => GenerativeLibrary<Out>",
+       "doc": "Returns a new library adding or overriding parts on top of `base` (for example, registering `/chart` parts)."
+      },
+      {
+       "name": "generativePrompt",
+       "call": "<Out>(library: GenerativeLibrary<Out>, options?: GenerativePromptOptions) => string",
+       "doc": "Generates the system prompt instructions teaching an LLM how to stream valid Sigrid UI trees."
+      },
+      {
+       "name": "parseGenerativeProgram",
+       "call": "(rawSource: string, options?: { readonly streaming?: boolean | undefined; }) => GenProgram",
+       "doc": "Parses a complete or mid-stream `sigrid-ui` program into top-level variable bindings and diagnostics."
+      },
+      {
+       "name": "resolveGenerativeTree",
+       "call": "<Out = unknown>(source: string, library: GenerativeLibrary<Out>, options?: ResolveGenerativeOptions) => GenResolvedTree",
+       "doc": "Parses and resolves a `sigrid-ui` string against `library` with R1-R14 and ADHD normalization."
+      }
+     ],
+     "types": [
+      {
+       "name": "AnyGenerativePart",
+       "parameters": [
+        "Out = unknown"
+       ],
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "role",
+         "type": "GenerativePartRole",
+         "required": true
+        },
+        {
+         "name": "props",
+         "type": "Readonly<Record<string, GenFieldSchema<unknown>>>",
+         "required": true
+        },
+        {
+         "name": "positional",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "claimsPrimary",
+         "type": "((props: Readonly<Record<string, unknown>>) => boolean)"
+        },
+        {
+         "name": "isRaisedSurface",
+         "type": "((props: Readonly<Record<string, unknown>>) => boolean)"
+        },
+        {
+         "name": "choiceCount",
+         "type": "((props: Readonly<Record<string, unknown>>) => number)"
+        },
+        {
+         "name": "render",
+         "type": "(ctx: { readonly id: string; readonly props: Readonly<Record<string, unknown>>; readonly normalized: GenNormalization; readonly helpers: GenerativeRenderHelpers<Out>; }) => Out",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "GenDiagnostic",
+       "fields": [
+        {
+         "name": "code",
+         "type": "GenDiagnosticCode",
+         "required": true
+        },
+        {
+         "name": "message",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "target",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "GenerativeActionEvent",
+       "doc": "Payload emitted through `GenerativeSurface onAction` when the user triggers a button, row, or form.",
+       "fields": [
+        {
+         "name": "intent",
+         "type": "string",
+         "required": true,
+         "doc": "Semantic action identifier chosen by the model or part (e.g. `\"invoice.approve\"`)."
+        },
+        {
+         "name": "values",
+         "type": "Readonly<Record<string, unknown>>",
+         "required": true,
+         "doc": "Form field values or button payload accompanying the action."
+        },
+        {
+         "name": "part",
+         "type": "string",
+         "required": true,
+         "doc": "Component part name that triggered the action (`\"Button\"`, `\"Form\"`, `\"ItemList\"`, `\"Suggestions\"`)."
+        },
+        {
+         "name": "nodeId",
+         "type": "string",
+         "required": true,
+         "doc": "Stable resolved node id in the generative tree."
+        },
+        {
+         "name": "confirmed",
+         "type": "boolean",
+         "doc": "True when the user explicitly confirmed the action through Sigrid's `ConfirmDialog`."
+        }
+       ]
+      },
+      {
+       "name": "GenerativeLibrary",
+       "parameters": [
+        "Out = unknown"
+       ],
+       "fields": [
+        {
+         "name": "parts",
+         "type": "ReadonlyMap<string, AnyGenerativePart<Out>>",
+         "required": true
+        },
+        {
+         "name": "partList",
+         "type": "readonly AnyGenerativePart<Out>[]",
+         "required": true
+        },
+        {
+         "name": "root",
+         "type": "string"
+        },
+        {
+         "name": "prompt",
+         "type": "(options?: GenerativePromptOptions) => string",
+         "required": true,
+         "doc": "Builds a compact LLM system prompt describing the `sigrid-ui` syntax, registered parts, and R1-R14 rules."
+        }
+       ]
+      },
+      {
+       "name": "GenerativePartSpec",
+       "parameters": [
+        "Shape extends GenShape = GenShape",
+        "Out = unknown"
+       ],
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "role",
+         "type": "GenerativePartRole",
+         "required": true
+        },
+        {
+         "name": "props",
+         "type": "Shape",
+         "required": true
+        },
+        {
+         "name": "positional",
+         "type": "readonly (keyof Shape & string)[]",
+         "doc": "Ordered prop names mapped from positional call arguments (`Column([a, b])` -> `children`)."
+        },
+        {
+         "name": "claimsPrimary",
+         "type": "((props: InferGenShape<Shape>) => boolean)",
+         "doc": "Whether this part requests a primary solid button budget when `primary` / `submit` is active."
+        },
+        {
+         "name": "isRaisedSurface",
+         "type": "((props: InferGenShape<Shape>) => boolean)",
+         "doc": "Whether this part establishes a raised surface (`Card`, raised `Metric`) subject to R4 nesting checks."
+        },
+        {
+         "name": "choiceCount",
+         "type": "((props: InferGenShape<Shape>) => number)",
+         "doc": "Optional choice-count extractor for ADHD <= 5 choice compaction (`ChoiceCards`, `Suggestions`)."
+        },
+        {
+         "name": "render",
+         "type": "(ctx: { readonly id: string; readonly props: InferGenShape<Shape>; readonly normalized: GenNormalization; readonly helpers: GenerativeRenderHelpers<Out>; }) => Out",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "GenerativePromptOptions",
+       "fields": [
+        {
+         "name": "mode",
+         "type": "\"standalone\" | \"fenced\"",
+         "doc": "`'fenced'` instructs the model to wrap UI blocks in ```sigrid-ui fences; `'standalone'` outputs raw statements."
+        },
+        {
+         "name": "fenceLanguage",
+         "type": "string",
+         "doc": "Fence language name advertised in `'fenced'` mode (default `'sigrid-ui'`)."
+        },
+        {
+         "name": "instructions",
+         "type": "string",
+         "doc": "Extra application-specific domain or intent instructions appended at the end."
+        }
+       ]
+      },
+      {
+       "name": "GenerativeRenderHelpers",
+       "parameters": [
+        "Out"
+       ],
+       "fields": [
+        {
+         "name": "renderNode",
+         "type": "(node: GenResolvedNode | null | undefined) => Out",
+         "required": true
+        },
+        {
+         "name": "renderNodes",
+         "type": "(nodes: readonly GenResolvedNode[] | undefined) => Out",
+         "required": true
+        },
+        {
+         "name": "triggerAction",
+         "type": "(action: { readonly intent: string; readonly values?: Readonly<Record<string, unknown>> | undefined; readonly confirm?: { readonly title: string; readonly description?: string | undefined; readonly c…",
+         "required": true
+        },
+        {
+         "name": "insideSurface",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "streaming",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "GenFieldSchema",
+       "parameters": [
+        "Out = unknown"
+       ],
+       "fields": [
+        {
+         "name": "type",
+         "type": "GenFieldKind",
+         "required": true
+        },
+        {
+         "name": "optional",
+         "type": "boolean"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "defaultValue",
+         "type": "Out"
+        },
+        {
+         "name": "min",
+         "type": "number"
+        },
+        {
+         "name": "max",
+         "type": "number"
+        },
+        {
+         "name": "values",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "item",
+         "type": "GenFieldSchema<unknown>"
+        },
+        {
+         "name": "shape",
+         "type": "Readonly<Record<string, GenFieldSchema<unknown>>>"
+        },
+        {
+         "name": "value",
+         "type": "GenFieldSchema<unknown>"
+        },
+        {
+         "name": "__out",
+         "type": "Out"
+        }
+       ]
+      },
+      {
+       "name": "GenNormalization",
+       "fields": [
+        {
+         "name": "flattenedSurface",
+         "type": "boolean",
+         "doc": "R4: nested raised surface (`Card` or `Metric` inside a `Card`) was flattened to keep one clean elevation."
+        },
+        {
+         "name": "demotedPrimary",
+         "type": "boolean",
+         "doc": "R3: extra primary solid action in the same region was demoted so at most one solid action stays in sight."
+        },
+        {
+         "name": "compactedChoices",
+         "type": "boolean",
+         "doc": "ADHD rule #2: >5 choices were compacted so working memory is never overloaded."
+        }
+       ]
+      },
+      {
+       "name": "GenResolvedElement",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"element\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "part",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "props",
+         "type": "Readonly<Record<string, unknown>>",
+         "required": true
+        },
+        {
+         "name": "normalized",
+         "type": "GenNormalization",
+         "required": true
+        },
+        {
+         "name": "partial",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "GenResolvedNode",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"element\""
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "part",
+         "type": "string"
+        },
+        {
+         "name": "props",
+         "type": "Readonly<Record<string, unknown>>"
+        },
+        {
+         "name": "normalized",
+         "type": "GenNormalization"
+        },
+        {
+         "name": "partial",
+         "type": "boolean"
+        },
+        {
+         "name": "ref",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "also": [
+      "g",
+      "GENERATIVE_FENCE_LANGUAGES",
+      "GenerativePartRole",
+      "GenShape",
+      "MAX_GENERATIVE_CHARS",
+      "MAX_GENERATIVE_DEPTH",
+      "MAX_GENERATIVE_NODES",
+      "MAX_PRIMARY_CHOICES"
+     ]
+    }
+   ],
+   "typeOnly": [
+    "GenerativePartRole",
+    "GenerativeSurfaceProps",
+    "GenShape"
    ]
   },
   {

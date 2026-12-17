@@ -1,0 +1,194 @@
+// Per-component Playwright E2E suite for `@acaprino/sigrid/generative` (`GenerativeSurface`, `generativePlugin` inside
+// `Chat`, `SIGRID_GENERATIVE`, `createGenerativeCharts`): progressive top-down streaming, R3/R4/ADHD structural
+// normalization, form validation + `ConfirmDialog` gating, Italian localization, RTL physical mirroring, touch mobile
+// hit areas, and `auditPage` visual compliance across viewports, container widths, and schemes.
+import { expect, test } from 'playwright/test'
+import {
+  escapeLayer,
+  expectCleanAudit,
+  expectNoHorizontalOverflow,
+  expectResponsiveSweep,
+  expectTouchTargets,
+  openBench,
+  setBenchState,
+  waitFrames,
+} from '../helpers/component-contract'
+
+test.describe('GenerativeSurface & generativePlugin desktop contract', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  test('streams top-down bindings, enforces R3/R4/ADHD guardrails, gates destructive intents, and passes responsive sweeps', async ({
+    page,
+  }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'generative-ui')
+    const telemetry = stage.getByTestId('generative-telemetry')
+    const streamSection = stage.getByTestId('generative-stream-section')
+    const guardSection = stage.getByTestId('generative-guardrails-section')
+    const chatSection = stage.getByTestId('generative-chat-section')
+    const invalidSection = stage.getByTestId('generative-invalid-section')
+
+    await test.step('progressive top-down streaming resolves pending forward references into Metrics, BarChart, and Form', async () => {
+      await stage.getByRole('button', { name: 'Stream start', exact: true }).click()
+      await expect(telemetry).toContainText('step:0 streaming:true')
+      const surface = streamSection.getByRole('region', { name: 'Payout panel', exact: true })
+      await expect(surface).toHaveAttribute('data-state', 'streaming')
+      await expect(streamSection).toContainText('€18,400')
+
+      await stage.getByRole('button', { name: 'Stream next', exact: true }).click()
+      await expect(telemetry).toContainText('step:1 streaming:true')
+      await expect(streamSection).toContainText('Due Friday')
+
+      await stage.getByRole('button', { name: 'Stream complete', exact: true }).click()
+      await expect(telemetry).toContainText('step:2 streaming:false')
+      await expect(surface).toHaveAttribute('data-state', 'ready')
+
+      const chartSvg = streamSection.locator('figure[data-slot="chart"] svg.recharts-surface')
+      await expect(chartSvg).toBeVisible()
+      const chartBox = await chartSvg.boundingBox()
+      expect(chartBox?.width ?? 0).toBeGreaterThan(80)
+      expect(chartBox?.height ?? 0).toBeGreaterThan(80)
+    })
+
+    await test.step('Form validates required fields after submit gesture, updates choice cards & switch, and dispatches payload', async () => {
+      await streamSection.getByRole('button', { name: 'Approve payout', exact: true }).click()
+      await expect(streamSection.getByRole('alert')).toBeVisible()
+      const refInput = streamSection.getByRole('textbox', { name: /Audit reference/ })
+      await expect(refInput).toBeFocused()
+
+      await refInput.fill('INV-2026-09')
+      await expect(streamSection.getByRole('alert')).toHaveCount(0)
+
+      await streamSection.getByRole('radio', { name: /End of day/ }).click()
+      await streamSection.getByRole('switch', { name: 'Send partner receipt', exact: true }).locator('..').click()
+      await streamSection.getByRole('button', { name: 'Approve payout', exact: true }).click()
+
+      await expect(telemetry).toContainText('event:payout.approve:false:')
+      await expect(telemetry).toContainText('"reference":"INV-2026-09"')
+      await expect(telemetry).toContainText('"window":"eod"')
+      await expect(telemetry).toContainText('"notify":false')
+    })
+
+    await test.step('destructive Button opens ConfirmDialog with Cancel focused, escapes cleanly, and confirms', async () => {
+      await streamSection.getByRole('button', { name: 'Void batch', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'Void payout batch?', exact: true })
+      await expect(dialog).toBeVisible()
+      await expect(dialog.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused()
+
+      await escapeLayer(page, dialog)
+      await expect(dialog).toBeHidden()
+      await expect(telemetry).not.toContainText('payout.void')
+
+      await streamSection.getByRole('button', { name: 'Void batch', exact: true }).click()
+      await expect(dialog).toBeVisible()
+      await dialog.getByRole('button', { name: 'Void batch', exact: true }).click()
+      await expect(dialog).toBeHidden()
+      await expect(telemetry).toContainText('event:payout.void:true:{}')
+    })
+
+    await test.step('R3, R4, and ADHD <= 5 choice guardrails normalize unconstrained model trees with zero audit conflicts', async () => {
+      await expect(telemetry).toContainText('guards:r4-nested-surface,r4-nested-surface,adhd-choices-compacted,r3-extra-primary')
+      // 6 choices were compacted into a Select combobox instead of 6 open ChoiceCards.
+      await expect(guardSection.getByRole('combobox', { name: 'Region', exact: true })).toBeVisible()
+
+      const conflicts = await page.evaluate(() => {
+        const w = window as unknown as {
+          __sigridSurfaces?: { conflicts: () => readonly unknown[] }
+          __sigridPrimaryActions?: { conflicts: () => readonly unknown[] }
+        }
+        return {
+          surfaces: w.__sigridSurfaces?.conflicts().length ?? 0,
+          primaries: w.__sigridPrimaryActions?.conflicts().length ?? 0,
+        }
+      })
+      expect(conflicts).toEqual({ surfaces: 0, primaries: 0 })
+    })
+
+    await test.step('Chat generativePlugin demotes inline primary actions (R3) and dispatches events; invalid block localizes in Italian', async () => {
+      const promoteBtn = chatSection.getByRole('button', { name: 'Promote to stable', exact: true })
+      await expect(promoteBtn).toBeVisible()
+      await promoteBtn.click()
+      await expect(telemetry).toContainText('event:release.promote:false:{}')
+
+      await invalidSection.getByRole('button', { name: 'Show source', exact: true }).click()
+      await expect(invalidSection).toContainText('=== not valid sigrid-ui ===')
+
+      await stage.getByRole('button', { name: 'Toggle language', exact: true }).click()
+      await expect(telemetry).toContainText('lang:it')
+      await expect(invalidSection.getByRole('button', { name: 'Nascondi sorgente', exact: true })).toBeVisible()
+      await stage.getByRole('button', { name: 'Toggle language', exact: true }).click()
+      await expect(telemetry).toContainText('lang:en')
+    })
+
+    await test.step('responsive viewport, container width, dark scheme, and physical RTL mirroring sweep', async () => {
+      await stage.getByRole('heading', { level: 1 }).click()
+      await waitFrames(page, 2)
+
+      await expectResponsiveSweep(page, stage, {
+        containerWidths: [720, 360],
+        preserveState: async () => {
+          await expect(streamSection).toContainText('€18,400')
+          await expect(chatSection).toContainText('Release 0.53.0')
+        },
+      })
+
+      // Verify physical RTL column reversal on the 2-column KPI grid.
+      await setBenchState(page, { dir: 'rtl', scheme: 'light' })
+      const rtlOrder = await streamSection.evaluate((el) => {
+        const metrics = el.querySelectorAll<HTMLElement>('[data-slot="metric"]')
+        if (metrics.length < 2) return null
+        return {
+          firstLeft: metrics[0]!.getBoundingClientRect().left,
+          secondLeft: metrics[1]!.getBoundingClientRect().left,
+        }
+      })
+      expect(rtlOrder).not.toBeNull()
+      expect(rtlOrder!.firstLeft).toBeGreaterThan(rtlOrder!.secondLeft)
+      await setBenchState(page, { dir: 'ltr', scheme: 'light' })
+    })
+
+    assertNoErrors()
+  })
+})
+
+test.describe('GenerativeSurface & generativePlugin touch mobile contract', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('supports tap interactions, >= 44px touch targets, zero overflow, and clean mobile audit across schemes and RTL', async ({
+    page,
+  }) => {
+    const { stage, assertNoErrors } = await openBench(page, 'generative-ui')
+    const telemetry = stage.getByTestId('generative-telemetry')
+    const streamSection = stage.getByTestId('generative-stream-section')
+    const chatSection = stage.getByTestId('generative-chat-section')
+
+    await streamSection.getByRole('radio', { name: /End of day/ }).tap()
+    await chatSection.getByRole('button', { name: 'Promote to stable', exact: true }).tap()
+    await expect(telemetry).toContainText('event:release.promote:false:{}')
+
+    await stage.getByRole('heading', { level: 1 }).tap()
+    await waitFrames(page, 2)
+
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(streamSection, 44)
+    await expectTouchTargets(chatSection, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'ltr' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'light', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectTouchTargets(streamSection, 44)
+    await expectCleanAudit(page, { touch: true })
+
+    await setBenchState(page, { scheme: 'dark', dir: 'rtl' })
+    await waitFrames(page, 2)
+    await expectNoHorizontalOverflow(stage)
+    await expectCleanAudit(page, { touch: true })
+
+    assertNoErrors()
+  })
+})

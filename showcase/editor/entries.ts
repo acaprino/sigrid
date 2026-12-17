@@ -28,6 +28,12 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/reorder': ['ReorderList', 'moveItem'],
   '@acaprino/sigrid/widget-grid': ['WidgetGrid', 'sizeForSpan'],
+  '@acaprino/sigrid/generative': [
+    'CORE_GENERATIVE_PARTS', 'GENERATIVE_FENCE_LANGUAGES', 'GENERATIVE_PLUGIN', 'GenerativeSurface',
+    'MAX_GENERATIVE_CHARS', 'MAX_GENERATIVE_DEPTH', 'MAX_GENERATIVE_NODES', 'MAX_PRIMARY_CHOICES', 'SIGRID_GENERATIVE',
+    'createGenerativeCharts', 'createGenerativeLibrary', 'defineGenerativePart', 'extendGenerativeLibrary', 'g',
+    'generativePlugin', 'generativePrompt', 'parseGenerativeProgram', 'resolveGenerativeTree',
+  ],
   '@acaprino/sigrid/motion': [
     'AnimatedBackground', 'AnimatedGroup', 'AnimatedNumber', 'BorderTrail', 'Cursor', 'GRADIENT_ANGLES', 'GlowEffect',
     'ImageComparison', 'ImageComparisonImage', 'ImageComparisonSlider', 'InView', 'InfiniteSlider', 'Magnetic',
@@ -97,10 +103,10 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
     'Citation', 'CitedAnswer', 'ContextMeter', 'ContextPicker', 'DocumentSearch', 'ExtractionField', 'ModelSelector', 'RedactionPreview', 'ResponseBranches', 'ResponseFeedback', 'SourceExcerpt', 'SourceList', 'TextDiff', 'TokenAlternatives', 'redactText',
     'SaveStatus',
     'ArticleHeader', 'FootnoteRef', 'Footnotes', 'Infobox', 'PageTurn', 'PullQuote', 'TextColumns',
-    'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChangeSummary', 'ChipStrip', 'ChipsInput', 'ConfirmButton', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
+    'Calendar', 'CALENDAR_WORDS', 'calendarWords', 'ChainOfThought', 'ChangeSummary', 'ChipStrip', 'ChipsInput', 'ConfirmButton', 'ConfirmDialog', 'ContextMenu', 'COPIED_MS',
     'CopyButton', 'DayStrip', 'DEFAULT_EXIT_HOLD_MS', 'DateField', 'DateRangeField', 'DateTimeField', 'dayPicks', 'DescriptionList', 'Dialog',
-    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'FormField', 'HoverCard', 'HubGrid', 'InlineMarkdown', 'InputGroup',
-    'InputGroupButton', 'InputGroupPills', 'InputGroupText', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
+    'Disclosure', 'DurationField', 'Empty', 'FieldDefaults', 'FieldGroup', 'FieldRow', 'FileDrop', 'FilterBar', 'FilterPopover', 'FocusCard', 'formatInquiryAnswer', 'FormField', 'HoverCard', 'HubGrid', 'InlineMarkdown', 'InputGroup',
+    'InputGroupButton', 'InputGroupPills', 'InputGroupText', 'Inquiry', 'ItemGroup', 'ItemList', 'ItemRow', 'MarkdownBlocks', 'markdownHeadings', 'Message', 'Metric', 'Note', 'OnThisPage', 'OverflowList',
     'pastRangePicks', 'PermissionRequest', 'PreviewCard', 'Prose', 'rangePicks', 'Reasoning', 'SWIPE_ROW_THRESHOLD_PX', 'SearchField', 'SearchableSelect', 'SettingRow', 'SpeedDial', 'Steps', 'Suggestions', 'SwipeRow', 'Toasts', 'ToolCall', 'ToolCallCard', 'ToolCallGroup',
   ],
   '@acaprino/sigrid/layout': [
@@ -180,6 +186,15 @@ const TYPE_WITH: Readonly<Record<string, string>> = {
   MultiPaneProps: 'MultiPane',
   MultiPaneSolution: 'MultiPane',
   MultiPaneSurface: 'MultiPane',
+  ChainOfThoughtProps: 'ChainOfThought',
+  ThoughtStep: 'ChainOfThought',
+  InquiryAnswer: 'Inquiry',
+  InquiryDecision: 'Inquiry',
+  InquiryOption: 'Inquiry',
+  InquiryProps: 'Inquiry',
+  ChatInquiry: 'Chat',
+  ChatPermission: 'Chat',
+  ChatSteerNote: 'Chat',
 }
 
 /**

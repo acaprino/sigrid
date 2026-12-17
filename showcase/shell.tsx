@@ -96,6 +96,7 @@ import { Kanban } from './kanban'
 import { AudioPlayback, Voice } from './voice'
 import { ModelDemo, TemplateDemo, BranchDemo, AlternativeDemo, CitedDemo, SearchDemo, DiffDemo, FieldDemo, MaskDemo, AssistantDemo, RevisionDemo, ExtractionDemo, RedactionDemo } from './demos/ai-documents'
 import { ResponseStreamShowcase } from './response-stream'
+import { GenerativeUIShowcase } from './generative-ui'
 import {
   AgentHandoffShowcase,
   AgentTrailShowcase,
@@ -159,6 +160,7 @@ import {
   AttachmentIndicators,
   AvatarGroups,
   CardCarousels,
+  ChainOfThoughtParts,
   ColorFans,
   ColorPickers,
   Confirms,
@@ -173,6 +175,7 @@ import {
   FilterBars,
   FormFields,
   Heatmaps,
+  InquiryParts,
   ItemRows,
   Lightboxes,
   Notes,
@@ -597,7 +600,9 @@ export function ShowcaseShell({
       case 'command-palette': return <CommandPaletteSample animated={animated} />
       case 'toolbar-pager': return <ToolbarPagerSample />
       case 'conversation': return <ConversationParts />
-      case 'chat': return <ChatParts />
+      case 'inquiry': return <InquiryParts animated={animated} />
+      case 'chain-of-thought': return <ChainOfThoughtParts animated={animated} />
+      case 'chat': return <ChatParts animated={animated} />
       case 'agent-steering': return <Steering animated={animated} />
       case 'agent-handoff': return <AgentHandoffShowcase animated={animated} />
       case 'trace-waterfall': return <TraceWaterfallShowcase animated={animated} />
@@ -626,6 +631,7 @@ export function ShowcaseShell({
       case 'extraction-review': return <ExtractionDemo />
       case 'redaction-review': return <RedactionDemo />
       case 'response-stream': return <ResponseStreamShowcase animated={animated} />
+      case 'generative-ui': return <GenerativeUIShowcase animated={animated} />
       case 'wizard': return <Wizards animated={animated} />
       case 'auth-form': return <AuthForms animated={animated} />
       case 'contact-form': return <ContactForms animated={animated} />

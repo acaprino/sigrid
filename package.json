@@ -86,6 +86,10 @@
       "types": "./dist/motion.d.ts",
       "import": "./dist/motion.js"
     },
+    "./generative": {
+      "types": "./dist/generative.d.ts",
+      "import": "./dist/generative.js"
+    },
     "./icons-lucide": {
       "types": "./dist/icons-lucide.d.ts",
       "import": "./dist/icons-lucide.js"

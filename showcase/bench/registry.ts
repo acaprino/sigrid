@@ -59,6 +59,7 @@ export const BENCH_PARTS = {
   terminal: () => import('./terminal'),
   'command-palette': () => import('./command-palette'),
   chat: () => import('./chat'),
+  'generative-ui': () => import('./generative-ui'),
   'agent-workflows': () => import('./agent-workflows'),
   'document-review': () => import('./document-review'),
   'triage-forms': () => import('./triage-forms'),

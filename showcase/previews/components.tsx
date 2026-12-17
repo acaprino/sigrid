@@ -6,9 +6,9 @@ import { OverviewStrip } from '../../src/terminal'
 import { ToolbarPager } from '../../src/layout'
 import { Heatmap, LineChart, Treemap } from '../../src/chart'
 import {
-  ArticleHeader, AttachmentMarks, AvatarGroup, CardCarousel, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
+  ArticleHeader, AttachmentMarks, AvatarGroup, CardCarousel, ChainOfThought, ChangeSummary, ChipsInput, CitedAnswer, ColorFan, ColorPicker,
   DateField, DateRangeField, DescriptionList, DocumentSearch, DurationField, EmojiPicker, Empty, ExtractionField, FileDrop,
-  FilterBar, FormField, HubGrid, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
+  FilterBar, FormField, HubGrid, Inquiry, ItemList, ItemRow, MarkdownBlocks, Message, ModelSelector, Note, OnThisPage,
   OverflowList, PermissionRequest, RedactionPreview, ResponseBranches, SaveStatus, SearchField, SettingRow,
   SpeedDial, Steps, SwipePager, TextDiff, Toasts, TokenAlternatives, ToolCallCard, ToolCallGroup, Tree,
 } from '../../src/components'
@@ -71,6 +71,25 @@ export const componentPreviews = {
       <Message from="assistant">Which draft should I send?</Message>
       <Input aria-label="Message" defaultValue="The latest one" />
     </Column>
+  ),
+  inquiry: (
+    <Inquiry
+      question="Who is this brief for?"
+      placeholder="e.g. Product leadership"
+      onSubmit={noop}
+      animated={false}
+    />
+  ),
+  'chain-of-thought': (
+    <ChainOfThought
+      defaultOpen
+      seconds={3}
+      animated={false}
+      steps={[
+        { id: 'c1', label: 'Scan open invoices', meta: '1.2 s', sources: ['paid: false'] },
+        { id: 'c2', label: 'Draft reminder summary', meta: '1.8 s' },
+      ]}
+    />
   ),
   'audio-player': (
     <Cluster wrap={false}>

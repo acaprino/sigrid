@@ -64,6 +64,7 @@ const SUBPATH_LEVELS: Readonly<Record<string, (typeof LEVELS)[number]>> = {
   mermaid: 'components',
   chart: 'components',
   motion: 'components',
+  generative: 'assemblies',
 }
 // These optional entries also expose one independently usable component.
 const SHARED_COMPONENTS: Readonly<Record<string, string>> = {

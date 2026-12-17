@@ -322,9 +322,10 @@ export type MarkdownPlugin = {
   /**
    * Draws the block. `code` is the text between the fences and `lang` the language as written; `source` is the block
    * as the toolkit shows code (the box with its `CopyButton`), for a plugin that cannot draw this text (a diagram
-   * still being typed) or that shows the source beside its drawing.
+   * still being typed) or that shows the source beside its drawing. `open` is true while the closing fence has not
+   * arrived yet (for example in a streaming assistant message).
    */
-  readonly render: (block: { code: string; lang: string; source: ReactNode }) => ReactNode
+  readonly render: (block: { code: string; lang: string; source: ReactNode; open?: boolean | undefined }) => ReactNode
 }
 
 /** The kinds of a callout («> [!NOTE]»), as GitHub names them. */
@@ -349,7 +350,7 @@ export type MarkdownList = { kind: 'ul' | 'ol'; items: MarkdownListItem[]; inden
 
 export type MarkdownBlock =
   | { kind: 'p'; lines: string[] }
-  | { kind: 'code'; lang: string; text: string }
+  | { kind: 'code'; lang: string; text: string; open?: boolean | undefined }
   | { kind: 'h'; text: string; level: 1 | 2 | 3 | 4 | 5 | 6 }
   | { kind: 'hr' }
   | { kind: 'quote'; lines: string[] }
@@ -435,15 +436,22 @@ export function parseBlocks(src: string): MarkdownBlock[] {
   const last = () => blocks[blocks.length - 1]
   // The fence that is open: its text so far, what closes it and how far its lines are indented.
   let fence: { lang: string; lines: string[]; mark: string; indent: number } | null = null
-  const close = () => {
-    if (fence) blocks.push({ kind: 'code', lang: fence.lang, text: fence.lines.join('\n') })
+  const close = (closed: boolean) => {
+    if (fence) {
+      blocks.push({
+        kind: 'code',
+        lang: fence.lang,
+        text: fence.lines.join('\n'),
+        ...(closed ? {} : { open: true }),
+      })
+    }
     fence = null
   }
   for (const raw of src.replace(/\r\n?/g, '\n').split('\n')) {
     if (fence) {
       // A closing line is the same mark, at least as long, and nothing else.
       const end = raw.trim()
-      if (end.length >= fence.mark.length && end === fence.mark[0]!.repeat(end.length)) close()
+      if (end.length >= fence.mark.length && end === fence.mark[0]!.repeat(end.length)) close(true)
       else fence.lines.push(raw.replace(new RegExp(`^ {0,${fence.indent}}`), ''))
       continue
     }
@@ -500,6 +508,6 @@ export function parseBlocks(src: string): MarkdownBlock[] {
     }
   }
   // A fence still open at the end runs to the end.
-  close()
+  close(false)
   return blocks.filter((b) => b.kind !== 'p' || b.lines.length > 0)
 }
