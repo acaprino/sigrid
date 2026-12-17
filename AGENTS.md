@@ -192,6 +192,11 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    guess it. Optional heavy parts have entries of their own (`/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`, `/rich-text`,
    `/graph`, `/terminal`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`, `/generative`; the graph also needs `@import "@acaprino/sigrid/graph.css"`; the terminal brings
    xterm's stylesheet itself, so an app imports none; `/mermaid` needs `npm install mermaid`, an optional peer; a terminal keeps its keys, and the ones the app keeps are `appKeys`).
+   For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
+   Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
+   `generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
+   Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
+   Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
    For statistical charts, give the plot an `aria-label`. Use `formatAxis` for compact numeric ticks, `formatValue`
    for full tooltip values, `referenceLines` for a named target and a dashed line for a series such as a forecast.
    `referenceBands` shades a range of values or a stretch of the category axis. Two measures over the same categories

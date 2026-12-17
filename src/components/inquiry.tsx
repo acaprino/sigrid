@@ -77,8 +77,8 @@ export type InquiryProps = {
   multiline?: boolean | undefined
   /** Quick-fill suggestion chips above a free-text input: clicking one fills and focuses the field. */
   suggestions?: readonly (string | Suggestion)[] | undefined
-  /** Called with the structured answer when the person submits. */
-  onSubmit: (answer: InquiryAnswer) => void
+  /** Called with the structured answer on submit. Omit for a read-only question. */
+  onSubmit?: ((answer: InquiryAnswer) => void) | undefined
   /** Optional handler allowing the person to skip the question without answering. */
   onSkip?: (() => void) | undefined
   /** Override the submit button label («Continue» by default). */
@@ -160,43 +160,54 @@ function Inquiry({
   }, [decided])
 
   const otherText = customLabel ?? words.inquiryOther
-  const allOptions = React.useMemo<readonly InquiryOption[]>(() => {
-    if (!isChoice) return []
-    return allowCustom ? [...options, { value: CUSTOM_CHOICE_VALUE, label: otherText }] : options
-  }, [allowCustom, isChoice, options, otherText])
+  const { allOptions, customValue } = React.useMemo(() => {
+    const seen = new Set<string>()
+    const allOptions: InquiryOption[] = []
+    for (const option of options ?? []) {
+      if (seen.has(option.value)) continue
+      seen.add(option.value)
+      allOptions.push(option)
+    }
+    let customValue = CUSTOM_CHOICE_VALUE
+    while (seen.has(customValue)) customValue += "_"
+    if (allowCustom) allOptions.push({ value: customValue, label: otherText })
+    return { allOptions, customValue }
+  }, [allowCustom, options, otherText])
 
-  const customSelected = allowCustom && selected.includes(CUSTOM_CHOICE_VALUE)
   const trimmedCustom = customText.trim()
   const trimmedText = text.trim()
 
   const validOptionValues = React.useMemo(() => {
     const allowed = new Set(allOptions.map((item) => item.value))
-    return selected.filter((val) => allowed.has(val))
-  }, [allOptions, selected])
+    const valid = [...new Set(selected)].filter((value) => allowed.has(value))
+    return multiple ? valid : valid.slice(0, 1)
+  }, [allOptions, multiple, selected])
 
-  const canSubmit = !busy && (
+  const customSelected = allowCustom && validOptionValues.includes(customValue)
+  const disabled = busy || !onSubmit
+  const canSubmit = !disabled && (
     isChoice
       ? validOptionValues.length > 0 && (!customSelected || trimmedCustom !== "")
       : trimmedText !== ""
   )
 
   const handleSubmit = () => {
-    if (!canSubmit) return
+    if (!canSubmit || !onSubmit) return
     if (!isChoice) {
       onSubmit({ kind: "text", text: trimmedText })
       return
     }
     const chosenValues: string[] = []
     const chosenLabels: string[] = []
-    for (const option of options) {
-      if (validOptionValues.includes(option.value)) {
+    for (const option of allOptions) {
+      if (option.value !== customValue && validOptionValues.includes(option.value)) {
         chosenValues.push(option.value)
         chosenLabels.push(option.label)
       }
     }
     if (customSelected && trimmedCustom !== "") {
-      chosenValues.push( trimmedCustom )
-      chosenLabels.push( trimmedCustom )
+      chosenValues.push(trimmedCustom)
+      chosenLabels.push(trimmedCustom)
     }
     onSubmit({
       kind: "choice",
@@ -280,14 +291,14 @@ function Inquiry({
                   <Checkbox
                     key={option.value}
                     checked={checked}
-                    disabled={busy}
+                    disabled={disabled}
                     animated={animated}
                     onCheckedChange={(next) => {
                       const on = next === true
                       setSelected((prev) =>
                         on ? [...prev.filter((v) => v !== option.value), option.value] : prev.filter((v) => v !== option.value),
                       )
-                      if (on && option.value === CUSTOM_CHOICE_VALUE) {
+                      if (on && option.value === customValue) {
                         queueMicrotask(() => customInputRef.current?.focus())
                       }
                     }}
@@ -312,12 +323,12 @@ function Inquiry({
               value={validOptionValues[0] ?? ""}
               onValueChange={(next) => {
                 setSelected([next])
-                if (next === CUSTOM_CHOICE_VALUE) {
+                if (next === customValue) {
                   queueMicrotask(() => customInputRef.current?.focus())
                 }
               }}
               placeholder={words.inquiryChoose}
-              disabled={busy}
+              disabled={disabled}
               animated={animated}
             />
           ) : (
@@ -326,11 +337,11 @@ function Inquiry({
               value={validOptionValues[0] ?? ""}
               onValueChange={(next) => {
                 setSelected([next])
-                if (next === CUSTOM_CHOICE_VALUE) {
+                if (next === customValue) {
                   queueMicrotask(() => customInputRef.current?.focus())
                 }
               }}
-              disabled={busy}
+              disabled={disabled}
               className="flex min-w-0 flex-col gap-2"
             >
               {allOptions.map((option) => (
@@ -348,7 +359,7 @@ function Inquiry({
               data-slot="inquiry-custom-input"
               aria-label={otherText}
               value={customText}
-              disabled={busy}
+              disabled={disabled}
               placeholder={customPlaceholder ?? words.inquiryOtherPlaceholder}
               onChange={(event) => setCustomText(event.target.value)}
               onKeyDown={(event) => {
@@ -364,7 +375,7 @@ function Inquiry({
           {suggestionItems.length > 0 ? (
             <Suggestions
               items={suggestionItems}
-              disabled={busy}
+              disabled={disabled}
               animated={animated}
               onSelect={(item) => {
                 setText(item.label)
@@ -380,7 +391,7 @@ function Inquiry({
               aria-labelledby={`${id}-question`}
               aria-describedby={context ? `${id}-context` : undefined}
               value={text}
-              disabled={busy}
+              disabled={disabled}
               placeholder={placeholder ?? words.inquiryPlaceholder}
               onChange={(event) => setText(event.target.value)}
               onKeyDown={(event) => {
@@ -396,7 +407,7 @@ function Inquiry({
               aria-labelledby={`${id}-question`}
               aria-describedby={context ? `${id}-context` : undefined}
               value={text}
-              disabled={busy}
+              disabled={disabled}
               placeholder={placeholder ?? words.inquiryPlaceholder}
               onChange={(event) => setText(event.target.value)}
               onKeyDown={(event) => {

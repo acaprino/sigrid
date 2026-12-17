@@ -1354,6 +1354,7 @@ export const ITALIAN_WORDS: Words = {
     showSource: 'Mostra sorgente',
     hideSource: 'Nascondi sorgente',
     confirmAction: 'Conferma azione',
+    actionFailed: 'Azione non riuscita. Controlla i dati e riprova.',
     submit: 'Applica',
     chooseOption: 'Scegli un’opzione',
   },

@@ -24,7 +24,7 @@ const BENCH_LIBRARY = extendGenerativeLibrary(
 
 const STREAM_CHUNKS: readonly string[] = [
   'root = Column([summary, reviewForm])\nsummary = Grid([m1, m2], columns=2)\nm1 = Metric("Revenue", "€18,400", delta="+12%", direction="up")',
-  'root = Column([summary, reviewForm])\nsummary = Grid([m1, m2], columns=2)\nm1 = Metric("Revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Invoices", "4", delta="Due Friday", direction="flat")\nreviewForm = Card([chart, form, dangerRow], title="Batch payout")',
+  'root = Column([summary, reviewForm])\nsummary = Grid([m1, m2], columns=2)\nm1 = Metric("Revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Invoices", "4", delta="Due Friday", direction="flat")\nreviewForm = Card([chart, form, dangerRow], title="Batch payout")\nform = Form([noteField], intent="payout.approve", submit="Approve payout")',
   [
     'root = Column([summary, reviewForm])',
     'summary = Grid([m1, m2], columns=2)',
@@ -76,9 +76,50 @@ const CHAT_MESSAGES: readonly ChatMessage[] = [
   },
 ]
 
+// The host can replace a program while its dialog is open, or reject an asynchronous action.
+const HOST_PROGRAM = [
+  'root = Column([other, form, choices])',
+  'other = Button("Unsupported", "toString")',
+  'form = Form([plan, memo], intent="save", submit="Review")',
+  'plan = ChoiceField("id", "Plan", [{value:"a", label:"A"}, {value:"b", label:"B"}], display="cards", required=true, defaultValue="gone")',
+  'memo = TextField("memo", "Note")',
+  'choices = Suggestions([{ label: "Open", intent: "one" }, { label: "Open", intent: "two", value: "B" }])',
+].join('\n')
+
+function HostBench() {
+  const [revision, setRevision] = React.useState(0)
+  const [attempts, setAttempts] = React.useState<GenerativeActionEvent[]>([])
+  const [reject, setReject] = React.useState<(() => void) | null>(null)
+  return (
+    <Column gap="sm" data-testid="host" data-primary-region="">
+      <Button variant="outline" onClick={() => setRevision(n => n + 1)}>Replace program</Button>
+      <GenerativeSurface
+        code={HOST_PROGRAM + `\n# Revision ${revision}`}
+        actions={{
+          one: {}, two: {},
+          save: {
+            validate: values => values['memo'] === 'approved',
+            confirm: { title: 'Send payment?', confirmLabel: 'Send' },
+          },
+        }}
+        onAction={event => {
+          setAttempts(prev => [...prev, event])
+          return new Promise<void>((_, fail) => setReject(() => () => {
+            setReject(null)
+            fail(new Error('Offline'))
+          }))
+        }}
+      />
+      <Text data-testid="attempts" mono pre>{JSON.stringify(attempts)}</Text>
+      {reject ? <Button variant="outline" onClick={reject}>Reject request</Button> : null}
+    </Column>
+  )
+}
+
 const INVALID_PROGRAM = '=== not valid sigrid-ui ==='
 
 export default function GenerativeUIBench() {
+  const [testHost, setTestHost] = React.useState(false)
   const [step, setStep] = React.useState(2)
   const [lang, setLang] = React.useState<'en' | 'it'>('en')
   const [lastEvent, setLastEvent] = React.useState<GenerativeActionEvent | null>(null)
@@ -154,10 +195,19 @@ export default function GenerativeUIBench() {
           />
         </div>
 
+        <Button variant="outline" onClick={() => {
+          setTestHost(!testHost)
+          setChatMessages(testHost ? CHAT_MESSAGES : [{
+            id: 'm2', from: 'assistant', text: '```sigrid-ui\nroot = Button("Run", "run")',
+          }])
+        }}>Toggle host scenario</Button>
+        {testHost ? <HostBench /> : null}
         <div data-testid="generative-invalid-section">
           <GenerativeSurface
             aria-label={lang === 'it' ? 'Blocco non valido' : 'Invalid surface'}
-            code={INVALID_PROGRAM}
+            code={testHost
+              ? 'root = Form([Column([sub])], intent="outer")\nsub = Form([TextField("id","ID")], intent="inner")'
+              : INVALID_PROGRAM}
           />
         </div>
       </Column>

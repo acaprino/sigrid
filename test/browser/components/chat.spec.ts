@@ -700,11 +700,20 @@ test('Chat, Conversation, VirtualConversation, PromptInput, PromptTemplate, Resp
 
     // >5 options single-choice Inquiry renders a compact Select combobox.
     const regionCard = choiceArea.locator('[data-slot="inquiry"]').nth(1)
+    await regionCard.locator('[data-slot="inquiry-submit"]').click()
+    await expect(regionCard.getByRole('status')).toHaveText('EU Central')
+    await regionCard.getByRole('button', { name: 'Change' }).click()
     await regionCard.getByRole('combobox', { name: 'Choose target region', exact: true }).click()
     await page.getByRole('option', { name: 'EU South', exact: true }).click()
     await regionCard.locator('[data-slot="inquiry-submit"]').click()
     await expect(telemetry).toContainText('reg:set')
     await expect(regionCard.getByRole('status')).toHaveText('EU South')
+
+    const partial = hilSection.getByTestId('hil-partial-handlers')
+    await expect(partial.getByRole('button', { name: 'Continue', exact: true })).toBeDisabled()
+    await expect(partial.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled()
+    await expect(partial.getByRole('button', { name: 'Decline', exact: true })).toBeEnabled()
+    await expect(partial.locator('[data-slot="chain-of-thought"][data-busy]')).toHaveCount(0)
 
     // Italian WordsProvider localization for ChainOfThought and Inquiry.
     const itArea = hilSection.getByTestId('hil-italian')

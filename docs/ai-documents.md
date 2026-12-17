@@ -109,22 +109,92 @@ For a streamed response, use [ResponseStream](reference.md#a-conversation-with-a
 | HIL text & choices | `Inquiry` (`/components`) | Pauses a turn (`ChatMessage.inquiries`) for free-text answers (with optional quick-fill `suggestions` or `multiline`) or single/multiple choices (compacting >5 single choices into `Select` and supporting `allowCustom` «Other…»), settling into a single status row with optional «Change». |
 | HIL rights & scopes | `PermissionRequest` (`/components`) | Pauses a turn (`ChatMessage.permissions`) for scoped Allow / Deny decisions, settling into a compact receipt. |
 
+Wire `onAnswerInquiry`, `onAllowPermission` and `onDenyPermission` for the decisions the app supports.
+Missing handlers disable their controls. A single-choice inquiry keeps only the first valid default.
+
 ## Stream interactive interfaces (`@acaprino/sigrid/generative`)
 
-When an assistant or local agent answers with structured metrics, lists, charts or forms rather than prose alone, import `GenerativeSurface`, `generativePlugin` and `SIGRID_GENERATIVE` from `@acaprino/sigrid/generative`. The language uses top-down bindings (`root = Column([kpis, form])`) so forward references resolve progressively while tokens stream, with zero extra npm dependencies and zero arbitrary HTML in a browser or Tauri WebView.
+Choose the output format before sending the system prompt. For a panel on its own, use
+`SIGRID_GENERATIVE.prompt()` and pass the accumulated program to `GenerativeSurface`. For a conversation,
+use `mode: 'fenced'` and append tokens to the last assistant message. A complete block looks like this.
+
+````text
+Here is your draft.
+
+```sigrid-ui
+root = Column([count, form])
+count = Metric("Drafts", "1")
+form = Form([note], intent="draft.save", submit="Save draft")
+note = TextField("note", "Note", required=true)
+```
+````
+
+Pass the same action rules to both renderers. In this example the host owns the confirmation and the
+save operation. The model can ask for `draft.save` and supply the note. It cannot pick the destination.
 
 ```tsx
-import { Chat } from '@acaprino/sigrid/assemblies'
-import { GenerativeSurface, SIGRID_GENERATIVE, generativePlugin } from '@acaprino/sigrid/generative'
+import { Chat, type ChatProps } from '@acaprino/sigrid/assemblies'
+import {
+  GenerativeSurface, SIGRID_GENERATIVE, generativePlugin, type GenerativeActionOptions,
+} from '@acaprino/sigrid/generative'
 
-// Teach the model the allowed Sigrid parts and R1–R14 rules:
-const systemPrompt = SIGRID_GENERATIVE.prompt({ mode: 'fenced' })
+const instructions = 'Use only draft.save with one required text field named note (1–500 characters).'
+export const chatPrompt = SIGRID_GENERATIVE.prompt({ mode: 'fenced', instructions })
+export const panelPrompt = SIGRID_GENERATIVE.prompt({ instructions })
 
-// Render ```sigrid-ui fences live inside Chat (or mount <GenerativeSurface code={stream} streaming /> directly):
-const plugins = [generativePlugin({ onAction: (event) => console.info(event.intent, event.values) })]
+function draftActions(save: (note: string) => Promise<void>): GenerativeActionOptions {
+  return {
+    actions: {
+      'draft.save': {
+        validate: ({ note }) => typeof note === 'string' && note.trim().length > 0 && note.length <= 500,
+        confirm: { title: 'Save this draft?', confirmLabel: 'Save draft', destructive: false },
+      },
+    },
+    onAction: ({ intent, confirmed, values }) => {
+      const note = values['note']
+      if (intent !== 'draft.save' || !confirmed || typeof note !== 'string') throw new Error('Invalid draft')
+      return save(note.trim())
+    },
+  }
+}
+
+type DraftHost = { save: (note: string) => Promise<void> }
+
+export function DraftChat({ save, ...chat }: DraftHost & ChatProps) {
+  return <Chat {...chat} plugins={[generativePlugin(draftActions(save))]} />
+}
+
+export function DraftPanel({ save, code, streaming }: DraftHost & { code: string, streaming: boolean }) {
+  return <GenerativeSurface code={code} streaming={streaming} {...draftActions(save)} />
+}
 ```
 
-The runtime enforces Sigrid's layout and safety invariants automatically: nested `Card`s or `Metric`s inside raised cards flatten (R4), extra solid buttons demote so at most one primary solid action stays in sight per region (R3; inline chat blocks leave the screen's solid button to `PromptInput`), choice sets above five options compact into `Select` (ADHD flow rule #2), and destructive or `confirm`-annotated actions open `ConfirmDialog` before firing `onAction`. Add charts on demand without bundling Recharts by default via `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart, LineChart }))`.
+Set `Chat.busy` while the response is growing. Open fences stay read-only and show source if the
+response stops before the closing fence. A closed fence can accept input while subsequent prose arrives.
+For a standalone panel, set `streaming` to false only when the program is complete. A new complete
+program clears old fields and dialogs. Give distinct messages distinct React keys.
+
+- Supplying `actions` denies unlisted intents. Without it, `onAction` must filter every intent.
+  Without `onAction` the panel cannot send actions. A `confirm` or `destructive` flag on a button or
+  form also opens `ConfirmDialog`. **Require sensitive confirmations in app code** because model flags
+  can be omitted. Repeat authorization and validation in your server or Tauri command. Never use
+  `event.intent` directly as an IPC command name or pass through an unchecked payload.
+- Return the host promise. Sigrid blocks repeat dispatch until it settles. A rejected promise shows
+  a localized error and keeps the inputs available for retry. Make host operations idempotent.
+- Use `onDiagnostics` to inspect repairs and errors. Nested raised cards and metrics flatten, extra
+  primary buttons become secondary, and more than five choices collapse into a `Select`. Inline panels
+  leave the solid action to `PromptInput`. An incomplete or invalid final program offers a source view.
+- Add charts with `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart }))`.
+  Import `BarChart` from `@acaprino/sigrid/chart`. Give the resulting library to the renderer and use
+  its `prompt` so the model sees the same components. The base preset adds no chart dependency.
+- For workers and servers, import `parseGenerativeProgram`, `resolveGenerativeTree`, `g` and library
+  builders from `@acaprino/sigrid/generative/core`. This entry has no React or DOM dependency.
+  Parsing checks syntax. Resolution requires your part library and checks references and props.
+
+Try **Assemblies → GenerativeSurface → Replay stream**. Step through the payout example and inspect
+the simulated event. In the Visual Builder, map each allowed intent to an action. Turn on **Show last
+intent and values** only with sample data. The Builder migrates the former shared action to the explicit intents in a valid saved program.
+Bind new intents separately.
 
 ## Review a document
 

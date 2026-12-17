@@ -538,9 +538,11 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
   The preset, individual movement settings and system reduced motion still apply. Keep focus and actions immediate.
 - For decorative backgrounds, check the installed \`MaterialSurface\` textures in \`docs/motion.md\`.
   \`node-pulse\` draws a fixed network. Use \`GraphCanvas\` for real nodes and edges.
-- When an assistant or agent streams interactive metrics, lists, charts or forms at runtime, use
-  \`GenerativeSurface\`, \`generativePlugin\` (for \`\`\`sigrid-ui fences in \`Chat\`) and \`SIGRID_GENERATIVE.prompt()\`
-  from \`@acaprino/sigrid/generative\` (\`docs/ai-documents.md\`), never raw HTML or a second generative UI library.
+- For model-generated interfaces use \`@acaprino/sigrid/generative\` and \`docs/ai-documents.md\`.
+  Use \`SIGRID_GENERATIVE.prompt()\` with \`GenerativeSurface\` and \`.prompt({ mode: 'fenced' })\` with
+  \`generativePlugin({ actions, onAction })\` in \`Chat\`. Keep standalone actions disabled until streaming ends.
+  Define allowed intents, validation and confirmations in \`actions\`. Recheck permissions in the host.
+  Use \`@acaprino/sigrid/generative/core\` for parsing without React. Never inject model HTML.
 - Take every space from the scale (4, 8, 12, 16, 24, 32px) through the \`gap\` of \`Column\`, \`Cluster\` and \`Grid\`.
   Keep three levels on a screen: inside a group, between siblings, between sections.
 - Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or

@@ -5,6 +5,7 @@
 // copied and read back as JSON, and the one thing the run page and the export are given. Also here: the apps and the
 // layouts to start from, and where the data is kept.
 import type { IconName } from '../../src/primitives'
+import { parseGenerativeProgram, type GenExpr } from '../../src/generative/core'
 import { CATALOG, iconName, isKind, type FieldSpec, type Kind, type Region } from './catalog'
 import { flag, list, oneOf, slug, text } from './ir'
 import { START_LOOK, readLook, type Look } from './look'
@@ -560,6 +561,37 @@ export const STARTERS: readonly Starter[] = [
 
 /* ———— Reading an app back: from the browser, or from a file someone made ———— */
 
+/** Migrate the old single handler only for intents actually declared by the saved program. */
+function legacyIntents(code: string): string[] {
+  const program = parseGenerativeProgram(code)
+  if (program.diagnostics.length) return []
+  const intents = new Set<string>()
+  const add = (value: GenExpr | undefined) => {
+    if (value?.kind === 'string' && value.value.trim()) intents.add(value.value)
+  }
+  const visit = (expr: GenExpr) => {
+    if (expr.kind === 'array') expr.items.forEach(visit)
+    if (expr.kind !== 'call') return
+    const arg = (key: string) => expr.named.find(entry => entry.key === key)?.value
+    if (expr.name === 'Button') add(expr.positional[1])
+    add(arg('intent'))
+    add(arg('actionIntent'))
+    if (expr.name === 'Suggestions' || expr.name === 'ItemList') {
+      const items = arg('items') ?? expr.positional[0]
+      if (items?.kind === 'array') for (const item of items.items) {
+        if (item.kind !== 'object') continue
+        const intent = item.entries.find(entry => entry.key === 'intent')?.value
+        if (!intent && !arg('intent') && expr.name === 'Suggestions') intents.add('suggestion.select')
+        add(intent)
+      }
+    }
+    expr.positional.forEach(visit)
+    expr.named.forEach(({ value }) => visit(value))
+  }
+  program.bindings.forEach(visit)
+  return [...intents]
+}
+
 /**
  * The components of a region, from data of any origin: a kind the catalogue does not have, or one that this region
  * does not take (a button of the bar in the content has no toolbar around it, and the page would not draw), is left
@@ -575,6 +607,13 @@ function nodes(value: unknown, region: Region, ids: Set<string>): Node[] {
       while (ids.has(id)) id = uid(kind)
       ids.add(id)
       const props: Record<string, unknown> = { ...structuredClone(CATALOG[kind].fresh), show: 'always', ...given, id }
+      if (kind === 'GenerativeSurface' && !('routes' in given) && 'action' in given) {
+        props['routes'] = legacyIntents(text(props['code'])).map(intent => ({
+          intent, action: given['action'], said: given['said'], confirm: '',
+        }))
+        delete props['action']
+        delete props['said']
+      }
       // A slot holds components, whatever was written there.
       for (const [key, field] of Object.entries(CATALOG[kind].fields) as [string, FieldSpec][]) if (field.kind === 'slot') props[key] = nodes(given[key], field.takes, ids)
       return { type: kind, props }

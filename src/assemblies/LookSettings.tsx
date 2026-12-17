@@ -153,13 +153,23 @@ export function ChoiceGroup({ id, label, hint, level = 3, children }: { id?: str
 const ChoiceHighlightId = createContext<string | null>(null)
 
 /** The options of a choice as cards side by side: one column in narrow panels, two from 320px of container width, three (or two) from 448px. */
-export function ChoiceCards({ labelledBy, columns = 3, children }: { labelledBy: string; columns?: 2 | 3; children: ReactNode }) {
+export function ChoiceCards({ labelledBy, columns = 3, children, required, invalid, describedBy }: {
+  labelledBy: string
+  columns?: 2 | 3
+  children: ReactNode
+  required?: boolean | undefined
+  invalid?: boolean | undefined
+  describedBy?: string | undefined
+}) {
   const id = useId()
   return (
     <div className="w-full min-w-0 @container">
       <div
         role="radiogroup"
         aria-labelledby={labelledBy}
+        aria-required={required}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         onKeyDown={radioArrows}
         className={cn('isolate grid grid-cols-1 gap-2 @xs:grid-cols-2', columns === 3 && '@md:grid-cols-3')}
       >
@@ -170,7 +180,18 @@ export function ChoiceCards({ labelledBy, columns = 3, children }: { labelledBy:
 }
 
 /** An option: a small preview of what it does, its name and note, and the mark when chosen. */
-export function ChoiceCard({ choice, name, note, onChoose, preview, detail }: { choice: boolean; name: string; note: string; onChoose: () => void; preview?: ReactNode; /** A fact of the option at the end of its row, before the mark: a price, a size. */ detail?: ReactNode }) {
+export function ChoiceCard({ choice, name, note, onChoose, preview, detail, tabStop = choice, disabled }: {
+  choice: boolean
+  name: string
+  note: string
+  onChoose: () => void
+  preview?: ReactNode
+  /** A fact of the option at the end of its row, before the mark (a price or a size). */
+  detail?: ReactNode
+  /** Let the first option receive keyboard focus when the group has no selection yet. */
+  tabStop?: boolean
+  disabled?: boolean
+}) {
   const group = useContext(ChoiceHighlightId)
   const motion = useMotion()
   return (
@@ -179,7 +200,8 @@ export function ChoiceCard({ choice, name, note, onChoose, preview, detail }: { 
       data-slot="choice-card"
       role="radio"
       aria-checked={choice}
-      tabIndex={choice ? 0 : -1}
+      disabled={disabled}
+      tabIndex={tabStop ? 0 : -1}
       onClick={onChoose}
       className={cn('relative flex min-w-0 flex-col rounded-lg border bg-raised px-3 py-2 text-start pointer-coarse:min-h-11', FOCUS_RING, choiceBorder(choice && !(motion && group)))}
     >

@@ -1,9 +1,10 @@
 // Live interactive showcase for `@acaprino/sigrid/generative`: progressive top-down streaming in `GenerativeSurface`,
 // inline ```sigrid-ui Markdown fences inside `Chat` via `generativePlugin`, optional `/chart` extension with
-// `createGenerativeCharts`, and R1-R14 + ADHD auto-normalization with `ConfirmDialog` host/Tauri action gating.
+// `createGenerativeCharts`, layout corrections and host-defined confirmation for simulated actions.
 import * as React from 'react'
 import { BarChart } from '../src/chart'
 import { Badge, Button, Cluster, Column, Text } from '../src/primitives'
+import { CopyButton, Disclosure } from '../src/components'
 import { Chat, type ChatMessage } from '../src/assemblies'
 import {
   GenerativeSurface,
@@ -11,6 +12,8 @@ import {
   createGenerativeCharts,
   extendGenerativeLibrary,
   generativePlugin,
+  type GenDiagnostic,
+  type GenerativeActions,
   type GenerativeActionEvent,
 } from '../src/generative'
 import { Row, Section, See } from './parts'
@@ -27,14 +30,29 @@ const STREAM_LINES = [
   'm2 = Metric("Pending payouts", "3", delta="Due Friday", direction="flat", caption="Studio & print partners")',
   'trend = Card([chart], title="Quarterly breakdown", badge="Q4")',
   'chart = BarChart(label="Quarterly revenue", xKey="quarter", height=180, data=[{ quarter: "Q1", eur: 16200 }, { quarter: "Q2", eur: 19400 }, { quarter: "Q3", eur: 21700 }, { quarter: "Q4", eur: 24800 }], series=[{ key: "eur", label: "Revenue (€)" }])',
-  'approval = Card([form], title="Release payout batch", description="Dispatches signed Tauri IPC command after review")',
+  'approval = Card([form], title="Release payout batch", description="Simulation only. No transfers or emails will be sent.")',
   'form = Form([tier, notify, memo], intent="payouts.release", submit="Release payouts")',
   'tier = ChoiceField("schedule", "Settlement window", [{ value: "instant", label: "Instant SEPA", note: "Arrives in under 10 seconds", detail: "€0" }, { value: "endOfDay", label: "End of day", note: "Batched at 18:00 CET", detail: "€0" }], defaultValue="instant")',
   'notify = SwitchField("notifyPartners", "Email receipts to partners", defaultValue=true)',
   'memo = TextField("memo", "Audit note", placeholder="Optional reference for ledger")',
 ]
 
-const FULL_STREAM_CODE = STREAM_LINES.join('\n')
+const PAYOUT_ACTIONS = {
+  'payouts.release': {
+    validate: ({ schedule, notifyPartners, memo }) =>
+      (schedule === 'instant' || schedule === 'endOfDay') && typeof notifyPartners === 'boolean' && typeof memo === 'string',
+    confirm: {
+      title: 'Simulate releasing three payouts?',
+      description: 'This demo only records your choices on this page.',
+      confirmLabel: 'Simulate release',
+      destructive: false,
+    },
+  },
+} satisfies GenerativeActions
+
+const PAYOUT_PROMPT = CHART_LIBRARY.prompt({
+  instructions: 'Use only payouts.release. Collect schedule (instant or endOfDay), notifyPartners (boolean) and memo (text).',
+})
 
 const CHAT_INITIAL: readonly ChatMessage[] = [
   {
@@ -63,10 +81,11 @@ const CHAT_INITIAL: readonly ChatMessage[] = [
 ]
 
 const GUARDRAIL_CODE = [
-  'root = Card([innerCard, manyChoices, extraButtons], title="Outer raised card", description="R3, R4 and ADHD <= 5 choice normalization")',
-  'innerCard = Card([nestedMetric], title="Nested card flattened to Section (R4)", badge="Normalized")',
+  'root = Card([innerCard, form, exportButton], title="Deployment settings")',
+  'form = Form([manyChoices], intent="config.save", submit="Save configuration")',
+  'innerCard = Card([nestedMetric], title="Runtime", badge="Normalized")',
   'nestedMetric = Metric("Memory footprint", "41 MB", delta="-6 MB", direction="down", tone="success")',
-  'manyChoices = ChoiceField("region", "Target region (7 choices compacted to Select)", [',
+  'manyChoices = ChoiceField("region", "Target region", [',
   '  { value: "eu-central", label: "Frankfurt" },',
   '  { value: "eu-west", label: "Dublin" },',
   '  { value: "eu-south", label: "Milan" },',
@@ -74,10 +93,8 @@ const GUARDRAIL_CODE = [
   '  { value: "us-west", label: "Oregon" },',
   '  { value: "ap-northeast", label: "Tokyo" },',
   '  { value: "ap-southeast", label: "Singapore" }',
-  '])',
-  'extraButtons = Cluster([b1, b2])',
-  'b1 = Button("Save configuration", "config.save", primary=true)',
-  'b2 = Button("Second primary demoted (R3)", "config.export", primary=true)',
+  '], required=true)',
+  'exportButton = Button("Export settings", "config.export", primary=true)',
 ].join('\n')
 
 function formatEvent(event: GenerativeActionEvent | null): string {
@@ -106,14 +123,15 @@ function LiveStreamingDemo({ animated }: { animated: boolean }) {
   const streaming = playing || lineCount < STREAM_LINES.length
 
   return (
-    <div data-sample="generative-live" className="flex w-full max-w-2xl flex-col gap-4">
-      <Cluster justify="between" gap="sm">
-        <Cluster gap="xs">
+    <div data-sample="generative-live" className="@container flex w-full min-w-0 flex-col gap-4">
+      <Cluster justify="between" gap="sm" wrap>
+        <Cluster gap="xs" wrap>
           <Button
             variant="outline"
             size="sm"
             animated={animated}
             onClick={() => {
+              setLastAction(null)
               setLineCount(1)
               setPlaying(true)
             }}
@@ -150,17 +168,40 @@ function LiveStreamingDemo({ animated }: { animated: boolean }) {
         </Badge>
       </Cluster>
 
-      <GenerativeSurface
-        code={lineCount === STREAM_LINES.length ? FULL_STREAM_CODE : code}
-        streaming={streaming}
-        library={CHART_LIBRARY}
-        animated={animated}
-        onAction={setLastAction}
-      />
-
-      <Text as="p" variant="note" mono>
-        {formatEvent(lastAction)}
-      </Text>
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 @4xl:grid-cols-2">
+        <Column gap="md">
+          <GenerativeSurface
+            code={code}
+            streaming={streaming}
+            library={CHART_LIBRARY}
+            animated={animated}
+            actions={PAYOUT_ACTIONS}
+            onAction={setLastAction}
+          />
+          <Text as="p" variant="note" mono pre role="status">
+            {streaming ? 'Actions unlock when the program is complete.' : formatEvent(lastAction)}
+          </Text>
+        </Column>
+        <Column gap="sm">
+          <Cluster justify="between" gap="sm" wrap>
+            <Text variant="strong" mono>sigrid-ui</Text>
+            <Cluster gap="xs" wrap>
+              <CopyButton size="sm" label="Copy program" value={code} />
+              <CopyButton size="sm" label="Copy prompt" value={PAYOUT_PROMPT} showLabel />
+            </Cluster>
+          </Cluster>
+          <pre dir="ltr" className="min-w-0 rounded-lg bg-paper-2 p-3 font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap">
+            {STREAM_LINES.slice(0, lineCount).map((line, index) => (
+              <code key={line} className={streaming && index === lineCount - 1 ? 'block bg-raised text-ink' : 'block text-ink-soft'}>
+                {line}
+              </code>
+            ))}
+          </pre>
+          <Disclosure label="System prompt" animated={animated}>
+            <Text as="div" variant="note" mono pre>{PAYOUT_PROMPT}</Text>
+          </Disclosure>
+        </Column>
+      </div>
     </div>
   )
 }
@@ -173,7 +214,13 @@ function ChatFenceDemo({ animated }: { animated: boolean }) {
     () => [
       generativePlugin({
         animated,
-        onAction: (event) => setLastAction(event),
+        actions: {
+          'logs.open': { validate: ({ service }) => service === 'checkout' },
+          'release.rollback': {
+            confirm: { title: 'Simulate rolling staging back to 0.52.4?', confirmLabel: 'Simulate rollback' },
+          },
+        },
+        onAction: setLastAction,
       }),
     ],
     [animated],
@@ -181,7 +228,7 @@ function ChatFenceDemo({ animated }: { animated: boolean }) {
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-3">
-      <div className="flex h-[32rem] flex-col rounded-lg border border-line p-3">
+      <div className="flex h-128 flex-col rounded-lg border border-line p-3">
         <Chat
           messages={messages}
           plugins={plugins}
@@ -194,7 +241,7 @@ function ChatFenceDemo({ animated }: { animated: boolean }) {
           }
         />
       </div>
-      <Text as="p" variant="note" mono>
+      <Text as="p" variant="note" mono pre role="status">
         {formatEvent(lastAction)}
       </Text>
     </div>
@@ -202,6 +249,7 @@ function ChatFenceDemo({ animated }: { animated: boolean }) {
 }
 
 export function GenerativeUIShowcase({ animated }: { animated: boolean }) {
+  const [diagnostics, setDiagnostics] = React.useState<readonly GenDiagnostic[]>([])
   const [guardAction, setGuardAction] = React.useState<GenerativeActionEvent | null>(null)
 
   return (
@@ -210,15 +258,22 @@ export function GenerativeUIShowcase({ animated }: { animated: boolean }) {
       title="GenerativeSurface"
       icon="ai"
       example={<LiveStreamingDemo animated={animated} />}
-      note="Sigrid's zero-dependency streaming generative UI runtime (@acaprino/sigrid/generative), inspired by OpenUI Lang. Models stream top-down variable bindings (root = Column([kpis, form])) that resolve progressively as lines arrive — either inside a standalone GenerativeSurface or embedded in Chat and MarkdownBlocks via generativePlugin and ```sigrid-ui fences. Every tree renders authentic Sigrid components in the active theme, icon pack, MotionProvider and Tauri native host while auto-enforcing R3 (at most one solid primary action), R4 (flattening nested cards and metrics inside raised cards), ADHD <= 5 choice compaction, and ConfirmDialog gating on destructive intents."
+      note="Replay the model’s output or step through one line at a time. Sigrid resolves each reference as it arrives. When the program is complete, try a simulated payout and inspect the event the app receives."
     >
-      <Row label="inside Chat via generativePlugin (inline R3 demotion + ConfirmDialog gate)">
+      <Row label="A staging report in Chat with a simulated rollback">
         <ChatFenceDemo animated={animated} />
       </Row>
-      <Row label="automatic R3, R4 and ADHD <= 5 choice guardrails on unconstrained model output">
+      <Row label="Automatic layout corrections">
         <div className="flex w-full max-w-xl flex-col gap-3">
-          <GenerativeSurface code={GUARDRAIL_CODE} animated={animated} onAction={setGuardAction} />
-          <Text as="p" variant="note" mono>
+          <GenerativeSurface code={GUARDRAIL_CODE} animated={animated} onAction={setGuardAction} onDiagnostics={setDiagnostics} />
+          <Disclosure label="Layout diagnostics" summary={String(diagnostics.length)} animated={animated}>
+            <Column gap="xs">
+              {diagnostics.map(({ target, message, code }) => (
+                <Text key={`${target}-${code}`} as="p" variant="note">{target} · {message}</Text>
+              ))}
+            </Column>
+          </Disclosure>
+          <Text as="p" variant="note" mono pre role="status">
             {formatEvent(guardAction)}
           </Text>
         </div>

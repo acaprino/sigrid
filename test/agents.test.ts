@@ -20,8 +20,12 @@ test('the published agent catalogue matches the source and finds icons by meanin
     .toEqual(typed.map((key) => pkg.name + key.slice(1)).sort())
   const lookup = execFileSync(process.execPath, [
     `${root}bin/sigrid-catalog.mjs`, 'auditPage', 'AuditOptions', 'AuditRule', 'RULES', 'DockviewApi',
-    'Combobox', 'AvatarGroup', 'AvatarGroupProps', 'AvatarPicker', 'Conversation', 'DecisionInbox', 'Heatmap',
+    'SIGRID_GENERATIVE', 'parseGenerativeProgram', 'GenerativeSurface', 'GenerativeActions', 'Combobox', 'AvatarGroup', 'AvatarGroupProps', 'AvatarPicker', 'Conversation', 'DecisionInbox', 'Heatmap',
   ], { encoding: 'utf8' })
+  expect(lookup).toContain("import { parseGenerativeProgram } from '@acaprino/sigrid/generative/core'")
+  expect(lookup).toContain("import { GenerativeSurface } from '@acaprino/sigrid/generative'")
+  expect(lookup).toContain(".prompt({ mode: 'fenced' })")
+  expect(lookup).toContain('Map intent names to GenerativeActionRule')
   expect(lookup).toContain("import { Combobox } from '@acaprino/sigrid/primitives'")
   expect(lookup).toContain("import { AvatarGroup } from '@acaprino/sigrid/components'")
   expect(lookup).toContain("import type { AvatarGroupProps } from '@acaprino/sigrid/components'")

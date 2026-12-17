@@ -155,6 +155,29 @@ describe('sigrid-ui streaming parser & schema resolver', () => {
     expect(prompt).toContain('```sigrid-ui')
     expect(prompt).toContain('StatusBanner(message: string, level?="low" | "high")')
     expect(prompt).toContain('Use EUR for currency.')
+    expect(SIGRID_GENERATIVE.partList).toHaveLength(22)
+    const example = prompt.split('\n').filter(line => line.startsWith('   ')).join('\n')
+    expect(resolveGenerativeTree(example, SIGRID_GENERATIVE)).toMatchObject({
+      root: { part: 'Column' }, diagnostics: [], hasPending: false,
+    })
+  })
+
+  test('reports incomplete programs, duplicate fields and nested forms through layout references', () => {
+    const form = 'root = Form([field], intent="release", submit="Release")'
+    const nested = form + '\nfield = Column([sub])\nsub = Form([TextField("id", "ID")], intent="send")'
+    expect(resolveGenerativeTree(nested, SIGRID_GENERATIVE).diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'nested-form' }),
+    )
+    for (const code of [
+      'root = Button("Delete", "delete", destructive=',
+      'root = Button("Delete", "delete", destructive=)',
+      form, form + '\nfield =', 'root = Form([null], intent="bad")',
+      form + '\nfield = Column([TextField("id", "ID"), SwitchField("id", "Active")])',
+      'root = Button("Run", "run")\nroot = Button("Delete", "delete")',
+      'root = Button("Run", "run", intent="delete")',
+    ]) {
+      expect(resolveGenerativeTree(code, SIGRID_GENERATIVE).diagnostics.length, code).toBeGreaterThan(0)
+    }
   })
 })
 

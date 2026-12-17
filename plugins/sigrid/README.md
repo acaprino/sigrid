@@ -29,6 +29,10 @@ npm exec --no -- sigrid-catalog --search-icons "scontrino"
 npm exec --no -- sigrid-audit --help
 ```
 
+For streaming UI, see `docs/ai-documents.md`. Use `SIGRID_GENERATIVE.prompt()` for standalone panels and
+`.prompt({ mode: 'fenced' })` in Chat. Define allowed intents, validation and confirmations in the app.
+The `/generative/core` entry supports parsing without React.
+
 Use “Choose a part by its job” in the installed `AGENTS.md` and the examples in `docs/screen-rules.md`.
 The showcase groups a single display (`Avatar`) under Primitives, a local composition (`AvatarGroup`)
 under Components and the full selection task (`AvatarPicker`) under Assemblies. Layouts covers the app

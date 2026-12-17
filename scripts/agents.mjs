@@ -38,6 +38,7 @@ const ENTRIES = [
   ['@acaprino/sigrid/mermaid', 'src/mermaid.ts'],
   ['@acaprino/sigrid/chart', 'src/chart.ts'],
   ['@acaprino/sigrid/motion', 'src/motion.ts'],
+  ['@acaprino/sigrid/generative/core', 'src/generative/core.ts'],
   ['@acaprino/sigrid/generative', 'src/generative.ts'],
   ...Object.keys(iconPacks).map(id => [`@acaprino/sigrid/icons-${id}`, `src/icons-${id}.ts`]),
   ...readdirSync(`${root}src`).filter(name => /^emojis-.*\.ts$/.test(name)).sort().map(file => [
@@ -201,7 +202,12 @@ function catalog() {
         const call = symbol.flags & ts.SymbolFlags.Value ? callOf(symbol) : null
         if (call) files.get(path).functions.push({ name: exported.name, call, ...(doc ? { doc } : {}) })
         else {
-          files.get(path).also.push(exported.name)
+          const file = files.get(path)
+          file.also.push(exported.name)
+          if (doc) {
+            file.alsoDocs ??= {}
+            file.alsoDocs[exported.name] = doc
+          }
           if (isTypeOnly) typeOnly.push(exported.name)
         }
       }
@@ -226,7 +232,7 @@ function catalog() {
   }
   const { categories, categoryMeta } = iconCategoryData()
   return {
-    about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and optional features with their own entries): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` lists library re-exports. Among `also` and `fromLibraries`, use `import type` for the names in `typeOnly`. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
+    about: 'The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and optional features with their own entries): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` lists the other exported names. `alsoDocs` provides comments for documented constants and type aliases. `fromLibraries` lists library re-exports. Among `also` and `fromLibraries`, use `import type` for the names in `typeOnly`. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.',
     rules: 'DESIGN.md',
     icons: iconNames(),
     iconPacks: Object.entries(iconPacks).map(([id, { label, symbol, style, variants, corners }]) => ({

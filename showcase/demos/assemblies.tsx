@@ -32,10 +32,9 @@ const FIRST_TURNS: ChatMessage[] = [
     inquiries: [
       {
         id: 'inq-tone',
-        question: 'What tone or context should I use before drafting the Acme reminder?',
-        context: 'Paused mid-loop (HIL Inquire Text): answer in your own words, pick a chip, or skip.',
-        placeholder: 'e.g. Warm — mention the signed PO-884',
-        suggestions: ['Warm follow-up with PO number', 'Firm net-30 notice', 'Ask if finance needs a split invoice'],
+        question: 'How should I word the Acme reminder?',
+        placeholder: 'Mention PO-884',
+        suggestions: ['Warm follow-up', 'Firm notice', 'Offer a split invoice'],
         skippable: true,
         changeable: true,
       },
@@ -48,6 +47,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
   const [messages, setMessages] = React.useState<ChatMessage[]>(FIRST_TURNS)
   const [busy, setBusy] = React.useState(false)
   const [steerChips, setSteerChips] = React.useState<ResponseSteer[]>([])
+  const [resetCount, setResetCount] = React.useState(0)
   const [showPlan, setShowPlan] = React.useState(false)
   const activeIdRef = React.useRef<string | null>(null)
   const appliedSteersRef = React.useRef<string[]>([])
@@ -67,6 +67,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
     clearTimers()
     const id = `a-${Date.now()}`
     activeIdRef.current = id
+    setSteerChips((prev) => prev.filter((chip) => chip.kind === 'queued'))
     appliedSteersRef.current = []
     const lower = prompt.toLowerCase()
     const wantsChoice = lower.includes('rollout') || lower.includes('choice') || lower.includes('safeguard')
@@ -74,7 +75,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
 
     const initialSteps = [
       { id: 's1', label: 'Parse request & constraints', status: 'running' as const },
-      { id: 's2', label: wantsChoice ? ' gather rollout options' : wantsPermission ? 'Verify recipient & mail scope' : 'Synthesize context', status: 'todo' as const },
+      { id: 's2', label: wantsChoice ? 'Gather rollout options' : wantsPermission ? 'Verify recipient & mail scope' : 'Synthesize context', status: 'todo' as const },
       { id: 's3', label: 'Prepare response or human check', status: 'todo' as const },
     ]
 
@@ -84,7 +85,6 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
         id,
         from: 'assistant',
         text: '',
-        reasoning: ` Evaluating «${prompt}» against workspace context…`,
         thoughtSteps: initialSteps,
       },
     ])
@@ -94,7 +94,6 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
       setTimeout(() => {
         patchMessage(id, (m) => ({
           ...m,
-          reasoning: `Checked workspace rules for «${prompt}». Proceeding to tool verification.`,
           thoughtSteps: (m.thoughtSteps ?? []).map((s, idx) =>
             idx === 0 ? { ...s, status: 'done', meta: '0.9 s', sources: ['workspace-context'] } : idx === 1 ? { ...s, status: 'running' } : s,
           ),
@@ -127,7 +126,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
                 {
                   id: `inq-${id}`,
                   question: 'Which rollout safeguards should I include in the plan?',
-                  context: 'Paused mid-loop (HIL Multiple Choice): pick one or more options, or add your own.',
+                  context: 'Pick one or more, or add your own.',
                   options: [
                     { value: 'canary', label: 'Canary 5 %', description: 'Internal accounts for 24 h' },
                     { value: 'flag', label: 'Kill-switch flag', description: 'Revert in under 10 s' },
@@ -176,19 +175,43 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
     ]
   }, [])
 
-  // Drain the next queued message automatically once the active turn finishes and no HIL prompt is waiting.
+  const stopTurn = () => {
+    clearTimers()
+    const id = activeIdRef.current
+    activeIdRef.current = null
+    appliedSteersRef.current = []
+    setBusy(false)
+    setSteerChips([])
+    if (!id) return
+    patchMessage(id, (message) => ({
+      ...message,
+      text: 'Response stopped.',
+      thoughtSteps: message.thoughtSteps?.map((step) =>
+        step.status === 'running' || step.status === 'todo' ? { ...step, status: 'skipped', meta: 'Stopped' } : step,
+      ),
+      tools: message.tools?.filter((tool) => tool.status !== 'running' && tool.status !== 'pending'),
+    }))
+  }
+
+  const send = (text: string) => runTurn([...messages, { id: `u-${Date.now()}`, from: 'user', text }], text)
+  const retry = (message: ChatMessage) => {
+    const history = messages.slice(0, messages.indexOf(message))
+    const prompt = [...history].reverse().find((turn) => turn.from === 'user')
+    if (prompt) runTurn(history, prompt.text)
+  }
+
+  const last = messages[messages.length - 1]
+  const waitingOnHuman = last?.from === 'assistant' &&
+    (last.inquiries?.some((i) => !i.decision) || last.permissions?.some((p) => !p.decision))
+
+  // Drain the next queued message only once the turn and any human decision have settled.
   React.useEffect(() => {
-    if (busy) return
-    const last = messages[messages.length - 1]
-    const waitingOnHil =
-      last?.from === 'assistant' &&
-      ((last.inquiries ?? []).some((i) => !i.decision) || (last.permissions ?? []).some((p) => !p.decision))
-    if (waitingOnHil) return
+    if (busy || waitingOnHuman) return
     const nextQueued = steerChips.find((chip) => chip.kind === 'queued')
     if (!nextQueued) return
-    setSteerChips((prev) => prev.filter((chip) => chip.id !== nextQueued.id && chip.kind === 'queued'))
+    setSteerChips((prev) => prev.filter((chip) => chip.id !== nextQueued.id))
     runTurn([...messages, { id: `u-${Date.now()}`, from: 'user', text: nextQueued.text }], nextQueued.text)
-  }, [busy, messages, runTurn, steerChips])
+  }, [busy, messages, runTurn, steerChips, waitingOnHuman])
 
   const handleSteer = (text: string, queuedId?: string) => {
     const chipId = queuedId ?? `st-${Date.now()}`
@@ -263,7 +286,8 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
             variant="outline"
             size="xs"
             animated={animated}
-            onClick={() => runTurn([...messages, { id: `u-${Date.now()}`, from: 'user', text: 'Plan rollout safeguards' }], 'Plan rollout safeguards')}
+            disabled={busy}
+            onClick={() => send('Plan rollout safeguards')}
           >
             Simulate HIL choices
           </Button>
@@ -271,7 +295,8 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
             variant="outline"
             size="xs"
             animated={animated}
-            onClick={() => runTurn([...messages, { id: `u-${Date.now()}`, from: 'user', text: 'Send reminder for 104' }], 'Send reminder for 104')}
+            disabled={busy}
+            onClick={() => send('Send reminder for 104')}
           >
             Simulate HIL permission
           </Button>
@@ -280,10 +305,9 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
             size="xs"
             animated={animated}
             onClick={() => {
-              clearTimers()
-              setBusy(false)
-              setSteerChips([])
+              stopTurn()
               setMessages(FIRST_TURNS)
+              setResetCount((count) => count + 1)
             }}
           >
             Reset demo
@@ -301,26 +325,20 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
       </Cluster>
 
       <div className={showPlan ? 'grid w-full grid-cols-1 gap-4 lg:grid-cols-5' : 'flex w-full flex-col'}>
-        <div className={showPlan ? 'flex h-128 flex-col lg:col-span-3' : 'flex h-128 w-full max-w-2xl flex-col'}>
+        <div className={showPlan ? 'flex h-152 min-w-0 flex-col lg:col-span-3' : 'flex h-152 w-full max-w-2xl flex-col'}>
           <Chat
+            key={resetCount}
             label="Chat about the invoices"
             assistantName="Atlas"
             messages={messages}
             busy={busy}
             steer={steerChips}
             animated={animated}
-            onSend={(text) => {
-              setSteerChips((prev) => prev.filter((c) => c.kind === 'queued'))
-              runTurn([...messages, { id: `u-${Date.now()}`, from: 'user', text }], text)
-            }}
+            onSend={send}
             onQueue={handleQueue}
             onSteer={handleSteer}
             onRemoveSteer={(id) => setSteerChips((prev) => prev.filter((c) => c.id !== id))}
-            onStop={() => {
-              clearTimers()
-              activeIdRef.current = null
-              setBusy(false)
-            }}
+            onStop={stopTurn}
             onAnswerInquiry={(message, inquiry, answer) => handleInquiryDecision(message, inquiry, answer)}
             onSkipInquiry={(message, inquiry) => handleInquiryDecision(message, inquiry, null)}
             onChangeInquiry={(message, inquiry) =>
@@ -337,9 +355,9 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
                 permissions: (m.permissions ?? []).map((p) => (p.id === permission.id ? { ...p, decision: null } : p)),
               }))
             }
-            onRetry={(message) => runTurn(messages.filter((m) => m.id !== message.id), 'Audit open Q4 invoices')}
+            onRetry={busy ? undefined : retry}
             onVote={(message, vote) => patchMessage(message.id, (m) => ({ ...m, vote }))}
-            suggestions={[
+            suggestions={waitingOnHuman ? undefined : [
               { id: 's1', label: 'Plan rollout safeguards' },
               { id: 's2', label: 'Send reminder for 104' },
             ]}
@@ -352,7 +370,7 @@ function WholeChat({ animated }: { animated?: boolean | undefined }) {
             <AgentSteering
               title="Active turn plan"
               agent="Atlas"
-              status={busy ? 'running' : 'done'}
+              status={busy ? 'running' : waitingOnHuman ? 'paused' : 'done'}
               steps={steeringSteps}
               queue={queuedNotes}
               animated={animated}

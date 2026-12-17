@@ -28,6 +28,11 @@ export const ENTRY_NAMES: Readonly<Record<string, readonly string[]>> = {
   ],
   '@acaprino/sigrid/reorder': ['ReorderList', 'moveItem'],
   '@acaprino/sigrid/widget-grid': ['WidgetGrid', 'sizeForSpan'],
+  '@acaprino/sigrid/generative/core': [
+    'GENERATIVE_FENCE_LANGUAGES', 'MAX_GENERATIVE_CHARS', 'MAX_GENERATIVE_DEPTH', 'MAX_GENERATIVE_NODES',
+    'MAX_PRIMARY_CHOICES', 'defineGenerativePart',
+    'parseGenerativeProgram', 'resolveGenerativeTree', 'createGenerativeLibrary', 'extendGenerativeLibrary', 'g', 'generativePrompt',
+  ],
   '@acaprino/sigrid/generative': [
     'CORE_GENERATIVE_PARTS', 'GENERATIVE_FENCE_LANGUAGES', 'GENERATIVE_PLUGIN', 'GenerativeSurface',
     'MAX_GENERATIVE_CHARS', 'MAX_GENERATIVE_DEPTH', 'MAX_GENERATIVE_NODES', 'MAX_PRIMARY_CHOICES', 'SIGRID_GENERATIVE',

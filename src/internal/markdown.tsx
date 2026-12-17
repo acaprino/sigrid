@@ -325,7 +325,7 @@ export type MarkdownPlugin = {
    * still being typed) or that shows the source beside its drawing. `open` is true while the closing fence has not
    * arrived yet (for example in a streaming assistant message).
    */
-  readonly render: (block: { code: string; lang: string; source: ReactNode; open?: boolean | undefined }) => ReactNode
+  readonly render: (block: { code: string; lang: string; source: ReactNode; open?: boolean | undefined; streaming?: boolean | undefined }) => ReactNode
 }
 
 /** The kinds of a callout («> [!NOTE]»), as GitHub names them. */

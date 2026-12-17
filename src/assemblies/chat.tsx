@@ -287,20 +287,19 @@ function Chat({
                   </div>
                 )
               })}
-              {message.text === '' ? null : <MarkdownBlocks text={message.text} plugins={plugins} />}
-              {(message.permissions ?? []).map(( { id: permissionId, changeable, ...permission } ) => (
-                <PermissionRequest
-                  key={permissionId}
-                  {...permission}
-                  onAllow={(scope) => onAllowPermission?.(message, { id: permissionId, changeable, ...permission }, scope)}
-                  onDeny={(scope) => onDenyPermission?.(message, { id: permissionId, changeable, ...permission }, scope)}
-                  onChange={
-                    changeable && onChangePermission
-                      ? () => onChangePermission(message, { id: permissionId, changeable, ...permission })
-                      : undefined
-                  }
-                />
-              ))}
+              {message.text === '' ? null : <MarkdownBlocks text={message.text} plugins={plugins} streaming={writing && !failed} />}
+              {(message.permissions ?? []).map((permission) => {
+                const { id, changeable, ...props } = permission
+                return (
+                  <PermissionRequest
+                    key={id}
+                    {...props}
+                    onAllow={onAllowPermission ? (scope) => onAllowPermission(message, permission, scope) : undefined}
+                    onDeny={onDenyPermission ? (scope) => onDenyPermission(message, permission, scope) : undefined}
+                    onChange={changeable && onChangePermission ? () => onChangePermission(message, permission) : undefined}
+                  />
+                )
+              })}
               {(message.inquiries ?? []).map((inquiry) => {
                 const { id: inquiryId, skippable, changeable, ...inquiryProps } = inquiry
                 return (
@@ -308,7 +307,7 @@ function Chat({
                     key={inquiryId}
                     {...inquiryProps}
                     animated={animated}
-                    onSubmit={(answer) => onAnswerInquiry?.(message, inquiry, answer)}
+                    onSubmit={onAnswerInquiry ? (answer) => onAnswerInquiry(message, inquiry, answer) : undefined}
                     onSkip={skippable && onSkipInquiry ? () => onSkipInquiry(message, inquiry) : undefined}
                     onChange={changeable && onChangeInquiry ? () => onChangeInquiry(message, inquiry) : undefined}
                   />

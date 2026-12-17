@@ -78,7 +78,7 @@ export type ThoughtStep = {
 export type ChainOfThoughtProps = {
   /** Reasoning steps in execution order. */
   steps: readonly ThoughtStep[]
-  /** Active while the model is still reasoning: opens automatically and shows the active step in the row summary. */
+  /** Open and summarize the active step while reasoning. If omitted, inferred from running steps. */
   busy?: boolean | undefined
   /** Total reasoning duration in seconds once settled. */
   seconds?: number | undefined
@@ -93,14 +93,14 @@ export type ChainOfThoughtProps = {
 }
 
 /** Structured step-by-step chain-of-thought disclosure built on `Disclosure` and `Steps`. */
-function ChainOfThought({ steps, busy = false, seconds, open, defaultOpen, onOpenChange, animated, className }: ChainOfThoughtProps) {
+function ChainOfThought({ steps, busy, seconds, open, defaultOpen, onOpenChange, animated, className }: ChainOfThoughtProps) {
   const words = useWords().chat
   const [chosen, setChosen] = React.useState<boolean | null>(defaultOpen ?? null)
   if (steps.length === 0) return null
   const runningIndex = steps.findIndex((step) => step.status === "running")
-  const active = busy || runningIndex >= 0
+  const active = busy ?? (runningIndex >= 0)
   const activeIndex = runningIndex >= 0 ? runningIndex : steps.length - 1
-  const current = runningIndex >= 0 ? runningIndex : active ? activeIndex : steps.length
+  const current = active ? activeIndex : steps.length
   const activeSummary = active ? steps[activeIndex]?.label : undefined
 
   return (

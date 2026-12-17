@@ -44,6 +44,8 @@ export type MarkdownBlocksProps = {
   onLink?: ((href: string) => void) | undefined
   /** What draws a fenced block of its language in place of the code box (`mermaidPlugin` from `@acaprino/sigrid/mermaid`, or the app's own). A constant: the same list at every render. */
   plugins?: readonly MarkdownPlugin[] | undefined
+  /** Pass false when the author has stopped writing, even if a code fence was left open. */
+  streaming?: boolean | undefined
   /**
    * Where an image is drawn from: given the address as written («attachments/plan.png», an id the app gave an uploaded
    * file), the address to draw it from (an object URL, its server's address), or nothing to leave the image out (its
@@ -164,7 +166,7 @@ function MarkdownCodeBlock({ lang, text }: { lang: string; text: string }) {
 }
 
 /** The notes and the answers: paragraphs, lists, checkboxes (read-only), headings, quotes, callouts, images, rules and fenced code; `article` for a page of reading. */
-export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, plugins, resolveImage, className }: MarkdownBlocksProps) {
+export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, plugins, streaming, resolveImage, className }: MarkdownBlocksProps) {
   // A paragraph or a title that opens with a quotation mark hangs it by half its width (internal/hang.ts); the
   // article's own ground (`Prose`) does the same for its blocks.
   const root = useRef<HTMLDivElement | null>(null)
@@ -282,7 +284,7 @@ export function MarkdownBlocks({ text, variant = 'note', size = 'md', onLink, pl
           if (!plugin) return <MarkdownCodeBlock key={i} lang={b.lang} text={b.text} />
           return (
             <div key={i} data-slot="md-plugin" data-lang={b.lang}>
-              {plugin.render({ code: b.text, lang: b.lang, open: b.open, source: <MarkdownCodeBlock lang={b.lang} text={b.text} /> })}
+              {plugin.render({ code: b.text, lang: b.lang, open: b.open, streaming, source: <MarkdownCodeBlock lang={b.lang} text={b.text} /> })}
             </div>
           )
         }

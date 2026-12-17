@@ -14,6 +14,8 @@ import ts from 'typescript'
 import { expect, test } from 'vitest'
 import { CATALOG, KINDS, type FieldSpec, type Kind, type Region } from '../showcase/editor/catalog'
 import { appSource, exportFiles, zip } from '../showcase/editor/codegen'
+import { isEl, isExpr } from '../showcase/editor/ir'
+import { planOf } from '../showcase/editor/plan'
 import { ENTRY_NAMES } from '../showcase/editor/entries'
 import { STARTERS, make, readApp, screen, type AppModel, type Node } from '../showcase/editor/model'
 import { root } from './helpers'
@@ -21,6 +23,13 @@ import { root } from './helpers'
 /** Every component once for each word of each of its choices, with every other field as it starts. */
 function variants(kind: Kind): Node[] {
   const out = [make(kind)]
+  if (kind === 'GenerativeSurface') out.push(
+    make(kind, { routes: [] }),
+    make(kind, { showEvent: true, routes: [
+      { intent: 'batch.approve', action: 'say', said: 'Done' },
+      { intent: "batch's review", action: 'go:other' },
+    ] }),
+  )
   if (kind === 'Choice') out.push(make(kind, { options: [{ label: 'Desk', tags: 'Dense, Square, Dense' }] }))
   for (const [field, spec] of Object.entries(CATALOG[kind].fields) as [string, FieldSpec][]) {
     if (spec.kind === 'choice' || spec.kind === 'select') for (const [value] of spec.options) out.push(make(kind, { [field]: value }))
@@ -87,6 +96,8 @@ function check(files: Record<string, string>): string[] {
       '@acaprino/sigrid/primitives': ['src/primitives.ts'],
       '@acaprino/sigrid/components': ['src/components.ts'],
       '@acaprino/sigrid/layout': ['src/layout.ts'],
+      '@acaprino/sigrid/generative': ['src/generative.ts'],
+      '@acaprino/sigrid/generative/core': ['src/generative/core.ts'],
       '@acaprino/sigrid/assemblies': ['src/assemblies.ts'],
       '@acaprino/sigrid/reorder': ['src/reorder.ts'],
       '@acaprino/sigrid/widget-grid': ['src/widget-grid.ts'],
@@ -186,6 +197,8 @@ test('the source of every app the editor starts from, and of every component, ty
     ['@acaprino/sigrid/components', 'src/components.ts'],
     ['@acaprino/sigrid/layout', 'src/layout.ts'],
     ['@acaprino/sigrid/assemblies', 'src/assemblies.ts'],
+    ['@acaprino/sigrid/generative', 'src/generative.ts'],
+    ['@acaprino/sigrid/generative/core', 'src/generative/core.ts'],
   ]
   for (const [entry, relFile] of barrelEntries) {
     const listed = new Set(ENTRY_NAMES[entry] ?? [])
@@ -200,6 +213,26 @@ test('the source of every app the editor starts from, and of every component, ty
   }
   expect(missingEntries).toEqual([])
 }, 120_000)
+
+test('generative surfaces migrate saved intents and route each allowed event in preview and export', () => {
+  const code = 'root = Column([Button("Save","save"), form])\nform = Form([], intent="send")'
+  const legacy = { type: 'GenerativeSurface', props: { code, action: 'say', said: 'Saved' } }
+  const app = readApp({ ...bare(), screens: [screen('One', 'all', { content: [legacy] })] })!
+  const props = app.screens[0]!.content[0]!.props
+  expect(props['routes']).toEqual(['save', 'send'].map(intent => ({ intent, action: 'say', said: 'Saved', confirm: '' })))
+  props['routes'] = [
+    { intent: 'save', action: 'say', said: 'Saved' },
+    { intent: 'send', action: 'say', said: 'Sent', confirm: 'Send it?' },
+  ]
+  const surface = planOf(app).screens[0]!.content[0]
+  if (!isEl(surface) || !isExpr(surface.props['onAction'])) throw new Error('Missing generated handler')
+  const notices: string[] = []
+  const handle = surface.props['onAction'].run({ say: (text: string) => notices.push(text) }) as (event: { intent: string }) => void
+  for (const intent of ['send', 'unmapped', 'save']) handle({ intent })
+  expect(notices).toEqual(['Sent', 'Saved'])
+  expect(surface.props['actions']).toMatchObject({ $json: { save: {}, send: { confirm: { title: 'Send it?' } } } })
+  expect(appSource(app)).toContain("if (event.intent === 'send') return say('Sent')")
+})
 
 test('a name with a line break stays inside its comment, and what is not a yes is a no', () => {
   const source = appSource(bare())

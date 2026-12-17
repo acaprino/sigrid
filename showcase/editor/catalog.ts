@@ -132,6 +132,46 @@ export const BOX = 'flex min-w-0 flex-col'
 /* ———— The components ———— */
 
 const GO_SCREEN: Expr = { $expr: '(next) => go(next as Screen)', run: (scope) => scope['go'] }
+/** Build the same allowlist and intent routing for the running app and its TypeScript export. */
+function buildGenerativeSurface(p: Props, ctx: BuildCtx): Child {
+  const routes = new Map<string, { call: Call; confirm: string }>()
+  for (const row of list(p['routes'])) {
+    const intent = text(row['intent']).trim()
+    if (!intent || intent === '__proto__' || routes.has(intent)) continue
+    const action = ctx.act(row['action'], row['said'])
+    if (action) routes.set(intent, { call: action, confirm: text(row['confirm']).trim() })
+  }
+
+  const last = flag(p['showEvent']) && routes.size ? ctx.state('lastEvent', '') : undefined
+  const actions = Object.fromEntries([...routes].map(([intent, { confirm }]) => [
+    intent, confirm ? { confirm: { title: confirm, confirmLabel: 'Confirm' } } : {},
+  ]))
+  const cases = [...routes].map(([intent, { call }]) =>
+    `if (event.intent === ${lit(intent)}) return ${call.fn}(${call.args.map(lit).join(', ')})`,
+  )
+  const onAction: Expr = {
+    $expr: [
+      '(event) => {',
+      ...(last ? [`  ${last.setter}(event.intent + ' ' + JSON.stringify(event.values))`] : []),
+      ...cases.map((line) => `  ${line}`),
+      '}',
+    ].join('\n'),
+    run: (scope) => (event: { intent: string; values: unknown }) => {
+      const route = routes.get(event.intent)
+      if (!route) return
+      if (last) (scope[last.setter] as (value: string) => void)(event.intent + ' ' + JSON.stringify(event.values))
+      return (scope[route.call.fn] as (...args: unknown[]) => unknown)(...route.call.args)
+    },
+  }
+  const surface = h('GenerativeSurface', {
+    code: text(p['code']),
+    inline: flag(p['inline']) || undefined,
+    actions: json(actions),
+    onAction: routes.size ? onAction : undefined,
+  })
+  return last ? h('Column', { gap: 'sm' }, surface, h('Text', { variant: 'note', mono: true }, last.value)) : surface
+}
+
 function placeControl(tag: 'NavStrip' | 'NavDock' | 'PlaceSwitcher', label: string, icon: IconName, region: Region, about: string): Def {
   return {
     label, icon, group: 'Navigation', about, into: [region],
@@ -1409,20 +1449,24 @@ export const CATALOG = {
     fields: {
       code: { kind: 'area', label: 'Program (sigrid-ui)' },
       inline: { kind: 'toggle', label: 'Inline (leave solid primary to screen)' },
-      action: ACTION,
-      said: SAID,
+      routes: {
+        kind: 'rows', label: 'Allowed intents', named: 'intent',
+        of: {
+          intent: { kind: 'text', label: 'Intent', placeholder: 'batch.approve' },
+          confirm: { kind: 'text', label: 'Confirmation question (optional)' },
+          action: ACTION, said: SAID,
+        },
+        fresh: { intent: '', confirm: '', action: 'say', said: 'Done' },
+      },
+      showEvent: { kind: 'toggle', label: 'Show last intent and values' },
     },
     fresh: {
       code: 'root = Column([kpis, actions])\nkpis = Grid([m1, m2], columns=2)\nm1 = Metric("Net revenue", "€18,400", delta="+12%", direction="up")\nm2 = Metric("Open invoices", "4", delta="Due Friday", direction="flat")\nactions = Cluster([approve])\napprove = Button("Approve batch", "batch.approve", primary=true)',
       inline: false,
-      action: 'say',
-      said: 'Batch approved',
+      routes: [{ intent: 'batch.approve', confirm: 'Approve this batch?', action: 'say', said: 'Batch approved' }],
+      showEvent: false,
     },
-    build: (p, ctx) => h('GenerativeSurface', {
-      code: text(p['code']),
-      inline: flag(p['inline']) || undefined,
-      onAction: handler(ctx.act(p['action'], p['said'])),
-    }),
+    build: buildGenerativeSurface,
   },
 } as const satisfies Record<string, Def>
 

@@ -43,7 +43,9 @@ A name the installed catalogue lacks is not in that version. Say so and use what
 7. Add a close guard, file drop, deep links, notifications or the updater only when the task asks for them. Send
    failures to one `onError` and show them through the app's `Toasts`. When an AI agent generates interactive UI inside
    a Tauri WebView, render it declaratively through `@acaprino/sigrid/generative` (`GenerativeSurface` or
-   `generativePlugin`) rather than injecting raw HTML/scripts, and gate destructive intents behind `ConfirmDialog`.
+   `generativePlugin`). Set `actions` with explicit intent names, payload checks and host-owned confirmation text.
+   Map each allowed intent to a fixed command. Recheck authorization and payloads in Rust. Never dispatch
+   a model-supplied command name or rely on the model to set `destructive`.
 
 Editing `src-tauri` and installing the dependencies the task names is in scope. Ask before signing, publishing or
 changing a bundle identifier, and before replacing native code the app already has.

@@ -44,6 +44,8 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   `npm exec --no -- sigrid-catalog Textarea PromptInput Chat` (or `GenerativeSurface generativePlugin`
   from `@acaprino/sigrid/generative` when an AI assistant streams structured UI) and use the installed import for each
   part you need. Mockups can use local sample data.
+- For AI panels follow `docs/ai-documents.md`. Pair Chat with `SIGRID_GENERATIVE.prompt({ mode: 'fenced' })`.
+  Start read-only and connect only approved intents through `actions` and `onAction`.
 - Keep motion off by default. Share `MOTION` from `src/look.ts` between `applyKeptMotion` before paint,
   `useKeptMotion` in the app and the settings screen. Let controls inherit `MotionProvider` and check
   their built-in cues in the installed `docs/motion.md` before adding any effect.

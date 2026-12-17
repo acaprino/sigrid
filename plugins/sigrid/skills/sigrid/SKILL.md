@@ -94,12 +94,12 @@ from `@acaprino/sigrid/primitives`. Inherit the app’s motion preference. Omit 
 Use the installed `docs/motion.md` for other textures. Keep gallery controls out of app props.
 For data people read or explore, use `GraphCanvas` with labelled nodes, edges and an accessible name.
 
-For runtime AI answers that stream interactive metrics, lists, charts or forms, look up
-`GenerativeSurface`, `generativePlugin`, `SIGRID_GENERATIVE` and `createGenerativeCharts` in
-`@acaprino/sigrid/generative` (`docs/ai-documents.md`). Generate the model instructions with
-`SIGRID_GENERATIVE.prompt()`, render standalone panels with `<GenerativeSurface code={stream} streaming />`
-or fenced ```` ```sigrid-ui ```` blocks in `<Chat plugins={[generativePlugin({ onAction })]} />`, and never
-inject raw HTML/iframes or a second generative UI widget library.
+For model-generated interfaces use `@acaprino/sigrid/generative` and `docs/ai-documents.md`.
+Use `SIGRID_GENERATIVE.prompt()` with `GenerativeSurface` and `.prompt({ mode: 'fenced' })` with
+`generativePlugin({ actions, onAction })` in `Chat`. Keep standalone actions disabled until streaming ends.
+Define allowed intents, validation and confirmations in `actions`. Recheck permissions in the host.
+Use `@acaprino/sigrid/generative/core` for parsing without React. Never inject model HTML.
+For charts, add only the required adapters with `createGenerativeCharts` and generate the prompt from the extended library.
 
 ## Choose feedback only when it helps
 

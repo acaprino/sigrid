@@ -52,7 +52,7 @@ value and select `axis: 'end'` for a secondary numeric axis.
 Use `sigrid-catalog` to find the current import. Optional entries group related dependencies and can
 span levels. For example, `/terminal` exports the `OverviewStrip` component and the `Terminal` assembly.
 The other dedicated entries are `/table`, `/virtual`, `/reorder`, `/widget-grid`, `/avatar-picker`,
-`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion` and `/generative`.
+`/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid`, `/chart`, `/motion`, `/generative` and `/generative/core`.
 
 The main entry (`@acaprino/sigrid`) provides themes, tokens, fonts, words and helpers. The page side
 of a Tauri window lives in `@acaprino/sigrid/tauri` (`TauriNative`, `useWindowReady`, `useWindowControls`,
@@ -1836,15 +1836,20 @@ What the parts are, whatever their entry: the primitives (`Button`, `Input`, `Te
   <MarkdownBlocks variant="article" text={source} plugins={PLUGINS} />
   ```
 
-  - `./generative`: `GenerativeSurface` parses and draws Sigrid's zero-dependency streaming generative UI language
-    (`sigrid-ui`, top-down bindings such as `root = Column([kpis, form])` with forward references so views fill in
-    progressively while tokens stream), `SIGRID_GENERATIVE` supplies the core 18-part preset (`SIGRID_GENERATIVE.prompt()`
-    generates the model's system prompt), `createGenerativeCharts` plugs `@acaprino/sigrid/chart` components into
-    `extendGenerativeLibrary` without bundling Recharts by default, and `generativePlugin` draws «```sigrid-ui» fences
-    inside `Chat`, `MarkdownBlocks` and `MarkdownDocument` (`Chat` accepts `plugins`). The runtime normalizes R3 (one
-    solid primary action per region; inline chat surfaces leave the solid button to `PromptInput`), R4 (flattening nested
-    `Card`s and `Metric`s inside raised cards) and ADHD flow limits (compacting above five choices into `Select`), and
-    gates `confirm` or `destructive` intents behind `ConfirmDialog` before calling `onAction`.
+  - `./generative` exports `GenerativeSurface` and `generativePlugin` for `sigrid-ui` fences in `Chat`,
+    `MarkdownBlocks` and `MarkdownDocument`. Use `SIGRID_GENERATIVE.prompt()` for a standalone program
+    and `SIGRID_GENERATIVE.prompt({ mode: 'fenced' })` for Markdown. The preset has **22 parts**.
+    - Layout and surfaces include `Column`, `Cluster`, `Split`, `Grid`, `Section`, `Separator` and `Card`.
+    - Content includes `Text`, `Badge`, `Note`, `Metric`, `DescriptionList`, `ItemList`, `Steps` and `Table`.
+    - Inputs and actions include `Form`, `TextField`, `ChoiceField`, `SwitchField`, `CheckboxField`,
+      `Button` and `Suggestions`.
+    - `createGenerativeCharts` accepts `BarChart`, `LineChart`, `PieChart` and `RadialGauge` from `/chart`.
+      Only the charts passed to `extendGenerativeLibrary` are available to the model.
+    - `actions` restricts allowed intents and defines app-owned validation and confirmation. `onAction`
+      receives the intent, values, part, node ID and any confirmation. Authorize the operation in the host.
+      See [streaming and action handling](ai-documents.md#stream-interactive-interfaces-acaprinosigridgenerative).
+  - `./generative/core` exports the parser, resolver, schema and prompt builders for use without React.
+    Pass `{ streaming: true }` while reading partial calls. Resolve the final program again with streaming off.
 
   ```tsx
   import { DataTable, type DataColumn } from '@acaprino/sigrid/table'

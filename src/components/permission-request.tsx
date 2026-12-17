@@ -68,9 +68,9 @@ export type PermissionRequestProps = {
   defaultScope?: string | undefined
   onScopeChange?: ((scope: string) => void) | undefined
   /** The person allowed it, for the chosen scope (its `id`; `undefined` when the card has no scopes). */
-  onAllow: (scope: string | undefined) => void
+  onAllow?: ((scope: string | undefined) => void) | undefined
   /** The person denied it, for the chosen scope. */
-  onDeny: (scope: string | undefined) => void
+  onDeny?: ((scope: string | undefined) => void) | undefined
   /** The words of the two buttons, when «Allow» and «Deny» are not exact enough. */
   allowLabel?: string | undefined
   denyLabel?: string | undefined
@@ -164,17 +164,17 @@ function PermissionRequest({ title, target, icon = "key", reason, caution, items
       {scopes && scopes.length > 1 && known !== undefined ? (
         <ToggleGroup aria-label={words.scope} value={known} onValueChange={choose} fill>
           {scopes.map((item) => (
-            <ToggleGroupItem key={item.id} value={item.id} disabled={busy !== null}>
+            <ToggleGroupItem key={item.id} value={item.id} disabled={busy !== null || (!onAllow && !onDeny)}>
               {item.label}
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
       ) : null}
       <div data-slot="permission-request-answers" className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" loading={busy === "allow"} disabled={busy === "deny"} onClick={() => onAllow(known)}>
+        <Button variant="outline" loading={busy === "allow"} disabled={!onAllow || busy === "deny"} onClick={() => onAllow?.(known)}>
           {allowLabel ?? words.allow}
         </Button>
-        <Button variant="ghost" loading={busy === "deny"} disabled={busy === "allow"} onClick={() => onDeny(known)}>
+        <Button variant="ghost" loading={busy === "deny"} disabled={!onDeny || busy === "allow"} onClick={() => onDeny?.(known)}>
           {denyLabel ?? words.deny}
         </Button>
       </div>

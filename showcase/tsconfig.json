@@ -23,6 +23,8 @@
       "@acaprino/sigrid/layout": [
         "src/layout.ts"
       ],
+      "@acaprino/sigrid/generative": ["src/generative.ts"],
+      "@acaprino/sigrid/generative/core": ["src/generative/core.ts"],
       "@acaprino/sigrid/assemblies": [
         "src/assemblies.ts"
       ],

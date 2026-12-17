@@ -1,5 +1,5 @@
 {
- "about": "The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and optional features with their own entries): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` are the other names the file exports: constants, types. `fromLibraries` lists library re-exports. Among `also` and `fromLibraries`, use `import type` for the names in `typeOnly`. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.",
+ "about": "The components and the functions of @acaprino/sigrid, written from its source by scripts/agents.mjs. Each entry is a level of the package (the main entry holds what does not draw; then `/primitives`, `/components`, `/layout`, `/assemblies`, and optional features with their own entries): a name is imported from the entry it is listed under. `about` is the comment at the head of a file, `doc` the comment on a component. `props` are the props the toolkit declares; `passesOn` says the component also takes the props of the element or the part it draws. `functions` are the functions and the hooks an app calls (what sets its colours, its type, its density, its motion and its sounds is among them), each with how it is called (`call`) and its comment. `types` are the object types those props and arguments are made of (a column, a notice, an option), with their fields. `also` lists the other exported names. `alsoDocs` provides comments for documented constants and type aliases. `fromLibraries` lists library re-exports. Among `also` and `fromLibraries`, use `import type` for the names in `typeOnly`. `icons` are the names `Icon` draws, all of them; `iconCategories` and `iconCategoryMeta` group them into theme areas; `iconPacks` lists the official icon packs and their entries. A type that ends in … was cut for length: read it whole in the file named. `sigrid-catalog NAME` (bin/sigrid-catalog.mjs) looks a name up here.",
  "rules": "DESIGN.md",
  "icons": [
   "all",
@@ -1145,7 +1145,11 @@
       "PALETTE_PRESETS",
       "PalettePresetGroup",
       "PalettePresetId"
-     ]
+     ],
+     "alsoDocs": {
+      "PALETTE_PRESETS": "Global curated OKLCH colour palettes usable standalone (`paletteDef`) or over any `ThemePreset` (`extendTheme(id, { palette })`).",
+      "PALETTE_PRESET_IDS": "Built-in global Sigrid colour palette ids, usable standalone on Base or as a palette override on any `ThemePreset`."
+     }
     },
     {
      "file": "src/colors.ts",
@@ -1165,7 +1169,11 @@
      "also": [
       "COLOR_NAMES",
       "COLORS"
-     ]
+     ],
+     "alsoDocs": {
+      "COLORS": "The eighteen free colors (for what the user colours: a folder, a group, a mark), in hue order (from red to pink). They are medium tints: the color is user data, the same in both themes, so it holds up on both the light and the dark paper. An app that keeps the list elsewhere too (on its server) keeps the same hex values there. A color that is already saved never falls out of the list.",
+      "COLOR_NAMES": "The name of each color, for those who cannot see it: it is the picker's accessible name (never the hex value)."
+     }
     },
     {
      "file": "src/density.ts",
@@ -1300,7 +1308,13 @@
       "DENSITY_VARIABLES",
       "DensityId",
       "TOUCH_TARGET"
-     ]
+     ],
+     "alsoDocs": {
+      "DENSITIES": "The three presets. `normal` has 36/32/28px controls, 16/12/10px side padding and 40px rows; `compact` and `large` move every height one 4px step and a row two steps. The side padding is 12/10/8px at `compact` and 18/14/12px at `large`: it is a measure inside a control, so it need not be a step of the space scale.",
+      "DENSITY_LIMITS": "What a definition may ask for, in px: a control and a row are never shorter than the 24px hit area of a fine pointer, a side padding never less than one 4px step. A measure outside these bounds is brought to the nearest one.",
+      "DENSITY_VARIABLES": "The names of the variables that `applyDensity` writes: the same for every density.",
+      "TOUCH_TARGET": "The least height of a row, and of the area a control is pressed in, with a coarse pointer, whatever the density (`--touch-target` in `theme.css`)."
+     }
     },
     {
      "file": "src/frame.ts",
@@ -1413,7 +1427,20 @@
       "FrameTop",
       "FrameWindow",
       "IconPackId"
-     ]
+     ],
+     "alsoDocs": {
+      "FRAME_IDS": "Named structural frame patterns for `FrameShell` / `ThemeShell`.",
+      "FRAME_PRESETS": "Built-in structural frame presets (`FRAME_PRESETS`). Layout topology is orthogonal to visual `ThemePreset`: any app can render any `FrameId` under Base or any built-in theme via `<FrameShell frame=\"workspace\" ...>` (or compose `<AppShell>` directly without a frame preset).",
+      "FrameBar": "The height of the title bar: the thin caption of a classic desktop program (`'low'`), the toolkit's own (`'regular'`) or a roomy one (`'tall'`).",
+      "FrameFoot": "What the foot of the window holds on wide frames: nothing, the app's status, the keys that work now, or both.",
+      "FrameGround": "Content surface: base page (`'paper'`) or sunken ground under a card feed (`'quiet'`).",
+      "FrameMeasure": "Horizontal content measure, matching `Column`'s widths (`'page'`, `'prose'`) or full width (`'full'`).",
+      "FrameNav": "Where primary destinations sit on wide frames (`sidebar !== 'drawer'`). `'rail-sidebar'` pairs a compact icon rail for top-level spaces or places with a docked resizable sidebar beside it. `'keys'`: a row of labelled keys under the title bar (an icon over its word), with no sidebar, so the whole width is the work area's. `'dock'` centres up to five places at the foot, `'switcher'` uses a single title-bar menu, and `'strip'` draws a scrollable section index with descriptions below the title bar.",
+      "FrameShell": "Outer `AppShell` form: hairlines on paper (`'line'`) or a work sheet on the window ground (`'sheet'`).",
+      "FrameTop": "Top bar form: standard `TitleBar` (`'bar'`), single top row on a sheet frame (`'unified'`), frameless full-height columns (`'none'`), or the low bar of a classic desktop program with the app's menus flush in it (`'menu'`). `'app-menu'` puts the same menu groups behind one button beside the brand.",
+      "FrameWindow": "The corners of the window the frame fills: `'square'` 0px, `'soft'` 8px or `'round'` 14px, never rounder than the theme's own corners allow (under a square theme the window is square). Only a host that clips the page to the window shows them.",
+      "IconPackId": "Official Sigrid icon pack id paired with a theme (kept as data so core imports no optional packs)."
+     }
     },
     {
      "file": "src/harmony.ts",
@@ -1473,7 +1500,10 @@
      ],
      "also": [
       "AccentSuggestionHarmony"
-     ]
+     ],
+     "alsoDocs": {
+      "AccentSuggestionHarmony": "The wheel relationship an accent suggestion comes from (`spread` when the base has no hue)."
+     }
     },
     {
      "file": "src/hues.ts",
@@ -1570,7 +1600,10 @@
      "also": [
       "HUE_NAMES",
       "HueName"
-     ]
+     ],
+     "alsoDocs": {
+      "HUE_NAMES": "The eighteen tints, in the order of `COLORS` (from red to pink): each is the name of the colour at its place."
+     }
     },
     {
      "file": "src/icons.tsx",
@@ -1589,7 +1622,11 @@
      "also": [
       "SigridCommands",
       "SigridCues"
-     ]
+     ],
+     "alsoDocs": {
+      "SigridCommands": "Augment this interface in an app to restrict command ids (`useCommand`, `<Button command />`, `<KeyHints />`) to a typed union with IDE autocomplete: ```ts declare module '@acaprino/sigrid' { interface SigridCommands { 'item.archive': true } } ``` When left empty, `SigridCommandId` falls back to `string`.",
+      "SigridCues": "Augment this interface in an app to restrict cue names (`useCommand({ cue })`, `<Button cue />`, `<Count cue />`, `useInteractionCue`, `useInteraction().cue`) to a typed union with IDE autocomplete: ```ts declare module '@acaprino/sigrid' { interface SigridCues { 'archive-count': true } } ``` When left empty, `SigridCueId` falls back to `string`."
+     }
     },
     {
      "file": "src/internal/app-height.ts",
@@ -1604,7 +1641,11 @@
      "also": [
       "APP_HEIGHT_VAR",
       "APP_OFFSET_TOP_VAR"
-     ]
+     ],
+     "alsoDocs": {
+      "APP_HEIGHT_VAR": "The custom property, on the root, that holds the height of what the person sees, in px.",
+      "APP_OFFSET_TOP_VAR": "The custom property, on the root, that holds the visual viewport's top pan offset (iOS keyboard pan), in px."
+     }
     },
     {
      "file": "src/internal/desktop-guard.ts",
@@ -1679,7 +1720,10 @@
      "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-dreamdiver`).",
      "also": [
       "DREAMDIVER_ICONS"
-     ]
+     ],
+     "alsoDocs": {
+      "DREAMDIVER_ICONS": "Built-in default icon pack (`Dreamdiver`), original Sigrid quiet editorial & poetic focus artwork (1.35px butt-cap rounded-join strokes with crisp focal dots). Exported from `@acaprino/sigrid` (no `IconProvider` needed) and re-exported from `@acaprino/sigrid/icons-dreamdiver`."
+     }
     },
     {
      "file": "src/internal/drop.ts",
@@ -1777,7 +1821,10 @@
      ],
      "also": [
       "MAX_FILE_BYTES"
-     ]
+     ],
+     "alsoDocs": {
+      "MAX_FILE_BYTES": "The limit of a file, 50 MiB. Without a path (the HTML drop of the window) the bytes cross the IPC whole: a larger file is refused before sending it, with a message."
+     }
     },
     {
      "file": "src/internal/edge-scroll.ts",
@@ -1885,7 +1932,11 @@
       "EmojiPackFormat",
       "EmojiPackId",
       "EmojiProviderProps"
-     ]
+     ],
+     "alsoDocs": {
+      "EMOJI_PACK_IDS": "Identifiers of the built-in system renderer and Sigrid's six optional offline emoji artwork packs.",
+      "EmojiPackFormat": "Rendering format of an `EmojiPack`."
+     }
     },
     {
      "file": "src/internal/focus-current.ts",
@@ -1914,7 +1965,11 @@
      "also": [
       "Glyph",
       "GlyphProps"
-     ]
+     ],
+     "alsoDocs": {
+      "Glyph": "A drawing of an icon pack, as a component.",
+      "GlyphProps": "SVG attributes for a glyph. The icon set owns its stroke weight."
+     }
     },
     {
      "file": "src/internal/icon-pack.tsx",
@@ -1978,7 +2033,10 @@
       "CHROME_GLYPH_NAMES",
       "ChromeGlyphName",
       "IconProviderProps"
-     ]
+     ],
+     "alsoDocs": {
+      "CHROME_GLYPH_NAMES": "Internal control chrome drawings rendered directly as `<svg>` without `Icon`'s wrapper `<span>`."
+     }
     },
     {
      "file": "src/internal/interaction-sound-bank.ts",
@@ -2001,7 +2059,14 @@
       "INTERACTION_SOUNDS",
       "InteractionSoundName",
       "InteractionSoundPackId"
-     ]
+     ],
+     "alsoDocs": {
+      "INTERACTION_SOUNDS": "The sounds available to play directly or assign to UI events.",
+      "INTERACTION_SOUND_PACKS": "Complete seven-cue sound mapping for every Sigrid procedural sound pack.",
+      "INTERACTION_SOUND_PACK_IDS": "Curated acoustic sound-pack identifiers, orthogonal to themes.",
+      "InteractionSoundName": "Identifier of a sound in Sigrid's built-in library.",
+      "InteractionSoundPackId": "Identifier of one of Sigrid's seven procedural Web Audio sound packs."
+     }
     },
     {
      "file": "src/internal/interaction-sound.ts",
@@ -2107,7 +2172,16 @@
       "InteractionSoundOptions",
       "InteractionSoundProps",
       "SOUND_COOLDOWN_MS"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_SOUND_VOLUME": "Default output gain (0..1): subtle tactile micro-sound rather than an alert chime.",
+      "INTERACTION_SOUND_CUES": "Semantic UI events that can be assigned a sound. Each also names its default sound.",
+      "SOUND_COOLDOWN_MS": "Minimum gap in milliseconds between two sounds from a bridge listener, preventing bursts from buzzing. An outcome (commit, toggle, delete, reject, undo, cue) still sounds right after a `detent`, as when a held button completes.",
+      "InteractionSoundCue": "Sound assignment category of an interaction event.",
+      "InteractionSoundMap": "Per-event sound overrides. Omit a key for its default sound, or set it to null for silence.",
+      "InteractionSoundOptions": "Options for `useInteractionSound` and `<InteractionSound />`.",
+      "InteractionSoundProps": "Props of the declarative `<InteractionSound />` bridge listener."
+     }
     },
     {
      "file": "src/internal/interaction.ts",
@@ -2468,7 +2542,19 @@
       "SigridBuiltinCommandId",
       "SigridCommandId",
       "SigridCueId"
-     ]
+     ],
+     "alsoDocs": {
+      "CUE_COOLDOWN_MS": "Minimum time between two reactions on the same cue target, in milliseconds, so bulk updates stay calm.",
+      "INTERACTION_TRACE_LIMIT": "Maximum number of recent interaction events retained in the inspection ring buffer.",
+      "InteractionEventInput": "Input accepted by `bridge.emit`: `ts` defaults to `Date.now()`.",
+      "InteractionKind": "Lifecycle phase or signal emitted on the interaction bridge.",
+      "InteractionListener": "Subscriber notified whenever an interaction event is emitted.",
+      "InteractionSource": "How the interaction was initiated.",
+      "InteractionTone": "Semantic tone of an interaction, derived from the control or command when not explicitly overridden.",
+      "SigridBuiltinCommandId": "Built-in command ids registered by Sigrid itself (`PALETTE_COMMAND`, `UNDO_COMMAND`, `useSchemeCommands`).",
+      "SigridCommandId": "Typed command id: augmented keys of `SigridCommands` (plus built-in Sigrid commands), otherwise `string`.",
+      "SigridCueId": "Typed cue target name: `Extract<keyof SigridCues, string>` when an app augments `SigridCues`, otherwise `string`."
+     }
     },
     {
      "file": "src/internal/kinds.ts",
@@ -2487,7 +2573,11 @@
      "also": [
       "AttachmentKind",
       "ItemKind"
-     ]
+     ],
+     "alsoDocs": {
+      "AttachmentKind": "Kind of an attachment.",
+      "ItemKind": "Kind of an item of the stack."
+     }
     },
     {
      "file": "src/internal/lines.ts",
@@ -2549,7 +2639,12 @@
       "COARSE",
       "NARROW",
       "SHORT"
-     ]
+     ],
+     "alsoDocs": {
+      "COARSE": "A finger, not a mouse: row swiping and the 44px sizes apply here.",
+      "NARROW": "Narrow viewport threshold (860px, matching `--breakpoint-md` in `theme.css`) for phone pickers and narrow layouts; `AppShell` uses its own container width steps (620/850/1000px).",
+      "SHORT": "A short window: under 500px tall, a phone lying down or a window shrunk in height. The frame keeps its bars thin there (the bottom bar is 44px); in classes it is the `short:` variant of theme.css."
+     }
     },
     {
      "file": "src/internal/motion-registry.ts",
@@ -2779,7 +2874,34 @@
       "MovementName",
       "MOVEMENTS",
       "MOVEMENTS_BY_CAUSE"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_MOTION_PRESET": "The preset a page starts with.",
+      "DEFAULT_MOTION_SETTINGS": "What a page starts with.",
+      "MOTION_CAUSES": "The causes, in the order they are offered.",
+      "MOTION_EFFECTS": "The behaviours, in the order they are offered.",
+      "MOTION_PRESETS": "The presets, in the order they are offered.",
+      "MOTION_PRESET_NAMES": "The names of the presets, in the order they are offered.",
+      "MOTION_RESIST": "How much of a drag past its end shows: past a threshold a row or a notice follows by this fraction (`rubberBand`); a page at the end of a path by `edge`.",
+      "MOTION_SCALE": "The scales of what is itself pressed, stamped or cued. A surface that opens starts at `popupFrom` and leaves to `popupLeave`.",
+      "MOTION_SPEED": "The limits of the speed of one movement, as a multiple of its own time.",
+      "MOTION_SPRINGS": "The three springs, for what changes place or size after a gesture. `calm` is critically damped (~0.3% overshoot) for magnetic aerospace-like detents; `lively` adds a tight tactile snap (~4.9% overshoot) for rare completions and turns; `bouncy` adds a bounded elastic settle (~4.8% overshoot, strictly inside the 2px switch inset and within 340 ms) for opt-in bouncy controls.",
+      "MOTION_TIMES": "The toolkit's times, in milliseconds: tight tactical steps for responsive feedback and calm moments.",
+      "MOTION_TIMING": "The rest of the numbers a movement needs. `stagger`: rows that arrive together after a gesture come this many milliseconds apart, the first `max` of them. `follow`: what is inside a moving container settles this long after it. `busy`: a waiting button says so only after `showAfter`, keeps saying it at least `holdFor` once shown, and its ring goes round once every `turn`. `hold`: a press that confirms. `tooltip`: how long before a hint opens and how long it stays warm for the next one. `reject`: how far a refusal swings, in pixels, in a calm and in a lively preset. `gap`: how long the place of a removed row stays empty before the rows below close it (a list row, a quick list, a table row), so the eye sees what went. `popupItems`: the choices of a menu that opens come this many milliseconds apart, the first `max` of them; the gap is half the rows' own, so the last choice is there within a quarter of a second of the press. `attention`: how long the one pass of light of `Attention` takes to cross its part, by the form a theme asks for (`ThemeDef.attention`): the soft `sheen`, or the thin `laser` line, which is quicker. It is the one movement far longer than `peak`, because it is a thing to notice and not an answer to a gesture: it plays once and never loops.",
+      "MOTION_TRAVEL": "How far a thing travels as it enters or leaves, in pixels on the 4px grid: the larger the surface, the longer the way, and always a small part of its own size. `swipe` is how far a page waits beside the one under the finger; `exit` how far a row goes as it leaves.",
+      "MOVEMENTS": "Every movement the toolkit makes, by name. The words are English placeholders, as every word a part says itself (`WordsProvider` changes them: `motionChoice.advanced.movements`). Order is the order of the settings.",
+      "MOVEMENTS_BY_CAUSE": "The movements of each cause: one switch of `MotionChoice` holds them all.",
+      "MOVEMENT_GROUPS": "The groups, in the order they are offered.",
+      "MOVEMENT_NAMES": "Every movement's name, in the order of the settings.",
+      "MotionCause": "What makes a thing move when the person did not decide it, the three a person who is easily pulled away may want still: `itself` (it keeps going while it is in view), `pointer` (the pointer only passed over it) and `elsewhere` (something changed away from where they act). Everything else in the registry answers a press, a choice or a drag.",
+      "MotionEffect": "The behaviours of a preset that a person may switch by themselves, whatever the preset says. `bounce`: a thing turned on or finished grows a little past its size and settles. `stagger`: rows that arrive together come one after the other. `follow`: what is inside a container that moves settles a moment after it. `swing`: a refusal swings wide.",
+      "MotionFrequency": "How often one person meets a movement in a day: it decides whether it plays by default.",
+      "MotionPresetName": "The presets, from the fullest to the quietest.",
+      "MotionSpringName": "The name of a spring.",
+      "MotionTime": "The name of a time of the toolkit.",
+      "MovementGroup": "Where a movement belongs in the settings: what it is for.",
+      "MovementName": "The name of a movement."
+     }
     },
     {
      "file": "src/internal/motion.ts",
@@ -3211,7 +3333,16 @@
       "MOTION_PRESET_EASES",
       "MOTION_SPRING",
       "MotionEase"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_MOTION_FEEL": "Each kind of movement on its own curve of Fluent's, at the toolkit's own times: what enters starts fast and settles, so it never reads as lag (the review of 2026-11-26; one curve for all three, ease-in-out, was the default before).",
+      "MOTION_EASES": "The four curves of CSS as the control points of a cubic Bézier (CSS Easing Functions Level 1).",
+      "MOTION_EASE_NAMES": "The curves a feel may name, in the order they are offered.",
+      "MOTION_PACE": "The limits of the pace: half the toolkit's times to twice them.",
+      "MOTION_PRESET_EASES": "The default easing curve paired with each motion preset (`Rich → fluent`, `Calm → ease-out`, `Minimal → ease`).",
+      "MOTION_SPRING": "The toolkit's calm spring, for what changes place or size after a gesture (a sheet of a `SheetPile` rising, the pill under the chosen item): nearly critically damped, so it settles with an overshoot of about one part in a hundred. The owner's rule of 2026-11-28 (before it the toolkit had no springs). The lively one, with a small visible bounce for the rare moments (2026-12-02), is `MOTION_SPRINGS.lively`.",
+      "MotionEase": "The curve of a movement: one of the four of CSS, the same for every movement, or `fluent`, where each kind of movement has its own of Fluent's (what enters decelerates, what leaves accelerates, what moves in place eases)."
+     }
     },
     {
      "file": "src/internal/overlay.ts",
@@ -3235,7 +3366,15 @@
       "TOASTS_ATTR",
       "TOASTS_LAYER",
       "TOASTS_ROOM_VAR"
-     ]
+     ],
+     "alsoDocs": {
+      "BACKDROP": "The one backdrop of every overlay that dims the page (the owner's decision of 2026-11-20): dialog, sheet, drawer, the attachment viewer and an app's own drawer. The theme engine's `drop` colour (the ink in light, a near-black in dark) at 40%: DESIGN.md `colors.backdrop`.",
+      "BOTTOM_BAR_ROOM_VAR": "The space kept at the bottom of the window (a tab bar on the phone, with the safe area; the actions and the footer of the frame above it): the stack of notices sits that much higher (`Toasts`), and a page that fits outside a frame leaves it (`--fit-height`). `AppShell` writes it on the root where it is the whole screen; an app with a bar of its own, outside the frame, sets it itself (`0px` or unset without a bar).",
+      "SHEET_TOASTS_ROOM": "Where the stack of notices stops, from the bottom of the window, for what lies over the whole window (a sheet, a centred dialog): `--toasts-room` and, while notices show, the frame's own foot under them (`--bottom-bar-room`, the stack sits above it). The foot counts only with notices: `--toasts-room` times 100 is 0px without them and far more than any foot with one, so the `min()` is 0px or the foot. Without notices every value below is its resting one. The bottom padding of a sheet, at every width: 1.5rem (the sheet's `p-6`) or the space of the notices, if greater. It used to apply only below 860px: above that, the stack centered at the bottom covered the foot of the sheet on the right (the controls an app puts there).",
+      "TOASTS_ATTR": "Marks the stack of notices: it lets a modal window recognize it (see `ignoreToasts`).",
+      "TOASTS_LAYER": "The layer of notices, above interactive overlays even when a modal is open.",
+      "TOASTS_ROOM_VAR": "The space the stack of notices takes at the bottom (its height and the 16px from below), written by `Toasts` on the document root: 0px without notices. Sheets reserve it so the notices do not cover their foot."
+     }
     },
     {
      "file": "src/internal/portal-container.tsx",
@@ -3350,7 +3489,12 @@
       "TAG_COLOR",
       "TAG_HUES",
       "TAG_PILL"
-     ]
+     ],
+     "alsoDocs": {
+      "TAG_COLOR": "Background and ink from the variables that `theme.css` puts on `[data-tag-hue]`.",
+      "TAG_HUES": "How many colors the labels have (`--tag-1-*` … `--tag-8-*` in `theme.css`).",
+      "TAG_PILL": "The pill of the Badge (also the label chips in `ChipsInput.tsx`): l2 corners, 8px of side padding."
+     }
     },
     {
      "file": "src/internal/tint.ts",
@@ -3565,14 +3709,30 @@
       "TINT_SHADES",
       "TintMaterial",
       "TintShade"
-     ]
+     ],
+     "alsoDocs": {
+      "CANONICAL_TINT_SHADES": "Canonical tonal presets for component surfaces (`subtle` aliases `lighter`, `deep` aliases `darker`).",
+      "CONTROL_PALETTE_ROLES": "Chromatic palette and harmony roles available to control `color` overrides (`Button`, `Badge`, `Switch`, `Slider`, etc.).",
+      "PALETTE_ROLES": "Palette and harmony roles available to component `tint` variants.",
+      "THEME_REGION_TINT_ATTR": "Root attribute listing space-separated `ThemeTintRegion`s that have an active non-classic theme-level tint.",
+      "THEME_REGION_TINT_VARIABLES": "All CSS custom properties written by `applyThemeRegionTints`, registered in `THEME_VARIABLES` so `copyTheme` syncs portals.",
+      "THEME_TINT_REGIONS": "Distinctive application regions for which every `ThemePreset` declares a predefined tonality (`ThemePreset.tints`).",
+      "TINT_GRADE_RANGE": "Allowed continuous gradation range (`-100` darkest .. `0` classic .. `+100` lightest).",
+      "TINT_MATERIALS": "Optional component finishes, independent of the window material. Omit for a solid tint.",
+      "TINT_SATURATION_RANGE": "Allowed continuous chromatic saturation percentage (`0` neutral gray .. `100` balanced .. `200` vivid palette saturation).",
+      "TINT_SHADES": "Accepted named tonal presets for `tint` and `TintSpec.shade`.",
+      "ThemeRegionTints": "Predefined or customized tonalities per distinctive region on a `ThemePreset`."
+     }
     },
     {
      "file": "src/internal/week-start.ts",
      "about": "The first day of the week where a language is spoken, for the parts that lay days out in weeks (the date fields'\ncalendar, `Heatmap`, `Schedule`): Monday in Italy, Sunday in the United States, Saturday in some countries. The browser\nknows it (`Intl.Locale`'s week info); where it does not, or the locale is not one it knows, the week starts on Monday,\nas ISO 8601 has it. With no locale at all the part keeps its own default: the app has not said where it is.",
      "also": [
       "WeekDay"
-     ]
+     ],
+     "alsoDocs": {
+      "WeekDay": "A day of the week, as `Date.getDay()` counts it: `0` Sunday, `1` Monday … `6` Saturday."
+     }
     },
     {
      "file": "src/languages.ts",
@@ -3581,7 +3741,12 @@
       "LOCALE_BY_LANGUAGE",
       "SigridLanguage",
       "WORDS_BY_LANGUAGE"
-     ]
+     ],
+     "alsoDocs": {
+      "LOCALE_BY_LANGUAGE": "The locale each language writes its dates and numbers in (and starts its weeks by): the `locale` of `WordsProvider`.",
+      "WORDS_BY_LANGUAGE": "The toolkit's words in each language it speaks, by the language's code.",
+      "SigridLanguage": "A language the toolkit speaks by itself: `en` or `it`."
+     }
     },
     {
      "file": "src/lib/utils.ts",
@@ -4103,7 +4268,30 @@
       "ThemeRoom",
       "ThemeShape",
       "ThemeTypeScale"
-     ]
+     ],
+     "alsoDocs": {
+      "ColorHarmony": "The four classical colour-wheel harmonies supported by the theme engine. Primary interactive controls (`primary`, `accent-mark`, `accent`, `ring`) and row selection (`selected`, `selected-ink`) always keep the brand hue `H` so one view never splits selection and accent onto clashing hues: - `monochromatic` (default): 1 hue (`primary`, `selected`, `spot` and `harmony-1..4` all share `H`); - `complementary`: 2 hues (`primary` and `selected` stay on `H`; `spot` and `harmony-2` take `H + 180°`); - `analogous`: 3 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 30°`, `spot` / `harmony-3` on `H − 30°`); - `tetradic`: 4 hues (`primary` and `selected` on `H`, `harmony-2` on `H + 90°`, `spot` / `harmony-3` on `H + 180°`, `harmony-4` on `H + 270°`).",
+      "BUNDLED_FONT_IDS": "Font ids whose WOFF2 files ship bundled in `@acaprino/sigrid/fonts.css` (and `styles.css`).",
+      "DEFAULT_FONT": "The font before any choice (the default).",
+      "DISPLAY_FONT": "Editorial display serif for titles (`applyHeadingFont(el, 'fraunces')`). An app that wants it loads Fraunces locally (e.g. `@fontsource/fraunces`) and passes `'fraunces'`.",
+      "FONTS": "Seventeen OFL families are bundled in `styles/fonts.css`: Instrument Sans (the default), IBM Plex Sans, Inter (fallback), Lexend, Atkinson Hyperlegible Next, Nunito, Figtree, Archivo, Source Sans 3, Source Serif 4, Exo 2, Chakra Petch, JetBrains Mono, Plus Jakarta Sans, Geist, Geist Mono and IBM Plex Mono. The remaining OFL faces can be loaded locally by the app. Inter and the system stack supply glyphs the chosen face lacks.",
+      "SHAPE_RADII": "The corner radii of each shape, in px: l1, l2, l3.",
+      "SYNTAX_ROLES": "The roles of the colours of code (`MarkdownBlocks`' fenced blocks, `CodeBox`, `CodeView`): what a theme's own syntax colours (`ThemeDef.syntax`) can set. What carries a meaning of its own stays the toolkit's: a line added or removed (success, destructive), what is wrong (destructive), a link, the bold and italic of prose.",
+      "SYSTEM_FONT": "The system's own interface font (Segoe UI on Windows): nothing is shipped or fetched for it, and it has a 700. It is not one of `FONTS`, so no list of fonts an app shows to a person has it: an app sets it by name (`applyFont(el, 'system')`). With it the monospace of keys and code is the system's too (`[data-font=\"system\"]` in styles/theme.css).",
+      "DarkDepth": "How deep the dark scheme of a theme is: how dark its page is and how far below it the sidebar sits; the sheets, the lines and the selection follow the page. `standard` is the anthracite every theme had before 2026-11-23; `deep` is a near-black page with a wider step down to the sidebar; `soft` is a lighter charcoal, the page closer to its sheets and its sidebar (the engine's contrast thresholds leave no room for lighter sheets: `DARK_LADDER` in theme-engine.ts).",
+      "DarkTint": "The tint of the dark backgrounds: `theme`, the hue of the theme's grays (`ThemeDef.hue`) at a low chroma the engine sets, or `neutral` grays. A theme whose grays have no chroma has no hue to give and stays neutral. `theme` is the default since the owner's choice of 2026-11-26, on a board of both drawn by the engine: a page of pure gray beside a sidebar and a selection in the theme's colour read as two families of neutrals. `neutral`, the default before, is still a theme's to ask for.",
+      "FontId": "A font `applyFont` or `applyHeadingFont` can set: one of `FONTS`, the system's own (`SYSTEM_FONT`), or `DISPLAY_FONT`.",
+      "PaletteProfile": "How the 18 free colors (marks and their icons) adapt to the theme's character.",
+      "SyntaxColors": "A theme's own colours of code in one scheme, as `#rrggbb`, each one optional: a role left out keeps the toolkit's.",
+      "ThemeCharts": "Default chart chrome (`ThemeDef.charts`): `grid` (default: value axis and horizontal grid lines visible) or `minimal` (grid lines and value axis hidden by default, bars rendered with a subtle accent gradient).",
+      "ThemeChrome": "Interactive control and selection chrome (`ThemeDef.chrome`): - `standard` (default): accent bar on nav/list rows, standard checkboxes, switches, progress bars and bottom tabs. - `quiet`: frameless workspace chrome without side bars, translucent neutral selection pills, borderless panel inputs, raised segment thumb and quiet badges/table headers. - `instrument`: unified chassis chrome bars, etched badges/outline buttons, luminous active rail/progress/focus states in dark, compact telemetry switches (38×20px) and razor-thin square progress tracks. - `tactile`: consumer mobile chrome with muted nav pills, graphite chips/toggles/round checkboxes, plush stretching switches, pill icon buttons, frosted bottom bars with pill tabs and protruding FAB, disc day strips, dot-tip progress rings and ink row marks.",
+      "ThemeElevation": "How raised surfaces, edges and control surfaces are drawn (`ThemeDef.elevation`): - `layered` (default): machined control bevels and layered contact + ambient shadows. - `hairline`: crisp 1px `--color-line` edges with soft diffused light elevation and subtle top button highlight. - `soft`: top specular hairline with soft diffused card drop, flat solid buttons and inset outline hairlines. - `anodized`: inset 1px `--color-line` edges with anodized top rim, 45° machined card chamfers and phosphor dark primary edge. - `flat`: hard 1px `--color-line` edges everywhere with flat controls and compact float shadows.",
+      "ThemeNavCounts": "Navigation queue count presentation (`ThemeDef.navCounts`): - `pill` (default): rounded badge pill (accent-filled on the current row). - `plain`: unboxed tabular numerals in muted ink (strengthening to row ink on the current row).",
+      "ThemeNavMark": "Active navigation row indicator (`ThemeDef.navMark`): - `bar` (default): slim inner accent bar at the start of the active row (R1 classic). - `edge`: accent bar docked flush against the sidebar's outer start edge with an accent-tinted active icon. - `none`: clean selection pill with no side bar.",
+      "ThemeRoom": "Inner room of pages, cards and panels (`ThemeDef.room`): `tight` (8px), `snug` (12px cards / 16px pages), `compact` (16px cards and pages), `regular` (default: 16px cards / 24px pages), or `airy` (24px cards / 32px wide pages).",
+      "ThemeShape": "How round the corners of a theme are. The three nested levels (what sits inside a control, a control, what holds controls) move together, so a preset is a choice of character, not three free numbers: `square` 0/0/0px (no corner anywhere: a terminal, a trading desk), `sharp` 2/4/6px, `soft` 4/6/10px (the default), `round` 6/10/14px. A theme chooses its own with `ThemeDef.shape`.",
+      "ThemeTypeScale": "Typographic hierarchy preset (`ThemeDef.typeScale`): it tunes the typographic roles every title, label, button and figure of the toolkit reads (`display`, `title`, `heading`, `subheading`, `headline`, `card`, `figure`, `label`, `button`: size, interlinea, tracking, weight and case, as `--type-<role>-*` variables in styles/theme.css): - `default`: Sigrid standard 7-step UI scale (12–24px, weights 400–600). - `dense`: compact 13px card titles for dense analytical panes. - `editorial`: tight `-0.02em` heading tracking, crisp 18px panel titles and muted table headers. - `telemetry`: tracked uppercase geometric headings and controls, 14px card titles, 12px uppercase labels and monospaced badges/keys/status bars. - `expressive`: mobile display hierarchy with weight 700 page/section/figure titles and uppercase labels. - `swiss`: one voice at one weight, the hierarchy carried by scale alone: every title at 400 (500 under 18px), tight tracking and interlinea that grow with the size, 13px quiet buttons, 12px spaced capital labels, figures at 400."
+     }
     },
     {
      "file": "src/theme-engine.ts",
@@ -4361,7 +4549,22 @@
       "TONE_PRESETS",
       "TONE_SATURATION_RANGE",
       "TonePreset"
-     ]
+     ],
+     "alsoDocs": {
+      "DARK_POLARITY_LC": "Universal polarity rule (owner, 2026-12-02): a filled surface takes dark ink if and only if the colour as given already holds at least `DARK_POLARITY_LC` (|Lc| 60) with dark ink. Every other colour takes light ink. Result: luminous brands (yellow, lime, mint, ice sky, peach, amber) stay true to their colour with dark ink in both schemes, while saturated mid-tones (emerald, violet, azure spot, rose) never wash out into chalky pastels.",
+      "LABEL_LC": "The perceptual contrast floor (APCA |Lc|) for any label on a filled surface (buttons, badges, spots, active steps, hue fills). Paired with WCAG 1.4.11 (`LABEL_WCAG` = 3:1) in `labelReads` (owner, 2026-12-02: Apple/Radix standard so saturated blues, greens and oranges read crisply without being forced muddy). Text on page surfaces (`ink`, `accent`, `spot-ink`, status text) continues to hold full WCAG AA 4.5:1 / AAA 7:1.",
+      "LABEL_WCAG": "Minimum WCAG ratio paired with `LABEL_LC` for labels on filled surfaces (WCAG 1.4.11 / large UI floor).",
+      "STATUS": "The status colours, beside the red: `success`, `warning` and `info` are text colours, each with a soft background of its own; `highlight` is a background for a match inside a text (a search hit), with the ink on it. They are meanings, not accents: always with a word or an icon, never the only signal. The same for every theme of the same scheme; a theme whose surfaces would sink one moves its lightness just enough to hold (4.5:1 for the text colours on every background and on their soft one; 7:1 for the ink on the highlight).",
+      "DEFAULT_TONE_INTENSITY": "The tone when the user chose none (R11): Balanced (`theme`), keeping the brand colour calm and true to its seed without multiplying chroma by 1.55× by default. `Calm` softens chroma further; `Vivid` boosts it on opt-in.",
+      "OWN_BACKGROUNDS": "How the page and the sidebar of the user's own theme are chosen: the theme's, or from the accent, or a gray.",
+      "OWN_SECONDS": "The color of the selected item: the accent's, its complement, a neighbor of it.",
+      "OWN_SIDEBARS": "The sidebar: the theme's, light like the page, or dark with the selected item filled.",
+      "OWN_TINTS": "How strong the tint of a page derived from the accent is.",
+      "TONE_INTENSITIES": "How intense the colors are, from washed out to as saturated as the screen allows; `theme` is as the theme was designed.",
+      "TONE_LIGHTS": "How light the colors are; `theme` is as the theme was designed.",
+      "TONE_PRESETS": "The three tones the settings offer: Calm, Balanced (the default, R11 — as the theme was designed) and Vivid. Each one moves the accents, the selection and the data colours, so the three read apart at a glance. No tone moves a surface: the page, the sidebar, the lanes and the sheets are the theme's grays in every tone, as the text and the lines are.",
+      "TONE_SATURATION_RANGE": "The tone of the colors, on any theme: the same hues, more or less saturated and lighter or darker. It applies to the accent, the filled button, the selected item and the eighteen free colors; the page and the text stay as they are."
+     }
     },
     {
      "file": "src/theme-presets.ts",
@@ -4923,7 +5126,11 @@
       "THEME_PRESETS",
       "ThemePresetId",
       "VELINA_THEME"
-     ]
+     ],
+     "alsoDocs": {
+      "THEME_PRESETS": "The built-in complete generic themes. Each is purely data composed from Sigrid's base-engine dials — any app can pick one, customize its palette with `extendTheme`, or author a new theme with `defineTheme` without touching CSS or core components.",
+      "THEME_PRESET_IDS": "The built-in complete generic themes offered by Sigrid."
+     }
     },
     {
      "file": "src/themes.ts",
@@ -5080,14 +5287,27 @@
       "NUMERIC_STRETCH_VARIABLE",
       "THEME_ATTRIBUTES",
       "THEME_VARIABLES"
-     ]
+     ],
+     "alsoDocs": {
+      "BASE_THEME": "A plain gray theme with no accent: the toolkit's baseline for the first paint and the names of the variables. In light it stands on the bright ladder, the ground of the apps' colour palettes (`colorPalette`), so the first paint of an app and its own theme share their page, sidebar and sheets (the owner, 2026-12-02).",
+      "FONT_VARIABLE": "The font variable, written by `applyFont`.",
+      "HEADING_FONT_VARIABLE": "The titles' font, weight and optional width stretch, written by `applyHeadingFont`; unset, titles use the interface font at 500.",
+      "MONO_FONT_VARIABLE": "The monospace font variable, written by `applyThemePreset` when a theme ships a monospace override.",
+      "NUMERIC_FONT_VARIABLE": "The numeric figures' font and optional width stretch, written by `applyNumericFont`; unset, figures inherit `--font-sans` with `tabular-nums`.",
+      "THEME_ATTRIBUTES": "The root attributes that carry the theme, look dials, font and density: another document that shows part of the app copies them (`copyTheme`).",
+      "THEME_VARIABLES": "The names of the variables that `applyTheme`, `applyFont`, `applyHeadingFont`, `applyNumericFont` and `applyDensity` write: they are the same for every theme, scheme and density, but for the surfaces of a glass page (`GLASS_VARIABLES`), which only a glass theme writes.",
+      "HeadingWeight": "The weights a heading font may take (R7)."
+     }
     },
     {
      "file": "src/words-it.ts",
      "about": "The toolkit's words in Italian: every word a component says by itself (`Words`), as an Italian interface says it.\nAn app in Italian passes it once, with its locale: `<WordsProvider words={ITALIAN_WORDS} locale=\"it-IT\">`, and no\napp translates the toolkit again. Each function agrees with its number and its gender («1 etichetta», «2 etichette»;\n«Mese precedente», «Anno precedente»). The names of the keys are the ones printed on an Italian keyboard (Maiusc,\nInvio, Canc); the words a developer's interface keeps in English in Italy too (Ctrl, Tab, Password, Email, Input)\nstay as they are.",
      "also": [
       "ITALIAN_WORDS"
-     ]
+     ],
+     "alsoDocs": {
+      "ITALIAN_WORDS": "The toolkit's own words, in Italian."
+     }
     },
     {
      "file": "src/words.tsx",
@@ -5646,7 +5866,7 @@
         },
         {
          "name": "generative",
-         "type": "{ readonly label: string; readonly streaming: string; readonly invalid: string; readonly showSource: string; readonly hideSource: string; readonly confirmAction: string; readonly submit: string; read…",
+         "type": "{ readonly label: string; readonly streaming: string; readonly invalid: string; readonly showSource: string; readonly hideSource: string; readonly confirmAction: string; readonly actionFailed: string…",
          "required": true,
          "doc": "What `GenerativeSurface` and `generativePlugin` say by themselves."
         }
@@ -6036,7 +6256,7 @@
         },
         {
          "name": "generative",
-         "type": "Partial<{ readonly label: string; readonly streaming: string; readonly invalid: string; readonly showSource: string; readonly hideSource: string; readonly confirmAction: string; readonly submit: stri…",
+         "type": "Partial<{ readonly label: string; readonly streaming: string; readonly invalid: string; readonly showSource: string; readonly hideSource: string; readonly confirmAction: string; readonly actionFailed…",
          "doc": "What `GenerativeSurface` and `generativePlugin` say by themselves."
         }
        ]
@@ -6045,7 +6265,11 @@
      "also": [
       "CalendarSpan",
       "DEFAULT_WORDS"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_WORDS": "The toolkit's own words, in English: the placeholders an app replaces.",
+      "CalendarSpan": "The span the calendar's arrows move by, in its three views."
+     }
     }
    ],
    "typeOnly": [
@@ -6184,7 +6408,12 @@
       "ICON_CATEGORY_META",
       "ICON_CATEGORY_OF",
       "IconCategory"
-     ]
+     ],
+     "alsoDocs": {
+      "ICON_CATEGORIES": "Functional theme areas organizing Sigrid's icon meanings (similar to shadcn.io/icons category filters).",
+      "ICON_CATEGORY_META": "Metadata for every icon theme area (English and Italian labels and search keywords).",
+      "ICON_CATEGORY_OF": "Theme area assignment for every semantic `IconName`. TypeScript enforces complete coverage."
+     }
     },
     {
      "file": "src/icons.tsx",
@@ -6220,14 +6449,20 @@
      "also": [
       "ICON_NAMES",
       "IconName"
-     ]
+     ],
+     "alsoDocs": {
+      "ICON_NAMES": "What an icon can mean: the main views, the sidebar's groups, the settings sections, the entries of the menus (the «…» actions, the profile menu, the «Move to…» places, the view bar's filter and sort), the rows of a tree of files (`folder`, `folderOpen` for a folder shown open, `file`), the four tones of a message (`info`, `check`, `alert` for a warning, `error` for a failure), and the parts of a project and of a system. `error` is the one look of a failure, the circle with an X, wherever one is shown: a `Note`, a toast, a progress and a step that failed; it is never `info` (the circle with an «i»). The parts of a project and of a system, each a meaning no other name has: `code` (source code, a symbol of it), `branch` (a line of work that leaves another), `package` (a unit that is built or shipped), `layers` (things one over the other, a group that opens in place), `graph` (things joined by relations; what holds what is `structure`), `gateway` (the way in to a system; what answers behind it is a `service`), `device` (a computer, a phone), `key` (what proves who one is; the person is `account`), `globe` (the web, and a thing that is out there) and `external`, a press that leaves the app (a page opened in the browser; `link` is the address). `globe` says what a thing is, `external` what a press does: a thing outside what a graph is about is neither, it says so with the word «external» (`GraphNode.external`). And of a workspace: `terminal` (a shell, a command line), `split` (a pane divided in two, the action that divides one) and `sliders` (the settings of one thing, as `settings` is those of the app). And of an app for a person's day, on a phone as on a computer: `home` (the first place, the overview), `journal` (a record kept day by day), `stats` (figures over time, a place of charts) and `trend` (one figure's line), `cart` (what is to be bought), `share` (send a thing to another person or app), `camera` (take a picture) and `image` (a picture, one chosen from the library), `crop` (cut a picture), `favorite` (a thing kept among the chosen ones) and `love` (what a person likes), `target` (a goal), `addDate` (put a thing on a day), `addUser` (invite or add a person), `lock` (a thing kept private, a locked feature), `location` (a place), `payment` (a card, a subscription paid), `security` (protection, privacy), `show` and `hide` (what is hidden, as a password), `offline` (no connection, not synced), `skip` (go past a step), `swap` (put one thing in place of another), `bug` (a fault to report), `help` (a question, the help) and `meal` (a meal, a dish). And `flag`: how much a thing matters, its priority (a mark set on it). And `comment`: a remark written on a thing, and the place where its remarks are read and written (one speech bubble); `threads` is a conversation, messages that answer each other. And for scheduling, recurring work, notes and completion: `calendarDays` (upcoming days on a calendar), `calendarRange` (a span of days across a calendar), `sunrise` (morning, tomorrow), `alarm` (a timed reminder), `snooze` (postpone to a later time), `timer` (a countdown or focus timer), `checkCircle` (a completed item), `stickyNote` (a quick note), `listPlus` (add to or create a list), `clipboardList` (a structured plan or project), `repeat` (a recurring schedule or loop) and `chevronUp` (collapse or move upward, matching `chevron` and `chevronDown`). And everyday topics and subjects for personal spaces, areas and collections: home and family (`sofa`, `bath`, `lamp`, `baby`, `pawPrint`, `cat`, `dog`), work and study (`briefcase`, `building`, `graduationCap`, `library`, `notebook`, `laptop`, `fileText`), travel and transport (`rocket`, `plane`, `map`, `compass`, `tent`, `luggage`, `train`, `ship`, `car`, `bike`, `mountain`, `palmTree`), health and sport (`heartPulse`, `stethoscope`, `apple`, `activity`, `footprints`, `waves`, `smile`), money and shopping (`banknote`, `shoppingBag`, `gift`), food and drink (`coffee`, `cookingPot`, `pizza`, `wine`, `beer`, `cake`, `carrot`), nature and animals (`sprout`, `leaf`, `pineTree`, `snowflake`, `flame`, `droplet`, `bird`, `fish`), leisure and tools (`music`, `gamepad`, `penTool`, `headphones`, `guitar`, `tv`, `partyPopper`, `puzzle`, `hammer`, `wrench`, `paintbrush`, `shirt`, `scissors`). And for audio state, market data and system workflows: `volume` (active audio, a speaker with waves) and `mute` (muted audio, the same speaker with an X), `candlestick` (a candlestick price chart with wicks on an axis; a single value's line is `trend`), `cpu` (a processor, compute process or agent), `queue` (items or messages waiting in line with direction; a numbered text list is `listOrdered`), and `feature` (a product capability or modular block; the parts a system is made of is `structure`)."
+     }
     },
     {
      "file": "src/lib/field.ts",
      "about": "What every field of the toolkit shares, so a text box, a select, a combo box, a date, the labels field and the\nformatted text look and answer alike. `Input` is the baseline outline field; the others take\nthese parts and add what is their own. The focus ring is in `focus.ts` (`FOCUS_FIELD` and its forms). Tailwind reads\nthe classes as they are written here, so a part with a variant is a constant of its own, in each form it is used.",
      "also": [
       "FieldVariant"
-     ]
+     ],
+     "alsoDocs": {
+      "FieldVariant": "Visual weight of a field or picker: `outline` (3:1 border), `soft` (light borderless fill), or `quiet` (borderless transparent)."
+     }
     },
     {
      "file": "src/primitives.ts",
@@ -6366,7 +6601,10 @@
      ],
      "also": [
       "BadgeTone"
-     ]
+     ],
+     "alsoDocs": {
+      "BadgeTone": "The status a badge can say: each is the status text colour on its soft ground. `danger` is the destructive red."
+     }
     },
     {
      "file": "src/primitives/button.tsx",
@@ -6506,7 +6744,10 @@
      "also": [
       "ButtonProps",
       "QUIET_CHIP"
-     ]
+     ],
+     "alsoDocs": {
+      "QUIET_CHIP": "The neutral quiet chip (a row of quick choices in an app), on top of the `ghost` variant. R2 keeps the accent for the primary action, the selection, today and focus: chips are neutral, so the fill is the subtle fill (the ink at 6%) with the ink as text; the pressed chip is the caller's selection tint."
+     }
     },
     {
      "file": "src/primitives/card.tsx",
@@ -6999,7 +7240,10 @@
      ],
      "also": [
       "DialogWidth"
-     ]
+     ],
+     "alsoDocs": {
+      "DialogWidth": "The widest a centred dialog grows, from the `sm` width of the window up (under it, the window less a margin): `md` 512px, a name or a confirmation (the default); `lg` 672px, a form of several fields; `xl` 896px, a list or a table to choose from. Steps of the scale, named with the toolkit's words for a size."
+     }
     },
     {
      "file": "src/primitives/dot.tsx",
@@ -7447,7 +7691,10 @@
       "FrameSource",
       "FrameSurfaceProps",
       "FrameWheelEvent"
-     ]
+     ],
+     "alsoDocs": {
+      "FrameSource": "What can be drawn: encoded bytes, a `Blob`, or a bitmap the surface takes over."
+     }
     },
     {
      "file": "src/primitives/heading.tsx",
@@ -8215,7 +8462,12 @@
       "SplitProps",
       "TextListProps",
       "TextProps"
-     ]
+     ],
+     "alsoDocs": {
+      "LayoutAttributes": "What a part of the layout hands to its element: its id, its role, its `aria-*` and `data-*`; never a class or a style.",
+      "LayoutElement": "The element a pile or a row is: a `div`, or the element its content asks for (a list, a list item, a section, an aside).",
+      "Space": "A step of the spacing scale: 4, 8, 12, 16 or 24px (`xs` to `xl`) between the parts of a screen that is worked in, and 32, 48 or 64px (`2xl`, `3xl`, `4xl`) between the few large parts of a page that is read once (a welcome, a first run), where the room is what tells them apart. A list, a form or a panel stays within `xl`, and a region with nothing in it yet is an `Empty`, which has its own room."
+     }
     },
     {
      "file": "src/primitives/level-meter.tsx",
@@ -8396,7 +8648,10 @@
      "also": [
       "MorphIconName",
       "MorphIconProps"
-     ]
+     ],
+     "alsoDocs": {
+      "MorphIconName": "The shape a `MorphIcon` draws at rest before turning into an X when `active`."
+     }
     },
     {
      "file": "src/primitives/motion-display.tsx",
@@ -8756,7 +9011,10 @@
      ],
      "also": [
       "PopoverWidth"
-     ]
+     ],
+     "alsoDocs": {
+      "PopoverWidth": "The widths of a card above its own 320px: steps of the scale, named with the toolkit's words for a size (as `SheetWidth`)."
+     }
     },
     {
      "file": "src/primitives/progress.tsx",
@@ -9376,7 +9634,11 @@
      "also": [
       "SheetCloseReason",
       "SheetWidth"
-     ]
+     ],
+     "alsoDocs": {
+      "SheetCloseReason": "Why a sheet asks to close: the Esc key, a press outside it, or anything else (a close button, the code).",
+      "SheetWidth": "The widest a sheet at the side grows, from the `sm` width of the window up (under it, three quarters of the window): `sm` 384px, a form of a few fields (the default); `md` 448px, a message being written beside the mail; `lg` 512px, the width of a dialog. Steps of the scale, named with the toolkit's words for a size. A sheet at the top or the foot is as wide as the window, whatever its width."
+     }
     },
     {
      "file": "src/primitives/skeleton.tsx",
@@ -9666,7 +9928,10 @@
      "also": [
       "SparklineProps",
       "SparklineTone"
-     ]
+     ],
+     "alsoDocs": {
+      "SparklineTone": "Token colour of the trend line: accent (default), neutral, success or danger."
+     }
     },
     {
      "file": "src/primitives/Swatches.tsx",
@@ -10301,7 +10566,10 @@
      "also": [
       "TOOLTIP_DELAY_MS",
       "TooltipProps"
-     ]
+     ],
+     "alsoDocs": {
+      "TOOLTIP_DELAY_MS": "The delay before the hint appears, on pointer hover. On focus (Tab) it appears right away."
+     }
     },
     {
      "file": "src/primitives/waveform.tsx",
@@ -10947,7 +11215,10 @@
      "also": [
       "CALENDAR_WORDS",
       "CalendarProps"
-     ]
+     ],
+     "alsoDocs": {
+      "CALENDAR_WORDS": "The names in English: the toolkit's placeholders (`calendarWords` gives an app's)."
+     }
     },
     {
      "file": "src/components/card-carousel.tsx",
@@ -11049,7 +11320,10 @@
      "also": [
       "CardCarouselLayout",
       "CardCarouselProps"
-     ]
+     ],
+     "alsoDocs": {
+      "CardCarouselLayout": "Visual arrangement of cards in a `CardCarousel`: fanned side peek (`fan`, default) or stacked pile (`stack`)."
+     }
     },
     {
      "file": "src/components/change-summary.tsx",
@@ -11136,7 +11410,11 @@
       "ChangeDirection",
       "ChangeSummaryProps",
       "ChangeTone"
-     ]
+     ],
+     "alsoDocs": {
+      "ChangeDirection": "Arrow direction for `good` and `bad` rows. Defaults to `up` for `good` and `down` for `bad`.",
+      "ChangeTone": "Semantic tone of a single change row."
+     }
     },
     {
      "file": "src/components/chip-strip.tsx",
@@ -12080,7 +12358,10 @@
      "also": [
       "CONVERSATION_NEAR_PX",
       "ConversationProps"
-     ]
+     ],
+     "alsoDocs": {
+      "CONVERSATION_NEAR_PX": "How near the end, in px, the reader counts as back at the latest message."
+     }
     },
     {
      "file": "src/components/copy-button.tsx",
@@ -12240,7 +12521,10 @@
      "also": [
       "COPIED_MS",
       "CopyButtonProps"
-     ]
+     ],
+     "alsoDocs": {
+      "COPIED_MS": "How long the button says «Copied» before it is the copy button again."
+     }
     },
     {
      "file": "src/components/DateField.tsx",
@@ -13332,7 +13616,13 @@
       "EmojiCategoryId",
       "EmojiSkinTone",
       "PickerItemKind"
-     ]
+     ],
+     "alsoDocs": {
+      "EMOJI_PICKER_CATEGORIES": "Canonical Unicode emoji categories paired with Sigrid semantic `IconName` tabs.",
+      "EmojiCategoryId": "Built-in Unicode emoji category identifier.",
+      "EmojiSkinTone": "Fitzpatrick skin-tone index (`0` = default neutral yellow, `1`–`5` = light to dark).",
+      "PickerItemKind": "Kind of selectable item rendered inside `EmojiPicker`."
+     }
     },
     {
      "file": "src/components/emoji-picker-model.ts",
@@ -13390,7 +13680,10 @@
      ],
      "also": [
       "EmojiRecentMode"
-     ]
+     ],
+     "alsoDocs": {
+      "EmojiRecentMode": "How recents are ordered: `'frequent'` ranks by usage count + recency, `'recent'` by most recently picked."
+     }
     },
     {
      "file": "src/components/emoji-picker.tsx",
@@ -14349,7 +14642,19 @@
       "EmojiPickerStatus",
       "EmojiPickerTriggerProps",
       "EmojiPickerValueProps"
-     ]
+     ],
+     "alsoDocs": {
+      "EmojiPickerContentProps": "Props of `EmojiPickerContent`.",
+      "EmojiPickerMode": "Preset mode for `EmojiPicker` when custom `sets` are not passed directly.",
+      "EmojiPickerPanelProps": "Props of `EmojiPickerPanel`.",
+      "EmojiPickerProps": "Props of `EmojiPicker` root provider and default popover/inline widget.",
+      "EmojiPickerSearchFn": "Custom synchronous or asynchronous search ranker passed to `EmojiPicker` `search` (for example, local Model2Vec embeddings, Fuse.js, or a native backend index).",
+      "EmojiPickerSearchProps": "Props of `EmojiPickerSearch`.",
+      "EmojiPickerSize": "Density/sizing preset for grid cells and glyphs.",
+      "EmojiPickerStatus": "Async dataset loading status (when `loadData` or `dataUrl` is supplied).",
+      "EmojiPickerTriggerProps": "Props of `EmojiPickerTrigger`.",
+      "EmojiPickerValueProps": "Renders an emoji, Sigrid semantic `Icon`, or custom item inline at surrounding typography size."
+     }
     },
     {
      "file": "src/components/empty.tsx",
@@ -14711,7 +15016,10 @@
      "also": [
       "FileDropProps",
       "FileDropReason"
-     ]
+     ],
+     "alsoDocs": {
+      "FileDropReason": "Why a file was not taken: its type is not in `accept`, it is over `maxFileBytes`, or there were more than allowed."
+     }
     },
     {
      "file": "src/components/filter-bar.tsx",
@@ -14897,7 +15205,10 @@
       "FilterBarProps",
       "FilterOperator",
       "FilterPopoverProps"
-     ]
+     ],
+     "alsoDocs": {
+      "FilterOperator": "The comparison a filter rule makes against a field."
+     }
     },
     {
      "file": "src/components/flip-card.tsx",
@@ -15077,7 +15388,10 @@
      "also": [
       "FocusCardProps",
       "FocusCardTone"
-     ]
+     ],
+     "alsoDocs": {
+      "FocusCardTone": "Surface tone of a focus card: raised neutral card (`soft`), accent selection tint (`accent`), or neutral quiet fill (`quiet`)."
+     }
     },
     {
      "file": "src/components/form-field.tsx",
@@ -15591,9 +15905,8 @@
         },
         {
          "name": "onSubmit",
-         "type": "(answer: InquiryAnswer) => void",
-         "required": true,
-         "doc": "Called with the structured answer when the person submits."
+         "type": "((answer: InquiryAnswer) => void)",
+         "doc": "Called with the structured answer on submit. Omit for a read-only question."
         },
         {
          "name": "onSkip",
@@ -16160,7 +16473,12 @@
       "ItemRowProps",
       "SWIPE_ROW_THRESHOLD_PX",
       "SwipeRowProps"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_EXIT_HOLD_MS": "Default pause (ms, at pace 1) an exiting row holds its empty slot before collapsing.",
+      "SWIPE_ROW_THRESHOLD_PX": "Horizontal travel (px) before a row swipe arms its action.",
+      "ItemRowData": "What tells a row from the others for the app's own code: `data-*` attributes, put on the row's list item (a task's id, for a sound, a test, bringing the focus back to it). They style nothing."
+     }
     },
     {
      "file": "src/components/lightbox.tsx",
@@ -16281,6 +16599,11 @@
          "name": "plugins",
          "type": "readonly MarkdownPlugin[]",
          "doc": "What draws a fenced block of its language in place of the code box (`mermaidPlugin` from `@acaprino/sigrid/mermaid`, or the app's own). A constant: the same list at every render."
+        },
+        {
+         "name": "streaming",
+         "type": "boolean",
+         "doc": "Pass false when the author has stopped writing, even if a code fence was left open."
         },
         {
          "name": "resolveImage",
@@ -16551,7 +16874,10 @@
       "MessageProps",
       "MessageVote",
       "ResponseFeedbackProps"
-     ]
+     ],
+     "alsoDocs": {
+      "MessageVote": "What the reader said of an answer."
+     }
     },
     {
      "file": "src/components/metric.tsx",
@@ -16801,7 +17127,10 @@
      "also": [
       "NoteProps",
       "NoteTone"
-     ]
+     ],
+     "alsoDocs": {
+      "NoteTone": "What a note says: a piece of information, a success, a warning or an error."
+     }
     },
     {
      "file": "src/components/on-this-page.tsx",
@@ -16956,14 +17285,12 @@
         },
         {
          "name": "onAllow",
-         "type": "(scope: string | undefined) => void",
-         "required": true,
+         "type": "((scope: string | undefined) => void)",
          "doc": "The person allowed it, for the chosen scope (its `id`; `undefined` when the card has no scopes)."
         },
         {
          "name": "onDeny",
-         "type": "(scope: string | undefined) => void",
-         "required": true,
+         "type": "((scope: string | undefined) => void)",
          "doc": "The person denied it, for the chosen scope."
         },
         {
@@ -17312,7 +17639,7 @@
         {
          "name": "busy",
          "type": "boolean",
-         "doc": "Active while the model is still reasoning: opens automatically and shows the active step in the row summary."
+         "doc": "Open and summarize the active step while reasoning. If omitted, inferred from running steps."
         },
         {
          "name": "seconds",
@@ -17479,7 +17806,10 @@
       "ReasoningProps",
       "ToolCallProps",
       "ToolCallStatus"
-     ]
+     ],
+     "alsoDocs": {
+      "ToolCallStatus": "Where a tool's call is: not started, under way, ended well, failed."
+     }
     },
     {
      "file": "src/components/redaction-preview.tsx",
@@ -18133,6 +18463,11 @@
          "name": "icon",
          "type": "\"feed\" | \"focus\" | \"bold\" | \"comment\" | \"tag\" | \"delete\" | \"undo\" | \"split\" | \"link\" | \"code\" | \"data\" | \"map\" | \"search\" | \"video\" | \"filter\" | \"image\" | \"stop\" | \"sort\" | \"error\" | \"keyboard\" | \"fi…",
          "doc": "An icon that tells what kind of request it is; none for most."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean",
+         "doc": "The app cannot currently handle this suggestion."
         }
        ]
       }
@@ -18487,7 +18822,10 @@
       "ToolCallCardProps",
       "ToolCallCardStatus",
       "ToolCallGroupProps"
-     ]
+     ],
+     "alsoDocs": {
+      "ToolCallCardStatus": "Lifecycle state of a tool call card."
+     }
     },
     {
      "file": "src/components/transcript.tsx",
@@ -18831,7 +19169,7 @@
         },
         {
          "name": "render",
-         "type": "(block: { code: string; lang: string; source: ReactNode; open?: boolean | undefined; }) => ReactNode",
+         "type": "(block: { code: string; lang: string; source: ReactNode; open?: boolean | undefined; streaming?: boolean | undefined; }) => ReactNode",
          "required": true,
          "doc": "Draws the block. `code` is the text between the fences and `lang` the language as written; `source` is the block as the toolkit shows code (the box with its `CopyButton`), for a plugin that cannot draw this text (a diagram still being typed) or that shows the source beside its drawing. `open` is true while the closing fence has not arrived yet (for example in a streaming assistant message)."
         }
@@ -19021,7 +19359,10 @@
      ],
      "also": [
       "AppShellContext"
-     ]
+     ],
+     "alsoDocs": {
+      "AppShellContext": "The frame around, for the parts that change with its width. Absent outside an `AppShell`."
+     }
     },
     {
      "file": "src/layout/action-bars.tsx",
@@ -20151,7 +20492,10 @@
      "also": [
       "MENUBAR_FLUSH_POPUP",
       "MenubarProps"
-     ]
+     ],
+     "alsoDocs": {
+      "MENUBAR_FLUSH_POPUP": "The popup of a flush bar, and of a submenu opened from it: a sheet of the bar's own paper, square, with rows that reach its edges, raised by its shadow alone (R4). It reads as the bar let down, not as a card laid over the page."
+     }
     },
     {
      "file": "src/layout/multi-pane-solution.ts",
@@ -20346,7 +20690,11 @@
       "MultiPaneColumnForm",
       "MultiPaneProps",
       "MultiPaneSurface"
-     ]
+     ],
+     "alsoDocs": {
+      "MultiPaneColumnForm": "Rendered form of a column after responsive container measurement.",
+      "MultiPaneSurface": "Surface token for a column along Sigrid's monotonic elevation ladder (R4)."
+     }
     },
     {
      "file": "src/layout/nav-list.tsx",
@@ -20451,7 +20799,10 @@
      "also": [
       "NavItemProps",
       "NavListProps"
-     ]
+     ],
+     "alsoDocs": {
+      "NavItemProps": "A row that acts in the page (`onClick`), or, with `href`, a link."
+     }
     },
     {
      "file": "src/layout/nav-pages.tsx",
@@ -20532,7 +20883,10 @@
      "also": [
       "NAV_PAGES_SWIPE",
       "NavPagesProps"
-     ]
+     ],
+     "alsoDocs": {
+      "NAV_PAGES_SWIPE": "How near the start edge a swipe back begins, how far it travels before it commits (px), and the flick velocity (px/ms)."
+     }
     },
     {
      "file": "src/layout/navigation-trail.tsx",
@@ -21266,7 +21620,10 @@
      "also": [
       "SheetPileProps",
       "SheetPileTone"
-     ]
+     ],
+     "alsoDocs": {
+      "SheetPileTone": "Surface tone of a sheet head at the foot: the page, a soft tint of the accent, or the accent's selection tint."
+     }
     },
     {
      "file": "src/layout/sidebar-account.tsx",
@@ -21313,7 +21670,10 @@
      ],
      "also": [
       "SidebarAccountProps"
-     ]
+     ],
+     "alsoDocs": {
+      "SidebarAccountProps": "The button's own attributes and handlers (`onClick`, `aria-*`, `ref`) go to the button, not to the row around it."
+     }
     },
     {
      "file": "src/layout/sidebar-row.tsx",
@@ -22360,7 +22720,10 @@
      "also": [
       "FrameShellProps",
       "ThemeShellProps"
-     ]
+     ],
+     "alsoDocs": {
+      "ThemeShellProps": "The same props as `FrameShell`: the frame is the app's, whatever its theme."
+     }
     },
     {
      "file": "src/layout/title-bar.tsx",
@@ -22441,7 +22804,12 @@
       "TitleBarProps",
       "TitleBarSizeContext",
       "WindowControlsProps"
-     ]
+     ],
+     "alsoDocs": {
+      "TitleBarDragContext": "The drag attributes of the bar around, for the parts inside it that move the window too.",
+      "TitleBarSizeContext": "The size of the bar around, which the toolbar inside it follows.",
+      "TitleBarDragProps": "The attributes a host reads to know where a window can be dragged from: `{ 'data-…': '' }`."
+     }
     },
     {
      "file": "src/layout/toolbar-menu.tsx",
@@ -23810,7 +24178,10 @@
      "also": [
       "AttachmentsSectionProps",
       "AttachmentState"
-     ]
+     ],
+     "alsoDocs": {
+      "AttachmentState": "The state of an attachment, as the app says it: `ready` can be opened; `uploading` is being uploaded (with `progress`); `failed` could not be uploaded (with optional `retry`); `arriving` is arriving from the sync; `notUploaded` the other device has not uploaded it yet; `overLimit` exceeds the limit; `textOnly` only its text is left."
+     }
     },
     {
      "file": "src/assemblies/AttachmentViewer.tsx",
@@ -24013,7 +24384,11 @@
       "AttachmentViewerPresentation",
       "AttachmentViewerProps",
       "VIEWER_ZOOMS"
-     ]
+     ],
+     "alsoDocs": {
+      "VIEWER_ZOOMS": "The zoom steps: the width of the column is 1.",
+      "AttachmentViewerPresentation": "How the viewer appears: over the page as a right-hand sheet (default), or embedded inside a pane."
+     }
     },
     {
      "file": "src/assemblies/auth-form.tsx",
@@ -24162,7 +24537,11 @@
       "AUTH_PASSWORD_MIN",
       "AuthFormProps",
       "AuthMode"
-     ]
+     ],
+     "alsoDocs": {
+      "AUTH_PASSWORD_MIN": "The least characters a new password has, when the app does not say.",
+      "AuthMode": "Which form it is: signing in, signing up, or asking for a link that opens the account."
+     }
     },
     {
      "file": "src/assemblies/board.tsx",
@@ -24413,7 +24792,10 @@
       "BOARD_ITEM_TYPE",
       "BoardCardProps",
       "BoardProps"
-     ]
+     ],
+     "alsoDocs": {
+      "BOARD_ITEM_TYPE": "What a dragged card carries: its key. A column carries its id under its own type, so the two never mix."
+     }
     },
     {
      "file": "src/assemblies/chat.tsx",
@@ -24709,7 +25091,11 @@
       "ChatInquiry",
       "ChatPermission",
       "ChatProps"
-     ]
+     ],
+     "alsoDocs": {
+      "ChatInquiry": "An inline human-in-the-loop question inside an assistant turn (`Inquiry`).",
+      "ChatPermission": "An inline permission or tool-approval request inside an assistant turn (`PermissionRequest`)."
+     }
     },
     {
      "file": "src/assemblies/ColorMatch.tsx",
@@ -25459,7 +25845,12 @@
       "PALETTE_COMMAND",
       "UNDO_COMMAND",
       "UNDO_STACK_MAX"
-     ]
+     ],
+     "alsoDocs": {
+      "PALETTE_COMMAND": "The id of the command the registry holds by itself: Ctrl+K, which opens the palette.",
+      "UNDO_COMMAND": "The id of the command registered by `useInteractionUndo`: Z, which reverses the latest undoable commit (R12).",
+      "UNDO_STACK_MAX": "Maximum undoable entries kept in reverse time order by `useInteractionUndo` (R12: ten)."
+     }
     },
     {
      "file": "src/assemblies/contact-form.tsx",
@@ -25629,7 +26020,10 @@
      "also": [
       "DecisionAnswer",
       "DecisionInboxProps"
-     ]
+     ],
+     "alsoDocs": {
+      "DecisionAnswer": "Which of the two quick answers the person picked."
+     }
     },
     {
      "file": "src/assemblies/dictation.tsx",
@@ -26101,7 +26495,13 @@
       "ITALIAN_MOTION_CHOICE_TEXT",
       "LOOK_TEXT_BY_LANGUAGE",
       "MOTION_CHOICE_TEXT_BY_LANGUAGE"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_MOTION_CHOICE_TEXT": "The English words of `MotionChoice`: the toolkit's (`DEFAULT_WORDS.motionChoice`).",
+      "ITALIAN_MOTION_CHOICE_TEXT": "The Italian words of `MotionChoice`, every movement named (`ITALIAN_WORDS.motionChoice`).",
+      "LOOK_TEXT_BY_LANGUAGE": "The words of the choices of the look in each language: `LOOK_TEXT_BY_LANGUAGE.it.density` is `DensityChoice`'s `text`.",
+      "MOTION_CHOICE_TEXT_BY_LANGUAGE": "The words of `MotionChoice` in each language, for an app that passes `text` itself."
+     }
     },
     {
      "file": "src/assemblies/LookSettings.tsx",
@@ -26163,7 +26563,17 @@
         },
         {
          "name": "detail",
-         "type": "ReactNode"
+         "type": "ReactNode",
+         "doc": "A fact of the option at the end of its row, before the mark (a price or a size)."
+        },
+        {
+         "name": "tabStop",
+         "type": "boolean",
+         "doc": "Let the first option receive keyboard focus when the group has no selection yet."
+        },
+        {
+         "name": "disabled",
+         "type": "boolean"
         }
        ]
       },
@@ -26184,6 +26594,18 @@
          "name": "children",
          "type": "ReactNode",
          "required": true
+        },
+        {
+         "name": "required",
+         "type": "boolean"
+        },
+        {
+         "name": "invalid",
+         "type": "boolean"
+        },
+        {
+         "name": "describedBy",
+         "type": "string"
         }
        ]
       },
@@ -26681,7 +27103,11 @@
       "EaseCurveChoiceProps",
       "MOTION_SPEED_STEPS",
       "MotionSpeedStep"
-     ]
+     ],
+     "alsoDocs": {
+      "MOTION_SPEED_STEPS": "The speeds a movement is offered at, as multiples of its own time: half the time, its own, one and a half, twice.",
+      "MotionSpeedStep": "One of the speeds a movement is offered at."
+     }
     },
     {
      "file": "src/assemblies/motion-commands.tsx",
@@ -27366,7 +27792,10 @@
       "ScheduleEventItemProps",
       "ScheduleSpanBarProps",
       "ScheduleTimeBlockProps"
-     ]
+     ],
+     "alsoDocs": {
+      "SCHEDULE_EVENT_TYPE": "MIME type carried by a dragged `Schedule` event (its `id`)."
+     }
     },
     {
      "file": "src/assemblies/schedule-model.ts",
@@ -28228,7 +28657,10 @@
      "also": [
       "ScheduleProps",
       "ScheduleStep"
-     ]
+     ],
+     "alsoDocs": {
+      "ScheduleStep": "A step of the Today button and the two arrows of the header, for `Schedule.onNavigate`."
+     }
     },
     {
      "file": "src/assemblies/scheme-commands.tsx",
@@ -28266,7 +28698,11 @@
      "also": [
       "SchemeChoice",
       "SchemeCommandsOptions"
-     ]
+     ],
+     "alsoDocs": {
+      "SchemeChoice": "What the person chose: one of the two schemes, or the system's, which follows `prefers-color-scheme`.",
+      "SchemeCommandsOptions": "The app's look (a complete `ThemePreset`, built-in `ThemePresetId`, or low-level `ThemeDef`) and where the scheme choice is kept."
+     }
     },
     {
      "file": "src/assemblies/sound-settings.tsx",
@@ -28397,7 +28833,13 @@
       "ITALIAN_SOUND_SETTINGS_TEXT",
       "SOUND_SETTINGS_TEXT_BY_LANGUAGE",
       "SoundSettingsProps"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_SOUND_SETTINGS_TEXT": "The English labels for the sound settings and the built-in library: the toolkit's placeholders (`DEFAULT_WORDS.soundSettings`).",
+      "ITALIAN_SOUND_SETTINGS_TEXT": "The Italian labels for the sound settings and the built-in library (`ITALIAN_WORDS.soundSettings`).",
+      "SOUND_SETTINGS_TEXT_BY_LANGUAGE": "The labels of the sound settings in each language the toolkit speaks (`SigridLanguage`), for an app that passes `text` itself. An app that sets its language with `WordsProvider` needs none of these: `SoundSettings` reads its words there.",
+      "SoundSettingsProps": "The app keeps the value with `useKeptSound` and passes it to `InteractionSound` for automatic playback."
+     }
     },
     {
      "file": "src/assemblies/swipe-deck.tsx",
@@ -28494,7 +28936,11 @@
       "SwipeDeckLayout",
       "SwipeDeckProps",
       "SwipeDirection"
-     ]
+     ],
+     "alsoDocs": {
+      "SwipeDeckLayout": "Visual arrangement of upcoming cards behind the top card: layered `stack` (default) or flush `flat`.",
+      "SwipeDirection": "The side a card was decided to."
+     }
     },
     {
      "file": "src/assemblies/ThemeGallery.tsx",
@@ -28866,7 +29312,10 @@
      "also": [
       "TurntableLabelArt",
       "TurntablePlayerProps"
-     ]
+     ],
+     "alsoDocs": {
+      "TurntableLabelArt": "Built-in lopsided geometric centre label designs printed on the disc so rotation reads at a glance."
+     }
     },
     {
      "file": "src/assemblies/use-dictation.ts",
@@ -29319,7 +29768,11 @@
       "VoiceRecorderLayout",
       "VoiceRecorderMode",
       "VoiceRecorderProps"
-     ]
+     ],
+     "alsoDocs": {
+      "VoiceRecorderLayout": "Layout geometry: `'auto'` switches to `'compact'` below 400px container width for thumb-first mobile ergonomics.",
+      "VoiceRecorderMode": "The three states of `VoiceRecorder`."
+     }
     },
     {
      "file": "src/assemblies/wizard.tsx",
@@ -29450,7 +29903,11 @@
      "also": [
       "SWIPE_DISTANCE_PX",
       "SWIPE_FLICK"
-     ]
+     ],
+     "alsoDocs": {
+      "SWIPE_DISTANCE_PX": "How far, in px, a card is dragged before letting go decides it.",
+      "SWIPE_FLICK": "A quicker throw decides from nearer: at least this far, in px, and this fast, in px per millisecond, when the finger left the card no later than `within` milliseconds after its last move (a card held still is not thrown)."
+     }
     },
     {
      "file": "src/internal/document-edits.ts",
@@ -29584,7 +30041,11 @@
      "also": [
       "ResponseSteerKind",
       "ResponseStreamStatus"
-     ]
+     ],
+     "alsoDocs": {
+      "ResponseSteerKind": "Whether a message sent mid-stream bends the current answer now or waits as the next turn.",
+      "ResponseStreamStatus": "One state of a streamed agent answer."
+     }
     },
     {
      "file": "src/internal/trace-waterfall-model.ts",
@@ -29702,7 +30163,10 @@
      "also": [
       "ColumnWidths",
       "DataTableColumnsMenuProps"
-     ]
+     ],
+     "alsoDocs": {
+      "ColumnWidths": "The width of each column that has one, in px, by the id of the column."
+     }
     },
     {
      "file": "src/assemblies/DataTable.tsx",
@@ -30611,7 +31075,10 @@
      "also": [
       "EmailComposerProps",
       "EMPTY_EMAIL"
-     ]
+     ],
+     "alsoDocs": {
+      "EMPTY_EMAIL": "A draft with nothing in it, to start from."
+     }
     },
     {
      "file": "src/assemblies/rich-text-model.ts",
@@ -30671,7 +31138,15 @@
       "RichTextEditorToolbarViewMode",
       "RichTextEditorVerticalAlign",
       "RichTextEditorViewMode"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_PRIMARY_TOOLBAR": "Primary toolbar row items (visible when `toolbarViewMode=\"toggle\"` is collapsed).",
+      "DEFAULT_RICH_TEXT_TOOLBAR": "Default full toolbar layout combining primary and secondary editor actions.",
+      "DEFAULT_SECONDARY_TOOLBAR": "Secondary toolbar row items (revealed by the expand toggle in `toolbarViewMode=\"toggle\"`).",
+      "EMAIL_EDITOR_TOOLBAR": "Compact WYSIWYG tools for a message body. Use the multi-row layout so they wrap on narrow screens.",
+      "EDITOR_FONT_OPTIONS": "Document font families backed by Sigrid's bundled OFL font definitions.",
+      "EDITOR_FONT_SIZES": "Document font sizes available in the editor size picker (px)."
+     }
     },
     {
      "file": "src/assemblies/RichTextEditor.tsx",
@@ -31427,7 +31902,10 @@
      "also": [
       "GraphCanvasProps",
       "GraphState"
-     ]
+     ],
+     "alsoDocs": {
+      "GraphState": "Where a thing is in a flow that runs: going on now, waiting for the person, failed, done."
+     }
     },
     {
      "file": "src/assemblies/GraphLegend.tsx",
@@ -32036,7 +32514,13 @@
       "OverviewExtent",
       "OverviewStripProps",
       "OverviewTone"
-     ]
+     ],
+     "alsoDocs": {
+      "OVERVIEW_COLUMNS": "A line this many cells long fills the strip's width: scaled to a wide text, a short line would be a few pixels.",
+      "OVERVIEW_PITCH": "Pixels for a line at most: a short text reads as lines, not as stretched blocks.",
+      "OverviewExtent": "The bar of a line: from the first cell with text to the end of it; null for a blank line.",
+      "OverviewTone": "What a mark says by its colour: the toolkit's status tokens and the accent."
+     }
     }
    ],
    "typeOnly": [
@@ -32242,7 +32726,13 @@
       "DockGroupAction",
       "DockProps",
       "DockTabProps"
-     ]
+     ],
+     "alsoDocs": {
+      "DOCK_GROUP_ACTIONS": "The buttons a group's bar has when the app names none.",
+      "DOCK_LAYOUT_DELAY_MS": "How long the layout must stay still before `onLayoutChange` is told, in ms.",
+      "DOCK_TABS_BELOW": "The width of the dock, in px, under which its groups are shown as the tabs of one group (`tabsBelow`).",
+      "DockGroupAction": "The buttons of a group's bar, in this order."
+     }
     }
    ],
    "fromLibraries": [
@@ -32299,7 +32789,10 @@
      ],
      "also": [
       "CodeColors"
-     ]
+     ],
+     "alsoDocs": {
+      "CodeColors": "The colours a code view is drawn in, resolved, as `#rrggbb`."
+     }
     },
     {
      "file": "src/assemblies/CodeView.tsx",
@@ -32643,7 +33136,10 @@
      "also": [
       "CodeBoxLanguage",
       "CodeBoxProps"
-     ]
+     ],
+     "alsoDocs": {
+      "CodeBoxLanguage": "Language id, short alias (`ts`, `js`, `py`, `rs`, `md`), `'diff'`, or any display label string."
+     }
     },
     {
      "file": "src/internal/code-languages.ts",
@@ -32701,7 +33197,10 @@
      ],
      "also": [
       "CodeLanguageId"
-     ]
+     ],
+     "alsoDocs": {
+      "CodeLanguageId": "The languages the toolkit ships grammars for. `typescript` and `javascript` share a package; `jsx` and `tsx` enable JSX tags."
+     }
     }
    ],
    "typeOnly": [
@@ -32842,7 +33341,10 @@
      "also": [
       "MarkdownDocumentMode",
       "MarkdownDocumentProps"
-     ]
+     ],
+     "alsoDocs": {
+      "MarkdownDocumentMode": "How the document is shown: the drawn text, the source, or both side by side."
+     }
     }
    ],
    "typeOnly": [
@@ -32887,7 +33389,10 @@
      "also": [
       "MermaidDiagramProps",
       "mermaidPlugin"
-     ]
+     ],
+     "alsoDocs": {
+      "mermaidPlugin": "Draws the «```mermaid» fences of a Markdown text as diagrams: `<MarkdownBlocks plugins={[mermaidPlugin]} />`."
+     }
     }
    ],
    "typeOnly": [
@@ -33566,7 +34071,13 @@
       "LineChartProps",
       "PieChartProps",
       "RadialGaugeProps"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_CHART_HUES": "Default series hue order when a series omits `hue` (beyond series 0, which follows `--color-accent-mark`).",
+      "ChartComboSeries": "One series of a `ComboChart`: a `ChartSeries` with how it is drawn and the value axis it is read on.",
+      "ChartFillPattern": "Distinct non-colour fill patterns for bars and slices when harmony restricts hues (monochromatic / complementary).",
+      "ChartMarkerShape": "Distinct non-colour marker shapes for categorical series (WCAG 1.4.1 Use of Color)."
+     }
     },
     {
      "file": "src/components/Heatmap.tsx",
@@ -33875,7 +34386,10 @@
      "also": [
       "HeatmapLevel",
       "HeatmapProps"
-     ]
+     ],
+     "alsoDocs": {
+      "HeatmapLevel": "Intensity step of a `Heatmap` cell, from `0` (no activity) to `4` (peak)."
+     }
     },
     {
      "file": "src/components/Treemap.tsx",
@@ -36077,153 +36591,192 @@
    ]
   },
   {
-   "import": "@acaprino/sigrid/generative",
+   "import": "@acaprino/sigrid/generative/core",
    "files": [
     {
-     "file": "src/assemblies/generative-ui.tsx",
-     "about": "Streaming generative UI runtime (`@acaprino/sigrid/generative`), inspired by OpenUI Lang and built on Sigrid's own\nzero-dependency language engine (`src/internal/generative-lang.ts`). Models stream top-down component assignments\n(`root = Column([summary, actions])`) either into a standalone `<GenerativeSurface>` panel or inside ```sigrid-ui\nMarkdown fences in `<Chat>` / `<MarkdownBlocks>` via `generativePlugin`.\nEnforces R1-R14 and ADHD-first flow rules by construction: one solid primary action per region (R3; inline chat blocks\nleave the screen's solid button to `PromptInput`), nested raised cards or metrics inside cards flatten automatically\n(R4), choice sets above five options compact into a `Select` (ADHD rule #2), fast streams hold skeletons invisible\nfor `MOTION_TIMING.busy.showAfter` (ADHD rule #4), validation waits for submit gestures (ADHD rule #5), and any\ndestructive or confirmation-gated action passes through Sigrid's `ConfirmDialog` before reaching the host app.",
-     "components": [
-      {
-       "name": "GenerativeSurface",
-       "doc": "Renders a streaming or complete `sigrid-ui` program into native Sigrid components with R1-R14 and host action guards.",
-       "props": [
-        {
-         "name": "code",
-         "type": "string",
-         "required": true,
-         "doc": "Streamed or completed `sigrid-ui` program text (`root = Column([...])`)."
-        },
-        {
-         "name": "streaming",
-         "type": "boolean",
-         "doc": "True while tokens are still arriving: unresolved forward references and partial calls wait cleanly without error banners."
-        },
-        {
-         "name": "library",
-         "type": "GenerativeLibrary<React.ReactNode>",
-         "doc": "Component library allowed for this surface. Defaults to `SIGRID_GENERATIVE`."
-        },
-        {
-         "name": "onAction",
-         "type": "((event: GenerativeActionEvent) => void | Promise<unknown>)",
-         "doc": "Handler invoked when the user activates a generated button, row, suggestion, or form. May return a Promise."
-        },
-        {
-         "name": "onDiagnostics",
-         "type": "((diagnostics: readonly GenDiagnostic[]) => void)",
-         "doc": "Receives parser, schema, and R1-R14 normalization diagnostics whenever the resolved tree changes."
-        },
-        {
-         "name": "inline",
-         "type": "boolean",
-         "doc": "Inline mode for surfaces embedded inside `Chat` or `MarkdownBlocks` messages: omits `[data-primary-region]` and demotes solid primary buttons to `secondary` so `PromptInput` remains the chat screen's single solid action (R3)."
-        },
-        {
-         "name": "aria-label",
-         "type": "string",
-         "doc": "Accessible region label when standalone (`role=\"region\"`). Defaults to `words.generative.label`."
-        },
-        {
-         "name": "fallback",
-         "type": "React.ReactNode",
-         "doc": "Optional fallback node (such as `MarkdownPlugin`'s `source` code box) offered under a toggle when `code` cannot be drawn."
-        },
-        {
-         "name": "animated",
-         "type": "boolean",
-         "doc": "Motion override passed to interactive Sigrid controls and `ConfirmDialog`. Absent: inherits `MotionProvider`."
-        },
-        {
-         "name": "className",
-         "type": "string"
-        }
-       ]
-      }
-     ],
+     "file": "src/internal/generative-lang.ts",
+     "about": "Resolve a program against its component library. No DOM, React or host calls.",
      "functions": [
       {
-       "name": "createGenerativeCharts",
-       "call": "(charts: GenerativeChartComponents) => readonly AnyGenerativePart<React.ReactNode>[]",
-       "doc": "Builds generative UI parts for Sigrid's statistical charts from `@acaprino/sigrid/chart` without bundling Recharts into apps that do not pass them: `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart, LineChart }))`."
-      },
-      {
-       "name": "defineGenerativePart",
-       "call": "<Shape extends GenShape, Out = React.ReactNode>(spec: GenerativePartSpec<Shape, Out>) => AnyGenerativePart<Out>",
-       "doc": "Declares one typed React component mapping for `@acaprino/sigrid/generative`."
-      },
-      {
-       "name": "generativePlugin",
-       "call": "(options?: GenerativePluginOptions) => MarkdownPlugin",
-       "doc": "Builds a `MarkdownPlugin` that draws ```sigrid-ui fenced blocks inside `Chat`, `MarkdownBlocks`, or `MarkdownDocument` as live streaming `<GenerativeSurface inline>` trees."
+       "name": "resolveGenerativeTree",
+       "call": "<Out = unknown>(source: string, library: GenerativeLibrary<Out>, options?: ResolveGenerativeOptions) => GenResolvedTree",
+       "doc": "Parses and resolves a `sigrid-ui` string against `library` with layout normalization."
       }
      ],
      "types": [
       {
-       "name": "GenerativeChartComponents",
+       "name": "ResolveGenerativeOptions",
        "fields": [
         {
-         "name": "BarChart",
-         "type": "React.ComponentType<BarChartProps<Record<string, unknown>>>"
+         "name": "streaming",
+         "type": "boolean"
         },
         {
-         "name": "LineChart",
-         "type": "React.ComponentType<LineChartProps<Record<string, unknown>>>"
+         "name": "allowSolidPrimary",
+         "type": "boolean",
+         "doc": "Whether the root region may render one solid primary button. False when inline inside `Chat` (`PromptInput` owns primary)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/internal/generative-parser.ts",
+     "about": "Streaming tokenizer and parser for top-down Sigrid programs. This module has no React or DOM dependency.",
+     "functions": [
+      {
+       "name": "parseGenerativeProgram",
+       "call": "(rawSource: string, options?: { readonly streaming?: boolean | undefined; }) => GenProgram",
+       "doc": "Parses a complete or mid-stream `sigrid-ui` program into top-level variable bindings and diagnostics."
+      }
+     ],
+     "types": [
+      {
+       "name": "GenCallExpr",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"call\"",
+         "required": true
         },
         {
-         "name": "PieChart",
-         "type": "React.ComponentType<PieChartProps>"
+         "name": "name",
+         "type": "string",
+         "required": true
         },
         {
-         "name": "RadialGauge",
-         "type": "React.ComponentType<RadialGaugeProps>"
+         "name": "positional",
+         "type": "readonly GenExpr[]",
+         "required": true
+        },
+        {
+         "name": "named",
+         "type": "readonly GenNamedArg[]",
+         "required": true
+        },
+        {
+         "name": "partial",
+         "type": "boolean"
         }
        ]
       },
       {
-       "name": "GenerativePluginOptions",
+       "name": "GenDiagnostic",
        "fields": [
         {
-         "name": "library",
-         "type": "GenerativeLibrary<React.ReactNode>",
-         "doc": "Custom component library (defaults to `SIGRID_GENERATIVE`)."
+         "name": "code",
+         "type": "GenDiagnosticCode",
+         "required": true
         },
         {
-         "name": "onAction",
-         "type": "((event: GenerativeActionEvent) => void | Promise<unknown>)",
-         "doc": "Action handler invoked when the user interacts with a generated UI block inside `Chat` or `MarkdownBlocks`."
+         "name": "message",
+         "type": "string",
+         "required": true
         },
         {
-         "name": "onDiagnostics",
-         "type": "((diagnostics: readonly GenDiagnostic[]) => void)",
-         "doc": "Receives diagnostics emitted by fenced `sigrid-ui` blocks."
+         "name": "target",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "GenExpr",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"call\""
         },
         {
-         "name": "languages",
-         "type": "readonly string[]",
-         "doc": "Override fence language names recognized in Markdown (defaults to `['sigrid-ui', 'sigrid']`)."
+         "name": "name",
+         "type": "string"
         },
         {
-         "name": "streaming",
-         "type": "boolean",
-         "doc": "Force streaming state when known externally; absent, follows whether the Markdown fence is still open."
+         "name": "positional",
+         "type": "readonly GenExpr[]"
         },
         {
-         "name": "animated",
+         "name": "named",
+         "type": "readonly GenNamedArg[]"
+        },
+        {
+         "name": "partial",
          "type": "boolean"
+        },
+        {
+         "name": "value",
+         "type": "string"
+        },
+        {
+         "name": "items",
+         "type": "readonly GenExpr[]"
+        },
+        {
+         "name": "entries",
+         "type": "readonly GenNamedArg[]"
+        }
+       ]
+      },
+      {
+       "name": "GenProgram",
+       "fields": [
+        {
+         "name": "rootName",
+         "type": "string | null",
+         "required": true
+        },
+        {
+         "name": "bindings",
+         "type": "ReadonlyMap<string, GenCallExpr>",
+         "required": true
+        },
+        {
+         "name": "pendingBindings",
+         "type": "ReadonlySet<string>",
+         "required": true
+        },
+        {
+         "name": "order",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "diagnostics",
+         "type": "readonly GenDiagnostic[]",
+         "required": true
         }
        ]
       }
      ],
      "also": [
-      "CORE_GENERATIVE_PARTS",
-      "GENERATIVE_PLUGIN",
-      "GenerativeSurfaceProps",
-      "SIGRID_GENERATIVE"
+      "GenDiagnosticCode",
+      "GENERATIVE_FENCE_LANGUAGES",
+      "MAX_GENERATIVE_CHARS",
+      "MAX_GENERATIVE_DEPTH",
+      "MAX_GENERATIVE_NODES",
+      "MAX_PRIMARY_CHOICES"
+     ],
+     "alsoDocs": {
+      "GENERATIVE_FENCE_LANGUAGES": "Default Markdown fence language tags recognized by `generativePlugin`.",
+      "MAX_GENERATIVE_CHARS": "Maximum input length parsed synchronously so a runaway stream cannot block the UI thread.",
+      "MAX_GENERATIVE_DEPTH": "Maximum nesting depth of resolved generative UI nodes.",
+      "MAX_GENERATIVE_NODES": "Maximum total resolved nodes per generative UI tree.",
+      "MAX_PRIMARY_CHOICES": "Maximum primary choices shown at once as open cards or suggestion pills (ADHD flow rule #2)."
+     }
+    },
+    {
+     "file": "src/internal/generative-prompt.ts",
+     "about": "Generate model instructions from the active library without importing a renderer.",
+     "functions": [
+      {
+       "name": "generativePrompt",
+       "call": "<Out>(library: GenerativeLibrary<Out>, options?: GenerativePromptOptions) => string",
+       "doc": "Generates the system prompt instructions teaching an LLM how to stream valid Sigrid UI trees."
+      }
      ]
     },
     {
-     "file": "src/internal/generative-lang.ts",
-     "about": "Pure zero-dependency engine for Sigrid's streaming generative UI language (`sigrid-ui`), inspired by OpenUI Lang.\nParses top-down variable bindings (`root = Column([summary, actions])`) and inline call expressions as tokens stream\nin, validates props against typed schemas without external libraries, enforces Sigrid's R1-R14 and ADHD-first layout\ninvariants (no nested raised cards, one primary solid action per region, <= 5 visible primary choices), and builds\nthe system prompt that teaches an LLM the allowed parts. Zero React and zero DOM imports (test/layers.test.ts).",
+     "file": "src/internal/generative-schema.ts",
+     "about": "Public schema, part and library contracts shared by the pure resolver and the React renderer.",
      "functions": [
       {
        "name": "createGenerativeLibrary",
@@ -36231,24 +36784,14 @@
        "doc": "Assembles a generative component library from a list or record of `defineGenerativePart` definitions."
       },
       {
+       "name": "defineGenerativePart",
+       "call": "<Shape extends GenShape, Out = unknown>(spec: GenerativePartSpec<Shape, Out>) => AnyGenerativePart<Out>",
+       "doc": "Declares one typed Sigrid component mapping for the generative UI runtime."
+      },
+      {
        "name": "extendGenerativeLibrary",
        "call": "<Out = unknown>(base: GenerativeLibrary<Out>, extra: readonly AnyGenerativePart<Out>[] | Readonly<Record<string, AnyGenerativePart<Out>>>) => GenerativeLibrary<Out>",
        "doc": "Returns a new library adding or overriding parts on top of `base` (for example, registering `/chart` parts)."
-      },
-      {
-       "name": "generativePrompt",
-       "call": "<Out>(library: GenerativeLibrary<Out>, options?: GenerativePromptOptions) => string",
-       "doc": "Generates the system prompt instructions teaching an LLM how to stream valid Sigrid UI trees."
-      },
-      {
-       "name": "parseGenerativeProgram",
-       "call": "(rawSource: string, options?: { readonly streaming?: boolean | undefined; }) => GenProgram",
-       "doc": "Parses a complete or mid-stream `sigrid-ui` program into top-level variable bindings and diagnostics."
-      },
-      {
-       "name": "resolveGenerativeTree",
-       "call": "<Out = unknown>(source: string, library: GenerativeLibrary<Out>, options?: ResolveGenerativeOptions) => GenResolvedTree",
-       "doc": "Parses and resolves a `sigrid-ui` string against `library` with R1-R14 and ADHD normalization."
       }
      ],
      "types": [
@@ -36298,25 +36841,6 @@
          "name": "render",
          "type": "(ctx: { readonly id: string; readonly props: Readonly<Record<string, unknown>>; readonly normalized: GenNormalization; readonly helpers: GenerativeRenderHelpers<Out>; }) => Out",
          "required": true
-        }
-       ]
-      },
-      {
-       "name": "GenDiagnostic",
-       "fields": [
-        {
-         "name": "code",
-         "type": "GenDiagnosticCode",
-         "required": true
-        },
-        {
-         "name": "message",
-         "type": "string",
-         "required": true
-        },
-        {
-         "name": "target",
-         "type": "string"
         }
        ]
       },
@@ -36379,7 +36903,7 @@
          "name": "prompt",
          "type": "(options?: GenerativePromptOptions) => string",
          "required": true,
-         "doc": "Builds a compact LLM system prompt describing the `sigrid-ui` syntax, registered parts, and R1-R14 rules."
+         "doc": "Builds a compact LLM system prompt describing the `sigrid-ui` syntax, registered parts, and layout rules."
         }
        ]
       },
@@ -36472,6 +36996,12 @@
          "name": "renderNodes",
          "type": "(nodes: readonly GenResolvedNode[] | undefined) => Out",
          "required": true
+        },
+        {
+         "name": "canTrigger",
+         "type": "(intent: string) => boolean",
+         "required": true,
+         "doc": "Whether this intent may be offered now. Custom triggers should disable themselves when this returns false."
         },
         {
          "name": "triggerAction",
@@ -36568,6 +37098,26 @@
        ]
       },
       {
+       "name": "GenPendingNode",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"pending\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "ref",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
        "name": "GenResolvedElement",
        "fields": [
         {
@@ -36633,24 +37183,872 @@
          "type": "string"
         }
        ]
+      },
+      {
+       "name": "GenResolvedTree",
+       "fields": [
+        {
+         "name": "root",
+         "type": "GenResolvedNode | null",
+         "required": true
+        },
+        {
+         "name": "streaming",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "hasPending",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "diagnostics",
+         "type": "readonly GenDiagnostic[]",
+         "required": true
+        }
+       ]
       }
      ],
      "also": [
       "g",
-      "GENERATIVE_FENCE_LANGUAGES",
       "GenerativePartRole",
+      "GenFieldKind",
       "GenShape",
+      "InferGenField",
+      "InferGenShape"
+     ],
+     "alsoDocs": {
+      "g": "Zero-dependency typed field schemas for `defineGenerativePart`.",
+      "GenerativePartRole": "Semantic role used for layout corrections and component groups in the system prompt."
+     }
+    }
+   ],
+   "typeOnly": [
+    "GenDiagnosticCode",
+    "GenerativePartRole",
+    "GenFieldKind",
+    "GenShape",
+    "InferGenField",
+    "InferGenShape"
+   ]
+  },
+  {
+   "import": "@acaprino/sigrid/generative",
+   "files": [
+    {
+     "file": "src/assemblies/generative-actions.ts",
+     "about": "One dispatch path for all generated controls, including app-defined parts.",
+     "types": [
+      {
+       "name": "GenerativeActionOptions",
+       "fields": [
+        {
+         "name": "actions",
+         "type": "Readonly<Record<string, GenerativeActionRule>>",
+         "doc": "Optional allowlist. Without a map the app must filter intents in onAction."
+        },
+        {
+         "name": "onAction",
+         "type": "((event: GenerativeActionEvent) => void | Promise<unknown>)",
+         "doc": "The app must authorize the intent and values again at the host boundary. Reject to report failure."
+        }
+       ]
+      },
+      {
+       "name": "GenerativeActionRule",
+       "doc": "Host-owned policy for one allowed intent.",
+       "fields": [
+        {
+         "name": "validate",
+         "type": "((values: GenerativeActionEvent[\"values\"]) => boolean)",
+         "doc": "Check the payload against the application's schema before asking or dispatching."
+        },
+        {
+         "name": "confirm",
+         "type": "{ readonly title: string; readonly description?: string | undefined; readonly confirmLabel: string; readonly destructive?: boolean | undefined; }",
+         "doc": "Require confirmation with trusted wording, regardless of the model's label or flags."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "GenerativeActions"
+     ],
+     "alsoDocs": {
+      "GenerativeActions": "Map intent names to GenerativeActionRule entries. Missing intents are denied, including requests from custom parts."
+     }
+    },
+    {
+     "file": "src/assemblies/generative-charts.tsx",
+     "about": "Optional chart adapters. The app supplies only the chart implementations it uses.",
+     "functions": [
+      {
+       "name": "createGenerativeCharts",
+       "call": "(charts: GenerativeChartComponents) => readonly AnyGenerativePart<React.ReactNode>[]",
+       "doc": "Builds generative UI parts for Sigrid's statistical charts from `@acaprino/sigrid/chart` without bundling Recharts into apps that do not pass them: `extendGenerativeLibrary(SIGRID_GENERATIVE, createGenerativeCharts({ BarChart, LineChart }))`."
+      }
+     ],
+     "types": [
+      {
+       "name": "GenerativeChartComponents",
+       "fields": [
+        {
+         "name": "BarChart",
+         "type": "React.ComponentType<BarChartProps<Record<string, unknown>>>"
+        },
+        {
+         "name": "LineChart",
+         "type": "React.ComponentType<LineChartProps<Record<string, unknown>>>"
+        },
+        {
+         "name": "PieChart",
+         "type": "React.ComponentType<PieChartProps>"
+        },
+        {
+         "name": "RadialGauge",
+         "type": "React.ComponentType<RadialGaugeProps>"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/assemblies/generative-preset.tsx",
+     "about": "The default Sigrid component library. All generated actions go through the surface's host policy.",
+     "functions": [
+      {
+       "name": "defineGenerativePart",
+       "call": "<Shape extends GenShape, Out = React.ReactNode>(spec: GenerativePartSpec<Shape, Out>) => AnyGenerativePart<Out>",
+       "doc": "Declares one typed React component mapping for `@acaprino/sigrid/generative`."
+      }
+     ],
+     "also": [
+      "CORE_GENERATIVE_PARTS",
+      "SIGRID_GENERATIVE"
+     ],
+     "alsoDocs": {
+      "SIGRID_GENERATIVE": "Built-in library of 22 Sigrid parts. Use .prompt({ mode: 'fenced' }) with Chat, or .prompt() for a standalone surface. Add charts with extendGenerativeLibrary and createGenerativeCharts."
+     }
+    },
+    {
+     "file": "src/assemblies/generative-ui.tsx",
+     "about": "Render resolved Sigrid programs as standalone panels or inline Markdown fences.",
+     "components": [
+      {
+       "name": "GenerativeSurface",
+       "doc": "Render a Sigrid program progressively. Only a complete, valid program can send actions.",
+       "props": [
+        {
+         "name": "actions",
+         "type": "Readonly<Record<string, GenerativeActionRule>>",
+         "doc": "Optional allowlist. Without a map the app must filter intents in onAction."
+        },
+        {
+         "name": "onAction",
+         "type": "((event: GenerativeActionEvent) => void | Promise<unknown>)",
+         "doc": "The app must authorize the intent and values again at the host boundary. Reject to report failure."
+        },
+        {
+         "name": "code",
+         "type": "string",
+         "required": true,
+         "doc": "Streamed or completed `sigrid-ui` program text (`root = Column([...])`)."
+        },
+        {
+         "name": "streaming",
+         "type": "boolean",
+         "doc": "True while tokens are arriving. Inputs and actions remain disabled until a complete program resolves."
+        },
+        {
+         "name": "library",
+         "type": "GenerativeLibrary<React.ReactNode>",
+         "doc": "Component library allowed for this surface. Defaults to `SIGRID_GENERATIVE`."
+        },
+        {
+         "name": "onDiagnostics",
+         "type": "((diagnostics: readonly GenDiagnostic[]) => void)",
+         "doc": "Receives parser, schema, and layout normalization diagnostics whenever the resolved tree changes."
+        },
+        {
+         "name": "inline",
+         "type": "boolean",
+         "doc": "Inline mode for surfaces embedded inside `Chat` or `MarkdownBlocks` messages: omits `[data-primary-region]` and demotes solid primary buttons to `secondary` so `PromptInput` remains the chat screen's single solid action (R3)."
+        },
+        {
+         "name": "aria-label",
+         "type": "string",
+         "doc": "Accessible region label when standalone (`role=\"region\"`). Defaults to `words.generative.label`."
+        },
+        {
+         "name": "fallback",
+         "type": "React.ReactNode",
+         "doc": "Optional fallback node (such as `MarkdownPlugin`'s `source` code box) offered under a toggle when `code` cannot be drawn."
+        },
+        {
+         "name": "animated",
+         "type": "boolean",
+         "doc": "Motion override passed to interactive Sigrid controls and `ConfirmDialog`. Absent: inherits `MotionProvider`."
+        },
+        {
+         "name": "className",
+         "type": "string"
+        }
+       ]
+      }
+     ],
+     "functions": [
+      {
+       "name": "generativePlugin",
+       "call": "(options?: GenerativePluginOptions) => MarkdownPlugin",
+       "doc": "Builds a `MarkdownPlugin` that draws ```sigrid-ui fenced blocks inside `Chat`, `MarkdownBlocks`, or `MarkdownDocument` as live streaming `<GenerativeSurface inline>` trees."
+      }
+     ],
+     "also": [
+      "GENERATIVE_PLUGIN",
+      "GenerativePluginOptions",
+      "GenerativeSurfaceProps"
+     ],
+     "alsoDocs": {
+      "GENERATIVE_PLUGIN": "Ready-to-use read-only `MarkdownPlugin` for ```sigrid-ui blocks using `SIGRID_GENERATIVE`."
+     }
+    },
+    {
+     "file": "src/internal/generative-lang.ts",
+     "about": "Resolve a program against its component library. No DOM, React or host calls.",
+     "functions": [
+      {
+       "name": "resolveGenerativeTree",
+       "call": "<Out = unknown>(source: string, library: GenerativeLibrary<Out>, options?: ResolveGenerativeOptions) => GenResolvedTree",
+       "doc": "Parses and resolves a `sigrid-ui` string against `library` with layout normalization."
+      }
+     ],
+     "types": [
+      {
+       "name": "ResolveGenerativeOptions",
+       "fields": [
+        {
+         "name": "streaming",
+         "type": "boolean"
+        },
+        {
+         "name": "allowSolidPrimary",
+         "type": "boolean",
+         "doc": "Whether the root region may render one solid primary button. False when inline inside `Chat` (`PromptInput` owns primary)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "file": "src/internal/generative-parser.ts",
+     "about": "Streaming tokenizer and parser for top-down Sigrid programs. This module has no React or DOM dependency.",
+     "functions": [
+      {
+       "name": "parseGenerativeProgram",
+       "call": "(rawSource: string, options?: { readonly streaming?: boolean | undefined; }) => GenProgram",
+       "doc": "Parses a complete or mid-stream `sigrid-ui` program into top-level variable bindings and diagnostics."
+      }
+     ],
+     "types": [
+      {
+       "name": "GenCallExpr",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"call\"",
+         "required": true
+        },
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "positional",
+         "type": "readonly GenExpr[]",
+         "required": true
+        },
+        {
+         "name": "named",
+         "type": "readonly GenNamedArg[]",
+         "required": true
+        },
+        {
+         "name": "partial",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "GenDiagnostic",
+       "fields": [
+        {
+         "name": "code",
+         "type": "GenDiagnosticCode",
+         "required": true
+        },
+        {
+         "name": "message",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "target",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "GenExpr",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"call\""
+        },
+        {
+         "name": "name",
+         "type": "string"
+        },
+        {
+         "name": "positional",
+         "type": "readonly GenExpr[]"
+        },
+        {
+         "name": "named",
+         "type": "readonly GenNamedArg[]"
+        },
+        {
+         "name": "partial",
+         "type": "boolean"
+        },
+        {
+         "name": "value",
+         "type": "string"
+        },
+        {
+         "name": "items",
+         "type": "readonly GenExpr[]"
+        },
+        {
+         "name": "entries",
+         "type": "readonly GenNamedArg[]"
+        }
+       ]
+      },
+      {
+       "name": "GenProgram",
+       "fields": [
+        {
+         "name": "rootName",
+         "type": "string | null",
+         "required": true
+        },
+        {
+         "name": "bindings",
+         "type": "ReadonlyMap<string, GenCallExpr>",
+         "required": true
+        },
+        {
+         "name": "pendingBindings",
+         "type": "ReadonlySet<string>",
+         "required": true
+        },
+        {
+         "name": "order",
+         "type": "readonly string[]",
+         "required": true
+        },
+        {
+         "name": "diagnostics",
+         "type": "readonly GenDiagnostic[]",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "GenDiagnosticCode",
+      "GENERATIVE_FENCE_LANGUAGES",
       "MAX_GENERATIVE_CHARS",
       "MAX_GENERATIVE_DEPTH",
       "MAX_GENERATIVE_NODES",
       "MAX_PRIMARY_CHOICES"
+     ],
+     "alsoDocs": {
+      "GENERATIVE_FENCE_LANGUAGES": "Default Markdown fence language tags recognized by `generativePlugin`.",
+      "MAX_GENERATIVE_CHARS": "Maximum input length parsed synchronously so a runaway stream cannot block the UI thread.",
+      "MAX_GENERATIVE_DEPTH": "Maximum nesting depth of resolved generative UI nodes.",
+      "MAX_GENERATIVE_NODES": "Maximum total resolved nodes per generative UI tree.",
+      "MAX_PRIMARY_CHOICES": "Maximum primary choices shown at once as open cards or suggestion pills (ADHD flow rule #2)."
+     }
+    },
+    {
+     "file": "src/internal/generative-prompt.ts",
+     "about": "Generate model instructions from the active library without importing a renderer.",
+     "functions": [
+      {
+       "name": "generativePrompt",
+       "call": "<Out>(library: GenerativeLibrary<Out>, options?: GenerativePromptOptions) => string",
+       "doc": "Generates the system prompt instructions teaching an LLM how to stream valid Sigrid UI trees."
+      }
      ]
+    },
+    {
+     "file": "src/internal/generative-schema.ts",
+     "about": "Public schema, part and library contracts shared by the pure resolver and the React renderer.",
+     "functions": [
+      {
+       "name": "createGenerativeLibrary",
+       "call": "<Out = unknown>(config: { readonly parts: readonly AnyGenerativePart<Out>[] | Readonly<Record<string, AnyGenerativePart<Out>>>; readonly root?: string | undefined; }) => GenerativeLibrary<Out>",
+       "doc": "Assembles a generative component library from a list or record of `defineGenerativePart` definitions."
+      },
+      {
+       "name": "extendGenerativeLibrary",
+       "call": "<Out = unknown>(base: GenerativeLibrary<Out>, extra: readonly AnyGenerativePart<Out>[] | Readonly<Record<string, AnyGenerativePart<Out>>>) => GenerativeLibrary<Out>",
+       "doc": "Returns a new library adding or overriding parts on top of `base` (for example, registering `/chart` parts)."
+      }
+     ],
+     "types": [
+      {
+       "name": "AnyGenerativePart",
+       "parameters": [
+        "Out = unknown"
+       ],
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "role",
+         "type": "GenerativePartRole",
+         "required": true
+        },
+        {
+         "name": "props",
+         "type": "Readonly<Record<string, GenFieldSchema<unknown>>>",
+         "required": true
+        },
+        {
+         "name": "positional",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "claimsPrimary",
+         "type": "((props: Readonly<Record<string, unknown>>) => boolean)"
+        },
+        {
+         "name": "isRaisedSurface",
+         "type": "((props: Readonly<Record<string, unknown>>) => boolean)"
+        },
+        {
+         "name": "choiceCount",
+         "type": "((props: Readonly<Record<string, unknown>>) => number)"
+        },
+        {
+         "name": "render",
+         "type": "(ctx: { readonly id: string; readonly props: Readonly<Record<string, unknown>>; readonly normalized: GenNormalization; readonly helpers: GenerativeRenderHelpers<Out>; }) => Out",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "GenerativeActionEvent",
+       "doc": "Payload emitted through `GenerativeSurface onAction` when the user triggers a button, row, or form.",
+       "fields": [
+        {
+         "name": "intent",
+         "type": "string",
+         "required": true,
+         "doc": "Semantic action identifier chosen by the model or part (e.g. `\"invoice.approve\"`)."
+        },
+        {
+         "name": "values",
+         "type": "Readonly<Record<string, unknown>>",
+         "required": true,
+         "doc": "Form field values or button payload accompanying the action."
+        },
+        {
+         "name": "part",
+         "type": "string",
+         "required": true,
+         "doc": "Component part name that triggered the action (`\"Button\"`, `\"Form\"`, `\"ItemList\"`, `\"Suggestions\"`)."
+        },
+        {
+         "name": "nodeId",
+         "type": "string",
+         "required": true,
+         "doc": "Stable resolved node id in the generative tree."
+        },
+        {
+         "name": "confirmed",
+         "type": "boolean",
+         "doc": "True when the user explicitly confirmed the action through Sigrid's `ConfirmDialog`."
+        }
+       ]
+      },
+      {
+       "name": "GenerativeLibrary",
+       "parameters": [
+        "Out = unknown"
+       ],
+       "fields": [
+        {
+         "name": "parts",
+         "type": "ReadonlyMap<string, AnyGenerativePart<Out>>",
+         "required": true
+        },
+        {
+         "name": "partList",
+         "type": "readonly AnyGenerativePart<Out>[]",
+         "required": true
+        },
+        {
+         "name": "root",
+         "type": "string"
+        },
+        {
+         "name": "prompt",
+         "type": "(options?: GenerativePromptOptions) => string",
+         "required": true,
+         "doc": "Builds a compact LLM system prompt describing the `sigrid-ui` syntax, registered parts, and layout rules."
+        }
+       ]
+      },
+      {
+       "name": "GenerativePartSpec",
+       "parameters": [
+        "Shape extends GenShape = GenShape",
+        "Out = unknown"
+       ],
+       "fields": [
+        {
+         "name": "name",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "description",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "role",
+         "type": "GenerativePartRole",
+         "required": true
+        },
+        {
+         "name": "props",
+         "type": "Shape",
+         "required": true
+        },
+        {
+         "name": "positional",
+         "type": "readonly (keyof Shape & string)[]",
+         "doc": "Ordered prop names mapped from positional call arguments (`Column([a, b])` -> `children`)."
+        },
+        {
+         "name": "claimsPrimary",
+         "type": "((props: InferGenShape<Shape>) => boolean)",
+         "doc": "Whether this part requests a primary solid button budget when `primary` / `submit` is active."
+        },
+        {
+         "name": "isRaisedSurface",
+         "type": "((props: InferGenShape<Shape>) => boolean)",
+         "doc": "Whether this part establishes a raised surface (`Card`, raised `Metric`) subject to R4 nesting checks."
+        },
+        {
+         "name": "choiceCount",
+         "type": "((props: InferGenShape<Shape>) => number)",
+         "doc": "Optional choice-count extractor for ADHD <= 5 choice compaction (`ChoiceCards`, `Suggestions`)."
+        },
+        {
+         "name": "render",
+         "type": "(ctx: { readonly id: string; readonly props: InferGenShape<Shape>; readonly normalized: GenNormalization; readonly helpers: GenerativeRenderHelpers<Out>; }) => Out",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "GenerativePromptOptions",
+       "fields": [
+        {
+         "name": "mode",
+         "type": "\"standalone\" | \"fenced\"",
+         "doc": "`'fenced'` instructs the model to wrap UI blocks in ```sigrid-ui fences; `'standalone'` outputs raw statements."
+        },
+        {
+         "name": "fenceLanguage",
+         "type": "string",
+         "doc": "Fence language name advertised in `'fenced'` mode (default `'sigrid-ui'`)."
+        },
+        {
+         "name": "instructions",
+         "type": "string",
+         "doc": "Extra application-specific domain or intent instructions appended at the end."
+        }
+       ]
+      },
+      {
+       "name": "GenerativeRenderHelpers",
+       "parameters": [
+        "Out"
+       ],
+       "fields": [
+        {
+         "name": "renderNode",
+         "type": "(node: GenResolvedNode | null | undefined) => Out",
+         "required": true
+        },
+        {
+         "name": "renderNodes",
+         "type": "(nodes: readonly GenResolvedNode[] | undefined) => Out",
+         "required": true
+        },
+        {
+         "name": "canTrigger",
+         "type": "(intent: string) => boolean",
+         "required": true,
+         "doc": "Whether this intent may be offered now. Custom triggers should disable themselves when this returns false."
+        },
+        {
+         "name": "triggerAction",
+         "type": "(action: { readonly intent: string; readonly values?: Readonly<Record<string, unknown>> | undefined; readonly confirm?: { readonly title: string; readonly description?: string | undefined; readonly c…",
+         "required": true
+        },
+        {
+         "name": "insideSurface",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "streaming",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "animated",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "GenFieldSchema",
+       "parameters": [
+        "Out = unknown"
+       ],
+       "fields": [
+        {
+         "name": "type",
+         "type": "GenFieldKind",
+         "required": true
+        },
+        {
+         "name": "optional",
+         "type": "boolean"
+        },
+        {
+         "name": "description",
+         "type": "string"
+        },
+        {
+         "name": "defaultValue",
+         "type": "Out"
+        },
+        {
+         "name": "min",
+         "type": "number"
+        },
+        {
+         "name": "max",
+         "type": "number"
+        },
+        {
+         "name": "values",
+         "type": "readonly string[]"
+        },
+        {
+         "name": "item",
+         "type": "GenFieldSchema<unknown>"
+        },
+        {
+         "name": "shape",
+         "type": "Readonly<Record<string, GenFieldSchema<unknown>>>"
+        },
+        {
+         "name": "value",
+         "type": "GenFieldSchema<unknown>"
+        },
+        {
+         "name": "__out",
+         "type": "Out"
+        }
+       ]
+      },
+      {
+       "name": "GenNormalization",
+       "fields": [
+        {
+         "name": "flattenedSurface",
+         "type": "boolean",
+         "doc": "R4: nested raised surface (`Card` or `Metric` inside a `Card`) was flattened to keep one clean elevation."
+        },
+        {
+         "name": "demotedPrimary",
+         "type": "boolean",
+         "doc": "R3: extra primary solid action in the same region was demoted so at most one solid action stays in sight."
+        },
+        {
+         "name": "compactedChoices",
+         "type": "boolean",
+         "doc": "ADHD rule #2: >5 choices were compacted so working memory is never overloaded."
+        }
+       ]
+      },
+      {
+       "name": "GenPendingNode",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"pending\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "ref",
+         "type": "string",
+         "required": true
+        }
+       ]
+      },
+      {
+       "name": "GenResolvedElement",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"element\"",
+         "required": true
+        },
+        {
+         "name": "id",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "part",
+         "type": "string",
+         "required": true
+        },
+        {
+         "name": "props",
+         "type": "Readonly<Record<string, unknown>>",
+         "required": true
+        },
+        {
+         "name": "normalized",
+         "type": "GenNormalization",
+         "required": true
+        },
+        {
+         "name": "partial",
+         "type": "boolean"
+        }
+       ]
+      },
+      {
+       "name": "GenResolvedNode",
+       "fields": [
+        {
+         "name": "kind",
+         "type": "\"element\""
+        },
+        {
+         "name": "id",
+         "type": "string"
+        },
+        {
+         "name": "part",
+         "type": "string"
+        },
+        {
+         "name": "props",
+         "type": "Readonly<Record<string, unknown>>"
+        },
+        {
+         "name": "normalized",
+         "type": "GenNormalization"
+        },
+        {
+         "name": "partial",
+         "type": "boolean"
+        },
+        {
+         "name": "ref",
+         "type": "string"
+        }
+       ]
+      },
+      {
+       "name": "GenResolvedTree",
+       "fields": [
+        {
+         "name": "root",
+         "type": "GenResolvedNode | null",
+         "required": true
+        },
+        {
+         "name": "streaming",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "hasPending",
+         "type": "boolean",
+         "required": true
+        },
+        {
+         "name": "diagnostics",
+         "type": "readonly GenDiagnostic[]",
+         "required": true
+        }
+       ]
+      }
+     ],
+     "also": [
+      "g",
+      "GenerativePartRole",
+      "GenFieldKind",
+      "GenShape",
+      "InferGenField",
+      "InferGenShape"
+     ],
+     "alsoDocs": {
+      "g": "Zero-dependency typed field schemas for `defineGenerativePart`.",
+      "GenerativePartRole": "Semantic role used for layout corrections and component groups in the system prompt."
+     }
     }
    ],
    "typeOnly": [
+    "GenDiagnosticCode",
+    "GenerativeActions",
     "GenerativePartRole",
+    "GenerativePluginOptions",
     "GenerativeSurfaceProps",
-    "GenShape"
+    "GenFieldKind",
+    "GenShape",
+    "InferGenField",
+    "InferGenShape"
    ]
   },
   {
@@ -36661,7 +38059,10 @@
      "about": "Sigrid original quiet editorial & poetic focus icon pack (1.35px butt-cap rounded-join strokes with crisp unbloated focal dots).\nOriginal Sigrid artwork (261 semantic meanings + 18 internal chrome glyphs, zero runtime dependencies).\nExported from `@acaprino/sigrid` as the built-in default (and re-exported from `@acaprino/sigrid/icons-dreamdiver`).",
      "also": [
       "DREAMDIVER_ICONS"
-     ]
+     ],
+     "alsoDocs": {
+      "DREAMDIVER_ICONS": "Built-in default icon pack (`Dreamdiver`), original Sigrid quiet editorial & poetic focus artwork (1.35px butt-cap rounded-join strokes with crisp focal dots). Exported from `@acaprino/sigrid` (no `IconProvider` needed) and re-exported from `@acaprino/sigrid/icons-dreamdiver`."
+     }
     }
    ]
   },
@@ -36673,7 +38074,10 @@
      "about": "Lucide 1.88.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `lucide-static` 1.88.0 (ISC licence, with Feather-derived icons under MIT; see THIRD_PARTY.md and\ndocs/component-provenance.md). Imported only through the optional `@acaprino/sigrid/icons-lucide` entry so apps\nusing the built-in `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "LUCIDE_ICONS"
-     ]
+     ],
+     "alsoDocs": {
+      "LUCIDE_ICONS": "Official Lucide 1.88.0 icon pack (24px outline, shadcn/ui default set) for `IconProvider`. Pass to `<IconProvider pack={LUCIDE_ICONS}>` at the app root to switch `<Icon name=\"…\" />` and all toolkit chrome."
+     }
     }
    ]
   },
@@ -36685,7 +38089,10 @@
      "about": "Tabler Icons 3.55.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@tabler/icons` 3.55.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-tabler` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "TABLER_ICONS"
-     ]
+     ],
+     "alsoDocs": {
+      "TABLER_ICONS": "Official Tabler Icons 3.55.0 icon pack (24px outline) for `IconProvider`."
+     }
     }
    ]
   },
@@ -36697,7 +38104,10 @@
      "about": "Phosphor Icons 2.1.1 regular glyphs (plus bold check for emphasis) mapped to Sigrid's semantic names and chrome (R6).\nSource: `@phosphor-icons/core` 2.1.1 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-phosphor` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "PHOSPHOR_ICONS"
-     ]
+     ],
+     "alsoDocs": {
+      "PHOSPHOR_ICONS": "Official Phosphor Icons 2.1.1 icon pack (regular weight, bold emphasized check) for `IconProvider`."
+     }
     }
    ]
   },
@@ -36709,7 +38119,10 @@
      "about": "Hugeicons Free 4.4.0 outline glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `@hugeicons/core-free-icons` 4.4.0 (MIT licence; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-hugeicons` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "HUGEICONS"
-     ]
+     ],
+     "alsoDocs": {
+      "HUGEICONS": "Official Hugeicons Free 4.4.0 icon pack (24px outline) for `IconProvider`."
+     }
     }
    ]
   },
@@ -36721,7 +38134,10 @@
      "about": "Remix Icon 4.9.1 line glyphs mapped to Sigrid's semantic icon names and internal chrome (R6).\nSource: `remixicon` 4.9.1 (Remix Icon License v1.0, Copyright (c) 2017-2026 Remix Design; UI icon use only,\nnever as brand marks or standalone icon sales; see THIRD_PARTY.md and docs/component-provenance.md).\nImported only through `@acaprino/sigrid/icons-remix` so apps staying on `DREAMDIVER_ICONS` pay zero bundle cost.",
      "also": [
       "REMIX_ICONS"
-     ]
+     ],
+     "alsoDocs": {
+      "REMIX_ICONS": "Official Remix Icon 4.9.1 icon pack (24px line style) for `IconProvider`."
+     }
     }
    ]
   },
@@ -37676,7 +39092,16 @@
       "TauriProgressBarStatus",
       "TauriUserAttention",
       "Unlisten"
-     ]
+     ],
+     "alsoDocs": {
+      "tauriApi": "Tauri's own API, imported the first time a function is called.",
+      "TauriCall": "The calls that can fail, as `onError` names them.",
+      "TauriErrorHandler": "Where a refused or failed call goes: which call, and the error. A window that cannot be reached at all (no Tauri, a missing permission) is told for each call that needed it.",
+      "TauriPredefinedMenuItem": "The items a system carries out itself (`PredefinedMenuItem` of `@tauri-apps/api/menu`).",
+      "TauriProgressBarStatus": "Taskbar or dock progress bar status (`@tauri-apps/api/window`).",
+      "TauriUserAttention": "Attention level for `window.requestUserAttention`.",
+      "Unlisten": "The function that stops listening. Tauri's own returns a promise."
+     }
     },
     {
      "file": "tauri/back.ts",
@@ -37737,7 +39162,10 @@
      ],
      "also": [
       "BackNavigationHandler"
-     ]
+     ],
+     "alsoDocs": {
+      "BackNavigationHandler": "Handles a back press. Returning `false` passes it to the next handler; `true` or `undefined` consumes it."
+     }
     },
     {
      "file": "tauri/chrome.ts",
@@ -38001,7 +39429,10 @@
      ],
      "also": [
       "NativeDialogKind"
-     ]
+     ],
+     "alsoDocs": {
+      "NativeDialogKind": "How a message looks: the system's icon for it."
+     }
     },
     {
      "file": "tauri/host.ts",
@@ -38047,7 +39478,11 @@
      "also": [
       "DRAG_REGION",
       "HostPlatform"
-     ]
+     ],
+     "alsoDocs": {
+      "DRAG_REGION": "The attribute Tauri reads to move the window, for `TitleBar dragProps`.",
+      "HostPlatform": "The operating system of a Tauri host, or `'web'` when running outside Tauri (or unknown)."
+     }
     },
     {
      "file": "tauri/interaction.ts",
@@ -38185,7 +39620,11 @@
      "also": [
       "DEFAULT_FEEDBACK_KINDS",
       "TAURI_HAPTIC_MAP"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_FEEDBACK_KINDS": "Event kinds forwarded to the native command by default (`start` and `cue` stay on the page).",
+      "TAURI_HAPTIC_MAP": "Standard Tauri v2 `tauri-plugin-haptics` calls mapped from Sigrid's interaction tones and kinds. Requires the corresponding `haptics:allow-*` permissions in the mobile app's capability file."
+     }
     },
     {
      "file": "tauri/menu.ts",
@@ -38620,7 +40059,10 @@
      "about": "The permissions of Tauri 2 the entry's calls need, for the app's capability file (`src-tauri/capabilities/*.json`).\nThe plain skeleton of an app grants `core:default`: it holds what only reads (whether the window is maximized, the\ndouble press that maximizes from the bar) and listening to events, but not the calls that change the window. The\nidentifiers are those of Tauri's core permissions (https://v2.tauri.app/reference/acl/core-permissions/); a\npermission already in `core:default` is listed too, for a capability that does not grant it.\nA command of the app's own (Snap Layouts, a window theme through a command) needs no core permission: Tauri allows\nthe app's commands to all its windows, unless the app narrows them with `AppManifest::commands` in its `build.rs`.",
      "also": [
       "TAURI_PERMISSIONS"
-     ]
+     ],
+     "alsoDocs": {
+      "TAURI_PERMISSIONS": "The permissions the entry needs: what the basics need, and what each opt-in adds to them."
+     }
     },
     {
      "file": "tauri/plugin.ts",
@@ -38661,7 +40103,10 @@
      ],
      "also": [
       "SIGRID_PLUGIN"
-     ]
+     ],
+     "alsoDocs": {
+      "SIGRID_PLUGIN": "The commands of `tauri-plugin-sigrid`, as `invoke` names them."
+     }
     },
     {
      "file": "tauri/ready.ts",
@@ -38712,7 +40157,10 @@
      ],
      "also": [
       "DEFAULT_READY_COMMAND"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_READY_COMMAND": "Default Tauri native command invoked once the first frame has painted (desktop show or mobile splash release)."
+     }
     },
     {
      "file": "tauri/share.ts",
@@ -38998,7 +40446,11 @@
      "also": [
       "DEFAULT_SYSTEM_ACCENT_COMMAND",
       "DEFAULT_SYSTEM_ACCENT_EVENT"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_SYSTEM_ACCENT_COMMAND": "Default Tauri native command that returns the OS accent colour as `#rrggbb` or `null`.",
+      "DEFAULT_SYSTEM_ACCENT_EVENT": "Default Tauri native event emitted with `#rrggbb` whenever the OS accent colour changes."
+     }
     },
     {
      "file": "tauri/system.ts",
@@ -39640,7 +41092,10 @@
      ],
      "also": [
       "DEFAULT_SYSTEM_BARS_COMMAND"
-     ]
+     ],
+     "alsoDocs": {
+      "DEFAULT_SYSTEM_BARS_COMMAND": "Default Tauri mobile command for syncing Android/iOS status and navigation bars with Sigrid's theme and ground."
+     }
     },
     {
      "file": "tauri/zoom.ts",
@@ -39922,7 +41377,11 @@
      "also": [
       "AuditRule",
       "RULES"
-     ]
+     ],
+     "alsoDocs": {
+      "AuditRule": "A rule of the audit of a page as drawn.",
+      "RULES": "The rules of the audit, in the order they are reported, and what each one asks."
+     }
     }
    ],
    "typeOnly": [

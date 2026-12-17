@@ -86,6 +86,10 @@
       "types": "./dist/motion.d.ts",
       "import": "./dist/motion.js"
     },
+    "./generative/core": {
+      "types": "./dist/generative/core.d.ts",
+      "import": "./dist/generative/core.js"
+    },
     "./generative": {
       "types": "./dist/generative.d.ts",
       "import": "./dist/generative.js"

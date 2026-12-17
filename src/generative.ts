@@ -1,41 +1,9 @@
-// The `./generative` entry of the package: Sigrid's zero-dependency streaming generative UI language (`sigrid-ui`,
-// inspired by OpenUI Lang), its typed part/library builders (`g`, `defineGenerativePart`, `createGenerativeLibrary`,
-// `extendGenerativeLibrary`, `createGenerativeCharts`), the default `SIGRID_GENERATIVE` component preset, the
-// `<GenerativeSurface>` renderer with R1-R14 and `ConfirmDialog` host action guardrails, and `generativePlugin` for drawing
-// ```sigrid-ui fences live inside `Chat`, `MarkdownBlocks`, and `MarkdownDocument`.
+// Sigrid streaming UI for React. Use /generative/core for the language without a renderer.
+export * from './generative/core'
+export { CORE_GENERATIVE_PARTS, SIGRID_GENERATIVE, defineGenerativePart } from './assemblies/generative-preset'
+export { createGenerativeCharts, type GenerativeChartComponents } from './assemblies/generative-charts'
+export type { GenerativeActions, GenerativeActionOptions, GenerativeActionRule } from './assemblies/generative-actions'
 export {
-  CORE_GENERATIVE_PARTS,
-  GENERATIVE_FENCE_LANGUAGES,
-  GENERATIVE_PLUGIN,
-  GenerativeSurface,
-  MAX_GENERATIVE_CHARS,
-  MAX_GENERATIVE_DEPTH,
-  MAX_GENERATIVE_NODES,
-  MAX_PRIMARY_CHOICES,
-  SIGRID_GENERATIVE,
-  createGenerativeCharts,
-  createGenerativeLibrary,
-  defineGenerativePart,
-  extendGenerativeLibrary,
-  g,
-  generativePlugin,
-  generativePrompt,
-  parseGenerativeProgram,
-  resolveGenerativeTree,
-  type AnyGenerativePart,
-  type GenDiagnostic,
-  type GenFieldSchema,
-  type GenNormalization,
-  type GenResolvedElement,
-  type GenResolvedNode,
-  type GenShape,
-  type GenerativeActionEvent,
-  type GenerativeChartComponents,
-  type GenerativeLibrary,
-  type GenerativePartRole,
-  type GenerativePartSpec,
-  type GenerativePluginOptions,
-  type GenerativePromptOptions,
-  type GenerativeRenderHelpers,
-  type GenerativeSurfaceProps,
+  GENERATIVE_PLUGIN, GenerativeSurface, generativePlugin,
+  type GenerativePluginOptions, type GenerativeSurfaceProps,
 } from './assemblies/generative-ui'

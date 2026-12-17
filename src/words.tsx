@@ -1588,6 +1588,7 @@ export interface Words {
     readonly hideSource: string
     /** Default verb on a confirmation dialog when an action gives a prompt without a custom confirm label. */
     readonly confirmAction: string
+    readonly actionFailed: string
     /** Default submit button label on a generated `Form` when the model omits `submit`. */
     readonly submit: string
     /** Placeholder for a generated single-choice picker when the model omits `placeholder`. */
@@ -2832,6 +2833,7 @@ export const DEFAULT_WORDS: Words = {
     showSource: 'Show source',
     hideSource: 'Hide source',
     confirmAction: 'Confirm action',
+    actionFailed: 'Action failed. Check the details and try again.',
     submit: 'Apply',
     chooseOption: 'Choose an option',
   },

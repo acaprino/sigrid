@@ -12,7 +12,21 @@ test('a live ribbon survives group edits and the editor ships the same tools in 
     localStorage.setItem('sigrid-app-editor-1', JSON.stringify({
       name: 'Studio',
       settings: { sidebar: 'off', tabs: 'always', bottom: 'off', foot: 'off' },
-      screens: [{ name: 'Home', details: 'on' }, { name: 'Activity' }],
+      screens: [{ name: 'Home', details: 'on' }, {
+        name: 'Activity',
+        content: [{
+          type: 'GenerativeSurface',
+          props: {
+            id: 'draft',
+            code: 'root = Column([Button("Submit draft", "send", values={id:"42"}), Button("Cancel draft", "cancel"), Button("Unknown", "other")])',
+            showEvent: true,
+            routes: [
+              { intent: 'send', confirm: 'Submit this draft?', action: 'say', said: 'Draft submitted' },
+              { intent: 'cancel', action: 'say', said: 'Draft cancelled' },
+            ],
+          },
+        }],
+      }],
       shared: {
         bar: [
           { type: 'PlaceSwitcher', props: { id: 'places' } },
@@ -28,6 +42,17 @@ test('a live ribbon survives group edits and the editor ships the same tools in 
   await save('View')
   await page.goto('/run.html?screen=activity')
   await expect(page.getByRole('button', { name: 'Details', exact: true })).toBeDisabled()
+  await test.step('the run page restricts intents, routes each action and displays submitted data', async () => {
+    await expect(page.getByRole('button', { name: 'Unknown', exact: true })).toBeDisabled()
+    await page.getByRole('button', { name: 'Submit draft' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Submit this draft?' })
+    await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
+    await expect(page.getByText('Draft submitted', { exact: true })).toBeVisible()
+    await expect(page.getByText('send {"id":"42"}', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Cancel draft' }).click()
+    await expect(page.getByText('Draft cancelled', { exact: true })).toBeVisible()
+    await expect(page.getByText('cancel {}', { exact: true })).toBeVisible()
+  })
   await page.getByRole('button', { name: 'Other formats' }).click()
   await page.getByRole('menuitem', { name: 'New file' }).click()
   await expect(page.getByText('New file')).toBeVisible()

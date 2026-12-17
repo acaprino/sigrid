@@ -909,7 +909,7 @@ export default function ChatBench() {
             options={MULTI_CHOICE_OPTIONS}
             multiple
             allowCustom
-            defaultSelected={['canary']}
+            defaultSelected={['canary', 'canary']}
             decision={multiDecision}
             onSubmit={(answer) => setMultiDecision({ answered: true, text: formatInquiryAnswer(answer) })}
             onChange={() => setMultiDecision(null)}
@@ -917,9 +917,24 @@ export default function ChatBench() {
           <Inquiry
             question="Choose target region"
             options={SIX_REGIONS}
+            defaultSelected={['missing', 'eu-c', 'eu-w']}
             decision={regionDecision}
             onSubmit={(answer) => setRegionDecision({ answered: true, text: formatInquiryAnswer(answer) })}
             onChange={() => setRegionDecision(null)}
+          />
+        </Column>
+
+        <Column data-testid="hil-partial-handlers" data-primary-region="">
+          <Chat
+            onSend={() => {}}
+            onDenyPermission={() => {}}
+            messages={[{
+              id: 'paused', from: 'assistant', text: '',
+              thoughtSteps: [{ id: 'step', label: 'Checking', status: 'running' }],
+              inquiries: [{ id: 'i', question: 'Where?', defaultValue: 'Here' }],
+              permissions: [{ id: 'p', title: 'May I send?', allowLabel: 'Approve', denyLabel: 'Decline' }],
+            }]}
+            className="h-128"
           />
         </Column>
 
