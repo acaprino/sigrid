@@ -434,6 +434,8 @@ test.describe('narrow shell', () => {
 
 test('the chosen scheme survives a section change, a reload and browsing shader presets', async ({ page }) => {
   await page.goto('/?view=overview&scheme=light')
+  // A key pressed before the showcase has mounted reaches no shortcut.
+  await expect(page.getByRole('heading', { name: 'Build with Sigrid', level: 1 })).toBeVisible()
   await page.keyboard.press('ControlOrMeta+k')
   await page.getByRole('dialog').getByRole('option', { name: /Dark theme/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark')

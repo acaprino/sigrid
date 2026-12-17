@@ -138,8 +138,8 @@ test('SearchableSelect behavior, interaction, resizing and adaptivity', async ({
 
     await quiet.click()
     await expect(popup).toBeVisible()
-    const quietPopupBox = (await popup.boundingBox())!
-    expect(quietPopupBox.width).toBeGreaterThanOrEqual(190)
+    // Visible is not placed: the popup takes its width a frame later.
+    await expect.poll(async () => (await popup.boundingBox())!.width).toBeGreaterThanOrEqual(190)
     await page.keyboard.press('Escape')
     await expect(popup).toBeHidden()
     await expect(quiet).toBeFocused()
@@ -174,10 +174,9 @@ test('SearchableSelect behavior, interaction, resizing and adaptivity', async ({
       await setStageWidth(page, width)
       await trigger.click()
       await expect(popup).toBeVisible()
-      const triggerRect = (await trigger.boundingBox())!
+      await expect.poll(async () => Math.abs((await popup.boundingBox())!.width - (await trigger.boundingBox())!.width)).toBeLessThanOrEqual(4)
       const popupRect = (await popup.boundingBox())!
       const viewport = page.viewportSize()!
-      expect(Math.abs(popupRect.width - triggerRect.width)).toBeLessThanOrEqual(4)
       expect(popupRect.x).toBeGreaterThanOrEqual(0)
       expect(popupRect.x + popupRect.width).toBeLessThanOrEqual(viewport.width + 1)
       await expect(popup).toBeInViewport()
