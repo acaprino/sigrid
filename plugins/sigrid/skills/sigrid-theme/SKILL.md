@@ -28,7 +28,10 @@ catalogue. Keep the layout and the selected controls stable across theme changes
    `neotokyo`, `margin`, `kinetic`, `ashfall`, `meridian`, `brera`, `andante` or `velina`. Use `defineTheme` for a complete generic preset.
    For a standalone palette, use `colorPalette`. Keep appearance in Sigrid's settings without app CSS.
 2. Start from one six-digit brand seed. Keep the starter's reasoned `color-value` annotation.
-   Use `palette` for a preset palette. Explicit `color` overrides its seed. A standalone palette defaults to
+   Use `palette` for a preset palette. Explicit `color` overrides its seed. In a Tauri app that offers
+   “Follow system accent”, read the host OS `#rrggbb` with `useSystemAccent` from `@acaprino/sigrid/tauri`
+   (falling back to the brand seed in browsers) and sync desktop frame / mobile system bars with
+   `useWindowTheme` or `<TauriNative windowTheme />`. A standalone palette defaults to
    monochromatic harmony. Preserve a theme's defaults unless the task calls for a change. Reserve `spot`
    for attention now and user-assigned colours for small `Dot` marks.
 3. Set density and fonts on the theme. A shape override belongs under `look`. To replace a preset's custom

@@ -167,11 +167,15 @@ and the bill review and receipt in [Pocket Ledger](agents/examples/wallet.tsx).
    In a Tauri app (desktop and mobile), mount `<TauriNative />` (or `useTauriNative`) from `@acaprino/sigrid/tauri`
    once at the app root to automatically wire host markers and overscroll lock (`useNativeHost`), Android Back
    overlay dismissal and double-press root exit (`useBackNavigation`), auto-subscribed mobile interaction haptics
-   (`useHaptics`), and mobile system-bars theme + ground sync (`set_system_bars`), while taking desktop window
-   controls (`DRAG_REGION`, `useWindowControls`) and native file/message dialogs (`createNativeDialogs`, keeping
-   forms and irreversible questions in Sigrid `Dialog` and `ConfirmDialog`) from the same entry; it is page side only
-   (inert in browsers), and the native skeleton (`InsetsOwner.kt`, `tauri-plugin-haptics`, `set_system_bars`,
-   `TAURI_PERMISSIONS.mobile`) is the tauri-app-builder plugin's.
+   (`useHaptics`), mobile system-bars theme + ground sync (`set_system_bars` on Android and iOS), optional first-paint
+   reveal / splash release (`ready` / `useWindowReady`), and optional native OS menu bar sync from `CommandsProvider`
+   (`nativeMenu` / `useNativeMenu`). Take desktop window controls (`DRAG_REGION`, `useWindowControls`), taskbar/dock
+   progress & badges (`useTaskbarProgress`, `useAppBadge`), OS accent colour (`useSystemAccent`), native context menus
+   (`popupNativeMenu`), native file/message dialogs (`createNativeDialogs`, keeping forms and irreversible questions in
+   Sigrid `Dialog` and `ConfirmDialog`), and native share/clipboard (`createNativeShare`, `createNativeClipboard`) from
+   the same entry; it is page side only (inert in browsers), and the native skeleton (`desktop.rs`, Android
+   `InsetsOwner.kt` + `WindowInsetsAnimationCompat` + splash hold, iOS `SigridIosBridge.swift`, `tauri-plugin-haptics`,
+   `set_system_bars`, `app_ready`, `TAURI_PERMISSIONS`) is the tauri-app-builder plugin's.
 2. [Choose a part by its job](#choose-a-part-by-its-job). The usual entries are `@acaprino/sigrid/primitives`,
    `/components`, `/assemblies` and `/layout` (the frame). The main entry, `@acaprino/sigrid`, holds what does not
    draw (themes, density, words, motion, media queries). The catalogue says which entry exports each name: do not

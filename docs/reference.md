@@ -55,7 +55,11 @@ The other dedicated entries are `/table`, `/virtual`, `/reorder`, `/widget-grid`
 `/rich-text`, `/graph`, `/dock`, `/code`, `/markdown`, `/mermaid` and `/chart`.
 
 The main entry (`@acaprino/sigrid`) provides themes, tokens, fonts, words and helpers. The page side
-of a Tauri window lives in `@acaprino/sigrid/tauri`. The native skeleton belongs to the tauri-app-builder plugin.
+of a Tauri window lives in `@acaprino/sigrid/tauri` (`TauriNative`, `useWindowReady`, `useWindowControls`,
+`useWindowTheme`, `useSnapLayouts`, `useZoom`, `useTaskbarProgress`, `useAppBadge`, `useSystemAccent`,
+`useNativeMenu`, `popupNativeMenu`, `useBackNavigation`, `useHaptics`, `createNativeDialogs`,
+`createNativeShare`, `createNativeClipboard`, `TAURI_PERMISSIONS` — all lazy and inert in browsers). The
+native skeleton belongs to the tauri-app-builder plugin (or `imago-shell` for Imago suite apps).
 Source dependencies may point to the same or earlier levels in the order `src/primitives`, `src/components`,
 `src/layout`, `src/assemblies` (see `test/layers.test.ts`). Example apps live in `agents/examples` and the showcase.
 

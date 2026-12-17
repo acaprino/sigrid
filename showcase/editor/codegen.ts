@@ -543,6 +543,10 @@ Read \`node_modules/@acaprino/sigrid/AGENTS.md\` before changing the interface. 
 - Align group titles and section headings at 0px with the inline-start edge of the row content below them (icons or
   labels), never with the outer edge of a hover or selection highlight box.
 - \`app.json\` is a snapshot for reopening the design in the editor. Editing it does not change the running app.
+- For a Tauri desktop or mobile build, keep one \`<TauriNative />\` from \`@acaprino/sigrid/tauri\` at the root
+  (opt-in \`ready\`, \`nativeMenu\`, \`windowTheme\`) and look up \`useWindowReady\`, \`useNativeMenu\`,
+  \`popupNativeMenu\`, \`useTaskbarProgress\`, \`useAppBadge\`, \`useSystemAccent\`, \`createNativeDialogs\`,
+  \`createNativeShare\`, \`createNativeClipboard\` and \`TAURI_PERMISSIONS\` in \`sigrid-catalog\`.
 - Look up imports and props with \`npm exec --no -- sigrid-catalog Button useCommand ToastItem\`.
   Follow “Choose a part by its job” in the installed \`AGENTS.md\` and \`docs/screen-rules.md\`. Use a primitive
   for one control, a component for a local need, an assembly for a complete task and a layout for the frame.

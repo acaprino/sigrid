@@ -7,6 +7,69 @@
 /** The function that stops listening. Tauri's own returns a promise. */
 export type Unlisten = () => unknown
 
+/** Taskbar or dock progress bar status (`@tauri-apps/api/window`). */
+export type TauriProgressBarStatus = 'none' | 'normal' | 'indeterminate' | 'paused' | 'error'
+
+/** Taskbar or dock progress bar state passed to `window.setProgressBar`. */
+export type TauriProgressBarState = {
+  /** Progress bar mode (`'none'` clears the indicator). */
+  status?: TauriProgressBarStatus | undefined
+  /** Progress percentage from `0` to `100`. */
+  progress?: number | undefined
+}
+
+/** Attention level for `window.requestUserAttention`. */
+export type TauriUserAttention = 'critical' | 'informational'
+
+/** Screen position in logical window pixels for a native context menu popup. */
+export type TauriMenuPosition = {
+  /** Horizontal offset from the window's start edge in logical pixels. */
+  x: number
+  /** Vertical offset from the window's top edge in logical pixels. */
+  y: number
+}
+
+/** One entry in a native desktop menu bar or context menu (`@tauri-apps/api/menu`). */
+export type TauriMenuItem =
+  | {
+      /** Stable item identifier. */
+      id: string
+      /** Label displayed in the native OS menu. */
+      text: string
+      /** Whether the item can be activated. Default `true`. */
+      enabled?: boolean | undefined
+      /** When set, renders a native checkable menu item with this checked state. */
+      checked?: boolean | undefined
+      /** Tauri accelerator string (e.g. `'CmdOrCtrl+K'`). */
+      accelerator?: string | undefined
+      /** Invoked when the person picks this menu item. */
+      action?: (() => void) | undefined
+    }
+  | {
+      /** Native menu separator line. */
+      separator: true
+    }
+  | {
+      /** Optional submenu identifier (e.g. `'__tauri_window_menu__'`, `'__tauri_help_menu__'`). */
+      id?: string | undefined
+      /** Submenu heading shown in the native menu bar or parent menu. */
+      text: string
+      /** Child items of the submenu. */
+      items: readonly TauriMenuItem[]
+    }
+
+/** Handle to a built native OS menu (`@tauri-apps/api/menu`). */
+export type TauriMenuHandle = {
+  /** Installs this menu as the application menu (macOS top menu bar, or default menu). */
+  setAsAppMenu(): Promise<unknown>
+  /** Installs this menu on the current window (Windows and Linux). */
+  setAsWindowMenu(): Promise<unknown>
+  /** Displays this menu as a native OS context menu at `at` (or at the current pointer position). */
+  popup(at?: TauriMenuPosition): Promise<unknown>
+  /** Releases the native menu handle when no longer active. */
+  close(): Promise<unknown>
+}
+
 /** The window as the entry calls it: what `getCurrentWindow()` gives, or a fake one. */
 export type TauriWindow = {
   minimize(): Promise<unknown>
@@ -16,6 +79,16 @@ export type TauriWindow = {
   /** Calls `handler` at each change of the window's size, until the returned function is called. */
   onResized(handler: () => void): Promise<Unlisten>
   setTheme(theme: 'light' | 'dark' | null): Promise<unknown>
+  /** Shows a window started with `visible: false` once its first frame has painted. */
+  show?(): Promise<unknown>
+  /** Updates the taskbar (Windows/Linux) or dock (macOS) progress indicator. */
+  setProgressBar?(state: TauriProgressBarState): Promise<unknown>
+  /** Sets the taskbar/dock numeric badge count, or clears it when `undefined`. */
+  setBadgeCount?(count?: number): Promise<unknown>
+  /** Sets the macOS dock badge label, or clears it when `undefined`. */
+  setBadgeLabel?(label?: string): Promise<unknown>
+  /** Flashes the taskbar button or bounces the dock icon until the window is focused. */
+  requestUserAttention?(type: TauriUserAttention | null): Promise<unknown>
 }
 
 /** The webview as the entry calls it: what `getCurrentWebview()` gives, or a fake one. */
@@ -42,6 +115,8 @@ export type TauriApi = {
   onBackButtonPress(handler: (payload: TauriBackPayload) => void): Promise<Unlisten>
   /** On Android, finishes the activity and lets the system run its exit transition (Tauri 2.12+). */
   exit?(code?: number): Promise<unknown>
+  /** Creates a native OS menu bar or context popup (`@tauri-apps/api/menu`). */
+  createMenu?(items: readonly TauriMenuItem[]): Promise<TauriMenuHandle>
 }
 
 /** The calls that can fail, as `onError` names them. */
@@ -61,6 +136,14 @@ export type TauriCall =
   | 'back'
   | 'exit'
   | 'dialog'
+  | 'show'
+  | 'progress'
+  | 'badge'
+  | 'attention'
+  | 'menu'
+  | 'accent'
+  | 'share'
+  | 'clipboard'
 
 /**
  * Where a refused or failed call goes: which call, and the error. A window that cannot be reached at all (no Tauri,
@@ -68,9 +151,46 @@ export type TauriCall =
  */
 export type TauriErrorHandler = (what: TauriCall, error: unknown) => void
 
+function toTauriMenuOptions(items: readonly TauriMenuItem[]): Record<string, unknown>[] {
+  return items.map((entry) => {
+    if ('separator' in entry) return { item: 'Separator' }
+    if ('items' in entry) {
+      return {
+        ...(entry.id !== undefined ? { id: entry.id } : {}),
+        text: entry.text,
+        items: toTauriMenuOptions(entry.items),
+      }
+    }
+    return {
+      id: entry.id,
+      text: entry.text,
+      enabled: entry.enabled ?? true,
+      ...(entry.checked !== undefined ? { checked: entry.checked } : {}),
+      ...(entry.accelerator !== undefined ? { accelerator: entry.accelerator } : {}),
+      ...(entry.action !== undefined ? { action: entry.action } : {}),
+    }
+  })
+}
+
 /** Tauri's own API, imported the first time a function is called. */
 export const tauriApi: TauriApi = {
-  window: async () => (await import('@tauri-apps/api/window')).getCurrentWindow(),
+  window: async () => {
+    const win = (await import('@tauri-apps/api/window')).getCurrentWindow()
+    return {
+      minimize: () => win.minimize(),
+      toggleMaximize: () => win.toggleMaximize(),
+      close: () => win.close(),
+      isMaximized: () => win.isMaximized(),
+      onResized: (handler) => win.onResized(handler),
+      setTheme: (theme) => win.setTheme(theme),
+      show: () => win.show(),
+      setProgressBar: (state) => win.setProgressBar(state as Parameters<typeof win.setProgressBar>[0]),
+      setBadgeCount: (count) => win.setBadgeCount(count),
+      setBadgeLabel: (label) => win.setBadgeLabel(label),
+      // Tauri's UserAttentionType enum: Critical = 1, Informational = 2.
+      requestUserAttention: (type) => win.requestUserAttention(type === 'critical' ? 1 : type === 'informational' ? 2 : null),
+    }
+  },
   webview: async () => (await import('@tauri-apps/api/webview')).getCurrentWebview(),
   invoke: async (command, args) => (await import('@tauri-apps/api/core')).invoke(command, args),
   listen: async (event, handler) => (await import('@tauri-apps/api/event')).listen(event, handler),
@@ -84,6 +204,27 @@ export const tauriApi: TauriApi = {
     const app = await import('@tauri-apps/api/app')
     if (typeof app.exit !== 'function') throw new Error('Root back navigation requires @tauri-apps/api 2.12 or an onUnhandled handler.')
     await app.exit(code)
+  },
+  createMenu: async (items) => {
+    const [{ Menu }, { LogicalPosition }] = await Promise.all([
+      import('@tauri-apps/api/menu'),
+      import('@tauri-apps/api/dpi'),
+    ])
+    const built = await Menu.new({ items: toTauriMenuOptions(items) as unknown as NonNullable<Parameters<typeof Menu.new>[0]>['items'] })
+    return {
+      setAsAppMenu: async () => {
+        const previous = await built.setAsAppMenu()
+        await previous?.close()
+      },
+      setAsWindowMenu: async () => {
+        const previous = await built.setAsWindowMenu()
+        await previous?.close()
+      },
+      popup: async (at) => {
+        await built.popup(at ? new LogicalPosition(at.x, at.y) : undefined)
+      },
+      close: () => built.close(),
+    }
   },
 }
 

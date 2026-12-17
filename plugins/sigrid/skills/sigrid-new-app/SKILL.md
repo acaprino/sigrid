@@ -56,7 +56,9 @@ toolkit's `AGENTS.md` and `docs/screen-rules.md` when available. Use `npm run de
   progress and navigation” in the installed `docs/screen-rules.md`.
 
 An editor export is already a project. Its look lives in `src/main.tsx` and screens in `src/App.tsx`.
-Use its own instructions and exercise the state-driven screens separately.
+Use its own instructions and exercise the state-driven screens separately. For a native Tauri 2 desktop
+and mobile app, scaffold with `tauri-app-builder` (`--ui sigrid`) and keep one `<TauriNative />` at the
+root (using `@acaprino/sigrid/tauri` hooks and `TAURI_PERMISSIONS` rather than ad-hoc Tauri IPC).
 
 ## Check the result
 

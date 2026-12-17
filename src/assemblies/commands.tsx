@@ -82,6 +82,53 @@ type Registry = {
 const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
   typeof value === "object" && value !== null && "then" in value && typeof (value as { then?: unknown }).then === "function"
 
+const EXTERNAL_COMMANDS_KEY = Symbol.for("sigrid.commands.external")
+
+type ExternalCommandEntry = {
+  readonly id: string
+  readonly label: string
+  readonly group?: string | undefined
+  readonly keys?: string | undefined
+  readonly when: boolean
+  readonly checked?: boolean | undefined
+  readonly run: () => void
+}
+
+type ExternalCommandsSource = {
+  readonly depth: number
+  readonly list: () => readonly ExternalCommandEntry[]
+  readonly subscribe: (listener: () => void) => () => void
+}
+
+type ExternalCommandsHost = {
+  sources: Set<ExternalCommandsSource>
+  listeners: Set<() => void>
+  notify: () => void
+}
+
+function externalCommandsHost(): ExternalCommandsHost | null {
+  if (typeof window === "undefined") return null
+  let host = Reflect.get(window, EXTERNAL_COMMANDS_KEY) as ExternalCommandsHost | undefined
+  if (!host) {
+    const listeners = new Set<() => void>()
+    host = {
+      sources: new Set(),
+      listeners,
+      notify: () => {
+        for (const listener of [...listeners]) {
+          try {
+            listener()
+          } catch {
+            // Keep command updates isolated from host observers.
+          }
+        }
+      },
+    }
+    Reflect.set(window, EXTERNAL_COMMANDS_KEY, host)
+  }
+  return host
+}
+
 const useIsomorphicLayoutEffect = typeof document !== "undefined" ? React.useLayoutEffect : React.useEffect
 
 function createRegistry(): Registry {
@@ -413,6 +460,38 @@ function CommandsRoot({ ownKeysIn, palette = true, keysIn, children }: CommandsP
     }
     return bridge.attachCommands(adapter)
   }, [bridge, registry, runById, depth])
+
+  React.useEffect(() => {
+    const host = externalCommandsHost()
+    if (!host) return
+    const source: ExternalCommandsSource = {
+      depth,
+      list: () =>
+        registry.allEntries().map(({ command }) => ({
+          id: command.id,
+          label: command.label,
+          group: command.group,
+          keys: command.keys,
+          when: command.when !== false,
+          checked: command.checked,
+          run: () => {
+            runById(command.id, "program")
+          },
+        })),
+      subscribe: registry.subscribe,
+    }
+    host.sources.add(source)
+    const unsubscribe = registry.subscribe(host.notify)
+    host.notify()
+    return () => {
+      unsubscribe()
+      host.sources.delete(source)
+      host.notify()
+      if (host.sources.size === 0 && host.listeners.size === 0 && Reflect.get(window, EXTERNAL_COMMANDS_KEY) === host) {
+        Reflect.deleteProperty(window, EXTERNAL_COMMANDS_KEY)
+      }
+    }
+  }, [registry, runById, depth])
 
   React.useEffect(() => {
     const listen = (event: KeyboardEvent) => {

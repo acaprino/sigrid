@@ -36363,6 +36363,11 @@
          "name": "exit",
          "type": "((code?: number) => Promise<unknown>)",
          "doc": "On Android, finishes the activity and lets the system run its exit transition (Tauri 2.12+)."
+        },
+        {
+         "name": "createMenu",
+         "type": "((items: readonly TauriMenuItem[]) => Promise<TauriMenuHandle>)",
+         "doc": "Creates a native OS menu bar or context popup (`@tauri-apps/api/menu`)."
         }
        ]
       },
@@ -36375,6 +36380,116 @@
          "type": "boolean",
          "required": true,
          "doc": "Whether the webview history itself has a page to go back to."
+        }
+       ]
+      },
+      {
+       "name": "TauriMenuHandle",
+       "doc": "Handle to a built native OS menu (`@tauri-apps/api/menu`).",
+       "fields": [
+        {
+         "name": "setAsAppMenu",
+         "type": "() => Promise<unknown>",
+         "required": true,
+         "doc": "Installs this menu as the application menu (macOS top menu bar, or default menu)."
+        },
+        {
+         "name": "setAsWindowMenu",
+         "type": "() => Promise<unknown>",
+         "required": true,
+         "doc": "Installs this menu on the current window (Windows and Linux)."
+        },
+        {
+         "name": "popup",
+         "type": "(at?: TauriMenuPosition) => Promise<unknown>",
+         "required": true,
+         "doc": "Displays this menu as a native OS context menu at `at` (or at the current pointer position)."
+        },
+        {
+         "name": "close",
+         "type": "() => Promise<unknown>",
+         "required": true,
+         "doc": "Releases the native menu handle when no longer active."
+        }
+       ]
+      },
+      {
+       "name": "TauriMenuItem",
+       "doc": "One entry in a native desktop menu bar or context menu (`@tauri-apps/api/menu`).",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "doc": "Stable item identifier."
+        },
+        {
+         "name": "text",
+         "type": "string",
+         "doc": "Label displayed in the native OS menu."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Whether the item can be activated. Default `true`."
+        },
+        {
+         "name": "checked",
+         "type": "boolean",
+         "doc": "When set, renders a native checkable menu item with this checked state."
+        },
+        {
+         "name": "accelerator",
+         "type": "string",
+         "doc": "Tauri accelerator string (e.g. `'CmdOrCtrl+K'`)."
+        },
+        {
+         "name": "action",
+         "type": "(() => void)",
+         "doc": "Invoked when the person picks this menu item."
+        },
+        {
+         "name": "separator",
+         "type": "true",
+         "doc": "Native menu separator line."
+        },
+        {
+         "name": "items",
+         "type": "readonly TauriMenuItem[]",
+         "doc": "Child items of the submenu."
+        }
+       ]
+      },
+      {
+       "name": "TauriMenuPosition",
+       "doc": "Screen position in logical window pixels for a native context menu popup.",
+       "fields": [
+        {
+         "name": "x",
+         "type": "number",
+         "required": true,
+         "doc": "Horizontal offset from the window's start edge in logical pixels."
+        },
+        {
+         "name": "y",
+         "type": "number",
+         "required": true,
+         "doc": "Vertical offset from the window's top edge in logical pixels."
+        }
+       ]
+      },
+      {
+       "name": "TauriProgressBarState",
+       "doc": "Taskbar or dock progress bar state passed to `window.setProgressBar`.",
+       "fields": [
+        {
+         "name": "status",
+         "type": "TauriProgressBarStatus",
+         "doc": "Progress bar mode (`'none'` clears the indicator)."
+        },
+        {
+         "name": "progress",
+         "type": "number",
+         "doc": "Progress percentage from `0` to `100`."
         }
        ]
       },
@@ -36424,6 +36539,31 @@
          "name": "setTheme",
          "type": "(theme: \"light\" | \"dark\" | null) => Promise<unknown>",
          "required": true
+        },
+        {
+         "name": "show",
+         "type": "(() => Promise<unknown>)",
+         "doc": "Shows a window started with `visible: false` once its first frame has painted."
+        },
+        {
+         "name": "setProgressBar",
+         "type": "((state: TauriProgressBarState) => Promise<unknown>)",
+         "doc": "Updates the taskbar (Windows/Linux) or dock (macOS) progress indicator."
+        },
+        {
+         "name": "setBadgeCount",
+         "type": "((count?: number) => Promise<unknown>)",
+         "doc": "Sets the taskbar/dock numeric badge count, or clears it when `undefined`."
+        },
+        {
+         "name": "setBadgeLabel",
+         "type": "((label?: string) => Promise<unknown>)",
+         "doc": "Sets the macOS dock badge label, or clears it when `undefined`."
+        },
+        {
+         "name": "requestUserAttention",
+         "type": "((type: TauriUserAttention | null) => Promise<unknown>)",
+         "doc": "Flashes the taskbar button or bounces the dock icon until the window is focused."
         }
        ]
       }
@@ -36432,6 +36572,8 @@
       "tauriApi",
       "TauriCall",
       "TauriErrorHandler",
+      "TauriProgressBarStatus",
+      "TauriUserAttention",
       "Unlisten"
      ]
     },
@@ -36494,6 +36636,89 @@
      ],
      "also": [
       "BackNavigationHandler"
+     ]
+    },
+    {
+     "file": "tauri/chrome.ts",
+     "about": "Desktop taskbar and dock chrome indicators: synchronizes a running task's progress with the OS taskbar/dock button\n(`useTaskbarProgress`, optionally flashing the window when the task finishes unfocused) and keeps an actionable\nqueue count on the app icon badge (`useAppBadge`). Both deduplicate identical writes, clear on unmount when active,\nand do nothing in a browser or on mobile hosts without a custom command.",
+     "functions": [
+      {
+       "name": "useAppBadge",
+       "call": "(count: number | null | undefined, options?: AppBadgeOptions) => void",
+       "doc": "Mirrors an actionable queue count (and optional macOS dock label) onto the OS app icon badge. Zero or `null` clears the badge. Clears automatically on unmount. Inert in browsers."
+      },
+      {
+       "name": "useTaskbarProgress",
+       "call": "(progress: number | \"indeterminate\" | null | undefined, options?: TaskbarProgressOptions) => void",
+       "doc": "Mirrors a long-running task's progress onto the OS taskbar or dock icon (`0..100`, `'indeterminate'`, or `null` to clear). Clears automatically on unmount. Inert in browsers."
+      }
+     ],
+     "types": [
+      {
+       "name": "AppBadgeOptions",
+       "fields": [
+        {
+         "name": "label",
+         "type": "string | null",
+         "doc": "Optional short label for the macOS dock icon (`window.setBadgeLabel`). Pass `null` to clear."
+        },
+        {
+         "name": "command",
+         "type": "string",
+         "doc": "Optional custom native command instead of `window.setBadgeCount` / `setBadgeLabel`. Receives `{ count, label }`."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes, as `'badge'`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: on desktop Tauri (`readHost().ownWindow`), or when `api` is given."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake window or `invoke` in a test)."
+        }
+       ]
+      },
+      {
+       "name": "TaskbarProgressOptions",
+       "fields": [
+        {
+         "name": "status",
+         "type": "\"normal\" | \"error\" | \"paused\"",
+         "doc": "Status when `progress` is a number (`'normal'`, `'paused'` or `'error'`). Default `'normal'`."
+        },
+        {
+         "name": "attentionOnComplete",
+         "type": "boolean | TauriUserAttention",
+         "doc": "Request OS user attention (`'informational'` or `'critical'`) when active progress finishes while the window is unfocused."
+        },
+        {
+         "name": "command",
+         "type": "string",
+         "doc": "Optional custom native command instead of `window.setProgressBar`. Receives `{ status, progress }`."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes (`'progress'` or `'attention'`)."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: on desktop Tauri (`readHost().ownWindow`), or when `api` is given."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake window or `invoke` in a test)."
+        }
+       ]
+      }
      ]
     },
     {
@@ -36847,6 +37072,121 @@
      ]
     },
     {
+     "file": "tauri/menu.ts",
+     "about": "Native desktop menu bar and context menu bridge: mirrors Sigrid's `CommandsProvider` registry into Tauri's native OS\nmenu (`@tauri-apps/api/menu`, macOS top menu bar or Windows/Linux window menu) without coupling `tauri/` to `src/`,\nand exposes `popupNativeMenu` for native OS context menus on desktop. Inert in browsers and on mobile.",
+     "functions": [
+      {
+       "name": "buildMenuItemsFromCommands",
+       "call": "(commands: readonly NativeMenuCommand[], options?: BuildNativeMenuOptions) => TauriMenuItem[]",
+       "doc": "Groups a flat list of Sigrid commands into top-level Tauri submenus preserving declaration order."
+      },
+      {
+       "name": "formatTauriAccelerator",
+       "call": "(keys: string) => string | undefined",
+       "doc": "Converts a Sigrid command shortcut (`'Ctrl+Shift+K'`, `'Ctrl++'`) into a Tauri accelerator (`'CmdOrCtrl+Shift+K'`, `'CmdOrCtrl+Plus'`)."
+      },
+      {
+       "name": "popupNativeMenu",
+       "call": "(items: readonly TauriMenuItem[], options?: PopupNativeMenuOptions) => Promise<boolean>",
+       "doc": "Displays a native OS context menu on desktop Tauri (`@tauri-apps/api/menu` `Menu.popup()`). Resolves `true` when shown, or `false` in browsers / on mobile / on failure so the caller can fall back to a Sigrid menu."
+      },
+      {
+       "name": "useNativeMenu",
+       "call": "(options?: NativeMenuOptions) => void",
+       "doc": "Synchronizes Sigrid's registered `CommandsProvider` commands (or an explicit list) into a native desktop menu bar via `@tauri-apps/api/menu`. Rebuilds only when labels, groups, shortcuts, `when` or `checked` states change, and closes replaced handles to avoid native menu leaks. Inert in browsers and on mobile."
+      }
+     ],
+     "types": [
+      {
+       "name": "BuildNativeMenuOptions",
+       "fields": [
+        {
+         "name": "defaultGroup",
+         "type": "string",
+         "doc": "Submenu label used for commands without a `group`. Default `'Commands'`."
+        },
+        {
+         "name": "filter",
+         "type": "((command: NativeMenuCommand) => boolean)",
+         "doc": "Optional predicate to filter which commands appear in the native menu bar."
+        },
+        {
+         "name": "extraSubmenus",
+         "type": "readonly TauriMenuItem[]",
+         "doc": "Additional top-level submenus appended before or after the command groups."
+        }
+       ]
+      },
+      {
+       "name": "NativeMenuCommand",
+       "doc": "One command entry exported from Sigrid's `CommandsProvider` or supplied manually to `useNativeMenu`.",
+       "fields": [
+        {
+         "name": "id",
+         "type": "string",
+         "required": true,
+         "doc": "Stable command identifier."
+        },
+        {
+         "name": "label",
+         "type": "string",
+         "required": true,
+         "doc": "Human-readable menu item label."
+        },
+        {
+         "name": "group",
+         "type": "string",
+         "doc": "Submenu heading (e.g. `'File'`, `'View'`). Absent: placed under `defaultGroup`."
+        },
+        {
+         "name": "keys",
+         "type": "string",
+         "doc": "Sigrid shortcut string (e.g. `'Ctrl+K'`, `'Ctrl+Shift+T'`). Converted to Tauri accelerator syntax."
+        },
+        {
+         "name": "when",
+         "type": "boolean",
+         "doc": "Whether the command can run right now (`false` disables the native menu item)."
+        },
+        {
+         "name": "checked",
+         "type": "boolean",
+         "doc": "When defined, renders a native checkable item reflecting this choice."
+        },
+        {
+         "name": "run",
+         "type": "() => void",
+         "required": true,
+         "doc": "Invoked when the person picks the item from the native OS menu."
+        }
+       ]
+      },
+      {
+       "name": "PopupNativeMenuOptions",
+       "fields": [
+        {
+         "name": "at",
+         "type": "TauriMenuPosition",
+         "doc": "Window-relative logical coordinates (e.g. `{ x: event.clientX, y: event.clientY }`). Omit for cursor location."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed popup goes, as `'menu'`."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `createMenu` in a test)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "NativeMenuOptions"
+     ]
+    },
+    {
      "file": "tauri/native-host.ts",
      "about": "Marks the document root when running inside a Tauri desktop or mobile host (`data-tauri` and `data-platform`), so\nSigrid's stylesheet locks document overscroll (`overscroll-behavior: none`) and lets native host styles adapt without\nloading anything of `@tauri-apps/api`. Safe in a browser and on a server: outside Tauri it leaves the root untouched.",
      "functions": [
@@ -36963,6 +37303,16 @@
          "doc": "Also sync the desktop window theme via `window.setTheme`. Default `false` (leave `false` when a shell plugin owns desktop theme)."
         },
         {
+         "name": "ready",
+         "type": "boolean | Omit<WindowReadyOptions, \"onError\" | \"enabled\" | \"api\">",
+         "doc": "Signal first-paint readiness to reveal a hidden desktop window (`visible: false`) or release a native mobile splash screen (`app_ready`). Default `false`."
+        },
+        {
+         "name": "nativeMenu",
+         "type": "boolean | Omit<NativeMenuOptions, \"onError\" | \"enabled\" | \"api\">",
+         "doc": "Mirror mounted `CommandsProvider` commands into the native OS desktop menu bar (`useNativeMenu`). Default `false`."
+        },
+        {
          "name": "scheme",
          "type": "\"light\" | \"dark\"",
          "doc": "Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`."
@@ -37057,6 +37407,16 @@
          "doc": "Also sync the desktop window theme via `window.setTheme`. Default `false` (leave `false` when a shell plugin owns desktop theme)."
         },
         {
+         "name": "ready",
+         "type": "boolean | Omit<WindowReadyOptions, \"onError\" | \"enabled\" | \"api\">",
+         "doc": "Signal first-paint readiness to reveal a hidden desktop window (`visible: false`) or release a native mobile splash screen (`app_ready`). Default `false`."
+        },
+        {
+         "name": "nativeMenu",
+         "type": "boolean | Omit<NativeMenuOptions, \"onError\" | \"enabled\" | \"api\">",
+         "doc": "Mirror mounted `CommandsProvider` commands into the native OS desktop menu bar (`useNativeMenu`). Default `false`."
+        },
+        {
          "name": "scheme",
          "type": "\"light\" | \"dark\"",
          "doc": "Explicit scheme (`'light' | 'dark'`). Omitted: observes `document.documentElement.dataset.scheme`."
@@ -37088,6 +37448,184 @@
      "about": "The permissions of Tauri 2 the entry's calls need, for the app's capability file (`src-tauri/capabilities/*.json`).\nThe plain skeleton of an app grants `core:default`: it holds what only reads (whether the window is maximized, the\ndouble press that maximizes from the bar) and listening to events, but not the calls that change the window. The\nidentifiers are those of Tauri's core permissions (https://v2.tauri.app/reference/acl/core-permissions/); a\npermission already in `core:default` is listed too, for a capability that does not grant it.\nA command of the app's own (Snap Layouts, a window theme through a command) needs no core permission: Tauri allows\nthe app's commands to all its windows, unless the app narrows them with `AppManifest::commands` in its `build.rs`.",
      "also": [
       "TAURI_PERMISSIONS"
+     ]
+    },
+    {
+     "file": "tauri/ready.ts",
+     "about": "First-paint readiness signal for native hosts: keeps a desktop window started with `visible: false` or a mobile\nnative splash screen (Android `androidx.core:core-splashscreen`, iOS LaunchScreen overlay) up until Sigrid has\npainted its first frame, eliminating the white flash at launch. A bounded timer fires even when a hidden window\nthrottles `requestAnimationFrame`. Inert in a browser.",
+     "functions": [
+      {
+       "name": "useWindowReady",
+       "call": "(options?: WindowReadyOptions) => void",
+       "doc": "Signals to the native host that the page has painted its first frame: reveals a hidden desktop window or releases a native Android/iOS splash screen without a white flash. Runs once per mount and is inert in a browser."
+      }
+     ],
+     "types": [
+      {
+       "name": "WindowReadyOptions",
+       "fields": [
+        {
+         "name": "command",
+         "type": "string | null",
+         "doc": "Native command to invoke once the first frame has painted. Omit to call `window.show()` on desktop and `'app_ready'` on mobile; pass `null` to call `window.show()` on desktop only."
+        },
+        {
+         "name": "waitFor",
+         "type": "Promise<unknown>",
+         "doc": "Optional promise that must settle (resolve or reject) before revealing the window or releasing the splash screen."
+        },
+        {
+         "name": "fallbackMs",
+         "type": "number",
+         "doc": "Maximum milliseconds to wait for two animation frames before revealing anyway (hidden windows may pause rAF). Default `250`."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed reveal goes, as `'show'`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: on any native Tauri host (desktop or mobile), or when `api` is given."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake window or `invoke` in a test)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DEFAULT_READY_COMMAND"
+     ]
+    },
+    {
+     "file": "tauri/share.ts",
+     "about": "Native OS share sheet and clipboard adapters: call Tauri's mobile sharesheet (`tauri-plugin-sharesheet`) and\nclipboard (`tauri-plugin-clipboard-manager`) plugins through `invoke` with zero static plugin imports, and fall back\ncleanly to `navigator.share` / `navigator.clipboard` in a browser. Never throw: failures report to `onError`.",
+     "functions": [
+      {
+       "name": "createNativeClipboard",
+       "call": "(options?: NativeClipboardOptions) => NativeClipboard",
+       "doc": "Creates a native OS clipboard adapter (`tauri-plugin-clipboard-manager`) with automatic browser fallback."
+      },
+      {
+       "name": "createNativeShare",
+       "call": "(options?: NativeShareOptions) => NativeShare",
+       "doc": "Creates a native OS share sheet adapter with automatic browser `navigator.share` fallback."
+      }
+     ],
+     "types": [
+      {
+       "name": "NativeClipboard",
+       "fields": [
+        {
+         "name": "writeText",
+         "type": "(text: string) => Promise<boolean>",
+         "required": true,
+         "doc": "Copies plain text via Tauri's clipboard plugin (or `navigator.clipboard` in browsers)."
+        },
+        {
+         "name": "readText",
+         "type": "() => Promise<string | null>",
+         "required": true,
+         "doc": "Reads plain text via Tauri's clipboard plugin (or `navigator.clipboard` in browsers). Returns `null` when unavailable or failed."
+        }
+       ]
+      },
+      {
+       "name": "NativeClipboardOptions",
+       "fields": [
+        {
+         "name": "fallback",
+         "type": "boolean",
+         "doc": "Fall back to `navigator.clipboard` in browsers. Default `true`."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed clipboard operation goes, as `'clipboard'`."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `invoke` in a test)."
+        }
+       ]
+      },
+      {
+       "name": "NativeShare",
+       "fields": [
+        {
+         "name": "share",
+         "type": "(payload: NativeSharePayload) => Promise<boolean>",
+         "required": true,
+         "doc": "Opens the OS share sheet. Resolves `true` if handed off, `false` when unavailable, cancelled or failed."
+        }
+       ]
+      },
+      {
+       "name": "NativeShareOptions",
+       "fields": [
+        {
+         "name": "textCommand",
+         "type": "string",
+         "doc": "Native command for sharing text/URL. Default `'plugin:sharesheet|share_text'`."
+        },
+        {
+         "name": "fileCommand",
+         "type": "string",
+         "doc": "Native command for sharing a local file path. Default `'plugin:sharesheet|share_file'`."
+        },
+        {
+         "name": "fallback",
+         "type": "boolean",
+         "doc": "Fall back to `navigator.share` in browsers. Default `true`."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed share goes, as `'share'`."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `invoke` in a test)."
+        }
+       ]
+      },
+      {
+       "name": "NativeSharePayload",
+       "doc": "Content passed to the native OS share sheet (iOS UIActivityViewController, Android Sharesheet, or Web Share).",
+       "fields": [
+        {
+         "name": "text",
+         "type": "string",
+         "doc": "Text to share."
+        },
+        {
+         "name": "title",
+         "type": "string",
+         "doc": "Optional title or subject line."
+        },
+        {
+         "name": "url",
+         "type": "string",
+         "doc": "Optional URL to share."
+        },
+        {
+         "name": "file",
+         "type": "string",
+         "doc": "Optional local file path (native Tauri mobile only)."
+        },
+        {
+         "name": "mimeType",
+         "type": "string",
+         "doc": "Optional MIME type for `file` (e.g. `'application/pdf'`, `'image/png'`)."
+        }
+       ]
+      }
      ]
     },
     {
@@ -37175,6 +37713,63 @@
         }
        ]
       }
+     ]
+    },
+    {
+     "file": "tauri/system-accent.ts",
+     "about": "Operating-system accent colour bridge: reads the host OS accent (`#rrggbb`) from a native command (Windows DWM,\nmacOS NSColor.controlAccentColor, Linux XDG Settings Portal) and listens for live changes so an app can feed the\nuser's system accent into Sigrid's `colorPalette` or `extendTheme`. Strictly validates `#rrggbb` before updating.\nInert in browsers (returns `fallback ?? null`).",
+     "functions": [
+      {
+       "name": "normalizeHexColor",
+       "call": "(raw: unknown) => string | null",
+       "doc": "Validates and normalizes a `#rrggbb` (or `#rgb`) hex string, returning lowercase `#rrggbb` or `null`."
+      },
+      {
+       "name": "useSystemAccent",
+       "call": "(options?: SystemAccentOptions) => string | null",
+       "doc": "Reads the host operating system's accent colour (`#rrggbb`) and keeps it updated on live system changes. Returns `fallback ?? null` in browsers or until the native command responds with a valid hex colour."
+      }
+     ],
+     "types": [
+      {
+       "name": "SystemAccentOptions",
+       "fields": [
+        {
+         "name": "command",
+         "type": "string",
+         "doc": "Native command returning `#rrggbb` or `null`. Default `'get_system_accent'`."
+        },
+        {
+         "name": "event",
+         "type": "string | null",
+         "doc": "Native event emitting `#rrggbb` on live OS accent changes. Pass `null` to skip event subscription. Default `'system-accent-changed'`."
+        },
+        {
+         "name": "fallback",
+         "type": "string | null",
+         "doc": "Fallback `#rrggbb` colour used in browsers or while the native command is unavailable."
+        },
+        {
+         "name": "onError",
+         "type": "TauriErrorHandler",
+         "doc": "Where a refused or failed call goes, as `'accent'`."
+        },
+        {
+         "name": "enabled",
+         "type": "boolean",
+         "doc": "Default: on any native Tauri host, or when `api` is given."
+        },
+        {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake `invoke`/`listen` in a test)."
+        }
+       ]
+      }
+     ],
+     "also": [
+      "DEFAULT_SYSTEM_ACCENT_COMMAND",
+      "DEFAULT_SYSTEM_ACCENT_EVENT"
      ]
     },
     {
@@ -37343,6 +37938,11 @@
          "doc": "Where a refused or failed `setZoom` goes."
         },
         {
+         "name": "api",
+         "type": "Partial<TauriApi>",
+         "doc": "What to call instead of Tauri's API (a fake webview in a test)."
+        },
+        {
          "name": "storageKey",
          "type": "string",
          "doc": "Where the level is kept. Default `sigrid.zoom`; an app gives its own to keep a level it already saved."
@@ -37351,11 +37951,6 @@
          "name": "storage",
          "type": "Store | null",
          "doc": "Default: the page's `localStorage`. `null` keeps nothing."
-        },
-        {
-         "name": "api",
-         "type": "Partial<TauriApi>",
-         "doc": "What to call instead of Tauri's API (a fake webview in a test)."
         }
        ]
       },
@@ -37467,9 +38062,12 @@
     "BackNavigationHandler",
     "HostPlatform",
     "NativeDialogKind",
+    "NativeMenuOptions",
     "TauriCall",
     "TauriErrorHandler",
     "TauriNativeProps",
+    "TauriProgressBarStatus",
+    "TauriUserAttention",
     "Unlisten"
    ]
   },
