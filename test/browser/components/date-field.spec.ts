@@ -366,6 +366,16 @@ test.describe('DateField, DateTimeField, DateRangeField and Calendar on touch mo
       await expect(dateTrigger).not.toContainText('No date')
       await expect(telemetry).not.toContainText('sheet:null')
 
+      // A tap on the dim surface above the card is the card's own: it closes the card and reaches nothing underneath
+      // (inside a modal sheet the body has no pointer events, so a positioner without its own used to let it through).
+      await dateTrigger.tap()
+      await expect(calendar).toBeInViewport({ ratio: 0.99 })
+      const takesTap = await page.evaluate(() => document.elementFromPoint(195, 24)?.closest('[data-slot="date-field-positioner"]') !== null)
+      expect(takesTap).toBe(true)
+      await page.touchscreen.tap(195, 24)
+      await expect(calendar).toBeHidden()
+      await expect(sheet).toBeVisible()
+
       // Second Escape closes sheet and returns focus to sheet trigger.
       await page.keyboard.press('Escape')
       await expect(sheet).toBeHidden()

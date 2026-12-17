@@ -86,11 +86,12 @@ export const inToasts = (target: EventTarget | null | undefined): boolean => tar
 /**
  * True for a press (or focus) inside a portaled floating overlay, including a hoverable tooltip.
  * A dialog, sheet or popover that hears it as «outside» (e.g. before the child layer has finished registering) stays open.
+ * The positioners of the pickers count too: on a phone their dim surface closes the picker, not the window under it.
  */
 export const inFloatingOverlay = (target: EventTarget | null | undefined): boolean =>
   target instanceof Element &&
   target.closest(
-    '[data-picker-surface], [data-slot="context-menu"], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="tooltip-content"]',
+    '[data-picker-surface], [data-slot="context-menu"], [data-slot="popover-content"], [data-slot="date-field-content"], [data-slot="tooltip-content"], [data-slot="date-field-positioner"], [data-slot="select-positioner"], [data-slot="searchable-select-positioner"], [data-slot="color-picker-positioner"], [data-slot="emoji-picker-positioner"]',
   ) !== null
 
 /**
